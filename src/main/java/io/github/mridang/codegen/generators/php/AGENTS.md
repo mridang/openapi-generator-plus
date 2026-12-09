@@ -494,6 +494,20 @@ Test: `BetterPHPCodegenTest` (every-operation flag, which fields read the enviro
 - Not run by a spec: the warnings-fatal phpDocumentor docs build (`make docs`, deferred).
 - Typed `int64` values above 2^53 lose precision through Symfony's `float` step (README caveat; not fixable without changing the wire layer).
 
+## Shared model generator migration (state of the PHP step)
+
+PHP's model rules are moving onto the shared model generator (shared file, section "Shared model generator (design of the target)"). Every step so far left the raw generator output of the petstore, discord, matrix, openai, svix, travel and twilio snapshots byte-identical (`etc/benchmarks/snapshot-diff.sh`) and the golden unchanged.
+
+Moved: PHP declares these as data in `PhpModelDescriptor`, and shared code reads them (the name rules in `AbstractBetterCodegen` and `NamePipeline`, the type rules in `DescriptorTypes`). Casing per identifier kind, the reserved words and the trailing-underscore escape, the field-only reserved word `this`, the forbidden class names and their `Model` prefix, the type-name clean-up rules, the type table (scalars, `time`, `duration`, `object`, `file`, the `\Ds` collections and the primitive keywords), the type declarations (bare collections, fully qualified model references, decimal numbers), the numeric types, the enum raw types, every default form (enum member, date, date-time, list, set, map, model, union, discriminator), the field order (`DEFAULT_VALUE_LAST`), the discriminator default on a variant and its demotion, and the owner-named inline enums. The overrides that held them are deleted from `BetterPHPCodegen`.
+
+Kept, with the reason:
+
+- `formatUnionDefault` and `enumRawType`: one-line delegations to the shared, descriptor-driven code. The existing `BetterPHPCodegenTest` calls them on `BetterPHPCodegen` from the php package, where the protected base method is not visible, and an existing test is not edited.
+- `toDefaultValue` and its `toContainerDefaultValue` call: a PHP string default is single-quoted unless it holds a control character, which only a double-quoted literal can spell (`toPhpStringLiteral`). That is an escape function, not a pattern, and the descriptor's `literals` cannot express the fallback yet.
+- `postProcessModelProperty` (URI sub-formats kept as strings, arrays of inline enums typed as their enum class), `postProcessModels` (one file per inline enum, union variant lists, the `has*Vars` flags, `requiredNullableNames`, copy arguments, `orderRequiredDefaultsLast`, sibling defaults) and `postProcessAllModels` (the constraint validator's PHP conditions): they feed the PHP model templates, which still read `CodegenModel`. They move when the templates print the decided view (`DecidedModel`), which is the next step and changes no output only if done for every tag at once.
+- `modelFileFolder`: the folder is derived from the configured namespace (`invokerPackage`, `modelPackage`), a per-project value, so a fixed `layout.dir` cannot give it.
+- The model templates (`templates/php/models/`): unchanged; they still branch on `CodegenModel` flags and vendor extensions.
+
 ## Line length (the guard in AbstractBetterCodegen)
 
 Rule: phpcs enforces PSR-12's 120 columns on every PHP file outside `vendor/`. A line still longer after formatting is marked by `AbstractBetterCodegen.enforceMaxLineLength()` through the shared placement: `/* phpcs:ignore Generic.Files.LineLength.TooLong */` on the line above code, ` * phpcs:ignore Generic.Files.LineLength.TooLong` above a docblock line, and `phpcs:disable` / `phpcs:enable` comments around a heredoc, because a comment inside one would be part of its text. `BetterPHPCodegen.lineLengthDirectives` supplies only the limit, the comment form, the three directives and the heredoc opener. Test: `BetterPHPCodegenTest.aLongPhpLineIsMarkedWithABlockCommentPhpcsReads`.
