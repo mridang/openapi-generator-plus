@@ -1246,6 +1246,15 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                     .orElse(null);
         }
         if (ModelUtils.isStringSchema(unaliased)) {
+            /* These formats are PHP classes (DateTimeImmutable, Uuid, SplFileObject, DateInterval),
+             * and PHP allows no string default for a class-typed parameter. */
+            if (ModelUtils.isDateSchema(unaliased) || ModelUtils.isDateTimeSchema(unaliased)
+                    || ModelUtils.isUUIDSchema(unaliased) || ModelUtils.isFileSchema(unaliased)
+                    || "duration".equals(unaliased.getFormat())
+                    || "time".equals(unaliased.getFormat())
+                    || "binary".equals(unaliased.getFormat())) {
+                return null;
+            }
             return Optional.ofNullable(unaliased.getDefault())
                     .map(d -> toPhpStringLiteral(String.valueOf(d)))
                     .orElse(null);
