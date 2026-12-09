@@ -13979,6 +13979,16 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     continue;
                 }
                 model.vendorExtensions.put("decided", view);
+                if (view.union()) {
+                    // The inline enums of a union's variants are written in the union's own file.
+                    final List<DecidedModel> variantEnums = new ArrayList<>();
+                    for (final DecidedModel candidate : decided.values()) {
+                        if (candidate.enumeration() && candidate.id().key().startsWith(model.name + "#")) {
+                            variantEnums.add(candidate);
+                        }
+                    }
+                    model.vendorExtensions.put("decidedVariantEnums", variantEnums);
+                }
                 final Map<String, DecidedModel.Field> byWire = new HashMap<>();
                 for (final DecidedModel.Field field : view.fields()) {
                     byWire.putIfAbsent(field.wireName(), field);

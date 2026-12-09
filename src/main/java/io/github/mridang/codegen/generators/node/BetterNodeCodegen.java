@@ -6,6 +6,7 @@ import io.github.mridang.codegen.generators.AbstractBetterCodegen.SchemeAuthSpec
 import io.github.mridang.codegen.generators.BarrelFileEmitter;
 import io.github.mridang.codegen.generators.ImportDeriver;
 import io.github.mridang.codegen.generators.NamingConvention;
+import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.rules.NormalizeIntegerWidthRule;
 import io.swagger.v3.oas.models.media.Schema;
@@ -89,8 +90,9 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         for (final CodegenProperty p : child.vars) {
             final boolean isDiscriminator = base.discriminator != null
                     && Objects.equals(base.discriminator.getPropertyBaseName(), p.baseName);
-            final boolean hasInitializer = p.defaultValue != null || isDiscriminator
-                    || Boolean.TRUE.equals(p.vendorExtensions.get("siblingDefaultIsEnum"));
+            final Object decided = p.vendorExtensions.get("decided");
+            final boolean hasInitializer = isDiscriminator
+                    || (decided instanceof DecidedModel.Field && ((DecidedModel.Field) decided).hasDefault());
             if (baseProps.contains(p.baseName) && !hasInitializer) {
                 p.vendorExtensions.put("x-skip-redeclare", true);
             }
@@ -2242,6 +2244,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                 if (model.vars == null) {
                     continue;
                 }
+                model.vars.forEach(BetterNodeCodegen::alignIntegerWidth);
                 final boolean nestsModel = model.vars.stream().anyMatch(BetterNodeCodegen::nestsModel);
                 modelMap.put("hasTypeDecorator", model.vars.stream().anyMatch(this::needsTypeDecorator));
                 modelMap.put(
@@ -2350,6 +2353,27 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             property.vendorExtensions.put("hasBigint", true);
         }
         markBigint(property.items);
+    }
+
+    /**
+     * Makes the integer-width flags of a property follow the type the shared model decided, so the
+     * decoder and the validation read the same width as the declared type (an unformatted integer
+     * is a number even when the legacy property still holds the normalizer's int64).
+     */
+    private static void alignIntegerWidth(final CodegenProperty property) {
+        final Object decided = property.vendorExtensions.get("decided");
+        if (!(decided instanceof DecidedModel.Field)) {
+            return;
+        }
+        final String type = ((DecidedModel.Field) decided).typeText();
+        if (!type.contains("bigint") && "bigint".equals(property.dataType)) {
+            property.dataType = type.contains("number") ? "number" : property.dataType;
+            property.vendorExtensions.remove("isBigint");
+            property.vendorExtensions.remove("hasBigint");
+            property.isLong = false;
+            property.isInteger = false;
+            property.isShort = true;
+        }
     }
 
     /** Whether the property is a number-shaped decimal carried as a decimal.js Decimal. */

@@ -389,10 +389,14 @@ class ModelResolverTest {
         Schema<Object> open = new Schema<>();
         open.setType("object");
         open.setAdditionalProperties(true);
+        Schema<Object> closed = new Schema<>();
+        closed.setType("object");
+        closed.setAdditionalProperties(false);
         Map<String, Schema<?>> c = components();
-        c.put("Tier", object(props("meta", free, "extra", open)));
+        c.put("Tier", object(props("meta", free, "extra", open, "shut", closed)));
         ObjectModel tier = objectAt(ModelResolver.resolve(c), "Tier");
         assertTrue(((TypeNode.MapOf) field(tier, "meta").type()).freeForm());
+        assertTrue(((TypeNode.MapOf) field(tier, "shut").type()).freeForm());
         assertFalse(((TypeNode.MapOf) field(tier, "extra").type()).freeForm());
     }
 
@@ -414,5 +418,59 @@ class ModelResolverTest {
     void aNumberWithNoFormatRecordsThatItHadNone() {
         assertEquals(TypeNode.Origin.UNFORMATTED_NUMBER, ModelResolver.scalarOf(primitive("number", null)).origin());
         assertEquals(TypeNode.Origin.DECLARED, ModelResolver.scalarOf(primitive("number", "double")).origin());
+    }
+
+    @Test
+    void aReferencedSchemasDefaultIsTheFieldsDefault() {
+        Map<String, Schema<?>> c = components();
+        c.put("Flag", withDefault(primitive("boolean", null), true));
+        c.put("Holder", object(props("flag", ref("Flag"))));
+        Model.Field flag = field(objectAt(ModelResolver.resolve(c), "Holder"), "flag");
+        assertEquals(Literal.of(Literal.Kind.BOOL, "true"), flag.defaultValue());
+    }
+
+    @Test
+    void aNumericEnumDefaultTakesTheMembersOwnSpelling() {
+        Map<String, Schema<?>> c = components();
+        Schema<Object> weight = new Schema<>();
+        weight.setType("number");
+        weight.setEnum(Arrays.asList(new java.math.BigDecimal("0.5"), new java.math.BigDecimal("1.0")));
+        weight.setDefault(1);
+        c.put("Holder", object(props("weight", weight)));
+        Model.Field field = field(objectAt(ModelResolver.resolve(c), "Holder"), "weight");
+        assertEquals("1.0", field.defaultValue().value());
+    }
+
+    @Test
+    void aListDefaultIsAListLiteralOfItsItems() {
+        Map<String, Schema<?>> c = components();
+        c.put("Holder", object(props("tags", withDefault(array(string(null)), Arrays.asList("a", "b")))));
+        Literal tags = field(objectAt(ModelResolver.resolve(c), "Holder"), "tags").defaultValue();
+        assertEquals(Literal.Kind.LIST, tags.kind());
+        assertEquals(2, tags.items().size());
+    }
+
+    @Test
+    void aUnionDefaultNamesTheOneBranchThatAcceptsIt() {
+        Map<String, Schema<?>> c = components();
+        c.put("Mode", enumOf("auto", "none"));
+        c.put("Choice", object(props("name", string(null))));
+        Schema<?> union = oneOf(null, ref("Mode"), ref("Choice"));
+        c.put("Holder", object(props("mode", withDefault(union, "auto"))));
+        Literal mode = field(objectAt(ModelResolver.resolve(c), "Holder"), "mode").defaultValue();
+        assertEquals(Literal.Kind.UNION, mode.kind());
+        assertEquals("0", mode.value());
+    }
+
+    @Test
+    void aDiscriminatorMappingMayNameAComponentWithoutAReference() {
+        Map<String, Schema<?>> c = components();
+        Schema<?> sink = oneOf("type", ref("Portal"));
+        Discriminator d = sink.getDiscriminator();
+        d.setMapping(new LinkedHashMap<>(Map.of("app-portal", "Portal")));
+        c.put("Sink", sink);
+        c.put("Portal", object(props("type", string(null)), "type"));
+        UnionModel union = assertInstanceOf(UnionModel.class, ModelResolver.resolve(c).models().get(ModelId.of("Sink")));
+        assertEquals("app-portal", union.variants().get(0).discriminatorValue());
     }
 }

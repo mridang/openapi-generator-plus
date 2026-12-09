@@ -48,6 +48,11 @@ public abstract class Model {
             this.doc = doc == null ? "" : doc;
         }
 
+        /** A copy of this field with the given default. */
+        public Field withDefault(@Nullable Literal def) {
+            return new Field(wireName, type, presence, def, readOnly, writeOnly, doc);
+        }
+
         public String wireName() {
             return wireName;
         }

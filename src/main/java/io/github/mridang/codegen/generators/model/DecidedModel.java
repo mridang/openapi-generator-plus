@@ -255,8 +255,14 @@ public final class DecidedModel {
         @Nullable
         private final String discriminatorValue;
         private final String typeText;
+        private final boolean model;
+        @Nullable
+        private final String discriminatorLiteral;
 
-        Variant(String name, String wireName, @Nullable String discriminatorValue, String typeText) {
+        Variant(String name, String wireName, @Nullable String discriminatorValue, String typeText, boolean model,
+                @Nullable String discriminatorLiteral) {
+            this.discriminatorLiteral = discriminatorLiteral;
+            this.model = model;
             this.name = name;
             this.wireName = wireName;
             this.discriminatorValue = discriminatorValue;
@@ -265,6 +271,17 @@ public final class DecidedModel {
 
         public String name() {
             return name;
+        }
+
+        /** The discriminator value spelled as a string literal of the language, or null. */
+        @Nullable
+        public String discriminatorLiteral() {
+            return discriminatorLiteral;
+        }
+
+        /** True when the variant is a reference to a generated model, not a scalar or a container. */
+        public boolean model() {
+            return model;
         }
 
         public String wireName() {
@@ -305,12 +322,20 @@ public final class DecidedModel {
     private final List<Variant> variants;
     @Nullable
     private final String rawType;
+    private final boolean exclusive;
+    private final boolean wrapper;
+    @Nullable
+    private final String discriminatorLiteral;
 
     DecidedModel(ModelId id, Kind kind, String typeName, String fileName, String path, String form,
             String doc, @Nullable String parent, @Nullable String discriminator,
             @Nullable String additionalPropertiesType, @Nullable String defaultText, boolean equatable,
             boolean hashable, Set<String> imports, List<Field> fields, List<Member> members,
-            List<Variant> variants, @Nullable String rawType) {
+            List<Variant> variants, @Nullable String rawType, boolean exclusive, boolean wrapper,
+            @Nullable String discriminatorLiteral) {
+        this.discriminatorLiteral = discriminatorLiteral;
+        this.exclusive = exclusive;
+        this.wrapper = wrapper;
         this.id = Objects.requireNonNull(id, "id");
         this.kind = kind;
         this.typeName = typeName;
@@ -338,6 +363,48 @@ public final class DecidedModel {
     @Nullable
     public String rawType() {
         return rawType;
+    }
+
+    /** True for a oneOf union (exactly one variant holds), false for an anyOf union. */
+    public boolean exclusive() {
+        return exclusive;
+    }
+
+    /** True when the union is a wrapper class the descriptor asks for, false for a plain alias. */
+    public boolean wrapper() {
+        return wrapper;
+    }
+
+    /** The discriminator property name spelled as a string literal of the language, or null. */
+    @Nullable
+    public String discriminatorLiteral() {
+        return discriminatorLiteral;
+    }
+
+    /** The variants that carry a discriminator value, in order: the value-to-type mapping of a union. */
+    public List<Variant> discriminatorMapping() {
+        List<Variant> out = new java.util.ArrayList<>();
+        for (Variant v : variants) {
+            if (v.discriminatorValue() != null) {
+                out.add(v);
+            }
+        }
+        return out;
+    }
+
+    /** True for an enum. */
+    public boolean enumeration() {
+        return kind == Kind.ENUM;
+    }
+
+    /** True for a union. */
+    public boolean union() {
+        return kind == Kind.UNION;
+    }
+
+    /** True for an object. */
+    public boolean object() {
+        return kind == Kind.OBJECT;
     }
 
     public ModelId id() {

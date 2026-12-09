@@ -52,6 +52,18 @@ public final class ObjectModel extends Model {
         return fields;
     }
 
+    /** A copy of this object with the given fields. */
+    public ObjectModel withFields(List<Field> newFields) {
+        return new ObjectModel(id(), doc(), newFields, additionalProperties, parent, discriminator, composedNames,
+                inheritedWires);
+    }
+
+    /** A copy of this object that extends the given parent. */
+    public ObjectModel withParent(ModelId newParent) {
+        return new ObjectModel(id(), doc(), fields, additionalProperties, newParent, discriminator, composedNames,
+                inheritedWires);
+    }
+
     /**
      * The words an allOf model takes before its fields: {@code all_of_<i>} for each member, the
      * model name of each {@code $ref} member, and {@code Object} when a member is written inline.

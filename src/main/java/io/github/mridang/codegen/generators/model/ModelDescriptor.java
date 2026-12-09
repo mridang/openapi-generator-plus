@@ -400,6 +400,7 @@ public final class ModelDescriptor {
     @Nullable
     private final String freeFormObject;
     private final boolean typesInlineEnumArrays;
+    private final boolean wrapsUnionOfModels;
     private final Boxing boxing;
     @Nullable
     private final String boxingPattern;
@@ -545,6 +546,7 @@ public final class ModelDescriptor {
         this.formats = Collections.unmodifiableMap(new HashMap<>(b.formats));
         this.freeFormObject = b.freeFormObject;
         this.typesInlineEnumArrays = b.typesInlineEnumArrays;
+        this.wrapsUnionOfModels = b.wrapsUnionOfModels;
         this.boxing = b.boxing;
         this.boxingPattern = b.boxingPattern;
         this.fieldCells = Collections.unmodifiableMap(new EnumMap<>(b.fieldCells));
@@ -1084,6 +1086,15 @@ public final class ModelDescriptor {
      */
     public boolean typesInlineEnumArrays() {
         return typesInlineEnumArrays;
+    }
+
+    /**
+     * True when a union with a discriminator, or whose every variant is a model, is a wrapper class
+     * that holds the variant (so a value of it can be decoded into), and any other union is a plain
+     * alias of its variant types.
+     */
+    public boolean wrapsUnionOfModels() {
+        return wrapsUnionOfModels;
     }
 
     public Boxing boxing() {
@@ -1674,6 +1685,7 @@ public final class ModelDescriptor {
         @Nullable
         private String freeFormObject;
         private boolean typesInlineEnumArrays;
+        private boolean wrapsUnionOfModels;
         private Boxing boxing = Boxing.NONE;
         @Nullable
         private String boxingPattern;
@@ -2178,6 +2190,12 @@ public final class ModelDescriptor {
         /** Declares the type text of a free-form object; without it the object is a map of any. */
         public Builder freeFormObject(String text) {
             this.freeFormObject = text;
+            return this;
+        }
+
+        /** Declares that a union of models, or with a discriminator, is a wrapper class. */
+        public Builder wrapsUnionOfModels(boolean wraps) {
+            this.wrapsUnionOfModels = wraps;
             return this;
         }
 

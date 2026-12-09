@@ -137,6 +137,8 @@ public final class NodeModelDescriptor {
             .defaultForm(DefaultForm.SET, "new Set([{0}])")
             .defaultForm(DefaultForm.MAP, "{ {0} }")
             .defaultForm(DefaultForm.MAP_ENTRY, "{0}: {1}")
+            .defaultForm(DefaultForm.EMPTY_MAP, "{}")
+            .defaultForm(DefaultForm.EMPTY_SET, "new Set()")
             // No DECIMAL_ELEMENT: decimal.js has no literal of a bare number, so a decimal element
             // default would not compile (D225).
             // A class cannot declare a member named constructor (a SyntaxError), so such a field
@@ -156,6 +158,8 @@ public final class NodeModelDescriptor {
             // An inline enum is named for its owner, its field and the suffix: PetStatusEnum.
             .inlineEnumTypeSuffix("Enum")
             .inlineEnumDefaults(true)
+            // A union of models, or with a discriminator, is a wrapper class: the serializer decodes into it.
+            .wrapsUnionOfModels(true)
             // Words the model-import filter must not treat as model classes. Temporal.* types come
             // from `temporal-polyfill`, not from generated models.
             .primitives(new java.util.HashSet<>(java.util.Arrays.asList("number", "boolean", "string", "object",

@@ -12,15 +12,28 @@ public final class UnionModel extends Model {
     private final List<Model.Variant> variants;
     @Nullable
     private final String discriminator;
+    private final boolean exclusive;
 
     public UnionModel(ModelId id, @Nullable String doc, List<Model.Variant> variants, @Nullable String discriminator) {
+        this(id, doc, variants, discriminator, true);
+    }
+
+    /** Creates a union; {@code exclusive} is true for a oneOf and false for an anyOf. */
+    public UnionModel(ModelId id, @Nullable String doc, List<Model.Variant> variants, @Nullable String discriminator,
+            boolean exclusive) {
         super(id, doc);
+        this.exclusive = exclusive;
         this.variants = Collections.unmodifiableList(new ArrayList<>(Objects.requireNonNull(variants, "variants")));
         this.discriminator = discriminator;
     }
 
     public List<Model.Variant> variants() {
         return variants;
+    }
+
+    /** True for a oneOf (exactly one variant holds), false for an anyOf (several may hold). */
+    public boolean exclusive() {
+        return exclusive;
     }
 
     /** The discriminator property name, or null. */
@@ -36,7 +49,7 @@ public final class UnionModel extends Model {
         }
         UnionModel m = (UnionModel) o;
         return m.id().equals(id()) && m.doc().equals(doc()) && m.variants.equals(variants)
-                && Objects.equals(m.discriminator, discriminator);
+                && Objects.equals(m.discriminator, discriminator) && m.exclusive == exclusive;
     }
 
     @Override

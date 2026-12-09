@@ -246,4 +246,37 @@ class ModelRendererTest {
         assertEquals("AnyCodable", out.fields().get(0).typeText());
         assertEquals("Map<String, String>", out.fields().get(1).typeText());
     }
+
+    @Test
+    void aNodeListMapAndNullDefaultPrintThroughTheContainerForms() {
+        io.github.mridang.codegen.generators.model.ModelDescriptor node =
+                io.github.mridang.codegen.generators.node.NodeModelDescriptor.DESCRIPTOR;
+        ObjectModel holder = new ObjectModel(ModelId.of("Holder"), null, Arrays.asList(
+                field("tags", new TypeNode.ListOf(STRING, false), Presence.OPTIONAL, Literal.list(false, Arrays.asList(
+                        Literal.of(Literal.Kind.STRING, "a"), Literal.of(Literal.Kind.STRING, "b")))),
+                field("empty", new TypeNode.ListOf(STRING, true), Presence.OPTIONAL, Literal.list(true, Collections.emptyList())),
+                field("labels", new TypeNode.MapOf(STRING, false), Presence.OPTIONAL, Literal.map(Collections.emptyMap())),
+                field("none", STRING, Presence.OPTIONAL_NULLABLE, Literal.nullValue())), null, null, null);
+        DecidedModel d = render(graph(holder), node, ModelId.of("Holder"));
+        assertEquals(Arrays.asList("['a', 'b']", "new Set()", "{}", "null"), Arrays.asList(
+                d.fields().get(0).defaultText(), d.fields().get(1).defaultText(),
+                d.fields().get(2).defaultText(), d.fields().get(3).defaultText()));
+    }
+
+    @Test
+    void aUnionOfModelsAndEnumsIsAnAliasWhileAUnionOfModelsIsAWrapper() {
+        io.github.mridang.codegen.generators.model.ModelDescriptor node =
+                io.github.mridang.codegen.generators.node.NodeModelDescriptor.DESCRIPTOR;
+        ObjectModel a = new ObjectModel(ModelId.of("A"), null, Collections.emptyList(), null, null, null);
+        EnumModel mode = new EnumModel(ModelId.of("Mode"), null, Arrays.asList(
+                new Model.Member("auto")), null);
+        UnionModel wrapped = new UnionModel(ModelId.of("Wrapped"), null, Arrays.asList(
+                new Model.Variant("A", null, new TypeNode.Ref(ModelId.of("A")))), null, true);
+        UnionModel alias = new UnionModel(ModelId.of("Alias"), null, Arrays.asList(
+                new Model.Variant("A", null, new TypeNode.Ref(ModelId.of("A"))),
+                new Model.Variant("Mode", null, new TypeNode.Ref(ModelId.of("Mode")))), null, true);
+        ModelGraph g = graph(a, mode, wrapped, alias);
+        assertTrue(render(g, node, ModelId.of("Wrapped")).wrapper());
+        assertFalse(render(g, node, ModelId.of("Alias")).wrapper());
+    }
 }

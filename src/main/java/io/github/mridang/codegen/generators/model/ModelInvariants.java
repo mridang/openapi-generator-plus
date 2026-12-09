@@ -153,26 +153,79 @@ public final class ModelInvariants {
     /** I4: a default's kind matches its field's type, and an enum default is a member. */
     private static void checkDefault(ModelGraph graph, ModelId owner, Model.Field f, List<String> out) {
         Literal lit = f.defaultValue();
-        if (lit == null) {
-            return;
+        if (lit != null && !defaultFits(graph, f.type(), lit)) {
+            out.add("I4 " + owner + "." + f.wireName() + " has a default of kind " + lit.kind()
+                    + " that does not match its type");
+        }
+    }
+
+    /** Whether a literal is a legal value of a type: a null, a scalar, an enum member, or a container of them. */
+    private static boolean defaultFits(ModelGraph graph, TypeNode type, Literal lit) {
+        switch (lit.kind()) {
+            case NULL:
+                return true;
+            case LIST:
+            case SET:
+                if (!(type instanceof TypeNode.ListOf)) {
+                    return false;
+                }
+                for (Literal item : lit.items()) {
+                    if (!defaultFits(graph, ((TypeNode.ListOf) type).item(), item)) {
+                        return false;
+                    }
+                }
+                return true;
+            case MAP:
+                if (!(type instanceof TypeNode.MapOf)) {
+                    return false;
+                }
+                for (Literal value : lit.entries().values()) {
+                    if (!defaultFits(graph, ((TypeNode.MapOf) type).value(), value)) {
+                        return false;
+                    }
+                }
+                return true;
+            case UNION: {
+                Model target = type instanceof TypeNode.Ref ? graph.models().get(((TypeNode.Ref) type).target()) : null;
+                int branch = Integer.parseInt(lit.value());
+                return target instanceof UnionModel && branch < ((UnionModel) target).variants().size()
+                        && defaultFits(graph, ((UnionModel) target).variants().get(branch).type(), lit.items().get(0));
+            }
+            case MODEL: {
+                Model target = type instanceof TypeNode.Ref ? graph.models().get(((TypeNode.Ref) type).target()) : null;
+                if (!(target instanceof ObjectModel)) {
+                    return false;
+                }
+                for (Map.Entry<String, Literal> entry : lit.entries().entrySet()) {
+                    Model.Field field = null;
+                    for (Model.Field candidate : ((ObjectModel) target).fields()) {
+                        if (candidate.wireName().equals(entry.getKey())) {
+                            field = candidate;
+                        }
+                    }
+                    if (field == null || !defaultFits(graph, field.type(), entry.getValue())) {
+                        return false;
+                    }
+                }
+                return true;
+            }
+            default:
+                break;
         }
         Literal.Kind expected = null;
-        if (f.type() instanceof TypeNode.Scalar) {
-            expected = Literal.forScalar(((TypeNode.Scalar) f.type()).kind()).orElse(null);
-        } else if (f.type() instanceof TypeNode.Ref) {
-            Model target = graph.models().get(((TypeNode.Ref) f.type()).target());
+        if (type instanceof TypeNode.Scalar) {
+            expected = Literal.forScalar(((TypeNode.Scalar) type).kind()).orElse(null);
+        } else if (type instanceof TypeNode.Ref) {
+            Model target = graph.models().get(((TypeNode.Ref) type).target());
             if (target instanceof EnumModel) {
                 EnumModel en = (EnumModel) target;
                 expected = en.rawKind();
                 if (!memberValues(en).contains(lit.value())) {
-                    out.add("I4 " + owner + "." + f.wireName() + " defaults to a value that is not an enum member");
+                    return false;
                 }
             }
         }
-        if (expected == null || expected != lit.kind() || !Literal.fits(lit.kind(), lit.value())) {
-            out.add("I4 " + owner + "." + f.wireName() + " has a default of kind " + lit.kind()
-                    + " that does not match its type");
-        }
+        return expected != null && expected == lit.kind() && Literal.fits(lit.kind(), lit.value());
     }
 
     private static Set<String> memberValues(EnumModel en) {

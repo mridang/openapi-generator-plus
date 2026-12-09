@@ -7,7 +7,7 @@
 import { {{classname}} } from './{{filename}}{{importFileExtension}}';
 {{/tsImports}}
 {{/hasTsImports}}
-{{#isEnum}}
+{{#vendorExtensions.decided.enumeration}}
 
 {{#isDeprecated}}
 /**
@@ -35,10 +35,10 @@ export const {{classname}} = {
 } as const;
 export type {{classname}} = (typeof {{classname}})[keyof typeof {{classname}}];
 
-{{/isEnum}}
-{{^isEnum}}
-{{#oneOf}}
-{{#-first}}
+{{/vendorExtensions.decided.enumeration}}
+{{^vendorExtensions.decided.enumeration}}
+{{#vendorExtensions.decided.union}}
+{{#vendorExtensions.decided.exclusive}}
 {{#isDeprecated}}
 /**
 {{#description}}
@@ -74,31 +74,34 @@ export type {{classname}} = (typeof {{classname}})[keyof typeof {{classname}}];
 {{/externalDocumentation}}
 {{/description}}
 {{/isDeprecated}}
-{{^wrapsOneOf}}
-export type {{classname}} = {{#oneOf}}{{{.}}}{{^-last}} | {{/-last}}{{/oneOf}};
+{{^vendorExtensions.decided.wrapper}}
+export type {{classname}} = {{#vendorExtensions.decided.variants}}{{{typeText}}}{{^-last}} | {{/-last}}{{/vendorExtensions.decided.variants}};
 /* The variants of this union, read by the serializer when another variant names this alias (a
  * recursive map value). A type alias has no class to decode into, so it carries no decoder. */
-export const {{classname}}Variants: readonly string[] = [{{#oneOf}}'{{{.}}}'{{^-last}}, {{/-last}}{{/oneOf}}];
-{{/wrapsOneOf}}
-{{#wrapsOneOf}}
+export const {{classname}}Variants: readonly string[] = [{{#vendorExtensions.decided.variants}}'{{{typeText}}}'{{^-last}}, {{/-last}}{{/vendorExtensions.decided.variants}}];
+{{#vendorExtensions.decidedVariantEnums}}
+{{>decided_enum}}
+{{/vendorExtensions.decidedVariantEnums}}
+{{/vendorExtensions.decided.wrapper}}
+{{#vendorExtensions.decided.wrapper}}
 export type {{classname}}Type = {{#vendorExtensions.decided.variants}}{{{typeText}}}{{^-last}} | {{/-last}}{{/vendorExtensions.decided.variants}};
 
 {{! A oneOf of models is a wrapper class, discriminated or not, so the serializer can decode into it with
     ObjectSerializer.deserialize. A bare type alias has no value to pass there (TS2693). }}
 export class {{classname}} {
   static readonly ONE_OF_SCHEMAS: string[] = [{{#vendorExtensions.decided.variants}}'{{{typeText}}}'{{^-last}}, {{/-last}}{{/vendorExtensions.decided.variants}}];
-{{#discriminator}}
-  static readonly DISCRIMINATOR_PROPERTY = '{{discriminator.propertyBaseName}}';
+{{#vendorExtensions.decided.discriminator}}
+  static readonly DISCRIMINATOR_PROPERTY = {{{vendorExtensions.decided.discriminatorLiteral}}};
 {{#vendorExtensions.discriminatorDefault}}
   /** The variant a missing or unlisted discriminator value decodes as (defaultMapping, D187). */
   static readonly DISCRIMINATOR_DEFAULT = '{{vendorExtensions.discriminatorDefault}}';
 {{/vendorExtensions.discriminatorDefault}}
   static readonly DISCRIMINATOR_MAPPING: Record<string, string> = {
-{{#mappedModels}}
-    '{{mappingName}}': '{{modelName}}'{{^-last}},{{/-last}}
-{{/mappedModels}}
+{{#vendorExtensions.decided.discriminatorMapping}}
+    {{{discriminatorLiteral}}}: '{{{typeText}}}'{{^-last}},{{/-last}}
+{{/vendorExtensions.decided.discriminatorMapping}}
   };
-{{/discriminator}}
+{{/vendorExtensions.decided.discriminator}}
 
   private actualInstance: {{classname}}Type;
 
@@ -179,13 +182,10 @@ export class {{classname}} {
     );
   }
 }
-{{/wrapsOneOf}}
+{{/vendorExtensions.decided.wrapper}}
 
-{{/-first}}
-{{/oneOf}}
-{{^oneOf}}
-{{#anyOf}}
-{{#-first}}
+{{/vendorExtensions.decided.exclusive}}
+{{^vendorExtensions.decided.exclusive}}
 {{#isDeprecated}}
 /**
 {{#description}}
@@ -221,7 +221,7 @@ export class {{classname}} {
 {{/externalDocumentation}}
 {{/description}}
 {{/isDeprecated}}
-export type {{classname}}Type = {{#anyOf}}{{{.}}}{{^-last}} | {{/-last}}{{/anyOf}};
+export type {{classname}}Type = {{#vendorExtensions.decided.variants}}{{{typeText}}}{{^-last}} | {{/-last}}{{/vendorExtensions.decided.variants}};
 
 /**
  * Non-discriminated `anyOf` composite. Unlike `oneOf`, an `anyOf` payload may
@@ -235,7 +235,7 @@ export type {{classname}}Type = {{#anyOf}}{{{.}}}{{^-last}} | {{/-last}}{{/anyOf
  * compatibility with callers that expect a single instance.
  */
 export class {{classname}} {
-  static readonly ANY_OF_SCHEMAS: string[] = [{{#composedSchemas.anyOf}}{{#vendorExtensions.isFreeFormVariant}}'unknown'{{/vendorExtensions.isFreeFormVariant}}{{^vendorExtensions.isFreeFormVariant}}'{{{dataType}}}'{{/vendorExtensions.isFreeFormVariant}}{{^-last}}, {{/-last}}{{/composedSchemas.anyOf}}];
+  static readonly ANY_OF_SCHEMAS: string[] = [{{#vendorExtensions.decided.variants}}'{{{typeText}}}'{{^-last}}, {{/-last}}{{/vendorExtensions.decided.variants}}];
 
   /**
    * Marks this wrapper as a lossless `anyOf` composite. The serializer checks
@@ -276,20 +276,20 @@ export class {{classname}} {
   getMatchedInstances(): {{classname}}Type[] {
     return this.matchedInstances;
   }
-{{#composedSchemas.anyOf}}
-{{#isModel}}
+{{#vendorExtensions.decided.variants}}
+{{#model}}
 
-  /** Whether one of the matched variants is a {@link {{{dataType}}}}. */
-  is{{vendorExtensions.variantName}}(): boolean {
-    return this.matchedInstances.some((instance) => instance instanceof {{{dataType}}});
+  /** Whether one of the matched variants is a {@link {{{typeText}}}}. */
+  is{{{name}}}(): boolean {
+    return this.matchedInstances.some((instance) => instance instanceof {{{typeText}}});
   }
 
-  /** The first matched {@link {{{dataType}}}}, or null when no matched variant is one. */
-  as{{vendorExtensions.variantName}}(): {{{dataType}}} | null {
-    return this.matchedInstances.find((instance): instance is {{{dataType}}} => instance instanceof {{{dataType}}}) ?? null;
+  /** The first matched {@link {{{typeText}}}}, or null when no matched variant is one. */
+  as{{{name}}}(): {{{typeText}}} | null {
+    return this.matchedInstances.find((instance): instance is {{{typeText}}} => instance instanceof {{{typeText}}}) ?? null;
   }
-{{/isModel}}
-{{/composedSchemas.anyOf}}
+{{/model}}
+{{/vendorExtensions.decided.variants}}
 
   /**
    * Value equality: two composites are equal when they retain equal variants
@@ -385,9 +385,9 @@ export class {{classname}} {
   }
 }
 
-{{/-first}}
-{{/anyOf}}
-{{^anyOf}}
+{{/vendorExtensions.decided.exclusive}}
+{{/vendorExtensions.decided.union}}
+{{^vendorExtensions.decided.union}}
 {{#vendorExtensions.isTuple}}
 {{#hasTemporalImport}}
 import { Temporal } from 'temporal-polyfill';
@@ -892,7 +892,7 @@ export class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
 {{/isMap}}
 {{/isDate}}
 {{/isDateTime}}
-  readonly {{name}}{{^vendorExtensions.decided.required}}?{{/vendorExtensions.decided.required}}{{#vendorExtensions.decided.required}}{{^defaultValue}}{{^vendorExtensions.siblingDefaultIsEnum}}!{{/vendorExtensions.siblingDefaultIsEnum}}{{/defaultValue}}{{/vendorExtensions.decided.required}}: {{{vendorExtensions.decided.typeText}}}{{#defaultValue}} = {{{.}}}{{/defaultValue}}{{^defaultValue}}{{#vendorExtensions.siblingDefaultIsEnum}} = {{{vendorExtensions.siblingDefaultEnumType}}}.{{{vendorExtensions.siblingDefaultEnumVar}}}{{/vendorExtensions.siblingDefaultIsEnum}}{{/defaultValue}};
+  readonly {{name}}{{^vendorExtensions.decided.required}}?{{/vendorExtensions.decided.required}}{{#vendorExtensions.decided.required}}{{^vendorExtensions.decided.hasDefault}}!{{/vendorExtensions.decided.hasDefault}}{{/vendorExtensions.decided.required}}: {{{vendorExtensions.decided.typeText}}}{{#vendorExtensions.decided.hasDefault}} = {{{vendorExtensions.decided.defaultText}}}{{/vendorExtensions.decided.hasDefault}};
 {{^-last}}
 {{/-last}}
 {{/vendorExtensions.x-skip-redeclare}}
@@ -1016,18 +1016,11 @@ export class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
     re-apply the default for an absent (undefined) field, leave an explicit
     null untouched. A present value is also untouched. }}
 {{#vars}}
-{{#defaultValue}}
+{{#vendorExtensions.decided.hasDefault}}
     if (this.{{name}} === undefined) {
-      this.{{name}} = {{{defaultValue}}};
+      this.{{name}} = {{{vendorExtensions.decided.defaultText}}};
     }
-{{/defaultValue}}
-{{^defaultValue}}
-{{#vendorExtensions.siblingDefaultIsEnum}}
-    if (this.{{name}} === undefined) {
-      this.{{name}} = {{{vendorExtensions.siblingDefaultEnumType}}}.{{{vendorExtensions.siblingDefaultEnumVar}}};
-    }
-{{/vendorExtensions.siblingDefaultIsEnum}}
-{{/defaultValue}}
+{{/vendorExtensions.decided.hasDefault}}
 {{/vars}}
 {{! A collection is copied on the way in, so the caller's array or map is never
     shared with the model, and the copy is frozen so the model's own collection
@@ -1731,8 +1724,7 @@ export class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
 {{/vars}}
 {{/hasEnums}}
 {{/vendorExtensions.isTuple}}
-{{/anyOf}}
-{{/oneOf}}
-{{/isEnum}}
+{{/vendorExtensions.decided.union}}
+{{/vendorExtensions.decided.enumeration}}
 {{/model}}
 {{/models}}

@@ -22,7 +22,7 @@ export type SlotChoice2Type = SlotChoice | object;
  * compatibility with callers that expect a single instance.
  */
 export class SlotChoice2 {
-  static readonly ANY_OF_SCHEMAS: string[] = ["SlotChoice", "unknown"];
+  static readonly ANY_OF_SCHEMAS: string[] = ["SlotChoice", "object"];
 
   /**
    * Marks this wrapper as a lossless `anyOf` composite. The serializer checks

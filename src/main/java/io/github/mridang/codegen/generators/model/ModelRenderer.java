@@ -6,8 +6,10 @@ import io.github.mridang.codegen.generators.model.ModelDescriptor.IfIndirect;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.regex.Matcher;
@@ -27,16 +29,18 @@ public final class ModelRenderer {
 
     private final ModelDecisions decisions;
     private final ModelDescriptor descriptor;
+    private final Map<ModelId, Model> models;
 
-    private ModelRenderer(ModelDecisions decisions, ModelDescriptor descriptor) {
+    private ModelRenderer(ModelDecisions decisions, ModelDescriptor descriptor, Map<ModelId, Model> models) {
         this.decisions = decisions;
         this.descriptor = descriptor;
+        this.models = models;
     }
 
     /** Renders every model of {@code graph}, in canonical id order. */
     public static Map<ModelId, DecidedModel> render(ModelGraph graph, ModelDecisions decisions,
             ModelDescriptor descriptor) {
-        ModelRenderer r = new ModelRenderer(decisions, descriptor);
+        ModelRenderer r = new ModelRenderer(decisions, descriptor, graph.models());
         Map<ModelId, DecidedModel> out = new LinkedHashMap<>();
         for (Map.Entry<ModelId, Model> e : graph.models().entrySet()) {
             out.put(e.getKey(), r.model(e.getKey(), e.getValue()));
@@ -53,6 +57,8 @@ public final class ModelRenderer {
         String discriminator = null;
         String additional = null;
         String defaultText = null;
+        boolean exclusive = true;
+        boolean wrapper = false;
         DecidedModel.Kind kind;
         String form;
         if (m instanceof ObjectModel) {
@@ -88,19 +94,50 @@ public final class ModelRenderer {
             kind = DecidedModel.Kind.UNION;
             form = descriptor.unionForm().name();
             discriminator = u.discriminator();
+            exclusive = u.exclusive();
+            wrapper = isWrapper(u, new HashSet<>());
             for (int i = 0; i < u.variants().size(); i++) {
                 Model.Variant v = u.variants().get(i);
                 String type = boxedText(typeText(v.type()), decisions.boxedVariant(id, i), id + " variant " + i);
                 printed.add(type);
                 variants.add(new DecidedModel.Variant(decisions.variantName(id, i), v.wireName(),
-                        v.discriminatorValue(), type));
+                        v.discriminatorValue(), type, isClassBacked(v.type()),
+                        v.discriminatorValue() == null ? null : descriptor.stringLiteral(v.discriminatorValue())));
             }
         }
         String fileName = decisions.fileName(id);
         String rawType = m instanceof EnumModel ? rawTypeText(((EnumModel) m).rawKind()) : null;
         return new DecidedModel(id, kind, decisions.typeName(id), fileName, path(fileName), form,
                 m.doc(), parent, discriminator, additional, defaultText, decisions.equatable(id),
-                decisions.hashable(id), imports(printed), fields, members, variants, rawType);
+                decisions.hashable(id), imports(printed), fields, members, variants, rawType, exclusive, wrapper,
+                discriminator == null ? null : descriptor.stringLiteral(discriminator));
+    }
+
+    /** Whether a type is a reference to a class a value can be tested against: an object or a wrapper union. */
+    private boolean isClassBacked(TypeNode t) {
+        return isClassBacked(t, new HashSet<>());
+    }
+
+    private boolean isClassBacked(TypeNode t, Set<ModelId> visiting) {
+        if (!(t instanceof TypeNode.Ref)) {
+            return false;
+        }
+        Model target = models.get(((TypeNode.Ref) t).target());
+        return target instanceof ObjectModel
+                || (target instanceof UnionModel && isWrapper((UnionModel) target, visiting));
+    }
+
+    /** Whether a union is written as a wrapper class: it has a discriminator, or every variant is class-backed. */
+    private boolean isWrapper(UnionModel u, Set<ModelId> visiting) {
+        if (!descriptor.wrapsUnionOfModels() || !visiting.add(u.id())) {
+            return false;
+        }
+        boolean all = !u.variants().isEmpty();
+        for (Model.Variant v : u.variants()) {
+            all &= isClassBacked(v.type(), visiting);
+        }
+        visiting.remove(u.id());
+        return u.discriminator() != null || all;
     }
 
     /** The descriptor's enum raw type text for a raw kind: its own, otherwise the scalar's. */
@@ -130,15 +167,145 @@ public final class ModelRenderer {
         printed.add(type);
         String def = null;
         if (f.defaultValue() != null) {
-            Literal typed = typedLiteral(f.type(), f.defaultValue());
-            def = literal(typed);
-            printed.add(literalPattern(typed.kind()));
+            def = defaultText(f.type(), f.defaultValue(), printed);
         }
         FieldCell cell = descriptor.fieldCell(f.presence());
         String name = decisions.fieldName(owner, index);
         return new DecidedModel.Field(name, f.wireName(), type, fieldValueType(owner, index, f),
                 cell.marker(), def, decisions.boxed(owner, index), f.readOnly(), f.writeOnly(), f.doc(),
                 equality(name, f), annotationLines(f.type()), f.presence(), inlineEnumOf(f.type()));
+    }
+
+    /**
+     * The printed default of a field of {@code type}: a scalar, an enum member, a container or the
+     * null; null when the descriptor has no form to print it in.
+     */
+    @Nullable
+    private String defaultText(TypeNode type, Literal lit, Set<String> printed) {
+        switch (lit.kind()) {
+            case NULL:
+                return descriptor.defaultForm(ModelDescriptor.DefaultForm.NULL);
+            case LIST:
+            case SET: {
+                TypeNode item = type instanceof TypeNode.ListOf ? ((TypeNode.ListOf) type).item() : type;
+                List<String> parts = new ArrayList<>();
+                for (Literal element : lit.items()) {
+                    String part = defaultText(item, element, printed);
+                    if (part == null) {
+                        return null;
+                    }
+                    parts.add(part);
+                }
+                boolean set = lit.kind() == Literal.Kind.SET;
+                String empty = set ? descriptor.defaultForm(ModelDescriptor.DefaultForm.EMPTY_SET) : null;
+                if (parts.isEmpty() && empty != null) {
+                    return empty;
+                }
+                String form = descriptor.defaultForm(
+                        set ? ModelDescriptor.DefaultForm.SET : ModelDescriptor.DefaultForm.LIST);
+                return form == null ? null : ModelDescriptor.fill(form, String.join(", ", parts));
+            }
+            case MAP: {
+                TypeNode value = type instanceof TypeNode.MapOf ? ((TypeNode.MapOf) type).value() : type;
+                String empty = descriptor.defaultForm(ModelDescriptor.DefaultForm.EMPTY_MAP);
+                if (lit.entries().isEmpty() && empty != null) {
+                    return empty;
+                }
+                String entryForm = descriptor.defaultForm(ModelDescriptor.DefaultForm.MAP_ENTRY);
+                String mapForm = descriptor.defaultForm(ModelDescriptor.DefaultForm.MAP);
+                if (entryForm == null || mapForm == null) {
+                    return null;
+                }
+                List<String> parts = new ArrayList<>();
+                for (Map.Entry<String, Literal> entry : lit.entries().entrySet()) {
+                    String part = defaultText(value, entry.getValue(), printed);
+                    if (part == null) {
+                        return null;
+                    }
+                    parts.add(ModelDescriptor.fill(entryForm, descriptor.stringLiteral(entry.getKey()), part));
+                }
+                return ModelDescriptor.fill(mapForm, String.join(", ", parts));
+            }
+            case UNION: {
+                Model target = type instanceof TypeNode.Ref ? models.get(((TypeNode.Ref) type).target()) : null;
+                String form = descriptor.defaultForm(ModelDescriptor.DefaultForm.UNION);
+                if (!(target instanceof UnionModel) || form == null) {
+                    return null;
+                }
+                int branch = Integer.parseInt(lit.value());
+                TypeNode branchType = ((UnionModel) target).variants().get(branch).type();
+                String branchText = typeText(branchType);
+                if (!descriptor.unionDefaultScalars().isEmpty()
+                        && descriptor.unionDefaultScalars().stream()
+                                .noneMatch(kind -> descriptor.scalarText(kind).equals(branchText))) {
+                    return null;
+                }
+                String inner = defaultText(branchType, lit.items().get(0), printed);
+                return inner == null ? null
+                        : ModelDescriptor.fill(form, decisions.typeName(target.id()), inner, branchText);
+            }
+            case MODEL: {
+                Model target = type instanceof TypeNode.Ref ? models.get(((TypeNode.Ref) type).target()) : null;
+                String form = descriptor.defaultForm(ModelDescriptor.DefaultForm.MODEL);
+                String empty = descriptor.defaultForm(ModelDescriptor.DefaultForm.MODEL_EMPTY);
+                String fieldForm = descriptor.defaultForm(ModelDescriptor.DefaultForm.MODEL_FIELD);
+                if (!(target instanceof ObjectModel) || form == null || fieldForm == null) {
+                    return null;
+                }
+                String typeName = decisions.typeName(target.id());
+                if (lit.entries().isEmpty()) {
+                    return empty == null ? null : ModelDescriptor.fill(empty, typeName);
+                }
+                List<String> parts = new ArrayList<>();
+                List<Model.Field> fields = ((ObjectModel) target).fields();
+                for (Map.Entry<String, Literal> entry : lit.entries().entrySet()) {
+                    for (int i = 0; i < fields.size(); i++) {
+                        if (fields.get(i).wireName().equals(entry.getKey())) {
+                            String part = defaultText(fields.get(i).type(), entry.getValue(), printed);
+                            if (part == null) {
+                                return null;
+                            }
+                            parts.add(ModelDescriptor.fill(fieldForm, decisions.fieldName(target.id(), i), part));
+                        }
+                    }
+                }
+                return ModelDescriptor.fill(form, typeName, String.join(", ", parts));
+            }
+            default:
+                break;
+        }
+        Literal typed = typedLiteral(type, lit);
+        String member = enumMemberDefault(type, typed);
+        if (member != null) {
+            return member;
+        }
+        printed.add(literalPattern(typed.kind()));
+        return literal(typed);
+    }
+
+    /**
+     * The default of a field whose type is an enum: the member that carries the default's wire value,
+     * spelled in the descriptor's enum member form, or null when the type is no enum, the descriptor
+     * has no such form, or no member carries the value.
+     */
+    @Nullable
+    private String enumMemberDefault(TypeNode type, Literal lit) {
+        String pattern = descriptor.defaultForm(ModelDescriptor.DefaultForm.ENUM_MEMBER);
+        if (pattern == null || !(type instanceof TypeNode.Ref)) {
+            return null;
+        }
+        ModelId target = ((TypeNode.Ref) type).target();
+        Model model = models.get(target);
+        if (!(model instanceof EnumModel)) {
+            return null;
+        }
+        List<Model.Member> members = ((EnumModel) model).members();
+        for (int i = 0; i < members.size(); i++) {
+            if (members.get(i).wireValue().equals(lit.value())) {
+                return ModelDescriptor.fill(pattern, decisions.typeName(target), decisions.memberName(target, i));
+            }
+        }
+        return null;
     }
 
     /** The inline enum (an id with a {@code #}) a type is or holds, or null. */
@@ -385,6 +552,16 @@ public final class ModelRenderer {
      * differently ({@code 1.5f}) takes the {@code FLOAT32} kind.
      */
     private Literal typedLiteral(TypeNode type, Literal lit) {
+        if (lit.kind() == Literal.Kind.STRING && type instanceof TypeNode.Scalar
+                && ((TypeNode.Scalar) type).kind() == TypeNode.ScalarKind.DATE_TIME
+                && descriptor.literal(Literal.Kind.DATE_TIME) != null) {
+            return Literal.of(Literal.Kind.DATE_TIME, lit.value());
+        }
+        if (lit.kind() == Literal.Kind.INT64 && type instanceof TypeNode.Scalar
+                && ((TypeNode.Scalar) type).origin() == TypeNode.Origin.UNFORMATTED_INTEGER
+                && descriptor.unformattedInteger() != null && descriptor.literal(Literal.Kind.INT32) != null) {
+            return Literal.of(Literal.Kind.INT32, lit.value());
+        }
         if (lit.kind() == Literal.Kind.FLOAT64 && type instanceof TypeNode.Scalar
                 && ((TypeNode.Scalar) type).kind() == TypeNode.ScalarKind.FLOAT32
                 && descriptor.literal(Literal.Kind.FLOAT32) != null) {
