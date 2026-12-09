@@ -784,11 +784,13 @@ class BetterJavaCodegenTest {
   @DisplayName("each resolved enum kind maps to this language's raw type and literal")
   void enumKindsMapToRawTypesAndLiterals() {
     final BetterJavaCodegen codegen = new BetterJavaCodegen();
-    assertEquals("int", codegen.enumRawType(EnumValueKind.INTEGER, false));
-    assertEquals("long", codegen.enumRawType(EnumValueKind.INTEGER, true));
-    assertEquals("double", codegen.enumRawType(EnumValueKind.NUMBER, false));
-    assertEquals("boolean", codegen.enumRawType(EnumValueKind.BOOLEAN, false));
-    assertEquals("String", codegen.enumRawType(EnumValueKind.STRING, false));
+    final io.github.mridang.codegen.generators.model.ModelDescriptor d = codegen.modelDescriptor();
+    assertEquals("int", d.enumRawType(io.github.mridang.codegen.generators.model.Literal.Kind.INT32));
+    assertEquals("long", d.enumRawType(io.github.mridang.codegen.generators.model.Literal.Kind.INT64));
+    assertEquals("double", d.enumRawType(io.github.mridang.codegen.generators.model.Literal.Kind.FLOAT64));
+    assertEquals("boolean", d.enumRawType(io.github.mridang.codegen.generators.model.Literal.Kind.BOOL));
+    assertEquals("String", d.enumRawType(io.github.mridang.codegen.generators.model.Literal.Kind.STRING));
+    assertEquals("5L", codegen.formatEnumLiteral(EnumValueKind.INTEGER, "5", true));
     assertEquals("-1", codegen.formatEnumLiteral(EnumValueKind.INTEGER, "-1", false));
     assertEquals("1.0", codegen.formatEnumLiteral(EnumValueKind.NUMBER, "1", false));
     assertEquals("true", codegen.formatEnumLiteral(EnumValueKind.BOOLEAN, "true", false));

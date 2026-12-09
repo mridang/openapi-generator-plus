@@ -6,6 +6,8 @@ import io.github.mridang.codegen.generators.model.Literal;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.Container;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.DefaultForm;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.StringEscape;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.ImportRole;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.EnumForm;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.Equality;
@@ -106,8 +108,36 @@ public final class JavaModelDescriptor {
                 .literal(Literal.Kind.BOOL, "{0}")
                 .literal(Literal.Kind.INT32, "{0}")
                 .literal(Literal.Kind.INT64, "{0}L")
+                .literal(Literal.Kind.FLOAT32, "{0}F")
+                // The D suffix makes an integral default such as 2 a double literal (a bare int does
+                // not box to Double).
                 .literal(Literal.Kind.FLOAT64, "{0}D")
+                // BigDecimal has no numeric literal; the string constructor keeps the exact value.
                 .literal(Literal.Kind.DECIMAL, "new java.math.BigDecimal(\"{0}\")")
+                .stringEscape(StringEscape.CONTROL_CHARACTERS)
+                // A JSON null default is kept: Jackson overwrites the initializer only when the key
+                // is present, so an explicit null and an absent key stay apart.
+                .defaultForm(DefaultForm.NULL, "null")
+                .defaultForm(DefaultForm.ENUM_MEMBER, "{0}.{1}")
+                .defaultForm(DefaultForm.DATE, "java.time.LocalDate.parse(\"{0}\")")
+                .defaultForm(DefaultForm.DATE_TIME, "java.time.OffsetDateTime.parse(\"{0}\")")
+                .defaultForm(DefaultForm.EMPTY_CONTAINER, "new {0}<>()")
+                .defaultForm(DefaultForm.LIST, "new java.util.ArrayList<>(java.util.List.of({0}))")
+                .defaultForm(DefaultForm.SET, "new java.util.LinkedHashSet<>(java.util.List.of({0}))")
+                .defaultForm(DefaultForm.MAP, "new java.util.HashMap<>(java.util.Map.ofEntries({0}))")
+                .defaultForm(DefaultForm.MAP_ENTRY, "java.util.Map.entry({0}, {1})")
+                // A model default is built with its builder, one setter per property the default sets.
+                .defaultForm(DefaultForm.MODEL, "{0}.builder(){1}.build()")
+                .defaultForm(DefaultForm.MODEL_FIELD, ".{0}({1})")
+                .defaultSeparator(", ")
+                .enumRawType(Literal.Kind.STRING, "String")
+                .enumRawType(Literal.Kind.INT32, "int")
+                .enumRawType(Literal.Kind.INT64, "long")
+                .enumRawType(Literal.Kind.FLOAT64, "double")
+                .enumRawType(Literal.Kind.BOOL, "boolean")
+                .inlineEnumDefaults(true)
+                // StatusEnum.PLACED is the Java form of an enum default.
+                .enumDefaultIsMember(true)
                 .layout("src/main/java/{package}", "{Name}.java")
                 .importFor("List", "java.util.List")
                 .importFor("Set", "java.util.Set")

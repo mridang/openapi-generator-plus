@@ -72,6 +72,40 @@ public final class ModelDescriptor {
         DISCRIMINATED_MODEL
     }
 
+    /**
+     * The forms a default value is written in, beyond a scalar literal. Each is a pattern:
+     * {@code ENUM_MEMBER} takes the enum type as {@code {0}} and the member as {@code {1}};
+     * {@code DATE} and {@code DATE_TIME} take the ISO text; {@code EMPTY_CONTAINER} takes the
+     * container's instantiation class; {@code LIST}, {@code SET} and {@code MAP} take the joined
+     * elements or entries; {@code MAP_ENTRY} takes a key and a value; {@code MODEL} takes the model
+     * type and the joined {@code MODEL_FIELD}s, each of which takes a field name and its value;
+     * {@code NULL} is the null literal.
+     */
+    public enum DefaultForm {
+        NULL,
+        ENUM_MEMBER,
+        DATE,
+        DATE_TIME,
+        EMPTY_CONTAINER,
+        LIST,
+        SET,
+        MAP,
+        MAP_ENTRY,
+        MODEL,
+        MODEL_FIELD
+    }
+
+    /** How a string literal escapes its text. */
+    public enum StringEscape {
+        /** A backslash and the double quote only. */
+        QUOTE_AND_BACKSLASH,
+        /**
+         * A backslash and the double quote, newline, carriage return and tab as their two-character
+         * escapes, and every other control character as a four-digit unicode escape.
+         */
+        CONTROL_CHARACTERS
+    }
+
     /** How an identifier written only in capitals, digits and underscores is cased. */
     public enum UppercaseNames {
         /** The casing of the kind applies to every name. */
@@ -186,6 +220,12 @@ public final class ModelDescriptor {
     private final Set<String> primitives;
     private final Map<ImportRole, List<String>> roleImports;
     private final boolean referencesNameTheModel;
+    private final Map<DefaultForm, String> defaultForms;
+    private final String defaultSeparator;
+    private final StringEscape stringEscape;
+    private final Map<Literal.Kind, String> enumRawTypes;
+    private final boolean inlineEnumDefaults;
+    private final boolean enumDefaultIsMember;
     private final Equality equality;
     private final Hashing hashing;
     private final ObjectForm objectForm;
@@ -220,6 +260,12 @@ public final class ModelDescriptor {
         this.primitives = Collections.unmodifiableSet(new HashSet<>(b.primitives));
         this.roleImports = Collections.unmodifiableMap(new EnumMap<>(b.roleImports));
         this.referencesNameTheModel = b.referencesNameTheModel;
+        this.defaultForms = Collections.unmodifiableMap(new EnumMap<>(b.defaultForms));
+        this.defaultSeparator = b.defaultSeparator;
+        this.stringEscape = b.stringEscape;
+        this.enumRawTypes = Collections.unmodifiableMap(new EnumMap<>(b.enumRawTypes));
+        this.inlineEnumDefaults = b.inlineEnumDefaults;
+        this.enumDefaultIsMember = b.enumDefaultIsMember;
         this.equality = b.equality;
         this.hashing = b.hashing;
         this.objectForm = b.objectForm;
@@ -368,6 +414,64 @@ public final class ModelDescriptor {
         return referencesNameTheModel;
     }
 
+    /** The pattern of a default form, or null when the language writes no such default. */
+    @Nullable
+    public String defaultForm(DefaultForm form) {
+        return defaultForms.get(form);
+    }
+
+    /** The text between the elements of a list, set or map default. */
+    public String defaultSeparator() {
+        return defaultSeparator;
+    }
+
+    public StringEscape stringEscape() {
+        return stringEscape;
+    }
+
+    /** The raw type of an enum whose members are of {@code kind}, or null when none is declared. */
+    @Nullable
+    public String enumRawType(Literal.Kind kind) {
+        return enumRawTypes.get(kind);
+    }
+
+    /** True when an element default of an array of an inline enum names the enum member (D225). */
+    public boolean inlineEnumDefaults() {
+        return inlineEnumDefaults;
+    }
+
+    /**
+     * True when an enum property's default stays the reference to its member
+     * ({@code StatusEnum.PLACED}); false when it is written as the member's wire value.
+     */
+    public boolean enumDefaultIsMember() {
+        return enumDefaultIsMember;
+    }
+
+    /** Escapes a string for a double-quoted literal by the descriptor's rule. */
+    public String escapeString(String text) {
+        StringBuilder out = new StringBuilder(text.length());
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (c == '\\') {
+                out.append("\\\\");
+            } else if (c == '"') {
+                out.append("\\\"");
+            } else if (stringEscape == StringEscape.CONTROL_CHARACTERS && c == '\n') {
+                out.append("\\n");
+            } else if (stringEscape == StringEscape.CONTROL_CHARACTERS && c == '\r') {
+                out.append("\\r");
+            } else if (stringEscape == StringEscape.CONTROL_CHARACTERS && c == '\t') {
+                out.append("\\t");
+            } else if (stringEscape == StringEscape.CONTROL_CHARACTERS && (c < 0x20 || c == 0x7F)) {
+                out.append(String.format(java.util.Locale.ROOT, "\\u%04X", (int) c));
+            } else {
+                out.append(c);
+            }
+        }
+        return out.toString();
+    }
+
     public Equality equality() {
         return equality;
     }
@@ -424,6 +528,12 @@ public final class ModelDescriptor {
         private final Set<String> primitives = new HashSet<>();
         private final Map<ImportRole, List<String>> roleImports = new EnumMap<>(ImportRole.class);
         private boolean referencesNameTheModel;
+        private final Map<DefaultForm, String> defaultForms = new EnumMap<>(DefaultForm.class);
+        private String defaultSeparator = ", ";
+        private StringEscape stringEscape = StringEscape.QUOTE_AND_BACKSLASH;
+        private final Map<Literal.Kind, String> enumRawTypes = new EnumMap<>(Literal.Kind.class);
+        private boolean inlineEnumDefaults;
+        private boolean enumDefaultIsMember;
         private Equality equality = Equality.NONE;
         private Hashing hashing = Hashing.NONE;
         private ObjectForm objectForm = ObjectForm.CLASS;
@@ -542,6 +652,36 @@ public final class ModelDescriptor {
 
         public Builder imports(ImportRole role, List<String> names) {
             roleImports.put(role, Collections.unmodifiableList(new java.util.ArrayList<>(names)));
+            return this;
+        }
+
+        public Builder defaultForm(DefaultForm form, String pattern) {
+            defaultForms.put(form, pattern);
+            return this;
+        }
+
+        public Builder defaultSeparator(String separator) {
+            this.defaultSeparator = separator;
+            return this;
+        }
+
+        public Builder stringEscape(StringEscape escape) {
+            this.stringEscape = escape;
+            return this;
+        }
+
+        public Builder enumRawType(Literal.Kind kind, String text) {
+            enumRawTypes.put(kind, text);
+            return this;
+        }
+
+        public Builder inlineEnumDefaults(boolean value) {
+            this.inlineEnumDefaults = value;
+            return this;
+        }
+
+        public Builder enumDefaultIsMember(boolean value) {
+            this.enumDefaultIsMember = value;
             return this;
         }
 

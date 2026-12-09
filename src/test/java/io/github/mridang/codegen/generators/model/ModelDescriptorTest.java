@@ -122,4 +122,30 @@ class ModelDescriptorTest {
     void primitivesAreDeclaredData() {
         assertEquals(Set.of("int"), javaBuilder().primitives(Set.of("int")).build().primitives());
     }
+
+    @Test
+    void theDefaultStringEscapeTouchesOnlyTheQuoteAndTheBackslash() {
+        assertEquals("a\\\\b\\\"c\nd", java().escapeString("a\\b\"c\nd"));
+    }
+
+    @Test
+    void theControlCharacterEscapeWritesNewlinesAndControlsAsEscapes() {
+        ModelDescriptor d = javaBuilder().stringEscape(ModelDescriptor.StringEscape.CONTROL_CHARACTERS).build();
+        assertEquals("a\\nb\\tc\\u0001", d.escapeString("a\nb\tc\u0001"));
+    }
+
+    @Test
+    void anUndeclaredDefaultFormIsAbsent() {
+        org.junit.jupiter.api.Assertions.assertNull(java().defaultForm(ModelDescriptor.DefaultForm.MODEL));
+    }
+
+    @Test
+    void enumRawTypesAndDefaultFlagsAreDeclaredData() {
+        ModelDescriptor d = javaBuilder().enumRawType(Literal.Kind.INT64, "long").inlineEnumDefaults(true)
+                .enumDefaultIsMember(true).build();
+        assertEquals("long", d.enumRawType(Literal.Kind.INT64));
+        assertTrue(d.inlineEnumDefaults());
+        assertTrue(d.enumDefaultIsMember());
+        org.junit.jupiter.api.Assertions.assertFalse(java().enumDefaultIsMember());
+    }
 }

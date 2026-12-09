@@ -109,4 +109,37 @@ class JavaModelDescriptorTest {
     void aReferenceNamesTheModel() {
         assertTrue(JAVA.referencesNameTheModel());
     }
+
+    @Test
+    void aModelDefaultIsBuiltWithItsBuilder() {
+        assertEquals("{0}.builder(){1}.build()", JAVA.defaultForm(ModelDescriptor.DefaultForm.MODEL));
+        assertEquals(".{0}({1})", JAVA.defaultForm(ModelDescriptor.DefaultForm.MODEL_FIELD));
+    }
+
+    @Test
+    void containerDefaultsAreTheJavaUtilFactories() {
+        assertEquals("new java.util.ArrayList<>(java.util.List.of({0}))",
+                JAVA.defaultForm(ModelDescriptor.DefaultForm.LIST));
+        assertEquals("new java.util.HashMap<>(java.util.Map.ofEntries({0}))",
+                JAVA.defaultForm(ModelDescriptor.DefaultForm.MAP));
+        assertEquals("java.util.Map.entry({0}, {1})", JAVA.defaultForm(ModelDescriptor.DefaultForm.MAP_ENTRY));
+    }
+
+    @Test
+    void numericLiteralsCarryTheirJavaSuffix() {
+        assertEquals("{0}L", JAVA.literal(io.github.mridang.codegen.generators.model.Literal.Kind.INT64));
+        assertEquals("{0}F", JAVA.literal(io.github.mridang.codegen.generators.model.Literal.Kind.FLOAT32));
+        assertEquals("{0}D", JAVA.literal(io.github.mridang.codegen.generators.model.Literal.Kind.FLOAT64));
+    }
+
+    @Test
+    void aStringDefaultEscapesControlCharacters() {
+        assertEquals("tab\\there", JAVA.escapeString("tab\there"));
+    }
+
+    @Test
+    void anEnumDefaultStaysTheMemberReference() {
+        assertTrue(JAVA.enumDefaultIsMember());
+        assertTrue(JAVA.inlineEnumDefaults());
+    }
 }

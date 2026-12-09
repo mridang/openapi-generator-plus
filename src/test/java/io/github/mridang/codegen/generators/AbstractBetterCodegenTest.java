@@ -4243,4 +4243,70 @@ class AbstractBetterCodegenTest {
             ((io.swagger.v3.oas.models.media.Schema<?>) schemas.get("Colours")
                 .getAdditionalProperties()).get$ref());
     }
+
+    @Test
+    void aDescriptorLanguageTakesItsCasingFromTheDescriptor() {
+        BetterJavaCodegen codegen = new BetterJavaCodegen();
+        assertEquals(NamingConvention.CAMEL_CASE, codegen.getVarCasing());
+        assertEquals(NamingConvention.UPPER_SNAKE_CASE, codegen.getEnumCasing());
+    }
+
+    @Test
+    void aDescriptorLanguageTakesItsEnumRawTypesFromTheDescriptor() {
+        BetterJavaCodegen codegen = new BetterJavaCodegen();
+        assertEquals("int", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.INTEGER, false));
+        assertEquals("long", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.INTEGER, true));
+        assertEquals("double", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.NUMBER, false));
+        assertEquals("boolean", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.BOOLEAN, false));
+        assertEquals("String", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.STRING, false));
+    }
+
+    @Test
+    void aDescriptorLanguageTakesItsNumericTypesFromItsScalars() {
+        assertEquals(Set.of("Short", "Integer", "Long", "Float", "Double", "BigDecimal"),
+                new BetterJavaCodegen().getNumericDataTypes());
+    }
+
+    @Test
+    void aDescriptorLanguageEscapesByTheDescriptorRule() {
+        assertEquals("defaultValue", new BetterJavaCodegen().escapeReservedWord("default"));
+    }
+
+    @Test
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    void aDescriptorLanguageWritesScalarDefaultsThroughItsLiteralPatterns() {
+        BetterJavaCodegen codegen = new BetterJavaCodegen();
+        assertEquals("\"a\\nb\"", codegen.toDefaultValue(new io.swagger.v3.oas.models.media.StringSchema()._default("a\nb")));
+        assertEquals("5L", codegen.toDefaultValue(new io.swagger.v3.oas.models.media.IntegerSchema().format("int64")._default(5)));
+        assertEquals("5", codegen.toDefaultValue(new io.swagger.v3.oas.models.media.IntegerSchema().format("int32")._default(5)));
+        assertEquals("1.5F", codegen.toDefaultValue(new io.swagger.v3.oas.models.media.NumberSchema().format("float")._default(new BigDecimal("1.5"))));
+        assertEquals("2D", codegen.toDefaultValue(new io.swagger.v3.oas.models.media.NumberSchema().format("double")._default(new BigDecimal("2"))));
+        assertEquals("new java.math.BigDecimal(\"12.5\")",
+                codegen.toDefaultValue(new io.swagger.v3.oas.models.media.NumberSchema()._default(new BigDecimal("12.5"))));
+        assertEquals("true", codegen.toDefaultValue(new io.swagger.v3.oas.models.media.BooleanSchema()._default(true)));
+    }
+
+    @Test
+    @SuppressWarnings("rawtypes")
+    void aDescriptorLanguageWritesAnEmptyContainerOfItsInstantiationClass() {
+        BetterJavaCodegen codegen = new BetterJavaCodegen();
+        io.swagger.v3.oas.models.media.ArraySchema list = new io.swagger.v3.oas.models.media.ArraySchema();
+        list.setItems(new io.swagger.v3.oas.models.media.StringSchema());
+        assertEquals("new ArrayList<>()", codegen.toDefaultValue(list));
+        io.swagger.v3.oas.models.media.ArraySchema set = new io.swagger.v3.oas.models.media.ArraySchema();
+        set.setItems(new io.swagger.v3.oas.models.media.StringSchema());
+        set.setUniqueItems(true);
+        assertEquals("new LinkedHashSet<>()", codegen.toDefaultValue(set));
+        io.swagger.v3.oas.models.media.MapSchema map = new io.swagger.v3.oas.models.media.MapSchema();
+        map.setAdditionalProperties(new io.swagger.v3.oas.models.media.StringSchema());
+        assertEquals("new HashMap<>()", codegen.toDefaultValue(map));
+    }
+
+    @Test
+    void aDescriptorLanguageWritesDateDefaultsInItsForms() {
+        BetterJavaCodegen codegen = new BetterJavaCodegen();
+        assertEquals("java.time.LocalDate.parse(\"2024-01-02\")",
+                codegen.formatDateDefault(java.time.LocalDate.parse("2024-01-02")));
+        assertEquals("Status.ACTIVE", codegen.formatEnumDefault("Status", "ACTIVE"));
+    }
 }
