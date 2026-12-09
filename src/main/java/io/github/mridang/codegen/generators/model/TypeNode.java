@@ -27,10 +27,14 @@ public abstract class TypeNode {
         NULL
     }
 
-    /** Where a scalar came from: a declared type, or an integer the normalizer widened (#270). */
+    /**
+     * Where a scalar came from: a declared type, an integer the normalizer widened (#270), or a
+     * number declared with no format, which a language may spell apart from a declared double.
+     */
     public enum Origin {
         DECLARED,
-        UNFORMATTED_INTEGER
+        UNFORMATTED_INTEGER,
+        UNFORMATTED_NUMBER
     }
 
     /** How a scalar appears on the wire. */
@@ -55,6 +59,10 @@ public abstract class TypeNode {
             if (origin == Origin.UNFORMATTED_INTEGER && kind != ScalarKind.INT64) {
                 throw new IllegalArgumentException(
                         "an unformatted integer is only an INT64 scalar, not " + kind);
+            }
+            if (origin == Origin.UNFORMATTED_NUMBER && kind != ScalarKind.FLOAT64) {
+                throw new IllegalArgumentException(
+                        "an unformatted number is only a FLOAT64 scalar, not " + kind);
             }
         }
 

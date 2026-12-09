@@ -1,6 +1,8 @@
 package io.github.mridang.codegen.generators.ruby;
 
 import io.github.mridang.codegen.generators.AbstractBetterCodegen.EnumValueKind;
+import io.github.mridang.codegen.generators.model.ModelDescriptor;
+import io.github.mridang.codegen.generators.model.TypeNode.ScalarKind;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -657,11 +659,12 @@ class BetterRubyCodegenTest {
   @DisplayName("each resolved enum kind maps to this language's raw type and literal")
   void enumKindsMapToRawTypesAndLiterals() {
     final BetterRubyCodegen codegen = new BetterRubyCodegen();
-    assertEquals("Integer", codegen.enumRawType(EnumValueKind.INTEGER, false));
-    assertEquals("Integer", codegen.enumRawType(EnumValueKind.INTEGER, true));
-    assertEquals("Float", codegen.enumRawType(EnumValueKind.NUMBER, false));
-    assertEquals("bool", codegen.enumRawType(EnumValueKind.BOOLEAN, false));
-    assertEquals("String", codegen.enumRawType(EnumValueKind.STRING, false));
+    final ModelDescriptor ruby = RubyModelDescriptor.DESCRIPTOR;
+    assertEquals("Integer", ruby.enumRawText(ScalarKind.INT32));
+    assertEquals("Integer", ruby.enumRawText(ScalarKind.INT64));
+    assertEquals("Float", ruby.enumRawText(ScalarKind.FLOAT64));
+    assertEquals("bool", ruby.enumRawText(ScalarKind.BOOL));
+    assertEquals("String", ruby.enumRawText(ScalarKind.STRING));
     assertEquals("-1", codegen.formatEnumLiteral(EnumValueKind.INTEGER, "-1", false));
     assertEquals("1.0", codegen.formatEnumLiteral(EnumValueKind.NUMBER, "1", false));
     assertEquals("true", codegen.formatEnumLiteral(EnumValueKind.BOOLEAN, "true", false));

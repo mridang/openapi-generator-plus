@@ -4,12 +4,14 @@ import static io.github.mridang.codegen.generators.helpers.ModelFixtures.array;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.enumOf;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.map;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.object;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.primitive;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.ref;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.string;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.AllCapsRule;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
 import io.github.mridang.codegen.generators.model.ModelId;
 import io.github.mridang.codegen.generators.model.NamePipeline;
@@ -111,5 +113,37 @@ class RubyModelDescriptorTest {
                 "labels: Hash<String, String>"), fields);
         assertEquals("Pet", pet.typeName());
         assertEquals("pet", pet.fileName());
+    }
+
+    @Test
+    void aNumberWithoutFormatIsABigDecimalAndADoubleIsAFloat() {
+        Map<String, Schema<?>> props = new LinkedHashMap<>();
+        props.put("price", primitive("number", null));
+        props.put("ratio", primitive("number", "double"));
+        props.put("tags", uniqueArray(string(null)));
+        Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Pet", object(props));
+
+        DecidedModel pet = SharedModelGenerator.generate(components, RUBY).models().get(ModelId.of("Pet"));
+
+        assertEquals("BigDecimal", pet.fields().get(0).typeText());
+        assertEquals("Float", pet.fields().get(1).typeText());
+        assertEquals("Set<String>", pet.fields().get(2).typeText());
+    }
+
+    @Test
+    void theGeneratorTypeKeysOutsideTheScalarKindsAreDeclared() {
+        assertEquals("IPAddr", RUBY.extraTypes().get("ipv4"));
+        assertEquals("Tod::TimeOfDay", RUBY.extraTypes().get("time"));
+        assertEquals("ISO8601::Duration", RUBY.extraTypes().get("duration"));
+        assertEquals("File", RUBY.extraTypes().get("file"));
+        assertEquals("Set", RUBY.extraTypes().get("set"));
+        assertEquals(AllCapsRule.LOWERCASE_FIRST, RUBY.allCapsFields());
+    }
+
+    private static Schema<?> uniqueArray(Schema<?> items) {
+        Schema<?> s = array(items);
+        s.setUniqueItems(true);
+        return s;
     }
 }

@@ -152,4 +152,26 @@ class ModelRendererTest {
         Map<ModelId, DecidedModel> out = ModelRenderer.render(graph(b, a), ModelDecisions.decide(graph(b, a), java()), java());
         assertEquals(Arrays.asList(ModelId.of("a"), ModelId.of("b")), Arrays.asList(out.keySet().toArray()));
     }
+
+    @Test
+    void anUnformattedNumberPrintsTheDescriptorsTextAndFallsBackToFloat64() {
+        TypeNode unformatted = TypeNode.Scalar.of(TypeNode.ScalarKind.FLOAT64, TypeNode.Origin.UNFORMATTED_NUMBER,
+                TypeNode.Wire.JSON_NUMBER);
+        ObjectModel pet = new ObjectModel(ModelId.of("Pet"), null, Arrays.asList(
+                field("price", unformatted, Presence.REQUIRED, null)), null, null, null);
+        ModelDescriptor decimal = io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder()
+                .unformattedNumber("BigDecimal").build();
+        assertEquals("BigDecimal", render(graph(pet), decimal, ModelId.of("Pet")).fields().get(0).typeText());
+        assertEquals("Double", render(graph(pet), java(), ModelId.of("Pet")).fields().get(0).typeText());
+    }
+
+    @Test
+    void aUniqueListPrintsTheSetPatternWhenTheLanguageDeclaresOne() {
+        ObjectModel pet = new ObjectModel(ModelId.of("Pet"), null, Arrays.asList(
+                field("tags", new TypeNode.ListOf(STRING, true), Presence.REQUIRED, null)), null, null, null);
+        ModelDescriptor sets = io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder()
+                .set("Set<{0}>").build();
+        assertEquals("Set<String>", render(graph(pet), sets, ModelId.of("Pet")).fields().get(0).typeText());
+        assertEquals("List<String>", render(graph(pet), java(), ModelId.of("Pet")).fields().get(0).typeText());
+    }
 }

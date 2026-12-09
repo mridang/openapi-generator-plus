@@ -270,7 +270,10 @@ public final class ModelResolver {
                 return scalar(TypeNode.ScalarKind.INT64, TypeNode.Wire.JSON_NUMBER,
                         declared64 ? TypeNode.Origin.DECLARED : TypeNode.Origin.UNFORMATTED_INTEGER);
             case "number":
-                return scalar(numberKind(format), TypeNode.Wire.JSON_NUMBER, TypeNode.Origin.DECLARED);
+                // A number with no format is its own origin: the language decides whether it is a double
+                // or an arbitrary-precision decimal.
+                return scalar(numberKind(format), TypeNode.Wire.JSON_NUMBER,
+                        format == null ? TypeNode.Origin.UNFORMATTED_NUMBER : TypeNode.Origin.DECLARED);
             case "boolean":
                 return scalar(TypeNode.ScalarKind.BOOL, TypeNode.Wire.JSON_NUMBER, TypeNode.Origin.DECLARED);
             default:

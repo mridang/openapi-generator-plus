@@ -286,4 +286,18 @@ class ModelResolverTest {
         c.put("Status", enumOf("a", "b"));
         assertEquals(ModelResolver.resolve(c), ModelResolver.resolve(c));
     }
+
+    @Test
+    void numberWithoutFormatIsAnUnformattedNumberAndADoubleIsDeclared() {
+        Map<String, Schema<?>> c = components();
+        Map<String, Schema<?>> p = new LinkedHashMap<>();
+        p.put("price", primitive("number", null));
+        p.put("ratio", primitive("number", "double"));
+        c.put("Pet", object(p));
+        ObjectModel pet = objectAt(ModelResolver.resolve(c), "Pet");
+        assertEquals(TypeNode.Scalar.of(TypeNode.ScalarKind.FLOAT64, TypeNode.Origin.UNFORMATTED_NUMBER,
+                TypeNode.Wire.JSON_NUMBER), field(pet, "price").type());
+        assertEquals(TypeNode.Scalar.of(TypeNode.ScalarKind.FLOAT64, TypeNode.Wire.JSON_NUMBER),
+                field(pet, "ratio").type());
+    }
 }

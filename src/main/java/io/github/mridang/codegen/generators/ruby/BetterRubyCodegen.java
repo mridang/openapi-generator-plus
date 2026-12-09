@@ -96,54 +96,6 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         modelPackage = "models";
         apiPackage = "api";
 
-        typeMapping.put("string", "String");
-        typeMapping.put("boolean", "Boolean");
-        typeMapping.put("char", "String");
-        typeMapping.put("int", "Integer");
-        typeMapping.put("integer", "Integer");
-        typeMapping.put("long", "Integer");
-        typeMapping.put("short", "Integer");
-        typeMapping.put("float", "Float");
-        typeMapping.put("double", "Float");
-        typeMapping.put("number", "BigDecimal");
-        typeMapping.put("decimal", "BigDecimal");
-        typeMapping.put("ipv4", "IPAddr");
-        typeMapping.put("ipv6", "IPAddr");
-        typeMapping.put("date", "Date");
-        typeMapping.put("DateTime", "Time");
-        // 4.8: format: time → tod gem (Tod::TimeOfDay) — no native
-        // time-of-day type in Ruby stdlib; tod is the canonical small,
-        // focused, well-maintained library for this surface.
-        typeMapping.put("time", "Tod::TimeOfDay");
-        // 4.8: format: duration → iso8601 gem (ISO8601::Duration) — Ruby
-        // stdlib has no ISO-8601 duration parser; iso8601 is small and
-        // well-maintained, far lighter than ActiveSupport::Duration.
-        typeMapping.put("duration", "ISO8601::Duration");
-        typeMapping.put("array", "Array");
-        typeMapping.put("set", "Set");
-        typeMapping.put("List", "Array");
-        typeMapping.put("map", "Hash");
-        typeMapping.put("object", "Object");
-        typeMapping.put("AnyType", "Object");
-        typeMapping.put("file", "File");
-        typeMapping.put("File", "File");
-        typeMapping.put("binary", "String");
-        typeMapping.put("ByteArray", "String");
-        typeMapping.put("UUID", "String");
-        typeMapping.put("URI", "String");
-
-        languageSpecificPrimitives =
-                new HashSet<>(
-                        Arrays.asList(
-                                "String", "Boolean", "Integer", "Float", "BigDecimal", "IPAddr", "Date", "Time",
-                                "Tod::TimeOfDay", "ISO8601::Duration",
-                                "Array", "Set", "Hash", "File", "Object"));
-
-        instantiationTypes.put("map", "Hash");
-        instantiationTypes.put("array", "Array");
-
-        reservedWords = new HashSet<>(RubyModelDescriptor.KEYWORDS);
-
         cliOptions.add(CliOption.newString(CodegenConstants.GEM_NAME,
                 CodegenConstants.GEM_NAME_DESC));
         cliOptions.add(CliOption.newString("gemVersion",
@@ -213,26 +165,6 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     @Override
     protected NamingConvention getOperationIdCasing() {
         return NamingConvention.SNAKE_CASE;
-    }
-
-    /**
-     * Returns {@code "Set<"} so that unique-item arrays are
-     * emitted as Ruby {@code Set} instead of {@code Array}.
-     * Ruby has {@code Set} in stdlib ({@code require 'set'}).
-     */
-    @Override
-    protected String getUniqueItemsSetType() {
-        return "Set<";
-    }
-
-    /**
-     * Returns the regex matching the {@code Array} container
-     * prefix so that it can be replaced with {@code Set} for
-     * unique-item properties.
-     */
-    @Override
-    protected String getArrayContainerPattern() {
-        return "^Array";
     }
 
     /** {@inheritDoc} */
@@ -1428,49 +1360,10 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         return toZeitwerkFilename(toApiName(name));
     }
 
-    /**
-     * Lowercases all-uppercase identifiers (e.g. {@code HTTP_METHOD})
-     * before applying snake_case, to prevent Ruby's underscore
-     * helper from treating them as constants and producing
-     * unexpected casing. Cannot be standardized because Java
-     * preserves these identifiers instead.
-     */
-    @Override
-    protected UppercaseIdentifierStrategy getUppercaseIdentifierStrategy() {
-        return UppercaseIdentifierStrategy.LOWERCASE_FIRST;
-    }
-
     /** {@inheritDoc} */
     @Override
     protected String getOperationIdReservedPrefix() {
         return "call_";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected Set<String> getNumericDataTypes() {
-        return Set.of("Integer", "Float", "BigDecimal");
-    }
-
-    /**
-     * {@inheritDoc}
-     *
-     * <p>Ruby names the type in RBS signatures: {@code Integer}, {@code Float}, {@code bool} or
-     * {@code String}. An enum's members are constants, so the raw type is only that signature type.
-     */
-    @Override
-    protected String enumRawType(final EnumValueKind kind, final boolean isLong) {
-        switch (kind) {
-            case INTEGER:
-                return "Integer";
-            case NUMBER:
-                return "Float";
-            case BOOLEAN:
-                return "bool";
-            case STRING:
-            default:
-                return "String";
-        }
     }
 
     /** {@inheritDoc} */
@@ -2453,18 +2346,6 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                 NamingConvention.SNAKE_CASE.apply(moduleName.replaceAll("::", "/"));
         final String fileName = NamingConvention.SNAKE_CASE.apply(optionsClassName);
         meta.put("requirePath", modulePath + "/api/options/" + fileName);
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getArrayTypeTemplate() {
-        return "%1$s<%2$s>";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getMapTypeTemplate() {
-        return "%1$s<%2$s, %3$s>";
     }
 
     /** {@inheritDoc} */

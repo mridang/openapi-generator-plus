@@ -4,6 +4,7 @@ import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.Literal;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.AllCapsRule;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.EnumForm;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.EscapeRule;
@@ -58,6 +59,14 @@ public final class RubyModelDescriptor {
     /** The constant every enum class declares itself; a member named so takes the next number. */
     static final Set<String> ENUM_OWN_CONSTANTS = Set.of("VALUES");
 
+    /**
+     * The Ruby type names a schema maps to without a model of its own: the scalars, the library
+     * types ({@code IPAddr}, the {@code tod} and {@code iso8601} gems) and the containers.
+     */
+    static final Set<String> PRIMITIVES = Set.of(
+            "String", "Boolean", "Integer", "Float", "BigDecimal", "IPAddr", "Date", "Time",
+            "Tod::TimeOfDay", "ISO8601::Duration", "Array", "Set", "Hash", "File", "Object");
+
     /** The descriptor of the Ruby SDK. */
     public static final ModelDescriptor DESCRIPTOR = build();
 
@@ -79,6 +88,8 @@ public final class RubyModelDescriptor {
                 .reservedFor(CasingKind.FIELD, fieldReserved, EscapeRule.PREFIX, "_")
                 .reservedFor(CasingKind.ENUM_MEMBER, REFUSED_ENUM_MEMBERS, EscapeRule.SUFFIX, "_")
                 .taken(CasingKind.ENUM_MEMBER, ENUM_OWN_CONSTANTS)
+                // A field written in capitals only (MAX_RETRIES) is lowercased before snake casing.
+                .allCapsFields(AllCapsRule.LOWERCASE_FIRST)
                 .digitPrefix("n")
                 .caseSensitiveFiles(true)
                 .scalar(ScalarKind.STRING, "String")
@@ -95,8 +106,30 @@ public final class RubyModelDescriptor {
                 .scalar(ScalarKind.BYTES, "String")
                 .scalar(ScalarKind.ANY, "Object")
                 .scalar(ScalarKind.NULL, "NilClass")
+                // Only a double or a float is a Float: a number with no format keeps its precision.
+                .unformattedNumber("BigDecimal")
+                // An enum's raw type is its RBS signature type, and RBS spells a boolean bool.
+                .enumRaw(ScalarKind.BOOL, "bool")
                 .list("Array<{0}>")
                 .map("Hash<String, {0}>")
+                .set("Set<{0}>")
+                .extraType("short", "Integer")
+                .extraType("ipv4", "IPAddr")
+                .extraType("ipv6", "IPAddr")
+                // format: time is the tod gem's Tod::TimeOfDay; Ruby's stdlib has no time of day.
+                .extraType("time", "Tod::TimeOfDay")
+                // format: duration is the iso8601 gem's ISO8601::Duration; the stdlib has no parser.
+                .extraType("duration", "ISO8601::Duration")
+                .extraType("array", "Array")
+                .extraType("set", "Set")
+                .extraType("List", "Array")
+                .extraType("map", "Hash")
+                // A file part is an IO-like File, not the base64 String of a byte payload.
+                .extraType("file", "File")
+                .extraType("File", "File")
+                .instantiation("map", "Hash")
+                .instantiation("array", "Array")
+                .primitives(PRIMITIVES)
                 .fieldCell(Presence.REQUIRED, plain)
                 .fieldCell(Presence.REQUIRED_NULLABLE, plain)
                 .fieldCell(Presence.OPTIONAL, plain)

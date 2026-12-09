@@ -54,6 +54,25 @@ class ModelDescriptorTest {
     }
 
     @Test
+    void aSetPatternWithoutTheItemHoleIsRejected() {
+        assertRejected(javaBuilder().set("Set"), "set pattern");
+    }
+
+    @Test
+    void aDefaultPatternWithoutTheValueHoleIsRejected() {
+        assertRejected(javaBuilder().defaultPattern(ModelDescriptor.DefaultForm.MAP, "mapOf()"), "default MAP");
+    }
+
+    @Test
+    void noDefaultIsWrittenUnlessDeclared() {
+        for (ModelDescriptor.DefaultForm form : ModelDescriptor.DefaultForm.values()) {
+            assertEquals(null, java().defaultPattern(form), form.name());
+        }
+        assertTrue(!java().inlineEnumDefaults() && !java().discriminatorDefaultOnChildren()
+                && !java().enumDefaultIsMember());
+    }
+
+    @Test
     void aFileLayoutWithoutTheNameIsRejected() {
         assertRejected(javaBuilder().layout("models", "Pet.java"), "{Name}");
     }
@@ -67,6 +86,15 @@ class ModelDescriptorTest {
     void theGoDescriptorIsCompleteWithItsNilableContainers() {
         assertTrue(go().nilableContainers());
         assertEquals("*{0}", go().boxingPattern());
+    }
+
+    @Test
+    void everyKindIsEscapedAndNoNameIsAPrimitiveUnlessDeclared() {
+        for (ModelDescriptor.CasingKind kind : ModelDescriptor.CasingKind.values()) {
+            assertTrue(java().escapes(kind), kind.name());
+        }
+        assertTrue(java().primitives().isEmpty());
+        assertEquals(ModelDescriptor.AllCapsRule.APPLY_CASING, java().allCapsFields());
     }
 
     @Test
@@ -110,5 +138,13 @@ class ModelDescriptorTest {
         assertTrue(java().taken(ModelDescriptor.CasingKind.ENUM_MEMBER).isEmpty());
         assertEquals(Set.of("VALUES"), javaBuilder().taken(ModelDescriptor.CasingKind.ENUM_MEMBER, Set.of("VALUES"))
                 .build().taken(ModelDescriptor.CasingKind.ENUM_MEMBER));
+    }
+
+    @Test
+    void anEnumRawTypeIsTheScalarTextUnlessDeclared() {
+        assertEquals("Boolean", java().enumRawText(TypeNode.ScalarKind.BOOL));
+        assertEquals("bool", javaBuilder().enumRaw(TypeNode.ScalarKind.BOOL, "bool").build()
+                .enumRawText(TypeNode.ScalarKind.BOOL));
+        assertEquals(null, java().unformattedNumber());
     }
 }

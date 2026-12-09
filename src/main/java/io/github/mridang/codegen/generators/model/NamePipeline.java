@@ -37,6 +37,11 @@ public final class NamePipeline {
      */
     public static String apply(String raw, NamingConvention convention, ModelDescriptor descriptor,
             String canonicalKey) {
+        return apply(raw, convention, descriptor, canonicalKey, true);
+    }
+
+    private static String apply(String raw, NamingConvention convention, ModelDescriptor descriptor,
+            String canonicalKey, boolean escapes) {
         // Step 1 and 2: split into words and apply the casing of the kind.
         String name = convention.apply(raw);
         // Step 3: replace each character the language cannot use.
@@ -52,7 +57,7 @@ public final class NamePipeline {
         String qualified = descriptor.shadowedBuiltins().get(name);
         if (qualified != null) {
             name = qualified;
-        } else if (descriptor.reserved().contains(name)) {
+        } else if (escapes && descriptor.reserved().contains(name)) {
             name = escape(name, descriptor);
         }
         // Step 6: a name longer than maxLength keeps a prefix and a stable hash of its key.
@@ -61,6 +66,15 @@ public final class NamePipeline {
                     + HASH_PREFIX + hashOf(canonicalKey);
         }
         return name;
+    }
+
+    /**
+     * Returns the name of one raw key for one kind of identifier, with the casing of that kind; a
+     * reserved word of a kind the descriptor leaves unescaped is kept as it is.
+     */
+    public static String apply(String raw, ModelDescriptor.CasingKind kind, ModelDescriptor descriptor,
+            String canonicalKey) {
+        return apply(raw, descriptor.casing(kind), descriptor, canonicalKey, descriptor.escapes(kind));
     }
 
     /**
@@ -117,7 +131,8 @@ public final class NamePipeline {
         return ignoreCase ? name.toLowerCase(Locale.ROOT) : name;
     }
 
-    private static String escape(String name, ModelDescriptor descriptor) {
+    /** Escapes a reserved word with the descriptor's escape rule. */
+    public static String escape(String name, ModelDescriptor descriptor) {
         return escape(name, descriptor.escape(), descriptor.escapeText());
     }
 

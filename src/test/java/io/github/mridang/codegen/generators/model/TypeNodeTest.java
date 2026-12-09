@@ -52,4 +52,13 @@ class TypeNodeTest {
         TypeNode str = TypeNode.Scalar.of(TypeNode.ScalarKind.STRING, TypeNode.Wire.JSON_STRING);
         assertNotEquals(new TypeNode.MapOf(str), new TypeNode.ListOf(str, false));
     }
+
+    @Test
+    void anUnformattedNumberIsOnlyAFloat64() {
+        assertThrows(IllegalArgumentException.class, () -> TypeNode.Scalar.of(TypeNode.ScalarKind.DECIMAL,
+                TypeNode.Origin.UNFORMATTED_NUMBER, TypeNode.Wire.JSON_NUMBER));
+        assertNotEquals(TypeNode.Scalar.of(TypeNode.ScalarKind.FLOAT64, TypeNode.Wire.JSON_NUMBER),
+                TypeNode.Scalar.of(TypeNode.ScalarKind.FLOAT64, TypeNode.Origin.UNFORMATTED_NUMBER,
+                        TypeNode.Wire.JSON_NUMBER));
+    }
 }

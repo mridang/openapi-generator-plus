@@ -152,10 +152,17 @@ public final class ModelRenderer {
             if (s.origin() == TypeNode.Origin.UNFORMATTED_INTEGER && unformatted != null) {
                 return unformatted;
             }
+            String unformattedNumber = descriptor.unformattedNumber();
+            if (s.origin() == TypeNode.Origin.UNFORMATTED_NUMBER && unformattedNumber != null) {
+                return unformattedNumber;
+            }
             return descriptor.scalarText(s.kind());
         }
         if (t instanceof TypeNode.ListOf) {
-            return descriptor.listPattern().replace(HOLE, typeText(((TypeNode.ListOf) t).item()));
+            TypeNode.ListOf list = (TypeNode.ListOf) t;
+            String pattern = list.unique() && descriptor.setPattern() != null
+                    ? descriptor.setPattern() : descriptor.listPattern();
+            return pattern.replace(HOLE, typeText(list.item()));
         }
         if (t instanceof TypeNode.MapOf) {
             return descriptor.mapPattern().replace(HOLE, typeText(((TypeNode.MapOf) t).value()));

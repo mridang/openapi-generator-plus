@@ -36,6 +36,14 @@ class NamePipelineTest {
     }
 
     @Test
+    void keepsAReservedWordOfAKindTheDescriptorLeavesUnescaped() {
+        ModelDescriptor d = ModelFixtures.javaBuilder()
+                .unescaped(ModelDescriptor.CasingKind.FIELD).build();
+        assertEquals("class", NamePipeline.apply("class", ModelDescriptor.CasingKind.FIELD, d, "Pet.class"));
+        assertEquals("class_", NamePipeline.apply("class", ModelDescriptor.CasingKind.FIELD, JAVA, "Pet.class"));
+    }
+
+    @Test
     void qualifiesAShadowedBuiltin() {
         assertEquals("java.lang.Object", NamePipeline.apply("object", NamingConvention.PASCAL_CASE, JAVA, "object"));
     }

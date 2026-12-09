@@ -3,6 +3,7 @@ package io.github.mridang.codegen.generators.model;
 import io.github.mridang.codegen.generators.NamingConvention;
 import java.util.Collections;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -31,6 +32,33 @@ public final class ModelDescriptor {
         SUFFIX,
         PREFIX,
         BACKTICK
+    }
+
+    /**
+     * How a name written in capitals only ({@code MAX_RETRIES}) is cased as a field: the kind's
+     * casing applied as usual, kept as it is, or lowercased before the casing.
+     */
+    public enum AllCapsRule {
+        APPLY_CASING,
+        PRESERVE,
+        LOWERCASE_FIRST
+    }
+
+    /**
+     * The defaults whose spelling is a pattern. {@code ENUM_MEMBER} has {@code {type}} and
+     * {@code {member}}; {@code MODEL_ARGUMENT} has {@code {name}} and {@code {0}};
+     * {@code MAP_ENTRY} has {@code {key}} and {@code {0}}; {@code MODEL} has {@code {type}} and
+     * {@code {0}}, the joined arguments; the others have {@code {0}}, the value or the joined
+     * entries.
+     */
+    public enum DefaultForm {
+        ENUM_MEMBER,
+        DATE,
+        DATE_TIME,
+        MODEL,
+        MODEL_ARGUMENT,
+        MAP,
+        MAP_ENTRY
     }
 
     /** Whether a recursive edge needs an indirection. */
@@ -113,21 +141,35 @@ public final class ModelDescriptor {
     private final Set<String> reserved;
     private final EscapeRule escape;
     private final String escapeText;
+    private final Set<CasingKind> unescaped;
+    private final AllCapsRule allCapsFields;
     private final String digitPrefix;
     private final int maxLength;
     private final boolean caseSensitiveFiles;
     private final Map<String, String> shadowedBuiltins;
+    private final Set<String> primitives;
     private final Map<TypeNode.ScalarKind, String> scalars;
     @Nullable
     private final String unformattedInteger;
+    @Nullable
+    private final String unformattedNumber;
+    private final Map<TypeNode.ScalarKind, String> enumRawTexts;
     private final String listPattern;
     private final String mapPattern;
+    @Nullable
+    private final String setPattern;
+    private final Map<String, String> extraTypes;
+    private final Map<String, String> instantiations;
     private final Boxing boxing;
     @Nullable
     private final String boxingPattern;
     private final Map<Presence, FieldCell> fieldCells;
     private final Map<Presence, String> ifNilableContainer;
     private final Map<Literal.Kind, String> literals;
+    private final Map<DefaultForm, String> defaultPatterns;
+    private final boolean inlineEnumDefaults;
+    private final boolean discriminatorDefaultOnChildren;
+    private final boolean enumDefaultIsMember;
     private final String dir;
     private final String file;
     private final Map<String, String> importFor;
@@ -147,19 +189,31 @@ public final class ModelDescriptor {
         this.reserved = Collections.unmodifiableSet(new HashSet<>(b.reserved));
         this.escape = b.escape;
         this.escapeText = b.escapeText;
+        this.unescaped = Collections.unmodifiableSet(EnumSet.copyOf(b.unescaped));
+        this.allCapsFields = b.allCapsFields;
         this.digitPrefix = b.digitPrefix;
         this.maxLength = b.maxLength;
         this.caseSensitiveFiles = b.caseSensitiveFiles;
         this.shadowedBuiltins = Collections.unmodifiableMap(new HashMap<>(b.shadowedBuiltins));
+        this.primitives = Collections.unmodifiableSet(new HashSet<>(b.primitives));
         this.scalars = Collections.unmodifiableMap(new EnumMap<>(b.scalars));
         this.unformattedInteger = b.unformattedInteger;
+        this.unformattedNumber = b.unformattedNumber;
+        this.enumRawTexts = Collections.unmodifiableMap(new EnumMap<>(b.enumRawTexts));
         this.listPattern = b.listPattern;
         this.mapPattern = b.mapPattern;
+        this.setPattern = b.setPattern;
+        this.extraTypes = Collections.unmodifiableMap(new HashMap<>(b.extraTypes));
+        this.instantiations = Collections.unmodifiableMap(new HashMap<>(b.instantiations));
         this.boxing = b.boxing;
         this.boxingPattern = b.boxingPattern;
         this.fieldCells = Collections.unmodifiableMap(new EnumMap<>(b.fieldCells));
         this.ifNilableContainer = Collections.unmodifiableMap(new EnumMap<>(b.ifNilableContainer));
         this.literals = Collections.unmodifiableMap(new EnumMap<>(b.literals));
+        this.defaultPatterns = Collections.unmodifiableMap(new EnumMap<>(b.defaultPatterns));
+        this.inlineEnumDefaults = b.inlineEnumDefaults;
+        this.discriminatorDefaultOnChildren = b.discriminatorDefaultOnChildren;
+        this.enumDefaultIsMember = b.enumDefaultIsMember;
         this.dir = b.dir;
         this.file = b.file;
         this.importFor = Collections.unmodifiableMap(new HashMap<>(b.importFor));
@@ -222,6 +276,19 @@ public final class ModelDescriptor {
         return takenByKind.getOrDefault(kind, Collections.<String>emptySet());
     }
 
+    /**
+     * True when a reserved word of {@code kind} is escaped. A kind is unescaped when the language
+     * can use the word as an identifier of that kind (a Kotlin enum entry {@code TRY}).
+     */
+    public boolean escapes(CasingKind kind) {
+        return !unescaped.contains(kind);
+    }
+
+    /** How a field name written in capitals only is cased. */
+    public AllCapsRule allCapsFields() {
+        return allCapsFields;
+    }
+
     public String digitPrefix() {
         return digitPrefix;
     }
@@ -239,6 +306,14 @@ public final class ModelDescriptor {
         return shadowedBuiltins;
     }
 
+    /**
+     * The language's primitive type names. A model may not take one as its name (it is listed in
+     * {@link #shadowedBuiltins()} for that), but a reference that resolves to a primitive keeps it.
+     */
+    public Set<String> primitives() {
+        return primitives;
+    }
+
     public String scalarText(TypeNode.ScalarKind kind) {
         return Objects.requireNonNull(scalars.get(kind), "no text for " + kind);
     }
@@ -249,12 +324,50 @@ public final class ModelDescriptor {
         return unformattedInteger;
     }
 
+    /**
+     * The text of a number declared with no format, or null when the language spells it as its
+     * {@code FLOAT64} scalar.
+     */
+    @Nullable
+    public String unformattedNumber() {
+        return unformattedNumber;
+    }
+
+    /**
+     * The raw type of an enum whose members are of {@code kind}: the language's own enum raw text
+     * when it declares one (Ruby's RBS {@code bool}), otherwise the scalar text of the kind.
+     */
+    public String enumRawText(TypeNode.ScalarKind kind) {
+        String text = enumRawTexts.get(kind);
+        return text != null ? text : scalarText(kind);
+    }
+
     public String listPattern() {
         return listPattern;
     }
 
     public String mapPattern() {
         return mapPattern;
+    }
+
+    /** The pattern of a list with unique items, or null when it is spelled as a list. */
+    @Nullable
+    public String setPattern() {
+        return setPattern;
+    }
+
+    /**
+     * The type text of a generator type key that has no scalar kind: a container name
+     * ({@code array}, {@code map}, {@code set}) or a format the shared tree does not model
+     * ({@code time}, {@code duration}, {@code short}).
+     */
+    public Map<String, String> extraTypes() {
+        return extraTypes;
+    }
+
+    /** The concrete type a container key is instantiated as ({@code array} to {@code ArrayList}). */
+    public Map<String, String> instantiations() {
+        return instantiations;
     }
 
     public Boxing boxing() {
@@ -285,6 +398,27 @@ public final class ModelDescriptor {
     @Nullable
     public String literal(Literal.Kind kind) {
         return literals.get(kind);
+    }
+
+    /** The pattern of a default form, or null when the language writes no such default. */
+    @Nullable
+    public String defaultPattern(DefaultForm form) {
+        return defaultPatterns.get(form);
+    }
+
+    /** True when an inline enum element of a container default is written as its member. */
+    public boolean inlineEnumDefaults() {
+        return inlineEnumDefaults;
+    }
+
+    /** True when each child of a discriminated parent defaults its discriminator to its mapping. */
+    public boolean discriminatorDefaultOnChildren() {
+        return discriminatorDefaultOnChildren;
+    }
+
+    /** True when an enum field's default is the member itself, not the member's wire literal. */
+    public boolean enumDefaultIsMember() {
+        return enumDefaultIsMember;
     }
 
     /** The directory pattern of a model file. */
@@ -334,21 +468,35 @@ public final class ModelDescriptor {
         private final Set<String> reserved = new HashSet<>();
         private EscapeRule escape = EscapeRule.SUFFIX;
         private String escapeText = "_";
+        private final Set<CasingKind> unescaped = EnumSet.noneOf(CasingKind.class);
+        private AllCapsRule allCapsFields = AllCapsRule.APPLY_CASING;
         private String digitPrefix = "_";
         private int maxLength = 255;
         private boolean caseSensitiveFiles = true;
         private final Map<String, String> shadowedBuiltins = new HashMap<>();
+        private final Set<String> primitives = new HashSet<>();
         private final Map<TypeNode.ScalarKind, String> scalars = new EnumMap<>(TypeNode.ScalarKind.class);
         @Nullable
         private String unformattedInteger;
+        @Nullable
+        private String unformattedNumber;
+        private final Map<TypeNode.ScalarKind, String> enumRawTexts = new EnumMap<>(TypeNode.ScalarKind.class);
         private String listPattern = "";
         private String mapPattern = "";
+        @Nullable
+        private String setPattern;
+        private final Map<String, String> extraTypes = new HashMap<>();
+        private final Map<String, String> instantiations = new HashMap<>();
         private Boxing boxing = Boxing.NONE;
         @Nullable
         private String boxingPattern;
         private final Map<Presence, FieldCell> fieldCells = new EnumMap<>(Presence.class);
         private final Map<Presence, String> ifNilableContainer = new EnumMap<>(Presence.class);
         private final Map<Literal.Kind, String> literals = new EnumMap<>(Literal.Kind.class);
+        private final Map<DefaultForm, String> defaultPatterns = new EnumMap<>(DefaultForm.class);
+        private boolean inlineEnumDefaults;
+        private boolean discriminatorDefaultOnChildren;
+        private boolean enumDefaultIsMember;
         private String dir = "";
         private String file = "{Name}";
         private final Map<String, String> importFor = new HashMap<>();
@@ -399,6 +547,17 @@ public final class ModelDescriptor {
             return this;
         }
 
+        /** Declares that a reserved word of {@code kind} is used as it is, without the escape. */
+        public Builder unescaped(CasingKind kind) {
+            unescaped.add(kind);
+            return this;
+        }
+
+        public Builder allCapsFields(AllCapsRule rule) {
+            this.allCapsFields = rule;
+            return this;
+        }
+
         public Builder digitPrefix(String prefix) {
             this.digitPrefix = prefix;
             return this;
@@ -419,6 +578,11 @@ public final class ModelDescriptor {
             return this;
         }
 
+        public Builder primitives(Set<String> names) {
+            primitives.addAll(names);
+            return this;
+        }
+
         public Builder scalar(TypeNode.ScalarKind kind, String text) {
             scalars.put(kind, text);
             return this;
@@ -429,6 +593,17 @@ public final class ModelDescriptor {
             return this;
         }
 
+        public Builder unformattedNumber(String text) {
+            this.unformattedNumber = text;
+            return this;
+        }
+
+        /** Declares the raw type of an enum of {@code kind} where it differs from the scalar text. */
+        public Builder enumRaw(TypeNode.ScalarKind kind, String text) {
+            enumRawTexts.put(kind, text);
+            return this;
+        }
+
         public Builder list(String pattern) {
             this.listPattern = pattern;
             return this;
@@ -436,6 +611,21 @@ public final class ModelDescriptor {
 
         public Builder map(String pattern) {
             this.mapPattern = pattern;
+            return this;
+        }
+
+        public Builder set(String pattern) {
+            this.setPattern = pattern;
+            return this;
+        }
+
+        public Builder extraType(String key, String text) {
+            extraTypes.put(key, text);
+            return this;
+        }
+
+        public Builder instantiation(String key, String text) {
+            instantiations.put(key, text);
             return this;
         }
 
@@ -458,6 +648,22 @@ public final class ModelDescriptor {
 
         public Builder literal(Literal.Kind kind, String pattern) {
             literals.put(kind, pattern);
+            return this;
+        }
+
+        public Builder defaultPattern(DefaultForm form, String pattern) {
+            defaultPatterns.put(form, pattern);
+            return this;
+        }
+
+        /**
+         * Declares how defaults are written: inline enum elements as members, a discriminator
+         * default on each child, and an enum field's default as the member.
+         */
+        public Builder defaultRules(boolean inlineEnums, boolean onChildren, boolean enumAsMember) {
+            this.inlineEnumDefaults = inlineEnums;
+            this.discriminatorDefaultOnChildren = onChildren;
+            this.enumDefaultIsMember = enumAsMember;
             return this;
         }
 
@@ -506,6 +712,9 @@ public final class ModelDescriptor {
             }
             requireHole(listPattern, "list");
             requireHole(mapPattern, "map");
+            if (setPattern != null) {
+                requireHole(setPattern, "set");
+            }
             if (boxing == Boxing.INDIRECTION) {
                 requireHole(boxingPattern, "boxing");
             }
@@ -523,6 +732,11 @@ public final class ModelDescriptor {
             }
             for (Map.Entry<Literal.Kind, String> e : literals.entrySet()) {
                 requireHole(e.getValue(), "literal " + e.getKey());
+            }
+            for (Map.Entry<DefaultForm, String> e : defaultPatterns.entrySet()) {
+                if (e.getKey() != DefaultForm.ENUM_MEMBER) {
+                    requireHole(e.getValue(), "default " + e.getKey());
+                }
             }
             if (!file.contains("{Name}")) {
                 throw new IllegalStateException(language + ": file pattern must contain {Name}");
