@@ -27,16 +27,28 @@ public final class ModelRenderer {
 
     private final ModelDecisions decisions;
     private final ModelDescriptor descriptor;
+    private final Map<String, String> tokens;
 
-    private ModelRenderer(ModelDecisions decisions, ModelDescriptor descriptor) {
+    private ModelRenderer(ModelDecisions decisions, ModelDescriptor descriptor, Map<String, String> tokens) {
         this.decisions = decisions;
         this.descriptor = descriptor;
+        this.tokens = tokens;
     }
 
     /** Renders every model of {@code graph}, in canonical id order. */
     public static Map<ModelId, DecidedModel> render(ModelGraph graph, ModelDecisions decisions,
             ModelDescriptor descriptor) {
-        ModelRenderer r = new ModelRenderer(decisions, descriptor);
+        return render(graph, decisions, descriptor, Collections.<String, String>emptyMap());
+    }
+
+    /**
+     * Renders every model of {@code graph}, replacing each {@code {name}} token of the annotation
+     * text with its value in {@code tokens}: a value only the generation knows, such as the SDK's
+     * package.
+     */
+    public static Map<ModelId, DecidedModel> render(ModelGraph graph, ModelDecisions decisions,
+            ModelDescriptor descriptor, Map<String, String> tokens) {
+        ModelRenderer r = new ModelRenderer(decisions, descriptor, tokens);
         Map<ModelId, DecidedModel> out = new LinkedHashMap<>();
         for (Map.Entry<ModelId, Model> e : graph.models().entrySet()) {
             out.put(e.getKey(), r.model(e.getKey(), e.getValue()));
@@ -115,7 +127,64 @@ public final class ModelRenderer {
         String name = decisions.fieldName(owner, index);
         return new DecidedModel.Field(name, f.wireName(), type,
                 cell.marker(), def, decisions.boxed(owner, index), f.readOnly(), f.writeOnly(), f.doc(),
-                equality(name, f), annotationLines(f.type()));
+                equality(name, f), annotationLines(f.type())).marked(marks(owner, index, f));
+    }
+
+    /**
+     * The marks of a field: its stored type, its presence flags, whether it writes an explicit null,
+     * how a collection is copied and the descriptor's annotations by role.
+     */
+    private DecidedModel.Marks marks(ModelId owner, int index, Model.Field f) {
+        boolean required = f.presence() == Presence.REQUIRED || f.presence() == Presence.REQUIRED_NULLABLE;
+        boolean nullable = f.presence() == Presence.REQUIRED_NULLABLE
+                || f.presence() == Presence.OPTIONAL_NULLABLE;
+        boolean writesNull = nullable && (required || f.defaultValue() != null);
+        String bare = boxedText(typeText(f.type()), decisions.boxed(owner, index), owner + " field " + index);
+        ModelDescriptor.Container kind = null;
+        if (f.type() instanceof TypeNode.ListOf) {
+            kind = ((TypeNode.ListOf) f.type()).unique() ? ModelDescriptor.Container.SET
+                    : ModelDescriptor.Container.LIST;
+        } else if (f.type() instanceof TypeNode.MapOf) {
+            kind = ModelDescriptor.Container.MAP;
+        }
+        Map<String, String> annotations = new LinkedHashMap<>();
+        String wire = descriptor.annotation(ModelDescriptor.AnnotationRole.WIRE_NAME);
+        if (wire != null) {
+            annotations.put("wireName", token(wire.replace(HOLE, descriptor.escapeString(f.wireName()))));
+        }
+        String nullMark = descriptor.annotation(ModelDescriptor.AnnotationRole.NULLABLE);
+        if (nullMark != null && (!required || nullable)) {
+            annotations.put("nullable", token(nullMark));
+        }
+        String always = descriptor.annotation(ModelDescriptor.AnnotationRole.WRITES_NULL);
+        if (always != null && writesNull) {
+            annotations.put("writesNull", token(always));
+        }
+        if (f.type() instanceof TypeNode.Scalar) {
+            TypeNode.Scalar s = (TypeNode.Scalar) f.type();
+            String line = descriptor.builderAnnotation(s.kind(), s.wire());
+            if (line != null) {
+                annotations.put("deserializer", token(line));
+            }
+        } else if (f.type() instanceof TypeNode.ListOf && ((TypeNode.ListOf) f.type()).item() instanceof TypeNode.Scalar) {
+            TypeNode.Scalar s = (TypeNode.Scalar) ((TypeNode.ListOf) f.type()).item();
+            String line = descriptor.itemAnnotation(s.kind(), s.wire());
+            if (line != null) {
+                annotations.put("itemDeserializer", token(line));
+            }
+        }
+        return new DecidedModel.Marks(bare, required, nullable, writesNull, kind != null,
+                kind == null ? null : descriptor.containerName(kind),
+                kind == null ? null : descriptor.copyClass(kind), annotations);
+    }
+
+    /** Replaces the {@code {name}} tokens of an annotation text with their generation values. */
+    private String token(String text) {
+        String out = text;
+        for (Map.Entry<String, String> e : tokens.entrySet()) {
+            out = out.replace("{" + e.getKey() + "}", e.getValue());
+        }
+        return out;
     }
 
     /** The descriptor's annotation of a field whose type is a scalar, as the field's annotation lines. */
@@ -124,7 +193,7 @@ public final class ModelRenderer {
             TypeNode.Scalar s = (TypeNode.Scalar) type;
             String line = descriptor.fieldAnnotation(s.kind(), s.wire());
             if (line != null) {
-                return Collections.singletonList(line);
+                return Collections.singletonList(token(line));
             }
         }
         return Collections.emptyList();
@@ -138,6 +207,27 @@ public final class ModelRenderer {
      * compared with {@code equals}. A set (a unique list) is compared as a whole.
      */
     private DecidedModel.Equality equality(String name, Model.Field f) {
+        DecidedModel.Equality decided = equalityMode(name, f);
+        if (descriptor.equalityPattern(ModelDescriptor.EqualityRole.FIELD_EQUALS) == null) {
+            return decided;
+        }
+        ModelDescriptor.EqualityRole eq = ModelDescriptor.EqualityRole.FIELD_EQUALS;
+        ModelDescriptor.EqualityRole hash = ModelDescriptor.EqualityRole.FIELD_HASH;
+        if (decided.mode() == DecidedModel.Equality.Mode.CONTENT) {
+            eq = ModelDescriptor.EqualityRole.CONTENT_EQUALS;
+            hash = ModelDescriptor.EqualityRole.CONTENT_HASH;
+        } else if ((decided.mode() != DecidedModel.Equality.Mode.DEFAULT
+                        && decided.mode() != DecidedModel.Equality.Mode.VALUE_BASED)
+                || f.type() instanceof TypeNode.ListOf
+                || f.type() instanceof TypeNode.MapOf) {
+            eq = ModelDescriptor.EqualityRole.STRUCTURAL_EQUALS;
+            hash = ModelDescriptor.EqualityRole.STRUCTURAL_HASH;
+        }
+        String other = pattern(ModelDescriptor.EqualityRole.OTHER_FIELD).replace("{a}", name);
+        return decided.written(token(fill(eq, name, other, 1, "")), token(fill(hash, name, "", 1, "")));
+    }
+
+    private DecidedModel.Equality equalityMode(String name, Model.Field f) {
         TypeNode t = f.type();
         ModelDescriptor.ContentEquality rule = scalarRule(t);
         if (rule == ModelDescriptor.ContentEquality.IDENTITY) {
@@ -150,6 +240,9 @@ public final class ModelRenderer {
         if (t instanceof TypeNode.MapOf
                 && scalarRule(((TypeNode.MapOf) t).value()) == ModelDescriptor.ContentEquality.IDENTITY) {
             return mode(DecidedModel.Equality.Mode.MAP_CONTENT);
+        }
+        if (holdsIdentity(t) && descriptor.equalityPattern(ModelDescriptor.EqualityRole.FIELD_EQUALS) != null) {
+            return mode(DecidedModel.Equality.Mode.DEEP);
         }
         if (holdsIdentity(t)) {
             String other = pattern(ModelDescriptor.EqualityRole.OTHER_FIELD).replace("{a}", name);

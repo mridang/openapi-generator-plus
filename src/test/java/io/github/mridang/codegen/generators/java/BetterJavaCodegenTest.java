@@ -199,10 +199,10 @@ class BetterJavaCodegenTest {
     @Test
     void collectionTypeTemplatesProduceGenericJavaTypes() {
         BetterJavaCodegen codegen = new BetterJavaCodegen();
-        assertEquals("List<String>", String.format(codegen.getArrayTypeTemplate(), "List", "String"));
+        assertEquals("List<String>", String.format(codegen.modelDescriptor().arrayTemplate(), "List", "String"));
         assertEquals("Map<String, Integer>",
-                String.format(codegen.getMapTypeTemplate(), "Map", "String", "Integer"));
-        assertEquals("LinkedHashSet<", codegen.getUniqueItemsSetType());
+                String.format(codegen.modelDescriptor().mapTemplate(), "Map", "String", "Integer"));
+        assertEquals("Set<{0}>", codegen.modelDescriptor().setPattern());
     }
 
     @Test
@@ -796,9 +796,8 @@ class BetterJavaCodegenTest {
     assertEquals("true", codegen.formatEnumLiteral(EnumValueKind.BOOLEAN, "true", false));
   }
 
-    /** Marks the variants as the model is built, then runs the shared pass that names them (#299). */
+    /** Runs the shared pass that names and marks the variants (#299). */
     private static void nameUnionVariants(final CodegenModel model) {
-        BetterJavaCodegen.markUnionVariantFlags(model);
         model.name = "Union";
         model.classname = "Union";
         final org.openapitools.codegen.model.ModelMap modelMap = new org.openapitools.codegen.model.ModelMap();

@@ -46,6 +46,9 @@ public final class Literal {
             case UUID:
             case URI:
             case BYTES:
+            case BINARY:
+            case IPV4:
+            case IPV6:
                 return Optional.of(Kind.STRING);
             case BOOL:
                 return Optional.of(Kind.BOOL);

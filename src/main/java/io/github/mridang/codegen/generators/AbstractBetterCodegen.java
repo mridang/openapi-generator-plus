@@ -8031,6 +8031,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @return the base name, before any numeric suffix
      */
     protected String unionVariantBaseName(final CodegenProperty variant) {
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor != null && descriptor.variantNaming() == ModelDescriptor.VariantNaming.TYPE_TEXT) {
+            return descriptor.variantBaseName(variant.dataType == null
+                    ? descriptor.scalarText(TypeNode.ScalarKind.ANY) : variant.dataType);
+        }
         final String type = variant.dataType == null ? "" : variant.dataType;
         final StringBuilder name = new StringBuilder();
         boolean startOfWord = true;
@@ -8099,6 +8104,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         for (int i = 0; i < variants.size(); i++) {
             variants.get(i).vendorExtensions.put("variantName", names.get(i));
             variants.get(i).vendorExtensions.put("isFreeFormVariant", isFreeFormUnionVariant(variants.get(i)));
+            final ModelDescriptor descriptor = modelDescriptor();
+            if (descriptor != null) {
+                final String type = variants.get(i).dataType == null
+                        ? descriptor.scalarText(TypeNode.ScalarKind.ANY) : variants.get(i).dataType;
+                variants.get(i).vendorExtensions.put("isPlainVariant", descriptor.isPlainVariantType(type));
+                variants.get(i).vendorExtensions.put("isObjectVariant", descriptor.isAnyVariantType(type));
+            }
         }
     }
 
@@ -13362,7 +13374,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         for (final Map.Entry<String, Schema> e : openAPI.getComponents().getSchemas().entrySet()) {
             components.put(e.getKey(), e.getValue());
         }
-        final Map<ModelId, DecidedModel> decided = SharedModelGenerator.generate(components, descriptor).models();
+        final Map<String, String> tokens = new HashMap<>();
+        final Object invoker = additionalProperties.get("invokerPackage");
+        if (invoker != null) {
+            tokens.put("invokerPackage", String.valueOf(invoker));
+        }
+        final Map<ModelId, DecidedModel> decided =
+                SharedModelGenerator.generate(components, descriptor, tokens).models();
         for (final ModelsMap modelsMap : models.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 final CodegenModel model = modelMap.getModel();

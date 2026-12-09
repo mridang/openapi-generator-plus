@@ -142,4 +142,24 @@ class JavaModelDescriptorTest {
         assertTrue(JAVA.enumDefaultIsMember());
         assertTrue(JAVA.inlineEnumDefaults());
     }
+
+    @Test
+    void aUnionVariantIsNamedFromItsJavaTypeText() {
+        assertEquals(ModelDescriptor.VariantNaming.TYPE_TEXT, JAVA.variantNaming());
+        assertEquals("String", JAVA.variantBaseName("String"));
+        assertEquals("ListOfString", JAVA.variantBaseName("List<String>"));
+        assertEquals("ByteArray", JAVA.variantBaseName("byte[]"));
+        assertEquals("MapOfStringObject", JAVA.variantBaseName("Map<String, Object>"));
+        assertEquals("JavaUtilUUID", JAVA.variantBaseName("java.util.UUID"));
+    }
+
+    @Test
+    void onlyABareNamedTypeCanBeTestedByItsTypeAndObjectByANullCheck() {
+        assertTrue(JAVA.isPlainVariantType("Reservation"));
+        assertTrue(JAVA.isPlainVariantType("Object"));
+        assertTrue(JAVA.isAnyVariantType("Object"));
+        assertEquals(false, JAVA.isPlainVariantType("List<String>"));
+        assertEquals(false, JAVA.isPlainVariantType("byte[]"));
+        assertEquals(false, JAVA.isAnyVariantType("Reservation"));
+    }
 }

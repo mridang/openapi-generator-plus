@@ -290,7 +290,7 @@ public final class ModelResolver {
         if ("date-time".equals(format)) {
             return TypeNode.ScalarKind.DATE_TIME;
         }
-        if ("decimal".equals(format)) {
+        if ("decimal".equals(format) || "number".equals(format)) {
             return TypeNode.ScalarKind.DECIMAL;
         }
         if ("time".equals(format)) {
@@ -305,8 +305,17 @@ public final class ModelResolver {
         if ("uri".equals(format) || "url".equals(format)) {
             return TypeNode.ScalarKind.URI;
         }
-        if ("binary".equals(format) || "byte".equals(format)) {
+        if ("binary".equals(format)) {
+            return TypeNode.ScalarKind.BINARY;
+        }
+        if ("byte".equals(format)) {
             return TypeNode.ScalarKind.BYTES;
+        }
+        if ("ipv4".equals(format)) {
+            return TypeNode.ScalarKind.IPV4;
+        }
+        if ("ipv6".equals(format)) {
+            return TypeNode.ScalarKind.IPV6;
         }
         return TypeNode.ScalarKind.STRING;
     }

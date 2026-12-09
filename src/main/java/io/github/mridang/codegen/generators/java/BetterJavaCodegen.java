@@ -640,24 +640,6 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         };
     }
 
-    /** {@inheritDoc} */
-    @Override
-    protected String getUniqueItemsSetType() {
-        return "LinkedHashSet<";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getArrayTypeTemplate() {
-        return "%1$s<%2$s>";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getMapTypeTemplate() {
-        return "%1$s<%2$s, %3$s>";
-    }
-
     /**
      * Processes user-supplied codegen options after they are
      * resolved. Reads the invoker package, Maven coordinates,
@@ -1248,14 +1230,13 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * Marks the union variants for the typed factories, decorates the required-argument
-     * constructor's copies of the properties, and ends the model's summary with a period.
+     * Decorates the required-argument constructor's copies of the properties and ends the model's
+     * summary with a period.
      */
     @SuppressWarnings("rawtypes")
     @Override
     public CodegenModel fromModel(String name, Schema schema) {
         final CodegenModel model = super.fromModel(name, schema);
-        markUnionVariantFlags(model);
         /* requiredVars are copies of the properties the hook above decorated, so they are
          * decorated here for the required-argument constructor. */
         for (final CodegenProperty required : model.requiredVars) {
@@ -1290,51 +1271,6 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         } else if (type.startsWith("Map<")) {
             property.vendorExtensions.put("copyKind", "Map");
             property.vendorExtensions.put("copyImpl", "LinkedHashMap");
-        }
-    }
-
-    /**
-     * The Java spelling of a union variant's base name (F878, #299): {@code List<String>} is
-     * {@code ListOfString} and {@code byte[]} is {@code ByteArray}, so the shared walker numbers
-     * {@code String} and {@code String2}. An absent type is {@code Object}.
-     */
-    @Override
-    protected String unionVariantBaseName(final CodegenProperty variant) {
-        final String type = variant.dataType == null ? "Object" : variant.dataType;
-        final StringBuilder name = new StringBuilder();
-        for (final String word :
-                type.replace("[]", " Array ").replace("<", " Of ").split("[^A-Za-z0-9]+", -1)) {
-            if (!word.isEmpty()) {
-                name.append(Character.toUpperCase(word.charAt(0))).append(word.substring(1));
-            }
-        }
-        return name.toString();
-    }
-
-    /**
-     * Marks the variants of a oneOf or anyOf union for the typed factories and accessors (F878):
-     * {@code isPlainVariant} is true when the variant is a bare class name, so an
-     * {@code instanceof} test is legal for it. The names come from the shared walker.
-     */
-    static void markUnionVariantFlags(CodegenModel model) {
-        if (model.getComposedSchemas() == null) {
-            return;
-        }
-        final List<List<CodegenProperty>> unions = new ArrayList<>();
-        if (model.getComposedSchemas().getOneOf() != null) {
-            unions.add(model.getComposedSchemas().getOneOf());
-        }
-        if (model.getComposedSchemas().getAnyOf() != null) {
-            unions.add(model.getComposedSchemas().getAnyOf());
-        }
-        for (final List<CodegenProperty> variants : unions) {
-            for (final CodegenProperty variant : variants) {
-                final String type = variant.dataType == null ? "Object" : variant.dataType;
-                variant.vendorExtensions.put("isPlainVariant", type.matches("[A-Za-z_][A-Za-z0-9_.]*"));
-                /* Object accepts every non-null value, so its test is a null check: Error Prone
-                 * (BadInstanceof) rejects instanceof Object as equivalent to a null check. */
-                variant.vendorExtensions.put("isObjectVariant", "Object".equals(type));
-            }
         }
     }
 
