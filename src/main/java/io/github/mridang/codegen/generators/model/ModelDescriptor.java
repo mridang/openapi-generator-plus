@@ -277,6 +277,7 @@ public final class ModelDescriptor {
     private final Map<String, String> fieldAnnotations;
     private final Map<String, String> typeAnnotations;
     private final InlineEnumType inlineEnumType;
+    private final boolean redactsSecrets;
     private final VariantNaming variantNaming;
     private final String variantGenericWord;
     private final boolean variantSimpleName;
@@ -327,6 +328,7 @@ public final class ModelDescriptor {
         this.fieldAnnotations = Collections.unmodifiableMap(new HashMap<>(b.fieldAnnotations));
         this.typeAnnotations = Collections.unmodifiableMap(new HashMap<>(b.typeAnnotations));
         this.inlineEnumType = b.inlineEnumType;
+        this.redactsSecrets = b.redactsSecrets;
         this.variantNaming = b.variantNaming;
         this.variantGenericWord = b.variantGenericWord;
         this.variantSimpleName = b.variantSimpleName;
@@ -425,6 +427,11 @@ public final class ModelDescriptor {
     @Nullable
     public String fieldAnnotation(TypeNode.ScalarKind kind, TypeNode.Wire wire) {
         return fieldAnnotations.get(kind + "/" + wire);
+    }
+
+    /** True when the string form of a model prints a secret field ({@code format: password}) as stars. */
+    public boolean redactsSecrets() {
+        return redactsSecrets;
     }
 
     public VariantNaming variantNaming() {
@@ -692,6 +699,7 @@ public final class ModelDescriptor {
         private final Map<String, String> fieldAnnotations = new HashMap<>();
         private final Map<String, String> typeAnnotations = new HashMap<>();
         private InlineEnumType inlineEnumType = InlineEnumType.MODEL;
+        private boolean redactsSecrets;
         private VariantNaming variantNaming = VariantNaming.WIRE_NAME;
         private String variantGenericWord = "";
         private boolean variantSimpleName;
@@ -867,6 +875,12 @@ public final class ModelDescriptor {
             this.variantNaming = Objects.requireNonNull(naming, "naming");
             this.variantGenericWord = Objects.requireNonNull(genericWord, "genericWord");
             this.variantSimpleName = simpleName;
+            return this;
+        }
+
+        /** Declares that the string form of a model hides its secret fields. */
+        public Builder redactsSecrets(boolean redacts) {
+            this.redactsSecrets = redacts;
             return this;
         }
 

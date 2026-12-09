@@ -155,6 +155,7 @@ public final class KotlinModelDescriptor {
                 .fieldAnnotation(ScalarKind.DURATION, Wire.JSON_STRING, "@Contextual")
                 .fieldAnnotation(ScalarKind.DECIMAL, Wire.JSON_NUMBER, "@Contextual")
                 .inlineEnumType(InlineEnumType.RAW)
+                .redactsSecrets(true)
                 .variantNaming(VariantNaming.TYPE_TEXT, "Of", true)
                 .typeAnnotation("BigDecimal", TypeAnnotationPlace.ELEMENT, "@Contextual {0}")
                 .typeAnnotation("OffsetDateTime", TypeAnnotationPlace.ELEMENT, "@Contextual {0}")

@@ -121,10 +121,14 @@ public final class DecidedModel {
         private final String doc;
         private final Equality equality;
         private final List<String> annotationLines;
+        private final boolean redacted;
+        private final boolean overridesBase;
 
         Field(String name, String wireName, String typeText, String marker, @Nullable String defaultText,
                 boolean boxed, boolean readOnly, boolean writeOnly, String doc, Equality equality,
-                List<String> annotationLines) {
+                List<String> annotationLines, boolean redacted, boolean overridesBase) {
+            this.redacted = redacted;
+            this.overridesBase = overridesBase;
             this.name = name;
             this.wireName = wireName;
             this.typeText = typeText;
@@ -178,6 +182,19 @@ public final class DecidedModel {
 
         public Equality equality() {
             return equality;
+        }
+
+        /**
+         * True when the model's parent declares a field of this name that is not an inline enum, so the
+         * parent's interface requires this one to override it.
+         */
+        public boolean overridesBase() {
+            return overridesBase;
+        }
+
+        /** True when the field is a secret and the language prints it as stars in its string form. */
+        public boolean redacted() {
+            return redacted;
         }
 
         /** The annotation lines printed before the field, in order. */
@@ -313,6 +330,11 @@ public final class DecidedModel {
 
     public String doc() {
         return doc;
+    }
+
+    /** True for an object with a discriminator and no parent: the base of a discriminated family. */
+    public boolean discriminatedBase() {
+        return kind == Kind.OBJECT && discriminator != null && parent == null;
     }
 
     /** The printed parent type, or null. */

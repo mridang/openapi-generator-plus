@@ -387,4 +387,49 @@ class ModelResolverTest {
         EnumModel e = (EnumModel) g.models().get(ModelId.inline(ModelId.of("Pet"), "grade"));
         assertEquals(TypeNode.ScalarKind.INT32, e.base().kind());
     }
+
+    @Test
+    void anAllOfOfADiscriminatedBaseHasThatBaseAsItsParent() {
+        Map<String, Schema<?>> c = components();
+        Schema<?> base = object(props("kind", string(null)));
+        base.setDiscriminator(new Discriminator().propertyName("kind"));
+        Schema<?> plain = object(props("id", string(null)));
+        Schema<?> dog = new Schema<>();
+        dog.setAllOf(Arrays.asList(ref("Animal"), object(props("bark", string(null)))));
+        Schema<?> cat = new Schema<>();
+        cat.setAllOf(Arrays.asList(ref("Plain"), object(props("purr", string(null)))));
+        c.put("Animal", base);
+        c.put("Plain", plain);
+        c.put("Dog", dog);
+        c.put("Cat", cat);
+        ModelGraph g = ModelResolver.resolve(c);
+        assertEquals(ModelId.of("Animal"), objectAt(g, "Dog").parent());
+        assertEquals(2, objectAt(g, "Dog").fields().size());
+        assertNull(objectAt(g, "Cat").parent());
+        assertNull(objectAt(g, "Animal").parent());
+    }
+
+    @Test
+    void anAllOfThatOnlyWrapsAUnionIsThatUnion() {
+        Map<String, Schema<?>> c = components();
+        c.put("Pet", object(props("a", string(null))));
+        c.put("Choice", oneOf(null, ref("Pet"), string(null)));
+        Schema<?> wrapper = new Schema<>();
+        wrapper.setAllOf(Arrays.asList(ref("Choice")));
+        wrapper.setDiscriminator(new Discriminator().propertyName("type"));
+        c.put("Wrapper", wrapper);
+        ModelGraph g = ModelResolver.resolve(c);
+        UnionModel u = assertInstanceOf(UnionModel.class, g.models().get(ModelId.of("Wrapper")));
+        assertEquals(2, u.variants().size());
+        assertEquals("type", u.discriminator());
+    }
+
+    @Test
+    void aPasswordFormatFieldIsASecret() {
+        Map<String, Schema<?>> c = components();
+        c.put("Login", object(props("pass", string("password"), "user", string(null))));
+        ObjectModel login = objectAt(ModelResolver.resolve(c), "Login");
+        assertTrue(field(login, "pass").secret());
+        assertFalse(field(login, "user").secret());
+    }
 }

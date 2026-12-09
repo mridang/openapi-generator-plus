@@ -233,4 +233,34 @@ class ModelRendererTest {
         assertEquals("String", byRaw.fields().get(0).typeText());
         assertFalse("String".equals(byModel.fields().get(0).typeText()));
     }
+
+    @Test
+    void aSecretFieldIsRedactedOnlyWhenTheLanguageHidesSecrets() {
+        ObjectModel login = new ObjectModel(ModelId.of("Login"), null, Arrays.asList(
+                new Model.Field("pass", STRING, Presence.REQUIRED, null, false, false, null, true),
+                new Model.Field("user", STRING, Presence.REQUIRED, null, false, false, null, false)),
+                null, null, null);
+        DecidedModel hidden = render(graph(login),
+                io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder().redactsSecrets(true).build(),
+                ModelId.of("Login"));
+        assertTrue(hidden.fields().get(0).redacted());
+        assertFalse(hidden.fields().get(1).redacted());
+        assertFalse(render(graph(login), java(), ModelId.of("Login")).fields().get(0).redacted());
+    }
+
+    @Test
+    void aSubtypeOverridesTheFieldsItsDiscriminatedBaseDeclares() {
+        ObjectModel animal = new ObjectModel(ModelId.of("Animal"), null, Arrays.asList(
+                field("kind", STRING, Presence.REQUIRED, null)), null, null, "kind");
+        ObjectModel dog = new ObjectModel(ModelId.of("Dog"), null, Arrays.asList(
+                field("kind", STRING, Presence.REQUIRED, null),
+                field("bark", STRING, Presence.REQUIRED, null)), null, ModelId.of("Animal"), null);
+        ModelGraph g = graph(animal, dog);
+        assertTrue(render(g, java(), ModelId.of("Animal")).discriminatedBase());
+        DecidedModel d = render(g, java(), ModelId.of("Dog"));
+        assertFalse(d.discriminatedBase());
+        assertEquals("Animal", d.parent());
+        assertTrue(d.fields().get(0).overridesBase());
+        assertFalse(d.fields().get(1).overridesBase());
+    }
 }

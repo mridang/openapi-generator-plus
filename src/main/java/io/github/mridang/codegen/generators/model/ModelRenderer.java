@@ -25,11 +25,13 @@ public final class ModelRenderer {
     private static final Pattern IDENTIFIER = Pattern.compile("[A-Za-z_][A-Za-z0-9_]*");
     private static final String HOLE = "{0}";
 
+    private final ModelGraph graph;
     private final ModelDecisions decisions;
     private final ModelDescriptor descriptor;
     private final TypePrinter printer;
 
     private ModelRenderer(ModelGraph graph, ModelDecisions decisions, ModelDescriptor descriptor) {
+        this.graph = graph;
         this.decisions = decisions;
         this.descriptor = descriptor;
         this.printer = new TypePrinter(graph, decisions.typeNames(), descriptor);
@@ -69,8 +71,9 @@ public final class ModelRenderer {
                 additional = typeText(o.additionalProperties());
                 printed.add(additional);
             }
+            Set<String> inherited = inheritedFields(o);
             for (int i = 0; i < o.fields().size(); i++) {
-                fields.add(field(id, i, o.fields().get(i), printed));
+                fields.add(field(id, i, o.fields().get(i), printed, inherited));
             }
         } else if (m instanceof EnumModel) {
             EnumModel en = (EnumModel) m;
@@ -104,7 +107,25 @@ public final class ModelRenderer {
                 decisions.hashable(id), imports(printed), fields, members, variants);
     }
 
-    private DecidedModel.Field field(ModelId owner, int index, Model.Field f, Set<String> printed) {
+    /** The wire names of the fields the parent of {@code o} declares, inline enums left out. */
+    private Set<String> inheritedFields(ObjectModel o) {
+        Set<String> names = new TreeSet<>();
+        Model parent = o.parent() == null ? null : graph.models().get(o.parent());
+        if (parent instanceof ObjectModel) {
+            for (Model.Field f : ((ObjectModel) parent).fields()) {
+                boolean inlineEnum = f.type() instanceof TypeNode.Ref
+                        && graph.models().get(((TypeNode.Ref) f.type()).target()) instanceof EnumModel
+                        && ((TypeNode.Ref) f.type()).target().key().indexOf('#') >= 0;
+                if (!inlineEnum) {
+                    names.add(f.wireName());
+                }
+            }
+        }
+        return names;
+    }
+
+    private DecidedModel.Field field(ModelId owner, int index, Model.Field f, Set<String> printed,
+            Set<String> inherited) {
         String type = fieldType(owner, index, f);
         printed.add(typeText(f.type()));
         String def = null;
@@ -117,7 +138,8 @@ public final class ModelRenderer {
         String name = decisions.fieldName(owner, index);
         return new DecidedModel.Field(name, f.wireName(), type,
                 cell.marker(), def, decisions.boxed(owner, index), f.readOnly(), f.writeOnly(), f.doc(),
-                equality(name, f), annotationLines(f.type()));
+                equality(name, f), annotationLines(f.type()), f.secret() && descriptor.redactsSecrets(),
+                inherited.contains(f.wireName()));
     }
 
     /** The descriptor's annotation of a field whose type is a scalar, as the field's annotation lines. */

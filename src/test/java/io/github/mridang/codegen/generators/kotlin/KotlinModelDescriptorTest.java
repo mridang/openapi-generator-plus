@@ -261,4 +261,31 @@ class KotlinModelDescriptorTest {
         }
         assertEquals(java.util.List.of("String", "ListOfString", "String2", "MapOfStringInt", "Holder"), names);
     }
+
+    /* A password string is printed as stars in toString, and a subtype of a discriminated base overrides
+     * the base's fields; both are decided by the model generator, not by the Kotlin codegen. */
+    @Test
+    void passwordFieldsAreRedactedAndSubtypesOverrideTheirBase() {
+        Map<String, Schema<?>> base = new LinkedHashMap<>();
+        base.put("kind", string(null));
+        base.put("secret", string("password"));
+        Schema<?> animal = object(base, "kind");
+        animal.setDiscriminator(new io.swagger.v3.oas.models.media.Discriminator().propertyName("kind"));
+        Schema<?> dog = new Schema<>();
+        Map<String, Schema<?>> own = new LinkedHashMap<>();
+        own.put("bark", string(null));
+        dog.setAllOf(java.util.Arrays.asList(ref("Animal"), object(own)));
+        Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Animal", animal);
+        components.put("Dog", dog);
+        Map<ModelId, DecidedModel> models = SharedModelGenerator.generate(components, KOTLIN).models();
+        assertTrue(models.get(ModelId.of("Animal")).discriminatedBase());
+        assertTrue(models.get(ModelId.of("Animal")).fields().get(1).redacted());
+        assertFalse(models.get(ModelId.of("Animal")).fields().get(0).redacted());
+        DecidedModel d = models.get(ModelId.of("Dog"));
+        assertEquals("Animal", d.parent());
+        assertTrue(d.fields().get(0).overridesBase());
+        assertEquals("bark", d.fields().get(2).wireName());
+        assertFalse(d.fields().get(2).overridesBase());
+    }
 }

@@ -36,9 +36,17 @@ public abstract class Model {
         private final boolean readOnly;
         private final boolean writeOnly;
         private final String doc;
+        private final boolean secret;
 
         public Field(String wireName, TypeNode type, Presence presence, @Nullable Literal defaultValue,
                 boolean readOnly, boolean writeOnly, @Nullable String doc) {
+            this(wireName, type, presence, defaultValue, readOnly, writeOnly, doc, false);
+        }
+
+        /** A field that may be a secret: its schema has the {@code password} format. */
+        public Field(String wireName, TypeNode type, Presence presence, @Nullable Literal defaultValue,
+                boolean readOnly, boolean writeOnly, @Nullable String doc, boolean secret) {
+            this.secret = secret;
             this.wireName = Objects.requireNonNull(wireName, "wireName");
             this.type = Objects.requireNonNull(type, "type");
             this.presence = Objects.requireNonNull(presence, "presence");
@@ -78,6 +86,11 @@ public abstract class Model {
             return doc;
         }
 
+        /** True when the schema's format is {@code password}: the value is a secret. */
+        public boolean secret() {
+            return secret;
+        }
+
         @Override
         public boolean equals(Object o) {
             if (!(o instanceof Field)) {
@@ -86,12 +99,12 @@ public abstract class Model {
             Field f = (Field) o;
             return f.wireName.equals(wireName) && f.type.equals(type) && f.presence == presence
                     && Objects.equals(f.defaultValue, defaultValue) && f.readOnly == readOnly
-                    && f.writeOnly == writeOnly && f.doc.equals(doc);
+                    && f.writeOnly == writeOnly && f.doc.equals(doc) && f.secret == secret;
         }
 
         @Override
         public int hashCode() {
-            return Objects.hash(wireName, type, presence, defaultValue, readOnly, writeOnly, doc);
+            return Objects.hash(wireName, type, presence, defaultValue, readOnly, writeOnly, doc, secret);
         }
     }
 

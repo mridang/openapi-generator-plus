@@ -1417,9 +1417,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                     prop.vendorExtensions.put("wrapType", prop.dataType != null && prop.dataType.length() > 100);
                 }
             }
-            for (final CodegenProperty prop : model.vars) {
-                markPasswordRedaction(prop);
-            }
         }
         dropSamePackageImports(result);
         return result;
@@ -1773,17 +1770,14 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * Turns an {@code allOf} family with a discriminator into a sealed
-     * interface plus data-class subtypes.
+     * Lists every field of a subtype in its own constructor.
      *
-     * <p>A discriminated base (a discriminator on a plain object schema, not a
-     * {@code oneOf} wrapper) is flagged {@code isDiscriminatedBase}: the model
-     * template emits it as a {@code sealed interface} whose serializer picks the
-     * subtype by the discriminator value. Each subtype that names such a base
-     * keeps its parent and gets the base fields flattened into its own
-     * constructor, with {@code overridesBase} set on the ones the interface
-     * declares. A subtype whose parent is not a discriminated base drops the
-     * parent, so it stays an ordinary data class.
+     * <p>The shared model generator decides the inheritance ({@code decided.parent},
+     * {@code decided.discriminatedBase}, {@code decided.overridesBase}): a discriminated base is
+     * emitted as a {@code sealed interface} whose serializer picks the subtype by the discriminator
+     * value, and a subtype of such a base keeps its parent. What stays here is the property list: a
+     * subtype with a parent takes {@code allVars} as its constructor fields, because the template
+     * iterates the codegen's properties and the base fields are not among a subtype's own.
      *
      * @param objs every model, by schema name
      * @return the processed models
@@ -1797,41 +1791,16 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                 markAccessorWraps(modelMap.getModel());
             }
         }
-        final Map<String, CodegenModel> bases = new HashMap<>();
         for (final ModelsMap models : result.values()) {
             for (final ModelMap modelMap : models.getModels()) {
                 final CodegenModel model = modelMap.getModel();
-                final boolean wrapper =
-                        (model.oneOf != null && !model.oneOf.isEmpty())
-                                || (model.anyOf != null && !model.anyOf.isEmpty());
-                if (model.discriminator != null && model.parent == null && !model.isEnum && !wrapper) {
-                    modelMap.put("isDiscriminatedBase", true);
-                    bases.put(model.classname, model);
-                }
-            }
-        }
-        for (final ModelsMap models : result.values()) {
-            for (final ModelMap modelMap : models.getModels()) {
-                final CodegenModel model = modelMap.getModel();
-                if (model.parent == null) {
+                final Object decided = model.vendorExtensions.get("decided");
+                if (!(decided instanceof DecidedModel) || ((DecidedModel) decided).parent() == null) {
                     continue;
-                }
-                final CodegenModel base = bases.get(model.parent);
-                if (base == null) {
-                    model.parent = null;
-                    continue;
-                }
-                final Set<String> declared = new HashSet<>();
-                for (final CodegenProperty prop : base.vars) {
-                    if (!prop.isEnum) {
-                        declared.add(prop.name);
-                    }
                 }
                 final List<CodegenProperty> flattened = new ArrayList<>(model.allVars);
                 for (final CodegenProperty prop : flattened) {
                     postProcessModelProperty(model, prop);
-                    prop.vendorExtensions.put("overridesBase", declared.contains(prop.name));
-                    markPasswordRedaction(prop);
                 }
                 model.vars = flattened;
             }
@@ -1863,20 +1832,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         }
         if (written) {
             modelMap.put("hasContentEqualsField", true);
-        }
-    }
-
-    /**
-     * Marks a {@code format: password} property so the model's hand-written
-     * {@code toString} prints {@code ***} instead of the secret. The synthesized
-     * data-class {@code toString} would print it verbatim, so a model that
-     * carries such a property always gets the explicit override.
-     *
-     * @param prop the property to inspect
-     */
-    private static void markPasswordRedaction(final CodegenProperty prop) {
-        if (prop.isPassword) {
-            prop.vendorExtensions.put("redactInToString", true);
         }
     }
 

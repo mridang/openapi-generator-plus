@@ -75,6 +75,52 @@ public final class ModelResolver {
         return refName(all.get(0).get$ref());
     }
 
+    /**
+     * A schema that adds nothing of its own to a union it wraps in an {@code allOf} (no properties, one
+     * referenced union): the union it is, with the wrapper's discriminator and description, or null.
+     */
+    @Nullable
+    private Schema<?> unionThroughAllOf(Schema<?> s) {
+        if (!nonEmpty(s.getAllOf()) || (s.getProperties() != null && !s.getProperties().isEmpty())) {
+            return null;
+        }
+        for (Schema member : s.getAllOf()) {
+            String name = refName(member.get$ref());
+            Schema<?> target = name == null ? null : components.get(name);
+            if (target != null && (nonEmpty(target.getOneOf()) || nonEmpty(target.getAnyOf()))) {
+                Schema<Object> merged = new Schema<>();
+                merged.setOneOf(nonEmpty(target.getOneOf()) ? target.getOneOf() : null);
+                merged.setAnyOf(nonEmpty(target.getOneOf()) ? null : target.getAnyOf());
+                merged.setDiscriminator(s.getDiscriminator() != null ? s.getDiscriminator() : target.getDiscriminator());
+                merged.setDescription(s.getDescription());
+                return merged;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * The component a schema inherits from: the first {@code allOf} reference to an object that has a
+     * discriminator and no parent of its own (a discriminated base), or null. The fields of the
+     * base are still collected into the child, so the child lists every field.
+     */
+    @Nullable
+    private String discriminatedParent(Schema<?> s, int depth) {
+        if (depth > MAX_DEPTH || !nonEmpty(s.getAllOf())) {
+            return null;
+        }
+        for (Schema member : s.getAllOf()) {
+            String name = refName(member.get$ref());
+            Schema<?> base = name == null ? null : components.get(name);
+            if (base != null && base.getDiscriminator() != null && !isEnum(base)
+                    && !nonEmpty(base.getOneOf()) && !nonEmpty(base.getAnyOf())
+                    && discriminatedParent(base, depth + 1) == null) {
+                return name;
+            }
+        }
+        return null;
+    }
+
     private static boolean nonEmpty(List<?> list) {
         return list != null && !list.isEmpty();
     }
@@ -118,6 +164,10 @@ public final class ModelResolver {
         if (nonEmpty(s.getOneOf()) || nonEmpty(s.getAnyOf())) {
             return buildUnion(id, s);
         }
+        Schema<?> inherited = unionThroughAllOf(s);
+        if (inherited != null) {
+            return buildUnion(id, inherited);
+        }
         Map<String, Schema<?>> props = new LinkedHashMap<>();
         Set<String> required = new HashSet<>();
         collectProperties(s, props, required, new HashSet<String>(), 0);
@@ -125,7 +175,13 @@ public final class ModelResolver {
         for (Map.Entry<String, Schema<?>> e : props.entrySet()) {
             fields.add(field(id, e.getKey(), e.getValue(), required.contains(e.getKey())));
         }
-        return new ObjectModel(id, s.getDescription(), fields, additionalProperties(id, s), null, discriminatorOf(s));
+        ModelId parent = null;
+        String parentName = discriminatedParent(s, 0);
+        if (parentName != null && componentType(parentName) instanceof TypeNode.Ref) {
+            parent = ((TypeNode.Ref) componentType(parentName)).target();
+        }
+        return new ObjectModel(id, s.getDescription(), fields, additionalProperties(id, s), parent,
+                discriminatorOf(s));
     }
 
     private Model buildEnum(ModelId id, Schema<?> s) {
@@ -202,7 +258,7 @@ public final class ModelResolver {
         Literal def = defaultOf(owner, name, ps);
         return new Model.Field(name, type, Presence.of(required, nullable), def,
                 Boolean.TRUE.equals(ps.getReadOnly()), Boolean.TRUE.equals(ps.getWriteOnly()),
-                ps.getDescription());
+                ps.getDescription(), "password".equals(ps.getFormat()));
     }
 
     @Nullable

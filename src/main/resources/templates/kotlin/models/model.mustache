@@ -797,7 +797,7 @@ class {{classname}}(
 {{/-first}}
 {{/anyOf}}
 {{^anyOf}}
-{{#isDiscriminatedBase}}
+{{#vendorExtensions.decided.discriminatedBase}}
 /**
  * Base of the `{{discriminator.propertyBaseName}}`-discriminated family
  * ({{#discriminator.mappedModels}}{{modelName}}{{^-last}}, {{/-last}}{{/discriminator.mappedModels}}). Each subtype is a data class that
@@ -869,8 +869,8 @@ sealed interface {{classname}} {
     }
   }
 }
-{{/isDiscriminatedBase}}
-{{^isDiscriminatedBase}}
+{{/vendorExtensions.decided.discriminatedBase}}
+{{^vendorExtensions.decided.discriminatedBase}}
 {{#isDeprecated}}
 {{#description}}
 /**
@@ -983,7 +983,7 @@ data class {{classname}}(
 {{/vendorExtensions.isIpv4Items}}{{#vendorExtensions.isIpv6Items}}  @Serializable(with = {{invokerPackage}}.Ipv6StringListSerializer::class)
 {{/vendorExtensions.isIpv6Items}}{{/items.isNullable}}{{/uniqueItems}}{{#vendorExtensions.decided.annotationLines}}  {{{.}}}
 {{/vendorExtensions.decided.annotationLines}}{{^required}}{{#vendorExtensions.writesNull}}  @{{invokerPackage}}.WritesNull
-{{/vendorExtensions.writesNull}}{{/required}}  {{#vendorExtensions.overridesBase}}override {{/vendorExtensions.overridesBase}}val {{name}}:{{#isEnum}} {{{datatypeWithEnum}}}{{/isEnum}}{{^isEnum}}{{#vendorExtensions.wrapType}}
+{{/vendorExtensions.writesNull}}{{/required}}  {{#vendorExtensions.decided.overridesBase}}override {{/vendorExtensions.decided.overridesBase}}val {{name}}:{{#isEnum}} {{{datatypeWithEnum}}}{{/isEnum}}{{^isEnum}}{{#vendorExtensions.wrapType}}
         {{{dataType}}}{{/vendorExtensions.wrapType}}{{^vendorExtensions.wrapType}} {{{dataType}}}{{/vendorExtensions.wrapType}}{{/isEnum}}{{^required}}?{{/required}}{{#required}}{{#isNullable}}?{{/isNullable}}{{/required}}{{^required}} = {{#isContainer}}{{#vendorExtensions.containerDefault}}{{{defaultValue}}}{{/vendorExtensions.containerDefault}}{{^vendorExtensions.containerDefault}}null{{/vendorExtensions.containerDefault}}{{/isContainer}}{{^isContainer}}{{#defaultValue}}{{{.}}}{{/defaultValue}}{{^defaultValue}}{{^vendorExtensions.siblingDefaultIsEnum}}null{{/vendorExtensions.siblingDefaultIsEnum}}{{#vendorExtensions.siblingDefaultIsEnum}}{{{vendorExtensions.siblingDefaultEnumType}}}.{{{vendorExtensions.siblingDefaultEnumVar}}}{{/vendorExtensions.siblingDefaultIsEnum}}{{/defaultValue}}{{/isContainer}}{{/required}}{{#required}}{{^isContainer}}{{#defaultValue}} = {{{.}}}{{/defaultValue}}{{^defaultValue}}{{#vendorExtensions.siblingDefaultIsEnum}} = {{{vendorExtensions.siblingDefaultEnumType}}}.{{{vendorExtensions.siblingDefaultEnumVar}}}{{/vendorExtensions.siblingDefaultIsEnum}}{{/defaultValue}}{{/isContainer}}{{/required}},
 {{/vars}}
 {{#isAdditionalPropertiesTrue}}
@@ -993,7 +993,7 @@ data class {{classname}}(
   @kotlinx.serialization.Transient
   val additionalProperties: MutableMap<String, {{#vendorExtensions.additionalPropertiesValue}}{{{dataType}}}{{#isNullable}}?{{/isNullable}}{{/vendorExtensions.additionalPropertiesValue}}{{^vendorExtensions.additionalPropertiesValue}}@Contextual Any?{{/vendorExtensions.additionalPropertiesValue}}> = mutableMapOf(),
 {{/isAdditionalPropertiesTrue}}
-){{#parent}} : {{{.}}}{{/parent}} {
+){{#vendorExtensions.decided.parent}} : {{{.}}}{{/vendorExtensions.decided.parent}} {
 {{#vendorExtensions.additionalPropertiesValue}}
 {{#isNullable}}
 
@@ -1431,7 +1431,7 @@ data class {{classname}}(
   override fun toString(): String =
     listOf(
 {{#vars}}
-      "{{name}}=" + {{#vendorExtensions.redactInToString}}"***"{{/vendorExtensions.redactInToString}}{{^vendorExtensions.redactInToString}}renderForToString({{name}}){{/vendorExtensions.redactInToString}},
+      "{{name}}=" + {{#vendorExtensions.decided.redacted}}"***"{{/vendorExtensions.decided.redacted}}{{^vendorExtensions.decided.redacted}}renderForToString({{name}}){{/vendorExtensions.decided.redacted}},
 {{/vars}}
 {{#isAdditionalPropertiesTrue}}
       "additionalProperties=" + renderForToString(additionalProperties),
@@ -1503,7 +1503,7 @@ data class {{classname}}(
   }
 {{/vendorExtensions.isTuple}}
 }
-{{/isDiscriminatedBase}}
+{{/vendorExtensions.decided.discriminatedBase}}
 {{/anyOf}}
 {{/oneOf}}
 {{/isEnum}}
