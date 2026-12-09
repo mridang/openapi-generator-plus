@@ -15,6 +15,48 @@ class NamePipelineTest {
 
     private static final ModelDescriptor JAVA = ModelFixtures.java();
 
+    private static final PipelineInput INPUT =
+            new PipelineInput(s -> s.replace("-", "_").replaceAll("\\W", ""), Map.of("+", "plus"), java.util.Set.of());
+
+    @Test
+    void namesNumericMembersWithTheNumberPrefix() {
+        assertEquals("NUMBER_2", NamePipeline.enumMember("2", true, JAVA, INPUT));
+        assertEquals("NUMBER_MINUS_1_DOT_5", NamePipeline.enumMember("-1.5", true, JAVA, INPUT));
+    }
+
+    @Test
+    void namesTextMembersFromTheirValue() {
+        assertEquals("EMPTY", NamePipeline.enumMember("", false, JAVA, INPUT));
+        assertEquals("PLUS", NamePipeline.enumMember("+", false, JAVA, INPUT));
+        assertEquals("N5XX", NamePipeline.enumMember("5xx", false, JAVA, INPUT));
+        assertEquals("ON_HOLD", NamePipeline.enumMember("_on-hold_", false, JAVA, INPUT));
+        assertEquals("VALUE_0040_0040", NamePipeline.enumMember("@@", false, JAVA, INPUT));
+        assertEquals("SPACE_2", NamePipeline.enumMember("  ", false, JAVA, INPUT));
+    }
+
+    @Test
+    void dedupesMembersWithoutRegardToCaseAndAppliesAuthorNames() {
+        List<String> names = NamePipeline.enumMembers(java.util.Arrays.asList(new Model.Member("a-b"),
+                new Model.Member("a_b"), new Model.Member("x", "code 5xx")), false, JAVA, INPUT);
+        assertEquals(java.util.Arrays.asList("A_B", "A_B_2", "CODE5XX"), names);
+    }
+
+    @Test
+    void namesATypeLikeTheGeneratorAndSettlesClashesInDeclaredOrder() {
+        assertEquals("ModelClass", NamePipeline.typeName("Class", JAVA, INPUT));
+        assertEquals("Model2fast", NamePipeline.typeName("2fast", JAVA, INPUT));
+        assertEquals(java.util.Arrays.asList("Status", "STATUS2", "Status3"),
+                NamePipeline.uniqueTypes(java.util.Arrays.asList("Status", "STATUS", "Status")));
+    }
+
+    @Test
+    void namesAFieldFromTheSanitisedWireName() {
+        assertEquals("parent", NamePipeline.fieldName("$parent", JAVA, INPUT));
+        assertEquals("n2fa", NamePipeline.fieldName("2fa", JAVA, INPUT));
+        assertEquals("class_", NamePipeline.fieldName("class", JAVA, INPUT));
+        assertEquals("ab", NamePipeline.fieldName("a.b", JAVA, INPUT));
+    }
+
     @Test
     void appliesTheCasingOfTheKind() {
         assertEquals("PetStore", NamePipeline.apply("pet_store", NamingConvention.PASCAL_CASE, JAVA, "pet_store"));
@@ -104,51 +146,6 @@ class NamePipelineTest {
                 NamePipeline.resolveCollisions(Collections.singletonMap("a", "Pet"), JAVA, false));
     }
 
-    @Test
-    void aKindWithItsOwnReservedSetEscapesOnlyThoseWords() {
-        ModelDescriptor d = ModelFixtures.javaBuilder()
-                .reservedFor(ModelDescriptor.CasingKind.FIELD, java.util.Set.of("this")).build();
-        assertEquals("class", NamePipeline.apply("class", ModelDescriptor.CasingKind.FIELD, d, "Pet.class"));
-        assertEquals("this_", NamePipeline.apply("this", ModelDescriptor.CasingKind.FIELD, d, "Pet.this"));
-    }
-
-    @Test
-    void aKindWithoutItsOwnReservedSetUsesTheSharedOne() {
-        assertEquals("class_", NamePipeline.apply("class", ModelDescriptor.CasingKind.FIELD, JAVA, "Pet.class"));
-    }
-
-    @Test
-    void aForbiddenTypeNameTakesThePrefixInAnyLetterCase() {
-        ModelDescriptor d = ModelFixtures.javaBuilder()
-                .forbiddenTypeNames(java.util.Set.of("string"), "Model").build();
-        assertEquals("ModelString", NamePipeline.freeForbiddenTypeName("String", d));
-        assertEquals("ModelString", NamePipeline.apply("string", ModelDescriptor.CasingKind.TYPE, d, "string"));
-    }
-
-    @Test
-    void aTypeNameThatIsNotForbiddenIsKept() {
-        assertEquals("Strings", NamePipeline.freeForbiddenTypeName("Strings", JAVA));
-    }
-
-    @Test
-    void theForbiddenPrefixIsNotAppliedToAField() {
-        ModelDescriptor d = ModelFixtures.javaBuilder()
-                .forbiddenTypeNames(java.util.Set.of("string"), "Model").build();
-        assertEquals("string", NamePipeline.apply("string", ModelDescriptor.CasingKind.FIELD, d, "Pet.string"));
-    }
-
-    @Test
-    void typeNameSanitizersRunInDeclaredOrder() {
-        ModelDescriptor d = ModelFixtures.javaBuilder()
-                .typeNameSanitizer("\\]", "").typeNameSanitizer("[^\\w]+", "_").build();
-        assertEquals("a_b", NamePipeline.sanitizeTypeName("a[b]", d));
-    }
-
-    @Test
-    void escapeAppliesTheDescriptorRule() {
-        assertEquals("class_", NamePipeline.escapeReserved("class", JAVA));
-    }
-
     private static final ModelDescriptor CASED = ModelFixtures.javaBuilder()
             .escape(ModelDescriptor.EscapeRule.CASED_SUFFIX, "Value")
             .uppercaseNames(ModelDescriptor.UppercaseNames.PRESERVE)
@@ -212,5 +209,90 @@ class NamePipelineTest {
     void fieldKindAppliesTheUppercaseRule() {
         assertEquals("MAX_RETRIES", NamePipeline.apply("MAX_RETRIES", ModelDescriptor.CasingKind.FIELD, CASED,
                 "Pet.MAX_RETRIES"));
+    }
+
+    @Test
+    void aKebabCaseNameKeepsItsHyphens() {
+        ModelDescriptor d = ModelFixtures.javaBuilder().casing(ModelDescriptor.CasingKind.FILE,
+                io.github.mridang.codegen.generators.NamingConvention.KEBAB_CASE).build();
+        assertEquals("pet-owner", NamePipeline.apply("PetOwner", ModelDescriptor.CasingKind.FILE, d, "PetOwner"));
+        assertEquals("pet_owner", NamePipeline.apply("pet owner",
+                io.github.mridang.codegen.generators.NamingConvention.SNAKE_CASE, ModelFixtures.javaBuilder().build(),
+                "x"));
+    }
+
+    @Test
+    void aKindWithItsOwnReservedSetEscapesOnlyThoseWords() {
+        ModelDescriptor d = ModelFixtures.javaBuilder()
+                .reservedFor(ModelDescriptor.CasingKind.FIELD, java.util.Set.of("this")).build();
+        assertEquals("class", NamePipeline.apply("class", ModelDescriptor.CasingKind.FIELD, d, "Pet.class"));
+        assertEquals("this_", NamePipeline.apply("this", ModelDescriptor.CasingKind.FIELD, d, "Pet.this"));
+    }
+
+    @Test
+    void aKindWithoutItsOwnReservedSetUsesTheSharedOne() {
+        assertEquals("class_", NamePipeline.apply("class", ModelDescriptor.CasingKind.FIELD, JAVA, "Pet.class"));
+    }
+
+    @Test
+    void aForbiddenTypeNameTakesThePrefixInAnyLetterCase() {
+        ModelDescriptor d = ModelFixtures.javaBuilder()
+                .forbiddenTypeNames(java.util.Set.of("string"), "Model").build();
+        assertEquals("ModelString", NamePipeline.freeForbiddenTypeName("String", d));
+        assertEquals("ModelString", NamePipeline.apply("string", ModelDescriptor.CasingKind.TYPE, d, "string"));
+    }
+
+    @Test
+    void aTypeNameThatIsNotForbiddenIsKept() {
+        assertEquals("Strings", NamePipeline.freeForbiddenTypeName("Strings", JAVA));
+    }
+
+    @Test
+    void theForbiddenPrefixIsNotAppliedToAField() {
+        ModelDescriptor d = ModelFixtures.javaBuilder()
+                .forbiddenTypeNames(java.util.Set.of("string"), "Model").build();
+        assertEquals("string", NamePipeline.apply("string", ModelDescriptor.CasingKind.FIELD, d, "Pet.string"));
+    }
+
+    @Test
+    void typeNameSanitizersRunInDeclaredOrder() {
+        ModelDescriptor d = ModelFixtures.javaBuilder()
+                .typeNameSanitizer("\\]", "").typeNameSanitizer("[^\\w]+", "_").build();
+        assertEquals("a_b", NamePipeline.sanitizeTypeName("a[b]", d));
+    }
+
+    @Test
+    void escapeReservedAppliesThePrefixRule() {
+        ModelDescriptor prefixed = ModelFixtures.javaBuilder().escape(ModelDescriptor.EscapeRule.PREFIX, "r#").build();
+        assertEquals("r#type", NamePipeline.escapeReserved("type", prefixed));
+    }
+
+    @Test
+    void escapeReservedAppliesTheSuffixRule() {
+        assertEquals("class_", NamePipeline.escapeReserved("class", JAVA));
+    }
+
+    @Test
+    void aReservedTypeNameTakesTheTypePrefixAndAnotherReservedNameTheGeneralEscape() {
+        ModelDescriptor d = ModelFixtures.javaBuilder()
+                .reserved(java.util.Set.of("default"))
+                .escape(ModelDescriptor.EscapeRule.PREFIX, "_")
+                .typeEscapePrefix("Model")
+                .build();
+        assertEquals("Modeldefault", NamePipeline.apply("default", ModelDescriptor.CasingKind.TYPE,
+                ModelFixtures.javaBuilder().reserved(java.util.Set.of("default"))
+                        .casing(ModelDescriptor.CasingKind.TYPE,
+                                io.github.mridang.codegen.generators.NamingConvention.IDENTITY)
+                        .escape(ModelDescriptor.EscapeRule.PREFIX, "_").typeEscapePrefix("Model").build(),
+                "default"));
+        assertEquals("_default", NamePipeline.escapeReserved("default", d));
+    }
+
+    @Test
+    void fieldNameSanitizersRunBeforeTheFieldIsCased() {
+        ModelDescriptor d = ModelFixtures.javaBuilder().fieldNameSanitizer("^[^A-Za-z0-9_]+", "").build();
+        assertEquals("parent", NamePipeline.apply("$parent", ModelDescriptor.CasingKind.FIELD, d, "Pet.$parent"));
+        assertEquals("type", NamePipeline.apply("@type", ModelDescriptor.CasingKind.FIELD, d, "Pet.@type"));
+        assertEquals("$", NamePipeline.sanitizeFieldName("$", d));
     }
 }

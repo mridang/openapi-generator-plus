@@ -41,12 +41,6 @@ import org.openapitools.codegen.CodegenProperty;
 class BetterDartCodegenTest {
 
   @Test
-  @DisplayName("a property may not share the name of its model (#308)")
-  void memberMayNotShareItsTypeName() {
-    assertThat(new BetterDartCodegen().memberMayShareTypeName()).isFalse();
-  }
-
-  @Test
   void escapesQuoteDollarAndBackslashInAnApiKeyName() {
     assertThat(BetterDartCodegen.escapeDartString("X-Api'Key$ident\\x"))
         .isEqualTo("X-Api\\'Key\\$ident\\\\x");
@@ -793,21 +787,6 @@ class BetterDartCodegenTest {
   }
 
   @Test
-  void aUnionDefaultIsWrappedByTheUnionsOwnConstructor() {
-    final BetterDartCodegen codegen = new BetterDartCodegen();
-    org.junit.jupiter.api.Assertions.assertEquals(
-        "ReadingLevel.string('high')", codegen.formatUnionDefault("ReadingLevel", 0, "String", "'high'"));
-    org.junit.jupiter.api.Assertions.assertEquals(
-        "ReadingLevel.int(7)", codegen.formatUnionDefault("ReadingLevel", 1, "int", "7"));
-  }
-
-  @Test
-  void aUnionDefaultOfABranchTheLanguageCannotWriteIsDropped() {
-    org.junit.jupiter.api.Assertions.assertNull(
-        new BetterDartCodegen().formatUnionDefault("ReadingLevel", 0, "List<String>", "[]"));
-  }
-
-  @Test
   void anArrayOfAUnionMarksItsItemsSoTheyDecodeWithoutAMapCast() {
     final io.swagger.v3.oas.models.media.Schema<Object> level = new io.swagger.v3.oas.models.media.Schema<>();
     level.setAnyOf(new java.util.ArrayList<>(java.util.List.of(new io.swagger.v3.oas.models.media.StringSchema())));
@@ -1101,14 +1080,9 @@ class BetterDartCodegenTest {
   }
 
   @Test
-  @DisplayName("each resolved enum kind maps to this language's raw type and literal")
+  @DisplayName("each resolved enum kind maps to this language's literal")
   void enumKindsMapToRawTypesAndLiterals() {
     final BetterDartCodegen codegen = new BetterDartCodegen();
-    assertEquals("int", codegen.enumRawType(EnumValueKind.INTEGER, false));
-    assertEquals("int", codegen.enumRawType(EnumValueKind.INTEGER, true));
-    assertEquals("double", codegen.enumRawType(EnumValueKind.NUMBER, false));
-    assertEquals("bool", codegen.enumRawType(EnumValueKind.BOOLEAN, false));
-    assertEquals("String", codegen.enumRawType(EnumValueKind.STRING, false));
     assertEquals("-1", codegen.formatEnumLiteral(EnumValueKind.INTEGER, "-1", false));
     assertEquals("1.0", codegen.formatEnumLiteral(EnumValueKind.NUMBER, "1", false));
     assertEquals("true", codegen.formatEnumLiteral(EnumValueKind.BOOLEAN, "true", false));
@@ -1121,13 +1095,6 @@ class BetterDartCodegenTest {
         Files.readString(Path.of("src/spec/resources/generated/dart/lib/src/models/stock_item.dart"));
     assertThat(model).contains("as String)");
     assertThat(model).doesNotContain("as )");
-  }
-
-  @Test
-  void fileIsAlwaysThePrefixedDartIoFile() {
-    BetterDartCodegen codegen = new BetterDartCodegen();
-    assertEquals(Map.of("File", "io.File"), codegen.shadowableBuiltinTypes());
-    assertTrue(codegen.alwaysQualifyBuiltinTypes());
   }
 
     @Test
@@ -1155,22 +1122,6 @@ class BetterDartCodegenTest {
     assertEquals("bool_", codegen.toVarName("bool"));
     assertEquals("num_", codegen.toVarName("num"));
     assertEquals("widget", codegen.toVarName("widget"));
-  }
-
-  @Test
-  @DisplayName("an untyped map variant of a union is free-form, so it takes the raw payload")
-  void anUntypedMapVariantIsFreeForm() {
-    final BetterDartCodegen codegen = new BetterDartCodegen();
-    final org.openapitools.codegen.CodegenProperty untyped =
-        new org.openapitools.codegen.CodegenProperty();
-    untyped.isMap = true;
-    untyped.dataType = "Map<String, Object>";
-    assertTrue(codegen.isFreeFormUnionVariant(untyped));
-    final org.openapitools.codegen.CodegenProperty typed =
-        new org.openapitools.codegen.CodegenProperty();
-    typed.isMap = true;
-    typed.dataType = "Map<String, String>";
-    assertFalse(codegen.isFreeFormUnionVariant(typed));
   }
 
   @Test

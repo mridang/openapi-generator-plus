@@ -15,7 +15,7 @@ defmodule PetstoreClient.Api.Options.SearchStoreOptions do
 
   @type t :: %__MODULE__{
           q: PetstoreClient.Models.PhotoMetadata.t() | nil,
-          labels: list(String.t()) | nil,
+          labels: list() | nil,
           at: Time.t() | nil,
           x_filter: map() | nil,
           timeout: pos_integer() | nil,

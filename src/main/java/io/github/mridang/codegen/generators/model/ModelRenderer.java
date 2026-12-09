@@ -79,9 +79,9 @@ public final class ModelRenderer {
             }
             printed.add(literalPattern(en.rawKind()));
             for (int i = 0; i < en.members().size(); i++) {
-                String wire = en.members().get(i).wireValue();
+                Model.Member member = en.members().get(i);
                 members.add(new DecidedModel.Member(decisions.memberName(id, i),
-                        literal(Literal.of(en.rawKind(), wire))));
+                        literal(Literal.of(en.rawKind(), member.wireValue())), member.doc()));
             }
         } else {
             UnionModel u = (UnionModel) m;
@@ -97,9 +97,32 @@ public final class ModelRenderer {
             }
         }
         String fileName = decisions.fileName(id);
-        return new DecidedModel(id, kind, decisions.typeName(id), fileName, path(fileName), form, m.doc(),
-                parent, discriminator, additional, defaultText, decisions.equatable(id),
-                decisions.hashable(id), imports(printed), fields, members, variants);
+        String rawType = m instanceof EnumModel ? rawTypeText(((EnumModel) m).rawKind()) : null;
+        return new DecidedModel(id, kind, decisions.typeName(id), fileName, path(fileName), form,
+                m.doc(), parent, discriminator, additional, defaultText, decisions.equatable(id),
+                decisions.hashable(id), imports(printed), fields, members, variants, rawType);
+    }
+
+    /** The descriptor's enum raw type text for a raw kind: its own, otherwise the scalar's. */
+    private String rawTypeText(Literal.Kind kind) {
+        String own = descriptor.enumRawType(kind);
+        if (own != null) {
+            return own;
+        }
+        switch (kind) {
+            case BOOL:
+                return descriptor.scalarText(TypeNode.ScalarKind.BOOL);
+            case INT32:
+                return descriptor.scalarText(TypeNode.ScalarKind.INT32);
+            case INT64:
+                return descriptor.scalarText(TypeNode.ScalarKind.INT64);
+            case FLOAT64:
+                return descriptor.scalarText(TypeNode.ScalarKind.FLOAT64);
+            case DECIMAL:
+                return descriptor.scalarText(TypeNode.ScalarKind.DECIMAL);
+            default:
+                return descriptor.scalarText(TypeNode.ScalarKind.STRING);
+        }
     }
 
     private DecidedModel.Field field(ModelId owner, int index, Model.Field f, Set<String> printed) {
@@ -113,7 +136,7 @@ public final class ModelRenderer {
         }
         FieldCell cell = descriptor.fieldCell(f.presence());
         String name = decisions.fieldName(owner, index);
-        return new DecidedModel.Field(name, f.wireName(), type,
+        return new DecidedModel.Field(name, f.wireName(), type, fieldValueType(owner, index, f),
                 cell.marker(), def, decisions.boxed(owner, index), f.readOnly(), f.writeOnly(), f.doc(),
                 equality(name, f), annotationLines(f.type()));
     }
@@ -140,6 +163,11 @@ public final class ModelRenderer {
     private DecidedModel.Equality equality(String name, Model.Field f) {
         TypeNode t = f.type();
         ModelDescriptor.ContentEquality rule = scalarRule(t);
+        if (rule == ModelDescriptor.ContentEquality.COLLECTION
+                || (descriptor.containersCompareByContent()
+                        && (t instanceof TypeNode.ListOf || t instanceof TypeNode.MapOf))) {
+            return mode(DecidedModel.Equality.Mode.CONTENT);
+        }
         if (rule == ModelDescriptor.ContentEquality.IDENTITY) {
             return mode(DecidedModel.Equality.Mode.CONTENT);
         }
@@ -254,7 +282,7 @@ public final class ModelRenderer {
      */
     private String fieldType(ModelId owner, int index, Model.Field f) {
         boolean boxed = decisions.boxed(owner, index);
-        String base = boxedText(typeText(f.type()), boxed, owner + " field " + index);
+        String base = fieldValueType(owner, index, f);
         boolean container = f.type() instanceof TypeNode.ListOf || f.type() instanceof TypeNode.MapOf;
         if (container && descriptor.nilableContainers()) {
             return descriptor.ifNilableContainer(f.presence()).replace(HOLE, base);
@@ -266,6 +294,17 @@ public final class ModelRenderer {
         return cell.type().replace(HOLE, base);
     }
 
+    /** The printed type of a field without its presence cell: what the field holds when it is set. */
+    private String fieldValueType(ModelId owner, int index, Model.Field f) {
+        String printed = typeText(f.type());
+        if (f.type() instanceof TypeNode.ListOf && ((TypeNode.ListOf) f.type()).unique()
+                && descriptor.uniqueItemsField() != null) {
+            printed = descriptor.uniqueItemsField()
+                    .replace(HOLE, typeText(((TypeNode.ListOf) f.type()).item()));
+        }
+        return boxedText(printed, decisions.boxed(owner, index), owner + " field " + index);
+    }
+
     /** The printed type of a type node, without any presence cell. */
     String typeText(TypeNode t) {
         if (t instanceof TypeNode.Scalar) {
@@ -274,12 +313,21 @@ public final class ModelRenderer {
             if (s.origin() == TypeNode.Origin.UNFORMATTED_INTEGER && unformatted != null) {
                 return unformatted;
             }
+            if (s.origin() == TypeNode.Origin.UNFORMATTED_NUMBER && descriptor.declaresScalar(TypeNode.ScalarKind.NUMBER)) {
+                return descriptor.scalarText(TypeNode.ScalarKind.NUMBER);
+            }
             return descriptor.scalarText(s.kind());
         }
         if (t instanceof TypeNode.ListOf) {
-            return descriptor.listPattern().replace(HOLE, typeText(((TypeNode.ListOf) t).item()));
+            TypeNode.ListOf list = (TypeNode.ListOf) t;
+            String pattern = list.unique() && descriptor.setPattern() != null
+                    ? descriptor.setPattern() : descriptor.listPattern();
+            return pattern.replace(HOLE, typeText(list.item()));
         }
         if (t instanceof TypeNode.MapOf) {
+            if (((TypeNode.MapOf) t).freeForm() && descriptor.declaredFreeFormObject() != null) {
+                return descriptor.declaredFreeFormObject();
+            }
             return descriptor.mapPattern().replace(HOLE, typeText(((TypeNode.MapOf) t).value()));
         }
         return decisions.typeName(((TypeNode.Ref) t).target());
@@ -295,7 +343,16 @@ public final class ModelRenderer {
     }
 
     private String literal(Literal lit) {
-        String value = lit.kind() == Literal.Kind.STRING ? escape(lit.value()) : lit.value();
+        String value = lit.value();
+        if (lit.kind() == Literal.Kind.STRING) {
+            literalPattern(lit.kind());
+            return descriptor.stringLiteral(value);
+        }
+        if (lit.kind() == Literal.Kind.INT32 || lit.kind() == Literal.Kind.INT64) {
+            value = descriptor.groupDigits(value);
+        } else if (lit.kind() == Literal.Kind.BOOL) {
+            value = Boolean.parseBoolean(value) ? descriptor.trueLiteral() : descriptor.falseLiteral();
+        }
         if (descriptor.decimalPoint(lit.kind()) && !value.contains(".") && !value.contains("e")
                 && !value.contains("E")) {
             value = value + ".0";

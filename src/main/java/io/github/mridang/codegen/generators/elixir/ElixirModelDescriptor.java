@@ -1,0 +1,133 @@
+package io.github.mridang.codegen.generators.elixir;
+
+import io.github.mridang.codegen.generators.AbstractBetterCodegen;
+import io.github.mridang.codegen.generators.NamingConvention;
+import io.github.mridang.codegen.generators.model.Literal;
+import io.github.mridang.codegen.generators.model.ModelDescriptor;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.Container;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.DefaultForm;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.EnumForm;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.EnumMemberSpelling;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.Equality;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.EscapeRule;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.FieldCell;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.FieldOrder;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.Hashing;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.IfIndirect;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.ObjectForm;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.UnionForm;
+import io.github.mridang.codegen.generators.model.Presence;
+import io.github.mridang.codegen.generators.model.TypeNode.ScalarKind;
+import java.util.Set;
+
+/**
+ * How Elixir models look, as data for the shared model generator. It holds no code path: every
+ * value is a string, an enum constant, a number, a boolean or a collection of those.
+ */
+public final class ElixirModelDescriptor {
+
+    /** The Elixir descriptor. */
+    public static final ModelDescriptor DESCRIPTOR = build();
+
+    private ElixirModelDescriptor() {
+    }
+
+    private static ModelDescriptor build() {
+        return ModelDescriptor.builder("elixir")
+                // A module is PascalCase, and a struct field, an enum atom and a file are snake_case.
+                .casing(CasingKind.TYPE, NamingConvention.PASCAL_CASE)
+                .casing(CasingKind.FIELD, NamingConvention.SNAKE_CASE)
+                .casing(CasingKind.ENUM_MEMBER, NamingConvention.SNAKE_CASE)
+                .casing(CasingKind.FILE, NamingConvention.SNAKE_CASE)
+                .reserved(AbstractBetterCodegen.loadReservedWords("/reserved-words/elixir.txt"))
+                .escape(EscapeRule.PREFIX, "_")
+                // A digit-leading field takes the letter n, as every language does (digitLeadingFallback).
+                .digitPrefix("n")
+                // An enum module defines all_values/0, so no member atom may take that name.
+                .reservedEnumMembers(Set.of("all_values", "ALL_VALUES"))
+                // An enum member is an atom, written in lower case.
+                .enumMemberSpelling(EnumMemberSpelling.LOWER_CASE)
+                // A module name starts with a letter, so __refvalue names its enum Refvalue, not __refvalueEnum.
+                .letterTypeNames(true)
+                .scalar(ScalarKind.STRING, "String.t()")
+                .scalar(ScalarKind.BOOL, "boolean()")
+                .scalar(ScalarKind.INT16, "integer()")
+                .scalar(ScalarKind.INT32, "integer()")
+                .scalar(ScalarKind.INT64, "integer()")
+                .scalar(ScalarKind.FLOAT32, "float()")
+                .scalar(ScalarKind.FLOAT64, "float()")
+                .scalar(ScalarKind.NUMBER, "float()")
+                // format: decimal is the exact Decimal.t() of the hex decimal package (#157, D135).
+                .scalar(ScalarKind.DECIMAL, "Decimal.t()")
+                .scalar(ScalarKind.DATE, "Date.t()")
+                .scalar(ScalarKind.DATE_TIME, "DateTime.t()")
+                .scalar(ScalarKind.TIME, "Time.t()")
+                // google.protobuf.Duration text on the wire; Duration needs Elixir 1.17, the floor is 1.18.
+                .scalar(ScalarKind.DURATION, "Duration.t()")
+                // The Erlang :inet tuples, read strictly and written as RFC 5952 text.
+                .scalar(ScalarKind.IPV4, ":inet.ip4_address()")
+                .scalar(ScalarKind.IPV6, ":inet.ip6_address()")
+                .scalar(ScalarKind.UUID, "String.t()")
+                .scalar(ScalarKind.URI, "String.t()")
+                .scalar(ScalarKind.BYTES, "binary()")
+                .scalar(ScalarKind.BINARY, "binary()")
+                .scalar(ScalarKind.ANY, "any()")
+                .scalar(ScalarKind.OBJECT, "map()")
+                .scalar(ScalarKind.NULL, "nil")
+                .container(Container.LIST, "list")
+                .container(Container.SET, "MapSet.t()")
+                .container(Container.MAP, "map()")
+                .primitives(Set.of(
+                        "String.t()", "boolean()", "integer()", "float()", "binary()", "map()",
+                        "any()", "atom()", "list", "nil", "Time.t()", "Duration.t()", "Decimal.t()",
+                        ":inet.ip4_address()", ":inet.ip6_address()"))
+                .list("[{0}]")
+                .map("%{String.t() => {0}}")
+                // The legacy type builder spells a list [x] and a map %{String.t() => x}; a map has string keys.
+                .generatorContainers("[%2$s]", "%%{%2$s => %3$s}", "String.t()", "any()")
+                // A uniqueItems array is a MapSet; its order is unspecified (S6).
+                .set("MapSet.t({0})")
+                // The typespec of the wire value that an enum module's value/1 returns.
+                .enumRawType(Literal.Kind.STRING, "String.t()")
+                .enumRawType(Literal.Kind.INT32, "integer()")
+                .enumRawType(Literal.Kind.INT64, "integer()")
+                .enumRawType(Literal.Kind.FLOAT64, "float()")
+                .enumRawType(Literal.Kind.BOOL, "boolean()")
+                .fieldCell(Presence.REQUIRED, new FieldCell("{0}", "", IfIndirect.SKIP))
+                .fieldCell(Presence.REQUIRED_NULLABLE, new FieldCell("{0} | nil", "", IfIndirect.SKIP))
+                .fieldCell(Presence.OPTIONAL, new FieldCell("{0} | nil", "", IfIndirect.SKIP))
+                .fieldCell(Presence.OPTIONAL_NULLABLE, new FieldCell("{0} | nil", "", IfIndirect.SKIP))
+                .literal(Literal.Kind.STRING, "\"{0}\"")
+                .literal(Literal.Kind.BOOL, "{0}")
+                .literal(Literal.Kind.INT32, "{0}")
+                .literal(Literal.Kind.INT64, "{0}")
+                .literal(Literal.Kind.FLOAT32, "{0}")
+                .literal(Literal.Kind.FLOAT64, "{0}")
+                .literal(Literal.Kind.DECIMAL, "Decimal.new(\"{0}\")")
+                .defaultForm(DefaultForm.NULL, "nil")
+                // An enum default is the member's atom, as the decoder builds it.
+                .defaultForm(DefaultForm.ENUM_MEMBER, ":{1}")
+                .defaultForm(DefaultForm.DATE, "~D[{0}]")
+                .defaultForm(DefaultForm.LIST, "[{0}]")
+                .defaultForm(DefaultForm.SET, "MapSet.new([{0}])")
+                // A map default has string keys, as a decoded map has (D225).
+                .defaultForm(DefaultForm.MAP, "%{{0}}")
+                .defaultForm(DefaultForm.MAP_ENTRY, "{0} => {1}")
+                // A union value is the bare value of its matched branch, with no wrapper.
+                .defaultForm(DefaultForm.UNION, "{1}")
+                .defaultSeparator(", ")
+                // OTP 27 matches the pattern 0.0 against +0.0 only and warns, which fails
+                // --warnings-as-errors, so a zero float member is written +0.0.
+                .zeroFloat("+0.0")
+                .inlineEnumDefaults(true)
+                // defstruct takes its plain atoms first and its key: default pairs last.
+                .fieldOrder(FieldOrder.STRUCT_DEFAULT_LAST)
+                // A variant struct carries its own discriminator value, so encoding writes it (Gap K).
+                .discriminatorOnVariant(true)
+                .layout("lib/{packageName}/models", "{Name}.ex")
+                .capabilities(Equality.NONE, Hashing.NONE)
+                .forms(ObjectForm.STRUCT, EnumForm.CLASS_CONSTANTS, UnionForm.TAGGED_DISPATCH)
+                .build();
+    }
+}

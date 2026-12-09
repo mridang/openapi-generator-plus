@@ -72,31 +72,10 @@ public final class ModelInvariants {
         }
     }
 
-    private static void checkName(ModelId id, String name, String kind, ModelDescriptor d, List<String> out) {
-        if (name == null || name.isEmpty()) {
-            out.add("I2 " + id + " has an empty " + kind + " name");
-            return;
-        }
-        if (!NAME.matcher(name).matches()) {
-            out.add("I2 " + id + " has an invalid " + kind + " name " + name);
-        }
-        if (Character.isDigit(name.charAt(0))) {
-            out.add("I2 " + id + " has a " + kind + " name that starts with a digit: " + name);
-        }
-        ModelDescriptor.CasingKind casingKind = casingKindOf(kind);
-        if (d.escapes(casingKind) && d.reserved(casingKind).contains(name)) {
-            out.add("I2 " + id + " has a reserved " + kind + " name " + name);
-        }
-        if (name.length() > d.maxLength()) {
-            out.add("I2 " + id + " has a " + kind + " name longer than " + d.maxLength() + ": " + name);
-        }
-        if (d.shadowedBuiltins().containsKey(name)) {
-            out.add("I3 " + id + " uses the shadowed built-in " + name + " unqualified");
-        }
-    }
-
-    /** The identifier kind a checked name is of, which decides the reserved words it must avoid. */
-    private static ModelDescriptor.CasingKind casingKindOf(String kind) {
+    /** A file name in kebab case keeps the hyphens its casing writes. */
+    private static final Pattern KEBAB_FILE_NAME = Pattern.compile("[A-Za-z_][A-Za-z0-9_.-]*");
+    /** The identifier kind a name of the given description is cased and escaped as. */
+    private static ModelDescriptor.CasingKind casingOf(String kind) {
         switch (kind) {
             case "field":
                 return ModelDescriptor.CasingKind.FIELD;
@@ -104,10 +83,33 @@ public final class ModelInvariants {
                 return ModelDescriptor.CasingKind.ENUM_MEMBER;
             case "file":
                 return ModelDescriptor.CasingKind.FILE;
-            case "type":
-            case "variant":
             default:
                 return ModelDescriptor.CasingKind.TYPE;
+        }
+    }
+
+    private static void checkName(ModelId id, String name, String kind, ModelDescriptor d, List<String> out) {
+        if (name == null || name.isEmpty()) {
+            out.add("I2 " + id + " has an empty " + kind + " name");
+            return;
+        }
+        final boolean kebabFile = "file".equals(kind)
+                && d.casing(ModelDescriptor.CasingKind.FILE) == io.github.mridang.codegen.generators.NamingConvention.KEBAB_CASE;
+        if (!(kebabFile ? KEBAB_FILE_NAME : NAME).matcher(name).matches()) {
+            out.add("I2 " + id + " has an invalid " + kind + " name " + name);
+        }
+        if (Character.isDigit(name.charAt(0))) {
+            out.add("I2 " + id + " has a " + kind + " name that starts with a digit: " + name);
+        }
+        ModelDescriptor.CasingKind casing = casingOf(kind);
+        if (d.escapes(casing) && d.reserved(casing).contains(name)) {
+            out.add("I2 " + id + " has a reserved " + kind + " name " + name);
+        }
+        if (name.length() > d.maxLength()) {
+            out.add("I2 " + id + " has a " + kind + " name longer than " + d.maxLength() + ": " + name);
+        }
+        if (d.shadowedBuiltins().containsKey(name)) {
+            out.add("I3 " + id + " uses the shadowed built-in " + name + " unqualified");
         }
     }
 
@@ -217,8 +219,11 @@ public final class ModelInvariants {
                 out.add("I8 " + en.id() + " has two members named " + name);
             }
         }
-        if (en.rawKind() != EnumModel.rawKindOf(en.members())) {
-            out.add("I8 " + en.id() + " has a raw kind that does not follow its members");
+        for (Model.Member member : en.members()) {
+            if (!Literal.fits(en.rawKind(), member.wireValue())) {
+                out.add("I8 " + en.id() + " has a raw kind that does not follow its members");
+                break;
+            }
         }
         if (en.defaultValue() != null && (en.defaultValue().kind() != en.rawKind()
                 || !memberValues(en).contains(en.defaultValue().value()))) {
