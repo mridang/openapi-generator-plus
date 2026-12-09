@@ -96,9 +96,28 @@ public final class ModelRenderer {
             }
         }
         String fileName = decisions.fileName(id);
-        return new DecidedModel(id, kind, decisions.typeName(id), fileName, path(fileName), form, m.doc(),
-                parent, discriminator, additional, defaultText, decisions.equatable(id),
-                decisions.hashable(id), imports(printed), fields, members, variants);
+        String rawType = m instanceof EnumModel ? rawTypeText(((EnumModel) m).rawKind()) : null;
+        return new DecidedModel(id, kind, decisions.typeName(id), fileName, path(fileName), form,
+                m.doc(), parent, discriminator, additional, defaultText, decisions.equatable(id),
+                decisions.hashable(id), imports(printed), fields, members, variants, rawType);
+    }
+
+    /** The descriptor's enum raw type text for a raw kind. */
+    private String rawTypeText(Literal.Kind kind) {
+        switch (kind) {
+            case BOOL:
+                return descriptor.enumRawText(TypeNode.ScalarKind.BOOL);
+            case INT32:
+                return descriptor.enumRawText(TypeNode.ScalarKind.INT32);
+            case INT64:
+                return descriptor.enumRawText(TypeNode.ScalarKind.INT64);
+            case FLOAT64:
+                return descriptor.enumRawText(TypeNode.ScalarKind.FLOAT64);
+            case DECIMAL:
+                return descriptor.enumRawText(TypeNode.ScalarKind.DECIMAL);
+            default:
+                return descriptor.enumRawText(TypeNode.ScalarKind.STRING);
+        }
     }
 
     private DecidedModel.Field field(ModelId owner, int index, Model.Field f, Set<String> printed) {

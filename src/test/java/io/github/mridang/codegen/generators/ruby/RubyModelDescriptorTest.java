@@ -71,6 +71,17 @@ class RubyModelDescriptorTest {
         assertEquals("'line\n'", d.members().get(2).literal());
         assertEquals("'0000'", d.members().get(3).literal());
         assertEquals("N0000", d.members().get(3).name());
+        assertEquals("String", d.rawType());
+    }
+
+    @Test
+    void aBooleanEnumHasTheRbsBoolRawType() {
+        Map<String, Schema<?>> c = new LinkedHashMap<>();
+        Schema<Object> flag = new Schema<>();
+        flag.setType("boolean");
+        flag.setEnum(List.<Object>of(true, false));
+        c.put("Flag", flag);
+        assertEquals("bool", SharedModelGenerator.generate(c, RUBY).models().get(ModelId.of("Flag")).rawType());
     }
 
     @Test
