@@ -4556,7 +4556,7 @@ class AbstractBetterCodegenTest {
         assertAll(
                 () -> assertEquals("ReadingLevel.string('high')",
                         dart.formatUnionDefault("ReadingLevel", 0, "String", "'high'")),
-                () -> assertEquals("ReadingLevel.int(7)", dart.formatUnionDefault("ReadingLevel", 1, "StrictInt", "7")),
+                () -> assertEquals("ReadingLevel.int(7)", dart.formatUnionDefault("ReadingLevel", 1, "int", "7")),
                 () -> assertNull(dart.formatUnionDefault("ReadingLevel", 0, "List<String>", "[]")));
     }
 
