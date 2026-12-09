@@ -6,8 +6,10 @@ import io.github.mridang.codegen.generators.model.Literal;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.AllCapsRule;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.ContentEquality;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.DefaultForm;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.Equality;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.EqualityRole;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.EscapeRule;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.FieldCell;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.Hashing;
@@ -69,6 +71,8 @@ public final class KotlinModelDescriptor {
                 .scalar(ScalarKind.DECIMAL, "BigDecimal")
                 .scalar(ScalarKind.DATE, "LocalDate")
                 .scalar(ScalarKind.DATE_TIME, "OffsetDateTime")
+                .scalar(ScalarKind.TIME, "LocalTime")
+                .scalar(ScalarKind.DURATION, "Duration")
                 .scalar(ScalarKind.UUID, "Uuid")
                 .scalar(ScalarKind.URI, "URI")
                 .scalar(ScalarKind.BYTES, "ByteArray")
@@ -81,8 +85,6 @@ public final class KotlinModelDescriptor {
                 .extraType("map", "Map")
                 .extraType("set", "Set")
                 .extraType("short", "Short")
-                .extraType("time", "LocalTime")
-                .extraType("duration", "Duration")
                 .instantiation("array", "ArrayList")
                 .instantiation("set", "LinkedHashSet")
                 .instantiation("map", "HashMap")
@@ -124,6 +126,32 @@ public final class KotlinModelDescriptor {
                 .importFor("Uuid", "kotlin.uuid.Uuid")
                 .importFor("URI", "java.net.URI")
                 .capabilities(Equality.DERIVE, Hashing.DERIVE)
+                // A data class compares a ByteArray by identity and a BigDecimal by scale, and Kotlin 2.2
+                // flags == on a nullable java.time value, so those fields get a written equals and hashCode.
+                .contentEquality(ScalarKind.BYTES, ContentEquality.IDENTITY)
+                .contentEquality(ScalarKind.DECIMAL, ContentEquality.NUMERIC)
+                .contentEquality(ScalarKind.DATE, ContentEquality.VALUE_BASED)
+                .contentEquality(ScalarKind.DATE_TIME, ContentEquality.VALUE_BASED)
+                .contentEquality(ScalarKind.TIME, ContentEquality.VALUE_BASED)
+                .contentEquality(ScalarKind.DURATION, ContentEquality.VALUE_BASED)
+                .equalityPattern(EqualityRole.CONTENT_EQUALS, "{a}.contentEquals({b})")
+                .equalityPattern(EqualityRole.LIST_EQUALS,
+                        "{a}.size == {b}.size && {a}.zip({b}).all { (x{d}, y{d}) -> {0} }")
+                .equalityPattern(EqualityRole.LIST_LEFT, "x{d}")
+                .equalityPattern(EqualityRole.LIST_RIGHT, "y{d}")
+                .equalityPattern(EqualityRole.MAP_EQUALS, "{a}.keys == {b}.keys && {a}.all { (k{d}, v{d}) -> {0} }")
+                .equalityPattern(EqualityRole.MAP_LEFT, "v{d}")
+                .equalityPattern(EqualityRole.MAP_RIGHT, "{b}[k{d}]!!")
+                .equalityPattern(EqualityRole.PLAIN_EQUALS, "{a} == {b}")
+                .equalityPattern(EqualityRole.CONTENT_HASH, "{a}.contentHashCode()")
+                .equalityPattern(EqualityRole.LIST_HASH, "{a}.fold(0) { acc{d}, e{d} -> 31 * acc{d} + {0} }")
+                .equalityPattern(EqualityRole.LIST_HASH_ITEM, "e{d}")
+                .equalityPattern(EqualityRole.MAP_HASH,
+                        "{a}.entries.fold(0) { acc{d}, (k{d}, v{d}) -> acc{d} + (31 * k{d}.hashCode() + {0}) }")
+                .equalityPattern(EqualityRole.MAP_HASH_ITEM, "v{d}")
+                .equalityPattern(EqualityRole.PLAIN_HASH, "{a}.hashCode()")
+                .equalityPattern(EqualityRole.OTHER_FIELD, "other.{a}")
+                .equalityPattern(EqualityRole.IMPLICIT_VALUE, "it")
                 .forms(ModelDescriptor.ObjectForm.DATA_CLASS, ModelDescriptor.EnumForm.NATIVE_ENUM,
                         ModelDescriptor.UnionForm.SEALED_INTERFACE);
         b.primitives(PRIMITIVES);

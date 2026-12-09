@@ -174,6 +174,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             Map.entry("object", TypeNode.ScalarKind.ANY),
             Map.entry("AnyType", TypeNode.ScalarKind.ANY));
 
+    /** The generator's type keys of the scalar kinds a descriptor may leave undeclared. */
+    private static final Map<String, TypeNode.ScalarKind> OPTIONAL_TYPE_KEYS = Map.of(
+            "time", TypeNode.ScalarKind.TIME,
+            "duration", TypeNode.ScalarKind.DURATION);
+
     /** The generator type keys of a numeric type that has no scalar kind of its own. */
     private static final List<String> EXTRA_NUMERIC_KEYS = List.of("short");
 
@@ -359,6 +364,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             reservedWords = new HashSet<>(descriptor.reserved());
             languageSpecificPrimitives = new HashSet<>(descriptor.primitives());
             GENERATOR_TYPE_KEYS.forEach((key, kind) -> typeMapping.put(key, descriptor.scalarText(kind)));
+            OPTIONAL_TYPE_KEYS.forEach((key, kind) -> {
+                if (descriptor.declaresScalar(kind)) {
+                    typeMapping.put(key, descriptor.scalarText(kind));
+                }
+            });
             typeMapping.putAll(descriptor.extraTypes());
             importMapping.putAll(descriptor.importFor());
             instantiationTypes.putAll(descriptor.instantiations());

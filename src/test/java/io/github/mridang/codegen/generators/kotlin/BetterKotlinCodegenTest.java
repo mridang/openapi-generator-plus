@@ -188,82 +188,6 @@ class BetterKotlinCodegenTest {
         assertEquals("status", codegen.toParamName("status"));
     }
 
-    private static CodegenProperty property(String dataType, boolean required, boolean nullable) {
-        CodegenProperty prop = new CodegenProperty();
-        prop.dataType = dataType;
-        prop.required = required;
-        prop.isNullable = nullable;
-        return prop;
-    }
-
-    /* BigDecimal.equals depends on the scale, so a container of decimals compares by numeric value too (F455). */
-    @Test
-    void containersOfDecimalsAreComparedByNumericValue() {
-        CodegenProperty list = property("List<BigDecimal>", false, false);
-        assertTrue(BetterKotlinCodegen.markEquality(list));
-        assertEquals(true, list.vendorExtensions.get("eqDecimalList"));
-        assertEquals(true, list.vendorExtensions.get("eqDecimalContainer"));
-        assertEquals(true, list.vendorExtensions.get("eqDecimalNullable"));
-
-        CodegenProperty set = property("LinkedHashSet<BigDecimal>", true, false);
-        assertTrue(BetterKotlinCodegen.markEquality(set));
-        assertEquals(true, set.vendorExtensions.get("eqDecimalSet"));
-        assertEquals(false, set.vendorExtensions.get("eqDecimalNullable"));
-
-        CodegenProperty map = property("Map<String, BigDecimal>", true, true);
-        assertTrue(BetterKotlinCodegen.markEquality(map));
-        assertEquals(true, map.vendorExtensions.get("eqDecimalMap"));
-        assertEquals(true, map.vendorExtensions.get("eqDecimalNullable"));
-    }
-
-    /* A numeric enum is declared with its enum class, so it is compared and hashed as an enum and never
-     * with stripTrailingZeros, which only a BigDecimal has. */
-    @Test
-    void aNumericEnumIsNotComparedAsADecimal() {
-        CodegenProperty mode = property("BigDecimal", false, false);
-        mode.isEnum = true;
-        mode.datatypeWithEnum = "ModeEnum";
-
-        assertFalse(BetterKotlinCodegen.markEquality(mode));
-        assertEquals(false, mode.vendorExtensions.get("eqDecimal"));
-
-        CodegenProperty modes = property("List<BigDecimal>", true, false);
-        modes.items = property("BigDecimal", true, false);
-        modes.items.isEnum = true;
-        assertFalse(BetterKotlinCodegen.markEquality(modes));
-        assertEquals(false, modes.vendorExtensions.get("eqDecimalList"));
-    }
-
-    @Test
-    void otherContainersKeepTheDefaultEquality() {
-        assertFalse(BetterKotlinCodegen.markEquality(property("List<String>", true, false)));
-        assertFalse(BetterKotlinCodegen.markEquality(property("Map<String, Long>", true, false)));
-        CodegenProperty plain = property("List<Int>", true, false);
-        BetterKotlinCodegen.markEquality(plain);
-        assertEquals(false, plain.vendorExtensions.get("eqDecimalContainer"));
-    }
-
-    /* A nullable java.time field is compared with a null check and equals(), because Kotlin 2.2
-     * warns that == on a nullable value-based type is identity-sensitive (#124). */
-    @Test
-    void nullableTimeFieldsAreComparedWithoutAnIdentitySensitiveOperation() {
-        CodegenProperty optional = property("OffsetDateTime", false, false);
-        BetterKotlinCodegen.markEquality(optional);
-        assertEquals(true, optional.vendorExtensions.get("eqValueBased"));
-
-        CodegenProperty qualified = property("java.time.Duration", true, true);
-        BetterKotlinCodegen.markEquality(qualified);
-        assertEquals(true, qualified.vendorExtensions.get("eqValueBased"));
-
-        CodegenProperty required = property("LocalDate", true, false);
-        BetterKotlinCodegen.markEquality(required);
-        assertEquals(false, required.vendorExtensions.get("eqValueBased"));
-
-        CodegenProperty text = property("String", false, false);
-        BetterKotlinCodegen.markEquality(text);
-        assertEquals(false, text.vendorExtensions.get("eqValueBased"));
-    }
-
     /* The package link options reach the POM and the README (F894). */
     @Test
     void homepageDefaultsToTheRepositoryAndAuthorsAreSplit() {
@@ -939,33 +863,6 @@ class BetterKotlinCodegenTest {
         modelsMap.setModels(List.of(modelMap));
         new BetterKotlinCodegen().postProcessAllModels(Map.of("Union", modelsMap));
     }
-
-  @Test
-  void aListOfListsOfByteArraysComparesEachLevelByContent() {
-    assertEquals(
-        "a.size == b.size && a.zip(b).all { (x1, y1) -> x1.size == y1.size"
-            + " && x1.zip(y1).all { (x2, y2) -> x2.contentEquals(y2) } }",
-        BetterKotlinCodegen.deepByteArrayEquals("List<List<ByteArray>>", "a", "b", 1));
-    assertEquals(
-        "e.fold(0) { acc1, e1 -> 31 * acc1 + e1.contentHashCode() }",
-        BetterKotlinCodegen.deepByteArrayHash("List<ByteArray>", "e", 1));
-  }
-
-  @Test
-  void aMapOfListsOfByteArraysComparesByKeyThenLevel() {
-    assertEquals(
-        "m.keys == n.keys && m.all { (k1, v1) -> v1.size == n[k1]!!.size"
-            + " && v1.zip(n[k1]!!).all { (x2, y2) -> x2.contentEquals(y2) } }",
-        BetterKotlinCodegen.deepByteArrayEquals("Map<String, List<ByteArray>>", "m", "n", 1));
-  }
-
-  @Test
-  void aListOfByteArraysKeepsTheOneLevelComparison() {
-    assertEquals(
-        "a.size == b.size && a.zip(b).all { (x1, y1) -> x1.contentEquals(y1) }",
-        BetterKotlinCodegen.deepByteArrayEquals("List<ByteArray>", "a", "b", 1));
-    assertEquals("e.contentHashCode()", BetterKotlinCodegen.deepByteArrayHash("ByteArray", "e", 1));
-  }
 
   /** A scheme whose name keeps an acronym gets a file named after its class, which ktlint requires. */
   @Test

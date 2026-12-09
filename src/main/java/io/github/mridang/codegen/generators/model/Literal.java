@@ -41,6 +41,8 @@ public final class Literal {
             case STRING:
             case DATE:
             case DATE_TIME:
+            case TIME:
+            case DURATION:
             case UUID:
             case URI:
             case BYTES:

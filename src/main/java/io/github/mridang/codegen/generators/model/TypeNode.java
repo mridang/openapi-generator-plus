@@ -20,6 +20,10 @@ public abstract class TypeNode {
         DECIMAL,
         DATE,
         DATE_TIME,
+        /** A time of day; a language that declares no text for it prints its {@code STRING} text. */
+        TIME,
+        /** A duration; a language that declares no text for it prints its {@code STRING} text. */
+        DURATION,
         UUID,
         URI,
         BYTES,
@@ -91,6 +95,8 @@ public abstract class TypeNode {
                 case DECIMAL:
                 case DATE:
                 case DATE_TIME:
+                case TIME:
+                case DURATION:
                 case UUID:
                     return true;
                 default:

@@ -169,4 +169,14 @@ class ModelRendererTest {
         assertEquals("2.0f", out.fields().get(0).defaultText());
         assertEquals("2d", out.fields().get(1).defaultText());
     }
+
+    @Test
+    void aLanguageWithoutContentEqualityKeepsTheDerivedComparison() {
+        ObjectModel blob = new ObjectModel(ModelId.of("Blob"), null, Arrays.asList(
+                field("data", TypeNode.Scalar.of(TypeNode.ScalarKind.BYTES, TypeNode.Wire.JSON_STRING),
+                        Presence.REQUIRED, null)), null, null, null);
+        DecidedModel out = render(graph(blob), java(), ModelId.of("Blob"));
+        assertEquals(DecidedModel.Equality.Mode.DEFAULT, out.fields().get(0).equality().mode());
+        assertFalse(out.fields().get(0).equality().custom());
+    }
 }

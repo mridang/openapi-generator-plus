@@ -19,6 +19,10 @@ import javax.annotation.Nullable;
  */
 public final class ModelDescriptor {
 
+    /** The scalar kinds a language may leave undeclared; they print with the {@code STRING} text. */
+    private static final Set<TypeNode.ScalarKind> OPTIONAL_SCALARS =
+            Collections.unmodifiableSet(EnumSet.of(TypeNode.ScalarKind.TIME, TypeNode.ScalarKind.DURATION));
+
     /** The identifier kinds that have their own casing. */
     public enum CasingKind {
         TYPE,
@@ -85,6 +89,58 @@ public final class ModelDescriptor {
         HASH_METHOD,
         DERIVE,
         NONE
+    }
+
+    /**
+     * How the language's derived equality fails a scalar kind, so the generator writes an explicit
+     * comparison for a field that holds it: {@code IDENTITY} compares by reference (an array), so the
+     * field is compared by content; {@code NUMERIC} compares by representation (a decimal's scale), so
+     * the field is compared by value; {@code VALUE_BASED} is a value-based class whose nullable
+     * {@code ==} the compiler flags, so a nullable field is compared with {@code equals}.
+     */
+    public enum ContentEquality {
+        IDENTITY,
+        NUMERIC,
+        VALUE_BASED
+    }
+
+    /**
+     * The expression patterns of an explicit comparison, used to compare and hash a container that
+     * holds an {@code IDENTITY} kind at any depth. {@code {a}} and {@code {b}} are the two operands
+     * (the one value for a hash), {@code {d}} the nesting depth that numbers the variables and
+     * {@code {0}} the expression of the next level.
+     */
+    public enum EqualityRole {
+        /** Compares two values of an {@code IDENTITY} kind. */
+        CONTENT_EQUALS,
+        /** Compares two lists; {@code {0}} compares an item pair. */
+        LIST_EQUALS,
+        /** The left and right item operands of {@code LIST_EQUALS}. */
+        LIST_LEFT,
+        LIST_RIGHT,
+        /** Compares two maps; {@code {0}} compares a value pair. */
+        MAP_EQUALS,
+        /** The left and right value operands of {@code MAP_EQUALS}. */
+        MAP_LEFT,
+        MAP_RIGHT,
+        /** Compares two values of any other type. */
+        PLAIN_EQUALS,
+        /** Hashes a value of an {@code IDENTITY} kind. */
+        CONTENT_HASH,
+        /** Hashes a list; {@code {0}} hashes an item. */
+        LIST_HASH,
+        /** The item operand of {@code LIST_HASH}. */
+        LIST_HASH_ITEM,
+        /** Hashes a map; {@code {0}} hashes a value. */
+        MAP_HASH,
+        /** The value operand of {@code MAP_HASH}. */
+        MAP_HASH_ITEM,
+        /** Hashes a value of any other type. */
+        PLAIN_HASH,
+        /** The other instance's field, {@code {a}} the field name. */
+        OTHER_FIELD,
+        /** The name a hash expression binds the field's non-null value to. */
+        IMPLICIT_VALUE
     }
 
     /** The syntactic form of an object. */
@@ -173,6 +229,8 @@ public final class ModelDescriptor {
     private final Map<String, String> importFor;
     private final Equality equality;
     private final Hashing hashing;
+    private final Map<TypeNode.ScalarKind, ContentEquality> contentEquality;
+    private final Map<EqualityRole, String> equalityPatterns;
     private final ObjectForm objectForm;
     private final EnumForm enumForm;
     private final UnionForm unionForm;
@@ -213,6 +271,8 @@ public final class ModelDescriptor {
         this.importFor = Collections.unmodifiableMap(new HashMap<>(b.importFor));
         this.equality = b.equality;
         this.hashing = b.hashing;
+        this.contentEquality = Collections.unmodifiableMap(new EnumMap<>(b.contentEquality));
+        this.equalityPatterns = Collections.unmodifiableMap(new EnumMap<>(b.equalityPatterns));
         this.objectForm = b.objectForm;
         this.enumForm = b.enumForm;
         this.unionForm = b.unionForm;
@@ -276,8 +336,33 @@ public final class ModelDescriptor {
         return primitives;
     }
 
+    /**
+     * The type text of a scalar kind. A kind the language may leave undeclared ({@code TIME},
+     * {@code DURATION}) is printed with the {@code STRING} text.
+     */
     public String scalarText(TypeNode.ScalarKind kind) {
-        return Objects.requireNonNull(scalars.get(kind), "no text for " + kind);
+        String text = scalars.get(kind);
+        if (text == null && OPTIONAL_SCALARS.contains(kind)) {
+            text = scalars.get(TypeNode.ScalarKind.STRING);
+        }
+        return Objects.requireNonNull(text, "no text for " + kind);
+    }
+
+    /** True when the language declares its own text for a scalar kind. */
+    public boolean declaresScalar(TypeNode.ScalarKind kind) {
+        return scalars.containsKey(kind);
+    }
+
+    /** How the language's derived equality fails a scalar kind, or null when it does not. */
+    @Nullable
+    public ContentEquality contentEquality(TypeNode.ScalarKind kind) {
+        return contentEquality.get(kind);
+    }
+
+    /** The expression pattern of an equality role, or null when the language declares none. */
+    @Nullable
+    public String equalityPattern(EqualityRole role) {
+        return equalityPatterns.get(role);
     }
 
     /** The text of an unformatted integer, or null when the language does not split it (#270). */
@@ -449,6 +534,9 @@ public final class ModelDescriptor {
         private final Map<String, String> importFor = new HashMap<>();
         private Equality equality = Equality.NONE;
         private Hashing hashing = Hashing.NONE;
+        private final Map<TypeNode.ScalarKind, ContentEquality> contentEquality =
+                new EnumMap<>(TypeNode.ScalarKind.class);
+        private final Map<EqualityRole, String> equalityPatterns = new EnumMap<>(EqualityRole.class);
         private ObjectForm objectForm = ObjectForm.CLASS;
         private EnumForm enumForm = EnumForm.NATIVE_ENUM;
         private UnionForm unionForm = UnionForm.SEALED_INTERFACE;
@@ -599,6 +687,18 @@ public final class ModelDescriptor {
             return this;
         }
 
+        /** Declares how the derived equality fails a scalar kind (see {@link ContentEquality}). */
+        public Builder contentEquality(TypeNode.ScalarKind kind, ContentEquality rule) {
+            contentEquality.put(kind, rule);
+            return this;
+        }
+
+        /** Declares the expression pattern of an equality role. */
+        public Builder equalityPattern(EqualityRole role, String pattern) {
+            equalityPatterns.put(role, pattern);
+            return this;
+        }
+
         public Builder capabilities(Equality equality, Hashing hashing) {
             this.equality = equality;
             this.hashing = hashing;
@@ -626,7 +726,14 @@ public final class ModelDescriptor {
             requireText(digitPrefix, "digitPrefix");
             requireText(escapeText, "escapeText");
             for (TypeNode.ScalarKind kind : TypeNode.ScalarKind.values()) {
-                requireText(scalars.get(kind), "scalar " + kind);
+                if (!OPTIONAL_SCALARS.contains(kind)) {
+                    requireText(scalars.get(kind), "scalar " + kind);
+                }
+            }
+            if (contentEquality.containsValue(ContentEquality.IDENTITY)) {
+                for (EqualityRole role : EqualityRole.values()) {
+                    requireText(equalityPatterns.get(role), "equality pattern " + role);
+                }
             }
             requireHole(listPattern, "list");
             requireHole(mapPattern, "map");

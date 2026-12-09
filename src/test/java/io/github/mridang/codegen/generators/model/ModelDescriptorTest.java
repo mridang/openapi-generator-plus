@@ -108,4 +108,19 @@ class ModelDescriptorTest {
             assertTrue(closed, f.getName() + " has an open type " + f.getType());
         }
     }
+
+    @Test
+    void anUndeclaredTimeOrDurationPrintsTheStringText() {
+        assertEquals("String", java().scalarText(TypeNode.ScalarKind.TIME));
+        assertEquals("String", java().scalarText(TypeNode.ScalarKind.DURATION));
+        assertTrue(!java().declaresScalar(TypeNode.ScalarKind.TIME));
+    }
+
+    @Test
+    void anIdentityKindNeedsEveryEqualityPattern() {
+        ModelDescriptor.Builder b = javaBuilder()
+                .contentEquality(TypeNode.ScalarKind.BYTES, ModelDescriptor.ContentEquality.IDENTITY);
+        IllegalStateException e = assertThrows(IllegalStateException.class, b::build);
+        assertTrue(e.getMessage().contains("equality pattern"), e.getMessage());
+    }
 }
