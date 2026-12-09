@@ -45,6 +45,30 @@ class BetterKotlinCodegenTest {
         Set<String> numericDataTypes() {
             return getNumericDataTypes();
         }
+
+        @javax.annotation.Nullable
+        String enumDefault(final String type, final String member) {
+            return formatEnumDefault(type, member);
+        }
+
+        @javax.annotation.Nullable
+        String dateDefault(final java.time.LocalDate date) {
+            return formatDateDefault(date);
+        }
+
+        @javax.annotation.Nullable
+        String dateTimeDefault(final java.time.OffsetDateTime dateTime) {
+            return formatDateTimeDefault(dateTime);
+        }
+
+        @javax.annotation.Nullable
+        String mapDefault(final List<Map.Entry<String, String>> entries) {
+            return formatMapDefault(new Schema<>(), "Int", entries);
+        }
+
+        List<Boolean> defaultRules() {
+            return List.of(rendersInlineEnumDefaults(), setsDiscriminatorDefaultOnChildren());
+        }
     }
 
     /* A schema named like a standard-library type would shadow it in the models package. */
@@ -112,6 +136,20 @@ class BetterKotlinCodegenTest {
         map.setAdditionalProperties(new Schema<>().type("integer").format("int64"));
         assertEquals("Set<String>", codegen.getTypeDeclaration(unique));
         assertEquals("Map<String, Long>", codegen.getTypeDeclaration(map));
+    }
+
+    /* Defaults are spelled with the descriptor's default patterns. */
+    @Test
+    void defaultsAreSpelledWithTheDescriptorPatterns() {
+        DescriptorProbe codegen = new DescriptorProbe();
+        assertEquals("StatusEnum.PLACED", codegen.enumDefault("StatusEnum", "PLACED"));
+        assertEquals("java.time.LocalDate.parse(\"2024-01-02\")",
+                codegen.dateDefault(java.time.LocalDate.of(2024, 1, 2)));
+        assertEquals("java.time.OffsetDateTime.parse(\"2024-01-02T03:04:05Z\")",
+                codegen.dateTimeDefault(java.time.OffsetDateTime.parse("2024-01-02T03:04:05Z")));
+        assertEquals("mapOf(\"a\" to 1, \"b\" to 2)",
+                codegen.mapDefault(List.of(Map.entry("\"a\"", "1"), Map.entry("\"b\"", "2"))));
+        assertEquals(List.of(true, true), codegen.defaultRules());
     }
 
     @Test

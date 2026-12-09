@@ -6,6 +6,7 @@ import io.github.mridang.codegen.generators.model.Literal;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.AllCapsRule;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.DefaultForm;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.Equality;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.EscapeRule;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.FieldCell;
@@ -94,6 +95,16 @@ public final class KotlinModelDescriptor {
                 .literal(Literal.Kind.INT32, "{0}")
                 .literal(Literal.Kind.INT64, "{0}L")
                 .literal(Literal.Kind.DECIMAL, "java.math.BigDecimal(\"{0}\")")
+                .defaultPattern(DefaultForm.ENUM_MEMBER, "{type}.{member}")
+                .defaultPattern(DefaultForm.DATE, "java.time.LocalDate.parse(\"{0}\")")
+                .defaultPattern(DefaultForm.DATE_TIME, "java.time.OffsetDateTime.parse(\"{0}\")")
+                .defaultPattern(DefaultForm.MODEL, "{type}({0})")
+                .defaultPattern(DefaultForm.MODEL_ARGUMENT, "{name} = {0}")
+                .defaultPattern(DefaultForm.MAP, "mapOf({0})")
+                .defaultPattern(DefaultForm.MAP_ENTRY, "{key} to {0}")
+                // Inline enum elements and an enum field's default are written as the entry
+                // (StatusEnum.PLACED); each child of a discriminated parent defaults its discriminator.
+                .defaultRules(true, true, true)
                 .layout("src/main/kotlin/{package}", "{Name}.kt")
                 .importFor("List", "kotlin.collections.List")
                 .importFor("Set", "kotlin.collections.Set")

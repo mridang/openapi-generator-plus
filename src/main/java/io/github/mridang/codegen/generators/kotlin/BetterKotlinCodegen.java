@@ -484,12 +484,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         return "src/main/kotlin";
     }
 
-    /** {@inheritDoc} */
-    @Override
-    protected boolean setsDiscriminatorDefaultOnChildren() {
-        return true;
-    }
-
     /**
      * Processes user-supplied codegen options after they are
      * resolved. Reads the invoker package, build coordinates,
@@ -916,41 +910,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
 
     /** {@inheritDoc} */
     @Override
-    protected String formatEnumDefault(final String enumType, final String member) {
-        return enumType + "." + member;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String formatDateDefault(final java.time.LocalDate date) {
-        return "java.time.LocalDate.parse(\"" + date + "\")";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String formatDateTimeDefault(final java.time.OffsetDateTime dateTime) {
-        return "java.time.OffsetDateTime.parse(\"" + dateTime + "\")";
-    }
-
-    /** Calls the model's constructor with a named argument per property the default sets. */
-    @Override
-    protected String formatModelDefault(
-            final String modelType, final List<ModelDefaultField> fields) {
-        final List<String> arguments = new ArrayList<>();
-        for (final ModelDefaultField field : fields) {
-            arguments.add(field.varName + " = " + field.literal);
-        }
-        return modelType + "(" + String.join(", ", arguments) + ")";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected boolean rendersInlineEnumDefaults() {
-        return true;
-    }
-
-    /** {@inheritDoc} */
-    @Override
     @SuppressWarnings("rawtypes")
     protected String formatArrayDefault(
             final Schema schema, final String itemType, final List<String> elements) {
@@ -967,34 +926,9 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         return factory + String.join(", ", elements) + ")";
     }
 
-    /** {@inheritDoc} */
-    @Override
-    @SuppressWarnings("rawtypes")
-    protected String formatMapDefault(
-            final Schema schema,
-            final String valueType,
-            final List<Map.Entry<String, String>> entries) {
-        final List<String> pairs = new ArrayList<>();
-        for (final Map.Entry<String, String> entry : entries) {
-            pairs.add(entry.getKey() + " to " + entry.getValue());
-        }
-        return "mapOf(" + String.join(", ", pairs) + ")";
-    }
-
     /** Appends {@code .0} to an integral numeric literal. */
     private static String withDecimalPoint(String raw) {
         return raw.contains(".") || raw.contains("e") || raw.contains("E") ? raw : raw + ".0";
-    }
-
-    /**
-     * Keeps the enum-reference default value (e.g.
-     * {@code StatusEnum.PLACED}) as produced by
-     * {@code updateCodegenPropertyEnum}, rather than converting it
-     * to a string literal as the base-class implementation would.
-     */
-    @Override
-    protected void fixEnumDefaultValue(CodegenProperty prop, CodegenModel model) {
-        // no-op: StatusEnum.PLACED is the correct Kotlin form
     }
 
     /** {@inheritDoc} */
@@ -1007,24 +941,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     @Override
     protected String toAuthFilename(String stem) {
         return pascalAuthFilename(stem, ".kt");
-    }
-
-    /**
-     * An enum-typed discriminator default is the enum entry with the mapping's wire value, because a
-     * string does not satisfy the enum type (initializer type mismatch in Kotlin).
-     */
-    @Nullable
-    @Override
-    protected String discriminatorDefaultFor(final CodegenProperty prop, final String literal) {
-        if (!prop.isEnum && !prop.isEnumRef) {
-            return literal;
-        }
-        final String member = enumMemberForQuotedLiteral(prop, literal);
-        if (member == null) {
-            return null;
-        }
-        final String enumType = prop.datatypeWithEnum != null ? prop.datatypeWithEnum : prop.dataType;
-        return enumType + "." + member;
     }
 
     /** Kotlin hard keywords, which a client argument named after a scheme must back-quote. */

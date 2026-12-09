@@ -59,6 +59,20 @@ class ModelDescriptorTest {
     }
 
     @Test
+    void aDefaultPatternWithoutTheValueHoleIsRejected() {
+        assertRejected(javaBuilder().defaultPattern(ModelDescriptor.DefaultForm.MAP, "mapOf()"), "default MAP");
+    }
+
+    @Test
+    void noDefaultIsWrittenUnlessDeclared() {
+        for (ModelDescriptor.DefaultForm form : ModelDescriptor.DefaultForm.values()) {
+            assertEquals(null, java().defaultPattern(form), form.name());
+        }
+        assertTrue(!java().inlineEnumDefaults() && !java().discriminatorDefaultOnChildren()
+                && !java().enumDefaultIsMember());
+    }
+
+    @Test
     void aFileLayoutWithoutTheNameIsRejected() {
         assertRejected(javaBuilder().layout("models", "Pet.java"), "{Name}");
     }

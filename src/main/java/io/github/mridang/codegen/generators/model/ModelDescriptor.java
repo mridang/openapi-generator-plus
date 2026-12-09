@@ -44,6 +44,23 @@ public final class ModelDescriptor {
         LOWERCASE_FIRST
     }
 
+    /**
+     * The defaults whose spelling is a pattern. {@code ENUM_MEMBER} has {@code {type}} and
+     * {@code {member}}; {@code MODEL_ARGUMENT} has {@code {name}} and {@code {0}};
+     * {@code MAP_ENTRY} has {@code {key}} and {@code {0}}; {@code MODEL} has {@code {type}} and
+     * {@code {0}}, the joined arguments; the others have {@code {0}}, the value or the joined
+     * entries.
+     */
+    public enum DefaultForm {
+        ENUM_MEMBER,
+        DATE,
+        DATE_TIME,
+        MODEL,
+        MODEL_ARGUMENT,
+        MAP,
+        MAP_ENTRY
+    }
+
     /** Whether a recursive edge needs an indirection. */
     public enum Boxing {
         NONE,
@@ -146,6 +163,10 @@ public final class ModelDescriptor {
     private final Map<Presence, FieldCell> fieldCells;
     private final Map<Presence, String> ifNilableContainer;
     private final Map<Literal.Kind, String> literals;
+    private final Map<DefaultForm, String> defaultPatterns;
+    private final boolean inlineEnumDefaults;
+    private final boolean discriminatorDefaultOnChildren;
+    private final boolean enumDefaultIsMember;
     private final String dir;
     private final String file;
     private final Map<String, String> importFor;
@@ -180,6 +201,10 @@ public final class ModelDescriptor {
         this.fieldCells = Collections.unmodifiableMap(new EnumMap<>(b.fieldCells));
         this.ifNilableContainer = Collections.unmodifiableMap(new EnumMap<>(b.ifNilableContainer));
         this.literals = Collections.unmodifiableMap(new EnumMap<>(b.literals));
+        this.defaultPatterns = Collections.unmodifiableMap(new EnumMap<>(b.defaultPatterns));
+        this.inlineEnumDefaults = b.inlineEnumDefaults;
+        this.discriminatorDefaultOnChildren = b.discriminatorDefaultOnChildren;
+        this.enumDefaultIsMember = b.enumDefaultIsMember;
         this.dir = b.dir;
         this.file = b.file;
         this.importFor = Collections.unmodifiableMap(new HashMap<>(b.importFor));
@@ -316,6 +341,27 @@ public final class ModelDescriptor {
         return literals.get(kind);
     }
 
+    /** The pattern of a default form, or null when the language writes no such default. */
+    @Nullable
+    public String defaultPattern(DefaultForm form) {
+        return defaultPatterns.get(form);
+    }
+
+    /** True when an inline enum element of a container default is written as its member. */
+    public boolean inlineEnumDefaults() {
+        return inlineEnumDefaults;
+    }
+
+    /** True when each child of a discriminated parent defaults its discriminator to its mapping. */
+    public boolean discriminatorDefaultOnChildren() {
+        return discriminatorDefaultOnChildren;
+    }
+
+    /** True when an enum field's default is the member itself, not the member's wire literal. */
+    public boolean enumDefaultIsMember() {
+        return enumDefaultIsMember;
+    }
+
     /** The directory pattern of a model file. */
     public String dir() {
         return dir;
@@ -385,6 +431,10 @@ public final class ModelDescriptor {
         private final Map<Presence, FieldCell> fieldCells = new EnumMap<>(Presence.class);
         private final Map<Presence, String> ifNilableContainer = new EnumMap<>(Presence.class);
         private final Map<Literal.Kind, String> literals = new EnumMap<>(Literal.Kind.class);
+        private final Map<DefaultForm, String> defaultPatterns = new EnumMap<>(DefaultForm.class);
+        private boolean inlineEnumDefaults;
+        private boolean discriminatorDefaultOnChildren;
+        private boolean enumDefaultIsMember;
         private String dir = "";
         private String file = "{Name}";
         private final Map<String, String> importFor = new HashMap<>();
@@ -507,6 +557,22 @@ public final class ModelDescriptor {
             return this;
         }
 
+        public Builder defaultPattern(DefaultForm form, String pattern) {
+            defaultPatterns.put(form, pattern);
+            return this;
+        }
+
+        /**
+         * Declares how defaults are written: inline enum elements as members, a discriminator
+         * default on each child, and an enum field's default as the member.
+         */
+        public Builder defaultRules(boolean inlineEnums, boolean onChildren, boolean enumAsMember) {
+            this.inlineEnumDefaults = inlineEnums;
+            this.discriminatorDefaultOnChildren = onChildren;
+            this.enumDefaultIsMember = enumAsMember;
+            return this;
+        }
+
         public Builder layout(String dir, String file) {
             this.dir = dir;
             this.file = file;
@@ -569,6 +635,11 @@ public final class ModelDescriptor {
             }
             for (Map.Entry<Literal.Kind, String> e : literals.entrySet()) {
                 requireHole(e.getValue(), "literal " + e.getKey());
+            }
+            for (Map.Entry<DefaultForm, String> e : defaultPatterns.entrySet()) {
+                if (e.getKey() != DefaultForm.ENUM_MEMBER) {
+                    requireHole(e.getValue(), "default " + e.getKey());
+                }
             }
             if (!file.contains("{Name}")) {
                 throw new IllegalStateException(language + ": file pattern must contain {Name}");

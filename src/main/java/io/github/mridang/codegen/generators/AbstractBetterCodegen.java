@@ -187,6 +187,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return null;
     }
 
+    /** The descriptor's pattern of a default form, or null without a descriptor or a pattern. */
+    @Nullable
+    private String defaultPattern(final ModelDescriptor.DefaultForm form) {
+        final ModelDescriptor descriptor = modelDescriptor();
+        return descriptor == null ? null : descriptor.defaultPattern(form);
+    }
+
     private ModelDescriptor requireModelDescriptor(final String what) {
         final ModelDescriptor descriptor = modelDescriptor();
         if (descriptor == null) {
@@ -2956,7 +2963,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @return {@code false} unless the language overrides it
      */
     protected boolean rendersInlineEnumDefaults() {
-        return false;
+        final ModelDescriptor descriptor = modelDescriptor();
+        return descriptor != null && descriptor.inlineEnumDefaults();
     }
 
     /**
@@ -3316,6 +3324,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Nullable
     protected String formatEnumDefault(final String enumType, final String member) {
+        final String pattern = defaultPattern(ModelDescriptor.DefaultForm.ENUM_MEMBER);
+        if (pattern != null) {
+            return pattern.replace("{type}", enumType).replace("{member}", member);
+        }
         return null;
     }
 
@@ -3327,7 +3339,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Nullable
     protected String formatDateDefault(final java.time.LocalDate date) {
-        return null;
+        final String pattern = defaultPattern(ModelDescriptor.DefaultForm.DATE);
+        return pattern == null ? null : pattern.replace("{0}", date.toString());
     }
 
     /**
@@ -3338,7 +3351,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Nullable
     protected String formatDateTimeDefault(final java.time.OffsetDateTime dateTime) {
-        return null;
+        final String pattern = defaultPattern(ModelDescriptor.DefaultForm.DATE_TIME);
+        return pattern == null ? null : pattern.replace("{0}", dateTime.toString());
     }
 
     /**
@@ -3353,7 +3367,16 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Nullable
     protected String formatModelDefault(
             final String modelType, final List<ModelDefaultField> fields) {
-        return null;
+        final String pattern = defaultPattern(ModelDescriptor.DefaultForm.MODEL);
+        final String argument = defaultPattern(ModelDescriptor.DefaultForm.MODEL_ARGUMENT);
+        if (pattern == null || argument == null) {
+            return null;
+        }
+        final List<String> arguments = new ArrayList<>();
+        for (final ModelDefaultField field : fields) {
+            arguments.add(argument.replace("{name}", field.varName).replace("{0}", field.literal));
+        }
+        return pattern.replace("{type}", modelType).replace("{0}", String.join(", ", arguments));
     }
 
     /** One property of a model written inside a container default (D225). */
@@ -3404,7 +3427,16 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             final Schema schema,
             final String valueType,
             final List<Map.Entry<String, String>> entries) {
-        return null;
+        final String pattern = defaultPattern(ModelDescriptor.DefaultForm.MAP);
+        final String entry = defaultPattern(ModelDescriptor.DefaultForm.MAP_ENTRY);
+        if (pattern == null || entry == null) {
+            return null;
+        }
+        final List<String> pairs = new ArrayList<>();
+        for (final Map.Entry<String, String> each : entries) {
+            pairs.add(entry.replace("{key}", each.getKey()).replace("{0}", each.getValue()));
+        }
+        return pattern.replace("{0}", String.join(", ", pairs));
     }
 
     /**
@@ -4408,6 +4440,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @param model the enclosing model (provides {@code classname})
      */
     protected void fixEnumDefaultValue(CodegenProperty prop, CodegenModel model) {
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor != null && descriptor.enumDefaultIsMember()) {
+            return;
+        }
         if (prop.defaultValue != null && prop.isEnum && prop.defaultValue.contains(".")
                 && !isNonStringEnum(prop)) {
             final String varName = prop.defaultValue.substring(
@@ -12702,7 +12738,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * is {@code false}.
      */
     protected boolean setsDiscriminatorDefaultOnChildren() {
-        return false;
+        final ModelDescriptor descriptor = modelDescriptor();
+        return descriptor != null && descriptor.discriminatorDefaultOnChildren();
     }
 
     /**
@@ -12730,7 +12767,17 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Nullable
     protected String discriminatorDefaultFor(CodegenProperty prop, String literal) {
-        return literal;
+        if (defaultPattern(ModelDescriptor.DefaultForm.ENUM_MEMBER) == null
+                || (!prop.isEnum && !prop.isEnumRef)) {
+            return literal;
+        }
+        // An enum-typed discriminator defaults to the member with the mapping's wire value, because
+        // a string does not satisfy the enum type.
+        final String member = enumMemberForQuotedLiteral(prop, literal);
+        if (member == null) {
+            return null;
+        }
+        return formatEnumDefault(prop.datatypeWithEnum != null ? prop.datatypeWithEnum : prop.dataType, member);
     }
 
     /**
