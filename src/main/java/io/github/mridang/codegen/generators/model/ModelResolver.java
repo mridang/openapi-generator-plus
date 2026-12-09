@@ -4,6 +4,7 @@ import io.github.mridang.codegen.rules.NormalizeIntegerWidthRule;
 import javax.annotation.Nullable;
 import io.swagger.v3.oas.models.media.Discriminator;
 import io.swagger.v3.oas.models.media.Schema;
+import org.apache.commons.text.StringEscapeUtils;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -114,12 +115,16 @@ public final class ModelResolver {
 
     private Model buildEnum(ModelId id, Schema<?> s) {
         List<Object> values = enumValues(s);
-        Object names = authorNames(s);
+        Object names = extension(s, NAME_KEYS);
+        Object docs = extension(s, DESCRIPTION_KEYS);
         List<Model.Member> members = new ArrayList<>();
         int index = 0;
         for (Object v : s.getEnum()) {
             if (v != null) {
-                members.add(new Model.Member(String.valueOf(v), authorName(names, index, String.valueOf(v))));
+                String wire = String.valueOf(v);
+                String doc = authorText(docs, index, wire);
+                members.add(new Model.Member(wire, authorName(names, index, wire),
+                        doc == null ? null : StringEscapeUtils.unescapeHtml4(doc)));
             }
             index++;
         }
@@ -132,6 +137,10 @@ public final class ModelResolver {
     /** The spellings an author can use for member names; the first one present wins. */
     private static final List<String> NAME_KEYS = List.of("x-enum-varnames", "x-enumNames", "x-enumnames");
 
+    /** The spellings an author can use for member descriptions; the first one present wins. */
+    private static final List<String> DESCRIPTION_KEYS =
+            List.of("x-enum-descriptions", "x-enumDescriptions", "x-enumdescriptions");
+
     /** The non-null values of an enum, in declared order. */
     private static List<Object> enumValues(Schema<?> s) {
         List<Object> values = new ArrayList<>();
@@ -143,13 +152,13 @@ public final class ModelResolver {
         return values;
     }
 
-    /** The value of the first member-name spelling the schema carries, or null. */
+    /** The value of the first of {@code keys} the schema carries, or null. */
     @Nullable
-    private static Object authorNames(Schema<?> s) {
+    private static Object extension(Schema<?> s, List<String> keys) {
         if (s.getExtensions() == null) {
             return null;
         }
-        for (String key : NAME_KEYS) {
+        for (String key : keys) {
             if (s.getExtensions().containsKey(key)) {
                 return s.getExtensions().get(key);
             }
@@ -164,6 +173,16 @@ public final class ModelResolver {
      */
     @Nullable
     private static String authorName(@Nullable Object names, int index, String wire) {
+        String text = authorText(names, index, wire);
+        return text != null && text.matches("(?s).*[\\p{L}\\p{N}].*") ? text : null;
+    }
+
+    /**
+     * The text an author gave the member at {@code index} under one extension (an array is matched
+     * by position, an object by wire value), trimmed; null when there is none or it is blank.
+     */
+    @Nullable
+    private static String authorText(@Nullable Object names, int index, String wire) {
         Object raw = null;
         if (names instanceof List) {
             List<?> list = (List<?>) names;
@@ -179,8 +198,7 @@ public final class ModelResolver {
         if (!(raw instanceof String) || ((String) raw).isBlank()) {
             return null;
         }
-        String text = ((String) raw).trim();
-        return text.matches("(?s).*[\\p{L}\\p{N}].*") ? text : null;
+        return ((String) raw).trim();
     }
 
     private Model buildUnion(ModelId id, Schema<?> s) {

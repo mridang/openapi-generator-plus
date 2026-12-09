@@ -100,14 +100,31 @@ public abstract class Model {
         private final String wireValue;
         @Nullable
         private final String authorName;
+        @Nullable
+        private final String doc;
 
         public Member(String wireValue) {
-            this(wireValue, null);
+            this(wireValue, null, null);
         }
 
         public Member(String wireValue, @Nullable String authorName) {
+            this(wireValue, authorName, null);
+        }
+
+        /**
+         * @param authorName the word an author gave the member's name, or null
+         * @param doc the author's description of the member ({@code x-enum-descriptions}), or null
+         */
+        public Member(String wireValue, @Nullable String authorName, @Nullable String doc) {
             this.wireValue = Objects.requireNonNull(wireValue, "wireValue");
             this.authorName = authorName;
+            this.doc = doc;
+        }
+
+        /** The author's description of this member, or null. */
+        @Nullable
+        public String doc() {
+            return doc;
         }
 
         public String wireValue() {

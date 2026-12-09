@@ -78,8 +78,9 @@ public final class ModelRenderer {
             }
             printed.add(literalPattern(en.rawKind()));
             for (int i = 0; i < en.members().size(); i++) {
-                String wire = en.members().get(i).wireValue();
-                members.add(new DecidedModel.Member(decisions.memberName(id, i), memberLiteral(en.rawKind(), wire)));
+                Model.Member member = en.members().get(i);
+                members.add(new DecidedModel.Member(decisions.memberName(id, i),
+                        memberLiteral(en.rawKind(), member.wireValue()), member.doc()));
             }
         } else {
             UnionModel u = (UnionModel) m;

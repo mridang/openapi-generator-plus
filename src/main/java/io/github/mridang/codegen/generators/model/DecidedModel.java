@@ -88,10 +88,19 @@ public final class DecidedModel {
     public static final class Member {
         private final String name;
         private final String literal;
+        @Nullable
+        private final String doc;
 
-        Member(String name, String literal) {
+        Member(String name, String literal, @Nullable String doc) {
             this.name = name;
             this.literal = literal;
+            this.doc = doc;
+        }
+
+        /** The author's description of the member, or null. */
+        @Nullable
+        public String doc() {
+            return doc;
         }
 
         public String name() {

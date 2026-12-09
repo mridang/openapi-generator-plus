@@ -88,6 +88,17 @@ class ModelResolverTest {
     }
 
     @Test
+    void authorMemberDescriptionsAreReadByWireValueAndUnescaped() {
+        Map<String, Schema<?>> c = components();
+        Schema<?> s = enumOf("a", "b");
+        s.addExtension("x-enum-descriptions", Map.of("b", " Bee &amp; co "));
+        c.put("Letter", s);
+        EnumModel letter = assertInstanceOf(EnumModel.class, ModelResolver.resolve(c).models().get(ModelId.of("Letter")));
+        assertNull(letter.members().get(0).doc());
+        assertEquals("Bee & co", letter.members().get(1).doc());
+    }
+
+    @Test
     void authorMemberNamesAreReadByPosition() {
         Map<String, Schema<?>> c = components();
         Schema<?> s = enumOf("a", "b");
