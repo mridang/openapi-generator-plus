@@ -125,6 +125,9 @@ public final class GoModelDescriptor {
                 .indirectUnions(true)
                 .authoritativeFields(true)
                 .flatComposition(true)
+                // A struct field of the name of one of its methods is a compile error, so it takes the next number.
+                .taken(CasingKind.FIELD, Set.of("String", "MarshalJSON", "UnmarshalJSON", "GetAdditionalProperties",
+                        "WithAdditionalProperties"))
                 .parentForm(ModelDescriptor.ParentForm.UNION)
                 // A byte order mark in a string literal is a compile error in Go, so it is written escaped.
                 .stringEscape(ModelDescriptor.StringEscape.CONTROL_AND_INVISIBLE_CHARACTERS)

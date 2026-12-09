@@ -205,6 +205,7 @@ public final class NamePipeline {
             used.add(comparable(name, true));
             out.add(name);
         }
+        renameTakenMembers(out, descriptor.taken(ModelDescriptor.CasingKind.FIELD));
         return Collections.unmodifiableList(out);
     }
 

@@ -198,6 +198,16 @@ class ModelDecisionsTest {
     }
 
     @Test
+    void aFieldNamedLikeAMethodOfItsStructTakesTheNextNumber() {
+        Map<String, Schema<?>> c = new LinkedHashMap<>();
+        c.put("Pet", object(props("string", string(null), "id", string(null))));
+        ModelDecisions d = ModelDecisions.decide(resolved(c),
+                io.github.mridang.codegen.generators.go.GoModelDescriptor.DESCRIPTOR);
+        assertEquals("String2", d.fieldName(ModelId.of("Pet"), 0));
+        assertEquals("Id", d.fieldName(ModelId.of("Pet"), 1));
+    }
+
+    @Test
     void aFlatCompositionKeepsTheNameOfAFieldItTakesFromAMember() {
         Map<String, Schema<?>> c = new LinkedHashMap<>();
         c.put("Key", object(props("object", string(null))));
