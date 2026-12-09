@@ -227,6 +227,10 @@ public final class ModelResolver {
                     : resolveType(holder, location + "Item", s.getItems(), depth + 1);
             return new TypeNode.ListOf(item, Boolean.TRUE.equals(s.getUniqueItems()));
         }
+        Schema<?> wrapped = singleReference(s);
+        if (wrapped != null) {
+            return resolveType(holder, location, wrapped, depth + 1);
+        }
         if (isModel(s)) {
             ModelId id = ModelId.inline(holder, location);
             Schema<?> seen = inlineSources.get(id);
@@ -247,9 +251,24 @@ public final class ModelResolver {
             TypeNode value = ap instanceof Schema
                     ? resolveType(holder, location + "Value", (Schema<?>) ap, depth + 1)
                     : TypeNode.Scalar.of(TypeNode.ScalarKind.ANY, TypeNode.Wire.JSON_NUMBER);
-            return new TypeNode.MapOf(value);
+            return new TypeNode.MapOf(value, ap == null);
         }
         return scalarOf(s);
+    }
+
+    /**
+     * The referenced schema of one that only wraps a reference in a single-member allOf so a sibling
+     * keyword (a default) can sit next to it, or null when the schema declares anything of its own.
+     */
+    @Nullable
+    private static Schema<?> singleReference(Schema<?> s) {
+        if (s.getAllOf() != null && s.getAllOf().size() == 1 && ((Schema<?>) s.getAllOf().get(0)).get$ref() != null
+                && !nonEmpty(s.getOneOf()) && !nonEmpty(s.getAnyOf())
+                && (s.getProperties() == null || s.getProperties().isEmpty()) && s.getEnum() == null
+                && s.getAdditionalProperties() == null && s.getDiscriminator() == null) {
+            return (Schema<?>) s.getAllOf().get(0);
+        }
+        return null;
     }
 
     /** Maps a primitive schema to its scalar, with the integer origin of the normalizer (#270). */
@@ -271,7 +290,8 @@ public final class ModelResolver {
                 return scalar(TypeNode.ScalarKind.INT64, TypeNode.Wire.JSON_NUMBER,
                         declared64 ? TypeNode.Origin.DECLARED : TypeNode.Origin.UNFORMATTED_INTEGER);
             case "number":
-                return scalar(numberKind(format), TypeNode.Wire.JSON_NUMBER, TypeNode.Origin.DECLARED);
+                return scalar(numberKind(format), TypeNode.Wire.JSON_NUMBER,
+                        format == null ? TypeNode.Origin.UNFORMATTED_NUMBER : TypeNode.Origin.DECLARED);
             case "boolean":
                 return scalar(TypeNode.ScalarKind.BOOL, TypeNode.Wire.JSON_NUMBER, TypeNode.Origin.DECLARED);
             default:

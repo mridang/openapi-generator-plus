@@ -113,7 +113,7 @@ public final class ModelRenderer {
         }
         FieldCell cell = descriptor.fieldCell(f.presence());
         String name = decisions.fieldName(owner, index);
-        return new DecidedModel.Field(name, f.wireName(), type,
+        return new DecidedModel.Field(name, f.wireName(), type, fieldValueType(owner, index, f),
                 cell.marker(), def, decisions.boxed(owner, index), f.readOnly(), f.writeOnly(), f.doc(),
                 equality(name, f), annotationLines(f.type()));
     }
@@ -254,7 +254,7 @@ public final class ModelRenderer {
      */
     private String fieldType(ModelId owner, int index, Model.Field f) {
         boolean boxed = decisions.boxed(owner, index);
-        String base = boxedText(typeText(f.type()), boxed, owner + " field " + index);
+        String base = fieldValueType(owner, index, f);
         boolean container = f.type() instanceof TypeNode.ListOf || f.type() instanceof TypeNode.MapOf;
         if (container && descriptor.nilableContainers()) {
             return descriptor.ifNilableContainer(f.presence()).replace(HOLE, base);
@@ -266,6 +266,17 @@ public final class ModelRenderer {
         return cell.type().replace(HOLE, base);
     }
 
+    /** The printed type of a field without its presence cell: what the field holds when it is set. */
+    private String fieldValueType(ModelId owner, int index, Model.Field f) {
+        String printed = typeText(f.type());
+        if (f.type() instanceof TypeNode.ListOf && ((TypeNode.ListOf) f.type()).unique()
+                && descriptor.uniqueItemsField() != null) {
+            printed = descriptor.uniqueItemsField()
+                    .replace(HOLE, typeText(((TypeNode.ListOf) f.type()).item()));
+        }
+        return boxedText(printed, decisions.boxed(owner, index), owner + " field " + index);
+    }
+
     /** The printed type of a type node, without any presence cell. */
     String typeText(TypeNode t) {
         if (t instanceof TypeNode.Scalar) {
@@ -273,6 +284,9 @@ public final class ModelRenderer {
             String unformatted = descriptor.unformattedInteger();
             if (s.origin() == TypeNode.Origin.UNFORMATTED_INTEGER && unformatted != null) {
                 return unformatted;
+            }
+            if (s.origin() == TypeNode.Origin.UNFORMATTED_NUMBER && descriptor.declaresScalar(TypeNode.ScalarKind.NUMBER)) {
+                return descriptor.scalarText(TypeNode.ScalarKind.NUMBER);
             }
             return descriptor.scalarText(s.kind());
         }
@@ -283,6 +297,9 @@ public final class ModelRenderer {
             return pattern.replace(HOLE, typeText(list.item()));
         }
         if (t instanceof TypeNode.MapOf) {
+            if (((TypeNode.MapOf) t).freeForm() && descriptor.declaredFreeFormObject() != null) {
+                return descriptor.declaredFreeFormObject();
+            }
             return descriptor.mapPattern().replace(HOLE, typeText(((TypeNode.MapOf) t).value()));
         }
         return decisions.typeName(((TypeNode.Ref) t).target());

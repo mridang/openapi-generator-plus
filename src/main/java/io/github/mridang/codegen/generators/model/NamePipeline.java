@@ -52,12 +52,25 @@ public final class NamePipeline {
      */
     public static String apply(String raw, CasingKind kind, ModelDescriptor descriptor, String canonicalKey) {
         boolean typeLike = kind == CasingKind.TYPE || kind == CasingKind.FILE;
-        String cleaned = typeLike ? sanitizeTypeName(raw, descriptor) : raw;
+        String cleaned = typeLike ? sanitizeTypeName(raw, descriptor)
+                : kind == CasingKind.FIELD ? sanitizeFieldName(raw, descriptor) : raw;
         String cased = kind == CasingKind.FIELD ? caseField(cleaned, descriptor)
                 : descriptor.casing(kind).apply(cleaned);
         String name = finish(cased, descriptor, canonicalKey, descriptor.reserved(kind), descriptor.escapes(kind),
                 descriptor.casing(kind) == NamingConvention.KEBAB_CASE, typeLike);
         return typeLike ? freeForbiddenTypeName(name, descriptor) : name;
+    }
+
+    /** Applies the descriptor's field-name clean-up rules, in order, to a wire name. */
+    public static String sanitizeFieldName(String raw, ModelDescriptor descriptor) {
+        String name = raw;
+        for (Map.Entry<String, String> rule : descriptor.fieldNameSanitizers().entrySet()) {
+            String next = name.replaceAll(rule.getKey(), rule.getValue());
+            if (!next.isEmpty()) {
+                name = next;
+            }
+        }
+        return name;
     }
 
     /** Applies the descriptor's type-name clean-up rules, in order, to a raw type name. */

@@ -112,7 +112,11 @@ public final class ModelDescriptor {
         /** A decimal element of a container: {@code {0}} its exact text. */
         DECIMAL_ELEMENT,
         /** An empty {@code uniqueItems} list, printed as it is. */
-        EMPTY_SET
+        EMPTY_SET,
+        /** An empty map default, written with no value, so it holds no {@code {0}}. */
+        EMPTY_MAP,
+        /** A referenced enum's default built from its raw value: {@code {0}} is the type, {@code {1}} the literal. */
+        ENUM_RAW_VALUE
     }
 
     /** How a string literal escapes its text. */
@@ -128,7 +132,9 @@ public final class ModelDescriptor {
          * A backslash and the quote that opens the string literal pattern, newline, carriage
          * return, tab and the two ECMAScript line separators as escapes (a literal on one line).
          */
-        ECMASCRIPT
+        ECMASCRIPT,
+        /** A backslash and the double quote, and newline, carriage return and tab as their escapes. */
+        NEWLINES_AND_TABS
     }
 
     /** How an identifier written only in capitals, digits and underscores is cased. */
@@ -232,7 +238,9 @@ public final class ModelDescriptor {
         /** The child class extends the parent class and passes the parent's fields to its constructor. */
         EXTENDS,
         /** The child repeats the parent's fields; nothing in the language links the two. */
-        COMPOSITION
+        COMPOSITION,
+        /** The parent is the union of its mapped subtypes, because the language's objects cannot be subclassed. */
+        UNION
     }
 
     /** The syntactic form of an enum. */
@@ -303,6 +311,7 @@ public final class ModelDescriptor {
     private final Set<String> forbiddenTypeNames;
     private final String forbiddenTypePrefix;
     private final Map<String, String> typeNameSanitizers;
+    private final Map<String, String> fieldNameSanitizers;
     private final String listName;
     private final String setName;
     private final String mapName;
@@ -401,6 +410,20 @@ public final class ModelDescriptor {
     private final Map<String, String> modelFormatSources;
     private final Map<String, String> modelFormatTypes;
     private final Map<String, ModelFormatRule> modelFormatRules;
+    private final Map<String, TypeNode.ScalarKind> formatScalars;
+    @Nullable
+    private final String uniqueItemsField;
+    private final boolean requiredArgumentsFirst;
+    private final boolean rawEnumDefaults;
+    private final boolean inlineEnumsInModel;
+    private final Set<String> suffixedTypeNames;
+    private final String variantListSuffix;
+    private final String variantMapSuffix;
+    private final boolean boxesUnionVariants;
+    @Nullable
+    private final String inlineEnumTypeSuffix;
+    private final Set<String> reservedEnumMembers;
+    private final boolean decimalElementDefaults;
 
     private ModelDescriptor(Builder b) {
         this.language = b.language;
@@ -414,6 +437,7 @@ public final class ModelDescriptor {
         this.forbiddenTypeNames = Collections.unmodifiableSet(new HashSet<>(b.forbiddenTypeNames));
         this.forbiddenTypePrefix = b.forbiddenTypePrefix;
         this.typeNameSanitizers = Collections.unmodifiableMap(new LinkedHashMap<>(b.typeNameSanitizers));
+        this.fieldNameSanitizers = Collections.unmodifiableMap(new LinkedHashMap<>(b.fieldNameSanitizers));
         this.listName = b.listName;
         this.setName = b.setName;
         this.mapName = b.mapName;
@@ -505,6 +529,18 @@ public final class ModelDescriptor {
         this.modelFormatSources = Collections.unmodifiableMap(new LinkedHashMap<>(b.modelFormatSources));
         this.modelFormatTypes = Collections.unmodifiableMap(new LinkedHashMap<>(b.modelFormatTypes));
         this.modelFormatRules = Collections.unmodifiableMap(new HashMap<>(b.modelFormatRules));
+        this.formatScalars = Collections.unmodifiableMap(new HashMap<>(b.formatScalars));
+        this.uniqueItemsField = b.uniqueItemsField;
+        this.requiredArgumentsFirst = b.requiredArgumentsFirst;
+        this.rawEnumDefaults = b.rawEnumDefaults;
+        this.inlineEnumsInModel = b.inlineEnumsInModel;
+        this.suffixedTypeNames = Collections.unmodifiableSet(new HashSet<>(b.suffixedTypeNames));
+        this.variantListSuffix = b.variantListSuffix;
+        this.variantMapSuffix = b.variantMapSuffix;
+        this.boxesUnionVariants = b.boxesUnionVariants;
+        this.inlineEnumTypeSuffix = b.inlineEnumTypeSuffix;
+        this.reservedEnumMembers = Collections.unmodifiableSet(new HashSet<>(b.reservedEnumMembers));
+        this.decimalElementDefaults = b.decimalElementDefaults;
     }
 
     public String language() {
@@ -549,6 +585,11 @@ public final class ModelDescriptor {
      */
     public Map<String, String> typeNameSanitizers() {
         return typeNameSanitizers;
+    }
+
+    /** The regex and replacement rules applied, in order, to a wire name before it is cased as a field. */
+    public Map<String, String> fieldNameSanitizers() {
+        return fieldNameSanitizers;
     }
 
     /** The bare name of the list type, without its item, or the empty string. */
@@ -1021,11 +1062,11 @@ public final class ModelDescriptor {
                 out.append("\\\\");
             } else if (c == quote) {
                 out.append('\\').append(c);
-            } else if ((control || script) && c == '\n') {
+            } else if (stringEscape != StringEscape.QUOTE_AND_BACKSLASH && c == '\n') {
                 out.append("\\n");
-            } else if ((control || script) && c == '\r') {
+            } else if (stringEscape != StringEscape.QUOTE_AND_BACKSLASH && c == '\r') {
                 out.append("\\r");
-            } else if ((control || script) && c == '\t') {
+            } else if (stringEscape != StringEscape.QUOTE_AND_BACKSLASH && c == '\t') {
                 out.append("\\t");
             } else if (script && (c == 0x2028 || c == 0x2029)) {
                 out.append(c == 0x2028 ? "\\u2028" : "\\u2029");
@@ -1168,6 +1209,98 @@ public final class ModelDescriptor {
         return Objects.requireNonNull(modelFormatRules.get(format), "no model format " + format);
     }
 
+    /**
+     * The scalar kind a generator type key takes when its schema has {@code format}, or null when
+     * the format does not change the type (a {@code number} with {@code format: decimal} is the
+     * exact decimal in a language whose bare number is a double).
+     */
+    @Nullable
+    public TypeNode.ScalarKind formatScalar(String typeKey, @Nullable String format) {
+        return format == null ? null : formatScalars.get(typeKey + "/" + format);
+    }
+
+    /**
+     * The type of a {@code uniqueItems} array field, {@code {0}} the item, or null when it is a
+     * list. A parameter keeps the list spelling.
+     */
+    @Nullable
+    public String uniqueItemsField() {
+        return uniqueItemsField;
+    }
+
+    /** True when a model default lists the required arguments first, then the optional ones. */
+    public boolean requiredArgumentsFirst() {
+        return requiredArgumentsFirst;
+    }
+
+    /**
+     * True when the default of an enum field is its raw literal, which the enum initialiser takes,
+     * and an enum with no raw type is given its member instead.
+     */
+    public boolean rawEnumDefaults() {
+        return rawEnumDefaults;
+    }
+
+    /** True when an inline enum is declared inside its model, so its type is the model's name and its own. */
+    public boolean inlineEnumsInModel() {
+        return inlineEnumsInModel;
+    }
+
+    /** Type names the language's SDK or standard library owns; a model of that name takes a suffix. */
+    public Set<String> suffixedTypeNames() {
+        return suffixedTypeNames;
+    }
+
+    /** The suffix of a union variant's name when the variant is a list; empty for none. */
+    public String variantListSuffix() {
+        return variantListSuffix;
+    }
+
+    /** The suffix of a union variant's name when the variant is a map; empty for none. */
+    public String variantMapSuffix() {
+        return variantMapSuffix;
+    }
+
+    /**
+     * True when a union holds its variants by value, so a cycle through a union is boxed on its
+     * field too (the enum and the struct it holds would otherwise have no size).
+     */
+    public boolean boxesUnionVariants() {
+        return boxesUnionVariants;
+    }
+
+    /**
+     * The suffix of the type name of an inline enum, which is then the owner's name, the field's name
+     * and this suffix ({@code PetStatusEnum}); null when the owner's name and the field's name are
+     * joined as they are. A list's item enum takes the list field's name.
+     */
+    @Nullable
+    public String inlineEnumTypeSuffix() {
+        return inlineEnumTypeSuffix;
+    }
+
+    /**
+     * The type of an object that declares neither properties nor additionalProperties as the language
+     * declares it, or null when the language declares none (the map of any is then kept).
+     */
+    @Nullable
+    public String declaredFreeFormObject() {
+        return freeFormObject;
+    }
+
+    /**
+     * False when the language writes no default for a decimal inside a container default, because
+     * its decimal has no literal an element can take (D225); a decimal field's own default is kept.
+     */
+    public boolean decimalElementDefaults() {
+        return decimalElementDefaults;
+    }
+
+    /** The names a generated enum declares itself, which a member takes only with a number. */
+    public Set<String> reservedEnumMembers() {
+        return reservedEnumMembers;
+    }
+
     /** Returns a builder for a descriptor of {@code language}. */
     public static Builder builder(String language) {
         return new Builder(language);
@@ -1182,6 +1315,7 @@ public final class ModelDescriptor {
         private final Set<String> forbiddenTypeNames = new HashSet<>();
         private String forbiddenTypePrefix = "";
         private final Map<String, String> typeNameSanitizers = new LinkedHashMap<>();
+        private final Map<String, String> fieldNameSanitizers = new LinkedHashMap<>();
         private String listName = "";
         private String setName = "";
         private String mapName = "";
@@ -1281,6 +1415,20 @@ public final class ModelDescriptor {
         private final Map<String, String> modelFormatSources = new LinkedHashMap<>();
         private final Map<String, String> modelFormatTypes = new LinkedHashMap<>();
         private final Map<String, ModelFormatRule> modelFormatRules = new HashMap<>();
+        private final Map<String, TypeNode.ScalarKind> formatScalars = new HashMap<>();
+        @Nullable
+        private String uniqueItemsField;
+        private boolean requiredArgumentsFirst;
+        private boolean rawEnumDefaults;
+        private boolean inlineEnumsInModel;
+        private final Set<String> suffixedTypeNames = new HashSet<>();
+        private String variantListSuffix = "";
+        private String variantMapSuffix = "";
+        private boolean boxesUnionVariants;
+        @Nullable
+        private String inlineEnumTypeSuffix;
+        private final Set<String> reservedEnumMembers = new HashSet<>();
+        private boolean decimalElementDefaults = true;
 
         private Builder(String language) {
             this.language = language;
@@ -1312,6 +1460,11 @@ public final class ModelDescriptor {
         }
 
         /** Adds a clean-up rule of a raw type name; rules run in the order they are added. */
+        public Builder fieldNameSanitizer(String regex, String replacement) {
+            fieldNameSanitizers.put(regex, replacement);
+            return this;
+        }
+
         public Builder typeNameSanitizer(String regex, String replacement) {
             typeNameSanitizers.put(regex, replacement);
             return this;
@@ -1734,6 +1887,64 @@ public final class ModelDescriptor {
             return this;
         }
 
+        /** Declares that a schema of {@code typeKey} with {@code format} is a {@code kind}. */
+        public Builder formatScalar(String typeKey, String format, TypeNode.ScalarKind kind) {
+            formatScalars.put(typeKey + "/" + format, kind);
+            return this;
+        }
+
+        public Builder uniqueItemsField(String pattern) {
+            this.uniqueItemsField = pattern;
+            return this;
+        }
+
+        public Builder requiredArgumentsFirst(boolean first) {
+            this.requiredArgumentsFirst = first;
+            return this;
+        }
+
+        public Builder rawEnumDefaults(boolean raw) {
+            this.rawEnumDefaults = raw;
+            return this;
+        }
+
+        public Builder inlineEnumsInModel(boolean nested) {
+            this.inlineEnumsInModel = nested;
+            return this;
+        }
+
+        public Builder suffixedTypeNames(Set<String> names) {
+            suffixedTypeNames.addAll(names);
+            return this;
+        }
+
+        /** Declares the suffix a list variant and a map variant add to their union variant name. */
+        public Builder variantContainerSuffixes(String list, String map) {
+            this.variantListSuffix = list;
+            this.variantMapSuffix = map;
+            return this;
+        }
+
+        public Builder reservedEnumMembers(Set<String> names) {
+            reservedEnumMembers.addAll(names);
+            return this;
+        }
+
+        public Builder decimalElementDefaults(boolean written) {
+            this.decimalElementDefaults = written;
+            return this;
+        }
+
+        public Builder inlineEnumTypeSuffix(String suffix) {
+            this.inlineEnumTypeSuffix = suffix;
+            return this;
+        }
+
+        public Builder boxesUnionVariants(boolean boxes) {
+            this.boxesUnionVariants = boxes;
+            return this;
+        }
+
         /** Checks completeness (I14) and returns the descriptor. */
         public ModelDescriptor build() {
             requireText(language, "language");
@@ -1813,14 +2024,27 @@ public final class ModelDescriptor {
                 requireHole(e.getValue(), "literal " + e.getKey());
             }
             for (Map.Entry<DefaultForm, String> e : defaultForms.entrySet()) {
-                if (e.getKey() != DefaultForm.NULL && e.getKey() != DefaultForm.EMPTY_SET) {
+                if (e.getKey() != DefaultForm.NULL && e.getKey() != DefaultForm.EMPTY_SET
+                        && e.getKey() != DefaultForm.EMPTY_MAP && !isDatePartForm(e.getKey(), e.getValue())) {
                     requireHole(e.getValue(), "default form " + e.getKey());
                 }
+            }
+            if (uniqueItemsField != null) {
+                requireHole(uniqueItemsField, "unique items field");
             }
             if (!file.contains("{Name}")) {
                 throw new IllegalStateException(language + ": file pattern must contain {Name}");
             }
             return new ModelDescriptor(this);
+        }
+
+        /**
+         * True when a date pattern names its parts instead of the ISO text: {@code {1}}, {@code {2}}
+         * and {@code {3}} are the year, month and day of a {@code DATE}, and {@code {1}} the epoch
+         * seconds of a {@code DATE_TIME}.
+         */
+        private static boolean isDatePartForm(DefaultForm form, String pattern) {
+            return (form == DefaultForm.DATE || form == DefaultForm.DATE_TIME) && pattern.contains("{1}");
         }
 
         private void requireText(@Nullable String value, String what) {
