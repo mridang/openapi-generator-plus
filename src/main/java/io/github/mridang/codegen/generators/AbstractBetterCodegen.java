@@ -5410,13 +5410,27 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         uniqueModelNames = Map.copyOf(assigned);
     }
 
+    /**
+     * Whether a sanitised schema name is reserved for a model, in any letter case. A language with
+     * a model descriptor reads the descriptor's reserved words of the type kind, which may leave out
+     * a word only its lower-case spelling makes reserved (Go's {@code error}, whose exported
+     * {@code Error} shadows nothing).
+     */
+    private boolean isReservedTypeName(final String name) {
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor != null && descriptor.declaresReserved(ModelDescriptor.CasingKind.TYPE)) {
+            return descriptor.reserved(ModelDescriptor.CasingKind.TYPE).contains(name.toLowerCase(Locale.ROOT));
+        }
+        return isReservedWord(name);
+    }
+
     /** The class name of a schema name before any numbering for a clash with another schema. */
     private String baseModelName(String name) {
         for (final String[] rule : getModelNameSanitizationRules()) {
             name = name.replaceAll(rule[0], rule[1]);
         }
         name = sanitizeName(name);
-        if (isReservedWord(name)) {
+        if (isReservedTypeName(name)) {
             name = "model_" + name;
         }
         if (name.matches("^\\d.*")) {

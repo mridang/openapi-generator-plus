@@ -455,7 +455,7 @@ func (o Defaults) WithoutReadings() Defaults {
 // NewDefaults creates a new Defaults instance.
 func NewDefaults() *Defaults {
 	var defaultRetries int32 = 3
-	var defaultMode DefaultsModeEnum = "medium"
+	var defaultMode DefaultsModeEnum = DefaultsModeEnumMedium
 	var defaultLabel string = "untitled"
 	var defaultGreeting string = "it's \"quoted\" \\ back\tslash\nnext $USD #{x} a*/b"
 	var defaultSwatch Swatch = SwatchGreen
@@ -641,7 +641,7 @@ func (o *Defaults) UnmarshalJSON(data []byte) error {
 		out.Retries = &defaultRetries
 	}
 	if _, ok := members["mode"]; !ok {
-		var defaultMode DefaultsModeEnum = "medium"
+		var defaultMode DefaultsModeEnum = DefaultsModeEnumMedium
 		out.Mode = &defaultMode
 	}
 	if _, ok := members["label"]; !ok {
