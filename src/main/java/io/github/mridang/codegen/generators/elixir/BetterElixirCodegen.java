@@ -6,6 +6,7 @@ import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.ImportDeriver;
 import io.github.mridang.codegen.generators.NamingConvention;
+import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen.SchemeAuthSpec;
 import io.swagger.v3.oas.models.media.Schema;
 import java.nio.charset.StandardCharsets;
@@ -385,74 +386,6 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         modelPackage = "models";
         apiPackage = "api";
 
-        typeMapping.put("string", "String.t()");
-        typeMapping.put("boolean", "boolean()");
-        typeMapping.put("int", "integer()");
-        typeMapping.put("integer", "integer()");
-        typeMapping.put("long", "integer()");
-        typeMapping.put("short", "integer()");
-        typeMapping.put("float", "float()");
-        typeMapping.put("double", "float()");
-        typeMapping.put("number", "float()");
-        // format: decimal (number or string shaped) is the exact `Decimal.t()` of the
-        // hex `decimal` package (#157). ObjectSerializer reads its digits from the
-        // JSON text without passing through a float.
-        typeMapping.put("decimal", "Decimal.t()");
-        // Elixir's built-in Date/DateTime types preserve calendar
-        // semantics that String.t() loses. ObjectSerializer can
-        // pipe ISO-8601 wire strings through Date.from_iso8601!/1
-        // and DateTime.from_iso8601/1 on decode.
-        typeMapping.put("date", "Date.t()");
-        typeMapping.put("DateTime", "DateTime.t()");
-        // 4.8: format:time -> Elixir stdlib Time.t() (ISO-8601 HH:MM:SS[.fff]).
-        // format:duration -> Elixir 1.17+ stdlib Duration.t(), carried on the
-        // wire as google.protobuf.Duration protobuf-JSON ("<seconds>s", e.g.
-        // "3600s", "1.5s"). Both are round-tripped through ObjectSerializer's
-        // dedicated convert_to_type clauses. mix.exs targets ~> 1.18, so
-        // Duration is always available; the older 1.16/Timex.Duration
-        // fallback isn't shipped here because the supported floor is 1.18.
-        typeMapping.put("time", "Time.t()");
-        typeMapping.put("duration", "Duration.t()");
-        // Native IP address types: the Erlang `:inet` tuples. ObjectSerializer
-        // reads them strictly and writes the canonical RFC 5952 text.
-        typeMapping.put("ipv4", ":inet.ip4_address()");
-        typeMapping.put("ipv6", ":inet.ip6_address()");
-        typeMapping.put("array", "list");
-        typeMapping.put("List", "list");
-        typeMapping.put("set", "MapSet.t()");
-        typeMapping.put("map", "map()");
-        typeMapping.put("object", "map()");
-        typeMapping.put("AnyType", "any()");
-        typeMapping.put("file", "binary()");
-        typeMapping.put("binary", "binary()");
-        typeMapping.put("ByteArray", "binary()");
-        typeMapping.put("UUID", "String.t()");
-        typeMapping.put("URI", "String.t()");
-
-        languageSpecificPrimitives =
-                new HashSet<>(
-                        Arrays.asList(
-                                "String.t()",
-                                "boolean()",
-                                "integer()",
-                                "float()",
-                                "binary()",
-                                "map()",
-                                "any()",
-                                "atom()",
-                                "list",
-                                "nil",
-                                // 4.8: stdlib types -- treat as primitives so
-                                // the codegen doesn't try to emit a model for
-                                // them or wrap them in Module.t() etc.
-                                "Time.t()",
-                                "Duration.t()",
-                                "Decimal.t()",
-                                ":inet.ip4_address()",
-                                ":inet.ip6_address()"));
-
-        reservedWords = loadReservedWords("/reserved-words/elixir.txt");
-
         cliOptions.add(CliOption.newString(CodegenConstants.PACKAGE_NAME,
                 CodegenConstants.PACKAGE_NAME_DESC));
         cliOptions.add(CliOption.newString(CodegenConstants.MODULE_NAME,
@@ -506,20 +439,14 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
 
     /** {@inheritDoc} */
     @Override
-    protected NamingConvention getVarCasing() {
-        return NamingConvention.SNAKE_CASE;
-    }
-
-    /** {@inheritDoc} */
-    @Override
     protected NamingConvention getOperationIdCasing() {
         return NamingConvention.SNAKE_CASE;
     }
 
     /** {@inheritDoc} */
     @Override
-    protected NamingConvention getEnumCasing() {
-        return NamingConvention.SNAKE_CASE;
+    protected ModelDescriptor modelDescriptor() {
+        return ElixirModelDescriptor.DESCRIPTOR;
     }
 
     /**
@@ -556,12 +483,6 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
     @Override
     protected List<String[]> getEnumStringEscapes() {
         return List.<String[]>of(new String[] {"#\\{", "\\\\#{"});
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected NamingConvention getFilenameCasing() {
-        return NamingConvention.SNAKE_CASE;
     }
 
     /** {@inheritDoc} */
@@ -1101,12 +1022,6 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
     @Override
     public String apiFileFolder() {
         return Path.of(outputFolder, "lib", packageName, "api").toString();
-    }
-
-    /** Elixir declares each enum member as an atom named by its lowercase identifier. */
-    @Override
-    protected String enumMemberIdentifierKey() {
-        return "nameLowercase";
     }
 
     /**
@@ -1982,12 +1897,6 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
             return "any()";
         }
         return toModuleTypespec(t, moduleName);
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected Set<String> getReservedEnumMemberNames() {
-        return Set.of("all_values", "ALL_VALUES");
     }
 
     /** One {@code alias} line of a module body, at the two-space indent a generated module uses. */

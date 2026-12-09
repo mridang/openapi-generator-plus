@@ -80,4 +80,86 @@ class ModelDescriptorTest {
             assertTrue(closed, f.getName() + " has an open type " + f.getType());
         }
     }
+
+    @Test
+    void anUndeclaredAddedKindTakesTheTextOfItsFallback() {
+        assertEquals("Integer", java().scalarText(TypeNode.ScalarKind.INT16));
+        assertEquals("byte[]", java().scalarText(TypeNode.ScalarKind.BINARY));
+    }
+
+    @Test
+    void aDeclaredAddedKindKeepsItsOwnText() {
+        assertEquals("Short", javaBuilder().scalar(TypeNode.ScalarKind.INT16, "Short").build()
+                .scalarText(TypeNode.ScalarKind.INT16));
+    }
+
+    @Test
+    void aContainerDeclaresItsNameAndItsInstantiation() {
+        ModelDescriptor d = javaBuilder().container(ModelDescriptor.Container.SET, "Set", "LinkedHashSet").build();
+        assertEquals("Set", d.containerName(ModelDescriptor.Container.SET));
+        assertEquals("LinkedHashSet", d.instantiation(ModelDescriptor.Container.SET));
+        org.junit.jupiter.api.Assertions.assertNull(d.containerName(ModelDescriptor.Container.MAP));
+    }
+
+    @Test
+    void aRoleWithNoImportsIsEmpty() {
+        assertTrue(java().imports(ModelDescriptor.ImportRole.UNION_MODEL).isEmpty());
+    }
+
+    @Test
+    void aRoleKeepsItsImportsInOrder() {
+        ModelDescriptor d = javaBuilder().imports(ModelDescriptor.ImportRole.PROPERTY, List.of("B", "A")).build();
+        assertEquals(List.of("B", "A"), d.imports(ModelDescriptor.ImportRole.PROPERTY));
+    }
+
+    @Test
+    void referencesDoNotNameTheModelUnlessDeclared() {
+        org.junit.jupiter.api.Assertions.assertFalse(java().referencesNameTheModel());
+        assertTrue(javaBuilder().referencesNameTheModel(true).build().referencesNameTheModel());
+    }
+
+    @Test
+    void primitivesAreDeclaredData() {
+        assertEquals(Set.of("int"), javaBuilder().primitives(Set.of("int")).build().primitives());
+    }
+
+    @Test
+    void theDefaultStringEscapeTouchesOnlyTheQuoteAndTheBackslash() {
+        assertEquals("a\\\\b\\\"c\nd", java().escapeString("a\\b\"c\nd"));
+    }
+
+    @Test
+    void theControlCharacterEscapeWritesNewlinesAndControlsAsEscapes() {
+        ModelDescriptor d = javaBuilder().stringEscape(ModelDescriptor.StringEscape.CONTROL_CHARACTERS).build();
+        assertEquals("a\\nb\\tc\\u0001", d.escapeString("a\nb\tc\u0001"));
+    }
+
+    @Test
+    void anUndeclaredDefaultFormIsAbsent() {
+        org.junit.jupiter.api.Assertions.assertNull(java().defaultForm(ModelDescriptor.DefaultForm.MODEL));
+    }
+
+    @Test
+    void enumRawTypesAndDefaultFlagsAreDeclaredData() {
+        ModelDescriptor d = javaBuilder().enumRawType(Literal.Kind.INT64, "long").inlineEnumDefaults(true)
+                .enumDefaultIsMember(true).build();
+        assertEquals("long", d.enumRawType(Literal.Kind.INT64));
+        assertTrue(d.inlineEnumDefaults());
+        assertTrue(d.enumDefaultIsMember());
+        org.junit.jupiter.api.Assertions.assertFalse(java().enumDefaultIsMember());
+    }
+
+    @Test
+    void aChildIsComposedAndCarriesNoVariantDiscriminatorUnlessDeclared() {
+        assertEquals(ModelDescriptor.ParentForm.COMPOSITION, java().parentForm());
+        org.junit.jupiter.api.Assertions.assertFalse(java().discriminatorOnVariant());
+    }
+
+    @Test
+    void theParentFormAndVariantDiscriminatorAreDeclaredData() {
+        ModelDescriptor d = javaBuilder().parentForm(ModelDescriptor.ParentForm.EXTENDS)
+                .discriminatorOnVariant(true).build();
+        assertEquals(ModelDescriptor.ParentForm.EXTENDS, d.parentForm());
+        assertTrue(d.discriminatorOnVariant());
+    }
 }
