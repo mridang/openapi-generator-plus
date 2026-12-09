@@ -88,12 +88,9 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
     protected String packageVersion = "1.0.0";
 
     /**
-     * Initializes type mappings, template paths, and reserved
-     * words for the Swift language. Type mappings convert OpenAPI
-     * types to their Swift equivalents (e.g. integer to Int,
-     * DateTime to Date). Reserved words are loaded from a
-     * bundled word-list to avoid generating identifiers that
-     * clash with Swift keywords.
+     * Sets the template paths and output layout for the Swift SDK. The type
+     * mappings, reserved words and every other model decision come from
+     * {@link SwiftModelDescriptor}, which the base class reads.
      */
     public BetterSwiftCodegen() {
         outputFolder = Path.of("generated-code", "swift").toString();
@@ -1445,13 +1442,9 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * Realises a classic allOf base (a schema with a discriminator that its
-     * children compose with allOf) as a union of its subtypes, as go does. A
-     * Swift struct cannot be subclassed, so decoding the base must return the
-     * subtype its discriminator names; the mapped subtypes become the base's
-     * oneOf set and its typed variants, and the union template's discriminator
-     * branch does the dispatch and rejects an unknown or missing value (S4,
-     * issue #104).
+     * Marks the tuple properties. The base class already realised each classic
+     * allOf base as a union, because the descriptor declares
+     * {@code parentAsUnion} (S4, issue #104).
      */
     @Override
     public Map<String, ModelsMap> postProcessAllModels(final Map<String, ModelsMap> objs) {
