@@ -5,13 +5,13 @@ package models
 {{#model}}
 {{#vendorExtensions.goTupleAlias}}
 // {{classname}} is a tuple of {{vendorExtensions.goTupleArity}} elements, written and read as a JSON array of exactly that length.
-type {{classname}} = tuple.{{vendorExtensions.goTupleGeneric}}[{{#vars}}{{{dataType}}}{{^-last}}, {{/-last}}{{/vars}}]
+type {{classname}} = tuple.{{vendorExtensions.goTupleGeneric}}[{{#vars}}{{{vendorExtensions.decided.typeText}}}{{^-last}}, {{/-last}}{{/vars}}]
 {{/vendorExtensions.goTupleAlias}}
 {{#vendorExtensions.goTupleStruct}}
 // {{classname}} is a tuple of {{vendorExtensions.goTupleArity}} elements, written and read as a JSON array of exactly that length. It is a struct because the tuple has a length the generic tuple types do not cover.
 type {{classname}} struct {
 {{#vars}}
-	{{name}} {{{dataType}}}
+	{{name}} {{{vendorExtensions.decided.typeText}}}
 {{/vars}}
 }
 
