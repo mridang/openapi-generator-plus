@@ -139,6 +139,8 @@ public abstract class TypeNode {
                 case DECIMAL:
                 case DATE:
                 case DATE_TIME:
+                case TIME:
+                case DURATION:
                 case UUID:
                     return true;
                 default:

@@ -3,6 +3,7 @@ package io.github.mridang.codegen.generators.model;
 import io.github.mridang.codegen.generators.NamingConvention;
 import java.util.Collections;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -78,8 +79,8 @@ public final class ModelDescriptor {
      * {@code DATE} and {@code DATE_TIME} take the ISO text; {@code EMPTY_CONTAINER} takes the
      * container's instantiation class; {@code LIST}, {@code SET} and {@code MAP} take the joined
      * elements or entries; {@code MAP_ENTRY} takes a key and a value; {@code MODEL} takes the model
-     * type and the joined {@code MODEL_FIELD}s, each of which takes a field name and its value;
-     * {@code NULL} is the null literal.
+     * type and the {@code MODEL_FIELD}s joined by the model field separator, each of which takes a
+     * field name and its value; {@code NULL} is the null literal.
      */
     public enum DefaultForm {
         NULL,
@@ -140,6 +141,58 @@ public final class ModelDescriptor {
         HASH_METHOD,
         DERIVE,
         NONE
+    }
+
+    /**
+     * How the language's derived equality fails a scalar kind, so the generator writes an explicit
+     * comparison for a field that holds it: {@code IDENTITY} compares by reference (an array), so the
+     * field is compared by content; {@code NUMERIC} compares by representation (a decimal's scale), so
+     * the field is compared by value; {@code VALUE_BASED} is a value-based class whose nullable
+     * {@code ==} the compiler flags, so a nullable field is compared with {@code equals}.
+     */
+    public enum ContentEquality {
+        IDENTITY,
+        NUMERIC,
+        VALUE_BASED
+    }
+
+    /**
+     * The expression patterns of an explicit comparison, used to compare and hash a container that
+     * holds an {@code IDENTITY} kind at any depth. {@code {a}} and {@code {b}} are the two operands
+     * (the one value for a hash), {@code {d}} the nesting depth that numbers the variables and
+     * {@code {0}} the expression of the next level.
+     */
+    public enum EqualityRole {
+        /** Compares two values of an {@code IDENTITY} kind. */
+        CONTENT_EQUALS,
+        /** Compares two lists; {@code {0}} compares an item pair. */
+        LIST_EQUALS,
+        /** The left and right item operands of {@code LIST_EQUALS}. */
+        LIST_LEFT,
+        LIST_RIGHT,
+        /** Compares two maps; {@code {0}} compares a value pair. */
+        MAP_EQUALS,
+        /** The left and right value operands of {@code MAP_EQUALS}. */
+        MAP_LEFT,
+        MAP_RIGHT,
+        /** Compares two values of any other type. */
+        PLAIN_EQUALS,
+        /** Hashes a value of an {@code IDENTITY} kind. */
+        CONTENT_HASH,
+        /** Hashes a list; {@code {0}} hashes an item. */
+        LIST_HASH,
+        /** The item operand of {@code LIST_HASH}. */
+        LIST_HASH_ITEM,
+        /** Hashes a map; {@code {0}} hashes a value. */
+        MAP_HASH,
+        /** The value operand of {@code MAP_HASH}. */
+        MAP_HASH_ITEM,
+        /** Hashes a value of any other type. */
+        PLAIN_HASH,
+        /** The other instance's field, {@code {a}} the field name. */
+        OTHER_FIELD,
+        /** The name a hash expression binds the field's non-null value to. */
+        IMPLICIT_VALUE
     }
 
     /** The syntactic form of an object. */
@@ -205,6 +258,7 @@ public final class ModelDescriptor {
     private final EscapeRule escape;
     private final String escapeText;
     private final UppercaseNames uppercaseNames;
+    private final Set<CasingKind> unescaped;
     private final String digitPrefix;
     private final int maxLength;
     private final boolean caseSensitiveFiles;
@@ -214,12 +268,16 @@ public final class ModelDescriptor {
     private final String unformattedInteger;
     private final String listPattern;
     private final String mapPattern;
+    @Nullable
+    private final String setPattern;
+    private final Map<String, String> extraTypes;
     private final Boxing boxing;
     @Nullable
     private final String boxingPattern;
     private final Map<Presence, FieldCell> fieldCells;
     private final Map<Presence, String> ifNilableContainer;
     private final Map<Literal.Kind, String> literals;
+    private final Set<Literal.Kind> decimalPoint;
     private final String dir;
     private final String file;
     private final Map<String, String> importFor;
@@ -230,14 +288,20 @@ public final class ModelDescriptor {
     private final boolean referencesNameTheModel;
     private final ParentForm parentForm;
     private final boolean discriminatorOnVariant;
+    private final boolean discriminatorDefaultOptional;
     private final Map<DefaultForm, String> defaultForms;
     private final String defaultSeparator;
+    private final String modelFieldSeparator;
     private final StringEscape stringEscape;
     private final Map<Literal.Kind, String> enumRawTypes;
     private final boolean inlineEnumDefaults;
     private final boolean enumDefaultIsMember;
+    private final boolean typedEnumLiterals;
     private final Equality equality;
     private final Hashing hashing;
+    private final Map<TypeNode.ScalarKind, ContentEquality> contentEquality;
+    private final Map<EqualityRole, String> equalityPatterns;
+    private final Map<String, String> fieldAnnotations;
     private final ObjectForm objectForm;
     private final EnumForm enumForm;
     private final UnionForm unionForm;
@@ -249,6 +313,8 @@ public final class ModelDescriptor {
         this.escape = b.escape;
         this.escapeText = b.escapeText;
         this.uppercaseNames = b.uppercaseNames;
+        this.unescaped = b.unescaped.isEmpty() ? Collections.<CasingKind>emptySet()
+                : Collections.unmodifiableSet(EnumSet.copyOf(b.unescaped));
         this.digitPrefix = b.digitPrefix;
         this.maxLength = b.maxLength;
         this.caseSensitiveFiles = b.caseSensitiveFiles;
@@ -257,11 +323,15 @@ public final class ModelDescriptor {
         this.unformattedInteger = b.unformattedInteger;
         this.listPattern = b.listPattern;
         this.mapPattern = b.mapPattern;
+        this.setPattern = b.setPattern;
+        this.extraTypes = Collections.unmodifiableMap(new HashMap<>(b.extraTypes));
         this.boxing = b.boxing;
         this.boxingPattern = b.boxingPattern;
         this.fieldCells = Collections.unmodifiableMap(new EnumMap<>(b.fieldCells));
         this.ifNilableContainer = Collections.unmodifiableMap(new EnumMap<>(b.ifNilableContainer));
         this.literals = Collections.unmodifiableMap(new EnumMap<>(b.literals));
+        this.decimalPoint = b.decimalPoint.isEmpty() ? Collections.<Literal.Kind>emptySet()
+                : Collections.unmodifiableSet(EnumSet.copyOf(b.decimalPoint));
         this.dir = b.dir;
         this.file = b.file;
         this.importFor = Collections.unmodifiableMap(new HashMap<>(b.importFor));
@@ -272,14 +342,20 @@ public final class ModelDescriptor {
         this.referencesNameTheModel = b.referencesNameTheModel;
         this.parentForm = b.parentForm;
         this.discriminatorOnVariant = b.discriminatorOnVariant;
+        this.discriminatorDefaultOptional = b.discriminatorDefaultOptional;
         this.defaultForms = Collections.unmodifiableMap(new EnumMap<>(b.defaultForms));
         this.defaultSeparator = b.defaultSeparator;
+        this.modelFieldSeparator = b.modelFieldSeparator;
         this.stringEscape = b.stringEscape;
         this.enumRawTypes = Collections.unmodifiableMap(new EnumMap<>(b.enumRawTypes));
         this.inlineEnumDefaults = b.inlineEnumDefaults;
         this.enumDefaultIsMember = b.enumDefaultIsMember;
+        this.typedEnumLiterals = b.typedEnumLiterals;
         this.equality = b.equality;
         this.hashing = b.hashing;
+        this.contentEquality = Collections.unmodifiableMap(new EnumMap<>(b.contentEquality));
+        this.equalityPatterns = Collections.unmodifiableMap(new EnumMap<>(b.equalityPatterns));
+        this.fieldAnnotations = Collections.unmodifiableMap(new HashMap<>(b.fieldAnnotations));
         this.objectForm = b.objectForm;
         this.enumForm = b.enumForm;
         this.unionForm = b.unionForm;
@@ -310,6 +386,14 @@ public final class ModelDescriptor {
         return uppercaseNames;
     }
 
+    /**
+     * True when a reserved word of {@code kind} is escaped. A kind is unescaped when the language
+     * can use the word as an identifier of that kind (a Kotlin enum entry {@code TRY}).
+     */
+    public boolean escapes(CasingKind kind) {
+        return !unescaped.contains(kind);
+    }
+
     public String digitPrefix() {
         return digitPrefix;
     }
@@ -336,6 +420,32 @@ public final class ModelDescriptor {
         return Objects.requireNonNull(text, "no text for " + kind);
     }
 
+    /** True when the language declares its own text for a scalar kind. */
+    public boolean declaresScalar(TypeNode.ScalarKind kind) {
+        return scalars.containsKey(kind);
+    }
+
+    /** How the language's derived equality fails a scalar kind, or null when it does not. */
+    @Nullable
+    public ContentEquality contentEquality(TypeNode.ScalarKind kind) {
+        return contentEquality.get(kind);
+    }
+
+    /**
+     * The annotation line a field whose type is a scalar of {@code kind} on the {@code wire} carries
+     * (a serializer the language needs for that scalar), or null when it carries none.
+     */
+    @Nullable
+    public String fieldAnnotation(TypeNode.ScalarKind kind, TypeNode.Wire wire) {
+        return fieldAnnotations.get(kind + "/" + wire);
+    }
+
+    /** The expression pattern of an equality role, or null when the language declares none. */
+    @Nullable
+    public String equalityPattern(EqualityRole role) {
+        return equalityPatterns.get(role);
+    }
+
     /** The text of an unformatted integer, or null when the language does not split it (#270). */
     @Nullable
     public String unformattedInteger() {
@@ -348,6 +458,21 @@ public final class ModelDescriptor {
 
     public String mapPattern() {
         return mapPattern;
+    }
+
+    /** The pattern of a list with unique items, or null when it is spelled as a list. */
+    @Nullable
+    public String setPattern() {
+        return setPattern;
+    }
+
+    /**
+     * The type text of a generator type key that has no scalar kind: a container name
+     * ({@code array}, {@code map}, {@code set}) or a format the shared tree does not model
+     * (a type key such as {@code File} that only one language maps).
+     */
+    public Map<String, String> extraTypes() {
+        return extraTypes;
     }
 
     public Boxing boxing() {
@@ -378,6 +503,11 @@ public final class ModelDescriptor {
     @Nullable
     public String literal(Literal.Kind kind) {
         return literals.get(kind);
+    }
+
+    /** True when a literal of {@code kind} is always written with a decimal point ({@code 1.0}). */
+    public boolean decimalPoint(Literal.Kind kind) {
+        return decimalPoint.contains(kind);
     }
 
     /** The directory pattern of a model file. */
@@ -437,6 +567,11 @@ public final class ModelDescriptor {
         return defaultSeparator;
     }
 
+    /** The text between the {@code MODEL_FIELD}s of a model default; empty unless declared. */
+    public String modelFieldSeparator() {
+        return modelFieldSeparator;
+    }
+
     public StringEscape stringEscape() {
         return stringEscape;
     }
@@ -458,6 +593,14 @@ public final class ModelDescriptor {
      */
     public boolean enumDefaultIsMember() {
         return enumDefaultIsMember;
+    }
+
+    /**
+     * True when a 64-bit integer enum member is written with the {@code INT64} literal pattern
+     * ({@code 1L}); false when the member is the bare number.
+     */
+    public boolean typedEnumLiterals() {
+        return typedEnumLiterals;
     }
 
     /** Escapes a string for a double-quoted literal by the descriptor's rule. */
@@ -491,10 +634,18 @@ public final class ModelDescriptor {
 
     /**
      * True when each variant of a discriminated union carries its own discriminator value: the
-     * variant's discriminator property defaults to that value and is not a required argument.
+     * variant's discriminator property defaults to that value.
      */
     public boolean discriminatorOnVariant() {
         return discriminatorOnVariant;
+    }
+
+    /**
+     * True when a variant's defaulted discriminator is also not a required argument: it moves from
+     * the required fields to the optional ones.
+     */
+    public boolean discriminatorDefaultOptional() {
+        return discriminatorDefaultOptional;
     }
 
     public Equality equality() {
@@ -530,6 +681,7 @@ public final class ModelDescriptor {
         private EscapeRule escape = EscapeRule.SUFFIX;
         private String escapeText = "_";
         private UppercaseNames uppercaseNames = UppercaseNames.APPLY_CASING;
+        private final Set<CasingKind> unescaped = EnumSet.noneOf(CasingKind.class);
         private String digitPrefix = "_";
         private int maxLength = 255;
         private boolean caseSensitiveFiles = true;
@@ -539,12 +691,16 @@ public final class ModelDescriptor {
         private String unformattedInteger;
         private String listPattern = "";
         private String mapPattern = "";
+        @Nullable
+        private String setPattern;
+        private final Map<String, String> extraTypes = new HashMap<>();
         private Boxing boxing = Boxing.NONE;
         @Nullable
         private String boxingPattern;
         private final Map<Presence, FieldCell> fieldCells = new EnumMap<>(Presence.class);
         private final Map<Presence, String> ifNilableContainer = new EnumMap<>(Presence.class);
         private final Map<Literal.Kind, String> literals = new EnumMap<>(Literal.Kind.class);
+        private final Set<Literal.Kind> decimalPoint = EnumSet.noneOf(Literal.Kind.class);
         private String dir = "";
         private String file = "{Name}";
         private final Map<String, String> importFor = new HashMap<>();
@@ -555,14 +711,21 @@ public final class ModelDescriptor {
         private boolean referencesNameTheModel;
         private ParentForm parentForm = ParentForm.COMPOSITION;
         private boolean discriminatorOnVariant;
+        private boolean discriminatorDefaultOptional;
         private final Map<DefaultForm, String> defaultForms = new EnumMap<>(DefaultForm.class);
         private String defaultSeparator = ", ";
+        private String modelFieldSeparator = "";
         private StringEscape stringEscape = StringEscape.QUOTE_AND_BACKSLASH;
         private final Map<Literal.Kind, String> enumRawTypes = new EnumMap<>(Literal.Kind.class);
         private boolean inlineEnumDefaults;
         private boolean enumDefaultIsMember;
+        private boolean typedEnumLiterals;
         private Equality equality = Equality.NONE;
         private Hashing hashing = Hashing.NONE;
+        private final Map<TypeNode.ScalarKind, ContentEquality> contentEquality =
+                new EnumMap<>(TypeNode.ScalarKind.class);
+        private final Map<EqualityRole, String> equalityPatterns = new EnumMap<>(EqualityRole.class);
+        private final Map<String, String> fieldAnnotations = new HashMap<>();
         private ObjectForm objectForm = ObjectForm.CLASS;
         private EnumForm enumForm = EnumForm.NATIVE_ENUM;
         private UnionForm unionForm = UnionForm.SEALED_INTERFACE;
@@ -589,6 +752,12 @@ public final class ModelDescriptor {
 
         public Builder uppercaseNames(UppercaseNames rule) {
             this.uppercaseNames = rule;
+            return this;
+        }
+
+        /** Declares that a reserved word of {@code kind} is used as it is, without the escape. */
+        public Builder unescaped(CasingKind kind) {
+            unescaped.add(kind);
             return this;
         }
 
@@ -632,6 +801,17 @@ public final class ModelDescriptor {
             return this;
         }
 
+        public Builder set(String pattern) {
+            this.setPattern = pattern;
+            return this;
+        }
+
+        /** Maps a generator type key outside the scalar and container keys to its type text. */
+        public Builder extraType(String key, String text) {
+            extraTypes.put(key, text);
+            return this;
+        }
+
         public Builder boxing(Boxing rule, String pattern) {
             this.boxing = rule;
             this.boxingPattern = pattern;
@@ -649,8 +829,25 @@ public final class ModelDescriptor {
             return this;
         }
 
+        /** Declares that an integral value of {@code kind} gains a decimal point ({@code 1} is {@code 1.0}). */
+        public Builder decimalPoint(Literal.Kind kind) {
+            decimalPoint.add(kind);
+            return this;
+        }
+
         public Builder literal(Literal.Kind kind, String pattern) {
             literals.put(kind, pattern);
+            return this;
+        }
+
+        /**
+         * Declares how defaults are written: inline enum elements as members, a discriminator
+         * default on each variant, and an enum field's default as the member.
+         */
+        public Builder defaultRules(boolean inlineEnums, boolean onVariant, boolean enumAsMember) {
+            this.inlineEnumDefaults = inlineEnums;
+            this.discriminatorOnVariant = onVariant;
+            this.enumDefaultIsMember = enumAsMember;
             return this;
         }
 
@@ -692,6 +889,11 @@ public final class ModelDescriptor {
             return this;
         }
 
+        public Builder modelFieldSeparator(String separator) {
+            this.modelFieldSeparator = separator;
+            return this;
+        }
+
         public Builder stringEscape(StringEscape escape) {
             this.stringEscape = escape;
             return this;
@@ -712,6 +914,11 @@ public final class ModelDescriptor {
             return this;
         }
 
+        public Builder typedEnumLiterals(boolean value) {
+            this.typedEnumLiterals = value;
+            return this;
+        }
+
         public Builder parentForm(ParentForm form) {
             this.parentForm = form;
             return this;
@@ -722,8 +929,33 @@ public final class ModelDescriptor {
             return this;
         }
 
+        /** Declares the variant discriminator default and whether it also stops being required. */
+        public Builder discriminator(boolean onVariant, boolean defaultOptional) {
+            this.discriminatorOnVariant = onVariant;
+            this.discriminatorDefaultOptional = defaultOptional;
+            return this;
+        }
+
         public Builder referencesNameTheModel(boolean value) {
             this.referencesNameTheModel = value;
+            return this;
+        }
+
+        /** Declares how the derived equality fails a scalar kind (see {@link ContentEquality}). */
+        public Builder contentEquality(TypeNode.ScalarKind kind, ContentEquality rule) {
+            contentEquality.put(kind, rule);
+            return this;
+        }
+
+        /** Declares the annotation line of a field whose type is a scalar of {@code kind} on {@code wire}. */
+        public Builder fieldAnnotation(TypeNode.ScalarKind kind, TypeNode.Wire wire, String line) {
+            fieldAnnotations.put(kind + "/" + wire, line);
+            return this;
+        }
+
+        /** Declares the expression pattern of an equality role. */
+        public Builder equalityPattern(EqualityRole role, String pattern) {
+            equalityPatterns.put(role, pattern);
             return this;
         }
 
@@ -758,8 +990,16 @@ public final class ModelDescriptor {
                     requireText(scalars.get(kind), "scalar " + kind);
                 }
             }
+            if (contentEquality.containsValue(ContentEquality.IDENTITY)) {
+                for (EqualityRole role : EqualityRole.values()) {
+                    requireText(equalityPatterns.get(role), "equality pattern " + role);
+                }
+            }
             requireHole(listPattern, "list");
             requireHole(mapPattern, "map");
+            if (setPattern != null) {
+                requireHole(setPattern, "set");
+            }
             if (boxing == Boxing.INDIRECTION) {
                 requireHole(boxingPattern, "boxing");
             }
@@ -777,6 +1017,11 @@ public final class ModelDescriptor {
             }
             for (Map.Entry<Literal.Kind, String> e : literals.entrySet()) {
                 requireHole(e.getValue(), "literal " + e.getKey());
+            }
+            for (Map.Entry<DefaultForm, String> e : defaultForms.entrySet()) {
+                if (e.getKey() != DefaultForm.NULL) {
+                    requireHole(e.getValue(), "default " + e.getKey());
+                }
             }
             if (!file.contains("{Name}")) {
                 throw new IllegalStateException(language + ": file pattern must contain {Name}");

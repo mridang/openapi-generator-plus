@@ -94,7 +94,7 @@ public final class JavaModelDescriptor {
                 // An allOf child of a discriminated base extends the base class (S4).
                 .parentForm(ParentForm.EXTENDS)
                 // A variant's discriminator defaults to its own value and is not a builder requirement.
-                .discriminatorOnVariant(true)
+                .discriminator(true, true)
                 .imports(ImportRole.PROPERTY, List.of("JsonProperty", "JsonInclude", "JsonTypeName"))
                 .imports(ImportRole.ENUM_PROPERTY, List.of("JsonValue", "JsonCreator"))
                 .imports(ImportRole.LIST_PROPERTY, List.of("ArrayList", "Arrays"))
@@ -113,6 +113,8 @@ public final class JavaModelDescriptor {
                 .literal(Literal.Kind.BOOL, "{0}")
                 .literal(Literal.Kind.INT32, "{0}")
                 .literal(Literal.Kind.INT64, "{0}L")
+                // A 64-bit enum member is written as a long literal, like any other long.
+                .typedEnumLiterals(true)
                 .literal(Literal.Kind.FLOAT32, "{0}F")
                 // The D suffix makes an integral default such as 2 a double literal (a bare int does
                 // not box to Double).

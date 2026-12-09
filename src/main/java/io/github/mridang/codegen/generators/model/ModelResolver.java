@@ -221,7 +221,7 @@ public final class ModelResolver {
             return ref == null ? TypeNode.Scalar.of(TypeNode.ScalarKind.ANY, TypeNode.Wire.JSON_NUMBER)
                     : componentType(ref);
         }
-        if ("array".equals(s.getType()) || s.getItems() != null) {
+        if ("array".equals(typeOf(s)) || s.getItems() != null) {
             TypeNode item = s.getItems() == null
                     ? TypeNode.Scalar.of(TypeNode.ScalarKind.ANY, TypeNode.Wire.JSON_NUMBER)
                     : resolveType(holder, location + "Item", s.getItems(), depth + 1);
@@ -242,7 +242,7 @@ public final class ModelResolver {
             models.put(id, buildModel(id, s));
             return new TypeNode.Ref(id);
         }
-        if ("object".equals(s.getType())) {
+        if ("object".equals(typeOf(s))) {
             Object ap = s.getAdditionalProperties();
             TypeNode value = ap instanceof Schema
                     ? resolveType(holder, location + "Value", (Schema<?>) ap, depth + 1)
@@ -254,7 +254,8 @@ public final class ModelResolver {
 
     /** Maps a primitive schema to its scalar, with the integer origin of the normalizer (#270). */
     static TypeNode.Scalar scalarOf(Schema<?> s) {
-        String type = s.getType() == null ? "" : s.getType();
+        String declared = typeOf(s);
+        String type = declared == null ? "" : declared;
         String format = s.getFormat();
         switch (type) {
             case "string":
@@ -289,6 +290,15 @@ public final class ModelResolver {
         if ("date-time".equals(format)) {
             return TypeNode.ScalarKind.DATE_TIME;
         }
+        if ("decimal".equals(format)) {
+            return TypeNode.ScalarKind.DECIMAL;
+        }
+        if ("time".equals(format)) {
+            return TypeNode.ScalarKind.TIME;
+        }
+        if ("duration".equals(format)) {
+            return TypeNode.ScalarKind.DURATION;
+        }
         if ("uuid".equals(format)) {
             return TypeNode.ScalarKind.UUID;
         }
@@ -301,14 +311,44 @@ public final class ModelResolver {
         return TypeNode.ScalarKind.STRING;
     }
 
+    /**
+     * The kind of a number. Only {@code float} and {@code double} name a binary float; a number with
+     * no format, {@code decimal} or any other format is {@code DECIMAL}, the kind the generator's type
+     * table gives the {@code number} key.
+     */
     private static TypeNode.ScalarKind numberKind(String format) {
         if ("float".equals(format)) {
             return TypeNode.ScalarKind.FLOAT32;
         }
-        if ("decimal".equals(format)) {
-            return TypeNode.ScalarKind.DECIMAL;
+        if ("double".equals(format)) {
+            return TypeNode.ScalarKind.FLOAT64;
         }
-        return TypeNode.ScalarKind.FLOAT64;
+        return TypeNode.ScalarKind.DECIMAL;
+    }
+
+    /**
+     * The type of a schema: its {@code type}, or under OpenAPI 3.1 the one non-null entry of its
+     * {@code types}, or null when it declares none or several.
+     */
+    @Nullable
+    static String typeOf(Schema<?> s) {
+        if (s.getType() != null) {
+            return s.getType();
+        }
+        if (s.getTypes() == null) {
+            return null;
+        }
+        String only = null;
+        for (String t : s.getTypes()) {
+            if ("null".equals(t)) {
+                continue;
+            }
+            if (only != null) {
+                return null;
+            }
+            only = t;
+        }
+        return only;
     }
 
     /** The default of a field, or null. A default that does not fit its type is dropped and reported. */
@@ -324,8 +364,8 @@ public final class ModelResolver {
         if (target != null && isEnum(target)) {
             return enumDefault(where, target, value);
         }
-        if (target == null || isModel(target) || "array".equals(target.getType())
-                || "object".equals(target.getType())) {
+        if (target == null || isModel(target) || "array".equals(typeOf(target))
+                || "object".equals(typeOf(target))) {
             diagnostics.add(where + " has a default on a model or container; the default is dropped");
             return null;
         }
@@ -339,7 +379,7 @@ public final class ModelResolver {
 
     /** True for a schema that is an enum: it lists values and is not an array of them. */
     private static boolean isEnum(Schema<?> s) {
-        return nonEmpty(s.getEnum()) && !"array".equals(s.getType());
+        return nonEmpty(s.getEnum()) && !"array".equals(typeOf(s));
     }
 
     @Nullable

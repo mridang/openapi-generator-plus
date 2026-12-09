@@ -48,9 +48,9 @@ public final class ModelDecisions {
         Map<String, String> fileCandidates = new HashMap<>();
         for (ModelId id : graph.models().keySet()) {
             String raw = id.key().replace('.', '_');
-            typeCandidates.put(id.key(), NamePipeline.apply(raw, descriptor.casing(CasingKind.TYPE),
+            typeCandidates.put(id.key(), NamePipeline.apply(raw, CasingKind.TYPE,
                     descriptor, id.key()));
-            fileCandidates.put(id.key(), NamePipeline.apply(raw, descriptor.casing(CasingKind.FILE),
+            fileCandidates.put(id.key(), NamePipeline.apply(raw, CasingKind.FILE,
                     descriptor, id.key()));
         }
         Map<String, String> resolvedTypes = NamePipeline.resolveCollisions(typeCandidates, descriptor, false);
@@ -81,7 +81,7 @@ public final class ModelDecisions {
                 List<Model.Member> members = ((EnumModel) m).members();
                 List<String> bases = new ArrayList<>(members.size());
                 for (Model.Member mem : members) {
-                    bases.add(NamePipeline.apply(mem.wireValue(), descriptor.casing(CasingKind.ENUM_MEMBER),
+                    bases.add(NamePipeline.apply(mem.wireValue(), CasingKind.ENUM_MEMBER,
                             descriptor, id.key() + "." + mem.wireValue()));
                 }
                 memberNames.put(id, NamePipeline.resolveInOrder(bases, descriptor, false));
@@ -89,7 +89,7 @@ public final class ModelDecisions {
                 List<Model.Variant> variants = ((UnionModel) m).variants();
                 List<String> bases = new ArrayList<>(variants.size());
                 for (Model.Variant v : variants) {
-                    bases.add(NamePipeline.apply(v.wireName(), descriptor.casing(CasingKind.TYPE),
+                    bases.add(NamePipeline.apply(v.wireName(), CasingKind.TYPE,
                             descriptor, id.key() + "." + v.wireName()));
                 }
                 variantNames.put(id, NamePipeline.resolveInOrder(bases, descriptor, false));
