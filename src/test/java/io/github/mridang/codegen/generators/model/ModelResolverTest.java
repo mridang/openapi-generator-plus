@@ -65,6 +65,22 @@ class ModelResolverTest {
         assertEquals(Presence.OPTIONAL_NULLABLE, field(pet, "zeta").presence());
     }
 
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    @Test
+    void aFieldThatReferencesAUnionWithANullBranchIsNullable() {
+        Schema<Object> nullBranch = new Schema<>();
+        nullBranch.setType("null");
+        Schema<Object> maybe = new Schema<>();
+        maybe.setAnyOf(new java.util.ArrayList<Schema>(Arrays.asList((Schema) ref("Name"), (Schema) nullBranch)));
+        Map<String, Schema<?>> c = components();
+        c.put("Name", enumOf("a", "b"));
+        c.put("Maybe", maybe);
+        c.put("Pet", object(props("model", ref("Maybe"), "plain", ref("Name")), "model", "plain"));
+        ObjectModel pet = objectAt(ModelResolver.resolve(c), "Pet");
+        assertEquals(Presence.REQUIRED_NULLABLE, field(pet, "model").presence());
+        assertEquals(Presence.REQUIRED, field(pet, "plain").presence());
+    }
+
     @Test
     void stringEnumOfDigitsKeepsTextRawKind() {
         Map<String, Schema<?>> c = components();

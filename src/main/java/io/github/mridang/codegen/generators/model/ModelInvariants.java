@@ -102,7 +102,7 @@ public final class ModelInvariants {
             out.add("I2 " + id + " has a " + kind + " name that starts with a digit: " + name);
         }
         ModelDescriptor.CasingKind casing = casingOf(kind);
-        if (d.escapes(casing) && d.reserved(casing).contains(name)) {
+        if (d.escapes(casing) && d.isReserved(d.reserved(casing), name)) {
             out.add("I2 " + id + " has a reserved " + kind + " name " + name);
         }
         if (name.length() > d.maxLength()) {

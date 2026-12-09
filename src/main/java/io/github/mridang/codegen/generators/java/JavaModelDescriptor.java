@@ -59,6 +59,8 @@ public final class JavaModelDescriptor {
                 .casing(CasingKind.ENUM_MEMBER, NamingConvention.UPPER_SNAKE_CASE)
                 .casing(CasingKind.FILE, NamingConvention.PASCAL_CASE)
                 .reserved(reservedWords())
+                // goTo is escaped like goto: the escape is by the word, not by its spelling.
+                .reservedIgnoresCase(true)
                 // Checkstyle's ParameterName and MemberName need a leading lower-case letter, so the
                 // shared _ prefix is not usable: default becomes defaultValue and TRY becomes TRY_VALUE.
                 .escape(EscapeRule.CASED_SUFFIX, "Value")
@@ -170,6 +172,9 @@ public final class JavaModelDescriptor {
                 .defaultForm(DefaultForm.MODEL, "{0}.builder(){1}.build()")
                 .defaultForm(DefaultForm.MODEL_FIELD, ".{0}({1})")
                 .defaultSeparator(", ")
+                // A union is built through its of<Variant> factory, for a branch named by one bare word.
+                .defaultForm(DefaultForm.UNION, "{0}.of{2}({1})")
+                .unionDefaultBareNames(true)
                 .enumRawType(Literal.Kind.STRING, "String")
                 .enumRawType(Literal.Kind.INT32, "int")
                 .enumRawType(Literal.Kind.INT64, "long")

@@ -197,6 +197,39 @@ class JavaModelDescriptorTest {
     }
 
     @Test
+    void aFieldCarriesItsJacksonAnnotationsAndANullableMark() {
+        Map<String, Schema<?>> props = new LinkedHashMap<>();
+        props.put("name", string(null));
+        Schema<?> maybe = string(null);
+        maybe.setNullable(true);
+        props.put("nick", maybe);
+        Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Holder", object(props, "name"));
+        DecidedModel holder = java.util.Objects.requireNonNull(
+                SharedModelGenerator.generate(components, JAVA).models().get(ModelId.of("Holder")));
+        assertEquals("@JsonProperty(\"name\")", holder.fields().get(0).annotations().get("wireName"));
+        assertNull(holder.fields().get(0).annotations().get("nullable"));
+        assertEquals("@Nullable", holder.fields().get(1).annotations().get("nullable"));
+        assertNull(holder.fields().get(1).annotations().get("writesNull"));
+    }
+
+    @Test
+    void aDecimalIsComparedByValueAndAnArrayByContent() {
+        Map<String, Schema<?>> props = new LinkedHashMap<>();
+        props.put("amount", primitive("string", "decimal"));
+        props.put("blob", primitive("string", "byte"));
+        props.put("label", string(null));
+        Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Holder", object(props));
+        DecidedModel holder = java.util.Objects.requireNonNull(
+                SharedModelGenerator.generate(components, JAVA).models().get(ModelId.of("Holder")));
+        assertTrue(holder.fields().get(0).equality().equalsText()
+                .endsWith("ObjectSerializer.structuralEquals(this.amount, other.amount)"));
+        assertEquals("java.util.Arrays.equals(this.blob, other.blob)", holder.fields().get(1).equality().equalsText());
+        assertEquals("java.util.Objects.equals(this.label, other.label)", holder.fields().get(2).equality().equalsText());
+    }
+
+    @Test
     void aUniqueListIsCopiedIntoALinkedHashSet() {
         Map<String, Schema<?>> props = new LinkedHashMap<>();
         Schema<?> unique = array(string(null));

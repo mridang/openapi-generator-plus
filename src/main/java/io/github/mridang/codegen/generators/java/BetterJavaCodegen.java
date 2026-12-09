@@ -1159,66 +1159,6 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * Builds the argument list a classic allOf child passes to its base
-     * constructor: the base's own properties, in the base's order, read from
-     * the child's builder. A required non-nullable property is checked here,
-     * so the base constructor can take it as non-null.
-     */
-    @Override
-    protected void decorateClassicDiscriminatorChild(
-            final CodegenModel child, final CodegenModel base) {
-        final List<String> args = new ArrayList<>();
-        for (final CodegenProperty property : base.vars) {
-            final String value = "builder." + property.name;
-            if (property.required && !property.isNullable) {
-                args.add(
-                        "java.util.Objects.requireNonNull("
-                                + value
-                                + ", \""
-                                + property.name
-                                + " is required\")");
-            } else {
-                args.add(value);
-            }
-        }
-        child.vendorExtensions.put("superArgs", String.join(", ", args));
-    }
-
-    /**
-     * {@inheritDoc}
-     *
-     * <p>The union wrapper has one {@code of<Variant>} factory per branch; a {@code Long} branch
-     * takes a long literal.
-     */
-    @Override
-    @Nullable
-    protected String formatUnionDefault(
-            final String unionType, final int branch, final String branchType, final String literal) {
-        if (!branchType.matches("[A-Za-z][A-Za-z0-9]*")) {
-            return null;
-        }
-        final String typed = "Long".equals(branchType) && literal.matches("-?[0-9]+")
-                ? literal + "L" : literal;
-        return unionType + ".of" + branchType + "(" + typed + ")";
-    }
-
-    /**
-     * Replaces the {@code ArrayList} default value with a
-     * {@code LinkedHashSet} for unique-item array properties.
-     * All import additions are handled by the base-class
-     * declaration methods.
-     */
-    @Override
-    public void postProcessModelProperty(CodegenModel model, CodegenProperty property) {
-        super.postProcessModelProperty(model, property);
-        if (!model.isEnum && property.isArray && property.getUniqueItems()
-                && property.defaultValue != null) {
-            property.defaultValue =
-                    property.defaultValue.replace("new ArrayList<>(", "new LinkedHashSet<>(");
-        }
-    }
-
-    /**
      * Ends the model's summary with a period.
      */
     @SuppressWarnings("rawtypes")
@@ -1362,24 +1302,6 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
     @Override
     protected String toAuthFilename(String stem) {
         return pascalAuthFilename(stem, ".java");
-    }
-
-    /**
-     * An enum-typed discriminator default is the enum member with the mapping's wire value, because
-     * a string literal does not convert to the enum type (incompatible types in Java).
-     */
-    @Nullable
-    @Override
-    protected String discriminatorDefaultFor(final CodegenProperty prop, final String literal) {
-        if (!prop.isEnum && !prop.isEnumRef) {
-            return literal;
-        }
-        final String member = enumMemberForQuotedLiteral(prop, literal);
-        if (member == null) {
-            return null;
-        }
-        final String enumType = prop.datatypeWithEnum != null ? prop.datatypeWithEnum : prop.dataType;
-        return enumType + "." + member;
     }
 
     /**

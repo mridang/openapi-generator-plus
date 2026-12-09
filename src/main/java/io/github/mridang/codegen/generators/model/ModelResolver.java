@@ -5,6 +5,7 @@ import io.swagger.v3.oas.models.media.Discriminator;
 import io.swagger.v3.oas.models.media.Schema;
 import org.apache.commons.text.StringEscapeUtils;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -312,11 +313,40 @@ public final class ModelResolver {
 
     private Model.Field field(ModelId owner, String name, Schema<?> ps, boolean required) {
         TypeNode type = resolveType(owner, name, ps, 0);
-        boolean nullable = Boolean.TRUE.equals(ps.getNullable());
+        boolean nullable = allowsNull(ps, 0);
         Literal def = defaultOf(owner, name, ps);
         return new Model.Field(name, type, Presence.of(required, nullable), def,
                 Boolean.TRUE.equals(ps.getReadOnly()), Boolean.TRUE.equals(ps.getWriteOnly()),
                 ps.getDescription());
+    }
+
+    /**
+     * True when a schema accepts a JSON null: it is {@code nullable}, or a union with a {@code null}
+     * branch, or a reference to such a schema, or an {@code allOf} that wraps one.
+     */
+    private boolean allowsNull(Schema<?> s, int depth) {
+        if (depth > MAX_DEPTH) {
+            return false;
+        }
+        if (Boolean.TRUE.equals(s.getNullable())) {
+            return true;
+        }
+        if (s.get$ref() != null) {
+            String ref = refName(s.get$ref());
+            Schema<?> target = ref == null ? null : components.get(ref);
+            return target != null && allowsNull(target, depth + 1);
+        }
+        for (List<Schema> union : Arrays.asList(s.getAnyOf(), s.getOneOf())) {
+            if (union != null) {
+                for (Schema member : union) {
+                    if ("null".equals(member.getType())) {
+                        return true;
+                    }
+                }
+            }
+        }
+        List<Schema> all = s.getAllOf();
+        return all != null && all.size() == 1 && allowsNull(all.get(0), depth + 1);
     }
 
     @Nullable

@@ -365,6 +365,7 @@ public final class ModelDescriptor {
     private final Set<String> primitiveKeywords;
     private final boolean declaresTypes;
     private final Set<TypeNode.ScalarKind> unionDefaultScalars;
+    private final boolean unionDefaultBareNames;
     private final boolean discriminatorDefaultIsLiteral;
     private final FieldOrder fieldOrder;
     private final boolean inlineEnumsNamedByOwner;
@@ -422,6 +423,7 @@ public final class ModelDescriptor {
     private final String mapDefaultValue;
     private final Set<String> numericTypes;
     private final boolean nestsInlineEnums;
+    private final boolean reservedIgnoresCase;
     private final String nestingSeparator;
     private final String packageDefault;
     private final boolean followsReferencedDefaults;
@@ -528,6 +530,7 @@ public final class ModelDescriptor {
         this.primitiveKeywords = Collections.unmodifiableSet(new HashSet<>(b.primitiveKeywords));
         this.declaresTypes = b.declaresTypes;
         this.discriminatorDefaultIsLiteral = b.discriminatorDefaultIsLiteral;
+        this.unionDefaultBareNames = b.unionDefaultBareNames;
         this.unionDefaultScalars = Collections.unmodifiableSet(b.unionDefaultScalars.isEmpty()
                 ? EnumSet.noneOf(TypeNode.ScalarKind.class) : EnumSet.copyOf(b.unionDefaultScalars));
         this.fieldOrder = b.fieldOrder;
@@ -580,6 +583,7 @@ public final class ModelDescriptor {
         this.mapDefaultValue = b.mapDefaultValue;
         this.numericTypes = Collections.unmodifiableSet(new HashSet<>(b.numericTypes));
         this.nestsInlineEnums = b.nestsInlineEnums;
+        this.reservedIgnoresCase = b.reservedIgnoresCase;
         this.nestingSeparator = b.nestingSeparator;
         this.packageDefault = b.packageDefault;
         this.followsReferencedDefaults = b.followsReferencedDefaults;
@@ -744,6 +748,14 @@ public final class ModelDescriptor {
     /** The scalar kinds whose variant default a union default may wrap with {@link DefaultForm#UNION}. */
     public Set<TypeNode.ScalarKind> unionDefaultScalars() {
         return unionDefaultScalars;
+    }
+
+    /**
+     * True when a union default wraps only a branch whose printed type is a single bare name (letters
+     * and digits), because the branch's name is part of the union's constructor ({@code ofString}).
+     */
+    public boolean unionDefaultBareNames() {
+        return unionDefaultBareNames;
     }
 
     /**
@@ -1080,6 +1092,19 @@ public final class ModelDescriptor {
     /** The type texts whose enum values are numbers; empty when they derive from the numeric scalars. */
     public Set<String> numericTypes() {
         return numericTypes;
+    }
+
+    /**
+     * True when a name is reserved if its lower-case spelling is a reserved word ({@code goTo} for
+     * {@code goto}), so a name is escaped whatever its case.
+     */
+    public boolean reservedIgnoresCase() {
+        return reservedIgnoresCase;
+    }
+
+    /** True when {@code name} is one of {@code words}, compared like {@link #reservedIgnoresCase()} says. */
+    public boolean isReserved(Set<String> words, String name) {
+        return words.contains(name) || (reservedIgnoresCase && words.contains(name.toLowerCase(Locale.ROOT)));
     }
 
     /** True when an inline enum is nested in its model, so a default names it through the model. */
@@ -1769,6 +1794,7 @@ public final class ModelDescriptor {
         private final Set<String> primitiveKeywords = new HashSet<>();
         private boolean declaresTypes;
         private final Set<TypeNode.ScalarKind> unionDefaultScalars = new HashSet<>();
+        private boolean unionDefaultBareNames;
         private boolean discriminatorDefaultIsLiteral;
         private FieldOrder fieldOrder = FieldOrder.DECLARED;
         private boolean inlineEnumsNamedByOwner;
@@ -1826,6 +1852,7 @@ public final class ModelDescriptor {
         private String mapDefaultValue;
         private final Set<String> numericTypes = new HashSet<>();
         private boolean nestsInlineEnums;
+        private boolean reservedIgnoresCase;
         private String nestingSeparator = ".";
         private String packageDefault = "";
         private boolean followsReferencedDefaults;
@@ -1999,6 +2026,12 @@ public final class ModelDescriptor {
         /** Declares that an enum-typed discriminator keeps the quoted wire value as its default. */
         public Builder discriminatorDefaultIsLiteral(boolean literal) {
             this.discriminatorDefaultIsLiteral = literal;
+            return this;
+        }
+
+        /** Declares that a union default wraps only a branch whose printed type is one bare name. */
+        public Builder unionDefaultBareNames(boolean bare) {
+            this.unionDefaultBareNames = bare;
             return this;
         }
 
@@ -2209,6 +2242,12 @@ public final class ModelDescriptor {
 
         public Builder numericTypes(Set<String> texts) {
             numericTypes.addAll(texts);
+            return this;
+        }
+
+        /** Reserved words match whatever the case of the name (see {@link ModelDescriptor#reservedIgnoresCase()}). */
+        public Builder reservedIgnoresCase(boolean ignores) {
+            this.reservedIgnoresCase = ignores;
             return this;
         }
 

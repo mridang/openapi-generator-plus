@@ -14000,6 +14000,23 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 for (final DecidedModel.Field field : view.fields()) {
                     byWire.putIfAbsent(field.wireName(), field);
                 }
+                // A model that merges the properties of its composed variants (an allOf that wraps an
+                // anyOf) declares none of its own: each property takes the decided field of the variant
+                // that declares it.
+                final Schema<?> source = components.get(model.name);
+                if (source != null) {
+                    final Set<String> variants = new LinkedHashSet<>();
+                    composedVariantNames(components, source, variants, 0);
+                    for (final String variantName : variants) {
+                        final DecidedModel variant = decided.get(ModelId.of(variantName));
+                        if (variant == null) {
+                            continue;
+                        }
+                        for (final DecidedModel.Field field : variant.fields()) {
+                            byWire.putIfAbsent(field.wireName(), field);
+                        }
+                    }
+                }
                 for (final List<CodegenProperty> props :
                         Arrays.asList(model.vars, model.allVars, model.requiredVars, model.optionalVars)) {
                     if (props == null) {
@@ -14010,6 +14027,39 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                         if (field != null) {
                             prop.vendorExtensions.put("decided", field);
                         }
+                    }
+                }
+            }
+        }
+    }
+
+    /** Collects the components a schema composes through {@code oneOf} and {@code anyOf}, looking through {@code allOf} and its references. */
+    @SuppressWarnings("rawtypes")
+    private static void composedVariantNames(final Map<String, Schema<?>> components, final Schema<?> schema,
+            final Set<String> names, final int depth) {
+        if (depth > 4) {
+            return;
+        }
+        final List<Schema> composed = new ArrayList<>();
+        if (schema.getOneOf() != null) {
+            composed.addAll(schema.getOneOf());
+        }
+        if (schema.getAnyOf() != null) {
+            composed.addAll(schema.getAnyOf());
+        }
+        for (final Schema member : composed) {
+            if (member.get$ref() != null) {
+                names.add(ModelUtils.getSimpleRef(member.get$ref()));
+            }
+        }
+        if (schema.getAllOf() != null) {
+            for (final Schema member : schema.getAllOf()) {
+                if (member.get$ref() == null) {
+                    composedVariantNames(components, member, names, depth + 1);
+                } else {
+                    final Schema<?> target = components.get(ModelUtils.getSimpleRef(member.get$ref()));
+                    if (target != null) {
+                        composedVariantNames(components, target, names, depth + 1);
                     }
                 }
             }
@@ -14784,6 +14834,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 child.vendorExtensions.put(
                         "x-allof-discriminator-property",
                         base.discriminator.getPropertyBaseName());
+                child.vendorExtensions.put("x-allof-base-vars", base.vars);
                 decorateClassicDiscriminatorChild(child, base);
                 for (final List<CodegenProperty> list : List.of(
                         child.vars, child.allVars, child.requiredVars,

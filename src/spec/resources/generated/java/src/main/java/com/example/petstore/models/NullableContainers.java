@@ -31,15 +31,11 @@ public class NullableContainers {
   /** The {@code tags} property. */
   @JsonProperty("tags")
   @Nullable
-  @com.fasterxml.jackson.annotation.JsonInclude(
-      com.fasterxml.jackson.annotation.JsonInclude.Include.ALWAYS)
   public final List<String> tags;
 
   /** The {@code aliases} property. */
   @JsonProperty("aliases")
   @Nullable
-  @com.fasterxml.jackson.annotation.JsonInclude(
-      com.fasterxml.jackson.annotation.JsonInclude.Include.ALWAYS)
   public final Map<String, String> aliases;
 
   /** The {@code counters} property. */
