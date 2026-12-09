@@ -225,4 +225,33 @@ class ModelDescriptorTest {
         IllegalStateException e = assertThrows(IllegalStateException.class, b::build);
         assertTrue(e.getMessage().contains("equality pattern"), e.getMessage());
     }
+
+    @Test
+    void fillReplacesEachPlaceholderOnceAndKeepsOtherBraces() {
+        assertEquals("new M { A = \"{1}\" }",
+                ModelDescriptor.fill("new {0} { {1} }", "M", "A = \"{1}\""));
+    }
+
+    @Test
+    void aDefaultLiteralIsNullWhenTheLanguageDeclaresNoPattern() {
+        assertEquals(null, java().defaultLiteral(ModelDescriptor.DefaultForm.DATE, "2024-01-02"));
+    }
+
+    @Test
+    void aDefaultPatternWithoutAHoleIsRejected() {
+        assertRejected(javaBuilder().defaultForm(ModelDescriptor.DefaultForm.LIST, "[]"), "default LIST");
+    }
+
+    @Test
+    void theNameRulesDefaultToEscapingAndSharingTheTypeName() {
+        assertTrue(java().escapes(ModelDescriptor.CasingKind.FIELD));
+        assertTrue(java().memberMayShareTypeName());
+        assertEquals("EMPTY", java().emptyEnumMember());
+    }
+
+    @Test
+    void aLanguageReadsDefaultsThroughAliasesOnlyUnlessItFollowsReferences() {
+        assertTrue(!java().followsReferencedDefaults());
+        assertTrue(javaBuilder().followsReferencedDefaults(true).build().followsReferencedDefaults());
+    }
 }

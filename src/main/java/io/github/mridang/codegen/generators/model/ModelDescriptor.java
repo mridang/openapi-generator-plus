@@ -80,7 +80,9 @@ public final class ModelDescriptor {
      * container's instantiation class; {@code LIST}, {@code SET} and {@code MAP} take the joined
      * elements or entries; {@code MAP_ENTRY} takes a key and a value; {@code MODEL} takes the model
      * type and the {@code MODEL_FIELD}s joined by the model field separator, each of which takes a
-     * field name and its value; {@code NULL} is the null literal.
+     * field name and its value; {@code NULL} is the null literal. A pattern
+     * may also name the layout placeholders {@code {package}}, {@code {packagePath}},
+     * {@code {modelPackage}} and {@code {sourceFolder}}.
      */
     public enum DefaultForm {
         NULL,
@@ -93,7 +95,11 @@ public final class ModelDescriptor {
         MAP,
         MAP_ENTRY,
         MODEL,
-        MODEL_FIELD
+        MODEL_FIELD,
+        /** A string default of {@code format: uri}, written as the language's URI value. */
+        URI,
+        /** An enum-typed discriminator default; takes the enum type and the member, like {@code ENUM_MEMBER}. */
+        DISCRIMINATOR_MEMBER
     }
 
     /** How a string literal escapes its text. */
@@ -263,6 +269,25 @@ public final class ModelDescriptor {
     private final int maxLength;
     private final boolean caseSensitiveFiles;
     private final Map<String, String> shadowedBuiltins;
+    private final Map<String, String> qualifiedBuiltins;
+    private final boolean memberMayShareTypeName;
+    private final Set<String> reservedMembers;
+    private final String emptyEnumMember;
+    private final boolean casesNumericMembers;
+    @Nullable
+    private final String qualifiedReference;
+    @Nullable
+    private final String arrayTemplate;
+    @Nullable
+    private final String mapTemplate;
+    @Nullable
+    private final String mapKey;
+    @Nullable
+    private final String mapDefaultValue;
+    private final Set<String> numericTypes;
+    private final boolean nestsInlineEnums;
+    private final String packageDefault;
+    private final boolean followsReferencedDefaults;
     private final Map<TypeNode.ScalarKind, String> scalars;
     @Nullable
     private final String unformattedInteger;
@@ -319,6 +344,20 @@ public final class ModelDescriptor {
         this.maxLength = b.maxLength;
         this.caseSensitiveFiles = b.caseSensitiveFiles;
         this.shadowedBuiltins = Collections.unmodifiableMap(new HashMap<>(b.shadowedBuiltins));
+        this.qualifiedBuiltins = Collections.unmodifiableMap(new HashMap<>(b.qualifiedBuiltins));
+        this.memberMayShareTypeName = b.memberMayShareTypeName;
+        this.reservedMembers = Collections.unmodifiableSet(new HashSet<>(b.reservedMembers));
+        this.emptyEnumMember = b.emptyEnumMember;
+        this.casesNumericMembers = b.casesNumericMembers;
+        this.qualifiedReference = b.qualifiedReference;
+        this.arrayTemplate = b.arrayTemplate;
+        this.mapTemplate = b.mapTemplate;
+        this.mapKey = b.mapKey;
+        this.mapDefaultValue = b.mapDefaultValue;
+        this.numericTypes = Collections.unmodifiableSet(new HashSet<>(b.numericTypes));
+        this.nestsInlineEnums = b.nestsInlineEnums;
+        this.packageDefault = b.packageDefault;
+        this.followsReferencedDefaults = b.followsReferencedDefaults;
         this.scalars = Collections.unmodifiableMap(new EnumMap<>(b.scalars));
         this.unformattedInteger = b.unformattedInteger;
         this.listPattern = b.listPattern;
@@ -409,6 +448,91 @@ public final class ModelDescriptor {
     /** Built-in names that a model may not take unqualified, mapped to their qualified spelling. */
     public Map<String, String> shadowedBuiltins() {
         return shadowedBuiltins;
+    }
+
+    /**
+     * Built-ins the SDK's own code names that a model of the same name would shadow, mapped to the
+     * spelling that reaches the built-in (C# {@code Task} as {@code global::System.Threading.Tasks.Task}).
+     * Unlike {@link #shadowedBuiltins()} the model keeps its name; the built-in is qualified.
+     */
+    public Map<String, String> qualifiedBuiltins() {
+        return qualifiedBuiltins;
+    }
+
+    /** False when a property may not take the name of its own model (C# CS0542, #308). */
+    public boolean memberMayShareTypeName() {
+        return memberMayShareTypeName;
+    }
+
+    /** The member names a model inherits, which a property name may not take. */
+    public Set<String> reservedMembers() {
+        return reservedMembers;
+    }
+
+    /** The name of an enum member whose wire value is the empty string. */
+    public String emptyEnumMember() {
+        return emptyEnumMember;
+    }
+
+    /** True when a numeric enum member ({@code NUMBER_1}) takes the enum member casing ({@code Number1}). */
+    public boolean casesNumericMembers() {
+        return casesNumericMembers;
+    }
+
+    /**
+     * The spelling of a reference to a model named like a qualified built-in, with {@code {0}} the
+     * model name, or null when the model name is used as it is.
+     */
+    @Nullable
+    public String qualifiedReference() {
+        return qualifiedReference;
+    }
+
+    /** The {@link String#format} template of a list type of the legacy type builder, or null. */
+    @Nullable
+    public String arrayTemplate() {
+        return arrayTemplate;
+    }
+
+    /** The {@link String#format} template of a map type of the legacy type builder, or null. */
+    @Nullable
+    public String mapTemplate() {
+        return mapTemplate;
+    }
+
+    /** The key type of a map, or null for the generator's default. */
+    @Nullable
+    public String mapKey() {
+        return mapKey;
+    }
+
+    /** The value type of a map whose value is not declared, or null for the generator's default. */
+    @Nullable
+    public String mapDefaultValue() {
+        return mapDefaultValue;
+    }
+
+    /** The type texts whose enum values are numbers; empty when they derive from the numeric scalars. */
+    public Set<String> numericTypes() {
+        return numericTypes;
+    }
+
+    /** True when an inline enum is nested in its model, so a default names it through the model. */
+    public boolean nestsInlineEnums() {
+        return nestsInlineEnums;
+    }
+
+    /** The package a layout placeholder takes when none is configured. */
+    public String packageDefault() {
+        return packageDefault;
+    }
+
+    /**
+     * True when a property's default is read from the schema it references, so a reference to an
+     * enum or a nullable model takes that schema's default; false when only aliases are followed.
+     */
+    public boolean followsReferencedDefaults() {
+        return followsReferencedDefaults;
     }
 
     /** The text of a scalar kind, or the text of its fallback when the descriptor declares none. */
@@ -562,6 +686,41 @@ public final class ModelDescriptor {
         return defaultForms.get(form);
     }
 
+    /**
+     * The default form's pattern with its numbered parts filled in, or null when the language
+     * declares none. Layout placeholders are kept.
+     */
+    @Nullable
+    public String defaultLiteral(DefaultForm form, String... parts) {
+        String pattern = defaultForms.get(form);
+        return pattern == null ? null : fill(pattern, parts);
+    }
+
+    /**
+     * Fills the numbered placeholders {@code {0}} to {@code {9}} of a pattern in one pass, so a part
+     * that itself contains a placeholder is not filled again. A placeholder with no part, and any
+     * other brace, is kept.
+     */
+    public static String fill(String pattern, String... parts) {
+        StringBuilder out = new StringBuilder(pattern.length());
+        int i = 0;
+        while (i < pattern.length()) {
+            char c = pattern.charAt(i);
+            int close = pattern.indexOf('}', i);
+            if (c == '{' && close == i + 2 && Character.isDigit(pattern.charAt(i + 1))) {
+                int index = pattern.charAt(i + 1) - '0';
+                if (index < parts.length) {
+                    out.append(parts[index]);
+                    i = close + 1;
+                    continue;
+                }
+            }
+            out.append(c);
+            i++;
+        }
+        return out.toString();
+    }
+
     /** The text between the elements of a list, set or map default. */
     public String defaultSeparator() {
         return defaultSeparator;
@@ -686,6 +845,25 @@ public final class ModelDescriptor {
         private int maxLength = 255;
         private boolean caseSensitiveFiles = true;
         private final Map<String, String> shadowedBuiltins = new HashMap<>();
+        private final Map<String, String> qualifiedBuiltins = new HashMap<>();
+        private boolean memberMayShareTypeName = true;
+        private final Set<String> reservedMembers = new HashSet<>();
+        private String emptyEnumMember = "EMPTY";
+        private boolean casesNumericMembers;
+        @Nullable
+        private String qualifiedReference;
+        @Nullable
+        private String arrayTemplate;
+        @Nullable
+        private String mapTemplate;
+        @Nullable
+        private String mapKey;
+        @Nullable
+        private String mapDefaultValue;
+        private final Set<String> numericTypes = new HashSet<>();
+        private boolean nestsInlineEnums;
+        private String packageDefault = "";
+        private boolean followsReferencedDefaults;
         private final Map<TypeNode.ScalarKind, String> scalars = new EnumMap<>(TypeNode.ScalarKind.class);
         @Nullable
         private String unformattedInteger;
@@ -778,6 +956,69 @@ public final class ModelDescriptor {
 
         public Builder shadowedBuiltin(String name, String qualified) {
             shadowedBuiltins.put(name, qualified);
+            return this;
+        }
+
+        public Builder qualifiedBuiltin(String name, String qualified) {
+            qualifiedBuiltins.put(name, qualified);
+            return this;
+        }
+
+        /** Declares that a property may not take the name of its own model. */
+        public Builder forbidsMemberNamedLikeType() {
+            this.memberMayShareTypeName = false;
+            return this;
+        }
+
+        public Builder reservedMembers(Set<String> names) {
+            reservedMembers.addAll(names);
+            return this;
+        }
+
+        public Builder emptyEnumMember(String name) {
+            this.emptyEnumMember = name;
+            return this;
+        }
+
+        public Builder casesNumericMembers(boolean cased) {
+            this.casesNumericMembers = cased;
+            return this;
+        }
+
+        public Builder qualifiedReference(String pattern) {
+            this.qualifiedReference = pattern;
+            return this;
+        }
+
+        /**
+         * Declares the {@link String#format} templates of the legacy type builder, the map key type
+         * and the value type of a map that declares none.
+         */
+        public Builder generatorContainers(String array, String map, String key, String defaultValue) {
+            this.arrayTemplate = array;
+            this.mapTemplate = map;
+            this.mapKey = key;
+            this.mapDefaultValue = defaultValue;
+            return this;
+        }
+
+        public Builder numericTypes(Set<String> texts) {
+            numericTypes.addAll(texts);
+            return this;
+        }
+
+        public Builder nestsInlineEnums(boolean nested) {
+            this.nestsInlineEnums = nested;
+            return this;
+        }
+
+        public Builder packageDefault(String name) {
+            this.packageDefault = name;
+            return this;
+        }
+
+        public Builder followsReferencedDefaults(boolean follows) {
+            this.followsReferencedDefaults = follows;
             return this;
         }
 
@@ -997,6 +1238,10 @@ public final class ModelDescriptor {
             }
             requireHole(listPattern, "list");
             requireHole(mapPattern, "map");
+            if (qualifiedReference != null) {
+                requireHole(qualifiedReference, "qualified reference");
+            }
+            requireText(emptyEnumMember, "emptyEnumMember");
             if (setPattern != null) {
                 requireHole(setPattern, "set");
             }

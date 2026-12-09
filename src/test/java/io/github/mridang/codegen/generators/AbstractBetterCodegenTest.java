@@ -4317,4 +4317,55 @@ class AbstractBetterCodegenTest {
         assertTrue(codegen.setsDiscriminatorDefaultOnChildren());
         assertTrue(codegen.demotesDiscriminatorFromRequiredVars());
     }
+
+    @Test
+    @DisplayName("a C# property may not share the name of its model (#308), as its descriptor says")
+    void aCSharpMemberMayNotShareItsTypeName() {
+        assertFalse(new BetterCSharpCodegen().memberMayShareTypeName());
+    }
+
+    @Test
+    void theCSharpShadowableBuiltinTypesComeFromItsDescriptor() {
+        assertEquals(
+                Map.of(
+                        "Task", "global::System.Threading.Tasks.Task",
+                        "Stream", "global::System.IO.Stream",
+                        "Uri", "global::System.Uri",
+                        "File", "global::System.IO.File",
+                        "Type", "global::System.Type"),
+                new BetterCSharpCodegen().shadowableBuiltinTypes());
+    }
+
+    @Test
+    @DisplayName("each resolved C# enum kind maps to the raw type its descriptor's scalars name")
+    void theCSharpEnumRawTypesComeFromItsDescriptorScalars() {
+        final BetterCSharpCodegen codegen = new BetterCSharpCodegen();
+        assertEquals("int", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.INTEGER, false));
+        assertEquals("long", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.INTEGER, true));
+        assertEquals("double", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.NUMBER, false));
+        assertEquals("bool", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.BOOLEAN, false));
+        assertEquals("string", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.STRING, false));
+    }
+
+    @Test
+    void theCSharpContainerTypesComeFromItsDescriptor() {
+        final BetterCSharpCodegen codegen = new BetterCSharpCodegen();
+        assertEquals(List.of("%1$s<%2$s>", "%1$s<%2$s, %3$s>", "string", "object", "HashSet<"),
+                java.util.Arrays.asList(codegen.getArrayTypeTemplate(), codegen.getMapTypeTemplate(),
+                        codegen.getMapKeyType(), codegen.getMapDefaultValueType(),
+                        codegen.getUniqueItemsSetType()));
+    }
+
+    @Test
+    @DisplayName("a C# discriminator default on an enum property is the enum member, never a string")
+    void aCSharpDiscriminatorDefaultOnAnEnumIsTheMember() {
+        final CodegenProperty type = new CodegenProperty();
+        type.isEnum = true;
+        type.datatypeWithEnum = "TypeEnum";
+        type.allowableValues = new HashMap<>();
+        type.allowableValues.put("enumVars", List.of(Map.of("name", "Sqs", "value", "\"sqs\"")));
+        final BetterCSharpCodegen codegen = new BetterCSharpCodegen();
+        assertEquals("TypeEnum.Sqs", codegen.discriminatorDefaultFor(type, "\"sqs\""));
+        assertNull(codegen.discriminatorDefaultFor(type, "\"other\""));
+    }
 }
