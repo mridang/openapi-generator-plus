@@ -74,6 +74,19 @@ public final class ModelInvariants {
 
     /** A file name in kebab case keeps the hyphens its casing writes. */
     private static final Pattern KEBAB_FILE_NAME = Pattern.compile("[A-Za-z_][A-Za-z0-9_.-]*");
+    /** The identifier kind a name of the given description is cased and escaped as. */
+    private static ModelDescriptor.CasingKind casingOf(String kind) {
+        switch (kind) {
+            case "field":
+                return ModelDescriptor.CasingKind.FIELD;
+            case "member":
+                return ModelDescriptor.CasingKind.ENUM_MEMBER;
+            case "file":
+                return ModelDescriptor.CasingKind.FILE;
+            default:
+                return ModelDescriptor.CasingKind.TYPE;
+        }
+    }
 
     private static void checkName(ModelId id, String name, String kind, ModelDescriptor d, List<String> out) {
         if (name == null || name.isEmpty()) {
@@ -88,10 +101,8 @@ public final class ModelInvariants {
         if (Character.isDigit(name.charAt(0))) {
             out.add("I2 " + id + " has a " + kind + " name that starts with a digit: " + name);
         }
-        final boolean unescapedKind = ("field".equals(kind) && !d.escapes(ModelDescriptor.CasingKind.FIELD))
-                || ("member".equals(kind) && !d.escapes(ModelDescriptor.CasingKind.ENUM_MEMBER))
-                || ("file".equals(kind) && !d.escapes(ModelDescriptor.CasingKind.FILE));
-        if (!unescapedKind && d.reserved().contains(name)) {
+        ModelDescriptor.CasingKind casing = casingOf(kind);
+        if (d.escapes(casing) && d.reserved(casing).contains(name)) {
             out.add("I2 " + id + " has a reserved " + kind + " name " + name);
         }
         if (name.length() > d.maxLength()) {
