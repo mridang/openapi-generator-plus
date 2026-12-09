@@ -12,9 +12,17 @@ public final class UnionModel extends Model {
     private final List<Model.Variant> variants;
     @Nullable
     private final String discriminator;
+    private final boolean inclusive;
 
     public UnionModel(ModelId id, @Nullable String doc, List<Model.Variant> variants, @Nullable String discriminator) {
+        this(id, doc, variants, discriminator, false);
+    }
+
+    /** @param inclusive true for an {@code anyOf}: a value may satisfy several variants at once */
+    public UnionModel(ModelId id, @Nullable String doc, List<Model.Variant> variants, @Nullable String discriminator,
+            boolean inclusive) {
         super(id, doc);
+        this.inclusive = inclusive;
         this.variants = Collections.unmodifiableList(new ArrayList<>(Objects.requireNonNull(variants, "variants")));
         this.discriminator = discriminator;
     }
@@ -29,6 +37,11 @@ public final class UnionModel extends Model {
         return discriminator;
     }
 
+    /** True for an {@code anyOf} (a value may match several variants), false for a {@code oneOf}. */
+    public boolean inclusive() {
+        return inclusive;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof UnionModel)) {
@@ -36,7 +49,7 @@ public final class UnionModel extends Model {
         }
         UnionModel m = (UnionModel) o;
         return m.id().equals(id()) && m.doc().equals(doc()) && m.variants.equals(variants)
-                && Objects.equals(m.discriminator, discriminator);
+                && Objects.equals(m.discriminator, discriminator) && m.inclusive == inclusive;
     }
 
     @Override

@@ -31,6 +31,7 @@ public final class ModelDecisions {
     private final Set<ModelId> hashable;
     private final Set<String> boxedEdges;
     private final Set<ModelId> nested;
+    private java.util.function.UnaryOperator<String> layout = java.util.function.UnaryOperator.identity();
 
     /** Builds decisions from already decided parts; {@link #decide} is the only production caller. */
     ModelDecisions(Map<ModelId, String> typeNames, Map<ModelId, String> fileNames,
@@ -170,9 +171,11 @@ public final class ModelDecisions {
         Set<ModelId> hashable = closure(graph, descriptor.hashing() != ModelDescriptor.Hashing.NONE);
         Set<String> boxed = descriptor.boxing() == ModelDescriptor.Boxing.INDIRECTION
                 ? recursiveEdges(graph) : Collections.<String>emptySet();
-        return new ModelDecisions(typeNames, fileNames, fieldNames, memberNames, variantNames,
+        ModelDecisions decided = new ModelDecisions(typeNames, fileNames, fieldNames, memberNames, variantNames,
                 Collections.unmodifiableSet(equatable), Collections.unmodifiableSet(hashable),
                 Collections.unmodifiableSet(boxed), Collections.unmodifiableSet(nested));
+        decided.layout = input::layout;
+        return decided;
     }
 
     /**
@@ -368,6 +371,11 @@ public final class ModelDecisions {
             }
         }
         return false;
+    }
+
+    /** The pattern with the layout placeholders of the run filled. */
+    public String layout(String pattern) {
+        return layout.apply(pattern);
     }
 
     /** Returns the type name of a model. */

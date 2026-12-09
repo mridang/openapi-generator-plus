@@ -328,7 +328,7 @@ public final class NamePipeline {
     /**
      * Names one enum member from its wire value (or an author's word). The empty value is the
      * descriptor's empty member; a number is the number prefix and the value with {@code -},
-     * {@code +} and {@code .} spelled out; a value that is one symbol is the input's word for it;
+     * {@code +} and {@code .} spelled out, cased when the descriptor says so; a value that is one symbol is the input's word for it;
      * anything else is sanitised, cased, and stripped of one leading and one trailing underscore.
      * A name left with no letter or digit spells the value's code points, a name that starts with
      * a digit gets the member digit word, and a reserved word is escaped.
@@ -339,8 +339,11 @@ public final class NamePipeline {
             return descriptor.emptyEnumMember();
         }
         if (numeric) {
-            return descriptor.numberMemberPrefix()
+            String number = descriptor.numberMemberPrefix()
                     + value.replace("-", "MINUS_").replace("+", "PLUS_").replace(".", "_DOT_");
+            return descriptor.casesNumericMembers()
+                    ? descriptor.casing(ModelDescriptor.CasingKind.ENUM_MEMBER).apply(number.toLowerCase(Locale.ROOT))
+                    : number;
         }
         NamingConvention casing = descriptor.casing(ModelDescriptor.CasingKind.ENUM_MEMBER);
         String symbol = input.symbolName(value);

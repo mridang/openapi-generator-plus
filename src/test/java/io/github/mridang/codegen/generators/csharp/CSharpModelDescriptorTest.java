@@ -12,6 +12,7 @@ import static io.github.mridang.codegen.generators.helpers.ModelFixtures.withDef
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
+import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.Literal;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
@@ -290,5 +291,13 @@ class CSharpModelDescriptorTest {
         org.junit.jupiter.api.Assertions.assertTrue(field("Meta").equality().content());
         org.junit.jupiter.api.Assertions.assertTrue(field("Tags").equality().content());
         org.junit.jupiter.api.Assertions.assertFalse(field("Name").equality().content());
+    }
+
+    @Test
+    void enumWireValuesAreEscapedUnquotedForTheTemplateAndQuotedWhenPrintedWhole() {
+        BetterCSharpCodegen codegen = new BetterCSharpCodegen();
+        assertEquals("a\\\"b\\n", codegen.toEnumValue("a\"b\n", "String"));
+        assertEquals("\"a\\\"b\\n\"",
+                codegen.formatEnumLiteral(AbstractBetterCodegen.EnumValueKind.STRING, "a\"b\n"));
     }
 }

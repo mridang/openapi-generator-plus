@@ -93,6 +93,8 @@ public final class CSharpModelDescriptor {
             // [Obsolete] on a required member is error CS9042, so such a field keeps its deprecation in
             // the doc remark only.
             .obsoleteSkipsRequired(true)
+            // ToString prints a format: password field as stars, never its value.
+            .redactsSecrets(true)
             .fieldAnnotation(ScalarKind.IPV4, Wire.JSON_STRING, "[JsonConverter(typeof(Ipv4AddressConverter))]")
             .fieldAnnotation(ScalarKind.IPV6, Wire.JSON_STRING, "[JsonConverter(typeof(Ipv6AddressConverter))]")
             .fieldAnnotation(ScalarKind.DECIMAL, Wire.JSON_STRING, "[JsonConverter(typeof(DecimalStringConverter))]")
@@ -163,7 +165,8 @@ public final class CSharpModelDescriptor {
             .defaultForm(DefaultForm.MAP_ENTRY, "[{0}] = {1}")
             // A uri property is a System.Uri, so its default is one, not a string (CS0029).
             .defaultForm(DefaultForm.URI, "new global::System.Uri(\"{0}\")")
-            // An enum-typed discriminator defaults to its member, not the mapping string (CS0029).
+            // An enum-typed discriminator defaults to its member, not the mapping string (CS0029). A
+            // referenced enum is named through its namespace (ENUM_MEMBER); an inline one is nested, so bare.
             .defaultForm(DefaultForm.DISCRIMINATOR_MEMBER, "{0}.{1}")
             // A union is built from a branch of a C# keyword type, boxed as object.
             .defaultForm(DefaultForm.UNION, "new {0}((object){1})")

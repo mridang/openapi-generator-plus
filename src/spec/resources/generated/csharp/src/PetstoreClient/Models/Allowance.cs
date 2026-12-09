@@ -199,7 +199,7 @@ public record Allowance
     [JsonConverter(typeof(ConfirmedEnumConverter))]
     public enum ConfirmedEnum
     {
-        _True,
+        True,
     }
 
     /// <summary>
@@ -218,7 +218,7 @@ public record Allowance
             bool? value = System.Text.Json.JsonSerializer.Deserialize<bool>(ref reader, options);
             return value switch
             {
-                true => ConfirmedEnum._True,
+                true => ConfirmedEnum.True,
                 _ => throw new System.Text.Json.JsonException(
                     $"Unknown value '{value}' for enum ConfirmedEnum."
                 ),
@@ -235,7 +235,7 @@ public record Allowance
                 writer,
                 value switch
                 {
-                    ConfirmedEnum._True => true,
+                    ConfirmedEnum.True => true,
                     _ => throw new System.Text.Json.JsonException(
                         $"Unknown value '{value}' for enum ConfirmedEnum."
                     ),

@@ -13791,7 +13791,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
         // A referenced enum is named through its namespace by the template, so the default names the bare type.
         final String enumType = prop.datatypeWithEnum != null ? prop.datatypeWithEnum : prop.dataType;
-        return discriminatorForm
+        return discriminatorForm && !prop.isEnumRef
                 ? defaultForm(ModelDescriptor.DefaultForm.DISCRIMINATOR_MEMBER, enumType, member)
                 : formatEnumDefault(enumType, member);
     }
@@ -13948,7 +13948,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected final PipelineInput pipelineInput() {
         if (pipelineInput == null) {
-            pipelineInput = new PipelineInput(this::sanitizeName, specialCharReplacements, allSdkOwnTypeNames());
+            pipelineInput = new PipelineInput(this::sanitizeName, specialCharReplacements, allSdkOwnTypeNames(),
+                    this::expandModelLayout);
         }
         return pipelineInput;
     }
@@ -14206,15 +14207,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     continue;
                 }
                 final Map<String, String> spelled = new HashMap<>();
-                final Set<String> inherited = new HashSet<>();
                 for (final List<CodegenProperty> props : Arrays.asList(model.vars, model.allVars)) {
                     if (props == null) {
                         continue;
                     }
                     for (final CodegenProperty prop : props) {
-                        if (Boolean.TRUE.equals(prop.vendorExtensions.get("x-inherited"))) {
-                            inherited.add(prop.baseName);
-                        }
                         if (prop.defaultValue != null && !prop.defaultValue.isEmpty()) {
                             spelled.putIfAbsent(prop.baseName, prop.defaultValue);
                         }
@@ -14226,9 +14223,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     DecidedModel.Field next = field;
                     if (field.defaultText() == null && spelled.containsKey(field.wireName())) {
                         next = field.withDefault(spelled.get(field.wireName()));
-                    }
-                    if (inherited.contains(field.wireName())) {
-                        next = next.withInherited();
                     }
                     replaced.add(next);
                     byWire.putIfAbsent(next.wireName(), next);

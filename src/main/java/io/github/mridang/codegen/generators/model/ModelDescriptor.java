@@ -437,6 +437,7 @@ public final class ModelDescriptor {
     private final String singleTuplePattern;
     private final boolean guardsRequiredReferences;
     private final boolean obsoleteSkipsRequired;
+    private final boolean redactsSecrets;
     private final boolean anyIsNullable;
     private final VariantNaming variantNaming;
     private final String variantGenericWord;
@@ -594,6 +595,7 @@ public final class ModelDescriptor {
         this.singleTuplePattern = b.singleTuplePattern;
         this.guardsRequiredReferences = b.guardsRequiredReferences;
         this.obsoleteSkipsRequired = b.obsoleteSkipsRequired;
+        this.redactsSecrets = b.redactsSecrets;
         this.anyIsNullable = b.anyIsNullable;
         this.variantNaming = b.variantNaming;
         this.variantGenericWord = b.variantGenericWord;
@@ -1084,6 +1086,11 @@ public final class ModelDescriptor {
      */
     public boolean guardsRequiredReferences() {
         return guardsRequiredReferences;
+    }
+
+    /** True when the string form of a model prints a secret field ({@code format: password}) as stars. */
+    public boolean redactsSecrets() {
+        return redactsSecrets;
     }
 
     /** True when a deprecated field that must be given a value at construction carries no deprecation marker. */
@@ -1832,6 +1839,7 @@ public final class ModelDescriptor {
         private String singleTuplePattern;
         private boolean guardsRequiredReferences;
         private boolean obsoleteSkipsRequired;
+        private boolean redactsSecrets;
         private boolean anyIsNullable;
         private VariantNaming variantNaming = VariantNaming.WIRE_NAME;
         private String variantGenericWord = "";
@@ -2368,6 +2376,12 @@ public final class ModelDescriptor {
         /** A required, non-null reference-typed field is checked for an explicit null at decode. */
         public Builder guardsRequiredReferences(boolean value) {
             this.guardsRequiredReferences = value;
+            return this;
+        }
+
+        /** Declares that the string form of a model hides its secret fields. */
+        public Builder redactsSecrets(boolean redacts) {
+            this.redactsSecrets = redacts;
             return this;
         }
 

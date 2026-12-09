@@ -24,6 +24,7 @@ public final class PipelineInput {
     private final UnaryOperator<String> sanitizer;
     private final Map<String, String> symbolNames;
     private final Set<String> runtimeTypeNames;
+    private final UnaryOperator<String> layout;
 
     /**
      * @param sanitizer turns a raw word into one made of letters, digits and underscores only
@@ -32,9 +33,23 @@ public final class PipelineInput {
      */
     public PipelineInput(UnaryOperator<String> sanitizer, Map<String, String> symbolNames,
             Set<String> runtimeTypeNames) {
+        this(sanitizer, symbolNames, runtimeTypeNames, UnaryOperator.identity());
+    }
+
+    /**
+     * @param layout fills the layout placeholders ({@code {package}}) of a default form's pattern
+     */
+    public PipelineInput(UnaryOperator<String> sanitizer, Map<String, String> symbolNames,
+            Set<String> runtimeTypeNames, UnaryOperator<String> layout) {
+        this.layout = Objects.requireNonNull(layout, "layout");
         this.sanitizer = Objects.requireNonNull(sanitizer, "sanitizer");
         this.symbolNames = Collections.unmodifiableMap(new LinkedHashMap<>(symbolNames));
         this.runtimeTypeNames = Collections.unmodifiableSet(new LinkedHashSet<>(runtimeTypeNames));
+    }
+
+    /** The pattern with the run's layout placeholders filled. */
+    public String layout(String pattern) {
+        return layout.apply(pattern);
     }
 
     /** The sanitised form of {@code raw}. */
