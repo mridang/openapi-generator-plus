@@ -45,4 +45,29 @@ class LiteralTest {
     void equalKindAndValueAreEqual() {
         assertEquals(Literal.of(Literal.Kind.INT32, "4"), Literal.of(Literal.Kind.INT32, "4"));
     }
+    @Test
+    void aListHoldsItsItemsAndAMapHoldsItsValuesByKeyInOrder() {
+        Literal list = Literal.list(java.util.Arrays.asList(Literal.of(Literal.Kind.STRING, "a")));
+        java.util.Map<String, Literal> entries = new java.util.LinkedHashMap<>();
+        entries.put("z", Literal.of(Literal.Kind.INT32, "1"));
+        entries.put("a", Literal.of(Literal.Kind.INT32, "2"));
+        Literal map = Literal.map(entries);
+        assertEquals("a", list.items().get(0).value());
+        assertEquals(java.util.Arrays.asList("z", "a"), new java.util.ArrayList<>(map.entries().keySet()));
+    }
+
+    @Test
+    void aUnionHoldsTheVariantThatTookTheDefault() {
+        Literal union = Literal.union(1, Literal.of(Literal.Kind.INT64, "7"));
+        assertEquals(1, union.branch());
+        assertEquals("7", union.items().get(0).value());
+        assertEquals(Literal.Kind.UNION, union.kind());
+    }
+
+    @Test
+    void literalsOfTheSameShapeAreEqualAndOfAnotherShapeAreNot() {
+        Literal a = Literal.list(java.util.Arrays.asList(Literal.of(Literal.Kind.STRING, "a")));
+        assertEquals(a, Literal.list(java.util.Arrays.asList(Literal.of(Literal.Kind.STRING, "a"))));
+        assertFalse(a.equals(Literal.list(java.util.Arrays.asList(Literal.of(Literal.Kind.STRING, "b")))));
+    }
 }

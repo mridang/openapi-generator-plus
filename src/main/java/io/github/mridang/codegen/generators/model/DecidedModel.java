@@ -107,6 +107,153 @@ public final class DecidedModel {
         }
     }
 
+
+    /**
+     * How a field is read from and written to the wire where that is not its type's own coding: a
+     * value the language's type codes differently from the wire text (a duration, a calendar date, a
+     * time of day) is converted through helper functions level by level through its lists and maps, an
+     * integer is read as 32 bits and checked, a decimal is read from a string, an address is read as
+     * its address type, and a list or map of UUIDs is written in lowercase.
+     */
+    public static final class WireCodec {
+        /** A codec that changes nothing. */
+        static final WireCodec NONE = new WireCodec(false, false, false, false, "", "", "", "", "", "", "",
+                false, false, "", false, "", false);
+
+        private final boolean hasTextCodec;
+        private final boolean hasTextCodecItems;
+        private final boolean textCodecOptional;
+        private final boolean defaultIsNative;
+        private final String textDecoder;
+        private final String textEncoder;
+        private final String textWireType;
+        private final String textDecodeOuter;
+        private final String textDecodeElem;
+        private final String textEncodeOuter;
+        private final String textEncodeElem;
+        private final boolean isDecimalString;
+        private final boolean isNarrowInt;
+        private final String checkedNumber;
+        private final boolean isIpAddress;
+        private final String ipFormat;
+        private final boolean isUuidCollection;
+
+        WireCodec(boolean hasTextCodec, boolean hasTextCodecItems, boolean textCodecOptional,
+                boolean defaultIsNative, String textDecoder, String textEncoder, String textWireType,
+                String textDecodeOuter, String textDecodeElem, String textEncodeOuter, String textEncodeElem,
+                boolean isDecimalString, boolean isNarrowInt, String checkedNumber, boolean isIpAddress,
+                String ipFormat, boolean isUuidCollection) {
+            this.hasTextCodec = hasTextCodec;
+            this.hasTextCodecItems = hasTextCodecItems;
+            this.textCodecOptional = textCodecOptional;
+            this.defaultIsNative = defaultIsNative;
+            this.textDecoder = textDecoder;
+            this.textEncoder = textEncoder;
+            this.textWireType = textWireType;
+            this.textDecodeOuter = textDecodeOuter;
+            this.textDecodeElem = textDecodeElem;
+            this.textEncodeOuter = textEncodeOuter;
+            this.textEncodeElem = textEncodeElem;
+            this.isDecimalString = isDecimalString;
+            this.isNarrowInt = isNarrowInt;
+            this.checkedNumber = checkedNumber;
+            this.isIpAddress = isIpAddress;
+            this.ipFormat = ipFormat;
+            this.isUuidCollection = isUuidCollection;
+        }
+
+        /** True for a scalar the language codes as text through helper functions. */
+        public boolean hasTextCodec() {
+            return hasTextCodec;
+        }
+
+        /** True for a list or map, not a set, whose leaves the language codes as text. */
+        public boolean hasTextCodecItems() {
+            return hasTextCodecItems;
+        }
+
+        /** True when the field may be absent or null, so it is read and written optionally. */
+        public boolean textCodecOptional() {
+            return textCodecOptional;
+        }
+
+        /** True when the field's default is already the language's own value, not wire text. */
+        public boolean defaultIsNative() {
+            return defaultIsNative;
+        }
+
+        public String textDecoder() {
+            return textDecoder;
+        }
+
+        public String textEncoder() {
+            return textEncoder;
+        }
+
+        /** The wire type of the field: each leaf is text, the lists and maps keep their shape. */
+        public String textWireType() {
+            return textWireType;
+        }
+
+        public String textDecodeOuter() {
+            return textDecodeOuter;
+        }
+
+        public String textDecodeElem() {
+            return textDecodeElem;
+        }
+
+        public String textEncodeOuter() {
+            return textEncodeOuter;
+        }
+
+        public String textEncodeElem() {
+            return textEncodeElem;
+        }
+
+        /** True for a decimal the wire carries as a string. */
+        public boolean isDecimalString() {
+            return isDecimalString;
+        }
+
+        /** True for an integer the language reads as 32 bits, and a decimal the wire carries as a number. */
+        public boolean isNarrowInt() {
+            return isNarrowInt;
+        }
+
+        /** The name of the check a narrow number takes. */
+        public String checkedNumber() {
+            return checkedNumber;
+        }
+
+        public boolean isIpAddress() {
+            return isIpAddress;
+        }
+
+        /** {@code ipv4} or {@code ipv6} for an address field, or empty. */
+        public String ipFormat() {
+            return ipFormat;
+        }
+
+        /** True for a list or map of UUIDs. */
+        public boolean isUuidCollection() {
+            return isUuidCollection;
+        }
+    }
+
+    /** One position of a tuple, for the code that hashes each element. */
+    public static final class TupleSlot {
+        private final int index;
+
+        TupleSlot(int index) {
+            this.index = index;
+        }
+
+        public int index() {
+            return index;
+        }
+    }
+
     /** A decided field: its name, its wire name, its printed type and its presence marker. */
     public static final class Field {
         private final String name;
@@ -122,11 +269,20 @@ public final class DecidedModel {
         private final String doc;
         private final Equality equality;
         private final List<String> annotationLines;
+        private final boolean writesNull;
+        private final WireCodec codec;
+        private final String wireLiteral;
+        private final boolean secret;
+        @Nullable
+        private final Integer tupleArity;
+        private final List<TupleSlot> tupleSlots;
+        private final boolean tupleOptional;
 
         Field(String name, String wireName, String typeText, String valueTypeText, String marker,
                 @Nullable String defaultText,
                 boolean boxed, boolean readOnly, boolean writeOnly, String doc, Equality equality,
-                List<String> annotationLines) {
+                List<String> annotationLines, boolean writesNull, WireCodec codec, String wireLiteral,
+                boolean secret, @Nullable Integer tupleArity, boolean tupleOptional) {
             this.name = name;
             this.wireName = wireName;
             this.typeText = typeText;
@@ -139,6 +295,56 @@ public final class DecidedModel {
             this.doc = doc;
             this.equality = equality;
             this.annotationLines = Collections.unmodifiableList(annotationLines);
+            this.writesNull = writesNull;
+            this.codec = codec;
+            this.wireLiteral = wireLiteral;
+            this.secret = secret;
+            this.tupleArity = tupleArity;
+            this.tupleOptional = tupleOptional;
+            List<TupleSlot> slots = new java.util.ArrayList<>();
+            for (int i = 0; tupleArity != null && i < tupleArity; i++) {
+                slots.add(new TupleSlot(i));
+            }
+            this.tupleSlots = Collections.unmodifiableList(slots);
+        }
+
+        /** The number of elements when the field is a tuple the language codes by hand, or null. */
+        @Nullable
+        public Integer tupleArity() {
+            return tupleArity;
+        }
+
+        /** True when a tuple field may be absent or null, so it is read and written optionally. */
+        public boolean tupleOptional() {
+            return tupleOptional;
+        }
+
+        /** One slot for each element of a tuple field; empty for any other field. */
+        public List<TupleSlot> tupleSlots() {
+            return tupleSlots;
+        }
+
+        /** True for a field whose value is a secret, to keep out of logs and string forms. */
+        public boolean secret() {
+            return secret;
+        }
+
+        /** The wire name as the body of a string literal of the language: its quotes and escapes applied. */
+        public String wireLiteral() {
+            return wireLiteral;
+        }
+
+        /** How the field is read from and written to the wire where its type's own coding is not it. */
+        public WireCodec codec() {
+            return codec;
+        }
+
+        /**
+         * True when an unset nullable field is written as an explicit null: the field is required, or
+         * it carries a default, so that omitting it would read back as the default instead of null.
+         */
+        public boolean writesNull() {
+            return writesNull;
         }
 
         public String name() {
@@ -279,12 +485,14 @@ public final class DecidedModel {
     private final List<Variant> variants;
     @Nullable
     private final String rawType;
+    private final boolean anyOf;
+    private final boolean tuple;
 
     DecidedModel(ModelId id, Kind kind, String typeName, String fileName, String path, String form,
             String doc, @Nullable String parent, @Nullable String discriminator,
             @Nullable String additionalPropertiesType, @Nullable String defaultText, boolean equatable,
             boolean hashable, Set<String> imports, List<Field> fields, List<Member> members,
-            List<Variant> variants, @Nullable String rawType) {
+            List<Variant> variants, @Nullable String rawType, boolean anyOf, boolean tuple) {
         this.id = Objects.requireNonNull(id, "id");
         this.kind = kind;
         this.typeName = typeName;
@@ -303,6 +511,23 @@ public final class DecidedModel {
         this.members = Collections.unmodifiableList(members);
         this.variants = Collections.unmodifiableList(variants);
         this.rawType = rawType;
+        this.anyOf = anyOf;
+        this.tuple = tuple;
+    }
+
+    /** True when the model is a tuple: a fixed-length array whose positions are its fields. */
+    public boolean isTuple() {
+        return tuple;
+    }
+
+    /** True when a field of the model is a tuple the language codes by hand. */
+    public boolean hasTupleProperty() {
+        for (Field f : fields) {
+            if (f.tupleArity() != null) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -312,6 +537,41 @@ public final class DecidedModel {
     @Nullable
     public String rawType() {
         return rawType;
+    }
+
+    /** True when the enum's members are written with a raw type; false for an enum whose language has none (a boolean one). */
+    public boolean hasRawType() {
+        return rawType != null && !rawType.isEmpty();
+    }
+
+    /** True for an enum, so a template can branch on the kind without comparing names. */
+    public boolean isEnum() {
+        return kind == Kind.ENUM;
+    }
+
+    /** True for an object. */
+    public boolean isObject() {
+        return kind == Kind.OBJECT;
+    }
+
+    /** True for a union of exactly one matching variant ({@code oneOf}). */
+    public boolean isOneOf() {
+        return kind == Kind.UNION && !anyOf;
+    }
+
+    /** True for a union that keeps every matching variant ({@code anyOf}). */
+    public boolean isAnyOf() {
+        return kind == Kind.UNION && anyOf;
+    }
+
+    /** True when any field of the model is a secret. */
+    public boolean hasSecretFields() {
+        for (Field f : fields) {
+            if (f.secret()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public ModelId id() {

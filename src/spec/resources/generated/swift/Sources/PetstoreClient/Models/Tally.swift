@@ -13,15 +13,15 @@ import Foundation
 public struct Tally: Codable, @unchecked Sendable {
   private let _value: Any
 
-  /// Wraps a `Medication` as this union's value, so a request body can be
-  /// built in code and not only decoded from JSON.
-  public init(_ value: Medication) {
-    self._value = value
-  }
-
   /// Wraps a `[String: Int]` as this union's value, so a request body can be
   /// built in code and not only decoded from JSON.
   public init(_ value: [String: Int]) {
+    self._value = value
+  }
+
+  /// Wraps a `Medication` as this union's value, so a request body can be
+  /// built in code and not only decoded from JSON.
+  public init(_ value: Medication) {
     self._value = value
   }
 

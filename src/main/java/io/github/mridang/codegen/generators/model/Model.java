@@ -36,9 +36,43 @@ public abstract class Model {
         private final boolean readOnly;
         private final boolean writeOnly;
         private final String doc;
+        @Nullable
+        private final String tag;
+        @Nullable
+        private final String addressFormat;
+        private final boolean secret;
 
         public Field(String wireName, TypeNode type, Presence presence, @Nullable Literal defaultValue,
                 boolean readOnly, boolean writeOnly, @Nullable String doc) {
+            this(wireName, type, presence, defaultValue, readOnly, writeOnly, doc, null);
+        }
+
+        /**
+         * @param tag the value a discriminator maps this model to when this field is the discriminator
+         *        property, so a language that defaults the tag of each variant can write it; null otherwise
+         */
+        public Field(String wireName, TypeNode type, Presence presence, @Nullable Literal defaultValue,
+                boolean readOnly, boolean writeOnly, @Nullable String doc, @Nullable String tag) {
+            this(wireName, type, presence, defaultValue, readOnly, writeOnly, doc, tag, null);
+        }
+
+        /**
+         * @param addressFormat {@code ipv4} or {@code ipv6} when the field, or the items of the list or
+         *        map it is, carries that format; null otherwise. The type of such a field is a string.
+         */
+        public Field(String wireName, TypeNode type, Presence presence, @Nullable Literal defaultValue,
+                boolean readOnly, boolean writeOnly, @Nullable String doc, @Nullable String tag,
+                @Nullable String addressFormat) {
+            this(wireName, type, presence, defaultValue, readOnly, writeOnly, doc, tag, addressFormat, false);
+        }
+
+        /** @param secret whether the field carries {@code format: password}, a value to keep out of logs */
+        public Field(String wireName, TypeNode type, Presence presence, @Nullable Literal defaultValue,
+                boolean readOnly, boolean writeOnly, @Nullable String doc, @Nullable String tag,
+                @Nullable String addressFormat, boolean secret) {
+            this.secret = secret;
+            this.addressFormat = addressFormat;
+            this.tag = tag;
             this.wireName = Objects.requireNonNull(wireName, "wireName");
             this.type = Objects.requireNonNull(type, "type");
             this.presence = Objects.requireNonNull(presence, "presence");
@@ -78,6 +112,33 @@ public abstract class Model {
             return doc;
         }
 
+        /** The discriminator value of this model when this field is the discriminator property, or null. */
+        @Nullable
+        public String tag() {
+            return tag;
+        }
+
+        /** {@code ipv4} or {@code ipv6} when the field, or the items it holds, is an address; or null. */
+        @Nullable
+        public String addressFormat() {
+            return addressFormat;
+        }
+
+        /** True when the field carries {@code format: password}. */
+        public boolean secret() {
+            return secret;
+        }
+
+        /** This field with the presence {@code p}. */
+        public Field withPresence(Presence p) {
+            return new Field(wireName, type, p, defaultValue, readOnly, writeOnly, doc, tag, addressFormat, secret);
+        }
+
+        /** This field marked as the discriminator property whose value for the model is {@code value}. */
+        public Field withTag(String value) {
+            return new Field(wireName, type, presence, defaultValue, readOnly, writeOnly, doc, value, addressFormat, secret);
+        }
+
         @Override
         public boolean equals(Object o) {
             if (!(o instanceof Field)) {
@@ -86,12 +147,14 @@ public abstract class Model {
             Field f = (Field) o;
             return f.wireName.equals(wireName) && f.type.equals(type) && f.presence == presence
                     && Objects.equals(f.defaultValue, defaultValue) && f.readOnly == readOnly
-                    && f.writeOnly == writeOnly && f.doc.equals(doc);
+                    && f.writeOnly == writeOnly && f.doc.equals(doc) && Objects.equals(f.tag, tag)
+                    && Objects.equals(f.addressFormat, addressFormat) && f.secret == secret;
         }
 
         @Override
         public int hashCode() {
-            return Objects.hash(wireName, type, presence, defaultValue, readOnly, writeOnly, doc);
+            return Objects.hash(wireName, type, presence, defaultValue, readOnly, writeOnly, doc, tag, addressFormat,
+                    secret);
         }
     }
 

@@ -337,8 +337,11 @@ public final class NamePipeline {
             return descriptor.emptyEnumMember();
         }
         if (numeric) {
-            return descriptor.numberMemberPrefix()
+            String spelled = descriptor.numberMemberPrefix()
                     + value.replace("-", "MINUS_").replace("+", "PLUS_").replace(".", "_DOT_");
+            return descriptor.casesNumericMembers()
+                    ? descriptor.casing(ModelDescriptor.CasingKind.ENUM_MEMBER).apply(spelled.toLowerCase(Locale.ROOT))
+                    : spelled;
         }
         NamingConvention casing = descriptor.casing(ModelDescriptor.CasingKind.ENUM_MEMBER);
         String symbol = input.symbolName(value);

@@ -47,7 +47,46 @@ public final class ModelResolver {
         for (String name : new TreeMap<>(components).keySet()) {
             resolver.componentType(name);
         }
+        resolver.tagDiscriminators();
         return ModelGraph.of(resolver.models.values(), resolver.diagnostics, new ArrayList<>(components.keySet()));
+    }
+
+    /**
+     * Marks, on each subtype a discriminator maps to, the field that is the discriminator property with
+     * the value the discriminator maps the subtype to, so a language that defaults a variant's tag can.
+     */
+    private void tagDiscriminators() {
+        Map<ModelId, Map<String, String>> tags = new LinkedHashMap<>();
+        for (Model m : new ArrayList<>(models.values())) {
+            if (m instanceof ObjectModel && ((ObjectModel) m).discriminator() != null) {
+                ObjectModel base = (ObjectModel) m;
+                for (Map.Entry<String, ModelId> e : base.mapped().entrySet()) {
+                    tags.computeIfAbsent(e.getValue(), k -> new LinkedHashMap<>())
+                            .putIfAbsent(base.discriminator(), e.getKey());
+                }
+            } else if (m instanceof UnionModel && ((UnionModel) m).discriminator() != null) {
+                UnionModel union = (UnionModel) m;
+                for (Model.Variant v : union.variants()) {
+                    if (v.type() instanceof TypeNode.Ref && v.discriminatorValue() != null) {
+                        tags.computeIfAbsent(((TypeNode.Ref) v.type()).target(), k -> new LinkedHashMap<>())
+                                .putIfAbsent(union.discriminator(), v.discriminatorValue());
+                    }
+                }
+            }
+        }
+        for (Map.Entry<ModelId, Map<String, String>> e : tags.entrySet()) {
+            Model child = models.get(e.getKey());
+            if (!(child instanceof ObjectModel)) {
+                continue;
+            }
+            ObjectModel object = (ObjectModel) child;
+            List<Model.Field> fields = new ArrayList<>();
+            for (Model.Field f : object.fields()) {
+                String value = e.getValue().get(f.wireName());
+                fields.add(value == null || f.tag() != null ? f : f.withTag(value));
+            }
+            models.put(e.getKey(), object.withFields(fields));
+        }
     }
 
     /** True when a schema is declared as a model rather than an alias. */
@@ -97,11 +136,15 @@ public final class ModelResolver {
     }
 
     private Model buildModel(ModelId id, Schema<?> s) {
-        if (nonEmpty(s.getEnum())) {
+        if (isEnum(s)) {
             return buildEnum(id, s);
         }
         if (nonEmpty(s.getOneOf()) || nonEmpty(s.getAnyOf())) {
             return buildUnion(id, s);
+        }
+        Schema<?> composed = unionOfAllOf(s);
+        if (composed != null) {
+            return buildUnion(id, composed);
         }
         Map<String, Schema<?>> props = new LinkedHashMap<>();
         Set<String> required = new HashSet<>();
@@ -110,8 +153,87 @@ public final class ModelResolver {
         for (Map.Entry<String, Schema<?>> e : props.entrySet()) {
             fields.add(field(id, e.getKey(), e.getValue(), required.contains(e.getKey())));
         }
-        return new ObjectModel(id, s.getDescription(), fields, additionalProperties(id, s), null, discriminatorOf(s),
-                composedNames(s), refWires(s));
+        boolean nullableValues = s.getAdditionalProperties() instanceof Schema
+                && isNullable((Schema<?>) s.getAdditionalProperties());
+        ObjectModel built = new ObjectModel(id, s.getDescription(), fields, additionalProperties(id, s), null, discriminatorOf(s),
+                composedNames(s), refWires(s), mappedChildren(id, s), nullableValues);
+        boolean tuple = s.getExtensions() != null
+                && Boolean.TRUE.equals(s.getExtensions().get(io.github.mridang.codegen.rules.NormalizePrefixItemsRule.X_TUPLE));
+        return tuple ? built.asTuple() : built;
+    }
+
+    /**
+     * The subtypes a discriminator maps to, by discriminator value. The explicit mapping comes first, in
+     * the order it lists them; every other component that extends the schema through an allOf reference
+     * follows, in name order, mapped by its own name. A schema without a discriminator maps nothing.
+     */
+    private Map<String, ModelId> mappedChildren(ModelId id, Schema<?> s) {
+        Map<String, ModelId> mapped = new LinkedHashMap<>();
+        if (s.getDiscriminator() == null || s.getDiscriminator().getPropertyName() == null) {
+            return mapped;
+        }
+        Set<ModelId> taken = new HashSet<>();
+        if (s.getDiscriminator().getMapping() != null) {
+            for (Map.Entry<String, String> e : s.getDiscriminator().getMapping().entrySet()) {
+                String target = refName(e.getValue());
+                if (target != null && components.containsKey(target)) {
+                    ModelId child = ModelId.of(target);
+                    mapped.put(e.getKey(), child);
+                    taken.add(child);
+                }
+            }
+        }
+        for (Map.Entry<String, Schema<?>> e : new TreeMap<>(components).entrySet()) {
+            String name = e.getKey();
+            if (!name.equals(id.key()) && extendsComponent(e.getValue(), id.key()) && taken.add(ModelId.of(name))) {
+                mapped.put(name, ModelId.of(name));
+            }
+        }
+        return mapped;
+    }
+
+    /** True when an allOf member of the schema references the component {@code name}. */
+    private boolean extendsComponent(Schema<?> candidate, String name) {
+        if (!nonEmpty(candidate.getAllOf())) {
+            return false;
+        }
+        for (Schema member : candidate.getAllOf()) {
+            if (member.get$ref() != null && name.equals(refName(member.get$ref()))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * The union an allOf schema is made of: a schema that declares no properties of its own and whose
+     * members are inline schemas of which exactly one is a oneOf or anyOf is that union. The other
+     * members may declare properties; the union has no place for them, so they are dropped and reported.
+     */
+    @Nullable
+    private Schema<?> unionOfAllOf(Schema<?> s) {
+        if (!nonEmpty(s.getAllOf()) || (s.getProperties() != null && !s.getProperties().isEmpty())) {
+            return null;
+        }
+        Schema<?> union = null;
+        boolean extra = false;
+        for (Schema member : s.getAllOf()) {
+            if (member.get$ref() != null) {
+                return null;
+            }
+            if (nonEmpty(member.getOneOf()) || nonEmpty(member.getAnyOf())) {
+                if (union != null) {
+                    return null;
+                }
+                union = member;
+            } else if (member.getProperties() != null && !member.getProperties().isEmpty()) {
+                extra = true;
+            }
+        }
+        if (union != null && extra) {
+            diagnostics.add("an allOf of a union and properties is the union; the properties are dropped");
+        }
+        return union;
     }
 
     /** The wire names the {@code $ref} members of an allOf schema contribute. */
@@ -159,7 +281,7 @@ public final class ModelResolver {
         Object docs = extension(s, DESCRIPTION_KEYS);
         List<Model.Member> members = new ArrayList<>();
         int index = 0;
-        for (Object v : s.getEnum()) {
+        for (Object v : enumList(s)) {
             if (v != null) {
                 String wire = String.valueOf(v);
                 String doc = authorText(docs, index, wire);
@@ -168,7 +290,7 @@ public final class ModelResolver {
             }
             index++;
         }
-        Literal def = enumDefault(id.key(), s, s.getDefault());
+        Literal def = enumDefault(id.key(), s, s.getDefault() != null ? s.getDefault() : s.getConst());
         boolean numeric = "integer".equals(s.getType()) || "number".equals(s.getType());
         return new EnumModel(id, s.getDescription(), members, def, EnumModel.rawKindOf(s.getType(), values),
                 numeric);
@@ -184,7 +306,7 @@ public final class ModelResolver {
     /** The non-null values of an enum, in declared order. */
     private static List<Object> enumValues(Schema<?> s) {
         List<Object> values = new ArrayList<>();
-        for (Object v : s.getEnum()) {
+        for (Object v : enumList(s)) {
             if (v != null) {
                 values.add(v);
             }
@@ -243,6 +365,7 @@ public final class ModelResolver {
 
     private Model buildUnion(ModelId id, Schema<?> s) {
         List<Schema> alternatives = nonEmpty(s.getOneOf()) ? s.getOneOf() : s.getAnyOf();
+        boolean anyOf = !nonEmpty(s.getOneOf());
         String discriminator = discriminatorOf(s);
         Map<String, String> valueByRef = new HashMap<>();
         if (s.getDiscriminator() != null && s.getDiscriminator().getMapping() != null) {
@@ -269,7 +392,7 @@ public final class ModelResolver {
             String value = discriminator == null ? null : valueByRef.getOrDefault(wire, wire);
             variants.add(new Model.Variant(wire, value, type));
         }
-        return new UnionModel(id, s.getDescription(), variants, discriminator);
+        return new UnionModel(id, s.getDescription(), variants, discriminator, anyOf);
     }
 
     /** Adds the properties of a schema, following an allOf and a reference, in declared order. */
@@ -289,8 +412,10 @@ public final class ModelResolver {
             }
         }
         if (s.getProperties() != null) {
+            // A later member of an allOf, and the schema's own properties, refine an earlier member's
+            // property of the same name; the property keeps the place it was first declared at.
             for (Map.Entry<String, Schema> e : s.getProperties().entrySet()) {
-                props.putIfAbsent(e.getKey(), e.getValue());
+                props.put(e.getKey(), e.getValue());
             }
         }
         if (s.getRequired() != null) {
@@ -300,11 +425,27 @@ public final class ModelResolver {
 
     private Model.Field field(ModelId owner, String name, Schema<?> ps, boolean required) {
         TypeNode type = resolveType(owner, name, ps, 0);
-        boolean nullable = Boolean.TRUE.equals(ps.getNullable());
-        Literal def = defaultOf(owner, name, ps);
+        Schema<?> named = followRefs(ps);
+        // A field that names a nullable schema is nullable too: the value may be null.
+        boolean nullable = isNullable(ps) || (ps.get$ref() != null && named != null && isNullable(named));
+        Literal def = defaultOf(owner, name, ps, required);
         return new Model.Field(name, type, Presence.of(required, nullable), def,
                 Boolean.TRUE.equals(ps.getReadOnly()), Boolean.TRUE.equals(ps.getWriteOnly()),
-                ps.getDescription());
+                ps.getDescription(), null, addressFormatOf(ps), "password".equals(ps.getFormat()));
+    }
+
+    /** {@code ipv4} or {@code ipv6} when the schema, or the items of an array or map schema, has that format. */
+    @Nullable
+    private static String addressFormatOf(Schema<?> ps) {
+        Schema<?> inner = ps.getItems() != null ? ps.getItems()
+                : ps.getAdditionalProperties() instanceof Schema ? (Schema<?>) ps.getAdditionalProperties() : ps;
+        String format = inner.getFormat();
+        return "ipv4".equals(format) || "ipv6".equals(format) ? format : null;
+    }
+
+    /** True when a schema admits null: {@code nullable: true}, or {@code null} among its OpenAPI 3.1 types. */
+    static boolean isNullable(Schema<?> s) {
+        return Boolean.TRUE.equals(s.getNullable()) || (s.getTypes() != null && s.getTypes().contains("null"));
     }
 
     @Nullable
@@ -371,20 +512,22 @@ public final class ModelResolver {
             TypeNode value = ap instanceof Schema
                     ? resolveType(holder, location + "Value", (Schema<?>) ap, depth + 1)
                     : TypeNode.Scalar.of(TypeNode.ScalarKind.ANY, TypeNode.Wire.JSON_NUMBER);
-            return new TypeNode.MapOf(value, ap == null);
+            // An object that says nothing of its values holds anything; one that says true is a map of any.
+            return new TypeNode.MapOf(value, ap == null || Boolean.FALSE.equals(ap));
         }
         return scalarOf(s);
     }
 
     /**
      * The referenced schema of one that only wraps a reference in a single-member allOf so a sibling
-     * keyword (a default) can sit next to it, or null when the schema declares anything of its own.
+     * keyword (a default, a narrowing {@code enum}, a {@code type} or {@code format}) can sit next to it,
+     * or null when the schema declares anything of its own. The reference decides the type.
      */
     @Nullable
     private static Schema<?> singleReference(Schema<?> s) {
         if (s.getAllOf() != null && s.getAllOf().size() == 1 && ((Schema<?>) s.getAllOf().get(0)).get$ref() != null
                 && !nonEmpty(s.getOneOf()) && !nonEmpty(s.getAnyOf())
-                && (s.getProperties() == null || s.getProperties().isEmpty()) && s.getEnum() == null
+                && (s.getProperties() == null || s.getProperties().isEmpty())
                 && s.getAdditionalProperties() == null && s.getDiscriminator() == null) {
             return (Schema<?>) s.getAllOf().get(0);
         }
@@ -400,7 +543,8 @@ public final class ModelResolver {
             case "string":
                 return scalar(stringKind(format), TypeNode.Wire.JSON_STRING, TypeNode.Origin.DECLARED);
             case "integer":
-                if ("int32".equals(format)) {
+                if (format != null && !"int64".equals(format)) {
+                    // Any width the generator has no key for (int32, uint16, uint8) is the 32-bit integer.
                     return scalar(TypeNode.ScalarKind.INT32, TypeNode.Wire.JSON_NUMBER, TypeNode.Origin.DECLARED);
                 }
                 // The normalizer gives an unformatted integer the int64 format, so only its record tells that
@@ -411,7 +555,8 @@ public final class ModelResolver {
                         declared64 ? TypeNode.Origin.DECLARED : TypeNode.Origin.UNFORMATTED_INTEGER);
             case "number":
                 return scalar(numberKind(format), TypeNode.Wire.JSON_NUMBER,
-                        format == null ? TypeNode.Origin.UNFORMATTED_NUMBER : TypeNode.Origin.DECLARED);
+                        "float".equals(format) || "double".equals(format) || "decimal".equals(format)
+                                ? TypeNode.Origin.DECLARED : TypeNode.Origin.UNFORMATTED_NUMBER);
             case "boolean":
                 return scalar(TypeNode.ScalarKind.BOOL, TypeNode.Wire.JSON_NUMBER, TypeNode.Origin.DECLARED);
             default:
@@ -493,33 +638,287 @@ public final class ModelResolver {
 
     /** The default of a field, or null. A default that does not fit its type is dropped and reported. */
     @Nullable
-    private Literal defaultOf(ModelId owner, String field, Schema<?> ps) {
+    private Literal defaultOf(ModelId owner, String field, Schema<?> ps, boolean required) {
         Object value = ps.getDefault();
+        Schema<?> wrapped = singleReference(ps);
+        Schema<?> typed = wrapped != null ? wrapped : ps;
+        Schema<?> target = followRefs(typed);
+        if (value == null && target != null && (wrapped != null || ps.get$ref() != null)) {
+            // A field that only names a type takes the default the type declares itself.
+            value = target.getDefault();
+        }
+        if (value == null && !required && target != null && isEnum(target) && ps.getConst() != null) {
+            // A const of one value is an enum of one member and its default.
+            value = ps.getConst();
+        }
+        if (value == null && !required && wrapped == null && ps.get$ref() == null && isEnum(ps) && enumList(ps).size() == 1) {
+            // An optional field that is an enum of one value is that value: nothing else can be sent.
+            value = enumList(ps).get(0);
+        }
         if (value == null) {
             return null;
         }
-        Schema<?> target = followRefs(ps);
-        String where = owner.key() + "." + field;
-        // An enum is a model, so it is checked before the model guard: its members are the legal defaults.
-        if (target != null && isEnum(target)) {
-            return enumDefault(where, target, value);
-        }
-        if (target == null || isModel(target) || "array".equals(typeOf(target))
-                || "object".equals(typeOf(target))) {
-            diagnostics.add(where + " has a default on a model or container; the default is dropped");
+        return literalFor(owner.key() + "." + field, typed, value, 0);
+    }
+
+    /**
+     * The literal of {@code value} as a default of the type {@code s} describes: a scalar, an enum
+     * member, a list, a map, a model built from a JSON object, or the one variant of a union that takes
+     * it. A value that does not fit is dropped, whole, and reported.
+     */
+    @Nullable
+    private Literal literalFor(String where, Schema<?> s, Object value, int depth) {
+        if (depth > MAX_DEPTH) {
+            diagnostics.add(where + " has a default that nests too deeply; the default is dropped");
             return null;
         }
-        Literal.Kind kind = Literal.forScalar(scalarOf(target).kind()).orElse(null);
-        if (kind == null || !typeMatches(kind, value) || !Literal.fits(kind, String.valueOf(value))) {
+        if (value instanceof com.fasterxml.jackson.databind.JsonNode) {
+            value = plainValue((com.fasterxml.jackson.databind.JsonNode) value);
+        }
+        Schema<?> inner = singleReference(s);
+        if (inner != null) {
+            return literalFor(where, inner, value, depth + 1);
+        }
+        Schema<?> target = followRefs(s);
+        if (target == null) {
+            diagnostics.add(where + " has a default on a type that cannot be resolved; the default is dropped");
+            return null;
+        }
+        // An enum is a model, so it is checked before the model guard: its members are the legal defaults.
+        if (isEnum(target)) {
+            return enumDefault(where, target, value);
+        }
+        if (nonEmpty(target.getOneOf()) || nonEmpty(target.getAnyOf())) {
+            return unionLiteral(where, target, value, depth);
+        }
+        String type = typeOf(target);
+        if ("array".equals(type) || target.getItems() != null) {
+            return listLiteral(where, target, value, depth);
+        }
+        if (isModel(target)) {
+            return objectLiteral(where, target, value, depth);
+        }
+        if ("object".equals(type)) {
+            return mapLiteral(where, target, value, depth);
+        }
+        TypeNode.Scalar scalar = scalarOf(target);
+        Literal.Kind kind = Literal.forScalar(scalar.kind()).orElse(null);
+        Object wire = wireTextOf(scalar.kind(), value);
+        if (kind == null || !typeMatches(kind, wire) || !Literal.fits(kind, String.valueOf(wire))) {
             diagnostics.add(where + " has a default that does not fit its type; the default is dropped");
             return null;
         }
-        return Literal.of(kind, String.valueOf(value));
+        return Literal.of(kind, String.valueOf(wire));
+    }
+
+    /** A JSON default the parser kept as a tree, as the plain maps, lists and scalars of a 3.0 default. */
+    private static Object plainValue(com.fasterxml.jackson.databind.JsonNode node) {
+        if (node.isObject()) {
+            Map<String, Object> out = new LinkedHashMap<>();
+            node.properties().forEach(e -> out.put(e.getKey(), plainValue(e.getValue())));
+            return out;
+        }
+        if (node.isArray()) {
+            List<Object> out = new ArrayList<>();
+            node.forEach(e -> out.add(plainValue(e)));
+            return out;
+        }
+        if (node.isBoolean()) {
+            return node.booleanValue();
+        }
+        if (node.isIntegralNumber()) {
+            return node.bigIntegerValue();
+        }
+        if (node.isNumber()) {
+            return node.decimalValue();
+        }
+        return node.isNull() ? node : node.asText();
+    }
+
+    /** A date or date-time default the parser read as an instant is the text the wire carries. */
+    private static Object wireTextOf(TypeNode.ScalarKind kind, Object value) {
+        boolean dateTime = kind == TypeNode.ScalarKind.DATE_TIME;
+        if (value instanceof java.util.Date) {
+            java.time.OffsetDateTime at = ((java.util.Date) value).toInstant().atOffset(java.time.ZoneOffset.UTC);
+            return dateTime ? at.toString() : at.toLocalDate().toString();
+        }
+        if (value instanceof java.time.OffsetDateTime) {
+            return dateTime ? value.toString() : ((java.time.OffsetDateTime) value).toLocalDate().toString();
+        }
+        return value;
+    }
+
+    @Nullable
+    private Literal listLiteral(String where, Schema<?> target, Object value, int depth) {
+        if (!(value instanceof List) || target.getItems() == null) {
+            diagnostics.add(where + " has a list default that does not fit its type; the default is dropped");
+            return null;
+        }
+        List<?> list = (List<?>) value;
+        if (list.isEmpty()) {
+            return Literal.of(Literal.Kind.EMPTY_LIST, "");
+        }
+        List<Literal> items = new ArrayList<>();
+        for (Object element : list) {
+            Literal item = element == null ? null : literalFor(where, (Schema<?>) target.getItems(), element, depth + 1);
+            if (item == null) {
+                return null;
+            }
+            items.add(item);
+        }
+        return Literal.list(items);
+    }
+
+    @Nullable
+    private Literal mapLiteral(String where, Schema<?> target, Object value, int depth) {
+        if (!(value instanceof Map)) {
+            diagnostics.add(where + " has an object default that does not fit its type; the default is dropped");
+            return null;
+        }
+        Map<?, ?> map = (Map<?, ?>) value;
+        if (map.isEmpty()) {
+            return Literal.of(Literal.Kind.EMPTY_MAP, "");
+        }
+        if (!(target.getAdditionalProperties() instanceof Schema)) {
+            diagnostics.add(where + " has a default on an untyped object; the default is dropped");
+            return null;
+        }
+        Map<String, Literal> entries = new LinkedHashMap<>();
+        for (Map.Entry<?, ?> e : map.entrySet()) {
+            Literal item = e.getValue() == null ? null
+                    : literalFor(where, (Schema<?>) target.getAdditionalProperties(), e.getValue(), depth + 1);
+            if (item == null) {
+                return null;
+            }
+            entries.put(String.valueOf(e.getKey()), item);
+        }
+        return Literal.map(entries);
+    }
+
+    @Nullable
+    private Literal objectLiteral(String where, Schema<?> target, Object value, int depth) {
+        if (!(value instanceof Map)) {
+            diagnostics.add(where + " has a model default that is not an object; the default is dropped");
+            return null;
+        }
+        Map<?, ?> object = (Map<?, ?>) value;
+        Map<String, Schema<?>> props = new LinkedHashMap<>();
+        Set<String> required = new HashSet<>();
+        collectProperties(target, props, required, new HashSet<String>(), 0);
+        for (Object key : object.keySet()) {
+            if (!props.containsKey(String.valueOf(key))) {
+                diagnostics.add(where + " has a model default with a property the model does not declare; the default is dropped");
+                return null;
+            }
+        }
+        Map<String, Literal> fields = new LinkedHashMap<>();
+        for (Map.Entry<String, Schema<?>> p : props.entrySet()) {
+            if (!object.containsKey(p.getKey())) {
+                if (required.contains(p.getKey())) {
+                    diagnostics.add(where + " has a model default that leaves out a required property; the default is dropped");
+                    return null;
+                }
+                continue;
+            }
+            Object element = object.get(p.getKey());
+            Literal field = element == null ? null : literalFor(where, p.getValue(), element, depth + 1);
+            if (field == null) {
+                return null;
+            }
+            fields.put(p.getKey(), field);
+        }
+        return Literal.object(fields);
+    }
+
+    @Nullable
+    private Literal unionLiteral(String where, Schema<?> union, Object value, int depth) {
+        List<Schema> alternatives = nonEmpty(union.getOneOf()) ? union.getOneOf() : union.getAnyOf();
+        Integer branch = matchedBranch(union, alternatives, value);
+        if (branch == null) {
+            diagnostics.add(where + " has a union default that matches no single variant; the default is dropped");
+            return null;
+        }
+        Literal inner = literalFor(where, alternatives.get(branch), value, depth + 1);
+        return inner == null ? null : Literal.union(branch, inner);
+    }
+
+    /** The index of the one variant a union default belongs to, or null when none or several take it. */
+    @Nullable
+    private Integer matchedBranch(Schema<?> union, List<Schema> alternatives, Object value) {
+        Discriminator discriminator = union.getDiscriminator();
+        if (discriminator != null && discriminator.getPropertyName() != null) {
+            if (!(value instanceof Map)) {
+                return null;
+            }
+            Object tag = ((Map<?, ?>) value).get(discriminator.getPropertyName());
+            if (!(tag instanceof String)) {
+                return null;
+            }
+            String mapped = discriminator.getMapping() == null ? null : discriminator.getMapping().get(tag);
+            String target = mapped == null ? (String) tag : refName(mapped);
+            for (int i = 0; i < alternatives.size(); i++) {
+                if (alternatives.get(i).get$ref() != null && java.util.Objects.equals(target, refName(alternatives.get(i).get$ref()))) {
+                    return i;
+                }
+            }
+            return null;
+        }
+        Integer found = null;
+        for (int i = 0; i < alternatives.size(); i++) {
+            if (acceptsDefault(alternatives.get(i), value)) {
+                if (found != null) {
+                    return null;
+                }
+                found = i;
+            }
+        }
+        return found;
+    }
+
+    /** Whether a union variant takes a default value by its JSON type, or by its enum members. */
+    private boolean acceptsDefault(Schema<?> variant, Object value) {
+        Schema<?> resolved = followRefs(variant);
+        if (resolved == null) {
+            return false;
+        }
+        if (isEnum(resolved)) {
+            for (Object member : enumValues(resolved)) {
+                if (String.valueOf(member).equals(String.valueOf(value))) {
+                    return true;
+                }
+            }
+            return false;
+        }
+        if (nonEmpty(resolved.getAllOf()) || nonEmpty(resolved.getOneOf()) || nonEmpty(resolved.getAnyOf())) {
+            return false;
+        }
+        String type = typeOf(resolved);
+        if ("string".equals(type)) {
+            return value instanceof String;
+        }
+        if ("integer".equals(type)) {
+            return value instanceof Integer || value instanceof Long || value instanceof java.math.BigInteger;
+        }
+        if ("number".equals(type)) {
+            return value instanceof Number;
+        }
+        if ("boolean".equals(type)) {
+            return value instanceof Boolean;
+        }
+        if ("array".equals(type)) {
+            return value instanceof List;
+        }
+        return value instanceof Map && ("object".equals(type) || resolved.getProperties() != null);
     }
 
     /** True for a schema that is an enum: it lists values and is not an array of them. */
     private static boolean isEnum(Schema<?> s) {
-        return nonEmpty(s.getEnum()) && !"array".equals(typeOf(s));
+        return (nonEmpty(s.getEnum()) || s.getConst() != null) && !"array".equals(typeOf(s));
+    }
+
+    /** The values of an enum; a {@code const} is an enum of its one value. */
+    private static List<?> enumList(Schema<?> s) {
+        return nonEmpty(s.getEnum()) ? s.getEnum() : List.of(s.getConst());
     }
 
     @Nullable
@@ -528,15 +927,26 @@ public final class ModelResolver {
             return null;
         }
         List<Object> values = enumValues(s);
-        boolean found = false;
+        String member = null;
         for (Object v : values) {
-            found |= String.valueOf(v).equals(String.valueOf(value));
+            if (String.valueOf(v).equals(String.valueOf(value)) || sameNumber(v, value)) {
+                member = String.valueOf(v);
+                break;
+            }
         }
-        if (!found) {
+        if (member == null) {
             diagnostics.add(where + " has a default that is not a member of its enum; the default is dropped");
             return null;
         }
-        return Literal.of(EnumModel.rawKindOf(s.getType(), values), String.valueOf(value));
+        return Literal.of(EnumModel.rawKindOf(s.getType(), values), member);
+    }
+
+    /** True when both are numbers of the same value, whatever their written form ({@code 1} and {@code 1.0}). */
+    private static boolean sameNumber(Object a, Object b) {
+        if (!(a instanceof Number) || !(b instanceof Number)) {
+            return false;
+        }
+        return new java.math.BigDecimal(String.valueOf(a)).compareTo(new java.math.BigDecimal(String.valueOf(b))) == 0;
     }
 
     private static boolean typeMatches(Literal.Kind kind, Object value) {

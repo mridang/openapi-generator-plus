@@ -1,0 +1,46 @@
+public enum {{typeName}}: {{#hasRawType}}{{{rawType}}}, {{/hasRawType}}Codable, Sendable, CaseIterable, CustomStringConvertible {
+{{#members}}
+{{#doc}}
+    /// {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
+{{/doc}}
+    case {{{name}}}{{#hasRawType}} = {{{literal}}}{{/hasRawType}}
+{{/members}}
+
+{{^hasRawType}}
+    /// The wire value of a boolean member: Swift has no Bool raw type, so the value is spelled out.
+    public var rawValue: Bool {
+        switch self {
+        {{#members}}
+        case .{{{name}}}: return {{{literal}}}
+        {{/members}}
+        }
+    }
+
+    /// Returns the member whose wire value is `value`, or nil when no member has it.
+    public init?(rawValue value: Bool) {
+        guard let member = Self.allCases.first(where: { $0.rawValue == value }) else {
+            return nil
+        }
+        self = member
+    }
+
+    public init(from decoder: Decoder) throws {
+        let value = try decoder.singleValueContainer().decode(Bool.self)
+        guard let member = Self.allCases.first(where: { $0.rawValue == value }) else {
+            throw DecodingError.dataCorrupted(DecodingError.Context(codingPath: decoder.codingPath, debugDescription: "Unexpected value \(value) for enum {{typeName}}"))
+        }
+        self = member
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.singleValueContainer()
+        try container.encode(rawValue)
+    }
+{{/hasRawType}}
+
+    /// The wire value (`"active"`, `2`), not the case name, so interpolating
+    /// the enum prints what the server sees.
+    public var description: String {
+        return "\(rawValue)"
+    }
+}

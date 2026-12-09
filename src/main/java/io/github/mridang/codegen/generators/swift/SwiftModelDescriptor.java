@@ -89,8 +89,7 @@ public final class SwiftModelDescriptor {
                 .scalar(ScalarKind.INT32, "Int")
                 .scalar(ScalarKind.INT64, "Int64")
                 .scalar(ScalarKind.INT16, "Int")
-                // An integer that declares no width is an Int; only a declared int64 is Int64.
-                .unformattedInteger("Int")
+                // An integer that declares no width is 64 bits like int64 (D113).
                 .scalar(ScalarKind.FLOAT32, "Float")
                 .scalar(ScalarKind.FLOAT64, "Double")
                 // A bare number is a double; only the decimal format is exact.
@@ -164,6 +163,16 @@ public final class SwiftModelDescriptor {
                 // case; each child of a discriminated parent defaults its discriminator.
                 .inlineEnumsInModel(true)
                 .rawEnumDefaults(true)
+                .enumMemberFieldDefaults(true)
+                .untypedFieldsNullable(true)
+                // A duration, a calendar date and a time of day are native types (Duration,
+                // DateComponents) whose Codable forms are not the wire text, so a model codes them
+                // through ObjectSerializer helpers (D215); an integer is an Int read as 32 bits.
+                .textCodec(ScalarKind.DURATION, "Duration")
+                .textCodec(ScalarKind.DATE, "Date")
+                .textCodec(ScalarKind.TIME, "Time")
+                .narrowIntegerText("Int")
+                .emptyContainerDefaults(true)
                 .followsReferencedDefaults(true)
                 .defaultRules(true, true, false)
                 .layout("Sources/{package}/Models", "{Name}.swift")
@@ -181,6 +190,10 @@ public final class SwiftModelDescriptor {
                 .parentForm(ModelDescriptor.ParentForm.UNION)
                 // A container variant is named for its kind: [Data] is DataList (#299, F878).
                 .variantContainerSuffixes("List", "Map")
+                // A typed accessor reads as the type it holds: asString, asInt64, asDataList.
+                .variantNamesFromTypes(true)
+                // A field named object is not renumbered for the Object word of an allOf.
+                .numbersComposedNameClashes(false)
                 .capabilities(Equality.DERIVE, Hashing.DERIVE)
                 .forms(ModelDescriptor.ObjectForm.STRUCT, ModelDescriptor.EnumForm.NATIVE_ENUM,
                         ModelDescriptor.UnionForm.ENUM_WITH_PAYLOAD)

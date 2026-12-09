@@ -459,9 +459,17 @@ public final class ModelDescriptor {
     private final String uniqueItemsField;
     private final boolean requiredArgumentsFirst;
     private final boolean rawEnumDefaults;
+    private final boolean enumMemberFieldDefaults;
+    private final boolean untypedFieldsNullable;
+    private final Map<TypeNode.ScalarKind, String> textCodecs;
+    @Nullable
+    private final String narrowIntegerText;
     private final boolean inlineEnumsInModel;
     private final Set<String> suffixedTypeNames;
     private final String variantListSuffix;
+    private final boolean variantNamesFromTypes;
+    private final boolean emptyContainerDefaults;
+    private final boolean numbersComposedNameClashes;
     private final String variantMapSuffix;
     private final boolean boxesUnionVariants;
     @Nullable
@@ -601,9 +609,17 @@ public final class ModelDescriptor {
         this.uniqueItemsField = b.uniqueItemsField;
         this.requiredArgumentsFirst = b.requiredArgumentsFirst;
         this.rawEnumDefaults = b.rawEnumDefaults;
+        this.enumMemberFieldDefaults = b.enumMemberFieldDefaults;
+        this.untypedFieldsNullable = b.untypedFieldsNullable;
+        this.textCodecs = Collections.unmodifiableMap(new EnumMap<>(b.textCodecs.isEmpty()
+                ? new EnumMap<TypeNode.ScalarKind, String>(TypeNode.ScalarKind.class) : b.textCodecs));
+        this.narrowIntegerText = b.narrowIntegerText;
         this.inlineEnumsInModel = b.inlineEnumsInModel;
         this.suffixedTypeNames = Collections.unmodifiableSet(new HashSet<>(b.suffixedTypeNames));
         this.variantListSuffix = b.variantListSuffix;
+        this.variantNamesFromTypes = b.variantNamesFromTypes;
+        this.emptyContainerDefaults = b.emptyContainerDefaults;
+        this.numbersComposedNameClashes = b.numbersComposedNameClashes;
         this.variantMapSuffix = b.variantMapSuffix;
         this.boxesUnionVariants = b.boxesUnionVariants;
         this.inlineEnumTypeSuffix = b.inlineEnumTypeSuffix;
@@ -1525,6 +1541,39 @@ public final class ModelDescriptor {
     }
 
     /**
+     * The codec name of a scalar kind the language codes as text through helper functions, or null
+     * when its own coding is the wire's.
+     */
+    @Nullable
+    public String textCodec(TypeNode.ScalarKind kind) {
+        return textCodecs.get(kind);
+    }
+
+    /**
+     * The printed type of an integer the language reads as 32 bits and checks, or null when it
+     * checks none.
+     */
+    @Nullable
+    public String narrowIntegerText() {
+        return narrowIntegerText;
+    }
+
+    /** True when the language codes some field through helper functions. */
+    public boolean hasWireCodecs() {
+        return !textCodecs.isEmpty() || narrowIntegerText != null;
+    }
+
+    /** True when a required field of an unconstrained type is nullable: the language's any-type holds null. */
+    public boolean untypedFieldsNullable() {
+        return untypedFieldsNullable;
+    }
+
+    /** True when the default of a model field of an enum type is the enum's member, whatever the raw type. */
+    public boolean enumMemberFieldDefaults() {
+        return enumMemberFieldDefaults;
+    }
+
+    /**
      * True when the default of an enum field is its raw literal, which the enum initialiser takes,
      * and an enum with no raw type is given its member instead.
      */
@@ -1540,6 +1589,28 @@ public final class ModelDescriptor {
     /** Type names the language's SDK or standard library owns; a model of that name takes a suffix. */
     public Set<String> suffixedTypeNames() {
         return suffixedTypeNames;
+    }
+
+    /**
+     * True when a union variant is named from the printed text of its type (the letters and digits
+     * of {@code [Data]} are {@code Data}, plus the container suffix) instead of from its schema name,
+     * so a typed accessor such as {@code asString} reads as the type it holds.
+     */
+    public boolean variantNamesFromTypes() {
+        return variantNamesFromTypes;
+    }
+
+    /** True when an empty array or object default is written in the descriptor's empty list, set or map form. */
+    public boolean emptyContainerDefaults() {
+        return emptyContainerDefaults;
+    }
+
+    /**
+     * True when an inherited field whose name equals a word an allOf model takes before its fields
+     * ({@code Object} for an inline member) is numbered; the default is true.
+     */
+    public boolean numbersComposedNameClashes() {
+        return numbersComposedNameClashes;
     }
 
     /** The suffix of a union variant's name when the variant is a list; empty for none. */
@@ -1734,9 +1805,17 @@ public final class ModelDescriptor {
         private String uniqueItemsField;
         private boolean requiredArgumentsFirst;
         private boolean rawEnumDefaults;
+        private boolean enumMemberFieldDefaults;
+        private boolean untypedFieldsNullable;
+        private final Map<TypeNode.ScalarKind, String> textCodecs = new EnumMap<>(TypeNode.ScalarKind.class);
+        @Nullable
+        private String narrowIntegerText;
         private boolean inlineEnumsInModel;
         private final Set<String> suffixedTypeNames = new HashSet<>();
         private String variantListSuffix = "";
+        private boolean variantNamesFromTypes;
+        private boolean emptyContainerDefaults;
+        private boolean numbersComposedNameClashes = true;
         private String variantMapSuffix = "";
         private boolean boxesUnionVariants;
         @Nullable
@@ -2348,6 +2427,30 @@ public final class ModelDescriptor {
             return this;
         }
 
+        /** Declares that a scalar kind is coded as text through helper functions named {@code codec}. */
+        public Builder textCodec(TypeNode.ScalarKind kind, String codec) {
+            this.textCodecs.put(kind, codec);
+            return this;
+        }
+
+        /** Declares the printed type of an integer the language reads as 32 bits and checks. */
+        public Builder narrowIntegerText(String text) {
+            this.narrowIntegerText = text;
+            return this;
+        }
+
+        /** Declares that a required field of an unconstrained type is nullable. */
+        public Builder untypedFieldsNullable(boolean nullable) {
+            this.untypedFieldsNullable = nullable;
+            return this;
+        }
+
+        /** Declares that a model field of an enum type defaults to the enum's member. */
+        public Builder enumMemberFieldDefaults(boolean member) {
+            this.enumMemberFieldDefaults = member;
+            return this;
+        }
+
         public Builder rawEnumDefaults(boolean raw) {
             this.rawEnumDefaults = raw;
             return this;
@@ -2360,6 +2463,24 @@ public final class ModelDescriptor {
 
         public Builder suffixedTypeNames(Set<String> names) {
             suffixedTypeNames.addAll(names);
+            return this;
+        }
+
+        /** Writes an empty array or object default in the descriptor's empty container form. */
+        public Builder emptyContainerDefaults(boolean written) {
+            this.emptyContainerDefaults = written;
+            return this;
+        }
+
+        /** Names each union variant from the printed text of its type. */
+        public Builder variantNamesFromTypes(boolean fromTypes) {
+            this.variantNamesFromTypes = fromTypes;
+            return this;
+        }
+
+        /** Declares whether an inherited field named like a composed word of its allOf model is numbered. */
+        public Builder numbersComposedNameClashes(boolean numbered) {
+            this.numbersComposedNameClashes = numbered;
             return this;
         }
 

@@ -132,7 +132,7 @@ public struct Allowance: Codable, Sendable, Equatable, Hashable {
   public init(
     label: String? = nil, count: Int? = nil, ratio: Double? = nil, grade: AllowanceGradeEnum? = nil,
     offset: AllowanceOffsetEnum? = nil,
-    weight: AllowanceWeightEnum? = AllowanceWeightEnum(rawValue: 1.0),
+    weight: AllowanceWeightEnum? = AllowanceWeightEnum.number1Dot0,
     confirmed: AllowanceConfirmedEnum? = AllowanceConfirmedEnum._true, step: Int? = nil,
     codes: [String]? = nil, limits: [String: Int]? = nil, tier: AllowanceTier? = nil,
     parts: [AllowanceTier]? = nil, rows: [[AllowanceTier]]? = nil,
@@ -200,7 +200,7 @@ public struct Allowance: Codable, Sendable, Equatable, Hashable {
     self.weight =
       container.contains(.weight)
       ? try container.decodeIfPresent(AllowanceWeightEnum.self, forKey: .weight)
-      : AllowanceWeightEnum(rawValue: 1.0)
+      : AllowanceWeightEnum.number1Dot0
     self.confirmed =
       container.contains(.confirmed)
       ? try container.decodeIfPresent(AllowanceConfirmedEnum.self, forKey: .confirmed)

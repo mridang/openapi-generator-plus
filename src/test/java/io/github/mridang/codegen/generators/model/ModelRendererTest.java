@@ -246,4 +246,112 @@ class ModelRendererTest {
         assertEquals("AnyCodable", out.fields().get(0).typeText());
         assertEquals("Map<String, String>", out.fields().get(1).typeText());
     }
+    private static final ModelDescriptor SWIFT = io.github.mridang.codegen.generators.swift.SwiftModelDescriptor.DESCRIPTOR;
+
+    private static EnumModel colour() {
+        return new EnumModel(ModelId.of("Colour"), null, Arrays.asList(new Model.Member("red", "red", null),
+                new Model.Member("green", "green", null)), null, Literal.Kind.STRING, false);
+    }
+
+    @Test
+    void anEnumFieldDefaultIsTheMemberWhereTheLanguageWritesMembers() {
+        ObjectModel pet = new ObjectModel(ModelId.of("Pet"), null, Arrays.asList(
+                field("colour", new TypeNode.Ref(ModelId.of("Colour")), Presence.OPTIONAL,
+                        Literal.of(Literal.Kind.STRING, "green"))), null, null, null);
+        DecidedModel d = render(graph(pet, colour()), SWIFT, ModelId.of("Pet"));
+        assertEquals("Colour.green", d.fields().get(0).defaultText());
+    }
+
+    @Test
+    void aListAndAMapDefaultPrintTheirItemsThroughTheDescriptorForms() {
+        Map<String, Literal> entries = new java.util.LinkedHashMap<>();
+        entries.put("low", Literal.of(Literal.Kind.INT32, "1"));
+        ObjectModel pet = new ObjectModel(ModelId.of("Pet"), null, Arrays.asList(
+                field("tags", new TypeNode.ListOf(STRING, false), Presence.OPTIONAL,
+                        Literal.list(Arrays.asList(Literal.of(Literal.Kind.STRING, "a"),
+                                Literal.of(Literal.Kind.STRING, "b")))),
+                field("limits", new TypeNode.MapOf(TypeNode.Scalar.of(TypeNode.ScalarKind.INT32,
+                        TypeNode.Wire.JSON_NUMBER), false), Presence.OPTIONAL, Literal.map(entries))),
+                null, null, null);
+        DecidedModel d = render(graph(pet), SWIFT, ModelId.of("Pet"));
+        assertEquals("[\"a\", \"b\"]", d.fields().get(0).defaultText());
+        assertEquals("[\"low\": 1]", d.fields().get(1).defaultText());
+    }
+
+    @Test
+    void aNullableFieldWritesNullWhenRequiredOrWhenItCarriesADefault() {
+        ObjectModel pet = new ObjectModel(ModelId.of("Pet"), null, Arrays.asList(
+                field("a", STRING, Presence.REQUIRED_NULLABLE, null),
+                field("b", STRING, Presence.OPTIONAL_NULLABLE, Literal.of(Literal.Kind.STRING, "x")),
+                field("c", STRING, Presence.OPTIONAL_NULLABLE, null),
+                field("d", STRING, Presence.REQUIRED, null)), null, null, null);
+        DecidedModel d = render(graph(pet), SWIFT, ModelId.of("Pet"));
+        assertTrue(d.fields().get(0).writesNull());
+        assertTrue(d.fields().get(1).writesNull());
+        assertFalse(d.fields().get(2).writesNull());
+        assertFalse(d.fields().get(3).writesNull());
+    }
+
+    @Test
+    void aRequiredUntypedFieldIsNullableWhereTheLanguageSaysItsAnyTypeHoldsNull() {
+        ObjectModel pet = new ObjectModel(ModelId.of("Pet"), null, Arrays.asList(
+                field("data", TypeNode.Scalar.of(TypeNode.ScalarKind.ANY, TypeNode.Wire.JSON_NUMBER),
+                        Presence.REQUIRED, null)), null, null, null);
+        ModelGraph g = graph(pet).withUntypedFieldsNullable();
+        DecidedModel d = render(g, SWIFT, ModelId.of("Pet"));
+        assertEquals("AnyCodable?", d.fields().get(0).typeText());
+    }
+
+    @Test
+    void aDiscriminatedBaseBecomesTheUnionOfItsMappedSubtypesWhereTheLanguageCannotSubclass() {
+        Map<String, ModelId> mapped = new java.util.LinkedHashMap<>();
+        mapped.put("cat", ModelId.of("Cat"));
+        ObjectModel base = new ObjectModel(ModelId.of("Pet"), null, Arrays.asList(
+                field("kind", STRING, Presence.REQUIRED, null)), null, null, "kind",
+                Collections.<String>emptyList(), java.util.Collections.<String>emptySet(), mapped, false);
+        ObjectModel cat = new ObjectModel(ModelId.of("Cat"), null, Arrays.asList(
+                field("kind", STRING, Presence.REQUIRED, null)), null, null, null);
+        ModelGraph g = graph(base, cat).withBasesAsUnions();
+        assertTrue(g.models().get(ModelId.of("Pet")) instanceof UnionModel);
+        assertTrue(g.models().get(ModelId.of("Cat")) instanceof ObjectModel);
+    }
+    private static final TypeNode DATE = TypeNode.Scalar.of(TypeNode.ScalarKind.DATE, TypeNode.Wire.JSON_STRING);
+
+    @Test
+    void anArrayOfArraysOfDatesConvertsEveryLevelNotOnlyTheFirst() {
+        ObjectModel pet = new ObjectModel(ModelId.of("Pet"), null, Arrays.asList(
+                field("days", new TypeNode.ListOf(new TypeNode.ListOf(DATE, false), false), Presence.OPTIONAL,
+                        null)), null, null, null);
+        DecidedModel.WireCodec codec = render(graph(pet), SWIFT, ModelId.of("Pet")).fields().get(0).codec();
+        assertTrue(codec.hasTextCodecItems());
+        assertEquals("[[String]]", codec.textWireType());
+        assertEquals("try $0.map { try $0.map { try ObjectSerializer.decodeDate($0) } }", codec.textDecodeOuter());
+        assertEquals("try $0.map { try ObjectSerializer.decodeDate($0) }", codec.textDecodeElem());
+    }
+
+    @Test
+    void aMapOfDatesConvertsEachValue() {
+        ObjectModel pet = new ObjectModel(ModelId.of("Pet"), null, Arrays.asList(
+                field("days", new TypeNode.MapOf(DATE, false), Presence.OPTIONAL, null)), null, null, null);
+        DecidedModel.WireCodec codec = render(graph(pet), SWIFT, ModelId.of("Pet")).fields().get(0).codec();
+        assertEquals("[String: String]", codec.textWireType());
+        assertEquals("try $0.mapValues { try ObjectSerializer.decodeDate($0) }", codec.textDecodeOuter());
+    }
+
+    @Test
+    void aDateAndAnUnsetNarrowIntegerAreCodedThroughTheirHelpers() {
+        ObjectModel pet = new ObjectModel(ModelId.of("Pet"), null, Arrays.asList(
+                field("born", DATE, Presence.OPTIONAL, null),
+                field("count", TypeNode.Scalar.of(TypeNode.ScalarKind.INT32, TypeNode.Wire.JSON_NUMBER),
+                        Presence.OPTIONAL, null),
+                field("ids", new TypeNode.ListOf(TypeNode.Scalar.of(TypeNode.ScalarKind.UUID,
+                        TypeNode.Wire.JSON_STRING), false), Presence.OPTIONAL, null)), null, null, null);
+        DecidedModel d = render(graph(pet), SWIFT, ModelId.of("Pet"));
+        assertTrue(d.fields().get(0).codec().hasTextCodec());
+        assertTrue(d.fields().get(0).codec().defaultIsNative());
+        assertEquals("decodeDate", d.fields().get(0).codec().textDecoder());
+        assertTrue(d.fields().get(1).codec().isNarrowInt());
+        assertTrue(d.fields().get(2).codec().isUuidCollection());
+        assertFalse(render(graph(pet), java(), ModelId.of("Pet")).fields().get(0).codec().hasTextCodec());
+    }
 }

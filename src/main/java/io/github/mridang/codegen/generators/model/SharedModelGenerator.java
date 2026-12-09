@@ -52,6 +52,12 @@ public final class SharedModelGenerator {
     public static Result generate(Map<String, Schema<?>> components, ModelDescriptor descriptor,
             PipelineInput input) {
         ModelGraph graph = ModelResolver.resolve(components);
+        if (descriptor.parentForm() == ModelDescriptor.ParentForm.UNION) {
+            graph = graph.withBasesAsUnions();
+        }
+        if (descriptor.untypedFieldsNullable()) {
+            graph = graph.withUntypedFieldsNullable();
+        }
         ModelDecisions decisions = ModelDecisions.decide(graph, descriptor, input);
         ModelInvariants.check(graph, decisions, descriptor);
         Map<ModelId, DecidedModel> models = ModelRenderer.render(graph, decisions, descriptor);

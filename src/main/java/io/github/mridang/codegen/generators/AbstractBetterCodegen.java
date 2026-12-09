@@ -13967,7 +13967,16 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         for (final Map.Entry<String, Schema> e : openAPI.getComponents().getSchemas().entrySet()) {
             components.put(e.getKey(), e.getValue());
         }
-        final Map<ModelId, DecidedModel> decided = SharedModelGenerator.generate(components, descriptor, pipelineInput()).models();
+        if (System.getenv("SHARED_DUMP") != null) {
+            final String key = System.getenv("SHARED_DUMP");
+            LOGGER.info("shared model dump keys {}", components.keySet());
+            LOGGER.info("shared model dump {}: {}", key, io.swagger.v3.core.util.Json.pretty(components.get(key)));
+        }
+        final SharedModelGenerator.Result generated = SharedModelGenerator.generate(components, descriptor, pipelineInput());
+        for (final String diagnostic : generated.diagnostics()) {
+            LOGGER.info("shared model generator: {}", diagnostic);
+        }
+        final Map<ModelId, DecidedModel> decided = generated.models();
         for (final ModelsMap modelsMap : models.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 final CodegenModel model = modelMap.getModel();
@@ -13976,9 +13985,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 }
                 final DecidedModel view = decided.get(ModelId.of(model.name));
                 if (view == null) {
+                    LOGGER.info("shared model generator: no decided model for {}", model.name);
                     continue;
                 }
                 model.vendorExtensions.put("decided", view);
+                if (view.kind() == DecidedModel.Kind.UNION) {
+                    model.vendorExtensions.put("decidedVariantEnums", variantEnumsOf(decided, model.name));
+                }
                 final Map<String, DecidedModel.Field> byWire = new HashMap<>();
                 for (final DecidedModel.Field field : view.fields()) {
                     byWire.putIfAbsent(field.wireName(), field);
@@ -13993,10 +14006,70 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                         if (field != null) {
                             prop.vendorExtensions.put("decided", field);
                         }
+                        final DecidedModel inlineEnum = inlineEnumOf(decided, model.name, prop.baseName);
+                        if (inlineEnum != null) {
+                            prop.vendorExtensions.put("decidedEnum", inlineEnum);
+                        }
+                    }
+                }
+                if (view.kind() == DecidedModel.Kind.OBJECT) {
+                    // The decided fields are the model's fields: a property the upstream parser merged in
+                    // from a composed schema, and the shared generator did not, is not one of them.
+                    for (final List<CodegenProperty> props : Arrays.asList(
+                            model.vars, model.allVars, model.requiredVars, model.optionalVars,
+                            model.readWriteVars, model.readOnlyVars)) {
+                        if (props != null) {
+                            props.removeIf(prop -> !byWire.containsKey(prop.baseName));
+                        }
                     }
                 }
             }
         }
+    }
+
+    /**
+     * The decided enums a union declares inline, one for each variant that is an enum written in
+     * place ({@code Pet#oneOf0}); the union's file declares them.
+     */
+    private static List<DecidedModel> variantEnumsOf(final Map<ModelId, DecidedModel> decided, final String owner) {
+        final List<DecidedModel> out = new ArrayList<>();
+        for (int i = 0; i < 1000; i++) {
+            final DecidedModel view = decided.get(ModelId.of(owner + "#oneOf" + i));
+            if (view == null) {
+                if (i >= decided.size()) {
+                    break;
+                }
+                continue;
+            }
+            if (view.kind() == DecidedModel.Kind.ENUM) {
+                out.add(view);
+            }
+        }
+        return out;
+    }
+
+    /**
+     * The decided enum a field declares inline: the model the resolver built at the field's own
+     * place ({@code Pet#status}) or under its list and map levels ({@code Pet#tagsItem}), or null
+     * when the field's type is not an inline enum.
+     */
+    @Nullable
+    private static DecidedModel inlineEnumOf(
+            final Map<ModelId, DecidedModel> decided, final String owner, final String wireName) {
+        List<String> level = Collections.singletonList(owner + "#" + wireName);
+        for (int depth = 0; depth < 6; depth++) {
+            final List<String> next = new ArrayList<>();
+            for (final String key : level) {
+                final DecidedModel view = decided.get(ModelId.of(key));
+                if (view != null && view.kind() == DecidedModel.Kind.ENUM) {
+                    return view;
+                }
+                next.add(key + "Item");
+                next.add(key + "Value");
+            }
+            level = next;
+        }
+        return null;
     }
 
     /**

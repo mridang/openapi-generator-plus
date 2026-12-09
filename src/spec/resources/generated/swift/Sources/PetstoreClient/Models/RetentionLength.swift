@@ -9,14 +9,50 @@
 
 import Foundation
 
+/// RetentionLengthOneOf0Enum is an enumeration of allowed values.
+public enum RetentionLengthOneOf0Enum: String, Codable, Sendable, CaseIterable,
+  CustomStringConvertible
+{
+  case _none = "none"
+
+  /// The wire value (`"active"`, `2`), not the case name, so interpolating
+  /// the enum prints what the server sees.
+  public var description: String {
+    return "\(rawValue)"
+  }
+}
+
 /// RetentionLength is a union type (oneOf).
 public struct RetentionLength: Codable, @unchecked Sendable {
   private let _value: Any
+
+  /// Wraps a `RetentionLengthOneOf0Enum` as this union's value, so a request body can be
+  /// built in code and not only decoded from JSON.
+  public init(_ value: RetentionLengthOneOf0Enum) {
+    self._value = value
+  }
 
   /// Wraps a `String` as this union's value, so a request body can be
   /// built in code and not only decoded from JSON.
   public init(_ value: String) {
     self._value = value
+  }
+
+  /// Wraps a `RetentionLengthOneOf0Enum` as this union's value; the named form of `init(_:)`.
+  public static func fromRetentionLengthOneOf0Enum(_ value: RetentionLengthOneOf0Enum)
+    -> RetentionLength
+  {
+    return RetentionLength(value)
+  }
+
+  /// Whether this union holds a `RetentionLengthOneOf0Enum`.
+  public var isRetentionLengthOneOf0Enum: Bool {
+    return _value is RetentionLengthOneOf0Enum
+  }
+
+  /// The held value as a `RetentionLengthOneOf0Enum`, or nil when this union holds another variant.
+  public var asRetentionLengthOneOf0Enum: RetentionLengthOneOf0Enum? {
+    return _value as? RetentionLengthOneOf0Enum
   }
 
   /// Wraps a `String` as this union's value; the named form of `init(_:)`.
@@ -34,28 +70,13 @@ public struct RetentionLength: Codable, @unchecked Sendable {
     return _value as? String
   }
 
-  /// Wraps a `String` as this union's value; the named form of `init(_:)`.
-  public static func fromString2(_ value: String) -> RetentionLength {
-    return RetentionLength(value)
-  }
-
-  /// Whether this union holds a `String`.
-  public var isString2: Bool {
-    return _value is String
-  }
-
-  /// The held value as a `String`, or nil when this union holds another variant.
-  public var asString2: String? {
-    return _value as? String
-  }
-
   public init(from decoder: Decoder) throws {
     let container = try decoder.singleValueContainer()
     let data = try container.decode(AnyCodable.self)
     let rawData = try ObjectSerializer.encodeToData(data)
 
     /* Try each oneOf type in declaration order */
-    if let v = try? ObjectSerializer.decodeFromData(rawData, as: String.self) {
+    if let v = try? ObjectSerializer.decodeFromData(rawData, as: RetentionLengthOneOf0Enum.self) {
       self._value = v
       return
     }

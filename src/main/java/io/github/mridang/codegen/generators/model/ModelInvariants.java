@@ -157,6 +157,14 @@ public final class ModelInvariants {
             return;
         }
         Literal.Kind expected = null;
+        if (lit.kind() == Literal.Kind.LIST || lit.kind() == Literal.Kind.MAP || lit.kind() == Literal.Kind.OBJECT
+                || lit.kind() == Literal.Kind.UNION) {
+            return;
+        }
+        if ((lit.kind() == Literal.Kind.EMPTY_LIST && f.type() instanceof TypeNode.ListOf)
+                || (lit.kind() == Literal.Kind.EMPTY_MAP && f.type() instanceof TypeNode.MapOf)) {
+            return;
+        }
         if (f.type() instanceof TypeNode.Scalar) {
             expected = Literal.forScalar(((TypeNode.Scalar) f.type()).kind()).orElse(null);
         } else if (f.type() instanceof TypeNode.Ref) {

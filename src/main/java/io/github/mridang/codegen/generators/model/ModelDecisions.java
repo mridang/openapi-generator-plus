@@ -87,8 +87,10 @@ public final class ModelDecisions {
                     bases.add(NamePipeline.fieldName(f.wireName(), descriptor, input));
                 }
                 List<String> composed = new ArrayList<>();
-                for (String name : ((ObjectModel) m).composedNames()) {
-                    composed.add(NamePipeline.fieldName(name, descriptor, input));
+                if (descriptor.numbersComposedNameClashes()) {
+                    for (String name : ((ObjectModel) m).composedNames()) {
+                        composed.add(NamePipeline.fieldName(name, descriptor, input));
+                    }
                 }
                 List<Boolean> inherited = new ArrayList<>(fields.size());
                 for (Model.Field f : fields) {

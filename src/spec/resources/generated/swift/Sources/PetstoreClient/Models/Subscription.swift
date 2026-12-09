@@ -77,8 +77,6 @@ public struct Subscription: Codable, Sendable, Equatable, Hashable {
   /// "discard extras on deserialise" expectation.
   public init(from decoder: Decoder) throws {
     let container = try decoder.container(keyedBy: CodingKeys.self)
-    /* A default written next to the $ref of an enum applies when the key is
-       absent; an explicit null stays nil. */
     self.tier =
       container.contains(.tier)
       ? try container.decodeIfPresent(Tier.self, forKey: .tier)

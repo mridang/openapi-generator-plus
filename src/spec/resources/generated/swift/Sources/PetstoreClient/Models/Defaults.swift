@@ -85,12 +85,12 @@ public struct Defaults: Codable, Sendable, Equatable, Hashable {
 
   /// Creates a new Defaults instance.
   public init(
-    retries: Int? = 3, mode: DefaultsModeEnum? = DefaultsModeEnum(rawValue: "medium"),
+    retries: Int? = 3, mode: DefaultsModeEnum? = DefaultsModeEnum.medium,
     label: String? = "untitled",
     greeting: String? = "it's \"quoted\" \\ back\tslash\nnext $USD #{x} a*/b",
-    swatch: Swatch? = Swatch(rawValue: "green"), ratio: Double? = 1.5, scale: Float? = 0.25,
-    weight: Double? = 2, ceiling: Int64? = 9_000_000_000, enabled: Bool? = true,
-    tags: [String]? = ["alpha", "beta"], limits: [String: Int]? = ["low": 1, "high": 9],
+    swatch: Swatch? = Swatch.green, ratio: Double? = 1.5, scale: Float? = 0.25, weight: Double? = 2,
+    ceiling: Int64? = 9_000_000_000, enabled: Bool? = true, tags: [String]? = ["alpha", "beta"],
+    limits: [String: Int]? = ["low": 1, "high": 9],
     since: DateComponents? = DateComponents(year: 2024, month: 1, day: 2),
     swatches: [Swatch]? = [Swatch.red, Swatch.blue],
     dates: [DateComponents]? = [
@@ -169,7 +169,7 @@ public struct Defaults: Codable, Sendable, Equatable, Hashable {
     self.mode =
       container.contains(.mode)
       ? try container.decodeIfPresent(DefaultsModeEnum.self, forKey: .mode)
-      : DefaultsModeEnum(rawValue: "medium")
+      : DefaultsModeEnum.medium
     self.label =
       container.contains(.label)
       ? try container.decodeIfPresent(String.self, forKey: .label)
@@ -181,7 +181,7 @@ public struct Defaults: Codable, Sendable, Equatable, Hashable {
     self.swatch =
       container.contains(.swatch)
       ? try container.decodeIfPresent(Swatch.self, forKey: .swatch)
-      : Swatch(rawValue: "green")
+      : Swatch.green
     self.ratio =
       container.contains(.ratio)
       ? try container.decodeIfPresent(Double.self, forKey: .ratio)

@@ -94,4 +94,17 @@ class SharedModelGeneratorTest {
         assertEquals(summary(SharedModelGenerator.generate(components, go())),
                 summary(SharedModelGenerator.generate(components, go())));
     }
+    @Test
+    void anArrayOfAnInlineEnumIsAnArrayOfTheModelsEnumAndItsDefaultNamesTheMembers() {
+        Map<String, Schema<?>> c = new LinkedHashMap<>();
+        Map<String, Schema<?>> props = new LinkedHashMap<>();
+        props.put("modes", io.github.mridang.codegen.generators.helpers.ModelFixtures.withDefault(
+                array(enumOf("low", "high")), java.util.Arrays.asList("low", "high")));
+        c.put("Defaults", object(props));
+        DecidedModel defaults = SharedModelGenerator.generate(c,
+                io.github.mridang.codegen.generators.swift.SwiftModelDescriptor.DESCRIPTOR)
+                .models().get(ModelId.of("Defaults"));
+        assertEquals("[DefaultsModesEnum]?", defaults.fields().get(0).typeText());
+        assertEquals("[DefaultsModesEnum.low, DefaultsModesEnum.high]", defaults.fields().get(0).defaultText());
+    }
 }

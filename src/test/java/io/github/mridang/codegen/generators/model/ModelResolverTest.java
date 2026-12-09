@@ -415,4 +415,83 @@ class ModelResolverTest {
         assertEquals(TypeNode.Origin.UNFORMATTED_NUMBER, ModelResolver.scalarOf(primitive("number", null)).origin());
         assertEquals(TypeNode.Origin.DECLARED, ModelResolver.scalarOf(primitive("number", "double")).origin());
     }
+    @Test
+    void aListDefaultIsTheLiteralsOfItsItems() {
+        Map<String, Schema<?>> c = components();
+        c.put("Pet", object(props("tags", withDefault(array(string(null)), Arrays.asList("a", "b")))));
+        Literal given = field(objectAt(ModelResolver.resolve(c), "Pet"), "tags").defaultValue();
+        assertEquals(Literal.Kind.LIST, given.kind());
+        assertEquals(Arrays.asList("a", "b"),
+                given.items().stream().map(Literal::value).collect(java.util.stream.Collectors.toList()));
+    }
+
+    @Test
+    void aMapDefaultIsTheLiteralsOfItsValuesByKey() {
+        Map<String, Schema<?>> c = components();
+        Map<String, Object> value = new LinkedHashMap<>();
+        value.put("low", 1);
+        c.put("Pet", object(props("limits", withDefault(map(primitive("integer", "int32")), value))));
+        Literal given = field(objectAt(ModelResolver.resolve(c), "Pet"), "limits").defaultValue();
+        assertEquals(Literal.Kind.MAP, given.kind());
+        assertEquals("1", given.entries().get("low").value());
+    }
+
+    @Test
+    void aDefaultThatDoesNotFitItsTypeIsDroppedAndReported() {
+        Map<String, Schema<?>> c = components();
+        c.put("Pet", object(props("tags", withDefault(array(string(null)), "nope"))));
+        ModelGraph g = ModelResolver.resolve(c);
+        assertNull(field(objectAt(g, "Pet"), "tags").defaultValue());
+        assertFalse(g.diagnostics().isEmpty());
+    }
+
+    @Test
+    void aConstIsAnEnumOfItsOneValueAndAnOptionalFieldOfItDefaultsToIt() {
+        Map<String, Schema<?>> c = components();
+        Schema<Object> kind = new Schema<>();
+        kind.setType("string");
+        kind.setConst("pet");
+        Schema<Object> fixed = new Schema<>();
+        fixed.setType("string");
+        fixed.setConst("fixed");
+        c.put("Pet", object(props("kind", kind, "fixed", fixed), "fixed"));
+        ObjectModel pet = objectAt(ModelResolver.resolve(c), "Pet");
+        assertEquals("pet", field(pet, "kind").defaultValue().value());
+        assertNull(field(pet, "fixed").defaultValue());
+    }
+
+    @Test
+    void aFieldThatNamesANullableSchemaIsNullable() {
+        Map<String, Schema<?>> c = components();
+        c.put("Tier", nullable(enumOf("a", "b")));
+        c.put("Pet", object(props("tier", ref("Tier"))));
+        assertEquals(Presence.OPTIONAL_NULLABLE, field(objectAt(ModelResolver.resolve(c), "Pet"), "tier").presence());
+    }
+
+    @Test
+    void anObjectWithNoStatedValuesIsFreeFormAndOneThatSaysTrueIsAMapOfAny() {
+        Map<String, Schema<?>> c = components();
+        Schema<Object> open = new Schema<>();
+        open.setType("object");
+        Schema<Object> any = new Schema<>();
+        any.setType("object");
+        any.setAdditionalProperties(true);
+        c.put("Pet", object(props("open", open, "any", any)));
+        ObjectModel pet = objectAt(ModelResolver.resolve(c), "Pet");
+        assertTrue(assertInstanceOf(TypeNode.MapOf.class, field(pet, "open").type()).freeForm());
+        assertFalse(assertInstanceOf(TypeNode.MapOf.class, field(pet, "any").type()).freeForm());
+    }
+
+    @Test
+    void anAllOfOfAUnionAndPropertiesIsTheUnionAndTheDroppedPropertiesAreReported() {
+        Map<String, Schema<?>> c = components();
+        c.put("A", object(props("a", string(null))));
+        c.put("B", object(props("b", string(null))));
+        Schema<Object> event = new Schema<>();
+        event.setAllOf(Arrays.asList(oneOf(null, ref("A"), ref("B")), object(props("extra", string(null)))));
+        c.put("Event", event);
+        ModelGraph g = ModelResolver.resolve(c);
+        assertInstanceOf(UnionModel.class, g.models().get(ModelId.of("Event")));
+        assertFalse(g.diagnostics().isEmpty());
+    }
 }

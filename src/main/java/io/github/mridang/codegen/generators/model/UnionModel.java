@@ -12,15 +12,28 @@ public final class UnionModel extends Model {
     private final List<Model.Variant> variants;
     @Nullable
     private final String discriminator;
+    private final boolean anyOf;
 
     public UnionModel(ModelId id, @Nullable String doc, List<Model.Variant> variants, @Nullable String discriminator) {
+        this(id, doc, variants, discriminator, false);
+    }
+
+    /** A union; {@code anyOf} is true for an {@code anyOf} schema, where every variant that matches is kept. */
+    public UnionModel(ModelId id, @Nullable String doc, List<Model.Variant> variants, @Nullable String discriminator,
+            boolean anyOf) {
         super(id, doc);
+        this.anyOf = anyOf;
         this.variants = Collections.unmodifiableList(new ArrayList<>(Objects.requireNonNull(variants, "variants")));
         this.discriminator = discriminator;
     }
 
     public List<Model.Variant> variants() {
         return variants;
+    }
+
+    /** True for an {@code anyOf} union, false for a {@code oneOf}. */
+    public boolean anyOf() {
+        return anyOf;
     }
 
     /** The discriminator property name, or null. */
@@ -36,11 +49,11 @@ public final class UnionModel extends Model {
         }
         UnionModel m = (UnionModel) o;
         return m.id().equals(id()) && m.doc().equals(doc()) && m.variants.equals(variants)
-                && Objects.equals(m.discriminator, discriminator);
+                && Objects.equals(m.discriminator, discriminator) && m.anyOf == anyOf;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id(), doc(), variants, discriminator);
+        return Objects.hash(id(), doc(), variants, discriminator, anyOf);
     }
 }

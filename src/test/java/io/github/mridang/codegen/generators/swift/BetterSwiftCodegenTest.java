@@ -219,32 +219,6 @@ class BetterSwiftCodegenTest {
     }
 
   @Test
-  void anArrayOfAnInlineEnumIsAnArrayOfTheModelsEnum() {
-    final io.swagger.v3.oas.models.media.StringSchema mode =
-        new io.swagger.v3.oas.models.media.StringSchema();
-    mode.setEnum(java.util.List.of("low", "high"));
-    final io.swagger.v3.oas.models.media.ArraySchema modes =
-        new io.swagger.v3.oas.models.media.ArraySchema();
-    modes.setItems(mode);
-    modes.setDefault(java.util.List.of("low", "high"));
-    final io.swagger.v3.oas.models.media.ObjectSchema defaults =
-        new io.swagger.v3.oas.models.media.ObjectSchema();
-    defaults.addProperty("modes", modes);
-    final BetterSwiftCodegen codegen = new BetterSwiftCodegen();
-    codegen.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI()
-        .components(new io.swagger.v3.oas.models.Components()));
-    final org.openapitools.codegen.CodegenModel model = codegen.fromModel("Defaults", defaults);
-    final org.openapitools.codegen.CodegenProperty property = model.vars.get(0);
-
-    codegen.postProcessModelProperty(model, property);
-
-    org.junit.jupiter.api.Assertions.assertFalse(property.isEnum);
-    org.junit.jupiter.api.Assertions.assertEquals("[DefaultsModesEnum]", property.dataType);
-    org.junit.jupiter.api.Assertions.assertTrue(
-        property.defaultValue.contains("DefaultsModesEnum.low"), property.defaultValue);
-  }
-
-  @Test
   void thePetTestFakeIsTheOperationsOfThePetGroupWhereverItSitsInTheSpec() {
     final Map<String, Object> pet = Map.of("classname", "PetApi");
     final Map<String, Object> store = Map.of("classname", "StoreApi");
@@ -452,44 +426,6 @@ class BetterSwiftCodegenTest {
     void aModelNamedLikeABuiltInTypeGetsTheSuffix() {
         assertEquals("StringModel", new BetterSwiftCodegen().toModelName("String"));
         assertEquals("Widget", new BetterSwiftCodegen().toModelName("Widget"));
-    }
-
-    @Test
-    @DisplayName("an array of arrays of dates converts each level, not only the first")
-    void aNestedArrayOfDatesConvertsEveryLevel() {
-        final CodegenProperty leaf = new CodegenProperty();
-        leaf.dataFormat = "date";
-        final CodegenProperty inner = new CodegenProperty();
-        inner.isArray = true;
-        inner.items = leaf;
-        final CodegenProperty property = new CodegenProperty();
-        property.isArray = true;
-        property.isContainer = true;
-        property.items = inner;
-        new BetterSwiftCodegen().postProcessModelProperty(new CodegenModel(), property);
-        assertEquals("[[String]]", property.vendorExtensions.get("textWireType"));
-        assertEquals(
-                "try $0.map { try $0.map { try ObjectSerializer.decodeDate($0) } }",
-                property.vendorExtensions.get("textDecodeOuter"));
-        assertEquals(
-                "try $0.map { try ObjectSerializer.decodeDate($0) }",
-                property.vendorExtensions.get("textDecodeElem"));
-    }
-
-    @Test
-    @DisplayName("a map of dates converts each value")
-    void aMapOfDatesConvertsEachValue() {
-        final CodegenProperty leaf = new CodegenProperty();
-        leaf.dataFormat = "date";
-        final CodegenProperty property = new CodegenProperty();
-        property.isMap = true;
-        property.isContainer = true;
-        property.items = leaf;
-        new BetterSwiftCodegen().postProcessModelProperty(new CodegenModel(), property);
-        assertEquals("[String: String]", property.vendorExtensions.get("textWireType"));
-        assertEquals(
-                "try $0.mapValues { try ObjectSerializer.decodeDate($0) }",
-                property.vendorExtensions.get("textDecodeOuter"));
     }
 
   @Test

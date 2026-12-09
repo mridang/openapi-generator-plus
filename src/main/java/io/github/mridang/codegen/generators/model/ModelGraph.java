@@ -69,6 +69,61 @@ public final class ModelGraph {
         return declaredOrder;
     }
 
+    /**
+     * This graph with each discriminated base replaced by the union of the subtypes its discriminator
+     * maps to, for a language whose structs cannot be subclassed: the base decodes to the one subtype
+     * its discriminator names. A subtype stays an object. Any other model is kept as it is.
+     */
+    public ModelGraph withBasesAsUnions() {
+        List<Model> out = new ArrayList<>();
+        for (Model m : models.values()) {
+            if (m instanceof ObjectModel && ((ObjectModel) m).discriminator() != null
+                    && !((ObjectModel) m).mapped().isEmpty()) {
+                ObjectModel base = (ObjectModel) m;
+                List<Model.Variant> variants = new ArrayList<>();
+                for (Map.Entry<String, ModelId> e : base.mapped().entrySet()) {
+                    variants.add(new Model.Variant(e.getValue().key(), e.getKey(), new TypeNode.Ref(e.getValue())));
+                }
+                out.add(new UnionModel(base.id(), base.doc(), variants, base.discriminator()));
+            } else {
+                out.add(m);
+            }
+        }
+        List<String> order = new ArrayList<>();
+        for (ModelId id : declaredOrder) {
+            order.add(id.key());
+        }
+        return of(out, diagnostics, order);
+    }
+
+    /**
+     * This graph with each required field of an unconstrained type (a schema that names no type) made
+     * nullable, for a language whose any-type holds null: the value may be sent as null.
+     */
+    public ModelGraph withUntypedFieldsNullable() {
+        List<Model> out = new ArrayList<>();
+        for (Model m : models.values()) {
+            if (m instanceof ObjectModel) {
+                ObjectModel o = (ObjectModel) m;
+                List<Model.Field> fields = new ArrayList<>();
+                for (Model.Field f : o.fields()) {
+                    boolean untyped = f.type() instanceof TypeNode.Scalar
+                            && ((TypeNode.Scalar) f.type()).kind() == TypeNode.ScalarKind.ANY;
+                    fields.add(untyped && f.presence() == Presence.REQUIRED
+                            ? f.withPresence(Presence.REQUIRED_NULLABLE) : f);
+                }
+                out.add(o.withFields(fields));
+            } else {
+                out.add(m);
+            }
+        }
+        List<String> order = new ArrayList<>();
+        for (ModelId id : declaredOrder) {
+            order.add(id.key());
+        }
+        return of(out, diagnostics, order);
+    }
+
     /** Returns every declared model in canonical id order. */
     public Map<ModelId, Model> models() {
         return models;

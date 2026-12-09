@@ -20,6 +20,9 @@ public final class ObjectModel extends Model {
     private final ModelId parent;
     @Nullable
     private final String discriminator;
+    private final java.util.Map<String, ModelId> mapped;
+    private final boolean tuple;
+    private final boolean additionalPropertiesNullable;
 
     /**
      * Creates an object. {@code additionalProperties} and {@code parent} may be null; {@code
@@ -39,7 +42,32 @@ public final class ObjectModel extends Model {
     public ObjectModel(ModelId id, @Nullable String doc, List<Field> fields,
             @Nullable TypeNode additionalProperties, @Nullable ModelId parent, @Nullable String discriminator,
             List<String> composedNames, Set<String> inheritedWires) {
+        this(id, doc, fields, additionalProperties, parent, discriminator, composedNames, inheritedWires,
+                java.util.Map.of(), false);
+    }
+
+    /**
+     * @param mapped the models a discriminator maps to this one's subtypes, by discriminator value, in
+     *        the order the mapping lists them; empty when this model is not a discriminated base
+     * @param additionalPropertiesNullable whether the additional properties may be null
+     */
+    public ObjectModel(ModelId id, @Nullable String doc, List<Field> fields,
+            @Nullable TypeNode additionalProperties, @Nullable ModelId parent, @Nullable String discriminator,
+            List<String> composedNames, Set<String> inheritedWires, java.util.Map<String, ModelId> mapped,
+            boolean additionalPropertiesNullable) {
+        this(id, doc, fields, additionalProperties, parent, discriminator, composedNames, inheritedWires, mapped,
+                additionalPropertiesNullable, false);
+    }
+
+    /** @param tuple whether the schema is a tuple (prefixItems): its fields are positional, in order */
+    public ObjectModel(ModelId id, @Nullable String doc, List<Field> fields,
+            @Nullable TypeNode additionalProperties, @Nullable ModelId parent, @Nullable String discriminator,
+            List<String> composedNames, Set<String> inheritedWires, java.util.Map<String, ModelId> mapped,
+            boolean additionalPropertiesNullable, boolean tuple) {
         super(id, doc);
+        this.tuple = tuple;
+        this.mapped = java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(mapped));
+        this.additionalPropertiesNullable = additionalPropertiesNullable;
         this.inheritedWires = Collections.unmodifiableSet(new LinkedHashSet<>(inheritedWires));
         this.composedNames = Collections.unmodifiableList(new ArrayList<>(Objects.requireNonNull(composedNames)));
         this.fields = Collections.unmodifiableList(new ArrayList<>(Objects.requireNonNull(fields, "fields")));
@@ -84,6 +112,33 @@ public final class ObjectModel extends Model {
         return discriminator;
     }
 
+    /** The subtypes a discriminator maps to, by discriminator value; empty when there are none. */
+    public java.util.Map<String, ModelId> mapped() {
+        return mapped;
+    }
+
+    /** True when the additional properties may be null. */
+    public boolean additionalPropertiesNullable() {
+        return additionalPropertiesNullable;
+    }
+
+    /** True when the schema is a tuple: its fields are the positions of a fixed-length array. */
+    public boolean tuple() {
+        return tuple;
+    }
+
+    /** This model, marked as a tuple. */
+    public ObjectModel asTuple() {
+        return new ObjectModel(id(), doc(), fields, additionalProperties, parent, discriminator, composedNames,
+                inheritedWires, mapped, additionalPropertiesNullable, true);
+    }
+
+    /** This model with {@code newFields} in place of its fields. */
+    public ObjectModel withFields(List<Field> newFields) {
+        return new ObjectModel(id(), doc(), newFields, additionalProperties, parent, discriminator, composedNames,
+                inheritedWires, mapped, additionalPropertiesNullable, tuple);
+    }
+
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof ObjectModel)) {
@@ -92,11 +147,13 @@ public final class ObjectModel extends Model {
         ObjectModel m = (ObjectModel) o;
         return m.id().equals(id()) && m.doc().equals(doc()) && m.fields.equals(fields)
                 && Objects.equals(m.additionalProperties, additionalProperties)
-                && Objects.equals(m.parent, parent) && Objects.equals(m.discriminator, discriminator);
+                && Objects.equals(m.parent, parent) && Objects.equals(m.discriminator, discriminator)
+                && m.mapped.equals(mapped) && m.additionalPropertiesNullable == additionalPropertiesNullable
+                && m.tuple == tuple;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id(), doc(), fields, additionalProperties, parent, discriminator);
+        return Objects.hash(id(), doc(), fields, additionalProperties, parent, discriminator, mapped);
     }
 }
