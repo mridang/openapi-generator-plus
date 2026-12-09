@@ -122,11 +122,16 @@ public final class DecidedModel {
         private final String doc;
         private final Equality equality;
         private final List<String> annotationLines;
+        private final Presence presence;
+        @Nullable
+        private final ModelId inlineEnum;
 
         Field(String name, String wireName, String typeText, String valueTypeText, String marker,
                 @Nullable String defaultText,
                 boolean boxed, boolean readOnly, boolean writeOnly, String doc, Equality equality,
-                List<String> annotationLines) {
+                List<String> annotationLines, Presence presence, @Nullable ModelId inlineEnum) {
+            this.presence = presence;
+            this.inlineEnum = inlineEnum;
             this.name = name;
             this.wireName = wireName;
             this.typeText = typeText;
@@ -143,6 +148,27 @@ public final class DecidedModel {
 
         public String name() {
             return name;
+        }
+
+        /** The id of the inline enum the field's type is or holds, or null when it has none. */
+        @Nullable
+        public ModelId inlineEnum() {
+            return inlineEnum;
+        }
+
+        /** Whether the schema requires the field (a required field may still be nullable). */
+        public boolean required() {
+            return presence == Presence.REQUIRED || presence == Presence.REQUIRED_NULLABLE;
+        }
+
+        /** Whether the field may hold null. */
+        public boolean nullable() {
+            return presence == Presence.REQUIRED_NULLABLE || presence == Presence.OPTIONAL_NULLABLE;
+        }
+
+        /** Whether the field has a default text. */
+        public boolean hasDefault() {
+            return defaultText != null;
         }
 
         public String wireName() {

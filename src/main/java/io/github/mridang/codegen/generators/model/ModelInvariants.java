@@ -108,7 +108,7 @@ public final class ModelInvariants {
         if (name.length() > d.maxLength()) {
             out.add("I2 " + id + " has a " + kind + " name longer than " + d.maxLength() + ": " + name);
         }
-        if (d.shadowedBuiltins().containsKey(name)) {
+        if ("type".equals(kind) && d.shadowedBuiltins().containsKey(name)) {
             out.add("I3 " + id + " uses the shadowed built-in " + name + " unqualified");
         }
     }

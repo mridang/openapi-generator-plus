@@ -6,6 +6,7 @@ import io.swagger.v3.oas.models.media.Discriminator;
 import io.swagger.v3.oas.models.media.Schema;
 import org.apache.commons.text.StringEscapeUtils;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -58,6 +59,46 @@ public final class ModelResolver {
         return isEnum(s)
                 || nonEmpty(s.getOneOf()) || nonEmpty(s.getAnyOf()) || nonEmpty(s.getAllOf())
                 || (s.getProperties() != null && !s.getProperties().isEmpty());
+    }
+
+    /** Whether a schema is the {@code null} type: {@code type: null} or {@code types: [null]}. */
+    private static boolean isNullType(Schema<?> s) {
+        return "null".equals(s.getType())
+                || (s.getTypes() != null && s.getTypes().size() == 1 && s.getTypes().contains("null"));
+    }
+
+    /** The alternatives of a oneOf or anyOf without its {@code null} type members. */
+    @SuppressWarnings("rawtypes")
+    private static List<Schema> nonNullAlternatives(List<Schema> alternatives) {
+        List<Schema> out = new ArrayList<>();
+        for (Schema alt : alternatives) {
+            if (!isNullType(alt)) {
+                out.add(alt);
+            }
+        }
+        return out;
+    }
+
+    /** Whether a oneOf or anyOf of the schema has a {@code null} type member, so the value may be null. */
+    @SuppressWarnings("rawtypes")
+    private static boolean hasNullAlternative(Schema<?> s) {
+        for (List<Schema> alternatives : Arrays.asList(s.getOneOf(), s.getAnyOf())) {
+            if (alternatives != null) {
+                for (Schema alt : alternatives) {
+                    if (isNullType(alt)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    /** Whether a value of the schema may be null: nullable, a type list with null, or a null alternative. */
+    private static boolean mayBeNull(Schema<?> s) {
+        return Boolean.TRUE.equals(s.getNullable())
+                || (s.getTypes() != null && s.getTypes().contains("null") && s.getTypes().size() > 1)
+                || hasNullAlternative(s);
     }
 
     private static boolean nonEmpty(List<?> list) {
@@ -242,7 +283,7 @@ public final class ModelResolver {
     }
 
     private Model buildUnion(ModelId id, Schema<?> s) {
-        List<Schema> alternatives = nonEmpty(s.getOneOf()) ? s.getOneOf() : s.getAnyOf();
+        List<Schema> alternatives = nonNullAlternatives(nonEmpty(s.getOneOf()) ? s.getOneOf() : s.getAnyOf());
         String discriminator = discriminatorOf(s);
         Map<String, String> valueByRef = new HashMap<>();
         if (s.getDiscriminator() != null && s.getDiscriminator().getMapping() != null) {
@@ -263,8 +304,11 @@ public final class ModelResolver {
                 wire = ref;
                 type = componentType(ref);
             } else {
-                wire = alt.getTitle() != null ? alt.getTitle() : "Variant" + i;
                 type = resolveType(id, "oneOf" + i, alt, 0);
+                // An alternative that only wraps a reference is named for the model it refers to.
+                wire = alt.getTitle() != null ? alt.getTitle()
+                        : type instanceof TypeNode.Ref && ((TypeNode.Ref) type).target().key().indexOf('#') < 0
+                                ? ((TypeNode.Ref) type).target().key() : "Variant" + i;
             }
             String value = discriminator == null ? null : valueByRef.getOrDefault(wire, wire);
             variants.add(new Model.Variant(wire, value, type));
@@ -286,6 +330,18 @@ public final class ModelResolver {
         if (nonEmpty(s.getAllOf())) {
             for (Schema member : s.getAllOf()) {
                 collectProperties(member, props, required, visited, depth + 1);
+                // A oneOf or anyOf inside an allOf adds the properties of each of its variants, as
+                // the document loader flattens it.
+                if (nonEmpty(member.getOneOf())) {
+                    for (Object variant : member.getOneOf()) {
+                        collectProperties((Schema<?>) variant, props, required, visited, depth + 1);
+                    }
+                }
+                if (nonEmpty(member.getAnyOf())) {
+                    for (Object variant : member.getAnyOf()) {
+                        collectProperties((Schema<?>) variant, props, required, visited, depth + 1);
+                    }
+                }
             }
         }
         if (s.getProperties() != null) {
@@ -300,7 +356,7 @@ public final class ModelResolver {
 
     private Model.Field field(ModelId owner, String name, Schema<?> ps, boolean required) {
         TypeNode type = resolveType(owner, name, ps, 0);
-        boolean nullable = Boolean.TRUE.equals(ps.getNullable());
+        boolean nullable = mayBeNull(ps);
         Literal def = defaultOf(owner, name, ps);
         return new Model.Field(name, type, Presence.of(required, nullable), def,
                 Boolean.TRUE.equals(ps.getReadOnly()), Boolean.TRUE.equals(ps.getWriteOnly()),
@@ -347,6 +403,15 @@ public final class ModelResolver {
                     : resolveType(holder, location + "Item", s.getItems(), depth + 1);
             return new TypeNode.ListOf(item, Boolean.TRUE.equals(s.getUniqueItems()));
         }
+        if (hasNullAlternative(s) && (s.getProperties() == null || s.getProperties().isEmpty())) {
+            List<Schema> rest = nonNullAlternatives(nonEmpty(s.getOneOf()) ? s.getOneOf() : s.getAnyOf());
+            if (rest.size() == 1 && s.getEnum() == null) {
+                return resolveType(holder, location, rest.get(0), depth + 1);
+            }
+            if (rest.isEmpty()) {
+                return TypeNode.Scalar.of(TypeNode.ScalarKind.NULL, TypeNode.Wire.JSON_NUMBER);
+            }
+        }
         Schema<?> wrapped = singleReference(s);
         if (wrapped != null) {
             return resolveType(holder, location, wrapped, depth + 1);
@@ -384,7 +449,7 @@ public final class ModelResolver {
     private static Schema<?> singleReference(Schema<?> s) {
         if (s.getAllOf() != null && s.getAllOf().size() == 1 && ((Schema<?>) s.getAllOf().get(0)).get$ref() != null
                 && !nonEmpty(s.getOneOf()) && !nonEmpty(s.getAnyOf())
-                && (s.getProperties() == null || s.getProperties().isEmpty()) && s.getEnum() == null
+                && (s.getProperties() == null || s.getProperties().isEmpty())
                 && s.getAdditionalProperties() == null && s.getDiscriminator() == null) {
             return (Schema<?>) s.getAllOf().get(0);
         }
@@ -398,7 +463,11 @@ public final class ModelResolver {
         String format = s.getFormat();
         switch (type) {
             case "string":
-                return scalar(stringKind(format), TypeNode.Wire.JSON_STRING, TypeNode.Origin.DECLARED);
+                TypeNode.ScalarKind kind = stringKind(format);
+                if (kind == TypeNode.ScalarKind.STRING && format != null && !format.isEmpty()) {
+                    return TypeNode.Scalar.ofFormat(kind, TypeNode.Origin.DECLARED, TypeNode.Wire.JSON_STRING, format);
+                }
+                return scalar(kind, TypeNode.Wire.JSON_STRING, TypeNode.Origin.DECLARED);
             case "integer":
                 if ("int32".equals(format)) {
                     return scalar(TypeNode.ScalarKind.INT32, TypeNode.Wire.JSON_NUMBER, TypeNode.Origin.DECLARED);

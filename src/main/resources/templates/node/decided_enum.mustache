@@ -1,0 +1,9 @@
+export const {{typeName}} = {
+{{#members}}
+{{#doc}}
+  /** {{#lambda.tsComment}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.tsComment}} */
+{{/doc}}
+  {{{name}}}: {{{literal}}},
+{{/members}}
+} as const;
+export type {{typeName}} = (typeof {{typeName}})[keyof typeof {{typeName}}];

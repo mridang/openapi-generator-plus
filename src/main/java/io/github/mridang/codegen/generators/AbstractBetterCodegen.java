@@ -13992,6 +13992,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                         final DecidedModel.Field field = byWire.get(prop.baseName);
                         if (field != null) {
                             prop.vendorExtensions.put("decided", field);
+                            if (field.inlineEnum() != null && decided.get(field.inlineEnum()) != null) {
+                                prop.vendorExtensions.put("decidedEnum", decided.get(field.inlineEnum()));
+                            }
                         }
                     }
                 }

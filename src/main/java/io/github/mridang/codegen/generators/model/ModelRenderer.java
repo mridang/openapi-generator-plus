@@ -138,7 +138,23 @@ public final class ModelRenderer {
         String name = decisions.fieldName(owner, index);
         return new DecidedModel.Field(name, f.wireName(), type, fieldValueType(owner, index, f),
                 cell.marker(), def, decisions.boxed(owner, index), f.readOnly(), f.writeOnly(), f.doc(),
-                equality(name, f), annotationLines(f.type()));
+                equality(name, f), annotationLines(f.type()), f.presence(), inlineEnumOf(f.type()));
+    }
+
+    /** The inline enum (an id with a {@code #}) a type is or holds, or null. */
+    @Nullable
+    private static ModelId inlineEnumOf(TypeNode t) {
+        if (t instanceof TypeNode.Ref) {
+            ModelId target = ((TypeNode.Ref) t).target();
+            return target.key().indexOf('#') > 0 ? target : null;
+        }
+        if (t instanceof TypeNode.ListOf) {
+            return inlineEnumOf(((TypeNode.ListOf) t).item());
+        }
+        if (t instanceof TypeNode.MapOf) {
+            return inlineEnumOf(((TypeNode.MapOf) t).value());
+        }
+        return null;
     }
 
     /** The descriptor's annotation of a field whose type is a scalar, as the field's annotation lines. */
@@ -315,6 +331,9 @@ public final class ModelRenderer {
             }
             if (s.origin() == TypeNode.Origin.UNFORMATTED_NUMBER && descriptor.declaresScalar(TypeNode.ScalarKind.NUMBER)) {
                 return descriptor.scalarText(TypeNode.ScalarKind.NUMBER);
+            }
+            if (s.format() != null && descriptor.formats().containsKey(s.format())) {
+                return descriptor.formats().get(s.format());
             }
             return descriptor.scalarText(s.kind());
         }

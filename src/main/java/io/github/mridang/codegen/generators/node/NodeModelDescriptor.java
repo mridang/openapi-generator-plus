@@ -53,6 +53,8 @@ public final class NodeModelDescriptor {
             .escape(EscapeRule.PREFIX, "_")
             .typeEscapePrefix(MODEL_PREFIX)
             .unescaped(CasingKind.FIELD)
+            // An enum member is an object key: a reserved word is a valid member name.
+            .unescaped(CasingKind.ENUM_MEMBER)
             .digitPrefix(MODEL_PREFIX)
             // A schema key with a leading underscore (_Name) names the type Name.
             .typeNameSanitizer("^_+", "")
@@ -151,6 +153,8 @@ public final class NodeModelDescriptor {
             .discriminator(true, true)
             // An array of an inline enum is typed Array<OwnerEnum>, the enum the model exports.
             .typesInlineEnumArrays(true)
+            // An inline enum is named for its owner, its field and the suffix: PetStatusEnum.
+            .inlineEnumTypeSuffix("Enum")
             .inlineEnumDefaults(true)
             // Words the model-import filter must not treat as model classes. Temporal.* types come
             // from `temporal-polyfill`, not from generated models.
