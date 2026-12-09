@@ -68,7 +68,8 @@ public final class ModelRenderer {
                 printed.add(additional);
             }
             for (int i = 0; i < o.fields().size(); i++) {
-                fields.add(field(id, i, o.fields().get(i), printed));
+                fields.add(field(id, i, o.fields().get(i), printed,
+                        o.inheritedWires().contains(o.fields().get(i).wireName())));
             }
         } else if (m instanceof EnumModel) {
             EnumModel en = (EnumModel) m;
@@ -139,7 +140,8 @@ public final class ModelRenderer {
         return declared;
     }
 
-    private DecidedModel.Field field(ModelId owner, int index, Model.Field f, Set<String> printed) {
+    private DecidedModel.Field field(ModelId owner, int index, Model.Field f, Set<String> printed,
+            boolean inherited) {
         String type = fieldType(owner, index, f);
         printed.add(type);
         String def = null;
@@ -152,7 +154,7 @@ public final class ModelRenderer {
         String name = decisions.fieldName(owner, index);
         return new DecidedModel.Field(name, f.wireName(), type, fieldValueType(owner, index, f),
                 cell.marker(), def, decisions.boxed(owner, index), f.readOnly(), f.writeOnly(), f.doc(),
-                equality(name, f), annotationLines(f.type()));
+                equality(name, f), annotationLines(f.type()), f.presence(), inherited);
     }
 
     /** The descriptor's annotation of a field whose type is a scalar, as the field's annotation lines. */
@@ -321,6 +323,11 @@ public final class ModelRenderer {
 
     /** The printed type of a type node, without any presence cell. */
     String typeText(TypeNode t) {
+        return text(t, descriptor, decisions::typeName);
+    }
+
+    /** The printed type of a type node, naming each model with {@code names}. */
+    static String text(TypeNode t, ModelDescriptor descriptor, java.util.function.Function<ModelId, String> names) {
         if (t instanceof TypeNode.Scalar) {
             TypeNode.Scalar s = (TypeNode.Scalar) t;
             String unformatted = descriptor.unformattedInteger();
@@ -336,15 +343,15 @@ public final class ModelRenderer {
             TypeNode.ListOf list = (TypeNode.ListOf) t;
             String pattern = list.unique() && descriptor.setPattern() != null
                     ? descriptor.setPattern() : descriptor.listPattern();
-            return pattern.replace(HOLE, typeText(list.item()));
+            return pattern.replace(HOLE, text(list.item(), descriptor, names));
         }
         if (t instanceof TypeNode.MapOf) {
             if (((TypeNode.MapOf) t).freeForm() && descriptor.declaredFreeFormObject() != null) {
                 return descriptor.declaredFreeFormObject();
             }
-            return descriptor.mapPattern().replace(HOLE, typeText(((TypeNode.MapOf) t).value()));
+            return descriptor.mapPattern().replace(HOLE, text(((TypeNode.MapOf) t).value(), descriptor, names));
         }
-        return decisions.typeName(((TypeNode.Ref) t).target());
+        return names.apply(((TypeNode.Ref) t).target());
     }
 
     /** The pattern of a literal kind. Its identifiers are imports; its value is data and is not. */

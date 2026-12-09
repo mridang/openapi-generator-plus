@@ -311,6 +311,21 @@ class ModelResolverTest {
     }
 
     @Test
+    void aLaterAllOfPartRedefinesAPropertyAndKeepsItsPosition() {
+        Map<String, Schema<?>> c = components();
+        c.put("Item", object(props("id", string(null))));
+        c.put("Wrapper", object(props("data", array(primitive("object", null)), "extra", string(null))));
+        Schema<Object> page = new Schema<>();
+        page.setAllOf(Arrays.asList(ref("Wrapper"), object(props("data", array(ref("Item"))))));
+        c.put("Page", page);
+        ObjectModel p = objectAt(ModelResolver.resolve(c), "Page");
+        assertEquals(Arrays.asList("data", "extra"),
+                p.fields().stream().map(Model.Field::wireName).collect(java.util.stream.Collectors.toList()));
+        TypeNode.ListOf data = assertInstanceOf(TypeNode.ListOf.class, field(p, "data").type());
+        assertEquals(new TypeNode.Ref(ModelId.of("Item")), data.item());
+    }
+
+    @Test
     void recursiveReferenceTerminatesWithASelfEdge() {
         Map<String, Schema<?>> c = components();
         c.put("Node", object(props("child", ref("Node"))));

@@ -212,12 +212,7 @@ enum {{vendorExtensions.dartOwner}}{{enumName}} {
 {{#deprecated}}
   @Deprecated('This property is deprecated.')
 {{/deprecated}}
-{{#vendorExtensions.strictRequired}}
-  final {{#isEnum}}{{vendorExtensions.dartOwner}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}} {{name}};
-{{/vendorExtensions.strictRequired}}
-{{^vendorExtensions.strictRequired}}
-  final {{#isEnum}}{{vendorExtensions.dartOwner}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}}? {{name}};
-{{/vendorExtensions.strictRequired}}
+  final {{{vendorExtensions.decided.typeText}}} {{name}};
 
 {{/vendorExtensions.dartInherited}}
 {{/vars}}
@@ -962,7 +957,7 @@ enum {{vendorExtensions.dartOwner}}{{enumName}} {
   {{classname}} copyWith({
 {{#vars}}
 {{#vendorExtensions.strictRequired}}
-    {{#isEnum}}{{vendorExtensions.dartOwner}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}}? {{name}},
+    {{{vendorExtensions.decided.valueTypeText}}}? {{name}},
 {{/vendorExtensions.strictRequired}}
 {{^vendorExtensions.strictRequired}}
     Object? {{name}} = copyUnset,
@@ -978,7 +973,7 @@ enum {{vendorExtensions.dartOwner}}{{enumName}} {
       {{name}}: {{name}} ?? this.{{name}},
 {{/vendorExtensions.strictRequired}}
 {{^vendorExtensions.strictRequired}}
-      {{name}}: copyField<{{#isEnum}}{{vendorExtensions.dartOwner}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}}>({{name}}, this.{{name}}),
+      {{name}}: copyField<{{{vendorExtensions.decided.valueTypeText}}}>({{name}}, this.{{name}}),
 {{/vendorExtensions.strictRequired}}
 {{/vars}}
 {{#isAdditionalPropertiesTrue}}
@@ -998,7 +993,7 @@ enum {{vendorExtensions.dartOwner}}{{enumName}} {
   {{classname}} copyWith({
 {{#vars}}
 {{#vendorExtensions.strictRequired}}
-    {{#isEnum}}{{vendorExtensions.dartOwner}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}}? {{name}},
+    {{{vendorExtensions.decided.valueTypeText}}}? {{name}},
 {{/vendorExtensions.strictRequired}}
 {{^vendorExtensions.strictRequired}}
     Object? {{name}} = copyUnset,
@@ -1014,7 +1009,7 @@ enum {{vendorExtensions.dartOwner}}{{enumName}} {
       {{name}}: {{name}} ?? this.{{name}},
 {{/vendorExtensions.strictRequired}}
 {{^vendorExtensions.strictRequired}}
-      {{name}}: copyField<{{#isEnum}}{{vendorExtensions.dartOwner}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}}>({{name}}, this.{{name}}),
+      {{name}}: copyField<{{{vendorExtensions.decided.valueTypeText}}}>({{name}}, this.{{name}}),
 {{/vendorExtensions.strictRequired}}
 {{/vars}}
 {{#isAdditionalPropertiesTrue}}

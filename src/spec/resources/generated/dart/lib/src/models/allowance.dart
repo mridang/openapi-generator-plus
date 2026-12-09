@@ -47,7 +47,7 @@ enum AllowanceGradeEnum {
 /// Typed enum for Allowance.offset.
 enum AllowanceOffsetEnum {
   /// Represents the value -1.
-  numberminus_1(-1),
+  numberminus1(-1),
 
   /// Represents the value 0.
   number0(0),
@@ -76,13 +76,13 @@ enum AllowanceOffsetEnum {
 /// Typed enum for Allowance.weight.
 enum AllowanceWeightEnum {
   /// Represents the value 0.5.
-  number0_dot_5(0.5),
+  number0dot5(0.5),
 
   /// Represents the value 1.0.
-  number1_dot_0(1.0),
+  number1dot0(1.0),
 
   /// Represents the value 2.5.
-  number2_dot_5(2.5);
+  number2dot5(2.5);
 
   final double value;
   const AllowanceWeightEnum(this.value);
@@ -172,7 +172,7 @@ class Allowance {
      * default — i.e. the exact identifier the typed enum declares above — so
      * a non-lowercase wire value (e.g. `IN_STOCK`) still references a real
      * variant rather than a re-camelcased copy of the literal. */
-    this.weight = AllowanceWeightEnum.number1_dot_0,
+    this.weight = AllowanceWeightEnum.number1dot0,
     /* Cross-cutting `optional-enum-default-omitted`: an OPTIONAL enum field
      * with a schema `default` is initialised to that default variant so a
      * default-constructed model serialises the default on the wire (parity
@@ -216,7 +216,7 @@ class Allowance {
             ? (json['weight'] != null
                   ? AllowanceWeightEnum.fromJson(json['weight'] as double)
                   : null)
-            : AllowanceWeightEnum.number1_dot_0,
+            : AllowanceWeightEnum.number1dot0,
         /* Cross-cutting `default-applies-only-when-absent`: apply the enum
          default solely when the key is OMITTED; an explicit `null` is
          preserved as null per the JSON-Schema contract. */

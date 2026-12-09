@@ -5,6 +5,7 @@ import static io.github.mridang.codegen.generators.helpers.ModelFixtures.enumOf;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.map;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.nullable;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.object;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.oneOf;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.primitive;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.ref;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.string;
@@ -20,8 +21,10 @@ import io.github.mridang.codegen.generators.model.ModelId;
 import io.github.mridang.codegen.generators.model.SharedModelGenerator;
 import io.swagger.v3.oas.models.media.Schema;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 
 @SuppressWarnings("NullAway")
@@ -114,5 +117,37 @@ class DartModelDescriptorTest {
         assertEquals("available", status.members().get(0).name());
         assertEquals("onHold", status.members().get(1).name());
         assertEquals("'on_hold'", status.members().get(1).literal());
+    }
+
+    @Test
+    void aFieldNamedLikeAMemberOfTheClassOrAReservedWordInAnyCaseIsEscaped() {
+        Map<String, Schema<?>> c = new LinkedHashMap<>();
+        c.put("Holder", object(props("hashCode", string(null), "runtimeType", string(null),
+                "type", string(null), "function", string(null), "int", string(null))));
+        DecidedModel holder = generate(c).get(ModelId.of("Holder"));
+        assertEquals(List.of("hashCode_", "runtimeType_", "type", "function", "int_"),
+                holder.fields().stream().map(DecidedModel.Field::name).collect(Collectors.toList()));
+    }
+
+    @Test
+    void aUnionVariantIsNamedAfterItsTypeAndTwoOfOneTypeAreNumbered() {
+        Map<String, Schema<?>> c = new LinkedHashMap<>();
+        c.put("Pet", object(props("id", string(null))));
+        c.put("Choice", oneOf(null, string(null), string("uuid"), string(null), ref("Pet"),
+                array(primitive("integer", "int32")), map(primitive("integer", "int32"))));
+        DecidedModel choice = generate(c).get(ModelId.of("Choice"));
+        assertEquals(List.of("String", "UuidValue", "String2", "Pet", "ListInt", "MapStringInt"),
+                choice.variants().stream().map(DecidedModel.Variant::name).collect(Collectors.toList()));
+    }
+
+    @Test
+    void aRequiredFieldIsTypedWithoutANullMarkerAndSaysSo() {
+        Map<String, Schema<?>> c = new LinkedHashMap<>();
+        c.put("Pet", object(props("id", string(null), "tag", string(null)), "id"));
+        DecidedModel pet = generate(c).get(ModelId.of("Pet"));
+        assertEquals("String", pet.fields().get(0).typeText());
+        assertTrue(pet.fields().get(0).strictRequired());
+        assertEquals("String?", pet.fields().get(1).typeText());
+        assertFalse(pet.fields().get(1).required());
     }
 }

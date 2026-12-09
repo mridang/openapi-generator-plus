@@ -353,7 +353,9 @@ public final class ModelResolver {
         }
         if (s.getProperties() != null) {
             for (Map.Entry<String, Schema> e : s.getProperties().entrySet()) {
-                props.putIfAbsent(e.getKey(), e.getValue());
+                // A later allOf part redefines a property of an earlier one; the property keeps its
+                // first position and takes the last definition, as the openapi-generator merge does.
+                props.put(e.getKey(), e.getValue());
             }
         }
         if (s.getRequired() != null) {

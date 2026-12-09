@@ -109,7 +109,9 @@ public final class ModelInvariants {
         if (name.length() > d.maxLength()) {
             out.add("I2 " + id + " has a " + kind + " name longer than " + d.maxLength() + ": " + name);
         }
-        if ((kind.equals("type") || kind.equals("variant")) && d.shadowedBuiltins().containsKey(name)) {
+        // A variant named after its type is a member name (String, Int), never a type, so it shadows nothing.
+        if ((kind.equals("type") || (kind.equals("variant") && !d.variantsNamedByType()))
+                && d.shadowedBuiltins().containsKey(name)) {
             out.add("I3 " + id + " uses the shadowed built-in " + name + " unqualified");
         }
     }

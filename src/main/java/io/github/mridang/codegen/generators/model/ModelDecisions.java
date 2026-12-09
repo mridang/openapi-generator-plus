@@ -102,8 +102,9 @@ public final class ModelDecisions {
                 List<Model.Variant> variants = ((UnionModel) m).variants();
                 List<String> bases = new ArrayList<>(variants.size());
                 for (Model.Variant v : variants) {
-                    bases.add(NamePipeline.apply(v.wireName(), CasingKind.TYPE,
-                            descriptor, id.key() + "." + v.wireName()));
+                    bases.add(descriptor.variantsNamedByType() ? variantBase(v, descriptor, typeNames)
+                            : NamePipeline.apply(v.wireName(), CasingKind.TYPE,
+                                    descriptor, id.key() + "." + v.wireName()));
                 }
                 variantNames.put(id, NamePipeline.resolveInOrder(bases, descriptor, false));
             }
@@ -243,6 +244,40 @@ public final class ModelDecisions {
             }
         }
         return boxed;
+    }
+
+    /**
+     * The name a union variant is cased from: its printed type with every character that is no
+     * letter or digit dropped and each word capitalised, so {@code Reservation} stays
+     * {@code Reservation}, {@code List<String>} becomes {@code ListString} and
+     * {@code Map<String, int>} {@code MapStringInt}. A container takes the descriptor's list or map
+     * suffix, a type that holds a map anywhere the map one. Two variants of one name are numbered
+     * by the caller.
+     */
+    private static String variantBase(Model.Variant v, ModelDescriptor descriptor, Map<ModelId, String> typeNames) {
+        String type = ModelRenderer.text(v.type(), descriptor, typeNames::get);
+        StringBuilder name = new StringBuilder();
+        boolean startOfWord = true;
+        for (int i = 0; i < type.length(); i++) {
+            char c = type.charAt(i);
+            if (Character.isLetterOrDigit(c)) {
+                name.append(startOfWord ? Character.toUpperCase(c) : c);
+                startOfWord = false;
+            } else {
+                startOfWord = true;
+            }
+        }
+        if (type.contains(patternPrefix(descriptor.mapPattern()))) {
+            name.append(descriptor.variantMapSuffix());
+        } else if (type.startsWith(patternPrefix(descriptor.listPattern()))) {
+            name.append(descriptor.variantListSuffix());
+        }
+        return name.length() == 0 ? "Value" : name.toString();
+    }
+
+    private static String patternPrefix(String pattern) {
+        int hole = pattern.indexOf("{0}");
+        return hole < 0 ? pattern : pattern.substring(0, hole);
     }
 
     /** The models a model refers to directly: its field types and its variant types, not through containers. */

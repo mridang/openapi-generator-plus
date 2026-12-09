@@ -122,11 +122,15 @@ public final class DecidedModel {
         private final String doc;
         private final Equality equality;
         private final List<String> annotationLines;
+        private final Presence presence;
+        private final boolean inherited;
 
         Field(String name, String wireName, String typeText, String valueTypeText, String marker,
                 @Nullable String defaultText,
                 boolean boxed, boolean readOnly, boolean writeOnly, String doc, Equality equality,
-                List<String> annotationLines) {
+                List<String> annotationLines, Presence presence, boolean inherited) {
+            this.presence = presence;
+            this.inherited = inherited;
             this.name = name;
             this.wireName = wireName;
             this.typeText = typeText;
@@ -191,6 +195,31 @@ public final class DecidedModel {
         /** The annotation lines printed before the field, in order. */
         public List<String> annotationLines() {
             return annotationLines;
+        }
+
+        /** The schema's presence of the field: required or optional, nullable or not. */
+        public Presence presence() {
+            return presence;
+        }
+
+        /** True when the schema lists the field as required. */
+        public boolean required() {
+            return presence == Presence.REQUIRED || presence == Presence.REQUIRED_NULLABLE;
+        }
+
+        /** True when the schema lets the field be null. */
+        public boolean nullable() {
+            return presence == Presence.REQUIRED_NULLABLE || presence == Presence.OPTIONAL_NULLABLE;
+        }
+
+        /** True when the field is required and not nullable, so it is typed without a null marker. */
+        public boolean strictRequired() {
+            return presence == Presence.REQUIRED;
+        }
+
+        /** True when the parent of the model declares the field, so the model passes it on. */
+        public boolean inherited() {
+            return inherited;
         }
     }
 

@@ -135,7 +135,7 @@ public final class NamePipeline {
         }
         // Step 5: a shadowed built-in takes its qualified spelling, a reserved word is escaped.
         // A shadowed built-in is a type name: a field or a member of the same word is only reserved.
-        String qualified = typeLike ? descriptor.shadowedBuiltins().get(name) : null;
+        String qualified = typeLike || kind == null ? descriptor.shadowedBuiltins().get(name) : null;
         if (qualified != null) {
             name = qualified;
         } else if (escapes && reserved.contains(name)) {
@@ -447,8 +447,16 @@ public final class NamePipeline {
      * the kind's reserved words, and unchanged otherwise.
      */
     public static String escapeReserved(String name, CasingKind kind, ModelDescriptor descriptor) {
-        return descriptor.reserved(kind).contains(name)
-                ? spell(name, descriptor.escape(kind), descriptor.escapeText(kind)) : name;
+        boolean reserved = descriptor.reserved(kind).contains(name);
+        if (kind == CasingKind.FIELD) {
+            // A field may keep a word that is reserved only elsewhere, and may not take a name that a
+            // member of the model body already declares.
+            reserved = reserved || (descriptor.reservedFieldsIgnoreCase()
+                    && descriptor.reserved(kind).contains(name.toLowerCase(Locale.ROOT)));
+            reserved = (reserved && !descriptor.unreservedFields().contains(name))
+                    || descriptor.reservedMembers().contains(name);
+        }
+        return reserved ? spell(name, descriptor.escape(kind), descriptor.escapeText(kind)) : name;
     }
 
     private static String spell(String name, ModelDescriptor.EscapeRule rule, String text) {

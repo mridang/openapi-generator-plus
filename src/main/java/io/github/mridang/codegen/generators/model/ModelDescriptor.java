@@ -376,6 +376,8 @@ public final class ModelDescriptor {
     private final boolean containersCompareByContent;
     private final String emptyEnumMember;
     private final boolean casesNumericMembers;
+    private final boolean variantsNamedByType;
+    private final boolean reservedFieldsIgnoreCase;
     @Nullable
     private final String qualifiedReference;
     @Nullable
@@ -529,6 +531,8 @@ public final class ModelDescriptor {
         this.containersCompareByContent = b.containersCompareByContent;
         this.emptyEnumMember = b.emptyEnumMember;
         this.casesNumericMembers = b.casesNumericMembers;
+        this.variantsNamedByType = b.variantsNamedByType;
+        this.reservedFieldsIgnoreCase = b.reservedFieldsIgnoreCase;
         this.qualifiedReference = b.qualifiedReference;
         this.arrayTemplate = b.arrayTemplate;
         this.mapTemplate = b.mapTemplate;
@@ -932,6 +936,23 @@ public final class ModelDescriptor {
     /** True when a numeric enum member ({@code NUMBER_1}) takes the enum member casing ({@code Number1}). */
     public boolean casesNumericMembers() {
         return casesNumericMembers;
+    }
+
+    /**
+     * True when a union variant is named after its printed type ({@code String}, {@code ListUint8List},
+     * {@code MapStringInt}), so a variant that is no model reference needs no title; false names it by
+     * its wire name.
+     */
+    public boolean variantsNamedByType() {
+        return variantsNamedByType;
+    }
+
+    /**
+     * True when a field name is reserved whatever its letter case: the reserved words are written in
+     * lower case and a field named {@code hashCode} is escaped because {@code hashcode} is listed.
+     */
+    public boolean reservedFieldsIgnoreCase() {
+        return reservedFieldsIgnoreCase;
     }
 
     /**
@@ -1650,6 +1671,8 @@ public final class ModelDescriptor {
         private boolean containersCompareByContent;
         private String emptyEnumMember = "EMPTY";
         private boolean casesNumericMembers;
+        private boolean variantsNamedByType;
+        private boolean reservedFieldsIgnoreCase;
         @Nullable
         private String qualifiedReference;
         @Nullable
@@ -1985,6 +2008,16 @@ public final class ModelDescriptor {
 
         public Builder casesNumericMembers(boolean cased) {
             this.casesNumericMembers = cased;
+            return this;
+        }
+
+        public Builder reservedFieldsIgnoreCase(boolean ignoreCase) {
+            this.reservedFieldsIgnoreCase = ignoreCase;
+            return this;
+        }
+
+        public Builder variantsNamedByType(boolean byType) {
+            this.variantsNamedByType = byType;
             return this;
         }
 

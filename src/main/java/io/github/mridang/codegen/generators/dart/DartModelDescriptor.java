@@ -50,6 +50,8 @@ public final class DartModelDescriptor {
             // A leading underscore makes a Dart name library-private, so a reserved word takes a suffix.
             .reserved(AbstractBetterCodegen.loadReservedWords("/reserved-words/dart.txt"))
             .escape(EscapeRule.SUFFIX, "_")
+            // The reserved words are listed in lower case, so hashCode is escaped as hashcode is.
+            .reservedFieldsIgnoreCase(true)
             .digitPrefix("n")
             // An inline schema is named after its owner and property: Owner#field is OwnerField.
             .typeNameSanitizer("#", "_")
@@ -153,6 +155,8 @@ public final class DartModelDescriptor {
             .defaultRules(true, true, false)
             // A scalar union variant is decoded from its JSON value (#309), so it is no model member.
             .primitiveUnionMembers(false)
+            // A variant is named after its type: String, Int, ListUint8List, MapStringInt (#299).
+            .variantsNamedByType(true)
             .layout("lib/src/models", "{Name}.dart")
             // The api template's imports loop needs the SDK import of Uint8List.
             .importFor("Uint8List", "dart:typed_data")
