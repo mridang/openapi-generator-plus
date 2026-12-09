@@ -72,11 +72,8 @@ public final class ModelInvariants {
         }
     }
 
-    /**
-     * The identifier kind whose reserved words a name of {@code kind} is checked against: a field
-     * may reserve words a type does not (an inherited member), and a kind may use them unescaped.
-     */
-    private static ModelDescriptor.CasingKind casingKindOf(String kind) {
+    /** The identifier kind a name of the given description is cased and escaped as. */
+    private static ModelDescriptor.CasingKind casingOf(String kind) {
         switch (kind) {
             case "field":
                 return ModelDescriptor.CasingKind.FIELD;
@@ -100,8 +97,8 @@ public final class ModelInvariants {
         if (Character.isDigit(name.charAt(0))) {
             out.add("I2 " + id + " has a " + kind + " name that starts with a digit: " + name);
         }
-        ModelDescriptor.CasingKind casingKind = casingKindOf(kind);
-        if (d.escapes(casingKind) && d.reserved(casingKind).contains(name)) {
+        ModelDescriptor.CasingKind casing = casingOf(kind);
+        if (d.escapes(casing) && d.reserved(casing).contains(name)) {
             out.add("I2 " + id + " has a reserved " + kind + " name " + name);
         }
         if (name.length() > d.maxLength()) {

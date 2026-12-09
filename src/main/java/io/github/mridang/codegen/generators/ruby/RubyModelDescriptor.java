@@ -4,7 +4,7 @@ import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.Literal;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
-import io.github.mridang.codegen.generators.model.ModelDescriptor.AllCapsRule;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.Container;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.DefaultForm;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.EnumForm;
@@ -13,6 +13,7 @@ import io.github.mridang.codegen.generators.model.ModelDescriptor.FieldCell;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.IfIndirect;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.ObjectForm;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.UnionForm;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.UppercaseNames;
 import io.github.mridang.codegen.generators.model.Presence;
 import io.github.mridang.codegen.generators.model.TypeNode.ScalarKind;
 import java.util.HashSet;
@@ -90,9 +91,8 @@ public final class RubyModelDescriptor {
                 .reservedFor(CasingKind.ENUM_MEMBER, REFUSED_ENUM_MEMBERS, EscapeRule.SUFFIX, "_")
                 .taken(CasingKind.ENUM_MEMBER, ENUM_OWN_CONSTANTS)
                 // A field written in capitals only (MAX_RETRIES) is lowercased before snake casing.
-                .allCapsFields(AllCapsRule.LOWERCASE_FIRST)
+                .uppercaseNames(UppercaseNames.LOWERCASE_FIRST)
                 .digitPrefix("n")
-                .escapesControlCharacters(false)
                 // A constant starts with an upper-case letter, so an enum class is never named
                 // from a field that starts with an underscore (_method, __refvalue) as it is.
                 .invalidTypeStart("_")
@@ -111,60 +111,68 @@ public final class RubyModelDescriptor {
                 .scalar(ScalarKind.BYTES, "String")
                 .scalar(ScalarKind.ANY, "Object")
                 .scalar(ScalarKind.NULL, "NilClass")
-                // Only a double or a float is a Float: a number with no format keeps its precision.
-                .unformattedNumber("BigDecimal")
+                .scalar(ScalarKind.INT16, "Integer")
                 // An enum's raw type is its RBS signature type, and RBS spells a boolean bool.
-                .enumRaw(ScalarKind.BOOL, "bool")
+                .enumRawType(Literal.Kind.BOOL, "bool")
+                // Only a double or a float is a Float: a number with no format keeps its precision.
+                .scalar(ScalarKind.NUMBER, "BigDecimal")
+                // format: time is the tod gem's Tod::TimeOfDay; Ruby's stdlib has no time of day.
+                .scalar(ScalarKind.TIME, "Tod::TimeOfDay")
+                // format: duration is the iso8601 gem's ISO8601::Duration; the stdlib has no parser.
+                .scalar(ScalarKind.DURATION, "ISO8601::Duration")
+                // A file part is an IO-like File, not the base64 String of a byte payload.
+                .scalar(ScalarKind.BINARY, "File")
                 .list("Array<{0}>")
                 .map("Hash<String, {0}>")
                 .set("Set<{0}>")
-                .extraType("short", "Integer")
                 .extraType("ipv4", "IPAddr")
                 .extraType("ipv6", "IPAddr")
-                // format: time is the tod gem's Tod::TimeOfDay; Ruby's stdlib has no time of day.
-                .extraType("time", "Tod::TimeOfDay")
-                // format: duration is the iso8601 gem's ISO8601::Duration; the stdlib has no parser.
-                .extraType("duration", "ISO8601::Duration")
                 .extraType("array", "Array")
                 .extraType("set", "Set")
                 .extraType("List", "Array")
                 .extraType("map", "Hash")
-                // A file part is an IO-like File, not the base64 String of a byte payload.
-                .extraType("file", "File")
-                .extraType("File", "File")
-                .instantiation("map", "Hash")
-                .instantiation("array", "Array")
+                .container(Container.LIST, "Array", "Array")
+                .container(Container.SET, "Set", "Set")
+                .container(Container.MAP, "Hash", "Hash")
                 .primitives(PRIMITIVES)
                 .fieldCell(Presence.REQUIRED, plain)
                 .fieldCell(Presence.REQUIRED_NULLABLE, plain)
                 .fieldCell(Presence.OPTIONAL, plain)
                 .fieldCell(Presence.OPTIONAL_NULLABLE, plain)
                 .literal(Literal.Kind.STRING, "'{0}'")
+                // A single-quoted string has no escape for a control character, so a value that
+                // holds one is written double-quoted.
+                .controlStringPattern("\"{0}\"")
+                // RuboCop Style/NumericLiterals: five or more digits are grouped (9_000_000_000).
+                .digitGrouping(5, "_")
                 .literal(Literal.Kind.BOOL, "{0}")
                 .literal(Literal.Kind.INT32, "{0}")
                 .literal(Literal.Kind.INT64, "{0}")
                 .literal(Literal.Kind.FLOAT64, "{0}")
                 .literal(Literal.Kind.DECIMAL, "{0}")
-                .defaultPattern(DefaultForm.ENUM_MEMBER, "{type}::{member}")
+                .defaultForm(DefaultForm.ENUM_MEMBER, "{0}::{1}")
                 // A date and a date-time are the values ObjectSerializer decodes, frozen.
-                .defaultPattern(DefaultForm.DATE, "Date.iso8601('{0}').freeze")
-                .defaultPattern(DefaultForm.DATE_TIME, "Time.iso8601('{1}').freeze")
-                .defaultPattern(DefaultForm.MODEL, "{type}.new({0})")
-                .defaultPattern(DefaultForm.MODEL_ARGUMENT, "{name}: {0}")
+                .defaultForm(DefaultForm.DATE, "Date.iso8601('{0}').freeze")
+                .defaultForm(DefaultForm.DATE_TIME, "Time.iso8601('{0}').freeze")
+                .defaultForm(DefaultForm.MODEL, "{0}.new({1})")
+                .defaultForm(DefaultForm.MODEL_FIELD, "{0}: {1}")
+                .modelFieldSeparator(", ")
                 // dry-types shares a default value between instances, so a container default is
                 // frozen (D225), and a map's keys are strings, as a decoded map has.
-                .defaultPattern(DefaultForm.ARRAY, "[{0}].freeze")
-                .defaultPattern(DefaultForm.SET, "Set[{0}].freeze")
-                .defaultPattern(DefaultForm.MAP, "{ {0} }.freeze")
-                .defaultPattern(DefaultForm.MAP_ENTRY, "{key} => {0}")
-                .defaultPattern(DefaultForm.EMPTY_MAP, "{}.freeze")
+                .defaultForm(DefaultForm.LIST, "[{0}].freeze")
+                .defaultForm(DefaultForm.SET, "Set[{0}].freeze")
+                .defaultForm(DefaultForm.EMPTY_SET, "Set[].freeze")
+                .defaultForm(DefaultForm.MAP, "{ {0} }.freeze")
+                .defaultForm(DefaultForm.EMPTY_MAP, "{}.freeze")
+                .defaultForm(DefaultForm.MAP_ENTRY, "{0} => {1}")
                 // A single matched branch is the bare variant, with no wrapper.
-                .defaultPattern(DefaultForm.UNION, "{0}")
-                // An inline enum is a class the model declares.
-                .defaultPattern(DefaultForm.INLINE_ENUM_TYPE, "{model}::{0}")
-                .defaultPattern(DefaultForm.NULL, "nil")
+                .defaultForm(DefaultForm.UNION, "{1}")
+                .defaultForm(DefaultForm.NULL, "nil")
                 // Inline enum elements are written as members, each child of a discriminated parent
                 // defaults its discriminator, and an enum-typed discriminator keeps the string.
+                // An inline enum is a class nested in its model, reached with ::.
+                .nestsInlineEnums(true)
+                .nestingSeparator("::")
                 .defaultRules(true, true, false)
                 .layout("lib/{module}/models", "{Name}.rb")
                 .importFor("BigDecimal", "bigdecimal")

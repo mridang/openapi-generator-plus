@@ -1231,18 +1231,6 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         return property;
     }
 
-    /** Ruby style groups five or more integer digits with '_' (9_000_000_000); the value is unchanged. */
-    @Override
-    protected String formatNumberLiteral(final String text) {
-        return text.matches("-?\\d{5,}") ? groupThousands(text) : text;
-    }
-
-    /** A string default is the Ruby literal that keeps its value, single-quoted where it can be. */
-    @Override
-    protected String formatStringLiteral(final String text) {
-        return toRubyStringLiteral(text);
-    }
-
     /**
      * Overrides the base class to use Zeitwerk autoloading
      * conventions for API filenames. Cannot be standardized

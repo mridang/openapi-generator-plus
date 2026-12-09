@@ -4,6 +4,7 @@ import io.github.mridang.codegen.generators.model.ModelDescriptor.Boxing;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.FieldCell;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.IfIndirect;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -80,7 +81,7 @@ public final class ModelRenderer {
             for (int i = 0; i < en.members().size(); i++) {
                 Model.Member member = en.members().get(i);
                 members.add(new DecidedModel.Member(decisions.memberName(id, i),
-                        memberLiteral(en.rawKind(), member.wireValue()), member.doc()));
+                        literal(Literal.of(en.rawKind(), member.wireValue())), member.doc()));
             }
         } else {
             UnionModel u = (UnionModel) m;
@@ -102,21 +103,25 @@ public final class ModelRenderer {
                 decisions.hashable(id), imports(printed), fields, members, variants, rawType);
     }
 
-    /** The descriptor's enum raw type text for a raw kind. */
+    /** The descriptor's enum raw type text for a raw kind: its own, otherwise the scalar's. */
     private String rawTypeText(Literal.Kind kind) {
+        String own = descriptor.enumRawType(kind);
+        if (own != null) {
+            return own;
+        }
         switch (kind) {
             case BOOL:
-                return descriptor.enumRawText(TypeNode.ScalarKind.BOOL);
+                return descriptor.scalarText(TypeNode.ScalarKind.BOOL);
             case INT32:
-                return descriptor.enumRawText(TypeNode.ScalarKind.INT32);
+                return descriptor.scalarText(TypeNode.ScalarKind.INT32);
             case INT64:
-                return descriptor.enumRawText(TypeNode.ScalarKind.INT64);
+                return descriptor.scalarText(TypeNode.ScalarKind.INT64);
             case FLOAT64:
-                return descriptor.enumRawText(TypeNode.ScalarKind.FLOAT64);
+                return descriptor.scalarText(TypeNode.ScalarKind.FLOAT64);
             case DECIMAL:
-                return descriptor.enumRawText(TypeNode.ScalarKind.DECIMAL);
+                return descriptor.scalarText(TypeNode.ScalarKind.DECIMAL);
             default:
-                return descriptor.enumRawText(TypeNode.ScalarKind.STRING);
+                return descriptor.scalarText(TypeNode.ScalarKind.STRING);
         }
     }
 
@@ -125,12 +130,133 @@ public final class ModelRenderer {
         printed.add(type);
         String def = null;
         if (f.defaultValue() != null) {
-            def = literal(f.defaultValue());
-            printed.add(literalPattern(f.defaultValue().kind()));
+            Literal typed = typedLiteral(f.type(), f.defaultValue());
+            def = literal(typed);
+            printed.add(literalPattern(typed.kind()));
         }
         FieldCell cell = descriptor.fieldCell(f.presence());
-        return new DecidedModel.Field(decisions.fieldName(owner, index), f.wireName(), type,
-                cell.marker(), def, decisions.boxed(owner, index), f.readOnly(), f.writeOnly(), f.doc());
+        String name = decisions.fieldName(owner, index);
+        return new DecidedModel.Field(name, f.wireName(), type,
+                cell.marker(), def, decisions.boxed(owner, index), f.readOnly(), f.writeOnly(), f.doc(),
+                equality(name, f), annotationLines(f.type()));
+    }
+
+    /** The descriptor's annotation of a field whose type is a scalar, as the field's annotation lines. */
+    private List<String> annotationLines(TypeNode type) {
+        if (type instanceof TypeNode.Scalar) {
+            TypeNode.Scalar s = (TypeNode.Scalar) type;
+            String line = descriptor.fieldAnnotation(s.kind(), s.wire());
+            if (line != null) {
+                return Collections.singletonList(line);
+            }
+        }
+        return Collections.emptyList();
+    }
+
+    /**
+     * How a field is compared, from its type node and the descriptor's {@code contentEquality}: an
+     * {@code IDENTITY} scalar, or a list or map of one, has its own mode; any other container that
+     * holds one is compared by the expressions of the descriptor's equality patterns; a
+     * {@code NUMERIC} scalar is compared by value; a {@code VALUE_BASED} scalar that may be null is
+     * compared with {@code equals}. A set (a unique list) is compared as a whole.
+     */
+    private DecidedModel.Equality equality(String name, Model.Field f) {
+        TypeNode t = f.type();
+        ModelDescriptor.ContentEquality rule = scalarRule(t);
+        if (rule == ModelDescriptor.ContentEquality.IDENTITY) {
+            return mode(DecidedModel.Equality.Mode.CONTENT);
+        }
+        if (t instanceof TypeNode.ListOf && !((TypeNode.ListOf) t).unique()
+                && scalarRule(((TypeNode.ListOf) t).item()) == ModelDescriptor.ContentEquality.IDENTITY) {
+            return mode(DecidedModel.Equality.Mode.LIST_CONTENT);
+        }
+        if (t instanceof TypeNode.MapOf
+                && scalarRule(((TypeNode.MapOf) t).value()) == ModelDescriptor.ContentEquality.IDENTITY) {
+            return mode(DecidedModel.Equality.Mode.MAP_CONTENT);
+        }
+        if (holdsIdentity(t)) {
+            String other = pattern(ModelDescriptor.EqualityRole.OTHER_FIELD).replace("{a}", name);
+            String it = pattern(ModelDescriptor.EqualityRole.IMPLICIT_VALUE);
+            return new DecidedModel.Equality(DecidedModel.Equality.Mode.DEEP, deepEquals(t, name, other, 1),
+                    deepHash(t, name, 1), deepHash(t, it, 1));
+        }
+        if (rule == ModelDescriptor.ContentEquality.NUMERIC) {
+            return mode(DecidedModel.Equality.Mode.NUMERIC);
+        }
+        if (rule == ModelDescriptor.ContentEquality.VALUE_BASED && f.presence() != Presence.REQUIRED) {
+            return mode(DecidedModel.Equality.Mode.VALUE_BASED);
+        }
+        return DecidedModel.Equality.DEFAULT;
+    }
+
+    private static DecidedModel.Equality mode(DecidedModel.Equality.Mode mode) {
+        return new DecidedModel.Equality(mode, "", "", "");
+    }
+
+    @Nullable
+    private ModelDescriptor.ContentEquality scalarRule(TypeNode t) {
+        return t instanceof TypeNode.Scalar ? descriptor.contentEquality(((TypeNode.Scalar) t).kind()) : null;
+    }
+
+    private boolean holdsIdentity(TypeNode t) {
+        if (t instanceof TypeNode.ListOf) {
+            return holdsIdentity(((TypeNode.ListOf) t).item());
+        }
+        if (t instanceof TypeNode.MapOf) {
+            return holdsIdentity(((TypeNode.MapOf) t).value());
+        }
+        return scalarRule(t) == ModelDescriptor.ContentEquality.IDENTITY;
+    }
+
+    private String pattern(ModelDescriptor.EqualityRole role) {
+        String p = descriptor.equalityPattern(role);
+        if (p == null) {
+            throw new IllegalStateException(descriptor.language() + " has no equality pattern for " + role);
+        }
+        return p;
+    }
+
+    private String fill(ModelDescriptor.EqualityRole role, String a, String b, int d, String inner) {
+        return pattern(role).replace("{a}", a).replace("{b}", b).replace("{d}", String.valueOf(d))
+                .replace(HOLE, inner);
+    }
+
+    /** Compares two values of {@code t} level by level; a set is compared as a whole. */
+    private String deepEquals(TypeNode t, String a, String b, int d) {
+        if (t instanceof TypeNode.ListOf && !((TypeNode.ListOf) t).unique()) {
+            String x = fill(ModelDescriptor.EqualityRole.LIST_LEFT, a, b, d, "");
+            String y = fill(ModelDescriptor.EqualityRole.LIST_RIGHT, a, b, d, "");
+            return fill(ModelDescriptor.EqualityRole.LIST_EQUALS, a, b, d,
+                    deepEquals(((TypeNode.ListOf) t).item(), x, y, d + 1));
+        }
+        if (t instanceof TypeNode.MapOf) {
+            String x = fill(ModelDescriptor.EqualityRole.MAP_LEFT, a, b, d, "");
+            String y = fill(ModelDescriptor.EqualityRole.MAP_RIGHT, a, b, d, "");
+            return fill(ModelDescriptor.EqualityRole.MAP_EQUALS, a, b, d,
+                    deepEquals(((TypeNode.MapOf) t).value(), x, y, d + 1));
+        }
+        if (scalarRule(t) == ModelDescriptor.ContentEquality.IDENTITY) {
+            return fill(ModelDescriptor.EqualityRole.CONTENT_EQUALS, a, b, d, "");
+        }
+        return fill(ModelDescriptor.EqualityRole.PLAIN_EQUALS, a, b, d, "");
+    }
+
+    /** Hashes a value of {@code t} in the order {@link #deepEquals} compares it. */
+    private String deepHash(TypeNode t, String v, int d) {
+        if (t instanceof TypeNode.ListOf && !((TypeNode.ListOf) t).unique()) {
+            String e = fill(ModelDescriptor.EqualityRole.LIST_HASH_ITEM, v, "", d, "");
+            return fill(ModelDescriptor.EqualityRole.LIST_HASH, v, "", d,
+                    deepHash(((TypeNode.ListOf) t).item(), e, d + 1));
+        }
+        if (t instanceof TypeNode.MapOf) {
+            String e = fill(ModelDescriptor.EqualityRole.MAP_HASH_ITEM, v, "", d, "");
+            return fill(ModelDescriptor.EqualityRole.MAP_HASH, v, "", d,
+                    deepHash(((TypeNode.MapOf) t).value(), e, d + 1));
+        }
+        if (scalarRule(t) == ModelDescriptor.ContentEquality.IDENTITY) {
+            return fill(ModelDescriptor.EqualityRole.CONTENT_HASH, v, "", d, "");
+        }
+        return fill(ModelDescriptor.EqualityRole.PLAIN_HASH, v, "", d, "");
     }
 
     /** Wraps a boxed recursive edge in the descriptor's boxing pattern; the language must box it. */
@@ -171,10 +297,6 @@ public final class ModelRenderer {
             if (s.origin() == TypeNode.Origin.UNFORMATTED_INTEGER && unformatted != null) {
                 return unformatted;
             }
-            String unformattedNumber = descriptor.unformattedNumber();
-            if (s.origin() == TypeNode.Origin.UNFORMATTED_NUMBER && unformattedNumber != null) {
-                return unformattedNumber;
-            }
             return descriptor.scalarText(s.kind());
         }
         if (t instanceof TypeNode.ListOf) {
@@ -199,27 +321,35 @@ public final class ModelRenderer {
     }
 
     private String literal(Literal lit) {
-        String value = lit.kind() == Literal.Kind.STRING ? escape(lit.value()) : lit.value();
+        String value = lit.value();
+        if (lit.kind() == Literal.Kind.STRING) {
+            literalPattern(lit.kind());
+            return descriptor.stringLiteral(value);
+        }
+        if (lit.kind() == Literal.Kind.INT32 || lit.kind() == Literal.Kind.INT64) {
+            value = descriptor.groupDigits(value);
+        } else if (lit.kind() == Literal.Kind.BOOL) {
+            value = Boolean.parseBoolean(value) ? descriptor.trueLiteral() : descriptor.falseLiteral();
+        }
+        if (descriptor.decimalPoint(lit.kind()) && !value.contains(".") && !value.contains("e")
+                && !value.contains("E")) {
+            value = value + ".0";
+        }
         return literalPattern(lit.kind()).replace(HOLE, value);
     }
 
     /**
-     * The literal of one enum member. A text value escapes the backslash, then CR, LF and TAB when
-     * the descriptor escapes control characters, then the quote its pattern wraps it in
-     * ({@code o'clock} is {@code 'o\\'clock'}).
+     * A field default is a literal of the field's own type: the resolver gives every float a
+     * {@code FLOAT64} literal, and a {@code FLOAT32} field of a language that spells single precision
+     * differently ({@code 1.5f}) takes the {@code FLOAT32} kind.
      */
-    private String memberLiteral(Literal.Kind kind, String wire) {
-        String pattern = literalPattern(kind);
-        int hole = pattern.indexOf(HOLE);
-        if (kind != Literal.Kind.STRING || hole <= 0) {
-            return pattern.replace(HOLE, wire);
+    private Literal typedLiteral(TypeNode type, Literal lit) {
+        if (lit.kind() == Literal.Kind.FLOAT64 && type instanceof TypeNode.Scalar
+                && ((TypeNode.Scalar) type).kind() == TypeNode.ScalarKind.FLOAT32
+                && descriptor.literal(Literal.Kind.FLOAT32) != null) {
+            return Literal.of(Literal.Kind.FLOAT32, lit.value());
         }
-        String quote = pattern.substring(hole - 1, hole);
-        String body = wire.replace("\\", "\\\\");
-        if (descriptor.escapesControlCharacters()) {
-            body = body.replace("\r", "\\r").replace("\n", "\\n").replace("\t", "\\t");
-        }
-        return pattern.replace(HOLE, body.replace(quote, "\\" + quote));
+        return lit;
     }
 
     /** Escapes a string for a double-quoted literal: a backslash and a quote are the only cases. */

@@ -24,7 +24,55 @@ public abstract class TypeNode {
         URI,
         BYTES,
         ANY,
-        NULL
+        NULL,
+        /** A 16-bit integer; a language that declares no text for it writes its {@code INT32}. */
+        INT16,
+        /** A number with no format; a language that declares no text for it writes its {@code FLOAT64}. */
+        NUMBER,
+        /** A time of day; a language that declares no text for it writes its {@code STRING}. */
+        TIME,
+        /** A duration; a language that declares no text for it writes its {@code STRING}. */
+        DURATION,
+        /** An uploaded or downloaded binary body; a language that declares no text writes its {@code BYTES}. */
+        BINARY;
+
+        /**
+         * The kind whose text a descriptor uses when it declares none for this one, or null for a
+         * kind every descriptor must declare. The kinds with a fallback were added after the first
+         * descriptors, so a descriptor that predates them stays complete.
+         */
+        @javax.annotation.Nullable
+        public ScalarKind fallback() {
+            switch (this) {
+                case INT16:
+                    return INT32;
+                case NUMBER:
+                    return FLOAT64;
+                case TIME:
+                case DURATION:
+                    return STRING;
+                case BINARY:
+                    return BYTES;
+                default:
+                    return null;
+            }
+        }
+
+        /** True for the integer and number kinds. */
+        public boolean isNumeric() {
+            switch (this) {
+                case INT16:
+                case INT32:
+                case INT64:
+                case FLOAT32:
+                case FLOAT64:
+                case DECIMAL:
+                case NUMBER:
+                    return true;
+                default:
+                    return false;
+            }
+        }
     }
 
     /**
@@ -33,8 +81,7 @@ public abstract class TypeNode {
      */
     public enum Origin {
         DECLARED,
-        UNFORMATTED_INTEGER,
-        UNFORMATTED_NUMBER
+        UNFORMATTED_INTEGER
     }
 
     /** How a scalar appears on the wire. */
@@ -59,10 +106,6 @@ public abstract class TypeNode {
             if (origin == Origin.UNFORMATTED_INTEGER && kind != ScalarKind.INT64) {
                 throw new IllegalArgumentException(
                         "an unformatted integer is only an INT64 scalar, not " + kind);
-            }
-            if (origin == Origin.UNFORMATTED_NUMBER && kind != ScalarKind.FLOAT64) {
-                throw new IllegalArgumentException(
-                        "an unformatted number is only a FLOAT64 scalar, not " + kind);
             }
         }
 
@@ -99,6 +142,8 @@ public abstract class TypeNode {
                 case DECIMAL:
                 case DATE:
                 case DATE_TIME:
+                case TIME:
+                case DURATION:
                 case UUID:
                     return true;
                 default:

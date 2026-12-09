@@ -54,11 +54,31 @@ class TypeNodeTest {
     }
 
     @Test
-    void anUnformattedNumberIsOnlyAFloat64() {
-        assertThrows(IllegalArgumentException.class, () -> TypeNode.Scalar.of(TypeNode.ScalarKind.DECIMAL,
-                TypeNode.Origin.UNFORMATTED_NUMBER, TypeNode.Wire.JSON_NUMBER));
-        assertNotEquals(TypeNode.Scalar.of(TypeNode.ScalarKind.FLOAT64, TypeNode.Wire.JSON_NUMBER),
-                TypeNode.Scalar.of(TypeNode.ScalarKind.FLOAT64, TypeNode.Origin.UNFORMATTED_NUMBER,
-                        TypeNode.Wire.JSON_NUMBER));
+    void theAddedKindsFallBackToAKindEveryDescriptorDeclares() {
+        org.junit.jupiter.api.Assertions.assertEquals(TypeNode.ScalarKind.INT32, TypeNode.ScalarKind.INT16.fallback());
+        org.junit.jupiter.api.Assertions.assertEquals(TypeNode.ScalarKind.FLOAT64, TypeNode.ScalarKind.NUMBER.fallback());
+        org.junit.jupiter.api.Assertions.assertEquals(TypeNode.ScalarKind.STRING, TypeNode.ScalarKind.TIME.fallback());
+        org.junit.jupiter.api.Assertions.assertEquals(TypeNode.ScalarKind.STRING, TypeNode.ScalarKind.DURATION.fallback());
+        org.junit.jupiter.api.Assertions.assertEquals(TypeNode.ScalarKind.BYTES, TypeNode.ScalarKind.BINARY.fallback());
+    }
+
+    @Test
+    void theFirstKindsHaveNoFallback() {
+        for (TypeNode.ScalarKind kind : java.util.EnumSet.range(TypeNode.ScalarKind.STRING, TypeNode.ScalarKind.NULL)) {
+            org.junit.jupiter.api.Assertions.assertNull(kind.fallback(), kind.name());
+        }
+    }
+
+    @Test
+    void onlyIntegersAndNumbersAreNumeric() {
+        java.util.Set<TypeNode.ScalarKind> numeric = java.util.EnumSet.noneOf(TypeNode.ScalarKind.class);
+        for (TypeNode.ScalarKind kind : TypeNode.ScalarKind.values()) {
+            if (kind.isNumeric()) {
+                numeric.add(kind);
+            }
+        }
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.EnumSet.of(TypeNode.ScalarKind.INT16,
+                TypeNode.ScalarKind.INT32, TypeNode.ScalarKind.INT64, TypeNode.ScalarKind.FLOAT32,
+                TypeNode.ScalarKind.FLOAT64, TypeNode.ScalarKind.DECIMAL, TypeNode.ScalarKind.NUMBER), numeric);
     }
 }

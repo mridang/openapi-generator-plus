@@ -11,12 +11,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
-import io.github.mridang.codegen.generators.model.ModelDescriptor.AllCapsRule;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.DefaultForm;
 import io.github.mridang.codegen.generators.model.ModelId;
 import io.github.mridang.codegen.generators.model.NamePipeline;
 import io.github.mridang.codegen.generators.model.SharedModelGenerator;
+import io.github.mridang.codegen.generators.model.TypeNode.ScalarKind;
 import io.swagger.v3.oas.models.media.Schema;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -59,7 +59,7 @@ class RubyModelDescriptorTest {
     }
 
     @Test
-    void aTextMemberKeepsControlCharactersRawAndEscapesTheSingleQuote() {
+    void aTextMemberEscapesTheSingleQuoteAndWritesAControlCharacterDoubleQuoted() {
         Map<String, Schema<?>> c = new LinkedHashMap<>();
         Schema<Object> clock = new Schema<>();
         clock.setType("string");
@@ -68,7 +68,7 @@ class RubyModelDescriptorTest {
         DecidedModel d = SharedModelGenerator.generate(c, RUBY).models().get(ModelId.of("Clock"));
         assertEquals("'o\\'clock'", d.members().get(0).literal());
         assertEquals("'a\\\\b'", d.members().get(1).literal());
-        assertEquals("'line\n'", d.members().get(2).literal());
+        assertEquals("\"line\\n\"", d.members().get(2).literal());
         assertEquals("'0000'", d.members().get(3).literal());
         assertEquals("N0000", d.members().get(3).name());
         assertEquals("String", d.rawType());
@@ -161,11 +161,11 @@ class RubyModelDescriptorTest {
     @Test
     void theGeneratorTypeKeysOutsideTheScalarKindsAreDeclared() {
         assertEquals("IPAddr", RUBY.extraTypes().get("ipv4"));
-        assertEquals("Tod::TimeOfDay", RUBY.extraTypes().get("time"));
-        assertEquals("ISO8601::Duration", RUBY.extraTypes().get("duration"));
-        assertEquals("File", RUBY.extraTypes().get("file"));
+        assertEquals("Tod::TimeOfDay", RUBY.scalarText(ScalarKind.TIME));
+        assertEquals("ISO8601::Duration", RUBY.scalarText(ScalarKind.DURATION));
+        assertEquals("File", RUBY.scalarText(ScalarKind.BINARY));
         assertEquals("Set", RUBY.extraTypes().get("set"));
-        assertEquals(AllCapsRule.LOWERCASE_FIRST, RUBY.allCapsFields());
+        assertEquals(ModelDescriptor.UppercaseNames.LOWERCASE_FIRST, RUBY.uppercaseNames());
     }
 
     private static Schema<?> uniqueArray(Schema<?> items) {
@@ -176,11 +176,14 @@ class RubyModelDescriptorTest {
 
     @Test
     void defaultsAreWrittenAsFrozenRubyExpressions() {
-        assertEquals("Date.iso8601('{0}').freeze", RUBY.defaultPattern(DefaultForm.DATE));
-        assertEquals("Time.iso8601('{1}').freeze", RUBY.defaultPattern(DefaultForm.DATE_TIME));
-        assertEquals("Set[{0}].freeze", RUBY.defaultPattern(DefaultForm.SET));
-        assertEquals("{}.freeze", RUBY.defaultPattern(DefaultForm.EMPTY_MAP));
-        assertEquals("{type}::{member}", RUBY.defaultPattern(DefaultForm.ENUM_MEMBER));
-        assertEquals("nil", RUBY.defaultPattern(DefaultForm.NULL));
+        assertEquals("Date.iso8601('{0}').freeze", RUBY.defaultForm(DefaultForm.DATE));
+        assertEquals("Time.iso8601('{0}').freeze", RUBY.defaultForm(DefaultForm.DATE_TIME));
+        assertEquals("Set[{0}].freeze", RUBY.defaultForm(DefaultForm.SET));
+        assertEquals("{0}::{1}", RUBY.defaultForm(DefaultForm.ENUM_MEMBER));
+        assertEquals("nil", RUBY.defaultForm(DefaultForm.NULL));
+        assertEquals("9_000_000_000", RUBY.groupDigits("9000000000"));
+        assertEquals("1234", RUBY.groupDigits("1234"));
+        assertEquals("'a\\'b'", RUBY.stringLiteral("a'b"));
+        assertEquals("\"a\\nb\"", RUBY.stringLiteral("a\nb"));
     }
 }

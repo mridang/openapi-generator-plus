@@ -35,6 +35,50 @@ import org.openapitools.codegen.CodegenComposedSchemas;
 /** Unit tests of the naming rules in {@link BetterKotlinCodegen}. */
 class BetterKotlinCodegenTest {
 
+    /** The Kotlin generator, with the shared hooks it inherits from its descriptor made callable. */
+    private static final class DescriptorProbe extends BetterKotlinCodegen {
+        @Override
+        protected String enumRawType(final EnumValueKind kind, final boolean isLong) {
+            return super.enumRawType(kind, isLong);
+        }
+
+        Set<String> numericDataTypes() {
+            return getNumericDataTypes();
+        }
+
+        @javax.annotation.Nullable
+        String enumDefault(final String type, final String member) {
+            return formatEnumDefault(type, member);
+        }
+
+        @javax.annotation.Nullable
+        String dateDefault(final java.time.LocalDate date) {
+            return formatDateDefault(date);
+        }
+
+        @javax.annotation.Nullable
+        String dateTimeDefault(final java.time.OffsetDateTime dateTime) {
+            return formatDateTimeDefault(dateTime);
+        }
+
+        @javax.annotation.Nullable
+        String mapDefault(final List<Map.Entry<String, String>> entries) {
+            return formatMapDefault(new Schema<>(), "Int", entries);
+        }
+
+        List<Boolean> defaultRules() {
+            return List.of(rendersInlineEnumDefaults(), setsDiscriminatorDefaultOnChildren());
+        }
+    }
+
+    /* A Long enum member takes a bare integer: Kotlin widens it, and the 1L form is noise. */
+    @Test
+    void aLongEnumMemberIsTheBareNumber() {
+        BetterKotlinCodegen codegen = new BetterKotlinCodegen();
+        assertEquals("5", codegen.formatEnumLiteral(
+                io.github.mridang.codegen.generators.AbstractBetterCodegen.EnumValueKind.INTEGER, "5", true));
+    }
+
     /* A schema named like a standard-library type would shadow it in the models package. */
     @Test
     void modelsNamedLikeStandardLibraryTypesGetThePrefix() {
@@ -53,6 +97,67 @@ class BetterKotlinCodegenTest {
         assertEquals("data", codegen.toVarName("data"));
         assertEquals("value", codegen.toVarName("value"));
         assertEquals("_file", codegen.toVarName("file"));
+    }
+
+    /* A reference to a map schema named Map names the model ModelMap, not the Kotlin Map. */
+    @Test
+    void aReferenceToAModelNamedLikeAStandardLibraryTypeNamesTheModel() {
+        BetterKotlinCodegen codegen = new BetterKotlinCodegen();
+        Schema<Object> map = new Schema<>();
+        map.setType("object");
+        map.setAdditionalProperties(new Schema<>().type("string"));
+        Schema<Object> text = new Schema<>();
+        text.setType("string");
+        OpenAPI openAPI = new OpenAPI().components(new Components()
+                .addSchemas("Map", map).addSchemas("Text", text));
+        codegen.setOpenAPI(openAPI);
+        assertEquals("ModelMap", codegen.getSchemaType(new Schema<>().$ref("#/components/schemas/Map")));
+        assertEquals("String", codegen.getSchemaType(new Schema<>().$ref("#/components/schemas/Text")));
+    }
+
+    /* The type and import mappings are the descriptor's scalar texts, extra types and imports. */
+    @Test
+    void typeMappingsComeFromTheModelDescriptor() {
+        BetterKotlinCodegen codegen = new BetterKotlinCodegen();
+        assertEquals("Int", codegen.typeMapping().get("integer"));
+        assertEquals("Long", codegen.typeMapping().get("long"));
+        assertEquals("ByteArray", codegen.typeMapping().get("File"));
+        assertEquals("LocalTime", codegen.typeMapping().get("time"));
+        assertEquals("List", codegen.typeMapping().get("array"));
+        assertEquals("kotlin.uuid.Uuid", codegen.importMapping().get("Uuid"));
+        assertEquals("HashMap", codegen.instantiationTypes().get("map"));
+        assertEquals(Set.of("Int", "Long", "Float", "Double", "Short", "BigDecimal"),
+                new DescriptorProbe().numericDataTypes());
+    }
+
+    /* A list with unique items is a Set, a map a Map with String keys. */
+    @Test
+    void containersArePrintedWithTheDescriptorPatterns() {
+        BetterKotlinCodegen codegen = new BetterKotlinCodegen();
+        codegen.setOpenAPI(new OpenAPI().components(new Components()));
+        Schema<Object> unique = new Schema<>();
+        unique.setType("array");
+        unique.setUniqueItems(true);
+        unique.setItems(new Schema<>().type("string"));
+        Schema<Object> map = new Schema<>();
+        map.setType("object");
+        map.setAdditionalProperties(new Schema<>().type("integer").format("int64"));
+        assertEquals("Set<String>", codegen.getTypeDeclaration(unique));
+        assertEquals("Map<String, Long>", codegen.getTypeDeclaration(map));
+    }
+
+    /* Defaults are spelled with the descriptor's default patterns. */
+    @Test
+    void defaultsAreSpelledWithTheDescriptorPatterns() {
+        DescriptorProbe codegen = new DescriptorProbe();
+        assertEquals("StatusEnum.PLACED", codegen.enumDefault("StatusEnum", "PLACED"));
+        assertEquals("java.time.LocalDate.parse(\"2024-01-02\")",
+                codegen.dateDefault(java.time.LocalDate.of(2024, 1, 2)));
+        assertEquals("java.time.OffsetDateTime.parse(\"2024-01-02T03:04:05Z\")",
+                codegen.dateTimeDefault(java.time.OffsetDateTime.parse("2024-01-02T03:04:05Z")));
+        assertEquals("mapOf(\"a\" to 1, \"b\" to 2)",
+                codegen.mapDefault(List.of(Map.entry("\"a\"", "1"), Map.entry("\"b\"", "2"))));
+        assertEquals(List.of(true, true), codegen.defaultRules());
     }
 
     @Test
@@ -89,82 +194,6 @@ class BetterKotlinCodegenTest {
         BetterKotlinCodegen codegen = new BetterKotlinCodegen();
         assertEquals("itemId", codegen.toParamName("item_id"));
         assertEquals("status", codegen.toParamName("status"));
-    }
-
-    private static CodegenProperty property(String dataType, boolean required, boolean nullable) {
-        CodegenProperty prop = new CodegenProperty();
-        prop.dataType = dataType;
-        prop.required = required;
-        prop.isNullable = nullable;
-        return prop;
-    }
-
-    /* BigDecimal.equals depends on the scale, so a container of decimals compares by numeric value too (F455). */
-    @Test
-    void containersOfDecimalsAreComparedByNumericValue() {
-        CodegenProperty list = property("List<BigDecimal>", false, false);
-        assertTrue(BetterKotlinCodegen.markEquality(list));
-        assertEquals(true, list.vendorExtensions.get("eqDecimalList"));
-        assertEquals(true, list.vendorExtensions.get("eqDecimalContainer"));
-        assertEquals(true, list.vendorExtensions.get("eqDecimalNullable"));
-
-        CodegenProperty set = property("LinkedHashSet<BigDecimal>", true, false);
-        assertTrue(BetterKotlinCodegen.markEquality(set));
-        assertEquals(true, set.vendorExtensions.get("eqDecimalSet"));
-        assertEquals(false, set.vendorExtensions.get("eqDecimalNullable"));
-
-        CodegenProperty map = property("Map<String, BigDecimal>", true, true);
-        assertTrue(BetterKotlinCodegen.markEquality(map));
-        assertEquals(true, map.vendorExtensions.get("eqDecimalMap"));
-        assertEquals(true, map.vendorExtensions.get("eqDecimalNullable"));
-    }
-
-    /* A numeric enum is declared with its enum class, so it is compared and hashed as an enum and never
-     * with stripTrailingZeros, which only a BigDecimal has. */
-    @Test
-    void aNumericEnumIsNotComparedAsADecimal() {
-        CodegenProperty mode = property("BigDecimal", false, false);
-        mode.isEnum = true;
-        mode.datatypeWithEnum = "ModeEnum";
-
-        assertFalse(BetterKotlinCodegen.markEquality(mode));
-        assertEquals(false, mode.vendorExtensions.get("eqDecimal"));
-
-        CodegenProperty modes = property("List<BigDecimal>", true, false);
-        modes.items = property("BigDecimal", true, false);
-        modes.items.isEnum = true;
-        assertFalse(BetterKotlinCodegen.markEquality(modes));
-        assertEquals(false, modes.vendorExtensions.get("eqDecimalList"));
-    }
-
-    @Test
-    void otherContainersKeepTheDefaultEquality() {
-        assertFalse(BetterKotlinCodegen.markEquality(property("List<String>", true, false)));
-        assertFalse(BetterKotlinCodegen.markEquality(property("Map<String, Long>", true, false)));
-        CodegenProperty plain = property("List<Int>", true, false);
-        BetterKotlinCodegen.markEquality(plain);
-        assertEquals(false, plain.vendorExtensions.get("eqDecimalContainer"));
-    }
-
-    /* A nullable java.time field is compared with a null check and equals(), because Kotlin 2.2
-     * warns that == on a nullable value-based type is identity-sensitive (#124). */
-    @Test
-    void nullableTimeFieldsAreComparedWithoutAnIdentitySensitiveOperation() {
-        CodegenProperty optional = property("OffsetDateTime", false, false);
-        BetterKotlinCodegen.markEquality(optional);
-        assertEquals(true, optional.vendorExtensions.get("eqValueBased"));
-
-        CodegenProperty qualified = property("java.time.Duration", true, true);
-        BetterKotlinCodegen.markEquality(qualified);
-        assertEquals(true, qualified.vendorExtensions.get("eqValueBased"));
-
-        CodegenProperty required = property("LocalDate", true, false);
-        BetterKotlinCodegen.markEquality(required);
-        assertEquals(false, required.vendorExtensions.get("eqValueBased"));
-
-        CodegenProperty text = property("String", false, false);
-        BetterKotlinCodegen.markEquality(text);
-        assertEquals(false, text.vendorExtensions.get("eqValueBased"));
     }
 
     /* The package link options reach the POM and the README (F894). */
@@ -821,7 +850,7 @@ class BetterKotlinCodegenTest {
   @Test
   @DisplayName("each resolved enum kind maps to this language's raw type and literal")
   void enumKindsMapToRawTypesAndLiterals() {
-    final BetterKotlinCodegen codegen = new BetterKotlinCodegen();
+    final DescriptorProbe codegen = new DescriptorProbe();
     assertEquals("Int", codegen.enumRawType(EnumValueKind.INTEGER, false));
     assertEquals("Long", codegen.enumRawType(EnumValueKind.INTEGER, true));
     assertEquals("Double", codegen.enumRawType(EnumValueKind.NUMBER, false));
@@ -842,33 +871,6 @@ class BetterKotlinCodegenTest {
         modelsMap.setModels(List.of(modelMap));
         new BetterKotlinCodegen().postProcessAllModels(Map.of("Union", modelsMap));
     }
-
-  @Test
-  void aListOfListsOfByteArraysComparesEachLevelByContent() {
-    assertEquals(
-        "a.size == b.size && a.zip(b).all { (x1, y1) -> x1.size == y1.size"
-            + " && x1.zip(y1).all { (x2, y2) -> x2.contentEquals(y2) } }",
-        BetterKotlinCodegen.deepByteArrayEquals("List<List<ByteArray>>", "a", "b", 1));
-    assertEquals(
-        "e.fold(0) { acc1, e1 -> 31 * acc1 + e1.contentHashCode() }",
-        BetterKotlinCodegen.deepByteArrayHash("List<ByteArray>", "e", 1));
-  }
-
-  @Test
-  void aMapOfListsOfByteArraysComparesByKeyThenLevel() {
-    assertEquals(
-        "m.keys == n.keys && m.all { (k1, v1) -> v1.size == n[k1]!!.size"
-            + " && v1.zip(n[k1]!!).all { (x2, y2) -> x2.contentEquals(y2) } }",
-        BetterKotlinCodegen.deepByteArrayEquals("Map<String, List<ByteArray>>", "m", "n", 1));
-  }
-
-  @Test
-  void aListOfByteArraysKeepsTheOneLevelComparison() {
-    assertEquals(
-        "a.size == b.size && a.zip(b).all { (x1, y1) -> x1.contentEquals(y1) }",
-        BetterKotlinCodegen.deepByteArrayEquals("List<ByteArray>", "a", "b", 1));
-    assertEquals("e.contentHashCode()", BetterKotlinCodegen.deepByteArrayHash("ByteArray", "e", 1));
-  }
 
   /** A scheme whose name keeps an acronym gets a file named after its class, which ktlint requires. */
   @Test

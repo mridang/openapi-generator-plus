@@ -431,9 +431,9 @@ class BetterRubyCodegenTest {
   @Test
   void aUnionDefaultIsWrappedByTheUnionsOwnConstructor() {
     final String union = java.util.Objects.requireNonNull(
-        RubyModelDescriptor.DESCRIPTOR.defaultPattern(ModelDescriptor.DefaultForm.UNION));
-    org.junit.jupiter.api.Assertions.assertEquals("'high'", union.replace("{0}", "'high'"));
-    org.junit.jupiter.api.Assertions.assertEquals("7", union.replace("{0}", "7"));
+        RubyModelDescriptor.DESCRIPTOR.defaultForm(ModelDescriptor.DefaultForm.UNION));
+    org.junit.jupiter.api.Assertions.assertEquals("'high'", union.replace("{1}", "'high'"));
+    org.junit.jupiter.api.Assertions.assertEquals("7", union.replace("{1}", "7"));
   }
 
   @Test
@@ -677,11 +677,11 @@ class BetterRubyCodegenTest {
   void enumKindsMapToRawTypesAndLiterals() {
     final BetterRubyCodegen codegen = new BetterRubyCodegen();
     final ModelDescriptor ruby = RubyModelDescriptor.DESCRIPTOR;
-    assertEquals("Integer", ruby.enumRawText(ScalarKind.INT32));
-    assertEquals("Integer", ruby.enumRawText(ScalarKind.INT64));
-    assertEquals("Float", ruby.enumRawText(ScalarKind.FLOAT64));
-    assertEquals("bool", ruby.enumRawText(ScalarKind.BOOL));
-    assertEquals("String", ruby.enumRawText(ScalarKind.STRING));
+    assertEquals("Integer", ruby.scalarText(ScalarKind.INT32));
+    assertEquals("Integer", ruby.scalarText(ScalarKind.INT64));
+    assertEquals("Float", ruby.scalarText(ScalarKind.FLOAT64));
+    assertEquals("bool", ruby.enumRawType(io.github.mridang.codegen.generators.model.Literal.Kind.BOOL));
+    assertEquals("String", ruby.scalarText(ScalarKind.STRING));
     assertEquals("-1", codegen.formatEnumLiteral(EnumValueKind.INTEGER, "-1", false));
     assertEquals("1.0", codegen.formatEnumLiteral(EnumValueKind.NUMBER, "1", false));
     assertEquals("true", codegen.formatEnumLiteral(EnumValueKind.BOOLEAN, "true", false));

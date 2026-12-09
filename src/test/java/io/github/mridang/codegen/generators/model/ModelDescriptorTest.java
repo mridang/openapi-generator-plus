@@ -60,16 +60,36 @@ class ModelDescriptorTest {
 
     @Test
     void aDefaultPatternWithoutTheValueHoleIsRejected() {
-        assertRejected(javaBuilder().defaultPattern(ModelDescriptor.DefaultForm.MAP, "mapOf()"), "default MAP");
+        assertRejected(javaBuilder().defaultForm(ModelDescriptor.DefaultForm.MAP, "mapOf()"), "default form MAP");
     }
 
     @Test
     void noDefaultIsWrittenUnlessDeclared() {
         for (ModelDescriptor.DefaultForm form : ModelDescriptor.DefaultForm.values()) {
-            assertEquals(null, java().defaultPattern(form), form.name());
+            assertEquals(null, java().defaultForm(form), form.name());
         }
-        assertTrue(!java().inlineEnumDefaults() && !java().discriminatorDefaultOnChildren()
+        assertTrue(!java().inlineEnumDefaults() && !java().discriminatorOnVariant()
                 && !java().enumDefaultIsMember());
+    }
+
+    @Test
+    void enumMembersAreBareNumbersUnlessTypedLiteralsAreDeclared() {
+        org.junit.jupiter.api.Assertions.assertFalse(java().typedEnumLiterals());
+        assertTrue(javaBuilder().typedEnumLiterals(true).build().typedEnumLiterals());
+    }
+
+    @Test
+    void aVariantDiscriminatorStaysRequiredUnlessDeclaredOptional() {
+        ModelDescriptor d = javaBuilder().discriminatorOnVariant(true).build();
+        assertTrue(d.discriminatorOnVariant());
+        org.junit.jupiter.api.Assertions.assertFalse(d.discriminatorDefaultOptional());
+        assertTrue(javaBuilder().discriminator(true, true).build().discriminatorDefaultOptional());
+    }
+
+    @Test
+    void modelFieldsAreJoinedByTheDeclaredSeparator() {
+        assertEquals("", java().modelFieldSeparator());
+        assertEquals(", ", javaBuilder().modelFieldSeparator(", ").build().modelFieldSeparator());
     }
 
     @Test
@@ -94,7 +114,7 @@ class ModelDescriptorTest {
             assertTrue(java().escapes(kind), kind.name());
         }
         assertTrue(java().primitives().isEmpty());
-        assertEquals(ModelDescriptor.AllCapsRule.APPLY_CASING, java().allCapsFields());
+        assertEquals(ModelDescriptor.UppercaseNames.APPLY_CASING, java().uppercaseNames());
     }
 
     @Test
@@ -110,58 +130,331 @@ class ModelDescriptorTest {
     }
 
     @Test
-    void aKindWithoutItsOwnReservedWordsFallsBackToTheLanguageWideSetAndEscape() {
-        ModelDescriptor d = java();
-        assertEquals(d.reserved(), d.reserved(ModelDescriptor.CasingKind.FIELD));
-        assertEquals(d.escape(), d.escape(ModelDescriptor.CasingKind.FIELD));
-        assertEquals(d.escapeText(), d.escapeText(ModelDescriptor.CasingKind.FIELD));
+    void anUndeclaredAddedKindTakesTheTextOfItsFallback() {
+        assertEquals("Integer", java().scalarText(TypeNode.ScalarKind.INT16));
+        assertEquals("byte[]", java().scalarText(TypeNode.ScalarKind.BINARY));
     }
 
     @Test
-    void aKindWithItsOwnReservedWordsKeepsThemApartFromTheOtherKinds() {
+    void aDeclaredAddedKindKeepsItsOwnText() {
+        assertEquals("Short", javaBuilder().scalar(TypeNode.ScalarKind.INT16, "Short").build()
+                .scalarText(TypeNode.ScalarKind.INT16));
+    }
+
+    @Test
+    void aContainerDeclaresItsNameAndItsInstantiation() {
+        ModelDescriptor d = javaBuilder().container(ModelDescriptor.Container.SET, "Set", "LinkedHashSet").build();
+        assertEquals("Set", d.containerName(ModelDescriptor.Container.SET));
+        assertEquals("LinkedHashSet", d.instantiation(ModelDescriptor.Container.SET));
+        org.junit.jupiter.api.Assertions.assertNull(d.containerName(ModelDescriptor.Container.MAP));
+    }
+
+    @Test
+    void aRoleWithNoImportsIsEmpty() {
+        assertTrue(java().imports(ModelDescriptor.ImportRole.UNION_MODEL).isEmpty());
+    }
+
+    @Test
+    void aRoleKeepsItsImportsInOrder() {
+        ModelDescriptor d = javaBuilder().imports(ModelDescriptor.ImportRole.PROPERTY, List.of("B", "A")).build();
+        assertEquals(List.of("B", "A"), d.imports(ModelDescriptor.ImportRole.PROPERTY));
+    }
+
+    @Test
+    void referencesDoNotNameTheModelUnlessDeclared() {
+        org.junit.jupiter.api.Assertions.assertFalse(java().referencesNameTheModel());
+        assertTrue(javaBuilder().referencesNameTheModel(true).build().referencesNameTheModel());
+    }
+
+    @Test
+    void primitivesAreDeclaredData() {
+        assertEquals(Set.of("int"), javaBuilder().primitives(Set.of("int")).build().primitives());
+    }
+
+    @Test
+    void theDefaultStringEscapeTouchesOnlyTheQuoteAndTheBackslash() {
+        assertEquals("a\\\\b\\\"c\nd", java().escapeString("a\\b\"c\nd"));
+    }
+
+    @Test
+    void theControlCharacterEscapeWritesNewlinesAndControlsAsEscapes() {
+        ModelDescriptor d = javaBuilder().stringEscape(ModelDescriptor.StringEscape.CONTROL_CHARACTERS).build();
+        assertEquals("a\\nb\\tc\\u0001", d.escapeString("a\nb\tc\u0001"));
+    }
+
+    @Test
+    void anUndeclaredDefaultFormIsAbsent() {
+        org.junit.jupiter.api.Assertions.assertNull(java().defaultForm(ModelDescriptor.DefaultForm.MODEL));
+    }
+
+    @Test
+    void enumRawTypesAndDefaultFlagsAreDeclaredData() {
+        ModelDescriptor d = javaBuilder().enumRawType(Literal.Kind.INT64, "long").inlineEnumDefaults(true)
+                .enumDefaultIsMember(true).build();
+        assertEquals("long", d.enumRawType(Literal.Kind.INT64));
+        assertTrue(d.inlineEnumDefaults());
+        assertTrue(d.enumDefaultIsMember());
+        org.junit.jupiter.api.Assertions.assertFalse(java().enumDefaultIsMember());
+    }
+
+    @Test
+    void aChildIsComposedAndCarriesNoVariantDiscriminatorUnlessDeclared() {
+        assertEquals(ModelDescriptor.ParentForm.COMPOSITION, java().parentForm());
+        org.junit.jupiter.api.Assertions.assertFalse(java().discriminatorOnVariant());
+    }
+
+    @Test
+    void theParentFormAndVariantDiscriminatorAreDeclaredData() {
+        ModelDescriptor d = javaBuilder().parentForm(ModelDescriptor.ParentForm.EXTENDS)
+                .discriminatorOnVariant(true).build();
+        assertEquals(ModelDescriptor.ParentForm.EXTENDS, d.parentForm());
+        assertTrue(d.discriminatorOnVariant());
+    }
+
+    @Test
+    void anUndeclaredTimeOrDurationPrintsTheStringText() {
+        assertEquals("String", java().scalarText(TypeNode.ScalarKind.TIME));
+        assertEquals("String", java().scalarText(TypeNode.ScalarKind.DURATION));
+        assertTrue(!java().declaresScalar(TypeNode.ScalarKind.TIME));
+    }
+
+    @Test
+    void anIdentityKindNeedsEveryEqualityPattern() {
+        ModelDescriptor.Builder b = javaBuilder()
+                .contentEquality(TypeNode.ScalarKind.BYTES, ModelDescriptor.ContentEquality.IDENTITY);
+        IllegalStateException e = assertThrows(IllegalStateException.class, b::build);
+        assertTrue(e.getMessage().contains("equality pattern"), e.getMessage());
+    }
+
+    @Test
+    void fillReplacesEachPlaceholderOnceAndKeepsOtherBraces() {
+        assertEquals("new M { A = \"{1}\" }",
+                ModelDescriptor.fill("new {0} { {1} }", "M", "A = \"{1}\""));
+    }
+
+    @Test
+    void aPlaceholderWithoutAPartIsKept() {
+        assertEquals("x {1}", ModelDescriptor.fill("{0} {1}", "x"));
+    }
+
+    @Test
+    void aDefaultLiteralIsNullWhenTheLanguageDeclaresNoPattern() {
+        assertEquals(null, java().defaultLiteral(ModelDescriptor.DefaultForm.DATE, "2024-01-02"));
+    }
+
+    @Test
+    void aDefaultPatternWithoutAHoleIsRejected() {
+        assertRejected(javaBuilder().defaultForm(ModelDescriptor.DefaultForm.LIST, "[]"), "default form LIST");
+    }
+
+    @Test
+    void theNameRulesDefaultToEscapingAndSharingTheTypeName() {
+        assertTrue(java().escapes(ModelDescriptor.CasingKind.FIELD));
+        assertTrue(java().memberMayShareTypeName());
+        assertEquals("EMPTY", java().emptyEnumMember());
+    }
+
+    @Test
+    void aLanguageReadsDefaultsThroughAliasesOnlyUnlessItFollowsReferences() {
+        assertTrue(!java().followsReferencedDefaults());
+        assertTrue(javaBuilder().followsReferencedDefaults(true).build().followsReferencedDefaults());
+    }
+
+    @Test
+    void reservedOfAKindFallsBackToTheSharedSet() {
+        assertTrue(java().reserved(ModelDescriptor.CasingKind.FIELD).contains("class"));
+    }
+
+    @Test
+    void reservedOfAKindIsItsOwnSetWhenDeclared() {
+        ModelDescriptor d = javaBuilder().reservedFor(ModelDescriptor.CasingKind.FIELD, Set.of("this")).build();
+        assertEquals(Set.of("this"), d.reserved(ModelDescriptor.CasingKind.FIELD));
+    }
+
+    @Test
+    void forbiddenTypeNamesAreLowerCased() {
+        ModelDescriptor d = javaBuilder().forbiddenTypeNames(Set.of("String"), "Model").build();
+        assertEquals(Set.of("string"), d.forbiddenTypeNames());
+    }
+
+    @Test
+    void forbiddenTypeNamesWithoutAPrefixAreRejected() {
+        assertRejected(javaBuilder().forbiddenTypeNames(Set.of("string"), ""), "forbiddenTypePrefix");
+    }
+
+    @Test
+    void typeNameSanitizersKeepTheirOrder() {
+        ModelDescriptor d = javaBuilder().typeNameSanitizer("b", "1").typeNameSanitizer("a", "2").build();
+        assertEquals(Arrays.asList("b", "a"), new java.util.ArrayList<>(d.typeNameSanitizers().keySet()));
+    }
+
+    @Test
+    void collectionNamesAreEmptyUnlessDeclared() {
+        assertEquals("", java().listName());
+    }
+
+    @Test
+    void collectionNamesAreKept() {
+        ModelDescriptor d = javaBuilder().collections("List", "Set", "Map").build();
+        assertEquals(Arrays.asList("List", "Set", "Map"), Arrays.asList(d.listName(), d.setName(), d.mapName()));
+    }
+
+    @Test
+    void extraTypesAreKept() {
+        assertEquals(Map.of("time", "LocalTime"), javaBuilder().extraType("time", "LocalTime").build().extraTypes());
+    }
+
+    @Test
+    void primitiveKeywordsAreKept() {
+        assertEquals(Set.of("integer"), javaBuilder().primitiveKeywords(Set.of("integer")).build().primitiveKeywords());
+    }
+
+    @Test
+    void typesAreNotDeclaredUnlessAsked() {
+        assertEquals(Arrays.asList(false, false, "{0}"),
+                Arrays.asList(java().declaresTypes(), java().erasesContainerItems(), java().modelReference()));
+    }
+
+    @Test
+    void erasedContainersNeedTheirNames() {
+        assertRejected(javaBuilder().declaresTypes(true, "{0}"), "listName");
+    }
+
+    @Test
+    void aModelReferenceWithoutAHoleIsRejected() {
+        assertRejected(javaBuilder().declaresTypes(false, "Pet"), "modelReference");
+    }
+
+    @Test
+    void anUndeclaredDefaultFormIsNull() {
+        assertEquals(null, java().defaultForm(ModelDescriptor.DefaultForm.DATE));
+    }
+
+    @Test
+    void aDefaultFormWithoutAHoleIsRejected() {
+        assertRejected(javaBuilder().defaultForm(ModelDescriptor.DefaultForm.DATE, "today"), "default form DATE");
+    }
+
+    @Test
+    void unionDefaultScalarsNeedTheUnionForm() {
+        assertRejected(javaBuilder().unionDefaultScalars(Set.of(TypeNode.ScalarKind.STRING)), "UNION");
+    }
+
+    @Test
+    void inlineEnumDefaultsAreOffUnlessDeclared() {
+        assertEquals(false, java().inlineEnumDefaults());
+    }
+
+    @Test
+    void fieldsAreInDeclaredOrderUnlessDeclaredOtherwise() {
+        assertEquals(ModelDescriptor.FieldOrder.DECLARED, java().fieldOrder());
+    }
+
+    @Test
+    void theDiscriminatorIsNotOnTheVariantUnlessDeclared() {
+        assertEquals(Arrays.asList(false, false),
+                Arrays.asList(java().discriminatorOnVariant(), java().discriminatorDefaultOptional()));
+    }
+
+    @Test
+    void inlineEnumsNamedByOwnerNeedTheEnumMemberForm() {
+        assertRejected(javaBuilder().inlineEnumsNamedByOwner(true), "ENUM_MEMBER");
+    }
+
+    @Test
+    void aDescriptorWithoutASetPatternDeclaresNoSetPattern() {
+        assertEquals(null, java().setPattern());
+        assertEquals("List<{0}>", java().listPattern());
+    }
+
+    @Test
+    void aDeclaredSetPatternIsKept() {
+        assertEquals("Set<{0}>", javaBuilder().set("Set<{0}>").build().setPattern());
+    }
+
+    @Test
+    void theKeywordsDefaultToTheCFamilySpelling() {
+        assertEquals(List.of("null", "true", "false"),
+                List.of(java().nullLiteral(), java().trueLiteral(), java().falseLiteral()));
+    }
+
+    @Test
+    void anEmptyKeywordIsRejected() {
+        assertRejected(javaBuilder().keywords("", "true", "false"), "nullLiteral");
+    }
+
+    @Test
+    void aModelImportWithoutTheNameIsRejected() {
+        assertRejected(javaBuilder().modelImport("import {package}"), "model import pattern");
+    }
+
+    @Test
+    void importsForReplacesTheBasePlaceholder() {
+        ModelDescriptor d = javaBuilder().importFor("Clock", "{base}.time.Clock").build();
+        assertEquals("shop.time.Clock", d.importsFor("shop").get("Clock"));
+    }
+
+    @Test
+    void extraTypesKeepTheirDeclaredOrder() {
+        ModelDescriptor d = javaBuilder().extraType("string", "String").extraType("integer", "Integer").build();
+        assertEquals(List.of("string", "integer"), new java.util.ArrayList<>(d.extraTypes().keySet()));
+    }
+
+    @Test
+    void theNameSetsAreKeptAsDeclared() {
         ModelDescriptor d = javaBuilder()
-                .reservedFor(ModelDescriptor.CasingKind.FIELD, Set.of("hash"), ModelDescriptor.EscapeRule.PREFIX, "_")
+                .inheritedMembers(Set.of("hashCode"))
+                .classScopeNames(Set.of("String"))
+                .ownTypeNames(Set.of("ApiClient"))
+                .primitives(Set.of("String"))
+                .numericTypes(Set.of("Integer"))
                 .build();
-        assertEquals(Set.of("hash"), d.reserved(ModelDescriptor.CasingKind.FIELD));
-        assertEquals(ModelDescriptor.EscapeRule.PREFIX, d.escape(ModelDescriptor.CasingKind.FIELD));
-        assertEquals(d.reserved(), d.reserved(ModelDescriptor.CasingKind.TYPE));
+        assertEquals(List.of(Set.of("hashCode"), Set.of("String"), Set.of("ApiClient"), Set.of("String"),
+                Set.of("Integer")), List.of(d.inheritedMembers(), d.classScopeNames(), d.ownTypeNames(),
+                d.primitives(), d.numericTypes()));
     }
 
     @Test
-    void aKindWithAnEmptyEscapeTextIsRejected() {
-        assertRejected(javaBuilder().reservedFor(ModelDescriptor.CasingKind.FIELD, Set.of("hash"),
-                ModelDescriptor.EscapeRule.PREFIX, ""), "escapeText of FIELD");
+    void anEnumClauseHoldsTheRawTypeOfItsKind() {
+        ModelDescriptor d = javaBuilder().enumRawType(Literal.Kind.STRING, "str").enumClause("{0}, Enum", "Enum").build();
+        assertEquals(List.of("str, Enum", "Enum"),
+                List.of(d.enumClause(Literal.Kind.STRING), d.enumClause(Literal.Kind.BOOL)));
     }
 
     @Test
-    void theTakenNamesOfAKindAreEmptyUnlessDeclared() {
-        assertTrue(java().taken(ModelDescriptor.CasingKind.ENUM_MEMBER).isEmpty());
-        assertEquals(Set.of("VALUES"), javaBuilder().taken(ModelDescriptor.CasingKind.ENUM_MEMBER, Set.of("VALUES"))
-                .build().taken(ModelDescriptor.CasingKind.ENUM_MEMBER));
+    void anEnumClauseWithoutTheRawTypeHoleIsRejected() {
+        assertRejected(javaBuilder().enumClause("Enum", "Enum"), "enum clause pattern must contain {0}");
     }
 
     @Test
-    void anEnumRawTypeIsTheScalarTextUnlessDeclared() {
-        assertEquals("Boolean", java().enumRawText(TypeNode.ScalarKind.BOOL));
-        assertEquals("bool", javaBuilder().enumRaw(TypeNode.ScalarKind.BOOL, "bool").build()
-                .enumRawText(TypeNode.ScalarKind.BOOL));
-        assertEquals(null, java().unformattedNumber());
+    void aDefaultFormWithoutItsHoleIsRejected() {
+        assertRejected(javaBuilder().defaultForm(ModelDescriptor.DefaultForm.LIST, "[]"), "default form LIST");
     }
 
     @Test
-    void aWholeDefaultNeedsNoHoleAndADateTimeMayWriteTheRfc3339Hole() {
+    void theEmptySetAndTheSeparatorAreTakenAsTheyAre() {
+        ModelDescriptor d = javaBuilder().defaultForm(ModelDescriptor.DefaultForm.EMPTY_SET, "set()")
+                .defaultSeparator("; ").build();
+        assertEquals("set()", d.defaultForm(ModelDescriptor.DefaultForm.EMPTY_SET));
+        assertEquals("; ", d.defaultSeparator());
+    }
+
+    @Test
+    void aVariantCarriesNoTagUnlessDeclared() {
+        assertEquals(List.of(false, true), List.of(java().discriminatorOnVariant(),
+                javaBuilder().discriminatorOnVariant(true).build().discriminatorOnVariant()));
+    }
+
+    @Test
+    void aModelFormatKeepsItsTextsItsRuleAndItsDeclaredOrder() {
         ModelDescriptor d = javaBuilder()
-                .defaultPattern(ModelDescriptor.DefaultForm.EMPTY_MAP, "{}")
-                .defaultPattern(ModelDescriptor.DefaultForm.NULL, "nil")
-                .defaultPattern(ModelDescriptor.DefaultForm.DATE_TIME, "Time.iso8601('{1}')")
+                .modelFormat("date-time", ModelDescriptor.ModelFormatRule.TOKEN, "OffsetDateTime", "Instant")
+                .modelFormat("password", ModelDescriptor.ModelFormatRule.FORMAT, "String", "Secret")
                 .build();
-        assertEquals("nil", d.defaultPattern(ModelDescriptor.DefaultForm.NULL));
-        assertRejected(javaBuilder().defaultPattern(ModelDescriptor.DefaultForm.ARRAY, "[]"), "default ARRAY");
-    }
-
-    @Test
-    void everyFieldStartIsAValidTypeStartUnlessDeclared() {
-        assertEquals("", java().invalidTypeStart());
-        assertEquals("_", javaBuilder().invalidTypeStart("_").build().invalidTypeStart());
+        assertEquals(List.of("date-time", "password"), new java.util.ArrayList<>(d.modelFormats()));
+        assertEquals(List.of("OffsetDateTime", "Instant", "Secret"), List.of(d.modelFormatSource("date-time"),
+                d.modelFormatType("date-time"), d.modelFormatType("password")));
+        assertEquals(List.of(ModelDescriptor.ModelFormatRule.TOKEN, ModelDescriptor.ModelFormatRule.FORMAT),
+                List.of(d.modelFormatRule("date-time"), d.modelFormatRule("password")));
     }
 }
