@@ -316,17 +316,18 @@ class BetterCSharpCodegenTest {
 
   @Test
   void aUnionDefaultIsWrappedByTheUnionsOwnConstructor() {
-    final io.github.mridang.codegen.generators.model.ModelDescriptor csharp = CSharpModelDescriptor.DESCRIPTOR;
+    final BetterCSharpCodegen codegen = new BetterCSharpCodegen();
     org.junit.jupiter.api.Assertions.assertEquals(
-        "new ReadingLevel((object)\"high\")", csharp.unionDefault("ReadingLevel", "string", "\"high\""));
+        "new ReadingLevel((object)\"high\")",
+        codegen.formatUnionDefault("ReadingLevel", 0, "string", "\"high\""));
     org.junit.jupiter.api.Assertions.assertEquals(
-        "new ReadingLevel((object)7L)", csharp.unionDefault("ReadingLevel", "long", "7"));
+        "new ReadingLevel((object)7L)", codegen.formatUnionDefault("ReadingLevel", 1, "long", "7L"));
   }
 
   @Test
   void aUnionDefaultOfABranchTheLanguageCannotWriteIsDropped() {
     org.junit.jupiter.api.Assertions.assertNull(
-        CSharpModelDescriptor.DESCRIPTOR.unionDefault("ReadingLevel", "string?", "\"x\""));
+        new BetterCSharpCodegen().formatUnionDefault("ReadingLevel", 0, "string?", "\"x\""));
   }
 
   @Test

@@ -151,7 +151,8 @@ public final class ModelDecisions {
             location = location.substring(0, location.length() - 4);
         }
         String cased = NamePipeline.apply(location, CasingKind.TYPE, descriptor, key);
-        return descriptor.inlineEnumName().replace("{0}", cased);
+        String pattern = descriptor.inlineEnumName();
+        return pattern == null ? cased : pattern.replace("{0}", cased);
     }
 
     /** True when the model is an inline enum nested in its owner, named relative to it. */

@@ -154,11 +154,10 @@ class CSharpModelDescriptorTest {
     }
 
     @Test
-    void aUnionDefaultBoxesTheBranchAsAnObjectAndAnIntegerLongTakesItsSuffix() {
-        assertEquals(List.of("new Measure((object)7L)", "new Measure((object)\"a\")", "null"),
-                java.util.Arrays.asList(CSHARP.unionDefault("Measure", "long", "7"),
-                        CSHARP.unionDefault("Measure", "string", "\"a\""),
-                        String.valueOf(CSHARP.unionDefault("Measure", "Pet", "x"))));
+    void aLongLiteralCarriesItsSuffixSoAUnionDefaultBoxesItAsALong() {
+        assertEquals("7L", ModelDescriptor.fill(CSHARP.literal(Literal.Kind.INT64), "7"));
+        org.junit.jupiter.api.Assertions.assertTrue(CSHARP.unionDefaultScalars().contains(ScalarKind.STRING));
+        org.junit.jupiter.api.Assertions.assertFalse(CSHARP.unionDefaultScalars().contains(ScalarKind.BYTES));
     }
 
     @Test

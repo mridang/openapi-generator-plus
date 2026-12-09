@@ -125,7 +125,8 @@ public final class CSharpModelDescriptor {
             .literal(Literal.Kind.STRING, "\"{0}\"")
             .literal(Literal.Kind.BOOL, "{0}")
             .literal(Literal.Kind.INT32, "{0}")
-            .literal(Literal.Kind.INT64, "{0}")
+            // A long literal carries its suffix, so a union default boxes it as a long.
+            .literal(Literal.Kind.INT64, "{0}L")
             // The literal has the field's exact type: a double does not convert to float (CS0664).
             .literal(Literal.Kind.FLOAT32, "{0}f")
             .literal(Literal.Kind.FLOAT64, "{0}")
@@ -146,10 +147,10 @@ public final class CSharpModelDescriptor {
             .defaultForm(DefaultForm.URI, "new global::System.Uri(\"{0}\")")
             // An enum-typed discriminator defaults to its member, not the mapping string (CS0029).
             .defaultForm(DefaultForm.DISCRIMINATOR_MEMBER, "{0}.{1}")
-            // A union is built from a branch of a C# keyword type (string, int, long), boxed as object;
-            // a long literal needs its suffix to box as a long.
+            // A union is built from a branch of a C# keyword type, boxed as object.
             .defaultForm(DefaultForm.UNION, "new {0}((object){1})")
-            .unionBranches("[a-z][a-z0-9]*", java.util.Map.of("long", "L"))
+            .unionDefaultScalars(Set.of(ScalarKind.STRING, ScalarKind.BOOL, ScalarKind.INT32, ScalarKind.INT64,
+                    ScalarKind.FLOAT32, ScalarKind.FLOAT64, ScalarKind.DECIMAL))
             .stringEscape(ModelDescriptor.StringEscape.CONTROL_CHARACTERS)
             .uriReferenceIsString(true)
             .defaultSeparator(", ")
