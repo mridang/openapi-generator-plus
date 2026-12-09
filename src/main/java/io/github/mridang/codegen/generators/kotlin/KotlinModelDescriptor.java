@@ -4,8 +4,8 @@ import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.Literal;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
-import io.github.mridang.codegen.generators.model.ModelDescriptor.AllCapsRule;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.Container;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.ContentEquality;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.DefaultForm;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.Equality;
@@ -17,6 +17,7 @@ import io.github.mridang.codegen.generators.model.ModelDescriptor.IfIndirect;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.InlineEnumType;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.TypeAnnotationPlace;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.VariantNaming;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.UppercaseNames;
 import io.github.mridang.codegen.generators.model.Presence;
 import io.github.mridang.codegen.generators.model.TypeNode.ScalarKind;
 import io.github.mridang.codegen.generators.model.TypeNode.Wire;
@@ -64,7 +65,7 @@ public final class KotlinModelDescriptor {
                 // An enum entry named after a keyword (TRY) is a legal Kotlin identifier, and ktlint
                 // rejects the leading underscore of the escape.
                 .unescaped(CasingKind.ENUM_MEMBER)
-                .allCapsFields(AllCapsRule.PRESERVE)
+                .uppercaseNames(UppercaseNames.PRESERVE)
                 .digitPrefix("_")
                 .scalar(ScalarKind.STRING, "String")
                 .scalar(ScalarKind.BOOL, "Boolean")
@@ -82,16 +83,16 @@ public final class KotlinModelDescriptor {
                 .scalar(ScalarKind.BYTES, "ByteArray")
                 .scalar(ScalarKind.ANY, "Any")
                 .scalar(ScalarKind.NULL, "Nothing?")
+                .scalar(ScalarKind.INT16, "Short")
+                // A number with no format is exact, like the decimal format.
+                .scalar(ScalarKind.NUMBER, "BigDecimal")
                 .list("List<{0}>")
                 .map("Map<String, {0}>")
                 .set("Set<{0}>")
-                .extraType("array", "List")
-                .extraType("map", "Map")
-                .extraType("set", "Set")
-                .extraType("short", "Short")
-                .instantiation("array", "ArrayList")
-                .instantiation("set", "LinkedHashSet")
-                .instantiation("map", "HashMap")
+                .container(Container.LIST, "List", "ArrayList")
+                .container(Container.SET, "Set", "LinkedHashSet")
+                .container(Container.MAP, "Map", "HashMap")
+                .extraType("File", "ByteArray")
                 .fieldCell(Presence.REQUIRED, new FieldCell("{0}", "", IfIndirect.SKIP))
                 .fieldCell(Presence.REQUIRED_NULLABLE, new FieldCell("{0}?", "", IfIndirect.SKIP))
                 .fieldCell(Presence.OPTIONAL, new FieldCell("{0}?", "", IfIndirect.SKIP))
@@ -105,28 +106,24 @@ public final class KotlinModelDescriptor {
                 .decimalPoint(Literal.Kind.FLOAT32)
                 .decimalPoint(Literal.Kind.FLOAT64)
                 .literal(Literal.Kind.DECIMAL, "java.math.BigDecimal(\"{0}\")")
-                .defaultPattern(DefaultForm.ENUM_MEMBER, "{type}.{member}")
-                .defaultPattern(DefaultForm.DATE, "java.time.LocalDate.parse(\"{0}\")")
-                .defaultPattern(DefaultForm.DATE_TIME, "java.time.OffsetDateTime.parse(\"{0}\")")
-                .defaultPattern(DefaultForm.MODEL, "{type}({0})")
-                .defaultPattern(DefaultForm.MODEL_ARGUMENT, "{name} = {0}")
-                .defaultPattern(DefaultForm.MAP, "mapOf({0})")
-                .defaultPattern(DefaultForm.MAP_ENTRY, "{key} to {0}")
+                .defaultForm(DefaultForm.ENUM_MEMBER, "{0}.{1}")
+                .defaultForm(DefaultForm.DATE, "java.time.LocalDate.parse(\"{0}\")")
+                .defaultForm(DefaultForm.DATE_TIME, "java.time.OffsetDateTime.parse(\"{0}\")")
+                .defaultForm(DefaultForm.MODEL, "{0}({1})")
+                .defaultForm(DefaultForm.MODEL_FIELD, "{0} = {1}")
+                .modelFieldSeparator(", ")
+                .defaultForm(DefaultForm.MAP, "mapOf({0})")
+                .defaultForm(DefaultForm.MAP_ENTRY, "{0} to {1}")
                 // A property whose default is JSON null keeps null; an array or map without a default
                 // starts empty, so an absent key decodes to an empty container.
-                .defaultPattern(DefaultForm.UNION_VARIANT, "{type}.from{variant}({0})")
-                .defaultPattern(DefaultForm.NULL, "null")
-                .defaultPattern(DefaultForm.EMPTY_LIST, "mutableListOf()")
-                .defaultPattern(DefaultForm.EMPTY_SET, "mutableSetOf()")
-                .defaultPattern(DefaultForm.EMPTY_MAP, "mutableMapOf()")
-                // A string literal escapes the backslash, the quote, the template sigil and the
-                // newline, carriage return and tab.
-                .stringEscape('\\', "\\\\")
-                .stringEscape('"', "\\\"")
-                .stringEscape('$', "\\$")
-                .stringEscape('\n', "\\n")
-                .stringEscape('\r', "\\r")
-                .stringEscape('\t', "\\t")
+                .defaultForm(DefaultForm.NULL, "null")
+                .defaultForm(DefaultForm.EMPTY_LIST, "mutableListOf()")
+                .defaultForm(DefaultForm.EMPTY_SET, "mutableSetOf()")
+                .defaultForm(DefaultForm.EMPTY_MAP, "mutableMapOf()")
+                // Only a string and a long branch has a typed factory; {2} is the branch's type.
+                .defaultForm(DefaultForm.UNION, "{0}.from{2}({1})")
+                .unionDefaultScalars(Set.of(ScalarKind.STRING, ScalarKind.INT64))
+                .unionDefaultNamedTypes(true)
                 // Inline enum elements and an enum field's default are written as the entry
                 // (StatusEnum.PLACED); each child of a discriminated parent defaults its discriminator.
                 .defaultRules(true, true, true)

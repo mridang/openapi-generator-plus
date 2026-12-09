@@ -1,6 +1,7 @@
 package io.github.mridang.codegen.generators.model;
 
 import io.github.mridang.codegen.generators.NamingConvention;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -37,13 +38,64 @@ public final class NamePipeline {
      */
     public static String apply(String raw, NamingConvention convention, ModelDescriptor descriptor,
             String canonicalKey) {
-        return apply(raw, convention, descriptor, canonicalKey, true);
+        return finish(convention.apply(raw), descriptor, canonicalKey, descriptor.reserved(), true);
     }
 
-    private static String apply(String raw, NamingConvention convention, ModelDescriptor descriptor,
-            String canonicalKey, boolean escapes) {
-        // Step 1 and 2: split into words and apply the casing of the kind.
-        String name = convention.apply(raw);
+    /**
+     * Returns the name of one raw key for one kind of identifier, with the descriptor's casing of
+     * that kind. A field name also follows the descriptor's rule for names written only in
+     * capitals ({@link #caseField}); a reserved word of a kind the descriptor leaves unescaped is
+     * kept as it is.
+     */
+    public static String apply(String raw, CasingKind kind, ModelDescriptor descriptor, String canonicalKey) {
+        boolean typeLike = kind == CasingKind.TYPE || kind == CasingKind.FILE;
+        String cleaned = typeLike ? sanitizeTypeName(raw, descriptor) : raw;
+        String cased = kind == CasingKind.FIELD ? caseField(cleaned, descriptor)
+                : descriptor.casing(kind).apply(cleaned);
+        String name = finish(cased, descriptor, canonicalKey, descriptor.reserved(kind), descriptor.escapes(kind));
+        return typeLike ? freeForbiddenTypeName(name, descriptor) : name;
+    }
+
+    /** Applies the descriptor's type-name clean-up rules, in order, to a raw type name. */
+    public static String sanitizeTypeName(String raw, ModelDescriptor descriptor) {
+        String name = raw;
+        for (Map.Entry<String, String> rule : descriptor.typeNameSanitizers().entrySet()) {
+            name = name.replaceAll(rule.getKey(), rule.getValue());
+        }
+        return name;
+    }
+
+    /**
+     * Prefixes a type name the language refuses in any letter case ({@code String} in PHP) with the
+     * descriptor's prefix; any other name is returned as it is.
+     */
+    public static String freeForbiddenTypeName(String name, ModelDescriptor descriptor) {
+        return descriptor.forbiddenTypeNames().contains(name.toLowerCase(Locale.ROOT))
+                ? descriptor.forbiddenTypePrefix() + name : name;
+    }
+
+    /**
+     * Applies the field casing of the descriptor, after its rule for a name written only in
+     * capitals, digits and underscores: {@code PRESERVE} keeps {@code MAX_RETRIES} as written, and
+     * {@code LOWERCASE_FIRST} lower-cases {@code HTTP_METHOD} before casing it.
+     */
+    public static String caseField(String raw, ModelDescriptor descriptor) {
+        NamingConvention casing = descriptor.casing(CasingKind.FIELD);
+        switch (descriptor.uppercaseNames()) {
+            case PRESERVE:
+                return raw.matches("^[A-Z0-9_]*$") ? raw : casing.apply(raw);
+            case LOWERCASE_FIRST:
+                return raw.matches("^[A-Z_]*$") ? casing.apply(raw.toLowerCase(Locale.ROOT)) : casing.apply(raw);
+            case APPLY_CASING:
+            default:
+                return casing.apply(raw);
+        }
+    }
+
+    /** Steps 3 to 6 on a cased name. */
+    private static String finish(String cased, ModelDescriptor descriptor, String canonicalKey,
+            Set<String> reserved, boolean escapes) {
+        String name = cased;
         // Step 3: replace each character the language cannot use.
         name = name.replaceAll(INVALID, "_");
         if (name.isEmpty()) {
@@ -57,8 +109,8 @@ public final class NamePipeline {
         String qualified = descriptor.shadowedBuiltins().get(name);
         if (qualified != null) {
             name = qualified;
-        } else if (escapes && descriptor.reserved().contains(name)) {
-            name = escape(name, descriptor);
+        } else if (escapes && reserved.contains(name)) {
+            name = escapeReserved(name, descriptor);
         }
         // Step 6: a name longer than maxLength keeps a prefix and a stable hash of its key.
         if (name.length() > descriptor.maxLength()) {
@@ -66,15 +118,6 @@ public final class NamePipeline {
                     + HASH_PREFIX + hashOf(canonicalKey);
         }
         return name;
-    }
-
-    /**
-     * Returns the name of one raw key for one kind of identifier, with the casing of that kind; a
-     * reserved word of a kind the descriptor leaves unescaped is kept as it is.
-     */
-    public static String apply(String raw, ModelDescriptor.CasingKind kind, ModelDescriptor descriptor,
-            String canonicalKey) {
-        return apply(raw, descriptor.casing(kind), descriptor, canonicalKey, descriptor.escapes(kind));
     }
 
     /**
@@ -131,17 +174,31 @@ public final class NamePipeline {
         return ignoreCase ? name.toLowerCase(Locale.ROOT) : name;
     }
 
-    /** Escapes a reserved word with the descriptor's escape rule. */
-    public static String escape(String name, ModelDescriptor descriptor) {
+    /**
+     * Escapes a reserved word with the descriptor's rule. The caller decides that {@code name} is
+     * reserved; this only spells the escape.
+     */
+    public static String escapeReserved(String name, ModelDescriptor descriptor) {
         switch (descriptor.escape()) {
             case PREFIX:
                 return descriptor.escapeText() + name;
             case BACKTICK:
                 return "`" + name + "`";
+            case CASED_SUFFIX:
+                return casedSuffix(name, descriptor.escapeText());
             case SUFFIX:
             default:
                 return name + descriptor.escapeText();
         }
+    }
+
+    private static String casedSuffix(String name, String text) {
+        String stem = name.replaceFirst("^_+", "");
+        if (stem.isEmpty()) {
+            return "underscore" + text;
+        }
+        return stem.chars().noneMatch(Character::isLowerCase)
+                ? stem + "_" + text.toUpperCase(Locale.ROOT) : stem + text;
     }
 
     /** Returns the first eight lowercase hex digits of the SHA-256 of the UTF-8 key. */

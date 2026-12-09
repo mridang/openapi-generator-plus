@@ -71,6 +71,14 @@ class BetterKotlinCodegenTest {
         }
     }
 
+    /* A Long enum member takes a bare integer: Kotlin widens it, and the 1L form is noise. */
+    @Test
+    void aLongEnumMemberIsTheBareNumber() {
+        BetterKotlinCodegen codegen = new BetterKotlinCodegen();
+        assertEquals("5", codegen.formatEnumLiteral(
+                io.github.mridang.codegen.generators.AbstractBetterCodegen.EnumValueKind.INTEGER, "5", true));
+    }
+
     /* A schema named like a standard-library type would shadow it in the models package. */
     @Test
     void modelsNamedLikeStandardLibraryTypesGetThePrefix() {

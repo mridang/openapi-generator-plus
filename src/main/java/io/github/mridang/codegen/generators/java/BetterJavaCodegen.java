@@ -3,6 +3,7 @@ package io.github.mridang.codegen.generators.java;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.ImportDeriver;
 import io.github.mridang.codegen.generators.NamingConvention;
+import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.security.SecurityScheme;
@@ -49,9 +50,6 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(BetterJavaCodegen.class);
 
-    private static final Set<String> NUMERIC_DATA_TYPES =
-            Set.of("Integer", "Long", "Double", "Float", "Short", "BigDecimal");
-
     protected String sourceFolder = Path.of("src", "main", "java").toString();
     protected String invokerPackage = "org.openapitools";
 
@@ -69,73 +67,6 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         apiTemplateFiles.put("api/api.mustache", ".java");
         apiTemplateFiles.put("api/api_interface.mustache", "Interface.java");
 
-        typeMapping.put("array", "List");
-        typeMapping.put("map", "Map");
-        typeMapping.put("set", "Set");
-        typeMapping.put("boolean", "Boolean");
-        typeMapping.put("string", "String");
-        typeMapping.put("int", "Integer");
-        typeMapping.put("integer", "Integer");
-        typeMapping.put("long", "Long");
-        typeMapping.put("short", "Short");
-        typeMapping.put("float", "Float");
-        typeMapping.put("double", "Double");
-        typeMapping.put("number", "BigDecimal");
-        typeMapping.put("decimal", "BigDecimal");
-        typeMapping.put("char", "String");
-        typeMapping.put("object", "Object");
-        typeMapping.put("AnyType", "Object");
-        typeMapping.put("binary", "InputStream");
-        typeMapping.put("ByteArray", "byte[]");
-        typeMapping.put("byte", "byte[]");
-        typeMapping.put("file", "InputStream");
-        typeMapping.put("date", "LocalDate");
-        typeMapping.put("DateTime", "OffsetDateTime");
-        typeMapping.put("date-time", "OffsetDateTime");
-        typeMapping.put("time", "LocalTime");
-        typeMapping.put("duration", "Duration");
-        typeMapping.put("UUID", "UUID");
-        typeMapping.put("URI", "URI");
-        typeMapping.put("BigDecimal", "BigDecimal");
-
-        importMapping.put("List", "java.util.List");
-        importMapping.put("Set", "java.util.Set");
-        importMapping.put("Map", "java.util.Map");
-        importMapping.put("ArrayList", "java.util.ArrayList");
-        importMapping.put("Arrays", "java.util.Arrays");
-        importMapping.put("LinkedHashSet", "java.util.LinkedHashSet");
-        importMapping.put("HashMap", "java.util.HashMap");
-        importMapping.put("LocalDate", "java.time.LocalDate");
-        importMapping.put("OffsetDateTime", "java.time.OffsetDateTime");
-        importMapping.put("LocalTime", "java.time.LocalTime");
-        importMapping.put("Duration", "java.time.Duration");
-        importMapping.put("BigDecimal", "java.math.BigDecimal");
-        importMapping.put("UUID", "java.util.UUID");
-        importMapping.put("URI", "java.net.URI");
-        importMapping.put("InputStream", "java.io.InputStream");
-        importMapping.put("JsonProperty", "com.fasterxml.jackson.annotation.JsonProperty");
-        importMapping.put("JsonValue", "com.fasterxml.jackson.annotation.JsonValue");
-        importMapping.put("JsonCreator", "com.fasterxml.jackson.annotation.JsonCreator");
-        importMapping.put("JsonInclude", "com.fasterxml.jackson.annotation.JsonInclude");
-        importMapping.put("JsonTypeName", "com.fasterxml.jackson.annotation.JsonTypeName");
-        importMapping.put("JsonTypeInfo", "com.fasterxml.jackson.annotation.JsonTypeInfo");
-        importMapping.put("JsonSubTypes", "com.fasterxml.jackson.annotation.JsonSubTypes");
-
-        languageSpecificPrimitives =
-                new HashSet<>(
-                        Arrays.asList(
-                                "int", "long", "float", "double", "boolean", "byte", "short",
-                                "char", "Integer", "Long", "Float", "Double", "Boolean", "String",
-                                "Object", "byte[]", "void", "BodySource"));
-
-        instantiationTypes.put("array", "ArrayList");
-        instantiationTypes.put("set", "LinkedHashSet");
-        instantiationTypes.put("map", "HashMap");
-
-        reservedWords = new HashSet<>(loadReservedWords("/reserved-words/java.txt"));
-        // The literals are not keywords but are just as illegal as an
-        // identifier, so a property named null/true/false must be escaped.
-        reservedWords.addAll(Set.of("null", "true", "false", "_"));
 
         cliOptions.add(CliOption.newString(CodegenConstants.SOURCE_FOLDER,
                 CodegenConstants.SOURCE_FOLDER_DESC));
@@ -157,6 +88,15 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                 "Documentation URL, written to the README"));
         cliOptions.add(CliOption.newString("issueTrackerUrl",
                 "Issue tracker URL, written to the pom issueManagement and the README"));
+    }
+
+    /**
+     * Java's model names, casing, reserved words and escape are declared in its descriptor and
+     * applied by the shared layer.
+     */
+    @Override
+    protected ModelDescriptor modelDescriptor() {
+        return JavaModelDescriptor.DESCRIPTOR;
     }
 
     /** Returns the generator name used to select this codegen via the {@code -g} flag. */
@@ -617,80 +557,6 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * Names of {@code java.lang} types that generated sources use unqualified. A model of the
-     * same name would shadow them across the whole models package.
-     */
-    private static final Set<String> JAVA_LANG_CLASHES =
-            Set.of(
-                    "Error", "Exception", "Throwable", "String", "Object", "Integer", "Long",
-                    "Short", "Byte", "Double", "Float", "Boolean", "Character", "Number", "Void",
-                    "Class", "Enum", "Record", "Override", "Deprecated", "Thread", "System");
-
-    /**
-     * Prefixes a model named like a {@code java.lang} type with {@code Model}: {@code Error}
-     * would shadow {@code java.lang.Error} (error-prone JavaLangClash) and {@code String} or
-     * {@code Object} would break every model that uses them. {@code Result} has no java.lang
-     * counterpart and keeps its own name.
-     */
-    @Override
-    public String toModelName(String name) {
-        final String modelName = super.toModelName(name);
-        if (JAVA_LANG_CLASHES.contains(modelName)) {
-            return "Model" + modelName;
-        }
-        return modelName;
-    }
-
-    /**
-     * Escapes a Java reserved word with a {@code Value} suffix, so {@code default} becomes
-     * {@code defaultValue} and {@code TRY} (an enum constant) becomes {@code TRY_VALUE}. The shared
-     * {@code _} prefix is not usable: Checkstyle's ParameterName and MemberName need a leading
-     * lowercase letter, so every escaped constructor parameter and field failed the static
-     * analysis. A bare underscore has no stem, so it becomes {@code underscoreValue}.
-     */
-    @Override
-    public String escapeReservedWord(String name) {
-        final String stem = name.replaceFirst("^_+", "");
-        if (stem.isEmpty()) {
-            return "underscoreValue";
-        }
-        return stem.chars().noneMatch(Character::isLowerCase) ? stem + "_VALUE" : stem + "Value";
-    }
-
-    /**
-     * Names an inline enum after the property's own name, not its {@code Value} escape: the
-     * {@code class} property's enum is {@code ClassEnum}, as it was before the escape changed. The
-     * wire name decides whether the property was escaped, so a real property named
-     * {@code defaultValue} keeps the name {@code DefaultValueEnum}.
-     */
-    @Override
-    public String toEnumName(CodegenProperty property) {
-        final String wire = property.baseName == null ? property.name : property.baseName;
-        final String cased = applyVarNameCasing(sanitizeName(wire));
-        final String name = isReservedWord(cased) ? cased : property.name;
-        return Character.toUpperCase(name.charAt(0)) + name.substring(1) + "Enum";
-    }
-
-    /**
-     * Applies the {@link #toModelName} prefix to $ref property and parameter types. A schema reference
-     * names a component model, so it is resolved before the type mapping (issue #300): a model named
-     * {@code File} is referenced as {@code File}, not as the {@code InputStream} a binary format maps to.
-     */
-    @Override
-    @SuppressWarnings("rawtypes")
-    public String getSchemaType(Schema schema) {
-        if (schema != null && schema.get$ref() != null) {
-            final String model = toModelName(ModelUtils.getSimpleRef(schema.get$ref()));
-            return "Error".equals(model) ? "Model" + model : model;
-        }
-        final String type = super.getSchemaType(schema);
-        if ("Error".equals(type)) {
-            return "Model" + type;
-        }
-        return type;
-    }
-
-    /**
      * The arguments an operation adds to its own signature: the per-call {@code options} object,
      * the {@code server} override and the {@code requestContentType} selector. A path or body
      * parameter named like one is suffixed so the method never has two parameters of one name
@@ -733,20 +599,8 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
 
     /** {@inheritDoc} */
     @Override
-    protected NamingConvention getVarCasing() {
-        return NamingConvention.CAMEL_CASE;
-    }
-
-    /** {@inheritDoc} */
-    @Override
     protected NamingConvention getOperationIdCasing() {
         return NamingConvention.CAMEL_CASE;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected NamingConvention getEnumCasing() {
-        return NamingConvention.UPPER_SNAKE_CASE;
     }
 
     /** Formats every Java file in place with google-java-format. */
@@ -1322,12 +1176,6 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         return sourceFolder;
     }
 
-    /** {@inheritDoc} */
-    @Override
-    protected boolean setsDiscriminatorParent() {
-        return true;
-    }
-
     /**
      * Builds the argument list a classic allOf child passes to its base
      * constructor: the base's own properties, in the base's order, read from
@@ -1354,152 +1202,6 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         child.vendorExtensions.put("superArgs", String.join(", ", args));
     }
 
-    /** {@inheritDoc} */
-    @Override
-    protected boolean setsDiscriminatorDefaultOnChildren() {
-        return true;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected boolean demotesDiscriminatorFromRequiredVars() {
-        return true;
-    }
-
-    /**
-     * Returns the default value expression for a schema type.
-     * Arrays default to empty ArrayList or LinkedHashSet for
-     * unique items; maps default to empty HashMap. String enum
-     * schemas with a default return the raw value so that
-     * {@code updateCodegenPropertyEnum} can match it to an enum
-     * var and produce {@code StatusEnum.PLACED}. Non-enum scalar
-     * schemas carrying a {@code default} render it as a Java
-     * literal (quoted string, numeric, {@code L}/{@code F}-suffixed
-     * long/float, or boolean) so the model field is initialized to
-     * the schema default. This makes an absent JSON key fall back
-     * to the default while an explicit JSON null is still preserved
-     * (Jackson overwrites the initializer only when the key is
-     * present). All other types return null.
-     */
-    @Nullable
-    @SuppressWarnings("rawtypes")
-    @Override
-    public String toDefaultValue(Schema schema) {
-        final Schema unaliased = ModelUtils.unaliasSchema(this.openAPI, schema);
-        if (hasJsonNullDefault(unaliased)) {
-            return "null";
-        }
-        final String dateDefault = toDateDefaultValue(unaliased);
-        if (dateDefault != null) {
-            return dateDefault;
-        }
-        if (ModelUtils.isArraySchema(unaliased) || ModelUtils.isMapSchema(unaliased)) {
-            final String containerDefault = toContainerDefaultValue(unaliased);
-            if (containerDefault != null) {
-                return containerDefault;
-            }
-        }
-        if (ModelUtils.isArraySchema(unaliased)) {
-            if (Boolean.TRUE.equals(unaliased.getUniqueItems())) {
-                return "new LinkedHashSet<>()";
-            }
-            return "new ArrayList<>()";
-        } else if (ModelUtils.isMapSchema(unaliased)) {
-            return "new HashMap<>()";
-        }
-        if (ModelUtils.isStringSchema(unaliased)
-                && unaliased.getDefault() != null
-                && unaliased.getEnum() != null
-                && !unaliased.getEnum().isEmpty()) {
-            return unaliased.getDefault().toString();
-        }
-        if (unaliased.getDefault() != null) {
-            if (ModelUtils.isStringSchema(unaliased)) {
-                return "\"" + escapeForJavaString(String.valueOf(unaliased.getDefault())) + "\"";
-            }
-            if (ModelUtils.isLongSchema(unaliased)) {
-                return unaliased.getDefault() + "L";
-            }
-            if (ModelUtils.isFloatSchema(unaliased)) {
-                return unaliased.getDefault() + "F";
-            }
-            // A {@code number} with {@code format: double} maps to
-            // {@code Double}; the D suffix makes an integral default such as
-            // {@code 2} a double literal (a bare int does not box to Double).
-            if (ModelUtils.isDoubleSchema(unaliased)) {
-                return unaliased.getDefault() + "D";
-            }
-            // A format-less {@code number} (and the explicit
-            // {@code decimal} type) maps to {@code BigDecimal}, which
-            // has no numeric-literal conversion. A bare literal like
-            // {@code 12.5} would not compile, so wrap the default in a
-            // {@code BigDecimal(String)} constructor. Using a string
-            // also preserves the exact decimal value.
-            if (ModelUtils.isNumberSchema(unaliased)
-                    || ModelUtils.isDecimalSchema(unaliased)) {
-                return "new java.math.BigDecimal(\""
-                        + escapeText(String.valueOf(unaliased.getDefault()))
-                        + "\")";
-            }
-            if (ModelUtils.isIntegerSchema(unaliased)
-                    || ModelUtils.isBooleanSchema(unaliased)) {
-                return unaliased.getDefault().toString();
-            }
-        }
-        return null;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected boolean rendersInlineEnumDefaults() {
-        return true;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    @SuppressWarnings("rawtypes")
-    protected String formatArrayDefault(
-            final Schema schema, final String itemType, final List<String> elements) {
-        final String container = Boolean.TRUE.equals(schema.getUniqueItems())
-                ? "new java.util.LinkedHashSet<>(" : "new java.util.ArrayList<>(";
-        return container + "java.util.List.of(" + String.join(", ", elements) + "))";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String formatEnumDefault(final String enumType, final String member) {
-        return enumType + "." + member;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String enumRawType(final EnumValueKind kind, final boolean isLong) {
-        switch (kind) {
-            case INTEGER:
-                return isLong ? "long" : "int";
-            case NUMBER:
-                return "double";
-            case BOOLEAN:
-                return "boolean";
-            case STRING:
-            default:
-                return "String";
-        }
-    }
-
-    /**
-     * {@inheritDoc}
-     *
-     * <p>A 64-bit integer takes the {@code L} suffix: a value past the int range does not compile
-     * without it.
-     */
-    @Override
-    public String formatEnumLiteral(
-            final EnumValueKind kind, final String value, final boolean isLong) {
-        final String literal = formatEnumLiteral(kind, value);
-        return kind == EnumValueKind.INTEGER && isLong ? literal + "L" : literal;
-    }
-
     /**
      * {@inheritDoc}
      *
@@ -1516,102 +1218,6 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         final String typed = "Long".equals(branchType) && literal.matches("-?[0-9]+")
                 ? literal + "L" : literal;
         return unionType + ".of" + branchType + "(" + typed + ")";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String formatDateDefault(final java.time.LocalDate date) {
-        return "java.time.LocalDate.parse(\"" + date + "\")";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String formatDateTimeDefault(final java.time.OffsetDateTime dateTime) {
-        return "java.time.OffsetDateTime.parse(\"" + dateTime + "\")";
-    }
-
-    /** Builds the model with its builder, one setter per property the default sets. */
-    @Override
-    protected String formatModelDefault(
-            final String modelType, final List<ModelDefaultField> fields) {
-        final StringBuilder literal = new StringBuilder(modelType).append(".builder()");
-        for (final ModelDefaultField field : fields) {
-            literal.append('.').append(field.varName).append('(').append(field.literal).append(')');
-        }
-        return literal.append(".build()").toString();
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    @SuppressWarnings("rawtypes")
-    protected String formatMapDefault(
-            final Schema schema,
-            final String valueType,
-            final List<Map.Entry<String, String>> entries) {
-        final List<String> pairs = new ArrayList<>();
-        for (final Map.Entry<String, String> entry : entries) {
-            pairs.add("java.util.Map.entry(" + entry.getKey() + ", " + entry.getValue() + ")");
-        }
-        return "new java.util.HashMap<>(java.util.Map.ofEntries(" + String.join(", ", pairs) + "))";
-    }
-
-    /**
-     * Keeps the enum-reference default value (e.g.
-     * {@code StatusEnum.PLACED}) as produced by
-     * {@code updateCodegenPropertyEnum}, rather than converting it
-     * to a string literal as the base-class implementation would.
-     */
-    @Override
-    protected void fixEnumDefaultValue(CodegenProperty prop, CodegenModel model) {
-        // no-op: StatusEnum.PLACED is the correct Java form
-    }
-
-    /**
-     * Preserves all-uppercase identifiers (e.g. {@code MAX_RETRIES},
-     * {@code HTTP_METHOD}) as-is instead of camelCasing them.
-     * Java treats these as intentional constant names that should
-     * not be transformed. Cannot be standardized because other
-     * languages either always apply casing or lowercase first.
-     */
-    @Override
-    protected UppercaseIdentifierStrategy getUppercaseIdentifierStrategy() {
-        return UppercaseIdentifierStrategy.PRESERVE;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected Set<String> getNumericDataTypes() {
-        return NUMERIC_DATA_TYPES;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected List<String> getUniversalModelPropertyImports() {
-        return List.of("JsonProperty", "JsonInclude", "JsonTypeName");
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected List<String> getEnumPropertyImports() {
-        return List.of("JsonValue", "JsonCreator");
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected List<String> getArrayPropertyImports() {
-        return List.of("ArrayList", "Arrays");
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected List<String> getUniqueArrayPropertyImports() {
-        return List.of("LinkedHashSet");
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected List<String> getMapPropertyImports() {
-        return List.of("HashMap");
     }
 
     /**
@@ -1642,68 +1248,13 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * Adds Jackson enum serialization imports (JsonValue,
-     * JsonCreator) to enum models and properties. Cannot be
-     * standardized because Jackson is Java-specific.
-     */
-    @Override
-    public ModelsMap postProcessModelsEnum(ModelsMap objs) {
-        objs = super.postProcessModelsEnum(objs);
-        for (final ModelMap modelMap : objs.getModels()) {
-            final CodegenModel model = modelMap.getModel();
-            if (model.isEnum) {
-                model.imports.add("JsonValue");
-                model.imports.add("JsonCreator");
-            }
-            for (final CodegenProperty property : model.vars) {
-                if (property.isEnum) {
-                    model.imports.add("JsonValue");
-                    model.imports.add("JsonCreator");
-                }
-            }
-        }
-        return objs;
-    }
-
-    /**
-     * Adds Jackson discriminator and polymorphism imports
-     * (JsonTypeInfo, JsonSubTypes) for models with discriminators,
-     * and JsonValue/JsonCreator for oneOf/anyOf models. Cannot
-     * be standardized because Jackson is Java-specific.
+     * Marks the union variants for the typed factories, decorates the required-argument
+     * constructor's copies of the properties, and ends the model's summary with a period.
      */
     @SuppressWarnings("rawtypes")
     @Override
     public CodegenModel fromModel(String name, Schema schema) {
         final CodegenModel model = super.fromModel(name, schema);
-        if (model.discriminator != null) {
-            model.imports.add("JsonTypeInfo");
-            model.imports.add("JsonSubTypes");
-        }
-        if (!model.oneOf.isEmpty() || !model.anyOf.isEmpty()) {
-            model.imports.add("JsonValue");
-            model.imports.add("JsonCreator");
-            /* oneOf/anyOf variant types (e.g. List<byte[]>) are referenced
-             * only in the ONE_OF_SCHEMAS TypeReference tokens, not as model
-             * fields, so the property-driven import collection misses them.
-             * A pure-union wrapper has no vars, so without this its
-             * collection variants compile with an unresolved `List`/`Map`/
-             * `Set`. Add the simple import name (resolved to its FQN by the
-             * import mapping, exactly like a normal field type). */
-            final java.util.Set<String> variants = new java.util.HashSet<>();
-            variants.addAll(model.oneOf);
-            variants.addAll(model.anyOf);
-            for (final String variant : variants) {
-                if (variant.contains("List<") || variant.equals("List")) {
-                    model.imports.add("List");
-                }
-                if (variant.contains("Map<") || variant.equals("Map")) {
-                    model.imports.add("Map");
-                }
-                if (variant.contains("Set<") || variant.equals("Set")) {
-                    model.imports.add("Set");
-                }
-            }
-        }
         markUnionVariantFlags(model);
         /* requiredVars are copies of the properties the hook above decorated, so they are
          * decorated here for the required-argument constructor. */
