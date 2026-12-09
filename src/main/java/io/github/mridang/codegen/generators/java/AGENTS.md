@@ -252,6 +252,43 @@ Test: a real client's CI gates; the golden does not run them.
 ### Mock seam (mocking001 to 009, issue #122 and the Invoker line of #131)
 Rule: every API group has an interface and the client has one where the language can state it, additive next to the existing classes, using only SDK and standard-library types. `<Group>ApiInterface` (a `...Interface.java` file per group, registered in `BetterJavaCodegen` with the suffix `Interface.java`) and `ClientInterface extends AutoCloseable` with `get<Group>()` accessors beside the public fields. The convenience overloads are `default` methods that delegate to the full form, so a fake implements one form per operation; every class method carries `@Override` because Error Prone's `MissingOverride` is an error at `failOnWarning`. Tests: ClientTest.mustache (001, 002, 007, 008), api/PetApiTest.mustache (003 to 006, a `Proxy` fake that runs default methods with `InvocationHandler.invokeDefault`), ReadmeTest.mustache (009). Where: the templates named above, `BetterJavaCodegen`, the README template (`Testing your code`), `docs/languages/java.md`.
 
+## Shared model generator (migration status)
+
+Java's model vocabulary is data in `JavaModelDescriptor` (`DESCRIPTOR`), and `BetterJavaCodegen.modelDescriptor()` returns it. The shared layer (`AbstractBetterCodegen` and `generators.model`) reads every value below from it; `BetterJavaCodegen` declares none of them. The generated output did not change: each step was checked with the snapshot diff of every benchmark spec and the golden. See the design in the shared `AGENTS.md`, section "Shared model generator".
+
+Moved to the descriptor (the Java override or registration is deleted):
+
+| Decision | Descriptor value | Was |
+|---|---|---|
+| Field, enum member and type casing | `casing` | `getVarCasing`, `getEnumCasing` |
+| Constant-style field names kept (`MAX_RETRIES`) | `uppercaseNames(PRESERVE)` | `getUppercaseIdentifierStrategy` |
+| Reserved words (keywords, `null`, `true`, `false`, `_`) | `reserved` | `reservedWords` in the constructor |
+| Reserved-word escape `defaultValue`, `TRY_VALUE`, `underscoreValue` | `escape(CASED_SUFFIX, "Value")`, spelled by `NamePipeline.escapeReserved` | `escapeReservedWord` |
+| `java.lang` clash prefix (`ModelError`) | `shadowedBuiltins` | `toModelName`, `JAVA_LANG_CLASHES` |
+| Inline enum named after the unescaped wire name (`ClassEnum`, `DefaultValueEnum`) | the shared descriptor rule of `toEnumName` | `toEnumName` |
+| Scalar type text (28 type keys) | `scalars`, including `INT16`, `NUMBER` (`BigDecimal`), `TIME`, `DURATION`, `BINARY` (`InputStream`) | `typeMapping.put` |
+| Container names and instantiation classes | `container(LIST/SET/MAP, ...)` | `typeMapping.put`, `instantiationTypes.put` |
+| Imports of types and Jackson annotations | `importFor` | `importMapping.put` |
+| Language primitives | `primitives` | `languageSpecificPrimitives` |
+| A `$ref` names its model before the type mapping (#300) | `referencesNameTheModel(true)` | `getSchemaType` |
+| Numeric types for enum member names | derived from the numeric `scalars` | `getNumericDataTypes` |
+| Property and model imports (Jackson, collections) | `imports(ImportRole, ...)` | the five `get*PropertyImports` hooks, `postProcessModelsEnum`, the import half of `fromModel` |
+| Scalar default literals (`5L`, `1.5F`, `2D`, `new java.math.BigDecimal("1")`, escaped strings) | `literals`, `stringEscape(CONTROL_CHARACTERS)` | `toDefaultValue` |
+| Null, enum member, date, empty and filled container, and model defaults | `defaultForm(...)`, `defaultSeparator` | `toDefaultValue`, `formatEnumDefault`, `formatDateDefault`, `formatDateTimeDefault`, `formatArrayDefault`, `formatMapDefault`, `formatModelDefault` |
+| Enum raw types and the `L` of a 64-bit enum literal | `enumRawType(...)`, `literals` | `enumRawType`, `formatEnumLiteral` |
+| An enum default stays the member reference; inline enum element defaults | `enumDefaultIsMember(true)`, `inlineEnumDefaults(true)` | `fixEnumDefaultValue`, `rendersInlineEnumDefaults` |
+| allOf child extends its discriminated base; variant discriminator default | `parentForm(EXTENDS)`, `discriminatorOnVariant(true)` | `setsDiscriminatorParent`, `setsDiscriminatorDefaultOnChildren`, `demotesDiscriminatorFromRequiredVars` |
+
+Kept in `BetterJavaCodegen`, with the reason:
+
+- `getArrayTypeTemplate`, `getMapTypeTemplate`, `getUniqueItemsSetType`: the type declaration is still built by the legacy `getTypeDeclaration` from a container name and a format string. They move when `CodegenProperty.dataType` is printed by `ModelRenderer.typeText`, which needs the resolver to reproduce the alias-name defect (RC-14) through a `Legacy` node first.
+- `formatUnionDefault`: it classifies a union branch by its printed type (a bare class name, `Long`). It needs a union variant node with its kind, which the legacy union walker does not give.
+- `postProcessModelProperty` and `fromModel` (`decorateForBuilder`, `recordCollectionCopy`, `markUnionVariantFlags`, the `LinkedHashSet` default rewrite, the summary period): the builder and copy decorations read the printed type text. They move when the template reads `DecidedField` and the container kind comes from the `ListOf` and `MapOf` nodes.
+- `unionVariantBaseName`: union member names come from the Java type text (`ListOfString`, `ByteArray`); they move with the union variants to `NamePipeline`.
+- `decorateClassicDiscriminatorChild`: it writes the `super(...)` argument list, Java constructor syntax; it belongs in the model template once the parent's fields are a decided list.
+
+Java has no boxing (`Boxing.NONE`) and writes equality and hashing as methods in the template; neither is a decision in `BetterJavaCodegen`.
+
 ## Known limitations and out of scope
 
 Callbacks, webhooks, XML bodies, Link Objects and mutual TLS are out of scope (#53, #70, #78, #88, #90). OpenAPI 3.1 and 3.2 are tracked as epics #96 and #49; 3.2 documents load through the shared parser extension (D150).

@@ -38,18 +38,19 @@ public final class NamePipeline {
      */
     public static String apply(String raw, NamingConvention convention, ModelDescriptor descriptor,
             String canonicalKey) {
-        return finish(convention.apply(raw), descriptor, canonicalKey);
+        return finish(convention.apply(raw), descriptor, canonicalKey, true);
     }
 
     /**
      * Returns the name of one raw key for one kind of identifier, with the descriptor's casing of
      * that kind. A field name also follows the descriptor's rule for names written only in
-     * capitals ({@link #caseField}).
+     * capitals ({@link #caseField}); a reserved word of a kind the descriptor leaves unescaped is
+     * kept as it is.
      */
     public static String apply(String raw, CasingKind kind, ModelDescriptor descriptor, String canonicalKey) {
         String cased = kind == CasingKind.FIELD ? caseField(raw, descriptor)
                 : descriptor.casing(kind).apply(raw);
-        return finish(cased, descriptor, canonicalKey);
+        return finish(cased, descriptor, canonicalKey, descriptor.escapes(kind));
     }
 
     /**
@@ -71,7 +72,8 @@ public final class NamePipeline {
     }
 
     /** Steps 3 to 6 on a cased name. */
-    private static String finish(String cased, ModelDescriptor descriptor, String canonicalKey) {
+    private static String finish(String cased, ModelDescriptor descriptor, String canonicalKey,
+            boolean escapes) {
         String name = cased;
         // Step 3: replace each character the language cannot use.
         name = name.replaceAll(INVALID, "_");
@@ -86,7 +88,7 @@ public final class NamePipeline {
         String qualified = descriptor.shadowedBuiltins().get(name);
         if (qualified != null) {
             name = qualified;
-        } else if (descriptor.reserved().contains(name)) {
+        } else if (escapes && descriptor.reserved().contains(name)) {
             name = escapeReserved(name, descriptor);
         }
         // Step 6: a name longer than maxLength keeps a prefix and a stable hash of its key.
@@ -176,34 +178,6 @@ public final class NamePipeline {
         }
         return stem.chars().noneMatch(Character::isLowerCase)
                 ? stem + "_" + text.toUpperCase(Locale.ROOT) : stem + text;
-    }
-
-    /**
-     * The member name of a numeric enum value: {@code NUMBER_} and the value with its sign and
-     * decimal point spelled as words ({@code -1} gives {@code NUMBER_MINUS_1}, {@code 1.5} gives
-     * {@code NUMBER_1_DOT_5}), in the descriptor's {@link ModelDescriptor.NumericMembers} form.
-     */
-    public static String numericMember(String value, ModelDescriptor descriptor) {
-        String upper = "NUMBER_" + value.replaceAll("-", "MINUS_").replaceAll("\\+", "PLUS_")
-                .replaceAll("\\.", "_DOT_");
-        return descriptor.numericMembers() == ModelDescriptor.NumericMembers.PASCAL
-                ? pascalFromUpperSnake(upper) : upper;
-    }
-
-    /**
-     * Turns an upper snake case name into PascalCase word by word: each word keeps its first
-     * character upper-cased and the rest lower-cased ({@code NUMBER_MINUS_1} gives
-     * {@code NumberMinus1}); empty words are dropped.
-     */
-    static String pascalFromUpperSnake(String name) {
-        StringBuilder out = new StringBuilder();
-        for (String part : name.split("_", -1)) {
-            if (part.isEmpty()) {
-                continue;
-            }
-            out.append(Character.toUpperCase(part.charAt(0))).append(part.substring(1).toLowerCase(Locale.ROOT));
-        }
-        return out.toString();
     }
 
     /** Returns the first eight lowercase hex digits of the SHA-256 of the UTF-8 key. */

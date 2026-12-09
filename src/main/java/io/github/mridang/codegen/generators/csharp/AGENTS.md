@@ -315,6 +315,23 @@ Where: `BetterCSharpCodegen` (`toModelName` maps the component to its tuple type
 Test: `test/ObjectSerializerTest.mustache`, nested `<Component>TupleTests` (`tuples001` round trip, `tuples002` wrong length), emitted once per tuple.
 Limit: a tuple longer than seven items is a nested `ValueTuple` (`TRest`); the converter deconstructs it, but no spec exercises that arity yet.
 
+## Shared model generator (what is data, what is kept)
+
+C# declares its models as data in `CSharpModelDescriptor` (see "Shared model generator" in [../AGENTS.md](../AGENTS.md)), and `BetterCSharpCodegen.modelDescriptor()` hands it to the shared hooks of `AbstractBetterCodegen`, which read it. The generated output did not change (snapshot diff of petstore, discord, matrix, openai, svix, travel and twilio, and the golden). What the descriptor declares, and the C# override it replaced:
+
+- Names: the casing of fields and enum members (`getVarCasing`, `getEnumCasing`), keeping a PascalCase field named like a keyword (`shouldEscapeReservedVarName`), the numeric member casing `Number1` (`toEnumVarName`), the empty member `Empty` (`getEmptyEnumVarName`), the member that may not share its model's name (CS0542, `memberMayShareTypeName`), the reserved member names (`reservedMemberNames`), the shadowed built-ins (#300, `shadowableBuiltinTypes`) and the qualified model reference (`qualifiedModelReference`), and the reserved words.
+- Types: every `typeMapping`, the primitives and the instantiation types (the constructor registrations), the array, map and set templates, the map key and fallback value, the numeric types, the enum raw types (now the descriptor's scalar texts) and the model folder (`modelFileFolder`).
+- Defaults: the scalar default literals, including `m` for decimal, `f` for float and `new global::System.Uri(...)` for a uri (`toDefaultValue`), the date, date-time, enum member, model, array and map default forms (`formatDateDefault`, `formatDateTimeDefault`, `formatEnumDefault`, `formatModelDefault`, `formatArrayDefault`, `formatMapDefault`), the inline enum named through its model (`inlineEnumType`), the enum-member discriminator default (`discriminatorDefaultFor`), and the flags `rendersInlineEnumDefaults`, `fixEnumDefaultValue`, `setsDiscriminatorParent`, `setsDiscriminatorDefaultOnChildren` and `demotesDiscriminatorFromRequiredVars`. The C# string escape table stays in `escapeStringDefault`, because literal escaping is not a model decision.
+- Capabilities: equality and hashing by method, no boxing (a C# class is a reference, so a recursive field needs no indirection), classes, native enums and sealed unions.
+
+Kept in `BetterCSharpCodegen`, each with the reason it is not data yet:
+
+- `toModelName`: a tuple component (D188, #85) is named by its positional type (`(int, string)`), and the shared type tree has no tuple node.
+- `postProcessAllModels`, `markValueTypeReferences` and `isValueTypeScalar` (catalogue row 26): the null guard of a value type also covers the tuple types, which only the C# tuple registry knows, and the deprecation (`[Obsolete]`, CS9042) and decode-guard marks read the same flags. They move when the tree has a tuple node and `DecidedField.nullGuard` exists.
+- `postProcessModelProperty`: `format: uri-reference` and `uri-template` stay `string`, and a bare free-form object compares structurally; both are tested through their static helpers.
+- `formatUnionDefault`: a union default is a variant constructor only for a keyword-typed branch, decided from the branch's type text; it moves with the union default decision of RC-10.
+- `toEnumValue`, `formatEnumLiteral`, `getEnumStringEscapes`: the C# enum literal escaping.
+
 ## Known limitations and out of scope
 
 - Ambient proxy settings are still honoured because `UseProxy` is not set to false when no proxy is configured (D74,  open).

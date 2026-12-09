@@ -36,6 +36,14 @@ class NamePipelineTest {
     }
 
     @Test
+    void keepsAReservedWordOfAKindTheDescriptorLeavesUnescaped() {
+        ModelDescriptor d = ModelFixtures.javaBuilder()
+                .unescaped(ModelDescriptor.CasingKind.FIELD).build();
+        assertEquals("class", NamePipeline.apply("class", ModelDescriptor.CasingKind.FIELD, d, "Pet.class"));
+        assertEquals("class_", NamePipeline.apply("class", ModelDescriptor.CasingKind.FIELD, JAVA, "Pet.class"));
+    }
+
+    @Test
     void qualifiesAShadowedBuiltin() {
         assertEquals("java.lang.Object", NamePipeline.apply("object", NamingConvention.PASCAL_CASE, JAVA, "object"));
     }
@@ -159,38 +167,5 @@ class NamePipelineTest {
     void fieldKindAppliesTheUppercaseRule() {
         assertEquals("MAX_RETRIES", NamePipeline.apply("MAX_RETRIES", ModelDescriptor.CasingKind.FIELD, CASED,
                 "Pet.MAX_RETRIES"));
-    }
-
-    @Test
-    void aNumericMemberIsUpperSnakeByDefault() {
-        assertEquals("NUMBER_MINUS_1_DOT_5", NamePipeline.numericMember("-1.5", JAVA));
-    }
-
-    @Test
-    void aNumericMemberIsPascalWhenTheDescriptorSaysSo() {
-        ModelDescriptor pascal = ModelFixtures.javaBuilder()
-                .numericMembers(ModelDescriptor.NumericMembers.PASCAL)
-                .build();
-        assertEquals("NumberMinus1Dot5", NamePipeline.numericMember("-1.5", pascal));
-    }
-
-    @Test
-    void aPositiveSignIsSpelledAsAWord() {
-        ModelDescriptor pascal = ModelFixtures.javaBuilder()
-                .numericMembers(ModelDescriptor.NumericMembers.PASCAL)
-                .build();
-        assertEquals("NumberPlus2", NamePipeline.numericMember("+2", pascal));
-    }
-
-    @Test
-    void pascalFromUpperSnakeCasesEachWord() {
-        assertEquals("Number1", NamePipeline.pascalFromUpperSnake("NUMBER_1"));
-        assertEquals("NumberMinus1", NamePipeline.pascalFromUpperSnake("NUMBER_MINUS_1"));
-        assertEquals("Number1Dot5", NamePipeline.pascalFromUpperSnake("NUMBER_1_DOT_5"));
-    }
-
-    @Test
-    void pascalFromUpperSnakeDropsEmptyWords() {
-        assertEquals("Number1", NamePipeline.pascalFromUpperSnake("NUMBER__1_"));
     }
 }

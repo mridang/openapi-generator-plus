@@ -12,7 +12,6 @@ import io.github.mridang.codegen.generators.model.ModelDescriptor.EscapeRule;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.FieldCell;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.Hashing;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.IfIndirect;
-import io.github.mridang.codegen.generators.model.ModelDescriptor.NumericMembers;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.ObjectForm;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.UnionForm;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.UppercaseNames;
@@ -70,7 +69,7 @@ public final class GoModelDescriptor {
                 // Upper-case abbreviations such as HTTP, URL and ID are kept as written.
                 .uppercaseNames(UppercaseNames.PRESERVE)
                 // An integer enum member is PascalCase like every other member (F308).
-                .numericMembers(NumericMembers.PASCAL)
+                .casesNumericMembers(true)
                 .digitPrefix("N")
                 .scalar(ScalarKind.STRING, "string")
                 .scalar(ScalarKind.BOOL, "bool")
