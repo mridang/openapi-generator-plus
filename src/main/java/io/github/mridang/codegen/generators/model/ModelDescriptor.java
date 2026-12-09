@@ -104,7 +104,16 @@ public final class ModelDescriptor {
         MAP_ENTRY,
         MODEL,
         MODEL_ARGUMENT,
-        UNION
+        UNION,
+        /** The default of a discriminator on a variant: {@code {0}} is the mapping value. */
+        DISCRIMINATOR
+    }
+
+    /** The order of an object's fields (catalogue row 25). */
+    public enum FieldOrder {
+        DECLARED,
+        DEFAULT_VALUE_LAST,
+        STRUCT_DEFAULT_LAST
     }
 
     /** One presence cell: the type pattern, an optional marker printed after the name, and the rule. */
@@ -148,6 +157,10 @@ public final class ModelDescriptor {
     private final Map<DefaultForm, String> defaultForms;
     private final Set<TypeNode.ScalarKind> unionDefaultScalars;
     private final boolean inlineEnumDefaults;
+    private final FieldOrder fieldOrder;
+    private final boolean discriminatorOnVariant;
+    private final boolean discriminatorDefaultOptional;
+    private final boolean inlineEnumsNamedByOwner;
     private final boolean erasesContainerItems;
     private final String modelReference;
     private final EscapeRule escape;
@@ -198,6 +211,10 @@ public final class ModelDescriptor {
         this.unionDefaultScalars = Collections.unmodifiableSet(b.unionDefaultScalars.isEmpty()
                 ? EnumSet.noneOf(TypeNode.ScalarKind.class) : EnumSet.copyOf(b.unionDefaultScalars));
         this.inlineEnumDefaults = b.inlineEnumDefaults;
+        this.fieldOrder = b.fieldOrder;
+        this.discriminatorOnVariant = b.discriminatorOnVariant;
+        this.discriminatorDefaultOptional = b.discriminatorDefaultOptional;
+        this.inlineEnumsNamedByOwner = b.inlineEnumsNamedByOwner;
         this.erasesContainerItems = b.erasesContainerItems;
         this.modelReference = b.modelReference;
         this.escape = b.escape;
@@ -309,6 +326,29 @@ public final class ModelDescriptor {
     /** True when an element default of an inline enum is written as a member of the enum. */
     public boolean inlineEnumDefaults() {
         return inlineEnumDefaults;
+    }
+
+    /** The order of an object's fields. */
+    public FieldOrder fieldOrder() {
+        return fieldOrder;
+    }
+
+    /** True when each variant of a discriminated union carries its mapping value as the discriminator default. */
+    public boolean discriminatorOnVariant() {
+        return discriminatorOnVariant;
+    }
+
+    /**
+     * True when a discriminator that has a default is not a required parameter, so it follows the
+     * required parameters of a constructor.
+     */
+    public boolean discriminatorDefaultOptional() {
+        return discriminatorDefaultOptional;
+    }
+
+    /** True when an inline enum's type name is its owner's type name followed by the enum's name. */
+    public boolean inlineEnumsNamedByOwner() {
+        return inlineEnumsNamedByOwner;
     }
 
     /** True when the shared code declares the language's types from this descriptor. */
@@ -464,6 +504,10 @@ public final class ModelDescriptor {
         private final Map<DefaultForm, String> defaultForms = new EnumMap<>(DefaultForm.class);
         private final Set<TypeNode.ScalarKind> unionDefaultScalars = new HashSet<>();
         private boolean inlineEnumDefaults;
+        private FieldOrder fieldOrder = FieldOrder.DECLARED;
+        private boolean discriminatorOnVariant;
+        private boolean discriminatorDefaultOptional;
+        private boolean inlineEnumsNamedByOwner;
         private boolean erasesContainerItems;
         private String modelReference = "{0}";
         private EscapeRule escape = EscapeRule.SUFFIX;
@@ -573,6 +617,28 @@ public final class ModelDescriptor {
         /** Declares that an element default of an inline enum is written as a member of the enum. */
         public Builder inlineEnumDefaults(boolean enabled) {
             this.inlineEnumDefaults = enabled;
+            return this;
+        }
+
+        /** Declares the order of an object's fields. */
+        public Builder fieldOrder(FieldOrder order) {
+            this.fieldOrder = Objects.requireNonNull(order, "order");
+            return this;
+        }
+
+        /**
+         * Declares how a discriminator is spelled on a variant: whether it carries the mapping value
+         * as its default, and whether a defaulted discriminator is an optional parameter.
+         */
+        public Builder discriminator(boolean onVariant, boolean defaultOptional) {
+            this.discriminatorOnVariant = onVariant;
+            this.discriminatorDefaultOptional = defaultOptional;
+            return this;
+        }
+
+        /** Declares that an inline enum is named after its owner. */
+        public Builder inlineEnumsNamedByOwner(boolean enabled) {
+            this.inlineEnumsNamedByOwner = enabled;
             return this;
         }
 
@@ -712,6 +778,9 @@ public final class ModelDescriptor {
             }
             for (Map.Entry<DefaultForm, String> e : defaultForms.entrySet()) {
                 requireHole(e.getValue(), "default form " + e.getKey());
+            }
+            if (inlineEnumsNamedByOwner && !defaultForms.containsKey(DefaultForm.ENUM_MEMBER)) {
+                throw new IllegalStateException(language + ": inlineEnumsNamedByOwner needs the ENUM_MEMBER default form");
             }
             if (!unionDefaultScalars.isEmpty() && !defaultForms.containsKey(DefaultForm.UNION)) {
                 throw new IllegalStateException(language + ": unionDefaultScalars needs the UNION default form");

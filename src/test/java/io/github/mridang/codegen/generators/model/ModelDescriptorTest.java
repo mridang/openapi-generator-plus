@@ -165,4 +165,20 @@ class ModelDescriptorTest {
     void inlineEnumDefaultsAreOffUnlessDeclared() {
         assertEquals(false, java().inlineEnumDefaults());
     }
+
+    @Test
+    void fieldsAreInDeclaredOrderUnlessDeclaredOtherwise() {
+        assertEquals(ModelDescriptor.FieldOrder.DECLARED, java().fieldOrder());
+    }
+
+    @Test
+    void theDiscriminatorIsNotOnTheVariantUnlessDeclared() {
+        assertEquals(Arrays.asList(false, false),
+                Arrays.asList(java().discriminatorOnVariant(), java().discriminatorDefaultOptional()));
+    }
+
+    @Test
+    void inlineEnumsNamedByOwnerNeedTheEnumMemberForm() {
+        assertRejected(javaBuilder().inlineEnumsNamedByOwner(true), "ENUM_MEMBER");
+    }
 }
