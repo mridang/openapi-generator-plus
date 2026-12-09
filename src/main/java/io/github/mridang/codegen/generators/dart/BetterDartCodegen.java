@@ -164,16 +164,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                 "requestBody", "declaredConsumes");
     }
 
-    /**
-     * An untyped map variant ({@code Map<String, Object>}) has no type to decode into, so it takes the
-     * raw payload like any other free-form variant.
-     */
-    @Override
-    protected boolean isFreeFormUnionVariant(final org.openapitools.codegen.CodegenProperty variant) {
-        return super.isFreeFormUnionVariant(variant)
-                || (variant.isMap && "Map<String, Object>".equals(variant.dataType));
-    }
-
     /** Returns a short description shown in the help output. */
     @Override
     public String getHelp() {
@@ -1315,25 +1305,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             return literal.substring(1, literal.length() - 1);
         }
         return literal;
-    }
-
-    /**
-     * Keep {@code isEnum} on string-typed properties so the Dart
-     * model template can emit typed enums (idiomatic Dart) instead
-     * of erasing them to {@code String}. The template uses
-     * {@code {{dataType}}.fromJson} for inline enums which expects
-     * the typed enum class to exist; we generate it at the
-     * top-of-file as a normal enum.
-     */
-    @Override
-    protected boolean clearsEnumOnPrimitives() {
-        return false;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected boolean filtersOneOfAnyOfPrimitives() {
-        return true;
     }
 
     /** {@inheritDoc} */

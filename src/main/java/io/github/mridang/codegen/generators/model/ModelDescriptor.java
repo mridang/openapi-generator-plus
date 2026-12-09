@@ -184,6 +184,7 @@ public final class ModelDescriptor {
     private final Map<DefaultForm, String> defaultForms;
     private final boolean discriminatorDefaultOnChildren;
     private final boolean inlineEnumDefaults;
+    private final boolean primitiveUnionMembers;
 
     private ModelDescriptor(Builder b) {
         this.language = b.language;
@@ -229,6 +230,7 @@ public final class ModelDescriptor {
         this.defaultForms = Collections.unmodifiableMap(new EnumMap<>(b.defaultForms));
         this.discriminatorDefaultOnChildren = b.discriminatorDefaultOnChildren;
         this.inlineEnumDefaults = b.inlineEnumDefaults;
+        this.primitiveUnionMembers = b.primitiveUnionMembers;
     }
 
     public String language() {
@@ -478,6 +480,14 @@ public final class ModelDescriptor {
         return inlineEnumDefaults;
     }
 
+    /**
+     * False when a union's list of model members leaves out its primitive members, because the
+     * language declares no model for them (Dart decodes a scalar variant from its JSON value).
+     */
+    public boolean primitiveUnionMembers() {
+        return primitiveUnionMembers;
+    }
+
     /** Returns a builder for a descriptor of {@code language}. */
     public static Builder builder(String language) {
         return new Builder(language);
@@ -531,6 +541,7 @@ public final class ModelDescriptor {
         private final Map<DefaultForm, String> defaultForms = new EnumMap<>(DefaultForm.class);
         private boolean discriminatorDefaultOnChildren;
         private boolean inlineEnumDefaults;
+        private boolean primitiveUnionMembers = true;
 
         private Builder(String language) {
             this.language = language;
@@ -712,6 +723,11 @@ public final class ModelDescriptor {
 
         public Builder inlineEnumDefaults(boolean rendered) {
             this.inlineEnumDefaults = rendered;
+            return this;
+        }
+
+        public Builder primitiveUnionMembers(boolean listed) {
+            this.primitiveUnionMembers = listed;
             return this;
         }
 

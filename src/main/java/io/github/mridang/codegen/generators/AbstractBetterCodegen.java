@@ -6491,7 +6491,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * code. Default is {@code false}.
      */
     protected boolean filtersOneOfAnyOfPrimitives() {
-        return false;
+        final ModelDescriptor descriptor = modelDescriptor();
+        return descriptor != null && !descriptor.primitiveUnionMembers();
     }
 
     /**
@@ -7729,6 +7730,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @return true for a free-form variant
      */
     protected boolean isFreeFormUnionVariant(final CodegenProperty variant) {
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor != null && variant.isMap
+                && descriptor.mapPattern().replace("{0}", descriptor.scalarText(ScalarKind.ANY))
+                        .equals(variant.dataType)) {
+            // An untyped map variant has no type to decode into, so it takes the raw payload.
+            return true;
+        }
         return isFreeFormVariant(variant);
     }
 

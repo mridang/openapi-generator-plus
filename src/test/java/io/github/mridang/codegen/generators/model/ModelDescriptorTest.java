@@ -102,6 +102,7 @@ class ModelDescriptorTest {
         assertNull(java().fillDefault(ModelDescriptor.DefaultForm.DATE, "2024-01-01"));
         assertFalse(java().discriminatorDefaultOnChildren());
         assertFalse(java().inlineEnumDefaults());
+        assertTrue(java().primitiveUnionMembers());
     }
 
     @Test

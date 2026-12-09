@@ -125,6 +125,8 @@ public final class DartModelDescriptor {
             // A subtype class defaults its discriminator: DryFood({this.foodType = 'dry', ...}).
             .discriminatorDefaultOnChildren(true)
             .inlineEnumDefaults(true)
+            // A scalar union variant is decoded from its JSON value (#309), so it is no model member.
+            .primitiveUnionMembers(false)
             .layout("lib/src/models", "{Name}.dart")
             // The api template's imports loop needs the SDK import of Uint8List.
             .importFor("Uint8List", "dart:typed_data")

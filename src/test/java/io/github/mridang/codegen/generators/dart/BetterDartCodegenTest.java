@@ -1140,22 +1140,6 @@ class BetterDartCodegenTest {
   }
 
   @Test
-  @DisplayName("an untyped map variant of a union is free-form, so it takes the raw payload")
-  void anUntypedMapVariantIsFreeForm() {
-    final BetterDartCodegen codegen = new BetterDartCodegen();
-    final org.openapitools.codegen.CodegenProperty untyped =
-        new org.openapitools.codegen.CodegenProperty();
-    untyped.isMap = true;
-    untyped.dataType = "Map<String, Object>";
-    assertTrue(codegen.isFreeFormUnionVariant(untyped));
-    final org.openapitools.codegen.CodegenProperty typed =
-        new org.openapitools.codegen.CodegenProperty();
-    typed.isMap = true;
-    typed.dataType = "Map<String, String>";
-    assertFalse(codegen.isFreeFormUnionVariant(typed));
-  }
-
-  @Test
   @DisplayName("a property named like a type the model body uses takes a suffix")
   void aPropertyNamedLikeATypeIsRenamed() {
     final io.swagger.v3.oas.models.media.ObjectSchema schema =

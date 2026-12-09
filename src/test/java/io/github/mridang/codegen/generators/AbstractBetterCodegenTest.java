@@ -4335,6 +4335,27 @@ class AbstractBetterCodegenTest {
                 () -> assertTrue(dart.rendersInlineEnumDefaults()));
     }
 
+    /**
+     * A migrated language's untyped map variant (its map pattern around its any type) is free-form,
+     * so it takes the raw payload; a typed map is not. Its primitive union members are filtered when
+     * its descriptor says the language lists none.
+     */
+    @Test
+    void anUntypedMapVariantOfAMigratedLanguageIsFreeForm() {
+        final BetterDartCodegen dart = new BetterDartCodegen();
+        final CodegenProperty untyped = new CodegenProperty();
+        untyped.isMap = true;
+        untyped.dataType = "Map<String, Object>";
+        final CodegenProperty typed = new CodegenProperty();
+        typed.isMap = true;
+        typed.dataType = "Map<String, String>";
+        assertAll(
+                () -> assertTrue(dart.isFreeFormUnionVariant(untyped)),
+                () -> assertFalse(dart.isFreeFormUnionVariant(typed)),
+                () -> assertTrue(dart.filtersOneOfAnyOfPrimitives()),
+                () -> assertFalse(new BetterJavaCodegen().filtersOneOfAnyOfPrimitives()));
+    }
+
     /** A language that declares no descriptor keeps the shared defaults of every naming hook. */
     @Test
     void aLanguageWithoutADescriptorKeepsTheSharedNaming() {
