@@ -88,8 +88,11 @@ import org.openapitools.codegen.utils.ModelUtils;
 
 import io.github.mridang.codegen.OpenApi32ParserExtension;
 import io.github.mridang.codegen.SpecWarnings;
+import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
+import io.github.mridang.codegen.generators.model.ModelId;
 import io.github.mridang.codegen.generators.model.NamePipeline;
+import io.github.mridang.codegen.generators.model.SharedModelGenerator;
 import io.github.mridang.codegen.generators.model.TypeNode;
 import io.github.mridang.codegen.rules.ApplyReferenceOverridesRule;
 import io.github.mridang.codegen.rules.ContentEncodingRule;
@@ -12909,6 +12912,58 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * Runs the shared model pipeline ({@link SharedModelGenerator}) over the document's component
+     * schemas when the language declares a {@link #modelDescriptor()}, and attaches each decided view
+     * to the template context: {@code vendorExtensions.decided} on the model (a {@link DecidedModel})
+     * and {@code vendorExtensions.decided} on each property (its {@link DecidedModel.Field}, matched by
+     * wire name). Without a descriptor nothing runs. An invariant violation fails the generation.
+     *
+     * @param models every model, by schema name
+     */
+    @SuppressWarnings("rawtypes")
+    protected void attachDecidedModels(final Map<String, ModelsMap> models) {
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor == null || openAPI == null || openAPI.getComponents() == null
+                || openAPI.getComponents().getSchemas() == null) {
+            return;
+        }
+        final Map<String, Schema<?>> components = new LinkedHashMap<>();
+        for (final Map.Entry<String, Schema> e : openAPI.getComponents().getSchemas().entrySet()) {
+            components.put(e.getKey(), e.getValue());
+        }
+        final Map<ModelId, DecidedModel> decided = SharedModelGenerator.generate(components, descriptor).models();
+        for (final ModelsMap modelsMap : models.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                final CodegenModel model = modelMap.getModel();
+                if (model.name == null || model.name.trim().isEmpty()) {
+                    continue;
+                }
+                final DecidedModel view = decided.get(ModelId.of(model.name));
+                if (view == null) {
+                    continue;
+                }
+                model.vendorExtensions.put("decided", view);
+                final Map<String, DecidedModel.Field> byWire = new HashMap<>();
+                for (final DecidedModel.Field field : view.fields()) {
+                    byWire.putIfAbsent(field.wireName(), field);
+                }
+                for (final List<CodegenProperty> props :
+                        Arrays.asList(model.vars, model.allVars, model.requiredVars, model.optionalVars)) {
+                    if (props == null) {
+                        continue;
+                    }
+                    for (final CodegenProperty prop : props) {
+                        final DecidedModel.Field field = byWire.get(prop.baseName);
+                        if (field != null) {
+                            prop.vendorExtensions.put("decided", field);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /**
      * Wires discriminator-to-subtype parent links (Gap 20), builds
      * fully-qualified model imports (Gap 24), removes the
      * discriminator property from child struct field lists (Gap 25),
@@ -12918,6 +12973,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Override
     public Map<String, ModelsMap> postProcessAllModels(Map<String, ModelsMap> objs) {
         final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
+        attachDecidedModels(result);
         // Names every union variant before any template renders (#299), so the templates read
         // vendorExtensions.variantName and no language names a variant on its own.
         for (final ModelsMap modelsMap : result.values()) {

@@ -106,8 +106,9 @@ public final class ModelRenderer {
         printed.add(type);
         String def = null;
         if (f.defaultValue() != null) {
-            def = literal(f.defaultValue());
-            printed.add(literalPattern(f.defaultValue().kind()));
+            Literal typed = typedLiteral(f.type(), f.defaultValue());
+            def = literal(typed);
+            printed.add(literalPattern(typed.kind()));
         }
         FieldCell cell = descriptor.fieldCell(f.presence());
         return new DecidedModel.Field(decisions.fieldName(owner, index), f.wireName(), type,
@@ -174,7 +175,25 @@ public final class ModelRenderer {
 
     private String literal(Literal lit) {
         String value = lit.kind() == Literal.Kind.STRING ? escape(lit.value()) : lit.value();
+        if (descriptor.decimalPoint(lit.kind()) && !value.contains(".") && !value.contains("e")
+                && !value.contains("E")) {
+            value = value + ".0";
+        }
         return literalPattern(lit.kind()).replace(HOLE, value);
+    }
+
+    /**
+     * A field default is a literal of the field's own type: the resolver gives every float a
+     * {@code FLOAT64} literal, and a {@code FLOAT32} field of a language that spells single precision
+     * differently ({@code 1.5f}) takes the {@code FLOAT32} kind.
+     */
+    private Literal typedLiteral(TypeNode type, Literal lit) {
+        if (lit.kind() == Literal.Kind.FLOAT64 && type instanceof TypeNode.Scalar
+                && ((TypeNode.Scalar) type).kind() == TypeNode.ScalarKind.FLOAT32
+                && descriptor.literal(Literal.Kind.FLOAT32) != null) {
+            return Literal.of(Literal.Kind.FLOAT32, lit.value());
+        }
+        return lit;
     }
 
     /** Escapes a string for a double-quoted literal: a backslash and a quote are the only cases. */

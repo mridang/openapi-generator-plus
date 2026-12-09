@@ -163,6 +163,7 @@ public final class ModelDescriptor {
     private final Map<Presence, FieldCell> fieldCells;
     private final Map<Presence, String> ifNilableContainer;
     private final Map<Literal.Kind, String> literals;
+    private final Set<Literal.Kind> decimalPoint;
     private final Map<DefaultForm, String> defaultPatterns;
     private final boolean inlineEnumDefaults;
     private final boolean discriminatorDefaultOnChildren;
@@ -201,6 +202,8 @@ public final class ModelDescriptor {
         this.fieldCells = Collections.unmodifiableMap(new EnumMap<>(b.fieldCells));
         this.ifNilableContainer = Collections.unmodifiableMap(new EnumMap<>(b.ifNilableContainer));
         this.literals = Collections.unmodifiableMap(new EnumMap<>(b.literals));
+        this.decimalPoint = b.decimalPoint.isEmpty() ? Collections.<Literal.Kind>emptySet()
+                : Collections.unmodifiableSet(EnumSet.copyOf(b.decimalPoint));
         this.defaultPatterns = Collections.unmodifiableMap(new EnumMap<>(b.defaultPatterns));
         this.inlineEnumDefaults = b.inlineEnumDefaults;
         this.discriminatorDefaultOnChildren = b.discriminatorDefaultOnChildren;
@@ -341,6 +344,11 @@ public final class ModelDescriptor {
         return literals.get(kind);
     }
 
+    /** True when a literal of {@code kind} is always written with a decimal point ({@code 1.0}). */
+    public boolean decimalPoint(Literal.Kind kind) {
+        return decimalPoint.contains(kind);
+    }
+
     /** The pattern of a default form, or null when the language writes no such default. */
     @Nullable
     public String defaultPattern(DefaultForm form) {
@@ -431,6 +439,7 @@ public final class ModelDescriptor {
         private final Map<Presence, FieldCell> fieldCells = new EnumMap<>(Presence.class);
         private final Map<Presence, String> ifNilableContainer = new EnumMap<>(Presence.class);
         private final Map<Literal.Kind, String> literals = new EnumMap<>(Literal.Kind.class);
+        private final Set<Literal.Kind> decimalPoint = EnumSet.noneOf(Literal.Kind.class);
         private final Map<DefaultForm, String> defaultPatterns = new EnumMap<>(DefaultForm.class);
         private boolean inlineEnumDefaults;
         private boolean discriminatorDefaultOnChildren;
@@ -549,6 +558,12 @@ public final class ModelDescriptor {
         /** Declares the container pattern of a presence; every presence must have one when enabled. */
         public Builder ifNilableContainer(Presence presence, String pattern) {
             ifNilableContainer.put(presence, pattern);
+            return this;
+        }
+
+        /** Declares that an integral value of {@code kind} gains a decimal point ({@code 1} is {@code 1.0}). */
+        public Builder decimalPoint(Literal.Kind kind) {
+            decimalPoint.add(kind);
             return this;
         }
 

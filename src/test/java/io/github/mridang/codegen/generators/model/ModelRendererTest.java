@@ -152,4 +152,21 @@ class ModelRendererTest {
         Map<ModelId, DecidedModel> out = ModelRenderer.render(graph(b, a), ModelDecisions.decide(graph(b, a), java()), java());
         assertEquals(Arrays.asList(ModelId.of("a"), ModelId.of("b")), Arrays.asList(out.keySet().toArray()));
     }
+
+    @Test
+    void aFloat32FieldTakesTheFloat32LiteralAndAnIntegralFloatGainsADecimalPoint() {
+        io.github.mridang.codegen.generators.model.ModelDescriptor d = io.github.mridang.codegen.generators
+                .helpers.ModelFixtures.javaBuilder()
+                .literal(Literal.Kind.FLOAT32, "{0}f")
+                .decimalPoint(Literal.Kind.FLOAT32)
+                .build();
+        ObjectModel sizes = new ObjectModel(ModelId.of("Sizes"), null, Arrays.asList(
+                field("ratio", TypeNode.Scalar.of(TypeNode.ScalarKind.FLOAT32, TypeNode.Wire.JSON_NUMBER),
+                        Presence.OPTIONAL, Literal.of(Literal.Kind.FLOAT64, "2")),
+                field("scale", TypeNode.Scalar.of(TypeNode.ScalarKind.FLOAT64, TypeNode.Wire.JSON_NUMBER),
+                        Presence.OPTIONAL, Literal.of(Literal.Kind.FLOAT64, "2"))), null, null, null);
+        DecidedModel out = render(graph(sizes), d, ModelId.of("Sizes"));
+        assertEquals("2.0f", out.fields().get(0).defaultText());
+        assertEquals("2d", out.fields().get(1).defaultText());
+    }
 }

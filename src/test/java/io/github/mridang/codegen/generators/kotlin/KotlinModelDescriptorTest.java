@@ -8,6 +8,7 @@ import static io.github.mridang.codegen.generators.helpers.ModelFixtures.object;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.primitive;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.ref;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.string;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.withDefault;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -92,5 +93,21 @@ class KotlinModelDescriptorTest {
     @Test
     void theModelFileIsTheKotlinSourceOfItsName() {
         assertEquals("src/main/kotlin/{package}/Pet.kt", generate().get(ModelId.of("Pet")).path());
+    }
+
+    @Test
+    void floatAndDoubleDefaultsAreLiteralsOfTheFieldTypeWithADecimalPoint() {
+        Map<String, Schema<?>> props = new LinkedHashMap<>();
+        props.put("ratio", withDefault(primitive("number", "float"), 2));
+        props.put("scale", withDefault(primitive("number", "double"), 3));
+        props.put("half", withDefault(primitive("number", "float"), 0.5));
+        props.put("big", withDefault(primitive("number", "double"), 1e300));
+        Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Sizes", object(props));
+        DecidedModel sizes = SharedModelGenerator.generate(components, KOTLIN).models().get(ModelId.of("Sizes"));
+        assertEquals("2.0f", sizes.fields().get(0).defaultText());
+        assertEquals("3.0", sizes.fields().get(1).defaultText());
+        assertEquals("0.5f", sizes.fields().get(2).defaultText());
+        assertEquals("1.0E300", sizes.fields().get(3).defaultText());
     }
 }
