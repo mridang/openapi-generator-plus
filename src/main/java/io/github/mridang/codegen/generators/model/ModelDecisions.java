@@ -83,10 +83,17 @@ public final class ModelDecisions {
                 List<Model.Field> fields = ((ObjectModel) m).fields();
                 List<String> bases = new ArrayList<>(fields.size());
                 for (Model.Field f : fields) {
-                    bases.add(NamePipeline.apply(f.wireName(), CasingKind.FIELD,
-                            descriptor, id.key() + "." + f.wireName()));
+                    bases.add(NamePipeline.fieldName(f.wireName(), descriptor, input));
                 }
-                fieldNames.put(id, NamePipeline.resolveInOrder(bases, descriptor, false));
+                List<String> composed = new ArrayList<>();
+                for (String name : ((ObjectModel) m).composedNames()) {
+                    composed.add(NamePipeline.fieldName(name, descriptor, input));
+                }
+                List<Boolean> inherited = new ArrayList<>(fields.size());
+                for (Model.Field f : fields) {
+                    inherited.add(((ObjectModel) m).inheritedWires().contains(f.wireName()));
+                }
+                fieldNames.put(id, NamePipeline.resolveFields(bases, inherited, composed, descriptor));
             } else if (m instanceof EnumModel) {
                 EnumModel en = (EnumModel) m;
                 memberNames.put(id, NamePipeline.enumMembers(en.members(), en.numeric(), descriptor, input));

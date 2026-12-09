@@ -99,6 +99,20 @@ class ModelResolverTest {
     }
 
     @Test
+    void anAllOfModelNamesItsMembersBeforeItsFields() {
+        Map<String, Schema<?>> c = components();
+        c.put("Key", object(props("object", string(null))));
+        Schema<Object> child = new Schema<>();
+        child.setAllOf(java.util.Arrays.asList(ref("Key"), object(props("value", string(null)))));
+        c.put("KeyCreated", child);
+        ObjectModel created = assertInstanceOf(ObjectModel.class,
+                ModelResolver.resolve(c).models().get(ModelId.of("KeyCreated")));
+        assertEquals(java.util.Arrays.asList("all_of_0", "all_of_1", "Key", "Object"), created.composedNames());
+        ObjectModel key = assertInstanceOf(ObjectModel.class, ModelResolver.resolve(c).models().get(ModelId.of("Key")));
+        assertTrue(key.composedNames().isEmpty());
+    }
+
+    @Test
     void authorMemberNamesAreReadByPosition() {
         Map<String, Schema<?>> c = components();
         Schema<?> s = enumOf("a", "b");

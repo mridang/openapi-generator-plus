@@ -87,6 +87,30 @@ class ModelDecisionsTest {
     }
 
     @Test
+    void fieldNamesThatDifferOnlyInCaseAreNumberedInDeclaredOrder() {
+        Map<String, Schema<?>> c = new LinkedHashMap<>();
+        c.put("Pet", object(props("name", string(null), "Name", string(null))));
+        ModelDecisions d = ModelDecisions.decide(resolved(c), java());
+        assertEquals("name", d.fieldName(ModelId.of("Pet"), 0));
+        assertEquals("name2", d.fieldName(ModelId.of("Pet"), 1));
+    }
+
+    @Test
+    void aFieldInheritedFromARefMemberIsNumberedAgainstTheAllOfNames() {
+        Map<String, Schema<?>> c = new LinkedHashMap<>();
+        c.put("Key", object(props("object", string(null), "all_of_0", string(null))));
+        Schema<Object> child = new Schema<>();
+        child.setAllOf(java.util.Arrays.asList(io.github.mridang.codegen.generators.helpers.ModelFixtures.ref("Key"),
+                object(props("key", string(null), "value", string(null)))));
+        c.put("KeyCreated", child);
+        ModelDecisions d = ModelDecisions.decide(resolved(c), java());
+        assertEquals("object2", d.fieldName(ModelId.of("KeyCreated"), 0));
+        assertEquals("allOf02", d.fieldName(ModelId.of("KeyCreated"), 1));
+        assertEquals("key", d.fieldName(ModelId.of("KeyCreated"), 2));
+        assertEquals("object", d.fieldName(ModelId.of("Key"), 0));
+    }
+
+    @Test
     void memberNamesFollowTheMemberCasing() {
         Map<String, Schema<?>> c = new LinkedHashMap<>();
         c.put("Status", enumOf("active", "closed"));
@@ -122,15 +146,18 @@ class ModelDecisionsTest {
         Map<String, Schema<?>> c = new LinkedHashMap<>();
         c.put("Pet", object(pet));
         ModelDescriptor java = java();
-        List<String> bases = new ArrayList<>();
-        for (String wire : wires) {
-            bases.add(NamePipeline.apply(wire, java.casing(ModelDescriptor.CasingKind.FIELD), java, "Pet." + wire));
-        }
-        assertTrue(new HashSet<>(bases).size() < wires.length, "the fixture must collide");
-        List<String> expected = NamePipeline.resolveInOrder(bases, java, false);
-        ModelDecisions d = ModelDecisions.decide(resolved(c), java);
-        for (int i = 0; i < wires.length; i++) {
-            assertEquals(expected.get(i), d.fieldName(ModelId.of("Pet"), i), "field " + i);
+        for (PipelineInput input : new PipelineInput[] {PipelineInput.DEFAULT,
+                new PipelineInput(w -> w.replaceAll("\\W", ""), Map.of(), Set.of())}) {
+            List<String> bases = new ArrayList<>();
+            for (String wire : wires) {
+                bases.add(NamePipeline.fieldName(wire, java, input));
+            }
+            assertTrue(new HashSet<>(bases).size() < wires.length, "the fixture must collide");
+            List<String> expected = NamePipeline.resolveInOrder(bases, java, true);
+            ModelDecisions d = ModelDecisions.decide(resolved(c), java, input);
+            for (int i = 0; i < wires.length; i++) {
+                assertEquals(expected.get(i), d.fieldName(ModelId.of("Pet"), i), "field " + i);
+            }
         }
     }
 

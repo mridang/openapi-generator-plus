@@ -117,6 +117,36 @@ public final class NamePipeline {
         return Collections.unmodifiableList(out);
     }
 
+    /**
+     * Settles the clashes between the fields of one model in declared order, without regard to
+     * case. A field marked inherited is also numbered when its name equals one of the {@code
+     * composed} names an allOf model takes before its fields; a field not marked is not.
+     *
+     * @param bases the base name of each field, in declared order
+     * @param inherited whether each field comes from a {@code $ref} member of an allOf
+     * @param composed the names the model took before its fields
+     */
+    public static List<String> resolveFields(List<String> bases, List<Boolean> inherited, List<String> composed,
+            ModelDescriptor descriptor) {
+        Set<String> seeds = new HashSet<>();
+        for (String name : composed) {
+            seeds.add(comparable(name, true));
+        }
+        List<String> out = new ArrayList<>(bases.size());
+        Set<String> used = new HashSet<>();
+        for (int i = 0; i < bases.size(); i++) {
+            String base = bases.get(i);
+            String name = base;
+            for (int n = 2; used.contains(comparable(name, true))
+                    || (inherited.get(i) && seeds.contains(comparable(name, true))); n++) {
+                name = base + n;
+            }
+            used.add(comparable(name, true));
+            out.add(name);
+        }
+        return Collections.unmodifiableList(out);
+    }
+
     private static String claim(String base, Set<String> used, ModelDescriptor descriptor, boolean ignoreCase) {
         String name = base;
         int next = 1;
@@ -130,6 +160,21 @@ public final class NamePipeline {
             name = stem + suffix;
         }
         return name;
+    }
+
+    /**
+     * Names one field from its wire name, before any clash with another field is settled. The wire
+     * name is sanitised, a leading digit gets the digit word, the name is cased under the
+     * descriptor's all-capitals rule, and a reserved word, or an inherited member the field must not
+     * shadow, is escaped.
+     */
+    public static String fieldName(String wire, ModelDescriptor descriptor, PipelineInput input) {
+        String name = input.sanitize(wire);
+        if (!name.isEmpty() && Character.isDigit(name.charAt(0))) {
+            name = descriptor.memberDigitWord() + name;
+        }
+        String cased = descriptor.allCapsFields().apply(name, descriptor.casing(ModelDescriptor.CasingKind.FIELD));
+        return escapeReserved(cased, ModelDescriptor.CasingKind.FIELD, descriptor);
     }
 
     /**

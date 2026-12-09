@@ -39,9 +39,24 @@ public final class ModelDescriptor {
      * casing applied as usual, kept as it is, or lowercased before the casing.
      */
     public enum AllCapsRule {
+        /** Always apply the casing. */
         APPLY_CASING,
+        /** A name of capitals, digits and underscores is kept as it is (Java constants). */
         PRESERVE,
-        LOWERCASE_FIRST
+        /** A name of capitals and underscores is lowercased first, so it is not read as a constant. */
+        LOWERCASE_FIRST;
+
+        /** Applies {@code casing} to {@code name} under this rule. */
+        public String apply(String name, NamingConvention casing) {
+            switch (this) {
+                case PRESERVE:
+                    return name.matches("^[A-Z0-9_]*$") ? name : casing.apply(name);
+                case LOWERCASE_FIRST:
+                    return casing.apply(name.matches("^[A-Z_]*$") ? name.toLowerCase(java.util.Locale.ROOT) : name);
+                default:
+                    return casing.apply(name);
+            }
+        }
     }
 
     /**
@@ -347,8 +362,8 @@ public final class ModelDescriptor {
     }
 
     /**
-     * The word put before a member name that starts with a digit, cased like the member
-     * ({@code 2xx} gives {@code N2XX} for upper snake case).
+     * The word put before a member or field name that starts with a digit ({@code 2xx} gives
+     * {@code N2XX} for a member, {@code n2xx} for a field); a member's is cased like the member.
      */
     public String memberDigitWord() {
         return memberDigitWord;

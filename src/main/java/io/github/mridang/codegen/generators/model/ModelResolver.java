@@ -110,7 +110,47 @@ public final class ModelResolver {
         for (Map.Entry<String, Schema<?>> e : props.entrySet()) {
             fields.add(field(id, e.getKey(), e.getValue(), required.contains(e.getKey())));
         }
-        return new ObjectModel(id, s.getDescription(), fields, additionalProperties(id, s), null, discriminatorOf(s));
+        return new ObjectModel(id, s.getDescription(), fields, additionalProperties(id, s), null, discriminatorOf(s),
+                composedNames(s), refWires(s));
+    }
+
+    /** The wire names the {@code $ref} members of an allOf schema contribute. */
+    private Set<String> refWires(Schema<?> s) {
+        Set<String> wires = new java.util.LinkedHashSet<>();
+        if (nonEmpty(s.getAllOf())) {
+            for (Schema member : s.getAllOf()) {
+                if (member.get$ref() != null) {
+                    Map<String, Schema<?>> props = new LinkedHashMap<>();
+                    collectProperties(member, props, new HashSet<String>(), new HashSet<String>(), 0);
+                    wires.addAll(props.keySet());
+                }
+            }
+        }
+        return wires;
+    }
+
+    /** The words an allOf schema names before its fields; see {@link ObjectModel#composedNames()}. */
+    private static List<String> composedNames(Schema<?> s) {
+        List<String> names = new ArrayList<>();
+        if (!nonEmpty(s.getAllOf())) {
+            return names;
+        }
+        boolean inline = false;
+        List<String> refs = new ArrayList<>();
+        for (int i = 0; i < s.getAllOf().size(); i++) {
+            names.add("all_of_" + i);
+            String ref = ((Schema<?>) s.getAllOf().get(i)).get$ref();
+            if (ref == null) {
+                inline = true;
+            } else {
+                refs.add(ref.substring(ref.lastIndexOf('/') + 1));
+            }
+        }
+        names.addAll(refs);
+        if (inline) {
+            names.add("Object");
+        }
+        return names;
     }
 
     private Model buildEnum(ModelId id, Schema<?> s) {

@@ -547,42 +547,23 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected enum UppercaseIdentifierStrategy {
         /** Always apply {@link #getVarCasing()} directly (default for most languages). */
-        APPLY_CASING {
-            @Override
-            String apply(String name, NamingConvention casing) {
-                return casing.apply(name);
-            }
-        },
+        APPLY_CASING,
         /**
          * If the input matches {@code ^[A-Z0-9_]*$}, return
          * it as-is to preserve intentional constant naming
          * (used by Java).
          */
-        PRESERVE {
-            @Override
-            String apply(String name, NamingConvention casing) {
-                if (name.matches("^[A-Z0-9_]*$")) {
-                    return name;
-                }
-                return casing.apply(name);
-            }
-        },
+        PRESERVE,
         /**
          * If the input matches {@code ^[A-Z_]*$}, lowercase it
          * first to avoid Ruby's underscore helper treating it
          * as a constant (used by Ruby).
          */
-        LOWERCASE_FIRST {
-            @Override
-            String apply(String name, NamingConvention casing) {
-                if (name.matches("^[A-Z_]*$")) {
-                    return casing.apply(name.toLowerCase(Locale.ROOT));
-                }
-                return casing.apply(name);
-            }
-        };
+        LOWERCASE_FIRST;
 
-        abstract String apply(String name, NamingConvention casing);
+        String apply(String name, NamingConvention casing) {
+            return ModelDescriptor.AllCapsRule.valueOf(name()).apply(name, casing);
+        }
     }
 
     /**

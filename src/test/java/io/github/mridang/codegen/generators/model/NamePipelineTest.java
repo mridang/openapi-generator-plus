@@ -50,6 +50,14 @@ class NamePipelineTest {
     }
 
     @Test
+    void namesAFieldFromTheSanitisedWireName() {
+        assertEquals("parent", NamePipeline.fieldName("$parent", JAVA, INPUT));
+        assertEquals("n2fa", NamePipeline.fieldName("2fa", JAVA, INPUT));
+        assertEquals("class_", NamePipeline.fieldName("class", JAVA, INPUT));
+        assertEquals("ab", NamePipeline.fieldName("a.b", JAVA, INPUT));
+    }
+
+    @Test
     void appliesTheCasingOfTheKind() {
         assertEquals("PetStore", NamePipeline.apply("pet_store", NamingConvention.PASCAL_CASE, JAVA, "pet_store"));
     }
