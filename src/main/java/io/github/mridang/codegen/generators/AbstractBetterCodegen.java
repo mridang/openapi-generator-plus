@@ -724,6 +724,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
     }
 
+    /** A descriptor pattern as a {@link String#format} template, its hole the given argument. */
+    private static String formatTemplate(final String pattern, final String argument) {
+        return pattern.replace("%", "%%").replace("{0}", argument);
+    }
+
     /** The language's descriptor, for a decision that only a migrated language takes from it. */
     private ModelDescriptor requireModelDescriptor(final String what) {
         final ModelDescriptor descriptor = modelDescriptor();
@@ -814,7 +819,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * language with a model descriptor takes its file casing.
      */
     @Nullable protected NamingConvention getFilenameCasing() {
-        return modelDescriptor() == null ? null : modelDescriptor().casing(ModelDescriptor.CasingKind.FILE);
+        final ModelDescriptor descriptor = modelDescriptor();
+        // A file named like its class (PascalCase) needs no casing step.
+        return descriptor == null || descriptor.casing(ModelDescriptor.CasingKind.FILE) == NamingConvention.PASCAL_CASE
+                ? null : descriptor.casing(ModelDescriptor.CasingKind.FILE);
     }
 
     /**
@@ -895,7 +903,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected char getQuoteChar() {
         final ModelDescriptor descriptor = modelDescriptor();
-        return descriptor == null ? '"' : descriptor.quoteChar();
+        final String literal = descriptor == null ? null : descriptor.literal(Literal.Kind.STRING);
+        // The quote is the character that opens the descriptor's string literal pattern.
+        return literal != null && literal.indexOf("{0}") > 0 ? literal.charAt(literal.indexOf("{0}") - 1) : '"';
     }
 
     /**
@@ -2804,6 +2814,14 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 return descriptor.scalarText(formatted);
             }
         }
+        if (descriptor != null && schema != null && schema.get$ref() == null
+                && "decimal".equals(schema.getFormat())
+                && (descriptor.scalarText(TypeNode.ScalarKind.FLOAT64).equals(typeMapping.get(type))
+                        || "number".equals(type)) && descriptor.declaresScalar(TypeNode.ScalarKind.DECIMAL)) {
+            // A number written as a decimal is the exact decimal, the same as the string form (#157):
+            // the base class types a number by its type key, not its format.
+            return descriptor.scalarText(TypeNode.ScalarKind.DECIMAL);
+        }
         if (descriptor != null && schema != null && schema.get$ref() != null && type != null) {
             final String mapped = typeMapping.get(type);
             // A built-in the language prints under its own name (Email, the brand type) is a primitive
@@ -2813,6 +2831,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 // A reference to a model named like a built-in the mapping spells (a schema Map is
                 // the model ModelMap) names the model, not the built-in.
                 return toModelName(mapped);
+            }
+            if (typeMapping.containsKey(type) && descriptor.shadowedBuiltins().containsKey(type)
+                    && type.equals(ModelUtils.getSimpleRef(schema.get$ref()))) {
+                // A reference to a component named like a core type that maps to that type itself
+                // (a component DateTime, say): the model is declared under the shadow name, so is this.
+                return toModelName(type);
             }
         }
         if (typeMapping.containsKey(type)) {
@@ -3745,6 +3769,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             // A language whose decimal takes no element literal writes no decimal element default (D225).
             return null;
         }
+        final String decimal = defaultForm(ModelDescriptor.DefaultForm.DECIMAL, value.toPlainString());
+        if (decimal != null) {
+            return decimal;
+        }
         /* A literal that only prints the digits holds a float, not an exact decimal, so only a
          * wrapping literal (Decimal("1.5")) is the element's value. */
         final String declared = descriptorLiteral(Literal.Kind.DECIMAL, value.toPlainString());
@@ -3925,12 +3953,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             if (elements.isEmpty() && emptySet != null) {
                 return emptySet;
             }
-            final String set = defaultForm(ModelDescriptor.DefaultForm.SET, joined);
+            final String set = defaultForm(ModelDescriptor.DefaultForm.SET, joined, itemType);
             if (set != null) {
                 return set;
             }
         }
-        return defaultForm(ModelDescriptor.DefaultForm.LIST, joined);
+        return defaultForm(ModelDescriptor.DefaultForm.LIST, joined, itemType);
     }
 
     /**
@@ -3960,7 +3988,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             }
             pairs.add(pair);
         }
-        return defaultForm(ModelDescriptor.DefaultForm.MAP, String.join(defaultSeparator(), pairs));
+        return defaultForm(ModelDescriptor.DefaultForm.MAP, String.join(defaultSeparator(), pairs), valueType);
     }
 
     /**
@@ -3995,7 +4023,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final ModelDescriptor descriptor = modelDescriptor();
         if (ModelUtils.isArraySchema(schema)) {
             final Schema inner = ModelUtils.getSchemaItems(schema);
-            if (descriptor != null && descriptor.setPattern() != null) {
+            if (descriptor != null && descriptor.setPattern() != null
+                    && !(descriptor.setsOnlyInModels() && ModelUtils.isSet(schema))) {
                 // A descriptor that declares its set pattern spells every container from its patterns.
                 final String pattern = ModelUtils.isSet(schema) ? descriptor.setPattern() : descriptor.listPattern();
                 return pattern.replace("{0}", getTypeDeclaration(inner));
@@ -6369,11 +6398,31 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Override
     public String toEnumVarName(String value, String datatype) {
+        final String name = sharedEnumVarName(value, datatype);
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor == null) {
+            return name;
+        }
+        final String numericPrefix = descriptor.numericMemberPrefix();
+        if (numericPrefix != null && isNumericEnumDatatype(datatype) && !value.isEmpty()) {
+            return numericPrefix + name.substring(NUMERIC_MEMBER_PREFIX.length()).toLowerCase(Locale.ROOT);
+        }
+        if (descriptor.enumMemberClashes().contains(name)) {
+            return name + descriptor.enumMemberClashSuffix();
+        }
+        return name;
+    }
+
+    /** The shared spelling of a numeric enum member before the value ({@code NUMBER_1}). */
+    private static final String NUMERIC_MEMBER_PREFIX = "NUMBER_";
+
+    /** The enum member name before the descriptor's numeric prefix and inherited-member suffix. */
+    private String sharedEnumVarName(String value, String datatype) {
         if (value.isEmpty()) {
             return getEmptyEnumVarName();
         }
         if (isNumericEnumDatatype(datatype)) {
-            final String number = "NUMBER_"
+            final String number = NUMERIC_MEMBER_PREFIX
                     + value.replaceAll("-", "MINUS_")
                             .replaceAll("\\+", "PLUS_")
                             .replaceAll("\\.", "_DOT_");
@@ -6848,8 +6897,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (descriptor != null && descriptor.arrayTemplate() != null) {
             return descriptor.arrayTemplate();
         }
-        throw new IllegalStateException(getClass().getSimpleName()
-                + " declares no array type template; a migrated language spells lists with its descriptor");
+        return formatTemplate(requireModelDescriptor("array type template").listPattern(), "%2$s");
     }
 
     /**
@@ -6869,8 +6917,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (descriptor != null && descriptor.mapTemplate() != null) {
             return descriptor.mapTemplate();
         }
-        throw new IllegalStateException(getClass().getSimpleName()
-                + " declares no map type template; a migrated language spells maps with its descriptor");
+        return formatTemplate(requireModelDescriptor("map type template").mapPattern(), "%3$s");
     }
 
 
@@ -7014,7 +7061,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @return {@code true} to print the qualified spelling unconditionally
      */
     protected boolean alwaysQualifyBuiltinTypes() {
-        return false;
+        final ModelDescriptor descriptor = modelDescriptor();
+        return descriptor != null && descriptor.alwaysQualifyBuiltins();
     }
 
     /**
@@ -7123,7 +7171,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected boolean shouldEscapeReservedVarName(String name) {
         final ModelDescriptor descriptor = modelDescriptor();
-        if (descriptor != null && !descriptor.escapes(ModelDescriptor.CasingKind.FIELD)) {
+        if (descriptor != null && (!descriptor.escapes(ModelDescriptor.CasingKind.FIELD)
+                || descriptor.unreservedFields().contains(name))) {
             return false;
         }
         if (descriptor != null && descriptor.declaresReserved(ModelDescriptor.CasingKind.FIELD)) {
@@ -7343,7 +7392,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * code. Default is {@code false}.
      */
     protected boolean filtersOneOfAnyOfPrimitives() {
-        return false;
+        final ModelDescriptor descriptor = modelDescriptor();
+        return descriptor != null && !descriptor.primitiveUnionMembers();
     }
 
     /**
@@ -8604,6 +8654,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @return true for a free-form variant
      */
     protected boolean isFreeFormUnionVariant(final CodegenProperty variant) {
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor != null && variant.isMap && descriptor.mapPattern()
+                .replace("{0}", descriptor.scalarText(TypeNode.ScalarKind.ANY)).equals(variant.dataType)) {
+            // An untyped map variant has no type to decode into, so it takes the raw payload.
+            return true;
+        }
         return isFreeFormVariant(variant);
     }
 

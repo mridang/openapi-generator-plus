@@ -172,6 +172,15 @@ class ModelResolverTest {
     }
 
     @Test
+    void aStringDecimalIsADecimalCarriedAsAJsonString() {
+        Map<String, Schema<?>> c = components();
+        c.put("Pet", object(props("price", string("decimal"))));
+        TypeNode.Scalar price = assertInstanceOf(TypeNode.Scalar.class, field(objectAt(ModelResolver.resolve(c), "Pet"), "price").type());
+        assertEquals(TypeNode.ScalarKind.DECIMAL, price.kind());
+        assertEquals(TypeNode.Wire.JSON_STRING, price.wire());
+    }
+
+    @Test
     void integerDeclaredInt64IsDeclaredWithoutTheNormalizer() {
         Map<String, Schema<?>> c = components();
         c.put("Pet", object(props("count", primitive("integer", "int64"))));

@@ -140,6 +140,11 @@ public final class ModelRenderer {
     private DecidedModel.Equality equality(String name, Model.Field f) {
         TypeNode t = f.type();
         ModelDescriptor.ContentEquality rule = scalarRule(t);
+        if (rule == ModelDescriptor.ContentEquality.COLLECTION
+                || (descriptor.containersCompareByContent()
+                        && (t instanceof TypeNode.ListOf || t instanceof TypeNode.MapOf))) {
+            return mode(DecidedModel.Equality.Mode.CONTENT);
+        }
         if (rule == ModelDescriptor.ContentEquality.IDENTITY) {
             return mode(DecidedModel.Equality.Mode.CONTENT);
         }

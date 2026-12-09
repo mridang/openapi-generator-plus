@@ -103,7 +103,9 @@ public final class ModelDescriptor {
         URI,
         /** An enum-typed discriminator default; takes the enum type and the member, like {@code ENUM_MEMBER}. */
         DISCRIMINATOR_MEMBER,
-        /** A union built from a branch: {@code {0}} the union's type, {@code {1}} the branch literal. */
+        /** A decimal element of a container default, built from its exact text (a language whose scalar default cannot be one). */
+        DECIMAL,
+        /** A union built from a branch: {@code {0}} the union's type, {@code {1}} the branch literal, {@code {2}} the branch's type name. */
         UNION,
         /** The default of a discriminator on a variant: {@code {0}} is the mapping value. */
         DISCRIMINATOR,
@@ -183,7 +185,13 @@ public final class ModelDescriptor {
     public enum ContentEquality {
         IDENTITY,
         NUMERIC,
-        VALUE_BASED
+        VALUE_BASED,
+        /**
+         * The field is compared and hashed through the language's own deep-collection helper (Dart's
+         * {@code DeepCollectionEquality}), which the template names; the mode is {@code CONTENT}
+         * and no expression pattern is needed.
+         */
+        COLLECTION
     }
 
     /**
@@ -344,6 +352,16 @@ public final class ModelDescriptor {
     private final Map<String, String> qualifiedBuiltins;
     private final boolean memberMayShareTypeName;
     private final Set<String> reservedMembers;
+    private final Set<String> unreservedFields;
+    private final boolean alwaysQualifyBuiltins;
+    private final Set<String> enumMemberClashes;
+    private final String enumMemberClashSuffix;
+    private final Set<String> reservedEnumMembers;
+    @Nullable
+    private final String numericMemberPrefix;
+    private final boolean primitiveUnionMembers;
+    private final boolean setsOnlyInModels;
+    private final boolean containersCompareByContent;
     private final String emptyEnumMember;
     private final boolean casesNumericMembers;
     @Nullable
@@ -398,7 +416,6 @@ public final class ModelDescriptor {
     private final boolean inlineEnumDefaults;
     private final boolean enumDefaultIsMember;
     private final boolean typedEnumLiterals;
-    private final Set<String> reservedEnumMembers;
     @Nullable
     private final String zeroFloat;
     private final EnumMemberSpelling enumMemberSpelling;
@@ -475,6 +492,15 @@ public final class ModelDescriptor {
         this.qualifiedBuiltins = Collections.unmodifiableMap(new HashMap<>(b.qualifiedBuiltins));
         this.memberMayShareTypeName = b.memberMayShareTypeName;
         this.reservedMembers = Collections.unmodifiableSet(new HashSet<>(b.reservedMembers));
+        this.unreservedFields = Collections.unmodifiableSet(new HashSet<>(b.unreservedFields));
+        this.alwaysQualifyBuiltins = b.alwaysQualifyBuiltins;
+        this.enumMemberClashes = Collections.unmodifiableSet(new HashSet<>(b.enumMemberClashes));
+        this.enumMemberClashSuffix = b.enumMemberClashSuffix;
+        this.reservedEnumMembers = Collections.unmodifiableSet(new HashSet<>(b.reservedEnumMembers));
+        this.numericMemberPrefix = b.numericMemberPrefix;
+        this.primitiveUnionMembers = b.primitiveUnionMembers;
+        this.setsOnlyInModels = b.setsOnlyInModels;
+        this.containersCompareByContent = b.containersCompareByContent;
         this.emptyEnumMember = b.emptyEnumMember;
         this.casesNumericMembers = b.casesNumericMembers;
         this.qualifiedReference = b.qualifiedReference;
@@ -521,7 +547,6 @@ public final class ModelDescriptor {
         this.inlineEnumDefaults = b.inlineEnumDefaults;
         this.enumDefaultIsMember = b.enumDefaultIsMember;
         this.typedEnumLiterals = b.typedEnumLiterals;
-        this.reservedEnumMembers = Collections.unmodifiableSet(new HashSet<>(b.reservedEnumMembers));
         this.zeroFloat = b.zeroFloat;
         this.enumMemberSpelling = b.enumMemberSpelling;
         this.letterTypeNames = b.letterTypeNames;
@@ -770,6 +795,47 @@ public final class ModelDescriptor {
     /** The member names a model inherits, which a property name may not take. */
     public Set<String> reservedMembers() {
         return reservedMembers;
+    }
+
+    /** Field names that are reserved words only in a position a property never takes (Dart {@code type}). */
+    public Set<String> unreservedFields() {
+        return unreservedFields;
+    }
+
+    /** True when a built-in the SDK's templates name is always printed qualified (Dart {@code io.File}). */
+    public boolean alwaysQualifyBuiltins() {
+        return alwaysQualifyBuiltins;
+    }
+
+    /** Enum member names a constant of the same name would duplicate (the members of {@code Enum}). */
+    public Set<String> enumMemberClashes() {
+        return enumMemberClashes;
+    }
+
+    /** The suffix a member of {@link #enumMemberClashes()} takes. */
+    public String enumMemberClashSuffix() {
+        return enumMemberClashSuffix;
+    }
+
+    /** The word a numeric enum member starts with, in the member casing, or null for the shared spelling. */
+    @Nullable
+    public String numericMemberPrefix() {
+        return numericMemberPrefix;
+    }
+
+    /** True when a list or a map field is compared by its content, whatever it holds (Dart). */
+    public boolean containersCompareByContent() {
+        return containersCompareByContent;
+    }
+
+    /** True when a {@code uniqueItems} array is a set in a model property only and a list everywhere else (Dart). */
+    public boolean setsOnlyInModels() {
+        return setsOnlyInModels;
+    }
+
+    /** False when a union variant that is a JSON scalar is decoded from its value and is no model member. */
+    public boolean primitiveUnionMembers() {
+        return primitiveUnionMembers;
     }
 
     /** The name of an enum member whose wire value is the empty string. */
@@ -1381,6 +1447,16 @@ public final class ModelDescriptor {
         private final Map<String, String> qualifiedBuiltins = new HashMap<>();
         private boolean memberMayShareTypeName = true;
         private final Set<String> reservedMembers = new HashSet<>();
+        private final Set<String> unreservedFields = new HashSet<>();
+        private boolean alwaysQualifyBuiltins;
+        private final Set<String> enumMemberClashes = new HashSet<>();
+        private String enumMemberClashSuffix = "";
+        private final Set<String> reservedEnumMembers = new HashSet<>();
+        @Nullable
+        private String numericMemberPrefix;
+        private boolean primitiveUnionMembers = true;
+        private boolean setsOnlyInModels;
+        private boolean containersCompareByContent;
         private String emptyEnumMember = "EMPTY";
         private boolean casesNumericMembers;
         @Nullable
@@ -1435,7 +1511,6 @@ public final class ModelDescriptor {
         private boolean inlineEnumDefaults;
         private boolean enumDefaultIsMember;
         private boolean typedEnumLiterals;
-        private final Set<String> reservedEnumMembers = new HashSet<>();
         @Nullable
         private String zeroFloat;
         private EnumMemberSpelling enumMemberSpelling = EnumMemberSpelling.NAME;
@@ -1618,6 +1693,47 @@ public final class ModelDescriptor {
             return this;
         }
 
+        public Builder unreservedFields(Set<String> names) {
+            unreservedFields.addAll(names);
+            return this;
+        }
+
+        public Builder alwaysQualifyBuiltins(boolean always) {
+            this.alwaysQualifyBuiltins = always;
+            return this;
+        }
+
+        public Builder enumMemberClashes(Set<String> names, String suffix) {
+            enumMemberClashes.addAll(names);
+            this.enumMemberClashSuffix = suffix;
+            return this;
+        }
+
+        public Builder reservedEnumMembers(Set<String> names) {
+            reservedEnumMembers.addAll(names);
+            return this;
+        }
+
+        public Builder numericMemberPrefix(String prefix) {
+            this.numericMemberPrefix = prefix;
+            return this;
+        }
+
+        public Builder containersCompareByContent(boolean compare) {
+            this.containersCompareByContent = compare;
+            return this;
+        }
+
+        public Builder setsOnlyInModels(boolean only) {
+            this.setsOnlyInModels = only;
+            return this;
+        }
+
+        public Builder primitiveUnionMembers(boolean listed) {
+            this.primitiveUnionMembers = listed;
+            return this;
+        }
+
         public Builder reservedMembers(Set<String> names) {
             reservedMembers.addAll(names);
             return this;
@@ -1764,11 +1880,6 @@ public final class ModelDescriptor {
             if (instantiation != null) {
                 instantiations.put(container, instantiation);
             }
-            return this;
-        }
-
-        public Builder reservedEnumMembers(Set<String> names) {
-            reservedEnumMembers.addAll(names);
             return this;
         }
 
@@ -2099,6 +2210,9 @@ public final class ModelDescriptor {
             }
             if (uniqueItemsField != null) {
                 requireHole(uniqueItemsField, "unique items field");
+            }
+            if (!enumMemberClashes.isEmpty()) {
+                requireText(enumMemberClashSuffix, "enumMemberClashSuffix");
             }
             if (!file.contains("{Name}")) {
                 throw new IllegalStateException(language + ": file pattern must contain {Name}");
