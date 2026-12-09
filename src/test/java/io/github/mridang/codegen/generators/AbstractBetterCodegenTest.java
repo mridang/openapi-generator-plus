@@ -1190,6 +1190,30 @@ class AbstractBetterCodegenTest {
   }
 
   @Test
+  @DisplayName("Two unions that share a variant property keep their own variant names")
+  void twoUnionsThatShareAVariantPropertyKeepTheirOwnVariantNames() {
+    final AbstractBetterCodegen codegen = codegen("java");
+    codegen.setOpenAPI(new OpenAPI().components(new Components()));
+    final CodegenProperty shared = variantOf("String");
+    final CodegenProperty other = variantOf("String");
+    other.vendorExtensions = shared.vendorExtensions;
+    final CodegenModel pair = new CodegenModel();
+    pair.name = "Pair";
+    pair.classname = "Pair";
+    pair.setComposedSchemas(new CodegenComposedSchemas(null, null, List.of(shared, other), null));
+    final CodegenModel single = new CodegenModel();
+    single.name = "Single";
+    single.classname = "Single";
+    single.setComposedSchemas(new CodegenComposedSchemas(null, null, List.of(shared), null));
+
+    codegen.postProcessAllModels(
+        Map.of("Pair", modelsMapOf(pair), "Single", modelsMapOf(single)));
+
+    assertEquals("String", shared.vendorExtensions.get("variantName"));
+    assertEquals("String2", other.vendorExtensions.get("variantName"));
+  }
+
+  @Test
   @DisplayName("The member name sets of a union hold model names, not raw component keys, in every language")
   void theMemberNameSetsOfAUnionHoldModelNames() {
     for (final String language : CODEGENS.keySet()) {

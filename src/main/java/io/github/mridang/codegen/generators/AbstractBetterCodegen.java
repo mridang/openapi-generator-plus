@@ -8398,6 +8398,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
         final List<String> names = variantNames(variants);
         for (int i = 0; i < variants.size(); i++) {
+            /* The generator caches the property of a referenced schema and hands the same extension
+             * map to every union that names it, so each variant takes its own copy before it is
+             * named; otherwise the union that is named last renames the variants of all the others. */
+            variants.get(i).vendorExtensions = new java.util.LinkedHashMap<>(variants.get(i).vendorExtensions);
             variants.get(i).vendorExtensions.put("variantName", names.get(i));
             variants.get(i).vendorExtensions.put("isFreeFormVariant", isFreeFormUnionVariant(variants.get(i)));
         }
