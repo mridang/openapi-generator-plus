@@ -16,6 +16,7 @@ import io.github.mridang.codegen.generators.model.ModelDescriptor.FieldCell;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.Hashing;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.IfIndirect;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.ObjectForm;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.ParentForm;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.UnionForm;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.UppercaseNames;
 import io.github.mridang.codegen.generators.model.Presence;
@@ -90,6 +91,10 @@ public final class JavaModelDescriptor {
                 // A reference is resolved to its component model before the type mapping (#300): a
                 // model named File is referenced as File, not as the InputStream a binary maps to.
                 .referencesNameTheModel(true)
+                // An allOf child of a discriminated base extends the base class (S4).
+                .parentForm(ParentForm.EXTENDS)
+                // A variant's discriminator defaults to its own value and is not a builder requirement.
+                .discriminatorOnVariant(true)
                 .imports(ImportRole.PROPERTY, List.of("JsonProperty", "JsonInclude", "JsonTypeName"))
                 .imports(ImportRole.ENUM_PROPERTY, List.of("JsonValue", "JsonCreator"))
                 .imports(ImportRole.LIST_PROPERTY, List.of("ArrayList", "Arrays"))

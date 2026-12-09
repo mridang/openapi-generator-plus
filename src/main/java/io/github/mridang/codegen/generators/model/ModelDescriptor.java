@@ -150,6 +150,14 @@ public final class ModelDescriptor {
         INTERFACE_AND_DATA
     }
 
+    /** How an object that extends a discriminated parent is written. */
+    public enum ParentForm {
+        /** The child class extends the parent class and passes the parent's fields to its constructor. */
+        EXTENDS,
+        /** The child repeats the parent's fields; nothing in the language links the two. */
+        COMPOSITION
+    }
+
     /** The syntactic form of an enum. */
     public enum EnumForm {
         NATIVE_ENUM,
@@ -220,6 +228,8 @@ public final class ModelDescriptor {
     private final Set<String> primitives;
     private final Map<ImportRole, List<String>> roleImports;
     private final boolean referencesNameTheModel;
+    private final ParentForm parentForm;
+    private final boolean discriminatorOnVariant;
     private final Map<DefaultForm, String> defaultForms;
     private final String defaultSeparator;
     private final StringEscape stringEscape;
@@ -260,6 +270,8 @@ public final class ModelDescriptor {
         this.primitives = Collections.unmodifiableSet(new HashSet<>(b.primitives));
         this.roleImports = Collections.unmodifiableMap(new EnumMap<>(b.roleImports));
         this.referencesNameTheModel = b.referencesNameTheModel;
+        this.parentForm = b.parentForm;
+        this.discriminatorOnVariant = b.discriminatorOnVariant;
         this.defaultForms = Collections.unmodifiableMap(new EnumMap<>(b.defaultForms));
         this.defaultSeparator = b.defaultSeparator;
         this.stringEscape = b.stringEscape;
@@ -472,6 +484,19 @@ public final class ModelDescriptor {
         return out.toString();
     }
 
+    /** How a child of a discriminated parent is written; {@code COMPOSITION} unless declared. */
+    public ParentForm parentForm() {
+        return parentForm;
+    }
+
+    /**
+     * True when each variant of a discriminated union carries its own discriminator value: the
+     * variant's discriminator property defaults to that value and is not a required argument.
+     */
+    public boolean discriminatorOnVariant() {
+        return discriminatorOnVariant;
+    }
+
     public Equality equality() {
         return equality;
     }
@@ -528,6 +553,8 @@ public final class ModelDescriptor {
         private final Set<String> primitives = new HashSet<>();
         private final Map<ImportRole, List<String>> roleImports = new EnumMap<>(ImportRole.class);
         private boolean referencesNameTheModel;
+        private ParentForm parentForm = ParentForm.COMPOSITION;
+        private boolean discriminatorOnVariant;
         private final Map<DefaultForm, String> defaultForms = new EnumMap<>(DefaultForm.class);
         private String defaultSeparator = ", ";
         private StringEscape stringEscape = StringEscape.QUOTE_AND_BACKSLASH;
@@ -682,6 +709,16 @@ public final class ModelDescriptor {
 
         public Builder enumDefaultIsMember(boolean value) {
             this.enumDefaultIsMember = value;
+            return this;
+        }
+
+        public Builder parentForm(ParentForm form) {
+            this.parentForm = form;
+            return this;
+        }
+
+        public Builder discriminatorOnVariant(boolean value) {
+            this.discriminatorOnVariant = value;
             return this;
         }
 

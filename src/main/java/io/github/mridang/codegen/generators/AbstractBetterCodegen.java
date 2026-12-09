@@ -12863,7 +12863,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * invalid subclass declarations without corresponding imports.
      */
     protected boolean setsDiscriminatorParent() {
-        return false;
+        final ModelDescriptor descriptor = modelDescriptor();
+        return descriptor != null && descriptor.parentForm() == ModelDescriptor.ParentForm.EXTENDS;
     }
 
     /**
@@ -12916,7 +12917,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * is {@code false}.
      */
     protected boolean setsDiscriminatorDefaultOnChildren() {
-        return false;
+        final ModelDescriptor descriptor = modelDescriptor();
+        return descriptor != null && descriptor.discriminatorOnVariant();
     }
 
     /**
@@ -13028,7 +13030,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * signature.
      */
     protected boolean demotesDiscriminatorFromRequiredVars() {
-        return false;
+        final ModelDescriptor descriptor = modelDescriptor();
+        return descriptor != null && descriptor.discriminatorOnVariant();
     }
 
     /**

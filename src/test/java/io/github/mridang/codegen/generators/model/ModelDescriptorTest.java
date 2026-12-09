@@ -148,4 +148,18 @@ class ModelDescriptorTest {
         assertTrue(d.enumDefaultIsMember());
         org.junit.jupiter.api.Assertions.assertFalse(java().enumDefaultIsMember());
     }
+
+    @Test
+    void aChildIsComposedAndCarriesNoVariantDiscriminatorUnlessDeclared() {
+        assertEquals(ModelDescriptor.ParentForm.COMPOSITION, java().parentForm());
+        org.junit.jupiter.api.Assertions.assertFalse(java().discriminatorOnVariant());
+    }
+
+    @Test
+    void theParentFormAndVariantDiscriminatorAreDeclaredData() {
+        ModelDescriptor d = javaBuilder().parentForm(ModelDescriptor.ParentForm.EXTENDS)
+                .discriminatorOnVariant(true).build();
+        assertEquals(ModelDescriptor.ParentForm.EXTENDS, d.parentForm());
+        assertTrue(d.discriminatorOnVariant());
+    }
 }

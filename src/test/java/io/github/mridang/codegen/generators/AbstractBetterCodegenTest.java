@@ -4309,4 +4309,12 @@ class AbstractBetterCodegenTest {
                 codegen.formatDateDefault(java.time.LocalDate.parse("2024-01-02")));
         assertEquals("Status.ACTIVE", codegen.formatEnumDefault("Status", "ACTIVE"));
     }
+
+    @Test
+    void aDescriptorLanguageTakesItsDiscriminatorRulesFromTheDescriptor() {
+        BetterJavaCodegen codegen = new BetterJavaCodegen();
+        assertTrue(codegen.setsDiscriminatorParent());
+        assertTrue(codegen.setsDiscriminatorDefaultOnChildren());
+        assertTrue(codegen.demotesDiscriminatorFromRequiredVars());
+    }
 }

@@ -208,9 +208,9 @@ class BetterJavaCodegenTest {
     @Test
     void discriminatorHandlingIsEnabledForJava() {
         BetterJavaCodegen codegen = new BetterJavaCodegen();
-        assertTrue(codegen.setsDiscriminatorParent());
-        assertTrue(codegen.setsDiscriminatorDefaultOnChildren());
-        assertTrue(codegen.demotesDiscriminatorFromRequiredVars());
+        assertEquals(io.github.mridang.codegen.generators.model.ModelDescriptor.ParentForm.EXTENDS,
+                codegen.modelDescriptor().parentForm());
+        assertTrue(codegen.modelDescriptor().discriminatorOnVariant());
     }
 
     @Test

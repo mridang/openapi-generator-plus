@@ -1176,12 +1176,6 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         return sourceFolder;
     }
 
-    /** {@inheritDoc} */
-    @Override
-    protected boolean setsDiscriminatorParent() {
-        return true;
-    }
-
     /**
      * Builds the argument list a classic allOf child passes to its base
      * constructor: the base's own properties, in the base's order, read from
@@ -1206,18 +1200,6 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
             }
         }
         child.vendorExtensions.put("superArgs", String.join(", ", args));
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected boolean setsDiscriminatorDefaultOnChildren() {
-        return true;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected boolean demotesDiscriminatorFromRequiredVars() {
-        return true;
     }
 
     /**
