@@ -207,6 +207,7 @@ public record Pet : global::System.Text.Json.Serialization.IJsonOnDeserialized
         {
             throw new System.Text.Json.JsonException("Required property 'name' on Pet was null");
         }
+
         if (_photoUrls is null)
         {
             throw new System.Text.Json.JsonException(

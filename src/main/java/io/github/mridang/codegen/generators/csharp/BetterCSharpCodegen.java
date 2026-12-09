@@ -1150,15 +1150,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
     }
 
-    /** The positional types of every tuple component, for the property marking. */
-    private Set<String> tupleTypeStrings() {
-        final Set<String> types = new HashSet<>();
-        for (final Map<String, Object> spec : tupleSpecs.values()) {
-            types.add((String) spec.get("tupleType"));
-        }
-        return types;
-    }
-
     /** {@inheritDoc} */
     @Override
     protected boolean mintsOptionsForEveryOperation() {
@@ -1280,35 +1271,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                         "Options",
                         optionsClassName + ".cs")
                 .toString();
-    }
-
-    /**
-     * URI subformat discrimination: only {@code format: uri} maps to
-     * {@code System.Uri}. The {@code uri-reference} format may be relative
-     * and {@code uri-template} contains RFC 6570 placeholders, so both stay
-     * as plain {@code string}. See
-     * {@link AbstractBetterCodegen#keepStringForUriSubformats}.
-     */
-    @Override
-    public void postProcessModelProperty(
-            org.openapitools.codegen.CodegenModel model,
-            org.openapitools.codegen.CodegenProperty property) {
-        super.postProcessModelProperty(model, property);
-        routeFreeFormObjectThroughStructuralEquality(property);
-    }
-
-    /**
-     * A free-form {@code type: object} property (no declared properties) decodes to a JSON element,
-     * which {@code EqualityComparer<object>} compares by its document and position, so two decodes
-     * of the same JSON are never equal. Flagging it as an any-type makes the model compare and hash
-     * it by content through {@code ObjectSerializer.StructuralEquals}, like the any-type properties.
-     * A free-form container already compares structurally, so only a bare value is flagged.
-     */
-    static void routeFreeFormObjectThroughStructuralEquality(
-            final org.openapitools.codegen.CodegenProperty property) {
-        if (property.isFreeFormObject && !property.isContainer) {
-            property.isAnyType = true;
-        }
     }
 
     /**
@@ -1706,8 +1668,8 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * Drops the tuple components, which have no named type and so no model file, and marks the
-     * value-type, guarded and obsolete properties the model template reads.
+     * Drops the tuple components, which have no named type and so no model file; every reference
+     * to one already carries the positional type.
      */
     @Override
     public Map<String, ModelsMap> postProcessAllModels(Map<String, ModelsMap> objs) {
@@ -1723,107 +1685,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                                             modelMap.getModel().vendorExtensions.get("isTuple")));
         }
         result.values().removeIf(modelsMap -> modelsMap.getModels().isEmpty());
-        final Set<String> tupleTypes = tupleTypeStrings();
-
-        for (final ModelsMap modelsMap : result.values()) {
-            for (final ModelMap modelMap : modelsMap.getModels()) {
-                final CodegenModel model = modelMap.getModel();
-                markValueTypeReferences(model, tupleTypes);
-                markGuardedRequiredProperties(model);
-                markObsoleteAttribute(model);
-            }
-        }
         return result;
-    }
-
-    /**
-     * Decides which deprecated properties carry {@code [Obsolete]}. C# rejects the attribute on a
-     * {@code required} member (CS9042, an error that {@code --warnaserror} does not change), so a
-     * deprecated property written with the {@code required} keyword keeps its deprecation in the
-     * doc remark only, as a deprecated Options parameter does (T2-3). A defaulted required
-     * property has no {@code required} keyword, so it keeps the attribute.
-     */
-    static void markObsoleteAttribute(final CodegenModel model) {
-        for (final CodegenProperty property : model.vars) {
-            property.vendorExtensions.put("obsoleteAttribute", carriesObsoleteAttribute(property));
-        }
-    }
-
-    /**
-     * Returns {@code true} when a property's generated member carries {@code [Obsolete]}: it is
-     * deprecated and is not a {@code required} member (see {@link #markObsoleteAttribute}).
-     */
-    static boolean carriesObsoleteAttribute(final CodegenProperty property) {
-        final boolean hasDefault = property.defaultValue != null && !property.defaultValue.isEmpty();
-        final boolean requiredMember = property.required && !hasDefault;
-        return property.deprecated && !requiredMember;
-    }
-
-    /** The C# value types a string format maps to: {@code uuid} is Guid, {@code date-time} is DateTimeOffset. */
-    private static final Set<String> VALUE_TYPE_SCALARS =
-            Set.of("Guid", "DateTimeOffset", "DateOnly", "TimeOnly", "TimeSpan");
-
-    /**
-     * Whether a data type is one of the {@link #VALUE_TYPE_SCALARS}. A required property of such a
-     * type cannot be null, so it takes no null guard.
-     */
-    static boolean isValueTypeScalar(@Nullable final String dataType) {
-        return dataType != null && VALUE_TYPE_SCALARS.contains(dataType);
-    }
-
-    /**
-     * Flags the properties whose type is a value type named by reference: an enum, a tuple
-     * (ValueTuple), or a value type a format maps to (a uuid or a date-time). The model template
-     * gives such a required property no null guard, because a value type cannot be null, and the
-     * guarded-property check skips it.
-     */
-    private static void markValueTypeReferences(
-            final CodegenModel model, final Set<String> tupleTypes) {
-        for (final CodegenProperty property : model.vars) {
-            final boolean tuple = !property.isContainer && tupleTypes.contains(property.dataType);
-            final boolean scalar = !property.isContainer && isValueTypeScalar(property.dataType);
-            if (property.isEnumRef || tuple || scalar) {
-                property.vendorExtensions.put("valueTypeRef", true);
-            }
-        }
-    }
-
-    /**
-     * Flags the required, non-null reference properties whose null is refused at decode
-     * (F316). The model keeps no check in its constructors or init accessors; the flag makes
-     * the template emit one {@code OnDeserialized} check per flagged property, so a wrong
-     * value fails loudly only when a payload is decoded. The conditions mirror the template's
-     * choice of a guarded backing field.
-     */
-    private static void markGuardedRequiredProperties(final CodegenModel model) {
-        boolean any = false;
-        for (final CodegenProperty property : model.vars) {
-            if (Boolean.TRUE.equals(property.vendorExtensions.get("x-inherited"))) {
-                // A classic allOf child reads an inherited property through its base,
-                // whose OnDeserialized owns the check (the backing field is private to it).
-                continue;
-            }
-            final boolean hasDefault =
-                    property.defaultValue != null && !property.defaultValue.isEmpty();
-            final boolean referenceTyped =
-                    property.isContainer
-                            || !property.isPrimitiveType
-                            || property.isString
-                            || property.isByteArray
-                            || property.isBinary;
-            if (property.required
-                    && !hasDefault
-                    && !property.isNullable
-                    && !property.isEnum
-                    && !Boolean.TRUE.equals(property.vendorExtensions.get("valueTypeRef"))
-                    && referenceTyped) {
-                property.vendorExtensions.put("guardedRequired", true);
-                any = true;
-            }
-        }
-        if (any) {
-            model.vendorExtensions.put("hasGuardedRequired", true);
-        }
     }
 
     /**

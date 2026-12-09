@@ -17,6 +17,7 @@ import io.github.mridang.codegen.generators.model.ModelDescriptor.ParentForm;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.UnionForm;
 import io.github.mridang.codegen.generators.model.Presence;
 import io.github.mridang.codegen.generators.model.TypeNode.ScalarKind;
+import io.github.mridang.codegen.generators.model.TypeNode.Wire;
 import java.util.Set;
 
 /**
@@ -71,13 +72,28 @@ public final class CSharpModelDescriptor {
             .scalar(ScalarKind.BINARY, "System.IO.Stream")
             .scalar(ScalarKind.IPV4, "System.Net.IPAddress")
             .scalar(ScalarKind.IPV6, "System.Net.IPAddress")
-            // An unformatted integer is an int, the rest of the integers keep their declared width.
-            .unformattedInteger("int")
             // A container, a byte array and the any type are compared with ObjectSerializer.StructuralEquals.
             .structuralContainers(true)
             .contentEquality(ScalarKind.BYTES, ModelDescriptor.ContentEquality.STRUCTURAL)
             .contentEquality(ScalarKind.ANY, ModelDescriptor.ContentEquality.STRUCTURAL)
             .freeFormObjectIsAny(true)
+            // A prefixItems schema is a ValueTuple: (A, B), and ValueTuple<A> for one item, because
+            // (A) is not a tuple in C#.
+            .tuple("({0})", "ValueTuple<{0}>")
+            // A required, non-null reference-typed field is checked for an explicit null at decode
+            // (System.Text.Json fills a non-nullable reference with null without complaint).
+            // A union variant is named after its printed type: String, Long, ListString.
+            .variantNaming(ModelDescriptor.VariantNaming.TYPE_TEXT, "", false)
+            .dropsLeadingSymbols(true)
+            // object? : the any type holds null whether or not the field is required.
+            .anyIsNullable(true)
+            .guardsRequiredReferences(true)
+            // [Obsolete] on a required member is error CS9042, so such a field keeps its deprecation in
+            // the doc remark only.
+            .obsoleteSkipsRequired(true)
+            .fieldAnnotation(ScalarKind.IPV4, Wire.JSON_STRING, "[JsonConverter(typeof(Ipv4AddressConverter))]")
+            .fieldAnnotation(ScalarKind.IPV6, Wire.JSON_STRING, "[JsonConverter(typeof(Ipv6AddressConverter))]")
+            .fieldAnnotation(ScalarKind.DECIMAL, Wire.JSON_STRING, "[JsonConverter(typeof(DecimalStringConverter))]")
             // An inline enum is nested in its owner, named after its field.
             .inlineEnumName("{0}Enum")
             .extraType("integer", "int")

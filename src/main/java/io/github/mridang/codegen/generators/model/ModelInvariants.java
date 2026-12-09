@@ -394,6 +394,10 @@ public final class ModelInvariants {
             collect(((TypeNode.ListOf) t).item(), out);
         } else if (t instanceof TypeNode.MapOf) {
             collect(((TypeNode.MapOf) t).value(), out);
+        } else if (t instanceof TypeNode.Tuple) {
+            for (TypeNode item : ((TypeNode.Tuple) t).items()) {
+                collect(item, out);
+            }
         }
     }
 }

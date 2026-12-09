@@ -1,6 +1,7 @@
 package io.github.mridang.codegen.generators.model;
 
 import io.github.mridang.codegen.rules.NormalizeIntegerWidthRule;
+import io.github.mridang.codegen.rules.NormalizePrefixItemsRule;
 import javax.annotation.Nullable;
 import io.swagger.v3.oas.models.media.Discriminator;
 import io.swagger.v3.oas.models.media.Schema;
@@ -59,6 +60,38 @@ public final class ModelResolver {
                 || (s.getProperties() != null && !s.getProperties().isEmpty());
     }
 
+    /** True for a {@code prefixItems} schema the normalizer turned into a positional tuple. */
+    static boolean isTuple(Schema<?> s) {
+        return s.get$ref() == null && s.getExtensions() != null
+                && Boolean.TRUE.equals(s.getExtensions().get(NormalizePrefixItemsRule.X_TUPLE))
+                && s.getProperties() != null && !s.getProperties().isEmpty();
+    }
+
+    /** The tuple of a positional schema: one item per property, in declared order. */
+    @SuppressWarnings("rawtypes")
+    private TypeNode tupleOf(ModelId holder, Schema<?> s, int depth) {
+        List<TypeNode> items = new ArrayList<>();
+        for (Map.Entry<String, Schema> e : s.getProperties().entrySet()) {
+            items.add(resolveType(holder, e.getKey(), e.getValue(), depth + 1));
+        }
+        return new TypeNode.Tuple(items);
+    }
+
+    /**
+     * The reference a schema is only a wrapper of: an {@code allOf} of one {@code $ref} that adds
+     * annotations (a default, a description) and no structure. Returns the schema itself otherwise.
+     */
+    @SuppressWarnings("rawtypes")
+    private static Schema<?> unwrapSoleRef(Schema<?> s) {
+        if (s.get$ref() == null && s.getAllOf() != null && s.getAllOf().size() == 1
+                && s.getAllOf().get(0).get$ref() != null && !nonEmpty(s.getOneOf())
+                && !nonEmpty(s.getAnyOf())
+                && (s.getProperties() == null || s.getProperties().isEmpty()) && s.getItems() == null) {
+            return (Schema<?>) s.getAllOf().get(0);
+        }
+        return s;
+    }
+
     private static boolean nonEmpty(List<?> list) {
         return list != null && !list.isEmpty();
     }
@@ -68,6 +101,20 @@ public final class ModelResolver {
         if (s == null || name.isEmpty()) {
             diagnostics.add("component " + name + " is not a schema; treated as any");
             return TypeNode.Scalar.of(TypeNode.ScalarKind.ANY, TypeNode.Wire.JSON_NUMBER);
+        }
+        if (isTuple(s)) {
+            TypeNode known = aliases.get(name);
+            if (known != null) {
+                return known;
+            }
+            if (!building.add(name)) {
+                diagnostics.add("tuple " + name + " refers to itself; treated as any");
+                return TypeNode.Scalar.of(TypeNode.ScalarKind.ANY, TypeNode.Wire.JSON_NUMBER);
+            }
+            TypeNode tuple = tupleOf(ModelId.of(name), s, 0);
+            building.remove(name);
+            aliases.put(name, tuple);
+            return tuple;
         }
         if (isModel(s)) {
             ModelId id = ModelId.of(name);
@@ -144,7 +191,14 @@ public final class ModelResolver {
                 type = componentType(ref);
             } else {
                 wire = alt.getTitle() != null ? alt.getTitle() : "Variant" + i;
-                type = resolveType(id, "oneOf" + i, alt, 0);
+                // An enum written inline in an alternative is its base scalar: no model carries it.
+                Schema<?> plain = alt;
+                if (nonEmpty(alt.getEnum()) && alt.getType() != null) {
+                    plain = new Schema<>();
+                    plain.setType(alt.getType());
+                    plain.setFormat(alt.getFormat());
+                }
+                type = resolveType(id, "oneOf" + i, plain, 0);
             }
             String value = discriminator == null ? null : valueByRef.getOrDefault(wire, wire);
             variants.add(new Model.Variant(wire, value, type));
@@ -184,7 +238,7 @@ public final class ModelResolver {
         Literal def = defaultOf(owner, name, ps);
         return new Model.Field(name, type, Presence.of(required, nullable), def,
                 Boolean.TRUE.equals(ps.getReadOnly()), Boolean.TRUE.equals(ps.getWriteOnly()),
-                ps.getDescription());
+                Boolean.TRUE.equals(ps.getDeprecated()), ps.getDescription());
     }
 
     @Nullable
@@ -211,7 +265,8 @@ public final class ModelResolver {
     }
 
     /** Resolves the type of one schema at a location of its holder. */
-    private TypeNode resolveType(ModelId holder, String location, Schema<?> s, int depth) {
+    private TypeNode resolveType(ModelId holder, String location, Schema<?> given, int depth) {
+        Schema<?> s = unwrapSoleRef(given);
         if (depth > MAX_DEPTH) {
             diagnostics.add(holder.key() + "." + location + " nests too deeply; treated as any");
             return TypeNode.Scalar.of(TypeNode.ScalarKind.ANY, TypeNode.Wire.JSON_NUMBER);
@@ -226,6 +281,9 @@ public final class ModelResolver {
                     ? TypeNode.Scalar.of(TypeNode.ScalarKind.ANY, TypeNode.Wire.JSON_NUMBER)
                     : resolveType(holder, location + "Item", s.getItems(), depth + 1);
             return new TypeNode.ListOf(item, Boolean.TRUE.equals(s.getUniqueItems()));
+        }
+        if (isTuple(s)) {
+            return tupleOf(ModelId.inline(holder, location), s, depth);
         }
         if (isModel(s)) {
             ModelId id = ModelId.inline(holder, location);
@@ -247,7 +305,7 @@ public final class ModelResolver {
             TypeNode value = ap instanceof Schema
                     ? resolveType(holder, location + "Value", (Schema<?>) ap, depth + 1)
                     : TypeNode.Scalar.of(TypeNode.ScalarKind.ANY, TypeNode.Wire.JSON_NUMBER);
-            return new TypeNode.MapOf(value);
+            return new TypeNode.MapOf(value, ap == null);
         }
         return scalarOf(s);
     }
@@ -261,7 +319,9 @@ public final class ModelResolver {
             case "string":
                 return scalar(stringKind(format), TypeNode.Wire.JSON_STRING, TypeNode.Origin.DECLARED);
             case "integer":
-                if ("int32".equals(format)) {
+                // A format the document invents (unixtime, int16) is not a width: the type is a plain int32, as
+                // openapi-generator maps an unknown integer format.
+                if (format != null && !"int64".equals(format)) {
                     return scalar(TypeNode.ScalarKind.INT32, TypeNode.Wire.JSON_NUMBER, TypeNode.Origin.DECLARED);
                 }
                 // The normalizer gives an unformatted integer the int64 format, so only its record tells that
@@ -367,7 +427,7 @@ public final class ModelResolver {
         if (value == null) {
             return null;
         }
-        Schema<?> target = followRefs(ps);
+        Schema<?> target = followRefs(unwrapSoleRef(ps));
         String where = owner.key() + "." + field;
         // An enum is a model, so it is checked before the model guard: its members are the legal defaults.
         if (target != null && isEnum(target)) {

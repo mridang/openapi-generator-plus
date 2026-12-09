@@ -50,6 +50,10 @@ public final class NamePipeline {
     public static String apply(String raw, CasingKind kind, ModelDescriptor descriptor, String canonicalKey) {
         boolean typeLike = kind == CasingKind.TYPE || kind == CasingKind.FILE;
         String cleaned = typeLike ? sanitizeTypeName(raw, descriptor) : raw;
+        if (kind == CasingKind.FIELD && descriptor.dropsLeadingSymbols()) {
+            String stripped = cleaned.replaceFirst("^[^A-Za-z0-9_]+", "");
+            cleaned = stripped.isEmpty() ? cleaned : stripped;
+        }
         String cased = kind == CasingKind.FIELD ? caseField(cleaned, descriptor)
                 : descriptor.casing(kind).apply(cleaned);
         String name = finish(cased, descriptor, canonicalKey, descriptor.reserved(kind), descriptor.escapes(kind));

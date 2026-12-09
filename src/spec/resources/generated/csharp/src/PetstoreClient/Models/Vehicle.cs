@@ -131,6 +131,7 @@ public abstract record Vehicle : global::System.Text.Json.Serialization.IJsonOnD
                 "Required property 'vehicleType' on Vehicle was null"
             );
         }
+
         if (_plate is null)
         {
             throw new System.Text.Json.JsonException(

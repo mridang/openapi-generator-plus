@@ -25,10 +25,12 @@ public final class ModelRenderer {
     private static final Pattern IDENTIFIER = Pattern.compile("[A-Za-z_][A-Za-z0-9_]*");
     private static final String HOLE = "{0}";
 
+    private final ModelGraph graph;
     private final ModelDecisions decisions;
     private final ModelDescriptor descriptor;
 
-    private ModelRenderer(ModelDecisions decisions, ModelDescriptor descriptor) {
+    private ModelRenderer(ModelGraph graph, ModelDecisions decisions, ModelDescriptor descriptor) {
+        this.graph = graph;
         this.decisions = decisions;
         this.descriptor = descriptor;
     }
@@ -36,7 +38,7 @@ public final class ModelRenderer {
     /** Renders every model of {@code graph}, in canonical id order. */
     public static Map<ModelId, DecidedModel> render(ModelGraph graph, ModelDecisions decisions,
             ModelDescriptor descriptor) {
-        ModelRenderer r = new ModelRenderer(decisions, descriptor);
+        ModelRenderer r = new ModelRenderer(graph, decisions, descriptor);
         Map<ModelId, DecidedModel> out = new LinkedHashMap<>();
         for (Map.Entry<ModelId, Model> e : graph.models().entrySet()) {
             out.put(e.getKey(), r.model(e.getKey(), e.getValue()));
@@ -102,7 +104,8 @@ public final class ModelRenderer {
                 decisions.hashable(id), imports(printed), fields, members, variants);
     }
 
-    private DecidedModel.Field field(ModelId owner, int index, Model.Field f, Set<String> printed) {
+    private DecidedModel.Field field(ModelId owner, int index, Model.Field declared, Set<String> printed) {
+        Model.Field f = anyIsNullable(declared);
         String type = fieldType(owner, index, f);
         printed.add(type);
         String def = null;
@@ -113,9 +116,51 @@ public final class ModelRenderer {
         }
         FieldCell cell = descriptor.fieldCell(f.presence());
         String name = decisions.fieldName(owner, index);
+        boolean required = f.presence() == Presence.REQUIRED || f.presence() == Presence.REQUIRED_NULLABLE;
+        boolean nullable = f.presence() == Presence.REQUIRED_NULLABLE || f.presence() == Presence.OPTIONAL_NULLABLE;
+        boolean hasDefault = f.defaultValue() != null;
+        boolean absentable = !required || hasDefault;
+        boolean obsolete = f.deprecated() && (!descriptor.obsoleteSkipsRequired() || absentable);
+        boolean guarded = descriptor.guardsRequiredReferences() && f.presence() == Presence.REQUIRED
+                && !hasDefault && holdsReference(f.type());
+        ModelId enumModel = f.type() instanceof TypeNode.Ref
+                && graph.models().get(((TypeNode.Ref) f.type()).target()) instanceof EnumModel
+                ? ((TypeNode.Ref) f.type()).target() : null;
         return new DecidedModel.Field(name, f.wireName(), type,
                 cell.marker(), def, decisions.boxed(owner, index), f.readOnly(), f.writeOnly(), f.doc(),
-                equality(name, f), annotationLines(f.type()));
+                equality(name, f), annotationLines(f.type()), required, nullable, absentable, obsolete,
+                guarded, f.deprecated(), enumModel);
+    }
+
+    /** A field of the any type is nullable when the language says the any type holds null. */
+    private Model.Field anyIsNullable(Model.Field f) {
+        boolean any = f.type() instanceof TypeNode.Scalar
+                && ((TypeNode.Scalar) f.type()).kind() == TypeNode.ScalarKind.ANY;
+        if (!descriptor.anyIsNullable() || !any) {
+            return f;
+        }
+        boolean required = f.presence() == Presence.REQUIRED || f.presence() == Presence.REQUIRED_NULLABLE;
+        return new Model.Field(f.wireName(), f.type(), Presence.of(required, true), f.defaultValue(),
+                f.readOnly(), f.writeOnly(), f.deprecated(), f.doc());
+    }
+
+    /**
+     * True when a value of the type can be null in the language without a nullable wrapper: a
+     * reference type. A value-type scalar, an enum and a tuple are never null, and the any type
+     * accepts null itself.
+     */
+    private boolean holdsReference(TypeNode t) {
+        if (t instanceof TypeNode.Scalar) {
+            TypeNode.Scalar s = (TypeNode.Scalar) t;
+            return !s.valueType() && s.kind() != TypeNode.ScalarKind.ANY && s.kind() != TypeNode.ScalarKind.NULL;
+        }
+        if (t instanceof TypeNode.Ref) {
+            return !(graph.models().get(((TypeNode.Ref) t).target()) instanceof EnumModel);
+        }
+        if (t instanceof TypeNode.MapOf && ((TypeNode.MapOf) t).freeForm() && descriptor.freeFormObjectIsAny()) {
+            return false;
+        }
+        return t instanceof TypeNode.ListOf || t instanceof TypeNode.MapOf;
     }
 
     /** The descriptor's annotation of a field whose type is a scalar, as the field's annotation lines. */
@@ -288,11 +333,24 @@ public final class ModelRenderer {
         }
         if (t instanceof TypeNode.MapOf) {
             TypeNode value = ((TypeNode.MapOf) t).value();
-            if (descriptor.freeFormObjectIsAny() && value instanceof TypeNode.Scalar
+            if (descriptor.freeFormObjectIsAny() && ((TypeNode.MapOf) t).freeForm() && value instanceof TypeNode.Scalar
                     && ((TypeNode.Scalar) value).kind() == TypeNode.ScalarKind.ANY) {
                 return descriptor.scalarText(TypeNode.ScalarKind.ANY);
             }
             return descriptor.mapPattern().replace(HOLE, typeText(value));
+        }
+        if (t instanceof TypeNode.Tuple) {
+            List<TypeNode> items = ((TypeNode.Tuple) t).items();
+            String pattern = items.size() == 1 && descriptor.singleTuplePattern() != null
+                    ? descriptor.singleTuplePattern() : descriptor.tuplePattern();
+            if (pattern == null) {
+                throw new IllegalStateException(descriptor.language() + " declares no tuple syntax");
+            }
+            List<String> printed = new ArrayList<>();
+            for (TypeNode item : items) {
+                printed.add(typeText(item));
+            }
+            return pattern.replace(HOLE, String.join(", ", printed));
         }
         return decisions.typeName(((TypeNode.Ref) t).target());
     }

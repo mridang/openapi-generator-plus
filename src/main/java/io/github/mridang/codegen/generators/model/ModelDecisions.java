@@ -18,6 +18,9 @@ import java.util.Set;
  */
 public final class ModelDecisions {
 
+    /** The base name of a variant whose type text has no letter or digit, as the codegen names it. */
+    private static final String EMPTY_VARIANT = "Value";
+
     private final Map<ModelId, String> typeNames;
     private final Map<ModelId, String> fileNames;
     private final Map<ModelId, List<String>> fieldNames;
@@ -98,6 +101,7 @@ public final class ModelDecisions {
             fileNames.put(id, resolvedFiles.get(id.key()));
         }
 
+        TypePrinter printer = new TypePrinter(typeNames, descriptor);
         Map<ModelId, List<String>> fieldNames = new HashMap<>();
         Map<ModelId, List<String>> memberNames = new HashMap<>();
         Map<ModelId, List<String>> variantNames = new HashMap<>();
@@ -111,7 +115,19 @@ public final class ModelDecisions {
                     bases.add(NamePipeline.apply(f.wireName(), CasingKind.FIELD, descriptor,
                             id.key() + "." + f.wireName()));
                 }
-                fieldNames.put(id, NamePipeline.resolveInOrder(bases, descriptor, false));
+                List<String> resolved = NamePipeline.resolveInOrder(bases, descriptor, false);
+                if (!descriptor.memberMayShareTypeName()) {
+                    // A member named like its enclosing type is refused (CS0542): it takes the suffix Value.
+                    String typeName = typeNames.get(id);
+                    List<String> renamed = new ArrayList<>(resolved);
+                    for (int i = 0; i < renamed.size(); i++) {
+                        if (renamed.get(i).equals(typeName)) {
+                            renamed.set(i, typeName + "Value");
+                        }
+                    }
+                    resolved = NamePipeline.resolveInOrder(renamed, descriptor, false);
+                }
+                fieldNames.put(id, resolved);
             } else if (m instanceof EnumModel) {
                 List<Model.Member> members = ((EnumModel) m).members();
                 List<String> bases = new ArrayList<>(members.size());
@@ -124,8 +140,13 @@ public final class ModelDecisions {
                 List<Model.Variant> variants = ((UnionModel) m).variants();
                 List<String> bases = new ArrayList<>(variants.size());
                 for (Model.Variant v : variants) {
-                    bases.add(NamePipeline.apply(v.wireName(), CasingKind.TYPE,
-                            descriptor, id.key() + "." + v.wireName()));
+                    if (descriptor.variantNaming() == ModelDescriptor.VariantNaming.TYPE_TEXT) {
+                        String base = descriptor.variantBaseName(printer.text(v.type()));
+                        bases.add(base.isEmpty() ? EMPTY_VARIANT : base);
+                    } else {
+                        bases.add(NamePipeline.apply(v.wireName(), CasingKind.TYPE,
+                                descriptor, id.key() + "." + v.wireName()));
+                    }
                 }
                 variantNames.put(id, NamePipeline.resolveInOrder(bases, descriptor, false));
             }
@@ -227,6 +248,13 @@ public final class ModelDecisions {
         }
         if (t instanceof TypeNode.MapOf) {
             return typeSupported(((TypeNode.MapOf) t).value(), set);
+        }
+        if (t instanceof TypeNode.Tuple) {
+            for (TypeNode item : ((TypeNode.Tuple) t).items()) {
+                if (!typeSupported(item, set)) {
+                    return false;
+                }
+            }
         }
         return true;
     }

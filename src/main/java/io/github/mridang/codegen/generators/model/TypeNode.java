@@ -215,9 +215,21 @@ public abstract class TypeNode {
     /** A map from strings to values. A free-form object is a map, not a reference to a model. */
     public static final class MapOf extends TypeNode {
         private final TypeNode value;
+        private final boolean freeForm;
 
         public MapOf(TypeNode value) {
+            this(value, false);
+        }
+
+        /** A map; {@code freeForm} marks a bare {@code type: object} that names no value schema at all. */
+        public MapOf(TypeNode value, boolean freeForm) {
             this.value = Objects.requireNonNull(value, "value");
+            this.freeForm = freeForm;
+        }
+
+        /** True for an object schema with no properties and no {@code additionalProperties} keyword. */
+        public boolean freeForm() {
+            return freeForm;
         }
 
         public TypeNode value() {
@@ -226,17 +238,48 @@ public abstract class TypeNode {
 
         @Override
         public boolean equals(Object o) {
-            return o instanceof MapOf && ((MapOf) o).value.equals(value);
+            return o instanceof MapOf && ((MapOf) o).value.equals(value) && ((MapOf) o).freeForm == freeForm;
         }
 
         @Override
         public int hashCode() {
-            return Objects.hash("map", value);
+            return Objects.hash("map", value, freeForm);
         }
 
         @Override
         public String toString() {
             return "MapOf(" + value + ")";
+        }
+    }
+
+    /** A fixed-length positional tuple (a {@code prefixItems} schema), written in the language's tuple syntax. */
+    public static final class Tuple extends TypeNode {
+        private final java.util.List<TypeNode> items;
+
+        public Tuple(java.util.List<TypeNode> items) {
+            if (Objects.requireNonNull(items, "items").isEmpty()) {
+                throw new IllegalArgumentException("a tuple has at least one item");
+            }
+            this.items = java.util.Collections.unmodifiableList(new java.util.ArrayList<>(items));
+        }
+
+        public java.util.List<TypeNode> items() {
+            return items;
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            return o instanceof Tuple && ((Tuple) o).items.equals(items);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash("tuple", items);
+        }
+
+        @Override
+        public String toString() {
+            return "Tuple" + items;
         }
     }
 

@@ -13367,7 +13367,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         for (final Map.Entry<String, Schema> e : openAPI.getComponents().getSchemas().entrySet()) {
             components.put(e.getKey(), e.getValue());
         }
-        final Map<ModelId, DecidedModel> decided = SharedModelGenerator.generate(components, descriptor).models();
+        final SharedModelGenerator.Result generated = SharedModelGenerator.generate(components, descriptor);
+        for (final String diagnostic : generated.diagnostics()) {
+            LOGGER.warn("shared model generator: {}", diagnostic);
+        }
+        final Map<ModelId, DecidedModel> decided = generated.models();
         for (final ModelsMap modelsMap : models.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 final CodegenModel model = modelMap.getModel();
@@ -13552,7 +13556,69 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final List<CodegenModel> constraintModels = ConstraintChecks.mark(result, openAPI);
         additionalProperties.put("constraintModels", constraintModels);
         additionalProperties.put("hasConstraintModels", !constraintModels.isEmpty());
+        overlaySpelledDefaults(result);
         return result;
+    }
+
+    /**
+     * The shared model tree carries scalar and enum defaults only. A default this codegen spelled for a
+     * property outside the tree (a container, a model, a union or a discriminator default) is laid over
+     * the decided field, so its presence flags (absentable, guarded, obsolete) agree with the property
+     * the template prints.
+     *
+     * @param models every model, by schema name
+     */
+    private void overlaySpelledDefaults(final Map<String, ModelsMap> models) {
+        for (final ModelsMap modelsMap : models.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                final CodegenModel model = modelMap.getModel();
+                final Object view = model.vendorExtensions.get("decided");
+                if (!(view instanceof DecidedModel)) {
+                    continue;
+                }
+                final Map<String, String> spelled = new HashMap<>();
+                final Set<String> inherited = new HashSet<>();
+                for (final List<CodegenProperty> props : Arrays.asList(model.vars, model.allVars)) {
+                    if (props == null) {
+                        continue;
+                    }
+                    for (final CodegenProperty prop : props) {
+                        if (Boolean.TRUE.equals(prop.vendorExtensions.get("x-inherited"))) {
+                            inherited.add(prop.baseName);
+                        }
+                        if (prop.defaultValue != null && !prop.defaultValue.isEmpty()) {
+                            spelled.putIfAbsent(prop.baseName, prop.defaultValue);
+                        }
+                    }
+                }
+                final List<DecidedModel.Field> replaced = new ArrayList<>();
+                final Map<String, DecidedModel.Field> byWire = new HashMap<>();
+                for (final DecidedModel.Field field : ((DecidedModel) view).fields()) {
+                    DecidedModel.Field next = field;
+                    if (field.defaultText() == null && spelled.containsKey(field.wireName())) {
+                        next = field.withDefault(spelled.get(field.wireName()));
+                    }
+                    if (inherited.contains(field.wireName())) {
+                        next = next.withInherited();
+                    }
+                    replaced.add(next);
+                    byWire.putIfAbsent(next.wireName(), next);
+                }
+                model.vendorExtensions.put("decided", ((DecidedModel) view).withFields(replaced));
+                for (final List<CodegenProperty> props :
+                        Arrays.asList(model.vars, model.allVars, model.requiredVars, model.optionalVars)) {
+                    if (props == null) {
+                        continue;
+                    }
+                    for (final CodegenProperty prop : props) {
+                        final DecidedModel.Field field = byWire.get(prop.baseName);
+                        if (field != null) {
+                            prop.vendorExtensions.put("decided", field);
+                        }
+                    }
+                }
+            }
+        }
     }
 
     // =========================================================================

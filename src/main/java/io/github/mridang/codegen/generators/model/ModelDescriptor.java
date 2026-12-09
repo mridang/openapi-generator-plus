@@ -148,6 +148,14 @@ public final class ModelDescriptor {
         NONE
     }
 
+    /** Where the name of a union variant comes from. */
+    public enum VariantNaming {
+        /** The variant's wire name (its title or component key), or {@code Variant<n>}. */
+        WIRE_NAME,
+        /** The variant's printed type, one capitalised word per letter-or-digit run. */
+        TYPE_TEXT
+    }
+
     /** How a language can provide hashing. */
     public enum Hashing {
         HASH_METHOD,
@@ -348,7 +356,18 @@ public final class ModelDescriptor {
     private final String modelFieldSeparator;
     private final StringEscape stringEscape;
     private final boolean structuralContainers;
+    @Nullable
+    private final String tuplePattern;
+    @Nullable
+    private final String singleTuplePattern;
+    private final boolean guardsRequiredReferences;
+    private final boolean obsoleteSkipsRequired;
     private final boolean freeFormObjectIsAny;
+    private final boolean dropsLeadingSymbols;
+    private final boolean anyIsNullable;
+    private final VariantNaming variantNaming;
+    private final String variantGenericWord;
+    private final boolean variantSimpleName;
     @Nullable
     private final String inlineEnumName;
     private final boolean uriReferenceIsString;
@@ -440,7 +459,16 @@ public final class ModelDescriptor {
         this.modelFieldSeparator = b.modelFieldSeparator;
         this.stringEscape = b.stringEscape;
         this.structuralContainers = b.structuralContainers;
+        this.tuplePattern = b.tuplePattern;
+        this.singleTuplePattern = b.singleTuplePattern;
+        this.guardsRequiredReferences = b.guardsRequiredReferences;
+        this.obsoleteSkipsRequired = b.obsoleteSkipsRequired;
         this.freeFormObjectIsAny = b.freeFormObjectIsAny;
+        this.dropsLeadingSymbols = b.dropsLeadingSymbols;
+        this.anyIsNullable = b.anyIsNullable;
+        this.variantNaming = b.variantNaming;
+        this.variantGenericWord = b.variantGenericWord;
+        this.variantSimpleName = b.variantSimpleName;
         this.inlineEnumName = b.inlineEnumName;
         this.uriReferenceIsString = b.uriReferenceIsString;
         this.enumRawTypes = Collections.unmodifiableMap(new EnumMap<>(b.enumRawTypes));
@@ -714,6 +742,71 @@ public final class ModelDescriptor {
      */
     public boolean structuralContainers() {
         return structuralContainers;
+    }
+
+    /**
+     * The pattern of a tuple of two or more items ({@code {0}} is the items' types joined by a comma
+     * and a space), or null when the language declares no tuple syntax.
+     */
+    @Nullable
+    public String tuplePattern() {
+        return tuplePattern;
+    }
+
+    /** The pattern of a tuple of one item, which the language may spell differently, or null. */
+    @Nullable
+    public String singleTuplePattern() {
+        return singleTuplePattern;
+    }
+
+    /**
+     * True when a required, non-null field of a reference type is refused at decode when the payload
+     * holds an explicit null, because the language cannot enforce it in the type.
+     */
+    public boolean guardsRequiredReferences() {
+        return guardsRequiredReferences;
+    }
+
+    /** True when a deprecated field that must be given a value at construction carries no deprecation marker. */
+    public boolean obsoleteSkipsRequired() {
+        return obsoleteSkipsRequired;
+    }
+
+    /** True when a field name loses the symbols a raw name starts with ({@code $parent} is {@code parent}). */
+    public boolean dropsLeadingSymbols() {
+        return dropsLeadingSymbols;
+    }
+
+    /** True when a field of the any type may hold null, so it carries the nullable cell whatever its presence. */
+    public boolean anyIsNullable() {
+        return anyIsNullable;
+    }
+
+    public VariantNaming variantNaming() {
+        return variantNaming;
+    }
+
+    /**
+     * The base name of a union variant named by its type text ({@link VariantNaming#TYPE_TEXT}),
+     * before a clash is numbered: a dotted type that is not generic keeps its last segment when the
+     * descriptor says so, each {@code <} becomes the descriptor's generic word ({@code Of} in
+     * {@code ListOfString}), and every run of letters and digits is a word with its first letter
+     * capitalised. Nothing is left for an empty or symbol-only type.
+     *
+     * @param typeText the printed type of the variant
+     * @return the base name, possibly empty
+     */
+    public String variantBaseName(String typeText) {
+        String simple = variantSimpleName && typeText.indexOf('<') < 0 && typeText.indexOf('.') > 0
+                ? typeText.substring(typeText.lastIndexOf('.') + 1) : typeText;
+        String spaced = variantGenericWord.isEmpty() ? simple : simple.replace("<", " " + variantGenericWord + " ");
+        StringBuilder name = new StringBuilder();
+        for (String word : spaced.split("[^A-Za-z0-9]+", -1)) {
+            if (!word.isEmpty()) {
+                name.append(Character.toUpperCase(word.charAt(0))).append(word.substring(1));
+            }
+        }
+        return name.toString();
     }
 
     /**
@@ -1097,7 +1190,18 @@ public final class ModelDescriptor {
         private String modelFieldSeparator = "";
         private StringEscape stringEscape = StringEscape.QUOTE_AND_BACKSLASH;
         private boolean structuralContainers;
+        @Nullable
+        private String tuplePattern;
+        @Nullable
+        private String singleTuplePattern;
+        private boolean guardsRequiredReferences;
+        private boolean obsoleteSkipsRequired;
         private boolean freeFormObjectIsAny;
+        private boolean dropsLeadingSymbols;
+        private boolean anyIsNullable;
+        private VariantNaming variantNaming = VariantNaming.WIRE_NAME;
+        private String variantGenericWord = "";
+        private boolean variantSimpleName;
         @Nullable
         private String inlineEnumName;
         private boolean uriReferenceIsString;
@@ -1418,6 +1522,46 @@ public final class ModelDescriptor {
             return this;
         }
 
+        /** Declares the tuple syntax: {@code multi} for two or more items and {@code single} for one. */
+        public Builder tuple(String multi, String single) {
+            this.tuplePattern = multi;
+            this.singleTuplePattern = single;
+            return this;
+        }
+
+        /** A required, non-null reference-typed field is checked for an explicit null at decode. */
+        public Builder guardsRequiredReferences(boolean value) {
+            this.guardsRequiredReferences = value;
+            return this;
+        }
+
+        /** A deprecated field that must be given a value at construction carries no deprecation marker. */
+        public Builder obsoleteSkipsRequired(boolean value) {
+            this.obsoleteSkipsRequired = value;
+            return this;
+        }
+
+        /**
+         * Declares where union variant names come from; for {@link VariantNaming#TYPE_TEXT}, the word
+         * a {@code <} becomes and whether a dotted type keeps only its last segment.
+         */
+        public Builder anyIsNullable(boolean value) {
+            this.anyIsNullable = value;
+            return this;
+        }
+
+        public Builder dropsLeadingSymbols(boolean value) {
+            this.dropsLeadingSymbols = value;
+            return this;
+        }
+
+        public Builder variantNaming(VariantNaming naming, String genericWord, boolean simpleName) {
+            this.variantNaming = Objects.requireNonNull(naming, "naming");
+            this.variantGenericWord = Objects.requireNonNull(genericWord, "genericWord");
+            this.variantSimpleName = simpleName;
+            return this;
+        }
+
         /** An object with no declared properties and no typed additional properties is the any type. */
         public Builder freeFormObjectIsAny(boolean value) {
             this.freeFormObjectIsAny = value;
@@ -1543,6 +1687,12 @@ public final class ModelDescriptor {
             requireText(emptyEnumMember, "emptyEnumMember");
             if (setPattern != null) {
                 requireHole(setPattern, "set");
+            }
+            if (tuplePattern != null) {
+                requireHole(tuplePattern, "tuple");
+            }
+            if (singleTuplePattern != null) {
+                requireHole(singleTuplePattern, "single tuple");
             }
             if (inlineEnumName != null) {
                 requireHole(inlineEnumName, "inline enum name");
