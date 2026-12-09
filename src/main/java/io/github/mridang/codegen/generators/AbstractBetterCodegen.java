@@ -3006,7 +3006,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @return {@code false} unless the language overrides it
      */
     protected boolean rendersInlineEnumDefaults() {
-        return false;
+        final ModelDescriptor descriptor = modelDescriptor();
+        return descriptor != null && descriptor.typesInlineEnumArrays();
     }
 
     /**
@@ -3016,7 +3017,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @return the type name, {@code datatypeWithEnum} unless a language names it otherwise
      */
     protected String inlineEnumType(final CodegenProperty items) {
-        return items.datatypeWithEnum;
+        final ModelDescriptor descriptor = modelDescriptor();
+        return descriptor != null && descriptor.typesInlineEnumArrays()
+                ? currentModelClassname() + items.datatypeWithEnum
+                : items.datatypeWithEnum;
     }
 
     /**
@@ -4766,6 +4770,27 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
 
         markNativeFormats(property);
+        typeInlineEnumArray(model, property);
+    }
+
+    /**
+     * Types an array of an inline enum as a list of the enum its model exports (D273), in the
+     * descriptor's set or list pattern, for a migrated language that declares it.
+     */
+    private void typeInlineEnumArray(final CodegenModel model, final CodegenProperty property) {
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor == null || !descriptor.typesInlineEnumArrays()) {
+            return;
+        }
+        final String enumType = markInlineEnumArray(model, property);
+        if (enumType != null) {
+            final String outer = property.getUniqueItems() ? descriptor.setPattern() : descriptor.listPattern();
+            property.dataType = inlineEnumArrayType(
+                    property,
+                    enumType,
+                    t -> ModelDescriptorBridge.apply(outer, t),
+                    t -> ModelDescriptorBridge.apply(descriptor.listPattern(), t));
+        }
     }
 
     /**

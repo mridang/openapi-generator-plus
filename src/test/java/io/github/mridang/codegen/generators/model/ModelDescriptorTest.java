@@ -94,6 +94,12 @@ class ModelDescriptorTest {
     }
 
     @Test
+    void inlineEnumArraysAreUntypedUnlessDeclared() {
+        assertEquals(false, java().typesInlineEnumArrays());
+        assertTrue(javaBuilder().typesInlineEnumArrays(true).build().typesInlineEnumArrays());
+    }
+
+    @Test
     void aFormatWithoutTextIsRejected() {
         assertRejected(javaBuilder().format("email", ""), "format email is missing");
     }

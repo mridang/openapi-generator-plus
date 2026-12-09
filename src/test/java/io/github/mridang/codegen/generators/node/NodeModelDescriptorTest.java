@@ -241,6 +241,11 @@ class NodeModelDescriptorTest {
     }
 
     @Test
+    void anArrayOfAnInlineEnumIsTypedAsAListOfItsOwnerQualifiedEnum() {
+        org.junit.jupiter.api.Assertions.assertTrue(NodeModelDescriptor.DESCRIPTOR.typesInlineEnumArrays());
+    }
+
+    @Test
     void aNumericEnumMemberTakesTheMemberCasing() {
         BetterNodeCodegen codegen = new BetterNodeCodegen();
         assertEquals("Number1", codegen.toEnumVarName("1", "number"));

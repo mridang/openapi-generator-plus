@@ -122,6 +122,8 @@ public final class NodeModelDescriptor {
             // Each subtype initialises the discriminator to its own value (`foodType: string = 'dry'`),
             // so the constructor does not also check it as a required field.
             .discriminator(true, true)
+            // An array of an inline enum is typed Array<OwnerEnum>, the enum the model exports.
+            .typesInlineEnumArrays(true)
             .layout("src/models", "{Name}.ts")
             .capabilities(Equality.EQUALS_METHOD, Hashing.NONE)
             .forms(ObjectForm.CLASS, EnumForm.UNION_OF_LITERALS, UnionForm.UNION_TYPE)

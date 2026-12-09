@@ -583,18 +583,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         return Path.of(outputFolder, "src", "api").toString();
     }
 
-    /** {@inheritDoc} */
-    @Override
-    protected boolean rendersInlineEnumDefaults() {
-        return true;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String inlineEnumType(final CodegenProperty items) {
-        return currentModelClassname() + items.datatypeWithEnum;
-    }
-
     /**
      * Renders {@code value} as a single-quoted TypeScript string literal
      * that evaluates to exactly that text: backslash, quote and line
@@ -2654,16 +2642,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             org.openapitools.codegen.CodegenModel model,
             org.openapitools.codegen.CodegenProperty property) {
         super.postProcessModelProperty(model, property);
-        /* An array of an inline enum is typed Array<Model...Enum>, the enum the model exports. */
-        final String enumType = markInlineEnumArray(model, property);
-        if (enumType != null) {
-            final boolean unique = property.dataType != null && property.dataType.startsWith("Set<");
-            property.dataType = inlineEnumArrayType(
-                    property,
-                    enumType,
-                    t -> (unique ? "Set<" : "Array<") + t + ">",
-                    t -> "Array<" + t + ">");
-        }
         markBigint(property);
         if ("time".equals(property.dataFormat)) {
             property.vendorExtensions.put("isTimeFormat", true);

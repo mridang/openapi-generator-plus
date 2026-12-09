@@ -167,6 +167,7 @@ public final class ModelDescriptor {
     private final Set<String> reservedMembers;
     private final boolean discriminatorOnVariant;
     private final boolean defaultedDiscriminatorOptional;
+    private final boolean typesInlineEnumArrays;
     private final String freeFormObject;
     private final boolean escapesReservedFields;
     private final Boxing boxing;
@@ -206,6 +207,7 @@ public final class ModelDescriptor {
         this.reservedMembers = Collections.unmodifiableSet(new HashSet<>(b.reservedMembers));
         this.discriminatorOnVariant = b.discriminatorOnVariant;
         this.defaultedDiscriminatorOptional = b.defaultedDiscriminatorOptional;
+        this.typesInlineEnumArrays = b.typesInlineEnumArrays;
         this.freeFormObject = b.freeFormObject != null ? b.freeFormObject
                 : b.mapPattern.replace("{0}", b.scalars.get(TypeNode.ScalarKind.ANY));
         this.escapesReservedFields = b.escapesReservedFields;
@@ -314,6 +316,14 @@ public final class ModelDescriptor {
      */
     public boolean defaultedDiscriminatorOptional() {
         return defaultedDiscriminatorOptional;
+    }
+
+    /**
+     * True when an array of an inline enum is typed as a list of that enum, named after the model
+     * that holds it (owner type name, then the enum name), so an element default can name a member.
+     */
+    public boolean typesInlineEnumArrays() {
+        return typesInlineEnumArrays;
     }
 
     /**
@@ -440,6 +450,7 @@ public final class ModelDescriptor {
         private final Set<String> reservedMembers = new HashSet<>();
         private boolean discriminatorOnVariant;
         private boolean defaultedDiscriminatorOptional;
+        private boolean typesInlineEnumArrays;
         @Nullable
         private String freeFormObject;
         private boolean escapesReservedFields = true;
@@ -546,6 +557,12 @@ public final class ModelDescriptor {
         public Builder discriminator(boolean onVariant, boolean defaultedOptional) {
             this.discriminatorOnVariant = onVariant;
             this.defaultedDiscriminatorOptional = defaultedOptional;
+            return this;
+        }
+
+        /** Declares that an array of an inline enum is a list of that enum, named after its owner. */
+        public Builder typesInlineEnumArrays(boolean types) {
+            this.typesInlineEnumArrays = types;
             return this;
         }
 
