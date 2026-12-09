@@ -9,6 +9,7 @@ To add a spec, create a directory named with one lowercase word, such as `stripe
 Add a `README.md` of five lines or fewer saying what the spec is, its licence and what it stresses.
 Specs are downloaded at run time and never committed, because most are licensed and all of them change.
 The two shape matrices, `matrix` (OpenAPI 3.1) and `matrix32` (OpenAPI 3.2), have no spec.url: run.sh generates each one locally with ShapeMatrixGenerator, from the grammar catalogues it derives its rows from.
+`etc/benchmarks/run.sh <name> models` generates only the models and the supporting files, with the formatter skipped, and compiles them with commands that run every check to the end, so the log in `logs/<language>.models.log` holds every compiler error rather than the first. Each language's models are checked with the compiler's error limit lifted where it has one (javac `-Xmaxerrs 100000`, `go build -gcflags=-e`, `cargo build --keep-going`, `gradle --continue`), PHP runs phpstan unfiltered and `php -l` on every file, Ruby runs steep and `ruby -c` on every file, and Python runs mypy and compileall. The mode makes one attempt per language, and it runs one language per invocation (`LANGUAGES=<language>`), so several invocations can run side by side under the shared build lock.
 A generator failure on a spec is recorded in that directory's `FINDINGS.md` (language, symptom, first error lines), not fixed in the generator from the benchmark.
 
 Planned next specs, each to be added as its own directory when it is run:
