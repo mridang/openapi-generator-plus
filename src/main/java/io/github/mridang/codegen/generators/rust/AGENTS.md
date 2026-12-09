@@ -15,7 +15,8 @@
 
 | Path | What lives there | Edit this to change |
 |---|---|---|
-| `BetterRustCodegen.java` | type mappings, naming, default literals, recursive-property boxing, scheme-authenticator rendering, options structs, `mod.rs` emission, formatter image | a type mapping, an identifier rule, a default-value literal, the file list |
+| `RustModelDescriptor.java` | the model decisions as data: names, escapes and prelude renames, scalar and container types, field cells, default patterns, boxing, hashable types, the `allOf` base as a union | a type mapping, an identifier rule, a default-value pattern |
+| `BetterRustCodegen.java` | the model rules that are not data yet (see "Model rules kept in the language class"), scheme-authenticator rendering, options structs, `mod.rs` emission, formatter image | a serde vendor extension, the file list |
 | `templates/rust/errors/*.mustache` | `ApiError` and the status-specific errors, `ConfigurationError`, `OAuth2*Error`, `SerializationError`, `Network*Error` | error classes and their `Display` text |
 | `templates/rust/auth/` and `auth/oauth/` | `Authenticator` trait, API key, basic, bearer, per-scheme wrappers, OAuth2 token manager and flows, OpenID Connect | authentication |
 | `byte_stream.mustache`, `api_stream_response.mustache`, `errors/stream_error.mustache`, `test/raw_server.mustache` | `ByteStream` (the binary response carrier), `ApiStreamResponse` (the transport result with an unread body), `StreamError`, and the in-process raw-socket server the streaming tests use | streaming types |
@@ -71,7 +72,7 @@ Test: none: asserting absence is not worth a test; the README text is the contra
 Opt-in validation (D189, #83): `ConfigurationBuilder::validate_constraints(bool)` turns on the request body check. The validator is the crate-private `constraint_validator.mustache` (`src/constraint_validator.rs`): a `Validated` impl per model in `constraintModels` (plus `Option`, `Box`, `Vec` impls for held models and lists), a `Constrained` trait that reads a property's text, number or size, and `validate_request_body(&dyn Any)` that downcasts the body to each model, `Vec` or `Option` of it. Rust serializes the body in each operation's `_invoke` (`api/api.mustache`), so the choke point is `BaseApi::validate_request_body`, called there right before `object_serializer::serialize`, before `invoke_api` and its call hook. The error is the new `ConfigurationError::InvalidRequestBody(String)`, displayed verbatim. The `regex` crate cannot compile `Pet.nickname`'s look-ahead, so it is skipped. Tests: `test_bhv_models_706`-`709` in `test/base_api_test.mustache`.
 
 ### allOf with a discriminator (S4)
-Rule: the base is a discriminated enum with one variant per mapped subtype (the `oneOf` path, fed by `makeClassicBaseUnion` in `BetterRustCodegen`); its hand-written `Deserialize` dispatches on the discriminator, decodes into the mapped subtype, and rejects a missing or unknown value by naming it; each subtype struct keeps all fields (no serde `flatten`) and its constructor sets the discriminator to the mapping value, so it serializes that value. A model reused in two unions is never re-parented.
+Rule: the base is a discriminated enum with one variant per mapped subtype (the `oneOf` path, fed by the shared `makeBaseAUnionOfSubtypes` because `RustModelDescriptor` declares the parent form `UNION_OF_SUBTYPES`); its hand-written `Deserialize` dispatches on the discriminator, decodes into the mapped subtype, and rejects a missing or unknown value by naming it; each subtype struct keeps all fields (no serde `flatten`) and its constructor sets the discriminator to the mapping value, so it serializes that value. A model reused in two unions is never re-parented.
 Why: structs cannot subclass; flattening plus dispatch keeps the wire identical. The same enum serves oneOf with a discriminator and classic allOf; `BetterRustCodegen.removesDiscriminatorPropertyFromChildren` (false) and `setsDiscriminatorDefaultOnChildren` carry the discriminator rules.
 Where: `models/model.mustache`, `BetterRustCodegen.java`.
 Test: `test/composed_schema_test.mustache` (oneOf cases and `test_bhv_unions_301` to `304`, `test_bhv_serializationobject_301`); fixture `Vehicle` and `Shape` in the petstore spec.
@@ -214,7 +215,7 @@ Test: `getMultiServerPetInfo` rows in `test/api/pet_api_test.mustache`.
 ### Identifier fallbacks and reserved words (D43, D44, D45)
 Rule: a digit-leading or empty sanitised name gets a deterministic letter `n` before casing and never goes through `escapeReservedWord`; `r#` is used only for real keywords, and `crate`, `self`, `super`, `Self` use an underscore; model names colliding with the prelude set get the `Model` prefix (landed for `Result` as `ModelResult`).
 Why: the escape prefix made digit names illegal.
-Where: `BetterRustCodegen.escapeReservedWord`, `toModelName`, `RUST_PRELUDE_TYPES`.
+Where: `RustModelDescriptor` (`escape`, `escapeFallback`, `digitPrefix`, the shadowed built-ins from `PRELUDE`), applied by the shared `NamePipeline`.
 Test: `RustReservedWordsSpec`.
 
 ### String enum literals (D46)
@@ -337,6 +338,20 @@ Where: `models/model.mustache` (the tuple branch, which suppresses the struct br
 Limits: the opt-in constraint validator does not check the element positions of a tuple, and a tuple cannot be a `HashSet` element because its `f64` elements are not `Hash`.
 Test: `a_geo_point_tuple_round_trips_as_a_three_element_json_array` and `a_geo_point_tuple_with_a_missing_or_extra_element_is_rejected` in `test/object_serializer_test.mustache`; `a_tuple_of_prefix_items_keeps_its_mixed_items_in_order` in `test/composed_schema_test.mustache`.
 
+## Model rules kept in the language class
+
+`RustModelDescriptor` holds every model decision that the descriptor schema can express. The shared code in `AbstractBetterCodegen` reads it for names, types, default literals, discriminator defaults, recursive boxing, the hashing closure (D271) and the `allOf` base. The overrides below stay in `BetterRustCodegen`. Each one writes a vendor extension that only a Rust model template reads, or a rule the descriptor schema has no row for yet. The deferred rows are listed in the shared `AGENTS.md` (`vocabulary.annotations`, `vocabulary.derives`, `capabilities.defaults`).
+
+| Override | What it decides | Why it is not data yet |
+|---|---|---|
+| `toDefaultValue` | the scalar default literal: an exact decimal from its text, a float with a decimal point, a `$ref` string enum as its member | The shared scalar path has no rule for a float that needs `.0` or for a `$ref` enum default. A new descriptor row would need its own test against every language. |
+| `fixEnumDefaultValue` | an enum field default as `ModelPropEnum::Member`, from the `String::from` carrier | It reads the carrier text that `toDefaultValue` writes, so it moves with `toDefaultValue`. |
+| `fromProperty`, `seedSiblingDefault` | a `default` written next to a `$ref` | The shared sibling-default data has no descriptor row. |
+| `postProcessModelProperty` | the serde vendor extensions: `isDuration`, `isTime`, `isUri`, the decimal flags, `withName`, `defaultFnName`, `requiredNullablePlain`, `enumTypeName`, `integerEnum` | These name serde attributes, which belong to `vocabulary.annotations`. |
+| `postProcessAllModels` | `enumTypeName`, `hasDefaultedOptionalVars`, `noDefaultDerive`, `hasModelImports` | `noDefaultDerive` is the `Default` derive closure, which belongs to `vocabulary.derives`. The others are template flags. |
+| `postProcessModels` | `hasPasswordVars`, `hasModelImports` | Template flags for the `use` lines and the secret redaction. |
+| `getFilenameCasing` | snake case | It also names the API and auth files, which are not models. |
+
 ## Known limitations and out of scope
 
 Out of scope in every SDK, and the README says so (S11, closed backlog issues #53, #70, #78, #88, #90): callbacks and webhooks, XML bodies and `xml.nodeType`, Link Objects and mutual TLS. OpenAPI 3.2 and 3.1 are tracked by epics #49 and #96, and 3.2 documents load through the shared parser extension (D150).
@@ -422,7 +437,7 @@ The audit's own proposal was used as the default where no owner decision existed
 
 The audit's own proposal was used as the default where no owner decision existed.
 
-- **Already conforming.** F215 (the `required_nullable` deserializer and its in-crate tests, `object_serializer.mustache`), F825 (the boxed-error helpers of batch 9; superseded by D136, which gives operations the `Error` enum), F831 (`TooManyRequestsError` and `ApiErrorKind::TooManyRequests`; no `retry_after` accessor, java has none), F1121 (`base_api.mustache` in-crate test, an explicit `Accept` parameter beats the configured and negotiated one), F1148 (`test_request_json_writes_line_separators_and_del_literally`, `object_serializer.mustache`), F173 (`RUST_PRELUDE_TYPES` in `BetterRustCodegen`, now with `BetterRustCodegenTest.aSchemaNamedLikeAPreludeItemGetsTheModelPrefix`; `String` and `Default` are not in the set, because the `dataType` rewrite of a prelude name would also rewrite the key type of a `HashMap<String, _>`).
+- **Already conforming.** F215 (the `required_nullable` deserializer and its in-crate tests, `object_serializer.mustache`), F825 (the boxed-error helpers of batch 9; superseded by D136, which gives operations the `Error` enum), F831 (`TooManyRequestsError` and `ApiErrorKind::TooManyRequests`; no `retry_after` accessor, java has none), F1121 (`base_api.mustache` in-crate test, an explicit `Accept` parameter beats the configured and negotiated one), F1148 (`test_request_json_writes_line_separators_and_del_literally`, `object_serializer.mustache`), F173 (`RustModelDescriptor.PRELUDE`, now with `BetterRustCodegenTest.aSchemaNamedLikeAPreludeItemGetsTheModelPrefix`; `String` and `Default` are not in the set, because the `dataType` rewrite of a prelude name would also rewrite the key type of a `HashMap<String, _>`).
 - **Token response.** A 2xx token body that is not JSON is `OAuth2TokenError` "Token response is not valid JSON" (no parser detail), one that is not an object is "Token response is not a JSON object", and a missing or empty `access_token` is "Token response missing or empty access_token field". A `token_type` that is not `bearer` in any case (absent and `null` are fine) is "Unsupported token_type in token response", as in java. Test: `test_unusable_token_response_bodies_use_the_canonical_messages` and `test_a_token_type_other_than_bearer_is_refused` in `test/oauth2_token_manager_test.mustache`.
 - **Default headers.** `RequestOptions::skip_default_headers` (field and builder) is removed again: a `no_redirect` request, which is the token POST, leaves `TransportOptions::default_headers` out, as in kotlin, php and swift. OIDC discovery now carries the default headers, because it follows redirects (this supersedes the  bullet of batch 7 for discovery). Test: `test_no_redirect_request_leaves_the_transport_default_headers_out` in `test/default_api_client_unit_test.mustache`.
 - **Server URLs expand in one pass.** `ServerConfiguration::url` and the per-operation server structs call `server_configuration::expand_placeholders`, so a value that carries `{name}` is never expanded again; the old sequential `replace` made the result depend on `HashMap` order. Test: `test_url_never_re_expands_a_placeholder_a_value_introduces` and the in-crate tests of `server_configuration.mustache`.
