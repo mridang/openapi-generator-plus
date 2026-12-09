@@ -148,6 +148,7 @@ public final class RubyModelDescriptor {
                 .literal(Literal.Kind.BOOL, "{0}")
                 .literal(Literal.Kind.INT32, "{0}")
                 .literal(Literal.Kind.INT64, "{0}")
+                .literal(Literal.Kind.FLOAT32, "{0}")
                 .literal(Literal.Kind.FLOAT64, "{0}")
                 .literal(Literal.Kind.DECIMAL, "{0}")
                 .defaultForm(DefaultForm.ENUM_MEMBER, "{0}::{1}")

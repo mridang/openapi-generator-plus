@@ -13387,7 +13387,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected String formatDiscriminatorDefaultValue(String mappingName) {
         final String pattern = defaultForm(ModelDescriptor.DefaultForm.DISCRIMINATOR);
-        return pattern != null ? ModelDescriptor.fill(pattern, mappingName) : "\"" + mappingName + "\"";
+        if (pattern != null) {
+            return ModelDescriptor.fill(pattern, mappingName);
+        }
+        final ModelDescriptor descriptor = modelDescriptor();
+        return descriptor != null && descriptor.literal(Literal.Kind.STRING) != null
+                ? descriptor.stringLiteral(mappingName) : "\"" + mappingName + "\"";
     }
 
     /**
@@ -13561,8 +13566,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @return true for a nullable property that is required or has a schema default
      */
     public static boolean writesNull(final CodegenProperty prop) {
+        final boolean siblingDefault = prop.vendorExtensions.get("siblingDefault") != null;
         return prop.isNullable
                 && (prop.required
+                        || siblingDefault
                         || (prop.defaultValue != null
                                 && !NO_DEFAULT_LITERALS.contains(prop.defaultValue.trim())));
     }

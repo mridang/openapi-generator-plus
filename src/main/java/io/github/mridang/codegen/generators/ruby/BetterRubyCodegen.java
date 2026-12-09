@@ -2250,6 +2250,11 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     }
 
     @Override
+    protected Map<String, String> libraryTypeImports() {
+        return RubyModelDescriptor.DESCRIPTOR.importFor();
+    }
+
+    @Override
     protected Set<String> neverDropImports() {
         return RUBY_NEVER_DROP;
     }
