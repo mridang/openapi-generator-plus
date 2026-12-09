@@ -16,7 +16,8 @@ The `elixir-plus` generator (`BetterElixirCodegen`) emits a Mix project: a `lib/
 
 | Path | What lives there | Edit this to change |
 | --- | --- | --- |
-| `BetterElixirCodegen.java` | type and naming rules, supporting-file list (`getSupportingFileSpecs`), OAuth wrapper rendering, escaping, Mustache lambdas | file names, identifier casing, default literals, string escaping, which tests are emitted |
+| `BetterElixirCodegen.java` | the default-value rules the descriptor cannot hold (listed below), supporting-file list (`getSupportingFileSpecs`), OAuth wrapper rendering, escaping, Mustache lambdas | file names, identifier casing, default literals, string escaping, which tests are emitted |
+| `ElixirModelDescriptor.java` | the model descriptor: casing, reserved words and their escape, scalar and container typespecs, enum raw types, literal and default forms, field order, the model directory | model names, model typespecs, model default values |
 | `templates/elixir/errors/*.mustache` | one module per error type (`ApiError`, status errors, `NetworkError`, `NetworkTimeoutError`, `SerializationError`, `OAuth2ServerError`, `OAuth2TokenError`, the root `<Prefix>Error`) | error classes and their rendering |
 | `templates/elixir/auth/`, `auth/oauth/` | one authenticator per scheme kind, the OAuth2 token manager (an Agent), OIDC discovery | auth, token handling |
 | `templates/elixir/call_hook.mustache`, `call_info.mustache`, `call_outcome.mustache`, `call_hook_recipe.mustache` | The call hook behaviour with `chain/1`, the `CallInfo` and `CallOutcome` structs (one module per file) and the OpenTelemetry recipe partial the README and `test/call_hook_recipe_test` both include | Hook surface, recipe text |
@@ -27,6 +28,20 @@ The `elixir-plus` generator (`BetterElixirCodegen`) emits a Mix project: a `lib/
 | `templates/elixir/models/model.mustache`, `models_module.mustache` | structs, typespecs, oneOf/anyOf builders, discriminator dispatch | models |
 | `templates/elixir/test/*.mustache` | the ExUnit suite emitted into every generated SDK | tests |
 | `readme.mustache`, `skills.mustache`, `mix_exs.mustache`, `dev_dependencies.mustache` | README, SKILLS.md, the manifest and the generator-owned list of test dependencies | docs, dependencies |
+
+## Model descriptor
+
+`ElixirModelDescriptor` holds every model decision that is data. The shared code in `AbstractBetterCodegen` and the `model` package reads it: names and casing, reserved words and the `_` escape, the scalar and container typespecs, the set form `MapSet.t({0})`, the decimal number, enum raw types, the `+0.0` zero float, the default forms (`nil`, `:member`, `~D[...]`, lists, `MapSet.new`, maps), the field order that puts defaulted fields last, the discriminator default on each variant, and the `lib/{packageName}/models` directory. Change a model decision in the descriptor, not in `BetterElixirCodegen`.
+
+These model rules stay in `BetterElixirCodegen` because they compute a value and are not data:
+
+- `toDefaultValue` and `toContainerDefaultValue` follow a `$ref` to the schema it names, write an enum default as an atom and a decimal as `Decimal.new` of its plain text.
+- `fixEnumDefaultValue` turns the member a default names into its atom.
+- `formatDateTimeDefault` writes a UTC sigil, or a `%DateTime{}` struct when the value has an offset, which a format string cannot choose.
+- `formatModelDefault` needs the module name of the generated SDK, which is known only at run time.
+- `quoteEnumValue` escapes the `#{` interpolation opener in an Elixir string.
+
+Derives, boxing and the union shape do not apply. Elixir is dynamic: a struct has no derive list, a recursive field needs no box, and a oneOf is a typespec union that `models/model.mustache` writes.
 
 ## Idioms (deliberate differences from the other eleven)
 

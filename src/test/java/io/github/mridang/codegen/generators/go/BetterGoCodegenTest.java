@@ -98,9 +98,7 @@ class BetterGoCodegenTest {
   /* F308: an integer enum member is PascalCase like every other enum member. */
   @Test
   void anIntegerEnumMemberIsPascalCase() {
-    assertThat(BetterGoCodegen.pascalFromUpperSnake("NUMBER_1")).isEqualTo("Number1");
-    assertThat(BetterGoCodegen.pascalFromUpperSnake("NUMBER_MINUS_1")).isEqualTo("NumberMinus1");
-    assertThat(BetterGoCodegen.pascalFromUpperSnake("NUMBER_1_DOT_5")).isEqualTo("Number1Dot5");
+    assertThat(new BetterGoCodegen().toEnumVarName("1", "int32")).isEqualTo("Number1");
     assertThat(new BetterGoCodegen().toEnumVarName("-2", "int32")).isEqualTo("NumberMinus2");
   }
 
@@ -485,11 +483,19 @@ class BetterGoCodegenTest {
   @DisplayName("each resolved enum kind maps to this language's raw type and literal")
   void enumKindsMapToRawTypesAndLiterals() {
     final BetterGoCodegen codegen = new BetterGoCodegen();
-    assertEquals("int", codegen.enumRawType(EnumValueKind.INTEGER, false));
-    assertEquals("int64", codegen.enumRawType(EnumValueKind.INTEGER, true));
-    assertEquals("float64", codegen.enumRawType(EnumValueKind.NUMBER, false));
-    assertEquals("bool", codegen.enumRawType(EnumValueKind.BOOLEAN, false));
-    assertEquals("string", codegen.enumRawType(EnumValueKind.STRING, false));
+    final io.github.mridang.codegen.generators.model.ModelDescriptor go = GoModelDescriptor.DESCRIPTOR;
+    assertEquals("int", go.enumRawType(io.github.mridang.codegen.generators.model.Literal.Kind.INT32));
+    assertEquals(
+        "int64",
+        go.scalarText(io.github.mridang.codegen.generators.model.TypeNode.ScalarKind.INT64));
+    assertEquals(
+        "float64",
+        go.scalarText(io.github.mridang.codegen.generators.model.TypeNode.ScalarKind.FLOAT64));
+    assertEquals(
+        "bool", go.scalarText(io.github.mridang.codegen.generators.model.TypeNode.ScalarKind.BOOL));
+    assertEquals(
+        "string",
+        go.scalarText(io.github.mridang.codegen.generators.model.TypeNode.ScalarKind.STRING));
     assertEquals("-1", codegen.formatEnumLiteral(EnumValueKind.INTEGER, "-1", false));
     assertEquals("1.0", codegen.formatEnumLiteral(EnumValueKind.NUMBER, "1", false));
     assertEquals("true", codegen.formatEnumLiteral(EnumValueKind.BOOLEAN, "true", false));
@@ -521,5 +527,19 @@ class BetterGoCodegenTest {
   void aModelNamedCredentialsGetsTheSuffix() {
     assertEquals("CredentialsModel", new BetterGoCodegen().toModelName("Credentials"));
     assertEquals("Widget", new BetterGoCodegen().toModelName("Widget"));
+  }
+
+  @Test
+  @DisplayName("a model named Error keeps its name, because the exported Error shadows no predeclared identifier")
+  void aModelNamedErrorKeepsItsName() {
+    assertEquals("Error", new BetterGoCodegen().toModelName("Error"));
+    assertEquals("ModelError", new BetterGoCodegen().toModelName("ModelError"));
+  }
+
+  @Test
+  @DisplayName("a model named like another predeclared identifier takes the Model prefix in any letter case")
+  void aModelNamedLikeAPredeclaredIdentifierTakesThePrefix() {
+    assertEquals("ModelString", new BetterGoCodegen().toModelName("string"));
+    assertEquals("ModelType", new BetterGoCodegen().toModelName("Type"));
   }
 }

@@ -66,11 +66,61 @@ class ModelResolverTest {
     }
 
     @Test
-    void enumComponentIsAnEnumWithRawKindFromItsMembers() {
+    void stringEnumOfDigitsKeepsTextRawKind() {
         Map<String, Schema<?>> c = components();
-        c.put("Flag", enumOf("true", "false"));
-        EnumModel flag = assertInstanceOf(EnumModel.class, ModelResolver.resolve(c).models().get(ModelId.of("Flag")));
-        assertEquals(Literal.Kind.BOOL, flag.rawKind());
+        c.put("Pin", enumOf("0000", "1234"));
+        EnumModel pin = assertInstanceOf(EnumModel.class, ModelResolver.resolve(c).models().get(ModelId.of("Pin")));
+        assertEquals(Literal.Kind.STRING, pin.rawKind());
+        assertFalse(pin.numeric());
+    }
+
+    @Test
+    void integerEnumHasAWholeRawKindAndNumericNames() {
+        Map<String, Schema<?>> c = components();
+        Schema<Object> s = new Schema<>();
+        s.setType("integer");
+        s.setEnum(java.util.Arrays.<Object>asList(1, 2, null));
+        c.put("Level", s);
+        EnumModel level = assertInstanceOf(EnumModel.class, ModelResolver.resolve(c).models().get(ModelId.of("Level")));
+        assertEquals(Literal.Kind.INT32, level.rawKind());
+        assertTrue(level.numeric());
+        assertEquals(2, level.members().size());
+    }
+
+    @Test
+    void authorMemberDescriptionsAreReadByWireValueAndUnescaped() {
+        Map<String, Schema<?>> c = components();
+        Schema<?> s = enumOf("a", "b");
+        s.addExtension("x-enum-descriptions", Map.of("b", " Bee &amp; co "));
+        c.put("Letter", s);
+        EnumModel letter = assertInstanceOf(EnumModel.class, ModelResolver.resolve(c).models().get(ModelId.of("Letter")));
+        assertNull(letter.members().get(0).doc());
+        assertEquals("Bee & co", letter.members().get(1).doc());
+    }
+
+    @Test
+    void anAllOfModelNamesItsMembersBeforeItsFields() {
+        Map<String, Schema<?>> c = components();
+        c.put("Key", object(props("object", string(null))));
+        Schema<Object> child = new Schema<>();
+        child.setAllOf(java.util.Arrays.asList(ref("Key"), object(props("value", string(null)))));
+        c.put("KeyCreated", child);
+        ObjectModel created = assertInstanceOf(ObjectModel.class,
+                ModelResolver.resolve(c).models().get(ModelId.of("KeyCreated")));
+        assertEquals(java.util.Arrays.asList("all_of_0", "all_of_1", "Key", "Object"), created.composedNames());
+        ObjectModel key = assertInstanceOf(ObjectModel.class, ModelResolver.resolve(c).models().get(ModelId.of("Key")));
+        assertTrue(key.composedNames().isEmpty());
+    }
+
+    @Test
+    void authorMemberNamesAreReadByPosition() {
+        Map<String, Schema<?>> c = components();
+        Schema<?> s = enumOf("a", "b");
+        s.addExtension("x-enum-varnames", java.util.Arrays.asList("ALPHA", "  "));
+        c.put("Letter", s);
+        EnumModel letter = assertInstanceOf(EnumModel.class, ModelResolver.resolve(c).models().get(ModelId.of("Letter")));
+        assertEquals("ALPHA", letter.members().get(0).authorName());
+        assertNull(letter.members().get(1).authorName());
     }
 
     @Test
@@ -169,6 +219,15 @@ class ModelResolverTest {
         c.put("Pet", object(props("count", primitive("integer", null))));
         TypeNode.Scalar count = assertInstanceOf(TypeNode.Scalar.class, field(objectAt(ModelResolver.resolve(c), "Pet"), "count").type());
         assertEquals(TypeNode.Origin.UNFORMATTED_INTEGER, count.origin());
+    }
+
+    @Test
+    void aStringDecimalIsADecimalCarriedAsAJsonString() {
+        Map<String, Schema<?>> c = components();
+        c.put("Pet", object(props("price", string("decimal"))));
+        TypeNode.Scalar price = assertInstanceOf(TypeNode.Scalar.class, field(objectAt(ModelResolver.resolve(c), "Pet"), "price").type());
+        assertEquals(TypeNode.ScalarKind.DECIMAL, price.kind());
+        assertEquals(TypeNode.Wire.JSON_STRING, price.wire());
     }
 
     @Test
@@ -324,31 +383,36 @@ class ModelResolverTest {
     }
 
     @Test
-    @SuppressWarnings({"rawtypes", "unchecked"})
-    void aSchemaThatOnlyWrapsOneReferenceIsThatReference() {
-        Schema wrapper = new Schema();
-        wrapper.setAllOf(java.util.List.of(ref("Items")));
-        wrapper.setNullable(true);
+    void anObjectWithNoPropertiesAndNoAdditionalPropertiesIsAFreeFormMap() {
+        Schema<Object> free = new Schema<>();
+        free.setType("object");
+        Schema<Object> open = new Schema<>();
+        open.setType("object");
+        open.setAdditionalProperties(true);
         Map<String, Schema<?>> c = components();
-        c.put("Holder", object(props("items", wrapper)));
-        c.put("Items", array(string(null)));
+        c.put("Tier", object(props("meta", free, "extra", open)));
+        ObjectModel tier = objectAt(ModelResolver.resolve(c), "Tier");
+        assertTrue(((TypeNode.MapOf) field(tier, "meta").type()).freeForm());
+        assertFalse(((TypeNode.MapOf) field(tier, "extra").type()).freeForm());
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    @Test
+    void aSingleReferenceWrappedInAllOfWithADefaultResolvesToTheReference() {
+        Schema<Object> wrapped = new Schema<>();
+        wrapped.setAllOf(new java.util.ArrayList<Schema>(java.util.Collections.singletonList((Schema) ref("Availability"))));
+        wrapped.setDefault("on-hold");
+        Map<String, Schema<?>> c = components();
+        c.put("Availability", enumOf("on-hold", "sold"));
+        c.put("StockItem", object(props("availability", wrapped)));
         ModelGraph g = ModelResolver.resolve(c);
-        assertEquals(1, g.models().size());
-        assertInstanceOf(TypeNode.ListOf.class, field(objectAt(g, "Holder"), "items").type());
+        assertEquals(new TypeNode.Ref(ModelId.of("Availability")), field(objectAt(g, "StockItem"), "availability").type());
+        assertFalse(g.models().containsKey(ModelId.of("StockItem#availability")));
     }
 
     @Test
-    void aFreeFormObjectIsTheAnyTypeOnlyWhenTheLanguageKeepsItWhole() {
-        Map<String, Schema<?>> c = components();
-        Schema<?> open = object(props());
-        open.setAdditionalProperties(true);
-        c.put("Holder", object(props("extra", object(props()), "open", open, "typed", map(string(null)))));
-        TypeNode asMap = field(objectAt(ModelResolver.resolve(c), "Holder"), "extra").type();
-        TypeNode asAny = field(objectAt(ModelResolver.resolve(c, true), "Holder"), "extra").type();
-        TypeNode typed = field(objectAt(ModelResolver.resolve(c, true), "Holder"), "typed").type();
-        assertInstanceOf(TypeNode.MapOf.class, asMap);
-        assertInstanceOf(TypeNode.Scalar.class, asAny);
-        assertInstanceOf(TypeNode.MapOf.class, typed);
-        assertInstanceOf(TypeNode.MapOf.class, field(objectAt(ModelResolver.resolve(c, true), "Holder"), "open").type());
+    void aNumberWithNoFormatRecordsThatItHadNone() {
+        assertEquals(TypeNode.Origin.UNFORMATTED_NUMBER, ModelResolver.scalarOf(primitive("number", null)).origin());
+        assertEquals(TypeNode.Origin.DECLARED, ModelResolver.scalarOf(primitive("number", "double")).origin());
     }
 }

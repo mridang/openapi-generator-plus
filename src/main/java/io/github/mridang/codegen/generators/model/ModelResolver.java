@@ -3,6 +3,7 @@ package io.github.mridang.codegen.generators.model;
 import io.github.mridang.codegen.rules.NormalizeIntegerWidthRule;
 import io.swagger.v3.oas.models.media.Discriminator;
 import io.swagger.v3.oas.models.media.Schema;
+import org.apache.commons.text.StringEscapeUtils;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -58,7 +59,7 @@ public final class ModelResolver {
         for (String name : new TreeMap<>(components).keySet()) {
             resolver.componentType(name);
         }
-        return ModelGraph.of(resolver.models.values(), resolver.diagnostics);
+        return ModelGraph.of(resolver.models.values(), resolver.diagnostics, new ArrayList<>(components.keySet()));
     }
 
     /** True when a schema is declared as a model rather than an alias. */
@@ -121,16 +122,135 @@ public final class ModelResolver {
         for (Map.Entry<String, Schema<?>> e : props.entrySet()) {
             fields.add(field(id, e.getKey(), e.getValue(), required.contains(e.getKey())));
         }
-        return new ObjectModel(id, s.getDescription(), fields, additionalProperties(id, s), null, discriminatorOf(s));
+        return new ObjectModel(id, s.getDescription(), fields, additionalProperties(id, s), null, discriminatorOf(s),
+                composedNames(s), refWires(s));
+    }
+
+    /** The wire names the {@code $ref} members of an allOf schema contribute. */
+    private Set<String> refWires(Schema<?> s) {
+        Set<String> wires = new java.util.LinkedHashSet<>();
+        if (nonEmpty(s.getAllOf())) {
+            for (Schema member : s.getAllOf()) {
+                if (member.get$ref() != null) {
+                    Map<String, Schema<?>> props = new LinkedHashMap<>();
+                    collectProperties(member, props, new HashSet<String>(), new HashSet<String>(), 0);
+                    wires.addAll(props.keySet());
+                }
+            }
+        }
+        return wires;
+    }
+
+    /** The words an allOf schema names before its fields; see {@link ObjectModel#composedNames()}. */
+    private static List<String> composedNames(Schema<?> s) {
+        List<String> names = new ArrayList<>();
+        if (!nonEmpty(s.getAllOf())) {
+            return names;
+        }
+        boolean inline = false;
+        List<String> refs = new ArrayList<>();
+        for (int i = 0; i < s.getAllOf().size(); i++) {
+            names.add("all_of_" + i);
+            String ref = ((Schema<?>) s.getAllOf().get(i)).get$ref();
+            if (ref == null) {
+                inline = true;
+            } else {
+                refs.add(ref.substring(ref.lastIndexOf('/') + 1));
+            }
+        }
+        names.addAll(refs);
+        if (inline) {
+            names.add("Object");
+        }
+        return names;
     }
 
     private Model buildEnum(ModelId id, Schema<?> s) {
+        List<Object> values = enumValues(s);
+        Object names = extension(s, NAME_KEYS);
+        Object docs = extension(s, DESCRIPTION_KEYS);
         List<Model.Member> members = new ArrayList<>();
+        int index = 0;
         for (Object v : s.getEnum()) {
-            members.add(new Model.Member(String.valueOf(v)));
+            if (v != null) {
+                String wire = String.valueOf(v);
+                String doc = authorText(docs, index, wire);
+                members.add(new Model.Member(wire, authorName(names, index, wire),
+                        doc == null ? null : StringEscapeUtils.unescapeHtml4(doc)));
+            }
+            index++;
         }
         Literal def = enumDefault(id.key(), s, s.getDefault());
-        return new EnumModel(id, s.getDescription(), members, def);
+        boolean numeric = "integer".equals(s.getType()) || "number".equals(s.getType());
+        return new EnumModel(id, s.getDescription(), members, def, EnumModel.rawKindOf(s.getType(), values),
+                numeric);
+    }
+
+    /** The spellings an author can use for member names; the first one present wins. */
+    private static final List<String> NAME_KEYS = List.of("x-enum-varnames", "x-enumNames", "x-enumnames");
+
+    /** The spellings an author can use for member descriptions; the first one present wins. */
+    private static final List<String> DESCRIPTION_KEYS =
+            List.of("x-enum-descriptions", "x-enumDescriptions", "x-enumdescriptions");
+
+    /** The non-null values of an enum, in declared order. */
+    private static List<Object> enumValues(Schema<?> s) {
+        List<Object> values = new ArrayList<>();
+        for (Object v : s.getEnum()) {
+            if (v != null) {
+                values.add(v);
+            }
+        }
+        return values;
+    }
+
+    /** The value of the first of {@code keys} the schema carries, or null. */
+    @Nullable
+    private static Object extension(Schema<?> s, List<String> keys) {
+        if (s.getExtensions() == null) {
+            return null;
+        }
+        for (String key : keys) {
+            if (s.getExtensions().containsKey(key)) {
+                return s.getExtensions().get(key);
+            }
+        }
+        return null;
+    }
+
+    /**
+     * The word an author gave the member at {@code index} of the schema's {@code enum} array (an
+     * array of names is matched by position, an object by wire value), trimmed; null when there is
+     * none or it has no letter or digit.
+     */
+    @Nullable
+    private static String authorName(@Nullable Object names, int index, String wire) {
+        String text = authorText(names, index, wire);
+        return text != null && text.matches("(?s).*[\\p{L}\\p{N}].*") ? text : null;
+    }
+
+    /**
+     * The text an author gave the member at {@code index} under one extension (an array is matched
+     * by position, an object by wire value), trimmed; null when there is none or it is blank.
+     */
+    @Nullable
+    private static String authorText(@Nullable Object names, int index, String wire) {
+        Object raw = null;
+        if (names instanceof List) {
+            List<?> list = (List<?>) names;
+            raw = index < list.size() ? list.get(index) : null;
+        } else if (names instanceof Map) {
+            for (Map.Entry<?, ?> e : ((Map<?, ?>) names).entrySet()) {
+                if (String.valueOf(e.getKey()).equals(wire)) {
+                    raw = e.getValue();
+                    break;
+                }
+            }
+        }
+        if (!(raw instanceof String) || ((String) raw).isBlank()) {
+            return null;
+        }
+        return ((String) raw).trim();
     }
 
     private Model buildUnion(ModelId id, Schema<?> s) {
@@ -233,15 +353,15 @@ public final class ModelResolver {
             return ref == null ? TypeNode.Scalar.of(TypeNode.ScalarKind.ANY, TypeNode.Wire.JSON_NUMBER)
                     : componentType(ref);
         }
-        Schema<?> wrapped = wrappedReference(s);
-        if (wrapped != null) {
-            return resolveType(holder, location, wrapped, depth + 1);
-        }
         if ("array".equals(typeOf(s)) || s.getItems() != null) {
             TypeNode item = s.getItems() == null
                     ? TypeNode.Scalar.of(TypeNode.ScalarKind.ANY, TypeNode.Wire.JSON_NUMBER)
                     : resolveType(holder, location + "Item", s.getItems(), depth + 1);
             return new TypeNode.ListOf(item, Boolean.TRUE.equals(s.getUniqueItems()));
+        }
+        Schema<?> wrapped = singleReference(s);
+        if (wrapped != null) {
+            return resolveType(holder, location, wrapped, depth + 1);
         }
         if (isModel(s)) {
             ModelId id = ModelId.inline(holder, location);
@@ -266,26 +386,24 @@ public final class ModelResolver {
             TypeNode value = ap instanceof Schema
                     ? resolveType(holder, location + "Value", (Schema<?>) ap, depth + 1)
                     : TypeNode.Scalar.of(TypeNode.ScalarKind.ANY, TypeNode.Wire.JSON_NUMBER);
-            return new TypeNode.MapOf(value);
+            return new TypeNode.MapOf(value, ap == null);
         }
         return scalarOf(s);
     }
 
     /**
-     * The reference a schema only wraps, or null: a schema whose whole content is one {@code allOf}
-     * member that is a {@code $ref} (how a reference with siblings, such as {@code nullable}, is
-     * written) is that reference, not a model of its own.
+     * The referenced schema of one that only wraps a reference in a single-member allOf so a sibling
+     * keyword (a default) can sit next to it, or null when the schema declares anything of its own.
      */
     @Nullable
-    private static Schema<?> wrappedReference(Schema<?> s) {
-        List<Schema> all = s.getAllOf();
-        if (all == null || all.size() != 1 || all.get(0).get$ref() == null) {
-            return null;
+    private static Schema<?> singleReference(Schema<?> s) {
+        if (s.getAllOf() != null && s.getAllOf().size() == 1 && ((Schema<?>) s.getAllOf().get(0)).get$ref() != null
+                && !nonEmpty(s.getOneOf()) && !nonEmpty(s.getAnyOf())
+                && (s.getProperties() == null || s.getProperties().isEmpty()) && s.getEnum() == null
+                && s.getAdditionalProperties() == null && s.getDiscriminator() == null) {
+            return (Schema<?>) s.getAllOf().get(0);
         }
-        boolean bare = (s.getProperties() == null || s.getProperties().isEmpty())
-                && !nonEmpty(s.getOneOf()) && !nonEmpty(s.getAnyOf()) && !isEnum(s) && s.getItems() == null
-                && s.getAdditionalProperties() == null && typeOf(s) == null;
-        return bare ? all.get(0) : null;
+        return null;
     }
 
     /** Maps a primitive schema to its scalar, with the integer origin of the normalizer (#270). */
@@ -307,7 +425,8 @@ public final class ModelResolver {
                 return scalar(TypeNode.ScalarKind.INT64, TypeNode.Wire.JSON_NUMBER,
                         declared64 ? TypeNode.Origin.DECLARED : TypeNode.Origin.UNFORMATTED_INTEGER);
             case "number":
-                return scalar(numberKind(format), TypeNode.Wire.JSON_NUMBER, TypeNode.Origin.DECLARED);
+                return scalar(numberKind(format), TypeNode.Wire.JSON_NUMBER,
+                        format == null ? TypeNode.Origin.UNFORMATTED_NUMBER : TypeNode.Origin.DECLARED);
             case "boolean":
                 return scalar(TypeNode.ScalarKind.BOOL, TypeNode.Wire.JSON_NUMBER, TypeNode.Origin.DECLARED);
             default:
@@ -432,17 +551,16 @@ public final class ModelResolver {
         if (value == null) {
             return null;
         }
-        List<Model.Member> members = new ArrayList<>();
+        List<Object> values = enumValues(s);
         boolean found = false;
-        for (Object v : s.getEnum()) {
-            members.add(new Model.Member(String.valueOf(v)));
+        for (Object v : values) {
             found |= String.valueOf(v).equals(String.valueOf(value));
         }
         if (!found) {
             diagnostics.add(where + " has a default that is not a member of its enum; the default is dropped");
             return null;
         }
-        return Literal.of(EnumModel.rawKindOf(members), String.valueOf(value));
+        return Literal.of(EnumModel.rawKindOf(s.getType(), values), String.valueOf(value));
     }
 
     private static boolean typeMatches(Literal.Kind kind, Object value) {

@@ -10,6 +10,7 @@ import io.github.mridang.codegen.generators.AbstractBetterCodegen.SchemeAuthSpec
 import io.github.mridang.codegen.generators.ImportDeriver;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.WithTypeSignatureSupport;
+import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.swagger.v3.oas.models.media.Schema;
 import java.io.File;
 import java.nio.file.Path;
@@ -95,54 +96,6 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         modelPackage = "models";
         apiPackage = "api";
 
-        typeMapping.put("string", "String");
-        typeMapping.put("boolean", "Boolean");
-        typeMapping.put("char", "String");
-        typeMapping.put("int", "Integer");
-        typeMapping.put("integer", "Integer");
-        typeMapping.put("long", "Integer");
-        typeMapping.put("short", "Integer");
-        typeMapping.put("float", "Float");
-        typeMapping.put("double", "Float");
-        typeMapping.put("number", "BigDecimal");
-        typeMapping.put("decimal", "BigDecimal");
-        typeMapping.put("ipv4", "IPAddr");
-        typeMapping.put("ipv6", "IPAddr");
-        typeMapping.put("date", "Date");
-        typeMapping.put("DateTime", "Time");
-        // 4.8: format: time → tod gem (Tod::TimeOfDay) — no native
-        // time-of-day type in Ruby stdlib; tod is the canonical small,
-        // focused, well-maintained library for this surface.
-        typeMapping.put("time", "Tod::TimeOfDay");
-        // 4.8: format: duration → iso8601 gem (ISO8601::Duration) — Ruby
-        // stdlib has no ISO-8601 duration parser; iso8601 is small and
-        // well-maintained, far lighter than ActiveSupport::Duration.
-        typeMapping.put("duration", "ISO8601::Duration");
-        typeMapping.put("array", "Array");
-        typeMapping.put("set", "Set");
-        typeMapping.put("List", "Array");
-        typeMapping.put("map", "Hash");
-        typeMapping.put("object", "Object");
-        typeMapping.put("AnyType", "Object");
-        typeMapping.put("file", "File");
-        typeMapping.put("File", "File");
-        typeMapping.put("binary", "String");
-        typeMapping.put("ByteArray", "String");
-        typeMapping.put("UUID", "String");
-        typeMapping.put("URI", "String");
-
-        languageSpecificPrimitives =
-                new HashSet<>(
-                        Arrays.asList(
-                                "String", "Boolean", "Integer", "Float", "BigDecimal", "IPAddr", "Date", "Time",
-                                "Tod::TimeOfDay", "ISO8601::Duration",
-                                "Array", "Set", "Hash", "File", "Object"));
-
-        instantiationTypes.put("map", "Hash");
-        instantiationTypes.put("array", "Array");
-
-        reservedWords = loadReservedWords("/reserved-words/ruby.txt");
-
         cliOptions.add(CliOption.newString(CodegenConstants.GEM_NAME,
                 CodegenConstants.GEM_NAME_DESC));
         cliOptions.add(CliOption.newString("gemVersion",
@@ -204,40 +157,14 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
 
     /** {@inheritDoc} */
     @Override
-    protected NamingConvention getVarCasing() {
-        return NamingConvention.SNAKE_CASE;
+    protected ModelDescriptor modelDescriptor() {
+        return RubyModelDescriptor.DESCRIPTOR;
     }
 
     /** {@inheritDoc} */
     @Override
     protected NamingConvention getOperationIdCasing() {
         return NamingConvention.SNAKE_CASE;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected NamingConvention getEnumCasing() {
-        return NamingConvention.UPPER_SNAKE_CASE;
-    }
-
-    /**
-     * Returns {@code "Set<"} so that unique-item arrays are
-     * emitted as Ruby {@code Set} instead of {@code Array}.
-     * Ruby has {@code Set} in stdlib ({@code require 'set'}).
-     */
-    @Override
-    protected String getUniqueItemsSetType() {
-        return "Set<";
-    }
-
-    /**
-     * Returns the regex matching the {@code Array} container
-     * prefix so that it can be replaced with {@code Set} for
-     * unique-item properties.
-     */
-    @Override
-    protected String getArrayContainerPattern() {
-        return "^Array";
     }
 
     /** {@inheritDoc} */
@@ -1229,55 +1156,6 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     }
 
     /**
-     * Returns the Ruby default value literal for the given
-     * schema. Numeric and boolean defaults use their string
-     * representation; string defaults are wrapped in single
-     * quotes. All other types return null to omit the default.
-     */
-    @Nullable
-    @SuppressWarnings("rawtypes")
-    @Override
-    public String toDefaultValue(Schema schema) {
-        final Schema resolved = ModelUtils.getReferencedSchema(this.openAPI, schema);
-        final String dateDefault = toDateDefaultValue(resolved);
-        if (dateDefault != null) {
-            return dateDefault;
-        }
-        if (ModelUtils.isArraySchema(resolved) || ModelUtils.isMapSchema(resolved)) {
-            return toContainerDefaultValue(resolved);
-        }
-        if (ModelUtils.isIntegerSchema(resolved)
-                || ModelUtils.isNumberSchema(resolved)
-                || ModelUtils.isBooleanSchema(resolved)) {
-            if (resolved.getDefault() != null) {
-                final String literal = resolved.getDefault().toString();
-                // Ruby style groups five or more integer digits with '_'
-                // (9_000_000_000); the value is unchanged.
-                return literal.matches("-?\\d{5,}") ? groupThousands(literal) : literal;
-            }
-        } else if (ModelUtils.isStringSchema(resolved)) {
-            if (resolved.getDefault() != null) {
-                return toRubyStringLiteral(String.valueOf(resolved.getDefault()));
-            }
-        }
-        return null;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String formatUnionDefault(
-            final String unionType, final int branch, final String branchType, final String literal) {
-        /* A single matched branch is the bare variant, with no wrapper. */
-        return literal;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String formatEnumDefault(final String enumType, final String member) {
-        return enumType + "::" + member;
-    }
-
-    /**
      * An array of an inline enum is typed as an array of the enum class the model declares
      * ({@code Array<Model::ModelEnum>}), and the enum class is emitted inside the model.
      */
@@ -1327,76 +1205,6 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         return enumClass != null ? String.valueOf(enumClass) : toRbsType(dataType);
     }
 
-    /** {@inheritDoc} */
-    @Override
-    protected boolean rendersInlineEnumDefaults() {
-        return true;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String inlineEnumType(final CodegenProperty items) {
-        return currentModelClassname() + "::" + items.datatypeWithEnum;
-    }
-
-    /** A {@code Date}, as {@code ObjectSerializer} decodes a {@code date}. */
-    @Override
-    protected String formatDateDefault(final java.time.LocalDate date) {
-        return "Date.iso8601('" + date + "').freeze";
-    }
-
-    /** A {@code Time}, as {@code ObjectSerializer} decodes a {@code date-time}. */
-    @Override
-    protected String formatDateTimeDefault(final java.time.OffsetDateTime dateTime) {
-        return "Time.iso8601('" + wireDateTime(dateTime) + "').freeze";
-    }
-
-    /** The date-time as RFC 3339 text with milliseconds and a numeric offset. */
-    private static String wireDateTime(final java.time.OffsetDateTime dateTime) {
-        return dateTime.format(
-                java.time.format.DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm:ss.SSSxxx"));
-    }
-
-    /** Builds the struct with keyword arguments named after its attributes. */
-    @Override
-    protected String formatModelDefault(
-            final String modelType, final List<ModelDefaultField> fields) {
-        final List<String> arguments = new ArrayList<>();
-        for (final ModelDefaultField field : fields) {
-            arguments.add(field.varName + ": " + field.literal);
-        }
-        return modelType + ".new(" + String.join(", ", arguments) + ")";
-    }
-
-    /**
-     * Writes an array default as a frozen literal: dry-types shares a default value between
-     * instances, so it must not be mutable (D225).
-     */
-    @Override
-    @SuppressWarnings("rawtypes")
-    protected String formatArrayDefault(
-            final Schema schema, final String itemType, final List<String> elements) {
-        final String open = Boolean.TRUE.equals(schema.getUniqueItems()) ? "Set[" : "[";
-        return open + String.join(", ", elements) + "].freeze";
-    }
-
-    /** Writes a map default as a frozen hash with string keys, as a decoded map has (D225). */
-    @Override
-    @SuppressWarnings("rawtypes")
-    protected String formatMapDefault(
-            final Schema schema,
-            final String valueType,
-            final List<Map.Entry<String, String>> entries) {
-        final List<String> pairs = new ArrayList<>();
-        for (final Map.Entry<String, String> entry : entries) {
-            pairs.add(entry.getKey() + " => " + entry.getValue());
-        }
-        if (pairs.isEmpty()) {
-            return "{}.freeze";
-        }
-        return "{ " + String.join(", ", pairs) + " }.freeze";
-    }
-
     /** The empty container defaults (D225), which Steep cannot type without an annotation. */
     private static final Set<String> EMPTY_CONTAINER_DEFAULTS = Set.of("[].freeze", "{}.freeze");
 
@@ -1425,16 +1233,6 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
 
     /**
      * Overrides the base class to use Zeitwerk autoloading
-     * conventions for model filenames. Cannot be standardized
-     * because Zeitwerk's inflection rules are Ruby-specific.
-     */
-    @Override
-    public String toModelFilename(String name) {
-        return toZeitwerkFilename(toModelName(name));
-    }
-
-    /**
-     * Overrides the base class to use Zeitwerk autoloading
      * conventions for API filenames. Cannot be standardized
      * because Zeitwerk's inflection rules are Ruby-specific.
      */
@@ -1443,49 +1241,10 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         return toZeitwerkFilename(toApiName(name));
     }
 
-    /**
-     * Lowercases all-uppercase identifiers (e.g. {@code HTTP_METHOD})
-     * before applying snake_case, to prevent Ruby's underscore
-     * helper from treating them as constants and producing
-     * unexpected casing. Cannot be standardized because Java
-     * preserves these identifiers instead.
-     */
-    @Override
-    protected UppercaseIdentifierStrategy getUppercaseIdentifierStrategy() {
-        return UppercaseIdentifierStrategy.LOWERCASE_FIRST;
-    }
-
     /** {@inheritDoc} */
     @Override
     protected String getOperationIdReservedPrefix() {
         return "call_";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected Set<String> getNumericDataTypes() {
-        return Set.of("Integer", "Float", "BigDecimal");
-    }
-
-    /**
-     * {@inheritDoc}
-     *
-     * <p>Ruby names the type in RBS signatures: {@code Integer}, {@code Float}, {@code bool} or
-     * {@code String}. An enum's members are constants, so the raw type is only that signature type.
-     */
-    @Override
-    protected String enumRawType(final EnumValueKind kind, final boolean isLong) {
-        switch (kind) {
-            case INTEGER:
-                return "Integer";
-            case NUMBER:
-                return "Float";
-            case BOOLEAN:
-                return "bool";
-            case STRING:
-            default:
-                return "String";
-        }
     }
 
     /** {@inheritDoc} */
@@ -1511,22 +1270,6 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     @Override
     public String escapeUnsafeCharacters(String input) {
         return input.replace("=end", "=_end").replace("=begin", "=_begin");
-    }
-
-    /**
-     * Keywords that stay plain as a model property name: {@code obj.and},
-     * {@code obj.return} and a {@code attribute :and} reader are legal Ruby
-     * and RBS, so only names that clash ({@code class} is Object#class) or
-     * are literals keep the underscore prefix. Parameters still escape every
-     * keyword, see {@link #toParamName}. Cannot be standardized because the
-     * reserved set is Ruby-specific.
-     */
-    private static final Set<String> PLAIN_PROPERTY_KEYWORDS = Set.of("and", "or", "not", "return");
-
-    /** {@inheritDoc} */
-    @Override
-    protected boolean shouldEscapeReservedVarName(String name) {
-        return !PLAIN_PROPERTY_KEYWORDS.contains(name) && super.shouldEscapeReservedVarName(name);
     }
 
     /**
@@ -1561,37 +1304,6 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     public String toParamName(String name) {
         final String paramName = super.toParamName(name);
         return isReservedWord(paramName) ? escapeReservedWord(paramName) : paramName;
-    }
-
-    /**
-     * The methods a generated model inherits from Dry::Struct and Object that the model code calls
-     * or that callers rely on. {@code attributes} is Dry::Struct's hash of values, which {@code
-     * with} splats, and {@code send} is the call {@code inspect} makes to read each field: an
-     * attribute reader of either name replaces the method, so the property is escaped and the
-     * wire key in {@code JSON_KEY_MAP} is unchanged.
-     */
-    private static final Set<String> MODEL_MEMBER_NAMES = Set.of(
-            "attributes", "clone", "dup", "freeze", "hash", "inspect", "method", "public_send",
-            "send", "to_h", "to_hash", "to_s", "with");
-
-    @Override
-    protected Set<String> inheritedMemberNames() {
-        return MODEL_MEMBER_NAMES;
-    }
-
-    /**
-     * The enum class of a property whose name was escaped (a leading underscore, such as {@code _method}
-     * for {@code method}) is named from the wire name, because an underscore cannot start a Ruby constant.
-     *
-     * @param property the enum-typed property
-     * @return the enum class name, starting with an upper-case letter
-     */
-    @Override
-    public String toEnumName(final CodegenProperty property) {
-        if (property.name == null || !property.name.startsWith("_")) {
-            return super.toEnumName(property);
-        }
-        return org.openapitools.codegen.utils.StringUtils.camelize(property.baseName) + "Enum";
     }
 
     /**
@@ -1804,16 +1516,6 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         fixEnumRefDefault(prop, model);
     }
 
-    /**
-     * A single-quoted Ruby literal interprets only {@code \\} and {@code \'},
-     * so control characters stay raw in enum literals ({@code \n} would be a
-     * literal backslash-n).
-     */
-    @Override
-    protected boolean escapesEnumControlCharacters() {
-        return false;
-    }
-
 
     /**
      * A double-quoted Ruby literal interpolates {@code #{}}, {@code #@} and {@code #$}; the
@@ -1835,25 +1537,6 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             return;
         }
         super.fixEnumDefaultValue(prop, model);
-    }
-
-    /**
-     * Ruby enum constants must be non-empty identifiers. A value made only
-     * of symbols (a space, {@code @@}) sanitises to nothing, so it takes the
-     * empty-value name and the collision suffixing that follows. Cannot be
-     * standardized because the other languages accept other fallbacks.
-     */
-    @Override
-    public String toEnumVarName(String value, String datatype) {
-        final String name = super.toEnumVarName(value, datatype);
-        // A constant cannot start with an underscore in Ruby or in RBS: a keyword value
-        // (class) takes the shared escape, and that is dropped here (CLASS).
-        final String constant = name.startsWith("_") && name.length() > 1 ? name.substring(1) : name;
-        if (constant.equals("TRUE") || constant.equals("FALSE")) {
-            // Rubocop's Lint/DeprecatedConstants rejects the constants TRUE and FALSE.
-            return constant + "_";
-        }
-        return constant.isEmpty() ? getEmptyEnumVarName() : constant;
     }
 
     /*
@@ -2523,64 +2206,13 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
 
     /** {@inheritDoc} */
     @Override
-    protected String getArrayTypeTemplate() {
-        return "%1$s<%2$s>";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getMapTypeTemplate() {
-        return "%1$s<%2$s, %3$s>";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getNullLiteral() {
-        return "nil";
-    }
-
-    /** {@inheritDoc} */
-    @Override
     protected String getSourceFolder() {
         return "lib";
-    }
-
-    /**
-     * Enables Gap K so polymorphic subtypes auto-emit their
-     * discriminator field on serialization. The Ruby model template
-     * (Dry::Struct) honours {@code defaultValue} on required
-     * attributes via {@code Types::Required.default(value)} so the
-     * discriminator renders as a required attribute with a default,
-     * eliminating the need for the caller to set it.
-     */
-    @Override
-    protected boolean setsDiscriminatorDefaultOnChildren() {
-        return true;
-    }
-
-    /**
-     * Returns a single-quoted Ruby string literal for the
-     * discriminator default value, matching the rest of the Ruby
-     * codegen's string conventions (cf. {@link #fixEnumDefaultValue}).
-     */
-    @Override
-    protected String formatDiscriminatorDefaultValue(String mappingName) {
-        return "'" + mappingName + "'";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected Set<String> getReservedEnumMemberNames() {
-        return Set.of("VALUES");
     }
 
     /** Requires every model and enum file carries whatever it uses, so the import deriver never drops them. */
     private static final Set<String> RUBY_NEVER_DROP =
             Set.of("date", "iso8601", "time", "tod", "dry-struct", "../types");
-
-    /** Library types a model or enum file names in code, with the require that brings each in. */
-    private static final Map<String, String> RUBY_LIBRARY_TYPES =
-            Map.of("BigDecimal", "bigdecimal", "IPAddr", "ipaddr");
 
     /** Ruby comments start at {@code #}; strings are single or double quoted, with no block comments. */
     private static final ImportDeriver.Delimiters RUBY_DELIMITERS =
@@ -2615,11 +2247,6 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                         && relativePath.contains("/" + modelPackage() + "/")
                         && relativePath.endsWith(".rb");
         return modelOrEnum ? RUBY_DELIMITERS : null;
-    }
-
-    @Override
-    protected Map<String, String> libraryTypeImports() {
-        return RUBY_LIBRARY_TYPES;
     }
 
     @Override
@@ -2726,7 +2353,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
 
     /** Whether the deriver manages a path: a library or stdlib require, never a sibling file. */
     private static boolean isManagedImport(final String path) {
-        return RUBY_NEVER_DROP.contains(path) || RUBY_LIBRARY_TYPES.containsValue(path);
+        return RUBY_NEVER_DROP.contains(path) || RubyModelDescriptor.DESCRIPTOR.importFor().containsValue(path);
     }
 
     /**

@@ -9,6 +9,7 @@ import io.github.mridang.codegen.generators.AbstractBetterCodegen.SchemeAuthSpec
 import io.github.mridang.codegen.generators.BarrelFileEmitter;
 import io.github.mridang.codegen.generators.ImportDeriver;
 import io.github.mridang.codegen.generators.NamingConvention;
+import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.security.SecurityScheme;
@@ -60,42 +61,10 @@ import org.slf4j.LoggerFactory;
 @SuppressWarnings("unused")
 public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFileEmitter {
 
-    /**
-     * The names a model's own body refers to that a member of the same spelling would hide. Members
-     * are camel-cased, so only the lowercase built-in types can collide with one: a member {@code int}
-     * hides the type in the next {@code int? int;} reference. {@code override} is the annotation
-     * name, which a member of that name would hide too. Such a property takes a numeric suffix.
-     */
+    /** Dart's model naming, casing, layout and type text, as data for the shared model generator. */
     @Override
-    protected Set<String> reservedMemberNames() {
-        return Set.of("int", "double", "num", "bool", "dynamic", "override");
-    }
-
-    /**
-     * The built-in type the SDK's own templates name that a model of the same name would shadow
-     * (issue #300). Dart's {@code File} is always written as {@code io.File}: the SDK imports
-     * {@code dart:io} with the prefix {@code io} in every file that uses it, so a prefixed name is
-     * the only spelling that cannot be shadowed, and it is used in every SDK file alike.
-     */
-    @Override
-    protected Map<String, String> shadowableBuiltinTypes() {
-        return Map.of("File", "io.File");
-    }
-
-    /** Dart always prints {@code io.File}: the prefixed {@code dart:io} import is the only spelling. */
-    @Override
-    protected boolean alwaysQualifyBuiltinTypes() {
-        return true;
-    }
-
-    /**
-     * The Dart analyzer rejects a member named like its enclosing class (MEMBER_WITH_CLASS_NAME, issue
-     * #308), so a property {@code AccessToken} in the class {@code AccessToken} is renamed
-     * {@code AccessTokenValue} and keeps its wire name.
-     */
-    @Override
-    protected boolean memberMayShareTypeName() {
-        return false;
+    protected ModelDescriptor modelDescriptor() {
+        return DartModelDescriptor.DESCRIPTOR;
     }
 
     private static final Logger LOGGER = LoggerFactory.getLogger(BetterDartCodegen.class);
@@ -123,86 +92,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         modelPackage = "models";
         apiPackage = "api";
 
-        typeMapping.put("string", "String");
-        typeMapping.put("boolean", "bool");
-        typeMapping.put("int", "int");
-        typeMapping.put("integer", "int");
-        typeMapping.put("long", "int");
-        typeMapping.put("short", "int");
-        typeMapping.put("float", "double");
-        typeMapping.put("double", "double");
-        typeMapping.put("number", "double");
-        // format: decimal is the exact Decimal of package:decimal (#157). The
-        // number-shaped form is picked up in getSchemaType, because the base
-        // class types a number by its `number` type key and not its format.
-        typeMapping.put("decimal", "Decimal");
-        typeMapping.put("Decimal", "Decimal");
-        // format:date → DateTime (date-only). Dart has only DateTime (no
-        // civil-date type), so a `format: date` value is carried as a DateTime
-        // and serialized date-only via ValueSerializer.stringifyDate, matching
-        // the typed-date SDKs (and node, which does the same with JS Date).
-        // The time component is never sent for a date param/field.
-        typeMapping.put("date", "DateTime");
-        typeMapping.put("DateTime", "DateTime");
-        // 4.8: format:time → RFC 3339 partial-time (e.g. "14:30:00").
-        // Dart has no civil-time type outside Flutter (TimeOfDay), and
-        // pulling in Flutter for a single struct would explode the
-        // dependency surface for any non-UI consumer. Keep `time` as
-        // `String`; the generated object_serializer.dart ships a
-        // regex-validated guard (HH:MM:SS(.fff)?) callers may use.
-        // 4.8: format:duration → google.protobuf.Duration protobuf-JSON
-        // ("<seconds>s", e.g. "3600s", "1.5s"). Dart's stdlib `Duration`
-        // does NOT round-trip through that form (its toString() prints
-        // "HH:MM:SS.mmmmmm"), so the generated iso8601_duration.dart helper
-        // provides parseProtobufDuration / formatProtobufDuration to bridge
-        // the wire format and `Duration`. No 3rd-party dep required.
-        typeMapping.put("time", "String");
-        typeMapping.put("duration", "Duration");
-        typeMapping.put("array", "List");
-        typeMapping.put("List", "List");
-        typeMapping.put("set", "Set");
-        typeMapping.put("map", "Map");
-        typeMapping.put("object", "Object");
-        typeMapping.put("AnyType", "Object");
-        typeMapping.put("file", "Uint8List");
-        typeMapping.put("binary", "Uint8List");
-        typeMapping.put("ByteArray", "Uint8List");
-        typeMapping.put("byte", "Uint8List");
-        // UUID values are exposed as `UuidValue` from `package:uuid`. The wrapper
-        // gives a typed public API (instead of a stringly-typed `String`) and
-        // validates on construction (`UuidValue.fromString` throws on malformed
-        // input). Serialization round-trips via `toString()` / `fromString()`.
-        typeMapping.put("UUID", "UuidValue");
-        typeMapping.put("URI", "String");
-
-        // Binary surface (byte/binary/file/ByteArray) maps to `Uint8List` from
-        // `dart:typed_data`. `Uint8List` IS-A `List<int>` so existing consumer
-        // code that expects `List<int>` continues to compile, but generated
-        // method signatures expose the tighter type. The import must be wired
-        // here so the `api.mustache` `{{#imports}}` loop emits the SDK import.
-        importMapping.put("Uint8List", "dart:typed_data");
-
-        languageSpecificPrimitives =
-                new HashSet<>(
-                        Arrays.asList(
-                                "String",
-                                "bool",
-                                "int",
-                                "double",
-                                "num",
-                                "dynamic",
-                                "Object",
-                                "void",
-                                "Null",
-                                "DateTime",
-                                "Duration",
-                                "List<int>",
-                                "Uint8List",
-                                "UuidValue",
-                                "Decimal"));
-
-        reservedWords = loadReservedWords("/reserved-words/dart.txt");
-
         cliOptions.add(CliOption.newString(CodegenConstants.PACKAGE_NAME,
                 CodegenConstants.PACKAGE_NAME_DESC));
         cliOptions.add(CliOption.newString(CodegenConstants.PACKAGE_VERSION,
@@ -223,58 +112,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     @Override
     public String getName() {
         return "dart-plus";
-    }
-
-    /**
-     * Core types the generated sources use unqualified. A schema named like one would shadow it
-     * in every file that imports the models (D45, F173). {@code Decimal} is the one from
-     * {@code package:decimal} that the models use for {@code format: decimal}.
-     */
-    private static final Set<String> CORE_TYPE_CLASHES =
-            Set.of(
-                    "String", "int", "double", "num", "bool", "List", "Map", "Set", "Object",
-                    "Null", "Future", "Stream", "Type", "Function", "Duration", "DateTime", "Uri",
-                    "Error", "Exception", "Iterable", "Decimal");
-
-    /**
-     * Prefixes a schema named like a {@code dart:core} type with {@code Model} (D45, F173), so
-     * {@code Error} becomes {@code ModelError} instead of shadowing {@code Error}.
-     */
-    @Override
-    public String toModelName(String name) {
-        final String modelName = super.toModelName(name);
-        return CORE_TYPE_CLASHES.contains(modelName) ? "Model" + modelName : modelName;
-    }
-
-    /**
-     * Applies {@link #toModelName} to a reference to such a schema. The base class returns the raw
-     * schema name for a {@code $ref}, so without this a property typed {@code Error} would name
-     * {@code dart:core}'s {@code Error} while the model file declares {@code ModelError}.
-     */
-    @Override
-    @SuppressWarnings("rawtypes")
-    public String getSchemaType(Schema schema) {
-        final String type = super.getSchemaType(schema);
-        /* A number written as a decimal is the exact Decimal, the same as the string form. */
-        if (("double".equals(type) || "number".equals(type))
-                && schema.get$ref() == null
-                && "decimal".equals(schema.getFormat())) {
-            return "Decimal";
-        }
-        if (schema.get$ref() != null && CORE_TYPE_CLASHES.contains(type)
-                && type.equals(simpleRefName(schema.get$ref()))) {
-            return "Model" + type;
-        }
-        return type;
-    }
-
-    /**
-     * The component a {@code $ref} names, without its path. A reference to a component whose
-     * schema is a plain scalar resolves to that scalar, so only a reference that names a core
-     * type itself is prefixed; a string alias such as {@code SnowflakeType} stays {@code String}.
-     */
-    static String simpleRefName(final String ref) {
-        return ref.substring(ref.lastIndexOf('/') + 1);
     }
 
     /**
@@ -325,41 +162,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                 "requestBody", "declaredConsumes");
     }
 
-    /**
-     * An untyped map variant ({@code Map<String, Object>}) has no type to decode into, so it takes the
-     * raw payload like any other free-form variant.
-     */
-    @Override
-    protected boolean isFreeFormUnionVariant(final org.openapitools.codegen.CodegenProperty variant) {
-        return super.isFreeFormUnionVariant(variant)
-                || (variant.isMap && "Map<String, Object>".equals(variant.dataType));
-    }
-
-    /**
-     * Escapes a reserved word by appending an underscore suffix
-     * instead of prepending one. In Dart, names starting with
-     * underscore are library-private, so we avoid the prefix.
-     */
-    @Override
-    public String escapeReservedWord(String name) {
-        return name + "_";
-    }
-
-    /**
-     * Keeps {@code type} and {@code function} as plain variable names. The
-     * reserved-word list is matched case-insensitively and carries {@code type}
-     * and {@code Function}, but neither is a Dart reserved word for a variable:
-     * {@code type} is a contextual word only after {@code extension}, and
-     * {@code Function} is case-sensitive, so a property named {@code type}
-     * stays {@code type} instead of becoming {@code type_}.
-     */
-    @Override
-    protected boolean shouldEscapeReservedVarName(String name) {
-        return !"type".equals(name)
-                && !"function".equals(name)
-                && super.shouldEscapeReservedVarName(name);
-    }
-
     /** Returns a short description shown in the help output. */
     @Override
     public String getHelp() {
@@ -389,48 +191,8 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
 
     /** {@inheritDoc} */
     @Override
-    protected NamingConvention getVarCasing() {
-        return NamingConvention.CAMEL_CASE;
-    }
-
-    /** {@inheritDoc} */
-    @Override
     protected NamingConvention getOperationIdCasing() {
         return NamingConvention.CAMEL_CASE;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected NamingConvention getEnumCasing() {
-        return NamingConvention.CAMEL_CASE;
-    }
-
-    /**
-     * Names the members of a numeric enum in lowerCamelCase, the casing
-     * Dart gives every other enum member. The shared NUMBER_1 spelling
-     * fails the analyzer's constant_identifier_names.
-     */
-    @Override
-    public String toEnumVarName(String value, String datatype) {
-        final String name = super.toEnumVarName(value, datatype);
-        if (isNumericEnumDatatype(datatype) && name.startsWith("NUMBER_")) {
-            return "number" + name.substring("NUMBER_".length()).toLowerCase(Locale.ROOT);
-        }
-        /* A constant named like an inherited member is a duplicate member (the analyzer rejects index). */
-        if (DART_ENUM_MEMBERS.contains(name)) {
-            return name + "2";
-        }
-        return name;
-    }
-
-    /** The members every Dart enum inherits from Enum and Object (Dart analyzer: a duplicate member). */
-    private static final Set<String> DART_ENUM_MEMBERS =
-            Set.of("index", "name", "values", "hashCode", "runtimeType", "toString");
-
-    /** {@inheritDoc} */
-    @Override
-    protected NamingConvention getFilenameCasing() {
-        return NamingConvention.SNAKE_CASE;
     }
 
     /** {@inheritDoc} */
@@ -470,78 +232,14 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
 
     /** {@inheritDoc} */
     @Override
-    protected Set<String> getNumericDataTypes() {
-        return Set.of("int", "double", "num");
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String enumRawType(final EnumValueKind kind, final boolean isLong) {
-        switch (kind) {
-            case INTEGER:
-                return "int";
-            case NUMBER:
-                return "double";
-            case BOOLEAN:
-                return "bool";
-            case STRING:
-            default:
-                return "String";
-        }
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected char getQuoteChar() {
-        return '\'';
-    }
-
-    /** {@inheritDoc} */
-    @Override
     protected boolean shouldEscapeQuotationMark() {
         return false;
     }
 
     /** {@inheritDoc} */
     @Override
-    protected String getUniqueItemsSetType() {
-        return "Set<";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getArrayTypeTemplate() {
-        return "List<%2$s>";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getMapTypeTemplate() {
-        return "Map<%2$s, %3$s>";
-    }
-
-    /** {@inheritDoc} */
-    @Override
     protected String getSourceFolder() {
         return "lib";
-    }
-
-    /**
-     * Returns {@code String} as the map key type because Dart
-     * maps use String keys for JSON-derived schemas.
-     */
-    @Override
-    protected String getMapKeyType() {
-        return "String";
-    }
-
-    /**
-     * Returns {@code Object} as the default map value type
-     * for Dart's universal base type.
-     */
-    @Override
-    protected String getMapDefaultValueType() {
-        return "Object";
     }
 
     /**
@@ -837,15 +535,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     }
 
     /**
-     * Returns the output directory for model source files.
-     * Dart models go in lib/src/models/.
-     */
-    @Override
-    public String modelFileFolder() {
-        return Path.of(outputFolder, "lib", "src", "models").toString();
-    }
-
-    /**
      * Returns the output directory for API source files.
      * Dart APIs go in lib/src/api/.
      */
@@ -902,49 +591,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     /** The call a decimal default is written with; it has no const form either. */
     private static final String DECIMAL_PARSE = "Decimal.parse(";
 
-    /** {@inheritDoc} */
-    @Override
-    @Nullable
-    protected String formatUnionDefault(
-            final String unionType, final int branch, final String branchType, final String literal) {
-        /* Only a scalar branch has a named constructor the union declares, and the constructors
-         * are const, so the default stays a const expression. */
-        if (!java.util.Set.of("String", "int", "double", "bool").contains(branchType)) {
-            return null;
-        }
-        return unionType + "." + Character.toLowerCase(branchType.charAt(0))
-                + branchType.substring(1) + "(" + literal + ")";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String formatEnumDefault(final String enumType, final String member) {
-        return enumType + "." + member;
-    }
-
-    /** Parses the wire text as the decoder does, so the default equals a decoded value. */
-    @Override
-    protected String formatDateDefault(final java.time.LocalDate date) {
-        return DATE_TIME_PARSE + "'" + date + "')";
-    }
-
-    /** Parses the wire text as the decoder does, so the default equals a decoded value. */
-    @Override
-    protected String formatDateTimeDefault(final java.time.OffsetDateTime dateTime) {
-        return DATE_TIME_PARSE + "'" + dateTime + "')";
-    }
-
-    /** Calls the model's const constructor with the properties the default sets. */
-    @Override
-    protected String formatModelDefault(
-            final String modelType, final List<ModelDefaultField> fields) {
-        final List<String> arguments = new ArrayList<>();
-        for (final ModelDefaultField field : fields) {
-            arguments.add(field.varName + ": " + field.literal);
-        }
-        return modelType + "(" + String.join(", ", arguments) + ")";
-    }
-
     /**
      * Hands the decoder the literal of a default (D225) as {@code vendorExtensions.decodeDefault}.
      * A Dart parameter default must be a constant and {@code DateTime} has no const
@@ -960,31 +606,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         if (literal.contains(DATE_TIME_PARSE) || literal.contains(DECIMAL_PARSE)) {
             property.defaultValue = null;
         }
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    @SuppressWarnings("rawtypes")
-    protected String formatArrayDefault(
-            final Schema schema, final String itemType, final List<String> elements) {
-        final String body = String.join(", ", elements);
-        return Boolean.TRUE.equals(schema.getUniqueItems())
-                ? "<" + itemType + ">{" + body + "}"
-                : "<" + itemType + ">[" + body + "]";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    @SuppressWarnings("rawtypes")
-    protected String formatMapDefault(
-            final Schema schema,
-            final String valueType,
-            final List<Map.Entry<String, String>> entries) {
-        final List<String> pairs = new ArrayList<>();
-        for (final Map.Entry<String, String> entry : entries) {
-            pairs.add(entry.getKey() + ": " + entry.getValue());
-        }
-        return "<String, " + valueType + ">{" + String.join(", ", pairs) + "}";
     }
 
     /**
@@ -1077,30 +698,11 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
 
     /** {@inheritDoc} */
     @Override
-    protected boolean rendersInlineEnumDefaults() {
-        return true;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String formatDecimalDefault(final java.math.BigDecimal value) {
-        /* A Decimal is parsed from its text, so the element keeps the digits the spec wrote. */
-        return DECIMAL_PARSE + "'" + value.toPlainString() + "')";
-    }
-
-    /** {@inheritDoc} */
-    @Override
     protected String containerDefaultLiteral(final String literal) {
         /* A literal holding a Decimal or a DateTime is parsed, so it cannot be const; the
          * decoder applies it (tagDecodeDefault). */
         return literal.contains(DATE_TIME_PARSE) || literal.contains(DECIMAL_PARSE)
                 ? literal : "const " + literal;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String inlineEnumType(final CodegenProperty items) {
-        return currentModelClassname() + items.datatypeWithEnum;
     }
 
     /**
@@ -1531,6 +1133,71 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                 }
             }
         }
+        // PROBE-BEGIN
+        for (final ModelsMap modelsMap : result.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                final CodegenModel model = modelMap.getModel();
+                final io.github.mridang.codegen.generators.model.DecidedModel d =
+                        (io.github.mridang.codegen.generators.model.DecidedModel) model.vendorExtensions.get("decided");
+                if (d == null) {
+                    System.err.println("PROBE nodecided " + model.classname);
+                    continue;
+                }
+                if (!d.typeName().equals(model.classname)) {
+                    System.err.println("PROBE typename " + model.classname + " vs " + d.typeName());
+                }
+                for (final CodegenProperty prop : model.vars) {
+                    final Object f = prop.vendorExtensions.get("decided");
+                    if (f == null) {
+                        System.err.println("PROBE nofield " + model.classname + "." + prop.name);
+                        continue;
+                    }
+                    final io.github.mridang.codegen.generators.model.DecidedModel.Field fd =
+                            (io.github.mridang.codegen.generators.model.DecidedModel.Field) f;
+                    final boolean expect = prop.isArray || prop.isMap || prop.isByteArray || prop.isFreeFormObject
+                            || prop.isAnyType;
+                    final boolean got = fd.equality().content();
+                    if (expect != got) {
+                        System.err.println("PROBE equality " + model.classname + "." + prop.name + " expect=" + expect
+                                + " got=" + got + " dt=" + prop.dataType);
+                    }
+                    if (!fd.name().equals(prop.name)) {
+                        System.err.println("PROBE fieldname " + model.classname + "." + prop.name + " vs " + fd.name());
+                    }
+                    final String expectType = (prop.isEnum ? "" : prop.dataType)
+                            + (Boolean.TRUE.equals(prop.vendorExtensions.get("strictRequired")) ? "" : "?");
+                    if (!prop.isEnum && !expectType.equals(fd.typeText())) {
+                        System.err.println("PROBE fieldtype " + model.classname + "." + prop.name + " expect="
+                                + expectType + " got=" + fd.typeText());
+                    }
+                }
+                if (model.isEnum && d.members().size() != 0) {
+                    final java.util.List<String> names = new java.util.ArrayList<>();
+                    final java.util.List<String> values = new java.util.ArrayList<>();
+                    final Object ev = model.allowableValues == null ? null : model.allowableValues.get("enumVars");
+                    if (ev instanceof java.util.List) {
+                        for (final Object o : (java.util.List<?>) ev) {
+                            final Map<?, ?> m = (Map<?, ?>) o;
+                            names.add(String.valueOf(m.get("nameLowercase")));
+                            values.add(String.valueOf(m.get("value")));
+                        }
+                    }
+                    final java.util.List<String> dn = new java.util.ArrayList<>();
+                    final java.util.List<String> dv = new java.util.ArrayList<>();
+                    for (final io.github.mridang.codegen.generators.model.DecidedModel.Member m : d.members()) {
+                        dn.add(m.name());
+                        dv.add(m.literal());
+                    }
+                    if (!names.equals(dn)) {
+                        System.err.println("PROBE enumnames " + model.classname + " " + names + " vs " + dn);
+                    }
+                    if (!values.equals(dv)) {
+                        System.err.println("PROBE enumvalues " + model.classname + " " + values + " vs " + dv);
+                    }
+                }
+            }
+        }
+        // PROBE-END
         final boolean[] constraintKinds = tagConstraintNullability(additionalProperties.get("constraintModels"));
         additionalProperties.put("dartConstraintHasPattern", constraintKinds[0]);
         additionalProperties.put("dartConstraintHasMultipleOf", constraintKinds[1]);
@@ -1675,42 +1342,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             return literal.substring(1, literal.length() - 1);
         }
         return literal;
-    }
-
-    /**
-     * Keep {@code isEnum} on string-typed properties so the Dart
-     * model template can emit typed enums (idiomatic Dart) instead
-     * of erasing them to {@code String}. The template uses
-     * {@code {{dataType}}.fromJson} for inline enums which expects
-     * the typed enum class to exist; we generate it at the
-     * top-of-file as a normal enum.
-     */
-    @Override
-    protected boolean clearsEnumOnPrimitives() {
-        return false;
-    }
-
-    /**
-     * Enables Gap K (auto-inject discriminator on serialise) for
-     * Dart. The Dart constructor template branches on
-     * {@code defaultValue} per field, so subtype classes gain
-     * {@code DryFood({this.foodType = 'dry', required this.weightKg})}.
-     */
-    @Override
-    protected boolean setsDiscriminatorDefaultOnChildren() {
-        return true;
-    }
-
-    /** Dart string literals use single quotes by convention. */
-    @Override
-    protected String formatDiscriminatorDefaultValue(String mappingName) {
-        return "'" + mappingName + "'";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected boolean filtersOneOfAnyOfPrimitives() {
-        return true;
     }
 
     /** {@inheritDoc} */
@@ -2954,12 +2585,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             }
         }
         return sb.toString();
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected Set<String> getReservedEnumMemberNames() {
-        return Set.of("value");
     }
 
     /**

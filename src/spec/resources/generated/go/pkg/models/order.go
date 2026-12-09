@@ -210,7 +210,7 @@ func (o Order) WithoutComplete() Order {
 
 // NewOrder creates a new Order instance.
 func NewOrder() *Order {
-	var defaultStatus OrderStatusEnum = "placed"
+	var defaultStatus OrderStatusEnum = OrderStatusEnumPlaced
 	return &Order{
 		Status: &defaultStatus,
 	}
@@ -275,7 +275,7 @@ func (o *Order) UnmarshalJSON(data []byte) error {
 	 * absent one its default here; a key that is present, null included,
 	 * keeps what it decoded to, matching the other SDKs. */
 	if _, ok := members["status"]; !ok {
-		var defaultStatus OrderStatusEnum = "placed"
+		var defaultStatus OrderStatusEnum = OrderStatusEnumPlaced
 		out.Status = &defaultStatus
 	}
 	*o = out

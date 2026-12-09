@@ -4596,7 +4596,7 @@ defmodule PetstoreClient.Api.StoreApi do
                  "labels",
                  options.labels,
                  :query,
-                 "[String.t()]",
+                 "MapSet.t(String.t())",
                  :multi,
                  "form",
                  true

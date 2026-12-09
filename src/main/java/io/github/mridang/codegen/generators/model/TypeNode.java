@@ -35,10 +35,15 @@ public abstract class TypeNode {
         DURATION,
         /** An uploaded or downloaded binary body; a language that declares no text writes its {@code BYTES}. */
         BINARY,
-        /** A string of format ipv4; a language that declares no text for it writes its {@code STRING}. */
+        /** An IPv4 address ({@code format: ipv4}); optional, see {@link #optional()}. */
         IPV4,
-        /** A string of format ipv6; a language that declares no text for it writes its {@code STRING}. */
-        IPV6;
+        /** An IPv6 address ({@code format: ipv6}); optional, see {@link #optional()}. */
+        IPV6,
+        /**
+         * A free-form object ({@code type: object} with no properties); a language that declares no
+         * text writes its {@code ANY}.
+         */
+        OBJECT;
 
         /**
          * The kind whose text a descriptor uses when it declares none for this one, or null for a
@@ -59,9 +64,20 @@ public abstract class TypeNode {
                     return STRING;
                 case BINARY:
                     return BYTES;
+                case OBJECT:
+                    return ANY;
                 default:
                     return null;
             }
+        }
+
+        /**
+         * True for a kind a descriptor may leave out with no fallback: openapi-generator's type key
+         * for it then stays unmapped, as it was before the kind existed, so a descriptor that
+         * predates it keeps its output.
+         */
+        public boolean optional() {
+            return this == IPV4 || this == IPV6;
         }
 
         /** True for the integer and number kinds. */
@@ -81,10 +97,14 @@ public abstract class TypeNode {
         }
     }
 
-    /** Where a scalar came from: a declared type, or an integer the normalizer widened (#270). */
+    /**
+     * Where a scalar came from: a declared type, an integer the normalizer widened (#270), or a
+     * number declared with no format, which a language may spell apart from a declared double.
+     */
     public enum Origin {
         DECLARED,
-        UNFORMATTED_INTEGER
+        UNFORMATTED_INTEGER,
+        UNFORMATTED_NUMBER
     }
 
     /** How a scalar appears on the wire. */
@@ -215,23 +235,35 @@ public abstract class TypeNode {
     /** A map from strings to values. A free-form object is a map, not a reference to a model. */
     public static final class MapOf extends TypeNode {
         private final TypeNode value;
+        private final boolean freeForm;
 
         public MapOf(TypeNode value) {
+            this(value, false);
+        }
+
+        /** A map; {@code freeForm} is true for an object that declares neither properties nor additionalProperties. */
+        public MapOf(TypeNode value, boolean freeForm) {
             this.value = Objects.requireNonNull(value, "value");
+            this.freeForm = freeForm;
         }
 
         public TypeNode value() {
             return value;
         }
 
+        /** True for an object that declares neither properties nor additionalProperties. */
+        public boolean freeForm() {
+            return freeForm;
+        }
+
         @Override
         public boolean equals(Object o) {
-            return o instanceof MapOf && ((MapOf) o).value.equals(value);
+            return o instanceof MapOf && ((MapOf) o).value.equals(value) && ((MapOf) o).freeForm == freeForm;
         }
 
         @Override
         public int hashCode() {
-            return Objects.hash("map", value);
+            return Objects.hash("map", value, freeForm);
         }
 
         @Override
