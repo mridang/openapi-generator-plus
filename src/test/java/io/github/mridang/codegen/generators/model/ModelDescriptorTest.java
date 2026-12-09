@@ -129,7 +129,6 @@ class ModelDescriptorTest {
         assertFalse(java().alwaysQualifyBuiltins());
         assertTrue(java().enumMemberClashes().isEmpty());
         assertTrue(java().reservedEnumMembers().isEmpty());
-        assertNull(java().numericMemberPrefix());
     }
 
     @Test

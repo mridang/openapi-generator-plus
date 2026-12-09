@@ -62,7 +62,7 @@ class DartModelDescriptorTest {
         assertEquals("2", DART.enumMemberClashSuffix());
         assertTrue(DART.enumMemberClashes().contains("index"));
         assertEquals(Set.of("value"), DART.reservedEnumMembers());
-        assertEquals("number", DART.numericMemberPrefix());
+        assertTrue(DART.casesNumericMembers());
     }
 
     @Test

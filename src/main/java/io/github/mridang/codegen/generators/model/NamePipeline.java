@@ -134,7 +134,8 @@ public final class NamePipeline {
             name = descriptor.digitPrefix() + name;
         }
         // Step 5: a shadowed built-in takes its qualified spelling, a reserved word is escaped.
-        String qualified = descriptor.shadowedBuiltins().get(name);
+        // A shadowed built-in is a type name: a field or a member of the same word is only reserved.
+        String qualified = typeLike ? descriptor.shadowedBuiltins().get(name) : null;
         if (qualified != null) {
             name = qualified;
         } else if (escapes && reserved.contains(name)) {
@@ -345,11 +346,12 @@ public final class NamePipeline {
         if (value.isEmpty()) {
             return descriptor.emptyEnumMember();
         }
-        if (numeric) {
-            return descriptor.numberMemberPrefix()
-                    + value.replace("-", "MINUS_").replace("+", "PLUS_").replace(".", "_DOT_");
-        }
         NamingConvention casing = descriptor.casing(ModelDescriptor.CasingKind.ENUM_MEMBER);
+        if (numeric) {
+            String number = descriptor.numberMemberPrefix()
+                    + value.replace("-", "MINUS_").replace("+", "PLUS_").replace(".", "_DOT_");
+            return descriptor.casesNumericMembers() ? casing.apply(number.toLowerCase(Locale.ROOT)) : number;
+        }
         String symbol = input.symbolName(value);
         if (symbol != null) {
             return casing.apply(symbol);

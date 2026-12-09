@@ -3688,7 +3688,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (pattern == null || !DescriptorTypes.wrapsUnionDefault(requireModelDescriptor("union default"), branchType)) {
             return null;
         }
-        return ModelDescriptor.fill(pattern, unionType, literal, branchType);
+        return ModelDescriptor.fill(pattern, unionType, literal, branchType,
+                requireModelDescriptor("union default").casing(ModelDescriptor.CasingKind.FIELD).apply(branchType));
     }
 
     /**
@@ -6423,10 +6424,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final ModelDescriptor descriptor = modelDescriptor();
         if (descriptor == null) {
             return name;
-        }
-        final String numericPrefix = descriptor.numericMemberPrefix();
-        if (numericPrefix != null && isNumericEnumDatatype(datatype) && !value.isEmpty()) {
-            return numericPrefix + name.substring(NUMERIC_MEMBER_PREFIX.length()).toLowerCase(Locale.ROOT);
         }
         if (descriptor.enumMemberClashes().contains(name)) {
             return name + descriptor.enumMemberClashSuffix();

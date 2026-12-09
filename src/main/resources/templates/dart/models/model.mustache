@@ -27,17 +27,15 @@ import '{{filename}}.dart';
 /// {{classname}} is an enumeration of allowed values.
 {{/description}}
 enum {{classname}} {
-{{#allowableValues}}
-{{#enumVars}}
-{{#enumDescription}}
+{{#vendorExtensions.decided.members}}
+{{#doc}}
   /// {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
-{{/enumDescription}}
-{{^enumDescription}}
-  /// Represents the value {{{value}}}.
-{{/enumDescription}}
-  {{name}}({{{value}}}),
-{{/enumVars}}
-{{/allowableValues}}
+{{/doc}}
+{{^doc}}
+  /// Represents the value {{{literal}}}.
+{{/doc}}
+  {{name}}({{{literal}}}),
+{{/vendorExtensions.decided.members}}
   ;
 
   final String value;
@@ -65,17 +63,15 @@ enum {{classname}} {
 /// {{classname}} is an enumeration of allowed values.
 {{/description}}
 enum {{classname}} {
-{{#allowableValues}}
-{{#enumVars}}
-{{#enumDescription}}
+{{#vendorExtensions.decided.members}}
+{{#doc}}
   /// {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
-{{/enumDescription}}
-{{^enumDescription}}
-  /// Represents the value {{{value}}}.
-{{/enumDescription}}
-  {{name}}({{{value}}}),
-{{/enumVars}}
-{{/allowableValues}}
+{{/doc}}
+{{^doc}}
+  /// Represents the value {{{literal}}}.
+{{/doc}}
+  {{name}}({{{literal}}}),
+{{/vendorExtensions.decided.members}}
   ;
 
   final {{{vendorExtensions.enumRawType}}} value;

@@ -72,7 +72,7 @@ public final class DartModelDescriptor {
             .reservedEnumMembers(Set.of("value"))
             // A numeric member is lowerCamelCase like every Dart enum member; NUMBER_1 fails the
             // analyzer's constant_identifier_names.
-            .numericMemberPrefix("number")
+            .casesNumericMembers(true)
             // format: decimal is the exact Decimal of package:decimal (#157). format: date is a DateTime
             // serialized date-only: Dart has no civil-date type. UUIDs are UuidValue from package:uuid,
             // which validates on construction. Binary is Uint8List, which IS-A List<int>.
@@ -118,6 +118,9 @@ public final class DartModelDescriptor {
             .fieldCell(Presence.REQUIRED_NULLABLE, new FieldCell("{0}?", "", IfIndirect.SKIP))
             .fieldCell(Presence.OPTIONAL, new FieldCell("{0}?", "", IfIndirect.SKIP))
             .fieldCell(Presence.OPTIONAL_NULLABLE, new FieldCell("{0}?", "", IfIndirect.SKIP))
+            // A literal is single-quoted and interpolates: the quote, the dollar sign and the backslash
+            // are escaped.
+            .stringEscape(ModelDescriptor.StringEscape.INTERPOLATING)
             .literal(Literal.Kind.STRING, "'{0}'")
             .literal(Literal.Kind.BOOL, "{0}")
             .literal(Literal.Kind.INT32, "{0}")
@@ -139,7 +142,7 @@ public final class DartModelDescriptor {
             .defaultForm(DefaultForm.MODEL_FIELD, "{0}: {1}")
             .modelFieldSeparator(", ")
             // A scalar branch is built with the union's const named constructor: Value.string('x').
-            .defaultForm(DefaultForm.UNION, "{0}.{2}({1})")
+            .defaultForm(DefaultForm.UNION, "{0}.{3}({1})")
             .unionDefaultScalars(Set.of(ScalarKind.STRING, ScalarKind.INT32, ScalarKind.INT64,
                     ScalarKind.FLOAT32, ScalarKind.FLOAT64, ScalarKind.BOOL))
             .defaultForm(DefaultForm.DISCRIMINATOR, "'{0}'")

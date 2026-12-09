@@ -105,7 +105,7 @@ public final class ModelDescriptor {
         DISCRIMINATOR_MEMBER,
         /** A decimal element of a container default, built from its exact text (a language whose scalar default cannot be one). */
         DECIMAL,
-        /** A union built from a branch: {@code {0}} the union's type, {@code {1}} the branch literal, {@code {2}} the branch's type name. */
+        /** A union built from a branch: {@code {0}} the union's type, {@code {1}} the branch literal, {@code {2}} the branch's type name, {@code {3}} the same name cased as a field. */
         UNION,
         /** The default of a discriminator on a variant: {@code {0}} is the mapping value. */
         DISCRIMINATOR,
@@ -136,7 +136,12 @@ public final class ModelDescriptor {
          */
         ECMASCRIPT,
         /** A backslash and the double quote, and newline, carriage return and tab as their escapes. */
-        NEWLINES_AND_TABS
+        NEWLINES_AND_TABS,
+        /**
+         * The quote that opens the literal, a backslash, newline, carriage return and tab, and the
+         * dollar sign, which starts an interpolation in the language's string literals.
+         */
+        INTERPOLATING
     }
 
     /** How an identifier written only in capitals, digits and underscores is cased. */
@@ -366,8 +371,6 @@ public final class ModelDescriptor {
     private final Set<String> enumMemberClashes;
     private final String enumMemberClashSuffix;
     private final Set<String> reservedEnumMembers;
-    @Nullable
-    private final String numericMemberPrefix;
     private final boolean primitiveUnionMembers;
     private final boolean setsOnlyInModels;
     private final boolean containersCompareByContent;
@@ -521,7 +524,6 @@ public final class ModelDescriptor {
         this.enumMemberClashes = Collections.unmodifiableSet(new HashSet<>(b.enumMemberClashes));
         this.enumMemberClashSuffix = b.enumMemberClashSuffix;
         this.reservedEnumMembers = Collections.unmodifiableSet(new HashSet<>(b.reservedEnumMembers));
-        this.numericMemberPrefix = b.numericMemberPrefix;
         this.primitiveUnionMembers = b.primitiveUnionMembers;
         this.setsOnlyInModels = b.setsOnlyInModels;
         this.containersCompareByContent = b.containersCompareByContent;
@@ -905,12 +907,6 @@ public final class ModelDescriptor {
     /** The suffix a member of {@link #enumMemberClashes()} takes. */
     public String enumMemberClashSuffix() {
         return enumMemberClashSuffix;
-    }
-
-    /** The word a numeric enum member starts with, in the member casing, or null for the shared spelling. */
-    @Nullable
-    public String numericMemberPrefix() {
-        return numericMemberPrefix;
     }
 
     /** True when a list or a map field is compared by its content, whatever it holds (Dart). */
@@ -1360,6 +1356,8 @@ public final class ModelDescriptor {
                 out.append("\\\\");
             } else if (c == quote) {
                 out.append('\\').append(quote);
+            } else if (stringEscape == StringEscape.INTERPOLATING && c == '$') {
+                out.append("\\$");
             } else if (stringEscape != StringEscape.QUOTE_AND_BACKSLASH && c == '\n') {
                 out.append("\\n");
             } else if (stringEscape != StringEscape.QUOTE_AND_BACKSLASH && c == '\r') {
@@ -1647,8 +1645,6 @@ public final class ModelDescriptor {
         private final Set<String> enumMemberClashes = new HashSet<>();
         private String enumMemberClashSuffix = "";
         private final Set<String> reservedEnumMembers = new HashSet<>();
-        @Nullable
-        private String numericMemberPrefix;
         private boolean primitiveUnionMembers = true;
         private boolean setsOnlyInModels;
         private boolean containersCompareByContent;
@@ -1959,11 +1955,6 @@ public final class ModelDescriptor {
 
         public Builder reservedEnumMembers(Set<String> names) {
             reservedEnumMembers.addAll(names);
-            return this;
-        }
-
-        public Builder numericMemberPrefix(String prefix) {
-            this.numericMemberPrefix = prefix;
             return this;
         }
 
