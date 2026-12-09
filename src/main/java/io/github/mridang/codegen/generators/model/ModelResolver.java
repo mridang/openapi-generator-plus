@@ -37,13 +37,27 @@ public final class ModelResolver {
     private final Map<ModelId, Schema<?>> inlineSources = new HashMap<>();
     private final List<String> diagnostics = new ArrayList<>();
 
-    private ModelResolver(Map<String, Schema<?>> components) {
+    /** The language's descriptor, whose format scalars name the kind of a format; null when none. */
+    @Nullable
+    private final ModelDescriptor descriptor;
+
+    private ModelResolver(Map<String, Schema<?>> components, @Nullable ModelDescriptor descriptor) {
         this.components = components;
+        this.descriptor = descriptor;
     }
 
     /** Resolves every component of a document into a graph, with its diagnostics. */
     public static ModelGraph resolve(Map<String, Schema<?>> components) {
-        ModelResolver resolver = new ModelResolver(components);
+        return resolve(components, null);
+    }
+
+    /**
+     * Resolves every component of a document into a graph. A schema whose type and format the
+     * descriptor declares as a format scalar ({@link ModelDescriptor.Builder#modelFormatScalar}) has that
+     * kind, so a language can tell {@code ipv4}, {@code password} or {@code binary} from a string.
+     */
+    public static ModelGraph resolve(Map<String, Schema<?>> components, @Nullable ModelDescriptor descriptor) {
+        ModelResolver resolver = new ModelResolver(components, descriptor);
         for (String name : new TreeMap<>(components).keySet()) {
             resolver.componentType(name);
         }
@@ -264,7 +278,8 @@ public final class ModelResolver {
                 type = componentType(ref);
             } else {
                 wire = alt.getTitle() != null ? alt.getTitle() : "Variant" + i;
-                type = resolveType(id, "oneOf" + i, alt, 0);
+                type = descriptor != null && descriptor.inlineEnumVariantsAsScalars() && isEnum(alt)
+                        ? scalarOf(alt, descriptor) : resolveType(id, "oneOf" + i, alt, 0);
             }
             String value = discriminator == null ? null : valueByRef.getOrDefault(wire, wire);
             variants.add(new Model.Variant(wire, value, type));
@@ -285,12 +300,16 @@ public final class ModelResolver {
         }
         if (nonEmpty(s.getAllOf())) {
             for (Schema member : s.getAllOf()) {
-                collectProperties(member, props, required, visited, depth + 1);
+                // A later member refines an earlier one: a property both declare is the later one's,
+                // and keeps the place the earlier one gave it.
+                Map<String, Schema<?>> memberProps = new LinkedHashMap<>();
+                collectProperties(member, memberProps, required, visited, depth + 1);
+                props.putAll(memberProps);
             }
         }
         if (s.getProperties() != null) {
             for (Map.Entry<String, Schema> e : s.getProperties().entrySet()) {
-                props.putIfAbsent(e.getKey(), e.getValue());
+                props.put(e.getKey(), e.getValue());
             }
         }
         if (s.getRequired() != null) {
@@ -371,20 +390,21 @@ public final class ModelResolver {
             TypeNode value = ap instanceof Schema
                     ? resolveType(holder, location + "Value", (Schema<?>) ap, depth + 1)
                     : TypeNode.Scalar.of(TypeNode.ScalarKind.ANY, TypeNode.Wire.JSON_NUMBER);
-            return new TypeNode.MapOf(value, ap == null);
+            return new TypeNode.MapOf(value, ap == null || Boolean.FALSE.equals(ap));
         }
-        return scalarOf(s);
+        return scalarOf(s, descriptor);
     }
 
     /**
      * The referenced schema of one that only wraps a reference in a single-member allOf so a sibling
-     * keyword (a default) can sit next to it, or null when the schema declares anything of its own.
+     * keyword (a default, or an enum that narrows the referenced one) can sit next to it, or null when
+     * the schema declares anything of its own.
      */
     @Nullable
     private static Schema<?> singleReference(Schema<?> s) {
         if (s.getAllOf() != null && s.getAllOf().size() == 1 && ((Schema<?>) s.getAllOf().get(0)).get$ref() != null
                 && !nonEmpty(s.getOneOf()) && !nonEmpty(s.getAnyOf())
-                && (s.getProperties() == null || s.getProperties().isEmpty()) && s.getEnum() == null
+                && (s.getProperties() == null || s.getProperties().isEmpty())
                 && s.getAdditionalProperties() == null && s.getDiscriminator() == null) {
             return (Schema<?>) s.getAllOf().get(0);
         }
@@ -393,6 +413,21 @@ public final class ModelResolver {
 
     /** Maps a primitive schema to its scalar, with the integer origin of the normalizer (#270). */
     static TypeNode.Scalar scalarOf(Schema<?> s) {
+        return scalarOf(s, null);
+    }
+
+    /** The scalar of a schema, with the kind the descriptor declares for its type and format when it does. */
+    private static TypeNode.Scalar scalarOf(Schema<?> s, @Nullable ModelDescriptor descriptor) {
+        TypeNode.Scalar base = plainScalarOf(s);
+        String type = typeOf(s);
+        TypeNode.ScalarKind declared = descriptor == null ? null : descriptor.modelFormatScalar(type, s.getFormat());
+        if (declared == null && descriptor != null && type != null) {
+            declared = descriptor.formatScalar(type, s.getFormat());
+        }
+        return declared == null ? base : TypeNode.Scalar.of(declared, base.origin(), base.wire());
+    }
+
+    private static TypeNode.Scalar plainScalarOf(Schema<?> s) {
         String declared = typeOf(s);
         String type = declared == null ? "" : declared;
         String format = s.getFormat();
@@ -509,7 +544,7 @@ public final class ModelResolver {
             diagnostics.add(where + " has a default on a model or container; the default is dropped");
             return null;
         }
-        Literal.Kind kind = Literal.forScalar(scalarOf(target).kind()).orElse(null);
+        Literal.Kind kind = Literal.forScalar(scalarOf(target, descriptor).kind()).orElse(null);
         if (kind == null || !typeMatches(kind, value) || !Literal.fits(kind, String.valueOf(value))) {
             diagnostics.add(where + " has a default that does not fit its type; the default is dropped");
             return null;

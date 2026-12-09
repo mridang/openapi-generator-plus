@@ -2836,7 +2836,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     private String mappedSchemaType(Schema schema) {
         final ModelDescriptor descriptor = modelDescriptor();
         if (descriptor != null && isDecimalNumber(schema)) {
-            return descriptor.scalarText(TypeNode.ScalarKind.DECIMAL);
+            final TypeNode.ScalarKind declared = descriptor.formatScalar("number", "decimal");
+            return descriptor.scalarText(declared != null ? declared : TypeNode.ScalarKind.DECIMAL);
         }
         if (descriptor != null && descriptor.referencesNameTheModel() && schema != null && schema.get$ref() != null) {
             return toModelName(ModelUtils.getSimpleRef(schema.get$ref()));
@@ -5532,9 +5533,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (property.defaultValue == null) {
             return false;
         }
-        for (final ModelDescriptor.DefaultForm form : List.of(
-                ModelDescriptor.DefaultForm.DATE, ModelDescriptor.DefaultForm.DATE_TIME)) {
-            final String pattern = descriptor.defaultForm(form);
+        final List<String> patterns = new ArrayList<>();
+        patterns.add(descriptor.defaultForm(ModelDescriptor.DefaultForm.DATE));
+        patterns.add(descriptor.defaultForm(ModelDescriptor.DefaultForm.DATE_TIME));
+        patterns.add(descriptor.literal(Literal.Kind.DATE));
+        patterns.add(descriptor.literal(Literal.Kind.DATE_TIME));
+        for (final String pattern : patterns) {
             if (pattern != null && pattern.indexOf("{0}") > 0
                     && property.defaultValue.startsWith(pattern.substring(0, pattern.indexOf("{0}")))) {
                 return true;
@@ -14096,6 +14100,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     continue;
                 }
                 model.vendorExtensions.put("decided", view);
+                final ModelId owner = ModelId.of(model.name);
                 final Map<String, DecidedModel.Field> byWire = new HashMap<>();
                 for (final DecidedModel.Field field : view.fields()) {
                     byWire.putIfAbsent(field.wireName(), field);
@@ -14109,11 +14114,37 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                         final DecidedModel.Field field = byWire.get(prop.baseName);
                         if (field != null) {
                             prop.vendorExtensions.put("decided", field);
+                            if (descriptor.decidedDefaults() && field.defaultText() != null) {
+                                prop.defaultValue = field.defaultText();
+                            }
+                            final DecidedModel inlineEnum = inlineEnumOf(decided, owner, prop.baseName);
+                            if (inlineEnum != null) {
+                                prop.vendorExtensions.put("decidedEnum", inlineEnum);
+                            }
                         }
                     }
                 }
             }
         }
+    }
+
+    /**
+     * The decided enum an inline enum property of {@code owner} is: the enum at the property's
+     * location, or, for an array of an inline enum, at the location of its item (one {@code Item}
+     * per nesting level). Null when the property is no inline enum.
+     */
+    @Nullable
+    private static DecidedModel inlineEnumOf(
+            final Map<ModelId, DecidedModel> decided, final ModelId owner, final String wireName) {
+        String location = wireName;
+        for (int depth = 0; depth < 8; depth++) {
+            final DecidedModel candidate = decided.get(ModelId.inline(owner, location));
+            if (candidate != null && candidate.kind() == DecidedModel.Kind.ENUM) {
+                return candidate;
+            }
+            location = location + "Item";
+        }
+        return null;
     }
 
     /**

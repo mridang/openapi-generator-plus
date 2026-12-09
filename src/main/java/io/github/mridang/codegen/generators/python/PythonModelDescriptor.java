@@ -120,9 +120,32 @@ public final class PythonModelDescriptor {
             .scalar(ScalarKind.DATE_TIME, "OffsetDateTime")
             .scalar(ScalarKind.UUID, "uuid.UUID")
             .scalar(ScalarKind.URI, "UrlStr")
-            .scalar(ScalarKind.BYTES, "bytes")
+            .scalar(ScalarKind.BYTES, "Base64Bytes")
+            .scalar(ScalarKind.BINARY, "bytes")
+            .scalar(ScalarKind.IPV4, "Ipv4Address")
+            .scalar(ScalarKind.IPV6, "Ipv6Address")
+            .scalar(ScalarKind.PASSWORD, "PasswordStr")
             .scalar(ScalarKind.ANY, "object")
             .scalar(ScalarKind.NULL, "None")
+            // A model field of these formats is a kind of its own, so its type is the model-only
+            // alias; an operation parameter keeps the text of its type key (extraType above).
+            .modelFormatScalar("string", "binary", ScalarKind.BINARY)
+            .modelFormatScalar("string", "password", ScalarKind.PASSWORD)
+            .modelFormatScalar("string", "ipv4", ScalarKind.IPV4)
+            .modelFormatScalar("string", "ipv6", ScalarKind.IPV6)
+            // A bare number written as an exact decimal is still a JSON number on the wire.
+            .formatScalar("number", "decimal", ScalarKind.NUMBER)
+            // The runtime resolves a union variant by the name of its type, and knows the operation
+            // spelling of a model-only type: a variant is written as an operation parameter is.
+            .variantScalar(ScalarKind.BYTES, "bytes")
+            .variantScalar(ScalarKind.DATE_TIME, "AwareDatetime")
+            .variantScalar(ScalarKind.TIME, "datetime.time")
+            .variantScalar(ScalarKind.PASSWORD, "StrictStr")
+            .variantScalar(ScalarKind.DECIMAL, "Decimal")
+            .inlineEnumVariantsAsScalars(true)
+            // An object that declares no property and no value type is the bare object type.
+            .freeFormObject("object")
+            .inlineEnumTypeSuffix("Enum")
             .list("List[{0}]")
             .set("Set[{0}]")
             .map("Dict[str, {0}]")
@@ -159,6 +182,8 @@ public final class PythonModelDescriptor {
             // that class, so an element default names a member of it.
             .inlineEnumsNamedByOwner(true)
             .inlineEnumDefaults(true)
+            .enumDefaultIsMember(true)
+            .decidedDefaults(true)
             .generatorContainers(null, null, null, "object")
             .defaultForm(DefaultForm.LIST, "[{0}]")
             .defaultForm(DefaultForm.SET, "{{0}}")
@@ -175,6 +200,15 @@ public final class PythonModelDescriptor {
             // A variant of a discriminated union defaults its tag to its own mapping value, so a
             // caller passing only the other fields does not fail on the missing tag.
             .discriminatorOnVariant(true)
+            // A $ref to an enum that declares a default starts at that member; an array of an inline
+            // enum is a list of the owner's enum class; a default that builds a value is built when
+            // the model is created, because the names it uses are imported after the class body.
+            .refSiblingEnumDefaultIsMember(true)
+            .inlineEnumArrays(true)
+            .lazyDefaults(true)
+            // A default of a union is wrapped in the union class whichever scalar branch it matches.
+            .unionDefaultScalars(Set.of(ScalarKind.STRING, ScalarKind.BOOL, ScalarKind.INT32, ScalarKind.INT64,
+                    ScalarKind.FLOAT32, ScalarKind.FLOAT64, ScalarKind.DECIMAL, ScalarKind.NUMBER))
             // Model-only types. A string with format decimal is DecimalStr, which reads only a
             // string and writes plain notation. format: byte (and contentEncoding: base64) carries
             // base64 on the wire: the package's Base64Bytes decodes and encodes it, where plain bytes

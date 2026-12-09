@@ -53,7 +53,7 @@ class PythonModelDescriptorTest {
             new String[] {"string", "date-time", "OffsetDateTime"},
             new String[] {"string", "uuid", "uuid.UUID"},
             new String[] {"string", "uri", "UrlStr"},
-            new String[] {"string", "byte", "bytes"},
+            new String[] {"string", "byte", "Base64Bytes"},
             new String[] {"integer", "int32", "StrictInt"},
             new String[] {"integer", "int64", "StrictInt"},
             new String[] {"number", "float", "LaxFloat"},

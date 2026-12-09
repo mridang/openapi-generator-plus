@@ -433,6 +433,7 @@ public final class ModelDescriptor {
     private final boolean enumDefaultIsMember;
     private final boolean refSiblingEnumDefaultIsMember;
     private final boolean lazyDefaults;
+    private final boolean decidedDefaults;
     private final boolean inlineEnumArrays;
     private final boolean typedEnumLiterals;
     @Nullable
@@ -459,6 +460,9 @@ public final class ModelDescriptor {
     private final Map<String, String> modelFormatTypes;
     private final Map<String, ModelFormatRule> modelFormatRules;
     private final Map<String, TypeNode.ScalarKind> formatScalars;
+    private final Map<String, TypeNode.ScalarKind> modelFormatScalars;
+    private final Map<TypeNode.ScalarKind, String> variantScalars;
+    private final boolean inlineEnumVariantsAsScalars;
     @Nullable
     private final String uniqueItemsField;
     private final boolean requiredArgumentsFirst;
@@ -579,6 +583,7 @@ public final class ModelDescriptor {
         this.enumDefaultIsMember = b.enumDefaultIsMember;
         this.refSiblingEnumDefaultIsMember = b.refSiblingEnumDefaultIsMember;
         this.lazyDefaults = b.lazyDefaults;
+        this.decidedDefaults = b.decidedDefaults;
         this.inlineEnumArrays = b.inlineEnumArrays;
         this.typedEnumLiterals = b.typedEnumLiterals;
         this.zeroFloat = b.zeroFloat;
@@ -604,6 +609,9 @@ public final class ModelDescriptor {
         this.modelFormatTypes = Collections.unmodifiableMap(new LinkedHashMap<>(b.modelFormatTypes));
         this.modelFormatRules = Collections.unmodifiableMap(new HashMap<>(b.modelFormatRules));
         this.formatScalars = Collections.unmodifiableMap(new HashMap<>(b.formatScalars));
+        this.modelFormatScalars = Collections.unmodifiableMap(new HashMap<>(b.modelFormatScalars));
+        this.variantScalars = Collections.unmodifiableMap(new java.util.EnumMap<>(b.variantScalars));
+        this.inlineEnumVariantsAsScalars = b.inlineEnumVariantsAsScalars;
         this.uniqueItemsField = b.uniqueItemsField;
         this.requiredArgumentsFirst = b.requiredArgumentsFirst;
         this.rawEnumDefaults = b.rawEnumDefaults;
@@ -1255,6 +1263,15 @@ public final class ModelDescriptor {
         return refSiblingEnumDefaultIsMember;
     }
 
+    /**
+     * True when the field default the model template prints is the one the shared generator decided
+     * (a scalar or an enum member), which replaces the default the base class builds; a container, a
+     * model or a union default is still the base class's.
+     */
+    public boolean decidedDefaults() {
+        return decidedDefaults;
+    }
+
     /** True when a default that builds a value (a container, a union, a date) is built when the model is created, because the names it uses are imported after the class body. */
     public boolean lazyDefaults() {
         return lazyDefaults;
@@ -1527,6 +1544,30 @@ public final class ModelDescriptor {
     }
 
     /**
+     * The scalar kind the shared model resolver gives a schema of {@code typeKey} with {@code format},
+     * or null when the format keeps the kind its type gives it. Only a model reads it: an operation
+     * parameter of the same format keeps the text of its type key.
+     */
+    @Nullable
+    public String variantScalarText(TypeNode.ScalarKind kind) {
+        return variantScalars.get(kind);
+    }
+
+    /**
+     * True when an inline enum that is a member of a union is written as the scalar of its values,
+     * because the language's runtime resolves a variant by the name of its type and the union's file
+     * declares no class for it.
+     */
+    public boolean inlineEnumVariantsAsScalars() {
+        return inlineEnumVariantsAsScalars;
+    }
+
+    @Nullable
+    public TypeNode.ScalarKind modelFormatScalar(@Nullable String typeKey, @Nullable String format) {
+        return format == null || typeKey == null ? null : modelFormatScalars.get(typeKey + "/" + format);
+    }
+
+    /**
      * The type of a {@code uniqueItems} array field, {@code {0}} the item, or null when it is a
      * list. A parameter keeps the list spelling.
      */
@@ -1721,6 +1762,7 @@ public final class ModelDescriptor {
         private boolean enumDefaultIsMember;
         private boolean refSiblingEnumDefaultIsMember;
         private boolean lazyDefaults;
+        private boolean decidedDefaults;
         private boolean inlineEnumArrays;
         private boolean typedEnumLiterals;
         @Nullable
@@ -1748,6 +1790,9 @@ public final class ModelDescriptor {
         private final Map<String, String> modelFormatTypes = new LinkedHashMap<>();
         private final Map<String, ModelFormatRule> modelFormatRules = new HashMap<>();
         private final Map<String, TypeNode.ScalarKind> formatScalars = new HashMap<>();
+        private final Map<String, TypeNode.ScalarKind> modelFormatScalars = new HashMap<>();
+        private final Map<TypeNode.ScalarKind, String> variantScalars = new java.util.EnumMap<>(TypeNode.ScalarKind.class);
+        private boolean inlineEnumVariantsAsScalars;
         @Nullable
         private String uniqueItemsField;
         private boolean requiredArgumentsFirst;
@@ -2247,6 +2292,11 @@ public final class ModelDescriptor {
             return this;
         }
 
+        public Builder decidedDefaults(boolean value) {
+            this.decidedDefaults = value;
+            return this;
+        }
+
         public Builder refSiblingEnumDefaultIsMember(boolean value) {
             this.refSiblingEnumDefaultIsMember = value;
             return this;
@@ -2359,6 +2409,26 @@ public final class ModelDescriptor {
         /** Declares that a schema of {@code typeKey} with {@code format} is a {@code kind}. */
         public Builder formatScalar(String typeKey, String format, TypeNode.ScalarKind kind) {
             formatScalars.put(typeKey + "/" + format, kind);
+            return this;
+        }
+
+        /** Declares that a model field of {@code typeKey} with {@code format} is a {@code kind}; operations keep their text. */
+        public Builder modelFormatScalar(String typeKey, String format, TypeNode.ScalarKind kind) {
+            modelFormatScalars.put(typeKey + "/" + format, kind);
+            return this;
+        }
+
+        /**
+         * Declares the text a union variant of scalar {@code kind} prints, when it differs from the
+         * text of a field of that kind (the runtime resolves a variant by its type name).
+         */
+        public Builder variantScalar(TypeNode.ScalarKind kind, String text) {
+            variantScalars.put(kind, text);
+            return this;
+        }
+
+        public Builder inlineEnumVariantsAsScalars(boolean value) {
+            this.inlineEnumVariantsAsScalars = value;
             return this;
         }
 
