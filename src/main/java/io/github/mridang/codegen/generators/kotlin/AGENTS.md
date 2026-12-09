@@ -231,9 +231,9 @@ Test: generated `ObjectSerializerTest`.
 
 ### Equality and string form of models (D23, D24)
 Rule: models with a `ByteArray`, `Array`, `List<ByteArray>`, `Map<String, ByteArray>` or `BigDecimal` property, or an additionalProperties bucket, get a hand-written `equals`/`hashCode` (`contentEquals`, per-key comparison for maps, numeric comparison for `BigDecimal`, the `@Transient` bucket folded in); such models also get a field-dumping `toString` that is element-wise for byte arrays and appends the bucket; union wrappers get `equals`/`hashCode` too.
-Why: the synthesized data-class `equals` compares arrays by identity and excludes the `@Transient` bucket (which is now a constructor parameter, see batch 6, so `copy()` carries it). `List<BigDecimal>` and `Map<String, BigDecimal>` fields still compare scale-sensitively because `eqDecimal` covers only a direct `BigDecimal` property; that is open (needs a spec), see Known limitations.
+Why: the synthesized data-class `equals` compares arrays by identity and excludes the `@Transient` bucket (which is now a constructor parameter, see batch 6, so `copy()` carries it). `List<BigDecimal>` and `Map<String, BigDecimal>` fields still compare scale-sensitively, because the decided equality is numeric only for a direct `BigDecimal` property; that is open (needs a spec), see section "Shared model generator (migration state)".
 A nullable `java.time` field (`eqValueBased`) is compared with a null check and `equals()`, because Kotlin 2.2 reports `==` on a nullable value-based type as an identity-sensitive operation (D182).
-Where: `BetterKotlinCodegen.postProcessModels`, `models/model.mustache`.
+Where: `KotlinModelDescriptor` (`contentEquality`, `equalityPatterns`), `BetterKotlinCodegen.markWrittenEquality`, `models/model.mustache`.
 Test: generated `ObjectSerializerTest` and the model tests.
 
 ### Deprecation markers on every public variant (root AGENTS.md Round 7)
@@ -325,14 +325,23 @@ Kotlin's model data lives in `KotlinModelDescriptor` (see the shared AGENTS.md, 
 
 Moved to the descriptor, with the Kotlin override deleted: the casing per kind (`getVarCasing`, `getEnumCasing`), the reserved words and their `_` prefix escape, the unescaped enum entry (`toEnumVarName`, a keyword entry such as `TRY` is legal Kotlin), the all-caps field rule (`getUppercaseIdentifierStrategy`), the `Model` prefix for a schema named like a primitive or a standard-library type (`getModelNameCollisionPrefix`, `toModelName`, `getSchemaType`; a reference that resolves to a primitive keeps the primitive), the primitives, the type and import mappings and the instantiation types of the constructor, the list, set and map patterns (`getArrayTypeTemplate`, `getMapTypeTemplate`, `getUniqueItemsSetType`, which was dead), the enum raw types and the numeric types, and the enum, date, date-time, model and map default spellings with the three default rules (`formatEnumDefault`, `formatDateDefault`, `formatDateTimeDefault`, `formatModelDefault`, `formatMapDefault`, `rendersInlineEnumDefaults`, `setsDiscriminatorDefaultOnChildren`, `fixEnumDefaultValue`, `discriminatorDefaultFor`).
 
-Kept in `BetterKotlinCodegen`, with the reason. Each needs the shared tree to carry a fact it does not carry yet, or the model template to read `DecidedModel`, which is a rewrite of `models/model.mustache` and not a byte-identical step:
+Moved to the shared pipeline, which now runs during Kotlin generation (`AbstractBetterCodegen.attachDecidedModels`, the `DecidedModel` at `vendorExtensions.decided`), with the Kotlin code deleted:
 
-- `toDefaultValue`: the scalar defaults need a `FLOAT32` literal kind and a decimal point added to an integral `Double`, and the empty container factories (`mutableListOf()`, `mutableSetOf()`, `mutableMapOf()`) and the JSON-null default have no `Literal` kind.
+- Equality and hashing (`markEquality`, `deepByteArrayEquals`, `deepByteArrayHash`, `topLevelComma`, `VALUE_BASED_TIME_TYPES`): `KotlinModelDescriptor` declares `contentEquality` (`ByteArray` by identity, `BigDecimal` numeric, the `java.time` types value-based) and the `equalityPatterns`, and `models/model.mustache` reads `vendorExtensions.decided.equality`. `markWrittenEquality` only sets `hasContentEqualsField` from the decided equality, the additionalProperties bucket and a password field.
+- The `@Contextual` mark on a property of a date, date-time, uuid, uri, time, duration or decimal type: `fieldAnnotation` in the descriptor, printed from `vendorExtensions.decided.annotationLines`.
+- `LocalTime` and `Duration` (the `isLocalTime` and `isDuration` flags): the scalar kinds `TIME` and `DURATION`.
+- `toDefaultValue` and `withDecimalPoint`: the shared `descriptorDefault` with the `FLOAT32` literal (`1.5f`), the decimal point on an integral `Double`, the `NULL` and `EMPTY_*` forms and the string escapes.
+
+Kept in `BetterKotlinCodegen`, with the reason:
+
 - `formatArrayDefault`: several elements that are calls are written one per line for detekt's `ParameterWrapping`, a formatting rule and not a spelling.
-- `formatUnionDefault`: the variant factory (`fromLong`) is named from the variant's type text; it moves when union variants are read from `DecidedModel.variants`.
-- `unionVariantBaseName`, `markUnionVariantFlags`, `markAccessorWraps`: union member names and the `is` test are derived from variant type text; they move with the union template.
-- `postProcessModels` (`markEquality`, `markPasswordRedaction`, `wrapType`), `deepByteArrayEquals`, `deepByteArrayHash`: a data class compares a `ByteArray` by identity, so equality and hashing are decided from the field types; this is `capabilities.equality` and `hashing` once the tree reaches the template.
-- `postProcessModelProperty` and `postProcessAllModels` (`@Contextual` on `Any`, `Duration` and `LocalTime`, the uri subformats): serializer annotations, the `vocabulary.annotations` row of the descriptor schema, which is not in `ModelDescriptor` yet.
+- `formatUnionDefault`, `unionVariantBaseName`, `markUnionVariantFlags`, `markAccessorWraps`: union variant names and the `is` test come from the variant type text. The tree names a variant by its wire name or `Variant<n>`, and its type text differs from Kotlin's `dataType` (179 of 445 union models differ in openai, 9 of 55 in discord, 10 of 19 in matrix), so moving them changes the output.
+- `annotateContextualElements` and `@Contextual Any` in `postProcessModelProperty`: they rewrite the element type inside `dataType` (`List<@Contextual BigDecimal>`). The tree type text does not reproduce Kotlin's `dataType` (aliases, `Int` against `Long` for an unformatted integer, `Set` for `uniqueItems`, free-form maps), so the property type stays with the codegen.
+- `wrapType`: line wrapping on the length of `dataType`, a formatting rule.
+- `markPasswordRedaction` and `redactInToString`: the tree has no password format.
+- `keepStringForUriSubformats` and the flattening of a discriminated base in `postProcessAllModels`: type mapping and inheritance, which the tree does not model yet (`objects.parent`).
+
+A container of decimals (`List<BigDecimal>`, `Map<String, BigDecimal>`) compares scale-sensitively. The old `eqDecimalList`, `eqDecimalSet` and `eqDecimalMap` sections never fired: `postProcessModelProperty` put `@Contextual` on the element type before `markEquality` read `dataType`. The tree keeps that output (plain equality), so the defect is still open.
 
 ## Known limitations and out of scope
 
