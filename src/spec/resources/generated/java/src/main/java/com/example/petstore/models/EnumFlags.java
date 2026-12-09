@@ -255,14 +255,13 @@ public class EnumFlags {
       return false;
     }
     return java.util.Objects.equals(this.flag, other.flag)
-        && com.example.petstore.ObjectSerializer.structuralEquals(this.ratio, other.ratio)
+        && java.util.Objects.equals(this.ratio, other.ratio)
         && java.util.Objects.equals(this.name, other.name);
   }
 
   @Override
   public int hashCode() {
-    return java.util.Objects.hash(
-        flag, com.example.petstore.ObjectSerializer.structuralHashCode(ratio), name);
+    return java.util.Objects.hash(flag, ratio, name);
   }
 
   @Override
