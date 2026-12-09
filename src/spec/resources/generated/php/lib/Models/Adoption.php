@@ -36,7 +36,7 @@ class Adoption implements \Ds\Hashable, \Stringable
     public readonly bool $homeVisit;
 
     #[SerializedName('status')]
-    public readonly AdoptionStatusEnum $status;
+    public readonly \PetstoreClient\Models\AdoptionStatusEnum $status;
 
     #[SerializedName('coverage')]
     public readonly ?\PetstoreClient\Models\Coverage $coverage;
@@ -48,7 +48,7 @@ class Adoption implements \Ds\Hashable, \Stringable
     public readonly ?string $type;
 
     #[SerializedName('class')]
-    public readonly ?AdoptionClassEnum $class;
+    public readonly ?\PetstoreClient\Models\AdoptionClassEnum $class;
 
     #[SerializedName('feeUsd')]
     public readonly float $feeUsd;
@@ -60,12 +60,12 @@ class Adoption implements \Ds\Hashable, \Stringable
         int $petId,
         \DateTime $adoptedAt,
         bool $homeVisit,
-        AdoptionStatusEnum $status,
+        \PetstoreClient\Models\AdoptionStatusEnum $status,
         float $feeUsd = 0.5,
         ?\PetstoreClient\Models\Coverage $coverage = null,
         ?string $object = null,
         ?string $type = null,
-        ?AdoptionClassEnum $class = null,
+        ?\PetstoreClient\Models\AdoptionClassEnum $class = null,
     ) {
         $this->id = $id;
         $this->petId = $petId;
@@ -158,7 +158,7 @@ class Adoption implements \Ds\Hashable, \Stringable
     /**
      * Returns a copy of this model with status replaced. This model is not changed.
      */
-    public function withStatus(AdoptionStatusEnum $status): self
+    public function withStatus(\PetstoreClient\Models\AdoptionStatusEnum $status): self
     {
         return new self(
             id: $this->id,
@@ -234,7 +234,7 @@ class Adoption implements \Ds\Hashable, \Stringable
     /**
      * Returns a copy of this model with class replaced. This model is not changed.
      */
-    public function withClass(?AdoptionClassEnum $class): self
+    public function withClass(?\PetstoreClient\Models\AdoptionClassEnum $class): self
     {
         return new self(
             id: $this->id,

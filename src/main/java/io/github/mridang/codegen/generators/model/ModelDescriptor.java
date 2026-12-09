@@ -391,6 +391,11 @@ public final class ModelDescriptor {
     private final Map<TypeNode.ScalarKind, String> scalars;
     @Nullable
     private final String unformattedInteger;
+    private final Set<TypeNode.ScalarKind> selfNullable;
+    private final Map<Presence, FieldCell> defaultedCells;
+    private final boolean qualifiedFieldTypes;
+    @Nullable
+    private final String docNullable;
     private final String listPattern;
     private final String mapPattern;
     @Nullable
@@ -424,6 +429,14 @@ public final class ModelDescriptor {
     private final StringEscape stringEscape;
     @Nullable
     private final String controlStringPattern;
+    private final String controlFormat;
+    private final String controlEscaped;
+    private final boolean controlHashEscape;
+    private final boolean decimalDefaults;
+    private final boolean hookDefaults;
+    private final Map<TypeNode.ScalarKind, String> variantChecks;
+    @Nullable
+    private final String refVariantCheck;
     private final int groupMinDigits;
     private final String groupSeparator;
     private final Map<Literal.Kind, String> enumRawTypes;
@@ -538,6 +551,11 @@ public final class ModelDescriptor {
         this.followsReferencedDefaults = b.followsReferencedDefaults;
         this.scalars = Collections.unmodifiableMap(new EnumMap<>(b.scalars));
         this.unformattedInteger = b.unformattedInteger;
+        this.selfNullable = Collections.unmodifiableSet(b.selfNullable.isEmpty()
+                ? EnumSet.noneOf(TypeNode.ScalarKind.class) : EnumSet.copyOf(b.selfNullable));
+        this.defaultedCells = Collections.unmodifiableMap(new EnumMap<>(b.defaultedCells));
+        this.qualifiedFieldTypes = b.qualifiedFieldTypes;
+        this.docNullable = b.docNullable;
         this.listPattern = b.listPattern;
         this.mapPattern = b.mapPattern;
         this.setPattern = b.setPattern;
@@ -568,6 +586,13 @@ public final class ModelDescriptor {
         this.modelFieldSeparator = b.modelFieldSeparator;
         this.stringEscape = b.stringEscape;
         this.controlStringPattern = b.controlStringPattern;
+        this.controlFormat = b.controlFormat;
+        this.controlEscaped = b.controlEscaped;
+        this.controlHashEscape = b.controlHashEscape;
+        this.decimalDefaults = b.decimalDefaults;
+        this.hookDefaults = b.hookDefaults;
+        this.variantChecks = Collections.unmodifiableMap(new EnumMap<>(b.variantChecks));
+        this.refVariantCheck = b.refVariantCheck;
         this.groupMinDigits = b.groupMinDigits;
         this.groupSeparator = b.groupSeparator;
         this.enumRawTypes = Collections.unmodifiableMap(new EnumMap<>(b.enumRawTypes));
@@ -1032,6 +1057,34 @@ public final class ModelDescriptor {
         return equalityPatterns.get(role);
     }
 
+    /** True when a type of {@code kind} already admits null, so no presence cell wraps it. */
+    public boolean selfNullable(TypeNode.ScalarKind kind) {
+        return selfNullable.contains(kind);
+    }
+
+    /**
+     * The cell of a field that has a default: the cell declared for that presence with
+     * {@link Builder#defaultedCell}, or the plain cell when none is declared.
+     */
+    public FieldCell fieldCell(Presence presence, boolean hasDefault) {
+        FieldCell cell = hasDefault ? defaultedCells.get(presence) : null;
+        return cell != null ? cell : fieldCell(presence);
+    }
+
+    /** True when a field or variant type names a model by the {@link #modelReference()} pattern. */
+    public boolean qualifiedFieldTypes() {
+        return qualifiedFieldTypes;
+    }
+
+    /**
+     * The pattern that adds null to a documented type ({@code {0}|null}), or null when the language
+     * documents no types apart from the declared ones.
+     */
+    @Nullable
+    public String docNullable() {
+        return docNullable;
+    }
+
     /** The text of an unformatted integer, or null when the language does not split it (#270). */
     @Nullable
     public String unformattedInteger() {
@@ -1296,7 +1349,7 @@ public final class ModelDescriptor {
         return false;
     }
 
-    private static String escapeControl(String text, char quote) {
+    private String escapeControl(String text, char quote) {
         StringBuilder out = new StringBuilder(text.length() + 8);
         for (int i = 0; i < text.length(); i++) {
             char c = text.charAt(i);
@@ -1311,8 +1364,10 @@ public final class ModelDescriptor {
             } else if (c == '\t') {
                 out.append("\\t");
             } else if (c < 0x20 || c == 0x7F) {
-                out.append(String.format(java.util.Locale.ROOT, "\\u%04X", (int) c));
-            } else if (c == '#' && quote == '"' && i + 1 < text.length() && "{$@".indexOf(text.charAt(i + 1)) >= 0) {
+                out.append(String.format(java.util.Locale.ROOT, controlFormat, (int) c));
+            } else if (controlEscaped.indexOf(c) >= 0) {
+                out.append('\\').append(c);
+            } else if (controlHashEscape && c == '#' && quote == '"' && i + 1 < text.length() && "{$@".indexOf(text.charAt(i + 1)) >= 0) {
                 out.append("\\#");
             } else {
                 out.append(c);
@@ -1587,6 +1642,38 @@ public final class ModelDescriptor {
         return decimalElementDefaults;
     }
 
+    /**
+     * False when the language writes no default for a field of a decimal type, because its decimal is
+     * an object no literal can build (a PHP parameter default allows no static call).
+     */
+    public boolean decimalDefaults() {
+        return decimalDefaults;
+    }
+
+    /**
+     * True when the decided model takes the default of a field that is no scalar literal (an enum
+     * member, a collection, a model, a date) from the shared default hooks, which write it in this
+     * descriptor's default forms, so a template prints one default text for every field.
+     */
+    public boolean hookDefaults() {
+        return hookDefaults;
+    }
+
+    /**
+     * The test that a value held by a union is its variant of scalar {@code kind}, or null when the
+     * language gives that variant no typed accessor. A {@code {0}} in it is the variant's type text.
+     */
+    @Nullable
+    public String variantCheck(TypeNode.ScalarKind kind) {
+        return variantChecks.get(kind);
+    }
+
+    /** The test that a value held by a union is a variant that names a model, or null for no accessor. */
+    @Nullable
+    public String refVariantCheck() {
+        return refVariantCheck;
+    }
+
     /** Returns a builder for a descriptor of {@code language}. */
     public static Builder builder(String language) {
         return new Builder(language);
@@ -1665,6 +1752,11 @@ public final class ModelDescriptor {
         private final Map<TypeNode.ScalarKind, String> scalars = new EnumMap<>(TypeNode.ScalarKind.class);
         @Nullable
         private String unformattedInteger;
+        private final Set<TypeNode.ScalarKind> selfNullable = EnumSet.noneOf(TypeNode.ScalarKind.class);
+        private final Map<Presence, FieldCell> defaultedCells = new EnumMap<>(Presence.class);
+        private boolean qualifiedFieldTypes;
+        @Nullable
+        private String docNullable;
         private String listPattern = "";
         private String mapPattern = "";
         @Nullable
@@ -1698,6 +1790,14 @@ public final class ModelDescriptor {
         private StringEscape stringEscape = StringEscape.QUOTE_AND_BACKSLASH;
         @Nullable
         private String controlStringPattern;
+        private String controlFormat = "\\u%04X";
+        private String controlEscaped = "";
+        private boolean controlHashEscape = true;
+        private boolean decimalDefaults = true;
+        private boolean hookDefaults;
+        private final Map<TypeNode.ScalarKind, String> variantChecks = new EnumMap<>(TypeNode.ScalarKind.class);
+        @Nullable
+        private String refVariantCheck;
         private int groupMinDigits;
         private String groupSeparator = "_";
         private final Map<Literal.Kind, String> enumRawTypes = new EnumMap<>(Literal.Kind.class);
@@ -2017,6 +2117,30 @@ public final class ModelDescriptor {
             return this;
         }
 
+        /** Declares scalar kinds whose type text already admits null, so a presence cell leaves them alone. */
+        public Builder selfNullable(Set<TypeNode.ScalarKind> kinds) {
+            this.selfNullable.addAll(kinds);
+            return this;
+        }
+
+        /** Declares the cell of a field of {@code presence} that has a default. */
+        public Builder defaultedCell(Presence presence, FieldCell cell) {
+            defaultedCells.put(presence, cell);
+            return this;
+        }
+
+        /** Makes a field or variant type name a model by the qualified reference pattern. */
+        public Builder qualifiedFieldTypes(boolean value) {
+            this.qualifiedFieldTypes = value;
+            return this;
+        }
+
+        /** Declares the pattern that adds null to a documented type; {@code {0}} is the type. */
+        public Builder docNullable(String pattern) {
+            this.docNullable = pattern;
+            return this;
+        }
+
         /** Declares the text between a model's name and a type nested in it. */
         public Builder nestingSeparator(String separator) {
             this.nestingSeparator = Objects.requireNonNull(separator, "separator");
@@ -2194,6 +2318,43 @@ public final class ModelDescriptor {
          */
         public Builder controlStringPattern(String pattern) {
             this.controlStringPattern = Objects.requireNonNull(pattern, "pattern");
+            return this;
+        }
+
+        /**
+         * Declares how the control pattern spells a control character ({@code String.format} with the
+         * code point, {@code \\u%04X} by default) and the characters it escapes with a backslash
+         * ({@code $} in a PHP double-quoted string), and whether a number sign that starts an
+         * interpolation is escaped too (Ruby interpolates it; PHP does not).
+         */
+        public Builder controlEscapes(String format, String escaped, boolean hashEscape) {
+            this.controlFormat = Objects.requireNonNull(format, "format");
+            this.controlEscaped = Objects.requireNonNull(escaped, "escaped");
+            this.controlHashEscape = hashEscape;
+            return this;
+        }
+
+        /** Declares the test of a union's scalar variant; {@code {0}} is the variant's type text. */
+        public Builder variantCheck(TypeNode.ScalarKind kind, String check) {
+            variantChecks.put(kind, Objects.requireNonNull(check, "check"));
+            return this;
+        }
+
+        /** Declares the test of a union's variant that names a model; {@code {0}} is its type text. */
+        public Builder refVariantCheck(String check) {
+            this.refVariantCheck = Objects.requireNonNull(check, "check");
+            return this;
+        }
+
+        /** Declares that the decided model takes the non-scalar defaults from the shared default hooks. */
+        public Builder hookDefaults(boolean value) {
+            this.hookDefaults = value;
+            return this;
+        }
+
+        /** Declares that a field of a decimal type takes no default: the language has no literal for it. */
+        public Builder decimalDefaults(boolean written) {
+            this.decimalDefaults = written;
             return this;
         }
 

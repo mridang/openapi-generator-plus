@@ -54,7 +54,7 @@ public final class SharedModelGenerator {
         ModelGraph graph = ModelResolver.resolve(components);
         ModelDecisions decisions = ModelDecisions.decide(graph, descriptor, input);
         ModelInvariants.check(graph, decisions, descriptor);
-        Map<ModelId, DecidedModel> models = ModelRenderer.render(graph, decisions, descriptor);
+        Map<ModelId, DecidedModel> models = ModelRenderer.render(graph, decisions, descriptor, input);
         return new Result(models, graph.diagnostics());
     }
 }

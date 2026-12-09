@@ -7,6 +7,7 @@ import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.BiFunction;
 import java.util.function.UnaryOperator;
 
 /**
@@ -24,6 +25,9 @@ public final class PipelineInput {
     private final UnaryOperator<String> sanitizer;
     private final Map<String, String> symbolNames;
     private final Set<String> runtimeTypeNames;
+    private final UnaryOperator<String> layout;
+    @Nullable
+    private final BiFunction<String, String, String> defaults;
 
     /**
      * @param sanitizer turns a raw word into one made of letters, digits and underscores only
@@ -35,6 +39,47 @@ public final class PipelineInput {
         this.sanitizer = Objects.requireNonNull(sanitizer, "sanitizer");
         this.symbolNames = Collections.unmodifiableMap(new LinkedHashMap<>(symbolNames));
         this.runtimeTypeNames = Collections.unmodifiableSet(new LinkedHashSet<>(runtimeTypeNames));
+        this.layout = UnaryOperator.identity();
+        this.defaults = null;
+    }
+
+    private PipelineInput(PipelineInput from, UnaryOperator<String> layout,
+            @Nullable BiFunction<String, String, String> defaults) {
+        this.sanitizer = from.sanitizer;
+        this.symbolNames = from.symbolNames;
+        this.runtimeTypeNames = from.runtimeTypeNames;
+        this.layout = Objects.requireNonNull(layout, "layout");
+        this.defaults = defaults;
+    }
+
+    /** A copy that fills the layout placeholders of a pattern ({@code {modelPackage}}) with {@code layout}. */
+    public PipelineInput withLayout(UnaryOperator<String> layout) {
+        return new PipelineInput(this, layout, defaults);
+    }
+
+    /**
+     * A copy that takes the default of a field that is no scalar literal (an enum member, a collection,
+     * a model, a date) from the run's default hooks, which write it in the descriptor's default forms.
+     * The function takes a model's key and a field's wire name and gives the default text or null.
+     */
+    public PipelineInput withDefaults(BiFunction<String, String, String> defaults) {
+        return new PipelineInput(this, layout, Objects.requireNonNull(defaults, "defaults"));
+    }
+
+    /** True when the run supplies the defaults it writes itself ({@link #withDefaults}). */
+    public boolean decidesDefaults() {
+        return defaults != null;
+    }
+
+    /** The default text the run's hooks wrote for a field, or null when it has none. */
+    @Nullable
+    public String defaultText(String modelKey, String wireName) {
+        return defaults == null ? null : defaults.apply(modelKey, wireName);
+    }
+
+    /** The pattern with this run's layout placeholders filled. */
+    public String expandLayout(String pattern) {
+        return layout.apply(pattern);
     }
 
     /** The sanitised form of {@code raw}. */

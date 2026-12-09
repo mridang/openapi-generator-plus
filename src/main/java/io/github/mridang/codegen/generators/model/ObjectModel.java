@@ -3,8 +3,10 @@ package io.github.mridang.codegen.generators.model;
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
@@ -20,6 +22,7 @@ public final class ObjectModel extends Model {
     private final ModelId parent;
     @Nullable
     private final String discriminator;
+    private final Map<String, String> discriminatorMapping;
 
     /**
      * Creates an object. {@code additionalProperties} and {@code parent} may be null; {@code
@@ -39,7 +42,19 @@ public final class ObjectModel extends Model {
     public ObjectModel(ModelId id, @Nullable String doc, List<Field> fields,
             @Nullable TypeNode additionalProperties, @Nullable ModelId parent, @Nullable String discriminator,
             List<String> composedNames, Set<String> inheritedWires) {
+        this(id, doc, fields, additionalProperties, parent, discriminator, composedNames, inheritedWires,
+                Map.of());
+    }
+
+    /**
+     * @param discriminatorMapping the discriminator value of each model the discriminator maps by
+     *        component name; a subtype it does not list takes its own name as the value
+     */
+    public ObjectModel(ModelId id, @Nullable String doc, List<Field> fields,
+            @Nullable TypeNode additionalProperties, @Nullable ModelId parent, @Nullable String discriminator,
+            List<String> composedNames, Set<String> inheritedWires, Map<String, String> discriminatorMapping) {
         super(id, doc);
+        this.discriminatorMapping = Collections.unmodifiableMap(new LinkedHashMap<>(discriminatorMapping));
         this.inheritedWires = Collections.unmodifiableSet(new LinkedHashSet<>(inheritedWires));
         this.composedNames = Collections.unmodifiableList(new ArrayList<>(Objects.requireNonNull(composedNames)));
         this.fields = Collections.unmodifiableList(new ArrayList<>(Objects.requireNonNull(fields, "fields")));
@@ -76,6 +91,11 @@ public final class ObjectModel extends Model {
     @Nullable
     public ModelId parent() {
         return parent;
+    }
+
+    /** The discriminator value of each subtype the discriminator maps by component name. */
+    public Map<String, String> discriminatorMapping() {
+        return discriminatorMapping;
     }
 
     /** The discriminator property name, or null. */

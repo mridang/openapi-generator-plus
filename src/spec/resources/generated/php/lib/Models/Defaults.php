@@ -62,7 +62,7 @@ class Defaults implements \Ds\Hashable, \Stringable
     ];
 
     #[SerializedName('swatch')]
-    public readonly ?\PetstoreClient\Models\Swatch $swatch;
+    public readonly \PetstoreClient\Models\Swatch $swatch;
 
     /** @var \Ds\Vector<\Brick\Math\BigDecimal>|null */
     #[SerializedName('amounts')]
@@ -72,7 +72,7 @@ class Defaults implements \Ds\Hashable, \Stringable
     public readonly int $retries;
 
     #[SerializedName('mode')]
-    public readonly DefaultsModeEnum $mode;
+    public readonly \PetstoreClient\Models\DefaultsModeEnum $mode;
 
     #[SerializedName('label')]
     public readonly ?string $label;
@@ -146,10 +146,10 @@ class Defaults implements \Ds\Hashable, \Stringable
      */
     public function __construct(
         int $retries = 3,
-        DefaultsModeEnum $mode = DefaultsModeEnum::MEDIUM,
+        \PetstoreClient\Models\DefaultsModeEnum $mode = DefaultsModeEnum::MEDIUM,
         ?string $label = 'untitled',
         string $greeting = "it's \"quoted\" \\ back\tslash\nnext \$USD #{x} a*/b",
-        ?\PetstoreClient\Models\Swatch $swatch = \PetstoreClient\Models\Swatch::GREEN,
+        \PetstoreClient\Models\Swatch $swatch = \PetstoreClient\Models\Swatch::GREEN,
         float $ratio = 1.5,
         float $scale = 0.25,
         float $weight = 2,
@@ -211,7 +211,7 @@ class Defaults implements \Ds\Hashable, \Stringable
     /**
      * Returns a copy of this model with swatch replaced. This model is not changed.
      */
-    public function withSwatch(?\PetstoreClient\Models\Swatch $swatch): self
+    public function withSwatch(\PetstoreClient\Models\Swatch $swatch): self
     {
         return new self(
             retries: $this->retries,
@@ -303,7 +303,7 @@ class Defaults implements \Ds\Hashable, \Stringable
     /**
      * Returns a copy of this model with mode replaced. This model is not changed.
      */
-    public function withMode(DefaultsModeEnum $mode): self
+    public function withMode(\PetstoreClient\Models\DefaultsModeEnum $mode): self
     {
         return new self(
             retries: $this->retries,

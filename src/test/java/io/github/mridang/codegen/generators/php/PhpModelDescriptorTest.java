@@ -92,12 +92,16 @@ class PhpModelDescriptorTest {
 
     @Test
     void aListIsADsVectorOfItsItem() {
-        assertEquals("\\Ds\\Vector<string>", holder(array(string(null))).fields().get(0).typeText());
+        DecidedModel.Field field = holder(array(string(null))).fields().get(0);
+        assertEquals("\\Ds\\Vector", field.typeText());
+        assertEquals("\\Ds\\Vector<string>", field.docTypeText());
     }
 
     @Test
     void aMapIsADsMapWithStringKeys() {
-        assertEquals("\\Ds\\Map<string, int>", holder(map(primitive("integer", "int32"))).fields().get(0).typeText());
+        DecidedModel.Field field = holder(map(primitive("integer", "int32"))).fields().get(0);
+        assertEquals("\\Ds\\Map", field.typeText());
+        assertEquals("\\Ds\\Map<string, int>", field.docTypeText());
     }
 
     @Test

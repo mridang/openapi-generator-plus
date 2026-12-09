@@ -760,6 +760,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final String pkg = configuredPackage();
         return pattern.replace("{packagePath}", pkg.replace('.', '/'))
                 .replace("{packageName}", pkg)
+                .replace("{invokerPackage}", String.valueOf(additionalProperties.getOrDefault("invokerPackage", "")))
                 .replace("{modelPackage}", modelPackage)
                 .replace("{sourceFolder}", getSourceFolder());
     }
@@ -3043,6 +3044,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (value == null) {
             return null;
         }
+        if (!descriptor.decimalDefaults() && "decimal".equals(unaliased.getFormat())) {
+            return null;
+        }
         if (ModelUtils.isStringSchema(unaliased)) {
             if (unaliased.getEnum() != null && !unaliased.getEnum().isEmpty()) {
                 if (!descriptor.rawEnumDefaults()) {
@@ -4505,6 +4509,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             // Gap 10: Sort vars by default value (Elixir defstruct ordering)
             if (sortVarsByDefaultValue()) {
                 model.vars.sort(Comparator.comparing(p -> p.defaultValue != null ? 1 : 0));
+                // A language that cannot put a required parameter after a defaulted one also orders
+                // the required properties its constructor lists, the sort being stable (PHP).
+                final ModelDescriptor orderDescriptor = modelDescriptor();
+                if (orderDescriptor != null
+                        && orderDescriptor.fieldOrder() == ModelDescriptor.FieldOrder.DEFAULT_VALUE_LAST) {
+                    model.requiredVars.sort(Comparator.comparing(p -> p.defaultValue != null ? 1 : 0));
+                }
             }
 
             // Gap 11: Clear enum flags on primitive-typed properties (Dart)
@@ -11137,6 +11148,46 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * The default written next to a {@code $ref} (see {@link #captureRefSiblingDefault}) as the
+     * descriptor's text: a member of the referenced enum, or the literal of the property's scalar
+     * type. Null when the property carries no such default or the language has no form for it.
+     */
+    @Nullable
+    public final String siblingDefaultText(final CodegenProperty prop) {
+        final ModelDescriptor descriptor = modelDescriptor();
+        final Object wire = prop.vendorExtensions.get("siblingDefault");
+        if (descriptor == null || wire == null) {
+            return null;
+        }
+        final String text = String.valueOf(wire);
+        if (Boolean.TRUE.equals(prop.vendorExtensions.get("siblingDefaultIsEnum"))) {
+            final Object type = prop.vendorExtensions.get("siblingDefaultEnumType");
+            final Object member = prop.vendorExtensions.get("siblingDefaultEnumVar");
+            return type == null || member == null ? null : formatEnumDefault(type.toString(), member.toString());
+        }
+        if (prop.isString) {
+            return descriptor.stringLiteral(text);
+        }
+        try {
+            if (prop.isInteger || prop.isLong) {
+                return literalOf(descriptor, prop.isLong ? Literal.Kind.INT64 : Literal.Kind.INT32,
+                        descriptor.groupDigits(Long.toString(Long.parseLong(text))));
+            }
+            if (prop.isFloat || prop.isDouble || prop.isNumber) {
+                return Double.isFinite(Double.parseDouble(text))
+                        ? literalOf(descriptor, prop.isFloat ? Literal.Kind.FLOAT32 : Literal.Kind.FLOAT64, text)
+                        : null;
+            }
+        } catch (NumberFormatException e) {
+            return null;
+        }
+        if (prop.isBoolean && ("true".equals(text) || "false".equals(text))) {
+            return literalOf(descriptor, Literal.Kind.BOOL, text);
+        }
+        return null;
+    }
+
+    /**
      * Translates OpenAPI 3.1 {@code const} schemas into the existing
      * single-value enum codepath. Upstream {@link DefaultCodegen}
      * acknowledges {@code const} is unsupported (see its own warning:
@@ -13939,13 +13990,17 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected final PipelineInput pipelineInput() {
         if (pipelineInput == null) {
-            pipelineInput = new PipelineInput(this::sanitizeName, specialCharReplacements, allSdkOwnTypeNames());
+            pipelineInput = new PipelineInput(this::sanitizeName, specialCharReplacements, allSdkOwnTypeNames())
+                    .withLayout(this::expandModelLayout);
         }
         return pipelineInput;
     }
 
     @Nullable
     private PipelineInput pipelineInput;
+
+    /** The models the shared generator decided for the document, by id; empty before the first run. */
+    protected Map<ModelId, DecidedModel> decidedModels = new HashMap<>();
 
     /**
      * Runs the shared model pipeline ({@link SharedModelGenerator}) over the document's component
@@ -13967,7 +14022,33 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         for (final Map.Entry<String, Schema> e : openAPI.getComponents().getSchemas().entrySet()) {
             components.put(e.getKey(), e.getValue());
         }
-        final Map<ModelId, DecidedModel> decided = SharedModelGenerator.generate(components, descriptor, pipelineInput()).models();
+        final Map<String, String> defaults = new HashMap<>();
+        for (final ModelsMap modelsMap : models.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                final CodegenModel model = modelMap.getModel();
+                if (model.name == null) {
+                    continue;
+                }
+                // The copies a template prints from (required, optional) are read last, so they win.
+                for (final List<CodegenProperty> props :
+                        Arrays.asList(model.vars, model.allVars, model.requiredVars, model.optionalVars)) {
+                    if (props == null) {
+                        continue;
+                    }
+                    for (final CodegenProperty prop : props) {
+                        final String text = prop.defaultValue != null ? prop.defaultValue : siblingDefaultText(prop);
+                        if (text != null) {
+                            defaults.put(model.name + "\u0000" + prop.baseName, text);
+                        }
+                    }
+                }
+            }
+        }
+        final PipelineInput input = descriptor.hookDefaults()
+                ? pipelineInput().withDefaults((model, wire) -> defaults.get(model + "\u0000" + wire))
+                : pipelineInput();
+        final Map<ModelId, DecidedModel> decided = SharedModelGenerator.generate(components, descriptor, input).models();
+        decidedModels = decided;
         for (final ModelsMap modelsMap : models.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 final CodegenModel model = modelMap.getModel();
@@ -14170,6 +14251,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     modelMap.getModel().vars.sort(Comparator.comparing(p -> hasStructDefault(p) ? 1 : 0));
                 }
             }
+        }
+        // A language that reads its defaults from the decided model takes them once every hook that
+        // writes a default (the discriminator on a subtype) has run.
+        if (descriptor != null && descriptor.hookDefaults()) {
+            attachDecidedModels(result);
         }
         return result;
     }

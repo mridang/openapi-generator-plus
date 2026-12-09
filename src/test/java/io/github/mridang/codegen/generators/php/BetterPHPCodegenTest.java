@@ -280,42 +280,46 @@ class BetterPHPCodegenTest {
     @Test
     void startsAReferencedEnumPropertyAtTheDefaultNextToTheReference() {
         final CodegenProperty property = siblingDefault("on-hold", true);
-        property.dataType = "\\Acme\\Models\\Availability";
+        property.vendorExtensions.put("siblingDefaultEnumType", "Availability");
         property.vendorExtensions.put("siblingDefaultEnumVar", "ON_HOLD");
 
-        assertEquals("\\Acme\\Models\\Availability::ON_HOLD", BetterPHPCodegen.siblingDefaultLiteral(property));
+        final BetterPHPCodegen codegen = new BetterPHPCodegen();
+        codegen.setModelPackage("Pkg\\Models");
+
+        assertEquals("\\Pkg\\Models\\Availability::ON_HOLD", codegen.siblingDefaultText(property));
     }
 
     @Test
     void startsAReferencedScalarPropertyAtTheDefaultNextToTheReference() {
         final CodegenProperty text = siblingDefault("it's", false);
-        text.dataType = "string";
+        text.isString = true;
         final CodegenProperty count = siblingDefault("3", false);
-        count.dataType = "int";
+        count.isInteger = true;
         final CodegenProperty ratio = siblingDefault("0.5", false);
-        ratio.dataType = "float";
+        ratio.isNumber = true;
         final CodegenProperty flag = siblingDefault("true", false);
-        flag.dataType = "bool";
+        flag.isBoolean = true;
+        final BetterPHPCodegen codegen = new BetterPHPCodegen();
 
-        assertEquals("'it\\'s'", BetterPHPCodegen.siblingDefaultLiteral(text));
-        assertEquals("3", BetterPHPCodegen.siblingDefaultLiteral(count));
-        assertEquals("0.5", BetterPHPCodegen.siblingDefaultLiteral(ratio));
-        assertEquals("true", BetterPHPCodegen.siblingDefaultLiteral(flag));
+        assertEquals("'it\\'s'", codegen.siblingDefaultText(text));
+        assertEquals("3", codegen.siblingDefaultText(count));
+        assertEquals("0.5", codegen.siblingDefaultText(ratio));
+        assertEquals("true", codegen.siblingDefaultText(flag));
     }
 
     @Test
     void leavesAPropertyWithoutAConstantFormOfItsSiblingDefaultAlone() {
         final CodegenProperty model = siblingDefault("{}", false);
-        model.dataType = "\\Acme\\Models\\Address";
         final CodegenProperty count = siblingDefault("many", false);
-        count.dataType = "int";
+        count.isInteger = true;
         final CodegenProperty plain = new CodegenProperty();
         plain.vendorExtensions = new HashMap<>();
-        plain.dataType = "string";
+        plain.isString = true;
+        final BetterPHPCodegen codegen = new BetterPHPCodegen();
 
-        assertNull(BetterPHPCodegen.siblingDefaultLiteral(model));
-        assertNull(BetterPHPCodegen.siblingDefaultLiteral(count));
-        assertNull(BetterPHPCodegen.siblingDefaultLiteral(plain));
+        assertNull(codegen.siblingDefaultText(model));
+        assertNull(codegen.siblingDefaultText(count));
+        assertNull(codegen.siblingDefaultText(plain));
     }
 
     @Test
@@ -420,17 +424,29 @@ class BetterPHPCodegenTest {
     }
 
     @Test
-    void aPropertyIsNullableByTheRuleOfItsDeclaredType() {
-        final CodegenProperty optional = new CodegenProperty();
-        assertTrue(BetterPHPCodegen.isPhpNullable(optional));
-        final CodegenProperty required = new CodegenProperty();
-        required.required = true;
-        assertEquals(false, BetterPHPCodegen.isPhpNullable(required));
-        required.isNullable = true;
-        assertTrue(BetterPHPCodegen.isPhpNullable(required));
-        final CodegenProperty defaulted = new CodegenProperty();
-        defaulted.defaultValue = "3";
-        assertEquals(false, BetterPHPCodegen.isPhpNullable(defaulted));
+    void aPropertyIsNullableByTheRuleOfItsDecidedType() {
+        final Map<String, io.swagger.v3.oas.models.media.Schema<?>> properties = new java.util.LinkedHashMap<>();
+        properties.put("optional", new io.swagger.v3.oas.models.media.StringSchema());
+        properties.put("required", new io.swagger.v3.oas.models.media.StringSchema());
+        properties.put("requiredNullable",
+                new io.swagger.v3.oas.models.media.StringSchema().nullable(true));
+        final Map<String, io.swagger.v3.oas.models.media.Schema<?>> components = new java.util.LinkedHashMap<>();
+        components.put("Holder", io.github.mridang.codegen.generators.helpers.ModelFixtures.object(
+                properties, "required", "requiredNullable"));
+        final io.github.mridang.codegen.generators.model.DecidedModel holder = Objects.requireNonNull(
+                io.github.mridang.codegen.generators.model.SharedModelGenerator.generate(
+                        components, PhpModelDescriptor.DESCRIPTOR)
+                        .models().get(io.github.mridang.codegen.generators.model.ModelId.of("Holder")));
+        final Map<String, CodegenProperty> byName = new HashMap<>();
+        for (final io.github.mridang.codegen.generators.model.DecidedModel.Field field : holder.fields()) {
+            final CodegenProperty property = new CodegenProperty();
+            property.vendorExtensions.put("decided", field);
+            byName.put(field.wireName(), property);
+        }
+        assertTrue(BetterPHPCodegen.isPhpNullable(Objects.requireNonNull(byName.get("optional"))));
+        assertEquals(false, BetterPHPCodegen.isPhpNullable(Objects.requireNonNull(byName.get("required"))));
+        assertTrue(BetterPHPCodegen.isPhpNullable(Objects.requireNonNull(byName.get("requiredNullable"))));
+        assertEquals(false, BetterPHPCodegen.isPhpNullable(new CodegenProperty()));
     }
 
     /** Exposes the protected reserved-word lookup of BetterPHPCodegen to this test. */

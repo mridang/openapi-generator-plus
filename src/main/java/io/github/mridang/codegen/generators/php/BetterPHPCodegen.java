@@ -5,6 +5,7 @@ import static org.apache.commons.lang3.StringUtils.isNotBlank;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.ImportDeriver;
 import io.github.mridang.codegen.generators.NamingConvention;
+import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.OpenAPI;
@@ -546,6 +547,40 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     }
 
     /**
+     * Writes one file per inline enum, one enum class per file (PSR-4). It runs once the shared
+     * generator has decided the models, so the cases carry the names the defaults refer to.
+     */
+    private void writeInlineEnums(final Map<String, ModelsMap> all) {
+        for (final ModelsMap modelsMap : all.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                final CodegenModel model = modelMap.getModel();
+                if (model == null || model.isEnum || model.vars == null) {
+                    continue;
+                }
+                for (final CodegenProperty var : model.vars) {
+                    /* An enum property, or an array of an inline enum (typed as its enum's list) */
+                    if (!Boolean.TRUE.equals(var.vendorExtensions.get("enumClass"))
+                            || var.allowableValues == null) {
+                        continue;
+                    }
+                    final String enumClassName = model.classname + var.enumName;
+                    final Map<String, Object> ctx = new HashMap<>();
+                    ctx.put("modelPackage", modelPackage);
+                    ctx.put("modelClassname", model.classname);
+                    ctx.put("baseName", var.baseName);
+                    ctx.put("enumClassName", enumClassName);
+                    ctx.put("backingType", phpBackingType(var));
+                    ctx.put("isBacked", !phpBackingType(var).isEmpty());
+                    ctx.put("rawType", String.valueOf(var.vendorExtensions.get("enumRawType")));
+                    ctx.put("enumVars", decidedEnumVars(enumClassName, var.allowableValues.get("enumVars")));
+                    writePhpClassFile(modelFileFolder(), enumClassName,
+                            "models/inline_enum.mustache", ctx);
+                }
+            }
+        }
+    }
+
+    /**
      * Adds the php-only data the constraint validator (D189) needs to each entry the shared
      * {@code ConstraintChecks} computed: {@code phpNullable} on a property whose declared PHP type
      * admits {@code null} (the same rule as {@code model_var_type.mustache}, so the validator never
@@ -559,6 +594,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     @SuppressWarnings("unchecked")
     public Map<String, ModelsMap> postProcessAllModels(Map<String, ModelsMap> objs) {
         final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
+        writeInlineEnums(result);
         final Object models = additionalProperties.get("constraintModels");
         if (!(models instanceof List)) {
             return result;
@@ -662,20 +698,15 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * Whether the declared PHP type of a model property admits {@code null}, by the rule of
-     * {@code model_var_type.mustache}.
+     * Whether the declared PHP type of a model property admits {@code null}: the type the shared model
+     * generator decided for it starts with a question mark.
      *
      * @param prop the property
      * @return whether the property's type is nullable
      */
     static boolean isPhpNullable(CodegenProperty prop) {
-        if (prop.required) {
-            return prop.isNullable && !prop.isAnyType;
-        }
-        if (prop.defaultValue == null) {
-            return !prop.isAnyType || prop.isEnum;
-        }
-        return !prop.isContainer && !prop.isEnum && prop.isNullable;
+        final Object decided = prop.vendorExtensions == null ? null : prop.vendorExtensions.get("decided");
+        return decided instanceof DecidedModel.Field && ((DecidedModel.Field) decided).typeText().startsWith("?");
     }
 
     /**
@@ -1213,44 +1244,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     @Override
     public String apiFileFolder() {
         return Path.of(outputFolder, toSrcPath(apiPackage)).toString();
-    }
-
-    /**
-     * Returns the default value expression for a schema type.
-     * Boolean, numeric, and integer defaults use their string
-     * representation; string defaults are wrapped in single
-     * quotes. All other types return null to let the language
-     * default apply.
-     */
-    @Nullable
-    @SuppressWarnings("rawtypes")
-    @Override
-    public String toDefaultValue(Schema schema) {
-        final Schema unaliased = ModelUtils.unaliasSchema(this.openAPI, schema);
-        if (unaliased != null && "decimal".equals(unaliased.getFormat())) {
-            /* A BigDecimal is an object and PHP allows no static call in a default. */
-            return null;
-        }
-        final String dateDefault = toDateDefaultValue(unaliased);
-        if (dateDefault != null) {
-            return dateDefault;
-        }
-        if (ModelUtils.isArraySchema(unaliased) || ModelUtils.isMapSchema(unaliased)) {
-            return toContainerDefaultValue(unaliased);
-        }
-        if (ModelUtils.isBooleanSchema(unaliased)
-                || ModelUtils.isNumberSchema(unaliased)
-                || ModelUtils.isIntegerSchema(unaliased)) {
-            return Optional.ofNullable(unaliased.getDefault())
-                    .map(Object::toString)
-                    .orElse(null);
-        }
-        if (ModelUtils.isStringSchema(unaliased)) {
-            return Optional.ofNullable(unaliased.getDefault())
-                    .map(d -> toPhpStringLiteral(String.valueOf(d)))
-                    .orElse(null);
-        }
-        return null;
     }
 
     /**
@@ -2009,49 +2002,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * The PHP constant expression for a {@code default} written next to a {@code $ref} (F866), so
-     * the constructor starts the property at that value: an enum case ({@code \Ns\Availability::ON_HOLD})
-     * for a referenced enum, a literal for a referenced string, integer, number or boolean.
-     * Returns {@code null} when the property has no such default or its type has no constant form.
-     *
-     * @param property the property after the shared pass captured the sibling default
-     * @return the constructor default, or {@code null}
-     */
-    @Nullable
-    static String siblingDefaultLiteral(CodegenProperty property) {
-        if (property.vendorExtensions == null || property.vendorExtensions.get("siblingDefault") == null) {
-            return null;
-        }
-        final String wire = String.valueOf(property.vendorExtensions.get("siblingDefault"));
-        if (Boolean.TRUE.equals(property.vendorExtensions.get("siblingDefaultIsEnum"))) {
-            final Object member = property.vendorExtensions.get("siblingDefaultEnumVar");
-            if (member == null || property.dataType == null) {
-                return null;
-            }
-            return property.dataType + "::" + member;
-        }
-        final String type = property.dataType;
-        if ("string".equals(type)) {
-            return toPhpStringLiteral(wire);
-        }
-        try {
-            if ("int".equals(type)) {
-                return Long.toString(Long.parseLong(wire));
-            }
-            if ("float".equals(type)) {
-                final double value = Double.parseDouble(wire);
-                return Double.isFinite(value) ? wire : null;
-            }
-        } catch (NumberFormatException e) {
-            return null;
-        }
-        if ("bool".equals(type) && ("true".equals(wire) || "false".equals(wire))) {
-            return wire;
-        }
-        return null;
-    }
-
-    /**
      * Rewrites binary <em>response</em> return types from
      * {@code \SplFileObject} to {@code string}.
      *
@@ -2541,8 +2491,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             if (model.vars == null) {
                 continue;
             }
-            addSiblingDefaultLiterals(model);
-            orderRequiredDefaultsLast(model);
             modelMap.put("hasByteVars", model.vars.stream().anyMatch(
                     BetterPHPCodegen::holdsBytes));
             /* A scalar int32 property is range-checked on decode (D210): PHP's int is
@@ -2571,63 +2519,35 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             }
             modelMap.put("requiredNullableNames", requiredNullableNames);
             modelMap.put("hasRequiredNullableVars", !requiredNullableNames.isEmpty());
-            for (final CodegenProperty var : model.vars) {
-                /* An enum property, or an array of an inline enum (typed as its enum's list) */
-                if (!Boolean.TRUE.equals(var.vendorExtensions.get("enumClass"))
-                        || var.allowableValues == null) {
-                    continue;
-                }
-                final String enumClassName = model.classname + var.enumName;
-                final Map<String, Object> ctx = new HashMap<>();
-                ctx.put("modelPackage", modelPackage);
-                ctx.put("modelClassname", model.classname);
-                ctx.put("baseName", var.baseName);
-                ctx.put("enumClassName", enumClassName);
-                ctx.put("backingType", phpBackingType(var));
-                ctx.put("isBacked", !phpBackingType(var).isEmpty());
-                ctx.put("rawType", String.valueOf(var.vendorExtensions.get("enumRawType")));
-                ctx.put("enumVars", var.allowableValues.get("enumVars"));
-                writePhpClassFile(modelFileFolder(), enumClassName,
-                        "models/inline_enum.mustache", ctx);
-            }
         }
         return result;
     }
 
     /**
-     * Writes {@code siblingDefaultLiteral} onto every property that has a constant form of its
-     * default beside a {@code $ref}, in each list the model template reads. It is not the
-     * property's own default, which would move the property behind the other optional ones and
-     * drop its {@code null}, so the constructor reads this one instead. The lists hold separate
-     * property objects, so each is visited.
+     * The cases of an inline enum as the shared generator decided them: the decided name of each
+     * member over the value and description the codegen read. The codegen's own list stands when no
+     * decided enum has the type's name.
      */
-    private static void addSiblingDefaultLiterals(CodegenModel model) {
-        final List<List<CodegenProperty>> lists =
-                Arrays.asList(model.vars, model.allVars, model.requiredVars, model.optionalVars);
-        for (final List<CodegenProperty> list : lists) {
-            if (list == null) {
+    @SuppressWarnings("unchecked")
+    @Nullable
+    private Object decidedEnumVars(final String enumClassName, @Nullable final Object enumVars) {
+        if (!(enumVars instanceof List<?>)) {
+            return enumVars;
+        }
+        for (final DecidedModel decided : decidedModels.values()) {
+            if (decided.kind() != DecidedModel.Kind.ENUM || !enumClassName.equals(decided.typeName())
+                    || decided.members().size() != ((List<?>) enumVars).size()) {
                 continue;
             }
-            for (final CodegenProperty property : list) {
-                final String literal = siblingDefaultLiteral(property);
-                if (literal != null) {
-                    property.vendorExtensions.put("siblingDefaultLiteral", literal);
-                }
+            final List<Map<String, Object>> out = new ArrayList<>();
+            for (int i = 0; i < decided.members().size(); i++) {
+                final Map<String, Object> var = new HashMap<>((Map<String, Object>) ((List<?>) enumVars).get(i));
+                var.put("name", decided.members().get(i).name());
+                out.add(var);
             }
+            return out;
         }
-    }
-
-    /**
-     * Moves the required properties that carry a default behind the required ones without a
-     * default. The constructor writes {@code requiredVars} in order, and PHP reads a required
-     * parameter after a defaulted one as optional, which PHP 8 deprecates and PHPStan reports.
-     * A required constant such as {@code event_version: const 1} is the case that does this. The
-     * sort is stable, so each group keeps its spec order and no other parameter moves.
-     */
-    private static void orderRequiredDefaultsLast(CodegenModel model) {
-        if (model.requiredVars != null) {
-            model.requiredVars.sort(Comparator.comparing(prop -> prop.defaultValue != null));
-        }
+        return enumVars;
     }
 
     /**

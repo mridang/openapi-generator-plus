@@ -10,6 +10,7 @@ import io.github.mridang.codegen.generators.model.ModelDescriptor.FieldCell;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.IfIndirect;
 import io.github.mridang.codegen.generators.model.Presence;
 import io.github.mridang.codegen.generators.model.TypeNode.ScalarKind;
+import io.github.mridang.codegen.generators.model.TypeNode.Wire;
 import java.util.Set;
 
 /**
@@ -73,6 +74,10 @@ public final class PhpModelDescriptor {
                 .scalar(ScalarKind.BYTES, "string")
                 .scalar(ScalarKind.ANY, "mixed")
                 .scalar(ScalarKind.NULL, "null")
+                .scalar(ScalarKind.NUMBER, "float")
+                .scalar(ScalarKind.BINARY, "\\SplFileObject")
+                .scalar(ScalarKind.TIME, "\\DateTimeImmutable")
+                .scalar(ScalarKind.DURATION, "\\DateInterval")
                 /* OAS string formats with no scalar kind: a time of day (RFC 3339 partial-time) is a
                  * \\DateTimeImmutable, PHP having no time-of-day type, and an ISO-8601 duration is a
                  * \\DateInterval, which parses it natively. */
@@ -87,6 +92,7 @@ public final class PhpModelDescriptor {
                  * \\Ds collection and its items are written in the docblock. A model is referenced
                  * by its fully qualified name, which needs no use statement. */
                 .declaresTypes(true, "\\{package}\\{0}")
+                .qualifiedFieldTypes(true)
                 .numericTypes(Set.of("int", "float"))
                 .generatorContainers("\\Ds\\Vector<%2$s>", "\\Ds\\Map<string, %3$s>", null, null)
                 .modelFieldSeparator(", ")
@@ -108,6 +114,8 @@ public final class PhpModelDescriptor {
                 .inlineEnumDefaults(true)
                 /* A discriminator default is a single-quoted string. */
                 .defaultForm(DefaultForm.DISCRIMINATOR, "'{0}'")
+                /* A JSON null default is the null constant. */
+                .defaultForm(DefaultForm.NULL, "null")
                 /* PHP forbids a parameter without a default after one with a default (deprecated in
                  * 8.0), so fields with a default come last; each subtype carries its mapping value as
                  * the discriminator default, which is then an optional parameter. */
@@ -117,7 +125,21 @@ public final class PhpModelDescriptor {
                  * (OrderStatusEnum), so its default and its discriminator default name it so. */
                 .inlineEnumsNamedByOwner(true)
                 .list("\\Ds\\Vector<{0}>")
+                .set("\\Ds\\Set<{0}>")
+                .freeFormObject("object")
                 .map("\\Ds\\Map<string, {0}>")
+                .inlineEnumTypeSuffix("Enum")
+                /* A format the decoder reads from a string and the declared type does not say: the
+                 * attribute names it for the serializer. */
+                .fieldAnnotation(ScalarKind.IPV4, Wire.JSON_STRING, "#[\\{invokerPackage}\\WireFormat('ipv4')]")
+                .fieldAnnotation(ScalarKind.IPV6, Wire.JSON_STRING, "#[\\{invokerPackage}\\WireFormat('ipv6')]")
+                .fieldAnnotation(ScalarKind.URI, Wire.JSON_STRING, "#[\\{invokerPackage}\\WireFormat('uri')]")
+                .fieldAnnotation(ScalarKind.DECIMAL, Wire.JSON_STRING, "#[\\{invokerPackage}\\WireFormat('decimal')]")
+                /* mixed already admits null, so no question mark is written before it, and an optional
+                 * field with a default is not nullable: its default stands in for the missing value. */
+                .selfNullable(Set.of(ScalarKind.ANY))
+                .defaultedCell(Presence.OPTIONAL, new FieldCell("{0}", "", IfIndirect.SKIP))
+                .docNullable("{0}|null")
                 .fieldCell(Presence.REQUIRED, new FieldCell("{0}", "", IfIndirect.SKIP))
                 .fieldCell(Presence.REQUIRED_NULLABLE, new FieldCell("?{0}", "", IfIndirect.SKIP))
                 .fieldCell(Presence.OPTIONAL, new FieldCell("?{0}", "", IfIndirect.SKIP))
@@ -126,8 +148,34 @@ public final class PhpModelDescriptor {
                 .literal(Literal.Kind.BOOL, "{0}")
                 .literal(Literal.Kind.INT32, "{0}")
                 .literal(Literal.Kind.INT64, "{0}")
+                .literal(Literal.Kind.FLOAT32, "{0}")
                 .literal(Literal.Kind.FLOAT64, "{0}")
                 .literal(Literal.Kind.DECIMAL, "{0}")
+                /* A string that holds a control character is double-quoted, which alone can spell it
+                 * as an escape (\xNN), and a dollar sign is escaped there. A decimal is a BigDecimal
+                 * object, and PHP allows no static call in a parameter default. */
+                .controlStringPattern("\"{0}\"")
+                .controlEscapes("\\x%02X", "$", false)
+                .decimalDefaults(false)
+                .hookDefaults(true)
+                /* A union holds one value and tells its variants apart with these tests. A variant
+                 * that is a collection, a file, mixed or an object has none, and so no accessor. */
+                .variantCheck(ScalarKind.STRING, "is_string($value)")
+                .variantCheck(ScalarKind.URI, "is_string($value)")
+                .variantCheck(ScalarKind.BYTES, "is_string($value)")
+                .variantCheck(ScalarKind.INT32, "is_int($value)")
+                .variantCheck(ScalarKind.INT64, "is_int($value)")
+                .variantCheck(ScalarKind.FLOAT32, "is_float($value)")
+                .variantCheck(ScalarKind.FLOAT64, "is_float($value)")
+                .variantCheck(ScalarKind.NUMBER, "is_float($value)")
+                .variantCheck(ScalarKind.BOOL, "is_bool($value)")
+                .variantCheck(ScalarKind.DATE, "$value instanceof {0}")
+                .variantCheck(ScalarKind.DATE_TIME, "$value instanceof {0}")
+                .variantCheck(ScalarKind.TIME, "$value instanceof {0}")
+                .variantCheck(ScalarKind.DURATION, "$value instanceof {0}")
+                .variantCheck(ScalarKind.UUID, "$value instanceof {0}")
+                .variantCheck(ScalarKind.DECIMAL, "$value instanceof {0}")
+                .refVariantCheck("$value instanceof {0}")
                 .layout("lib/Models", "{Name}.php")
                 .forms(ModelDescriptor.ObjectForm.CLASS, ModelDescriptor.EnumForm.NATIVE_ENUM,
                         ModelDescriptor.UnionForm.TAGGED_DISPATCH)

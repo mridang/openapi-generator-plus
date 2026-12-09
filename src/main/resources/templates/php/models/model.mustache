@@ -18,25 +18,21 @@ namespace {{modelPackage}};
 {{/description}}
 enum {{classname}}{{#vendorExtensions.enumIsString}}: {{{vendorExtensions.enumRawType}}}{{/vendorExtensions.enumIsString}}{{#vendorExtensions.enumIsInteger}}: {{{vendorExtensions.enumRawType}}}{{/vendorExtensions.enumIsInteger}}
 {
-{{#allowableValues}}
-{{#enumVars}}
-{{#enumDescription}}
-    /** {{#lambda.phpdocDescription}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.phpdocDescription}} */
-{{/enumDescription}}
-    case {{{name}}}{{#vendorExtensions.enumIsString}} = {{{value}}}{{/vendorExtensions.enumIsString}}{{#vendorExtensions.enumIsInteger}} = {{{value}}}{{/vendorExtensions.enumIsInteger}};
-{{/enumVars}}
-{{/allowableValues}}
+{{#vendorExtensions.decided.members}}
+{{#doc}}
+    /** {{#lambda.phpdocDescription}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{doc}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.phpdocDescription}} */
+{{/doc}}
+    case {{{name}}}{{#vendorExtensions.enumIsString}} = {{{literal}}}{{/vendorExtensions.enumIsString}}{{#vendorExtensions.enumIsInteger}} = {{{literal}}}{{/vendorExtensions.enumIsInteger}};
+{{/vendorExtensions.decided.members}}
 {{^vendorExtensions.enumIsString}}{{^vendorExtensions.enumIsInteger}}
 
     /** Returns the wire value of this case, as the enum's JSON number or boolean. */
     public function value(): {{{vendorExtensions.enumRawType}}}
     {
         return match ($this) {
-{{#allowableValues}}
-{{#enumVars}}
-            self::{{{name}}} => {{{value}}},
-{{/enumVars}}
-{{/allowableValues}}
+{{#vendorExtensions.decided.members}}
+            self::{{{name}}} => {{{literal}}},
+{{/vendorExtensions.decided.members}}
         };
     }
 
@@ -742,22 +738,7 @@ class {{classname}}{{#parentSchema}} extends {{{parent}}}{{/parentSchema}} imple
 {{/isContainer}}
 {{/isByteArray}}
 {{#isContainer}}
-{{#isArray}}
-{{#required}}
-     * @var {{>phpdoc_type}}{{#isNullable}}|null{{/isNullable}}
-{{/required}}
-{{^required}}
-     * @var {{>phpdoc_type}}{{^defaultValue}}|null{{/defaultValue}}
-{{/required}}
-{{/isArray}}
-{{#isMap}}
-{{#required}}
-     * @var {{>phpdoc_type}}{{#isNullable}}|null{{/isNullable}}
-{{/required}}
-{{^required}}
-     * @var {{>phpdoc_type}}{{^defaultValue}}|null{{/defaultValue}}
-{{/required}}
-{{/isMap}}
+     * @var {{#vendorExtensions.decided}}{{{docTypeText}}}{{/vendorExtensions.decided}}
 {{/isContainer}}
 {{^isByteArray}}
 {{^items.isByteArray}}
@@ -800,22 +781,7 @@ class {{classname}}{{#parentSchema}} extends {{{parent}}}{{/parentSchema}} imple
 {{#items.isByteArray}}
     /**
      * Raw bytes; base64-encoded only on the wire.
-{{#isArray}}
-{{#required}}
-     * @var {{>phpdoc_type}}{{#isNullable}}|null{{/isNullable}}
-{{/required}}
-{{^required}}
-     * @var {{>phpdoc_type}}{{^defaultValue}}|null{{/defaultValue}}
-{{/required}}
-{{/isArray}}
-{{#isMap}}
-{{#required}}
-     * @var {{>phpdoc_type}}{{#isNullable}}|null{{/isNullable}}
-{{/required}}
-{{^required}}
-     * @var {{>phpdoc_type}}{{^defaultValue}}|null{{/defaultValue}}
-{{/required}}
-{{/isMap}}
+     * @var {{#vendorExtensions.decided}}{{{docTypeText}}}{{/vendorExtensions.decided}}
 {{#isReadOnly}}
      * Read only: the server sets this value.
 {{/isReadOnly}}
@@ -830,42 +796,12 @@ class {{classname}}{{#parentSchema}} extends {{{parent}}}{{/parentSchema}} imple
 {{^items.isByteArray}}
 {{#deprecated}}
     /**
-{{#isArray}}
-{{#required}}
-     * @var {{>phpdoc_type}}{{#isNullable}}|null{{/isNullable}}
-{{/required}}
-{{^required}}
-     * @var {{>phpdoc_type}}{{^defaultValue}}|null{{/defaultValue}}
-{{/required}}
-{{/isArray}}
-{{#isMap}}
-{{#required}}
-     * @var {{>phpdoc_type}}{{#isNullable}}|null{{/isNullable}}
-{{/required}}
-{{^required}}
-     * @var {{>phpdoc_type}}{{^defaultValue}}|null{{/defaultValue}}
-{{/required}}
-{{/isMap}}
+     * @var {{#vendorExtensions.decided}}{{{docTypeText}}}{{/vendorExtensions.decided}}
      * @deprecated This property is deprecated.
      */
 {{/deprecated}}
 {{^deprecated}}
-{{#isArray}}
-{{#required}}
-    /** @var {{>phpdoc_type}}{{#isNullable}}|null{{/isNullable}} */
-{{/required}}
-{{^required}}
-    /** @var {{>phpdoc_type}}{{^defaultValue}}|null{{/defaultValue}} */
-{{/required}}
-{{/isArray}}
-{{#isMap}}
-{{#required}}
-    /** @var {{>phpdoc_type}}{{#isNullable}}|null{{/isNullable}} */
-{{/required}}
-{{^required}}
-    /** @var {{>phpdoc_type}}{{^defaultValue}}|null{{/defaultValue}} */
-{{/required}}
-{{/isMap}}
+    /** @var {{#vendorExtensions.decided}}{{{docTypeText}}}{{/vendorExtensions.decided}} */
 {{/deprecated}}
 {{/items.isByteArray}}
 {{/isContainer}}
@@ -890,18 +826,9 @@ class {{classname}}{{#parentSchema}} extends {{{parent}}}{{/parentSchema}} imple
 {{/isContainer}}
 {{/isByteArray}}
 {{/description}}
-{{#vendorExtensions.isIpv4}}
-    #[\{{invokerPackage}}\WireFormat('ipv4')]
-{{/vendorExtensions.isIpv4}}
-{{#vendorExtensions.isIpv6}}
-    #[\{{invokerPackage}}\WireFormat('ipv6')]
-{{/vendorExtensions.isIpv6}}
-{{#isUri}}
-    #[\{{invokerPackage}}\WireFormat('uri')]
-{{/isUri}}
-{{#vendorExtensions.isDecimalString}}
-    #[\{{invokerPackage}}\WireFormat('decimal')]
-{{/vendorExtensions.isDecimalString}}
+{{#vendorExtensions.decided.annotationLines}}
+    {{{.}}}
+{{/vendorExtensions.decided.annotationLines}}
     #[SerializedName('{{{vendorExtensions.wireLiteral}}}')]
     public readonly {{>model_var_type}} ${{name}};
 {{^-last}}
@@ -939,30 +866,14 @@ class {{classname}}{{#parentSchema}} extends {{{parent}}}{{/parentSchema}} imple
 
     /**
 {{#requiredVars}}
-{{#isArray}}
-     * @param {{>phpdoc_type}}{{#isNullable}}|null{{/isNullable}}{{#defaultValue}}|null{{/defaultValue}} ${{name}}
-{{/isArray}}
-{{#isMap}}
-     * @param {{>phpdoc_type}}{{#isNullable}}|null{{/isNullable}}{{#defaultValue}}|null{{/defaultValue}} ${{name}}
-{{/isMap}}
+{{#isContainer}}
+     * @param {{#vendorExtensions.decided}}{{{paramDocTypeText}}}{{/vendorExtensions.decided}} ${{name}}
+{{/isContainer}}
 {{/requiredVars}}
 {{#optionalVars}}
-{{#isArray}}
-{{#defaultValue}}
-     * @param {{>phpdoc_type}}|null ${{name}}
-{{/defaultValue}}
-{{^defaultValue}}
-     * @param {{>phpdoc_type}}|null ${{name}}
-{{/defaultValue}}
-{{/isArray}}
-{{#isMap}}
-{{#defaultValue}}
-     * @param {{>phpdoc_type}}|null ${{name}}
-{{/defaultValue}}
-{{^defaultValue}}
-     * @param {{>phpdoc_type}}|null ${{name}}
-{{/defaultValue}}
-{{/isMap}}
+{{#isContainer}}
+     * @param {{#vendorExtensions.decided}}{{{paramDocTypeText}}}{{/vendorExtensions.decided}} ${{name}}
+{{/isContainer}}
 {{/optionalVars}}
 {{#isAdditionalPropertiesTrue}}
      * @param \Ds\Map<string, {{#additionalPropertiesType}}{{{additionalPropertiesType}}}{{#vendorExtensions.additionalPropertiesValue}}{{#isNullable}}|null{{/isNullable}}{{/vendorExtensions.additionalPropertiesValue}}{{/additionalPropertiesType}}{{^additionalPropertiesType}}mixed{{/additionalPropertiesType}}>|null $additionalProperties
@@ -970,16 +881,10 @@ class {{classname}}{{#parentSchema}} extends {{{parent}}}{{/parentSchema}} imple
      */
     public function __construct(
 {{#requiredVars}}
-{{#isContainer}}{{#defaultValue}}        ?{{{dataType}}} ${{name}} = null,
-{{/defaultValue}}{{^defaultValue}}        {{>model_var_type}} ${{name}},
-{{/defaultValue}}{{/isContainer}}{{^isContainer}}        {{>model_var_type}} ${{name}}{{#defaultValue}} = {{{.}}}{{/defaultValue}},
-{{/isContainer}}
+{{>model_ctor_param}}
 {{/requiredVars}}
 {{#optionalVars}}
-{{#isContainer}}{{#defaultValue}}        ?{{{dataType}}} ${{name}} = null,
-{{/defaultValue}}{{^defaultValue}}        {{>model_var_type}} ${{name}}{{#defaultValue}} = {{{.}}}{{/defaultValue}}{{^defaultValue}} = {{#vendorExtensions.siblingDefaultLiteral}}{{{.}}}{{/vendorExtensions.siblingDefaultLiteral}}{{^vendorExtensions.siblingDefaultLiteral}}null{{/vendorExtensions.siblingDefaultLiteral}}{{/defaultValue}},
-{{/defaultValue}}{{/isContainer}}{{^isContainer}}        {{>model_var_type}} ${{name}}{{#defaultValue}} = {{{.}}}{{/defaultValue}}{{^defaultValue}} = {{#vendorExtensions.siblingDefaultLiteral}}{{{.}}}{{/vendorExtensions.siblingDefaultLiteral}}{{^vendorExtensions.siblingDefaultLiteral}}null{{/vendorExtensions.siblingDefaultLiteral}}{{/defaultValue}},
-{{/isContainer}}
+{{>model_ctor_param}}
 {{/optionalVars}}
 {{#isAdditionalPropertiesTrue}}
         ?\Ds\Map $additionalProperties = null,
@@ -987,14 +892,14 @@ class {{classname}}{{#parentSchema}} extends {{{parent}}}{{/parentSchema}} imple
     ) {
 {{#vars}}
 {{#isContainer}}
-{{#defaultValue}}
-        /** @var {{>phpdoc_type}} ${{name}}Default */
+{{#vendorExtensions.decided.defaultText}}
+        /** @var {{#vendorExtensions.decided}}{{{docValueTypeText}}}{{/vendorExtensions.decided}} ${{name}}Default */
         ${{name}}Default = {{{.}}};
         $this->{{name}} = ${{name}} ?? ${{name}}Default;
-{{/defaultValue}}
-{{^defaultValue}}
+{{/vendorExtensions.decided.defaultText}}
+{{^vendorExtensions.decided.defaultText}}
         $this->{{name}} = ${{name}};
-{{/defaultValue}}
+{{/vendorExtensions.decided.defaultText}}
 {{/isContainer}}
 {{^isContainer}}
         $this->{{name}} = ${{name}};
@@ -1010,7 +915,7 @@ class {{classname}}{{#parentSchema}} extends {{{parent}}}{{/parentSchema}} imple
      * Returns a copy of this model with {{name}} replaced. This model is not changed.
 {{#isContainer}}
      *
-     * @param {{>phpdoc_type}}{{^required}}{{^defaultValue}}|null{{/defaultValue}}{{/required}} ${{name}}
+     * @param {{#vendorExtensions.decided}}{{{docTypeText}}}{{/vendorExtensions.decided}} ${{name}}
 {{/isContainer}}
      */
     public function {{vendorExtensions.withMethod}}({{>model_var_type}} ${{name}}): self

@@ -21,7 +21,7 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
 class Subscription implements \Ds\Hashable, \Stringable
 {
     #[SerializedName('tier')]
-    public readonly ?\PetstoreClient\Models\Tier $tier;
+    public readonly \PetstoreClient\Models\Tier $tier;
 
     #[SerializedName('rank')]
     public readonly \PetstoreClient\Models\Rank $rank;
@@ -33,16 +33,16 @@ class Subscription implements \Ds\Hashable, \Stringable
     public readonly ?\PetstoreClient\Models\Bucket $bucket;
 
     #[SerializedName('interval')]
-    public readonly ?SubscriptionIntervalEnum $interval;
+    public readonly ?\PetstoreClient\Models\SubscriptionIntervalEnum $interval;
 
     /**
      */
     public function __construct(
         \PetstoreClient\Models\Rank $rank,
-        ?\PetstoreClient\Models\Tier $tier = \PetstoreClient\Models\Tier::MEDIUM,
+        \PetstoreClient\Models\Tier $tier = \PetstoreClient\Models\Tier::MEDIUM,
         ?\PetstoreClient\Models\Stage $stage = null,
         ?\PetstoreClient\Models\Bucket $bucket = null,
-        ?SubscriptionIntervalEnum $interval = null,
+        ?\PetstoreClient\Models\SubscriptionIntervalEnum $interval = null,
     ) {
         $this->tier = $tier;
         $this->rank = $rank;
@@ -54,7 +54,7 @@ class Subscription implements \Ds\Hashable, \Stringable
     /**
      * Returns a copy of this model with tier replaced. This model is not changed.
      */
-    public function withTier(?\PetstoreClient\Models\Tier $tier): self
+    public function withTier(\PetstoreClient\Models\Tier $tier): self
     {
         return new self(
             rank: $this->rank,
@@ -110,7 +110,7 @@ class Subscription implements \Ds\Hashable, \Stringable
     /**
      * Returns a copy of this model with interval replaced. This model is not changed.
      */
-    public function withInterval(?SubscriptionIntervalEnum $interval): self
+    public function withInterval(?\PetstoreClient\Models\SubscriptionIntervalEnum $interval): self
     {
         return new self(
             rank: $this->rank,

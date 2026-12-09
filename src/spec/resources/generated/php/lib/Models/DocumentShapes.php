@@ -29,7 +29,7 @@ class DocumentShapes implements \Ds\Hashable, \Stringable
     public readonly ?\Ds\Vector $signers;
 
     #[SerializedName('mode')]
-    public readonly ?DocumentShapesModeEnum $mode;
+    public readonly ?\PetstoreClient\Models\DocumentShapesModeEnum $mode;
 
     /**
      * A regular expression used for validation.
@@ -42,16 +42,16 @@ class DocumentShapes implements \Ds\Hashable, \Stringable
      * The sort direction of the matching documents.
      */
     #[SerializedName('direction')]
-    public readonly ?DocumentShapesDirectionEnum $direction;
+    public readonly ?\PetstoreClient\Models\DocumentShapesDirectionEnum $direction;
 
     /**
      * @param \Ds\Vector<\Ds\Vector<\PetstoreClient\Models\DocumentShapesSignersEnum>>|null $signers
      */
     public function __construct(
         ?\Ds\Vector $signers = null,
-        ?DocumentShapesModeEnum $mode = null,
+        ?\PetstoreClient\Models\DocumentShapesModeEnum $mode = null,
         ?string $validation = null,
-        ?DocumentShapesDirectionEnum $direction = null,
+        ?\PetstoreClient\Models\DocumentShapesDirectionEnum $direction = null,
     ) {
         $this->signers = $signers;
         $this->mode = $mode;
@@ -77,7 +77,7 @@ class DocumentShapes implements \Ds\Hashable, \Stringable
     /**
      * Returns a copy of this model with mode replaced. This model is not changed.
      */
-    public function withMode(?DocumentShapesModeEnum $mode): self
+    public function withMode(?\PetstoreClient\Models\DocumentShapesModeEnum $mode): self
     {
         return new self(
             signers: $this->signers,
@@ -103,7 +103,7 @@ class DocumentShapes implements \Ds\Hashable, \Stringable
     /**
      * Returns a copy of this model with direction replaced. This model is not changed.
      */
-    public function withDirection(?DocumentShapesDirectionEnum $direction): self
+    public function withDirection(?\PetstoreClient\Models\DocumentShapesDirectionEnum $direction): self
     {
         return new self(
             signers: $this->signers,

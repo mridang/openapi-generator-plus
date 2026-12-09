@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.model;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
@@ -122,11 +123,18 @@ public final class DecidedModel {
         private final String doc;
         private final Equality equality;
         private final List<String> annotationLines;
+        private final String docTypeText;
+        private final String paramDocTypeText;
+        private final String docValueTypeText;
 
         Field(String name, String wireName, String typeText, String valueTypeText, String marker,
                 @Nullable String defaultText,
                 boolean boxed, boolean readOnly, boolean writeOnly, String doc, Equality equality,
-                List<String> annotationLines) {
+                List<String> annotationLines, String docTypeText, String paramDocTypeText,
+                String docValueTypeText) {
+            this.docValueTypeText = docValueTypeText;
+            this.paramDocTypeText = paramDocTypeText;
+            this.docTypeText = docTypeText;
             this.name = name;
             this.wireName = wireName;
             this.typeText = typeText;
@@ -151,6 +159,24 @@ public final class DecidedModel {
 
         public String typeText() {
             return typeText;
+        }
+
+        /**
+         * The type as documented: the printed type with the items of every collection written out and
+         * null added when the field may be null; the printed type for a language that documents no more.
+         */
+        public String docTypeText() {
+            return docTypeText;
+        }
+
+        /** The documented type without the presence wrapper: the items of every collection written out. */
+        public String docValueTypeText() {
+            return docValueTypeText;
+        }
+
+        /** The documented type of the parameter that takes this field: null is added unless a value is required. */
+        public String paramDocTypeText() {
+            return paramDocTypeText;
         }
 
         /** The printed type without the presence wrapper: what the field holds when it is set. */
@@ -229,12 +255,33 @@ public final class DecidedModel {
         @Nullable
         private final String discriminatorValue;
         private final String typeText;
+        private final String docTypeText;
+        @Nullable
+        private final String check;
+        private final boolean accessor;
+        private final boolean model;
+        private final boolean bytes;
+        private final boolean byteList;
+        private final boolean list;
 
         Variant(String name, String wireName, @Nullable String discriminatorValue, String typeText) {
+            this(name, wireName, discriminatorValue, typeText, typeText, null, false, false, false, false, false);
+        }
+
+        Variant(String name, String wireName, @Nullable String discriminatorValue, String typeText,
+                String docTypeText, @Nullable String check, boolean accessor, boolean model, boolean bytes,
+                boolean byteList, boolean list) {
             this.name = name;
             this.wireName = wireName;
             this.discriminatorValue = discriminatorValue;
             this.typeText = typeText;
+            this.docTypeText = docTypeText;
+            this.check = check;
+            this.accessor = accessor;
+            this.model = model;
+            this.bytes = bytes;
+            this.byteList = byteList;
+            this.list = list;
         }
 
         public String name() {
@@ -253,6 +300,52 @@ public final class DecidedModel {
 
         public String typeText() {
             return typeText;
+        }
+
+        /** The type as documented and as a decoder names it: the items of every collection written out. */
+        public String docTypeText() {
+            return docTypeText;
+        }
+
+        /** The test that a held value is this variant, or null when the language gives it no accessor. */
+        @Nullable
+        public String check() {
+            return check;
+        }
+
+        /** True when the union gets a typed factory and accessors for this variant. */
+        public boolean accessor() {
+            return accessor;
+        }
+
+        /** True when the variant names a model. */
+        public boolean model() {
+            return model;
+        }
+
+        /** True when the variant is a byte string, which the wire carries as base64. */
+        public boolean bytes() {
+            return bytes;
+        }
+
+        /** True when the variant is a list of byte strings. */
+        public boolean byteList() {
+            return byteList;
+        }
+
+        /** True when the variant is a list of any items. */
+        public boolean array() {
+            return list || byteList;
+        }
+
+        /** True when the variant is no byte string and no list. */
+        public boolean plain() {
+            return !bytes && !byteList && !list;
+        }
+
+        /** True when the variant is a list that is not a list of byte strings. */
+        public boolean list() {
+            return list;
         }
     }
 
@@ -391,5 +484,31 @@ public final class DecidedModel {
 
     public List<Variant> variants() {
         return variants;
+    }
+
+    /** The variants that name a model and carry a discriminator value: the entries of its mapping. */
+    public List<Variant> mappedVariants() {
+        List<Variant> out = new ArrayList<>();
+        for (Variant v : variants) {
+            if (v.model() && v.discriminatorValue() != null) {
+                out.add(v);
+            }
+        }
+        return out;
+    }
+
+    /** True when the discriminator maps at least one variant to a model. */
+    public boolean hasMappedVariants() {
+        return !mappedVariants().isEmpty();
+    }
+
+    /** True when a variant is a byte string or a list of them. */
+    public boolean hasByteVariants() {
+        for (Variant v : variants) {
+            if (v.bytes() || v.byteList()) {
+                return true;
+            }
+        }
+        return false;
     }
 }

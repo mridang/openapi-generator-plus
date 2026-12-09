@@ -1,0 +1,4 @@
+{{#isContainer}}{{#vendorExtensions.decided.defaultText}}        ?{{#vendorExtensions.decided}}{{{valueTypeText}}}{{/vendorExtensions.decided}} ${{name}} = null,
+{{/vendorExtensions.decided.defaultText}}{{^vendorExtensions.decided.defaultText}}        {{>model_var_type}} ${{name}}{{^required}} = null{{/required}},
+{{/vendorExtensions.decided.defaultText}}{{/isContainer}}{{^isContainer}}        {{>model_var_type}} ${{name}}{{#vendorExtensions.decided.defaultText}} = {{{.}}}{{/vendorExtensions.decided.defaultText}}{{^vendorExtensions.decided.defaultText}}{{^required}} = null{{/required}}{{/vendorExtensions.decided.defaultText}},
+{{/isContainer}}

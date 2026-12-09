@@ -60,6 +60,52 @@ public final class ModelResolver {
                 || (s.getProperties() != null && !s.getProperties().isEmpty());
     }
 
+    /**
+     * A schema that adds nothing of its own to a union it wraps in an {@code allOf} (no properties, one
+     * referenced union): the union it is, with the wrapper's discriminator and description, or null.
+     */
+    @Nullable
+    private Schema<?> unionThroughAllOf(Schema<?> s) {
+        if (!nonEmpty(s.getAllOf()) || (s.getProperties() != null && !s.getProperties().isEmpty())) {
+            return null;
+        }
+        for (Schema member : s.getAllOf()) {
+            String name = refName(member.get$ref());
+            Schema<?> target = name == null ? null : components.get(name);
+            if (target != null && (nonEmpty(target.getOneOf()) || nonEmpty(target.getAnyOf()))) {
+                Schema<Object> merged = new Schema<>();
+                merged.setOneOf(nonEmpty(target.getOneOf()) ? target.getOneOf() : null);
+                merged.setAnyOf(nonEmpty(target.getOneOf()) ? null : target.getAnyOf());
+                merged.setDiscriminator(s.getDiscriminator() != null ? s.getDiscriminator() : target.getDiscriminator());
+                merged.setDescription(s.getDescription());
+                return merged;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * The component a schema inherits from: the first {@code allOf} reference to an object that has a
+     * discriminator and no parent of its own (a discriminated base), or null. The fields of the
+     * base are still collected into the child, so the child lists every field.
+     */
+    @Nullable
+    private String discriminatedParent(Schema<?> s, int depth) {
+        if (depth > MAX_DEPTH || !nonEmpty(s.getAllOf())) {
+            return null;
+        }
+        for (Schema member : s.getAllOf()) {
+            String name = refName(member.get$ref());
+            Schema<?> base = name == null ? null : components.get(name);
+            if (base != null && base.getDiscriminator() != null && !isEnum(base)
+                    && !nonEmpty(base.getOneOf()) && !nonEmpty(base.getAnyOf())
+                    && discriminatedParent(base, depth + 1) == null) {
+                return name;
+            }
+        }
+        return null;
+    }
+
     private static boolean nonEmpty(List<?> list) {
         return list != null && !list.isEmpty();
     }
@@ -103,6 +149,10 @@ public final class ModelResolver {
         if (nonEmpty(s.getOneOf()) || nonEmpty(s.getAnyOf())) {
             return buildUnion(id, s);
         }
+        Schema<?> inherited = unionThroughAllOf(s);
+        if (inherited != null) {
+            return buildUnion(id, inherited);
+        }
         Map<String, Schema<?>> props = new LinkedHashMap<>();
         Set<String> required = new HashSet<>();
         collectProperties(s, props, required, new HashSet<String>(), 0);
@@ -110,8 +160,27 @@ public final class ModelResolver {
         for (Map.Entry<String, Schema<?>> e : props.entrySet()) {
             fields.add(field(id, e.getKey(), e.getValue(), required.contains(e.getKey())));
         }
-        return new ObjectModel(id, s.getDescription(), fields, additionalProperties(id, s), null, discriminatorOf(s),
-                composedNames(s), refWires(s));
+        ModelId parent = null;
+        String parentName = discriminatedParent(s, 0);
+        if (parentName != null && componentType(parentName) instanceof TypeNode.Ref) {
+            parent = ((TypeNode.Ref) componentType(parentName)).target();
+        }
+        return new ObjectModel(id, s.getDescription(), fields, additionalProperties(id, s), parent, discriminatorOf(s),
+                composedNames(s), refWires(s), discriminatorMapping(s));
+    }
+
+    /** The discriminator value of each component the schema's discriminator maps, by component name. */
+    private Map<String, String> discriminatorMapping(Schema<?> s) {
+        Map<String, String> out = new LinkedHashMap<>();
+        if (s.getDiscriminator() != null && s.getDiscriminator().getMapping() != null) {
+            for (Map.Entry<String, String> e : s.getDiscriminator().getMapping().entrySet()) {
+                String name = refName(e.getValue());
+                if (name != null) {
+                    out.putIfAbsent(name, e.getKey());
+                }
+            }
+        }
+        return out;
     }
 
     /** The wire names the {@code $ref} members of an allOf schema contribute. */
@@ -290,7 +359,7 @@ public final class ModelResolver {
         }
         if (s.getProperties() != null) {
             for (Map.Entry<String, Schema> e : s.getProperties().entrySet()) {
-                props.putIfAbsent(e.getKey(), e.getValue());
+                props.put(e.getKey(), e.getValue());
             }
         }
         if (s.getRequired() != null) {
@@ -302,7 +371,7 @@ public final class ModelResolver {
         TypeNode type = resolveType(owner, name, ps, 0);
         boolean nullable = Boolean.TRUE.equals(ps.getNullable());
         Literal def = defaultOf(owner, name, ps);
-        return new Model.Field(name, type, Presence.of(required, nullable), def,
+        return new Model.Field(name, type, Presence.of(required, nullable), def, ps.getDefault() != null,
                 Boolean.TRUE.equals(ps.getReadOnly()), Boolean.TRUE.equals(ps.getWriteOnly()),
                 ps.getDescription());
     }
@@ -348,6 +417,15 @@ public final class ModelResolver {
             return new TypeNode.ListOf(item, Boolean.TRUE.equals(s.getUniqueItems()));
         }
         Schema<?> wrapped = singleReference(s);
+        if (wrapped == null && nonEmpty(s.getEnum())) {
+            // A one-member allOf of an enum with an enum list of its own only narrows the values: the
+            // property keeps the referenced enum's type.
+            Schema<?> only = singleReference(s, true);
+            Schema<?> target = only == null ? null : followRefs(only);
+            if (target != null && isEnum(target)) {
+                wrapped = only;
+            }
+        }
         if (wrapped != null) {
             return resolveType(holder, location, wrapped, depth + 1);
         }
@@ -382,9 +460,14 @@ public final class ModelResolver {
      */
     @Nullable
     private static Schema<?> singleReference(Schema<?> s) {
+        return singleReference(s, false);
+    }
+
+    @Nullable
+    private static Schema<?> singleReference(Schema<?> s, boolean ignoringEnum) {
         if (s.getAllOf() != null && s.getAllOf().size() == 1 && ((Schema<?>) s.getAllOf().get(0)).get$ref() != null
                 && !nonEmpty(s.getOneOf()) && !nonEmpty(s.getAnyOf())
-                && (s.getProperties() == null || s.getProperties().isEmpty()) && s.getEnum() == null
+                && (s.getProperties() == null || s.getProperties().isEmpty()) && (ignoringEnum || s.getEnum() == null)
                 && s.getAdditionalProperties() == null && s.getDiscriminator() == null) {
             return (Schema<?>) s.getAllOf().get(0);
         }
@@ -442,10 +525,19 @@ public final class ModelResolver {
         if ("uuid".equals(format)) {
             return TypeNode.ScalarKind.UUID;
         }
+        if ("ipv4".equals(format)) {
+            return TypeNode.ScalarKind.IPV4;
+        }
+        if ("ipv6".equals(format)) {
+            return TypeNode.ScalarKind.IPV6;
+        }
         if ("uri".equals(format) || "url".equals(format)) {
             return TypeNode.ScalarKind.URI;
         }
-        if ("binary".equals(format) || "byte".equals(format)) {
+        if ("binary".equals(format)) {
+            return TypeNode.ScalarKind.BINARY;
+        }
+        if ("byte".equals(format)) {
             return TypeNode.ScalarKind.BYTES;
         }
         return TypeNode.ScalarKind.STRING;

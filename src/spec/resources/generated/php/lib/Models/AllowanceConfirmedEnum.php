@@ -21,13 +21,13 @@ namespace PetstoreClient\Models;
  */
 enum AllowanceConfirmedEnum
 {
-    case TRUE_;
+    case TRUE;
 
     /** Returns the wire value of this case, as the enum's JSON number or boolean. */
     public function value(): bool
     {
         return match ($this) {
-            self::TRUE_ => true,
+            self::TRUE => true,
         };
     }
 

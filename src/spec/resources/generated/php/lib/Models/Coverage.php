@@ -22,7 +22,7 @@ namespace PetstoreClient\Models;
 enum Coverage: string
 {
     case BASIC = 'basic';
-    case TRY_ = 'try';
-    case CLASS_ = 'class';
+    case TRY = 'try';
+    case CLASS = 'class';
     case GOLD = 'gold﻿';
 }

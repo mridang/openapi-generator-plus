@@ -41,10 +41,10 @@ class Allowance implements \Ds\Hashable, \Stringable
     public readonly ?float $ratio;
 
     #[SerializedName('grade')]
-    public readonly ?AllowanceGradeEnum $grade;
+    public readonly ?\PetstoreClient\Models\AllowanceGradeEnum $grade;
 
     #[SerializedName('offset')]
-    public readonly ?AllowanceOffsetEnum $offset;
+    public readonly ?\PetstoreClient\Models\AllowanceOffsetEnum $offset;
 
     #[SerializedName('step')]
     public readonly ?int $step;
@@ -80,10 +80,10 @@ class Allowance implements \Ds\Hashable, \Stringable
     public readonly ?\Ds\Map $referencesByName;
 
     #[SerializedName('weight')]
-    public readonly AllowanceWeightEnum $weight;
+    public readonly \PetstoreClient\Models\AllowanceWeightEnum $weight;
 
     #[SerializedName('confirmed')]
-    public readonly AllowanceConfirmedEnum $confirmed;
+    public readonly \PetstoreClient\Models\AllowanceConfirmedEnum $confirmed;
 
     /**
      * @param \Ds\Vector<string>|null $codes
@@ -97,10 +97,10 @@ class Allowance implements \Ds\Hashable, \Stringable
         ?string $label = null,
         ?int $count = null,
         ?float $ratio = null,
-        ?AllowanceGradeEnum $grade = null,
-        ?AllowanceOffsetEnum $offset = null,
-        AllowanceWeightEnum $weight = AllowanceWeightEnum::NUMBER_1_DOT_0,
-        AllowanceConfirmedEnum $confirmed = AllowanceConfirmedEnum::TRUE_,
+        ?\PetstoreClient\Models\AllowanceGradeEnum $grade = null,
+        ?\PetstoreClient\Models\AllowanceOffsetEnum $offset = null,
+        \PetstoreClient\Models\AllowanceWeightEnum $weight = AllowanceWeightEnum::NUMBER_1_DOT_0,
+        \PetstoreClient\Models\AllowanceConfirmedEnum $confirmed = AllowanceConfirmedEnum::TRUE_,
         ?int $step = null,
         ?\Ds\Vector $codes = null,
         ?\Ds\Map $limits = null,
@@ -207,7 +207,7 @@ class Allowance implements \Ds\Hashable, \Stringable
     /**
      * Returns a copy of this model with grade replaced. This model is not changed.
      */
-    public function withGrade(?AllowanceGradeEnum $grade): self
+    public function withGrade(?\PetstoreClient\Models\AllowanceGradeEnum $grade): self
     {
         return new self(
             label: $this->label,
@@ -232,7 +232,7 @@ class Allowance implements \Ds\Hashable, \Stringable
     /**
      * Returns a copy of this model with offset replaced. This model is not changed.
      */
-    public function withOffset(?AllowanceOffsetEnum $offset): self
+    public function withOffset(?\PetstoreClient\Models\AllowanceOffsetEnum $offset): self
     {
         return new self(
             label: $this->label,
@@ -494,7 +494,7 @@ class Allowance implements \Ds\Hashable, \Stringable
     /**
      * Returns a copy of this model with weight replaced. This model is not changed.
      */
-    public function withWeight(AllowanceWeightEnum $weight): self
+    public function withWeight(\PetstoreClient\Models\AllowanceWeightEnum $weight): self
     {
         return new self(
             label: $this->label,
@@ -519,7 +519,7 @@ class Allowance implements \Ds\Hashable, \Stringable
     /**
      * Returns a copy of this model with confirmed replaced. This model is not changed.
      */
-    public function withConfirmed(AllowanceConfirmedEnum $confirmed): self
+    public function withConfirmed(\PetstoreClient\Models\AllowanceConfirmedEnum $confirmed): self
     {
         return new self(
             label: $this->label,

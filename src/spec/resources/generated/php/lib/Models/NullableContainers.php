@@ -69,7 +69,7 @@ class NullableContainers implements \Ds\Hashable, \Stringable
     /**
      * Returns a copy of this model with labels replaced. This model is not changed.
      *
-     * @param \Ds\Map<string, string> $labels
+     * @param \Ds\Map<string, string>|null $labels
      */
     public function withLabels(?\Ds\Map $labels): self
     {

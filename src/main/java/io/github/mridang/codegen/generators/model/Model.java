@@ -36,9 +36,20 @@ public abstract class Model {
         private final boolean readOnly;
         private final boolean writeOnly;
         private final String doc;
+        private final boolean hasDefault;
 
         public Field(String wireName, TypeNode type, Presence presence, @Nullable Literal defaultValue,
                 boolean readOnly, boolean writeOnly, @Nullable String doc) {
+            this(wireName, type, presence, defaultValue, defaultValue != null, readOnly, writeOnly, doc);
+        }
+
+        /**
+         * A field whose schema declares a default even when the default is no literal the pipeline
+         * keeps (a collection or a model): {@code hasDefault} is true for it.
+         */
+        public Field(String wireName, TypeNode type, Presence presence, @Nullable Literal defaultValue,
+                boolean hasDefault, boolean readOnly, boolean writeOnly, @Nullable String doc) {
+            this.hasDefault = hasDefault || defaultValue != null;
             this.wireName = Objects.requireNonNull(wireName, "wireName");
             this.type = Objects.requireNonNull(type, "type");
             this.presence = Objects.requireNonNull(presence, "presence");
@@ -58,6 +69,11 @@ public abstract class Model {
 
         public Presence presence() {
             return presence;
+        }
+
+        /** True when the schema declares a default, whether or not it is a literal kept in {@link #defaultValue()}. */
+        public boolean hasDefault() {
+            return hasDefault;
         }
 
         /** The default value, or null when the field has none. */

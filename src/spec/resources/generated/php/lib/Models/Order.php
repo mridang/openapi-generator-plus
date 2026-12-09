@@ -56,7 +56,7 @@ class Order implements \Ds\Hashable, \Stringable
      * @example approved
      */
     #[SerializedName('status')]
-    public readonly OrderStatusEnum $status;
+    public readonly \PetstoreClient\Models\OrderStatusEnum $status;
 
     /**
      */
@@ -66,7 +66,7 @@ class Order implements \Ds\Hashable, \Stringable
         ?int $quantity = null,
         ?\Symfony\Component\Uid\Uuid $trackingId = null,
         ?\DateTime $shipDate = null,
-        OrderStatusEnum $status = OrderStatusEnum::PLACED,
+        \PetstoreClient\Models\OrderStatusEnum $status = OrderStatusEnum::PLACED,
         ?bool $complete = null,
     ) {
         $this->id = $id;
@@ -177,7 +177,7 @@ class Order implements \Ds\Hashable, \Stringable
     /**
      * Returns a copy of this model with status replaced. This model is not changed.
      */
-    public function withStatus(OrderStatusEnum $status): self
+    public function withStatus(\PetstoreClient\Models\OrderStatusEnum $status): self
     {
         return new self(
             id: $this->id,

@@ -58,7 +58,7 @@ class PetWithOwner implements \Ds\Hashable, \Stringable
      * @deprecated This property is deprecated.
      */
     #[SerializedName('status')]
-    public readonly ?PetWithOwnerStatusEnum $status;
+    public readonly ?\PetstoreClient\Models\PetWithOwnerStatusEnum $status;
 
     #[SerializedName('location')]
     public readonly ?\PetstoreClient\Models\GeoPoint $location;
@@ -114,7 +114,7 @@ class PetWithOwner implements \Ds\Hashable, \Stringable
         ?int $microchipId = null,
         ?\PetstoreClient\Models\Category $category = null,
         ?\Ds\Vector $tags = null,
-        ?PetWithOwnerStatusEnum $status = null,
+        ?\PetstoreClient\Models\PetWithOwnerStatusEnum $status = null,
         ?\PetstoreClient\Models\GeoPoint $location = null,
         ?string $homepageUrl = null,
         ?string $thumbnailRef = null,
@@ -291,7 +291,7 @@ class PetWithOwner implements \Ds\Hashable, \Stringable
     /**
      * Returns a copy of this model with status replaced. This model is not changed.
      */
-    public function withStatus(?PetWithOwnerStatusEnum $status): self
+    public function withStatus(?\PetstoreClient\Models\PetWithOwnerStatusEnum $status): self
     {
         return new self(
             name: $this->name,

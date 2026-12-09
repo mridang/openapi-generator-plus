@@ -87,7 +87,7 @@ class EdgeCases implements \Ds\Hashable, \Stringable
     public readonly ?\DateTimeImmutable $cutoff;
 
     #[SerializedName('phase')]
-    public readonly ?EdgeCasesPhaseEnum $phase;
+    public readonly ?\PetstoreClient\Models\EdgeCasesPhaseEnum $phase;
 
     #[SerializedName('slug')]
     public readonly ?string $slug;
@@ -113,7 +113,7 @@ class EdgeCases implements \Ds\Hashable, \Stringable
         ?\PetstoreClient\Models\Error $lastError = null,
         ?\PetstoreClient\Models\Result $outcome = null,
         ?\DateTimeImmutable $cutoff = null,
-        ?EdgeCasesPhaseEnum $phase = null,
+        ?\PetstoreClient\Models\EdgeCasesPhaseEnum $phase = null,
         ?string $slug = null,
     ) {
         $this->freeFormAny = $freeFormAny;
@@ -663,7 +663,7 @@ class EdgeCases implements \Ds\Hashable, \Stringable
     /**
      * Returns a copy of this model with phase replaced. This model is not changed.
      */
-    public function withPhase(?EdgeCasesPhaseEnum $phase): self
+    public function withPhase(?\PetstoreClient\Models\EdgeCasesPhaseEnum $phase): self
     {
         return new self(
             freeFormAny: $this->freeFormAny,
