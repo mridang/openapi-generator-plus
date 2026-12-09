@@ -34,7 +34,16 @@ public abstract class TypeNode {
         /** A duration; a language that declares no text for it writes its {@code STRING}. */
         DURATION,
         /** An uploaded or downloaded binary body; a language that declares no text writes its {@code BYTES}. */
-        BINARY;
+        BINARY,
+        /** An IPv4 address ({@code format: ipv4}); optional, see {@link #optional()}. */
+        IPV4,
+        /** An IPv6 address ({@code format: ipv6}); optional, see {@link #optional()}. */
+        IPV6,
+        /**
+         * A free-form object ({@code type: object} with no properties); a language that declares no
+         * text writes its {@code ANY}.
+         */
+        OBJECT;
 
         /**
          * The kind whose text a descriptor uses when it declares none for this one, or null for a
@@ -53,9 +62,20 @@ public abstract class TypeNode {
                     return STRING;
                 case BINARY:
                     return BYTES;
+                case OBJECT:
+                    return ANY;
                 default:
                     return null;
             }
+        }
+
+        /**
+         * True for a kind a descriptor may leave out with no fallback: openapi-generator's type key
+         * for it then stays unmapped, as it was before the kind existed, so a descriptor that
+         * predates it keeps its output.
+         */
+        public boolean optional() {
+            return this == IPV4 || this == IPV6;
         }
 
         /** True for the integer and number kinds. */

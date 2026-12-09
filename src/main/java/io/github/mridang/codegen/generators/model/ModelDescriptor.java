@@ -259,6 +259,14 @@ public final class ModelDescriptor {
         TAGGED_DISPATCH
     }
 
+    /** How an enum declaration spells a member's identifier. */
+    public enum EnumMemberSpelling {
+        /** The member name as the name pipeline made it. */
+        NAME,
+        /** The member name in lower case (an Elixir atom). */
+        LOWER_CASE
+    }
+
     /** The order of an object's fields (catalogue row 25). */
     public enum FieldOrder {
         DECLARED,
@@ -390,6 +398,11 @@ public final class ModelDescriptor {
     private final boolean inlineEnumDefaults;
     private final boolean enumDefaultIsMember;
     private final boolean typedEnumLiterals;
+    private final Set<String> reservedEnumMembers;
+    @Nullable
+    private final String zeroFloat;
+    private final EnumMemberSpelling enumMemberSpelling;
+    private final boolean letterTypeNames;
     private final Equality equality;
     private final Hashing hashing;
     private final Map<TypeNode.ScalarKind, ContentEquality> contentEquality;
@@ -422,7 +435,6 @@ public final class ModelDescriptor {
     private final boolean boxesUnionVariants;
     @Nullable
     private final String inlineEnumTypeSuffix;
-    private final Set<String> reservedEnumMembers;
     private final boolean decimalElementDefaults;
 
     private ModelDescriptor(Builder b) {
@@ -509,6 +521,10 @@ public final class ModelDescriptor {
         this.inlineEnumDefaults = b.inlineEnumDefaults;
         this.enumDefaultIsMember = b.enumDefaultIsMember;
         this.typedEnumLiterals = b.typedEnumLiterals;
+        this.reservedEnumMembers = Collections.unmodifiableSet(new HashSet<>(b.reservedEnumMembers));
+        this.zeroFloat = b.zeroFloat;
+        this.enumMemberSpelling = b.enumMemberSpelling;
+        this.letterTypeNames = b.letterTypeNames;
         this.equality = b.equality;
         this.hashing = b.hashing;
         this.contentEquality = Collections.unmodifiableMap(new EnumMap<>(b.contentEquality));
@@ -539,7 +555,6 @@ public final class ModelDescriptor {
         this.variantMapSuffix = b.variantMapSuffix;
         this.boxesUnionVariants = b.boxesUnionVariants;
         this.inlineEnumTypeSuffix = b.inlineEnumTypeSuffix;
-        this.reservedEnumMembers = Collections.unmodifiableSet(new HashSet<>(b.reservedEnumMembers));
         this.decimalElementDefaults = b.decimalElementDefaults;
     }
 
@@ -626,6 +641,37 @@ public final class ModelDescriptor {
     /** The scalar kinds whose variant default a union default may wrap with {@link DefaultForm#UNION}. */
     public Set<TypeNode.ScalarKind> unionDefaultScalars() {
         return unionDefaultScalars;
+    }
+
+    /**
+     * The names an enum type declares itself (an all-values function, a values constant), which a
+     * member may not take; a member that would is numbered like a duplicate.
+     */
+    public Set<String> reservedEnumMembers() {
+        return reservedEnumMembers;
+    }
+
+    /**
+     * The literal a floating-point zero takes in place of {@code 0.0}, or null when {@code 0.0} is
+     * the literal. From Erlang/OTP 27 the pattern {@code 0.0} matches only {@code +0.0} and the
+     * compiler warns about it, so Elixir writes {@code +0.0}.
+     */
+    @Nullable
+    public String zeroFloat() {
+        return zeroFloat;
+    }
+
+    /**
+     * True when a type name must start with a letter (an Elixir module), so an inline enum named
+     * after a property with a leading underscore takes the property's PascalCase name.
+     */
+    public boolean letterTypeNames() {
+        return letterTypeNames;
+    }
+
+    /** How an enum declaration spells a member's identifier; {@code NAME} unless declared. */
+    public EnumMemberSpelling enumMemberSpelling() {
+        return enumMemberSpelling;
     }
 
     /** The order of an object's fields. */
@@ -1296,11 +1342,6 @@ public final class ModelDescriptor {
         return decimalElementDefaults;
     }
 
-    /** The names a generated enum declares itself, which a member takes only with a number. */
-    public Set<String> reservedEnumMembers() {
-        return reservedEnumMembers;
-    }
-
     /** Returns a builder for a descriptor of {@code language}. */
     public static Builder builder(String language) {
         return new Builder(language);
@@ -1394,6 +1435,11 @@ public final class ModelDescriptor {
         private boolean inlineEnumDefaults;
         private boolean enumDefaultIsMember;
         private boolean typedEnumLiterals;
+        private final Set<String> reservedEnumMembers = new HashSet<>();
+        @Nullable
+        private String zeroFloat;
+        private EnumMemberSpelling enumMemberSpelling = EnumMemberSpelling.NAME;
+        private boolean letterTypeNames;
         private Equality equality = Equality.NONE;
         private Hashing hashing = Hashing.NONE;
         private final Map<TypeNode.ScalarKind, ContentEquality> contentEquality =
@@ -1427,7 +1473,6 @@ public final class ModelDescriptor {
         private boolean boxesUnionVariants;
         @Nullable
         private String inlineEnumTypeSuffix;
-        private final Set<String> reservedEnumMembers = new HashSet<>();
         private boolean decimalElementDefaults = true;
 
         private Builder(String language) {
@@ -1707,12 +1752,38 @@ public final class ModelDescriptor {
             return this;
         }
 
+        /** Declares the bare name of a container type that has no instantiation class of its own. */
+        public Builder container(Container container, String name) {
+            containerNames.put(container, name);
+            return this;
+        }
+
         /** Declares the bare name of a container type and the class it is created with. */
         public Builder container(Container container, String name, @Nullable String instantiation) {
             containerNames.put(container, name);
             if (instantiation != null) {
                 instantiations.put(container, instantiation);
             }
+            return this;
+        }
+
+        public Builder reservedEnumMembers(Set<String> names) {
+            reservedEnumMembers.addAll(names);
+            return this;
+        }
+
+        public Builder zeroFloat(String literal) {
+            this.zeroFloat = literal;
+            return this;
+        }
+
+        public Builder letterTypeNames(boolean value) {
+            this.letterTypeNames = value;
+            return this;
+        }
+
+        public Builder enumMemberSpelling(EnumMemberSpelling spelling) {
+            this.enumMemberSpelling = spelling;
             return this;
         }
 
@@ -1925,11 +1996,6 @@ public final class ModelDescriptor {
             return this;
         }
 
-        public Builder reservedEnumMembers(Set<String> names) {
-            reservedEnumMembers.addAll(names);
-            return this;
-        }
-
         public Builder decimalElementDefaults(boolean written) {
             this.decimalElementDefaults = written;
             return this;
@@ -1962,7 +2028,7 @@ public final class ModelDescriptor {
             }
             requireText(escapeText, "escapeText");
             for (TypeNode.ScalarKind kind : TypeNode.ScalarKind.values()) {
-                if (kind.fallback() == null) {
+                if (kind.fallback() == null && !kind.optional()) {
                     requireText(scalars.get(kind), "scalar " + kind);
                 }
             }
@@ -2026,7 +2092,9 @@ public final class ModelDescriptor {
             for (Map.Entry<DefaultForm, String> e : defaultForms.entrySet()) {
                 if (e.getKey() != DefaultForm.NULL && e.getKey() != DefaultForm.EMPTY_SET
                         && e.getKey() != DefaultForm.EMPTY_MAP && !isDatePartForm(e.getKey(), e.getValue())) {
-                    requireHole(e.getValue(), "default form " + e.getKey());
+                    // A form takes its numbered parts in order and may leave the first out: an Elixir
+                    // enum member is ":{1}" because the atom does not name its enum.
+                    requireAnyHole(e.getValue(), "default form " + e.getKey());
                 }
             }
             if (uniqueItemsField != null) {
@@ -2050,6 +2118,12 @@ public final class ModelDescriptor {
         private void requireText(@Nullable String value, String what) {
             if (value == null || value.isEmpty()) {
                 throw new IllegalStateException(language + ": " + what + " is missing");
+            }
+        }
+
+        private void requireAnyHole(@Nullable String pattern, String what) {
+            if (pattern == null || !pattern.matches("(?s).*\\{[0-9]}.*")) {
+                throw new IllegalStateException(language + ": " + what + " pattern must contain a numbered hole");
             }
         }
 
