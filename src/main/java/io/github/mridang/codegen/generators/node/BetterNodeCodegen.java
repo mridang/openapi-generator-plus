@@ -6,6 +6,7 @@ import io.github.mridang.codegen.generators.AbstractBetterCodegen.SchemeAuthSpec
 import io.github.mridang.codegen.generators.BarrelFileEmitter;
 import io.github.mridang.codegen.generators.ImportDeriver;
 import io.github.mridang.codegen.generators.NamingConvention;
+import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.rules.NormalizeIntegerWidthRule;
 import io.swagger.v3.oas.models.media.Schema;
 import java.nio.file.Path;
@@ -108,11 +109,9 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     }
 
     /**
-     * Initializes all TypeScript-specific type mappings, language
-     * primitives, template paths, and reserved words. Maps OpenAPI
-     * types to their TypeScript equivalents (e.g. integer to
-     * number, DateTime to string) and configures the model
-     * property naming to preserve original casing.
+     * Initializes the TypeScript language primitives and template paths, and keeps the model
+     * property naming as written. The type mappings and reserved words are the data of
+     * {@link NodeModelDescriptor}, which the shared codegen reads.
      */
     public BetterNodeCodegen() {
         outputFolder = "generated-code/typescript";
@@ -121,93 +120,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         modelTemplateFiles.put("models/model.mustache", ".ts");
         apiTemplateFiles.put("api/apis.mustache", ".ts");
 
-        typeMapping.put("integer", "number");
-        // `format: int64` is a bigint (#270): a JavaScript number cannot hold every int64, and
-        // the bigint is decoded from the exact source digits. An unformatted integer is
-        // rewritten to int64 by NormalizeIntegerWidthRule and kept as a number (getSchemaType).
-        typeMapping.put("long", "bigint");
-        typeMapping.put("float", "number");
-        typeMapping.put("double", "number");
-        // `number` (no format) and `decimal` map to decimal.js's `Decimal`
-        // at the property level (set in postProcessModelProperty) and at the
-        // parameter level (fromParameter).
-        // We intentionally leave the typeMapping for `number` as `number`
-        // here because the double-lookup in getSchemaType would otherwise
-        // turn `long`/`integer` (which map to `number`) into `Decimal`.
-        typeMapping.put("number", "number");
-        typeMapping.put("short", "number");
-        typeMapping.put("boolean", "boolean");
-        typeMapping.put("string", "string");
-        typeMapping.put("decimal", "Decimal");
-        typeMapping.put("Decimal", "Decimal");
-        // Map OpenAPI date-time formats to the JS Date type so
-        // class-transformer's @Type(() => Date) decorator can
-        // hydrate ISO-8601 strings into actual Date instances.
-        // A `format: date` is a plain YYYY-MM-DD string: JavaScript has no
-        // date-only type, and a Date would carry a time and a zone the wire
-        // value never had.
-        // round-trip (the previous `string` mapping forced callers
-        // to parse manually and produced wire/runtime drift).
-        typeMapping.put("date", "string");
-        typeMapping.put("DateTime", "Date");
-        typeMapping.put("binary", "Uint8Array");
-        typeMapping.put("File", "Uint8Array");
-        typeMapping.put("file", "Uint8Array");
-        // 2.1: `format: byte` (ByteArray) is base64-encoded binary on the
-        // wire. Exposing it as `string` shifts the encode/decode burden to
-        // the caller and discards type information. Map to `Uint8Array`, the
-        // platform-neutral byte type every runtime has; the ObjectSerializer
-        // round-trips Uint8Array <-> base64 string at the serde boundary so
-        // the model field stays typed as binary.
-        typeMapping.put("ByteArray", "Uint8Array");
-        // 2.2: `format: uuid` is a constrained string. Using a branded
-        // alias gives compile-time differentiation from a free-form
-        // string without runtime overhead; the model constructor
-        // validates the canonical 8-4-4-4-12 hex shape.
-        typeMapping.put("UUID", "UUID");
-        // 2.3 — `format: uri` (absolute URI per RFC 3986). Use a branded
-        // alias for compile-time discrimination from a free-form string,
-        // mirroring UUID. The `uri-reference` and `uri-template` subformats
-        // are demoted back to plain `string` in `postProcessModelProperty`
-        // because neither is guaranteed absolute.
-        typeMapping.put("URI", "URI");
-        // 2.4 — `format: email` produces a branded `Email = string & {...}`
-        // so a callsite can declare intent and prevent free-form strings.
-        typeMapping.put("Email", "Email");
-        // 4.8: `format: time` (RFC 3339 partial-time) and `format: duration`
-        // (ISO 8601 duration). Node has no native time-of-day or duration
-        // type, so we adopt `temporal-polyfill` which ships the TC39 Temporal
-        // proposal. PlainTime/Duration round-trip via their `.from(string)`
-        // factory and `.toString()` — wired up at the ObjectSerializer
-        // boundary and via @Transform decorators on the model fields.
-        typeMapping.put("time", "Temporal.PlainTime");
-        typeMapping.put("duration", "Temporal.Duration");
-        typeMapping.put("object", "object");
-        typeMapping.put("AnyType", "unknown");
-        typeMapping.put("array", "Array");
-        typeMapping.put("set", "Set");
-        typeMapping.put("map", "{ [key: string]: unknown }");
-        typeMapping.put("Map", "{ [key: string]: unknown }");
-
-        languageSpecificPrimitives =
-                new HashSet<>(
-                        Arrays.asList(
-                                "number", "boolean", "string", "object", "any", "unknown",
-                                "void", "undefined", "null", "Array", "Set",
-                                "Uint8Array", "UUID", "URI", "Email", "Decimal", "bigint",
-                                // 4.8 — Temporal.* types come from `temporal-polyfill`,
-                                // not from generated models, so the model-import filter
-                                // must not treat them as model classes.
-                                "Temporal.PlainTime", "Temporal.Duration"));
-
-        /*
-         * Reserved words are the ECMAScript reserved words and strict-mode restricted identifiers
-         * (https://tc39.es/ecma262/#sec-keywords-and-reserved-words, https://tc39.es/ecma262/#sec-identifiers-static-semantics-early-errors)
-         * plus the TypeScript predefined type names and contextual keywords that cannot name a generated
-         * type (https://www.typescriptlang.org/docs/handbook/2/everyday-types.html). The contextual words
-         * stay listed because a generated type or module binding with that name fails to compile.
-         */
-        reservedWords = loadReservedWords("/reserved-words/node.txt");
 
         additionalProperties.put(CodegenConstants.MODEL_PROPERTY_NAMING, "original");
         additionalProperties.put("importFileExtension", ".js");
@@ -228,6 +140,12 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                 "URL of the issue tracker, written to the package manifest and the README."));
         cliOptions.add(CliOption.newString(CodegenConstants.PACKAGE_VERSION,
                 "Version of the generated npm package (default: 1.0.0).").defaultValue("1.0.0"));
+    }
+
+    /** Node's models are declared by {@link NodeModelDescriptor}. */
+    @Override
+    protected ModelDescriptor modelDescriptor() {
+        return NodeModelDescriptor.DESCRIPTOR;
     }
 
     /** Returns the generator name used to select this codegen via the {@code -g} flag. */
@@ -262,20 +180,8 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
 
     /** {@inheritDoc} */
     @Override
-    protected NamingConvention getVarCasing() {
-        return NamingConvention.IDENTITY;
-    }
-
-    /** {@inheritDoc} */
-    @Override
     protected NamingConvention getOperationIdCasing() {
         return NamingConvention.CAMEL_CASE;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected NamingConvention getEnumCasing() {
-        return NamingConvention.PASCAL_CASE;
     }
 
     /** {@inheritDoc} */
@@ -301,12 +207,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
 
     /** {@inheritDoc} */
     @Override
-    protected NamingConvention getFilenameCasing() {
-        return NamingConvention.KEBAB_CASE;
-    }
-
-    /** {@inheritDoc} */
-    @Override
     protected NamingConvention getParamCasing() {
         return NamingConvention.CAMEL_CASE;
     }
@@ -325,36 +225,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         return name.isEmpty()
                 ? NamingConvention.CAMEL_CASE.apply("api")
                 : NamingConvention.CAMEL_CASE.apply(name);
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getUniqueItemsSetType() {
-        return "Set<";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getArrayContainerPattern() {
-        return "^Array<";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getEmptyEnumVarName() {
-        return "Empty";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getArrayTypeTemplate() {
-        return "%1$s<%2$s>";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getMapTypeTemplate() {
-        return "%1$s<%2$s, %3$s>";
     }
 
     /** {@inheritDoc} */
@@ -524,7 +394,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         final String clientClassName =
                 Objects.requireNonNull(
                         (String) additionalProperties.get("clientClassName"));
-        final String clientClassFile = getFilenameCasing().apply(clientClassName);
+        final String clientClassFile = Objects.requireNonNull(getFilenameCasing()).apply(clientClassName);
         additionalProperties.put("clientClassFile", clientClassFile);
         supportingFiles.add(
                 new SupportingFile("client.mustache", "src", clientClassFile + ".ts"));
@@ -694,15 +564,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     }
 
     /**
-     * Returns the output directory for model source files by
-     * combining the output folder with the src/models path.
-     */
-    @Override
-    public String modelFileFolder() {
-        return Path.of(outputFolder, "src", "models").toString();
-    }
-
-    /**
      * Returns the output directory for API source files by
      * combining the output folder with the src/api path.
      */
@@ -712,214 +573,14 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     }
 
     /**
-     * Overrides the base class because TypeScript uses
-     * index-signature syntax ({@code \{ [key: string]: T \}})
-     * for maps. Cannot use the base class's {@code formatMapType}
-     * hook because Node's typeMapping stores the full syntax,
-     * not a simple container name.
-     */
-    @SuppressWarnings("rawtypes")
-    @Override
-    public String getTypeDeclaration(Schema p) {
-        if (ModelUtils.isArraySchema(p)) {
-            final Schema inner = ModelUtils.getSchemaItems(p);
-            return getSchemaType(p) + "<" + getTypeDeclaration(inner) + ">";
-        } else if (ModelUtils.isMapSchema(p)) {
-            final String valueType =
-                    Optional.ofNullable(ModelUtils.getAdditionalProperties(p))
-                            .map(this::getTypeDeclaration)
-                            .orElse("unknown");
-            return "{ [key: string]: " + valueType + " }";
-        }
-        return super.getTypeDeclaration(p);
-    }
-
-    /*
-     * Returns null for all schema types because TypeScript
-     * variables do not need explicit default value expressions
-     * in the generated model constructors.
-     */
-    /**
-     * Returns a quoted string literal for string enum schemas that
-     * have a declared OAS {@code default} (e.g. {@code 'placed'}).
-     * The quote character is the Node/TypeScript single-quote so
-     * the value is used as-is in the model template without further
-     * transformation. All other types return null.
-     */
-    @Nullable
-    @SuppressWarnings("rawtypes")
-    @Override
-    public String toDefaultValue(Schema schema) {
-        final Schema resolved = ModelUtils.getReferencedSchema(this.openAPI, schema);
-        if (resolved.getDefault() == null) {
-            return null;
-        }
-        if (hasJsonNullDefault(resolved)) {
-            return "null";
-        }
-        final String dateDefault = toDateDefaultValue(resolved);
-        if (dateDefault != null) {
-            return dateDefault;
-        }
-        if (ModelUtils.isArraySchema(resolved) || ModelUtils.isMapSchema(resolved)) {
-            return toContainerDefaultValue(resolved);
-        }
-        // String enum: emit the wire value; fixEnumDefaultValue rewrites it to
-        // the typed member (e.g. DefaultsModeEnum.Medium) afterwards.
-        if (ModelUtils.isStringSchema(resolved)
-                && resolved.getEnum() != null
-                && !resolved.getEnum().isEmpty()) {
-            return getQuoteChar() + resolved.getDefault().toString() + getQuoteChar();
-        }
-        // Plain (non-enum) string default → a TypeScript string literal.
-        if (ModelUtils.isStringSchema(resolved)) {
-            return toStringLiteral(resolved.getDefault().toString());
-        }
-        // Numeric/boolean defaults render verbatim as TypeScript literals.
-        if (ModelUtils.isBooleanSchema(resolved)
-                || ModelUtils.isIntegerSchema(resolved)
-                || ModelUtils.isNumberSchema(resolved)) {
-            return resolved.getDefault().toString();
-        }
-        return null;
-    }
-
-    /**
-     * Not rendered: Node's decimal.js Decimal class's decimal type has no literal of a bare number, so an element default
-     * would not compile (D225).
-     */
-    @Override
-    @Nullable
-    protected String formatDecimalDefault(final java.math.BigDecimal value) {
-        return null;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String formatUnionDefault(
-            final String unionType, final int branch, final String branchType, final String literal) {
-        return "new " + unionType + "(" + literal + ")";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String formatEnumDefault(final String enumType, final String member) {
-        return enumType + "." + member;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected boolean rendersInlineEnumDefaults() {
-        return true;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String inlineEnumType(final CodegenProperty items) {
-        return currentModelClassname() + items.datatypeWithEnum;
-    }
-
-    /** A {@code date} is a plain string in this SDK, so its default is the text. */
-    @Override
-    protected String formatDateDefault(final java.time.LocalDate date) {
-        return toStringLiteral(date.toString());
-    }
-
-    /**
-     * An int64 default is a bigint literal ({@code 10n}), an unformatted integer (kept a number)
-     * keeps the shared literal.
-     */
-    @Override
-    @Nullable
-    protected String formatScalarDefault(final Schema<?> resolved, final Object value) {
-        if (!ModelUtils.isLongSchema(resolved)
-                || NormalizeIntegerWidthRule.isUnformattedInteger(resolved)
-                || !(value instanceof Number)) {
-            return null;
-        }
-        try {
-            return new java.math.BigDecimal(String.valueOf(value)).toBigIntegerExact() + "n";
-        } catch (ArithmeticException e) {
-            return null;
-        }
-    }
-
-    /** A {@code Date} parsed from the RFC 3339 text. */
-    @Override
-    protected String formatDateTimeDefault(final java.time.OffsetDateTime dateTime) {
-        return "new Date(" + toStringLiteral(wireDateTime(dateTime)) + ")";
-    }
-
-    /** The date-time as RFC 3339 text with milliseconds and a numeric offset. */
-    private static String wireDateTime(final java.time.OffsetDateTime dateTime) {
-        return dateTime.format(
-                java.time.format.DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm:ss.SSSxxx"));
-    }
-
-    /** Builds the model through its constructor from the properties the default sets. */
-    @Override
-    protected String formatModelDefault(
-            final String modelType, final List<ModelDefaultField> fields) {
-        final List<String> entries = new ArrayList<>();
-        for (final ModelDefaultField field : fields) {
-            entries.add(field.varName + ": " + field.literal);
-        }
-        return entries.isEmpty()
-                ? "new " + modelType + "()"
-                : "new " + modelType + "({ " + String.join(", ", entries) + " })";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    @SuppressWarnings("rawtypes")
-    protected String formatArrayDefault(
-            final Schema schema, final String itemType, final List<String> elements) {
-        final String literal = "[" + String.join(", ", elements) + "]";
-        return Boolean.TRUE.equals(schema.getUniqueItems()) ? "new Set(" + literal + ")" : literal;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    @SuppressWarnings("rawtypes")
-    protected String formatMapDefault(
-            final Schema schema,
-            final String valueType,
-            final List<Map.Entry<String, String>> entries) {
-        final List<String> pairs = new ArrayList<>();
-        for (final Map.Entry<String, String> entry : entries) {
-            pairs.add(entry.getKey() + ": " + entry.getValue());
-        }
-        return "{ " + String.join(", ", pairs) + " }";
-    }
-
-    /**
      * Renders {@code value} as a single-quoted TypeScript string literal
      * that evaluates to exactly that text: backslash, quote and line
      * terminators are escaped, everything else is kept verbatim.
      */
     static String toStringLiteral(String value) {
-        final StringBuilder out = new StringBuilder(value.length() + 2).append('\'');
-        for (int i = 0; i < value.length(); i++) {
-            final char c = value.charAt(i);
-            if (c == '\\') {
-                out.append("\\\\");
-            } else if (c == '\'') {
-                out.append("\\'");
-            } else if (c == '\n') {
-                out.append("\\n");
-            } else if (c == '\r') {
-                out.append("\\r");
-            } else if (c == '\t') {
-                out.append("\\t");
-            } else if (c == ' ') {
-                out.append("\\u2028");
-            } else if (c == ' ') {
-                out.append("\\u2029");
-            } else {
-                out.append(c);
-            }
-        }
-        return out.append('\'').toString();
+        return Objects.requireNonNull(NodeModelDescriptor.DESCRIPTOR
+                .literal(io.github.mridang.codegen.generators.model.Literal.Kind.STRING))
+                .replace("{0}", NodeModelDescriptor.DESCRIPTOR.escapeString(value));
     }
 
     /**
@@ -1031,75 +692,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         return true;
     }
 
-    /** {@inheritDoc} */
-    @Override
-    protected boolean shouldEscapeReservedVarName(String name) {
-        return false;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getModelNameCollisionPrefix() {
-        return "Model";
-    }
-
-    /** Schema names that would shadow a global or collide with another SDK's model name. */
-    private static final Set<String> SHADOWING_MODEL_NAMES = Set.of("Error", "Result", "Object");
-
-    /**
-     * Schema names that shadow a global the generated code uses inside a model file: {@code Date}
-     * (the date-time type and {@code new Date}, {@code instanceof Date}) and {@code Map}. A
-     * property typed with the global {@code Date} is not a reference, so only a {@code $ref} to a
-     * model of that name is renamed (see {@link #getSchemaType}).
-     */
-    private static final Set<String> GLOBAL_MODEL_NAMES = Set.of("Date", "Map");
-
-    /**
-     * Prefixes a schema named like the global {@code Error} (which it would shadow
-     * in every model file that imports it), like {@code Result}, or like {@code Object}
-     * (whose model shadowed {@code Object.assign} in the generated constructor) with {@code Model},
-     * matching the other SDKs (D45, F173). A schema named {@code Date} or {@code Map} takes the
-     * same prefix, so a model file never shadows the global the generated code calls. This is done
-     * here and not through the language primitives, because a primitive is never rewritten where a
-     * property refers to it.
-     */
-    @Override
-    public String toModelName(String name) {
-        final String modelName = super.toModelName(name);
-        return SHADOWING_MODEL_NAMES.contains(modelName) || GLOBAL_MODEL_NAMES.contains(modelName)
-                ? "Model" + modelName
-                : modelName;
-    }
-
-    /**
-     * Applies {@link #toModelName} to a reference to a schema named like a
-     * shadowing global. The base class returns the raw schema name for a
-     * {@code $ref}, so without this a property typed {@code Error} would import
-     * and decorate the global {@code Error} while the model file exports
-     * {@code ModelError}.
-     *
-     * <p>The same holds for a schema named like a language primitive, such as
-     * {@code Email} or {@code UUID}: the model file is written as {@code ModelEmail}
-     * (see {@link #getModelNameCollisionPrefix}), so a reference must name that class
-     * too, and not the branded scalar of the same name. A {@code format: email}
-     * string is not a reference, so it keeps the {@code Email} brand.
-     */
-    @SuppressWarnings("rawtypes")
-    @Override
-    public String getSchemaType(Schema schema) {
-        final String type = super.getSchemaType(schema);
-        /* An unformatted integer was given int64 by NormalizeIntegerWidthRule; #270 keeps it a number. */
-        if ("bigint".equals(type) && NormalizeIntegerWidthRule.isUnformattedInteger(schema)) {
-            return "number";
-        }
-        if (schema != null
-                && schema.get$ref() != null
-                && (languageSpecificPrimitives.contains(type) || GLOBAL_MODEL_NAMES.contains(type))) {
-            return toModelName(type);
-        }
-        return SHADOWING_MODEL_NAMES.contains(type) ? toModelName(type) : type;
-    }
-
     /**
      * Names of the arguments the SDK itself adds to every operation. A parameter
      * named like one would produce two parameters of the same name (TS2300), so
@@ -1108,101 +700,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     @Override
     protected Set<String> getInjectedArgumentNames() {
         return Set.of("options", "requestOptions", "server");
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected Set<String> getNumericDataTypes() {
-        return Set.of("number", "boolean");
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String enumRawType(final EnumValueKind kind, final boolean isLong) {
-        switch (kind) {
-            case INTEGER:
-            case NUMBER:
-                return "number";
-            case BOOLEAN:
-                return "boolean";
-            case STRING:
-            default:
-                return "string";
-        }
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected char getQuoteChar() {
-        return '\'';
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    public String toEnumVarName(String value, String datatype) {
-        final String mapped = enumNameMapping.get(value);
-        if (mapped != null) {
-            return mapped;
-        }
-        final String name = super.toEnumVarName(value, datatype);
-        if (!name.isEmpty()) {
-            // An integer member takes the member casing of every other enum (Number1, not
-            // NUMBER_1), as the string members do.
-            return isNumericEnumDatatype(datatype) && !value.isEmpty()
-                    ? getEnumCasing().apply(name.toLowerCase(java.util.Locale.ROOT))
-                    : name;
-        }
-        // A value that sanitises to nothing still needs a legal member name:
-        // whitespace-only becomes SPACE_<length>, anything else VALUE_<hex
-        // code points>, so " " and "@@" stay distinct, valid identifiers.
-        if (!value.isEmpty() && value.isBlank()) {
-            return "SPACE_" + value.length();
-        }
-        final StringBuilder hex = new StringBuilder("VALUE");
-        value.codePoints()
-                .forEach(cp -> hex.append('_').append(String.format(java.util.Locale.ROOT, "%04X", cp)));
-        return hex.toString();
-    }
-
-    /**
-     * For TypeScript, an enum-typed property's default value must be the
-     * enum member reference (e.g. {@code OrderStatusEnum.Placed}), not the
-     * raw string literal, because a string literal is not assignable to a
-     * string enum without an explicit cast.
-     *
-     * <p>This overrides the base class behaviour, which emits a quoted
-     * string literal suitable for most languages but invalid in TypeScript
-     * strict mode when the property has been retyped to a generated
-     * {@code enum}.
-     */
-    @Override
-    protected void fixEnumDefaultValue(
-            org.openapitools.codegen.CodegenProperty prop,
-            org.openapitools.codegen.CodegenModel model) {
-        if (prop.vendorExtensions.get("enumDefaultMember") instanceof String) {
-            // A non-string enum's member is already matched by value (AbstractBetterCodegen).
-            prop.defaultValue = model.classname + prop.enumName + "."
-                    + prop.vendorExtensions.get("enumDefaultMember");
-            return;
-        }
-        if (prop.defaultValue != null && prop.isEnum) {
-            String raw = prop.defaultValue;
-            // Base class may have already lowered the value to a quoted
-            // literal ('placed'); strip the quotes back off.
-            if (raw.length() >= 2
-                    && raw.charAt(0) == getQuoteChar()
-                    && raw.charAt(raw.length() - 1) == getQuoteChar()) {
-                raw = raw.substring(1, raw.length() - 1);
-            } else if (raw.contains(".")) {
-                raw = raw.substring(raw.lastIndexOf('.') + 1);
-            }
-            final String enumTypeName = model.classname + prop.enumName;
-            final String memberName =
-                    enumNameMapping.containsKey(raw)
-                            ? toEnumVarName(raw, prop.dataType)
-                            : enumMemberNameForWire(prop, raw, prop.dataType);
-            prop.defaultValue = enumTypeName + "." + memberName;
-        }
     }
 
     /**
@@ -1271,7 +768,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         if (operations != null) {
             final String classname = (String) operations.get("classname");
             if (classname != null) {
-                operations.put("classFilename", getFilenameCasing().apply(classname));
+                operations.put("classFilename", Objects.requireNonNull(getFilenameCasing()).apply(classname));
             }
             @SuppressWarnings("unchecked")
             final List<CodegenOperation> decimalOps =
@@ -3136,16 +2633,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             org.openapitools.codegen.CodegenModel model,
             org.openapitools.codegen.CodegenProperty property) {
         super.postProcessModelProperty(model, property);
-        /* An array of an inline enum is typed Array<Model...Enum>, the enum the model exports. */
-        final String enumType = markInlineEnumArray(model, property);
-        if (enumType != null) {
-            final boolean unique = property.dataType != null && property.dataType.startsWith("Set<");
-            property.dataType = inlineEnumArrayType(
-                    property,
-                    enumType,
-                    t -> (unique ? "Set<" : "Array<") + t + ">",
-                    t -> "Array<" + t + ">");
-        }
         markBigint(property);
         if ("time".equals(property.dataFormat)) {
             property.vendorExtensions.put("isTimeFormat", true);
@@ -3158,14 +2645,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         }
         if ("password".equals(property.dataFormat)) {
             property.vendorExtensions.put("isPasswordFormat", true);
-        }
-        // 2.3 — revert `uri-reference` / `uri-template` back to plain `string`;
-        // only `format: uri` retains the branded URI alias.
-        keepStringForUriSubformats(property, "string");
-        // 2.4 — `format: email` becomes a branded Email alias.
-        if ("email".equals(property.dataFormat)) {
-            property.dataType = "Email";
-            property.datatypeWithEnum = "Email";
         }
         // 2.5 — `type: number` (no numeric format or `format: decimal`) and
         // `type: string, format: decimal` become decimal.js's `Decimal`. The
@@ -3202,48 +2681,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                 // its text and rejects a bare number; encode writes it quoted.
                 property.vendorExtensions.put("isStringDecimal", true);
             }
-            // A numeric schema default becomes a Decimal built from its exact
-            // text, so no digit passes through a double.
-            if (property.defaultValue != null && !property.defaultValue.isEmpty()) {
-                final String text =
-                        property.defaultValue.charAt(0) == getQuoteChar()
-                                ? property.defaultValue
-                                : toStringLiteral(property.defaultValue);
-                property.defaultValue = "new Decimal(" + text + ")";
-            }
         }
-    }
-
-    /**
-     * Enables Gap K so polymorphic subtypes auto-emit their
-     * discriminator field on serialization. The TS model template
-     * honours {@code defaultValue} on properties so the discriminator
-     * renders as e.g. {@code foodType!: string = 'dry';}.
-     */
-    @Override
-    protected boolean setsDiscriminatorDefaultOnChildren() {
-        return true;
-    }
-
-    /**
-     * The TS constructor block iterates {@code requiredVars} to
-     * throw on missing required fields. With the discriminator
-     * defaulted in the field initialiser, the runtime check is
-     * redundant, so demote it out of {@code requiredVars}.
-     */
-    @Override
-    protected boolean demotesDiscriminatorFromRequiredVars() {
-        return true;
-    }
-
-    /**
-     * Returns a single-quoted TypeScript string literal for the
-     * discriminator default value, matching the rest of the model
-     * template's string conventions.
-     */
-    @Override
-    protected String formatDiscriminatorDefaultValue(String mappingName) {
-        return "'" + mappingName + "'";
     }
 
     /**
@@ -3524,27 +2962,5 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         }
         final int at = insertAt < 0 ? text.length() : insertAt;
         return text.substring(0, at) + block + "\n" + text.substring(at);
-    }
-
-    /**
-     * A class cannot declare a member named constructor (a SyntaxError), so such a property takes
-     * a suffix. The Object.prototype methods take one too: a legacy property decorator checks its
-     * target against Object, and a class with a non-function member named toString or valueOf is
-     * not assignable to it, so every decorator on the class fails with TS1240. The methods every
-     * model class declares (with, equals, __validate) clash with a field of the same name (TS2300).
-     */
-    @Override
-    protected Set<String> reservedMemberNames() {
-        return Set.of(
-                "constructor",
-                "with",
-                "equals",
-                "__validate",
-                "toString",
-                "toLocaleString",
-                "valueOf",
-                "hasOwnProperty",
-                "isPrototypeOf",
-                "propertyIsEnumerable");
     }
 }

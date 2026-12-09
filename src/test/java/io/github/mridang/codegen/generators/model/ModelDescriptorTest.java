@@ -5,6 +5,8 @@ import static io.github.mridang.codegen.generators.helpers.ModelFixtures.goBuild
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.java;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -100,6 +102,34 @@ class ModelDescriptorTest {
     @Test
     void aMaxLengthBelowSixteenIsRejected() {
         assertRejected(javaBuilder().maxLength(15), "maxLength");
+    }
+
+    @Test
+    void enumMemberClashesWithoutASuffixAreRejected() {
+        assertRejected(javaBuilder().enumMemberClashes(Set.of("index"), ""), "enumMemberClashSuffix");
+    }
+
+    @Test
+    void aDefaultFormFillsItsPlaceholdersAndKeepsOtherBraces() {
+        ModelDescriptor d = javaBuilder().defaultForm(ModelDescriptor.DefaultForm.SET, "<{1}>{{0}}").build();
+        assertEquals("<int>{1, 2}", d.defaultLiteral(ModelDescriptor.DefaultForm.SET, "1, 2", "int"));
+    }
+
+    @Test
+    void aDefaultFormFillsAnArgumentThatHoldsAPlaceholderVerbatim() {
+        ModelDescriptor d = javaBuilder().defaultForm(ModelDescriptor.DefaultForm.MAP_ENTRY, "{0}: {1}").build();
+        assertEquals("'{1}': 'x'", d.defaultLiteral(ModelDescriptor.DefaultForm.MAP_ENTRY, "'{1}'", "'x'"));
+    }
+
+    @Test
+    void theDartVocabularyDefaultsToNoRule() {
+        assertFalse(java().inlineEnumsNamedByOwner());
+        assertTrue(java().primitiveUnionMembers());
+        assertTrue(java().unreservedFields().isEmpty());
+        assertFalse(java().alwaysQualifyBuiltins());
+        assertTrue(java().enumMemberClashes().isEmpty());
+        assertTrue(java().reservedEnumMembers().isEmpty());
+        assertNull(java().numericMemberPrefix());
     }
 
     @Test
@@ -258,6 +288,36 @@ class ModelDescriptorTest {
     void aLanguageReadsDefaultsThroughAliasesOnlyUnlessItFollowsReferences() {
         assertTrue(!java().followsReferencedDefaults());
         assertTrue(javaBuilder().followsReferencedDefaults(true).build().followsReferencedDefaults());
+    }
+
+    @Test
+    void anEcmascriptStringEscapeEscapesTheOpeningQuoteAndLineTerminators() {
+        ModelDescriptor d = javaBuilder().literal(Literal.Kind.STRING, "'{0}'")
+                .stringEscape(ModelDescriptor.StringEscape.ECMASCRIPT).build();
+        assertEquals('\'', d.quoteChar());
+        assertEquals("it\\'s \"q\" \\\\ \\n\\r\\t\\u2028", d.escapeString("it's \"q\" \\ \n\r\t" + (char) 0x2028));
+    }
+
+    @Test
+    void aDoubleQuotedEscapeLeavesASingleQuoteAlone() {
+        assertEquals("it's", java().escapeString("it's"));
+        assertEquals('"', java().quoteChar());
+    }
+
+    @Test
+    void aFormatTypeAndAFreeFormObjectAreDeclaredData() {
+        ModelDescriptor d = javaBuilder().format("email", "Email").freeFormObject("object")
+                .typesInlineEnumArrays(true).build();
+        assertEquals("Email", d.formats().get("email"));
+        assertEquals("object", d.freeFormObject());
+        assertTrue(d.typesInlineEnumArrays());
+        assertEquals("Map<String, Object>", java().freeFormObject());
+        assertTrue(!java().typesInlineEnumArrays());
+    }
+
+    @Test
+    void aFormatWithoutTextIsRejected() {
+        assertRejected(javaBuilder().format("email", ""), "format email");
     }
 
     @Test

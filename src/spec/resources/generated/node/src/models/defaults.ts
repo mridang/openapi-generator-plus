@@ -154,7 +154,7 @@ export class Defaults {
   @Transform(({ obj }) => decodePlainNumberArray(obj, "amounts"), {
     toClassOnly: true,
   })
-  readonly amounts?: Array<Decimal>;
+  readonly amounts?: Array<Decimal> = [new Decimal("1.5"), new Decimal("2.25")];
   @Expose({ name: "measure" })
   /* A oneOf or anyOf value may be a scalar or an array, so it is decoded through
    * the union rules of the serializer rather than as a nested object. */
@@ -246,6 +246,9 @@ export class Defaults {
     }
     if (this.modes === undefined) {
       this.modes = [DefaultsModesEnum.Low, DefaultsModesEnum.High];
+    }
+    if (this.amounts === undefined) {
+      this.amounts = [new Decimal("1.5"), new Decimal("2.25")];
     }
     if (this.measure === undefined) {
       this.measure = new DefaultsMeasure(7);

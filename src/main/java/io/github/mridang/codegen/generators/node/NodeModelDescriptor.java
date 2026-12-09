@@ -1,0 +1,170 @@
+package io.github.mridang.codegen.generators.node;
+
+import io.github.mridang.codegen.generators.AbstractBetterCodegen;
+import io.github.mridang.codegen.generators.NamingConvention;
+import io.github.mridang.codegen.generators.model.Literal;
+import io.github.mridang.codegen.generators.model.ModelDescriptor;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.Container;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.DefaultForm;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.EnumForm;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.Equality;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.EscapeRule;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.FieldCell;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.Hashing;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.IfIndirect;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.ObjectForm;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.StringEscape;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.UnionForm;
+import io.github.mridang.codegen.generators.model.Presence;
+import io.github.mridang.codegen.generators.model.TypeNode.ScalarKind;
+
+/**
+ * How Node's (TypeScript) models look: the data the shared model code reads for this language. It
+ * holds no logic; every value is a string, a set or an enum constant.
+ */
+public final class NodeModelDescriptor {
+
+    /** The prefix a type name takes when it would shadow a TypeScript primitive or global (D45). */
+    private static final String MODEL_PREFIX = "Model";
+
+    /**
+     * The Node model descriptor. The reserved words are the ECMAScript reserved words and
+     * strict-mode restricted identifiers (https://tc39.es/ecma262/#sec-keywords-and-reserved-words,
+     * https://tc39.es/ecma262/#sec-identifiers-static-semantics-early-errors) plus the TypeScript
+     * predefined type names and contextual keywords that cannot name a generated type
+     * (https://www.typescriptlang.org/docs/handbook/2/everyday-types.html). The contextual words stay
+     * listed because a generated type or module binding with that name fails to compile. A class
+     * member may take a reserved word as its name, so a field is never escaped.
+     *
+     * <p>A schema named like a global the generated code uses inside a model file ({@code Error},
+     * which it would shadow in every file that imports it, {@code Result}, {@code Object}, whose model
+     * shadowed {@code Object.assign} in the constructor, {@code Date} and {@code Map}) takes the
+     * {@code Model} prefix, as a schema named like a TypeScript primitive does (D45, F173).
+     */
+    public static final ModelDescriptor DESCRIPTOR = ModelDescriptor.builder("node")
+            .casing(CasingKind.TYPE, NamingConvention.PASCAL_CASE)
+            .casing(CasingKind.FIELD, NamingConvention.IDENTITY)
+            .casing(CasingKind.ENUM_MEMBER, NamingConvention.PASCAL_CASE)
+            .casing(CasingKind.FILE, NamingConvention.KEBAB_CASE)
+            .reserved(AbstractBetterCodegen.loadReservedWords("/reserved-words/node.txt"))
+            // A reserved type name takes the Model prefix; every other reserved name (a parameter, an
+            // operation) takes the underscore prefix.
+            .escape(EscapeRule.PREFIX, "_")
+            .typeEscapePrefix(MODEL_PREFIX)
+            .unescaped(CasingKind.FIELD)
+            .digitPrefix(MODEL_PREFIX)
+            // A schema key with a leading underscore (_Name) names the type Name.
+            .typeNameSanitizer("^_+", "")
+            .shadowedBuiltin("Error", MODEL_PREFIX + "Error")
+            .shadowedBuiltin("Result", MODEL_PREFIX + "Result")
+            .shadowedBuiltin("Object", MODEL_PREFIX + "Object")
+            .shadowedBuiltin("Date", MODEL_PREFIX + "Date")
+            .shadowedBuiltin("Map", MODEL_PREFIX + "Map")
+            // A schema named like one of the SDK's own value types takes the prefix too: it would
+            // clash with the brand or runtime type the generated files import.
+            .shadowedBuiltin("Email", MODEL_PREFIX + "Email")
+            .shadowedBuiltin("UUID", MODEL_PREFIX + "UUID")
+            .shadowedBuiltin("URI", MODEL_PREFIX + "URI")
+            .shadowedBuiltin("Decimal", MODEL_PREFIX + "Decimal")
+            .shadowedBuiltin("Array", MODEL_PREFIX + "Array")
+            .shadowedBuiltin("Set", MODEL_PREFIX + "Set")
+            .shadowedBuiltin("Uint8Array", MODEL_PREFIX + "Uint8Array")
+            .scalar(ScalarKind.STRING, "string")
+            .scalar(ScalarKind.BOOL, "boolean")
+            .scalar(ScalarKind.INT32, "number")
+            // `format: int64` is a bigint (#270): a JavaScript number cannot hold every int64.
+            .scalar(ScalarKind.INT64, "bigint")
+            .unformattedInteger("number")
+            .scalar(ScalarKind.FLOAT32, "number")
+            .scalar(ScalarKind.FLOAT64, "number")
+            .scalar(ScalarKind.DECIMAL, "Decimal")
+            // A date is a plain YYYY-MM-DD string: JavaScript has no date-only type.
+            .scalar(ScalarKind.DATE, "string")
+            .scalar(ScalarKind.DATE_TIME, "Date")
+            .scalar(ScalarKind.UUID, "UUID")
+            .scalar(ScalarKind.URI, "URI")
+            .scalar(ScalarKind.BYTES, "Uint8Array")
+            .scalar(ScalarKind.ANY, "unknown")
+            .scalar(ScalarKind.NULL, "null")
+            // A free-form object (no properties, no typed additional properties) is `object`.
+            .freeFormObject("object")
+            .format("email", "Email")
+            // A model field of `format: email` is the branded Email type.
+            .modelFormat("email", ModelDescriptor.ModelFormatRule.FORMAT, "string", "Email")
+            .scalar(ScalarKind.TIME, "Temporal.PlainTime")
+            .scalar(ScalarKind.DURATION, "Temporal.Duration")
+            .container(Container.LIST, "Array", null)
+            .container(Container.SET, "Set", null)
+            .container(Container.MAP, "{ [key: string]: unknown }", null)
+            .list("Array<{0}>")
+            .set("Set<{0}>")
+            .map("{ [key: string]: {0} }")
+            .fieldCell(Presence.REQUIRED, new FieldCell("{0}", "", IfIndirect.SKIP))
+            .fieldCell(Presence.REQUIRED_NULLABLE, new FieldCell("{0} | null", "", IfIndirect.SKIP))
+            .fieldCell(Presence.OPTIONAL, new FieldCell("{0}", "?", IfIndirect.SKIP))
+            .fieldCell(Presence.OPTIONAL_NULLABLE, new FieldCell("{0} | null", "?", IfIndirect.SKIP))
+            .literal(Literal.Kind.STRING, "'{0}'")
+            .literal(Literal.Kind.BOOL, "{0}")
+            .literal(Literal.Kind.INT32, "{0}")
+            .literal(Literal.Kind.INT64, "{0}n")
+            .literal(Literal.Kind.FLOAT32, "{0}")
+            .literal(Literal.Kind.FLOAT64, "{0}")
+            .literal(Literal.Kind.DECIMAL, "new Decimal('{0}')")
+            // A string literal is single-quoted and kept on one line (line terminators escaped).
+            .stringEscape(StringEscape.ECMASCRIPT)
+            // A string enum's default names its member: a string is not assignable to the enum.
+            // A JSON null default is the null literal.
+            .defaultForm(DefaultForm.NULL, "null")
+            .defaultForm(DefaultForm.ENUM_MEMBER, "{0}.{1}")
+            .defaultForm(DefaultForm.UNION, "new {0}({1})")
+            // A discriminator default is the single-quoted wire value; an enum-typed one is turned
+            // into the member of its own enum afterwards.
+            .discriminatorDefaultIsLiteral(true)
+            .defaultForm(DefaultForm.DISCRIMINATOR, "'{0}'")
+            // A date is a plain string; a date-time is a Date parsed from RFC 3339 text with
+            // milliseconds and a numeric offset.
+            .defaultForm(DefaultForm.DATE, "'{0}'")
+            .literal(Literal.Kind.DATE_TIME, "new Date('{0}')")
+            // A model default is built through its constructor from the fields it sets.
+            .defaultForm(DefaultForm.MODEL, "new {0}({ {1} })")
+            .defaultForm(DefaultForm.MODEL_EMPTY, "new {0}()")
+            .defaultForm(DefaultForm.MODEL_FIELD, "{0}: {1}")
+            .modelFieldSeparator(", ")
+            .defaultForm(DefaultForm.LIST, "[{0}]")
+            .defaultForm(DefaultForm.SET, "new Set([{0}])")
+            .defaultForm(DefaultForm.MAP, "{ {0} }")
+            .defaultForm(DefaultForm.MAP_ENTRY, "{0}: {1}")
+            // No DECIMAL_ELEMENT: decimal.js has no literal of a bare number, so a decimal element
+            // default would not compile (D225).
+            // A class cannot declare a member named constructor (a SyntaxError), so such a field
+            // takes a suffix. The Object.prototype methods take one too: a legacy property decorator
+            // checks its target against Object, and a class with a non-function member named
+            // toString or valueOf is not assignable to it, so every decorator on the class fails
+            // with TS1240. The methods every model class declares (with, equals, __validate) clash
+            // with a field of the same name (TS2300).
+            .reservedMembers(new java.util.HashSet<>(java.util.Arrays.asList("constructor", "with", "equals",
+                    "__validate", "toString", "toLocaleString", "valueOf", "hasOwnProperty", "isPrototypeOf",
+                    "propertyIsEnumerable")))
+            // Each subtype initialises the discriminator to its own value (`foodType: string = 'dry'`),
+            // so the constructor does not also check it as a required field.
+            .discriminator(true, true)
+            // An array of an inline enum is typed Array<OwnerEnum>, the enum the model exports.
+            .typesInlineEnumArrays(true)
+            .inlineEnumDefaults(true)
+            // Words the model-import filter must not treat as model classes. Temporal.* types come
+            // from `temporal-polyfill`, not from generated models.
+            .primitives(new java.util.HashSet<>(java.util.Arrays.asList("number", "boolean", "string", "object",
+                    "any", "unknown", "void", "undefined", "null", "Array", "Set", "Uint8Array", "UUID", "URI",
+                    "Email", "Decimal", "bigint", "Temporal.PlainTime", "Temporal.Duration")))
+            // A numeric enum member is cased like the others: Number1, NumberMinus2.
+            .casesNumericMembers(true)
+            .emptyEnumMember("Empty")
+            .layout("src/models", "{Name}.ts")
+            .capabilities(Equality.EQUALS_METHOD, Hashing.NONE)
+            .forms(ObjectForm.CLASS, EnumForm.UNION_OF_LITERALS, UnionForm.UNION_TYPE)
+            .build();
+
+    private NodeModelDescriptor() {
+    }
+}

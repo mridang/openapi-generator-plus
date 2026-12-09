@@ -31,15 +31,16 @@ module {{moduleName}}
 {{#model}}
 {{#isEnum}}
     # {{#description}}{{#lambda.rubyDocComment}}{{{description}}}{{/lambda.rubyDocComment}}{{/description}}{{^description}}Enumeration of allowed values for {{classname}}.{{/description}}
-    class {{classname}}{{#allowableValues}}{{#enumVars}}
-{{#enumDescription}}
+{{#vendorExtensions.decided}}
+    class {{typeName}}{{#members}}
+{{#doc}}
       # {{#lambda.rubyDocComment}}{{{.}}}{{/lambda.rubyDocComment}}
-{{/enumDescription}}
-      {{{name}}} = {{{value}}}{{/enumVars}}
+{{/doc}}
+      {{{name}}} = {{{literal}}}{{/members}}
 
       # Frozen set of all allowed values, used for validation.
-      VALUES = [{{#enumVars}}{{{name}}}{{^-last}}, {{/-last}}{{/enumVars}}].freeze
-{{/allowableValues}}
+      VALUES = [{{#members}}{{{name}}}{{^-last}}, {{/-last}}{{/members}}].freeze
+{{/vendorExtensions.decided}}
 
       def self.all_vars
         VALUES
@@ -53,7 +54,7 @@ module {{moduleName}}
       def self.validate!(value)
         return value if value.nil? || VALUES.include?(value)
 
-        raise ArgumentError, "Unknown enum value for {{classname}}: #{value.inspect} (allowed: #{VALUES.inspect})"
+        raise ArgumentError, "Unknown enum value for {{vendorExtensions.decided.typeName}}: #{value.inspect} (allowed: #{VALUES.inspect})"
       end
     end
 {{/isEnum}}

@@ -43,12 +43,6 @@ class BetterSwiftCodegenTest {
     }
 
     /* Security mints an options argument, which must come after the server. */
-    @Test
-  @DisplayName("a property may not share the name of its model (#308)")
-  void memberMayNotShareItsTypeName() {
-    assertFalse(new BetterSwiftCodegen().memberMayShareTypeName());
-  }
-
   @Test
     void serverComesBeforeOptions() {
         final List<Map<String, Object>> in = List.of(arg("path"), arg("options"), arg("server"));
@@ -209,6 +203,7 @@ class BetterSwiftCodegenTest {
     void unionVariantsAreNamedAfterTheirType() {
         assertEquals(List.of("Reservation", "Data", "DataList"), variantNames("Reservation", "Data", "[Data]"));
         assertEquals(List.of("StringList", "StringIntMap"), variantNames("[String]", "[String: Int]"));
+        assertEquals(List.of("StringIntMap"), variantNames("[[String: Int]]"));
     }
 
     @Test
@@ -247,21 +242,6 @@ class BetterSwiftCodegenTest {
     org.junit.jupiter.api.Assertions.assertEquals("[DefaultsModesEnum]", property.dataType);
     org.junit.jupiter.api.Assertions.assertTrue(
         property.defaultValue.contains("DefaultsModesEnum.low"), property.defaultValue);
-  }
-
-  @Test
-  void aUnionDefaultIsWrappedByTheUnionsOwnConstructor() {
-    final BetterSwiftCodegen codegen = new BetterSwiftCodegen();
-    org.junit.jupiter.api.Assertions.assertEquals(
-        "ReadingLevel.fromString(\"high\")", codegen.formatUnionDefault("ReadingLevel", 0, "String", "\"high\""));
-    org.junit.jupiter.api.Assertions.assertEquals(
-        "ReadingLevel.fromInt64(7)", codegen.formatUnionDefault("ReadingLevel", 1, "Int64", "7"));
-  }
-
-  @Test
-  void aUnionDefaultOfABranchTheLanguageCannotWriteIsDropped() {
-    org.junit.jupiter.api.Assertions.assertNull(
-        new BetterSwiftCodegen().formatUnionDefault("ReadingLevel", 0, "Medication", "nil"));
   }
 
   @Test
@@ -425,11 +405,6 @@ class BetterSwiftCodegenTest {
   @DisplayName("each resolved enum kind maps to this language's raw type and literal")
   void enumKindsMapToRawTypesAndLiterals() {
     final BetterSwiftCodegen codegen = new BetterSwiftCodegen();
-    assertEquals("Int", codegen.enumRawType(EnumValueKind.INTEGER, false));
-    assertEquals("Int", codegen.enumRawType(EnumValueKind.INTEGER, true));
-    assertEquals("Double", codegen.enumRawType(EnumValueKind.NUMBER, false));
-    assertEquals("", codegen.enumRawType(EnumValueKind.BOOLEAN, false));
-    assertEquals("String", codegen.enumRawType(EnumValueKind.STRING, false));
     assertEquals("-1", codegen.formatEnumLiteral(EnumValueKind.INTEGER, "-1", false));
     assertEquals("1.0", codegen.formatEnumLiteral(EnumValueKind.NUMBER, "1", false));
     assertEquals("true", codegen.formatEnumLiteral(EnumValueKind.BOOLEAN, "true", false));
@@ -470,11 +445,6 @@ class BetterSwiftCodegenTest {
         final org.openapitools.codegen.model.ModelsMap modelsMap = new org.openapitools.codegen.model.ModelsMap();
         modelsMap.setModels(List.of(modelMap));
         new BetterSwiftCodegen().postProcessAllModels(Map.of("Union", modelsMap));
-    }
-
-    @Test
-    void taskIsQualifiedByItsConcurrencyModule() {
-        assertEquals(Map.of("Task", "_Concurrency.Task"), new BetterSwiftCodegen().shadowableBuiltinTypes());
     }
 
     @Test

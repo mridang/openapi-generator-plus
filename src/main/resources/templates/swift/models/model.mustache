@@ -166,10 +166,10 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
     @available(*, deprecated, message: "This property is deprecated.")
 {{/deprecated}}
 {{#required}}
-    {{#vendorExtensions.isSelfRecursive}}@Indirect public private(set) var{{/vendorExtensions.isSelfRecursive}}{{^vendorExtensions.isSelfRecursive}}public let{{/vendorExtensions.isSelfRecursive}} {{name}}: {{#isEnum}}{{classname}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}}{{#isNullable}}?{{/isNullable}}
+    {{#vendorExtensions.decided.boxed}}@Indirect public private(set) var{{/vendorExtensions.decided.boxed}}{{^vendorExtensions.decided.boxed}}public let{{/vendorExtensions.decided.boxed}} {{name}}: {{#isEnum}}{{classname}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}}{{#isNullable}}?{{/isNullable}}
 {{/required}}
 {{^required}}
-    {{#vendorExtensions.isSelfRecursive}}@Indirect public private(set) var{{/vendorExtensions.isSelfRecursive}}{{^vendorExtensions.isSelfRecursive}}public let{{/vendorExtensions.isSelfRecursive}} {{name}}: {{#isEnum}}{{classname}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}}?
+    {{#vendorExtensions.decided.boxed}}@Indirect public private(set) var{{/vendorExtensions.decided.boxed}}{{^vendorExtensions.decided.boxed}}public let{{/vendorExtensions.decided.boxed}} {{name}}: {{#isEnum}}{{classname}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}}?
 {{/required}}
 {{/vars}}
 {{#vendorExtensions.hasTupleProperty}}
