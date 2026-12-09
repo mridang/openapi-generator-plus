@@ -223,14 +223,14 @@ public final class DecidedModel {
         public Field withDefault(String text) {
             return new Field(name, argName, camelName, wireName, typeText, valueTypeText, marker, text, boxed, readOnly, writeOnly, doc, equality,
                     annotationLines, required, nullable, true, deprecated, false, deprecated, enumModel)
-                    .inheritedIf(inherited);
+                    .inheritedIf(inherited).marked(marks);
         }
 
         /** This field marked as one the model takes from its parent. */
         public Field withInherited() {
             return new Field(name, argName, camelName, wireName, typeText, valueTypeText, marker, defaultText, boxed, readOnly, writeOnly, doc,
                     equality, annotationLines, required, nullable, absentable, obsolete, guarded, deprecated,
-                    enumModel).inheritedIf(true);
+                    enumModel).inheritedIf(true).marked(marks);
         }
 
         private Field inheritedIf(boolean value) {
