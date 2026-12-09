@@ -52,6 +52,10 @@ Every run also has a warning pass over the specification, after the stock normal
 
 Three small helpers sit beside it. `NamingConvention` names the casing strategies a language uses. `BarrelFileEmitter` is an opt-in interface for the index file that re-exports the Options classes, implemented by Python, Node, Dart and Rust. `WithTypeSignatureSupport` is an opt-in interface for companion signature files, implemented only by Ruby (RBS files for the Steep type checker). A change that must apply to every language goes into the shared class behind an opt-in flag where it could break one of them.
 
+### Model generation (planned)
+
+Model generation is moving out of the per-language classes into one shared model generator. A shared resolver reads each schema once into an immutable type tree, computes every model decision once (names, nullability, defaults, equality, hashing, boxing, inheritance, imports and file paths), and checks invariants that make a dangling reference or a duplicate name impossible to emit. Each language then declares its model syntax as a data object, with no code path of its own, and the model templates only print the decided values. The design, the decision catalogue and the migration order are in `src/main/java/io/github/mridang/codegen/generators/AGENTS.md` under "Shared model generator". Until each language's step lands, its model code stays as it is.
+
 ### Templates
 
 The SDK source is written only in Mustache templates under `src/main/resources/templates/<lang>/`. File content is never assembled in Java code, and templates never read vendor extensions. A template is the only durable source: the goldens are output and are never edited by hand. The same trees hold the templates for each SDK's tests, which is how every SDK ships tests with the same names and structure.
