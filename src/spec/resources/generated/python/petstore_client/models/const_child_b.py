@@ -15,7 +15,7 @@ from pydantic import ConfigDict, Field
 from petstore_client._types import ApiModel, hash_model
 
 
-class ConstChildBObjectEnum(str, Enum):
+class ConstChildBObject_Enum(str, Enum):
     """ConstChildB - object"""
 
     OTHER_ITEM = "other_item"
@@ -30,9 +30,7 @@ class ConstChildB(ApiModel):
     ConstChildB
     """
 
-    object_: ConstChildBObjectEnum = Field(
-        alias="object", default=ConstChildBObject_Enum.OTHER_ITEM
-    )
+    object_: ConstChildBObject_Enum = Field(alias="object")
 
     # Strict primitives (Item 8 — StrictInt/StrictStr/...) carry the
     # per-field strictness, so the model-wide ConfigDict no longer needs

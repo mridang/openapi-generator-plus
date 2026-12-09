@@ -24,6 +24,7 @@ from pydantic import (
 
 from petstore_client._types import (
     ApiModel,
+    DecimalStr,
     JsonNumber,
     LaxFloat,
     OffsetDateTime,
@@ -110,7 +111,7 @@ class Defaults(ApiModel):
         default_factory=lambda: [DefaultsModesEnum.LOW, DefaultsModesEnum.HIGH],
         alias="modes",
     )
-    amounts: Optional[List[JsonNumber]] = Field(
+    amounts: Optional[List[DecimalStr]] = Field(
         default_factory=lambda: [Decimal("1.5"), Decimal("2.25")], alias="amounts"
     )
     measure: Optional[DefaultsMeasure] = Field(

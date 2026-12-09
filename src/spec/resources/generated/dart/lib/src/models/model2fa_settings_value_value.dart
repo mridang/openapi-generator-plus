@@ -106,17 +106,18 @@ class Model2faSettingsValueValue {
   /// Creates a [Model2faSettingsValueValue] from a JSON value, retaining every variant
   /// that decodes so a payload satisfying several variants keeps all data.
   factory Model2faSettingsValueValue.fromJson(Object? json) {
+    if (json is! Map<String, dynamic>) {
+      throw SerializationException(
+        'Data does not match any oneOf schemas for Model2faSettingsValueValue',
+      );
+    }
     final decoded = <Object?>[];
-    if (json is Map<String, dynamic>) {
-      try {
-        decoded.add(Note.fromJson(json));
-      } catch (_) {}
-    }
-    if (json is Map<String, dynamic>) {
-      try {
-        decoded.add(Tagged.fromJson(json));
-      } catch (_) {}
-    }
+    try {
+      decoded.add(Note.fromJson(json));
+    } catch (_) {}
+    try {
+      decoded.add(Tagged.fromJson(json));
+    } catch (_) {}
     if (decoded.isEmpty) {
       /* Cross-cutting `oneof-nondiscriminator-no-match-silent`: no variant
          matched the wire shape — surface a SerializationException rather than

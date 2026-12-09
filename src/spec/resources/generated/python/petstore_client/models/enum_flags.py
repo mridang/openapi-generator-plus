@@ -19,7 +19,7 @@ from petstore_client._types import ApiModel, hash_model
 class EnumFlagsFlagEnum(Enum):
     """EnumFlags - flag"""
 
-    TRUE = True
+    TRUE_ = True
 
     def __str__(self) -> str:
         """The wire value, so interpolating a member gives the text the server sees."""

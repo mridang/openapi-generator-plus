@@ -12,7 +12,7 @@ from typing import Dict, List, Optional, Set
 
 from pydantic import ConfigDict, Field
 
-from petstore_client._types import ApiModel, JsonNumber, hash_model
+from petstore_client._types import ApiModel, DecimalStr, hash_model
 
 
 class DecimalContainers(ApiModel):
@@ -20,11 +20,11 @@ class DecimalContainers(ApiModel):
     DecimalContainers
     """
 
-    amounts: Optional[List[JsonNumber]] = Field(default=None, alias="amounts")
-    unique_amounts: Optional[Set[JsonNumber]] = Field(
+    amounts: Optional[List[DecimalStr]] = Field(default=None, alias="amounts")
+    unique_amounts: Optional[Set[DecimalStr]] = Field(
         default=None, alias="uniqueAmounts"
     )
-    amounts_by_name: Optional[Dict[str, JsonNumber]] = Field(
+    amounts_by_name: Optional[Dict[str, DecimalStr]] = Field(
         default=None, alias="amountsByName"
     )
 

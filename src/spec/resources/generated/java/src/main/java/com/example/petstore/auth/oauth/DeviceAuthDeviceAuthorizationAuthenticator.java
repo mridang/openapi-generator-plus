@@ -1,5 +1,6 @@
 // Swagger Petstore - OpenAPI 3.0
-// A simplified Pet Store API for integration testing. Covers pets {@literal &} owners, {@literal <}admin{@literal >} notes, "quoted" text, it's $USD and #{x}.
+// A simplified Pet Store API for integration testing. Covers pets {@literal &} owners, {@literal
+// <}admin{@literal >} notes, "quoted" text, it's $USD and #{x}.
 // # A line that starts with a hash mark, which a comment reads as a marker.
 // A line that closes *{@literal /} early, and one that holds """ triple quotes.
 //
@@ -9,7 +10,6 @@
 
 package com.example.petstore.auth.oauth;
 
-import com.example.petstore.auth.Authenticator;
 import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
@@ -17,53 +17,69 @@ import javax.annotation.Nullable;
 /**
  * Authenticator for the {@code deviceAuth} security scheme.
  *
- * <p>A credential that is {@code null} is read once, when the authenticator is built,
- * from its environment variable. A credential found nowhere raises an
- * {@link IllegalArgumentException}.
+ * <p>A credential that is {@code null} is read once, when the authenticator is built, from its
+ * environment variable. A credential found nowhere raises an {@link IllegalArgumentException}.
  */
-public final class DeviceAuthDeviceAuthorizationAuthenticator extends OAuth2DeviceAuthorizationAuthenticator {
-    /**
-     * Creates an authenticator for the {@code deviceAuth} security scheme.
-     *
-     * @param host the host credential
-     * @param clientId the clientId credential; when {@code null} it is read from the {@code SWAGGER_PETSTORE_OPEN_API_3_0_DEVICE_AUTH_CLIENT_ID} environment variable
-     */
-    public DeviceAuthDeviceAuthorizationAuthenticator(String host, @Nullable String clientId) {
-        this(host, clientId, System.getenv());
-    }
+public final class DeviceAuthDeviceAuthorizationAuthenticator
+    extends OAuth2DeviceAuthorizationAuthenticator {
+  /**
+   * Creates an authenticator for the {@code deviceAuth} security scheme.
+   *
+   * @param host the host credential
+   * @param clientId the clientId credential; when {@code null} it is read from the {@code
+   *     SWAGGER_PETSTORE_OPEN_API_3_0_DEVICE_AUTH_CLIENT_ID} environment variable
+   */
+  public DeviceAuthDeviceAuthorizationAuthenticator(String host, @Nullable String clientId) {
+    this(host, clientId, System.getenv());
+  }
 
-    /**
-     * Creates an authenticator whose every credential is read from its environment variable.
-     *
-     * @param host the API base URL (never read from the environment)
-     */
-    public DeviceAuthDeviceAuthorizationAuthenticator(String host) {
-        this(host, null, System.getenv());
-    }
+  /**
+   * Creates an authenticator whose every credential is read from its environment variable.
+   *
+   * @param host the API base URL (never read from the environment)
+   */
+  public DeviceAuthDeviceAuthorizationAuthenticator(String host) {
+    this(host, null, System.getenv());
+  }
 
-    /* Package-private so a test can supply the environment instead of the process one. */
-    DeviceAuthDeviceAuthorizationAuthenticator(String host, @Nullable String clientId, Map<String, String> environment) {
-        super(host, resolveCredential(clientId, "clientId", "SWAGGER_PETSTORE_OPEN_API_3_0_DEVICE_AUTH_CLIENT_ID", environment), "https://auth.example.com/oauth/device", "https://auth.example.com/oauth/token", List.of("pets:read", "pets:write"), (String) null);
-    }
+  /* Package-private so a test can supply the environment instead of the process one. */
+  DeviceAuthDeviceAuthorizationAuthenticator(
+      String host, @Nullable String clientId, Map<String, String> environment) {
+    super(
+        host,
+        resolveCredential(
+            clientId,
+            "clientId",
+            "SWAGGER_PETSTORE_OPEN_API_3_0_DEVICE_AUTH_CLIENT_ID",
+            environment),
+        "https://auth.example.com/oauth/device",
+        "https://auth.example.com/oauth/token",
+        List.of("pets:read", "pets:write"),
+        (String) null);
+  }
 
-    /* A credential comes from the caller first, then from its environment variable (empty counts as
-     * unset); an explicit empty value is refused and never replaced by the environment (auth023);
-     * a credential found nowhere is refused. */
-    private static String resolveCredential(
-            @Nullable String explicit, String field, String envName, Map<String, String> environment) {
-        if (explicit != null) {
-            if (explicit.isEmpty()) {
-                throw new IllegalArgumentException(
-                        "The '" + field + "' credential of the 'deviceAuth' security scheme must not be empty");
-            }
-            return explicit;
-        }
-        String fromEnvironment = environment.get(envName);
-        if (fromEnvironment != null && !fromEnvironment.isEmpty()) {
-            return fromEnvironment;
-        }
+  /* A credential comes from the caller first, then from its environment variable (empty counts as
+   * unset); an explicit empty value is refused and never replaced by the environment (auth023);
+   * a credential found nowhere is refused. */
+  private static String resolveCredential(
+      @Nullable String explicit, String field, String envName, Map<String, String> environment) {
+    if (explicit != null) {
+      if (explicit.isEmpty()) {
         throw new IllegalArgumentException(
-                "The '" + field + "' credential of the 'deviceAuth' security scheme is required: "
-                        + "pass it or set the " + envName + " environment variable");
+            "The '" + field + "' credential of the 'deviceAuth' security scheme must not be empty");
+      }
+      return explicit;
     }
+    String fromEnvironment = environment.get(envName);
+    if (fromEnvironment != null && !fromEnvironment.isEmpty()) {
+      return fromEnvironment;
+    }
+    throw new IllegalArgumentException(
+        "The '"
+            + field
+            + "' credential of the 'deviceAuth' security scheme is required: "
+            + "pass it or set the "
+            + envName
+            + " environment variable");
+  }
 }

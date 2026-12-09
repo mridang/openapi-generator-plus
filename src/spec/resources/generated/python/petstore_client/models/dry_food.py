@@ -12,7 +12,7 @@ from typing import Optional
 
 from pydantic import ConfigDict, Field, StrictStr
 
-from petstore_client._types import ApiModel, JsonNumber, LaxFloat, hash_model
+from petstore_client._types import ApiModel, DecimalStr, LaxFloat, hash_model
 
 
 class DryFood(ApiModel):
@@ -22,7 +22,7 @@ class DryFood(ApiModel):
 
     food_type: StrictStr = Field(alias="foodType", default="DryFood")
     weight_kg: LaxFloat = Field(alias="weightKg")
-    price_per_kg: Optional[JsonNumber] = Field(default=None, alias="pricePerKg")
+    price_per_kg: Optional[DecimalStr] = Field(default=None, alias="pricePerKg")
 
     # Strict primitives (Item 8 — StrictInt/StrictStr/...) carry the
     # per-field strictness, so the model-wide ConfigDict no longer needs
