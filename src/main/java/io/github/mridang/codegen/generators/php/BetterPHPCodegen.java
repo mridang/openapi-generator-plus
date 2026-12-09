@@ -105,73 +105,8 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         apiTemplateFiles.put("api/api.mustache", ".php");
         apiTemplateFiles.put("api/api_interface.mustache", "Interface.php");
 
-        typeMapping.put("integer", "int");
-        typeMapping.put("long", "int");
-        typeMapping.put("float", "float");
-        typeMapping.put("double", "float");
-        typeMapping.put("number", "float");
-        /* `format: decimal` is exact: brick/math's BigDecimal, read from the digits of the JSON
-         * text and never through a float (#157). The number-shaped form is mapped in
-         * getSchemaType, because the base generator types it as a plain number. */
-        typeMapping.put("decimal", DECIMAL_TYPE);
-        typeMapping.put("boolean", "bool");
-        typeMapping.put("string", "string");
-        typeMapping.put("byte", "string");
-        typeMapping.put("binary", "string");
-        typeMapping.put("ByteArray", "string");
-        typeMapping.put("date", "\\DateTime");
-        typeMapping.put("Date", "\\DateTime");
-        typeMapping.put("DateTime", "\\DateTime");
-        /* 4.8: OAS string formats `time` (RFC 3339 partial-time, e.g.
-         * "14:30:00") and `duration` (ISO-8601 duration, e.g. "P1DT2H").
-         * PHP has no dedicated time-of-day type, so we use
-         * \DateTimeImmutable (callers project the time portion via
-         * format('H:i:s')). \DateInterval natively parses ISO-8601
-         * duration strings via its constructor. */
-        typeMapping.put("time", "\\DateTimeImmutable");
-        typeMapping.put("duration", "\\DateInterval");
-        typeMapping.put("UUID", "\\Symfony\\Component\\Uid\\Uuid");
-        typeMapping.put("URI", "string");
-        typeMapping.put("object", "object");
-        typeMapping.put("AnyType", "mixed");
-        typeMapping.put("array", "\\Ds\\Vector");
-        typeMapping.put("set", "\\Ds\\Set");
-        typeMapping.put("map", "\\Ds\\Map");
-        typeMapping.put("Map", "\\Ds\\Map");
-        typeMapping.put("list", "\\Ds\\Vector");
-        typeMapping.put("file", "\\SplFileObject");
-        typeMapping.put("File", "\\SplFileObject");
-
-        languageSpecificPrimitives =
-                new HashSet<>(
-                        Arrays.asList(
-                                "int",
-                                "integer",
-                                "float",
-                                "string",
-                                "bool",
-                                "boolean",
-                                "object",
-                                "array",
-                                "mixed",
-                                "void",
-                                "null",
-                                "byte",
-                                "number",
-                                "\\DateTime",
-                                "\\DateTimeImmutable",
-                                "\\DateInterval",
-                                DECIMAL_TYPE,
-                                "\\SplFileObject",
-                                "\\Symfony\\Component\\Uid\\Uuid",
-                                "\\Ds\\Vector",
-                                "\\Ds\\Set",
-                                "\\Ds\\Map"));
-
-        instantiationTypes.put("array", "\\Ds\\Vector");
-        instantiationTypes.put("set", "\\Ds\\Set");
-        instantiationTypes.put("map", "\\Ds\\Map");
-        instantiationTypes.put("list", "\\Ds\\Vector");
+        /* The type mapping, the language primitives and the instantiation types are derived from
+         * PhpModelDescriptor by the shared code. */
 
         cliOptions.add(CliOption.newString(CodegenConstants.INVOKER_PACKAGE,
                 CodegenConstants.INVOKER_PACKAGE_DESC));

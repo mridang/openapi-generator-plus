@@ -109,4 +109,45 @@ class PhpModelDescriptorTest {
     void aModelFileIsUnderLibModels() {
         assertEquals("lib/Models/Holder.php", holder(string(null)).path());
     }
+
+    @Test
+    void theTypeMappingIsThePhpTypeTable() {
+        Map<String, String> expected = new java.util.HashMap<>();
+        for (String t : new String[] {"integer", "long"}) {
+            expected.put(t, "int");
+        }
+        for (String t : new String[] {"float", "double", "number"}) {
+            expected.put(t, "float");
+        }
+        expected.put("decimal", "\\Brick\\Math\\BigDecimal");
+        expected.put("boolean", "bool");
+        for (String t : new String[] {"string", "byte", "binary", "ByteArray", "URI"}) {
+            expected.put(t, "string");
+        }
+        for (String t : new String[] {"date", "Date", "DateTime"}) {
+            expected.put(t, "\\DateTime");
+        }
+        expected.put("time", "\\DateTimeImmutable");
+        expected.put("duration", "\\DateInterval");
+        expected.put("UUID", "\\Symfony\\Component\\Uid\\Uuid");
+        expected.put("object", "object");
+        expected.put("AnyType", "mixed");
+        expected.put("array", "\\Ds\\Vector");
+        expected.put("list", "\\Ds\\Vector");
+        expected.put("set", "\\Ds\\Set");
+        expected.put("map", "\\Ds\\Map");
+        expected.put("Map", "\\Ds\\Map");
+        expected.put("file", "\\SplFileObject");
+        expected.put("File", "\\SplFileObject");
+        assertEquals(expected, io.github.mridang.codegen.generators.DescriptorTypes.typeMapping(PHP));
+    }
+
+    @Test
+    void thePrimitivesAreThePhpBuiltInTypes() {
+        assertEquals(java.util.Set.of("int", "integer", "float", "string", "bool", "boolean", "object", "array",
+                "mixed", "void", "null", "byte", "number", "\\DateTime", "\\DateTimeImmutable", "\\DateInterval",
+                "\\Brick\\Math\\BigDecimal", "\\SplFileObject", "\\Symfony\\Component\\Uid\\Uuid",
+                "\\Ds\\Vector", "\\Ds\\Set", "\\Ds\\Map"),
+                io.github.mridang.codegen.generators.DescriptorTypes.primitives(PHP));
+    }
 }

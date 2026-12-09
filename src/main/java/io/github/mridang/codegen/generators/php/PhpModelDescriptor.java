@@ -18,9 +18,11 @@ import java.util.Set;
  * <p>Wired today (the shared code reads it on every generation): the casing of each identifier
  * kind, the reserved words and their trailing-underscore escape, the one name a field cannot take
  * ({@code $this}), the type names PHP refuses as a class name in any letter case and the prefix that
- * frees them, and the clean-up rules of a type name. The remaining parts (scalars, containers,
- * field cells, literals, layout) are declared for the shared pipeline and are read by it once the
- * type, default and nullability steps of the PHP migration land.
+ * frees them, the clean-up rules of a type name, and the scalar, extra and collection type texts
+ * the openapi-generator type mapping, the language primitives and the instantiation types are
+ * derived from ({@code DescriptorTypes}). The remaining parts (container patterns, field cells,
+ * literals, layout) are declared for the shared pipeline and are read by it once the type
+ * declaration, default and nullability steps of the PHP migration land.
  */
 public final class PhpModelDescriptor {
 
@@ -69,6 +71,16 @@ public final class PhpModelDescriptor {
                 .scalar(ScalarKind.BYTES, "string")
                 .scalar(ScalarKind.ANY, "mixed")
                 .scalar(ScalarKind.NULL, "null")
+                /* OAS string formats with no scalar kind: a time of day (RFC 3339 partial-time) is a
+                 * \\DateTimeImmutable, PHP having no time-of-day type, and an ISO-8601 duration is a
+                 * \\DateInterval, which parses it natively. */
+                .extraType("time", "\\DateTimeImmutable")
+                .extraType("duration", "\\DateInterval")
+                .extraType("object", "object")
+                .extraType("file", "\\SplFileObject")
+                .extraType("File", "\\SplFileObject")
+                .collections("\\Ds\\Vector", "\\Ds\\Set", "\\Ds\\Map")
+                .primitiveKeywords(Set.of("integer", "boolean", "number", "byte", "array", "void"))
                 .list("\\Ds\\Vector<{0}>")
                 .map("\\Ds\\Map<string, {0}>")
                 .fieldCell(Presence.REQUIRED, new FieldCell("{0}", "", IfIndirect.SKIP))

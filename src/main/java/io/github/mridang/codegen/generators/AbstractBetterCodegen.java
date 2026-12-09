@@ -290,6 +290,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final ModelDescriptor descriptor = modelDescriptor();
         if (descriptor != null) {
             reservedWords = new HashSet<>(descriptor.reserved());
+            typeMapping.putAll(DescriptorTypes.typeMapping(descriptor));
+            instantiationTypes.putAll(DescriptorTypes.instantiationTypes(descriptor));
+            languageSpecificPrimitives = DescriptorTypes.primitives(descriptor);
         }
 
         cliOptions.add(CliOption.newString("clientClassName",
