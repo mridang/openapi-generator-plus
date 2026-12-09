@@ -33,15 +33,31 @@ The `elixir-plus` generator (`BetterElixirCodegen`) emits a Mix project: a `lib/
 
 `ElixirModelDescriptor` holds every model decision that is data. The shared code in `AbstractBetterCodegen` and the `model` package reads it: names and casing, reserved words and the `_` escape, the scalar and container typespecs, the set form `MapSet.t({0})`, the decimal number, enum raw types, the `+0.0` zero float, the default forms (`nil`, `:member`, `~D[...]`, lists, `MapSet.new`, maps), the field order that puts defaulted fields last, the discriminator default on each variant, and the `lib/{packageName}/models` directory. Change a model decision in the descriptor, not in `BetterElixirCodegen`.
 
-These model rules stay in `BetterElixirCodegen` because they compute a value and are not data:
+The model templates read the shared generator's decided model (`vendorExtensions.decided` on a model and on each property, `decidedEnum` on a property whose innermost type is an inline enum). Names, field order, type text, enum members and literals, union variants and the free-form map spelling all come from it. The descriptor also declares the Elixir-only data: `nestedInlineEnum("{0}Enum", "{0}.t()")` (an inline enum is a module nested in its owner), `enumUnion(":\"{0}\"", " | ")` (a list of an inline enum is the atom union), `stringReplacement("#{", "\\#{")`, `decidedFieldsOnly` and `flatComposition` (an allOf is one flat struct, so no property is numbered against a composed member).
 
-- `toDefaultValue` and `toContainerDefaultValue` follow a `$ref` to the schema it names, write an enum default as an atom and a decimal as `Decimal.new` of its plain text.
-- `fixEnumDefaultValue` turns the member a default names into its atom.
-- `formatDateTimeDefault` writes a UTC sigil, or a `%DateTime{}` struct when the value has an offset, which a format string cannot choose.
+These rules stay in `BetterElixirCodegen` or the model templates. Each is a runtime fact or formatting, not a decision the other languages share:
+
+- `formatDateTimeDefault` writes a UTC sigil, or a `%DateTime{}` struct when the value has an offset. A format string cannot choose between two shapes by the value.
 - `formatModelDefault` needs the module name of the generated SDK, which is known only at run time.
-- `quoteEnumValue` escapes the `#{` interpolation opener in an Elixir string.
+- `toModuleTypespec` and the `elixirTypespec` lambda put the SDK module name in front of a model name (`MyApi.Models.Pet.t()`). The module name is known only at run time. Which type to print is decided by the shared generator.
+- `quoteEnumValue`, `escapeUnsafeCharacters`, `toHeredocText`, `toEnumWireToken`, `toLineComment` and `getEnumStringEscapes` only escape or lay out text for Elixir source (quotes, `#{`, heredocs, line width). They decide no value.
+- The protocol strings in `openapi_types` (`ByteArray`, `UUID`, `URI`, `DecimalString`) name the runtime decoder in `value_serializer.ex`. They are a contract with that file, not a type decision.
+- `isTuple`, `int32_key?`, `writesNull` and `isPassword` in the model template select the generated decode, encode and `Inspect` code. They come from the operation and schema flags of the OpenAPI generator, and no other language reads them.
 
-Derives, boxing and the union shape do not apply. Elixir is dynamic: a struct has no derive list, a recursive field needs no box, and a oneOf is a typespec union that `models/model.mustache` writes.
+Derives, boxing and union naming do not apply. Elixir is dynamic: a struct has no derive list, a recursive field needs no box, and the union shape is a typespec union that `models/model.mustache` writes from the decided variants.
+
+### Differences from before the shared generator
+
+All of these are intended and harmless. The golden shows each one.
+
+- A model name inside a container type is module-qualified (`%{String.t() => PetstoreClient.Models.Category.t()}`, `MapSet.t(PetstoreClient.Models.Label.t())`). Before, the bare name was an unknown type. This is a bug fix.
+- A map with no declared values, including `additionalProperties: true`, is `map()` in every position. Before, some positions printed `%{String.t() => any()}`.
+- An enum written as a `$ref` default or an inline default is the member atom (`:usd`), the same atom the enum module defines. Before, a default could be the quoted wire text (`:"USD"`), which was not a member.
+- An inline enum module is type-cased (`PromptCacheRetentionEnum`, not `Prompt_cache_retentionEnum`), and an enum atom is written bare (`:medium`) when it needs no quotes.
+- An allOf lends the properties of a union member and a later member refines an earlier one, so a refined property (`role` as an enum) keeps its final type.
+- A `uniqueItems` array parameter is typed `MapSet.t(Inner)` in the options type, and `value_serializer.ex` peels `MapSet.t(` to find the element type.
+- A defaulted `$ref` enum field is listed in `defstruct` in the order the shared generator gives (defaulted fields last).
+- A number default of an unformatted `number` is a float literal, not `Decimal.new`, because the field type is `float()`.
 
 ## Idioms (deliberate differences from the other eleven)
 

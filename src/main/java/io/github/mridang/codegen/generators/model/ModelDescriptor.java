@@ -432,6 +432,7 @@ public final class ModelDescriptor {
     private final boolean typedEnumLiterals;
     @Nullable
     private final String zeroFloat;
+    private final Map<String, String> stringReplacements;
     private final EnumMemberSpelling enumMemberSpelling;
     private final boolean letterTypeNames;
     private final Equality equality;
@@ -467,6 +468,15 @@ public final class ModelDescriptor {
     @Nullable
     private final String inlineEnumTypeSuffix;
     private final boolean decimalElementDefaults;
+    private final boolean decidedFieldsOnly;
+    private final boolean flatComposition;
+    @Nullable
+    private final String nestedEnumName;
+    @Nullable
+    private final String nestedEnumReference;
+    @Nullable
+    private final String enumUnionMember;
+    private final String enumUnionSeparator;
 
     private ModelDescriptor(Builder b) {
         this.language = b.language;
@@ -575,6 +585,7 @@ public final class ModelDescriptor {
         this.enumDefaultIsMember = b.enumDefaultIsMember;
         this.typedEnumLiterals = b.typedEnumLiterals;
         this.zeroFloat = b.zeroFloat;
+        this.stringReplacements = Collections.unmodifiableMap(new LinkedHashMap<>(b.stringReplacements));
         this.enumMemberSpelling = b.enumMemberSpelling;
         this.letterTypeNames = b.letterTypeNames;
         this.equality = b.equality;
@@ -607,6 +618,12 @@ public final class ModelDescriptor {
         this.variantMapSuffix = b.variantMapSuffix;
         this.boxesUnionVariants = b.boxesUnionVariants;
         this.inlineEnumTypeSuffix = b.inlineEnumTypeSuffix;
+        this.decidedFieldsOnly = b.decidedFieldsOnly;
+        this.flatComposition = b.flatComposition;
+        this.nestedEnumName = b.nestedEnumName;
+        this.nestedEnumReference = b.nestedEnumReference;
+        this.enumUnionMember = b.enumUnionMember;
+        this.enumUnionSeparator = b.enumUnionSeparator;
         this.decimalElementDefaults = b.decimalElementDefaults;
     }
 
@@ -1367,7 +1384,11 @@ public final class ModelDescriptor {
                 out.append(c);
             }
         }
-        return out.toString();
+        String escaped = out.toString();
+        for (Map.Entry<String, String> r : stringReplacements.entrySet()) {
+            escaped = escaped.replace(r.getKey(), r.getValue());
+        }
+        return escaped;
     }
 
     /** How a child of a discriminated parent is written; {@code COMPOSITION} unless declared. */
@@ -1571,6 +1592,52 @@ public final class ModelDescriptor {
     }
 
     /**
+     * True when an allOf model is one flat struct of every composed property: no member is a field of
+     * its own, so a property is never numbered against the names the composition would take.
+     */
+    public boolean flatComposition() {
+        return flatComposition;
+    }
+
+    /**
+     * True when a model's template prints only the fields the shared generator decided: a property the
+     * resolver did not find on the model (one the OpenAPI generator's own composition merged in) is
+     * dropped from the template's property lists.
+     */
+    public boolean decidedFieldsOnly() {
+        return decidedFieldsOnly;
+    }
+
+    /**
+     * The name of the module an inline enum is nested in its owner as, with {@code {0}} the field's
+     * name in type casing ({@code {0}Enum}); null when an inline enum is a model of its own.
+     */
+    @Nullable
+    public String nestedEnumName() {
+        return nestedEnumName;
+    }
+
+    /** The text a field of a nested inline enum prints as its type, with {@code {0}} the nested name. */
+    @Nullable
+    public String nestedEnumReference() {
+        return nestedEnumReference;
+    }
+
+    /**
+     * The text of one member when an array of an inline enum is typed as the union of its members
+     * ({@code :{0}}), or null when such an array is typed by the enum's own type.
+     */
+    @Nullable
+    public String enumUnionMember() {
+        return enumUnionMember;
+    }
+
+    /** The text between two members of an {@link #enumUnionMember} union. */
+    public String enumUnionSeparator() {
+        return enumUnionSeparator;
+    }
+
+    /**
      * The type of an object that declares neither properties nor additionalProperties as the language
      * declares it, or null when the language declares none (the map of any is then kept).
      */
@@ -1706,6 +1773,7 @@ public final class ModelDescriptor {
         private boolean typedEnumLiterals;
         @Nullable
         private String zeroFloat;
+        private final Map<String, String> stringReplacements = new LinkedHashMap<>();
         private EnumMemberSpelling enumMemberSpelling = EnumMemberSpelling.NAME;
         private boolean letterTypeNames;
         private Equality equality = Equality.NONE;
@@ -1741,6 +1809,15 @@ public final class ModelDescriptor {
         private boolean boxesUnionVariants;
         @Nullable
         private String inlineEnumTypeSuffix;
+        private boolean decidedFieldsOnly;
+        private boolean flatComposition;
+        @Nullable
+        private String nestedEnumName;
+        @Nullable
+        private String nestedEnumReference;
+        @Nullable
+        private String enumUnionMember;
+        private String enumUnionSeparator = " | ";
         private boolean decimalElementDefaults = true;
 
         private Builder(String language) {
@@ -2129,6 +2206,16 @@ public final class ModelDescriptor {
             return this;
         }
 
+        /**
+         * Declares text that the escaped body of a string literal may not contain and the text that
+         * replaces it, applied after the standard escapes (an interpolation opener that would
+         * otherwise run code inside the quotes).
+         */
+        public Builder stringReplacement(String text, String replacement) {
+            this.stringReplacements.put(text, replacement);
+            return this;
+        }
+
         public Builder zeroFloat(String literal) {
             this.zeroFloat = literal;
             return this;
@@ -2372,6 +2459,32 @@ public final class ModelDescriptor {
 
         public Builder decimalElementDefaults(boolean written) {
             this.decimalElementDefaults = written;
+            return this;
+        }
+
+        /** Declares that an allOf model is one flat struct; see {@link #flatComposition()}. */
+        public Builder flatComposition(boolean flat) {
+            this.flatComposition = flat;
+            return this;
+        }
+
+        /** Declares that a template prints the decided fields only; see {@link #decidedFieldsOnly()}. */
+        public Builder decidedFieldsOnly(boolean only) {
+            this.decidedFieldsOnly = only;
+            return this;
+        }
+
+        /** Declares an inline enum as a module nested in its owner: its name and how a field refers to it. */
+        public Builder nestedInlineEnum(String name, String reference) {
+            this.nestedEnumName = name;
+            this.nestedEnumReference = reference;
+            return this;
+        }
+
+        /** Declares that an array of an inline enum is typed as the union of the members, each written so. */
+        public Builder enumUnion(String member, String separator) {
+            this.enumUnionMember = member;
+            this.enumUnionSeparator = separator;
             return this;
         }
 

@@ -304,7 +304,7 @@ public final class NamePipeline {
             ModelDescriptor descriptor, PipelineInput input) {
         List<String> names = new ArrayList<>(members.size());
         for (Model.Member m : members) {
-            names.add(enumMember(m.wireValue(), numeric, descriptor, input));
+            names.add(spelled(enumMember(m.wireValue(), numeric, descriptor, input), descriptor));
         }
         dedupeMembers(names);
         renameTakenMembers(names, descriptor.taken(ModelDescriptor.CasingKind.ENUM_MEMBER));
@@ -312,7 +312,7 @@ public final class NamePipeline {
         for (int i = 0; i < members.size(); i++) {
             String author = members.get(i).authorName();
             if (author != null) {
-                names.set(i, enumMember(author, false, descriptor, input));
+                names.set(i, spelled(enumMember(author, false, descriptor, input), descriptor));
                 supplied = true;
             }
         }
@@ -321,6 +321,12 @@ public final class NamePipeline {
             dedupeMembers(names);
         }
         return Collections.unmodifiableList(names);
+    }
+
+    /** A member name as the enum declaration spells it: a language of lower-case atoms lowers it. */
+    private static String spelled(String name, ModelDescriptor descriptor) {
+        return descriptor.enumMemberSpelling() == ModelDescriptor.EnumMemberSpelling.LOWER_CASE
+                ? name.toLowerCase(java.util.Locale.ROOT) : name;
     }
 
     /**

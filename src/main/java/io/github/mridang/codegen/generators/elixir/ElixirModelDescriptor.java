@@ -50,6 +50,14 @@ public final class ElixirModelDescriptor {
                 .enumMemberSpelling(EnumMemberSpelling.LOWER_CASE)
                 // A module name starts with a letter, so __refvalue names its enum Refvalue, not __refvalueEnum.
                 .letterTypeNames(true)
+                // An inline enum is a module nested in its owner, named after the field, and a field refers to it by that name.
+                // A property the shared generator did not find on a model is not printed (a merged anyOf variant).
+                .decidedFieldsOnly(true)
+                // An allOf is one flat struct, so no property is numbered against a composed member.
+                .flatComposition(true)
+                .nestedInlineEnum("{0}Enum", "{0}.t()")
+                // An array of an inline enum is typed by the union of its atoms.
+                .enumUnion(":\"{0}\"", " | ")
                 .scalar(ScalarKind.STRING, "String.t()")
                 .scalar(ScalarKind.BOOL, "boolean()")
                 .scalar(ScalarKind.INT16, "integer()")
@@ -84,6 +92,11 @@ public final class ElixirModelDescriptor {
                         ":inet.ip4_address()", ":inet.ip6_address()"))
                 .list("[{0}]")
                 .map("%{String.t() => {0}}")
+                // An object with no declared properties is the bare map type, as before.
+                .freeFormObject("map()")
+                // A hash-brace inside a double-quoted string would interpolate, so it is written escaped.
+                .stringEscape(ModelDescriptor.StringEscape.NEWLINES_AND_TABS)
+                .stringReplacement("#{", "\\#{")
                 // The legacy type builder spells a list [x] and a map %{String.t() => x}; a map has string keys.
                 .generatorContainers("[%2$s]", "%%{%2$s => %3$s}", "String.t()", "any()")
                 // A uniqueItems array is a MapSet; its order is unspecified (S6).

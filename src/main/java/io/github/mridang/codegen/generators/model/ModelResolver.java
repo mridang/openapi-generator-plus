@@ -6,6 +6,7 @@ import io.swagger.v3.oas.models.media.Discriminator;
 import io.swagger.v3.oas.models.media.Schema;
 import org.apache.commons.text.StringEscapeUtils;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -256,6 +257,11 @@ public final class ModelResolver {
         List<Model.Variant> variants = new ArrayList<>();
         for (int i = 0; i < alternatives.size(); i++) {
             Schema<?> alt = alternatives.get(i);
+            // A variant that only wraps a reference (a single-member allOf) is that reference.
+            Schema<?> wrapped = singleReference(alt);
+            if (wrapped != null) {
+                alt = wrapped;
+            }
             String ref = refName(alt.get$ref());
             String wire;
             TypeNode type;
@@ -288,9 +294,24 @@ public final class ModelResolver {
                 collectProperties(member, props, required, visited, depth + 1);
             }
         }
+        if (depth > 0) {
+            // A union inside an allOf lends the properties of its alternatives to the composed model.
+            for (List<Schema> alternatives : Arrays.<List<Schema>>asList(s.getAnyOf(), s.getOneOf())) {
+                if (nonEmpty(alternatives)) {
+                    for (Schema alt : alternatives) {
+                        Map<String, Schema<?>> lent = new LinkedHashMap<>();
+                        collectProperties(alt, lent, new HashSet<String>(), visited, depth + 1);
+                        for (Map.Entry<String, Schema<?>> e : lent.entrySet()) {
+                            props.putIfAbsent(e.getKey(), e.getValue());
+                        }
+                    }
+                }
+            }
+        }
         if (s.getProperties() != null) {
             for (Map.Entry<String, Schema> e : s.getProperties().entrySet()) {
-                props.putIfAbsent(e.getKey(), e.getValue());
+                // A later member refines an earlier one, so the last definition of a property wins; its place stays.
+                props.put(e.getKey(), e.getValue());
             }
         }
         if (s.getRequired() != null) {
@@ -371,7 +392,7 @@ public final class ModelResolver {
             TypeNode value = ap instanceof Schema
                     ? resolveType(holder, location + "Value", (Schema<?>) ap, depth + 1)
                     : TypeNode.Scalar.of(TypeNode.ScalarKind.ANY, TypeNode.Wire.JSON_NUMBER);
-            return new TypeNode.MapOf(value, ap == null);
+            return new TypeNode.MapOf(value, !(ap instanceof Schema));
         }
         return scalarOf(s);
     }
@@ -384,7 +405,7 @@ public final class ModelResolver {
     private static Schema<?> singleReference(Schema<?> s) {
         if (s.getAllOf() != null && s.getAllOf().size() == 1 && ((Schema<?>) s.getAllOf().get(0)).get$ref() != null
                 && !nonEmpty(s.getOneOf()) && !nonEmpty(s.getAnyOf())
-                && (s.getProperties() == null || s.getProperties().isEmpty()) && s.getEnum() == null
+                && (s.getProperties() == null || s.getProperties().isEmpty())
                 && s.getAdditionalProperties() == null && s.getDiscriminator() == null) {
             return (Schema<?>) s.getAllOf().get(0);
         }
@@ -447,6 +468,12 @@ public final class ModelResolver {
         }
         if ("binary".equals(format) || "byte".equals(format)) {
             return TypeNode.ScalarKind.BYTES;
+        }
+        if ("ipv4".equals(format)) {
+            return TypeNode.ScalarKind.IPV4;
+        }
+        if ("ipv6".equals(format)) {
+            return TypeNode.ScalarKind.IPV6;
         }
         return TypeNode.ScalarKind.STRING;
     }

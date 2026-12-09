@@ -8,6 +8,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.regex.Matcher;
@@ -25,10 +26,12 @@ public final class ModelRenderer {
     private static final Pattern IDENTIFIER = Pattern.compile("[A-Za-z_][A-Za-z0-9_]*");
     private static final String HOLE = "{0}";
 
+    private final ModelGraph graph;
     private final ModelDecisions decisions;
     private final ModelDescriptor descriptor;
 
-    private ModelRenderer(ModelDecisions decisions, ModelDescriptor descriptor) {
+    private ModelRenderer(ModelGraph graph, ModelDecisions decisions, ModelDescriptor descriptor) {
+        this.graph = graph;
         this.decisions = decisions;
         this.descriptor = descriptor;
     }
@@ -36,7 +39,7 @@ public final class ModelRenderer {
     /** Renders every model of {@code graph}, in canonical id order. */
     public static Map<ModelId, DecidedModel> render(ModelGraph graph, ModelDecisions decisions,
             ModelDescriptor descriptor) {
-        ModelRenderer r = new ModelRenderer(decisions, descriptor);
+        ModelRenderer r = new ModelRenderer(graph, decisions, descriptor);
         Map<ModelId, DecidedModel> out = new LinkedHashMap<>();
         for (Map.Entry<ModelId, Model> e : graph.models().entrySet()) {
             out.put(e.getKey(), r.model(e.getKey(), e.getValue()));
@@ -90,17 +93,21 @@ public final class ModelRenderer {
             discriminator = u.discriminator();
             for (int i = 0; i < u.variants().size(); i++) {
                 Model.Variant v = u.variants().get(i);
-                String type = boxedText(typeText(v.type()), decisions.boxedVariant(id, i), id + " variant " + i);
+                String type = boxedText(variantText(v.type()), decisions.boxedVariant(id, i), id + " variant " + i);
                 printed.add(type);
                 variants.add(new DecidedModel.Variant(decisions.variantName(id, i), v.wireName(),
-                        v.discriminatorValue(), type));
+                        v.discriminatorValue(), type,
+                        v.type() instanceof TypeNode.Ref && !isNestedInlineEnum(((TypeNode.Ref) v.type()).target()),
+                        v.type() instanceof TypeNode.Scalar
+                                && ((TypeNode.Scalar) v.type()).kind() == TypeNode.ScalarKind.ANY));
             }
         }
         String fileName = decisions.fileName(id);
         String rawType = m instanceof EnumModel ? rawTypeText(((EnumModel) m).rawKind()) : null;
         return new DecidedModel(id, kind, decisions.typeName(id), fileName, path(fileName), form,
                 m.doc(), parent, discriminator, additional, defaultText, decisions.equatable(id),
-                decisions.hashable(id), imports(printed), fields, members, variants, rawType);
+                decisions.hashable(id), imports(printed), fields, members, variants, rawType,
+                isNestedInlineEnum(id) ? localName(id) : null);
     }
 
     /** The descriptor's enum raw type text for a raw kind: its own, otherwise the scalar's. */
@@ -138,7 +145,9 @@ public final class ModelRenderer {
         String name = decisions.fieldName(owner, index);
         return new DecidedModel.Field(name, f.wireName(), type, fieldValueType(owner, index, f),
                 cell.marker(), def, decisions.boxed(owner, index), f.readOnly(), f.writeOnly(), f.doc(),
-                equality(name, f), annotationLines(f.type()));
+                equality(name, f), annotationLines(f.type()), innermostInlineEnum(f.type()),
+                f.presence() == Presence.REQUIRED || f.presence() == Presence.REQUIRED_NULLABLE,
+                f.presence() == Presence.REQUIRED_NULLABLE || f.presence() == Presence.OPTIONAL_NULLABLE);
     }
 
     /** The descriptor's annotation of a field whose type is a scalar, as the field's annotation lines. */
@@ -316,13 +325,20 @@ public final class ModelRenderer {
             if (s.origin() == TypeNode.Origin.UNFORMATTED_NUMBER && descriptor.declaresScalar(TypeNode.ScalarKind.NUMBER)) {
                 return descriptor.scalarText(TypeNode.ScalarKind.NUMBER);
             }
-            return descriptor.scalarText(s.kind());
+            TypeNode.ScalarKind kind = s.kind();
+            // An address is a string for a language that declares no type of its own for it.
+            if ((kind == TypeNode.ScalarKind.IPV4 || kind == TypeNode.ScalarKind.IPV6)
+                    && !descriptor.declaresScalar(kind)) {
+                kind = TypeNode.ScalarKind.STRING;
+            }
+            return descriptor.scalarText(kind);
         }
         if (t instanceof TypeNode.ListOf) {
             TypeNode.ListOf list = (TypeNode.ListOf) t;
             String pattern = list.unique() && descriptor.setPattern() != null
                     ? descriptor.setPattern() : descriptor.listPattern();
-            return pattern.replace(HOLE, typeText(list.item()));
+            String union = enumUnion(list.item());
+            return pattern.replace(HOLE, union != null ? union : typeText(list.item()));
         }
         if (t instanceof TypeNode.MapOf) {
             if (((TypeNode.MapOf) t).freeForm() && descriptor.declaredFreeFormObject() != null) {
@@ -330,7 +346,72 @@ public final class ModelRenderer {
             }
             return descriptor.mapPattern().replace(HOLE, typeText(((TypeNode.MapOf) t).value()));
         }
-        return decisions.typeName(((TypeNode.Ref) t).target());
+        ModelId target = ((TypeNode.Ref) t).target();
+        String reference = descriptor.nestedEnumReference();
+        if (reference != null && isNestedInlineEnum(target)) {
+            return reference.replace(HOLE, localName(target));
+        }
+        return decisions.typeName(target);
+    }
+
+    /**
+     * The printed type of a union variant. A variant that is an inline enum of a language that nests
+     * those in their owner is the enum's raw type: only a field can name a nested module.
+     */
+    private String variantText(TypeNode t) {
+        if (t instanceof TypeNode.Ref && isNestedInlineEnum(((TypeNode.Ref) t).target())) {
+            return rawTypeText(((EnumModel) Objects.requireNonNull(graph.models().get(((TypeNode.Ref) t).target())))
+                    .rawKind());
+        }
+        return typeText(t);
+    }
+
+    /** True when the descriptor nests inline enums in their owner and this id is one. */
+    private boolean isNestedInlineEnum(ModelId id) {
+        return descriptor.nestedEnumName() != null && id.key().indexOf('#') > 0
+                && graph.models().get(id) instanceof EnumModel;
+    }
+
+    /** The name of a nested inline enum inside its owner: the field's name, cased, in the descriptor's pattern. */
+    private String localName(ModelId id) {
+        String location = id.key().substring(id.key().indexOf('#') + 1);
+        while (location.endsWith("Item") && location.length() > 4) {
+            location = location.substring(0, location.length() - 4);
+        }
+        String pattern = Objects.requireNonNull(descriptor.nestedEnumName(), "nestedEnumName");
+        return pattern.replace(HOLE,
+                NamePipeline.apply(location, ModelDescriptor.CasingKind.TYPE, descriptor, id.key()));
+    }
+
+    /** The union of the members of an inline enum that an array item is, when the descriptor types it so. */
+    @Nullable
+    private String enumUnion(TypeNode item) {
+        String member = descriptor.enumUnionMember();
+        if (member == null || !(item instanceof TypeNode.Ref) || !isNestedInlineEnum(((TypeNode.Ref) item).target())) {
+            return null;
+        }
+        ModelId id = ((TypeNode.Ref) item).target();
+        int count = ((EnumModel) Objects.requireNonNull(graph.models().get(id))).members().size();
+        List<String> parts = new ArrayList<>();
+        for (int i = 0; i < count; i++) {
+            parts.add(member.replace(HOLE, decisions.memberName(id, i)));
+        }
+        return String.join(descriptor.enumUnionSeparator(), parts);
+    }
+
+    /** The key of the inline enum a type is, or the item of the lists and values of the maps it is. */
+    @Nullable
+    private String innermostInlineEnum(TypeNode t) {
+        TypeNode inner = t;
+        while (inner instanceof TypeNode.ListOf || inner instanceof TypeNode.MapOf) {
+            inner = inner instanceof TypeNode.ListOf ? ((TypeNode.ListOf) inner).item()
+                    : ((TypeNode.MapOf) inner).value();
+        }
+        if (inner instanceof TypeNode.Ref && ((TypeNode.Ref) inner).target().key().indexOf('#') > 0
+                && graph.models().get(((TypeNode.Ref) inner).target()) instanceof EnumModel) {
+            return ((TypeNode.Ref) inner).target().key();
+        }
+        return null;
     }
 
     /** The pattern of a literal kind. Its identifiers are imports; its value is data and is not. */

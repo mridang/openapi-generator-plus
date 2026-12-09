@@ -54,11 +54,11 @@ defmodule PetstoreClient.Models.Defaults do
   end
 
   @type t :: %__MODULE__{
+          swatch: PetstoreClient.Models.Swatch.t() | nil,
           retries: integer() | nil,
           mode: ModeEnum.t() | nil,
           label: String.t() | nil,
           greeting: String.t() | nil,
-          swatch: PetstoreClient.Models.Swatch.t() | nil,
           ratio: float() | nil,
           scale: float() | nil,
           weight: float() | nil,
@@ -77,11 +77,11 @@ defmodule PetstoreClient.Models.Defaults do
           readings: [PetstoreClient.Models.ReadingLevel.t()] | nil
         }
 
-  defstruct retries: 3,
+  defstruct swatch: :green,
+            retries: 3,
             mode: :medium,
             label: "untitled",
             greeting: "it's \"quoted\" \\ back\tslash\nnext $USD \#{x} a*/b",
-            swatch: :green,
             ratio: 1.5,
             scale: 0.25,
             weight: 2,
@@ -103,11 +103,11 @@ defmodule PetstoreClient.Models.Defaults do
   @spec attribute_map() :: %{atom() => String.t()}
   def attribute_map do
     %{
+      swatch: "swatch",
       retries: "retries",
       mode: "mode",
       label: "label",
       greeting: "greeting",
-      swatch: "swatch",
       ratio: "ratio",
       scale: "scale",
       weight: "weight",
@@ -208,11 +208,11 @@ defmodule PetstoreClient.Models.Defaults do
   @spec openapi_types() :: %{atom() => String.t()}
   def openapi_types do
     %{
+      swatch: "Swatch",
       retries: "integer()",
       mode: "Enum<low=low,medium=medium,high=high>",
       label: "String.t()",
       greeting: "String.t()",
-      swatch: "Swatch",
       ratio: "float()",
       scale: "float()",
       weight: "float()",

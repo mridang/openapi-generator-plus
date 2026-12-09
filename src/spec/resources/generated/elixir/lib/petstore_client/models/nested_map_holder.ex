@@ -15,7 +15,7 @@ defmodule PetstoreClient.Models.NestedMapHolder do
   """
 
   @type t :: %__MODULE__{
-          scopes: %{String.t() => %{String.t() => Tag}} | nil
+          scopes: %{String.t() => %{String.t() => PetstoreClient.Models.Tag.t()}} | nil
         }
 
   defstruct [

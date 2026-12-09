@@ -122,11 +122,19 @@ public final class DecidedModel {
         private final String doc;
         private final Equality equality;
         private final List<String> annotationLines;
+        @Nullable
+        private final String inlineEnum;
+        private final boolean required;
+        private final boolean nullable;
 
         Field(String name, String wireName, String typeText, String valueTypeText, String marker,
                 @Nullable String defaultText,
                 boolean boxed, boolean readOnly, boolean writeOnly, String doc, Equality equality,
-                List<String> annotationLines) {
+                List<String> annotationLines, @Nullable String inlineEnum, boolean required,
+                boolean nullable) {
+            this.inlineEnum = inlineEnum;
+            this.required = required;
+            this.nullable = nullable;
             this.name = name;
             this.wireName = wireName;
             this.typeText = typeText;
@@ -192,6 +200,22 @@ public final class DecidedModel {
         public List<String> annotationLines() {
             return annotationLines;
         }
+
+        /** True when the property must be present (required, whether or not it may be null). */
+        public boolean required() {
+            return required;
+        }
+
+        /** True when the property may be null. */
+        public boolean nullable() {
+            return nullable;
+        }
+
+        /** The key of the inline enum model the field's innermost type is, or null when it is not one. */
+        @Nullable
+        public String inlineEnum() {
+            return inlineEnum;
+        }
     }
 
     /** A decided enum member: its name and its printed wire value. */
@@ -230,7 +254,13 @@ public final class DecidedModel {
         private final String discriminatorValue;
         private final String typeText;
 
-        Variant(String name, String wireName, @Nullable String discriminatorValue, String typeText) {
+        private final boolean model;
+        private final boolean any;
+
+        Variant(String name, String wireName, @Nullable String discriminatorValue, String typeText,
+                boolean model, boolean any) {
+            this.model = model;
+            this.any = any;
             this.name = name;
             this.wireName = wireName;
             this.discriminatorValue = discriminatorValue;
@@ -253,6 +283,16 @@ public final class DecidedModel {
 
         public String typeText() {
             return typeText;
+        }
+
+        /** True when the variant is a model (a reference), not a scalar or a container. */
+        public boolean model() {
+            return model;
+        }
+
+        /** True when the variant is the any type, which admits every payload. */
+        public boolean any() {
+            return any;
         }
     }
 
@@ -279,12 +319,15 @@ public final class DecidedModel {
     private final List<Variant> variants;
     @Nullable
     private final String rawType;
+    @Nullable
+    private final String localName;
 
     DecidedModel(ModelId id, Kind kind, String typeName, String fileName, String path, String form,
             String doc, @Nullable String parent, @Nullable String discriminator,
             @Nullable String additionalPropertiesType, @Nullable String defaultText, boolean equatable,
             boolean hashable, Set<String> imports, List<Field> fields, List<Member> members,
-            List<Variant> variants, @Nullable String rawType) {
+            List<Variant> variants, @Nullable String rawType, @Nullable String localName) {
+        this.localName = localName;
         this.id = Objects.requireNonNull(id, "id");
         this.kind = kind;
         this.typeName = typeName;
@@ -312,6 +355,15 @@ public final class DecidedModel {
     @Nullable
     public String rawType() {
         return rawType;
+    }
+
+    /**
+     * The name of an inline enum relative to its owner, when the descriptor nests inline enums in the
+     * owner's module; null otherwise.
+     */
+    @Nullable
+    public String localName() {
+        return localName;
     }
 
     public ModelId id() {

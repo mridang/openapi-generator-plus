@@ -66,6 +66,43 @@ class ModelResolverTest {
     }
 
     @Test
+    void aLaterAllOfMemberRefinesAnEarlierPropertyAndAUnionLendsItsAlternativesProperties() {
+        Map<String, Schema<?>> c = components();
+        c.put("Base", object(props("role", string(null))));
+        Schema<Object> union = new Schema<>();
+        union.setAnyOf(java.util.Arrays.asList(object(props("kind", string(null))), object(props("size", string(null)))));
+        Schema<Object> child = new Schema<>();
+        child.setAllOf(java.util.Arrays.asList(ref("Base"), union, object(props("role", enumOf("a")))));
+        c.put("Child", child);
+        ObjectModel m = objectAt(ModelResolver.resolve(c), "Child");
+        assertEquals(Arrays.asList("role", "kind", "size"),
+                m.fields().stream().map(Model.Field::wireName).collect(java.util.stream.Collectors.toList()));
+        assertInstanceOf(TypeNode.Ref.class, field(m, "role").type());
+    }
+
+    @Test
+    void aUnionVariantThatOnlyWrapsAReferenceIsThatReference() {
+        Map<String, Schema<?>> c = components();
+        c.put("Cat", object(props("lives", primitive("integer", "int32"))));
+        Schema<Object> wrapper = new Schema<>();
+        wrapper.setAllOf(java.util.Arrays.asList(ref("Cat")));
+        Schema<Object> union = new Schema<>();
+        union.setOneOf(java.util.Arrays.asList(wrapper));
+        c.put("Pet", union);
+        UnionModel pet = assertInstanceOf(UnionModel.class, ModelResolver.resolve(c).models().get(ModelId.of("Pet")));
+        assertEquals(new TypeNode.Ref(ModelId.of("Cat")), pet.variants().get(0).type());
+    }
+
+    @Test
+    void aStringOfFormatIpv4OrIpv6HasItsOwnScalarKind() {
+        Map<String, Schema<?>> c = components();
+        c.put("Host", object(props("a", primitive("string", "ipv4"), "b", primitive("string", "ipv6"))));
+        ObjectModel host = objectAt(ModelResolver.resolve(c), "Host");
+        assertEquals(TypeNode.ScalarKind.IPV4, ((TypeNode.Scalar) field(host, "a").type()).kind());
+        assertEquals(TypeNode.ScalarKind.IPV6, ((TypeNode.Scalar) field(host, "b").type()).kind());
+    }
+
+    @Test
     void stringEnumOfDigitsKeepsTextRawKind() {
         Map<String, Schema<?>> c = components();
         c.put("Pin", enumOf("0000", "1234"));
@@ -383,7 +420,7 @@ class ModelResolverTest {
     }
 
     @Test
-    void anObjectWithNoPropertiesAndNoAdditionalPropertiesIsAFreeFormMap() {
+    void anObjectWithNoAdditionalPropertiesOrWithAdditionalPropertiesTrueIsAFreeFormMap() {
         Schema<Object> free = new Schema<>();
         free.setType("object");
         Schema<Object> open = new Schema<>();
@@ -393,7 +430,7 @@ class ModelResolverTest {
         c.put("Tier", object(props("meta", free, "extra", open)));
         ObjectModel tier = objectAt(ModelResolver.resolve(c), "Tier");
         assertTrue(((TypeNode.MapOf) field(tier, "meta").type()).freeForm());
-        assertFalse(((TypeNode.MapOf) field(tier, "extra").type()).freeForm());
+        assertTrue(((TypeNode.MapOf) field(tier, "extra").type()).freeForm());
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})

@@ -3075,6 +3075,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (ModelUtils.isDoubleSchema(unaliased)) {
             return literalOf(descriptor, Literal.Kind.FLOAT64, String.valueOf(value));
         }
+        if (ModelUtils.isNumberSchema(unaliased) && unaliased.getFormat() == null
+                && descriptor.scalarText(TypeNode.ScalarKind.NUMBER)
+                        .equals(descriptor.scalarText(TypeNode.ScalarKind.FLOAT64))) {
+            // An unformatted number the language types as a binary float is written as a float.
+            return literalOf(descriptor, Literal.Kind.FLOAT64, String.valueOf(value));
+        }
         if (ModelUtils.isNumberSchema(unaliased) || ModelUtils.isDecimalSchema(unaliased)) {
             return literalOf(descriptor, Literal.Kind.DECIMAL, escapeText(String.valueOf(value)));
         }
@@ -5167,6 +5173,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * value ({@code enumDefaultMember}).
      */
     private void fixEnumDefaultMember(CodegenProperty prop, CodegenModel model) {
+        if (prop.isContainer) {
+            // A container default names each element's member already.
+            return;
+        }
         final String enumTypeName = model.classname + prop.enumName;
         if (prop.vendorExtensions.get("enumDefaultMember") instanceof String) {
             prop.defaultValue = formatEnumDefault(enumTypeName, (String) prop.vendorExtensions.get("enumDefaultMember"));
@@ -13952,7 +13962,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * schemas when the language declares a {@link #modelDescriptor()}, and attaches each decided view
      * to the template context: {@code vendorExtensions.decided} on the model (a {@link DecidedModel})
      * and {@code vendorExtensions.decided} on each property (its {@link DecidedModel.Field}, matched by
-     * wire name). Without a descriptor nothing runs. An invariant violation fails the generation.
+     * wire name), with {@code vendorExtensions.decidedEnum} (the enum's {@link DecidedModel}) on a
+     * property whose type is an inline enum. Without a descriptor nothing runs. An invariant violation fails the generation.
      *
      * @param models every model, by schema name
      */
@@ -13992,8 +14003,25 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                         final DecidedModel.Field field = byWire.get(prop.baseName);
                         if (field != null) {
                             prop.vendorExtensions.put("decided", field);
+                            if (field.inlineEnum() != null) {
+                                final DecidedModel enumView = decided.get(ModelId.of(field.inlineEnum()));
+                                if (enumView != null) {
+                                    prop.vendorExtensions.put("decidedEnum", enumView);
+                                }
+                            }
                         }
                     }
+                }
+                if (descriptor.decidedFieldsOnly() && view.kind() == DecidedModel.Kind.OBJECT) {
+                    for (final List<CodegenProperty> props :
+                            Arrays.asList(model.vars, model.allVars, model.requiredVars, model.optionalVars)) {
+                        if (props != null) {
+                            props.removeIf(prop -> !prop.vendorExtensions.containsKey("decided"));
+                        }
+                    }
+                    model.hasVars = !model.vars.isEmpty();
+                    model.hasRequired = !model.requiredVars.isEmpty();
+                    model.hasOptional = !model.optionalVars.isEmpty();
                 }
             }
         }

@@ -15,8 +15,8 @@ defmodule PetstoreClient.Models.UniqueRanking do
   """
 
   @type t :: %__MODULE__{
-          measurements: MapSet.t(Measurement) | nil,
-          labels: MapSet.t(Label) | nil
+          measurements: MapSet.t(PetstoreClient.Models.Measurement.t()) | nil,
+          labels: MapSet.t(PetstoreClient.Models.Label.t()) | nil
         }
 
   defstruct [
