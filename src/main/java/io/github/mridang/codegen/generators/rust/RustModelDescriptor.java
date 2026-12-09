@@ -84,6 +84,7 @@ public final class RustModelDescriptor {
                 .escapeFallback("_", NON_RAW_KEYWORDS)
                 // An integer member is cased like every other variant: NUMBER_1 is Number1.
                 .casesNumericMembers(true)
+                .uppercaseNames(ModelDescriptor.UppercaseNames.APPLY_CASING)
                 .digitPrefix("_")
                 .scalar(ScalarKind.STRING, "String")
                 .scalar(ScalarKind.BOOL, "bool")
@@ -99,6 +100,14 @@ public final class RustModelDescriptor {
                 .scalar(ScalarKind.UUID, "uuid::Uuid")
                 .scalar(ScalarKind.URI, "String")
                 .scalar(ScalarKind.BYTES, "Vec<u8>")
+                .scalar(ScalarKind.BINARY, "Vec<u8>")
+                .scalar(ScalarKind.INT16, "i16")
+                // A bare number is a float; only format: decimal is the exact decimal.
+                .scalar(ScalarKind.NUMBER, "f64")
+                // format: time is written HH:MM:SS[.fff]; format: duration goes through the
+                // protobuf-JSON adapter (crate::proto_duration) the template applies.
+                .scalar(ScalarKind.TIME, "chrono::NaiveTime")
+                .scalar(ScalarKind.DURATION, "chrono::TimeDelta")
                 // Free-form JSON is the SDK-owned wrapper, so no serde_json type leaks.
                 .scalar(ScalarKind.ANY, "crate::json_value::JsonValue")
                 .scalar(ScalarKind.NULL, "()")
@@ -106,13 +115,7 @@ public final class RustModelDescriptor {
                 .map("std::collections::HashMap<String, {0}>")
                 // A uniqueItems model field is a set; an operation parameter stays a Vec.
                 .uniqueItems("std::collections::HashSet<{0}>")
-                // A bare number is a float; only format: decimal is the exact decimal.
-                .extraType("number", "f64")
-                .extraType("short", "i16")
-                // format: time is written HH:MM:SS[.fff]; format: duration goes through the
-                // protobuf-JSON adapter (crate::proto_duration) the template applies.
-                .extraType("time", "chrono::NaiveTime")
-                .extraType("duration", "chrono::TimeDelta")
+                .extraType("File", "Vec<u8>")
                 .extraType("ipv4", "std::net::Ipv4Addr")
                 .extraType("ipv6", "std::net::Ipv6Addr")
                 .extraType("array", "Vec")
@@ -120,14 +123,15 @@ public final class RustModelDescriptor {
                 .extraType("set", "std::collections::HashSet")
                 .extraType("map", "std::collections::HashMap")
                 // Only an integer enum has a raw type in the code (its serde_repr discriminant).
-                .enumIntegerRaw(ScalarKind.INT64)
+                .enumRawType(Literal.Kind.INT32, "i64")
+                .enumRawType(Literal.Kind.INT64, "i64")
                 // A struct holding itself has no size: a recursive field is boxed (Box is
                 // transparent to serde). A union holds its variants by value, so a cycle through
                 // a union is boxed as well.
                 .boxing(ModelDescriptor.Boxing.INDIRECTION, "Box<{0}>")
                 .boxesUnionCycles(true)
                 // Structs cannot be extended, so a classic allOf base is a union of its subtypes.
-                .parent(ModelDescriptor.ParentForm.UNION_OF_SUBTYPES)
+                .parentForm(ModelDescriptor.ParentForm.UNION_OF_SUBTYPES)
                 .fieldCell(Presence.REQUIRED, new FieldCell("{0}", "", IfIndirect.WRAP))
                 .fieldCell(Presence.REQUIRED_NULLABLE, new FieldCell("Option<{0}>", "", IfIndirect.WRAP))
                 .fieldCell(Presence.OPTIONAL, new FieldCell("Option<{0}>", "", IfIndirect.WRAP))
@@ -140,29 +144,33 @@ public final class RustModelDescriptor {
                 .literal(Literal.Kind.FLOAT64, "{0}")
                 .literal(Literal.Kind.DECIMAL,
                         "rust_decimal::Decimal::from_str_exact(\"{0}\").expect(\"the default is an exact decimal\")")
-                .defaultPattern(DefaultForm.ENUM_MEMBER, "{type}::{member}")
-                .defaultPattern(DefaultForm.DATE,
+                .decimalPoint(Literal.Kind.FLOAT32)
+                .decimalPoint(Literal.Kind.FLOAT64)
+                .defaultForm(DefaultForm.ENUM_MEMBER, "{0}::{1}")
+                .defaultForm(DefaultForm.DATE,
                         "\"{0}\".parse::<chrono::NaiveDate>().expect(\"the default is a date\")")
-                .defaultPattern(DefaultForm.DATE_TIME,
+                .defaultForm(DefaultForm.DATE_TIME,
                         "\"{0}\".parse::<crate::date_time::DateTime>().expect(\"the default is a date-time\")")
                 // A model default is built with new(required...) and one with_ call per optional field.
-                .defaultPattern(DefaultForm.MODEL, "{type}::new({0})")
-                .defaultPattern(DefaultForm.MODEL_ARGUMENT, "{0}")
-                .defaultPattern(DefaultForm.MODEL_OPTIONAL_ARGUMENT, ".with_{name}({0})")
-                .defaultPattern(DefaultForm.MAP, "std::collections::HashMap::from([{0}])")
-                .defaultPattern(DefaultForm.MAP_ENTRY, "({key}, {0})")
-                .defaultPattern(DefaultForm.LIST, "vec![{0}]")
-                .defaultPattern(DefaultForm.SET, "std::collections::HashSet::from([{0}])")
+                .defaultForm(DefaultForm.MODEL, "{0}::new({1})")
+                .defaultForm(DefaultForm.MODEL_FIELD, "{1}")
+                .defaultForm(DefaultForm.MODEL_OPTIONAL_FIELD, ".with_{0}({1})")
+                .modelFieldSeparator(", ")
+                .defaultForm(DefaultForm.MAP, "std::collections::HashMap::from([{0}])")
+                .defaultForm(DefaultForm.MAP_ENTRY, "({0}, {1})")
+                .defaultForm(DefaultForm.LIST, "vec![{0}]")
+                .defaultForm(DefaultForm.SET, "std::collections::HashSet::from([{0}])")
                 // The union holds one Option field per branch, named after the branch's type.
-                .defaultPattern(DefaultForm.UNION, "{type} { {branch}: Some({0}), ..Default::default() }")
-                // Inline enum elements and an enum field's default are written as the member; each
-                // child of a discriminated parent defaults its discriminator to its mapping value.
-                .defaultRules(true, true, true)
+                .defaultForm(DefaultForm.UNION, "{0} { {1}: Some({2}), ..Default::default() }")
+                // Inline enum elements and an enum field's default are written as the member.
+                .inlineEnumDefaults(true)
+                .enumDefaultIsMember(true)
+                // Each child of a discriminated parent defaults its discriminator to its mapping
+                // value; the struct templates apply defaultValue only to optional fields, so a
+                // defaulted discriminator is optional and new() does not take it.
+                .discriminator(true, true)
                 // An inline enum is named after its model and property (PetStatusEnum).
                 .qualifiesInlineEnums(true)
-                // The struct templates apply defaultValue only to optional fields, so a defaulted
-                // discriminator is optional and new() does not take it.
-                .demotesDiscriminator(true)
                 // The discriminator field is a String, so its default is the wire literal.
                 .discriminatorAsWireLiteral(true)
                 .layout("src/models", "{Name}.rs")

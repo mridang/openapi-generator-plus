@@ -68,8 +68,8 @@ class RustModelDescriptorTest {
     void aKeywordThatCannotBeRawTakesTheUnderscore() {
         DecidedModel pet = generate().get(ModelId.of("Pet"));
         assertEquals("_self", pet.fields().get(7).name());
-        assertEquals("_crate", NamePipeline.escape("crate", RUST));
-        assertEquals("_2fa", NamePipeline.escape("2fa", RUST));
+        assertEquals("_crate", NamePipeline.escapeReserved("crate", RUST));
+        assertEquals("_2fa", NamePipeline.escapeReserved("2fa", RUST));
     }
 
     @Test

@@ -1,6 +1,5 @@
 package io.github.mridang.codegen.generators;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -4246,177 +4245,127 @@ class AbstractBetterCodegenTest {
     }
 
     @Test
-    void aNumericMemberIsCasedWordByWord() {
-        assertEquals("Number1", AbstractBetterCodegen.casedByWords("NUMBER_1"));
-        assertEquals("NumberMinus1", AbstractBetterCodegen.casedByWords("NUMBER_MINUS_1"));
-        assertEquals("Number1Dot5", AbstractBetterCodegen.casedByWords("NUMBER_1__DOT_5"));
+    void aDescriptorLanguageTakesItsCasingFromTheDescriptor() {
+        BetterJavaCodegen codegen = new BetterJavaCodegen();
+        assertEquals(NamingConvention.CAMEL_CASE, codegen.getVarCasing());
+        assertEquals(NamingConvention.UPPER_SNAKE_CASE, codegen.getEnumCasing());
     }
 
     @Test
-    void aDescriptorDeclaresTheTypeSyntaxTheSharedCodeSpells() {
-        final BetterRustCodegen rust = new BetterRustCodegen();
-        rust.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI()
-                .components(new io.swagger.v3.oas.models.Components()));
-        final io.swagger.v3.oas.models.media.Schema<Object> decimal = new io.swagger.v3.oas.models.media.Schema<>();
-        decimal.setType("number");
-        decimal.setFormat("decimal");
-        final io.swagger.v3.oas.models.media.Schema<Object> number = new io.swagger.v3.oas.models.media.Schema<>();
-        number.setType("number");
-        assertAll(
-                () -> assertEquals("rust_decimal::Decimal", rust.getSchemaType(decimal)),
-                () -> assertEquals("f64", rust.getSchemaType(number)),
-                () -> assertEquals("i64", rust.enumRawType(AbstractBetterCodegen.EnumValueKind.INTEGER, false)),
-                () -> assertEquals("i64", rust.enumRawType(AbstractBetterCodegen.EnumValueKind.INTEGER, true)),
-                () -> assertEquals("f64", rust.enumRawType(AbstractBetterCodegen.EnumValueKind.NUMBER, false)),
-                () -> assertEquals("bool", rust.enumRawType(AbstractBetterCodegen.EnumValueKind.BOOLEAN, false)),
-                () -> assertEquals("String", rust.enumRawType(AbstractBetterCodegen.EnumValueKind.STRING, false)),
-                () -> assertEquals("std::collections::HashSet<", rust.getUniqueItemsSetType()),
-                () -> assertEquals("std::collections::HashSet<i32>",
-                        "Vec<i32>".replaceFirst(rust.getArrayContainerPattern(), rust.getUniqueItemsSetType())),
-                () -> assertEquals("crate::json_value::JsonValue", rust.getMapDefaultValueType()));
+    void aDescriptorLanguageTakesItsEnumRawTypesFromTheDescriptor() {
+        BetterJavaCodegen codegen = new BetterJavaCodegen();
+        assertEquals("int", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.INTEGER, false));
+        assertEquals("long", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.INTEGER, true));
+        assertEquals("double", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.NUMBER, false));
+        assertEquals("boolean", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.BOOLEAN, false));
+        assertEquals("String", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.STRING, false));
     }
 
     @Test
-    void aUnionDefaultIsWrappedByTheUnionsOwnConstructor() {
-        final BetterRustCodegen codegen = new BetterRustCodegen();
-        assertEquals("ReadingLevel { string: Some(\"high\".to_string()), ..Default::default() }",
-                codegen.formatUnionDefault("ReadingLevel", 0, "String", "\"high\".to_string()"));
-        assertEquals("ReadingLevel { i64: Some(7), ..Default::default() }",
-                codegen.formatUnionDefault("ReadingLevel", 1, "i64", "7"));
+    void aDescriptorLanguageTakesItsNumericTypesFromItsScalars() {
+        assertEquals(Set.of("Short", "Integer", "Long", "Float", "Double", "BigDecimal"),
+                new BetterJavaCodegen().getNumericDataTypes());
     }
 
     @Test
-    void aUnionDefaultOfABranchTheLanguageCannotWriteIsDropped() {
-        assertNull(new BetterRustCodegen().formatUnionDefault("ReadingLevel", 0, "Vec<String>", "vec![]"));
+    void aDescriptorLanguageEscapesByTheDescriptorRule() {
+        assertEquals("defaultValue", new BetterJavaCodegen().escapeReservedWord("default"));
     }
 
     @Test
-    void theDescriptorSpellsContainerDateAndModelDefaults() {
-        final BetterRustCodegen rust = new BetterRustCodegen();
-        final io.swagger.v3.oas.models.media.Schema<Object> list = new io.swagger.v3.oas.models.media.Schema<>();
-        final io.swagger.v3.oas.models.media.Schema<Object> set = new io.swagger.v3.oas.models.media.Schema<>();
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    void aDescriptorLanguageWritesScalarDefaultsThroughItsLiteralPatterns() {
+        BetterJavaCodegen codegen = new BetterJavaCodegen();
+        assertEquals("\"a\\nb\"", codegen.toDefaultValue(new io.swagger.v3.oas.models.media.StringSchema()._default("a\nb")));
+        assertEquals("5L", codegen.toDefaultValue(new io.swagger.v3.oas.models.media.IntegerSchema().format("int64")._default(5)));
+        assertEquals("5", codegen.toDefaultValue(new io.swagger.v3.oas.models.media.IntegerSchema().format("int32")._default(5)));
+        assertEquals("1.5F", codegen.toDefaultValue(new io.swagger.v3.oas.models.media.NumberSchema().format("float")._default(new BigDecimal("1.5"))));
+        assertEquals("2D", codegen.toDefaultValue(new io.swagger.v3.oas.models.media.NumberSchema().format("double")._default(new BigDecimal("2"))));
+        assertEquals("new java.math.BigDecimal(\"12.5\")",
+                codegen.toDefaultValue(new io.swagger.v3.oas.models.media.NumberSchema()._default(new BigDecimal("12.5"))));
+        assertEquals("true", codegen.toDefaultValue(new io.swagger.v3.oas.models.media.BooleanSchema()._default(true)));
+    }
+
+    @Test
+    @SuppressWarnings("rawtypes")
+    void aDescriptorLanguageWritesAnEmptyContainerOfItsInstantiationClass() {
+        BetterJavaCodegen codegen = new BetterJavaCodegen();
+        io.swagger.v3.oas.models.media.ArraySchema list = new io.swagger.v3.oas.models.media.ArraySchema();
+        list.setItems(new io.swagger.v3.oas.models.media.StringSchema());
+        assertEquals("new ArrayList<>()", codegen.toDefaultValue(list));
+        io.swagger.v3.oas.models.media.ArraySchema set = new io.swagger.v3.oas.models.media.ArraySchema();
+        set.setItems(new io.swagger.v3.oas.models.media.StringSchema());
         set.setUniqueItems(true);
-        assertAll(
-                () -> assertEquals("vec![1, 2]", rust.formatArrayDefault(list, "i32", List.of("1", "2"))),
-                () -> assertEquals("std::collections::HashSet::from([1, 2])",
-                        rust.formatArrayDefault(set, "i32", List.of("1", "2"))),
-                () -> assertEquals("std::collections::HashMap::from([(\"a\", 1)])",
-                        rust.formatMapDefault(list, "i32", List.of(Map.entry("\"a\"", "1")))),
-                () -> assertEquals("Status::Available", rust.formatEnumDefault("Status", "Available")),
-                () -> assertEquals(
-                        "\"2024-01-02\".parse::<chrono::NaiveDate>().expect(\"the default is a date\")",
-                        rust.formatDateDefault(java.time.LocalDate.of(2024, 1, 2))),
-                () -> assertEquals("Pet::new(1).with_type(String::from(\"dog\")).with__self(true)",
-                        rust.formatModelDefault("Pet", List.of(
-                                new AbstractBetterCodegen.ModelDefaultField("id", true, "1"),
-                                new AbstractBetterCodegen.ModelDefaultField("r#type", false, "String::from(\"dog\")"),
-                                new AbstractBetterCodegen.ModelDefaultField("_self", false, "true")))),
-                () -> assertTrue(rust.rendersInlineEnumDefaults()),
-                () -> assertTrue(rust.setsDiscriminatorDefaultOnChildren()),
-                () -> assertTrue(rust.demotesDiscriminatorFromRequiredVars()));
+        assertEquals("new LinkedHashSet<>()", codegen.toDefaultValue(set));
+        io.swagger.v3.oas.models.media.MapSchema map = new io.swagger.v3.oas.models.media.MapSchema();
+        map.setAdditionalProperties(new io.swagger.v3.oas.models.media.StringSchema());
+        assertEquals("new HashMap<>()", codegen.toDefaultValue(map));
     }
 
     @Test
-    void anEnumDiscriminatorDefaultStaysTheWireLiteralWhenTheDescriptorSaysSo() {
-        final org.openapitools.codegen.CodegenProperty type = new org.openapitools.codegen.CodegenProperty();
+    void aDescriptorLanguageWritesDateDefaultsInItsForms() {
+        BetterJavaCodegen codegen = new BetterJavaCodegen();
+        assertEquals("java.time.LocalDate.parse(\"2024-01-02\")",
+                codegen.formatDateDefault(java.time.LocalDate.parse("2024-01-02")));
+        assertEquals("Status.ACTIVE", codegen.formatEnumDefault("Status", "ACTIVE"));
+    }
+
+    @Test
+    void aDescriptorLanguageTakesItsDiscriminatorRulesFromTheDescriptor() {
+        BetterJavaCodegen codegen = new BetterJavaCodegen();
+        assertTrue(codegen.setsDiscriminatorParent());
+        assertTrue(codegen.setsDiscriminatorDefaultOnChildren());
+        assertTrue(codegen.demotesDiscriminatorFromRequiredVars());
+    }
+
+    @Test
+    @DisplayName("a C# property may not share the name of its model (#308), as its descriptor says")
+    void aCSharpMemberMayNotShareItsTypeName() {
+        assertFalse(new BetterCSharpCodegen().memberMayShareTypeName());
+    }
+
+    @Test
+    void theCSharpShadowableBuiltinTypesComeFromItsDescriptor() {
+        assertEquals(
+                Map.of(
+                        "Task", "global::System.Threading.Tasks.Task",
+                        "Stream", "global::System.IO.Stream",
+                        "Uri", "global::System.Uri",
+                        "File", "global::System.IO.File",
+                        "Type", "global::System.Type"),
+                new BetterCSharpCodegen().shadowableBuiltinTypes());
+    }
+
+    @Test
+    @DisplayName("each resolved C# enum kind maps to the raw type its descriptor's scalars name")
+    void theCSharpEnumRawTypesComeFromItsDescriptorScalars() {
+        final BetterCSharpCodegen codegen = new BetterCSharpCodegen();
+        assertEquals("int", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.INTEGER, false));
+        assertEquals("long", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.INTEGER, true));
+        assertEquals("double", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.NUMBER, false));
+        assertEquals("bool", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.BOOLEAN, false));
+        assertEquals("string", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.STRING, false));
+    }
+
+    @Test
+    void theCSharpContainerTypesComeFromItsDescriptor() {
+        final BetterCSharpCodegen codegen = new BetterCSharpCodegen();
+        assertEquals(List.of("%1$s<%2$s>", "%1$s<%2$s, %3$s>", "string", "object", "HashSet<"),
+                java.util.Arrays.asList(codegen.getArrayTypeTemplate(), codegen.getMapTypeTemplate(),
+                        codegen.getMapKeyType(), codegen.getMapDefaultValueType(),
+                        codegen.getUniqueItemsSetType()));
+    }
+
+    @Test
+    @DisplayName("a C# discriminator default on an enum property is the enum member, never a string")
+    void aCSharpDiscriminatorDefaultOnAnEnumIsTheMember() {
+        final CodegenProperty type = new CodegenProperty();
         type.isEnum = true;
-        type.dataType = "String";
-        assertEquals("\"dry\".to_string()",
-                new BetterRustCodegen().discriminatorDefaultFor(type, "\"dry\".to_string()"));
-    }
-
-  private static final io.github.mridang.codegen.generators.model.ModelDescriptor RUST =
-      io.github.mridang.codegen.generators.rust.RustModelDescriptor.DESCRIPTOR;
-
-  // Hardening (#311): a HashSet needs Hash and Eq on its item, and a model derives them only when every field does.
-  @Test
-  void aModelOfStringsIsHashableAndAModelHoldingAFloatIsNot() {
-    final Set<String> hashable =
-        AbstractBetterCodegen.hashableModelNames(
-            List.of(
-                modelOf("Label", typed("text", "String")),
-                modelOf("Measurement", typed("value", "f64"))), RUST);
-
-    assertThat(hashable).containsExactly("Label");
-  }
-
-  @Test
-  void aUniqueItemsArrayOfAModelWithAFloatBecomesAVecAndOneOfStringsStaysASet() {
-    final List<org.openapitools.codegen.CodegenModel> models =
-        List.of(
-            modelOf("Label", typed("text", "String")),
-            modelOf("Measurement", typed("value", "f64")));
-    final Set<String> hashable = AbstractBetterCodegen.hashableModelNames(models, RUST);
-    final org.openapitools.codegen.CodegenProperty measurements =
-        uniqueArrayOf("measurements", "Measurement", "std::collections::HashSet<Measurement>");
-    final org.openapitools.codegen.CodegenProperty labels =
-        uniqueArrayOf("labels", "Label", "std::collections::HashSet<Label>");
-
-    AbstractBetterCodegen.keepUniqueSetOnlyIfHashable(measurements, hashable, RUST);
-    AbstractBetterCodegen.keepUniqueSetOnlyIfHashable(labels, hashable, RUST);
-
-    assertThat(measurements.dataType).isEqualTo("Vec<Measurement>");
-    assertThat(labels.dataType).isEqualTo("std::collections::HashSet<Label>");
-  }
-
-  @Test
-  void aModelHoldingAUniqueItemsArrayDerivesNeitherHashNorEq() {
-    final List<org.openapitools.codegen.CodegenModel> models =
-        List.of(
-            modelOf("Label", typed("text", "String")),
-            modelOf(
-                "Ranking",
-                uniqueArrayOf("labels", "Label", "std::collections::HashSet<Label>")));
-
-    assertThat(AbstractBetterCodegen.hashableModelNames(models, RUST)).containsExactly("Label");
-  }
-
-  @Test
-  void aUnionOfHashableMembersIsHashableEvenWhenItsSchemaAllowsOtherProperties() {
-    final org.openapitools.codegen.CodegenModel union = modelOf("AdoptionResult");
-    union.oneOf = Set.of("Label");
-    union.isAdditionalPropertiesTrue = true;
-    final List<org.openapitools.codegen.CodegenModel> models =
-        List.of(modelOf("Label", typed("text", "String")), union);
-
-    assertThat(AbstractBetterCodegen.hashableModelNames(models, RUST))
-        .containsExactlyInAnyOrder("Label", "AdoptionResult");
-  }
-
-  private static org.openapitools.codegen.CodegenModel modelOf(
-      final String name, final org.openapitools.codegen.CodegenProperty... vars) {
-    final org.openapitools.codegen.CodegenModel model = new org.openapitools.codegen.CodegenModel();
-    model.classname = name;
-    model.vars.addAll(List.of(vars));
-    return model;
-  }
-
-  private static org.openapitools.codegen.CodegenProperty typed(final String name, final String dataType) {
-    final org.openapitools.codegen.CodegenProperty property = new org.openapitools.codegen.CodegenProperty();
-    property.name = name;
-    property.dataType = dataType;
-    return property;
-  }
-
-  private static org.openapitools.codegen.CodegenProperty uniqueArrayOf(
-      final String name, final String item, final String dataType) {
-    final org.openapitools.codegen.CodegenProperty property = typed(name, dataType);
-    property.isArray = true;
-    property.setUniqueItems(true);
-    property.items = typed(name + "Item", item);
-    return property;
-  }
-
-
-    @Test
-    void aRecursivePropertyIsBoxedOnceWithTheDescriptorsPattern() {
-        final BetterRustCodegen rust = new BetterRustCodegen();
-        final org.openapitools.codegen.CodegenProperty child = typed("child", "Node");
-        rust.markRecursiveProperty(child);
-        rust.markRecursiveProperty(child);
-        assertAll(
-                () -> assertEquals("Box<Node>", child.dataType),
-                () -> assertTrue(rust.indirectsRecursiveProperties()),
-                () -> assertTrue(rust.recursesThroughUnionVariants()));
+        type.datatypeWithEnum = "TypeEnum";
+        type.allowableValues = new HashMap<>();
+        type.allowableValues.put("enumVars", List.of(Map.of("name", "Sqs", "value", "\"sqs\"")));
+        final BetterCSharpCodegen codegen = new BetterCSharpCodegen();
+        assertEquals("TypeEnum.Sqs", codegen.discriminatorDefaultFor(type, "\"sqs\""));
+        assertNull(codegen.discriminatorDefaultFor(type, "\"other\""));
     }
 }
