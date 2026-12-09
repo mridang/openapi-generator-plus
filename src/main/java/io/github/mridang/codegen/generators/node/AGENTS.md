@@ -152,9 +152,9 @@ Where: `brand.mustache`, `object_serializer.mustache`, `value_serializer.mustach
 Test: `serializationobject410` to `413`, `serializationparam106`, `models018`, `misc088` in `test/object-serializer.test.mustache` and `test/value-serializer.test.mustache`.
 
 ### Model names that collide get the `Model` prefix (D45)
-Rule: node already prefixes colliding names (`ModelError`); the reserved set is `languageSpecificPrimitives`, and `getModelNameCollisionPrefix()` returns `Model`.
+Rule: node already prefixes colliding names (`ModelError`); the reserved set is `languageSpecificPrimitives`, and the prefix is the `PREFIX` escape `Model` of `NodeModelDescriptor`, which `AbstractBetterCodegen.getModelNameCollisionPrefix()` reads. The globals `Error`, `Result`, `Object`, `Date` and `Map` are the descriptor's shadowed built-ins.
 Why: the shared decision adopts node's convention in all twelve.
-Where: `BetterNodeCodegen.getModelNameCollisionPrefix`, `languageSpecificPrimitives`.
+Where: `NodeModelDescriptor` (escape, `shadowedBuiltin`), `languageSpecificPrimitives`.
 Test: `NodeReservedWordsSpec`.
 
 ### Unions of primitives are aliases with no wrapper
@@ -275,6 +275,17 @@ The order in `BaseApi.invokeCall` (the shared path of `invokeApiForResult` and `
 - The example resolves `{{npmName}}` through the package's own `exports` (TypeScript and Node self-reference), which point at `dist`, so `make examples` depends on `build`; `tsconfig.examples.json` compiles `examples/**/*.ts` into `.out/examples` and `make examples-run` runs `node .out/examples/quickstart.js`. `tsconfig.jest.json` excludes `examples` because the type-check spec does not build `dist`. ESLint and Prettier already cover `examples/`.
 - `NodeExamplesSpec` writes every `typescript` fence to `.out/fences/<file>_<nn>.ts`: a `file` fence as written plus `export {};`, a `statements` fence with its leading imports (multi-line ones included) kept on top and the rest inside `export async function fence()`. It runs `make build`, then `tsc -p .out/fences/tsconfig.json`, a harness tsconfig that extends `tsconfig.examples.json`. Unused locals are not an error under the shipped compiler options, so a statements fence may declare a client it never uses.
 - Every operation fence is a function taking the client and the operation's own arguments (`<operation>OrReport(client, <body>)`, `<exampleOperation>WithinTwoSeconds(client)`, `<exampleOperation>Cancelled(client)`); an argument that sits before `RequestOptions` in the example operation is passed as `undefined`. The model fences take a model and call `with({})`, so no fence builds a model from nothing; `skills_example_arg.mustache` (which built `new Model()`) is gone. Behaviours `langswift086` to `langswift091` are in `test/client.test.mustache` (`generated documentation`), under `{{#generateExamples}}`.
+
+## Model descriptor (shared model generator migration)
+
+Node's model data is declared once, as data, in `NodeModelDescriptor`: the casing of each identifier kind, the reserved words and the `Model` prefix, the shadowed globals, the scalar and format texts (`bigint` for a declared `int64`, `number` for an unformatted integer, #270), the list, set and map patterns, the presence cells, the literal and default patterns (enum member, union, date, date-time, model, list, set, map), the ECMAScript string escape, the reserved member names, the discriminator rule and the inline-enum-array typing. `BetterNodeCodegen` declares none of these: `AbstractBetterCodegen.modelDescriptor()` returns the descriptor, and the shared hooks (`toModelName`, `getSchemaType`, `getTypeDeclaration`, `toDefaultValue`, the `format*Default` family, `fixEnumDefaultValue`, `toEnumVarName` and the casing, set and enum hooks) read it, through `ModelDescriptorBridge` where openapi-generator's type keys are filled. `NodeModelDescriptorTest` pins the descriptor against small schema trees as exact strings, and the snapshots of petstore, matrix, discord, openai, svix, travel and twilio are byte-identical before and after.
+
+Kept in `BetterNodeCodegen`, each with the reason it is not data yet:
+
+- `postProcessModelProperty`. A bare `type: number` and a `format: decimal` become `Decimal` at the property level while the type mapping keeps `number` (D83), and `format: email` and the `uri-reference` and `uri-template` subformats are retyped there too: the shared `TypeNode.Scalar` carries no format and no "unformatted number" origin, so the descriptor cannot tell these schemas from a plain `number` or `string` yet. The method also writes the serializer flags the model template reads (`isBigint`, `hasBigint` and the `10n` property default, `isTimeFormat`, `isDurationFormat`, `isPasswordFormat`, `isRenamedWire`, `isPlainNumberDecimal`, `isStringDecimal`). They move when the template reads `DecidedModel`.
+- `postProcessAllModels`. The per-model template flags (`wrapsOneOf`, `hasTypeDecorator`, `hasTransformDecorator`, `serializerImports` and the brand imports) are import and union-form decisions that `DecidedModel.imports` and `DecidedModel.kind` will carry once the node model template prints the decided view.
+- `languageSpecificPrimitives`. openapi-generator's model-import filter reads it, and it holds words that are no type text of the descriptor (`void`, `undefined`, `any`).
+- The model templates. They still read `CodegenModel`, and the shared pipeline (`SharedModelGenerator`) is not run during a node generation: its inline-schema ids and names (`Owner#field`) are not the inline model names openapi-generator gives the files and classes today, so running it as the source of names would change the output.
 
 ## Known limitations and out of scope
 
