@@ -127,11 +127,6 @@ class RetentionLength(ApiModel):
             return v
         except (ValidationError, ValueError) as e:
             error_messages.append(str(e))
-        try:
-            TypeAdapter(StrictStr).validate_python(v)
-            return v
-        except (ValidationError, ValueError) as e:
-            error_messages.append(str(e))
         raise ValueError(
             "No match found when setting `actual_instance` in RetentionLength with oneOf schemas: StrictStr. Details: "
             + ", ".join(error_messages)

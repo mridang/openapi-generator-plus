@@ -63,7 +63,10 @@ public class CollapseUntypedAnyOfRule extends SchemaWalkingRule {
         return typesNull || "null".equals(branch.getType());
     }
 
-    /** A branch that accepts any value: no type, no reference and no structure. */
+    /**
+     * A branch that accepts any value: no type, no reference and no structure. A {@code not} branch
+     * names only what it refuses, so it has no type to generate and is untyped too.
+     */
     @SuppressWarnings({"rawtypes", "unchecked"})
     private static boolean isUntyped(Schema<?> branch) {
         if (branch == null) {
@@ -79,7 +82,6 @@ public class CollapseUntypedAnyOfRule extends SchemaWalkingRule {
                 && branch.getAllOf() == null
                 && branch.getAnyOf() == null
                 && branch.getOneOf() == null
-                && branch.getNot() == null
                 && branch.getEnum() == null
                 && branch.getFormat() == null;
     }

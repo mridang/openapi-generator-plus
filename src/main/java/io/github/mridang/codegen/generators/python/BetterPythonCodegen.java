@@ -2,10 +2,10 @@ package io.github.mridang.codegen.generators.python;
 
 
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
-import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.BarrelFileEmitter;
 import io.github.mridang.codegen.generators.ImportDeriver;
 import io.github.mridang.codegen.generators.NamingConvention;
+import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import com.google.common.base.Splitter;
 import com.google.common.collect.ImmutableMap;
 import com.samskivert.mustache.Mustache;
@@ -108,12 +108,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     /** The typed response-header classes written so far (D168), exported by the options barrel. */
     private final Set<String> responseHeadersClasses = new TreeSet<>();
 
-    /** The Python model descriptor: names, scalar and format types, primitives, containers and literals are data. */
-    @Override
-    protected ModelDescriptor modelDescriptor() {
-        return PythonModelDescriptor.DESCRIPTOR;
-    }
-
     /**
      * Initializes the Python codegen with type mappings,
      * language primitives, and reserved words. Clears
@@ -152,6 +146,12 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                 "Documentation URL, written to the manifest and README (optional)."));
         cliOptions.add(CliOption.newString(OPTION_ISSUE_TRACKER_URL,
                 "Issue tracker URL, written to the manifest and README (optional)."));
+    }
+
+    /** The Python model descriptor. */
+    @Override
+    protected ModelDescriptor modelDescriptor() {
+        return PythonModelDescriptor.DESCRIPTOR;
     }
 
     /** The generated per-scheme authenticators that read an environment variable, for the unit test. */
@@ -1497,288 +1497,10 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         return pattern;
     }
 
-    /**
-     * Converts a schema default value to valid Python syntax.
-     * Transforms boolean defaults to Python's capitalized
-     * True/False form and passes other defaults through
-     * unchanged.
-     */
-    @Nullable
-    @SuppressWarnings("rawtypes")
-    @Override
-    public String toDefaultValue(Schema schema) {
-        final Schema unaliased = ModelUtils.unaliasSchema(this.openAPI, schema);
-        final String dateDefault = toDateDefaultValue(unaliased);
-        if (dateDefault != null) {
-            return dateDefault;
-        }
-        if (unaliased.getDefault() != null
-                && (ModelUtils.isArraySchema(unaliased) || ModelUtils.isMapSchema(unaliased))) {
-            return toContainerDefaultValue(unaliased);
-        }
-        if (unaliased.getDefault() != null) {
-            /* A default written next to a $ref to an enum component (OAS 3.1
-             * sibling keywords): construct the enum member from its wire
-             * value, never the bare text (on-hold would parse as on - hold). */
-            String enumRef = unaliased.get$ref();
-            if (enumRef == null
-                    && unaliased.getAllOf() != null
-                    && unaliased.getAllOf().size() == 1) {
-                enumRef = ((Schema) unaliased.getAllOf().get(0)).get$ref();
-            }
-            if (enumRef != null && unaliased.getDefault() instanceof String) {
-                final Schema target = ModelUtils.getSchema(
-                        this.openAPI, ModelUtils.getSimpleRef(enumRef));
-                if (target != null && target.getEnum() != null) {
-                    return toModelName(ModelUtils.getSimpleRef(enumRef)) + "("
-                            + quoteEnumValue(escapeEnumStringValue(
-                                    unaliased.getDefault().toString())) + ")";
-                }
-            }
-            if (ModelUtils.isBooleanSchema(unaliased)) {
-                return Boolean.parseBoolean(unaliased.getDefault().toString()) ? "True" : "False";
-            }
-            if (ModelUtils.isStringSchema(unaliased)) {
-                // Same literal escaping as a string enum constant: backslash,
-                // quote and control characters, so the default evaluates to
-                // exactly the spec string.
-                return quoteEnumValue(escapeEnumStringValue(unaliased.getDefault().toString()));
-            }
-            return unaliased.getDefault().toString();
-        }
-        return null;
-    }
-
-    /**
-     * An enum property is emitted as its own enum class ({@code enumClass}). An array whose
-     * elements are an inline enum is typed as a list of that enum, {@code List[<Model><Name>Enum]},
-     * the class the model declares, and is no enum itself, so its field is the container one.
-     */
-    private void typeInlineEnumArray(final CodegenModel model, final CodegenProperty property) {
-        if (!property.isEnum) {
-            return;
-        }
-        property.vendorExtensions.put("enumClass", true);
-        model.hasEnums = true;
-        final CodegenProperty items = property.items;
-        if (!property.isContainer || items == null || items.allowableValues == null
-                || property.enumName == null) {
-            return;
-        }
-        if (property.allowableValues == null) {
-            property.allowableValues = items.allowableValues;
-        }
-        property.isEnum = false;
-        items.isEnum = false;
-        final boolean unique = property.dataType != null && property.dataType.startsWith("Set[");
-        property.dataType = inlineEnumArrayType(
-                property,
-                model.classname + property.enumName,
-                t -> (unique ? "Set[" : "List[") + t + "]",
-                t -> "List[" + t + "]");
-    }
-
-    /**
-     * Overrides the base class to honour OAS {@code format} hints that the
-     * default typeMapping cannot express (one mapping per OAS type only).
-     *
-     * <ul>
-     *   <li>{@code format: uri-reference} / {@code uri-template} downgrade
-     *       {@link io.github.mridang.codegen.generators.AbstractBetterCodegen#keepStringForUriSubformats}
-     *       the type from {@code HttpUrl} back to {@code str} — these may
-     *       be relative or contain RFC 6570 placeholders.</li>
-     *   <li>{@code format: password} → the {@code <pkg>._types}
-     *       {@code PasswordStr} alias (Item 3): a {@code SecretStr} that redacts
-     *       in {@code __repr__}/{@code __str__} but writes the real value on
-     *       the JSON wire.</li>
-     *   <li>{@code format: email}, {@code ipv4} and {@code ipv6} stay plain
-     *       strings, as in the other eleven SDKs.</li>
-     * </ul>
-     */
-    @Override
-    public void postProcessModelProperty(CodegenModel model, CodegenProperty property) {
-        super.postProcessModelProperty(model, property);
-        typeInlineEnumArray(model, property);
-
-        /* A default that names an imported class (a container, a date) is built lazily by a
-         * default_factory: the module imports those names after the class body (D225). */
-        if (property.defaultValue != null
-                && (Boolean.TRUE.equals(property.vendorExtensions.get("containerDefault"))
-                        || Boolean.TRUE.equals(property.vendorExtensions.get("unionDefault"))
-                        || property.defaultValue.startsWith("datetime."))) {
-            property.vendorExtensions.put("defaultFactory", true);
-        }
-
-        // S5 and D222: a required nullable property, or an optional nullable one
-        // with a schema default, is written as an explicit null when it is null,
-        // so the model template adds a serializer for it.
-        if (writesNull(property)) {
-            model.vendorExtensions.put("hasRequiredNullable", true);
-        }
-    }
-
     /** {@inheritDoc} */
     @Override
     protected boolean sanitizesExampleValues() {
         return true;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected void fixEnumDefaultValue(CodegenProperty prop, CodegenModel model) {
-        /* A $ref to an enum component that declares its own default (and has
-         * none beside the reference) starts at that member as well (D60); the
-         * shared pass hands it over as siblingDefault. */
-        if (prop.defaultValue == null
-                && Boolean.TRUE.equals(prop.vendorExtensions.get("siblingDefaultIsEnum"))
-                && prop.vendorExtensions.get("siblingDefaultEnumType") != null) {
-            prop.defaultValue = prop.vendorExtensions.get("siblingDefaultEnumType") + "("
-                    + quoteEnumValue(escapeEnumStringValue(
-                            String.valueOf(prop.vendorExtensions.get("siblingDefault")))) + ")";
-        }
-        // Only an inline enum's reference ({@code ModeEnum.MEDIUM}) is
-        // qualified; a number default such as 1.5 also contains a dot.
-        if (prop.defaultValue != null
-                && prop.isEnum
-                && prop.defaultValue.contains(".")
-                && !prop.defaultValue.startsWith("'")
-                && !prop.defaultValue.startsWith(model.classname)) {
-            prop.defaultValue = model.classname + prop.defaultValue;
-        }
-        /* A bare type: number field is JsonNumber (a Decimal alias). pydantic
-         * does not validate defaults, so a float literal would leave a float in
-         * a Decimal field; build the Decimal from the spec text instead. */
-        if (prop.defaultValue != null
-                && "JsonNumber".equals(prop.dataType)
-                && isNumericLiteral(prop.defaultValue)) {
-            prop.defaultValue = "Decimal(\"" + prop.defaultValue + "\")";
-        }
-    }
-
-    /**
-     * A discriminator default is rendered as a quoted string (the mapping name). On an enum-typed
-     * discriminator that string is a str and mypy rejects it, so the default is the enum member
-     * whose wire value matches. A value no member carries gives no default: the enum cannot hold
-     * it, and the field stays required.
-     *
-     * <p>Kept in the language class, not moved to the shared model generator: its member match
-     * unquotes only a double-quoted value, and a Python string member is single-quoted, so a
-     * string enum discriminator never gets a default today. The shared lookup matches it, which
-     * changes the svix output; that is a defect fix for step 7 of the shared design, not migration.
-     */
-    @Nullable
-    @Override
-    protected String discriminatorDefaultFor(CodegenProperty prop, String literal) {
-        if (!prop.isEnum || !isQuotedLiteral(literal)) {
-            return literal;
-        }
-        final String member = enumMemberNameForWire(
-                prop, literal.substring(1, literal.length() - 1));
-        if (member == null) {
-            return null;
-        }
-        final String enumClass = prop.datatypeWithEnum != null ? prop.datatypeWithEnum : prop.dataType;
-        return enumClass + "." + member;
-    }
-
-    /**
-     * The discriminator default of one child model: Python keeps its own member lookup above, not
-     * the shared lookup for languages that name an inline enum after its owner.
-     */
-    @Nullable
-    @Override
-    protected String discriminatorDefaultFor(CodegenModel child, CodegenProperty prop, String literal) {
-        return discriminatorDefaultFor(prop, literal);
-    }
-
-    /**
-     * Whether a rendered default is a double-quoted string literal.
-     *
-     * @param value the rendered default
-     * @return true when it starts and ends with a double quote and is at least two characters
-     */
-    private static boolean isQuotedLiteral(String value) {
-        return value.length() >= 2 && value.startsWith("\"") && value.endsWith("\"");
-    }
-
-    /**
-     * The name of the enum member whose wire value is {@code wire}.
-     *
-     * @param prop the enum-typed property
-     * @param wire the wire value, without quotes
-     * @return the member name, or null when no member carries the value
-     */
-    @Nullable
-    private static String enumMemberNameForWire(CodegenProperty prop, String wire) {
-        final Object vars = prop.allowableValues == null
-                ? null
-                : prop.allowableValues.get("enumVars");
-        if (!(vars instanceof List)) {
-            return null;
-        }
-        for (final Object entry : (List<?>) vars) {
-            if (!(entry instanceof Map)) {
-                continue;
-            }
-            final Map<?, ?> member = (Map<?, ?>) entry;
-            final String value = String.valueOf(member.get("value"));
-            final String unquoted = isQuotedLiteral(value)
-                    ? value.substring(1, value.length() - 1)
-                    : value;
-            if (wire.equals(unquoted)) {
-                return String.valueOf(member.get("name"));
-            }
-        }
-        return null;
-    }
-
-    /**
-     * Whether a default value is a plain number literal.
-     *
-     * @param value the rendered default
-     * @return true when it parses as a decimal number
-     */
-    private static boolean isNumericLiteral(String value) {
-        try {
-            new java.math.BigDecimal(value);
-            return true;
-        } catch (NumberFormatException e) {
-            return false;
-        }
-    }
-
-    /*
-     * Overrides the base class to resolve Python-specific type
-     * imports ({@code from datetime import datetime}, etc.).
-     * The base class handles this via {@link #buildsFqnModelImports()} and
-     * {@link #getPropertyTypeImportMap()}.
-     */
-
-    /**
-     * Imports the {@code datetime} module into a model whose default builds a date or a
-     * date-time (D225), after the shared pass that turns every import into a model import.
-     */
-    @Override
-    public Map<String, ModelsMap> postProcessAllModels(final Map<String, ModelsMap> objs) {
-        final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
-        for (final ModelsMap modelsMap : result.values()) {
-            for (final ModelMap modelMap : modelsMap.getModels()) {
-                final CodegenModel model = modelMap.getModel();
-                if (model == null) {
-                    continue;
-                }
-                if (model.vars == null) {
-                    continue;
-                }
-                for (final CodegenProperty prop : model.vars) {
-                    if (prop.defaultValue != null && prop.defaultValue.contains("datetime.")) {
-                        model.imports.add("import datetime");
-                        break;
-                    }
-                }
-            }
-        }
-        return result;
     }
 
     /** {@inheritDoc} */
@@ -1803,7 +1525,11 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     /** {@inheritDoc} */
     @Override
     protected Map<String, String> getPropertyTypeImportMap() {
-        return PythonModelDescriptor.DESCRIPTOR.importsFor(packageName);
+        final Map<String, String> imports = new HashMap<>();
+        for (final Map.Entry<String, String> entry : PythonModelDescriptor.DESCRIPTOR.importFor().entrySet()) {
+            imports.put(entry.getKey(), entry.getValue().replace("{base}", packageName));
+        }
+        return imports;
     }
 
     /** {@inheritDoc} */

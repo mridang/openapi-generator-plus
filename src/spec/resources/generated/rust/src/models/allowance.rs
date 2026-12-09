@@ -103,7 +103,7 @@ impl AllowanceOffsetEnum {
 }
 
 /// AllowanceWeightEnum is an enumeration of allowed values.
-#[derive(Debug, Clone, PartialEq, Default)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Default)]
 pub enum AllowanceWeightEnum {
     /// Represents the value 0.5.
     #[default]
@@ -168,7 +168,7 @@ fn default_weight() -> Option<AllowanceWeightEnum> {
 }
 
 /// AllowanceConfirmedEnum is an enumeration of allowed values.
-#[derive(Debug, Clone, PartialEq, Default)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Default)]
 pub enum AllowanceConfirmedEnum {
     /// Represents the value true.
     #[default]

@@ -39,6 +39,8 @@ public abstract class TypeNode {
         IPV4,
         /** An IPv6 address ({@code format: ipv6}); optional, see {@link #optional()}. */
         IPV6,
+        /** A password ({@code format: password}); a language that declares no text writes its {@code STRING}. */
+        PASSWORD,
         /**
          * A free-form object ({@code type: object} with no properties); a language that declares no
          * text writes its {@code ANY}.
@@ -59,6 +61,9 @@ public abstract class TypeNode {
                     return FLOAT64;
                 case TIME:
                 case DURATION:
+                case IPV4:
+                case IPV6:
+                case PASSWORD:
                     return STRING;
                 case BINARY:
                     return BYTES;
@@ -122,10 +127,6 @@ public abstract class TypeNode {
         @javax.annotation.Nullable
         private final String format;
 
-        private Scalar(ScalarKind kind, Origin origin, Wire wire) {
-            this(kind, origin, wire, null);
-        }
-
         private Scalar(ScalarKind kind, Origin origin, Wire wire, @javax.annotation.Nullable String format) {
             this.format = format;
             this.kind = Objects.requireNonNull(kind, "kind");
@@ -139,31 +140,30 @@ public abstract class TypeNode {
 
         /** Returns a declared scalar of {@code kind} on the JSON wire as {@code wire}. */
         public static Scalar of(ScalarKind kind, Wire wire) {
-            return new Scalar(kind, Origin.DECLARED, wire);
+            return new Scalar(kind, Origin.DECLARED, wire, null);
         }
 
         /** Returns a scalar with an explicit origin. */
         public static Scalar of(ScalarKind kind, Origin origin, Wire wire) {
-            return new Scalar(kind, origin, wire);
-        }
-
-        public ScalarKind kind() {
-            return kind;
+            return new Scalar(kind, origin, wire, null);
         }
 
         /**
-         * The schema's {@code format} when the kind does not say it ({@code ipv4}, {@code email}), or
-         * null. It is a note for the language's codec and no part of the node's identity: two scalars
-         * of one kind, origin and wire are equal whatever their format.
+         * Returns a string scalar that keeps the declared {@code format} no scalar kind names (such as
+         * {@code email}), so a descriptor can give that format its own type text.
          */
+        public static Scalar ofFormat(ScalarKind kind, Origin origin, Wire wire, String format) {
+            return new Scalar(kind, origin, wire, format);
+        }
+
+        /** The declared format no scalar kind names, or null. */
         @javax.annotation.Nullable
         public String format() {
             return format;
         }
 
-        /** The same scalar noting {@code format}. */
-        public Scalar withFormat(@javax.annotation.Nullable String format) {
-            return new Scalar(kind, origin, wire, format);
+        public ScalarKind kind() {
+            return kind;
         }
 
         public Origin origin() {
@@ -200,12 +200,12 @@ public abstract class TypeNode {
                 return false;
             }
             Scalar s = (Scalar) o;
-            return s.kind == kind && s.origin == origin && s.wire == wire;
+            return s.kind == kind && s.origin == origin && s.wire == wire && Objects.equals(s.format, format);
         }
 
         @Override
         public int hashCode() {
-            return Objects.hash(kind, origin, wire);
+            return Objects.hash(kind, origin, wire, format);
         }
 
         @Override
@@ -289,6 +289,37 @@ public abstract class TypeNode {
         @Override
         public String toString() {
             return "MapOf(" + value + ")";
+        }
+    }
+
+    /** A fixed-length positional tuple (a {@code prefixItems} schema), written in the language's tuple syntax. */
+    public static final class Tuple extends TypeNode {
+        private final java.util.List<TypeNode> items;
+
+        public Tuple(java.util.List<TypeNode> items) {
+            if (Objects.requireNonNull(items, "items").isEmpty()) {
+                throw new IllegalArgumentException("a tuple has at least one item");
+            }
+            this.items = java.util.Collections.unmodifiableList(new java.util.ArrayList<>(items));
+        }
+
+        public java.util.List<TypeNode> items() {
+            return items;
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            return o instanceof Tuple && ((Tuple) o).items.equals(items);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash("tuple", items);
+        }
+
+        @Override
+        public String toString() {
+            return "Tuple" + items;
         }
     }
 

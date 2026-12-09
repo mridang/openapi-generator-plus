@@ -352,6 +352,19 @@ class BetterRustCodegenTest {
   }
 
   @Test
+  void aOneOfDefaultIsTheEnumVariantThatHoldsTheValue() {
+    final BetterRustCodegen codegen = new BetterRustCodegen();
+    org.junit.jupiter.api.Assertions.assertEquals(
+        "FixedRc10Default::String(String::from(\"auto\"))",
+        codegen.formatUnionDefault("FixedRc10Default", 1, "String", "String::from(\"auto\")", false));
+    org.junit.jupiter.api.Assertions.assertEquals(
+        "ReadingLevel::I64(7)", codegen.formatUnionDefault("ReadingLevel", 1, "i64", "7", false));
+    org.junit.jupiter.api.Assertions.assertEquals(
+        "ReadingLevel::VecString(vec![])",
+        codegen.formatUnionDefault("ReadingLevel", 0, "Vec<String>", "vec![]", false));
+  }
+
+  @Test
   void aUnionDefaultOfABranchTheLanguageCannotWriteIsDropped() {
     org.junit.jupiter.api.Assertions.assertNull(
         new BetterRustCodegen().formatUnionDefault("ReadingLevel", 0, "Vec<String>", "vec![]"));
@@ -409,6 +422,34 @@ class BetterRustCodegenTest {
     org.junit.jupiter.api.Assertions.assertEquals(
         java.util.Set.of("AdoptionResult", "AdoptionOutcome"),
         BetterRustCodegen.modelsWithoutDefault(Map.of("models", models)));
+  }
+
+  @Test
+  void aRequiredFieldOfATypeWithoutADefaultKeepsItsModelFromDerivingDefault() {
+    final org.openapitools.codegen.CodegenModel holder = new org.openapitools.codegen.CodegenModel();
+    holder.classname = "Holder";
+    final CodegenProperty address = new CodegenProperty();
+    address.dataType = "std::net::Ipv4Addr";
+    holder.requiredVars = new java.util.ArrayList<>(List.of(address));
+    final org.openapitools.codegen.model.ModelsMap models = new org.openapitools.codegen.model.ModelsMap();
+    models.setModels(List.of(modelMap(holder)));
+
+    assertEquals(Set.of("Holder"), BetterRustCodegen.modelsWithoutDefault(Map.of("models", models)));
+  }
+
+  @Test
+  void aDiscriminatorWithNoValueToWriteIsAnOrdinaryField() {
+    final org.openapitools.codegen.CodegenModel model = new org.openapitools.codegen.CodegenModel();
+    final CodegenProperty empty = new CodegenProperty();
+    empty.isDiscriminator = true;
+    empty.defaultValue = "";
+    final CodegenProperty valued = new CodegenProperty();
+    valued.isDiscriminator = true;
+    valued.defaultValue = "\"a\"";
+    model.requiredVars = new java.util.ArrayList<>(List.of(empty, valued));
+    BetterRustCodegen.clearEmptyDiscriminators(model);
+    assertEquals(false, empty.isDiscriminator);
+    assertEquals(true, valued.isDiscriminator);
   }
 
   private static org.openapitools.codegen.model.ModelMap modelMap(

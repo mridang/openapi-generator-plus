@@ -1,0 +1,15 @@
+module Petstore::Client::Models
+  module ConstUnion
+    def self.openapi_one_of: () -> Array[Symbol]
+    def self.serialize_oneof: (untyped) -> untyped
+    def self.as_const_child_a: (untyped) -> ConstChildA?
+    def self.const_child_a_variant?: (untyped) -> bool
+    def self.from_const_child_a: (ConstChildA) -> ConstChildA
+    def self.as_const_child_b: (untyped) -> ConstChildB?
+    def self.const_child_b_variant?: (untyped) -> bool
+    def self.from_const_child_b: (ConstChildB) -> ConstChildB
+    def self.openapi_discriminator_name: () -> Symbol
+    def self.openapi_discriminator_mapping: () -> Hash[String, Symbol]
+    def self.build: (untyped) -> untyped
+  end
+end

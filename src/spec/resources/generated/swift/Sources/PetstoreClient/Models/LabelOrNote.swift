@@ -13,15 +13,15 @@ import Foundation
 public struct LabelOrNote: Codable, @unchecked Sendable {
   private let _value: Any
 
-  /// Wraps a `Note` as this union's value, so a request body can be
-  /// built in code and not only decoded from JSON.
-  public init(_ value: Note) {
-    self._value = value
-  }
-
   /// Wraps a `String` as this union's value, so a request body can be
   /// built in code and not only decoded from JSON.
   public init(_ value: String) {
+    self._value = value
+  }
+
+  /// Wraps a `Note` as this union's value, so a request body can be
+  /// built in code and not only decoded from JSON.
+  public init(_ value: Note) {
     self._value = value
   }
 

@@ -727,6 +727,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     @Override
     public Map<String, ModelsMap> postProcessAllModels(Map<String, ModelsMap> objs) {
         final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
+        dropUnionParents(result);
         markTupleReferences(result);
         final Object classname = additionalProperties.get("byteExampleClassname");
         final Object propertyName = additionalProperties.get("byteExamplePropertyName");
@@ -747,6 +748,32 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             }
         }
         return result;
+    }
+
+    /**
+     * A union is a module in Ruby, and a class cannot inherit from a module, so a model whose
+     * parent is a union (an allOf of a oneOf) is a plain struct that names no superclass.
+     */
+    private static void dropUnionParents(final Map<String, ModelsMap> all) {
+        final Set<String> unions = new HashSet<>();
+        for (final ModelsMap modelsMap : all.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                final CodegenModel model = modelMap.getModel();
+                if (model != null && (!model.oneOf.isEmpty() || !model.anyOf.isEmpty())) {
+                    unions.add(model.classname);
+                    unions.add(model.name);
+                }
+            }
+        }
+        for (final ModelsMap modelsMap : all.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                final CodegenModel model = modelMap.getModel();
+                if (model != null && model.parent != null && unions.contains(model.parent)) {
+                    model.parent = null;
+                    model.parentModel = null;
+                }
+            }
+        }
     }
 
     /**
@@ -1511,6 +1538,11 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             // A non-string enum's member is already matched by value; Ruby names it as a constant.
             prop.defaultValue = formatEnumDefault(
                     prop.datatypeWithEnum, String.valueOf(prop.vendorExtensions.get("enumDefaultMember")));
+            return;
+        }
+        if (prop.isEnum && prop.defaultValue != null && prop.defaultValue.length() >= 2
+                && prop.defaultValue.startsWith("'") && prop.defaultValue.endsWith("'")) {
+            // A quoted wire value stays whole, whatever dots it holds; the enum accepts the string.
             return;
         }
         fixEnumRefDefault(prop, model);

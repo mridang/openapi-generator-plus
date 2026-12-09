@@ -17,7 +17,7 @@ use super::LabelNot;
 #[serde(untagged)]
 pub enum LabelFilter {
     LabelMatch(LabelMatch),
-    LabelNot(LabelNot),
+    LabelNot(Box<LabelNot>),
 }
 
 impl<'de> serde::Deserialize<'de> for LabelFilter {
@@ -30,7 +30,7 @@ impl<'de> serde::Deserialize<'de> for LabelFilter {
         if let Ok(value) = crate::object_serializer::from_json_text::<LabelMatch>(&text) {
             return Ok(LabelFilter::LabelMatch(value));
         }
-        if let Ok(value) = crate::object_serializer::from_json_text::<LabelNot>(&text) {
+        if let Ok(value) = crate::object_serializer::from_json_text::<Box<LabelNot>>(&text) {
             return Ok(LabelFilter::LabelNot(value));
         }
         Err(D::Error::custom(

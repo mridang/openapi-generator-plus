@@ -313,6 +313,20 @@ class BetterKotlinCodegenTest {
         assertEquals(true, variants.get(1).vendorExtensions.get("accessorWraps"));
     }
 
+    /* RC-6c: the wrap is decided on the whole declaration. A short type with a long name still runs past the limit. */
+    @Test
+    void aPropertyWhoseDeclarationRunsPastTheLimitWrapsEvenWhenItsTypeIsShort() {
+        CodegenProperty longName = new CodegenProperty();
+        longName.name = "a".repeat(90);
+        longName.dataType = "T".repeat(60);
+        CodegenProperty shortDeclaration = new CodegenProperty();
+        shortDeclaration.name = "value";
+        shortDeclaration.dataType = "String";
+
+        assertTrue(BetterKotlinCodegen.declarationExceedsLineLength(longName));
+        assertFalse(BetterKotlinCodegen.declarationExceedsLineLength(shortDeclaration));
+    }
+
     @Test
     void variantsThatWouldShareANameAreNumbered() {
         CodegenModel model = unionOf("String", "kotlin.String", "Int");
@@ -621,6 +635,22 @@ class BetterKotlinCodegenTest {
                         "        listOf(\"" + "x".repeat(150) + "\")",
                         "}"),
                 codegen.markLongLine("src/main/kotlin/Api.kt", lines, 2));
+    }
+
+    /* A long annotation above the first declaration of the file has no declaration above it. */
+    @Test
+    void aLongAnnotationAboveTheFirstDeclarationIsSuppressedOnTheDeclarationBelow() {
+        BetterKotlinCodegen codegen = new BetterKotlinCodegen();
+        List<String> lines = List.of("package a", "", "@Serializable(with = " + "X".repeat(150) + "::class)", "class A");
+
+        assertEquals(
+                List.of(
+                        "package a",
+                        "",
+                        "@Serializable(with = " + "X".repeat(150) + "::class)",
+                        "@Suppress(\"ktlint:standard:max-line-length\")",
+                        "class A"),
+                codegen.markLongLine("src/main/kotlin/A.kt", lines, 2));
     }
 
     /* ktlint never measures an import or the package line, so neither is marked. */

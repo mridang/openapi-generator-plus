@@ -1,11 +1,12 @@
 package io.github.mridang.codegen.generators.model;
 
 import io.github.mridang.codegen.rules.NormalizeIntegerWidthRule;
-import javax.annotation.Nullable;
+import io.github.mridang.codegen.rules.NormalizePrefixItemsRule;
 import io.swagger.v3.oas.models.media.Discriminator;
 import io.swagger.v3.oas.models.media.Schema;
 import org.apache.commons.text.StringEscapeUtils;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -13,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import javax.annotation.Nullable;
 
 /**
  * Reads every component schema once and builds the immutable {@link ModelGraph}. A component is a
@@ -37,13 +39,40 @@ public final class ModelResolver {
     private final Map<ModelId, Schema<?>> inlineSources = new HashMap<>();
     private final List<String> diagnostics = new ArrayList<>();
 
-    private ModelResolver(Map<String, Schema<?>> components) {
+    /** The language's descriptor, whose format scalars name the kind of a format; null when none. */
+    @Nullable
+    private final ModelDescriptor descriptor;
+    private final boolean freeFormObjectIsAny;
+
+    private ModelResolver(Map<String, Schema<?>> components, @Nullable ModelDescriptor descriptor,
+            boolean freeFormObjectIsAny) {
         this.components = components;
+        this.descriptor = descriptor;
+        this.freeFormObjectIsAny = freeFormObjectIsAny;
     }
 
     /** Resolves every component of a document into a graph, with its diagnostics. */
     public static ModelGraph resolve(Map<String, Schema<?>> components) {
-        ModelResolver resolver = new ModelResolver(components);
+        return resolve(components, null);
+    }
+
+    /** Resolves a document whose language keeps a free-form object as the any type when the flag is set. */
+    public static ModelGraph resolve(Map<String, Schema<?>> components, boolean freeFormObjectIsAny) {
+        return resolve(components, null, freeFormObjectIsAny);
+    }
+
+    /**
+     * Resolves every component of a document into a graph. A schema whose type and format the
+     * descriptor declares as a format scalar ({@link ModelDescriptor.Builder#modelFormatScalar}) has that
+     * kind, so a language can tell {@code ipv4}, {@code password} or {@code binary} from a string.
+     */
+    public static ModelGraph resolve(Map<String, Schema<?>> components, @Nullable ModelDescriptor descriptor) {
+        return resolve(components, descriptor, descriptor != null && descriptor.freeFormObjectIsAny());
+    }
+
+    private static ModelGraph resolve(Map<String, Schema<?>> components, @Nullable ModelDescriptor descriptor,
+            boolean freeFormObjectIsAny) {
+        ModelResolver resolver = new ModelResolver(components, descriptor, freeFormObjectIsAny);
         for (String name : new TreeMap<>(components).keySet()) {
             resolver.componentType(name);
         }
@@ -56,75 +85,110 @@ public final class ModelResolver {
             return false;
         }
         return isEnum(s)
-                || isUnion(s) || nonEmpty(s.getAllOf())
+                || nonEmpty(s.getOneOf()) || nonEmpty(s.getAnyOf()) || nonEmpty(s.getAllOf())
                 || (s.getProperties() != null && !s.getProperties().isEmpty());
     }
 
-    /** True for a schema that is the null type, the one alternative that is no variant of a union. */
-    static boolean isNullType(Schema<?> s) {
-        if ("null".equals(s.getType())) {
-            return true;
-        }
-        return s.getTypes() != null && !s.getTypes().isEmpty() && s.getTypes().stream().allMatch("null"::equals);
+    /** True for a {@code prefixItems} schema the normalizer turned into a positional tuple. */
+    static boolean isTuple(Schema<?> s) {
+        return s.get$ref() == null && s.getExtensions() != null
+                && Boolean.TRUE.equals(s.getExtensions().get(NormalizePrefixItemsRule.X_TUPLE))
+                && s.getProperties() != null && !s.getProperties().isEmpty();
     }
 
-    /** The oneOf or anyOf alternatives of a schema without the null ones; empty when it has none. */
-    @SuppressWarnings({"rawtypes", "unchecked"})
-    static List<Schema<?>> alternatives(Schema<?> s) {
-        List<Schema> all = nonEmpty(s.getOneOf()) ? s.getOneOf() : s.getAnyOf();
-        List<Schema<?>> out = new ArrayList<>();
-        if (all != null) {
-            for (Schema a : all) {
-                if (!isNullType(a)) {
-                    out.add(a);
-                }
+    /** True for a positional schema in a language that declares a tuple syntax; any other language keeps it a model. */
+    private boolean tupled(Schema<?> s) {
+        return isTuple(s) && descriptor != null && descriptor.tuplePattern() != null;
+    }
+
+    /** The tuple of a positional schema: one item per property, in declared order. */
+    @SuppressWarnings("rawtypes")
+    private TypeNode tupleOf(ModelId holder, Schema<?> s, int depth) {
+        List<TypeNode> items = new ArrayList<>();
+        for (Map.Entry<String, Schema> e : s.getProperties().entrySet()) {
+            items.add(resolveType(holder, e.getKey(), e.getValue(), depth + 1));
+        }
+        return new TypeNode.Tuple(items);
+    }
+
+    /**
+     * The reference a schema is only a wrapper of: an {@code allOf} of one {@code $ref} that adds
+     * annotations (a default, a description) and no structure. Returns the schema itself otherwise.
+     */
+    @SuppressWarnings("rawtypes")
+    private static Schema<?> unwrapSoleRef(Schema<?> s) {
+        if (s.get$ref() == null && s.getAllOf() != null && s.getAllOf().size() == 1
+                && s.getAllOf().get(0).get$ref() != null && !nonEmpty(s.getOneOf())
+                && !nonEmpty(s.getAnyOf())
+                && (s.getProperties() == null || s.getProperties().isEmpty()) && s.getItems() == null) {
+            return (Schema<?>) s.getAllOf().get(0);
+        }
+        return s;
+    }
+
+    /** Whether a schema is the {@code null} type: {@code type: null} or {@code types: [null]}. */
+    private static boolean isNullType(Schema<?> s) {
+        return "null".equals(s.getType())
+                || (s.getTypes() != null && s.getTypes().size() == 1 && s.getTypes().contains("null"));
+    }
+
+    /** The alternatives of a oneOf or anyOf without its {@code null} type members. */
+    @SuppressWarnings("rawtypes")
+    private static List<Schema> nonNullAlternatives(List<Schema> alternatives) {
+        List<Schema> out = new ArrayList<>();
+        for (Schema alt : alternatives) {
+            if (!isNullType(alt)) {
+                out.add(alt);
             }
         }
         return out;
     }
 
-    /**
-     * True for a union of schemas. A union of one schema and the null type is that schema, nullable,
-     * and no union of its own.
-     */
-    static boolean isUnion(Schema<?> s) {
-        int alts = alternatives(s).size();
-        return alts > 1 || (alts == 1 && !hasNullAlternative(s.getOneOf()) && !hasNullAlternative(s.getAnyOf()));
-    }
-
-    /**
-     * Whether a field's schema admits null: it says so, its type list names null, one of its
-     * alternatives is the null type, or the schema it references does.
-     */
-    private boolean admitsNull(Schema<?> s) {
-        Schema<?> cur = s;
-        for (int i = 0; i < MAX_DEPTH && cur != null; i++) {
-            if (Boolean.TRUE.equals(cur.getNullable())
-                    || (cur.getTypes() != null && cur.getTypes().contains("null"))
-                    || hasNullAlternative(cur.getOneOf()) || hasNullAlternative(cur.getAnyOf())
-                    || (nonEmpty(cur.getEnum()) && cur.getEnum().contains(null))) {
-                return true;
+    /** Whether a oneOf or anyOf of the schema has a {@code null} type member, so the value may be null. */
+    @SuppressWarnings("rawtypes")
+    private static boolean hasNullAlternative(Schema<?> s) {
+        for (List<Schema> alternatives : Arrays.asList(s.getOneOf(), s.getAnyOf())) {
+            if (alternatives != null) {
+                for (Schema alt : alternatives) {
+                    if (isNullType(alt)) {
+                        return true;
+                    }
+                }
             }
-            Schema<?> next = cur.get$ref() != null ? followRefs(cur) : onlyRef(cur);
-            cur = next == null || isSameSchema(next, cur) ? null : next;
         }
         return false;
     }
 
-    private static boolean hasNullAlternative(@Nullable List<Schema> list) {
-        if (list == null) {
-            return false;
-        }
-        for (Schema a : list) {
-            if (isNullType(a)) {
-                return true;
-            }
-        }
-        return false;
+    /** Whether a value of the schema may be null: nullable, a type list with null, or a null alternative. */
+    private static boolean mayBeNull(Schema<?> s) {
+        return Boolean.TRUE.equals(s.getNullable())
+                || (s.getTypes() != null && s.getTypes().contains("null") && s.getTypes().size() > 1)
+                || hasNullAlternative(s);
     }
 
     private static boolean nonEmpty(List<?> list) {
         return list != null && !list.isEmpty();
+    }
+
+    /** The components whose single-reference target is being probed, so a cycle of aliases ends. */
+    private final Set<String> aliasProbes = new HashSet<>();
+
+    /**
+     * True when a component only wraps a reference to a scalar, a list or a map (the spelling a
+     * reference with sibling keywords takes after normalisation). No file is written for such a
+     * component, so it is an alias of that type and not a model.
+     */
+    private boolean aliasesNonModel(String name, Schema<?> s) {
+        Schema<?> wrapped = singleReference(s);
+        String ref = wrapped == null ? null : refName(wrapped.get$ref());
+        if (ref == null || !aliasProbes.add(name)) {
+            return false;
+        }
+        try {
+            return !(componentType(ref) instanceof TypeNode.Ref);
+        } finally {
+            aliasProbes.remove(name);
+        }
     }
 
     private TypeNode componentType(String name) {
@@ -133,7 +197,21 @@ public final class ModelResolver {
             diagnostics.add("component " + name + " is not a schema; treated as any");
             return TypeNode.Scalar.of(TypeNode.ScalarKind.ANY, TypeNode.Wire.JSON_NUMBER);
         }
-        if (isModel(s)) {
+        if (tupled(s)) {
+            TypeNode known = aliases.get(name);
+            if (known != null) {
+                return known;
+            }
+            if (!building.add(name)) {
+                diagnostics.add("tuple " + name + " refers to itself; treated as any");
+                return TypeNode.Scalar.of(TypeNode.ScalarKind.ANY, TypeNode.Wire.JSON_NUMBER);
+            }
+            TypeNode tuple = tupleOf(ModelId.of(name), s, 0);
+            building.remove(name);
+            aliases.put(name, tuple);
+            return tuple;
+        }
+        if (isModel(s) && !wrapsAliasOnly(s) && !aliasesNonModel(name, s)) {
             ModelId id = ModelId.of(name);
             if (inlineSources.containsKey(id)) {
                 throw collision(id);
@@ -159,11 +237,26 @@ public final class ModelResolver {
         return resolved;
     }
 
+    /**
+     * True when a schema only wraps one reference (a description beside a {@code $ref}, which the
+     * normalizer turns into a single-member {@code allOf}) and the reference is itself an alias, so
+     * the wrapper stands for the same type and declares no model of its own.
+     */
+    private boolean wrapsAliasOnly(Schema<?> s) {
+        Schema<?> wrapped = singleReference(s);
+        if (wrapped == null) {
+            return false;
+        }
+        String target = refName(wrapped.get$ref());
+        Schema<?> targetSchema = target == null ? null : components.get(target);
+        return targetSchema != null && (!isModel(targetSchema) || wrapsAliasOnly(targetSchema));
+    }
+
     private Model buildModel(ModelId id, Schema<?> s) {
         if (nonEmpty(s.getEnum())) {
             return buildEnum(id, s);
         }
-        if (isUnion(s)) {
+        if (nonEmpty(s.getOneOf()) || nonEmpty(s.getAnyOf())) {
             return buildUnion(id, s);
         }
         Map<String, Schema<?>> props = new LinkedHashMap<>();
@@ -174,13 +267,7 @@ public final class ModelResolver {
             fields.add(field(id, e.getKey(), e.getValue(), required.contains(e.getKey())));
         }
         return new ObjectModel(id, s.getDescription(), fields, additionalProperties(id, s), null, discriminatorOf(s),
-                composedNames(s), refWires(s), isTuple(s));
-    }
-
-    /** True for a schema the generator rewrote from a {@code prefixItems} array. */
-    private static boolean isTuple(Schema<?> s) {
-        return s.getExtensions() != null
-                && Boolean.TRUE.equals(s.getExtensions().get(io.github.mridang.codegen.rules.NormalizePrefixItemsRule.X_TUPLE));
+                composedNames(s), refWires(s));
     }
 
     /** The wire names the {@code $ref} members of an allOf schema contribute. */
@@ -311,7 +398,7 @@ public final class ModelResolver {
     }
 
     private Model buildUnion(ModelId id, Schema<?> s) {
-        List<Schema<?>> alternatives = alternatives(s);
+        List<Schema> alternatives = nonNullAlternatives(nonEmpty(s.getOneOf()) ? s.getOneOf() : s.getAnyOf());
         String discriminator = discriminatorOf(s);
         Map<String, String> valueByRef = new HashMap<>();
         if (s.getDiscriminator() != null && s.getDiscriminator().getMapping() != null) {
@@ -332,8 +419,19 @@ public final class ModelResolver {
                 wire = ref;
                 type = componentType(ref);
             } else {
-                wire = alt.getTitle() != null ? alt.getTitle() : "Variant" + i;
-                type = resolveType(id, "oneOf" + i, alt, 0);
+                // An enum written inline in an alternative is its base scalar: no model carries it.
+                Schema<?> plain = alt;
+                if (nonEmpty(alt.getEnum()) && alt.getType() != null) {
+                    plain = new Schema<>();
+                    plain.setType(alt.getType());
+                    plain.setFormat(alt.getFormat());
+                }
+                type = descriptor != null && descriptor.inlineEnumVariantsAsScalars() && isEnum(alt)
+                        ? scalarOf(alt, descriptor) : resolveType(id, "oneOf" + i, plain, 0);
+                // An alternative that only wraps a reference is named for the model it refers to.
+                wire = alt.getTitle() != null ? alt.getTitle()
+                        : type instanceof TypeNode.Ref && ((TypeNode.Ref) type).target().key().indexOf('#') < 0
+                                ? ((TypeNode.Ref) type).target().key() : "Variant" + i;
             }
             String value = discriminator == null ? null : valueByRef.getOrDefault(wire, wire);
             variants.add(new Model.Variant(wire, value, type));
@@ -341,7 +439,10 @@ public final class ModelResolver {
         return new UnionModel(id, s.getDescription(), variants, discriminator);
     }
 
-    /** Adds the properties of a schema, following an allOf and a reference, in declared order. */
+    /**
+     * Adds the properties of a schema, following an allOf and a reference, in declared order. A
+     * property declared again by a later member takes the later schema.
+     */
     private void collectProperties(Schema<?> s, Map<String, Schema<?>> props, Set<String> required,
             Set<String> visited, int depth) {
         if (depth > MAX_DEPTH) {
@@ -354,13 +455,29 @@ public final class ModelResolver {
         }
         if (nonEmpty(s.getAllOf())) {
             for (Schema member : s.getAllOf()) {
-                collectProperties(member, props, required, visited, depth + 1);
+                // A later member refines an earlier one: a property both declare is the later one's,
+                // and keeps the place the earlier one gave it.
+                Map<String, Schema<?>> memberProps = new LinkedHashMap<>();
+                collectProperties(member, memberProps, required, visited, depth + 1);
+                props.putAll(memberProps);
+                // A oneOf or anyOf inside an allOf adds the properties of each of its variants, as
+                // the document loader flattens it.
+                if (nonEmpty(member.getOneOf())) {
+                    for (Object variant : member.getOneOf()) {
+                        collectProperties((Schema<?>) variant, props, required, visited, depth + 1);
+                    }
+                }
+                if (nonEmpty(member.getAnyOf())) {
+                    for (Object variant : member.getAnyOf()) {
+                        collectProperties((Schema<?>) variant, props, required, visited, depth + 1);
+                    }
+                }
             }
         }
         if (s.getProperties() != null) {
             for (Map.Entry<String, Schema> e : s.getProperties().entrySet()) {
-                // A later allOf part redefines a property of an earlier one; the property keeps its
-                // first position and takes the last definition, as the openapi-generator merge does.
+                // The later schema restates the earlier: a property keeps the place of its first
+                // declaration and takes the schema of its last (an allOf member narrows its base).
                 props.put(e.getKey(), e.getValue());
             }
         }
@@ -369,18 +486,69 @@ public final class ModelResolver {
         }
     }
 
+    /**
+     * Whether a schema accepts null: it says {@code nullable}, lists {@code null} among its types, is
+     * a {@code oneOf} or {@code anyOf} with a {@code null} member, or is a reference to one that is.
+     */
+    private boolean acceptsNull(Schema<?> s, Set<String> seen) {
+        if (Boolean.TRUE.equals(s.getNullable()) || (s.getTypes() != null && s.getTypes().contains("null"))) {
+            return true;
+        }
+        String ref = refName(s.get$ref());
+        if (ref != null) {
+            Schema<?> target = components.get(ref);
+            return target != null && seen.add(ref) && acceptsNull(target, seen);
+        }
+        for (List<Schema> members : Arrays.asList(s.getOneOf(), s.getAnyOf())) {
+            if (members != null) {
+                for (Schema<?> member : members) {
+                    if ("null".equals(member.getType())
+                            || (member.getTypes() != null && member.getTypes().size() == 1
+                                    && member.getTypes().contains("null"))) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
     private Model.Field field(ModelId owner, String name, Schema<?> ps, boolean required) {
         TypeNode type = resolveType(owner, name, ps, 0);
-        boolean nullable = admitsNull(ps) || isAny(type);
+        boolean nullable = allowsNull(ps, 0) || acceptsNull(ps, new HashSet<String>()) || mayBeNull(ps);
         Literal def = defaultOf(owner, name, ps);
         return new Model.Field(name, type, Presence.of(required, nullable), def,
                 Boolean.TRUE.equals(ps.getReadOnly()), Boolean.TRUE.equals(ps.getWriteOnly()),
-                ps.getDescription());
+                Boolean.TRUE.equals(ps.getDeprecated()), ps.getDescription());
     }
 
-    /** True for the type of a schema that says nothing: any JSON value, null included, is valid. */
-    private static boolean isAny(TypeNode type) {
-        return type instanceof TypeNode.Scalar && ((TypeNode.Scalar) type).kind() == TypeNode.ScalarKind.ANY;
+    /**
+     * True when a schema accepts a JSON null: it is {@code nullable}, or a union with a {@code null}
+     * branch, or a reference to such a schema, or an {@code allOf} that wraps one.
+     */
+    private boolean allowsNull(Schema<?> s, int depth) {
+        if (depth > MAX_DEPTH) {
+            return false;
+        }
+        if (Boolean.TRUE.equals(s.getNullable())) {
+            return true;
+        }
+        if (s.get$ref() != null) {
+            String ref = refName(s.get$ref());
+            Schema<?> target = ref == null ? null : components.get(ref);
+            return target != null && allowsNull(target, depth + 1);
+        }
+        for (List<Schema> union : Arrays.asList(s.getAnyOf(), s.getOneOf())) {
+            if (union != null) {
+                for (Schema member : union) {
+                    if ("null".equals(member.getType())) {
+                        return true;
+                    }
+                }
+            }
+        }
+        List<Schema> all = s.getAllOf();
+        return all != null && all.size() == 1 && allowsNull(all.get(0), depth + 1);
     }
 
     @Nullable
@@ -407,14 +575,11 @@ public final class ModelResolver {
     }
 
     /** Resolves the type of one schema at a location of its holder. */
-    private TypeNode resolveType(ModelId holder, String location, Schema<?> s, int depth) {
+    private TypeNode resolveType(ModelId holder, String location, Schema<?> given, int depth) {
+        Schema<?> s = unwrapSoleRef(given);
         if (depth > MAX_DEPTH) {
             diagnostics.add(holder.key() + "." + location + " nests too deeply; treated as any");
             return TypeNode.Scalar.of(TypeNode.ScalarKind.ANY, TypeNode.Wire.JSON_NUMBER);
-        }
-        final Schema<?> wrapped = onlyRef(s);
-        if (s.get$ref() == null && wrapped != null) {
-            return resolveType(holder, location, wrapped, depth + 1);
         }
         if (s.get$ref() != null) {
             String ref = refName(s.get$ref());
@@ -426,6 +591,22 @@ public final class ModelResolver {
                     ? TypeNode.Scalar.of(TypeNode.ScalarKind.ANY, TypeNode.Wire.JSON_NUMBER)
                     : resolveType(holder, location + "Item", s.getItems(), depth + 1);
             return new TypeNode.ListOf(item, Boolean.TRUE.equals(s.getUniqueItems()));
+        }
+        if (tupled(s)) {
+            return tupleOf(ModelId.inline(holder, location), s, depth);
+        }
+        if (hasNullAlternative(s) && (s.getProperties() == null || s.getProperties().isEmpty())) {
+            List<Schema> rest = nonNullAlternatives(nonEmpty(s.getOneOf()) ? s.getOneOf() : s.getAnyOf());
+            if (rest.size() == 1 && s.getEnum() == null) {
+                return resolveType(holder, location, rest.get(0), depth + 1);
+            }
+            if (rest.isEmpty()) {
+                return TypeNode.Scalar.of(TypeNode.ScalarKind.NULL, TypeNode.Wire.JSON_NUMBER);
+            }
+        }
+        Schema<?> wrapped = singleReference(s);
+        if (wrapped != null) {
+            return resolveType(holder, location, wrapped, depth + 1);
         }
         if (isModel(s)) {
             ModelId id = ModelId.inline(holder, location);
@@ -444,51 +625,68 @@ public final class ModelResolver {
         }
         if ("object".equals(typeOf(s))) {
             Object ap = s.getAdditionalProperties();
+            if (ap == null && freeFormObjectIsAny) {
+                return TypeNode.Scalar.of(TypeNode.ScalarKind.ANY, TypeNode.Wire.JSON_NUMBER);
+            }
             TypeNode value = ap instanceof Schema
                     ? resolveType(holder, location + "Value", (Schema<?>) ap, depth + 1)
                     : TypeNode.Scalar.of(TypeNode.ScalarKind.ANY, TypeNode.Wire.JSON_NUMBER);
-            return new TypeNode.MapOf(value, ap == null);
+            return new TypeNode.MapOf(value, ap == null || Boolean.FALSE.equals(ap));
         }
-        return scalarOf(s);
+        return scalarOf(s, descriptor);
     }
 
     /**
-     * The one schema a schema wraps, or null. The parser writes a {@code $ref} with a sibling
-     * keyword (a description, a default) as an {@code allOf} of that one reference, and a nullable
-     * schema as a union of one schema and the null type; neither adds a property, so the schema is the
-     * wrapped one and no model of its own. An enum that narrows the one referenced schema (a
-     * single-value {@code enum} beside the {@code allOf} of an enum model, as a discriminator
-     * constant) names the referenced model too: the field is typed as the model it narrows.
+     * The referenced schema of one that only wraps a reference in a single-member allOf so a sibling
+     * keyword (a default, or an enum that narrows the referenced one) can sit next to it, or null when
+     * the schema declares anything of its own.
      */
     @Nullable
-    private static Schema<?> onlyRef(Schema<?> s) {
-        List<Schema<?>> alts = alternatives(s);
-        if (alts.size() == 1 && !isUnion(s) && (s.getAllOf() == null || s.getAllOf().isEmpty()) && !isEnum(s)
-                && s.getType() == null && (s.getProperties() == null || s.getProperties().isEmpty())) {
-            return alts.get(0);
+    private static Schema<?> singleReference(Schema<?> s) {
+        if (s.getAllOf() != null && s.getAllOf().size() == 1 && ((Schema<?>) s.getAllOf().get(0)).get$ref() != null
+                && !nonEmpty(s.getOneOf()) && !nonEmpty(s.getAnyOf())
+                && (s.getProperties() == null || s.getProperties().isEmpty())
+                && s.getAdditionalProperties() == null && s.getDiscriminator() == null) {
+            return (Schema<?>) s.getAllOf().get(0);
         }
-        boolean narrowedEnum = isEnum(s) && s.getAllOf() != null && s.getAllOf().size() == 1;
-        if (s.getAllOf() == null || s.getAllOf().size() != 1 || s.getAllOf().get(0).get$ref() == null
-                || nonEmpty(s.getOneOf()) || nonEmpty(s.getAnyOf()) || (isEnum(s) && !narrowedEnum)
-                || (s.getType() != null && !narrowedEnum)
-                || (s.getProperties() != null && !s.getProperties().isEmpty())
-                || s.getAdditionalProperties() instanceof Schema) {
-            return null;
-        }
-        return s.getAllOf().get(0);
+        return null;
     }
 
     /** Maps a primitive schema to its scalar, with the integer origin of the normalizer (#270). */
     static TypeNode.Scalar scalarOf(Schema<?> s) {
+        return scalarOf(s, null);
+    }
+
+    /** The scalar of a schema, with the kind the descriptor declares for its type and format when it does. */
+    private static TypeNode.Scalar scalarOf(Schema<?> s, @Nullable ModelDescriptor descriptor) {
+        TypeNode.Scalar base = plainScalarOf(s, descriptor);
+        String type = typeOf(s);
+        TypeNode.ScalarKind declared = descriptor == null ? null : descriptor.modelFormatScalar(type, s.getFormat());
+        if (declared == null && descriptor != null && type != null) {
+            declared = descriptor.formatScalar(type, s.getFormat());
+        }
+        return declared == null ? base : TypeNode.Scalar.of(declared, base.origin(), base.wire());
+    }
+
+    private static TypeNode.Scalar plainScalarOf(Schema<?> s, @Nullable ModelDescriptor descriptor) {
         String declared = typeOf(s);
         String type = declared == null ? "" : declared;
         String format = s.getFormat();
         switch (type) {
             case "string":
-                return scalar(stringKind(format), TypeNode.Wire.JSON_STRING, TypeNode.Origin.DECLARED)
-                        .withFormat(format);
+                TypeNode.ScalarKind kind = stringKind(format);
+                if (kind == TypeNode.ScalarKind.STRING && format != null && !format.isEmpty()) {
+                    return TypeNode.Scalar.ofFormat(kind, TypeNode.Origin.DECLARED, TypeNode.Wire.JSON_STRING, format);
+                }
+                return scalar(kind, TypeNode.Wire.JSON_STRING, TypeNode.Origin.DECLARED);
             case "integer":
-                if ("int32".equals(format)) {
+                // A format the document invents (unixtime, int16) is not a width: the type is a plain int32, as
+                // openapi-generator maps an unknown integer format.
+                if (format != null && !"int64".equals(format) && !"int32".equals(format)
+                        && descriptor != null && descriptor.inventedIntegerFormatIsInt64()) {
+                    return scalar(TypeNode.ScalarKind.INT64, TypeNode.Wire.JSON_NUMBER, TypeNode.Origin.DECLARED);
+                }
+                if (format != null && !"int64".equals(format)) {
                     return scalar(TypeNode.ScalarKind.INT32, TypeNode.Wire.JSON_NUMBER, TypeNode.Origin.DECLARED);
                 }
                 // The normalizer gives an unformatted integer the int64 format, so only its record tells that
@@ -499,7 +697,7 @@ public final class ModelResolver {
                         declared64 ? TypeNode.Origin.DECLARED : TypeNode.Origin.UNFORMATTED_INTEGER);
             case "number":
                 return scalar(numberKind(format), TypeNode.Wire.JSON_NUMBER,
-                        isKnownNumberFormat(format) ? TypeNode.Origin.DECLARED : TypeNode.Origin.UNFORMATTED_NUMBER);
+                        format == null ? TypeNode.Origin.UNFORMATTED_NUMBER : TypeNode.Origin.DECLARED);
             case "boolean":
                 return scalar(TypeNode.ScalarKind.BOOL, TypeNode.Wire.JSON_NUMBER, TypeNode.Origin.DECLARED);
             default:
@@ -518,7 +716,7 @@ public final class ModelResolver {
         if ("date-time".equals(format)) {
             return TypeNode.ScalarKind.DATE_TIME;
         }
-        if ("decimal".equals(format)) {
+        if ("decimal".equals(format) || "number".equals(format)) {
             return TypeNode.ScalarKind.DECIMAL;
         }
         if ("time".equals(format)) {
@@ -533,19 +731,19 @@ public final class ModelResolver {
         if ("uri".equals(format) || "url".equals(format)) {
             return TypeNode.ScalarKind.URI;
         }
-        if ("binary".equals(format) || "byte".equals(format)) {
+        if ("binary".equals(format)) {
+            return TypeNode.ScalarKind.BINARY;
+        }
+        if ("byte".equals(format)) {
             return TypeNode.ScalarKind.BYTES;
         }
+        if ("ipv4".equals(format)) {
+            return TypeNode.ScalarKind.IPV4;
+        }
+        if ("ipv6".equals(format)) {
+            return TypeNode.ScalarKind.IPV6;
+        }
         return TypeNode.ScalarKind.STRING;
-    }
-
-    /**
-     * True for a number format the model knows ({@code float}, {@code double}, {@code decimal}). Any
-     * other format ({@code unixtime}, a vendor's own) says nothing the model can use, so the number is
-     * as unformatted as one with no format.
-     */
-    private static boolean isKnownNumberFormat(@Nullable String format) {
-        return "float".equals(format) || "double".equals(format) || "decimal".equals(format);
     }
 
     /**
@@ -595,7 +793,7 @@ public final class ModelResolver {
         if (value == null) {
             return null;
         }
-        Schema<?> target = followRefs(ps);
+        Schema<?> target = followRefs(unwrapSoleRef(ps));
         String where = owner.key() + "." + field;
         // An enum is a model, so it is checked before the model guard: its members are the legal defaults.
         if (target != null && isEnum(target)) {
@@ -606,7 +804,7 @@ public final class ModelResolver {
             diagnostics.add(where + " has a default on a model or container; the default is dropped");
             return null;
         }
-        Literal.Kind kind = Literal.forScalar(scalarOf(target).kind()).orElse(null);
+        Literal.Kind kind = Literal.forScalar(scalarOf(target, descriptor).kind()).orElse(null);
         if (kind == null || !typeMatches(kind, value) || !Literal.fits(kind, String.valueOf(value))) {
             diagnostics.add(where + " has a default that does not fit its type; the default is dropped");
             return null;
@@ -654,15 +852,7 @@ public final class ModelResolver {
     @Nullable
     private Schema<?> followRefs(Schema<?> s) {
         Schema<?> cur = s;
-        for (int i = 0; i < MAX_DEPTH; i++) {
-            final Schema<?> wrapped = cur.get$ref() == null ? onlyRef(cur) : null;
-            if (wrapped != null) {
-                cur = wrapped;
-                continue;
-            }
-            if (cur.get$ref() == null) {
-                return cur;
-            }
+        for (int i = 0; i < MAX_DEPTH && cur.get$ref() != null; i++) {
             String ref = refName(cur.get$ref());
             Schema<?> next = ref == null ? null : components.get(ref);
             if (next == null) {

@@ -378,7 +378,7 @@ public class NativeValues {
         && java.util.Objects.equals(this.homepage, other.homepage)
         && com.example.petstore.ObjectSerializer.structuralEquals(this.amount, other.amount)
         && com.example.petstore.ObjectSerializer.structuralEquals(this.amounts, other.amounts)
-        && java.util.Objects.equals(this.ledger, other.ledger)
+        && com.example.petstore.ObjectSerializer.structuralEquals(this.ledger, other.ledger)
         && java.util.Objects.equals(this.wait, other.wait)
         && java.util.Objects.equals(this.since, other.since)
         && java.util.Objects.equals(this.host, other.host)
@@ -394,7 +394,7 @@ public class NativeValues {
         homepage,
         com.example.petstore.ObjectSerializer.structuralHashCode(amount),
         com.example.petstore.ObjectSerializer.structuralHashCode(amounts),
-        ledger,
+        com.example.petstore.ObjectSerializer.structuralHashCode(ledger),
         wait,
         since,
         host,

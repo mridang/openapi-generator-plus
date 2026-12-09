@@ -580,3 +580,11 @@ Rule: an enum constant named `index`, `name`, `values`, `hashCode`, `runtimeType
 Why: the Svix spec has an enum with the value `index`; the Dart analyzer reported a static and instance member clash.
 Where: `enumMemberClashes` in `DartModelDescriptor`, applied by the shared `toEnumVarName`.
 Test: `BetterDartCodegenTest.anEnumConstantNamedLikeAnInheritedMemberGetsASuffix`.
+
+## Differences from before the shared generator
+
+Intended, harmless differences of the generated models, each decided by the shared generator in one place:
+
+- A numeric enum member is cased by the shared numeric-member prefix: `numberminus1`, `number1dot0` replace `numberminus_1`, `number1_dot_0` (naming normalisation).
+- An alias of a free-form object inside a container prints as the descriptor's free-form type: `List<Object>`, `Map<String, Object>` replace `List<Map<String, Object>>`, `Map<String, Map<String, Object>>`. The decoders are unchanged.
+- A oneOf or anyOf union decodes each variant inside its own `json is Map<String, dynamic>` check, so a scalar variant is decoded from its JSON value instead of the whole union throwing on a non-object payload.

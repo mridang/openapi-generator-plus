@@ -2,6 +2,7 @@ package io.github.mridang.codegen.generators.elixir;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen.EnumValueKind;
+import io.github.mridang.codegen.generators.ProbeGenerator;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.IOException;
@@ -484,5 +485,29 @@ class BetterElixirCodegenTest {
     final String template = Files.readString(Path.of("src/main/resources/templates/elixir/object_serializer.mustache"));
     assertThat(template).contains(
         "if(is_atom(value), do: Enum.find(members, fn {name, _wire} -> name == str end)) ||");
+  }
+
+  /* A spec with no security scheme must not get the credential tests: they index the schemes by name. */
+  @Test
+  void aSpecWithoutSecuritySchemesLeavesNoEmptySchemeKeyInTheClientTests(@TempDir final Path dir)
+      throws IOException {
+    final Path spec = dir.resolve("openapi.yaml");
+    Files.writeString(
+        spec,
+        "openapi: 3.0.3\ninfo:\n  title: Bare\n  version: '1'\n"
+            + "paths:\n  /ping:\n    get:\n      operationId: ping\n"
+            + "      responses:\n        '200':\n          description: ok\n");
+    final Path out = dir.resolve("out");
+    ProbeGenerator.generate(
+        "elixir-plus",
+        Map.of(
+            "packageName", "bare",
+            "moduleName", "Bare",
+            "generateTests", "true",
+            "skipFormatter", "true"),
+        out,
+        spec.toString());
+    final String client = Files.readString(out.resolve("test/client_test.exs"));
+    assertThat(client).doesNotContain("schemes[]").doesNotContain(", )");
   }
 }

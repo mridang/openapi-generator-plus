@@ -79,6 +79,22 @@ final class FileRoleNormaliser {
         names.schemas.add(roleName(schema));
         // a schema named like an SDK type takes the Model suffix (D253)
         names.schemas.add(roleName(schema) + "model");
+        // a digit-leading name takes the Model prefix, and the inline value of a map (of maps) is a
+        // model named after the schema and its value, once per level
+        JsonNode body = root.path("components").path("schemas").path(schema);
+        if (body.path("additionalProperties").isObject()) {
+          String prefix = Character.isDigit(schema.charAt(0)) ? "model" : "";
+          names.schemas.add(prefix + roleName(schema) + "value");
+          names.schemas.add(prefix + roleName(schema) + "valuevalue");
+        }
+        // a union whose inline object member is titled like the union itself gets that member as
+        // a second model of the same name, which takes the suffix 2
+        for (JsonNode member : body.path("oneOf")) {
+          if (member.isObject() && member.has("title") && body.has("title")
+              && member.get("title").asText().equals(body.get("title").asText())) {
+            names.schemas.add(roleName(schema) + "2");
+          }
+        }
         // an inline oneOf, anyOf, allOf or prefixItems (tuple) property becomes a model named after
         // the schema and property (D188 hoists an inline tuple into <Owner><Property>); when a
         // written component already has that name, the inline one takes the suffix 2 (D255)

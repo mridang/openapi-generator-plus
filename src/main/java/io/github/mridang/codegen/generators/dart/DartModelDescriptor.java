@@ -5,7 +5,6 @@ import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.Literal;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
-import io.github.mridang.codegen.generators.model.ModelDescriptor.CodecRole;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.ContentEquality;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.DefaultForm;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.Equality;
@@ -52,7 +51,7 @@ public final class DartModelDescriptor {
             .reserved(AbstractBetterCodegen.loadReservedWords("/reserved-words/dart.txt"))
             .escape(EscapeRule.SUFFIX, "_")
             // The reserved words are listed in lower case, so hashCode is escaped as hashcode is.
-            .reservedFieldsIgnoreCase(true)
+            .reservedIgnoresCase(true)
             .digitPrefix("n")
             // An inline schema is named after its owner and property: Owner#field is OwnerField.
             .typeNameSanitizer("#", "_")
@@ -116,7 +115,7 @@ public final class DartModelDescriptor {
             // An object that declares no property and no value schema is any JSON object, an Object.
             .freeFormObject("Object")
             // An untyped value may be null, so it is written Object?.
-            .anyAdmitsNull(true)
+            .anyIsNullable(true)
             .fieldCell(Presence.REQUIRED, new FieldCell("{0}", "", IfIndirect.SKIP))
             .fieldCell(Presence.REQUIRED_NULLABLE, new FieldCell("{0}?", "", IfIndirect.SKIP))
             .fieldCell(Presence.OPTIONAL, new FieldCell("{0}?", "", IfIndirect.SKIP))
@@ -157,48 +156,7 @@ public final class DartModelDescriptor {
             // A scalar union variant is decoded from its JSON value (#309), so it is no model member.
             .primitiveUnionMembers(false)
             // A variant is named after its type: String, Int, ListUint8List, MapStringInt (#299).
-            .variantsNamedByType(true)
-            // The wire codec: how a field is read from and written to its JSON value. Every helper is
-            // in the generated object_serializer.dart. A value that is a plain cast has no scalar codec.
-            .scalarCodec("DATE_TIME", "parseDateTime({0} as String)", "formatDateTimeOffset({0})")
-            .scalarCodec("DATE", "DateTime.parse({0} as String)", "{0}.toIso8601String().substring(0, 10)")
-            .scalarCodec("UUID", "UuidValue.fromString({0} as String)", "{0}.toString()")
-            .scalarCodec("DURATION", "parseProtobufDuration({0} as String)", "formatProtobufDuration({0})")
-            .scalarCodec("URI", "parseUri({0} as String)", null)
-            .scalarCodec("ipv4", "parseIpv4Address({0} as String)", null)
-            .scalarCodec("ipv6", "parseIpv6Address({0} as String)", null)
-            .scalarCodec("INT32", "readInt32({0})", "readInt32OrNull({0})", null, null, null)
-            .scalarCodec("INT64", "readInt64({0})", "readInt64OrNull({0})", null, null, null)
-            .scalarCodec("FLOAT32", "readDouble({0})", "readDoubleOrNull({0})", null, null, null)
-            .scalarCodec("FLOAT64", "readDouble({0})", "readDoubleOrNull({0})", null, null, null)
-            .scalarCodec("NUMBER", "readDouble({0})", "readDoubleOrNull({0})", null, null, null)
-            .scalarCodec("DECIMAL_NUMBER", "readDecimalValue({0})", null, "readDecimal(json, {1})",
-                    "readDecimalOrNull(json, {1})", null)
-            .scalarCodec("DECIMAL_STRING", "parseDecimalString({0})", "parseDecimalStringOrNull({0})", null, null,
-                    "decimalText({0})")
-            .scalarCodec("BYTES", "decodeBase64({0} as String)", "base64Encode({0})")
-            .scalarCodec("binary", null, null)
-            .codec(CodecRole.ENUM_DECODE, "{0}.fromJson({1} as {2})")
-            .codec(CodecRole.OBJECT_DECODE, "{0}.fromJson({1} as Map<String, dynamic>)")
-            .codec(CodecRole.UNION_DECODE, "{0}.fromJson({1})")
-            .codec(CodecRole.TUPLE_DECODE, "{0}FromJson({1})")
-            .codec(CodecRole.LIST_DECODE, "deserializeArray({0} as List, {1})")
-            .codec(CodecRole.NESTED_LIST_DECODE, "deserializeArray({0}, {1})")
-            .codec(CodecRole.SET_CONVERT, "{0}.toSet()")
-            .codec(CodecRole.MAP_DECODE, "deserializeMap({0} as Map<String, dynamic>, {1})")
-            .codec(CodecRole.NESTED_MAP_DECODE, "deserializeMap({0}, {1})")
-            .codec(CodecRole.CAST_MAP_DECODE, "({0} as Map<String, dynamic>).cast<String, {1}>()")
-            .codec(CodecRole.ELEMENT, "(Object? {0}) => {1}")
-            .codec(CodecRole.NULLABLE_GUARD, "{0} != null ? {1} : null")
-            .codec(CodecRole.CAST, "{0} as {2}")
-            .codec(CodecRole.OPTIONAL_CAST, "{0} as {2}?")
-            .codec(CodecRole.REF_ENCODE, "{0}.toJson()")
-            .codec(CodecRole.TUPLE_ENCODE, "{0}ToJson({1})")
-            .codec(CodecRole.LIST_ENCODE, "wireList({0}, {0}.map(({2}) => {1}))")
-            .codec(CodecRole.PLAIN_LIST_ENCODE, "wireList({0}, {0})")
-            .codec(CodecRole.MAP_ENCODE, "{0}.map((k, {2}) => MapEntry(k, {1}))")
-            .codec(CodecRole.WIRE_JSON, "wireJson({0})")
-            .codec(CodecRole.NON_NULL_SUFFIX, "!")
+            .variantNaming(ModelDescriptor.VariantNaming.TYPE_TEXT, "", false)
             .layout("lib/src/models", "{Name}.dart")
             // The api template's imports loop needs the SDK import of Uint8List.
             .importFor("Uint8List", "dart:typed_data")

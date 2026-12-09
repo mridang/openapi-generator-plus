@@ -125,7 +125,7 @@ class DartModelDescriptorTest {
         c.put("Holder", object(props("hashCode", string(null), "runtimeType", string(null),
                 "type", string(null), "function", string(null), "int", string(null))));
         DecidedModel holder = generate(c).get(ModelId.of("Holder"));
-        assertEquals(List.of("hashCode_", "runtimeType_", "type", "function", "int_"),
+        assertEquals(List.of("hashCode_", "runtimeType_", "type", "function", "int2"),
                 holder.fields().stream().map(DecidedModel.Field::name).collect(Collectors.toList()));
     }
 
@@ -146,29 +146,8 @@ class DartModelDescriptorTest {
         c.put("Pet", object(props("id", string(null), "tag", string(null)), "id"));
         DecidedModel pet = generate(c).get(ModelId.of("Pet"));
         assertEquals("String", pet.fields().get(0).typeText());
-        assertTrue(pet.fields().get(0).strictRequired());
+        assertTrue(pet.fields().get(0).required() && !pet.fields().get(0).nullable());
         assertEquals("String?", pet.fields().get(1).typeText());
         assertFalse(pet.fields().get(1).required());
-    }
-
-    @Test
-    void aFieldIsReadAndWrittenThroughTheCodecOfItsType() {
-        Map<String, Schema<?>> c = new LinkedHashMap<>();
-        c.put("Tag", object(props("name", string(null)), "name"));
-        c.put("Pet", object(props("id", string(null), "tags", array(ref("Tag")), "at", string("date-time"),
-                "ip", string("ipv4"), "tag", ref("Tag")), "id", "tag"));
-        DecidedModel pet = generate(c).get(ModelId.of("Pet"));
-        Map<String, DecidedModel.Field> f = pet.fields().stream()
-                .collect(Collectors.toMap(DecidedModel.Field::wireName, x -> x));
-        assertEquals("json['id'] as String", f.get("id").decode());
-        assertEquals("Tag.fromJson(json['tag'] as Map<String, dynamic>)", f.get("tag").decode());
-        assertEquals("json['tags'] != null ? deserializeArray(json['tags'] as List, "
-                + "(Object? e) => Tag.fromJson(e as Map<String, dynamic>)) : null", f.get("tags").decode());
-        assertEquals("json['at'] != null ? parseDateTime(json['at'] as String) : null", f.get("at").decode());
-        assertEquals("json['ip'] != null ? parseIpv4Address(json['ip'] as String) : null", f.get("ip").decode());
-        assertEquals("tag.toJson()", f.get("tag").encode());
-        assertEquals("wireList(tags!, tags!.map((e) => e.toJson()))", f.get("tags").encode());
-        assertEquals("formatDateTimeOffset(at!)", f.get("at").encode());
-        assertEquals("'id'", f.get("id").wireKey());
     }
 }

@@ -8,6 +8,8 @@
 #   SNAPSHOT_DIR=<dir> etc/benchmarks/run.sh <name> snapshot
 #                                           generate only, with the formatter skipped, into
 #                                           <dir>/<name>/<lang>/ (etc/benchmarks/README.md)
+#   etc/benchmarks/run.sh <name> models     generate only the models (formatter skipped), then compile
+#                                           them and keep every compiler error, not only the first
 #
 # The spec URL is read from etc/benchmarks/<name>/spec.url. Everything produced lands in a fresh
 # directory under ${TMPDIR:-/tmp}, printed first; nothing is written into the repository except
@@ -29,12 +31,12 @@ LANGUAGES="${LANGUAGES:-$(tr '\n' ' ' < "$root/etc/benchmarks/languages")}"
 sha256() {
   if command -v shasum > /dev/null 2>&1; then shasum -a 256 "$@"; else sha256sum "$@"; fi
 }
-name="${1:?usage: etc/benchmarks/run.sh <name> [generate|smoke|snapshot]}"
+name="${1:?usage: etc/benchmarks/run.sh <name> [generate|smoke|snapshot|models]}"
 mode="${2:-compile}"
 case "$mode" in
-  compile | generate | smoke | snapshot) ;;
+  compile | generate | smoke | snapshot | models) ;;
   *)
-    echo "usage: etc/benchmarks/run.sh <name> [generate|smoke|snapshot]" >&2
+    echo "usage: etc/benchmarks/run.sh <name> [generate|smoke|snapshot|models]" >&2
     exit 2
     ;;
 esac
@@ -43,15 +45,21 @@ spec_url=""
 if [ -f "$root/etc/benchmarks/$name/spec.url" ]; then
   spec_url="$(head -n 1 "$root/etc/benchmarks/$name/spec.url" | tr -d '[:space:]')"
 fi
-# A benchmark without a spec.url is generated locally by the test-scope class named after it; the
-# matrix is the only one, and its smoke mode needs a served spec, so it is refused. The petstore
-# fixture is a snapshot-only spec: it is read from the repository and has no compile or smoke mode.
+# A benchmark without a spec.url is generated locally by ShapeMatrixGenerator: matrix is the 3.1
+# document and matrix32 the 3.2 one. Their smoke mode needs a served spec, so it is refused. The
+# petstore fixture is a snapshot-only spec: it is read from the repository and has no compile or
+# smoke mode.
 if [ -z "$spec_url" ]; then
   if [ "$name" = petstore ] && [ "$mode" = snapshot ]; then
     :
-  elif [ "$name" != matrix ]; then
-    echo "$name has no spec.url and no local generator" >&2
-    exit 2
+  else
+    case "$name" in
+      matrix | matrix32) ;;
+      *)
+        echo "$name has no spec.url and no local generator" >&2
+        exit 2
+        ;;
+    esac
   fi
   [ "$mode" != smoke ] || {
     echo "smoke mode needs a spec.url; $name is generated locally" >&2
@@ -95,14 +103,19 @@ elif [ -n "$spec_url" ]; then
   curl -fsSL "$spec_url" -o "$spec"
   echo "spec:     $spec_url"
 else
-  # ShapeMatrixGenerator writes the matrix document; it needs no network.
+  # ShapeMatrixGenerator writes the matrix document for the OpenAPI version it is given; it needs
+  # no network.
+  case "$name" in
+    matrix) matrix_version=3.1 ;;
+    *) matrix_version=3.2 ;;
+  esac
   spec="$work/$name.json"
   "$root/etc/ci-local.sh" java -cp "$classpath" io.github.mridang.codegen.generators.ShapeMatrixGenerator \
-    "$spec" > "$work/logs/spec.log" 2>&1 || {
+    "$matrix_version" "$spec" > "$work/logs/spec.log" 2>&1 || {
     echo "spec generation failed: $work/logs/spec.log" >&2
     exit 1
   }
-  echo "spec:     generated locally by ShapeMatrixGenerator"
+  echo "spec:     generated locally by ShapeMatrixGenerator ($matrix_version)"
 fi
 echo "version:  $(grep -m1 -oE '"?openapi"?[[:space:]]*:[[:space:]]*"?[0-9.]+' "$spec" || echo unknown)"
 
@@ -315,6 +328,53 @@ profile() {
   esac
 }
 
+# The models mode compiles with the checks below, which keep going after a failing check (or raise the
+# compiler's error limit), so the log holds every error the compiler reports. The compile mode keeps BUILD.
+models_build() {
+  # One entry per check: the models mode runs each one to its end and fails when any of them fails.
+  MODELS_STEPS=("$BUILD")
+  case "$1" in
+    java)
+      # javac with -Xmaxerrs 100000, over every source file, on the classpath Maven resolves.
+      MODELS_STEPS=(
+        'mvn -B -q dependency:build-classpath -Dmdep.outputFile=target/cp.txt'
+        'find . -name "*.java" -not -path "./target/*" > sources.txt && mkdir -p target/errs && javac -Xmaxerrs 100000 -d target/errs -cp "$(cat target/cp.txt)" @sources.txt'
+      )
+      ;;
+    kotlin)
+      # compileKotlin is ambiguous in this multiplatform project; the JVM target is the one that compiles the models.
+      MODELS_STEPS=("gradle compileKotlinJvm --continue --console=plain")
+      ;;
+    php)
+      # phpstan with no filter (the zstd lines are the environment, see RC-8), then php -l on every file.
+      MODELS_STEPS=(
+        'vendor/bin/phpstan analyse --no-progress --memory-limit=-1 --error-format=raw'
+        'find . -name "*.php" -not -path "./vendor/*" -exec php -l {} \;'
+      )
+      ;;
+    python)
+      MODELS_STEPS=(
+        "mypy ${snake}/"
+        'if [ -d test ]; then mypy test/; fi'
+        "python -m compileall -q ${snake}"
+      )
+      ;;
+    ruby)
+      MODELS_STEPS=(
+        'bundle exec steep check'
+        'find . -name "*.rb" -not -path "./vendor/*" -exec ruby -c {} \;'
+      )
+      ;;
+    go)
+      # The generated module has no go.sum, so the dependencies are resolved first, as a build would do.
+      MODELS_STEPS=("go mod tidy" "go build -gcflags=-e ./..." "go vet ./...")
+      ;;
+    rust)
+      MODELS_STEPS=("CARGO_BUILD_JOBS=2 cargo build --keep-going")
+      ;;
+  esac
+}
+
 # Start the Prism mock on its own network. The language containers reach it by name, so the
 # mock's name is the host in SMOKE_BASE_URL. Prism 5.8.2 is pinned: the floating 5 tag crashes at
 # start-up (TypeError in createServer.js, reading node:cluster's default export).
@@ -385,8 +445,11 @@ for lang in $LANGUAGES; do
 
   start=$(date +%s)
   rc=0
+  # models adds a fourth argument: BenchmarkRunner then generates the models and the supporting files only.
+  models_arg=""
+  [ "$mode" = models ] && models_arg=models
   "$root/etc/ci-local.sh" java -cp "$classpath" io.github.mridang.codegen.generators.BenchmarkRunner \
-    "$lang" "$spec" "$out" > "$log" 2>&1 || rc=$?
+    "$lang" "$spec" "$out" $models_arg > "$log" 2>&1 || rc=$?
   gen_s=$(($(date +%s) - start))
   grep -iE 'warn' "$log" > "$work/logs/$lang.warnings.txt" || true
 
@@ -401,17 +464,35 @@ for lang in $LANGUAGES; do
     sed -n '/Exception in thread/,$p' "$log" > "$work/logs/$lang.crash.txt" || true
     first_error="$(grep -m1 'Caused by' "$log" || grep -m1 'Exception in thread' "$log" || true)"
     [ -n "$first_error" ] || first_error="generator exit $rc"
-  elif [ "$mode" = compile ]; then
+  elif [ "$mode" = compile ] || [ "$mode" = models ]; then
     profile "$lang"
     script="cp -a /src /work && cd /work"
     [ -n "$SETUP" ] && script="$script && ($SETUP)"
-    script="$script && ($BUILD)"
+    # models runs every command of models_build to its end, so one failing check does not hide the others,
+    # and makes one attempt: a compiler error is not transient, so a retry would repeat the same output.
+    max_attempts=3
     clog="$work/logs/$lang.compile.log"
+    if [ "$mode" = models ]; then
+      # Every check runs, and the step's exit status is the one that is kept: the container exits non-zero
+      # when any check fails, including the setup, which is why the first failure does not end the chain.
+      models_build "$lang"
+      script="cp -a /src /work && cd /work || exit 1"
+      [ -n "$SETUP" ] && script="$script && ($SETUP) || { echo SETUP_FAILED; exit 1; }"
+      script="$script; fail=0"
+      for step in "${MODELS_STEPS[@]}"; do
+        script="$script; ($step) || fail=1"
+      done
+      script="$script; exit \$fail"
+      max_attempts=1
+      clog="$work/logs/$lang.models.log"
+    else
+      script="$script && ($BUILD)"
+    fi
     start=$(date +%s)
     rc=0
-    # One language at a time, each docker step under 600 seconds, up to three attempts.
+    # One language at a time, each docker step under 600 seconds.
     attempts=0
-    while [ "$attempts" -lt 3 ]; do
+    while [ "$attempts" -lt "$max_attempts" ]; do
       attempts=$((attempts + 1))
       rc=0
       timeout 600 docker run --rm --label com.mridang.openapi.benchmark=1 \

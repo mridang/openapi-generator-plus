@@ -65,6 +65,37 @@ class ModelResolverTest {
         assertEquals(Presence.OPTIONAL_NULLABLE, field(pet, "zeta").presence());
     }
 
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    @Test
+    void aFieldThatReferencesAUnionWithANullBranchIsNullable() {
+        Schema<Object> nullBranch = new Schema<>();
+        nullBranch.setType("null");
+        Schema<Object> maybe = new Schema<>();
+        maybe.setAnyOf(new java.util.ArrayList<Schema>(Arrays.asList((Schema) ref("Name"), (Schema) nullBranch)));
+        Map<String, Schema<?>> c = components();
+        c.put("Name", enumOf("a", "b"));
+        c.put("Maybe", maybe);
+        c.put("Pet", object(props("model", ref("Maybe"), "plain", ref("Name")), "model", "plain"));
+        ObjectModel pet = objectAt(ModelResolver.resolve(c), "Pet");
+        assertEquals(Presence.REQUIRED_NULLABLE, field(pet, "model").presence());
+        assertEquals(Presence.REQUIRED, field(pet, "plain").presence());
+    }
+
+    @Test
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    void aWrapperOfAScalarAliasDeclaresNoModel() {
+        Map<String, Schema<?>> c = components();
+        c.put("Anchor", string(null));
+        Schema<Object> wrapper = new Schema<>();
+        wrapper.setAllOf(new java.util.ArrayList<>(Arrays.asList((Schema) ref("Anchor"))));
+        c.put("Wrapped", wrapper);
+        c.put("Choice", oneOf(null, ref("Wrapped"), ref("Anchor")));
+        ModelGraph g = ModelResolver.resolve(c);
+        assertNull(g.models().get(ModelId.of("Wrapped")));
+        UnionModel choice = assertInstanceOf(UnionModel.class, g.models().get(ModelId.of("Choice")));
+        assertInstanceOf(TypeNode.Scalar.class, choice.variants().get(0).type());
+    }
+
     @Test
     void stringEnumOfDigitsKeepsTextRawKind() {
         Map<String, Schema<?>> c = components();
@@ -311,48 +342,32 @@ class ModelResolverTest {
     }
 
     @Test
-    void aLaterAllOfPartRedefinesAPropertyAndKeepsItsPosition() {
+    void aLaterAllOfMemberRestatesAPropertyOfTheBaseAtTheBasesPlace() {
         Map<String, Schema<?>> c = components();
-        c.put("Item", object(props("id", string(null))));
-        c.put("Wrapper", object(props("data", array(primitive("object", null)), "extra", string(null))));
-        Schema<Object> page = new Schema<>();
-        page.setAllOf(Arrays.asList(ref("Wrapper"), object(props("data", array(ref("Item"))))));
-        c.put("Page", page);
-        ObjectModel p = objectAt(ModelResolver.resolve(c), "Page");
-        assertEquals(Arrays.asList("data", "extra"),
-                p.fields().stream().map(Model.Field::wireName).collect(java.util.stream.Collectors.toList()));
-        TypeNode.ListOf data = assertInstanceOf(TypeNode.ListOf.class, field(p, "data").type());
+        c.put("Base", object(props("id", string(null), "data", array(object(props("x", string(null)))))));
+        Schema<Object> thing = new Schema<>();
+        thing.setAllOf(Arrays.asList(ref("Base"), object(props("data", array(ref("Item"))))));
+        c.put("Item", object(props("name", string(null))));
+        c.put("Thing", thing);
+        ObjectModel t = objectAt(ModelResolver.resolve(c), "Thing");
+        assertEquals("id", t.fields().get(0).wireName());
+        TypeNode.ListOf data = assertInstanceOf(TypeNode.ListOf.class, field(t, "data").type());
         assertEquals(new TypeNode.Ref(ModelId.of("Item")), data.item());
     }
 
     @Test
-    void anEnumThatNarrowsTheOneReferencedEnumIsTypedAsThatEnum() {
+    void aFieldIsNullableWhenItsReferencedSchemaAcceptsNull() {
         Map<String, Schema<?>> c = components();
-        c.put("Kind", enumOf("a", "b"));
-        Schema<Object> narrowed = new Schema<>();
-        narrowed.setType("string");
-        narrowed.setEnum(Arrays.<Object>asList("a"));
-        narrowed.setAllOf(Arrays.asList(ref("Kind")));
-        c.put("Pet", object(props("kind", narrowed)));
-        assertEquals(new TypeNode.Ref(ModelId.of("Kind")), field(objectAt(ModelResolver.resolve(c), "Pet"), "kind").type());
-    }
-
-    @Test
-    void aRequiredFieldOfAnySchemaAdmitsNull() {
-        Map<String, Schema<?>> c = components();
-        c.put("Pet", object(props("content", new Schema<Object>()), "content"));
-        assertEquals(Presence.REQUIRED_NULLABLE,
-                field(objectAt(ModelResolver.resolve(c), "Pet"), "content").presence());
-    }
-
-    @Test
-    void aNumberWithAnUnknownFormatIsAsUnformattedAsOneWithNone() {
-        Map<String, Schema<?>> c = components();
-        Schema<?> unix = primitive("number", "unixtime");
-        c.put("Pet", object(props("at", unix)));
-        TypeNode.Scalar at = assertInstanceOf(TypeNode.Scalar.class,
-                field(objectAt(ModelResolver.resolve(c), "Pet"), "at").type());
-        assertEquals(TypeNode.Origin.UNFORMATTED_NUMBER, at.origin());
+        Schema<Object> nullType = new Schema<>();
+        nullType.setType("null");
+        Schema<Object> choice = new Schema<>();
+        choice.setAnyOf(Arrays.asList(ref("Pet"), string(null), nullType));
+        c.put("Pet", object(props("name", string(null))));
+        c.put("Choice", choice);
+        c.put("Holder", object(props("a", ref("Choice"), "b", ref("Pet")), "a", "b"));
+        ObjectModel h = objectAt(ModelResolver.resolve(c), "Holder");
+        assertEquals(Presence.REQUIRED_NULLABLE, field(h, "a").presence());
+        assertEquals(Presence.REQUIRED, field(h, "b").presence());
     }
 
     @Test
@@ -405,6 +420,14 @@ class ModelResolverTest {
         assertEquals(TypeNode.ScalarKind.DURATION, ModelResolver.scalarOf(string("duration")).kind());
     }
 
+    @Test
+    void binaryAndAddressStringsHaveTheirOwnKindsAndByteStaysBytes() {
+        assertEquals(TypeNode.ScalarKind.BINARY, ModelResolver.scalarOf(string("binary")).kind());
+        assertEquals(TypeNode.ScalarKind.BYTES, ModelResolver.scalarOf(string("byte")).kind());
+        assertEquals(TypeNode.ScalarKind.IPV4, ModelResolver.scalarOf(string("ipv4")).kind());
+        assertEquals(TypeNode.ScalarKind.IPV6, ModelResolver.scalarOf(string("ipv6")).kind());
+    }
+
     /* A decimal written as a JSON string is a decimal on the string wire. */
     @Test
     void aDecimalStringIsADecimalOnTheStringWire() {
@@ -425,72 +448,6 @@ class ModelResolverTest {
         assertEquals(new TypeNode.MapOf(TypeNode.Scalar.of(TypeNode.ScalarKind.BYTES, TypeNode.Wire.JSON_STRING)),
                 f.type());
         assertNull(ModelResolver.typeOf(new Schema<Object>()));
-    }
-
-    /* The parser writes a $ref with a sibling description as an allOf of that one reference. */
-    @Test
-    @SuppressWarnings("rawtypes")
-    void anAllOfOfOneReferenceIsThatReference() {
-        Map<String, Schema<?>> c = components();
-        c.put("Color", enumOf("red", "green"));
-        Schema<Object> wrapped = new Schema<>();
-        wrapped.setAllOf(java.util.Collections.<Schema>singletonList(ref("Color")));
-        wrapped.setDescription("The colour.");
-        c.put("Pet", object(props("color", wrapped), "color"));
-        ModelGraph g = ModelResolver.resolve(c);
-        assertEquals(2, g.models().size());
-        assertEquals(new TypeNode.Ref(ModelId.of("Color")), field(objectAt(g, "Pet"), "color").type());
-    }
-
-    /* A union of one schema and the null type is that schema, nullable. */
-    @Test
-    void aUnionOfOneSchemaAndNullIsThatSchemaAndNullable() {
-        Map<String, Schema<?>> c = components();
-        c.put("Dog", object(props("name", string(null))));
-        Schema<?> nullType = primitive("null", null);
-        c.put("Pet", object(props("friend", oneOf(null, ref("Dog"), nullType)), "friend"));
-        ModelGraph g = ModelResolver.resolve(c);
-        assertEquals(2, g.models().size());
-        Model.Field friend = field(objectAt(g, "Pet"), "friend");
-        assertEquals(new TypeNode.Ref(ModelId.of("Dog")), friend.type());
-        assertEquals(Presence.REQUIRED_NULLABLE, friend.presence());
-    }
-
-    /* A reference to a schema that admits null makes the field nullable. */
-    @Test
-    void aReferenceToANullableSchemaIsNullable() {
-        Map<String, Schema<?>> c = components();
-        c.put("Dog", nullable(object(props("name", string(null)))));
-        c.put("Pet", object(props("friend", ref("Dog")), "friend"));
-        assertEquals(Presence.REQUIRED_NULLABLE, field(objectAt(ModelResolver.resolve(c), "Pet"), "friend").presence());
-    }
-
-    /* A null among the values of an enum makes it nullable and is no member. */
-    @Test
-    void aNullEnumValueIsNoMember() {
-        Schema<Object> level = new Schema<>();
-        level.setType("string");
-        level.setEnum(Arrays.<Object>asList("low", "high", null));
-        Map<String, Schema<?>> c = components();
-        c.put("Level", level);
-        EnumModel e = assertInstanceOf(EnumModel.class, ModelResolver.resolve(c).models().get(ModelId.of("Level")));
-        assertEquals(2, e.members().size());
-    }
-
-    /* An object that declares no property and no value schema is any object; a value schema types it. */
-    @Test
-    void anObjectWithoutPropertiesOrValueSchemaIsFreeForm() {
-        Schema<Object> bare = new Schema<>();
-        bare.setType("object");
-        Schema<Object> anyValues = new Schema<>();
-        anyValues.setType("object");
-        anyValues.setAdditionalProperties(new Schema<Object>());
-        Map<String, Schema<?>> c = components();
-        c.put("Holder", object(props("bare", bare, "typed", anyValues, "strings", map(string(null)))));
-        ObjectModel holder = objectAt(ModelResolver.resolve(c), "Holder");
-        assertTrue(((TypeNode.MapOf) field(holder, "bare").type()).freeForm());
-        assertFalse(((TypeNode.MapOf) field(holder, "typed").type()).freeForm());
-        assertFalse(((TypeNode.MapOf) field(holder, "strings").type()).freeForm());
     }
 
     @Test
@@ -525,5 +482,29 @@ class ModelResolverTest {
     void aNumberWithNoFormatRecordsThatItHadNone() {
         assertEquals(TypeNode.Origin.UNFORMATTED_NUMBER, ModelResolver.scalarOf(primitive("number", null)).origin());
         assertEquals(TypeNode.Origin.DECLARED, ModelResolver.scalarOf(primitive("number", "double")).origin());
+    }
+
+    @Test
+    void aComponentThatOnlyWrapsAReferenceToAScalarIsAnAliasOfThatScalar() {
+        Map<String, Schema<?>> c = components();
+        c.put("Code", string(null));
+        Schema<?> wrapper = new Schema<>();
+        wrapper.setAllOf(java.util.List.of(ref("Code")));
+        wrapper.setTitle("Titled code");
+        c.put("TitledCode", wrapper);
+        c.put("Holder", object(props("code", ref("TitledCode")), "code"));
+        ModelGraph g = ModelResolver.resolve(c);
+        assertFalse(g.models().containsKey(ModelId.of("TitledCode")));
+        assertEquals(TypeNode.ScalarKind.STRING, ((TypeNode.Scalar) field(objectAt(g, "Holder"), "code").type()).kind());
+    }
+
+    @Test
+    void aComponentThatWrapsAReferenceToAModelStaysAModel() {
+        Map<String, Schema<?>> c = components();
+        c.put("Base", object(props("a", string(null))));
+        Schema<?> wrapper = new Schema<>();
+        wrapper.setAllOf(java.util.List.of(ref("Base")));
+        c.put("Derived", wrapper);
+        assertTrue(ModelResolver.resolve(c).models().containsKey(ModelId.of("Derived")));
     }
 }

@@ -751,7 +751,7 @@ class BetterDartCodegenTest {
     assertThat(listing).doesNotContain("data.map((e) => e.toJson())");
     assertThat(listing).doesNotContain("extra?.map((e) => e.toJson())");
     assertThat(listing).contains("wireJson(data)");
-    assertThat(listing).contains("wireJson(extra!)");
+    assertThat(listing).contains("wireJson(extra)");
   }
 
   @Test
@@ -1143,4 +1143,26 @@ class BetterDartCodegenTest {
     assertEquals("index2", codegen.toEnumVarName("index", "string"));
     assertEquals("create", codegen.toEnumVarName("create", "string"));
   }
+
+    @Test
+    void anAnyOfVariantIsMarkedWithTheExpressionThatDecodesIt() {
+        final org.openapitools.codegen.CodegenModel union = new org.openapitools.codegen.CodegenModel();
+        union.classname = "Mixed";
+        final org.openapitools.codegen.CodegenProperty text = new org.openapitools.codegen.CodegenProperty();
+        text.dataType = "String";
+        text.isPrimitiveType = true;
+        final org.openapitools.codegen.CodegenProperty model = new org.openapitools.codegen.CodegenProperty();
+        model.dataType = "Cat";
+        union.setComposedSchemas(new org.openapitools.codegen.CodegenComposedSchemas(
+                null, null, List.of(model, text), null));
+        final org.openapitools.codegen.model.ModelMap map = new org.openapitools.codegen.model.ModelMap();
+        map.setModel(union);
+        final org.openapitools.codegen.model.ModelsMap holder = new org.openapitools.codegen.model.ModelsMap();
+        holder.setModels(List.of(map));
+        BetterDartCodegen.markVariantDecodes(Map.of("Mixed", holder));
+        assertEquals("Cat.fromJson(json)", model.vendorExtensions.get("dartVariantDecode"));
+        assertEquals(false, model.vendorExtensions.get("dartScalarVariant"));
+        assertEquals(true, text.vendorExtensions.get("dartScalarVariant"));
+        assertFalse(String.valueOf(text.vendorExtensions.get("dartVariantDecode")).startsWith("String.fromJson"));
+    }
 }

@@ -1,13 +1,26 @@
 package io.github.mridang.codegen.generators.java;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.array;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.map;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.object;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.primitive;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.string;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
 import io.github.mridang.codegen.generators.model.NamePipeline;
+import io.github.mridang.codegen.generators.model.DecidedModel;
+import io.github.mridang.codegen.generators.model.ModelId;
+import io.github.mridang.codegen.generators.model.SharedModelGenerator;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
+import io.swagger.v3.oas.models.media.Schema;
 
+@SuppressWarnings("NullAway")
 class JavaModelDescriptorTest {
 
     private static final ModelDescriptor JAVA = JavaModelDescriptor.DESCRIPTOR;
@@ -141,5 +154,92 @@ class JavaModelDescriptorTest {
     void anEnumDefaultStaysTheMemberReference() {
         assertTrue(JAVA.enumDefaultIsMember());
         assertTrue(JAVA.inlineEnumDefaults());
+    }
+
+    @Test
+    void aUnionVariantIsNamedFromItsJavaTypeText() {
+        assertEquals(ModelDescriptor.VariantNaming.TYPE_TEXT, JAVA.variantNaming());
+        assertEquals("String", JAVA.variantBaseName("String"));
+        assertEquals("ListOfString", JAVA.variantBaseName("List<String>"));
+        assertEquals("ByteArray", JAVA.variantBaseName("byte[]"));
+        assertEquals("MapOfStringObject", JAVA.variantBaseName("Map<String, Object>"));
+        assertEquals("JavaUtilUUID", JAVA.variantBaseName("java.util.UUID"));
+    }
+
+    @Test
+    void onlyABareNamedTypeCanBeTestedByItsTypeAndObjectByANullCheck() {
+        assertTrue(JAVA.isPlainVariantType("Reservation"));
+        assertTrue(JAVA.isPlainVariantType("Object"));
+        assertTrue(JAVA.isAnyVariantType("Object"));
+        assertEquals(false, JAVA.isPlainVariantType("List<String>"));
+        assertEquals(false, JAVA.isPlainVariantType("byte[]"));
+        assertEquals(false, JAVA.isAnyVariantType("Reservation"));
+    }
+
+    @Test
+    void aCollectionFieldIsCopiedIntoItsMutableClassAndAScalarIsNot() {
+        Map<String, Schema<?>> props = new LinkedHashMap<>();
+        props.put("tags", array(string(null)));
+        props.put("counts", map(primitive("integer", "int32")));
+        props.put("name", string(null));
+        Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Holder", object(props));
+        DecidedModel holder = java.util.Objects.requireNonNull(
+                SharedModelGenerator.generate(components, JAVA).models().get(ModelId.of("Holder")));
+        DecidedModel.Field tags = holder.fields().get(0);
+        DecidedModel.Field counts = holder.fields().get(1);
+        DecidedModel.Field name = holder.fields().get(2);
+        assertEquals("List", tags.copyKind());
+        assertEquals("ArrayList", tags.copyImpl());
+        assertEquals("Map", counts.copyKind());
+        assertEquals("LinkedHashMap", counts.copyImpl());
+        assertNull(name.copyKind());
+    }
+
+    @Test
+    void aFieldCarriesItsJacksonAnnotationsAndANullableMark() {
+        Map<String, Schema<?>> props = new LinkedHashMap<>();
+        props.put("name", string(null));
+        Schema<?> maybe = string(null);
+        maybe.setNullable(true);
+        props.put("nick", maybe);
+        Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Holder", object(props, "name"));
+        DecidedModel holder = java.util.Objects.requireNonNull(
+                SharedModelGenerator.generate(components, JAVA).models().get(ModelId.of("Holder")));
+        assertEquals("@JsonProperty(\"name\")", holder.fields().get(0).annotations().get("wireName"));
+        assertNull(holder.fields().get(0).annotations().get("nullable"));
+        assertEquals("@Nullable", holder.fields().get(1).annotations().get("nullable"));
+        assertNull(holder.fields().get(1).annotations().get("writesNull"));
+    }
+
+    @Test
+    void aDecimalIsComparedByValueAndAnArrayByContent() {
+        Map<String, Schema<?>> props = new LinkedHashMap<>();
+        props.put("amount", primitive("string", "decimal"));
+        props.put("blob", primitive("string", "byte"));
+        props.put("label", string(null));
+        Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Holder", object(props));
+        DecidedModel holder = java.util.Objects.requireNonNull(
+                SharedModelGenerator.generate(components, JAVA).models().get(ModelId.of("Holder")));
+        assertTrue(holder.fields().get(0).equality().equalsText()
+                .endsWith("ObjectSerializer.structuralEquals(this.amount, other.amount)"));
+        assertEquals("java.util.Arrays.equals(this.blob, other.blob)", holder.fields().get(1).equality().equalsText());
+        assertEquals("java.util.Objects.equals(this.label, other.label)", holder.fields().get(2).equality().equalsText());
+    }
+
+    @Test
+    void aUniqueListIsCopiedIntoALinkedHashSet() {
+        Map<String, Schema<?>> props = new LinkedHashMap<>();
+        Schema<?> unique = array(string(null));
+        unique.setUniqueItems(true);
+        props.put("tags", unique);
+        Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Holder", object(props));
+        DecidedModel.Field tags = java.util.Objects.requireNonNull(
+                SharedModelGenerator.generate(components, JAVA).models().get(ModelId.of("Holder"))).fields().get(0);
+        assertEquals("Set", tags.copyKind());
+        assertEquals("LinkedHashSet", tags.copyImpl());
     }
 }

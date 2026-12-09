@@ -102,16 +102,17 @@ public final class ModelInvariants {
             out.add("I2 " + id + " has a " + kind + " name that starts with a digit: " + name);
         }
         ModelDescriptor.CasingKind casing = casingOf(kind);
-        if (d.escapes(casing) && d.reserved(casing).contains(name)
-                && !(casing == ModelDescriptor.CasingKind.FIELD && d.unreservedFields().contains(name))) {
+        // A variant named by its type text is only the tail of of/is/as accessors, never an identifier.
+        boolean accessorTail = "variant".equals(kind) && d.variantNaming() == ModelDescriptor.VariantNaming.TYPE_TEXT;
+        boolean kept = "field".equals(kind) && d.unreservedFields().contains(name);
+        if (!accessorTail && !kept && d.escapes(casing) && d.isReserved(d.reserved(casing), name)) {
             out.add("I2 " + id + " has a reserved " + kind + " name " + name);
         }
         if (name.length() > d.maxLength()) {
             out.add("I2 " + id + " has a " + kind + " name longer than " + d.maxLength() + ": " + name);
         }
-        // A variant named after its type is a member name (String, Int), never a type, so it shadows nothing.
-        if ((kind.equals("type") || (kind.equals("variant") && !d.variantsNamedByType()))
-                && d.shadowedBuiltins().containsKey(name)) {
+        // Only a type name can hide a built-in type; a field or member may carry the same word.
+        if ("type".equals(kind) && d.shadowedBuiltins().containsKey(name)) {
             out.add("I3 " + id + " uses the shadowed built-in " + name + " unqualified");
         }
     }
@@ -121,8 +122,13 @@ public final class ModelInvariants {
             List<String> out) {
         Set<String> types = new HashSet<>();
         Set<String> files = new HashSet<>();
+        Set<String> nestedTypes = new HashSet<>();
         for (ModelId id : graph.models().keySet()) {
-            if (!types.add(decisions.typeName(id))) {
+            // A nested inline enum is unique within its owner only.
+            String owner = id.key().substring(0, Math.max(id.key().lastIndexOf('#'), 0));
+            boolean unique = decisions.nested(id)
+                    ? nestedTypes.add(owner + "#" + decisions.typeName(id)) : types.add(decisions.typeName(id));
+            if (!unique) {
                 out.add("I3 type name " + decisions.typeName(id) + " is used by more than one model");
             }
             String file = d.caseSensitiveFiles() ? decisions.fileName(id)
@@ -399,6 +405,10 @@ public final class ModelInvariants {
             collect(((TypeNode.ListOf) t).item(), out);
         } else if (t instanceof TypeNode.MapOf) {
             collect(((TypeNode.MapOf) t).value(), out);
+        } else if (t instanceof TypeNode.Tuple) {
+            for (TypeNode item : ((TypeNode.Tuple) t).items()) {
+                collect(item, out);
+            }
         }
     }
 }

@@ -137,6 +137,9 @@ public final class DescriptorTypes {
      * variant when the descriptor names no scalars, else only the named scalars.
      */
     public static boolean wrapsUnionDefault(ModelDescriptor d, String branchType) {
+        if (d.unionDefaultBareNames()) {
+            return branchType.matches("[A-Za-z][A-Za-z0-9]*");
+        }
         if (d.unionDefaultScalars().isEmpty()) {
             return true;
         }

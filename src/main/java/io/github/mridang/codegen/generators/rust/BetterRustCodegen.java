@@ -985,6 +985,27 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         return "vec![" + String.join(", ", elements) + "]";
     }
 
+    /**
+     * A {@code oneOf} is an enum, so its default is the variant that holds the value; an
+     * {@code anyOf} is a struct of options, so its default sets the one option.
+     */
+    @Override
+    @Nullable
+    protected String formatUnionDefault(
+            final String unionType,
+            final int branch,
+            final String branchType,
+            final String literal,
+            final boolean anyOf) {
+        if (!anyOf) {
+            final org.openapitools.codegen.CodegenProperty probe = new org.openapitools.codegen.CodegenProperty();
+            probe.dataType = branchType;
+            final String variant = unionVariantBaseName(probe);
+            return variant.isEmpty() ? null : unionType + "::" + variant + "(" + literal + ")";
+        }
+        return formatUnionDefault(unionType, branch, branchType, literal);
+    }
+
     /** {@inheritDoc} */
     @Override
     @Nullable
@@ -993,7 +1014,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         if (!branchType.matches("[A-Za-z][A-Za-z0-9]*")) {
             return null;
         }
-        /* The union holds one Option field per branch, named after the branch's type. */
+        /* The anyOf struct holds one Option field per branch, named after the branch's type. */
         return unionType + " { " + branchType.toLowerCase(java.util.Locale.ROOT) + ": Some("
                 + literal + "), ..Default::default() }";
     }
@@ -1275,6 +1296,11 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
              * decision is taken again here, once they are known. */
             modelsMap.put("hasModelImports", hasSiblingModelReference(modelsMap));
         }
+        for (final ModelsMap modelsMap : result.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                clearEmptyDiscriminators(modelMap.getModel());
+            }
+        }
         final Set<String> withoutDefault = modelsWithoutDefault(result);
         for (final ModelsMap modelsMap : result.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
@@ -1477,6 +1503,30 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
     }
 
     /**
+     * A property the generator marks as the discriminator but gives no value to write (a model that
+     * declares a discriminator and is no variant of a mapping) is an ordinary field: the constructor
+     * takes it, where the discriminator form would write an empty expression.
+     */
+    static void clearEmptyDiscriminators(final org.openapitools.codegen.CodegenModel model) {
+        final List<List<org.openapitools.codegen.CodegenProperty>> lists = Arrays.asList(
+                model.vars, model.allVars, model.requiredVars, model.optionalVars, model.readWriteVars);
+        for (final List<org.openapitools.codegen.CodegenProperty> props : lists) {
+            if (props == null) {
+                continue;
+            }
+            for (final org.openapitools.codegen.CodegenProperty prop : props) {
+                if (prop.isDiscriminator && (prop.defaultValue == null || prop.defaultValue.isEmpty())) {
+                    prop.isDiscriminator = false;
+                }
+            }
+        }
+    }
+
+    /** Standard types a required field may hold that implement no {@code Default}. */
+    private static final Set<String> TYPES_WITHOUT_DEFAULT =
+            Set.of("std::net::Ipv4Addr", "std::net::Ipv6Addr");
+
+    /**
      * The names of the models whose Rust type cannot derive {@code Default}. A union (a oneOf or
      * anyOf, rendered as an untagged enum) has no natural default. A struct that holds one of
      * them, or another such struct, as a required value (not optional, not a container) cannot
@@ -1498,6 +1548,13 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
             if (!model.isEnum
                     && (!isEmptySet(model.oneOf) || !isEmptySet(model.anyOf))) {
                 without.add(model.classname);
+            }
+            if (!model.isEnum && model.requiredVars != null) {
+                for (final org.openapitools.codegen.CodegenProperty prop : model.requiredVars) {
+                    if (!prop.isNullable && !prop.isContainer && prop.dataType != null && TYPES_WITHOUT_DEFAULT.contains(prop.dataType)) {
+                        without.add(model.classname);
+                    }
+                }
             }
         }
         boolean changed = true;

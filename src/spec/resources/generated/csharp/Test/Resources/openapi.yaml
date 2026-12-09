@@ -5221,6 +5221,190 @@ components:
           additionalProperties:
             type: string
 
+    # Shapes that broke the model generators on real and fuzzed documents (shared model generator,
+    # stage 3). Each schema below is the smallest document that triggered one defect class.
+
+    # A digit-leading name whose inline map-of-map value is a model of its own (named from the key).
+    2faSettings:
+      type: object
+      additionalProperties:
+        type: object
+        additionalProperties:
+          anyOf:
+            - $ref: '#/components/schemas/Note'
+            - $ref: '#/components/schemas/Tagged'
+
+    # A named scalar alias, a second alias of the same scalar, a uuid alias and a free-form object.
+    SnowflakeId:
+      type: string
+      pattern: '^(0|[1-9][0-9]*)$'
+    ShortCode:
+      type: string
+      maxLength: 10
+    SessionUuid:
+      type: string
+      format: uuid
+    FreeFormBag:
+      type: object
+    AliasContainers:
+      type: object
+      required:
+        - bagsOrNone
+      properties:
+        ids:
+          type: array
+          items:
+            $ref: '#/components/schemas/SnowflakeId'
+        uniqueIds:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/SnowflakeId'
+        idsByName:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/SnowflakeId'
+        sessions:
+          type: array
+          items:
+            $ref: '#/components/schemas/SessionUuid'
+        bags:
+          type: array
+          items:
+            $ref: '#/components/schemas/FreeFormBag'
+        bagsByName:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/FreeFormBag'
+        bagsOrNone:
+          anyOf:
+            - type: array
+              items:
+                $ref: '#/components/schemas/FreeFormBag'
+              default: []
+            - type: 'null'
+
+    # A union of two aliases of one scalar, a union member that is a reference with a title, and a
+    # union with one branch.
+    IdOrCode:
+      oneOf:
+        - $ref: '#/components/schemas/SnowflakeId'
+        - $ref: '#/components/schemas/ShortCode'
+    TitledMembers:
+      oneOf:
+        - $ref: '#/components/schemas/Note'
+          title: Content
+        - $ref: '#/components/schemas/Tagged'
+    TitledDiscriminatedMembers:
+      oneOf:
+        - $ref: '#/components/schemas/DryFood'
+          title: Content
+        - $ref: '#/components/schemas/WetFood'
+      discriminator:
+        propertyName: foodType
+    SingleBranch:
+      oneOf:
+        - $ref: '#/components/schemas/Note'
+    AliasOfUnion:
+      allOf:
+        - $ref: '#/components/schemas/LabelOrNote'
+
+    # A string enum behind a hyphenated key, used as a nullable anyOf and as a property with a default.
+    Phase-2:
+      type: string
+      enum: [warmup, steady]
+    PhaseHolder:
+      type: object
+      properties:
+        phase:
+          anyOf:
+            - $ref: '#/components/schemas/Phase-2'
+            - type: 'null'
+
+    # A property that refers to a union and carries a scalar default.
+    DefaultedUnionHolder:
+      type: object
+      properties:
+        mode:
+          $ref: '#/components/schemas/IdOrCode'
+          default: auto
+
+    # A union whose inline object variant has the title of the union itself.
+    TracingConfiguration:
+      title: Tracing Configuration
+      oneOf:
+        - type: string
+        - type: object
+          title: Tracing Configuration
+          properties:
+            workflowName:
+              type: string
+            teamKey:
+              type: string
+
+    # Single-valued boolean and number enums: unit enums that must still compare and hash.
+    EnumFlags:
+      type: object
+      required:
+        - flag
+      properties:
+        flag:
+          type: boolean
+          enum: [true]
+        ratio:
+          type: number
+          enum: [1.5, 2.5]
+        name:
+          type: string
+
+    # A discriminated union whose members declare the discriminator as a const.
+    ConstChildA:
+      type: object
+      required:
+        - object
+      properties:
+        object:
+          type: string
+          const: thread_item
+    ConstChildB:
+      type: object
+      required:
+        - object
+      properties:
+        object:
+          type: string
+          const: other_item
+    ConstUnion:
+      oneOf:
+        - $ref: '#/components/schemas/ConstChildA'
+        - $ref: '#/components/schemas/ConstChildB'
+      discriminator:
+        propertyName: object
+        mapping:
+          thread_item: '#/components/schemas/ConstChildA'
+          other_item: '#/components/schemas/ConstChildB'
+
+    # Exact decimals in a list, a set and a map.
+    DecimalContainers:
+      type: object
+      properties:
+        amounts:
+          type: array
+          items:
+            type: number
+            format: decimal
+        uniqueAmounts:
+          type: array
+          uniqueItems: true
+          items:
+            type: number
+            format: decimal
+        amountsByName:
+          type: object
+          additionalProperties:
+            type: number
+            format: decimal
+
   # Reusable components of every kind (#56). The memo operations reference the
   # parameter, responses, request body, header, example and path item; the link
   # and the callback are declared but referenced by nothing, since Link Objects

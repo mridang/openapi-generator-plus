@@ -53,6 +53,8 @@ public final class NodeModelDescriptor {
             .escape(EscapeRule.PREFIX, "_")
             .typeEscapePrefix(MODEL_PREFIX)
             .unescaped(CasingKind.FIELD)
+            // An enum member is an object key: a reserved word is a valid member name.
+            .unescaped(CasingKind.ENUM_MEMBER)
             .digitPrefix(MODEL_PREFIX)
             // A schema key with a leading underscore (_Name) names the type Name.
             .typeNameSanitizer("^_+", "")
@@ -125,6 +127,16 @@ public final class NodeModelDescriptor {
             // A date is a plain string; a date-time is a Date parsed from RFC 3339 text with
             // milliseconds and a numeric offset.
             .defaultForm(DefaultForm.DATE, "'{0}'")
+            // A string of a format the SDK types apart is not assignable from a bare string literal: a
+            // branded string takes a cast, the rest are built from their text.
+            .defaultForm(DefaultForm.URI, "'{0}' as URI")
+            .stringFormatDefault("uuid", "'{0}' as UUID")
+            .stringFormatDefault("email", "'{0}' as Email")
+            .stringFormatDefault("decimal", "new Decimal('{0}')")
+            .stringFormatDefault("duration", "Temporal.Duration.from('{0}')")
+            .stringFormatDefault("time", "Temporal.PlainTime.from('{0}')")
+            .stringFormatDefault("byte", "decodeBase64('{0}')")
+            .stringFormatDefault("binary", "new TextEncoder().encode('{0}')")
             .literal(Literal.Kind.DATE_TIME, "new Date('{0}')")
             // A model default is built through its constructor from the fields it sets.
             .defaultForm(DefaultForm.MODEL, "new {0}({ {1} })")
@@ -151,6 +163,8 @@ public final class NodeModelDescriptor {
             .discriminator(true, true)
             // An array of an inline enum is typed Array<OwnerEnum>, the enum the model exports.
             .typesInlineEnumArrays(true)
+            // An inline enum is named for its owner, its field and the suffix: PetStatusEnum.
+            .inlineEnumTypeSuffix("Enum")
             .inlineEnumDefaults(true)
             // Words the model-import filter must not treat as model classes. Temporal.* types come
             // from `temporal-polyfill`, not from generated models.

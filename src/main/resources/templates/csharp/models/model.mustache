@@ -165,36 +165,36 @@ public class {{classname}}(object value) : IEquatable<{{classname}}>, global::{{
 {
     /// <summary>The wrapped variant. The wrapper is immutable: to change it, build another one.</summary>
     public object? ActualInstance { get; } = value;
-{{#composedSchemas.oneOf}}
+{{#vendorExtensions.decided.variants}}
 
-    /// <summary>Wraps a <c>{{#lambda.escapeXml}}{{{dataType}}}{{/lambda.escapeXml}}</c> value as this union.</summary>
+    /// <summary>Wraps a <c>{{#lambda.escapeXml}}{{{typeText}}}{{/lambda.escapeXml}}</c> value as this union.</summary>
     /// <param name="value">The variant value.</param>
     /// <returns>A union holding <paramref name="value"/>.</returns>
-    public static {{classname}} From{{vendorExtensions.variantName}}({{{dataType}}} value)
+    public static {{classname}} From{{name}}({{{typeText}}} value)
     {
         return new {{classname}}(value);
     }
 
-    /// <summary>Whether the wrapped variant is a <c>{{#lambda.escapeXml}}{{{dataType}}}{{/lambda.escapeXml}}</c>.</summary>
+    /// <summary>Whether the wrapped variant is a <c>{{#lambda.escapeXml}}{{{typeText}}}{{/lambda.escapeXml}}</c>.</summary>
     /// <returns>True when it is.</returns>
-    public bool Is{{vendorExtensions.variantName}}()
+    public bool Is{{name}}()
     {
-        return ActualInstance is {{{dataType}}};
+        return ActualInstance is {{{typeText}}};
     }
 
-    /// <summary>The wrapped variant as a <c>{{#lambda.escapeXml}}{{{dataType}}}{{/lambda.escapeXml}}</c>.</summary>
+    /// <summary>The wrapped variant as a <c>{{#lambda.escapeXml}}{{{typeText}}}{{/lambda.escapeXml}}</c>.</summary>
     /// <returns>The variant, or null when another variant is wrapped.</returns>
-    public {{{dataType}}}? As{{vendorExtensions.variantName}}()
+    public {{{typeText}}}? As{{name}}()
     {
-        return ActualInstance is {{{dataType}}} variant ? variant : null;
+        return ActualInstance is {{{typeText}}} variant ? variant : null;
     }
-{{/composedSchemas.oneOf}}
+{{/vendorExtensions.decided.variants}}
 
     bool global::{{packageName}}.IOneOfWrapper.HoldsVariant =>
         false
-{{#composedSchemas.oneOf}}
-        || ActualInstance is {{{dataType}}}
-{{/composedSchemas.oneOf}}
+{{#vendorExtensions.decided.variants}}
+        || ActualInstance is {{{typeText}}}
+{{/vendorExtensions.decided.variants}}
         ;
 
     /// <summary>Value equality on the wrapped variant.</summary>
@@ -223,10 +223,10 @@ public class {{classname}}(object value) : IEquatable<{{classname}}>, global::{{
             string raw = doc.RootElement.GetRawText();
             /* Variants are tried in schema declaration order (composedSchemas
              * keeps it; the bare oneOf set is alphabetical); first match wins. */
-            {{#composedSchemas.oneOf}}
-            try { return new {{classname}}(JsonSerializer.Deserialize<{{{dataType}}}>(raw, options)!); }
+            {{#vendorExtensions.decided.variants}}
+            try { return new {{classname}}(JsonSerializer.Deserialize<{{{typeText}}}>(raw, options)!); }
             catch (JsonException) { }
-            {{/composedSchemas.oneOf}}
+            {{/vendorExtensions.decided.variants}}
             /* No schema in the union matched — throw rather than silently
              * store a raw value (or, like Dart, an empty object). The 7-SDK
              * majority (Python/Swift/Dart/Go/Rust plus Java/Kotlin/Node here)
@@ -334,22 +334,22 @@ public class {{classname}} : IEquatable<{{classname}}>
     {
         MatchedInstances = matchedInstances;
     }
-{{#composedSchemas.anyOf}}
+{{#vendorExtensions.decided.variants}}
 
-    /// <summary>Whether a retained variant is a <c>{{#lambda.escapeXml}}{{{dataType}}}{{/lambda.escapeXml}}</c>.</summary>
+    /// <summary>Whether a retained variant is a <c>{{#lambda.escapeXml}}{{{typeText}}}{{/lambda.escapeXml}}</c>.</summary>
     /// <returns>True when one is.</returns>
-    public bool Is{{vendorExtensions.variantName}}()
+    public bool Is{{name}}()
     {
-        return MatchedInstances.Any(instance => instance is {{{dataType}}});
+        return MatchedInstances.Any(instance => instance is {{{typeText}}});
     }
 
-    /// <summary>The first retained variant that is a <c>{{#lambda.escapeXml}}{{{dataType}}}{{/lambda.escapeXml}}</c>.</summary>
+    /// <summary>The first retained variant that is a <c>{{#lambda.escapeXml}}{{{typeText}}}{{/lambda.escapeXml}}</c>.</summary>
     /// <returns>The variant, or null when no retained variant is one.</returns>
-    public {{{dataType}}}? As{{vendorExtensions.variantName}}()
+    public {{{typeText}}}? As{{name}}()
     {
-        return MatchedInstances.OfType<{{{dataType}}}>().FirstOrDefault();
+        return MatchedInstances.OfType<{{{typeText}}}>().FirstOrDefault();
     }
-{{/composedSchemas.anyOf}}
+{{/vendorExtensions.decided.variants}}
 
     private sealed class {{classname}}Converter : JsonConverter<{{classname}}>
     {
@@ -359,10 +359,10 @@ public class {{classname}} : IEquatable<{{classname}}>
             string raw = doc.RootElement.GetRawText();
             List<object> matched = new List<object>();
             /* Declaration order: the bare anyOf set is alphabetical. */
-            {{#composedSchemas.anyOf}}
-            try { matched.Add(JsonSerializer.Deserialize<{{{dataType}}}>(raw, options)!); }
+            {{#vendorExtensions.decided.variants}}
+            try { matched.Add(JsonSerializer.Deserialize<{{{typeText}}}>(raw, options)!); }
             catch (JsonException) { }
-            {{/composedSchemas.anyOf}}
+            {{/vendorExtensions.decided.variants}}
             if (matched.Count > 0)
             {
                 return new {{classname}}(matched);
@@ -445,7 +445,7 @@ namespace {{packageName}}.Models;
 {{#vendorExtensions.x-allof-base}}
 [JsonConverter(typeof({{classname}}Converter))]
 {{/vendorExtensions.x-allof-base}}
-public {{#vendorExtensions.x-allof-base}}abstract {{/vendorExtensions.x-allof-base}}record {{classname}}{{#parent}} : {{{.}}}{{/parent}}{{#vendorExtensions.x-allof-base}} : global::System.Text.Json.Serialization.IJsonOnDeserialized{{/vendorExtensions.x-allof-base}}{{^vendorExtensions.x-allof-base}}{{^vendorExtensions.x-allof-child}}{{#parent}}{{#vendorExtensions.hasGuardedRequired}}, global::System.Text.Json.Serialization.IJsonOnDeserialized{{/vendorExtensions.hasGuardedRequired}}{{/parent}}{{^parent}}{{#vendorExtensions.hasGuardedRequired}} : global::System.Text.Json.Serialization.IJsonOnDeserialized{{/vendorExtensions.hasGuardedRequired}}{{/parent}}{{/vendorExtensions.x-allof-child}}{{/vendorExtensions.x-allof-base}}
+public {{#vendorExtensions.x-allof-base}}abstract {{/vendorExtensions.x-allof-base}}record {{classname}}{{#parent}} : {{{.}}}{{/parent}}{{#vendorExtensions.x-allof-base}} : global::System.Text.Json.Serialization.IJsonOnDeserialized{{/vendorExtensions.x-allof-base}}{{^vendorExtensions.x-allof-base}}{{^vendorExtensions.x-allof-child}}{{#parent}}{{#vendorExtensions.decided.guardsAny}}, global::System.Text.Json.Serialization.IJsonOnDeserialized{{/vendorExtensions.decided.guardsAny}}{{/parent}}{{^parent}}{{#vendorExtensions.decided.guardsAny}} : global::System.Text.Json.Serialization.IJsonOnDeserialized{{/vendorExtensions.decided.guardsAny}}{{/parent}}{{/vendorExtensions.x-allof-child}}{{/vendorExtensions.x-allof-base}}
 {
 {{#vendorExtensions.x-allof-base}}
 {{>allof_base_converter}}{{/vendorExtensions.x-allof-base}}    /// <summary>
@@ -473,17 +473,17 @@ public {{#vendorExtensions.x-allof-base}}abstract {{/vendorExtensions.x-allof-ba
     /// serializer, so they are safe to trim.
     /// </summary>
     [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
-    {{#vendorExtensions.x-allof-base}}protected {{/vendorExtensions.x-allof-base}}{{^vendorExtensions.x-allof-base}}public {{/vendorExtensions.x-allof-base}}{{classname}}({{#requiredVars}}{{#isEnum}}{{{datatypeWithEnum}}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}}{{#isNullable}}?{{/isNullable}} {{#lambda.ctorParam}}{{nameInCamelCase}}{{/lambda.ctorParam}}{{^-last}}, {{/-last}}{{/requiredVars}})
+    {{#vendorExtensions.x-allof-base}}protected {{/vendorExtensions.x-allof-base}}{{^vendorExtensions.x-allof-base}}public {{/vendorExtensions.x-allof-base}}{{classname}}({{#requiredVars}}{{#vendorExtensions.decided}}{{{typeText}}} {{argName}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided}}{{/requiredVars}})
     {
         {{#requiredVars}}
-        this.{{name}} = {{#lambda.ctorParam}}{{nameInCamelCase}}{{/lambda.ctorParam}};
+        {{#vendorExtensions.decided}}this.{{name}} = {{argName}};{{/vendorExtensions.decided}}
         {{/requiredVars}}
 {{#vendorExtensions.x-allof-child}}{{#vars}}{{#vendorExtensions.x-inherited}}{{#defaultValue}}
         this.{{name}} = {{{.}}};
 {{/defaultValue}}{{/vendorExtensions.x-inherited}}{{/vars}}{{/vendorExtensions.x-allof-child}}
     }
 
-    {{#vars}}{{^vendorExtensions.x-inherited}}
+    {{#vars}}{{^vendorExtensions.x-inherited}}{{#vendorExtensions.decided}}
     {{#isEnum}}
     {{#vendorExtensions.enumIsInteger}}{{>nested_integer_enum}}{{/vendorExtensions.enumIsInteger}}{{^vendorExtensions.enumIsInteger}}
     [JsonConverter(typeof({{enumName}}Converter))]
@@ -541,121 +541,8 @@ public {{#vendorExtensions.x-allof-base}}abstract {{/vendorExtensions.x-allof-ba
 
     {{/vendorExtensions.enumIsInteger}}
     {{/isEnum}}
-    {{/vendorExtensions.x-inherited}}{{/vars}}
-    {{#vars}}{{^vendorExtensions.x-inherited}}
-    {{#description}}
-    /// <summary>
-    /// {{#lambda.escapeXml}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.escapeXml}}
-    /// </summary>
-    {{/description}}
-{{#example}}
-    /// <example>{{#lambda.escapeXml}}{{{.}}}{{/lambda.escapeXml}}</example>
-{{/example}}
-{{#vendorExtensions.pluralExamples}}
-    /// <example>{{#lambda.escapeXml}}{{{summary}}}: {{{value}}}{{/lambda.escapeXml}}</example>
-{{/vendorExtensions.pluralExamples}}
-{{#isReadOnly}}
-    /// <remarks>This property is read-only.</remarks>
-{{/isReadOnly}}
-{{#isWriteOnly}}
-    /// <remarks>This property is write-only.</remarks>
-{{/isWriteOnly}}
-{{#deprecated}}
-    /// <remarks>Deprecated.</remarks>
-{{/deprecated}}
-{{#vendorExtensions.obsoleteAttribute}}
-    [Obsolete("This property is deprecated.")]
-{{/vendorExtensions.obsoleteAttribute}}
-{{#vendorExtensions.isIpv4}}
-    [JsonConverter(typeof(Ipv4AddressConverter))]
-{{/vendorExtensions.isIpv4}}
-{{#vendorExtensions.isIpv6}}
-    [JsonConverter(typeof(Ipv6AddressConverter))]
-{{/vendorExtensions.isIpv6}}
-{{#vendorExtensions.isDecimalString}}
-    [JsonConverter(typeof(DecimalStringConverter))]
-{{/vendorExtensions.isDecimalString}}
-{{#required}}
-{{! Required property. Deserialized through its init accessor (not a
-    constructor parameter), so the model stays trim-safe. Divergence #10 — a
-    required, non-nullable field that is explicitly null in the input JSON must
-    HARD-FAIL with System.Text.Json.JsonException — is preserved by the
-    null-guarding init accessor in required_guarded_property. A missing field
-    is already rejected by [JsonRequired]. Only true value-type surfaces
-    (non-string, non-container primitives and enums) skip the guard, because
-    their init values can never be null. }}
-{{#defaultValue}}
-{{! Required-with-default (e.g. a fixed discriminator value): the default
-    applies when the field is absent from the JSON, so it is NOT wire-required
-    and gets neither the `required` keyword nor [JsonRequired] -- matching the
-    pre-trim behaviour. It is excluded from requiredVars, so it is also not a
-    convenience-constructor parameter. }}
-    [JsonPropertyName("{{{vendorExtensions.wireLiteral}}}")]
-    public {{#isEnum}}{{{datatypeWithEnum}}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}} {{name}} { get; init; } = {{#isEnumRef}}global::{{packageName}}.Models.{{/isEnumRef}}{{{.}}};
-{{/defaultValue}}
-{{^defaultValue}}
-{{#isNullable}}
-{{! Required AND nullable (D66): the key must be present when decoding
-    ([JsonRequired]), an explicit null is a legal value and is kept, and the
-    key is always written, as null when the value is null
-    ([JsonIgnore] with Never overrides the serializer-wide
-    WhenWritingNull default). }}
-    [JsonRequired]
-    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
-    [JsonPropertyName("{{{vendorExtensions.wireLiteral}}}")]
-    public required {{#isEnum}}{{{datatypeWithEnum}}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}}? {{name}} { get; init; }
-{{/isNullable}}
-{{^isNullable}}
-{{#isEnum}}
-    [JsonRequired]
-    [JsonPropertyName("{{{vendorExtensions.wireLiteral}}}")]
-    public required {{{datatypeWithEnum}}} {{name}} { get; init; }
-{{/isEnum}}
-{{^isEnum}}
-{{! A $ref to a top-level enum, or to a tuple (ValueTuple), is a value type (cannot
-    be null), so it skips the null-guarding init accessor just like an inline enum --
-    otherwise the `value ?? throw` / `null!` backing would fail to compile against a
-    struct. valueTypeRef is set by the generator for exactly those properties. }}
-{{#vendorExtensions.valueTypeRef}}
-    [JsonRequired]
-    [JsonPropertyName("{{{vendorExtensions.wireLiteral}}}")]
-    public required {{{dataType}}} {{name}} { get; init; }
-{{/vendorExtensions.valueTypeRef}}
-{{^vendorExtensions.valueTypeRef}}
-{{#isContainer}}{{>required_guarded_property}}{{/isContainer}}
-{{^isContainer}}
-{{^isPrimitiveType}}{{>required_guarded_property}}{{/isPrimitiveType}}
-{{#isPrimitiveType}}
-{{#isString}}{{>required_guarded_property}}{{/isString}}
-{{^isString}}
-{{#isByteArray}}{{>required_guarded_property}}{{/isByteArray}}
-{{^isByteArray}}
-{{#isBinary}}{{>required_guarded_property}}{{/isBinary}}
-{{^isBinary}}
-    [JsonRequired]
-    [JsonPropertyName("{{{vendorExtensions.wireLiteral}}}")]
-    public required {{{dataType}}} {{name}} { get; init; }
-{{/isBinary}}
-{{/isByteArray}}
-{{/isString}}
-{{/isPrimitiveType}}
-{{/isContainer}}
-{{/vendorExtensions.valueTypeRef}}
-{{/isEnum}}
-{{/isNullable}}
-{{/defaultValue}}
-{{/required}}
-{{^required}}
-{{#vendorExtensions.writesNull}}
-    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
-{{/vendorExtensions.writesNull}}
-    [JsonPropertyName("{{{vendorExtensions.wireLiteral}}}")]
-    public {{#isEnum}}{{{datatypeWithEnum}}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}}? {{name}} { get; init; }{{#defaultValue}} = {{#isEnumRef}}global::{{packageName}}.Models.{{/isEnumRef}}{{{.}}};{{/defaultValue}}{{^defaultValue}}{{#vendorExtensions.siblingDefaultIsEnum}} = global::{{packageName}}.Models.{{vendorExtensions.siblingDefaultEnumType}}.{{vendorExtensions.siblingDefaultEnumVar}};{{/vendorExtensions.siblingDefaultIsEnum}}{{/defaultValue}}
-{{/required}}
-{{^-last}}
-
-{{/-last}}
-    {{/vendorExtensions.x-inherited}}{{/vars}}
+    {{/vendorExtensions.decided}}{{/vendorExtensions.x-inherited}}{{/vars}}
+{{>model_properties}}
 {{#isAdditionalPropertiesTrue}}
 
 {{#vendorExtensions.additionalPropertiesValue}}
@@ -691,19 +578,15 @@ public {{#vendorExtensions.x-allof-base}}abstract {{/vendorExtensions.x-allof-ba
     /// </summary>
     public virtual void OnDeserialized()
     {
-{{#vars}}
-{{#vendorExtensions.guardedRequired}}
-        if (_{{nameInCamelCase}} is null)
+{{#vars}}{{^vendorExtensions.x-inherited}}{{#vendorExtensions.decided}}{{#guarded}}        if (_{{camelName}} is null)
         {
             throw new System.Text.Json.JsonException("Required property '{{{vendorExtensions.wireLiteral}}}' on {{classname}} was null");
         }
-{{/vendorExtensions.guardedRequired}}
-{{/vars}}
-    }
+{{/guarded}}{{/vendorExtensions.decided}}{{/vendorExtensions.x-inherited}}{{/vars}}    }
 
 {{/vendorExtensions.x-allof-base}}
 {{^vendorExtensions.x-allof-base}}
-{{#vendorExtensions.hasGuardedRequired}}
+{{#vendorExtensions.decided.guardsAny}}
 {{#vendorExtensions.x-allof-child}}
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
@@ -714,15 +597,11 @@ public {{#vendorExtensions.x-allof-base}}abstract {{/vendorExtensions.x-allof-ba
     public override void OnDeserialized()
     {
         base.OnDeserialized();
-{{#vars}}
-{{#vendorExtensions.guardedRequired}}
-        if (_{{nameInCamelCase}} is null)
+{{#vars}}{{^vendorExtensions.x-inherited}}{{#vendorExtensions.decided}}{{#guarded}}        if (_{{camelName}} is null)
         {
             throw new System.Text.Json.JsonException("Required property '{{{vendorExtensions.wireLiteral}}}' on {{classname}} was null");
         }
-{{/vendorExtensions.guardedRequired}}
-{{/vars}}
-    }
+{{/guarded}}{{/vendorExtensions.decided}}{{/vendorExtensions.x-inherited}}{{/vars}}    }
 
 {{/vendorExtensions.x-allof-child}}
 {{^vendorExtensions.x-allof-child}}
@@ -734,18 +613,14 @@ public {{#vendorExtensions.x-allof-base}}abstract {{/vendorExtensions.x-allof-ba
     /// </summary>
     void global::System.Text.Json.Serialization.IJsonOnDeserialized.OnDeserialized()
     {
-{{#vars}}
-{{#vendorExtensions.guardedRequired}}
-        if (_{{nameInCamelCase}} is null)
+{{#vars}}{{^vendorExtensions.x-inherited}}{{#vendorExtensions.decided}}{{#guarded}}        if (_{{camelName}} is null)
         {
             throw new System.Text.Json.JsonException("Required property '{{{vendorExtensions.wireLiteral}}}' on {{classname}} was null");
         }
-{{/vendorExtensions.guardedRequired}}
-{{/vars}}
-    }
+{{/guarded}}{{/vendorExtensions.decided}}{{/vendorExtensions.x-inherited}}{{/vars}}    }
 
 {{/vendorExtensions.x-allof-child}}
-{{/vendorExtensions.hasGuardedRequired}}
+{{/vendorExtensions.decided.guardsAny}}
 {{/vendorExtensions.x-allof-base}}
     /// <summary>Value-equality based on all declared fields{{#isAdditionalPropertiesTrue}}
     /// (including the AdditionalProperties dictionary){{/isAdditionalPropertiesTrue}}. Generated so
@@ -755,7 +630,7 @@ public {{#vendorExtensions.x-allof-base}}abstract {{/vendorExtensions.x-allof-ba
     {
         return other is not null
             && (ReferenceEquals(this, other)
-                || {{^vars}}true{{/vars}}{{#vars}}{{#isContainer}}global::{{packageName}}.ObjectSerializer.StructuralEquals(this.{{name}}, other.{{name}}){{/isContainer}}{{^isContainer}}{{#isByteArray}}global::{{packageName}}.ObjectSerializer.StructuralEquals(this.{{name}}, other.{{name}}){{/isByteArray}}{{^isByteArray}}{{#isAnyType}}global::{{packageName}}.ObjectSerializer.StructuralEquals(this.{{name}}, other.{{name}}){{/isAnyType}}{{^isAnyType}}EqualityComparer<{{#isEnum}}{{{datatypeWithEnum}}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}}{{^required}}?{{/required}}{{#required}}{{#isNullable}}?{{/isNullable}}{{/required}}>.Default.Equals(this.{{name}}, other.{{name}}){{/isAnyType}}{{/isByteArray}}{{/isContainer}}{{^-last}}
+                || {{^vars}}true{{/vars}}{{#vars}}{{#vendorExtensions.decided}}{{#equality.content}}global::{{packageName}}.ObjectSerializer.StructuralEquals(this.{{name}}, other.{{name}}){{/equality.content}}{{^equality.content}}EqualityComparer<{{{typeText}}}>.Default.Equals(this.{{name}}, other.{{name}}){{/equality.content}}{{/vendorExtensions.decided}}{{^-last}}
                     && {{/-last}}{{/vars}}{{#isAdditionalPropertiesTrue}}
                     && global::{{packageName}}.ObjectSerializer.StructuralEquals(this.AdditionalProperties, other.AdditionalProperties){{/isAdditionalPropertiesTrue}});
     }
@@ -764,7 +639,7 @@ public {{#vendorExtensions.x-allof-base}}abstract {{/vendorExtensions.x-allof-ba
     {
         HashCode hash = default;
         {{#vars}}
-        {{#isContainer}}hash.Add(global::{{packageName}}.ObjectSerializer.StructuralHashCode(this.{{name}}));{{/isContainer}}{{^isContainer}}{{#isByteArray}}hash.Add(global::{{packageName}}.ObjectSerializer.StructuralHashCode(this.{{name}}));{{/isByteArray}}{{^isByteArray}}{{#isAnyType}}hash.Add(global::{{packageName}}.ObjectSerializer.StructuralHashCode(this.{{name}}));{{/isAnyType}}{{^isAnyType}}hash.Add(this.{{name}});{{/isAnyType}}{{/isByteArray}}{{/isContainer}}
+        {{#vendorExtensions.decided}}{{#equality.content}}hash.Add(global::{{packageName}}.ObjectSerializer.StructuralHashCode(this.{{name}}));{{/equality.content}}{{^equality.content}}hash.Add(this.{{name}});{{/equality.content}}{{/vendorExtensions.decided}}
         {{/vars}}
         {{#isAdditionalPropertiesTrue}}
         hash.Add(global::{{packageName}}.ObjectSerializer.StructuralHashCode(this.AdditionalProperties));
@@ -820,7 +695,7 @@ public {{#vendorExtensions.x-allof-base}}abstract {{/vendorExtensions.x-allof-ba
 {{/defaultValue}}{{/vendorExtensions.x-inherited}}{{/vars}}{{/vendorExtensions.x-allof-child}}
     }
 
-{{/vendorExtensions.x-allof-child}}    {{#vars}}{{^vendorExtensions.x-inherited}}
+{{/vendorExtensions.x-allof-child}}    {{#vars}}{{^vendorExtensions.x-inherited}}{{#vendorExtensions.decided}}
     {{#isEnum}}
     {{#vendorExtensions.enumIsInteger}}{{>nested_integer_enum}}{{/vendorExtensions.enumIsInteger}}{{^vendorExtensions.enumIsInteger}}
     [JsonConverter(typeof({{enumName}}Converter))]
@@ -878,51 +753,8 @@ public {{#vendorExtensions.x-allof-base}}abstract {{/vendorExtensions.x-allof-ba
 
     {{/vendorExtensions.enumIsInteger}}
     {{/isEnum}}
-    {{/vendorExtensions.x-inherited}}{{/vars}}
-    {{#vars}}{{^vendorExtensions.x-inherited}}
-    {{#description}}
-    /// <summary>
-    /// {{#lambda.escapeXml}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.escapeXml}}
-    /// </summary>
-    {{/description}}
-{{#example}}
-    /// <example>{{#lambda.escapeXml}}{{{.}}}{{/lambda.escapeXml}}</example>
-{{/example}}
-{{#vendorExtensions.pluralExamples}}
-    /// <example>{{#lambda.escapeXml}}{{{summary}}}: {{{value}}}{{/lambda.escapeXml}}</example>
-{{/vendorExtensions.pluralExamples}}
-{{#isReadOnly}}
-    /// <remarks>This property is read-only.</remarks>
-{{/isReadOnly}}
-{{#isWriteOnly}}
-    /// <remarks>This property is write-only.</remarks>
-{{/isWriteOnly}}
-{{#deprecated}}
-    /// <remarks>Deprecated.</remarks>
-{{/deprecated}}
-{{#vendorExtensions.obsoleteAttribute}}
-    [Obsolete("This property is deprecated.")]
-{{/vendorExtensions.obsoleteAttribute}}
-{{#vendorExtensions.isIpv4}}
-    [JsonConverter(typeof(Ipv4AddressConverter))]
-{{/vendorExtensions.isIpv4}}
-{{#vendorExtensions.isIpv6}}
-    [JsonConverter(typeof(Ipv6AddressConverter))]
-{{/vendorExtensions.isIpv6}}
-{{#vendorExtensions.isDecimalString}}
-    [JsonConverter(typeof(DecimalStringConverter))]
-{{/vendorExtensions.isDecimalString}}
-{{^required}}
-{{#vendorExtensions.writesNull}}
-    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
-{{/vendorExtensions.writesNull}}
-{{/required}}
-    [JsonPropertyName("{{{vendorExtensions.wireLiteral}}}")]
-    public {{#isEnum}}{{{datatypeWithEnum}}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}}{{^required}}?{{/required}} {{name}} { get; init; }{{#defaultValue}} = {{#isEnumRef}}global::{{packageName}}.Models.{{/isEnumRef}}{{{.}}};{{/defaultValue}}{{^defaultValue}}{{#vendorExtensions.siblingDefaultIsEnum}} = global::{{packageName}}.Models.{{vendorExtensions.siblingDefaultEnumType}}.{{vendorExtensions.siblingDefaultEnumVar}};{{/vendorExtensions.siblingDefaultIsEnum}}{{/defaultValue}}
-{{^-last}}
-
-{{/-last}}
-    {{/vendorExtensions.x-inherited}}{{/vars}}
+    {{/vendorExtensions.decided}}{{/vendorExtensions.x-inherited}}{{/vars}}
+{{>model_properties}}
 {{#isAdditionalPropertiesTrue}}
 
 {{#vendorExtensions.additionalPropertiesValue}}
@@ -958,15 +790,11 @@ public {{#vendorExtensions.x-allof-base}}abstract {{/vendorExtensions.x-allof-ba
     /// </summary>
     public virtual void OnDeserialized()
     {
-{{#vars}}
-{{#vendorExtensions.guardedRequired}}
-        if (_{{nameInCamelCase}} is null)
+{{#vars}}{{^vendorExtensions.x-inherited}}{{#vendorExtensions.decided}}{{#guarded}}        if (_{{camelName}} is null)
         {
             throw new System.Text.Json.JsonException("Required property '{{{vendorExtensions.wireLiteral}}}' on {{classname}} was null");
         }
-{{/vendorExtensions.guardedRequired}}
-{{/vars}}
-    }
+{{/guarded}}{{/vendorExtensions.decided}}{{/vendorExtensions.x-inherited}}{{/vars}}    }
 
 {{/vendorExtensions.x-allof-base}}
     /// <summary>Value-equality based on all declared fields{{#isAdditionalPropertiesTrue}}
@@ -975,7 +803,7 @@ public {{#vendorExtensions.x-allof-base}}abstract {{/vendorExtensions.x-allof-ba
     {
         return other is not null
             && (ReferenceEquals(this, other)
-                || {{^vars}}true{{/vars}}{{#vars}}{{#isContainer}}global::{{packageName}}.ObjectSerializer.StructuralEquals(this.{{name}}, other.{{name}}){{/isContainer}}{{^isContainer}}{{#isByteArray}}global::{{packageName}}.ObjectSerializer.StructuralEquals(this.{{name}}, other.{{name}}){{/isByteArray}}{{^isByteArray}}{{#isAnyType}}global::{{packageName}}.ObjectSerializer.StructuralEquals(this.{{name}}, other.{{name}}){{/isAnyType}}{{^isAnyType}}EqualityComparer<{{#isEnum}}{{{datatypeWithEnum}}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}}{{^required}}?{{/required}}>.Default.Equals(this.{{name}}, other.{{name}}){{/isAnyType}}{{/isByteArray}}{{/isContainer}}{{^-last}}
+                || {{^vars}}true{{/vars}}{{#vars}}{{#vendorExtensions.decided}}{{#equality.content}}global::{{packageName}}.ObjectSerializer.StructuralEquals(this.{{name}}, other.{{name}}){{/equality.content}}{{^equality.content}}EqualityComparer<{{{typeText}}}>.Default.Equals(this.{{name}}, other.{{name}}){{/equality.content}}{{/vendorExtensions.decided}}{{^-last}}
                     && {{/-last}}{{/vars}}{{#isAdditionalPropertiesTrue}}
                     && global::{{packageName}}.ObjectSerializer.StructuralEquals(this.AdditionalProperties, other.AdditionalProperties){{/isAdditionalPropertiesTrue}});
     }
@@ -984,7 +812,7 @@ public {{#vendorExtensions.x-allof-base}}abstract {{/vendorExtensions.x-allof-ba
     {
         HashCode hash = default;
         {{#vars}}
-        {{#isContainer}}hash.Add(global::{{packageName}}.ObjectSerializer.StructuralHashCode(this.{{name}}));{{/isContainer}}{{^isContainer}}{{#isByteArray}}hash.Add(global::{{packageName}}.ObjectSerializer.StructuralHashCode(this.{{name}}));{{/isByteArray}}{{^isByteArray}}{{#isAnyType}}hash.Add(global::{{packageName}}.ObjectSerializer.StructuralHashCode(this.{{name}}));{{/isAnyType}}{{^isAnyType}}hash.Add(this.{{name}});{{/isAnyType}}{{/isByteArray}}{{/isContainer}}
+        {{#vendorExtensions.decided}}{{#equality.content}}hash.Add(global::{{packageName}}.ObjectSerializer.StructuralHashCode(this.{{name}}));{{/equality.content}}{{^equality.content}}hash.Add(this.{{name}});{{/equality.content}}{{/vendorExtensions.decided}}
         {{/vars}}
         {{#isAdditionalPropertiesTrue}}
         hash.Add(global::{{packageName}}.ObjectSerializer.StructuralHashCode(this.AdditionalProperties));

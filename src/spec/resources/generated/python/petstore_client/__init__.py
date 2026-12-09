@@ -81,6 +81,8 @@ __all__ = [
     "Adoption",
     "AdoptionOutcome",
     "AdoptionResult",
+    "AliasContainers",
+    "AliasOfUnion",
     "Allowance",
     "AllowanceTier",
     "ApiResponse",
@@ -97,8 +99,13 @@ __all__ = [
     "ClientErrorModel",
     "Color",
     "ConflictErrorModel",
+    "ConstChildA",
+    "ConstChildB",
+    "ConstUnion",
     "Counters",
     "Coverage",
+    "DecimalContainers",
+    "DefaultedUnionHolder",
     "Defaults",
     "DefaultsMeasure",
     "Department",
@@ -106,11 +113,13 @@ __all__ = [
     "DryFood",
     "EdgeCases",
     "Employee",
+    "EnumFlags",
     "Error",
     "File",
     "Freeform",
     "FulfilmentState",
     "GeoPoint",
+    "IdOrCode",
     "Label",
     "LabelFilter",
     "LabelMatch",
@@ -124,6 +133,7 @@ __all__ = [
     "MemberNotFound",
     "Memo",
     "Metadata",
+    "Model2faSettingsValueValue",
     "Moments",
     "NativeValues",
     "NestedMapHolder",
@@ -151,6 +161,8 @@ __all__ = [
     "PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields",
     "PetTreatment",
     "PetWithOwner",
+    "Phase2",
+    "PhaseHolder",
     "Photo",
     "PhotoMetadata",
     "PhotoMetadataLocation",
@@ -199,7 +211,11 @@ __all__ = [
     "Task",
     "TextChoice",
     "Tier",
+    "TitledDiscriminatedMembers",
+    "TitledMembers",
     "Token",
+    "TracingConfiguration",
+    "TracingConfiguration2",
     "TreatmentChoice",
     "TreatmentRecord",
     "TreeNode",
@@ -316,6 +332,12 @@ from petstore_client.models.adoption_outcome import (
 from petstore_client.models.adoption_result import (
     AdoptionResult as AdoptionResult,
 )
+from petstore_client.models.alias_containers import (
+    AliasContainers as AliasContainers,
+)
+from petstore_client.models.alias_of_union import (
+    AliasOfUnion as AliasOfUnion,
+)
 from petstore_client.models.allowance import (
     Allowance as Allowance,
 )
@@ -364,11 +386,26 @@ from petstore_client.models.color import (
 from petstore_client.models.conflict_error_model import (
     ConflictErrorModel as ConflictErrorModel,
 )
+from petstore_client.models.const_child_a import (
+    ConstChildA as ConstChildA,
+)
+from petstore_client.models.const_child_b import (
+    ConstChildB as ConstChildB,
+)
+from petstore_client.models.const_union import (
+    ConstUnion as ConstUnion,
+)
 from petstore_client.models.counters import (
     Counters as Counters,
 )
 from petstore_client.models.coverage import (
     Coverage as Coverage,
+)
+from petstore_client.models.decimal_containers import (
+    DecimalContainers as DecimalContainers,
+)
+from petstore_client.models.defaulted_union_holder import (
+    DefaultedUnionHolder as DefaultedUnionHolder,
 )
 from petstore_client.models.defaults import (
     Defaults as Defaults,
@@ -391,6 +428,9 @@ from petstore_client.models.edge_cases import (
 from petstore_client.models.employee import (
     Employee as Employee,
 )
+from petstore_client.models.enum_flags import (
+    EnumFlags as EnumFlags,
+)
 from petstore_client.models.error import (
     Error as Error,
 )
@@ -405,6 +445,9 @@ from petstore_client.models.fulfilment_state import (
 )
 from petstore_client.models.geo_point import (
     GeoPoint as GeoPoint,
+)
+from petstore_client.models.id_or_code import (
+    IdOrCode as IdOrCode,
 )
 from petstore_client.models.label import (
     Label as Label,
@@ -444,6 +487,9 @@ from petstore_client.models.memo import (
 )
 from petstore_client.models.metadata import (
     Metadata as Metadata,
+)
+from petstore_client.models.model2fa_settings_value_value import (
+    Model2faSettingsValueValue as Model2faSettingsValueValue,
 )
 from petstore_client.models.moments import (
     Moments as Moments,
@@ -525,6 +571,12 @@ from petstore_client.models.pet_treatment import (
 )
 from petstore_client.models.pet_with_owner import (
     PetWithOwner as PetWithOwner,
+)
+from petstore_client.models.phase2 import (
+    Phase2 as Phase2,
+)
+from petstore_client.models.phase_holder import (
+    PhaseHolder as PhaseHolder,
 )
 from petstore_client.models.photo import (
     Photo as Photo,
@@ -670,8 +722,20 @@ from petstore_client.models.text_choice import (
 from petstore_client.models.tier import (
     Tier as Tier,
 )
+from petstore_client.models.titled_discriminated_members import (
+    TitledDiscriminatedMembers as TitledDiscriminatedMembers,
+)
+from petstore_client.models.titled_members import (
+    TitledMembers as TitledMembers,
+)
 from petstore_client.models.token import (
     Token as Token,
+)
+from petstore_client.models.tracing_configuration import (
+    TracingConfiguration as TracingConfiguration,
+)
+from petstore_client.models.tracing_configuration2 import (
+    TracingConfiguration2 as TracingConfiguration2,
 )
 from petstore_client.models.treatment_choice import (
     TreatmentChoice as TreatmentChoice,

@@ -4,7 +4,7 @@
 {{^description}}
 /// {{classname}}{{enumName}} is an enumeration of allowed values.
 {{/description}}
-#[derive(Debug, Clone, PartialEq, Default)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Default)]
 pub enum {{classname}}{{enumName}} {
 {{#allowableValues}}
 {{#enumVars}}

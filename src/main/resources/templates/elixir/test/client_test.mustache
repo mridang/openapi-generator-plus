@@ -729,6 +729,7 @@ defmodule {{moduleName}}.ClientTest do
     end
   end
 
+{{#hasClientSchemes}}
   @tag bhv: "misc065"
   test "scheme credentials are copied when the API is built so later map changes do not reach it" do
     credential = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePath}}}", "first-token")
@@ -741,6 +742,8 @@ defmodule {{moduleName}}.ClientTest do
     assert {{moduleName}}.Auth.BearerAuthenticator.auth_headers(client.schemes[{{#clientSchemes}}{{#-first}}"{{{schemeId}}}"{{/-first}}{{/clientSchemes}}])["Authorization"] == "Bearer first-token"
     assert credential != client.schemes[{{#clientSchemes}}{{#-first}}"{{{schemeId}}}"{{/-first}}{{/clientSchemes}}]
   end
+
+{{/hasClientSchemes}}
 
   @tag bhv: "misc071"
   test "a client level credential that needs the HTTP transport receives the clients own transport" do
@@ -758,6 +761,7 @@ defmodule {{moduleName}}.ClientTest do
     assert Agent.get(authenticator.token_manager, & &1.api_client) == client.api_client
   end
 
+{{#hasClientSchemes}}
   @tag bhv: "misc072"
   test "each API group of a client holds the default and scheme credentials it was built with" do
     authenticator = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePath}}}", "default-token")
@@ -777,6 +781,8 @@ defmodule {{moduleName}}.ClientTest do
 {{/apis}}
 {{/apiInfo}}
   end
+
+{{/hasClientSchemes}}
 
   @tag bhv: "misc075"
   test "a credential keyed to a scheme the API does not declare is refused when the client is built" do

@@ -85,7 +85,8 @@ public struct Defaults: Codable, Sendable, Equatable, Hashable {
 
   /// Creates a new Defaults instance.
   public init(
-    retries: Int? = 3, mode: DefaultsModeEnum? = DefaultsModeEnum(rawValue: "medium"),
+    retries: Int? = 3,
+    mode: DefaultsModeEnum? = DefaultsModeEnum(rawValue: DefaultsModeEnum.medium),
     label: String? = "untitled",
     greeting: String? = "it's \"quoted\" \\ back\tslash\nnext $USD #{x} a*/b",
     swatch: Swatch? = Swatch(rawValue: "green"), ratio: Double? = 1.5, scale: Float? = 0.25,
@@ -98,7 +99,7 @@ public struct Defaults: Codable, Sendable, Equatable, Hashable {
     ], stamps: [Date]? = [Date(timeIntervalSince1970: 1_704_164_645)],
     categories: [Category]? = [Category(id: 1, name: "first")],
     modes: [DefaultsModesEnum]? = [DefaultsModesEnum.low, DefaultsModesEnum.high],
-    amounts: [ExactDecimal]? = nil, measure: DefaultsMeasure? = DefaultsMeasure.fromInt64(7),
+    amounts: [ExactDecimal]? = nil, measure: DefaultsMeasure? = nil,
     readings: [ReadingLevel]? = [ReadingLevel.fromString("high")]
   ) {
     self.retries = retries
@@ -169,7 +170,7 @@ public struct Defaults: Codable, Sendable, Equatable, Hashable {
     self.mode =
       container.contains(.mode)
       ? try container.decodeIfPresent(DefaultsModeEnum.self, forKey: .mode)
-      : DefaultsModeEnum(rawValue: "medium")
+      : DefaultsModeEnum(rawValue: DefaultsModeEnum.medium)
     self.label =
       container.contains(.label)
       ? try container.decodeIfPresent(String.self, forKey: .label)
@@ -242,10 +243,7 @@ public struct Defaults: Codable, Sendable, Equatable, Hashable {
       ? try container.decodeIfPresent([DefaultsModesEnum].self, forKey: .modes)
       : [DefaultsModesEnum.low, DefaultsModesEnum.high]
     self.amounts = try container.decodeIfPresent([ExactDecimal].self, forKey: .amounts)
-    self.measure =
-      container.contains(.measure)
-      ? try container.decodeIfPresent(DefaultsMeasure.self, forKey: .measure)
-      : DefaultsMeasure.fromInt64(7)
+    self.measure = try container.decodeIfPresent(DefaultsMeasure.self, forKey: .measure)
     self.readings =
       container.contains(.readings)
       ? try container.decodeIfPresent([ReadingLevel].self, forKey: .readings)

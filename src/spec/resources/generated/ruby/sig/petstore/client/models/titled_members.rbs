@@ -1,0 +1,13 @@
+module Petstore::Client::Models
+  module TitledMembers
+    def self.openapi_one_of: () -> Array[Symbol]
+    def self.serialize_oneof: (untyped) -> untyped
+    def self.as_note: (untyped) -> Note?
+    def self.note_variant?: (untyped) -> bool
+    def self.from_note: (Note) -> Note
+    def self.as_tagged: (untyped) -> Tagged?
+    def self.tagged_variant?: (untyped) -> bool
+    def self.from_tagged: (Tagged) -> Tagged
+    def self.build: (untyped) -> untyped
+  end
+end

@@ -989,14 +989,21 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
      * {@code vendorExtensions.dartVariantDecode}, so the model template emits it as it is. The
      * decision is made here, once per variant, and not in the template's branches.
      */
-    private static void markVariantDecodes(final Map<String, ModelsMap> objs) {
+    static void markVariantDecodes(final Map<String, ModelsMap> objs) {
         for (final ModelsMap modelsMap : objs.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 final CodegenModel model = modelMap.getModel();
-                if (model.getComposedSchemas() == null || model.getComposedSchemas().getOneOf() == null) {
+                if (model.getComposedSchemas() == null) {
                     continue;
                 }
-                for (final CodegenProperty variant : model.getComposedSchemas().getOneOf()) {
+                final List<CodegenProperty> variants = new ArrayList<>();
+                if (model.getComposedSchemas().getOneOf() != null) {
+                    variants.addAll(model.getComposedSchemas().getOneOf());
+                }
+                if (model.getComposedSchemas().getAnyOf() != null) {
+                    variants.addAll(model.getComposedSchemas().getAnyOf());
+                }
+                for (final CodegenProperty variant : variants) {
                     variant.vendorExtensions.put("dartVariantDecode", variantDecode(variant));
                     variant.vendorExtensions.put("dartScalarVariant", isScalarVariant(variant));
                 }
@@ -1108,9 +1115,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                             && Boolean.TRUE.equals(prop.vendorExtensions.get("x-inherited"));
                     prop.vendorExtensions.put("dartInherited", inherited);
                     prop.vendorExtensions.put("dartOwner", inherited ? parent : model.classname);
-                    syncFieldName(prop);
-                    syncEnumName(prop, inherited ? parent : model.classname);
-                    tagEnumDecodeDefault(prop, inherited ? parent : model.classname);
                 }
                 if (isBase && model.discriminator != null) {
                     final List<Map<String, String>> subtypes = new ArrayList<>();
@@ -1143,40 +1147,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         additionalProperties.put("dartConstraintHasMaxSize", constraintKinds[3]);
         additionalProperties.put("dartConstraintHasDecimal", constraintKinds[4]);
         return result;
-    }
-
-    /** Names a property as the shared generator named its field, so every use of the field agrees. */
-    private static void syncFieldName(final CodegenProperty prop) {
-        final Object decided = prop.vendorExtensions.get("decided");
-        if (decided instanceof io.github.mridang.codegen.generators.model.DecidedModel.Field) {
-            prop.name = ((io.github.mridang.codegen.generators.model.DecidedModel.Field) decided).name();
-        }
-    }
-
-    /** Names the enum an inline enum property declares as the shared generator named its type. */
-    private static void syncEnumName(final CodegenProperty prop, final String owner) {
-        final Object decided = prop.vendorExtensions.get("decided");
-        if (!prop.isEnum || !(decided instanceof io.github.mridang.codegen.generators.model.DecidedModel.Field)) {
-            return;
-        }
-        final String type =
-                ((io.github.mridang.codegen.generators.model.DecidedModel.Field) decided).valueTypeText();
-        if (type.startsWith(owner) && type.length() > owner.length()) {
-            prop.enumName = type.substring(owner.length());
-        }
-    }
-
-    /** The default of an enum field, as the member the decoder applies when the key is absent. */
-    private static void tagEnumDecodeDefault(final CodegenProperty prop, final String owner) {
-        if (prop.defaultValue == null) {
-            return;
-        }
-        final Object member = prop.vendorExtensions.get("defaultEnumVarName");
-        if (prop.isEnum && member != null) {
-            prop.vendorExtensions.put("decodeDefault", owner + prop.enumName + "." + member);
-        } else if (prop.isEnumRef) {
-            prop.vendorExtensions.put("decodeDefault", prop.defaultValue);
-        }
     }
 
     /** Rebuilds the {@code dartImports} context of a model after its imports changed. */

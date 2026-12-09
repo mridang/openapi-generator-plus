@@ -591,7 +591,7 @@ import {{modelPackage}}.{{classname}};
 
 class Models {
     static {{classname}} changed({{classname}} model, {{#isEnum}}{{classname}}.{{{datatypeWithEnum}}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}} value) {
-        return model.toBuilder().{{vendorExtensions.builderName}}(value).build();
+        return model.toBuilder().{{name}}(value).build();
     }
 }
 ```{{/-first}}{{/vars}}{{/isEnum}}{{/-first}}{{/model}}{{/models}}

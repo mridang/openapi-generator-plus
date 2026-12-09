@@ -152,4 +152,143 @@ class CSharpModelDescriptorTest {
                         ModelDescriptor.fill(CSHARP.literal(Literal.Kind.FLOAT32), "1.5"),
                         CSHARP.defaultLiteral(DefaultForm.DISCRIMINATOR_MEMBER, "TypeEnum", "Sqs")));
     }
+
+    @Test
+    void aUnionDefaultIsWrappedByTheUnionsOwnConstructor() {
+        assertEquals("new ReadingLevel((object)\"high\")",
+                CSHARP.defaultLiteral(DefaultForm.UNION, "ReadingLevel", "\"high\""));
+    }
+
+    @Test
+    void aLongLiteralCarriesItsSuffixSoAUnionDefaultBoxesItAsALong() {
+        assertEquals("7L", ModelDescriptor.fill(CSHARP.literal(Literal.Kind.INT64), "7"));
+        org.junit.jupiter.api.Assertions.assertTrue(CSHARP.unionDefaultScalars().contains(ScalarKind.STRING));
+        org.junit.jupiter.api.Assertions.assertFalse(CSHARP.unionDefaultScalars().contains(ScalarKind.BYTES));
+    }
+
+    @Test
+    void stringDefaultsEscapeControlCharacters() {
+        assertEquals("a\\tb\\u0001", CSHARP.escapeString("a\tb\u0001"));
+    }
+
+    private static Map<String, Schema<?>> shapes() {
+        Schema<?> unique = array(string(null));
+        unique.setUniqueItems(true);
+        Schema<?> freeForm = new Schema<>();
+        freeForm.setType("object");
+        Schema<?> anyOf = new Schema<>();
+        Map<String, Schema<?>> props = new LinkedHashMap<>();
+        props.put("tags", unique);
+        props.put("file", string("binary"));
+        props.put("blob", string("byte"));
+        props.put("addr", string("ipv4"));
+        props.put("at", string("time"));
+        props.put("wait", string("duration"));
+        props.put("meta", freeForm);
+        props.put("any", anyOf);
+        props.put("count", primitive("integer", null));
+        props.put("items", array(string(null)));
+        props.put("name", string(null));
+        props.put("state", enumOf("on", "off"));
+        props.put("states", array(enumOf("on", "off")));
+        Map<String, Schema<?>> c = new LinkedHashMap<>();
+        c.put("Shapes", object(props));
+        return c;
+    }
+
+    @Test
+    void spellsTheNativeFormatsAndTheCollectionKindsTheTemplatesPrint() {
+        assertEquals(List.of("HashSet<string>? Tags", "System.IO.Stream? File", "byte[]? Blob",
+                "System.Net.IPAddress? Addr", "TimeOnly? At", "TimeSpan? Wait", "object? Meta", "object? Any",
+                "long? Count", "List<string>? Items", "string? Name", "StateEnum? State",
+                "List<StatesEnum>? States"), fields(render(shapes()).get("Shapes")));
+    }
+
+    @Test
+    void anInlineEnumIsNamedAfterItsFieldAndIsUniqueOnlyWithinItsOwner() {
+        Map<String, Schema<?>> c = shapes();
+        Map<String, Schema<?>> other = new LinkedHashMap<>();
+        other.put("state", enumOf("a", "b"));
+        c.put("Other", object(other));
+        Map<String, DecidedModel> models = render(c);
+        assertEquals("StateEnum", models.get("Shapes#state").typeName());
+        assertEquals("StateEnum", models.get("Other#state").typeName());
+        assertEquals("StatesEnum", models.get("Shapes#statesItem").typeName());
+    }
+
+    @Test
+    void containersBytesAndTheAnyTypeAreComparedStructurallyAndTheRestByTheirType() {
+        Map<String, DecidedModel.Equality.Mode> modes = new LinkedHashMap<>();
+        for (DecidedModel.Field f : render(shapes()).get("Shapes").fields()) {
+            modes.put(f.name(), f.equality().mode());
+        }
+        DecidedModel.Equality.Mode structural = DecidedModel.Equality.Mode.CONTENT;
+        DecidedModel.Equality.Mode plain = DecidedModel.Equality.Mode.DEFAULT;
+        assertEquals(List.of(structural, structural, structural, plain, plain, plain, structural, structural, plain,
+                structural, plain, plain, structural), new ArrayList<>(modes.values()));
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private static Map<String, Schema<?>> presenceComponents() {
+        Schema<?> oldRequired = string(null);
+        oldRequired.setDeprecated(true);
+        Schema<?> oldOptional = string(null);
+        oldOptional.setDeprecated(true);
+        Schema<?> oldDefaulted = withDefault(string(null), "dog");
+        oldDefaulted.setDeprecated(true);
+        Schema<?> tuple = new Schema<>();
+        tuple.setType("object");
+        tuple.addExtension(io.github.mridang.codegen.rules.NormalizePrefixItemsRule.X_TUPLE, true);
+        Map<String, Schema<?>> items = new LinkedHashMap<>();
+        items.put("0", string(null));
+        items.put("1", primitive("integer", "int32"));
+        tuple.setProperties((Map) items);
+        Map<String, Schema<?>> props = new LinkedHashMap<>();
+        props.put("oldRequired", oldRequired);
+        props.put("oldOptional", oldOptional);
+        props.put("oldDefaulted", oldDefaulted);
+        props.put("name", string(null));
+        props.put("born", primitive("string", "date"));
+        props.put("tags", array(string(null)));
+        props.put("state", ref("Status"));
+        props.put("meta", new Schema<>().type("object"));
+        props.put("pair", ref("Pair"));
+        Map<String, Schema<?>> c = new LinkedHashMap<>();
+        c.put("Pet", object(props, "oldRequired", "oldDefaulted", "name", "born", "tags", "state", "meta", "pair"));
+        c.put("Status", enumOf("on", "off"));
+        c.put("Pair", tuple);
+        return c;
+    }
+
+    private static DecidedModel.Field field(String name) {
+        for (DecidedModel.Field f : render(presenceComponents()).get("Pet").fields()) {
+            if (f.name().equals(name)) {
+                return f;
+            }
+        }
+        throw new AssertionError(name);
+    }
+
+    @Test
+    void aDeprecatedRequiredMemberKeepsItsDeprecationInTheDocOnly() {
+        assertEquals(List.of(false, true, true),
+                List.of(field("OldRequired").obsolete(), field("OldOptional").obsolete(),
+                        field("OldDefaulted").obsolete()));
+    }
+
+    @Test
+    void onlyARequiredNonNullReferenceWithoutADefaultIsGuardedAtDecode() {
+        assertEquals(List.of(true, true, false, false, false, false),
+                List.of(field("Name").guarded(), field("Tags").guarded(), field("Born").guarded(),
+                        field("State").guarded(), field("Pair").guarded(), field("OldDefaulted").guarded()));
+    }
+
+    @Test
+    void aTupleIsAValueTupleAndAFreeFormObjectIsComparedByContent() {
+        assertEquals(List.of("(string, int)", "object"),
+                List.of(field("Pair").typeText(), field("Meta").typeText()));
+        org.junit.jupiter.api.Assertions.assertTrue(field("Meta").equality().content());
+        org.junit.jupiter.api.Assertions.assertTrue(field("Tags").equality().content());
+        org.junit.jupiter.api.Assertions.assertFalse(field("Name").equality().content());
+    }
 }

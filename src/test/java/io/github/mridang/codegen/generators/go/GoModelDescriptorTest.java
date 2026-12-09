@@ -78,6 +78,14 @@ class GoModelDescriptorTest {
     }
 
     @Test
+    void anUnformattedNumberIsAFloat64() {
+        assertEquals("float64", GO.scalarText(ScalarKind.NUMBER));
+        assertEquals("Set[{0}]", GO.setPattern());
+        assertEquals("Enum", GO.inlineEnumTypeSuffix());
+        assertEquals("any", GO.freeFormObject());
+    }
+
+    @Test
     void aTimeOfDayIsAStringAndADurationIsTheStandardLibraryDuration() {
         assertEquals("string", GO.scalarText(ScalarKind.TIME));
         assertEquals("time.Duration", GO.scalarText(ScalarKind.DURATION));
@@ -85,8 +93,8 @@ class GoModelDescriptorTest {
 
     @Test
     void anIpAddressAndABinaryFormatAreTypesOfTheirOwn() {
-        assertEquals("netip.Addr", GO.extraTypes().get("ipv4"));
-        assertEquals("netip.Addr", GO.extraTypes().get("ipv6"));
+        assertEquals("netip.Addr", GO.scalarText(ScalarKind.IPV4));
+        assertEquals("netip.Addr", GO.scalarText(ScalarKind.IPV6));
         assertEquals("[]byte", GO.extraTypes().get("binary"));
         assertEquals("io.Reader", GO.scalarText(ScalarKind.BINARY));
     }

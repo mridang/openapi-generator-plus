@@ -17,6 +17,7 @@ import io.github.mridang.codegen.generators.model.ModelDescriptor.ParentForm;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.UnionForm;
 import io.github.mridang.codegen.generators.model.Presence;
 import io.github.mridang.codegen.generators.model.TypeNode.ScalarKind;
+import io.github.mridang.codegen.generators.model.TypeNode.Wire;
 import java.util.Set;
 
 /**
@@ -39,6 +40,8 @@ public final class CSharpModelDescriptor {
             .escape(ModelDescriptor.EscapeRule.PREFIX, "_")
             .unescaped(CasingKind.FIELD)
             .forbidsMemberNamedLikeType()
+            // An inherited property named Object is no clash: the model has no member of that name.
+            .composedNamesDoNotClaimFields()
             // System.Object's members (CS0108), Clone (CS8859 on a record) and HashCode (CA1721).
             .reservedMembers(Set.of("ToString", "Equals", "GetHashCode", "GetType", "MemberwiseClone",
                     "Finalize", "Clone", "HashCode"))
@@ -66,6 +69,35 @@ public final class CSharpModelDescriptor {
             .scalar(ScalarKind.BYTES, "byte[]")
             .scalar(ScalarKind.ANY, "object")
             .scalar(ScalarKind.NULL, "object")
+            .scalar(ScalarKind.TIME, "TimeOnly")
+            .scalar(ScalarKind.DURATION, "TimeSpan")
+            .scalar(ScalarKind.BINARY, "System.IO.Stream")
+            .scalar(ScalarKind.IPV4, "System.Net.IPAddress")
+            .scalar(ScalarKind.IPV6, "System.Net.IPAddress")
+            // A container, a byte array and the any type are compared with ObjectSerializer.StructuralEquals.
+            .containersCompareByContent(true)
+            .contentEquality(ScalarKind.BYTES, ModelDescriptor.ContentEquality.COLLECTION)
+            .contentEquality(ScalarKind.ANY, ModelDescriptor.ContentEquality.COLLECTION)
+            .freeFormObject("object")
+            // A prefixItems schema is a ValueTuple: (A, B), and ValueTuple<A> for one item, because
+            // (A) is not a tuple in C#.
+            .tuple("({0})", "ValueTuple<{0}>")
+            // A required, non-null reference-typed field is checked for an explicit null at decode
+            // (System.Text.Json fills a non-nullable reference with null without complaint).
+            // A union variant is named after its printed type: String, Long, ListString.
+            .variantNaming(ModelDescriptor.VariantNaming.TYPE_TEXT, "", false)
+            .fieldNameSanitizer("^[^A-Za-z0-9_]+", "")
+            // object? : the any type holds null whether or not the field is required.
+            .anyIsNullable(true)
+            .guardsRequiredReferences(true)
+            // [Obsolete] on a required member is error CS9042, so such a field keeps its deprecation in
+            // the doc remark only.
+            .obsoleteSkipsRequired(true)
+            .fieldAnnotation(ScalarKind.IPV4, Wire.JSON_STRING, "[JsonConverter(typeof(Ipv4AddressConverter))]")
+            .fieldAnnotation(ScalarKind.IPV6, Wire.JSON_STRING, "[JsonConverter(typeof(Ipv6AddressConverter))]")
+            .fieldAnnotation(ScalarKind.DECIMAL, Wire.JSON_STRING, "[JsonConverter(typeof(DecimalStringConverter))]")
+            // An inline enum is nested in its owner, named after its field.
+            .inlineEnumName("{0}Enum")
             .extraType("integer", "int")
             .extraType("long", "long")
             .extraType("float", "float")
@@ -111,7 +143,8 @@ public final class CSharpModelDescriptor {
             .literal(Literal.Kind.STRING, "\"{0}\"")
             .literal(Literal.Kind.BOOL, "{0}")
             .literal(Literal.Kind.INT32, "{0}")
-            .literal(Literal.Kind.INT64, "{0}")
+            // A long literal carries its suffix, so a union default boxes it as a long.
+            .literal(Literal.Kind.INT64, "{0}L")
             // The literal has the field's exact type: a double does not convert to float (CS0664).
             .literal(Literal.Kind.FLOAT32, "{0}f")
             .literal(Literal.Kind.FLOAT64, "{0}")
@@ -132,6 +165,13 @@ public final class CSharpModelDescriptor {
             .defaultForm(DefaultForm.URI, "new global::System.Uri(\"{0}\")")
             // An enum-typed discriminator defaults to its member, not the mapping string (CS0029).
             .defaultForm(DefaultForm.DISCRIMINATOR_MEMBER, "{0}.{1}")
+            // A union is built from a branch of a C# keyword type, boxed as object.
+            .defaultForm(DefaultForm.UNION, "new {0}((object){1})")
+            .unionDefaultScalars(Set.of(ScalarKind.STRING, ScalarKind.BOOL, ScalarKind.INT32, ScalarKind.INT64,
+                    ScalarKind.FLOAT32, ScalarKind.FLOAT64, ScalarKind.DECIMAL))
+            .stringEscape(ModelDescriptor.StringEscape.CONTROL_CHARACTERS)
+            // The enum templates write the quotes of a wire value; a converter case prints it whole.
+            .enumValuesQuotedByTemplate(true)
             .defaultSeparator(", ")
             .modelFieldSeparator(", ")
             .inlineEnumDefaults(true)

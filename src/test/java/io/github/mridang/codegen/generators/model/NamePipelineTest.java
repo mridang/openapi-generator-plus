@@ -45,6 +45,7 @@ class NamePipelineTest {
     void namesATypeLikeTheGeneratorAndSettlesClashesInDeclaredOrder() {
         assertEquals("ModelClass", NamePipeline.typeName("Class", JAVA, INPUT));
         assertEquals("Model2fast", NamePipeline.typeName("2fast", JAVA, INPUT));
+        assertEquals("Model2STATUSR1126ValueValue", NamePipeline.typeName("_2STATUS_r1126_value_value", JAVA, INPUT));
         assertEquals(java.util.Arrays.asList("Status", "STATUS2", "Status3"),
                 NamePipeline.uniqueTypes(java.util.Arrays.asList("Status", "STATUS", "Status")));
     }
@@ -150,6 +151,14 @@ class NamePipelineTest {
             .escape(ModelDescriptor.EscapeRule.CASED_SUFFIX, "Value")
             .uppercaseNames(ModelDescriptor.UppercaseNames.PRESERVE)
             .build();
+
+    @Test
+    void anUnreservedFieldKeepsAWordThatIsReservedElsewhere() {
+        ModelDescriptor d = ModelFixtures.javaBuilder().reserved(java.util.Set.of("type", "class"))
+                .escape(ModelDescriptor.EscapeRule.SUFFIX, "_").unreservedFields(java.util.Set.of("type")).build();
+        assertEquals("type", NamePipeline.escapeReserved("type", ModelDescriptor.CasingKind.FIELD, d));
+        assertEquals("class_", NamePipeline.escapeReserved("class", ModelDescriptor.CasingKind.FIELD, d));
+    }
 
     @Test
     void casedSuffixEscapesALowerCaseWordWithTheText() {
@@ -294,5 +303,13 @@ class NamePipelineTest {
         assertEquals("parent", NamePipeline.apply("$parent", ModelDescriptor.CasingKind.FIELD, d, "Pet.$parent"));
         assertEquals("type", NamePipeline.apply("@type", ModelDescriptor.CasingKind.FIELD, d, "Pet.@type"));
         assertEquals("$", NamePipeline.sanitizeFieldName("$", d));
+    }
+
+    @Test
+    void aFieldNamedLikeAReservedMemberIsNumbered() {
+        ModelDescriptor d = ModelFixtures.javaBuilder().reservedMembers(java.util.Set.of("GetType", "ToString")).build();
+        assertEquals(java.util.List.of("GetType2", "Name", "ToString2"),
+                NamePipeline.resolveFields(java.util.List.of("GetType", "Name", "ToString"),
+                        java.util.List.of(false, false, false), java.util.List.of(), d));
     }
 }

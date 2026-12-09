@@ -35,16 +35,23 @@ public abstract class Model {
         private final Literal defaultValue;
         private final boolean readOnly;
         private final boolean writeOnly;
+        private final boolean deprecated;
         private final String doc;
 
         public Field(String wireName, TypeNode type, Presence presence, @Nullable Literal defaultValue,
                 boolean readOnly, boolean writeOnly, @Nullable String doc) {
+            this(wireName, type, presence, defaultValue, readOnly, writeOnly, false, doc);
+        }
+
+        public Field(String wireName, TypeNode type, Presence presence, @Nullable Literal defaultValue,
+                boolean readOnly, boolean writeOnly, boolean deprecated, @Nullable String doc) {
             this.wireName = Objects.requireNonNull(wireName, "wireName");
             this.type = Objects.requireNonNull(type, "type");
             this.presence = Objects.requireNonNull(presence, "presence");
             this.defaultValue = defaultValue;
             this.readOnly = readOnly;
             this.writeOnly = writeOnly;
+            this.deprecated = deprecated;
             this.doc = doc == null ? "" : doc;
         }
 
@@ -74,6 +81,11 @@ public abstract class Model {
             return writeOnly;
         }
 
+        /** True when the schema of the field is marked deprecated. */
+        public boolean deprecated() {
+            return deprecated;
+        }
+
         public String doc() {
             return doc;
         }
@@ -86,12 +98,12 @@ public abstract class Model {
             Field f = (Field) o;
             return f.wireName.equals(wireName) && f.type.equals(type) && f.presence == presence
                     && Objects.equals(f.defaultValue, defaultValue) && f.readOnly == readOnly
-                    && f.writeOnly == writeOnly && f.doc.equals(doc);
+                    && f.writeOnly == writeOnly && f.deprecated == deprecated && f.doc.equals(doc);
         }
 
         @Override
         public int hashCode() {
-            return Objects.hash(wireName, type, presence, defaultValue, readOnly, writeOnly, doc);
+            return Objects.hash(wireName, type, presence, defaultValue, readOnly, writeOnly, deprecated, doc);
         }
     }
 

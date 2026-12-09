@@ -1,0 +1,29 @@
+module Petstore::Client::Models
+  class EnumFlags < Dry::Struct
+    class FlagEnum
+      TRUE_: bool
+      VALUES: Array[bool]
+      def self.all_vars: () -> Array[bool]
+      def self.validate!: (bool?) -> bool?
+    end
+    class RatioEnum
+      NUMBER_1_DOT_5: Float
+      NUMBER_2_DOT_5: Float
+      VALUES: Array[Float]
+      def self.all_vars: () -> Array[Float]
+      def self.validate!: (Float?) -> Float?
+    end
+    ATTRIBUTE_MAP: Hash[Symbol, String]
+    JSON_KEY_MAP: Hash[String, Symbol]
+    OPENAPI_TYPES: Hash[Symbol, String]
+    OPENAPI_FORMATS: Hash[Symbol, String]
+    REQUIRED_NULLABLE: Hash[Symbol, bool]
+    PASSWORD_ATTRIBUTES: Hash[Symbol, bool]
+    def inspect: () -> String
+    def to_s: () -> String
+    def with: (**untyped) -> EnumFlags
+    attr_reader flag: bool
+    attr_reader ratio: BigDecimal?
+    attr_reader name: String?
+  end
+end

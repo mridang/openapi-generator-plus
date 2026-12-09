@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.model;
 
+import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.Boxing;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.FieldCell;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.IfIndirect;
@@ -25,20 +26,33 @@ public final class ModelRenderer {
     private static final Pattern IDENTIFIER = Pattern.compile("[A-Za-z_][A-Za-z0-9_]*");
     private static final String HOLE = "{0}";
 
+    private final ModelGraph graph;
     private final ModelDecisions decisions;
     private final ModelDescriptor descriptor;
-    private final ModelCodec codec;
+    private final Map<String, String> tokens;
 
-    private ModelRenderer(ModelGraph graph, ModelDecisions decisions, ModelDescriptor descriptor) {
+    private ModelRenderer(ModelGraph graph, ModelDecisions decisions, ModelDescriptor descriptor,
+            Map<String, String> tokens) {
+        this.graph = graph;
         this.decisions = decisions;
         this.descriptor = descriptor;
-        this.codec = new ModelCodec(graph, decisions, descriptor, this::typeText, this::rawTypeText);
+        this.tokens = tokens;
     }
 
     /** Renders every model of {@code graph}, in canonical id order. */
     public static Map<ModelId, DecidedModel> render(ModelGraph graph, ModelDecisions decisions,
             ModelDescriptor descriptor) {
-        ModelRenderer r = new ModelRenderer(graph, decisions, descriptor);
+        return render(graph, decisions, descriptor, Collections.<String, String>emptyMap());
+    }
+
+    /**
+     * Renders every model of {@code graph}, replacing each {@code {name}} token of the annotation
+     * text with its value in {@code tokens}: a value only the generation knows, such as the SDK's
+     * package.
+     */
+    public static Map<ModelId, DecidedModel> render(ModelGraph graph, ModelDecisions decisions,
+            ModelDescriptor descriptor, Map<String, String> tokens) {
+        ModelRenderer r = new ModelRenderer(graph, decisions, descriptor, tokens);
         Map<ModelId, DecidedModel> out = new LinkedHashMap<>();
         for (Map.Entry<ModelId, Model> e : graph.models().entrySet()) {
             out.put(e.getKey(), r.model(e.getKey(), e.getValue()));
@@ -70,8 +84,7 @@ public final class ModelRenderer {
                 printed.add(additional);
             }
             for (int i = 0; i < o.fields().size(); i++) {
-                fields.add(field(id, i, o.fields().get(i), printed,
-                        o.inheritedWires().contains(o.fields().get(i).wireName())));
+                fields.add(field(id, i, o.fields().get(i), printed));
             }
         } else if (m instanceof EnumModel) {
             EnumModel en = (EnumModel) m;
@@ -93,11 +106,15 @@ public final class ModelRenderer {
             discriminator = u.discriminator();
             for (int i = 0; i < u.variants().size(); i++) {
                 Model.Variant v = u.variants().get(i);
-                String type = boxedText(typeText(v.type()), decisions.boxedVariant(id, i), id + " variant " + i);
+                String type = boxedText(variantTypeText(v.type()), decisions.boxedVariant(id, i), id + " variant " + i);
+                if (descriptor.unionForm() == ModelDescriptor.UnionForm.UNION_TYPE
+                        && variants.stream().anyMatch(earlier -> earlier.typeText().equals(type))) {
+                    // A union of types names a type once; a variant that prints as an earlier one adds nothing.
+                    continue;
+                }
                 printed.add(type);
                 variants.add(new DecidedModel.Variant(decisions.variantName(id, i), v.wireName(),
-                        v.discriminatorValue(), type,
-                        descriptor.hasCodec() ? codec.decodeValue(v.type(), "json") : ""));
+                        v.discriminatorValue(), type, v.type() instanceof TypeNode.Ref));
             }
         }
         String fileName = decisions.fileName(id);
@@ -105,9 +122,7 @@ public final class ModelRenderer {
         return new DecidedModel(id, kind, decisions.typeName(id), fileName, path(fileName), form,
                 m.doc(), parent, discriminator, additional, defaultText, decisions.equatable(id),
                 decisions.hashable(id), imports(printed), fields, members, variants, rawType,
-                m instanceof ObjectModel && ((ObjectModel) m).tuple(),
-                m instanceof ObjectModel && ((ObjectModel) m).tuple() && descriptor.hasCodec()
-                        ? codec.tupleCodecName(id) : "");
+                m instanceof EnumModel ? descriptor.enumClause(((EnumModel) m).rawKind()) : null);
     }
 
     /** The descriptor's enum raw type text for a raw kind: its own, otherwise the scalar's. */
@@ -132,45 +147,186 @@ public final class ModelRenderer {
         }
     }
 
-    /**
-     * The presence of a field as the language writes it: a value of any type admits null when the
-     * descriptor says so, whatever the schema says.
-     */
-    private Presence presenceOf(Model.Field f) {
-        Presence declared = f.presence();
-        if (descriptor.anyAdmitsNull() && f.type() instanceof TypeNode.Scalar
-                && ((TypeNode.Scalar) f.type()).kind() == TypeNode.ScalarKind.ANY) {
-            return declared == Presence.REQUIRED || declared == Presence.REQUIRED_NULLABLE
-                    ? Presence.REQUIRED_NULLABLE : Presence.OPTIONAL_NULLABLE;
-        }
-        return declared;
-    }
-
-    private DecidedModel.Field field(ModelId owner, int index, Model.Field f, Set<String> printed,
-            boolean inherited) {
+    private DecidedModel.Field field(ModelId owner, int index, Model.Field declared, Set<String> printed) {
+        Model.Field f = anyIsNullable(declared);
         String type = fieldType(owner, index, f);
         printed.add(type);
         String def = null;
         if (f.defaultValue() != null) {
-            Literal typed = typedLiteral(f.type(), f.defaultValue());
-            def = literal(typed);
-            printed.add(literalPattern(typed.kind()));
+            def = enumMemberDefault(f);
+            if (def == null) {
+                def = temporalDefault(f);
+            }
+            if (def == null) {
+                Literal typed = typedLiteral(f.type(), f.defaultValue());
+                def = literal(typed);
+                printed.add(literalPattern(typed.kind()));
+            } else {
+                printed.add(def);
+            }
         }
-        FieldCell cell = descriptor.fieldCell(presenceOf(f));
+        FieldCell cell = descriptor.fieldCell(f.presence());
         String name = decisions.fieldName(owner, index);
-        String wireKey = descriptor.stringLiteral(f.wireName());
-        String decode = "";
-        String encode = "";
-        if (descriptor.hasCodec()) {
-            boolean required = f.presence() == Presence.REQUIRED;
-            decode = codec.decodeField(wireKey, codec.valueOf(wireKey), f.type(), required);
-            String assertion = descriptor.codec(ModelDescriptor.CodecRole.NON_NULL_SUFFIX);
-            encode = codec.encodeField(name, required || assertion == null ? name : name + assertion, f.type());
-        }
-        return new DecidedModel.Field(name, f.wireName(), type, fieldValueType(owner, index, f),
+        boolean required = f.presence() == Presence.REQUIRED || f.presence() == Presence.REQUIRED_NULLABLE;
+        boolean nullable = f.presence() == Presence.REQUIRED_NULLABLE || f.presence() == Presence.OPTIONAL_NULLABLE;
+        boolean hasDefault = f.defaultValue() != null;
+        boolean absentable = !required || hasDefault;
+        boolean obsolete = f.deprecated() && (!descriptor.obsoleteSkipsRequired() || absentable);
+        boolean guarded = descriptor.guardsRequiredReferences() && f.presence() == Presence.REQUIRED
+                && !hasDefault && holdsReference(f.type());
+        ModelId enumModel = f.type() instanceof TypeNode.Ref
+                && graph.models().get(((TypeNode.Ref) f.type()).target()) instanceof EnumModel
+                ? ((TypeNode.Ref) f.type()).target() : null;
+        return new DecidedModel.Field(name, argName(name), NamingConvention.CAMEL_CASE.apply(name), f.wireName(), type, fieldValueType(owner, index, f),
                 cell.marker(), def, decisions.boxed(owner, index), f.readOnly(), f.writeOnly(), f.doc(),
-                equality(name, f), annotationLines(f.type()), f.presence(), inherited, wireKey,
-                decode, encode);
+                equality(name, f), annotationLines(f.type()), required, nullable, absentable, obsolete,
+                guarded, f.deprecated(), enumModel).marked(marks(owner, index, f));
+    }
+
+    /** The field name as a parameter: camel case, escaped when the language reserves the word. */
+    private String argName(String name) {
+        String camel = NamingConvention.CAMEL_CASE.apply(name);
+        return descriptor.reserved().contains(camel) ? NamePipeline.escapeReserved(camel, descriptor) : camel;
+    }
+
+    /** A field of the any type is nullable when the language says the any type holds null. */
+    private Model.Field anyIsNullable(Model.Field f) {
+        boolean any = f.type() instanceof TypeNode.Scalar
+                && ((TypeNode.Scalar) f.type()).kind() == TypeNode.ScalarKind.ANY;
+        if (!descriptor.anyIsNullable() || !any) {
+            return f;
+        }
+        boolean required = f.presence() == Presence.REQUIRED || f.presence() == Presence.REQUIRED_NULLABLE;
+        return new Model.Field(f.wireName(), f.type(), Presence.of(required, true), f.defaultValue(),
+                f.readOnly(), f.writeOnly(), f.deprecated(), f.doc());
+    }
+
+    /**
+     * True when a value of the type can be null in the language without a nullable wrapper: a
+     * reference type. A value-type scalar, an enum and a tuple are never null, and the any type
+     * accepts null itself.
+     */
+    private boolean holdsReference(TypeNode t) {
+        if (t instanceof TypeNode.Scalar) {
+            TypeNode.Scalar s = (TypeNode.Scalar) t;
+            return !s.valueType() && s.kind() != TypeNode.ScalarKind.ANY && s.kind() != TypeNode.ScalarKind.NULL;
+        }
+        if (t instanceof TypeNode.Ref) {
+            return !(graph.models().get(((TypeNode.Ref) t).target()) instanceof EnumModel);
+        }
+        if (t instanceof TypeNode.MapOf && ((TypeNode.MapOf) t).freeForm() && descriptor.declaredFreeFormObject() != null) {
+            return false;
+        }
+        return t instanceof TypeNode.ListOf || t instanceof TypeNode.MapOf;
+    }
+
+    /**
+     * The marks of a field: its stored type, its presence flags, whether it writes an explicit null,
+     * how a collection is copied and the descriptor's annotations by role.
+     */
+    private DecidedModel.Marks marks(ModelId owner, int index, Model.Field f) {
+        boolean required = f.presence() == Presence.REQUIRED || f.presence() == Presence.REQUIRED_NULLABLE;
+        boolean nullable = f.presence() == Presence.REQUIRED_NULLABLE
+                || f.presence() == Presence.OPTIONAL_NULLABLE;
+        boolean writesNull = nullable && (required || f.defaultValue() != null);
+        String bare = boxedText(typeText(f.type()), decisions.boxed(owner, index), owner + " field " + index);
+        ModelDescriptor.Container kind = null;
+        if (f.type() instanceof TypeNode.ListOf) {
+            kind = ((TypeNode.ListOf) f.type()).unique() ? ModelDescriptor.Container.SET
+                    : ModelDescriptor.Container.LIST;
+        } else if (f.type() instanceof TypeNode.MapOf) {
+            kind = ModelDescriptor.Container.MAP;
+        }
+        Map<String, String> annotations = new LinkedHashMap<>();
+        String wire = descriptor.annotation(ModelDescriptor.AnnotationRole.WIRE_NAME);
+        if (wire != null) {
+            annotations.put("wireName", token(wire.replace(HOLE, descriptor.escapeString(f.wireName()))));
+        }
+        String nullMark = descriptor.annotation(ModelDescriptor.AnnotationRole.NULLABLE);
+        if (nullMark != null && (!required || nullable)) {
+            annotations.put("nullable", token(nullMark));
+        }
+        String always = descriptor.annotation(ModelDescriptor.AnnotationRole.WRITES_NULL);
+        if (always != null && writesNull) {
+            annotations.put("writesNull", token(always));
+        }
+        if (f.type() instanceof TypeNode.Scalar) {
+            TypeNode.Scalar s = (TypeNode.Scalar) f.type();
+            String line = descriptor.builderAnnotation(s.kind(), s.wire());
+            if (line != null) {
+                annotations.put("deserializer", token(line));
+            }
+        } else if (f.type() instanceof TypeNode.ListOf && ((TypeNode.ListOf) f.type()).item() instanceof TypeNode.Scalar) {
+            TypeNode.Scalar s = (TypeNode.Scalar) ((TypeNode.ListOf) f.type()).item();
+            String line = descriptor.itemAnnotation(s.kind(), s.wire());
+            if (line != null) {
+                annotations.put("itemDeserializer", token(line));
+            }
+        }
+        return new DecidedModel.Marks(bare, required, nullable, writesNull, kind != null,
+                kind == null ? null : descriptor.containerName(kind),
+                kind == null ? null : descriptor.copyClass(kind), annotations);
+    }
+
+    /** Replaces the {@code {name}} tokens of an annotation text with their generation values. */
+    private String token(String text) {
+        String out = text;
+        for (Map.Entry<String, String> e : tokens.entrySet()) {
+            out = out.replace("{" + e.getKey() + "}", e.getValue());
+        }
+        return out;
+    }
+
+    /**
+     * The default of a date or date-time field, written with the descriptor's date or date-time
+     * literal pattern when it declares one; null otherwise, or when the text is no date.
+     */
+    @Nullable
+    private String temporalDefault(Model.Field f) {
+        Literal value = f.defaultValue();
+        if (value == null || !(f.type() instanceof TypeNode.Scalar)) {
+            return null;
+        }
+        TypeNode.ScalarKind kind = ((TypeNode.Scalar) f.type()).kind();
+        try {
+            if (kind == TypeNode.ScalarKind.DATE && descriptor.literal(Literal.Kind.DATE) != null) {
+                java.time.LocalDate date = java.time.LocalDate.parse(value.value());
+                return literal(Literal.of(Literal.Kind.DATE, date.toString()));
+            }
+            if (kind == TypeNode.ScalarKind.DATE_TIME && descriptor.literal(Literal.Kind.DATE_TIME) != null) {
+                java.time.OffsetDateTime dateTime = java.time.OffsetDateTime.parse(value.value());
+                return literal(Literal.of(Literal.Kind.DATE_TIME, dateTime.format(
+                        java.time.format.DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm:ss.SSSxxx"))));
+            }
+        } catch (java.time.format.DateTimeParseException e) {
+            return null;
+        }
+        return null;
+    }
+
+    /**
+     * The default of a field that holds an enum, written as the member of the enum when the
+     * language's enum default is a member and declares the member form; null otherwise.
+     */
+    @Nullable
+    private String enumMemberDefault(Model.Field f) {
+        String form = descriptor.defaultForm(ModelDescriptor.DefaultForm.ENUM_MEMBER);
+        Literal value = f.defaultValue();
+        if (form == null || value == null || !descriptor.enumDefaultIsMember() || !(f.type() instanceof TypeNode.Ref)) {
+            return null;
+        }
+        ModelId target = ((TypeNode.Ref) f.type()).target();
+        Model model = graph.models().get(target);
+        if (!(model instanceof EnumModel)) {
+            return null;
+        }
+        List<Model.Member> members = ((EnumModel) model).members();
+        for (int i = 0; i < members.size(); i++) {
+            if (members.get(i).wireValue().equals(value.value())) {
+                return form.replace("{0}", decisions.typeName(target)).replace("{1}", decisions.memberName(target, i));
+            }
+        }
+        return null;
     }
 
     /** The descriptor's annotation of a field whose type is a scalar, as the field's annotation lines. */
@@ -179,7 +335,7 @@ public final class ModelRenderer {
             TypeNode.Scalar s = (TypeNode.Scalar) type;
             String line = descriptor.fieldAnnotation(s.kind(), s.wire());
             if (line != null) {
-                return Collections.singletonList(line);
+                return Collections.singletonList(token(line));
             }
         }
         return Collections.emptyList();
@@ -193,6 +349,27 @@ public final class ModelRenderer {
      * compared with {@code equals}. A set (a unique list) is compared as a whole.
      */
     private DecidedModel.Equality equality(String name, Model.Field f) {
+        DecidedModel.Equality decided = equalityMode(name, f);
+        if (descriptor.equalityPattern(ModelDescriptor.EqualityRole.FIELD_EQUALS) == null) {
+            return decided;
+        }
+        ModelDescriptor.EqualityRole eq = ModelDescriptor.EqualityRole.FIELD_EQUALS;
+        ModelDescriptor.EqualityRole hash = ModelDescriptor.EqualityRole.FIELD_HASH;
+        if (decided.mode() == DecidedModel.Equality.Mode.CONTENT) {
+            eq = ModelDescriptor.EqualityRole.CONTENT_EQUALS;
+            hash = ModelDescriptor.EqualityRole.CONTENT_HASH;
+        } else if ((decided.mode() != DecidedModel.Equality.Mode.DEFAULT
+                        && decided.mode() != DecidedModel.Equality.Mode.VALUE_BASED)
+                || f.type() instanceof TypeNode.ListOf
+                || f.type() instanceof TypeNode.MapOf) {
+            eq = ModelDescriptor.EqualityRole.STRUCTURAL_EQUALS;
+            hash = ModelDescriptor.EqualityRole.STRUCTURAL_HASH;
+        }
+        String other = pattern(ModelDescriptor.EqualityRole.OTHER_FIELD).replace("{a}", name);
+        return decided.written(token(fill(eq, name, other, 1, "")), token(fill(hash, name, "", 1, "")));
+    }
+
+    private DecidedModel.Equality equalityMode(String name, Model.Field f) {
         TypeNode t = f.type();
         ModelDescriptor.ContentEquality rule = scalarRule(t);
         if (rule == ModelDescriptor.ContentEquality.COLLECTION
@@ -210,6 +387,9 @@ public final class ModelRenderer {
         if (t instanceof TypeNode.MapOf
                 && scalarRule(((TypeNode.MapOf) t).value()) == ModelDescriptor.ContentEquality.IDENTITY) {
             return mode(DecidedModel.Equality.Mode.MAP_CONTENT);
+        }
+        if (holdsIdentity(t) && descriptor.equalityPattern(ModelDescriptor.EqualityRole.FIELD_EQUALS) != null) {
+            return mode(DecidedModel.Equality.Mode.DEEP);
         }
         if (holdsIdentity(t)) {
             String other = pattern(ModelDescriptor.EqualityRole.OTHER_FIELD).replace("{a}", name);
@@ -317,9 +497,9 @@ public final class ModelRenderer {
         String base = fieldValueType(owner, index, f);
         boolean container = f.type() instanceof TypeNode.ListOf || f.type() instanceof TypeNode.MapOf;
         if (container && descriptor.nilableContainers()) {
-            return descriptor.ifNilableContainer(presenceOf(f)).replace(HOLE, base);
+            return descriptor.ifNilableContainer(f.presence()).replace(HOLE, base);
         }
-        FieldCell cell = descriptor.fieldCell(presenceOf(f));
+        FieldCell cell = descriptor.fieldCell(f.presence());
         if (boxed && cell.ifIndirect() == IfIndirect.SKIP) {
             return base;
         }
@@ -337,13 +517,30 @@ public final class ModelRenderer {
         return boxedText(printed, decisions.boxed(owner, index), owner + " field " + index);
     }
 
-    /** The printed type of a type node, without any presence cell. */
-    String typeText(TypeNode t) {
-        return text(t, descriptor, decisions::typeName);
+    /**
+     * The printed type of a union variant. A language whose runtime resolves a variant by the name
+     * of its type declares a text for a scalar kind that differs from the field's
+     * ({@link ModelDescriptor.Builder#variantScalar}); every other node is printed as a field's.
+     */
+    private String variantTypeText(TypeNode t) {
+        if (t instanceof TypeNode.Scalar) {
+            String own = descriptor.variantScalarText(((TypeNode.Scalar) t).kind());
+            if (own != null) {
+                return own;
+            }
+        } else if (t instanceof TypeNode.ListOf) {
+            TypeNode.ListOf list = (TypeNode.ListOf) t;
+            String pattern = list.unique() && descriptor.setPattern() != null
+                    ? descriptor.setPattern() : descriptor.listPattern();
+            return pattern.replace(HOLE, variantTypeText(list.item()));
+        } else if (t instanceof TypeNode.MapOf && !((TypeNode.MapOf) t).freeForm()) {
+            return descriptor.mapPattern().replace(HOLE, variantTypeText(((TypeNode.MapOf) t).value()));
+        }
+        return typeText(t);
     }
 
-    /** The printed type of a type node, naming each model with {@code names}. */
-    static String text(TypeNode t, ModelDescriptor descriptor, java.util.function.Function<ModelId, String> names) {
+    /** The printed type of a type node, without any presence cell. */
+    String typeText(TypeNode t) {
         if (t instanceof TypeNode.Scalar) {
             TypeNode.Scalar s = (TypeNode.Scalar) t;
             String unformatted = descriptor.unformattedInteger();
@@ -353,21 +550,37 @@ public final class ModelRenderer {
             if (s.origin() == TypeNode.Origin.UNFORMATTED_NUMBER && descriptor.declaresScalar(TypeNode.ScalarKind.NUMBER)) {
                 return descriptor.scalarText(TypeNode.ScalarKind.NUMBER);
             }
+            if (s.format() != null && descriptor.formats().containsKey(s.format())) {
+                return descriptor.formats().get(s.format());
+            }
             return descriptor.scalarText(s.kind());
         }
         if (t instanceof TypeNode.ListOf) {
             TypeNode.ListOf list = (TypeNode.ListOf) t;
             String pattern = list.unique() && descriptor.setPattern() != null
                     ? descriptor.setPattern() : descriptor.listPattern();
-            return pattern.replace(HOLE, text(list.item(), descriptor, names));
+            return pattern.replace(HOLE, typeText(list.item()));
         }
         if (t instanceof TypeNode.MapOf) {
             if (((TypeNode.MapOf) t).freeForm() && descriptor.declaredFreeFormObject() != null) {
                 return descriptor.declaredFreeFormObject();
             }
-            return descriptor.mapPattern().replace(HOLE, text(((TypeNode.MapOf) t).value(), descriptor, names));
+            return descriptor.mapPattern().replace(HOLE, typeText(((TypeNode.MapOf) t).value()));
         }
-        return names.apply(((TypeNode.Ref) t).target());
+        if (t instanceof TypeNode.Tuple) {
+            List<TypeNode> items = ((TypeNode.Tuple) t).items();
+            String pattern = items.size() == 1 && descriptor.singleTuplePattern() != null
+                    ? descriptor.singleTuplePattern() : descriptor.tuplePattern();
+            if (pattern == null) {
+                throw new IllegalStateException(descriptor.language() + " declares no tuple syntax");
+            }
+            List<String> printed = new ArrayList<>();
+            for (TypeNode item : items) {
+                printed.add(typeText(item));
+            }
+            return pattern.replace(HOLE, String.join(", ", printed));
+        }
+        return decisions.typeName(((TypeNode.Ref) t).target());
     }
 
     /** The pattern of a literal kind. Its identifiers are imports; its value is data and is not. */
@@ -403,13 +616,6 @@ public final class ModelRenderer {
      * differently ({@code 1.5f}) takes the {@code FLOAT32} kind.
      */
     private Literal typedLiteral(TypeNode type, Literal lit) {
-        if (lit.kind() == Literal.Kind.DECIMAL && type instanceof TypeNode.Scalar
-                && ((TypeNode.Scalar) type).origin() == TypeNode.Origin.UNFORMATTED_NUMBER
-                && descriptor.declaresScalar(TypeNode.ScalarKind.NUMBER)
-                && descriptor.scalarText(TypeNode.ScalarKind.NUMBER)
-                        .equals(descriptor.scalarText(TypeNode.ScalarKind.FLOAT64))) {
-            return Literal.of(Literal.Kind.FLOAT64, lit.value());
-        }
         if (lit.kind() == Literal.Kind.FLOAT64 && type instanceof TypeNode.Scalar
                 && ((TypeNode.Scalar) type).kind() == TypeNode.ScalarKind.FLOAT32
                 && descriptor.literal(Literal.Kind.FLOAT32) != null) {

@@ -199,10 +199,10 @@ class BetterJavaCodegenTest {
     @Test
     void collectionTypeTemplatesProduceGenericJavaTypes() {
         BetterJavaCodegen codegen = new BetterJavaCodegen();
-        assertEquals("List<String>", String.format(codegen.getArrayTypeTemplate(), "List", "String"));
+        assertEquals("List<String>", String.format(codegen.modelDescriptor().arrayTemplate(), "List", "String"));
         assertEquals("Map<String, Integer>",
-                String.format(codegen.getMapTypeTemplate(), "Map", "String", "Integer"));
-        assertEquals("LinkedHashSet<", codegen.getUniqueItemsSetType());
+                String.format(codegen.modelDescriptor().mapTemplate(), "Map", "String", "Integer"));
+        assertEquals("Set<{0}>", codegen.modelDescriptor().setPattern());
     }
 
     @Test
@@ -301,27 +301,6 @@ class BetterJavaCodegenTest {
         assertTrue(String.valueOf(schemes.get(1).get("importName"))
                 .endsWith(".auth.oauth.MachineAuthClientCredentialsAuthenticator"));
         assertEquals(true, codegen.additionalProperties().get("hasClientSchemes"));
-    }
-
-    @Test
-    void recordsHowACollectionPropertyIsCopiedIntoTheImmutableModel() {
-        BetterJavaCodegen codegen = new BetterJavaCodegen();
-        String[][] rows = {
-            {"List<String>", "List", "ArrayList"},
-            {"Set<String>", "Set", "LinkedHashSet"},
-            {"Map<String, Integer>", "Map", "LinkedHashMap"},
-        };
-        for (String[] row : rows) {
-            CodegenProperty property = new CodegenProperty();
-            property.dataType = row[0];
-            codegen.postProcessModelProperty(new CodegenModel(), property);
-            assertEquals(row[1], property.vendorExtensions.get("copyKind"), row[0]);
-            assertEquals(row[2], property.vendorExtensions.get("copyImpl"), row[0]);
-        }
-        CodegenProperty scalar = new CodegenProperty();
-        scalar.dataType = "String";
-        codegen.postProcessModelProperty(new CodegenModel(), scalar);
-        assertTrue(scalar.vendorExtensions.get("copyKind") == null);
     }
 
     @Test
@@ -549,21 +528,6 @@ class BetterJavaCodegenTest {
 
         assertTrue(source.contains("(String) null"), source);
     }
-
-  @Test
-  void aUnionDefaultIsWrappedByTheUnionsOwnConstructor() {
-    final BetterJavaCodegen codegen = new BetterJavaCodegen();
-    org.junit.jupiter.api.Assertions.assertEquals(
-        "Level.ofString(\"high\")", codegen.formatUnionDefault("Level", 0, "String", "\"high\""));
-    org.junit.jupiter.api.Assertions.assertEquals(
-        "Level.ofLong(7L)", codegen.formatUnionDefault("Level", 1, "Long", "7"));
-  }
-
-  @Test
-  void aUnionDefaultOfABranchTheLanguageCannotWriteIsDropped() {
-    org.junit.jupiter.api.Assertions.assertNull(
-        new BetterJavaCodegen().formatUnionDefault("Level", 0, "List<String>", "x"));
-  }
 
     /** Reaches the protected multi-flow scheme specs and rendering of the generator. */
     private static final class MultiFlowRenderer extends BetterJavaCodegen {
@@ -796,9 +760,8 @@ class BetterJavaCodegenTest {
     assertEquals("true", codegen.formatEnumLiteral(EnumValueKind.BOOLEAN, "true", false));
   }
 
-    /** Marks the variants as the model is built, then runs the shared pass that names them (#299). */
+    /** Runs the shared pass that names and marks the variants (#299). */
     private static void nameUnionVariants(final CodegenModel model) {
-        BetterJavaCodegen.markUnionVariantFlags(model);
         model.name = "Union";
         model.classname = "Union";
         final org.openapitools.codegen.model.ModelMap modelMap = new org.openapitools.codegen.model.ModelMap();

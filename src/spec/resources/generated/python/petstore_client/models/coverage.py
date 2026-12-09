@@ -16,8 +16,8 @@ class Coverage(str, Enum):
     """
 
     BASIC = "basic"
-    TRY_ = "try"
-    CLASS_ = "class"
+    TRY = "try"
+    CLASS = "class"
     GOLD = "gold﻿"
 
     def __str__(self) -> str:

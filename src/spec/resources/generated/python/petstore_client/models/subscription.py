@@ -34,7 +34,7 @@ class Subscription(ApiModel):
     Subscription
     """
 
-    tier: Optional[Tier] = Field(default_factory=lambda: Tier("m"), alias="tier")
+    tier: Optional[Tier] = Field(default_factory=lambda: Tier.MEDIUM, alias="tier")
     rank: Rank = Field(alias="rank")
     stage: Optional[Stage] = Field(default=None, alias="stage")
     bucket: Optional[Bucket] = Field(default=None, alias="bucket")

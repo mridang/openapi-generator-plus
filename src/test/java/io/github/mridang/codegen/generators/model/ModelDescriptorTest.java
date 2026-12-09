@@ -129,6 +129,7 @@ class ModelDescriptorTest {
         assertFalse(java().alwaysQualifyBuiltins());
         assertTrue(java().enumMemberClashes().isEmpty());
         assertTrue(java().reservedEnumMembers().isEmpty());
+        assertNull(java().numericMemberPrefix());
     }
 
     @Test
@@ -209,6 +210,50 @@ class ModelDescriptorTest {
     void theControlCharacterEscapeWritesNewlinesAndControlsAsEscapes() {
         ModelDescriptor d = javaBuilder().stringEscape(ModelDescriptor.StringEscape.CONTROL_CHARACTERS).build();
         assertEquals("a\\nb\\tc\\u0001", d.escapeString("a\nb\tc\u0001"));
+    }
+
+    @Test
+    void theInterpolatingEscapeAlsoEscapesTheDollarSign() {
+        ModelDescriptor d = javaBuilder().stringEscape(ModelDescriptor.StringEscape.INTERPOLATING).build();
+        assertEquals("a\\$b\\n", d.escapeString("a$b\n"));
+    }
+
+    @Test
+    void aKindWithNoContentEqualityOrAnnotationTakesTheOneOfItsFallback() {
+        ModelDescriptor d = javaBuilder().contentEquality(TypeNode.ScalarKind.BYTES, ModelDescriptor.ContentEquality.IDENTITY)
+                .equalityPattern(ModelDescriptor.EqualityRole.CONTENT_EQUALS, "eq({a},{b})")
+                .equalityPattern(ModelDescriptor.EqualityRole.LIST_EQUALS, "l({a},{b},{0})")
+                .equalityPattern(ModelDescriptor.EqualityRole.LIST_LEFT, "{a}[{d}]")
+                .equalityPattern(ModelDescriptor.EqualityRole.LIST_RIGHT, "{b}[{d}]")
+                .equalityPattern(ModelDescriptor.EqualityRole.MAP_EQUALS, "m({a},{b},{0})")
+                .equalityPattern(ModelDescriptor.EqualityRole.MAP_LEFT, "{a}[{d}]")
+                .equalityPattern(ModelDescriptor.EqualityRole.MAP_RIGHT, "{b}[{d}]")
+                .equalityPattern(ModelDescriptor.EqualityRole.PLAIN_EQUALS, "p({a},{b})")
+                .equalityPattern(ModelDescriptor.EqualityRole.CONTENT_HASH, "h({a})")
+                .equalityPattern(ModelDescriptor.EqualityRole.PLAIN_HASH, "h({a})")
+                .equalityPattern(ModelDescriptor.EqualityRole.LIST_HASH, "h({0})")
+                .equalityPattern(ModelDescriptor.EqualityRole.LIST_HASH_ITEM, "i")
+                .equalityPattern(ModelDescriptor.EqualityRole.MAP_HASH, "h({0})")
+                .equalityPattern(ModelDescriptor.EqualityRole.MAP_HASH_ITEM, "i")
+                .equalityPattern(ModelDescriptor.EqualityRole.OTHER_FIELD, "o.{a}")
+                .equalityPattern(ModelDescriptor.EqualityRole.IMPLICIT_VALUE, "it")
+                .fieldAnnotation(TypeNode.ScalarKind.STRING, TypeNode.Wire.JSON_STRING, "@S").build();
+        assertEquals(ModelDescriptor.ContentEquality.IDENTITY, d.contentEquality(TypeNode.ScalarKind.BINARY));
+        assertEquals("@S", d.fieldAnnotation(TypeNode.ScalarKind.IPV4, TypeNode.Wire.JSON_STRING));
+        org.junit.jupiter.api.Assertions.assertNull(java().contentEquality(TypeNode.ScalarKind.TIME));
+    }
+
+    @Test
+    void theInlineEnumNameIsDeclaredData() {
+        org.junit.jupiter.api.Assertions.assertNull(java().inlineEnumName());
+        ModelDescriptor d = javaBuilder().inlineEnumName("{0}Enum").build();
+        assertEquals("{0}Enum", d.inlineEnumName());
+        assertRejected(javaBuilder().inlineEnumName("Enum"), "inline enum name pattern must contain {0}");
+    }
+
+    void aSingleQuotedStringPatternEscapesTheSingleQuoteAndLeavesTheDoubleQuote() {
+        ModelDescriptor d = javaBuilder().stringEscape(ModelDescriptor.StringEscape.CONTROL_CHARACTERS).literal(Literal.Kind.STRING, "'{0}'").build();
+        assertEquals("it\\'s \"q\" \\\\ \\n", d.escapeString("it's \"q\" \\ \n"));
     }
 
     @Test
@@ -463,13 +508,12 @@ class ModelDescriptorTest {
     void theNameSetsAreKeptAsDeclared() {
         ModelDescriptor d = javaBuilder()
                 .inheritedMembers(Set.of("hashCode"))
-                .classScopeNames(Set.of("String"))
                 .ownTypeNames(Set.of("ApiClient"))
                 .primitives(Set.of("String"))
                 .numericTypes(Set.of("Integer"))
                 .build();
-        assertEquals(List.of(Set.of("hashCode"), Set.of("String"), Set.of("ApiClient"), Set.of("String"),
-                Set.of("Integer")), List.of(d.inheritedMembers(), d.classScopeNames(), d.ownTypeNames(),
+        assertEquals(List.of(Set.of("hashCode"), Set.of("ApiClient"), Set.of("String"),
+                Set.of("Integer")), List.of(d.inheritedMembers(), d.ownTypeNames(),
                 d.primitives(), d.numericTypes()));
     }
 

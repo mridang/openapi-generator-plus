@@ -740,6 +740,53 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         return !model.oneOf.isEmpty() || !model.anyOf.isEmpty();
     }
 
+    /**
+     * A model derived from a oneOf or anyOf union does not extend it. The union compiles to a wrapper
+     * class with its own constructor and no {@code __validate}, so {@code extends} would not type-check
+     * (TS2345, TS2339, TS2612); the derived model keeps the properties it already lists.
+     */
+    @Override
+    @SuppressWarnings("rawtypes")
+    public org.openapitools.codegen.CodegenModel fromModel(final String name, final Schema schema) {
+        final org.openapitools.codegen.CodegenModel built = super.fromModel(name, schema);
+        if (built.parent == null || openAPI == null) {
+            return built;
+        }
+        for (final Map.Entry<String, Schema> component : ModelUtils.getSchemas(openAPI).entrySet()) {
+            if (built.parent.equals(toModelName(component.getKey()))
+                    && derivesFromUnion(component.getValue(), 0)) {
+                built.imports.remove(built.parent);
+                built.parent = null;
+                built.parentModel = null;
+                break;
+            }
+        }
+        return built;
+    }
+
+    /** True when a schema is a oneOf or anyOf union, or composes one through allOf or a reference. */
+    @SuppressWarnings("rawtypes")
+    private boolean derivesFromUnion(final Schema schema, final int depth) {
+        if (schema == null || depth > 16) {
+            return false;
+        }
+        if ((schema.getOneOf() != null && !schema.getOneOf().isEmpty())
+                || (schema.getAnyOf() != null && !schema.getAnyOf().isEmpty())) {
+            return true;
+        }
+        if (schema.get$ref() != null) {
+            return derivesFromUnion(ModelUtils.getReferencedSchema(openAPI, schema), depth + 1);
+        }
+        if (schema.getAllOf() != null) {
+            for (final Object member : schema.getAllOf()) {
+                if (derivesFromUnion((Schema) member, depth + 1)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     /** {@inheritDoc} */
     @Override
     protected String getModelImportContextKey() {
@@ -2204,6 +2251,196 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     }
 
     /**
+     * The names of the models that compile to a class, the only type {@code instanceof} accepts: an
+     * object, an anyOf wrapper and a oneOf wrapper. An enum and a oneOf that stays a type alias
+     * are types without a value, so a union naming one cannot test for it with {@code instanceof}.
+     * A oneOf wraps when it has a discriminator or when every variant is itself a class, which
+     * is settled by growing the set until no further union joins it.
+     */
+    static Set<String> classBackedModelNames(final Map<String, ModelsMap> all) {
+        final Set<String> classes = new HashSet<>();
+        final List<CodegenModel> unions = new ArrayList<>();
+        for (final ModelsMap modelsMap : all.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                final CodegenModel model = modelMap.getModel();
+                if (model == null || model.isEnum || Boolean.TRUE.equals(model.vendorExtensions.get("isTuple"))) {
+                    continue;
+                }
+                final boolean isOneOf = model.oneOf != null && !model.oneOf.isEmpty();
+                final boolean isAnyOf = model.anyOf != null && !model.anyOf.isEmpty();
+                if (isOneOf && !isAnyOf) {
+                    unions.add(model);
+                } else {
+                    classes.add(model.classname);
+                }
+            }
+        }
+        boolean grew = true;
+        while (grew) {
+            grew = false;
+            for (final CodegenModel union : unions) {
+                if (!classes.contains(union.classname)
+                        && (union.discriminator != null || classes.containsAll(union.oneOf))) {
+                    classes.add(union.classname);
+                    grew = true;
+                }
+            }
+        }
+        return classes;
+    }
+
+    /**
+     * A oneOf that stays a type alias has no constructor, so the default of a field of that type is the
+     * branch literal itself and not {@code new Union(literal)} (TS2693).
+     */
+    private static void unwrapAliasUnionDefaults(final Map<String, ModelsMap> all, final Set<String> classes) {
+        for (final ModelsMap modelsMap : all.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                final CodegenModel model = modelMap.getModel();
+                if (model == null) {
+                    continue;
+                }
+                final List<List<CodegenProperty>> lists = new ArrayList<>();
+                lists.add(model.vars);
+                lists.add(model.allVars);
+                lists.add(model.requiredVars);
+                lists.add(model.optionalVars);
+                lists.add(model.readOnlyVars);
+                lists.add(model.readWriteVars);
+                for (final List<CodegenProperty> vars : lists) {
+                    if (vars == null) {
+                        continue;
+                    }
+                    for (final CodegenProperty prop : vars) {
+                        final String prefix = "new " + prop.dataType + "(";
+                        if (Boolean.TRUE.equals(prop.vendorExtensions.get("unionDefault"))
+                                && !classes.contains(prop.dataType)
+                                && prop.defaultValue != null
+                                && prop.defaultValue.startsWith(prefix)
+                                && prop.defaultValue.endsWith(")")) {
+                            prop.defaultValue =
+                                    prop.defaultValue.substring(prefix.length(), prop.defaultValue.length() - 1);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Names the variants of each oneOf and anyOf model for its type alias and its schema list. A variant
+     * that names a scalar alias (a reference with sibling keywords) has no file and no class, so it takes
+     * the type the shared model graph resolved for it; a free-form anyOf variant is listed as {@code unknown}.
+     */
+    private void nameUnionTypes(final Map<String, ModelsMap> all) {
+        final Set<String> aliases = new HashSet<>();
+        for (final ModelsMap modelsMap : all.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                if (modelMap.getModel() != null && modelMap.getModel().isAlias) {
+                    aliases.add(modelMap.getModel().classname);
+                }
+            }
+        }
+        final Set<String> classes = classBackedModelNames(all);
+        final Map<String, Set<String>> aliasUnions = new HashMap<>();
+        for (final ModelsMap modelsMap : all.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                final CodegenModel m = modelMap.getModel();
+                if (m != null && !classes.contains(m.classname) && m.oneOf != null && !m.oneOf.isEmpty()) {
+                    aliasUnions.put(m.classname, m.oneOf);
+                }
+            }
+        }
+        for (final ModelsMap modelsMap : all.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                final CodegenModel model = modelMap.getModel();
+                if (model == null || model.getComposedSchemas() == null) {
+                    continue;
+                }
+                final Object decided = model.vendorExtensions.get("decided");
+                final List<io.github.mridang.codegen.generators.model.DecidedModel.Variant> resolved =
+                        decided instanceof io.github.mridang.codegen.generators.model.DecidedModel
+                                ? ((io.github.mridang.codegen.generators.model.DecidedModel) decided).variants()
+                                : List.of();
+                final List<CodegenProperty> oneOf = model.getComposedSchemas().getOneOf();
+                final List<CodegenProperty> anyOf = model.getComposedSchemas().getAnyOf();
+                final boolean isOneOf = oneOf != null && !oneOf.isEmpty() && model.oneOf != null;
+                final boolean isAnyOf = anyOf != null && !anyOf.isEmpty() && model.anyOf != null;
+                final List<CodegenProperty> variants = isOneOf ? oneOf : isAnyOf ? anyOf : List.of();
+                final Map<String, String> replacement = new HashMap<>();
+                for (final io.github.mridang.codegen.generators.model.DecidedModel.Variant v : resolved) {
+                    final String legacy = toModelName(v.wireName());
+                    if (aliases.contains(legacy)) {
+                        replacement.put(legacy, v.typeText());
+                    }
+                }
+                final List<String> declared = new ArrayList<>();
+                for (int i = 0; i < variants.size(); i++) {
+                    final CodegenProperty variant = variants.get(i);
+                    final boolean free = Boolean.TRUE.equals(variant.vendorExtensions.get("isFreeFormVariant"));
+                    final boolean aliased = i < resolved.size()
+                            && replacement.containsKey(toModelName(resolved.get(i).wireName()));
+                    declared.add(aliased ? resolved.get(i).typeText() : free ? "unknown" : variant.dataType);
+                }
+                final Set<String> names = isOneOf ? model.oneOf : isAnyOf ? model.anyOf : Set.of();
+                final List<String> types = new ArrayList<>();
+                for (final String name : names) {
+                    if (isOneOf && !wrapsOneOf(model, classes) && reachesAliasUnion(name, model.classname, aliasUnions)) {
+                        // A cycle of type aliases (TS2456) adds no value of its own: the other member holds the same set.
+                        continue;
+                    }
+                    types.add(replacement.getOrDefault(name, name));
+                }
+                if (types.isEmpty()) {
+                    types.add("unknown");
+                }
+                model.vendorExtensions.put(isOneOf ? "oneOfTypes" : "anyOfTypes", types);
+                if (isAnyOf) {
+                    model.vendorExtensions.put("anyOfSchemas", declared);
+                }
+            }
+        }
+    }
+
+    private static boolean wrapsOneOf(final CodegenModel model, final Set<String> classes) {
+        return classes.contains(model.classname);
+    }
+
+    /** True when {@code from} is an alias union that reaches {@code target} through alias unions only. */
+    static boolean reachesAliasUnion(
+            final String from, final String target, final Map<String, Set<String>> aliasUnions) {
+        final Set<String> seen = new HashSet<>();
+        final List<String> queue = new ArrayList<>();
+        queue.add(from);
+        while (!queue.isEmpty()) {
+            final String at = queue.remove(queue.size() - 1);
+            if (at.equals(target)) {
+                return true;
+            }
+            if (seen.add(at) && aliasUnions.containsKey(at)) {
+                queue.addAll(aliasUnions.get(at));
+            }
+        }
+        return false;
+    }
+
+    /** Flags each anyOf variant that is a class, the only kind the wrapper can test with instanceof. */
+    private static void markClassVariants(final Map<String, ModelsMap> all, final Set<String> classes) {
+        for (final ModelsMap modelsMap : all.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                final CodegenModel model = modelMap.getModel();
+                if (model == null || model.getComposedSchemas() == null
+                        || model.getComposedSchemas().getAnyOf() == null) {
+                    continue;
+                }
+                for (final CodegenProperty variant : model.getComposedSchemas().getAnyOf()) {
+                    variant.vendorExtensions.put("isClassVariant", classes.contains(variant.dataType));
+                }
+            }
+        }
+    }
+
+    /**
      * Sets each model's import flags from exactly what its template emits, once
      * every model is known: {@code hasTypeDecorator} and
      * {@code hasTransformDecorator} when a property carries that decorator, and
@@ -2219,11 +2456,14 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         for (final ModelsMap modelsMap : result.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 if (modelMap.getModel() != null) {
-                    modelNames.add(modelMap.getModel().classname);
                     modelClassNames.add(modelMap.getModel().classname);
                 }
             }
         }
+        modelNames.addAll(classBackedModelNames(result));
+        markClassVariants(result, modelNames);
+        unwrapAliasUnionDefaults(result, modelNames);
+        nameUnionTypes(result);
         for (final ModelsMap modelsMap : result.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 final CodegenModel model = modelMap.getModel();
@@ -2901,7 +3141,9 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         if (separator >= 0) {
             return importPath.substring(0, separator);
         }
-        return "./" + toModelFilename(importedName(importPath)) + IMPORT_EXTENSION;
+        /* The name is already a class name, so the file casing applies to it as it stands: running it
+         * through toModelName again would look it up as a new schema name and number it. */
+        return "./" + Objects.requireNonNull(getFilenameCasing()).apply(importedName(importPath)) + IMPORT_EXTENSION;
     }
 
     /** Sort rank of a module: the generated models, then the packages, then the parent directory. */

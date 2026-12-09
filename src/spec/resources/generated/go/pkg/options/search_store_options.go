@@ -10,7 +10,7 @@ import (
 type SearchStoreOptions struct {
 	/* Q JSON-encoded query parameter (OAS `content`, not `schema`) */
 	Q       *PhotoMetadata
-	Labels  *[]string
+	Labels  *Set[string]
 	At      *string
 	XFilter *map[string]string
 }

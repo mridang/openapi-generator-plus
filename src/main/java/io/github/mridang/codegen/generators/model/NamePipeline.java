@@ -57,16 +57,7 @@ public final class NamePipeline {
                 : kind == CasingKind.FIELD ? sanitizeFieldName(raw, descriptor) : raw;
         String cased = kind == CasingKind.FIELD ? caseField(cleaned, descriptor)
                 : descriptor.casing(kind).apply(cleaned);
-        Set<String> reserved = descriptor.reserved(kind);
-        if (kind == CasingKind.FIELD && !(descriptor.unreservedFields().isEmpty()
-                && descriptor.reservedMembers().isEmpty())) {
-            // A field may keep a word that is reserved only elsewhere, and may not take a name a member
-            // of the model body already declares.
-            reserved = new HashSet<>(reserved);
-            reserved.removeAll(descriptor.unreservedFields());
-            reserved.addAll(descriptor.reservedMembers());
-        }
-        String name = finish(cased, descriptor, canonicalKey, reserved, descriptor.escapes(kind),
+        String name = finish(cased, descriptor, canonicalKey, descriptor.reserved(kind), descriptor.escapes(kind),
                 descriptor.casing(kind) == NamingConvention.KEBAB_CASE, typeLike, kind);
         return typeLike ? freeForbiddenTypeName(name, descriptor) : name;
     }
@@ -134,11 +125,10 @@ public final class NamePipeline {
             name = descriptor.digitPrefix() + name;
         }
         // Step 5: a shadowed built-in takes its qualified spelling, a reserved word is escaped.
-        // A shadowed built-in is a type name: a field or a member of the same word is only reserved.
-        String qualified = typeLike || kind == null ? descriptor.shadowedBuiltins().get(name) : null;
+        String qualified = descriptor.shadowedBuiltins().get(name);
         if (qualified != null) {
             name = qualified;
-        } else if (escapes && reserved.contains(name)) {
+        } else if (escapes && descriptor.isReserved(reserved, name)) {
             if (typeLike && descriptor.typeEscapePrefix() != null) {
                 name = descriptor.typeEscapePrefix() + name;
             } else {
@@ -190,7 +180,8 @@ public final class NamePipeline {
 
     /**
      * Settles the clashes between the fields of one model in declared order, without regard to
-     * case. A field marked inherited is also numbered when its name equals one of the {@code
+     * case. A field named like a member every object has (the descriptor's reserved members) is
+     * numbered. A field marked inherited is also numbered when its name equals one of the {@code
      * composed} names an allOf model takes before its fields; a field not marked is not.
      *
      * @param bases the base name of each field, in declared order
@@ -209,6 +200,7 @@ public final class NamePipeline {
             String base = bases.get(i);
             String name = base;
             for (int n = 2; used.contains(comparable(name, true))
+                    || descriptor.reservedMembers().contains(name)
                     || (inherited.get(i) && seeds.contains(comparable(name, true))); n++) {
                 name = base + n;
             }
@@ -245,7 +237,8 @@ public final class NamePipeline {
             name = descriptor.memberDigitWord() + name;
         }
         String cased = caseField(name, descriptor);
-        return escapeReserved(cased, ModelDescriptor.CasingKind.FIELD, descriptor);
+        return descriptor.escapes(ModelDescriptor.CasingKind.FIELD)
+                ? escapeReserved(cased, ModelDescriptor.CasingKind.FIELD, descriptor) : cased;
     }
 
     /**
@@ -264,6 +257,11 @@ public final class NamePipeline {
             name = descriptor.typeEscapeWord() + name;
         }
         String cased = descriptor.casing(ModelDescriptor.CasingKind.TYPE).apply(name);
+        if (!cased.isEmpty() && Character.isDigit(cased.charAt(0))) {
+            // Casing drops a leading underscore (an inline name such as _2STATUS_r1126), which can
+            // leave a digit first; the escape word goes in front and the name is cased again.
+            cased = descriptor.casing(ModelDescriptor.CasingKind.TYPE).apply(descriptor.typeEscapeWord() + cased);
+        }
         String shadowed = descriptor.shadowedBuiltins().get(cased);
         if (shadowed != null) {
             return shadowed;
@@ -346,12 +344,14 @@ public final class NamePipeline {
         if (value.isEmpty()) {
             return descriptor.emptyEnumMember();
         }
-        NamingConvention casing = descriptor.casing(ModelDescriptor.CasingKind.ENUM_MEMBER);
         if (numeric) {
             String number = descriptor.numberMemberPrefix()
                     + value.replace("-", "MINUS_").replace("+", "PLUS_").replace(".", "_DOT_");
-            return descriptor.casesNumericMembers() ? casing.apply(number.toLowerCase(Locale.ROOT)) : number;
+            return descriptor.casesNumericMembers()
+                    ? descriptor.casing(ModelDescriptor.CasingKind.ENUM_MEMBER).apply(number.toLowerCase(Locale.ROOT))
+                    : number;
         }
+        NamingConvention casing = descriptor.casing(ModelDescriptor.CasingKind.ENUM_MEMBER);
         String symbol = input.symbolName(value);
         if (symbol != null) {
             return casing.apply(symbol);
@@ -447,16 +447,10 @@ public final class NamePipeline {
      * the kind's reserved words, and unchanged otherwise.
      */
     public static String escapeReserved(String name, CasingKind kind, ModelDescriptor descriptor) {
-        boolean reserved = descriptor.reserved(kind).contains(name);
-        if (kind == CasingKind.FIELD) {
-            // A field may keep a word that is reserved only elsewhere, and may not take a name that a
-            // member of the model body already declares.
-            reserved = reserved || (descriptor.reservedFieldsIgnoreCase()
-                    && descriptor.reserved(kind).contains(name.toLowerCase(Locale.ROOT)));
-            reserved = (reserved && !descriptor.unreservedFields().contains(name))
-                    || descriptor.reservedMembers().contains(name);
-        }
-        return reserved ? spell(name, descriptor.escape(kind), descriptor.escapeText(kind)) : name;
+        // A field may keep a word that is reserved only elsewhere (a contextual keyword).
+        boolean kept = kind == CasingKind.FIELD && descriptor.unreservedFields().contains(name);
+        return !kept && descriptor.escapes(kind) && descriptor.isReserved(descriptor.reserved(kind), name)
+                ? spell(name, descriptor.escape(kind), descriptor.escapeText(kind)) : name;
     }
 
     private static String spell(String name, ModelDescriptor.EscapeRule rule, String text) {

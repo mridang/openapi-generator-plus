@@ -330,6 +330,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * generation timestamp to keep output deterministic. A language that declares a
      * {@link #modelDescriptor()} gets its reserved words from it, so it declares them as data only.
      */
+    @SuppressFBWarnings(
+            value = {"CT_CONSTRUCTOR_THROW", "MC_OVERRIDABLE_METHOD_CALL_IN_CONSTRUCTOR"},
+            justification = "The descriptor hook returns constant data and the constructor cannot be finalised early")
     protected AbstractBetterCodegen() {
         super();
         typeMapping.clear();
@@ -645,8 +648,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             }
             typeMapping.put(key, format.getValue());
         }
-        if (descriptor.freeFormObject() != null) {
-            typeMapping.put("object", descriptor.freeFormObject());
+        if (descriptor.declaredFreeFormObject() != null) {
+            typeMapping.put("object", descriptor.declaredFreeFormObject());
         }
         typeMapping.putAll(descriptor.extraTypes());
         if (descriptor.declaresTypes()) {
@@ -906,7 +909,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final ModelDescriptor descriptor = modelDescriptor();
         final String literal = descriptor == null ? null : descriptor.literal(Literal.Kind.STRING);
         // The quote is the character that opens the descriptor's string literal pattern.
-        return literal != null && literal.indexOf("{0}") > 0 ? literal.charAt(literal.indexOf("{0}") - 1) : '"';
+        if (literal == null) {
+            return '"';
+        }
+        final int hole = literal.indexOf("{0}");
+        return hole < 1 ? '"' : literal.charAt(hole - 1);
     }
 
     /**
@@ -1359,6 +1366,25 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * The stock generator writes no file for a schema whose name is a type key (a schema named
+     * {@code DateTime}) when the mapped type (the language's date-time text) has an import mapping,
+     * for it takes the schema as a type to replace by an external one. A schema the document
+     * declares is a model of its own, so such an import mapping is dropped; the language still
+     * resolves the import of the type text through its own import table.
+     */
+    private void generateModelsNamedLikeTypeKeys(final OpenAPI openAPI) {
+        if (openAPI.getComponents() == null || openAPI.getComponents().getSchemas() == null) {
+            return;
+        }
+        for (final String name : openAPI.getComponents().getSchemas().keySet()) {
+            final String mapped = typeMapping.get(name);
+            if (mapped != null && importMapping.containsKey(mapped)) {
+                importMapping.remove(mapped);
+            }
+        }
+    }
+
+    /**
      * Processes the parsed OpenAPI document after it is loaded.
      * Detects all security scheme types, registers supporting
      * files for auth, generates per-scheme authenticator
@@ -1369,6 +1395,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     public void processOpenAPI(OpenAPI openAPI) {
         super.processOpenAPI(openAPI);
         generating = true;
+        generateModelsNamedLikeTypeKeys(openAPI);
         resolveServerUrls(openAPI);
         // Before any normalisation rule synthesises a oneOf: the warning is about
         // the spec as written, not about the unions the generator adds itself.
@@ -1401,6 +1428,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         new ApplyReferenceOverridesRule()
                 .apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
         new NormalizeNullTypeRule().apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
+        // A union member that is a reference with sibling keywords is the bare reference (RC-3).
+        new io.github.mridang.codegen.rules.NormalizeUnionMemberRefRule()
+                .apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
         // An anyOf of untyped branches (anyOf: [{}, null]) is the untyped nullable schema.
         new io.github.mridang.codegen.rules.CollapseUntypedAnyOfRule()
                 .apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
@@ -2816,7 +2846,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     private String mappedSchemaType(Schema schema) {
         final ModelDescriptor descriptor = modelDescriptor();
         if (descriptor != null && isDecimalNumber(schema)) {
-            return descriptor.scalarText(TypeNode.ScalarKind.DECIMAL);
+            final TypeNode.ScalarKind declared = descriptor.formatScalar("number", "decimal");
+            return descriptor.scalarText(declared != null ? declared : TypeNode.ScalarKind.DECIMAL);
         }
         if (descriptor != null && descriptor.referencesNameTheModel() && schema != null && schema.get$ref() != null) {
             return toModelName(ModelUtils.getSimpleRef(schema.get$ref()));
@@ -3060,7 +3091,24 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             final String escaped = escapeStringDefault(String.valueOf(value));
             final String uri = "uri".equals(unaliased.getFormat())
                     ? defaultForm(ModelDescriptor.DefaultForm.URI, escaped) : null;
-            return uri != null ? uri : descriptor.stringLiteral(String.valueOf(value));
+            if (uri != null) {
+                return uri;
+            }
+            final String formatted = descriptor.stringFormatDefault(unaliased.getFormat());
+            if (formatted != null) {
+                return formatted.replace("{0}", escaped);
+            }
+            // A format the language types apart from its string (a UUID, a duration, a byte array) cannot
+            // hold a string literal, so the default is left out rather than written as code that does not compile.
+            if (unaliased.getFormat() != null
+                    && !descriptor.scalarText(TypeNode.ScalarKind.STRING).equals(getSchemaType(unaliased))) {
+                return null;
+            }
+            final String quoted = descriptor.literal(Literal.Kind.STRING);
+            // A language with no control pattern escapes the controls through its own string escape.
+            return quoted != null && !descriptor.hasControlStringPattern()
+                    ? quoted.replace("{0}", escaped)
+                    : descriptor.stringLiteral(String.valueOf(value));
         }
         if (ModelUtils.isLongSchema(unaliased)) {
             // An unformatted integer keeps the 32-bit literal when the language types it apart (#270).
@@ -3082,7 +3130,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             return literalOf(descriptor, Literal.Kind.INT32, descriptor.groupDigits(value.toString()));
         }
         if (ModelUtils.isBooleanSchema(unaliased)) {
-            return literalOf(descriptor, Literal.Kind.BOOL, value.toString());
+            return literalOf(descriptor, Literal.Kind.BOOL,
+                    Boolean.parseBoolean(value.toString()) ? getTrueLiteral() : getFalseLiteral());
         }
         return null;
     }
@@ -3581,16 +3630,31 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
         final Schema variant = variants.get(branch);
         final String literal = containerLiteral(variant, value, null);
+        /* A reference to a scalar alias names no model: the branch is the scalar the alias stands for. */
+        final Schema aliased = variant.get$ref() == null ? null
+                : ModelUtils.getSchema(this.openAPI, ModelUtils.getSimpleRef(variant.get$ref()));
         final String branchType = variant.get$ref() != null
+                && !(aliased != null && isScalarAlias(aliased))
                 ? toModelName(ModelUtils.getSimpleRef(variant.get$ref()))
-                : getTypeDeclaration(variant);
+                : getTypeDeclaration(aliased != null ? aliased : variant);
         final String wrapped = literal == null ? null
-                : formatUnionDefault(unionType, branch, branchType, literal);
+                : formatUnionDefault(unionType, branch, branchType, literal,
+                        union.getOneOf() == null || union.getOneOf().isEmpty());
         if (wrapped == null) {
             LOGGER.warn("The default {} of union {} cannot be written as branch {}, so it is dropped",
                     value, unionType, branchType);
         }
         return wrapped;
+    }
+
+    /** True when a component is a plain scalar (no enum, no members): a reference to it names no model. */
+    @SuppressWarnings("rawtypes")
+    private static boolean isScalarAlias(final Schema schema) {
+        return schema.getEnum() == null
+                && (schema.getProperties() == null || schema.getProperties().isEmpty())
+                && !ModelUtils.isComposedSchema(schema)
+                && (ModelUtils.isStringSchema(schema) || ModelUtils.isIntegerSchema(schema)
+                        || ModelUtils.isNumberSchema(schema) || ModelUtils.isBooleanSchema(schema));
     }
 
     /**
@@ -3679,8 +3743,22 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      *                   {@code anyOf}
      * @param branchType the language's type name of the matched branch
      * @param literal    the branch's default rendered as a literal of its type
+     * @param anyOf      true when the union is an {@code anyOf}; a language whose {@code oneOf} and
+     *                   {@code anyOf} are different shapes (Rust: an enum and a struct of options)
+     *                   overrides this form, and the default delegates to the four-argument hook
      * @return the literal of the union, or {@code null} when the language writes no such default
      */
+    @Nullable
+    protected String formatUnionDefault(
+            final String unionType,
+            final int branch,
+            final String branchType,
+            final String literal,
+            final boolean anyOf) {
+        return formatUnionDefault(unionType, branch, branchType, literal);
+    }
+
+    /** The union default of a language whose {@code oneOf} and {@code anyOf} share one shape. */
     @Nullable
     protected String formatUnionDefault(
             final String unionType, final int branch, final String branchType, final String literal) {
@@ -3688,8 +3766,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (pattern == null || !DescriptorTypes.wrapsUnionDefault(requireModelDescriptor("union default"), branchType)) {
             return null;
         }
-        return ModelDescriptor.fill(pattern, unionType, literal, branchType,
-                requireModelDescriptor("union default").casing(ModelDescriptor.CasingKind.FIELD).apply(branchType));
+        /* {2} is the raw type of the branch (Swift's fromString); {3} is the same name in field casing,
+         * which Dart's named constructor takes (string, int). */
+        final String fieldCased = branchType.isEmpty()
+                ? branchType : Character.toLowerCase(branchType.charAt(0)) + branchType.substring(1);
+        return ModelDescriptor.fill(pattern, unionType, literal, branchType, fieldCased);
     }
 
     /**
@@ -4059,12 +4140,79 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             return formatMapType(getSchemaType(schema), getMapKeyType(), valueType);
         }
         if (schema.get$ref() != null) {
+            final Schema aliased = unaliasedContainerElement(schema);
+            if (aliased != null) {
+                return sharedTypeDeclaration(aliased);
+            }
             final String model = toModelName(ModelUtils.getSimpleRef(schema.get$ref()));
             if (shadowableBuiltinTypes().containsKey(model)) {
                 return qualifiedModelReference(model);
             }
         }
         return super.getTypeDeclaration(schema);
+    }
+
+    private static final int MAX_ALIAS_HOPS = 32;
+
+    /**
+     * True for a schema that only wraps one reference, an {@code allOf} of a single {@code $ref}
+     * with no properties of its own (a reference that carries its own title or description is
+     * rewritten into this shape), so it stands for what the reference names.
+     */
+    @SuppressWarnings("rawtypes")
+    private static boolean isSingleReferenceWrapper(final Schema schema) {
+        return schema.getAllOf() != null && schema.getAllOf().size() == 1
+                && ((Schema) schema.getAllOf().get(0)).get$ref() != null
+                && schema.getProperties() == null && schema.getOneOf() == null && schema.getAnyOf() == null
+                && schema.getEnum() == null && schema.getDiscriminator() == null;
+    }
+
+    /**
+     * What a {@code $ref} stands for when it names no class: a scalar alias (a named string or
+     * integer with a format or pattern, RC-14) is the scalar it aliases, and a free-form object (RC-1)
+     * is an untyped map. Neither has a model, so a container that names the reference writes a
+     * class that does not exist, and the language's own scalar or map type is the right element.
+     *
+     * @param ref the {@code $ref} schema
+     * @return the schema to declare in its place, or null when the reference names a model
+     */
+    @Nullable
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private Schema unaliasedContainerElement(final Schema ref) {
+        if (openAPI == null) {
+            return null;
+        }
+        Schema target = ModelUtils.getReferencedSchema(openAPI, ref);
+        for (int hop = 0; hop < MAX_ALIAS_HOPS && target != null; hop++) {
+            if (target.get$ref() != null) {
+                target = ModelUtils.getReferencedSchema(openAPI, target);
+            } else if (isSingleReferenceWrapper(target)) {
+                target = ModelUtils.getReferencedSchema(openAPI, (Schema) target.getAllOf().get(0));
+            } else {
+                break;
+            }
+        }
+        if (target == null || target.get$ref() != null || isSingleReferenceWrapper(target)) {
+            return null;
+        }
+        if (ModelUtils.isFreeFormObject(target, openAPI) && target.getEnum() == null) {
+            final Schema map = new io.swagger.v3.oas.models.media.MapSchema();
+            map.setAdditionalProperties(true);
+            return map;
+        }
+        final boolean scalar = target.getProperties() == null
+                && target.getAllOf() == null && target.getOneOf() == null && target.getAnyOf() == null
+                && target.getEnum() == null && target.getItems() == null
+                && !ModelUtils.isMapSchema(target) && !ModelUtils.isArraySchema(target)
+                && ModelUtils.getType(target) != null && !"object".equals(ModelUtils.getType(target))
+                && !"array".equals(ModelUtils.getType(target));
+        if (scalar) {
+            final Schema copy = new Schema();
+            copy.setType(ModelUtils.getType(target));
+            copy.setFormat(target.getFormat());
+            return copy;
+        }
+        return null;
     }
 
     /**
@@ -5068,6 +5216,23 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * A language whose string type is not the generator's plain {@code String} (pydantic's
+     * {@code StrictStr}) is not recognised as a string by the upstream matcher, which then compares
+     * the raw default with the quoted enum values and finds no member. The default is quoted as an
+     * enum value is, so the member it names is found.
+     */
+    @Override
+    protected String getEnumDefaultValue(String defaultValue, String dataType) {
+        final String matched = super.getEnumDefaultValue(defaultValue, dataType);
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (matched.equals(defaultValue) && !isQuotedLiteral(defaultValue) && descriptor != null && dataType != null
+                && dataType.equals(descriptor.scalarText(TypeNode.ScalarKind.STRING))) {
+            return toEnumValue(defaultValue, "String");
+        }
+        return matched;
+    }
+
+    /**
      * Fixes a property's default value when the base class has set it to a
      * Java-style enum reference (e.g. {@code "StatusEnum.Placed"}). The default
      * implementation strips the prefix, lowercases the remaining value, and
@@ -5084,6 +5249,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected void fixEnumDefaultValue(CodegenProperty prop, CodegenModel model) {
         final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor != null && descriptor.refSiblingEnumDefaultIsMember() && prop.defaultValue == null
+                && Boolean.TRUE.equals(prop.vendorExtensions.get("siblingDefaultIsEnum"))
+                && prop.vendorExtensions.get("siblingDefaultEnumType") != null) {
+            prop.defaultValue = defaultForm(ModelDescriptor.DefaultForm.ENUM_MEMBER,
+                    String.valueOf(prop.vendorExtensions.get("siblingDefaultEnumType")),
+                    String.valueOf(prop.vendorExtensions.get("siblingDefaultEnumVar")));
+        }
         if (descriptor != null && descriptor.rawEnumDefaults()
                 && !descriptor.enumDefaultIsMember()
                 && prop.isEnum
@@ -5104,7 +5276,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (descriptor != null && descriptor.inlineEnumsNamedByOwner()) {
             // The base sets an enum REFERENCE ("StatusEnum.PLACED"); an inline enum is named after
             // its owner, so the member is written as the descriptor's member of OrderStatusEnum.
-            if (prop.defaultValue != null && prop.isEnum && prop.defaultValue.contains(".")) {
+            if (prop.defaultValue != null && prop.isEnum && prop.defaultValue.contains(".")
+                    && !isQuotedLiteral(prop.defaultValue)) {
                 final String[] parts = prop.defaultValue.split("\\s*\\.\\s*", 2);
                 if (parts.length == 2) {
                     prop.defaultValue = defaultForm(ModelDescriptor.DefaultForm.ENUM_MEMBER,
@@ -5173,7 +5346,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             prop.defaultValue = formatEnumDefault(enumTypeName, (String) prop.vendorExtensions.get("enumDefaultMember"));
             return;
         }
-        if (prop.defaultValue != null && prop.isEnum) {
+        if (prop.defaultValue != null && prop.isEnum && prop.allowableValues != null) {
             String raw = prop.defaultValue;
             // The default is the quoted wire value, or an earlier member reference.
             if (raw.length() >= 2
@@ -5424,7 +5597,83 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             applyModelFormats(descriptor, property);
             markDescriptorProperty(model, property, descriptor);
         }
+        if (descriptor != null) {
+            if (descriptor.inlineEnumArrays()) {
+                typeInlineEnumArray(descriptor, model, property);
+            }
+            if (descriptor.lazyDefaults() && buildsDefaultValue(descriptor, property)) {
+                property.vendorExtensions.put("defaultFactory", true);
+            }
+            if (writesNull(property)) {
+                model.vendorExtensions.put("hasRequiredNullable", true);
+            }
+        }
     }
+
+    /**
+     * Marks an enum property for its own enum class and, for an array of an inline enum, types the
+     * array as a list (or set) of the model's enum class, which is no enum itself, so its field is
+     * the container one.
+     */
+    private void typeInlineEnumArray(
+            final ModelDescriptor descriptor, final CodegenModel model, final CodegenProperty property) {
+        if (!property.isEnum) {
+            return;
+        }
+        property.vendorExtensions.put("enumClass", true);
+        model.hasEnums = true;
+        final CodegenProperty items = property.items;
+        if (!property.isContainer || items == null || items.allowableValues == null
+                || property.enumName == null) {
+            return;
+        }
+        if (property.allowableValues == null) {
+            property.allowableValues = items.allowableValues;
+        }
+        property.isEnum = false;
+        items.isEnum = false;
+        final String setPattern = descriptor.setPattern();
+        final boolean unique = setPattern != null && property.dataType != null
+                && property.dataType.startsWith(setPattern.substring(0, setPattern.indexOf("{0}")));
+        final String outerPattern = unique && setPattern != null ? setPattern : descriptor.listPattern();
+        property.dataType = inlineEnumArrayType(
+                property,
+                model.classname + property.enumName,
+                t -> ModelDescriptor.fill(outerPattern, t),
+                t -> ModelDescriptor.fill(descriptor.listPattern(), t));
+    }
+
+    /** Whether a property's default builds a value: a container, a union or a date. */
+    private static boolean buildsDefaultValue(final ModelDescriptor descriptor, final CodegenProperty property) {
+        if (property.defaultValue == null) {
+            return false;
+        }
+        if (Boolean.TRUE.equals(property.vendorExtensions.get("containerDefault"))
+                || Boolean.TRUE.equals(property.vendorExtensions.get("unionDefault"))) {
+            return true;
+        }
+        return buildsDateDefault(descriptor, property);
+    }
+
+    /** Whether a property's default is written with the descriptor's date or date-time form. */
+    private static boolean buildsDateDefault(final ModelDescriptor descriptor, final CodegenProperty property) {
+        if (property.defaultValue == null) {
+            return false;
+        }
+        final List<String> patterns = new ArrayList<>();
+        patterns.add(descriptor.defaultForm(ModelDescriptor.DefaultForm.DATE));
+        patterns.add(descriptor.defaultForm(ModelDescriptor.DefaultForm.DATE_TIME));
+        patterns.add(descriptor.literal(Literal.Kind.DATE));
+        patterns.add(descriptor.literal(Literal.Kind.DATE_TIME));
+        for (final String pattern : patterns) {
+            if (pattern != null && pattern.contains("{0}") && !pattern.startsWith("{0}")
+                    && property.defaultValue.startsWith(pattern.substring(0, pattern.indexOf("{0}")))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
 
     /**
      * Spells a model field of a format the descriptor gives a model-only type with that type, by the
@@ -5617,6 +5866,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Override
     public String toModelName(String name) {
+        if (name == null) {
+            throw new IllegalArgumentException(
+                    "A model name was asked for a schema that has no name; a union member that is not"
+                            + " a plain reference to a component is the usual cause.");
+        }
         final String unique = uniqueModelNames.get(name);
         final String modelName = unique != null ? unique : baseModelName(name);
         final ModelDescriptor descriptor = modelDescriptor();
@@ -5728,7 +5982,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (name.matches("^\\d.*")) {
             name = "model_" + name;
         }
-        final String cased = NamingConvention.PASCAL_CASE.apply(name);
+        String cased = NamingConvention.PASCAL_CASE.apply(name);
+        /* openapi-generator names an inline schema "_2status_value", and the casing drops the leading
+         * underscore, so the digit check on the raw name misses it. The cased name is checked again. */
+        if (!cased.isEmpty() && Character.isDigit(cased.charAt(0))) {
+            cased = "Model" + cased;
+        }
         final ModelDescriptor descriptor = modelDescriptor();
         if (descriptor != null) {
             final String shadowed = descriptor.shadowedBuiltins().get(cased);
@@ -5764,7 +6023,48 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // One-shot: the first name a property asks for is the property's own name; any later
         // name in the same build (an inline enum, a default) is not a property and is not registered.
         namingProperty = false;
+        propertyNamed = true;
         return propertyVarNames.assign(name, cased);
+    }
+
+    /**
+     * The parent builds a property once per name and schema and hands the same object to every
+     * later model that asks, so a cached property never reaches {@code toVarName} and never claims
+     * its name in the model being built. A later property of that model could then take the same
+     * identifier. The cached property is registered here, and copied when its name has to differ.
+     */
+    private CodegenProperty resolveCachedPropertyName(final String wireName, final CodegenProperty cached) {
+        final PropertyVarNames names = propertyVarNames;
+        if (names == null) {
+            return cached;
+        }
+        final String unique = names.assign(wireName, casedVarName(wireName));
+        if (unique.equals(cached.name)) {
+            return cached;
+        }
+        final CodegenProperty copy = cached.clone();
+        copy.name = unique;
+        copy.nameInCamelCase = org.openapitools.codegen.utils.StringUtils.camelize(
+                unique, org.openapitools.codegen.utils.CamelizeOption.LOWERCASE_FIRST_LETTER);
+        copy.nameInPascalCase = org.openapitools.codegen.utils.StringUtils.camelize(unique);
+        return copy;
+    }
+
+    /**
+     * The parent class keeps one built property per (wire name, schema, required) and hands the same
+     * object to every model that declares an equal property. Its identifier was settled inside the
+     * first model, so a later model whose other properties collide with it differently would reuse a
+     * name that is wrong there, and would not register it. A model's own property is therefore built
+     * fresh each time.
+     */
+    private void forgetCachedProperties() {
+        try {
+            final java.lang.reflect.Field cache = DefaultCodegen.class.getDeclaredField("schemaCodegenPropertyCache");
+            cache.setAccessible(true);
+            ((Map<?, ?>) cache.get(this)).clear();
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            // A parent class without the cache needs no clearing.
+        }
     }
 
     /** The variable name of {@code name} before any collision within its model is resolved. */
@@ -5789,6 +6089,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     /** True only while a property's own name is being built (the first name it asks for). */
     private boolean namingProperty;
 
+    /** True once the property being built has had its name resolved against its model. */
+    private boolean propertyNamed;
+
     /** How many {@code fromProperty} calls are open, so the outermost one is the model property. */
     private int propertyDepth;
 
@@ -5802,9 +6105,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (descriptor == null) {
             return Set.of();
         }
-        final Set<String> names = new HashSet<>(descriptor.reservedMembers());
-        names.addAll(descriptor.classScopeNames());
-        return names;
+        return new HashSet<>(descriptor.reservedMembers());
     }
 
     /** Resolves the identifiers of one model's properties, unique without regard to case. */
@@ -6030,6 +6331,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (descriptor != null && descriptor.hasControlStringPattern()) {
             return descriptor.stringLiteral(value);
         }
+        if (descriptor != null && descriptor.enumValuesQuotedByTemplate()) {
+            return descriptor.escapeString(value);
+        }
         return quoteEnumValue(escapeEnumStringValue(value));
     }
 
@@ -6129,6 +6433,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @param value the wire value as text
      * @return the literal a template prints
      */
+    @SuppressFBWarnings(value = "IMPROPER_UNICODE",
+            justification = "Lower-casing an ASCII boolean literal with the root locale")
     public String formatEnumLiteral(final EnumValueKind kind, final String value) {
         switch (kind) {
             case INTEGER:
@@ -6146,6 +6452,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 return value.trim().toLowerCase(Locale.ROOT);
             case STRING:
             default:
+                if (modelDescriptor() != null && modelDescriptor().enumValuesQuotedByTemplate()) {
+                    return modelDescriptor().stringLiteral(value);
+                }
                 return toEnumValue(value, "String");
         }
     }
@@ -6250,10 +6559,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @SuppressWarnings("rawtypes")
     private void resolveEnumOfProperty(final CodegenProperty property, @Nullable final Schema schema) {
-        final Schema resolved = schema == null ? null
-                : schema.get$ref() == null ? schema
+        final Schema direct = schema == null ? null : nullableSingleMember(schema);
+        final Schema resolved = direct == null ? null
+                : direct.get$ref() == null ? direct
                 : this.openAPI == null ? null
-                : ModelUtils.getSchema(this.openAPI, ModelUtils.getSimpleRef(schema.get$ref()));
+                : ModelUtils.getSchema(this.openAPI, ModelUtils.getSimpleRef(direct.get$ref()));
         if (!property.isEnum || property.allowableValues == null) {
             /* A property that names an enum component is not an enum itself, but its decoder
              * reads the wire value with the enum's raw type, so that type is recorded here too. */
@@ -6267,6 +6577,35 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final String type = resolved == null ? property.openApiType : openApiTypeOf(resolved);
         final EnumValueKind kind = resolveEnumKind(type, values);
         recordEnumKind(property, kind);
+    }
+
+    /**
+     * The one member of an {@code anyOf} or {@code oneOf} that is not the null type, so a nullable
+     * enum reference ({@code anyOf: [{$ref: Phase}, {type: 'null'}]}) is read as the enum it
+     * references (RC-5). Any other schema is returned as it is.
+     */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private static Schema nullableSingleMember(final Schema schema) {
+        final List<Schema> members = schema.getAnyOf() != null && !schema.getAnyOf().isEmpty()
+                ? (List<Schema>) schema.getAnyOf() : (List<Schema>) schema.getOneOf();
+        if (schema.get$ref() != null || members == null || members.isEmpty() || schema.getType() != null) {
+            return schema;
+        }
+        Schema only = null;
+        for (final Schema member : members) {
+            final Set<String> types = (Set<String>) member.getTypes();
+            final boolean isNull = member.get$ref() == null
+                    && ("null".equals(member.getType())
+                            || (types != null && types.size() == 1 && types.contains("null")));
+            if (isNull) {
+                continue;
+            }
+            if (only != null) {
+                return schema;
+            }
+            only = member;
+        }
+        return only == null ? schema : only;
     }
 
     /** Records a property's resolved kind and raw type under {@code vendorExtensions}. */
@@ -6331,7 +6670,17 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 continue;
             }
             final String refName = prop.complexType != null ? prop.complexType : prop.dataType;
-            final Schema referenced = this.openAPI.getComponents().getSchemas().get(refName);
+            final Map<String, Schema> components = this.openAPI.getComponents().getSchemas();
+            Schema referenced = components.get(refName);
+            if (referenced == null) {
+                /* The property names the class, which a collision or a rename made differ from the key. */
+                for (final Map.Entry<String, Schema> entry : components.entrySet()) {
+                    if (refName.equals(toModelName(entry.getKey()))) {
+                        referenced = entry.getValue();
+                        break;
+                    }
+                }
+            }
             if (referenced != null && referenced.getEnum() != null && !referenced.getEnum().isEmpty()) {
                 recordEnumKind(prop, resolveEnumKind(openApiTypeOf(referenced), referenced.getEnum()));
             }
@@ -6424,6 +6773,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final ModelDescriptor descriptor = modelDescriptor();
         if (descriptor == null) {
             return name;
+        }
+        final String numericPrefix = descriptor.numericMemberPrefix();
+        if (numericPrefix != null && isNumericEnumDatatype(datatype) && !value.isEmpty()) {
+            return numericPrefix + name.substring(NUMERIC_MEMBER_PREFIX.length()).toLowerCase(Locale.ROOT);
         }
         if (descriptor.enumMemberClashes().contains(name)) {
             return name + descriptor.enumMemberClashSuffix();
@@ -8584,6 +8937,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @return the base name, before any numeric suffix
      */
     protected String unionVariantBaseName(final CodegenProperty variant) {
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor != null && descriptor.variantNaming() == ModelDescriptor.VariantNaming.TYPE_TEXT) {
+            return descriptor.variantBaseName(variant.dataType == null
+                    ? descriptor.scalarText(TypeNode.ScalarKind.ANY) : variant.dataType);
+        }
         final String type = variant.dataType == null ? "" : variant.dataType;
         final StringBuilder name = new StringBuilder();
         boolean startOfWord = true;
@@ -8596,7 +8954,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 startOfWord = true;
             }
         }
-        final ModelDescriptor descriptor = modelDescriptor();
         if (descriptor != null) {
             // A container variant names its kind, read from the declared text of its type, so
             // [Data] is DataList and [String: Int] StringIntMap. A type that holds a map anywhere
@@ -8655,21 +9012,106 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @param model the model whose composed variants to name; a model without a union is left alone
      */
     protected void nameUnionVariants(@Nullable final CodegenModel model) {
+        nameUnionVariants(model, java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>()));
+    }
+
+    /**
+     * Names the variants of one composed model as {@link #nameUnionVariants(CodegenModel)} does. The
+     * generator caches the property of a referenced schema and hands the same instance to every union
+     * that names it, so a variant instance that an earlier model of the run already holds is replaced
+     * by a copy before it is named; otherwise the union named last renames the variants of all the
+     * others (two variants of one union both end up as {@code ofString}).
+     *
+     * @param model the model whose composed variants to name
+     * @param seen the variant instances that the models named so far hold
+     */
+    private void nameUnionVariants(@Nullable final CodegenModel model, final Set<CodegenProperty> seen) {
         if (model == null || model.getComposedSchemas() == null) {
             return;
         }
-        final List<CodegenProperty> variants = new ArrayList<>();
-        if (model.getComposedSchemas().getOneOf() != null) {
-            variants.addAll(model.getComposedSchemas().getOneOf());
+        final org.openapitools.codegen.CodegenComposedSchemas composed = model.getComposedSchemas();
+        final List<CodegenProperty> oneOf = ownedVariants(composed.getOneOf(), seen);
+        final List<CodegenProperty> anyOf = ownedVariants(composed.getAnyOf(), seen);
+        if (oneOf != composed.getOneOf() || anyOf != composed.getAnyOf()) {
+            model.setComposedSchemas(new org.openapitools.codegen.CodegenComposedSchemas(
+                    composed.getAllOf(), oneOf, anyOf, composed.getNot()));
         }
-        if (model.getComposedSchemas().getAnyOf() != null) {
-            variants.addAll(model.getComposedSchemas().getAnyOf());
+        final List<CodegenProperty> variants = new ArrayList<>();
+        if (oneOf != null) {
+            variants.addAll(oneOf);
+        }
+        if (anyOf != null) {
+            variants.addAll(anyOf);
         }
         final List<String> names = variantNames(variants);
         for (int i = 0; i < variants.size(); i++) {
             variants.get(i).vendorExtensions.put("variantName", names.get(i));
             variants.get(i).vendorExtensions.put("isFreeFormVariant", isFreeFormUnionVariant(variants.get(i)));
+            final ModelDescriptor descriptor = modelDescriptor();
+            if (descriptor != null) {
+                final String type = variants.get(i).dataType == null
+                        ? descriptor.scalarText(TypeNode.ScalarKind.ANY) : variants.get(i).dataType;
+                variants.get(i).vendorExtensions.put("isPlainVariant", descriptor.isPlainVariantType(type));
+                variants.get(i).vendorExtensions.put("isObjectVariant", descriptor.isAnyVariantType(type));
+            }
         }
+    }
+
+    /** The list itself when no variant was seen before, else a list in which each seen variant is a copy. */
+    @Nullable
+    private static List<CodegenProperty> ownedVariants(
+            @Nullable final List<CodegenProperty> variants, final Set<CodegenProperty> seen) {
+        if (variants == null) {
+            return null;
+        }
+        List<CodegenProperty> owned = null;
+        for (int i = 0; i < variants.size(); i++) {
+            final CodegenProperty variant = variants.get(i);
+            if (seen.add(variant)) {
+                continue;
+            }
+            if (owned == null) {
+                owned = new ArrayList<>(variants);
+            }
+            final CodegenProperty copy = variant.clone();
+            copy.vendorExtensions = new java.util.LinkedHashMap<>(variant.vendorExtensions);
+            seen.add(copy);
+            owned.set(i, copy);
+        }
+        return owned == null ? variants : owned;
+    }
+
+    /**
+     * Writes the members of a union's name sets ({@code oneOf}, {@code anyOf}) as the model names
+     * they are generated under (RC-2). A member that names a component by its raw key
+     * ({@code ImageRefParam-2}) is not an identifier in the target language, and the templates that
+     * print the set would write the key. A member that is not a component key (a container or a
+     * primitive) is kept as it is.
+     *
+     * @param model the model whose union name sets are rewritten
+     */
+    @SuppressWarnings("rawtypes")
+    private void mapUnionMemberNames(@Nullable final CodegenModel model) {
+        if (model == null || openAPI == null || openAPI.getComponents() == null
+                || openAPI.getComponents().getSchemas() == null) {
+            return;
+        }
+        final Map<String, Schema> schemas = openAPI.getComponents().getSchemas();
+        if (model.oneOf != null) {
+            model.oneOf = mapComponentKeys(model.oneOf, schemas);
+        }
+        if (model.anyOf != null) {
+            model.anyOf = mapComponentKeys(model.anyOf, schemas);
+        }
+    }
+
+    @SuppressWarnings("rawtypes")
+    private Set<String> mapComponentKeys(final Set<String> names, final Map<String, Schema> schemas) {
+        final Set<String> mapped = new LinkedHashSet<>();
+        for (final String name : names) {
+            mapped.add(schemas.containsKey(name) ? toModelName(name) : name);
+        }
+        return mapped;
     }
 
     /**
@@ -11001,14 +11443,23 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // Only the outermost call names the model's property; an array's item or a nested
         // inline schema is built inside it and names something else.
         final boolean outermost = propertyDepth == 0;
+        if (outermost) {
+            forgetCachedProperties();
+        }
         propertyDepth++;
         namingProperty = outermost;
-        final CodegenProperty property;
+        if (outermost) {
+            propertyNamed = false;
+        }
+        CodegenProperty property;
         try {
             property = super.fromProperty(name, p, required, schemaIsFromAdditionalProperties);
         } finally {
             propertyDepth--;
             namingProperty = false;
+        }
+        if (outermost && !propertyNamed) {
+            property = resolveCachedPropertyName(name, property);
         }
         renameMemberNamedLikeItsType(property);
         capturePropertyPluralExamples(property, p);
@@ -11958,6 +12409,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @return the quoted literal
      */
     protected String toServerEnumLiteral(String value) {
+        if (modelDescriptor() != null && modelDescriptor().enumValuesQuotedByTemplate()) {
+            return modelDescriptor().stringLiteral(value);
+        }
         return quoteEnumValue(escapeEnumStringValue(value));
     }
 
@@ -13936,7 +14390,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected final PipelineInput pipelineInput() {
         if (pipelineInput == null) {
-            pipelineInput = new PipelineInput(this::sanitizeName, specialCharReplacements, allSdkOwnTypeNames());
+            final Map<String, String> tokens = new HashMap<>();
+            final Object invoker = additionalProperties.get("invokerPackage");
+            if (invoker != null) {
+                tokens.put("invokerPackage", String.valueOf(invoker));
+            }
+            pipelineInput = new PipelineInput(this::sanitizeName, specialCharReplacements,
+                    allSdkOwnTypeNames(), tokens);
         }
         return pipelineInput;
     }
@@ -13964,7 +14424,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         for (final Map.Entry<String, Schema> e : openAPI.getComponents().getSchemas().entrySet()) {
             components.put(e.getKey(), e.getValue());
         }
-        final Map<ModelId, DecidedModel> decided = SharedModelGenerator.generate(components, descriptor, pipelineInput()).models();
+        final SharedModelGenerator.Result generated =
+                SharedModelGenerator.generate(components, descriptor, pipelineInput());
+        for (final String diagnostic : generated.diagnostics()) {
+            LOGGER.warn("shared model generator: {}", diagnostic);
+        }
+        final Map<ModelId, DecidedModel> decided = generated.models();
         for (final ModelsMap modelsMap : models.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 final CodegenModel model = modelMap.getModel();
@@ -13976,9 +14441,27 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     continue;
                 }
                 model.vendorExtensions.put("decided", view);
+                final ModelId owner = ModelId.of(model.name);
                 final Map<String, DecidedModel.Field> byWire = new HashMap<>();
                 for (final DecidedModel.Field field : view.fields()) {
                     byWire.putIfAbsent(field.wireName(), field);
+                }
+                // A model that merges the properties of its composed variants (an allOf that wraps an
+                // anyOf) declares none of its own: each property takes the decided field of the variant
+                // that declares it.
+                final Schema<?> source = components.get(model.name);
+                if (source != null) {
+                    final Set<String> variants = new LinkedHashSet<>();
+                    composedVariantNames(components, source, variants, 0);
+                    for (final String variantName : variants) {
+                        final DecidedModel variant = decided.get(ModelId.of(variantName));
+                        if (variant == null) {
+                            continue;
+                        }
+                        for (final DecidedModel.Field field : variant.fields()) {
+                            byWire.putIfAbsent(field.wireName(), field);
+                        }
+                    }
                 }
                 for (final List<CodegenProperty> props :
                         Arrays.asList(model.vars, model.allVars, model.requiredVars, model.optionalVars)) {
@@ -13989,7 +14472,92 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                         final DecidedModel.Field field = byWire.get(prop.baseName);
                         if (field != null) {
                             prop.vendorExtensions.put("decided", field);
+                            if (descriptor.decidedDefaults() && field.defaultText() != null) {
+                                prop.defaultValue = field.defaultText();
+                            }
+                            final DecidedModel inlineEnum = inlineEnumOf(decided, owner, prop.baseName);
+                            if (inlineEnum != null) {
+                                prop.vendorExtensions.put("decidedEnum", inlineEnum);
+                            }
                         }
+                    }
+                }
+            }
+        }
+    }
+
+    /** Collects the components a schema composes through {@code oneOf} and {@code anyOf}, looking through {@code allOf} and its references. */
+    @SuppressWarnings("rawtypes")
+    private static void composedVariantNames(final Map<String, Schema<?>> components, final Schema<?> schema,
+            final Set<String> names, final int depth) {
+        if (depth > 4) {
+            return;
+        }
+        final List<Schema> composed = new ArrayList<>();
+        if (schema.getOneOf() != null) {
+            composed.addAll(schema.getOneOf());
+        }
+        if (schema.getAnyOf() != null) {
+            composed.addAll(schema.getAnyOf());
+        }
+        for (final Schema member : composed) {
+            if (member.get$ref() != null) {
+                names.add(ModelUtils.getSimpleRef(member.get$ref()));
+            }
+        }
+        if (schema.getAllOf() != null) {
+            for (final Schema member : schema.getAllOf()) {
+                if (member.get$ref() == null) {
+                    composedVariantNames(components, member, names, depth + 1);
+                } else {
+                    final Schema<?> target = components.get(ModelUtils.getSimpleRef(member.get$ref()));
+                    if (target != null) {
+                        composedVariantNames(components, target, names, depth + 1);
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * The decided enum an inline enum property of {@code owner} is: the enum at the property's
+     * location, or, for an array of an inline enum, at the location of its item (one {@code Item}
+     * per nesting level). Null when the property is no inline enum.
+     */
+    @Nullable
+    private static DecidedModel inlineEnumOf(
+            final Map<ModelId, DecidedModel> decided, final ModelId owner, final String wireName) {
+        String location = wireName;
+        for (int depth = 0; depth < 8; depth++) {
+            final DecidedModel candidate = decided.get(ModelId.inline(owner, location));
+            if (candidate != null && candidate.kind() == DecidedModel.Kind.ENUM) {
+                return candidate;
+            }
+            location = location + "Item";
+        }
+        return null;
+    }
+
+    /**
+     * Imports the module a date or date-time default is parsed through (the descriptor's
+     * {@code DATE_DEFAULT} imports) into a model that has such a default, after the pass that turns
+     * every import into a model import.
+     */
+    private void importDateDefaultModules(final Map<String, ModelsMap> models) {
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor == null || descriptor.imports(ModelDescriptor.ImportRole.DATE_DEFAULT).isEmpty()) {
+            return;
+        }
+        for (final ModelsMap modelsMap : models.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                final CodegenModel model = modelMap.getModel();
+                if (model == null || model.vars == null) {
+                    continue;
+                }
+                for (final CodegenProperty prop : model.vars) {
+                    if (buildsDateDefault(descriptor, prop)) {
+                        model.imports.addAll(descriptor.imports(ModelDescriptor.ImportRole.DATE_DEFAULT));
+                        break;
                     }
                 }
             }
@@ -14009,9 +14577,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         attachDecidedModels(result);
         // Names every union variant before any template renders (#299), so the templates read
         // vendorExtensions.variantName and no language names a variant on its own.
+        final Set<CodegenProperty> namedVariants = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
         for (final ModelsMap modelsMap : result.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
-                nameUnionVariants(modelMap.getModel());
+                mapUnionMemberNames(modelMap.getModel());
+                nameUnionVariants(modelMap.getModel(), namedVariants);
             }
         }
         markWritesNull(result);
@@ -14127,6 +14697,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     final boolean resort = sortVarsByDefaultValue();
                     for (final CodegenDiscriminator.MappedModel mapped :
                             model.discriminator.getMappedModels()) {
+                        /* A schema that composes a discriminated oneOf through allOf is a descendant in
+                         * the generator's mapping, but it is not one of the union's variants, so the
+                         * union's discriminator values are not its own. */
+                        if (!model.oneOf.isEmpty() && !model.oneOf.contains(mapped.getModelName())) {
+                            continue;
+                        }
                         setDiscriminatorDefaultOnChild(
                                 result,
                                 mapped.getModelName(),
@@ -14149,6 +14725,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final List<CodegenModel> constraintModels = ConstraintChecks.mark(result, openAPI);
         additionalProperties.put("constraintModels", constraintModels);
         additionalProperties.put("hasConstraintModels", !constraintModels.isEmpty());
+        overlaySpelledDefaults(result);
+        importDateDefaultModules(result);
         final ModelDescriptor unionDescriptor = modelDescriptor();
         if (unionDescriptor != null && unionDescriptor.parentForm() == ModelDescriptor.ParentForm.UNION) {
             for (final ModelsMap modelsMap : result.values()) {
@@ -14169,6 +14747,67 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             }
         }
         return result;
+    }
+
+    /**
+     * The shared model tree carries scalar and enum defaults only. A default this codegen spelled for a
+     * property outside the tree (a container, a model, a union or a discriminator default) is laid over
+     * the decided field, so its presence flags (absentable, guarded, obsolete) agree with the property
+     * the template prints.
+     *
+     * @param models every model, by schema name
+     */
+    private void overlaySpelledDefaults(final Map<String, ModelsMap> models) {
+        for (final ModelsMap modelsMap : models.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                final CodegenModel model = modelMap.getModel();
+                final Object view = model.vendorExtensions.get("decided");
+                if (!(view instanceof DecidedModel)) {
+                    continue;
+                }
+                final Map<String, String> spelled = new HashMap<>();
+                final Set<String> inherited = new HashSet<>();
+                for (final List<CodegenProperty> props : Arrays.asList(model.vars, model.allVars)) {
+                    if (props == null) {
+                        continue;
+                    }
+                    for (final CodegenProperty prop : props) {
+                        if (Boolean.TRUE.equals(prop.vendorExtensions.get("x-inherited"))) {
+                            inherited.add(prop.baseName);
+                        }
+                        if (prop.defaultValue != null && !prop.defaultValue.isEmpty()) {
+                            spelled.putIfAbsent(prop.baseName, prop.defaultValue);
+                        }
+                    }
+                }
+                final List<DecidedModel.Field> replaced = new ArrayList<>();
+                final Map<String, DecidedModel.Field> byWire = new HashMap<>();
+                for (final DecidedModel.Field field : ((DecidedModel) view).fields()) {
+                    DecidedModel.Field next = field;
+                    if (field.defaultText() == null && spelled.containsKey(field.wireName())) {
+                        next = field.withDefault(spelled.get(field.wireName()));
+                    }
+                    if (inherited.contains(field.wireName())) {
+                        next = next.withInherited();
+                    }
+                    replaced.add(next);
+                    byWire.putIfAbsent(next.wireName(), next);
+                }
+                model.vendorExtensions.put("decided", ((DecidedModel) view).withFields(replaced));
+                for (final List<CodegenProperty> props :
+                        Arrays.asList(model.vars, model.allVars, model.requiredVars, model.optionalVars)) {
+                    if (props == null) {
+                        continue;
+                    }
+                    for (final CodegenProperty prop : props) {
+                        final DecidedModel.Field field = byWire.get(prop.baseName);
+                        if (field != null) {
+                            prop.vendorExtensions.put("decided", field);
+                        }
+                    }
+                }
+            }
+        }
     }
 
     /**
@@ -14487,7 +15126,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final Set<String> known = new TreeSet<>();
         for (final ModelsMap modelsMap : result.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
-                known.add(modelMap.getModel().classname);
+                /* A scalar alias is written to no file, so no file can import it; a property that
+                 * only shares its name (Item, Status) must not be taken for a use of it. */
+                if (!modelMap.getModel().isAlias) {
+                    known.add(modelMap.getModel().classname);
+                }
             }
         }
         modelImportPaths = modelImportPathTable(known, result);
@@ -14654,6 +15297,24 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                         }
                     }
                 }
+                if (recursesThroughUnionVariants() && model.getComposedSchemas() != null) {
+                    /* A cycle that closes through a union variant, with no property in between (a union
+                     * whose variant is the union itself, RC-11), is boxed on the variant. */
+                    for (final List<CodegenProperty> variants : Arrays.asList(
+                            model.getComposedSchemas().getOneOf(), model.getComposedSchemas().getAnyOf())) {
+                        if (variants == null) {
+                            continue;
+                        }
+                        for (final CodegenProperty variant : variants) {
+                            final String target = variant.complexType != null
+                                    ? variant.complexType : variant.dataType;
+                            if (!variant.isContainer && target != null && modelNames.contains(target)
+                                    && reachesModel(graph, target, model.classname, new HashSet<>())) {
+                                markRecursiveProperty(variant);
+                            }
+                        }
+                    }
+                }
             }
         }
     }
@@ -14764,6 +15425,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 child.vendorExtensions.put(
                         "x-allof-discriminator-property",
                         base.discriminator.getPropertyBaseName());
+                child.vendorExtensions.put("x-allof-base-vars", base.vars);
                 decorateClassicDiscriminatorChild(child, base);
                 for (final List<CodegenProperty> list : List.of(
                         child.vars, child.allVars, child.requiredVars,
