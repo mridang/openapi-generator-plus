@@ -604,6 +604,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             Map.entry("object", TypeNode.ScalarKind.ANY),
             Map.entry("AnyType", TypeNode.ScalarKind.ANY));
 
+    /** The openapi-generator type key of each string format a descriptor may name in {@code formats}. */
+    private static final Map<String, String> FORMAT_TYPE_KEYS = Map.of("email", "Email");
+
     /** The openapi-generator key of each container. */
     private static final Map<ModelDescriptor.Container, String> CONTAINER_TYPE_KEYS = Map.of(
             ModelDescriptor.Container.LIST, "array",
@@ -628,6 +631,16 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             if (instantiation != null) {
                 instantiationTypes.put(key.getValue(), instantiation);
             }
+        }
+        for (final Map.Entry<String, String> format : descriptor.formats().entrySet()) {
+            final String key = FORMAT_TYPE_KEYS.get(format.getKey());
+            if (key == null) {
+                throw new IllegalStateException(descriptor.language() + ": no type key for format " + format.getKey());
+            }
+            typeMapping.put(key, format.getValue());
+        }
+        if (descriptor.freeFormObject() != null) {
+            typeMapping.put("object", descriptor.freeFormObject());
         }
         typeMapping.putAll(descriptor.extraTypes());
         if (descriptor.declaresTypes()) {
@@ -849,7 +862,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * single-quote (Python, Dart, PHP, Node, Ruby) override.
      */
     protected char getQuoteChar() {
-        return '"';
+        final ModelDescriptor descriptor = modelDescriptor();
+        return descriptor == null ? '"' : descriptor.quoteChar();
     }
 
     /**
@@ -2712,11 +2726,20 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     public String getSchemaType(Schema schema) {
         final String type = mappedSchemaType(schema);
         final ModelDescriptor descriptor = modelDescriptor();
+        // An unformatted integer was given int64 by NormalizeIntegerWidthRule; a language that
+        // splits the two (#270) prints the descriptor's unformatted-integer text for it.
+        if (descriptor != null
+                && descriptor.unformattedInteger() != null
+                && descriptor.scalarText(TypeNode.ScalarKind.INT64).equals(type)
+                && NormalizeIntegerWidthRule.isUnformattedInteger(schema)) {
+            return descriptor.unformattedInteger();
+        }
         return descriptor != null && descriptor.declaresTypes()
                 ? DescriptorTypes.schemaType(schema, type, descriptor, languageSpecificPrimitives, this::toModelName)
                 : type;
     }
 
+    /** The type of a schema before the descriptor rules of {@link #getSchemaType}. */
     @SuppressWarnings("rawtypes")
     private String mappedSchemaType(Schema schema) {
         final ModelDescriptor descriptor = modelDescriptor();
@@ -2726,8 +2749,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final String type = super.getSchemaType(schema);
         if (descriptor != null && schema != null && schema.get$ref() != null && type != null) {
             final String mapped = typeMapping.get(type);
+            // A built-in the language prints under its own name (Email, the brand type) is a primitive
+            // text too, yet a reference by that name still names the model.
             if (mapped != null && descriptor.shadowedBuiltins().containsKey(mapped)
-                    && !descriptor.primitives().contains(mapped)) {
+                    && (!descriptor.primitives().contains(mapped) || mapped.equals(type))) {
                 // A reference to a model named like a built-in the mapping spells (a schema Map is
                 // the model ModelMap) names the model, not the built-in.
                 return toModelName(mapped);
@@ -2933,7 +2958,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             return uri != null ? uri : literalOf(descriptor, Literal.Kind.STRING, escaped);
         }
         if (ModelUtils.isLongSchema(unaliased)) {
-            return literalOf(descriptor, Literal.Kind.INT64, String.valueOf(value));
+            // An unformatted integer keeps the 32-bit literal when the language types it apart (#270).
+            final boolean apart = descriptor.unformattedInteger() != null
+                    && NormalizeIntegerWidthRule.isUnformattedInteger(unaliased);
+            return literalOf(descriptor, apart ? Literal.Kind.INT32 : Literal.Kind.INT64, String.valueOf(value));
         }
         if (ModelUtils.isFloatSchema(unaliased)) {
             return literalOf(descriptor, Literal.Kind.FLOAT32, String.valueOf(value));
@@ -3170,7 +3198,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
         final Schema leaf = new Schema<>();
         leaf.setType(ModelUtils.getType(resolved));
-        leaf.setFormat(resolved.getFormat());
+        final ModelDescriptor leafDescriptor = modelDescriptor();
+        // The copy is not the schema the integer rule rewrote, so an unformatted integer is told
+        // apart again here: it keeps its 32-bit literal in a language that types it apart (#270).
+        final boolean unformattedInteger = leafDescriptor != null
+                && leafDescriptor.unformattedInteger() != null
+                && NormalizeIntegerWidthRule.isUnformattedInteger(resolved);
+        leaf.setFormat(unformattedInteger ? null : resolved.getFormat());
         leaf.setDefault(value);
         return toDefaultValue(leaf);
     }
@@ -3342,7 +3376,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (descriptor != null && descriptor.nestsInlineEnums()) {
             return currentModelClassname() + "." + items.datatypeWithEnum;
         }
-        if (descriptor != null && descriptor.inlineEnumsNamedByOwner()) {
+        if (descriptor != null && (descriptor.typesInlineEnumArrays() || descriptor.inlineEnumsNamedByOwner())) {
             return currentModelClassname() + items.datatypeWithEnum;
         }
         return items.datatypeWithEnum;
@@ -3746,6 +3780,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     protected String formatModelDefault(
             final String modelType, final List<ModelDefaultField> fields) {
         final ModelDescriptor descriptor = modelDescriptor();
+        if (fields.isEmpty() && descriptor != null
+                && descriptor.defaultForm(ModelDescriptor.DefaultForm.MODEL_EMPTY) != null) {
+            return defaultForm(ModelDescriptor.DefaultForm.MODEL_EMPTY, modelType);
+        }
         final List<String> setters = new ArrayList<>();
         for (final ModelDefaultField field : fields) {
             final String setter = defaultForm(ModelDescriptor.DefaultForm.MODEL_FIELD, field.varName, field.literal);
@@ -4917,6 +4955,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (descriptor != null && descriptor.enumDefaultIsMember()) {
             return;
         }
+        if (descriptor != null && descriptor.defaultForm(ModelDescriptor.DefaultForm.ENUM_MEMBER) != null) {
+            fixEnumDefaultMember(prop, model);
+            return;
+        }
         if (prop.defaultValue != null && prop.isEnum && prop.defaultValue.contains(".")
                 && !isNonStringEnum(prop)) {
             final String varName = prop.defaultValue.substring(
@@ -4935,6 +4977,70 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             prop.defaultValue =
                     formatEnumStringLiteral(wireValue != null ? wireValue : varName);
         }
+    }
+
+    /**
+     * Types an array of an inline enum as a list of the enum its model exports (D273), in the
+     * descriptor's set or list pattern, for a language that declares it.
+     */
+    private void typeInlineEnumArray(final CodegenModel model, final CodegenProperty property) {
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor == null || !descriptor.typesInlineEnumArrays()) {
+            return;
+        }
+        final String enumType = markInlineEnumArray(model, property);
+        if (enumType != null) {
+            final String set = descriptor.setPattern();
+            final String outer = property.getUniqueItems() && set != null ? set : descriptor.listPattern();
+            property.dataType = inlineEnumArrayType(
+                    property,
+                    enumType,
+                    t -> outer.replace("{0}", t),
+                    t -> descriptor.listPattern().replace("{0}", t));
+        }
+    }
+
+    /**
+     * Names the member of an enum-typed property's default, in the descriptor's enum-member form
+     * (TypeScript {@code OrderStatusEnum.Placed}): a string literal is not assignable to a string
+     * enum, so the default must name the member. A non-string enum's member is already matched by
+     * value ({@code enumDefaultMember}).
+     */
+    private void fixEnumDefaultMember(CodegenProperty prop, CodegenModel model) {
+        final String enumTypeName = model.classname + prop.enumName;
+        if (prop.vendorExtensions.get("enumDefaultMember") instanceof String) {
+            prop.defaultValue = formatEnumDefault(enumTypeName, (String) prop.vendorExtensions.get("enumDefaultMember"));
+            return;
+        }
+        if (prop.defaultValue != null && prop.isEnum) {
+            String raw = prop.defaultValue;
+            // The default is the quoted wire value, or an earlier member reference.
+            if (raw.length() >= 2
+                    && raw.charAt(0) == getQuoteChar()
+                    && raw.charAt(raw.length() - 1) == getQuoteChar()) {
+                raw = raw.substring(1, raw.length() - 1);
+            } else if (raw.contains(".") && !isWireValueOf(prop, raw)) {
+                raw = raw.substring(raw.lastIndexOf('.') + 1);
+            }
+            final String memberName = enumNameMapping.containsKey(raw)
+                    ? toEnumVarName(raw, prop.dataType)
+                    : enumMemberNameForWire(prop, raw, prop.dataType);
+            prop.defaultValue = formatEnumDefault(enumTypeName, memberName);
+        }
+    }
+
+    /** Whether {@code wire} is the wire value of one of the property's enum members. */
+    @SuppressWarnings("unchecked")
+    private static boolean isWireValueOf(final CodegenProperty prop, final String wire) {
+        if (prop.allowableValues == null || !(prop.allowableValues.get("enumVars") instanceof List)) {
+            return false;
+        }
+        for (final Object entry : (List<Object>) prop.allowableValues.get("enumVars")) {
+            if (entry instanceof Map && wire.equals(((Map<String, Object>) entry).get("wire"))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -5146,6 +5252,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
 
         markNativeFormats(property);
+        typeInlineEnumArray(model, property);
 
         final ModelDescriptor descriptor = modelDescriptor();
         if (descriptor != null) {
@@ -13394,6 +13501,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final ModelDescriptor descriptor = modelDescriptor();
         final boolean discriminatorForm =
                 descriptor != null && descriptor.defaultForm(ModelDescriptor.DefaultForm.DISCRIMINATOR_MEMBER) != null;
+        if (descriptor != null && descriptor.discriminatorDefaultIsLiteral()) {
+            // The enum post-processing turns the literal into the member of the property's own enum.
+            return literal;
+        }
         if (descriptor == null
                 || (!discriminatorForm && descriptor.defaultForm(ModelDescriptor.DefaultForm.ENUM_MEMBER) == null)
                 || (!prop.isEnum && !prop.isEnumRef)) {
@@ -13552,6 +13663,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     public static boolean writesNull(final CodegenProperty prop) {
         return prop.isNullable
                 && (prop.required
+                        || Boolean.TRUE.equals(prop.vendorExtensions.get("siblingDefaultIsEnum"))
                         || (prop.defaultValue != null
                                 && !NO_DEFAULT_LITERALS.contains(prop.defaultValue.trim())));
     }

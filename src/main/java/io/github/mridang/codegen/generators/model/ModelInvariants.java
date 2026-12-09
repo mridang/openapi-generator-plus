@@ -72,6 +72,8 @@ public final class ModelInvariants {
         }
     }
 
+    /** A file name in kebab case keeps the hyphens its casing writes. */
+    private static final Pattern KEBAB_FILE_NAME = Pattern.compile("[A-Za-z_][A-Za-z0-9_.-]*");
     /** The identifier kind a name of the given description is cased and escaped as. */
     private static ModelDescriptor.CasingKind casingOf(String kind) {
         switch (kind) {
@@ -91,7 +93,9 @@ public final class ModelInvariants {
             out.add("I2 " + id + " has an empty " + kind + " name");
             return;
         }
-        if (!NAME.matcher(name).matches()) {
+        final boolean kebabFile = "file".equals(kind)
+                && d.casing(ModelDescriptor.CasingKind.FILE) == io.github.mridang.codegen.generators.NamingConvention.KEBAB_CASE;
+        if (!(kebabFile ? KEBAB_FILE_NAME : NAME).matcher(name).matches()) {
             out.add("I2 " + id + " has an invalid " + kind + " name " + name);
         }
         if (Character.isDigit(name.charAt(0))) {

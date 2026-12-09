@@ -277,7 +277,10 @@ public final class ModelRenderer {
             return descriptor.scalarText(s.kind());
         }
         if (t instanceof TypeNode.ListOf) {
-            return descriptor.listPattern().replace(HOLE, typeText(((TypeNode.ListOf) t).item()));
+            TypeNode.ListOf list = (TypeNode.ListOf) t;
+            String pattern = list.unique() && descriptor.setPattern() != null
+                    ? descriptor.setPattern() : descriptor.listPattern();
+            return pattern.replace(HOLE, typeText(list.item()));
         }
         if (t instanceof TypeNode.MapOf) {
             return descriptor.mapPattern().replace(HOLE, typeText(((TypeNode.MapOf) t).value()));

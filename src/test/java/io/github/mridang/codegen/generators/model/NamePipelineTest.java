@@ -170,6 +170,16 @@ class NamePipelineTest {
     }
 
     @Test
+    void aKebabCaseNameKeepsItsHyphens() {
+        ModelDescriptor d = ModelFixtures.javaBuilder().casing(ModelDescriptor.CasingKind.FILE,
+                io.github.mridang.codegen.generators.NamingConvention.KEBAB_CASE).build();
+        assertEquals("pet-owner", NamePipeline.apply("PetOwner", ModelDescriptor.CasingKind.FILE, d, "PetOwner"));
+        assertEquals("pet_owner", NamePipeline.apply("pet owner",
+                io.github.mridang.codegen.generators.NamingConvention.SNAKE_CASE, ModelFixtures.javaBuilder().build(),
+                "x"));
+    }
+
+    @Test
     void aKindWithItsOwnReservedSetEscapesOnlyThoseWords() {
         ModelDescriptor d = ModelFixtures.javaBuilder()
                 .reservedFor(ModelDescriptor.CasingKind.FIELD, java.util.Set.of("this")).build();
@@ -218,5 +228,21 @@ class NamePipelineTest {
     @Test
     void escapeReservedAppliesTheSuffixRule() {
         assertEquals("class_", NamePipeline.escapeReserved("class", JAVA));
+    }
+
+    @Test
+    void aReservedTypeNameTakesTheTypePrefixAndAnotherReservedNameTheGeneralEscape() {
+        ModelDescriptor d = ModelFixtures.javaBuilder()
+                .reserved(java.util.Set.of("default"))
+                .escape(ModelDescriptor.EscapeRule.PREFIX, "_")
+                .typeEscapePrefix("Model")
+                .build();
+        assertEquals("Modeldefault", NamePipeline.apply("default", ModelDescriptor.CasingKind.TYPE,
+                ModelFixtures.javaBuilder().reserved(java.util.Set.of("default"))
+                        .casing(ModelDescriptor.CasingKind.TYPE,
+                                io.github.mridang.codegen.generators.NamingConvention.IDENTITY)
+                        .escape(ModelDescriptor.EscapeRule.PREFIX, "_").typeEscapePrefix("Model").build(),
+                "default"));
+        assertEquals("_default", NamePipeline.escapeReserved("default", d));
     }
 }

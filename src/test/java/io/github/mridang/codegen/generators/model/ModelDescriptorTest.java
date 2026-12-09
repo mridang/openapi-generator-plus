@@ -261,6 +261,36 @@ class ModelDescriptorTest {
     }
 
     @Test
+    void anEcmascriptStringEscapeEscapesTheOpeningQuoteAndLineTerminators() {
+        ModelDescriptor d = javaBuilder().literal(Literal.Kind.STRING, "'{0}'")
+                .stringEscape(ModelDescriptor.StringEscape.ECMASCRIPT).build();
+        assertEquals('\'', d.quoteChar());
+        assertEquals("it\\'s \"q\" \\\\ \\n\\r\\t\\u2028", d.escapeString("it's \"q\" \\ \n\r\t" + (char) 0x2028));
+    }
+
+    @Test
+    void aDoubleQuotedEscapeLeavesASingleQuoteAlone() {
+        assertEquals("it's", java().escapeString("it's"));
+        assertEquals('"', java().quoteChar());
+    }
+
+    @Test
+    void aFormatTypeAndAFreeFormObjectAreDeclaredData() {
+        ModelDescriptor d = javaBuilder().format("email", "Email").freeFormObject("object")
+                .typesInlineEnumArrays(true).build();
+        assertEquals("Email", d.formats().get("email"));
+        assertEquals("object", d.freeFormObject());
+        assertTrue(d.typesInlineEnumArrays());
+        assertEquals("Map<String, Object>", java().freeFormObject());
+        assertTrue(!java().typesInlineEnumArrays());
+    }
+
+    @Test
+    void aFormatWithoutTextIsRejected() {
+        assertRejected(javaBuilder().format("email", ""), "format email");
+    }
+
+    @Test
     void reservedOfAKindFallsBackToTheSharedSet() {
         assertTrue(java().reserved(ModelDescriptor.CasingKind.FIELD).contains("class"));
     }
