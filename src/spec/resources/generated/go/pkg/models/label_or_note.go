@@ -27,11 +27,11 @@ func NewLabelOrNote(actualInstance any) LabelOrNote {
 	 * too: a type switch on ActualInstance then sees the same type however the union
 	 * was built. */
 	switch v := actualInstance.(type) {
-	case *Note:
+	case *string:
 		if v != nil {
 			actualInstance = *v
 		}
-	case *string:
+	case *Note:
 		if v != nil {
 			actualInstance = *v
 		}
@@ -77,7 +77,7 @@ func (o LabelOrNote) IsNote() bool {
 // of the declared variants is rejected rather than sent.
 func (o LabelOrNote) MarshalJSON() ([]byte, error) {
 	switch o.value.(type) {
-	case Note, string:
+	case string, Note:
 		return marshalJSON(o.value)
 	}
 	return nil, fmt.Errorf("%T is not a variant of LabelOrNote", o.value)

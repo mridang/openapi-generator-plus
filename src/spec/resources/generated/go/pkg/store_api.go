@@ -3650,7 +3650,7 @@ func (a *StoreApi) SearchStoreWithHTTPInfo(ctx context.Context, options *opts.Se
 	}
 	if options != nil && options.Labels != nil {
 		{
-			styledValue, styledErr := serializeStyledChecked("labels", options.Labels, "query", "[]string", "multi", "form", true)
+			styledValue, styledErr := serializeStyledChecked("labels", options.Labels, "query", "Set[string]", "multi", "form", true)
 			if styledErr != nil {
 				return nil, styledErr
 			}

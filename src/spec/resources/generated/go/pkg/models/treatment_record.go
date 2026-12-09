@@ -87,7 +87,7 @@ func (o TreatmentRecord) IsMedication() bool {
 func (o TreatmentRecord) MarshalJSON() ([]byte, error) {
 	for _, instance := range o.matchedInstances {
 		switch instance.(type) {
-		case Medication, Surgery:
+		case Surgery, Medication:
 		default:
 			return nil, fmt.Errorf("%T is not a variant of TreatmentRecord", instance)
 		}

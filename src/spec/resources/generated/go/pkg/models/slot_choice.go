@@ -27,11 +27,11 @@ func NewSlotChoice(actualInstance any) SlotChoice {
 	 * too: a type switch on ActualInstance then sees the same type however the union
 	 * was built. */
 	switch v := actualInstance.(type) {
-	case *NumberChoice:
+	case *TextChoice:
 		if v != nil {
 			actualInstance = *v
 		}
-	case *TextChoice:
+	case *NumberChoice:
 		if v != nil {
 			actualInstance = *v
 		}
@@ -77,7 +77,7 @@ func (o SlotChoice) IsNumberChoice() bool {
 // of the declared variants is rejected rather than sent.
 func (o SlotChoice) MarshalJSON() ([]byte, error) {
 	switch o.value.(type) {
-	case NumberChoice, TextChoice:
+	case TextChoice, NumberChoice:
 		return marshalJSON(o.value)
 	}
 	return nil, fmt.Errorf("%T is not a variant of SlotChoice", o.value)

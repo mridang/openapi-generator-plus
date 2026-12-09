@@ -78,6 +78,10 @@ public final class GoModelDescriptor {
                 .scalar(ScalarKind.INT64, "int64")
                 .scalar(ScalarKind.FLOAT32, "float32")
                 .scalar(ScalarKind.FLOAT64, "float64")
+                // A number with no format is a float64; a decimal is exact only when the schema says so.
+                .scalar(ScalarKind.NUMBER, "float64")
+                .scalar(ScalarKind.IPV4, "netip.Addr")
+                .scalar(ScalarKind.IPV6, "netip.Addr")
                 .scalar(ScalarKind.DECIMAL, "decimal.Decimal")
                 .scalar(ScalarKind.DATE, "civil.Date")
                 .scalar(ScalarKind.DATE_TIME, "DateTime")
@@ -97,8 +101,6 @@ public final class GoModelDescriptor {
                 // A free-form object is the empty interface, not a map: a field of it holds any JSON value.
                 .freeFormObject("any")
                 .extraType("binary", "[]byte")
-                .extraType("ipv4", "netip.Addr")
-                .extraType("ipv6", "netip.Addr")
                 .extraType("array", "[]")
                 .extraType("List", "[]")
                 .extraType("map", "map")
@@ -114,6 +116,8 @@ public final class GoModelDescriptor {
                 .numericTypes(Set.of("int32", "int64", "float32", "float64"))
                 .enumRawType(Literal.Kind.INT32, "int")
                 .list("[]{0}")
+                .set("Set[{0}]")
+                .inlineEnumTypeSuffix("Enum")
                 .map("map[string]{0}")
                 .boxing(Boxing.INDIRECTION, "*{0}")
                 .fieldCell(Presence.REQUIRED, new FieldCell("{0}", "", IfIndirect.SKIP))
