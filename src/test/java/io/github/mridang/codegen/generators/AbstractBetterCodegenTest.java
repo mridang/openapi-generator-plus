@@ -4280,6 +4280,38 @@ class AbstractBetterCodegenTest {
                 () -> assertEquals("create", dart.toEnumVarName("create", "String")));
     }
 
+    /**
+     * A migrated language registers no type text: the type mapping, the container templates, the
+     * enum raw types and the decimal number all come from its descriptor's scalars and patterns.
+     */
+    @Test
+    void theTypeHooksOfAMigratedLanguageReadItsDescriptor() {
+        final BetterDartCodegen dart = new BetterDartCodegen();
+        final Schema<Object> decimalNumber = new Schema<>();
+        decimalNumber.setType("number");
+        decimalNumber.setFormat("decimal");
+        assertAll(
+                () -> assertEquals("int", dart.typeMapping().get("integer")),
+                () -> assertEquals("int", dart.typeMapping().get("long")),
+                () -> assertEquals("Uint8List", dart.typeMapping().get("binary")),
+                () -> assertEquals("UuidValue", dart.typeMapping().get("UUID")),
+                () -> assertEquals("String", dart.typeMapping().get("time")),
+                () -> assertEquals("Duration", dart.typeMapping().get("duration")),
+                () -> assertEquals("dart:typed_data", dart.importMapping().get("Uint8List")),
+                () -> assertTrue(dart.languageSpecificPrimitives().contains("UuidValue")),
+                () -> assertEquals("List<%2$s>", dart.getArrayTypeTemplate()),
+                () -> assertEquals("Map<String, %3$s>", dart.getMapTypeTemplate()),
+                () -> assertEquals("Set<", dart.getUniqueItemsSetType()),
+                () -> assertEquals("Object", dart.getMapDefaultValueType()),
+                () -> assertEquals(Set.of("int", "double", "num"), dart.getNumericDataTypes()),
+                () -> assertEquals("Decimal", dart.getSchemaType(decimalNumber)),
+                () -> assertEquals("int", dart.enumRawType(AbstractBetterCodegen.EnumValueKind.INTEGER, false)),
+                () -> assertEquals("int", dart.enumRawType(AbstractBetterCodegen.EnumValueKind.INTEGER, true)),
+                () -> assertEquals("double", dart.enumRawType(AbstractBetterCodegen.EnumValueKind.NUMBER, false)),
+                () -> assertEquals("bool", dart.enumRawType(AbstractBetterCodegen.EnumValueKind.BOOLEAN, false)),
+                () -> assertEquals("String", dart.enumRawType(AbstractBetterCodegen.EnumValueKind.STRING, false)));
+    }
+
     /** A language that declares no descriptor keeps the shared defaults of every naming hook. */
     @Test
     void aLanguageWithoutADescriptorKeepsTheSharedNaming() {

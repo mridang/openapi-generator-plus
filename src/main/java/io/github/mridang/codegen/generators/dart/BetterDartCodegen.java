@@ -92,84 +92,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         modelPackage = "models";
         apiPackage = "api";
 
-        typeMapping.put("string", "String");
-        typeMapping.put("boolean", "bool");
-        typeMapping.put("int", "int");
-        typeMapping.put("integer", "int");
-        typeMapping.put("long", "int");
-        typeMapping.put("short", "int");
-        typeMapping.put("float", "double");
-        typeMapping.put("double", "double");
-        typeMapping.put("number", "double");
-        // format: decimal is the exact Decimal of package:decimal (#157). The
-        // number-shaped form is picked up in getSchemaType, because the base
-        // class types a number by its `number` type key and not its format.
-        typeMapping.put("decimal", "Decimal");
-        typeMapping.put("Decimal", "Decimal");
-        // format:date → DateTime (date-only). Dart has only DateTime (no
-        // civil-date type), so a `format: date` value is carried as a DateTime
-        // and serialized date-only via ValueSerializer.stringifyDate, matching
-        // the typed-date SDKs (and node, which does the same with JS Date).
-        // The time component is never sent for a date param/field.
-        typeMapping.put("date", "DateTime");
-        typeMapping.put("DateTime", "DateTime");
-        // 4.8: format:time → RFC 3339 partial-time (e.g. "14:30:00").
-        // Dart has no civil-time type outside Flutter (TimeOfDay), and
-        // pulling in Flutter for a single struct would explode the
-        // dependency surface for any non-UI consumer. Keep `time` as
-        // `String`; the generated object_serializer.dart ships a
-        // regex-validated guard (HH:MM:SS(.fff)?) callers may use.
-        // 4.8: format:duration → google.protobuf.Duration protobuf-JSON
-        // ("<seconds>s", e.g. "3600s", "1.5s"). Dart's stdlib `Duration`
-        // does NOT round-trip through that form (its toString() prints
-        // "HH:MM:SS.mmmmmm"), so the generated iso8601_duration.dart helper
-        // provides parseProtobufDuration / formatProtobufDuration to bridge
-        // the wire format and `Duration`. No 3rd-party dep required.
-        typeMapping.put("time", "String");
-        typeMapping.put("duration", "Duration");
-        typeMapping.put("array", "List");
-        typeMapping.put("List", "List");
-        typeMapping.put("set", "Set");
-        typeMapping.put("map", "Map");
-        typeMapping.put("object", "Object");
-        typeMapping.put("AnyType", "Object");
-        typeMapping.put("file", "Uint8List");
-        typeMapping.put("binary", "Uint8List");
-        typeMapping.put("ByteArray", "Uint8List");
-        typeMapping.put("byte", "Uint8List");
-        // UUID values are exposed as `UuidValue` from `package:uuid`. The wrapper
-        // gives a typed public API (instead of a stringly-typed `String`) and
-        // validates on construction (`UuidValue.fromString` throws on malformed
-        // input). Serialization round-trips via `toString()` / `fromString()`.
-        typeMapping.put("UUID", "UuidValue");
-        typeMapping.put("URI", "String");
-
-        // Binary surface (byte/binary/file/ByteArray) maps to `Uint8List` from
-        // `dart:typed_data`. `Uint8List` IS-A `List<int>` so existing consumer
-        // code that expects `List<int>` continues to compile, but generated
-        // method signatures expose the tighter type. The import must be wired
-        // here so the `api.mustache` `{{#imports}}` loop emits the SDK import.
-        importMapping.put("Uint8List", "dart:typed_data");
-
-        languageSpecificPrimitives =
-                new HashSet<>(
-                        Arrays.asList(
-                                "String",
-                                "bool",
-                                "int",
-                                "double",
-                                "num",
-                                "dynamic",
-                                "Object",
-                                "void",
-                                "Null",
-                                "DateTime",
-                                "Duration",
-                                "List<int>",
-                                "Uint8List",
-                                "UuidValue",
-                                "Decimal"));
-
         reservedWords = new HashSet<>(DartModelDescriptor.DESCRIPTOR.reserved());
 
         cliOptions.add(CliOption.newString(CodegenConstants.PACKAGE_NAME,
@@ -192,19 +114,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     @Override
     public String getName() {
         return "dart-plus";
-    }
-
-    /** A number written as a decimal is the exact Decimal, the same as the string form (#157). */
-    @Override
-    @SuppressWarnings("rawtypes")
-    public String getSchemaType(Schema schema) {
-        final String type = super.getSchemaType(schema);
-        if (("double".equals(type) || "number".equals(type))
-                && schema.get$ref() == null
-                && "decimal".equals(schema.getFormat())) {
-            return "Decimal";
-        }
-        return type;
     }
 
     /**
@@ -335,28 +244,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
 
     /** {@inheritDoc} */
     @Override
-    protected Set<String> getNumericDataTypes() {
-        return Set.of("int", "double", "num");
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String enumRawType(final EnumValueKind kind, final boolean isLong) {
-        switch (kind) {
-            case INTEGER:
-                return "int";
-            case NUMBER:
-                return "double";
-            case BOOLEAN:
-                return "bool";
-            case STRING:
-            default:
-                return "String";
-        }
-    }
-
-    /** {@inheritDoc} */
-    @Override
     protected char getQuoteChar() {
         return '\'';
     }
@@ -369,44 +256,8 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
 
     /** {@inheritDoc} */
     @Override
-    protected String getUniqueItemsSetType() {
-        return "Set<";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getArrayTypeTemplate() {
-        return "List<%2$s>";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getMapTypeTemplate() {
-        return "Map<%2$s, %3$s>";
-    }
-
-    /** {@inheritDoc} */
-    @Override
     protected String getSourceFolder() {
         return "lib";
-    }
-
-    /**
-     * Returns {@code String} as the map key type because Dart
-     * maps use String keys for JSON-derived schemas.
-     */
-    @Override
-    protected String getMapKeyType() {
-        return "String";
-    }
-
-    /**
-     * Returns {@code Object} as the default map value type
-     * for Dart's universal base type.
-     */
-    @Override
-    protected String getMapDefaultValueType() {
-        return "Object";
     }
 
     /**

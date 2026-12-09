@@ -64,6 +64,9 @@ public final class DartModelDescriptor {
             // A numeric member is lowerCamelCase like every Dart enum member; NUMBER_1 fails the
             // analyzer's constant_identifier_names.
             .numericMemberPrefix("number")
+            // format: decimal is the exact Decimal of package:decimal (#157). format: date is a DateTime
+            // serialized date-only: Dart has no civil-date type. UUIDs are UuidValue from package:uuid,
+            // which validates on construction. Binary is Uint8List, which IS-A List<int>.
             .scalar(ScalarKind.STRING, "String")
             .scalar(ScalarKind.BOOL, "bool")
             .scalar(ScalarKind.INT32, "int")
@@ -78,7 +81,21 @@ public final class DartModelDescriptor {
             .scalar(ScalarKind.BYTES, "Uint8List")
             .scalar(ScalarKind.ANY, "Object")
             .scalar(ScalarKind.NULL, "Null")
+            // format: time is an RFC 3339 partial-time String: outside Flutter Dart has no civil-time
+            // type. format: duration is Duration, bridged to the protobuf-JSON form by the generated
+            // iso8601_duration.dart helper.
+            .typeKey("time", "String")
+            .typeKey("duration", "Duration")
+            .typeKey("Decimal", "Decimal")
+            .typeKey("array", "List")
+            .typeKey("List", "List")
+            .typeKey("set", "Set")
+            .typeKey("map", "Map")
+            .primitives(Set.of("String", "bool", "int", "double", "num", "dynamic", "Object", "void", "Null",
+                    "DateTime", "Duration", "List<int>", "Uint8List", "UuidValue", "Decimal"))
+            .numericTypes(Set.of("int", "double", "num"))
             .list("List<{0}>")
+            .set("Set<{0}>")
             .map("Map<String, {0}>")
             .fieldCell(Presence.REQUIRED, new FieldCell("{0}", "", IfIndirect.SKIP))
             .fieldCell(Presence.REQUIRED_NULLABLE, new FieldCell("{0}?", "", IfIndirect.SKIP))
@@ -91,6 +108,7 @@ public final class DartModelDescriptor {
             .literal(Literal.Kind.FLOAT64, "{0}")
             .literal(Literal.Kind.DECIMAL, "Decimal.parse('{0}')")
             .layout("lib/src/models", "{Name}.dart")
+            // The api template's imports loop needs the SDK import of Uint8List.
             .importFor("Uint8List", "dart:typed_data")
             .capabilities(Equality.EQUALS_METHOD, Hashing.HASH_METHOD)
             .forms(ModelDescriptor.ObjectForm.CLASS, ModelDescriptor.EnumForm.NATIVE_ENUM,

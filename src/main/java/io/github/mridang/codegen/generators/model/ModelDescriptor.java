@@ -147,6 +147,10 @@ public final class ModelDescriptor {
     private final Set<String> reservedEnumMembers;
     @Nullable
     private final String numericMemberPrefix;
+    private final String setPattern;
+    private final Map<String, String> typeKeys;
+    private final Set<String> primitives;
+    private final Set<String> numericTypes;
 
     private ModelDescriptor(Builder b) {
         this.language = b.language;
@@ -185,6 +189,10 @@ public final class ModelDescriptor {
         this.enumMemberClashSuffix = b.enumMemberClashSuffix;
         this.reservedEnumMembers = Collections.unmodifiableSet(new HashSet<>(b.reservedEnumMembers));
         this.numericMemberPrefix = b.numericMemberPrefix;
+        this.setPattern = b.setPattern;
+        this.typeKeys = Collections.unmodifiableMap(new HashMap<>(b.typeKeys));
+        this.primitives = Collections.unmodifiableSet(new HashSet<>(b.primitives));
+        this.numericTypes = Collections.unmodifiableSet(new HashSet<>(b.numericTypes));
     }
 
     public String language() {
@@ -364,6 +372,32 @@ public final class ModelDescriptor {
         return numericMemberPrefix;
     }
 
+    /**
+     * The pattern of a {@code uniqueItems} array, {@code {0}} the item, or empty when the language
+     * writes it as a list.
+     */
+    public String setPattern() {
+        return setPattern;
+    }
+
+    /**
+     * The text of each openapi-generator type key that is not a scalar kind (for example
+     * {@code time}, {@code duration} and the container names {@code array} and {@code map}).
+     */
+    public Map<String, String> typeKeys() {
+        return typeKeys;
+    }
+
+    /** The type names the language treats as primitives, not as models. */
+    public Set<String> primitives() {
+        return primitives;
+    }
+
+    /** The type names of numbers, whose enum values are written as bare literals. */
+    public Set<String> numericTypes() {
+        return numericTypes;
+    }
+
     /** Returns a builder for a descriptor of {@code language}. */
     public static Builder builder(String language) {
         return new Builder(language);
@@ -410,6 +444,10 @@ public final class ModelDescriptor {
         private final Set<String> reservedEnumMembers = new HashSet<>();
         @Nullable
         private String numericMemberPrefix;
+        private String setPattern = "";
+        private final Map<String, String> typeKeys = new HashMap<>();
+        private final Set<String> primitives = new HashSet<>();
+        private final Set<String> numericTypes = new HashSet<>();
 
         private Builder(String language) {
             this.language = language;
@@ -559,6 +597,26 @@ public final class ModelDescriptor {
             return this;
         }
 
+        public Builder set(String pattern) {
+            this.setPattern = pattern;
+            return this;
+        }
+
+        public Builder typeKey(String key, String text) {
+            typeKeys.put(key, text);
+            return this;
+        }
+
+        public Builder primitives(Set<String> names) {
+            primitives.addAll(names);
+            return this;
+        }
+
+        public Builder numericTypes(Set<String> names) {
+            numericTypes.addAll(names);
+            return this;
+        }
+
         /** Checks completeness (I14) and returns the descriptor. */
         public ModelDescriptor build() {
             requireText(language, "language");
@@ -577,6 +635,9 @@ public final class ModelDescriptor {
             }
             requireHole(listPattern, "list");
             requireHole(mapPattern, "map");
+            if (!setPattern.isEmpty()) {
+                requireHole(setPattern, "set");
+            }
             if (boxing == Boxing.INDIRECTION) {
                 requireHole(boxingPattern, "boxing");
             }

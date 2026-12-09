@@ -76,6 +76,19 @@ class ModelDescriptorTest {
     }
 
     @Test
+    void aSetPatternWithoutTheItemHoleIsRejected() {
+        assertRejected(javaBuilder().set("Set"), "set pattern must contain {0}");
+    }
+
+    @Test
+    void theTypeVocabularyDefaultsToEmpty() {
+        assertEquals("", java().setPattern());
+        assertTrue(java().typeKeys().isEmpty());
+        assertTrue(java().primitives().isEmpty());
+        assertTrue(java().numericTypes().isEmpty());
+    }
+
+    @Test
     void theNamingDataDefaultsToNoRule() {
         assertTrue(java().reservedMembers().isEmpty());
         assertTrue(java().unreservedFields().isEmpty());
