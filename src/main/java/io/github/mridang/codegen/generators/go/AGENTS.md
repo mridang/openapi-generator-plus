@@ -248,9 +248,9 @@ Where: `BetterGoCodegen.java`, `api/api.mustache`.
 Test: `getMultiServerPetInfo` rows in `test/api/pet_api_test.mustache`.
 
 ### Identifiers, enums and literals (D40, D43, D44, D45, D46)
-Rule: a digit-leading or empty sanitised name gets a deterministic letter `n` before casing and never goes through the reserved-word escape; go escapes nothing for variables because PascalCase fields never collide with keywords (conformant); a model named `Error` becomes `ModelError`; enum string values are escaped in order (backslash, CR/LF/TAB, then the enum escape table) and the quote is escaped, never stripped, and the value sits inside a `/* */` comment that must stay comment-safe; every spec string written into a code literal goes through one value-preserving escaper (`formatGoScopes`, `toDefaultValue`; routing control characters through the shared escaper is intended).
+Rule: a digit-leading or empty sanitised name gets a deterministic letter `n` before casing and never goes through the reserved-word escape; go escapes nothing for variables because PascalCase fields never collide with keywords (conformant); a model named like a keyword or predeclared identifier in any letter case takes the `Model` prefix (`string` becomes `ModelString`), except `Error`, which keeps its name because the exported `Error` shadows nothing (the type-kind reserved words of `GoModelDescriptor` leave out `error`); enum string values are escaped in order (backslash, CR/LF/TAB, then the enum escape table) and the quote is escaped, never stripped, and the value sits inside a `/* */` comment that must stay comment-safe; every spec string written into a code literal goes through one value-preserving escaper (`formatGoScopes`, `toDefaultValue`; routing control characters through the shared escaper is intended).
 Why: stripping or double-escaping changed values; the escape prefix made digit names illegal.
-Where: `BetterGoCodegen.toModelName`, `toVarName`, `formatGoScopes`, `models/model.mustache`, `servers.mustache`.
+Where: `GoModelDescriptor` (names), the shared `toModelName` and `toVarName`, `formatGoScopes`, `models/model.mustache`, `servers.mustache`.
 Test: `GoReservedWordsSpec`, the enum golden and `EdgeCases` rows.
 
 ### Multi-consumes content type selector rejects unknown values
@@ -305,6 +305,21 @@ Test: `test/tuple_test.mustache` (mirror of `tuple.go`: the round trip for Tuple
 Rule: no go-specific rule beyond the shared one for D18 and F268 (BOM stripped in the shared helper), D22 and F300 (`User-Agent` token is the module name), D26 and F324 (no default arguments: an optional body is passed as `nil`, forced), F080 (date-time decode is RFC 3339), F174 (numeric default literals), F206, F217 (uuid), F071 and F072, F090, F091, F094, F295, F020 (the `CACertPath` comment is reworded), F155 and F153, F391 (no `*/` in a `/* */` comment).
 Why: confirmed already canonical.
 Where: see the named templates in Layout.
+
+## Shared model generator (migration status)
+
+Go is being moved onto the shared model generator (the shared `AGENTS.md`, section "Shared model generator"). `GoModelDescriptor` holds Go's model rules as data; `BetterGoCodegen.modelDescriptor()` returns it.
+
+Moved (read from the descriptor by the shared layer, and deleted from `BetterGoCodegen`): field and enum-member casing (PascalCase), the upper-case abbreviation rule (`PRESERVE`), the reserved words (`reserved-words/go.txt`), the reserved-word escape (`_` prefix), the model-name reserved words (all of them except `error`, which replaced the `toModelName` override that turned `ModelError` back into `Error`), and the integer enum member form (`NumericMembers.PASCAL`, which replaced the `toEnumVarName` override and `pascalFromUpperSnake`). The empty-name guard of the old `toEnumVarName` was unreachable: the shared `toEnumVarName` never returns a name made only of underscores.
+
+Declared but not read yet: the scalars, containers, boxing, field cells, literals, layout, imports and forms. They are the values the later steps check against the golden.
+
+Kept, with the reason (each is a later step, not data that is missing):
+
+- `getFilenameCasing` (snake case): the shared default is `null` for every language, and making it read the descriptor's file casing would change the file names of Java, whose descriptor declares PascalCase. It moves when the file layout moves for all languages.
+- The type mapping (`typeMapping.put` in the constructor), `getSchemaType`, `getTypeDeclaration`, `getArrayTypeTemplate`, `getMapTypeTemplate`, `getMapKeyType`, `getMapDefaultValueType`, `getUniqueItemsSetType`, `getNumericDataTypes`, `enumRawType`, `inlineEnumType`: Go maps formats the shared `ScalarKind` set has no kind for yet (`time`, `duration`, `ipv4`, `ipv6`, `file`), so the scalars cannot be read from the descriptor without new kinds; those kinds are being added in the Java step, and Go reads its scalars once they land.
+- `toDefaultValue`, the `format*Default` family, `fixEnumDefaultValue`, `rendersInlineEnumDefaults`: the defaults still go through the shared openapi-generator property pipeline, which the shared `Literal` does not cover (dates, date-times, containers, models, unions).
+- `markRecursiveProperty`, `indirectsRecursiveProperties`, `postProcessModelProperty`, `postProcessAllModels`, `setsDiscriminatorDefaultOnChildren`, `demotesDiscriminatorFromRequiredVars`, `unionVariantBaseName`, `variantName`, `goVarName`: boxing, nullability, union member naming and the decode marks are still decided on `CodegenProperty` text; they move with the field cells, after the model templates read `DecidedModel`.
 
 ## Known limitations and out of scope
 

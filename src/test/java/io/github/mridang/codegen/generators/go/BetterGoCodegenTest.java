@@ -98,9 +98,7 @@ class BetterGoCodegenTest {
   /* F308: an integer enum member is PascalCase like every other enum member. */
   @Test
   void anIntegerEnumMemberIsPascalCase() {
-    assertThat(BetterGoCodegen.pascalFromUpperSnake("NUMBER_1")).isEqualTo("Number1");
-    assertThat(BetterGoCodegen.pascalFromUpperSnake("NUMBER_MINUS_1")).isEqualTo("NumberMinus1");
-    assertThat(BetterGoCodegen.pascalFromUpperSnake("NUMBER_1_DOT_5")).isEqualTo("Number1Dot5");
+    assertThat(new BetterGoCodegen().toEnumVarName("1", "int32")).isEqualTo("Number1");
     assertThat(new BetterGoCodegen().toEnumVarName("-2", "int32")).isEqualTo("NumberMinus2");
   }
 
@@ -521,5 +519,19 @@ class BetterGoCodegenTest {
   void aModelNamedCredentialsGetsTheSuffix() {
     assertEquals("CredentialsModel", new BetterGoCodegen().toModelName("Credentials"));
     assertEquals("Widget", new BetterGoCodegen().toModelName("Widget"));
+  }
+
+  @Test
+  @DisplayName("a model named Error keeps its name, because the exported Error shadows no predeclared identifier")
+  void aModelNamedErrorKeepsItsName() {
+    assertEquals("Error", new BetterGoCodegen().toModelName("Error"));
+    assertEquals("ModelError", new BetterGoCodegen().toModelName("ModelError"));
+  }
+
+  @Test
+  @DisplayName("a model named like another predeclared identifier takes the Model prefix in any letter case")
+  void aModelNamedLikeAPredeclaredIdentifierTakesThePrefix() {
+    assertEquals("ModelString", new BetterGoCodegen().toModelName("string"));
+    assertEquals("ModelType", new BetterGoCodegen().toModelName("Type"));
   }
 }

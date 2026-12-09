@@ -6,6 +6,7 @@ import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.ImportDeriver;
 import io.github.mridang.codegen.generators.NamingConvention;
+import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen.SchemeAuthSpec;
 import io.swagger.v3.oas.models.media.Schema;
 import java.nio.file.Path;
@@ -208,12 +209,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                                 "time.Duration",
                                 "decimal.Decimal"));
 
-        /*
-         * Reserved words are the Go keywords (https://go.dev/ref/spec#Keywords) and the predeclared
-         * identifiers (https://go.dev/ref/spec#Predeclared_identifiers) in {@code reserved-words/go.txt}.
-         */
-        reservedWords = loadReservedWords("/reserved-words/go.txt");
-
         cliOptions.add(CliOption.newString(CodegenConstants.PACKAGE_NAME,
                 CodegenConstants.PACKAGE_NAME_DESC));
         cliOptions.add(CliOption.newString(CodegenConstants.PACKAGE_VERSION,
@@ -228,6 +223,15 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                 "Documentation URL, written to the README (optional)."));
         cliOptions.add(CliOption.newString(OPTION_ISSUE_TRACKER_URL,
                 "Issue tracker URL, written to the README (optional)."));
+    }
+
+    /**
+     * Go's model name casing, reserved words, reserved-word escape and enum member forms are
+     * declared in its descriptor and applied by the shared layer.
+     */
+    @Override
+    protected ModelDescriptor modelDescriptor() {
+        return GoModelDescriptor.DESCRIPTOR;
     }
 
     /**
@@ -285,19 +289,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
 
     /** {@inheritDoc} */
     @Override
-    protected NamingConvention getVarCasing() {
-        return NamingConvention.PASCAL_CASE;
-    }
-
-    /** {@inheritDoc} */
-    @Override
     protected NamingConvention getOperationIdCasing() {
-        return NamingConvention.PASCAL_CASE;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected NamingConvention getEnumCasing() {
         return NamingConvention.PASCAL_CASE;
     }
 
@@ -335,15 +327,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
             "go mod tidy",
             "goimports -w ."
         };
-    }
-
-    /**
-     * Preserves all-uppercase identifiers like HTTP, URL, ID
-     * as Go convention keeps uppercase abbreviations intact.
-     */
-    @Override
-    protected UppercaseIdentifierStrategy getUppercaseIdentifierStrategy() {
-        return UppercaseIdentifierStrategy.PRESERVE;
     }
 
     /** {@inheritDoc} */
@@ -1065,42 +1048,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * Gives an enum value that sanitises to nothing (such as a single space)
-     * the empty-value name, so its constant never equals the enum type name.
-     */
-    @Override
-    public String toEnumVarName(String value, String datatype) {
-        final String name = super.toEnumVarName(value, datatype);
-        if (name == null || name.replace("_", "").isEmpty()) {
-            return super.toEnumVarName("", datatype);
-        }
-        if (name.startsWith("NUMBER_")) {
-            return pascalFromUpperSnake(name);
-        }
-        return name;
-    }
-
-    /**
-     * Turns the shared integer-enum member name ({@code NUMBER_1},
-     * {@code NUMBER_MINUS_1}) into the PascalCase Go uses for every other enum
-     * member ({@code Number1}, {@code NumberMinus1}) (F308).
-     *
-     * @param name the upper snake case name
-     * @return the PascalCase name
-     */
-    static String pascalFromUpperSnake(final String name) {
-        final StringBuilder out = new StringBuilder();
-        for (final String part : Splitter.on('_').split(name)) {
-            if (part.isEmpty()) {
-                continue;
-            }
-            out.append(Character.toUpperCase(part.charAt(0)))
-                    .append(part.substring(1).toLowerCase(Locale.ROOT));
-        }
-        return out.toString();
-    }
-
-    /**
      * Names the local variable that unmarshals one oneOf branch. A predeclared identifier such as
      * {@code string} is never used as the name, since the local would shadow the type it is
      * declared with.
@@ -1180,23 +1127,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
             clean = "Value";
         }
         return Character.toUpperCase(clean.charAt(0)) + clean.substring(1) + suffix;
-    }
-
-    /**
-     * Keeps a schema named {@code Error} as {@code Error}. The shared
-     * reserved-word guard turns {@code error} into {@code ModelError}, but the
-     * Go predeclared identifier is lowercase, so the exported {@code Error}
-     * type cannot shadow it. A schema literally named {@code ModelError} is
-     * left as is.
-     */
-    @Override
-    public String toModelName(String name) {
-        final String modelName = super.toModelName(name);
-        if ("ModelError".equals(modelName)
-                && "Error".equals(NamingConvention.PASCAL_CASE.apply(sanitizeName(name)))) {
-            return "Error";
-        }
-        return modelName;
     }
 
     /**
