@@ -250,6 +250,6 @@ class ModelDecisionsTest {
                 .javaBuilder().inlineEnumTypeSuffix("Enum").build());
         assertEquals("PetStatusEnum", suffixed.typeName(ModelId.of("Pet#status")));
         assertEquals("PetModesEnum", suffixed.typeName(ModelId.of("Pet#modesItem")));
-        assertEquals("Pet_status", ModelDecisions.decide(g, java()).typeName(ModelId.of("Pet#status")));
+        assertEquals("PetStatus", ModelDecisions.decide(g, java()).typeName(ModelId.of("Pet#status")));
     }
 }

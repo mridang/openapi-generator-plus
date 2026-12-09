@@ -27,12 +27,23 @@ public final class ModelDecisions {
     private final Set<ModelId> equatable;
     private final Set<ModelId> hashable;
     private final Set<String> boxedEdges;
+    private final Map<ModelId, ModelId> nestedOwners;
 
     /** Builds decisions from already decided parts; {@link #decide} is the only production caller. */
     ModelDecisions(Map<ModelId, String> typeNames, Map<ModelId, String> fileNames,
             Map<ModelId, List<String>> fieldNames, Map<ModelId, List<String>> memberNames,
             Map<ModelId, List<String>> variantNames, Set<ModelId> equatable, Set<ModelId> hashable,
             Set<String> boxedEdges) {
+        this(typeNames, fileNames, fieldNames, memberNames, variantNames, equatable, hashable, boxedEdges,
+                Collections.<ModelId, ModelId>emptyMap());
+    }
+
+    /** Builds decisions that also say which model each nested inline enum is declared in. */
+    ModelDecisions(Map<ModelId, String> typeNames, Map<ModelId, String> fileNames,
+            Map<ModelId, List<String>> fieldNames, Map<ModelId, List<String>> memberNames,
+            Map<ModelId, List<String>> variantNames, Set<ModelId> equatable, Set<ModelId> hashable,
+            Set<String> boxedEdges, Map<ModelId, ModelId> nestedOwners) {
+        this.nestedOwners = nestedOwners;
         this.typeNames = typeNames;
         this.fileNames = fileNames;
         this.fieldNames = fieldNames;
@@ -50,17 +61,29 @@ public final class ModelDecisions {
 
     /** Decides every graph-wide fact of {@code graph} for {@code descriptor} and one run's input. */
     public static ModelDecisions decide(ModelGraph graph, ModelDescriptor descriptor, PipelineInput input) {
+        List<ModelId> globalOrder = new ArrayList<>();
+        Map<ModelId, ModelId> nestedOwners = new LinkedHashMap<>();
+        Map<ModelId, List<ModelId>> nestedByOwner = new LinkedHashMap<>();
+        for (ModelId id : graph.declaredOrder()) {
+            if (isNested(id, graph.models().get(id), descriptor)) {
+                ModelId owner = ModelId.of(id.key().substring(0, id.key().lastIndexOf('#')));
+                nestedOwners.put(id, owner);
+                nestedByOwner.computeIfAbsent(owner, k -> new ArrayList<>()).add(id);
+            } else {
+                globalOrder.add(id);
+            }
+        }
         List<String> typeBases = new ArrayList<>();
         Map<String, String> fileCandidates = new HashMap<>();
-        for (ModelId id : graph.declaredOrder()) {
+        for (ModelId id : globalOrder) {
             typeBases.add(NamePipeline.typeName(rawTypeName(id, graph.models().get(id), descriptor), descriptor, input));
         }
         List<String> uniqueTypes = NamePipeline.uniqueTypes(typeBases);
         Map<String, String> resolvedTypes = new HashMap<>();
         for (int i = 0; i < uniqueTypes.size(); i++) {
-            resolvedTypes.put(graph.declaredOrder().get(i).key(), uniqueTypes.get(i));
+            resolvedTypes.put(globalOrder.get(i).key(), uniqueTypes.get(i));
         }
-        for (ModelId id : graph.models().keySet()) {
+        for (ModelId id : globalOrder) {
             String raw = rawTypeName(id, graph.models().get(id), descriptor);
             fileCandidates.put(id.key(), NamePipeline.apply(raw, CasingKind.FILE,
                     descriptor, id.key()));
@@ -69,9 +92,22 @@ public final class ModelDecisions {
                 !descriptor.caseSensitiveFiles());
         Map<ModelId, String> typeNames = new LinkedHashMap<>();
         Map<ModelId, String> fileNames = new LinkedHashMap<>();
-        for (ModelId id : graph.models().keySet()) {
+        for (ModelId id : globalOrder) {
             typeNames.put(id, resolvedTypes.get(id.key()));
             fileNames.put(id, resolvedFiles.get(id.key()));
+        }
+        // A nested inline enum is named in its owner's scope: the field's name and the suffix, made
+        // unique among the enums of the same owner, and it lives in the owner's file.
+        for (Map.Entry<ModelId, List<ModelId>> e : nestedByOwner.entrySet()) {
+            List<String> bases = new ArrayList<>();
+            for (ModelId id : e.getValue()) {
+                bases.add(NamePipeline.typeName(nestedRawName(id, descriptor), descriptor, input));
+            }
+            List<String> unique = NamePipeline.uniqueTypes(bases);
+            for (int i = 0; i < unique.size(); i++) {
+                typeNames.put(e.getValue().get(i), unique.get(i));
+                fileNames.put(e.getValue().get(i), fileNames.get(e.getKey()));
+            }
         }
 
         Map<ModelId, List<String>> fieldNames = new HashMap<>();
@@ -115,7 +151,29 @@ public final class ModelDecisions {
                 ? recursiveEdges(graph) : Collections.<String>emptySet();
         return new ModelDecisions(typeNames, fileNames, fieldNames, memberNames, variantNames,
                 Collections.unmodifiableSet(equatable), Collections.unmodifiableSet(hashable),
-                Collections.unmodifiableSet(boxed));
+                Collections.unmodifiableSet(boxed), Collections.unmodifiableMap(nestedOwners));
+    }
+
+    /** True when the model is an inline enum the language declares inside the model that owns it. */
+    private static boolean isNested(ModelId id, @Nullable Model model, ModelDescriptor descriptor) {
+        return descriptor.nestsInlineEnums() && model instanceof EnumModel && id.key().indexOf('#') > 0;
+    }
+
+    /** The raw name of a nested inline enum: its field's name without the item marker, and the suffix. */
+    private static String nestedRawName(ModelId id, ModelDescriptor descriptor) {
+        String key = id.key();
+        String location = key.substring(key.lastIndexOf('#') + 1);
+        while (location.endsWith("Item") && location.length() > 4) {
+            location = location.substring(0, location.length() - 4);
+        }
+        String suffix = descriptor.inlineEnumTypeSuffix();
+        return capitalize(location) + (suffix == null ? "" : suffix);
+    }
+
+    /** The model a nested inline enum is declared in, or null when the enum is not nested. */
+    @Nullable
+    public ModelId nestedOwner(ModelId id) {
+        return nestedOwners.get(id);
     }
 
     /**

@@ -8,6 +8,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.regex.Matcher;
@@ -28,6 +29,8 @@ public final class ModelRenderer {
     private final ModelDecisions decisions;
     private final ModelDescriptor descriptor;
     private final Map<String, String> tokens;
+    @Nullable
+    private ModelId current;
 
     private ModelRenderer(ModelDecisions decisions, ModelDescriptor descriptor, Map<String, String> tokens) {
         this.decisions = decisions;
@@ -53,10 +56,84 @@ public final class ModelRenderer {
         for (Map.Entry<ModelId, Model> e : graph.models().entrySet()) {
             out.put(e.getKey(), r.model(e.getKey(), e.getValue()));
         }
+        for (Map.Entry<ModelId, DecidedModel> e : out.entrySet()) {
+            String raw = e.getValue().rawType();
+            boolean primitive = raw != null && descriptor.comparedByIdentity().contains(raw);
+            // The inline enums an object declares, in the order of the fields that use them.
+            List<DecidedModel> nested = new ArrayList<>();
+            Model owner = graph.models().get(e.getKey());
+            if (owner instanceof ObjectModel) {
+                List<Model.Field> fields = ((ObjectModel) owner).fields();
+                for (int i = 0; i < fields.size(); i++) {
+                    for (ModelId ref : refsOf(fields.get(i).type())) {
+                        DecidedModel nestedEnum = out.get(ref);
+                        if (nestedEnum != null && Objects.equals(e.getKey(), decisions.nestedOwner(ref))
+                                && !nested.contains(nestedEnum)) {
+                            nested.add(nestedEnum.declaredBy(decisions.fieldName(e.getKey(), i)));
+                        }
+                    }
+                }
+            }
+            if (owner instanceof UnionModel) {
+                List<DecidedModel.Variant> variants = e.getValue().variants();
+                List<Model.Variant> source = ((UnionModel) owner).variants();
+                for (int i = 0; i < source.size(); i++) {
+                    for (ModelId ref : refsOf(source.get(i).type())) {
+                        DecidedModel nestedEnum = out.get(ref);
+                        if (nestedEnum != null && Objects.equals(e.getKey(), decisions.nestedOwner(ref))
+                                && !nested.contains(nestedEnum)) {
+                            nested.add(nestedEnum.declaredBy(variants.get(i).name()));
+                        }
+                    }
+                }
+            }
+            e.getValue().nesting(nested, primitive);
+        }
         return out;
     }
 
+    /**
+     * The names of a union's variants. A descriptor that names a variant after its printed type
+     * (Java's {@code ListOfString}) gets that name, with {@code Value} for an empty one and a number
+     * from 2 on a name an earlier variant holds; any other descriptor gets the pipeline's names.
+     */
+    private List<String> variantNames(ModelId id, List<String> types) {
+        List<String> names = new ArrayList<>();
+        if (descriptor.variantNaming() != ModelDescriptor.VariantNaming.TYPE_TEXT) {
+            for (int i = 0; i < types.size(); i++) {
+                names.add(decisions.variantName(id, i));
+            }
+            return names;
+        }
+        Set<String> taken = new java.util.HashSet<>();
+        for (String type : types) {
+            String base = descriptor.variantBaseName(type);
+            String stem = base.isEmpty() ? "Value" : base;
+            String unique = stem;
+            for (int n = 2; !taken.add(unique); n++) {
+                unique = stem + n;
+            }
+            names.add(unique);
+        }
+        return names;
+    }
+
+    /** The models a type refers to, through its containers. */
+    private static List<ModelId> refsOf(TypeNode t) {
+        if (t instanceof TypeNode.Ref) {
+            return Collections.singletonList(((TypeNode.Ref) t).target());
+        }
+        if (t instanceof TypeNode.ListOf) {
+            return refsOf(((TypeNode.ListOf) t).item());
+        }
+        if (t instanceof TypeNode.MapOf) {
+            return refsOf(((TypeNode.MapOf) t).value());
+        }
+        return Collections.emptyList();
+    }
+
     private DecidedModel model(ModelId id, Model m) {
+        current = id;
         Set<String> printed = new TreeSet<>();
         List<DecidedModel.Field> fields = new ArrayList<>();
         List<DecidedModel.Member> members = new ArrayList<>();
@@ -100,12 +177,19 @@ public final class ModelRenderer {
             kind = DecidedModel.Kind.UNION;
             form = descriptor.unionForm().name();
             discriminator = u.discriminator();
+            List<String> types = new ArrayList<>();
+            for (int i = 0; i < u.variants().size(); i++) {
+                String type = boxedText(typeText(u.variants().get(i).type()), decisions.boxedVariant(id, i),
+                        id + " variant " + i);
+                printed.add(type);
+                types.add(type);
+            }
+            List<String> names = variantNames(id, types);
             for (int i = 0; i < u.variants().size(); i++) {
                 Model.Variant v = u.variants().get(i);
-                String type = boxedText(typeText(v.type()), decisions.boxedVariant(id, i), id + " variant " + i);
-                printed.add(type);
-                variants.add(new DecidedModel.Variant(decisions.variantName(id, i), v.wireName(),
-                        v.discriminatorValue(), type));
+                variants.add(new DecidedModel.Variant(names.get(i), v.wireName(), v.discriminatorValue(),
+                        types.get(i), descriptor.isPlainVariantType(types.get(i)),
+                        descriptor.isAnyVariantType(types.get(i))));
             }
         }
         String fileName = decisions.fileName(id);
@@ -403,7 +487,11 @@ public final class ModelRenderer {
         if (t instanceof TypeNode.Scalar) {
             TypeNode.Scalar s = (TypeNode.Scalar) t;
             String unformatted = descriptor.unformattedInteger();
-            if (s.origin() == TypeNode.Origin.UNFORMATTED_INTEGER && unformatted != null) {
+            if (s.origin() == TypeNode.Origin.UNKNOWN_FORMAT_INTEGER && descriptor.unknownFormatInteger() != null) {
+                return descriptor.unknownFormatInteger();
+            }
+            if ((s.origin() == TypeNode.Origin.UNFORMATTED_INTEGER
+                    || s.origin() == TypeNode.Origin.UNKNOWN_FORMAT_INTEGER) && unformatted != null) {
                 return unformatted;
             }
             if (s.origin() == TypeNode.Origin.UNFORMATTED_NUMBER && descriptor.declaresScalar(TypeNode.ScalarKind.NUMBER)) {
@@ -423,7 +511,12 @@ public final class ModelRenderer {
             }
             return descriptor.mapPattern().replace(HOLE, typeText(((TypeNode.MapOf) t).value()));
         }
-        return decisions.typeName(((TypeNode.Ref) t).target());
+        ModelId target = ((TypeNode.Ref) t).target();
+        ModelId owner = decisions.nestedOwner(target);
+        if (owner != null && (!descriptor.nestedEnumsBareInOwner() || current == null || !owner.equals(current))) {
+            return decisions.typeName(owner) + descriptor.nestingSeparator() + decisions.typeName(target);
+        }
+        return decisions.typeName(target);
     }
 
     /** The pattern of a literal kind. Its identifiers are imports; its value is data and is not. */

@@ -119,6 +119,9 @@ public final class ModelInvariants {
         Set<String> types = new HashSet<>();
         Set<String> files = new HashSet<>();
         for (ModelId id : graph.models().keySet()) {
+            if (decisions.nestedOwner(id) != null) {
+                continue;
+            }
             if (!types.add(decisions.typeName(id))) {
                 out.add("I3 type name " + decisions.typeName(id) + " is used by more than one model");
             }

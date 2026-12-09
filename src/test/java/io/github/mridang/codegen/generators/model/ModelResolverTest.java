@@ -230,6 +230,14 @@ class ModelResolverTest {
     }
 
     @Test
+    void anIntegerWithAnUnknownFormatHasItsOwnOrigin() {
+        Map<String, Schema<?>> c = components();
+        c.put("Pet", object(props("count", primitive("integer", "uint16"))));
+        TypeNode.Scalar count = assertInstanceOf(TypeNode.Scalar.class, field(objectAt(ModelResolver.resolve(c), "Pet"), "count").type());
+        assertEquals(TypeNode.Origin.UNKNOWN_FORMAT_INTEGER, count.origin());
+    }
+
+    @Test
     void integerWithoutFormatIsUnformattedWithoutTheNormalizer() {
         Map<String, Schema<?>> c = components();
         c.put("Pet", object(props("count", primitive("integer", null))));

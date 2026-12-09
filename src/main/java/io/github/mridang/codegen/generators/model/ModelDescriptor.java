@@ -375,6 +375,7 @@ public final class ModelDescriptor {
     private final boolean variantSimpleName;
     private final boolean anyVariantTestable;
     private final boolean freeFormObjectIsAny;
+    private final boolean enumVariantsAreRaw;
     private final boolean erasesContainerItems;
     private final String modelReference;
     private final EscapeRule escape;
@@ -423,6 +424,7 @@ public final class ModelDescriptor {
     private final String mapDefaultValue;
     private final Set<String> numericTypes;
     private final boolean nestsInlineEnums;
+    private final boolean nestedEnumsBareInOwner;
     private final boolean reservedIgnoresCase;
     private final String nestingSeparator;
     private final String packageDefault;
@@ -430,6 +432,8 @@ public final class ModelDescriptor {
     private final Map<TypeNode.ScalarKind, String> scalars;
     @Nullable
     private final String unformattedInteger;
+    @Nullable
+    private final String unknownFormatInteger;
     private final String listPattern;
     private final String mapPattern;
     @Nullable
@@ -454,6 +458,7 @@ public final class ModelDescriptor {
     private final Map<Container, String> copyClasses;
     private final Map<AnnotationRole, String> annotations;
     private final Set<String> primitives;
+    private final Set<String> comparedByIdentity;
     private final Map<ImportRole, List<String>> roleImports;
     private final boolean referencesNameTheModel;
     private final ParentForm parentForm;
@@ -541,6 +546,7 @@ public final class ModelDescriptor {
         this.variantSimpleName = b.variantSimpleName;
         this.anyVariantTestable = b.anyVariantTestable;
         this.freeFormObjectIsAny = b.freeFormObjectIsAny;
+        this.enumVariantsAreRaw = b.enumVariantsAreRaw;
         this.erasesContainerItems = b.erasesContainerItems;
         this.modelReference = b.modelReference;
         this.escape = b.escape;
@@ -583,12 +589,14 @@ public final class ModelDescriptor {
         this.mapDefaultValue = b.mapDefaultValue;
         this.numericTypes = Collections.unmodifiableSet(new HashSet<>(b.numericTypes));
         this.nestsInlineEnums = b.nestsInlineEnums;
+        this.nestedEnumsBareInOwner = b.nestedEnumsBareInOwner;
         this.reservedIgnoresCase = b.reservedIgnoresCase;
         this.nestingSeparator = b.nestingSeparator;
         this.packageDefault = b.packageDefault;
         this.followsReferencedDefaults = b.followsReferencedDefaults;
         this.scalars = Collections.unmodifiableMap(new EnumMap<>(b.scalars));
         this.unformattedInteger = b.unformattedInteger;
+        this.unknownFormatInteger = b.unknownFormatInteger;
         this.listPattern = b.listPattern;
         this.mapPattern = b.mapPattern;
         this.setPattern = b.setPattern;
@@ -611,6 +619,7 @@ public final class ModelDescriptor {
         this.copyClasses = Collections.unmodifiableMap(new EnumMap<>(b.copyClasses));
         this.annotations = Collections.unmodifiableMap(new EnumMap<>(b.annotations));
         this.primitives = Collections.unmodifiableSet(new HashSet<>(b.primitives));
+        this.comparedByIdentity = Collections.unmodifiableSet(new HashSet<>(b.comparedByIdentity));
         this.roleImports = Collections.unmodifiableMap(new EnumMap<>(b.roleImports));
         this.referencesNameTheModel = b.referencesNameTheModel;
         this.parentForm = b.parentForm;
@@ -835,6 +844,11 @@ public final class ModelDescriptor {
         String simple = variantSimpleName && typeText.indexOf('<') < 0 && typeText.indexOf('.') > 0
                 ? typeText.substring(typeText.lastIndexOf('.') + 1) : typeText;
         return simple.matches("[A-Za-z_][A-Za-z0-9_.]*") && (anyVariantTestable || !isAnyVariantType(typeText));
+    }
+
+    /** True when an inline enum that is a union variant is kept as the scalar of its wire value. */
+    public boolean enumVariantsAreRaw() {
+        return enumVariantsAreRaw;
     }
 
     /**
@@ -1095,6 +1109,14 @@ public final class ModelDescriptor {
     }
 
     /**
+     * True when a nested inline enum is named bare inside the model that declares it ({@code StatusEnum}
+     * in {@code Pet}) and qualified everywhere else ({@code Pet.StatusEnum}).
+     */
+    public boolean nestedEnumsBareInOwner() {
+        return nestedEnumsBareInOwner;
+    }
+
+    /**
      * True when a name is reserved if its lower-case spelling is a reserved word ({@code goTo} for
      * {@code goto}), so a name is escaped whatever its case.
      */
@@ -1197,6 +1219,15 @@ public final class ModelDescriptor {
     @Nullable
     public String equalityPattern(EqualityRole role) {
         return equalityPatterns.get(role);
+    }
+
+    /**
+     * The text of an integer whose format the generator does not know ({@code uint16}, {@code unixtime}),
+     * or null when it is spelled like an unformatted integer.
+     */
+    @Nullable
+    public String unknownFormatInteger() {
+        return unknownFormatInteger;
     }
 
     /** The text of an unformatted integer, or null when the language does not split it (#270). */
@@ -1337,6 +1368,14 @@ public final class ModelDescriptor {
     /** The type names that are the language's own and never a model. */
     public Set<String> primitives() {
         return primitives;
+    }
+
+    /**
+     * The types whose values a language compares with its identity operator ({@code ==}) where any
+     * other type is compared with {@code equals}: Java's primitives.
+     */
+    public Set<String> comparedByIdentity() {
+        return comparedByIdentity;
     }
 
     /** The imports a role needs; empty when the language declares none. */
@@ -1804,6 +1843,7 @@ public final class ModelDescriptor {
         private boolean variantSimpleName;
         private boolean anyVariantTestable;
         private boolean freeFormObjectIsAny;
+        private boolean enumVariantsAreRaw;
         private boolean erasesContainerItems;
         private String modelReference = "{0}";
         private EscapeRule escape = EscapeRule.SUFFIX;
@@ -1852,6 +1892,7 @@ public final class ModelDescriptor {
         private String mapDefaultValue;
         private final Set<String> numericTypes = new HashSet<>();
         private boolean nestsInlineEnums;
+        private boolean nestedEnumsBareInOwner;
         private boolean reservedIgnoresCase;
         private String nestingSeparator = ".";
         private String packageDefault = "";
@@ -1859,6 +1900,8 @@ public final class ModelDescriptor {
         private final Map<TypeNode.ScalarKind, String> scalars = new EnumMap<>(TypeNode.ScalarKind.class);
         @Nullable
         private String unformattedInteger;
+        @Nullable
+        private String unknownFormatInteger;
         private String listPattern = "";
         private String mapPattern = "";
         @Nullable
@@ -1883,6 +1926,7 @@ public final class ModelDescriptor {
         private final Map<Container, String> copyClasses = new EnumMap<>(Container.class);
         private final Map<AnnotationRole, String> annotations = new EnumMap<>(AnnotationRole.class);
         private final Set<String> primitives = new HashSet<>();
+        private final Set<String> comparedByIdentity = new HashSet<>();
         private final Map<ImportRole, List<String>> roleImports = new EnumMap<>(ImportRole.class);
         private boolean referencesNameTheModel;
         private ParentForm parentForm = ParentForm.COMPOSITION;
@@ -2065,6 +2109,11 @@ public final class ModelDescriptor {
         }
 
         /** Declares that a free-form object is the any type rather than a map of any. */
+        public Builder enumVariantsAreRaw(boolean raw) {
+            this.enumVariantsAreRaw = raw;
+            return this;
+        }
+
         public Builder freeFormObjectIsAny(boolean any) {
             this.freeFormObjectIsAny = any;
             return this;
@@ -2251,6 +2300,11 @@ public final class ModelDescriptor {
             return this;
         }
 
+        public Builder nestedEnumsBareInOwner(boolean bare) {
+            this.nestedEnumsBareInOwner = bare;
+            return this;
+        }
+
         public Builder nestsInlineEnums(boolean nested) {
             this.nestsInlineEnums = nested;
             return this;
@@ -2274,6 +2328,11 @@ public final class ModelDescriptor {
 
         public Builder scalar(TypeNode.ScalarKind kind, String text) {
             scalars.put(kind, text);
+            return this;
+        }
+
+        public Builder unknownFormatInteger(String text) {
+            this.unknownFormatInteger = text;
             return this;
         }
 
@@ -2392,6 +2451,11 @@ public final class ModelDescriptor {
 
         public Builder enumMemberSpelling(EnumMemberSpelling spelling) {
             this.enumMemberSpelling = spelling;
+            return this;
+        }
+
+        public Builder comparedByIdentity(Set<String> names) {
+            comparedByIdentity.addAll(names);
             return this;
         }
 

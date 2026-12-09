@@ -104,6 +104,8 @@ public abstract class TypeNode {
     public enum Origin {
         DECLARED,
         UNFORMATTED_INTEGER,
+        /** An integer whose format the generator does not know ({@code uint16}, {@code unixtime}). */
+        UNKNOWN_FORMAT_INTEGER,
         UNFORMATTED_NUMBER
     }
 

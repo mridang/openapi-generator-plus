@@ -336,12 +336,31 @@ public final class DecidedModel {
         @Nullable
         private final String discriminatorValue;
         private final String typeText;
+        private final boolean testable;
+        private final boolean anyType;
 
         Variant(String name, String wireName, @Nullable String discriminatorValue, String typeText) {
+            this(name, wireName, discriminatorValue, typeText, false, false);
+        }
+
+        Variant(String name, String wireName, @Nullable String discriminatorValue, String typeText,
+                boolean testable, boolean anyType) {
             this.name = name;
             this.wireName = wireName;
             this.discriminatorValue = discriminatorValue;
             this.typeText = typeText;
+            this.testable = testable;
+            this.anyType = anyType;
+        }
+
+        /** True when a value can be tested for this variant by its type (a bare named type). */
+        public boolean testable() {
+            return testable;
+        }
+
+        /** True when the variant's type is the any type, which every non-null value is. */
+        public boolean anyType() {
+            return anyType;
         }
 
         public String name() {
@@ -386,6 +405,10 @@ public final class DecidedModel {
     private final List<Variant> variants;
     @Nullable
     private final String rawType;
+    private List<DecidedModel> nestedEnums = Collections.emptyList();
+    private boolean rawPrimitive;
+    @Nullable
+    private String declaringField;
 
     DecidedModel(ModelId id, Kind kind, String typeName, String fileName, String path, String form,
             String doc, @Nullable String parent, @Nullable String discriminator,
@@ -410,6 +433,57 @@ public final class DecidedModel {
         this.members = Collections.unmodifiableList(members);
         this.variants = Collections.unmodifiableList(variants);
         this.rawType = rawType;
+    }
+
+    /** Sets the inline enums the language declares inside this model; called once, before publishing. */
+    DecidedModel nesting(List<DecidedModel> enums, boolean rawIsPrimitive) {
+        this.nestedEnums = Collections.unmodifiableList(enums);
+        this.rawPrimitive = rawIsPrimitive;
+        return this;
+    }
+
+    /**
+     * Adds inline enums of another model to those this model declares: a model that merges the
+     * properties of its composed variants prints the types of the variant's fields, so it declares the
+     * enums they name. An enum whose name this model already declares is not added twice.
+     */
+    public void adoptNested(List<DecidedModel> enums) {
+        List<DecidedModel> merged = new java.util.ArrayList<>(nestedEnums);
+        for (DecidedModel candidate : enums) {
+            boolean named = false;
+            for (DecidedModel held : merged) {
+                named |= held.typeName().equals(candidate.typeName());
+            }
+            if (!named) {
+                merged.add(candidate);
+            }
+        }
+        this.nestedEnums = Collections.unmodifiableList(merged);
+    }
+
+    /** Records the field of the owning model that declares this nested enum. */
+    DecidedModel declaredBy(String fieldName) {
+        this.declaringField = fieldName;
+        return this;
+    }
+
+    /** The name of the field that declares this nested enum, or null when the enum is not nested. */
+    @Nullable
+    public String declaringField() {
+        return declaringField;
+    }
+
+    /** The inline enums declared inside this model, in field order; empty when the language declares none. */
+    public List<DecidedModel> nestedEnums() {
+        return nestedEnums;
+    }
+
+    /**
+     * True when the wire value of an enum has a primitive type, so a lookup compares it with
+     * {@code ==} where an object is compared with {@code equals}.
+     */
+    public boolean rawPrimitive() {
+        return rawPrimitive;
     }
 
     /**

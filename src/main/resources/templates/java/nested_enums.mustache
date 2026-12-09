@@ -1,0 +1,58 @@
+{{#vendorExtensions.decided.nestedEnums}}
+
+  /** Allowed values for the {@code {{declaringField}}} property. */
+  public enum {{typeName}} {
+    {{#members}}
+    {{#doc}}
+    /** {{#lambda.javadocDescription}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.javadocDescription}} */
+    {{/doc}}
+    {{^doc}}
+    /** The {@code {{{literal}}}} value. */
+    {{/doc}}
+    {{{name}}}({{{literal}}}){{^-last}},{{/-last}}{{#-last}};{{/-last}}
+    {{/members}}
+
+    private final {{{rawType}}} value;
+
+    {{typeName}}({{{rawType}}} value) {
+      this.value = value;
+    }
+
+    /**
+     * Returns the wire value of this enum constant.
+     *
+     * @return the wire value
+     */
+    @JsonValue
+    public {{{rawType}}} getValue() {
+      return value;
+    }
+
+    /**
+     * Returns the wire value, so the string form of a constant is what is sent.
+     *
+     * @return the wire value as a string
+     */
+    @Override
+    public String toString() {
+      return String.valueOf(value);
+    }
+
+    /**
+     * Returns the enum constant for the given wire value.
+     *
+     * @param value the wire value
+     * @return the matching enum constant
+     * @throws IllegalArgumentException if no constant matches
+     */
+    @JsonCreator
+    public static {{typeName}} fromValue({{{rawType}}} value) {
+      for ({{typeName}} b : values()) {
+        {{#rawPrimitive}}if (b.value == value) {{/rawPrimitive}}{{^rawPrimitive}}if (java.util.Objects.equals(b.value, value)) {{/rawPrimitive}}{
+          return b;
+        }
+      }
+      throw new IllegalArgumentException("Unexpected value '" + value + "' for enum {{typeName}}");
+    }
+  }
+{{/vendorExtensions.decided.nestedEnums}}

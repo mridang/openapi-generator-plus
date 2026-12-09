@@ -39,10 +39,13 @@ public final class ModelResolver {
     private final List<String> diagnostics = new ArrayList<>();
 
     private final boolean freeFormObjectIsAny;
+    private final boolean enumVariantsAreRaw;
 
-    private ModelResolver(Map<String, Schema<?>> components, boolean freeFormObjectIsAny) {
+    private ModelResolver(Map<String, Schema<?>> components, boolean freeFormObjectIsAny,
+            boolean enumVariantsAreRaw) {
         this.components = components;
         this.freeFormObjectIsAny = freeFormObjectIsAny;
+        this.enumVariantsAreRaw = enumVariantsAreRaw;
     }
 
     /** Resolves every component of a document into a graph, with its diagnostics. */
@@ -56,7 +59,17 @@ public final class ModelResolver {
      * scalar, not as a map of any.
      */
     public static ModelGraph resolve(Map<String, Schema<?>> components, boolean freeFormObjectIsAny) {
-        ModelResolver resolver = new ModelResolver(components, freeFormObjectIsAny);
+        return resolve(components, freeFormObjectIsAny, false);
+    }
+
+    /**
+     * Resolves every component of a document into a graph. A language whose unions hold the wire
+     * type of an inline enum ({@link ModelDescriptor#enumVariantsAreRaw()}) has such a variant
+     * resolve as the enum's scalar, not as a model of its own.
+     */
+    public static ModelGraph resolve(Map<String, Schema<?>> components, boolean freeFormObjectIsAny,
+            boolean enumVariantsAreRaw) {
+        ModelResolver resolver = new ModelResolver(components, freeFormObjectIsAny, enumVariantsAreRaw);
         for (String name : new TreeMap<>(components).keySet()) {
             resolver.componentType(name);
         }
@@ -277,7 +290,13 @@ public final class ModelResolver {
                 type = componentType(ref);
             } else {
                 wire = alt.getTitle() != null ? alt.getTitle() : "Variant" + i;
-                type = resolveType(id, "oneOf" + i, alt, 0);
+                type = enumVariantsAreRaw && isEnum(alt) ? scalarOf(alt) : resolveType(id, "oneOf" + i, alt, 0);
+                // A variant that holds any object has no type to decode into, so it is the any type.
+                if (freeFormObjectIsAny && type instanceof TypeNode.MapOf
+                        && ((TypeNode.MapOf) type).value() instanceof TypeNode.Scalar
+                        && ((TypeNode.Scalar) ((TypeNode.MapOf) type).value()).kind() == TypeNode.ScalarKind.ANY) {
+                    type = TypeNode.Scalar.of(TypeNode.ScalarKind.ANY, TypeNode.Wire.JSON_NUMBER);
+                }
             }
             String value = discriminator == null ? null : valueByRef.getOrDefault(wire, wire);
             variants.add(new Model.Variant(wire, value, type));
@@ -303,7 +322,9 @@ public final class ModelResolver {
         }
         if (s.getProperties() != null) {
             for (Map.Entry<String, Schema> e : s.getProperties().entrySet()) {
-                props.putIfAbsent(e.getKey(), e.getValue());
+                // A later member of an allOf refines an earlier one, so its definition of a property wins
+                // and the property keeps the position of its first declaration.
+                props.put(e.getKey(), e.getValue());
             }
         }
         if (s.getRequired() != null) {
@@ -426,14 +447,24 @@ public final class ModelResolver {
      * keyword (a default) can sit next to it, or null when the schema declares anything of its own.
      */
     @Nullable
-    private static Schema<?> singleReference(Schema<?> s) {
+    private Schema<?> singleReference(Schema<?> s) {
         if (s.getAllOf() != null && s.getAllOf().size() == 1 && ((Schema<?>) s.getAllOf().get(0)).get$ref() != null
                 && !nonEmpty(s.getOneOf()) && !nonEmpty(s.getAnyOf())
-                && (s.getProperties() == null || s.getProperties().isEmpty()) && s.getEnum() == null
+                && (s.getProperties() == null || s.getProperties().isEmpty())
                 && s.getAdditionalProperties() == null && s.getDiscriminator() == null) {
-            return (Schema<?>) s.getAllOf().get(0);
+            Schema<?> reference = (Schema<?>) s.getAllOf().get(0);
+            // An enum that narrows the enum it wraps (a discriminator pinned to one of the values) is
+            // that enum: the narrowing would only declare a second type with fewer members.
+            if (s.getEnum() == null || isEnumReference(reference)) {
+                return reference;
+            }
         }
         return null;
+    }
+
+    private boolean isEnumReference(Schema<?> reference) {
+        Schema<?> target = followRefs(reference);
+        return target != null && isEnum(target);
     }
 
     /** Maps a primitive schema to its scalar, with the integer origin of the normalizer (#270). */
@@ -453,7 +484,10 @@ public final class ModelResolver {
                 // definition, with or without the normalizer, so the origin never depends on an earlier run.
                 boolean declared64 = "int64".equals(format) && !NormalizeIntegerWidthRule.isUnformattedInteger(s);
                 return scalar(TypeNode.ScalarKind.INT64, TypeNode.Wire.JSON_NUMBER,
-                        declared64 ? TypeNode.Origin.DECLARED : TypeNode.Origin.UNFORMATTED_INTEGER);
+                        declared64 ? TypeNode.Origin.DECLARED
+                                : format != null && !"int64".equals(format)
+                                        ? TypeNode.Origin.UNKNOWN_FORMAT_INTEGER
+                                        : TypeNode.Origin.UNFORMATTED_INTEGER);
             case "number":
                 return scalar(numberKind(format), TypeNode.Wire.JSON_NUMBER,
                         format == null ? TypeNode.Origin.UNFORMATTED_NUMBER : TypeNode.Origin.DECLARED);

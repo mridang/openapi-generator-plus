@@ -517,4 +517,21 @@ class ModelDescriptorTest {
         assertEquals(List.of(ModelDescriptor.ModelFormatRule.TOKEN, ModelDescriptor.ModelFormatRule.FORMAT),
                 List.of(d.modelFormatRule("date-time"), d.modelFormatRule("password")));
     }
+
+    @Test
+    void aReservedWordIsMatchedIgnoringCaseOnlyWhereTheLanguageSaysSo() {
+        java.util.Set<String> words = java.util.Set.of("goto");
+        assertEquals(List.of(false, true), List.of(java().isReserved(words, "goTo"),
+                javaBuilder().reservedIgnoresCase(true).build().isReserved(words, "goTo")));
+    }
+
+    @Test
+    void nestedEnumsAreBareInTheirOwnerOnlyWhereDeclared() {
+        ModelDescriptor d = javaBuilder().nestsInlineEnums(true).nestedEnumsBareInOwner(true)
+                .comparedByIdentity(java.util.Set.of("int")).enumVariantsAreRaw(true)
+                .unknownFormatInteger("Integer").build();
+        assertEquals(List.of(true, true, true, "Integer", false),
+                List.of(d.nestsInlineEnums(), d.nestedEnumsBareInOwner(), d.enumVariantsAreRaw(),
+                        d.unknownFormatInteger(), d.comparedByIdentity().contains("long")));
+    }
 }
