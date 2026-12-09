@@ -1,0 +1,49 @@
+package io.github.mridang.codegen.generators.model;
+
+import io.swagger.v3.oas.models.media.Schema;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * The entry point of the shared model pipeline: resolve, decide, check, render. It is pure: the
+ * same components and the same descriptor give the same result on every run. No language calls it
+ * yet; a language is wired in by its own migration step.
+ */
+public final class SharedModelGenerator {
+
+    private SharedModelGenerator() {
+    }
+
+    /** The decided models of one generation and the diagnostics of the resolver. */
+    public static final class Result {
+        private final Map<ModelId, DecidedModel> models;
+        private final List<String> diagnostics;
+
+        Result(Map<ModelId, DecidedModel> models, List<String> diagnostics) {
+            this.models = Collections.unmodifiableMap(models);
+            this.diagnostics = Collections.unmodifiableList(diagnostics);
+        }
+
+        public Map<ModelId, DecidedModel> models() {
+            return models;
+        }
+
+        public List<String> diagnostics() {
+            return diagnostics;
+        }
+    }
+
+    /**
+     * Generates the decided models of {@code components} for {@code descriptor}.
+     *
+     * @throws IllegalStateException when an invariant is violated; the message names the model
+     */
+    public static Result generate(Map<String, Schema<?>> components, ModelDescriptor descriptor) {
+        ModelGraph graph = ModelResolver.resolve(components);
+        ModelDecisions decisions = ModelDecisions.decide(graph, descriptor);
+        ModelInvariants.check(graph, decisions, descriptor);
+        Map<ModelId, DecidedModel> models = ModelRenderer.render(graph, decisions, descriptor);
+        return new Result(models, graph.diagnostics());
+    }
+}

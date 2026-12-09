@@ -1,0 +1,210 @@
+package io.github.mridang.codegen.generators.model;
+
+import java.util.Objects;
+
+/**
+ * An immutable type of a field, an item, a variant or an additional-properties value. The kinds
+ * are closed (the constructor is private), and no node carries a schema. A reference to a model is
+ * a {@link Ref} to its id, so a dangling reference is a graph error (invariant I1), not a string.
+ */
+public abstract class TypeNode {
+
+    /** The scalar kinds a language maps to its own type text. */
+    public enum ScalarKind {
+        STRING,
+        BOOL,
+        INT32,
+        INT64,
+        FLOAT32,
+        FLOAT64,
+        DECIMAL,
+        DATE,
+        DATE_TIME,
+        UUID,
+        URI,
+        BYTES,
+        ANY,
+        NULL
+    }
+
+    /** Where a scalar came from: a declared type, or an integer the normalizer widened (#270). */
+    public enum Origin {
+        DECLARED,
+        UNFORMATTED_INTEGER
+    }
+
+    /** How a scalar appears on the wire. */
+    public enum Wire {
+        JSON_STRING,
+        JSON_NUMBER
+    }
+
+    private TypeNode() {
+    }
+
+    /** A scalar. Its value-type flag is a property of its kind, so no caller sets it. */
+    public static final class Scalar extends TypeNode {
+        private final ScalarKind kind;
+        private final Origin origin;
+        private final Wire wire;
+
+        private Scalar(ScalarKind kind, Origin origin, Wire wire) {
+            this.kind = Objects.requireNonNull(kind, "kind");
+            this.origin = Objects.requireNonNull(origin, "origin");
+            this.wire = Objects.requireNonNull(wire, "wire");
+        }
+
+        /** Returns a declared scalar of {@code kind} on the JSON wire as {@code wire}. */
+        public static Scalar of(ScalarKind kind, Wire wire) {
+            return new Scalar(kind, Origin.DECLARED, wire);
+        }
+
+        /** Returns a scalar with an explicit origin. */
+        public static Scalar of(ScalarKind kind, Origin origin, Wire wire) {
+            return new Scalar(kind, origin, wire);
+        }
+
+        public ScalarKind kind() {
+            return kind;
+        }
+
+        public Origin origin() {
+            return origin;
+        }
+
+        public Wire wire() {
+            return wire;
+        }
+
+        /** True for kinds a language holds by value (a null guard is needed for them). */
+        public boolean valueType() {
+            switch (kind) {
+                case BOOL:
+                case INT32:
+                case INT64:
+                case FLOAT32:
+                case FLOAT64:
+                case DECIMAL:
+                case DATE:
+                case DATE_TIME:
+                case UUID:
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            if (!(o instanceof Scalar)) {
+                return false;
+            }
+            Scalar s = (Scalar) o;
+            return s.kind == kind && s.origin == origin && s.wire == wire;
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(kind, origin, wire);
+        }
+
+        @Override
+        public String toString() {
+            return "Scalar(" + kind + "," + origin + "," + wire + ")";
+        }
+    }
+
+    /** A list of items. Items keep their declared order; {@code unique} records uniqueItems. */
+    public static final class ListOf extends TypeNode {
+        private final TypeNode item;
+        private final boolean unique;
+
+        public ListOf(TypeNode item, boolean unique) {
+            this.item = Objects.requireNonNull(item, "item");
+            this.unique = unique;
+        }
+
+        public TypeNode item() {
+            return item;
+        }
+
+        public boolean unique() {
+            return unique;
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            if (!(o instanceof ListOf)) {
+                return false;
+            }
+            ListOf l = (ListOf) o;
+            return l.unique == unique && l.item.equals(item);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(item, unique);
+        }
+
+        @Override
+        public String toString() {
+            return "ListOf(" + item + (unique ? ",unique" : "") + ")";
+        }
+    }
+
+    /** A map from strings to values. A free-form object is a map, not a reference to a model. */
+    public static final class MapOf extends TypeNode {
+        private final TypeNode value;
+
+        public MapOf(TypeNode value) {
+            this.value = Objects.requireNonNull(value, "value");
+        }
+
+        public TypeNode value() {
+            return value;
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            return o instanceof MapOf && ((MapOf) o).value.equals(value);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash("map", value);
+        }
+
+        @Override
+        public String toString() {
+            return "MapOf(" + value + ")";
+        }
+    }
+
+    /** A reference to a declared model. */
+    public static final class Ref extends TypeNode {
+        private final ModelId target;
+
+        public Ref(ModelId target) {
+            this.target = Objects.requireNonNull(target, "target");
+        }
+
+        public ModelId target() {
+            return target;
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            return o instanceof Ref && ((Ref) o).target.equals(target);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash("ref", target);
+        }
+
+        @Override
+        public String toString() {
+            return "Ref(" + target + ")";
+        }
+    }
+}

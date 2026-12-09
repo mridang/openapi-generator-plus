@@ -1,0 +1,217 @@
+package io.github.mridang.codegen.generators.model;
+
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.array;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.enumOf;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.map;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.nullable;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.object;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.oneOf;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.primitive;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.ref;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.string;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.withDefault;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.swagger.v3.oas.models.media.Discriminator;
+import io.swagger.v3.oas.models.media.Schema;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+
+@SuppressWarnings("NullAway")
+class ModelResolverTest {
+
+    private static Map<String, Schema<?>> components() {
+        return new LinkedHashMap<>();
+    }
+
+    private static Map<String, Schema<?>> props(Object... kv) {
+        Map<String, Schema<?>> m = new LinkedHashMap<>();
+        for (int i = 0; i < kv.length; i += 2) {
+            m.put((String) kv[i], (Schema<?>) kv[i + 1]);
+        }
+        return m;
+    }
+
+    private static ObjectModel objectAt(ModelGraph g, String key) {
+        return assertInstanceOf(ObjectModel.class, g.models().get(ModelId.of(key)));
+    }
+
+    private static Model.Field field(ObjectModel o, String wire) {
+        return o.fields().stream().filter(f -> f.wireName().equals(wire)).findFirst().orElseThrow(AssertionError::new);
+    }
+
+    @Test
+    void objectFieldsKeepDeclaredOrderAndPresence() {
+        Map<String, Schema<?>> c = components();
+        c.put("Pet", object(props("name", string(null), "age", primitive("integer", "int32"),
+                "zeta", nullable(string(null))), "name"));
+        ObjectModel pet = objectAt(ModelResolver.resolve(c), "Pet");
+        assertEquals(Arrays.asList("name", "age", "zeta"),
+                pet.fields().stream().map(Model.Field::wireName).collect(java.util.stream.Collectors.toList()));
+        assertEquals(Presence.REQUIRED, field(pet, "name").presence());
+        assertEquals(Presence.OPTIONAL, field(pet, "age").presence());
+        assertEquals(Presence.OPTIONAL_NULLABLE, field(pet, "zeta").presence());
+    }
+
+    @Test
+    void enumComponentIsAnEnumWithRawKindFromItsMembers() {
+        Map<String, Schema<?>> c = components();
+        c.put("Flag", enumOf("true", "false"));
+        EnumModel flag = assertInstanceOf(EnumModel.class, ModelResolver.resolve(c).models().get(ModelId.of("Flag")));
+        assertEquals(Literal.Kind.BOOL, flag.rawKind());
+    }
+
+    @Test
+    void dateAliasIsNotAModelAndReferenceIsUnaliased() {
+        Map<String, Schema<?>> c = components();
+        c.put("Day", string("date"));
+        c.put("Pet", object(props("when", ref("Day"))));
+        ModelGraph g = ModelResolver.resolve(c);
+        assertEquals(1, g.models().size());
+        TypeNode t = field(objectAt(g, "Pet"), "when").type();
+        assertEquals(TypeNode.ScalarKind.DATE, assertInstanceOf(TypeNode.Scalar.class, t).kind());
+    }
+
+    @Test
+    void arrayAliasIsUnaliasedToAList() {
+        Map<String, Schema<?>> c = components();
+        c.put("Tags", array(string(null)));
+        c.put("Pet", object(props("tags", ref("Tags"))));
+        TypeNode t = field(objectAt(ModelResolver.resolve(c), "Pet"), "tags").type();
+        assertInstanceOf(TypeNode.ListOf.class, t);
+    }
+
+    @Test
+    void referenceToFreeFormObjectIsAMapNotAModel() {
+        Map<String, Schema<?>> c = components();
+        c.put("Meta", map(string(null)));
+        c.put("Pet", object(props("meta", ref("Meta"))));
+        ModelGraph g = ModelResolver.resolve(c);
+        assertEquals(1, g.models().size());
+        assertInstanceOf(TypeNode.MapOf.class, field(objectAt(g, "Pet"), "meta").type());
+    }
+
+    @Test
+    void unionTakesDiscriminatorValuesFromItsMapping() {
+        Map<String, Schema<?>> c = components();
+        c.put("Dog", object(props("name", string(null))));
+        c.put("Cat", object(props("name", string(null))));
+        Schema<?> pet = oneOf("kind", ref("Dog"), ref("Cat"));
+        pet.setDiscriminator(new Discriminator().propertyName("kind").mapping("woof", "#/components/schemas/Dog"));
+        c.put("Pet", pet);
+        UnionModel u = assertInstanceOf(UnionModel.class, ModelResolver.resolve(c).models().get(ModelId.of("Pet")));
+        assertEquals("kind", u.discriminator());
+        assertEquals("woof", u.variants().get(0).discriminatorValue());
+        assertEquals("Cat", u.variants().get(1).discriminatorValue());
+    }
+
+    @Test
+    void singleBranchOneOfIsAUnionWithOneVariant() {
+        Map<String, Schema<?>> c = components();
+        c.put("Dog", object(props("name", string(null))));
+        c.put("Pet", oneOf(null, ref("Dog")));
+        UnionModel u = assertInstanceOf(UnionModel.class, ModelResolver.resolve(c).models().get(ModelId.of("Pet")));
+        assertEquals(1, u.variants().size());
+        assertNull(u.variants().get(0).discriminatorValue());
+    }
+
+    @Test
+    void inlineObjectPropertyBecomesANestedModel() {
+        Map<String, Schema<?>> c = components();
+        c.put("Pet", object(props("owner", object(props("name", string(null))))));
+        ModelGraph g = ModelResolver.resolve(c);
+        assertNotNull(g.models().get(ModelId.of("Pet.owner")));
+        assertEquals(new TypeNode.Ref(ModelId.of("Pet.owner")), field(objectAt(g, "Pet"), "owner").type());
+    }
+
+    @Test
+    void defaultThatDoesNotFitItsTypeIsDroppedAndReported() {
+        Map<String, Schema<?>> c = components();
+        c.put("Pet", object(props("age", withDefault(primitive("integer", "int32"), "old"))));
+        ModelGraph g = ModelResolver.resolve(c);
+        assertNull(field(objectAt(g, "Pet"), "age").defaultValue());
+        assertTrue(g.diagnostics().stream().anyMatch(d -> d.startsWith("Pet.age")));
+    }
+
+    @Test
+    void fittingDefaultIsKeptWithItsKind() {
+        Map<String, Schema<?>> c = components();
+        c.put("Pet", object(props("age", withDefault(primitive("integer", "int32"), 4))));
+        Literal def = field(objectAt(ModelResolver.resolve(c), "Pet"), "age").defaultValue();
+        assertEquals(Literal.of(Literal.Kind.INT32, "4"), def);
+    }
+
+    @Test
+    void enumDefaultIsAMemberWithTheRawKind() {
+        Schema<?> status = enumOf("active", "closed");
+        status.setDefault("active");
+        Map<String, Schema<?>> c = components();
+        c.put("Status", status);
+        EnumModel en = assertInstanceOf(EnumModel.class, ModelResolver.resolve(c).models().get(ModelId.of("Status")));
+        assertEquals(Literal.of(Literal.Kind.STRING, "active"), en.defaultValue());
+    }
+
+    @Test
+    void integerWithoutFormatIsAnUnformattedInteger() {
+        Map<String, Schema<?>> c = components();
+        c.put("Pet", object(props("count", primitive("integer", null))));
+        TypeNode.Scalar count = assertInstanceOf(TypeNode.Scalar.class, field(objectAt(ModelResolver.resolve(c), "Pet"), "count").type());
+        assertEquals(TypeNode.Origin.UNFORMATTED_INTEGER, count.origin());
+        assertEquals(TypeNode.ScalarKind.INT64, count.kind());
+    }
+
+    @Test
+    void allOfFlattensTheReferencedProperties() {
+        Map<String, Schema<?>> c = components();
+        c.put("Base", object(props("id", string(null)), "id"));
+        Schema<Object> thing = new Schema<>();
+        thing.setAllOf(Arrays.asList(ref("Base"), object(props("name", string(null)))));
+        c.put("Thing", thing);
+        ObjectModel t = objectAt(ModelResolver.resolve(c), "Thing");
+        assertEquals(2, t.fields().size());
+        assertEquals(Presence.REQUIRED, field(t, "id").presence());
+    }
+
+    @Test
+    void recursiveReferenceTerminatesWithASelfEdge() {
+        Map<String, Schema<?>> c = components();
+        c.put("Node", object(props("child", ref("Node"))));
+        ModelGraph g = ModelResolver.resolve(c);
+        assertEquals(new TypeNode.Ref(ModelId.of("Node")), field(objectAt(g, "Node"), "child").type());
+    }
+
+    @Test
+    void externalReferenceIsReportedAndTreatedAsAny() {
+        Map<String, Schema<?>> c = components();
+        c.put("Pet", object(props("x", ref("other.yaml#/Thing"))));
+        ModelGraph g = ModelResolver.resolve(c);
+        assertEquals(TypeNode.ScalarKind.ANY, assertInstanceOf(TypeNode.Scalar.class,
+                field(objectAt(g, "Pet"), "x").type()).kind());
+        assertFalse(g.diagnostics().isEmpty());
+    }
+
+    @Test
+    void aliasCycleIsReportedAndNotModelled() {
+        Map<String, Schema<?>> c = components();
+        c.put("A", ref("B"));
+        c.put("B", ref("A"));
+        ModelGraph g = ModelResolver.resolve(c);
+        assertTrue(g.models().isEmpty());
+        assertTrue(g.diagnostics().stream().anyMatch(d -> d.contains("refers to itself")));
+    }
+
+    @Test
+    void resolvingTheSameDocumentTwiceGivesEqualGraphs() {
+        Map<String, Schema<?>> c = components();
+        c.put("Pet", object(props("owner", object(props("name", string(null))), "tags", array(string(null))), "tags"));
+        c.put("Status", enumOf("a", "b"));
+        assertEquals(ModelResolver.resolve(c), ModelResolver.resolve(c));
+    }
+}

@@ -1,0 +1,371 @@
+package io.github.mridang.codegen.generators.model;
+
+import javax.annotation.Nullable;
+import io.swagger.v3.oas.models.media.Discriminator;
+import io.swagger.v3.oas.models.media.Schema;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+
+/**
+ * Reads every component schema once and builds the immutable {@link ModelGraph}. A component is a
+ * model when it is an enum, a union or an object with properties; any other component is an alias,
+ * and a reference to an alias resolves to the type the alias stands for, so a scalar alias never
+ * reaches a container as a name. Nothing here depends on a language.
+ *
+ * <p>The swagger {@link Schema} API is generic-raw in several accessors, so its raw use is confined
+ * to this class.
+ */
+@SuppressWarnings({"rawtypes", "unchecked"})
+public final class ModelResolver {
+
+    private static final String REF_PREFIX = "#/components/schemas/";
+    private static final int MAX_DEPTH = 32;
+
+    private final Map<String, Schema<?>> components;
+    private final Map<ModelId, Model> models = new TreeMap<>();
+    private final Map<String, TypeNode> aliases = new HashMap<>();
+    private final Set<String> building = new HashSet<>();
+    private final List<String> diagnostics = new ArrayList<>();
+
+    private ModelResolver(Map<String, Schema<?>> components) {
+        this.components = components;
+    }
+
+    /** Resolves every component of a document into a graph, with its diagnostics. */
+    public static ModelGraph resolve(Map<String, Schema<?>> components) {
+        ModelResolver resolver = new ModelResolver(components);
+        for (String name : new TreeMap<>(components).keySet()) {
+            resolver.componentType(name);
+        }
+        return ModelGraph.of(resolver.models.values(), resolver.diagnostics);
+    }
+
+    /** True when a schema is declared as a model rather than an alias. */
+    static boolean isModel(Schema<?> s) {
+        if (s.get$ref() != null) {
+            return false;
+        }
+        return (nonEmpty(s.getEnum()) && !"array".equals(s.getType()))
+                || nonEmpty(s.getOneOf()) || nonEmpty(s.getAnyOf()) || nonEmpty(s.getAllOf())
+                || (s.getProperties() != null && !s.getProperties().isEmpty());
+    }
+
+    private static boolean nonEmpty(List<?> list) {
+        return list != null && !list.isEmpty();
+    }
+
+    private TypeNode componentType(String name) {
+        Schema<?> s = components.get(name);
+        if (s == null || name.isEmpty()) {
+            diagnostics.add("component " + name + " is not a schema; treated as any");
+            return TypeNode.Scalar.of(TypeNode.ScalarKind.ANY, TypeNode.Wire.JSON_NUMBER);
+        }
+        if (isModel(s)) {
+            ModelId id = ModelId.of(name);
+            if (!models.containsKey(id) && building.add(name)) {
+                Model built = buildModel(id, s);
+                building.remove(name);
+                models.put(id, built);
+            }
+            return new TypeNode.Ref(id);
+        }
+        TypeNode alias = aliases.get(name);
+        if (alias != null) {
+            return alias;
+        }
+        if (!building.add(name)) {
+            diagnostics.add("alias " + name + " refers to itself; treated as any");
+            return TypeNode.Scalar.of(TypeNode.ScalarKind.ANY, TypeNode.Wire.JSON_NUMBER);
+        }
+        TypeNode resolved = resolveType(ModelId.of(name), "alias", s, 0);
+        building.remove(name);
+        aliases.put(name, resolved);
+        return resolved;
+    }
+
+    private Model buildModel(ModelId id, Schema<?> s) {
+        if (nonEmpty(s.getEnum())) {
+            return buildEnum(id, s);
+        }
+        if (nonEmpty(s.getOneOf()) || nonEmpty(s.getAnyOf())) {
+            return buildUnion(id, s);
+        }
+        Map<String, Schema<?>> props = new LinkedHashMap<>();
+        Set<String> required = new HashSet<>();
+        collectProperties(s, props, required, new HashSet<String>(), 0);
+        List<Model.Field> fields = new ArrayList<>();
+        for (Map.Entry<String, Schema<?>> e : props.entrySet()) {
+            fields.add(field(id, e.getKey(), e.getValue(), required.contains(e.getKey())));
+        }
+        return new ObjectModel(id, s.getDescription(), fields, additionalProperties(id, s), null, discriminatorOf(s));
+    }
+
+    private Model buildEnum(ModelId id, Schema<?> s) {
+        List<Model.Member> members = new ArrayList<>();
+        for (Object v : s.getEnum()) {
+            members.add(new Model.Member(String.valueOf(v)));
+        }
+        Literal def = enumDefault(id, s, s.getDefault());
+        return new EnumModel(id, s.getDescription(), members, def);
+    }
+
+    private Model buildUnion(ModelId id, Schema<?> s) {
+        List<Schema> alternatives = nonEmpty(s.getOneOf()) ? s.getOneOf() : s.getAnyOf();
+        String discriminator = discriminatorOf(s);
+        Map<String, String> valueByRef = new HashMap<>();
+        if (s.getDiscriminator() != null && s.getDiscriminator().getMapping() != null) {
+            for (Map.Entry<String, String> e : s.getDiscriminator().getMapping().entrySet()) {
+                String target = refName(e.getValue());
+                if (target != null) {
+                    valueByRef.put(target, e.getKey());
+                }
+            }
+        }
+        List<Model.Variant> variants = new ArrayList<>();
+        for (int i = 0; i < alternatives.size(); i++) {
+            Schema<?> alt = alternatives.get(i);
+            String ref = refName(alt.get$ref());
+            String wire;
+            TypeNode type;
+            if (ref != null) {
+                wire = ref;
+                type = componentType(ref);
+            } else {
+                wire = alt.getTitle() != null ? alt.getTitle() : "Variant" + i;
+                type = resolveType(id, "oneOf" + i, alt, 0);
+            }
+            String value = discriminator == null ? null : valueByRef.getOrDefault(wire, wire);
+            variants.add(new Model.Variant(wire, value, type));
+        }
+        return new UnionModel(id, s.getDescription(), variants, discriminator);
+    }
+
+    /** Adds the properties of a schema, following an allOf and a reference, in declared order. */
+    private void collectProperties(Schema<?> s, Map<String, Schema<?>> props, Set<String> required,
+            Set<String> visited, int depth) {
+        if (depth > MAX_DEPTH) {
+            diagnostics.add("allOf nesting exceeds " + MAX_DEPTH + "; the rest is skipped");
+            return;
+        }
+        String ref = refName(s.get$ref());
+        if (ref != null && visited.add(ref) && components.containsKey(ref)) {
+            collectProperties(components.get(ref), props, required, visited, depth + 1);
+        }
+        if (nonEmpty(s.getAllOf())) {
+            for (Schema member : s.getAllOf()) {
+                collectProperties(member, props, required, visited, depth + 1);
+            }
+        }
+        if (s.getProperties() != null) {
+            for (Map.Entry<String, Schema> e : s.getProperties().entrySet()) {
+                props.putIfAbsent(e.getKey(), e.getValue());
+            }
+        }
+        if (s.getRequired() != null) {
+            required.addAll(s.getRequired());
+        }
+    }
+
+    private Model.Field field(ModelId owner, String name, Schema<?> ps, boolean required) {
+        TypeNode type = resolveType(owner, name, ps, 0);
+        boolean nullable = Boolean.TRUE.equals(ps.getNullable());
+        Literal def = defaultOf(owner, name, ps);
+        return new Model.Field(name, type, Presence.of(required, nullable), def,
+                Boolean.TRUE.equals(ps.getReadOnly()), Boolean.TRUE.equals(ps.getWriteOnly()),
+                ps.getDescription());
+    }
+
+    @Nullable
+    private TypeNode additionalProperties(ModelId holder, Schema<?> s) {
+        if (s.getAdditionalProperties() instanceof Schema) {
+            return resolveType(holder, "Value", (Schema<?>) s.getAdditionalProperties(), 0);
+        }
+        return null;
+    }
+
+    /** Resolves the type of one schema at a location of its holder. */
+    private TypeNode resolveType(ModelId holder, String location, Schema<?> s, int depth) {
+        if (depth > MAX_DEPTH) {
+            diagnostics.add(holder.key() + "." + location + " nests too deeply; treated as any");
+            return TypeNode.Scalar.of(TypeNode.ScalarKind.ANY, TypeNode.Wire.JSON_NUMBER);
+        }
+        if (s.get$ref() != null) {
+            String ref = refName(s.get$ref());
+            return ref == null ? TypeNode.Scalar.of(TypeNode.ScalarKind.ANY, TypeNode.Wire.JSON_NUMBER)
+                    : componentType(ref);
+        }
+        if ("array".equals(s.getType()) || s.getItems() != null) {
+            TypeNode item = s.getItems() == null
+                    ? TypeNode.Scalar.of(TypeNode.ScalarKind.ANY, TypeNode.Wire.JSON_NUMBER)
+                    : resolveType(holder, location + "Item", s.getItems(), depth + 1);
+            return new TypeNode.ListOf(item, Boolean.TRUE.equals(s.getUniqueItems()));
+        }
+        if (isModel(s)) {
+            ModelId id = ModelId.inline(holder, location);
+            if (!models.containsKey(id)) {
+                models.put(id, buildModel(id, s));
+            }
+            return new TypeNode.Ref(id);
+        }
+        if ("object".equals(s.getType())) {
+            Object ap = s.getAdditionalProperties();
+            TypeNode value = ap instanceof Schema
+                    ? resolveType(holder, location + "Value", (Schema<?>) ap, depth + 1)
+                    : TypeNode.Scalar.of(TypeNode.ScalarKind.ANY, TypeNode.Wire.JSON_NUMBER);
+            return new TypeNode.MapOf(value);
+        }
+        return scalarOf(s);
+    }
+
+    /** Maps a primitive schema to its scalar, with the integer origin of the normalizer (#270). */
+    static TypeNode.Scalar scalarOf(Schema<?> s) {
+        String type = s.getType() == null ? "" : s.getType();
+        String format = s.getFormat();
+        switch (type) {
+            case "string":
+                return scalar(stringKind(format), TypeNode.Wire.JSON_STRING, TypeNode.Origin.DECLARED);
+            case "integer":
+                if ("int32".equals(format)) {
+                    return scalar(TypeNode.ScalarKind.INT32, TypeNode.Wire.JSON_NUMBER, TypeNode.Origin.DECLARED);
+                }
+                return scalar(TypeNode.ScalarKind.INT64, TypeNode.Wire.JSON_NUMBER,
+                        "int64".equals(format) ? TypeNode.Origin.DECLARED : TypeNode.Origin.UNFORMATTED_INTEGER);
+            case "number":
+                return scalar(numberKind(format), TypeNode.Wire.JSON_NUMBER, TypeNode.Origin.DECLARED);
+            case "boolean":
+                return scalar(TypeNode.ScalarKind.BOOL, TypeNode.Wire.JSON_NUMBER, TypeNode.Origin.DECLARED);
+            default:
+                return scalar(TypeNode.ScalarKind.ANY, TypeNode.Wire.JSON_NUMBER, TypeNode.Origin.DECLARED);
+        }
+    }
+
+    private static TypeNode.Scalar scalar(TypeNode.ScalarKind kind, TypeNode.Wire wire, TypeNode.Origin origin) {
+        return TypeNode.Scalar.of(kind, origin, wire);
+    }
+
+    private static TypeNode.ScalarKind stringKind(String format) {
+        if ("date".equals(format)) {
+            return TypeNode.ScalarKind.DATE;
+        }
+        if ("date-time".equals(format)) {
+            return TypeNode.ScalarKind.DATE_TIME;
+        }
+        if ("uuid".equals(format)) {
+            return TypeNode.ScalarKind.UUID;
+        }
+        if ("uri".equals(format) || "url".equals(format)) {
+            return TypeNode.ScalarKind.URI;
+        }
+        if ("binary".equals(format) || "byte".equals(format)) {
+            return TypeNode.ScalarKind.BYTES;
+        }
+        return TypeNode.ScalarKind.STRING;
+    }
+
+    private static TypeNode.ScalarKind numberKind(String format) {
+        if ("float".equals(format)) {
+            return TypeNode.ScalarKind.FLOAT32;
+        }
+        if ("decimal".equals(format)) {
+            return TypeNode.ScalarKind.DECIMAL;
+        }
+        return TypeNode.ScalarKind.FLOAT64;
+    }
+
+    /** The default of a field, or null. A default that does not fit its type is dropped and reported. */
+    @Nullable
+    private Literal defaultOf(ModelId owner, String field, Schema<?> ps) {
+        Object value = ps.getDefault();
+        if (value == null) {
+            return null;
+        }
+        Schema<?> target = followRefs(ps);
+        String where = owner.key() + "." + field;
+        if (target == null || isModel(target) || "array".equals(target.getType())
+                || "object".equals(target.getType())) {
+            diagnostics.add(where + " has a default on a model or container; the default is dropped");
+            return null;
+        }
+        if (nonEmpty(target.getEnum())) {
+            return enumDefault(owner, target, value);
+        }
+        Literal.Kind kind = Literal.forScalar(scalarOf(target).kind()).orElse(null);
+        if (kind == null || !typeMatches(kind, value) || !Literal.fits(kind, String.valueOf(value))) {
+            diagnostics.add(where + " has a default that does not fit its type; the default is dropped");
+            return null;
+        }
+        return Literal.of(kind, String.valueOf(value));
+    }
+
+    @Nullable
+    private Literal enumDefault(ModelId owner, Schema<?> s, @Nullable Object value) {
+        if (value == null) {
+            return null;
+        }
+        List<Model.Member> members = new ArrayList<>();
+        boolean found = false;
+        for (Object v : s.getEnum()) {
+            members.add(new Model.Member(String.valueOf(v)));
+            found |= String.valueOf(v).equals(String.valueOf(value));
+        }
+        if (!found) {
+            diagnostics.add(owner.key() + " has a default that is not a member of its enum; the default is dropped");
+            return null;
+        }
+        return Literal.of(EnumModel.rawKindOf(members), String.valueOf(value));
+    }
+
+    private static boolean typeMatches(Literal.Kind kind, Object value) {
+        switch (kind) {
+            case STRING:
+                return value instanceof String;
+            case BOOL:
+                return value instanceof Boolean;
+            case INT32:
+            case INT64:
+                return value instanceof Integer || value instanceof Long;
+            default:
+                return value instanceof Number;
+        }
+    }
+
+    /** Follows references to a component schema, or returns null when a reference is broken. */
+    @Nullable
+    private Schema<?> followRefs(Schema<?> s) {
+        Schema<?> cur = s;
+        for (int i = 0; i < MAX_DEPTH && cur.get$ref() != null; i++) {
+            String ref = refName(cur.get$ref());
+            Schema<?> next = ref == null ? null : components.get(ref);
+            if (next == null) {
+                return null;
+            }
+            cur = next;
+        }
+        return cur.get$ref() == null ? cur : null;
+    }
+
+    @Nullable
+    private String discriminatorOf(Schema<?> s) {
+        Discriminator d = s.getDiscriminator();
+        return d == null ? null : d.getPropertyName();
+    }
+
+    /** Returns the component name of a local reference, or null with a diagnostic for others. */
+    @Nullable
+    private String refName(@Nullable String ref) {
+        if (ref == null) {
+            return null;
+        }
+        if (ref.startsWith(REF_PREFIX)) {
+            return ref.substring(REF_PREFIX.length());
+        }
+        diagnostics.add("reference " + ref + " is not a component of this document; treated as any");
+        return null;
+    }
+}

@@ -1,0 +1,88 @@
+package io.github.mridang.codegen.generators.model;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.github.mridang.codegen.generators.NamingConvention;
+import io.github.mridang.codegen.generators.helpers.ModelFixtures;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+
+class NamePipelineTest {
+
+    private static final ModelDescriptor JAVA = ModelFixtures.java();
+
+    @Test
+    void appliesTheCasingOfTheKind() {
+        assertEquals("PetStore", NamePipeline.apply("pet_store", NamingConvention.PASCAL_CASE, JAVA, "pet_store"));
+    }
+
+    @Test
+    void upperSnakeMembers() {
+        assertEquals("ACTIVE", NamePipeline.apply("active", NamingConvention.UPPER_SNAKE_CASE, JAVA, "Status.active"));
+    }
+
+    @Test
+    void prefixesALeadingDigit() {
+        assertEquals("_2fast", NamePipeline.apply("2fast", NamingConvention.PASCAL_CASE, JAVA, "Car.2fast"));
+    }
+
+    @Test
+    void escapesAReservedWord() {
+        assertEquals("class_", NamePipeline.apply("class", NamingConvention.CAMEL_CASE, JAVA, "Pet.class"));
+    }
+
+    @Test
+    void qualifiesAShadowedBuiltin() {
+        assertEquals("java.lang.Object", NamePipeline.apply("object", NamingConvention.PASCAL_CASE, JAVA, "object"));
+    }
+
+    @Test
+    void replacesCharactersTheLanguageCannotUse() {
+        String name = NamePipeline.apply("active$now", NamingConvention.UPPER_SNAKE_CASE, JAVA, "S.a$now");
+        assertTrue(name.matches("[A-Z_]+"), name);
+    }
+
+    @Test
+    void truncatesALongNameWithAStableHashOfItsKey() {
+        String raw = new String(new char[300]).replace('\0', 'a');
+        String name = NamePipeline.apply(raw, NamingConvention.PASCAL_CASE, JAVA, "Owner.key");
+        assertEquals(255, name.length());
+        assertEquals("A" + new String(new char[245]).replace('\0', 'a') + "_d3ab5529", name);
+    }
+
+    @Test
+    void sameKeyGivesSameNameOnEveryRun() {
+        String raw = new String(new char[300]).replace('\0', 'b');
+        assertEquals(NamePipeline.apply(raw, NamingConvention.PASCAL_CASE, JAVA, "K"),
+                NamePipeline.apply(raw, NamingConvention.PASCAL_CASE, JAVA, "K"));
+    }
+
+    @Test
+    void collisionsGetTheNextNumberInCanonicalOrder() {
+        Map<String, String> candidates = new LinkedHashMap<>();
+        candidates.put("c", "Status");
+        candidates.put("a", "Status");
+        candidates.put("b", "Status");
+        Map<String, String> resolved = NamePipeline.resolveCollisions(candidates, JAVA, false);
+        assertEquals("Status", resolved.get("a"));
+        assertEquals("Status2", resolved.get("b"));
+        assertEquals("Status3", resolved.get("c"));
+    }
+
+    @Test
+    void fileCollisionsIgnoreCaseWhenFilesAreCaseInsensitive() {
+        Map<String, String> candidates = new LinkedHashMap<>();
+        candidates.put("a", "Pet");
+        candidates.put("b", "pet");
+        assertEquals("pet2", NamePipeline.resolveCollisions(candidates, JAVA, true).get("b"));
+    }
+
+    @Test
+    void noCollisionKeepsEveryName() {
+        assertEquals(Collections.singletonMap("a", "Pet"),
+                NamePipeline.resolveCollisions(Collections.singletonMap("a", "Pet"), JAVA, false));
+    }
+}
