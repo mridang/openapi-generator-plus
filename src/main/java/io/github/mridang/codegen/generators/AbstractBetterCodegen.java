@@ -3245,7 +3245,19 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Nullable
     protected String formatUnionDefault(
             final String unionType, final int branch, final String branchType, final String literal) {
-        return null;
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor == null) {
+            return null;
+        }
+        final String pattern = descriptor.defaultPattern(ModelDescriptor.DefaultForm.UNION_VARIANT);
+        if (pattern == null || !branchType.matches("[A-Za-z][A-Za-z0-9]*")) {
+            return null;
+        }
+        final TypeNode.Scalar long64 = TypeNode.Scalar.of(TypeNode.ScalarKind.INT64, TypeNode.Wire.JSON_NUMBER);
+        final String typed = branchType.equals(descriptor.scalarText(TypeNode.ScalarKind.INT64))
+                && literal.matches("-?[0-9]+")
+                ? ModelRenderer.literalText(descriptor, long64, Literal.of(Literal.Kind.INT64, literal)) : literal;
+        return pattern.replace("{type}", unionType).replace("{variant}", branchType).replace("{0}", typed);
     }
 
     /**
@@ -7790,6 +7802,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         for (int i = 0; i < variants.size(); i++) {
             variants.get(i).vendorExtensions.put("variantName", names.get(i));
             variants.get(i).vendorExtensions.put("isFreeFormVariant", isFreeFormUnionVariant(variants.get(i)));
+            final ModelDescriptor descriptor = modelDescriptor();
+            if (descriptor != null) {
+                final String type = variants.get(i).dataType == null
+                        ? descriptor.scalarText(TypeNode.ScalarKind.ANY) : variants.get(i).dataType;
+                variants.get(i).vendorExtensions.put("isPlainVariant", descriptor.isPlainVariantType(type));
+            }
         }
     }
 

@@ -76,7 +76,12 @@ public final class ModelDescriptor {
         /** The default of a list, a set and a map property that declares no default of its own. */
         EMPTY_LIST,
         EMPTY_SET,
-        EMPTY_MAP
+        EMPTY_MAP,
+        /**
+         * The default of a union property: {@code {type}} is the union, {@code {variant}} the printed
+         * type of the matching branch (a bare identifier) and {@code {0}} the branch's literal.
+         */
+        UNION_VARIANT
     }
 
     /** Whether a recursive edge needs an indirection. */
@@ -432,6 +437,20 @@ public final class ModelDescriptor {
     /** True when the string form of a model prints a secret field ({@code format: password}) as stars. */
     public boolean redactsSecrets() {
         return redactsSecrets;
+    }
+
+    /**
+     * True when a union variant of the printed type {@code typeText} can be tested by its type: a
+     * named type (not generic, whose arguments the runtime erases) that is not the any type, which
+     * every value is. A dotted name counts by its last segment when the descriptor says so.
+     *
+     * @param typeText the printed type of the variant
+     * @return true for a bare named type
+     */
+    public boolean isPlainVariantType(String typeText) {
+        String simple = variantSimpleName && typeText.indexOf('<') < 0 && typeText.indexOf('.') > 0
+                ? typeText.substring(typeText.lastIndexOf('.') + 1) : typeText;
+        return simple.matches("[A-Za-z_][A-Za-z0-9_]*") && !simple.equals(scalarText(TypeNode.ScalarKind.ANY));
     }
 
     public VariantNaming variantNaming() {

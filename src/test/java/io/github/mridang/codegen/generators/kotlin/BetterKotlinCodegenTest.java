@@ -443,9 +443,18 @@ class BetterKotlinCodegenTest {
         assertEquals(false, codegen.additionalProperties().get("hasClientSchemes"));
     }
 
+  /** The union default is now decided by the descriptor in the base class, so the test reaches it through a subclass. */
+  private static final class UnionDefaults extends BetterKotlinCodegen {
+    @Override
+    @javax.annotation.Nullable
+    protected String formatUnionDefault(String unionType, int branch, String branchType, String literal) {
+      return super.formatUnionDefault(unionType, branch, branchType, literal);
+    }
+  }
+
   @Test
   void aUnionDefaultIsWrappedByTheUnionsOwnConstructor() {
-    final BetterKotlinCodegen codegen = new BetterKotlinCodegen();
+    final UnionDefaults codegen = new UnionDefaults();
     org.junit.jupiter.api.Assertions.assertEquals(
         "ReadingLevel.fromString(\"high\")", codegen.formatUnionDefault("ReadingLevel", 0, "String", "\"high\""));
     org.junit.jupiter.api.Assertions.assertEquals(
@@ -455,7 +464,7 @@ class BetterKotlinCodegenTest {
   @Test
   void aUnionDefaultOfABranchTheLanguageCannotWriteIsDropped() {
     org.junit.jupiter.api.Assertions.assertNull(
-        new BetterKotlinCodegen().formatUnionDefault("ReadingLevel", 0, "List<String>", "x"));
+        new UnionDefaults().formatUnionDefault("ReadingLevel", 0, "List<String>", "x"));
   }
 
     private static final String QUOTED_PARAM_SPEC =

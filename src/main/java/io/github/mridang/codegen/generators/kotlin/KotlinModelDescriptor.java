@@ -114,6 +114,7 @@ public final class KotlinModelDescriptor {
                 .defaultPattern(DefaultForm.MAP_ENTRY, "{key} to {0}")
                 // A property whose default is JSON null keeps null; an array or map without a default
                 // starts empty, so an absent key decodes to an empty container.
+                .defaultPattern(DefaultForm.UNION_VARIANT, "{type}.from{variant}({0})")
                 .defaultPattern(DefaultForm.NULL, "null")
                 .defaultPattern(DefaultForm.EMPTY_LIST, "mutableListOf()")
                 .defaultPattern(DefaultForm.EMPTY_SET, "mutableSetOf()")

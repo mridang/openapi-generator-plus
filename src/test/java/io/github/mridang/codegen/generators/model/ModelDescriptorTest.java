@@ -5,6 +5,7 @@ import static io.github.mridang.codegen.generators.helpers.ModelFixtures.goBuild
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.java;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -161,5 +162,23 @@ class ModelDescriptorTest {
         assertEquals("ListString", plain.variantBaseName("List<String>"));
         assertEquals("JavaUtilUUID", plain.variantBaseName("java.util.UUID"));
         assertEquals(ModelDescriptor.VariantNaming.WIRE_NAME, javaBuilder().build().variantNaming());
+    }
+
+    @Test
+    void aBareNamedTypeThatIsNotTheAnyTypeCanBeTestedByItsType() {
+        ModelDescriptor d = javaBuilder().variantNaming(ModelDescriptor.VariantNaming.TYPE_TEXT, "Of", true)
+                .scalar(TypeNode.ScalarKind.ANY, "Any").build();
+        assertTrue(d.isPlainVariantType("Reservation"));
+        assertTrue(d.isPlainVariantType("ByteArray"));
+        assertTrue(d.isPlainVariantType("java.util.UUID"));
+        assertFalse(d.isPlainVariantType("List<String>"));
+        assertFalse(d.isPlainVariantType("Map<String, Any>"));
+        assertFalse(d.isPlainVariantType("Any"));
+    }
+
+    @Test
+    void aUnionVariantDefaultPatternWithoutTheValueHoleIsRejected() {
+        assertRejected(javaBuilder().defaultPattern(ModelDescriptor.DefaultForm.UNION_VARIANT, "{type}.of{variant}()"),
+                "default UNION_VARIANT");
     }
 }
