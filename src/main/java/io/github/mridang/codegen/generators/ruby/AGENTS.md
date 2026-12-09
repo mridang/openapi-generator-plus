@@ -29,7 +29,8 @@ This generator emits a gem (`ruby-plus`, class `BetterRubyCodegen`) from an Open
 | `readme.mustache`, `skills.mustache` | README (Caveats, Not supported) and SKILLS.md | Docs |
 | `gemfile.mustache`, `gemspec.mustache`, `rubocop.mustache`, `steepfile.mustache`, `makefile.mustache`, `rakefile.mustache`, `vendor_rbs.mustache`, `infrastructure_rbs.mustache`, `faraday_rbs.mustache` | Manifest, lint and type-check config, signatures for third-party libraries | Dependencies, cops, Steep targets |
 | `test/*.mustache`, `test/api/` | The generated minitest suite (extend these, never add a new file) | Tests |
-| `src/main/java/.../generators/ruby/BetterRubyCodegen.java` | Type mapping, naming, enum/default literals, supporting-file list, formatter commands, RBS type lambdas | Type mapping, reserved words, escaping, file layout |
+| `src/main/java/.../generators/ruby/RubyModelDescriptor.java` | The model descriptor (data only): casing per identifier kind, reserved words and escapes per kind, the enum's own `VALUES` constant, scalar and container text, literals, layout, library requires | Model naming, reserved words, escaping, library requires of model files |
+| `src/main/java/.../generators/ruby/BetterRubyCodegen.java` | Type mapping, enum/default literals, supporting-file list, formatter commands, RBS type lambdas | Type mapping, file layout |
 | `src/main/resources/reserved-words/ruby.txt` | Keyword list (checked against `Ripper` by `RubyReservedWordsSpec`) | Reserved words |
 
 ## Idioms (deliberate differences from the other eleven)
@@ -527,6 +528,24 @@ Every item of the wave-2 work list and of the owner decisions of 2026-11-17, wit
 - **F840, cookie parameters.** The operation sends the value raw when every character is an RFC 6265 cookie-octet and raises `ArgumentError` ("Cookie value for 'x' contains characters forbidden by RFC 6265") before any request otherwise; `api.mustache` and `BaseApi#authenticated_headers` use the same pattern. Test: `api/pet_api_test` (`operation cookie parameter`: space, quote, comma, semicolon, backslash, non-ASCII and control characters fail, legal values go out untouched).
 - **F1078, graceful close.** `DefaultApiClient#send_request` counts the request in flight (`enter_request`/`leave_request` under a mutex) and runs `perform_request`; `close` marks the client closed and releases the SDK-built connection at once when nothing is in flight, otherwise the last request to finish does (`release_connection`). A request after `close` raises the one `RuntimeError` "ApiClient has been closed and can no longer send requests"; a second `close` changes nothing; a connection from `TransportOptions` is never closed. Test: `default_api_client_unit_test` (in-flight finishes, second close, closed rejects, caller-supplied untouched), `client_test`.
 - **F316, no validation at construction.** An inline enum property is now `Types::Any` like every other (it was `Types::String.enum`, which raised at `new`), and its `OPENAPI_TYPES` entry names the enum class (`Pet::StatusEnum`), so `ObjectSerializer.convert_to_type` checks `VALUES` on decode and the decode fails with `SerializationError`. A missing required value still raises at construction. Test: `object_serializer_test` (`enum unknown value detection`: construction with an unknown enum string and with wrong types does not raise, decode of the same fails and names the enum).
+
+## Shared model generator (migration status)
+
+Ruby declares its models in `RubyModelDescriptor` (see the shared file, section "Shared model generator (design of the target)"), and `BetterRubyCodegen.modelDescriptor()` returns it. The shared `AbstractBetterCodegen` reads it for these decisions, so Ruby no longer overrides them:
+
+- Field and enum member casing (`getVarCasing`, `getEnumCasing`): `casing` FIELD `SNAKE_CASE`, ENUM_MEMBER `UPPER_SNAKE_CASE`.
+- Field escape (`shouldEscapeReservedVarName`, `inheritedMemberNames`): the FIELD reserved set is the keywords of `reserved-words/ruby.txt` minus `and`, `or`, `not`, `return` (legal readers), plus the Dry::Struct and Object members a reader would replace (`attributes`, `send`, `to_h`, ...), escaped with the prefix `_`.
+- Enum member escape (`toEnumVarName`): the ENUM_MEMBER reserved set is `TRUE` and `FALSE` (RuboCop Lint/DeprecatedConstants), escaped with the suffix `_`; a keyword written upper case (`CLASS`) is a legal constant and is not escaped.
+- The enum's own constant (`getReservedEnumMemberNames`): `taken` ENUM_MEMBER `VALUES`, so a member named `VALUES` takes the next number.
+- Model file name (`toModelFilename`): `casing` FILE `SNAKE_CASE` of the class name (the Zeitwerk name).
+- Library requires of a model file (`libraryTypeImports`): `importFor` `BigDecimal` to `bigdecimal`, `IPAddr` to `ipaddr`.
+
+Kept in `BetterRubyCodegen`, each with its reason, until the shared resolver produces the decided view for Ruby (the generated output must stay byte-identical, checked with `etc/benchmarks/snapshot-diff.sh` over petstore, discord, matrix, openai, svix, travel and twilio):
+
+- `toEnumName`: an escaped property (`_method`) names its enum class from the wire name. The shared `unescapedReservedWord` only unescapes a keyword, not an inherited member, and the shared `EnumModel` naming does not drive the openapi-generator property path yet.
+- The `typeMapping` registrations, `getNumericDataTypes`, `enumRawType`, `getUniqueItemsSetType`, `getArrayTypeTemplate`, `getMapTypeTemplate`: the type text still comes from openapi-generator's `getTypeDeclaration` path, whose keys (`ipv4`, `time`, `duration`, `file`, `set`) are wider than the descriptor's `ScalarKind`. The descriptor declares the same `scalars`, `list` and `map` text so the shared renderer prints Ruby types, but no generation reads them yet.
+- `toDefaultValue`, `formatUnionDefault`, `formatEnumDefault`, `formatDateDefault`, `formatDateTimeDefault`, `formatModelDefault`, `formatArrayDefault`, `formatMapDefault`, `formatDiscriminatorDefaultValue`, `rendersInlineEnumDefaults`, `inlineEnumType`, `fixEnumDefaultValue`, `getNullLiteral`: defaults are written as Ruby expressions (`Date.iso8601`, `BigDecimal`, union constructors, typed empty containers for Steep) that the shared `Literal` kinds do not cover yet.
+- `postProcessModelProperty`, `postProcessAllModels`, `fromProperty`, `setsDiscriminatorDefaultOnChildren`, `modelFileFolder`, `toModelImport`: the template context (dry-types attributes, RBS types, discriminator subclass wiring, require paths) is still built on `CodegenModel`; the model templates have not been moved onto `DecidedModel`.
 
 ## Gate lessons (what broke the gate and how to avoid it)
 

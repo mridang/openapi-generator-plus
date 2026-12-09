@@ -10,6 +10,7 @@ import io.github.mridang.codegen.generators.AbstractBetterCodegen.SchemeAuthSpec
 import io.github.mridang.codegen.generators.ImportDeriver;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.WithTypeSignatureSupport;
+import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.swagger.v3.oas.models.media.Schema;
 import java.io.File;
 import java.nio.file.Path;
@@ -141,7 +142,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         instantiationTypes.put("map", "Hash");
         instantiationTypes.put("array", "Array");
 
-        reservedWords = loadReservedWords("/reserved-words/ruby.txt");
+        reservedWords = new HashSet<>(RubyModelDescriptor.KEYWORDS);
 
         cliOptions.add(CliOption.newString(CodegenConstants.GEM_NAME,
                 CodegenConstants.GEM_NAME_DESC));
@@ -204,20 +205,14 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
 
     /** {@inheritDoc} */
     @Override
-    protected NamingConvention getVarCasing() {
-        return NamingConvention.SNAKE_CASE;
+    protected ModelDescriptor modelDescriptor() {
+        return RubyModelDescriptor.DESCRIPTOR;
     }
 
     /** {@inheritDoc} */
     @Override
     protected NamingConvention getOperationIdCasing() {
         return NamingConvention.SNAKE_CASE;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected NamingConvention getEnumCasing() {
-        return NamingConvention.UPPER_SNAKE_CASE;
     }
 
     /**
@@ -1425,16 +1420,6 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
 
     /**
      * Overrides the base class to use Zeitwerk autoloading
-     * conventions for model filenames. Cannot be standardized
-     * because Zeitwerk's inflection rules are Ruby-specific.
-     */
-    @Override
-    public String toModelFilename(String name) {
-        return toZeitwerkFilename(toModelName(name));
-    }
-
-    /**
-     * Overrides the base class to use Zeitwerk autoloading
      * conventions for API filenames. Cannot be standardized
      * because Zeitwerk's inflection rules are Ruby-specific.
      */
@@ -1514,22 +1499,6 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     }
 
     /**
-     * Keywords that stay plain as a model property name: {@code obj.and},
-     * {@code obj.return} and a {@code attribute :and} reader are legal Ruby
-     * and RBS, so only names that clash ({@code class} is Object#class) or
-     * are literals keep the underscore prefix. Parameters still escape every
-     * keyword, see {@link #toParamName}. Cannot be standardized because the
-     * reserved set is Ruby-specific.
-     */
-    private static final Set<String> PLAIN_PROPERTY_KEYWORDS = Set.of("and", "or", "not", "return");
-
-    /** {@inheritDoc} */
-    @Override
-    protected boolean shouldEscapeReservedVarName(String name) {
-        return !PLAIN_PROPERTY_KEYWORDS.contains(name) && super.shouldEscapeReservedVarName(name);
-    }
-
-    /**
      * The names the generated operation methods bind themselves: the injected
      * {@code options} object, the {@code server} and {@code request_content_type}
      * keywords, and the locals the method body builds. A path or body parameter
@@ -1561,22 +1530,6 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     public String toParamName(String name) {
         final String paramName = super.toParamName(name);
         return isReservedWord(paramName) ? escapeReservedWord(paramName) : paramName;
-    }
-
-    /**
-     * The methods a generated model inherits from Dry::Struct and Object that the model code calls
-     * or that callers rely on. {@code attributes} is Dry::Struct's hash of values, which {@code
-     * with} splats, and {@code send} is the call {@code inspect} makes to read each field: an
-     * attribute reader of either name replaces the method, so the property is escaped and the
-     * wire key in {@code JSON_KEY_MAP} is unchanged.
-     */
-    private static final Set<String> MODEL_MEMBER_NAMES = Set.of(
-            "attributes", "clone", "dup", "freeze", "hash", "inspect", "method", "public_send",
-            "send", "to_h", "to_hash", "to_s", "with");
-
-    @Override
-    protected Set<String> inheritedMemberNames() {
-        return MODEL_MEMBER_NAMES;
     }
 
     /**
@@ -1835,25 +1788,6 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             return;
         }
         super.fixEnumDefaultValue(prop, model);
-    }
-
-    /**
-     * Ruby enum constants must be non-empty identifiers. A value made only
-     * of symbols (a space, {@code @@}) sanitises to nothing, so it takes the
-     * empty-value name and the collision suffixing that follows. Cannot be
-     * standardized because the other languages accept other fallbacks.
-     */
-    @Override
-    public String toEnumVarName(String value, String datatype) {
-        final String name = super.toEnumVarName(value, datatype);
-        // A constant cannot start with an underscore in Ruby or in RBS: a keyword value
-        // (class) takes the shared escape, and that is dropped here (CLASS).
-        final String constant = name.startsWith("_") && name.length() > 1 ? name.substring(1) : name;
-        if (constant.equals("TRUE") || constant.equals("FALSE")) {
-            // Rubocop's Lint/DeprecatedConstants rejects the constants TRUE and FALSE.
-            return constant + "_";
-        }
-        return constant.isEmpty() ? getEmptyEnumVarName() : constant;
     }
 
     /*
@@ -2568,19 +2502,9 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         return "'" + mappingName + "'";
     }
 
-    /** {@inheritDoc} */
-    @Override
-    protected Set<String> getReservedEnumMemberNames() {
-        return Set.of("VALUES");
-    }
-
     /** Requires every model and enum file carries whatever it uses, so the import deriver never drops them. */
     private static final Set<String> RUBY_NEVER_DROP =
             Set.of("date", "iso8601", "time", "tod", "dry-struct", "../types");
-
-    /** Library types a model or enum file names in code, with the require that brings each in. */
-    private static final Map<String, String> RUBY_LIBRARY_TYPES =
-            Map.of("BigDecimal", "bigdecimal", "IPAddr", "ipaddr");
 
     /** Ruby comments start at {@code #}; strings are single or double quoted, with no block comments. */
     private static final ImportDeriver.Delimiters RUBY_DELIMITERS =
@@ -2615,11 +2539,6 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                         && relativePath.contains("/" + modelPackage() + "/")
                         && relativePath.endsWith(".rb");
         return modelOrEnum ? RUBY_DELIMITERS : null;
-    }
-
-    @Override
-    protected Map<String, String> libraryTypeImports() {
-        return RUBY_LIBRARY_TYPES;
     }
 
     @Override
@@ -2726,7 +2645,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
 
     /** Whether the deriver manages a path: a library or stdlib require, never a sibling file. */
     private static boolean isManagedImport(final String path) {
-        return RUBY_NEVER_DROP.contains(path) || RUBY_LIBRARY_TYPES.containsValue(path);
+        return RUBY_NEVER_DROP.contains(path) || RubyModelDescriptor.DESCRIPTOR.importFor().containsValue(path);
     }
 
     /**

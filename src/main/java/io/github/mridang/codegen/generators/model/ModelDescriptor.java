@@ -136,6 +136,10 @@ public final class ModelDescriptor {
     private final ObjectForm objectForm;
     private final EnumForm enumForm;
     private final UnionForm unionForm;
+    private final Map<CasingKind, Set<String>> reservedByKind;
+    private final Map<CasingKind, EscapeRule> escapeByKind;
+    private final Map<CasingKind, String> escapeTextByKind;
+    private final Map<CasingKind, Set<String>> takenByKind;
 
     private ModelDescriptor(Builder b) {
         this.language = b.language;
@@ -164,6 +168,10 @@ public final class ModelDescriptor {
         this.objectForm = b.objectForm;
         this.enumForm = b.enumForm;
         this.unionForm = b.unionForm;
+        this.reservedByKind = Collections.unmodifiableMap(new EnumMap<>(b.reservedByKind));
+        this.escapeByKind = Collections.unmodifiableMap(new EnumMap<>(b.escapeByKind));
+        this.escapeTextByKind = Collections.unmodifiableMap(new EnumMap<>(b.escapeTextByKind));
+        this.takenByKind = Collections.unmodifiableMap(new EnumMap<>(b.takenByKind));
     }
 
     public String language() {
@@ -184,6 +192,34 @@ public final class ModelDescriptor {
 
     public String escapeText() {
         return escapeText;
+    }
+
+    /**
+     * The reserved words of one identifier kind: the kind's own set when the language declares one
+     * (a field that may not shadow an inherited member, an enum member that may not be a deprecated
+     * constant), otherwise {@link #reserved()}.
+     */
+    public Set<String> reserved(CasingKind kind) {
+        return reservedByKind.getOrDefault(kind, reserved);
+    }
+
+    /** The escape rule of one identifier kind: its own when declared, otherwise {@link #escape()}. */
+    public EscapeRule escape(CasingKind kind) {
+        return escapeByKind.getOrDefault(kind, escape);
+    }
+
+    /** The escape text of one identifier kind: its own when declared, otherwise {@link #escapeText()}. */
+    public String escapeText(CasingKind kind) {
+        return escapeTextByKind.getOrDefault(kind, escapeText);
+    }
+
+    /**
+     * The names the generated declaration of one kind already holds (an enum's own {@code VALUES}
+     * constant). A name of that kind equal to one of them is not escaped: it takes the next number,
+     * as a collision does. Empty unless the language declares the kind.
+     */
+    public Set<String> taken(CasingKind kind) {
+        return takenByKind.getOrDefault(kind, Collections.<String>emptySet());
     }
 
     public String digitPrefix() {
@@ -321,6 +357,10 @@ public final class ModelDescriptor {
         private ObjectForm objectForm = ObjectForm.CLASS;
         private EnumForm enumForm = EnumForm.NATIVE_ENUM;
         private UnionForm unionForm = UnionForm.SEALED_INTERFACE;
+        private final Map<CasingKind, Set<String>> reservedByKind = new EnumMap<>(CasingKind.class);
+        private final Map<CasingKind, EscapeRule> escapeByKind = new EnumMap<>(CasingKind.class);
+        private final Map<CasingKind, String> escapeTextByKind = new EnumMap<>(CasingKind.class);
+        private final Map<CasingKind, Set<String>> takenByKind = new EnumMap<>(CasingKind.class);
 
         private Builder(String language) {
             this.language = language;
@@ -339,6 +379,23 @@ public final class ModelDescriptor {
         public Builder escape(EscapeRule rule, String text) {
             this.escape = rule;
             this.escapeText = text;
+            return this;
+        }
+
+        /**
+         * Declares the reserved words and the escape of one identifier kind, in place of the
+         * language-wide {@link #reserved(Set)} and {@link #escape(EscapeRule, String)}.
+         */
+        public Builder reservedFor(CasingKind kind, Set<String> words, EscapeRule rule, String text) {
+            reservedByKind.put(kind, Collections.unmodifiableSet(new HashSet<>(words)));
+            escapeByKind.put(kind, rule);
+            escapeTextByKind.put(kind, text);
+            return this;
+        }
+
+        /** Declares the names the generated declaration of one kind already holds. */
+        public Builder taken(CasingKind kind, Set<String> names) {
+            takenByKind.put(kind, Collections.unmodifiableSet(new HashSet<>(names)));
             return this;
         }
 
@@ -441,6 +498,9 @@ public final class ModelDescriptor {
             }
             requireText(digitPrefix, "digitPrefix");
             requireText(escapeText, "escapeText");
+            for (Map.Entry<CasingKind, String> e : escapeTextByKind.entrySet()) {
+                requireText(e.getValue(), "escapeText of " + e.getKey());
+            }
             for (TypeNode.ScalarKind kind : TypeNode.ScalarKind.values()) {
                 requireText(scalars.get(kind), "scalar " + kind);
             }

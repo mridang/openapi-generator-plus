@@ -95,4 +95,20 @@ class NamePipelineTest {
         assertEquals(Collections.singletonMap("a", "Pet"),
                 NamePipeline.resolveCollisions(Collections.singletonMap("a", "Pet"), JAVA, false));
     }
+
+    @Test
+    void aKindWithItsOwnReservedWordsUsesThemAndItsOwnEscape() {
+        ModelDescriptor d = ModelFixtures.javaBuilder()
+                .reservedFor(ModelDescriptor.CasingKind.ENUM_MEMBER, java.util.Set.of("TRUE"),
+                        ModelDescriptor.EscapeRule.SUFFIX, "_")
+                .build();
+        assertEquals("TRUE_", NamePipeline.escapeReserved("TRUE", ModelDescriptor.CasingKind.ENUM_MEMBER, d));
+        assertEquals("CLASS", NamePipeline.escapeReserved("CLASS", ModelDescriptor.CasingKind.ENUM_MEMBER, d));
+    }
+
+    @Test
+    void aKindWithoutItsOwnReservedWordsUsesTheLanguageWideOnes() {
+        assertEquals("class_", NamePipeline.escapeReserved("class", ModelDescriptor.CasingKind.FIELD, JAVA));
+        assertEquals("name", NamePipeline.escapeReserved("name", ModelDescriptor.CasingKind.FIELD, JAVA));
+    }
 }

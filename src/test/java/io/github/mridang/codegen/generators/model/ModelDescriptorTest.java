@@ -80,4 +80,35 @@ class ModelDescriptorTest {
             assertTrue(closed, f.getName() + " has an open type " + f.getType());
         }
     }
+
+    @Test
+    void aKindWithoutItsOwnReservedWordsFallsBackToTheLanguageWideSetAndEscape() {
+        ModelDescriptor d = java();
+        assertEquals(d.reserved(), d.reserved(ModelDescriptor.CasingKind.FIELD));
+        assertEquals(d.escape(), d.escape(ModelDescriptor.CasingKind.FIELD));
+        assertEquals(d.escapeText(), d.escapeText(ModelDescriptor.CasingKind.FIELD));
+    }
+
+    @Test
+    void aKindWithItsOwnReservedWordsKeepsThemApartFromTheOtherKinds() {
+        ModelDescriptor d = javaBuilder()
+                .reservedFor(ModelDescriptor.CasingKind.FIELD, Set.of("hash"), ModelDescriptor.EscapeRule.PREFIX, "_")
+                .build();
+        assertEquals(Set.of("hash"), d.reserved(ModelDescriptor.CasingKind.FIELD));
+        assertEquals(ModelDescriptor.EscapeRule.PREFIX, d.escape(ModelDescriptor.CasingKind.FIELD));
+        assertEquals(d.reserved(), d.reserved(ModelDescriptor.CasingKind.TYPE));
+    }
+
+    @Test
+    void aKindWithAnEmptyEscapeTextIsRejected() {
+        assertRejected(javaBuilder().reservedFor(ModelDescriptor.CasingKind.FIELD, Set.of("hash"),
+                ModelDescriptor.EscapeRule.PREFIX, ""), "escapeText of FIELD");
+    }
+
+    @Test
+    void theTakenNamesOfAKindAreEmptyUnlessDeclared() {
+        assertTrue(java().taken(ModelDescriptor.CasingKind.ENUM_MEMBER).isEmpty());
+        assertEquals(Set.of("VALUES"), javaBuilder().taken(ModelDescriptor.CasingKind.ENUM_MEMBER, Set.of("VALUES"))
+                .build().taken(ModelDescriptor.CasingKind.ENUM_MEMBER));
+    }
 }

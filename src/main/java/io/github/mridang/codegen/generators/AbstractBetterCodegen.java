@@ -88,6 +88,8 @@ import org.openapitools.codegen.utils.ModelUtils;
 
 import io.github.mridang.codegen.OpenApi32ParserExtension;
 import io.github.mridang.codegen.SpecWarnings;
+import io.github.mridang.codegen.generators.model.ModelDescriptor;
+import io.github.mridang.codegen.generators.model.NamePipeline;
 import io.github.mridang.codegen.rules.ApplyReferenceOverridesRule;
 import io.github.mridang.codegen.rules.ContentEncodingRule;
 import io.github.mridang.codegen.rules.DropInternalOperationsRule;
@@ -506,11 +508,29 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * The language's model descriptor, or null for a language whose models are not yet generated
+     * from one. When it is declared, the model naming decisions read it: the field and enum member
+     * casing, the reserved words and escape of each identifier kind, the names an enum declares
+     * itself, and the model file casing.
+     */
+    @Nullable protected ModelDescriptor modelDescriptor() {
+        return null;
+    }
+
+    private ModelDescriptor requireModelDescriptor() {
+        return Objects.requireNonNull(modelDescriptor(),
+                getClass().getSimpleName() + " declares neither a model descriptor nor this casing");
+    }
+
+    /**
      * Returns the naming convention for variable and property
      * names in this language (e.g. CAMEL_CASE for Java,
-     * SNAKE_CASE for Python).
+     * SNAKE_CASE for Python). A language with a model descriptor
+     * takes the descriptor's field casing.
      */
-    protected abstract NamingConvention getVarCasing();
+    protected NamingConvention getVarCasing() {
+        return requireModelDescriptor().casing(ModelDescriptor.CasingKind.FIELD);
+    }
 
     /**
      * Returns the naming convention for operation ID method
@@ -522,9 +542,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     /**
      * Returns the naming convention for enum constant names
      * in this language (e.g. UPPER_SNAKE_CASE for Java,
-     * PASCAL_CASE for C#).
+     * PASCAL_CASE for C#). A language with a model descriptor
+     * takes the descriptor's enum member casing.
      */
-    protected abstract NamingConvention getEnumCasing();
+    protected NamingConvention getEnumCasing() {
+        return requireModelDescriptor().casing(ModelDescriptor.CasingKind.ENUM_MEMBER);
+    }
 
     /**
      * Returns the Docker image used to run the code formatter
@@ -2345,7 +2368,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * here makes those genuine keywords actually get escaped while collapsing
      * redundant case-variant duplicates.
      */
-    protected static Set<String> loadReservedWords(String resourcePath) {
+    public static Set<String> loadReservedWords(String resourcePath) {
         try (InputStream is = AbstractBetterCodegen.class.getResourceAsStream(resourcePath);
                 BufferedReader reader =
                         new BufferedReader(
@@ -4787,6 +4810,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     private String casedVarName(String name) {
         String result = digitLeadingFallback(sanitizeName(name));
         result = applyVarNameCasing(result);
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor != null) {
+            return NamePipeline.escapeReserved(result, ModelDescriptor.CasingKind.FIELD, descriptor);
+        }
         if (shouldEscapeReservedVarName(result)) {
             result = escapeReservedWord(result);
         }
@@ -4934,6 +4961,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Override
     public String toModelFilename(String name) {
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor != null) {
+            return descriptor.casing(ModelDescriptor.CasingKind.FILE).apply(toModelName(name));
+        }
         final NamingConvention fc = getFilenameCasing();
         return fc != null ? fc.apply(toModelName(name)) : toModelName(name);
     }
@@ -5402,6 +5433,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             return getEnumCasing().apply("n") + cleaned;
         }
         // Reserved-word escape after casing
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor != null) {
+            return NamePipeline.escapeReserved(cleaned, ModelDescriptor.CasingKind.ENUM_MEMBER, descriptor);
+        }
         return isReservedWord(cleaned) ? escapeReservedWord(cleaned) : cleaned;
     }
 
@@ -5499,7 +5534,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     private void renameReservedEnumMembers(List<Map<String, Object>> enumVars) {
-        final Set<String> reserved = getReservedEnumMemberNames();
+        final ModelDescriptor descriptor = modelDescriptor();
+        final Set<String> reserved = descriptor != null
+                ? descriptor.taken(ModelDescriptor.CasingKind.ENUM_MEMBER)
+                : getReservedEnumMemberNames();
         if (reserved.isEmpty()) {
             return;
         }
@@ -12063,10 +12101,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
     /**
      * The library types a language's files may use: simple name to the import path that brings it in.
-     * Default empty.
+     * A language with a model descriptor takes the descriptor's {@code importFor}; default empty.
      */
     protected Map<String, String> libraryTypeImports() {
-        return Collections.emptyMap();
+        final ModelDescriptor descriptor = modelDescriptor();
+        return descriptor != null ? descriptor.importFor() : Collections.emptyMap();
     }
 
     /**

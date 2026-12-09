@@ -1,0 +1,115 @@
+package io.github.mridang.codegen.generators.ruby;
+
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.array;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.enumOf;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.map;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.object;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.ref;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.string;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import io.github.mridang.codegen.generators.model.DecidedModel;
+import io.github.mridang.codegen.generators.model.ModelDescriptor;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
+import io.github.mridang.codegen.generators.model.ModelId;
+import io.github.mridang.codegen.generators.model.NamePipeline;
+import io.github.mridang.codegen.generators.model.SharedModelGenerator;
+import io.swagger.v3.oas.models.media.Schema;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+
+@SuppressWarnings("NullAway")
+class RubyModelDescriptorTest {
+
+    private static final ModelDescriptor RUBY = RubyModelDescriptor.DESCRIPTOR;
+
+    private static String field(String name) {
+        return NamePipeline.escapeReserved(name, CasingKind.FIELD, RUBY);
+    }
+
+    private static String member(String name) {
+        return NamePipeline.escapeReserved(name, CasingKind.ENUM_MEMBER, RUBY);
+    }
+
+    @Test
+    void aFieldNamedLikeAKeywordIsPrefixedWithAnUnderscore() {
+        assertEquals("_class", field("class"));
+        assertEquals("_nil", field("nil"));
+    }
+
+    @Test
+    void aFieldNamedLikeAKeywordThatIsALegalReaderStaysPlain() {
+        assertEquals("and", field("and"));
+        assertEquals("or", field("or"));
+        assertEquals("not", field("not"));
+        assertEquals("return", field("return"));
+    }
+
+    @Test
+    void aFieldNamedLikeAnInheritedDryStructMemberIsPrefixed() {
+        assertEquals("_attributes", field("attributes"));
+        assertEquals("_to_h", field("to_h"));
+        assertEquals("_method", field("method"));
+    }
+
+    @Test
+    void anOrdinaryFieldKeepsItsName() {
+        assertEquals("name", field("name"));
+    }
+
+    @Test
+    void anEnumMemberNamedTrueOrFalseTakesATrailingUnderscore() {
+        assertEquals("TRUE_", member("TRUE"));
+        assertEquals("FALSE_", member("FALSE"));
+    }
+
+    @Test
+    void anEnumMemberNamedLikeAKeywordStaysPlainBecauseAConstantIsNotAKeyword() {
+        assertEquals("CLASS", member("CLASS"));
+        assertEquals("END", member("END"));
+    }
+
+    @Test
+    void theEnumsOwnValuesConstantIsTaken() {
+        assertEquals(java.util.Set.of("VALUES"), RUBY.taken(CasingKind.ENUM_MEMBER));
+    }
+
+    @Test
+    void identifiersAreCasedPerKind() {
+        assertEquals("PetStatus", RUBY.casing(CasingKind.TYPE).apply("pet_status"));
+        assertEquals("pet_status", RUBY.casing(CasingKind.FIELD).apply("petStatus"));
+        assertEquals("PET_STATUS", RUBY.casing(CasingKind.ENUM_MEMBER).apply("petStatus"));
+        assertEquals("pet_status", RUBY.casing(CasingKind.FILE).apply("PetStatus"));
+    }
+
+    @Test
+    void theLibraryTypesAModelFileRequiresAreDeclared() {
+        assertEquals(Map.of("BigDecimal", "bigdecimal", "IPAddr", "ipaddr"), RUBY.importFor());
+    }
+
+    @Test
+    void aModelGraphRendersToRubyTypeText() {
+        Map<String, Schema<?>> props = new LinkedHashMap<>();
+        props.put("name", string(null));
+        props.put("status", ref("Status"));
+        props.put("tags", array(string(null)));
+        props.put("labels", map(string(null)));
+        Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Pet", object(props, "name"));
+        components.put("Status", enumOf("active", "closed"));
+
+        DecidedModel pet = SharedModelGenerator.generate(components, RUBY).models().get(ModelId.of("Pet"));
+
+        List<String> fields = new ArrayList<>();
+        for (DecidedModel.Field f : pet.fields()) {
+            fields.add(f.name() + ": " + f.typeText());
+        }
+        assertEquals(List.of("name: String", "status: Status", "tags: Array<String>",
+                "labels: Hash<String, String>"), fields);
+        assertEquals("Pet", pet.typeName());
+        assertEquals("pet", pet.fileName());
+    }
+}

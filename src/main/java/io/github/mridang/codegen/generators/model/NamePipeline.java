@@ -118,14 +118,29 @@ public final class NamePipeline {
     }
 
     private static String escape(String name, ModelDescriptor descriptor) {
-        switch (descriptor.escape()) {
+        return escape(name, descriptor.escape(), descriptor.escapeText());
+    }
+
+    /**
+     * Step 5 for one identifier kind: returns {@code name} escaped with the kind's rule when it is
+     * one of the kind's reserved words ({@link ModelDescriptor#reserved(ModelDescriptor.CasingKind)}),
+     * and {@code name} unchanged otherwise.
+     */
+    public static String escapeReserved(String name, ModelDescriptor.CasingKind kind, ModelDescriptor descriptor) {
+        return descriptor.reserved(kind).contains(name)
+                ? escape(name, descriptor.escape(kind), descriptor.escapeText(kind))
+                : name;
+    }
+
+    private static String escape(String name, ModelDescriptor.EscapeRule rule, String text) {
+        switch (rule) {
             case PREFIX:
-                return descriptor.escapeText() + name;
+                return text + name;
             case BACKTICK:
                 return "`" + name + "`";
             case SUFFIX:
             default:
-                return name + descriptor.escapeText();
+                return name + text;
         }
     }
 

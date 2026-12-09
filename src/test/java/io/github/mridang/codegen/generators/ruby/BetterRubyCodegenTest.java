@@ -41,6 +41,26 @@ class BetterRubyCodegenTest {
     }
 
     @Test
+    void aKeywordThatIsALegalReaderStaysPlainAsAPropertyName() {
+        final BetterRubyCodegen codegen = new BetterRubyCodegen();
+        assertEquals("and", codegen.toVarName("and"));
+        assertEquals("return", codegen.toVarName("return"));
+        assertEquals("_class", codegen.toVarName("class"));
+    }
+
+    @Test
+    void aBooleanEnumConstantTakesATrailingUnderscore() {
+        final BetterRubyCodegen codegen = new BetterRubyCodegen();
+        assertEquals("TRUE_", codegen.toEnumVarName("true", "String"));
+        assertEquals("FALSE_", codegen.toEnumVarName("false", "String"));
+    }
+
+    @Test
+    void aModelFileIsTheSnakeCaseOfItsClassName() {
+        assertEquals("pet_status", new BetterRubyCodegen().toModelFilename("PetStatus"));
+    }
+
+    @Test
     void anEnumOfAnEscapedPropertyIsNamedFromItsWireNameSoItIsAValidConstant() {
         final BetterRubyCodegen codegen = new BetterRubyCodegen();
         final org.openapitools.codegen.CodegenProperty prop =
@@ -627,7 +647,7 @@ class BetterRubyCodegenTest {
         final ImportDeriver deriver =
                 new ImportDeriver(
                         Map.of(),
-                        codegen.libraryTypeImports(),
+                        RubyModelDescriptor.DESCRIPTOR.importFor(),
                         codegen.neverDropImports(),
                         Objects.requireNonNull(codegen.importDelimiters(path)));
         return codegen.rewriteImportBlock(path, text, deriver.derive(text));
