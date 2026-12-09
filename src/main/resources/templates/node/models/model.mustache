@@ -26,14 +26,12 @@ import { {{classname}} } from './{{filename}}{{importFileExtension}}';
 {{/description}}
 {{/isDeprecated}}
 export const {{classname}} = {
-{{#allowableValues}}
-  {{#enumVars}}
-  {{#enumDescription}}
+{{#vendorExtensions.decided.members}}
+  {{#doc}}
   /** {{#lambda.tsComment}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.tsComment}} */
-  {{/enumDescription}}
-  {{{name}}}: {{{value}}},
-  {{/enumVars}}
-{{/allowableValues}}
+  {{/doc}}
+  {{{name}}}: {{{literal}}},
+{{/vendorExtensions.decided.members}}
 } as const;
 export type {{classname}} = (typeof {{classname}})[keyof typeof {{classname}}];
 
@@ -412,23 +410,13 @@ import { Decimal } from '../brand{{importFileExtension}}';
  * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
  */
 {{/description}}
-export type {{classname}} = [{{#vars}}{{#isEnum}}{{classname}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}}{{#isNullable}} | null{{/isNullable}}{{^-last}}, {{/-last}}{{/vars}}];
+export type {{classname}} = [{{#vars}}{{{vendorExtensions.decided.typeText}}}{{^-last}}, {{/-last}}{{/vars}}];
 {{#hasEnums}}
 
 {{#vars}}
-{{#isEnum}}
-export const {{classname}}{{enumName}} = {
-{{#allowableValues}}
-  {{#enumVars}}
-  {{#enumDescription}}
-  /** {{#lambda.tsComment}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.tsComment}} */
-  {{/enumDescription}}
-  {{{name}}}: {{{value}}},
-  {{/enumVars}}
-{{/allowableValues}}
-} as const;
-export type {{classname}}{{enumName}} = (typeof {{classname}}{{enumName}})[keyof typeof {{classname}}{{enumName}}];
-{{/isEnum}}
+{{#vendorExtensions.decidedEnum}}
+{{>decided_enum}}
+{{/vendorExtensions.decidedEnum}}
 {{/vars}}
 {{/hasEnums}}
 {{/vendorExtensions.isTuple}}
@@ -904,7 +892,7 @@ export class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
 {{/isMap}}
 {{/isDate}}
 {{/isDateTime}}
-  readonly {{name}}{{^required}}?{{/required}}{{#required}}{{^defaultValue}}{{^vendorExtensions.siblingDefaultIsEnum}}!{{/vendorExtensions.siblingDefaultIsEnum}}{{/defaultValue}}{{/required}}: {{#isEnum}}{{classname}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}}{{#isNullable}} | null{{/isNullable}}{{#defaultValue}} = {{{.}}}{{/defaultValue}}{{^defaultValue}}{{#vendorExtensions.siblingDefaultIsEnum}} = {{{vendorExtensions.siblingDefaultEnumType}}}.{{{vendorExtensions.siblingDefaultEnumVar}}}{{/vendorExtensions.siblingDefaultIsEnum}}{{/defaultValue}};
+  readonly {{name}}{{^vendorExtensions.decided.required}}?{{/vendorExtensions.decided.required}}{{#vendorExtensions.decided.required}}{{^defaultValue}}{{^vendorExtensions.siblingDefaultIsEnum}}!{{/vendorExtensions.siblingDefaultIsEnum}}{{/defaultValue}}{{/vendorExtensions.decided.required}}: {{{vendorExtensions.decided.typeText}}}{{#defaultValue}} = {{{.}}}{{/defaultValue}}{{^defaultValue}}{{#vendorExtensions.siblingDefaultIsEnum}} = {{{vendorExtensions.siblingDefaultEnumType}}}.{{{vendorExtensions.siblingDefaultEnumVar}}}{{/vendorExtensions.siblingDefaultIsEnum}}{{/defaultValue}};
 {{^-last}}
 {{/-last}}
 {{/vendorExtensions.x-skip-redeclare}}
@@ -1505,10 +1493,10 @@ export class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
 {{^vendorExtensions.prop.itemsComplexTypeIsEnum}}
     if (this.{{name}} != null) {
       {{! Enums are const objects (no numeric reverse mapping), so Object.values() yields exactly the wire values. }}
-      const {{name}}Values = Object.values({{classname}}{{enumName}});
+      const {{name}}Values = Object.values({{vendorExtensions.decidedEnum.typeName}});
       if (!({{name}}Values as readonly unknown[]).includes(this.{{name}})) {
         throw new TypeError(
-          `Unknown enum value for {{name}} ({{classname}}{{enumName}}): ${JSON.stringify(this.{{name}})}. ` +
+          `Unknown enum value for {{name}} ({{vendorExtensions.decidedEnum.typeName}}): ${JSON.stringify(this.{{name}})}. ` +
             `Expected one of [${ {{name}}Values.map((v) => JSON.stringify(v)).join(', ')}].`
         );
       }
@@ -1737,19 +1725,9 @@ export class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
 {{#hasEnums}}
 
 {{#vars}}
-{{#vendorExtensions.enumClass}}
-export const {{classname}}{{enumName}} = {
-{{#allowableValues}}
-  {{#enumVars}}
-  {{#enumDescription}}
-  /** {{#lambda.tsComment}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.tsComment}} */
-  {{/enumDescription}}
-  {{{name}}}: {{{value}}},
-  {{/enumVars}}
-{{/allowableValues}}
-} as const;
-export type {{classname}}{{enumName}} = (typeof {{classname}}{{enumName}})[keyof typeof {{classname}}{{enumName}}];
-{{/vendorExtensions.enumClass}}
+{{#vendorExtensions.decidedEnum}}
+{{>decided_enum}}
+{{/vendorExtensions.decidedEnum}}
 {{/vars}}
 {{/hasEnums}}
 {{/vendorExtensions.isTuple}}

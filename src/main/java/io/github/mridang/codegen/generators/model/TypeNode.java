@@ -124,8 +124,11 @@ public abstract class TypeNode {
         private final ScalarKind kind;
         private final Origin origin;
         private final Wire wire;
+        @javax.annotation.Nullable
+        private final String format;
 
-        private Scalar(ScalarKind kind, Origin origin, Wire wire) {
+        private Scalar(ScalarKind kind, Origin origin, Wire wire, @javax.annotation.Nullable String format) {
+            this.format = format;
             this.kind = Objects.requireNonNull(kind, "kind");
             this.origin = Objects.requireNonNull(origin, "origin");
             this.wire = Objects.requireNonNull(wire, "wire");
@@ -137,12 +140,26 @@ public abstract class TypeNode {
 
         /** Returns a declared scalar of {@code kind} on the JSON wire as {@code wire}. */
         public static Scalar of(ScalarKind kind, Wire wire) {
-            return new Scalar(kind, Origin.DECLARED, wire);
+            return new Scalar(kind, Origin.DECLARED, wire, null);
         }
 
         /** Returns a scalar with an explicit origin. */
         public static Scalar of(ScalarKind kind, Origin origin, Wire wire) {
-            return new Scalar(kind, origin, wire);
+            return new Scalar(kind, origin, wire, null);
+        }
+
+        /**
+         * Returns a string scalar that keeps the declared {@code format} no scalar kind names (such as
+         * {@code email}), so a descriptor can give that format its own type text.
+         */
+        public static Scalar ofFormat(ScalarKind kind, Origin origin, Wire wire, String format) {
+            return new Scalar(kind, origin, wire, format);
+        }
+
+        /** The declared format no scalar kind names, or null. */
+        @javax.annotation.Nullable
+        public String format() {
+            return format;
         }
 
         public ScalarKind kind() {
@@ -183,12 +200,12 @@ public abstract class TypeNode {
                 return false;
             }
             Scalar s = (Scalar) o;
-            return s.kind == kind && s.origin == origin && s.wire == wire;
+            return s.kind == kind && s.origin == origin && s.wire == wire && Objects.equals(s.format, format);
         }
 
         @Override
         public int hashCode() {
-            return Objects.hash(kind, origin, wire);
+            return Objects.hash(kind, origin, wire, format);
         }
 
         @Override

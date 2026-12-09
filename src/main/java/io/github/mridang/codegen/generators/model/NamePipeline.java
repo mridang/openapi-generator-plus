@@ -237,7 +237,8 @@ public final class NamePipeline {
             name = descriptor.memberDigitWord() + name;
         }
         String cased = caseField(name, descriptor);
-        return escapeReserved(cased, ModelDescriptor.CasingKind.FIELD, descriptor);
+        return descriptor.escapes(ModelDescriptor.CasingKind.FIELD)
+                ? escapeReserved(cased, ModelDescriptor.CasingKind.FIELD, descriptor) : cased;
     }
 
     /**
@@ -344,8 +345,11 @@ public final class NamePipeline {
             return descriptor.emptyEnumMember();
         }
         if (numeric) {
-            return descriptor.numberMemberPrefix()
+            String number = descriptor.numberMemberPrefix()
                     + value.replace("-", "MINUS_").replace("+", "PLUS_").replace(".", "_DOT_");
+            return descriptor.casesNumericMembers()
+                    ? descriptor.casing(ModelDescriptor.CasingKind.ENUM_MEMBER).apply(number.toLowerCase(Locale.ROOT))
+                    : number;
         }
         NamingConvention casing = descriptor.casing(ModelDescriptor.CasingKind.ENUM_MEMBER);
         String symbol = input.symbolName(value);

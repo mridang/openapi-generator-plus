@@ -550,6 +550,9 @@ public final class ModelRenderer {
             if (s.origin() == TypeNode.Origin.UNFORMATTED_NUMBER && descriptor.declaresScalar(TypeNode.ScalarKind.NUMBER)) {
                 return descriptor.scalarText(TypeNode.ScalarKind.NUMBER);
             }
+            if (s.format() != null && descriptor.formats().containsKey(s.format())) {
+                return descriptor.formats().get(s.format());
+            }
             return descriptor.scalarText(s.kind());
         }
         if (t instanceof TypeNode.ListOf) {

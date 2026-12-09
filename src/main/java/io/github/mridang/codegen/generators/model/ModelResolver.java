@@ -126,6 +126,46 @@ public final class ModelResolver {
         return s;
     }
 
+    /** Whether a schema is the {@code null} type: {@code type: null} or {@code types: [null]}. */
+    private static boolean isNullType(Schema<?> s) {
+        return "null".equals(s.getType())
+                || (s.getTypes() != null && s.getTypes().size() == 1 && s.getTypes().contains("null"));
+    }
+
+    /** The alternatives of a oneOf or anyOf without its {@code null} type members. */
+    @SuppressWarnings("rawtypes")
+    private static List<Schema> nonNullAlternatives(List<Schema> alternatives) {
+        List<Schema> out = new ArrayList<>();
+        for (Schema alt : alternatives) {
+            if (!isNullType(alt)) {
+                out.add(alt);
+            }
+        }
+        return out;
+    }
+
+    /** Whether a oneOf or anyOf of the schema has a {@code null} type member, so the value may be null. */
+    @SuppressWarnings("rawtypes")
+    private static boolean hasNullAlternative(Schema<?> s) {
+        for (List<Schema> alternatives : Arrays.asList(s.getOneOf(), s.getAnyOf())) {
+            if (alternatives != null) {
+                for (Schema alt : alternatives) {
+                    if (isNullType(alt)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    /** Whether a value of the schema may be null: nullable, a type list with null, or a null alternative. */
+    private static boolean mayBeNull(Schema<?> s) {
+        return Boolean.TRUE.equals(s.getNullable())
+                || (s.getTypes() != null && s.getTypes().contains("null") && s.getTypes().size() > 1)
+                || hasNullAlternative(s);
+    }
+
     private static boolean nonEmpty(List<?> list) {
         return list != null && !list.isEmpty();
     }
@@ -358,7 +398,7 @@ public final class ModelResolver {
     }
 
     private Model buildUnion(ModelId id, Schema<?> s) {
-        List<Schema> alternatives = nonEmpty(s.getOneOf()) ? s.getOneOf() : s.getAnyOf();
+        List<Schema> alternatives = nonNullAlternatives(nonEmpty(s.getOneOf()) ? s.getOneOf() : s.getAnyOf());
         String discriminator = discriminatorOf(s);
         Map<String, String> valueByRef = new HashMap<>();
         if (s.getDiscriminator() != null && s.getDiscriminator().getMapping() != null) {
@@ -379,7 +419,6 @@ public final class ModelResolver {
                 wire = ref;
                 type = componentType(ref);
             } else {
-                wire = alt.getTitle() != null ? alt.getTitle() : "Variant" + i;
                 // An enum written inline in an alternative is its base scalar: no model carries it.
                 Schema<?> plain = alt;
                 if (nonEmpty(alt.getEnum()) && alt.getType() != null) {
@@ -389,6 +428,10 @@ public final class ModelResolver {
                 }
                 type = descriptor != null && descriptor.inlineEnumVariantsAsScalars() && isEnum(alt)
                         ? scalarOf(alt, descriptor) : resolveType(id, "oneOf" + i, plain, 0);
+                // An alternative that only wraps a reference is named for the model it refers to.
+                wire = alt.getTitle() != null ? alt.getTitle()
+                        : type instanceof TypeNode.Ref && ((TypeNode.Ref) type).target().key().indexOf('#') < 0
+                                ? ((TypeNode.Ref) type).target().key() : "Variant" + i;
             }
             String value = discriminator == null ? null : valueByRef.getOrDefault(wire, wire);
             variants.add(new Model.Variant(wire, value, type));
@@ -417,6 +460,18 @@ public final class ModelResolver {
                 Map<String, Schema<?>> memberProps = new LinkedHashMap<>();
                 collectProperties(member, memberProps, required, visited, depth + 1);
                 props.putAll(memberProps);
+                // A oneOf or anyOf inside an allOf adds the properties of each of its variants, as
+                // the document loader flattens it.
+                if (nonEmpty(member.getOneOf())) {
+                    for (Object variant : member.getOneOf()) {
+                        collectProperties((Schema<?>) variant, props, required, visited, depth + 1);
+                    }
+                }
+                if (nonEmpty(member.getAnyOf())) {
+                    for (Object variant : member.getAnyOf()) {
+                        collectProperties((Schema<?>) variant, props, required, visited, depth + 1);
+                    }
+                }
             }
         }
         if (s.getProperties() != null) {
@@ -460,7 +515,7 @@ public final class ModelResolver {
 
     private Model.Field field(ModelId owner, String name, Schema<?> ps, boolean required) {
         TypeNode type = resolveType(owner, name, ps, 0);
-        boolean nullable = allowsNull(ps, 0) || acceptsNull(ps, new HashSet<String>());
+        boolean nullable = allowsNull(ps, 0) || acceptsNull(ps, new HashSet<String>()) || mayBeNull(ps);
         Literal def = defaultOf(owner, name, ps);
         return new Model.Field(name, type, Presence.of(required, nullable), def,
                 Boolean.TRUE.equals(ps.getReadOnly()), Boolean.TRUE.equals(ps.getWriteOnly()),
@@ -540,6 +595,15 @@ public final class ModelResolver {
         if (tupled(s)) {
             return tupleOf(ModelId.inline(holder, location), s, depth);
         }
+        if (hasNullAlternative(s) && (s.getProperties() == null || s.getProperties().isEmpty())) {
+            List<Schema> rest = nonNullAlternatives(nonEmpty(s.getOneOf()) ? s.getOneOf() : s.getAnyOf());
+            if (rest.size() == 1 && s.getEnum() == null) {
+                return resolveType(holder, location, rest.get(0), depth + 1);
+            }
+            if (rest.isEmpty()) {
+                return TypeNode.Scalar.of(TypeNode.ScalarKind.NULL, TypeNode.Wire.JSON_NUMBER);
+            }
+        }
         Schema<?> wrapped = singleReference(s);
         if (wrapped != null) {
             return resolveType(holder, location, wrapped, depth + 1);
@@ -610,7 +674,11 @@ public final class ModelResolver {
         String format = s.getFormat();
         switch (type) {
             case "string":
-                return scalar(stringKind(format), TypeNode.Wire.JSON_STRING, TypeNode.Origin.DECLARED);
+                TypeNode.ScalarKind kind = stringKind(format);
+                if (kind == TypeNode.ScalarKind.STRING && format != null && !format.isEmpty()) {
+                    return TypeNode.Scalar.ofFormat(kind, TypeNode.Origin.DECLARED, TypeNode.Wire.JSON_STRING, format);
+                }
+                return scalar(kind, TypeNode.Wire.JSON_STRING, TypeNode.Origin.DECLARED);
             case "integer":
                 // A format the document invents (unixtime, int16) is not a width: the type is a plain int32, as
                 // openapi-generator maps an unknown integer format.

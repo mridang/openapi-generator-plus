@@ -12,8 +12,8 @@
  */
 export const Coverage = {
   Basic: "basic",
-  _Try: "try",
-  _Class: "class",
+  Try: "try",
+  Class: "class",
   Gold: "gold﻿",
 } as const;
 export type Coverage = (typeof Coverage)[keyof typeof Coverage];

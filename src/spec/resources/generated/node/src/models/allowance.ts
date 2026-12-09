@@ -91,7 +91,7 @@ export class Allowance {
   @Expose({ name: "weight" })
   readonly weight?: AllowanceWeightEnum = AllowanceWeightEnum.Number1Dot0;
   @Expose({ name: "confirmed" })
-  readonly confirmed?: AllowanceConfirmedEnum = AllowanceConfirmedEnum._True;
+  readonly confirmed?: AllowanceConfirmedEnum = AllowanceConfirmedEnum.True;
   /** @multipleOf 5 */
   @Expose({ name: "step" })
   readonly step?: number;
@@ -164,7 +164,7 @@ export class Allowance {
       this.weight = AllowanceWeightEnum.Number1Dot0;
     }
     if (this.confirmed === undefined) {
-      this.confirmed = AllowanceConfirmedEnum._True;
+      this.confirmed = AllowanceConfirmedEnum.True;
     }
     if (Array.isArray(this.codes)) {
       this.codes = Object.freeze([...this.codes]) as typeof this.codes;
@@ -563,7 +563,7 @@ export const AllowanceWeightEnum = {
 export type AllowanceWeightEnum =
   (typeof AllowanceWeightEnum)[keyof typeof AllowanceWeightEnum];
 export const AllowanceConfirmedEnum = {
-  _True: true,
+  True: true,
 } as const;
 export type AllowanceConfirmedEnum =
   (typeof AllowanceConfirmedEnum)[keyof typeof AllowanceConfirmedEnum];
