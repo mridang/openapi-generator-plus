@@ -57,12 +57,12 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 		}
 {{/vendorExtensions.additionalPropertiesValue.isByteArray}}
 {{/vendorExtensions.hasTypedAdditionalProperties}}
-		var extra {{#vendorExtensions.additionalPropertiesValue}}{{#isNullable}}*{{/isNullable}}{{{dataType}}}{{/vendorExtensions.additionalPropertiesValue}}{{^vendorExtensions.additionalPropertiesValue}}any{{/vendorExtensions.additionalPropertiesValue}}
+		var extra {{#vendorExtensions.additionalPropertiesValue}}{{#isNullable}}*{{/isNullable}}{{/vendorExtensions.additionalPropertiesValue}}{{#vendorExtensions.decided.additionalPropertiesType}}{{{.}}}{{/vendorExtensions.decided.additionalPropertiesType}}{{^vendorExtensions.decided.additionalPropertiesType}}any{{/vendorExtensions.decided.additionalPropertiesType}}
 		if err := unmarshalValue(value, &extra); err != nil {
 			return err
 		}
 		if out.AdditionalProperties == nil {
-			out.AdditionalProperties = make(map[string]{{#vendorExtensions.additionalPropertiesValue}}{{#isNullable}}*{{/isNullable}}{{{dataType}}}{{/vendorExtensions.additionalPropertiesValue}}{{^vendorExtensions.additionalPropertiesValue}}any{{/vendorExtensions.additionalPropertiesValue}})
+			out.AdditionalProperties = make(map[string]{{#vendorExtensions.additionalPropertiesValue}}{{#isNullable}}*{{/isNullable}}{{/vendorExtensions.additionalPropertiesValue}}{{#vendorExtensions.decided.additionalPropertiesType}}{{{.}}}{{/vendorExtensions.decided.additionalPropertiesType}}{{^vendorExtensions.decided.additionalPropertiesType}}any{{/vendorExtensions.decided.additionalPropertiesType}})
 		}
 		out.AdditionalProperties[key] = extra
 	}

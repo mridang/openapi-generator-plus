@@ -121,7 +121,7 @@ type {{classname}} struct {
 {{/vars}}
 {{#isAdditionalPropertiesTrue}}
 	/* AdditionalProperties holds any extra fields not defined in the schema. */
-	AdditionalProperties map[string]{{#vendorExtensions.additionalPropertiesValue}}{{#isNullable}}*{{/isNullable}}{{{dataType}}}{{/vendorExtensions.additionalPropertiesValue}}{{^vendorExtensions.additionalPropertiesValue}}any{{/vendorExtensions.additionalPropertiesValue}} `json:"-"`
+	AdditionalProperties map[string]{{#vendorExtensions.additionalPropertiesValue}}{{#isNullable}}*{{/isNullable}}{{/vendorExtensions.additionalPropertiesValue}}{{#vendorExtensions.decided.additionalPropertiesType}}{{{.}}}{{/vendorExtensions.decided.additionalPropertiesType}}{{^vendorExtensions.decided.additionalPropertiesType}}any{{/vendorExtensions.decided.additionalPropertiesType}} `json:"-"`
 {{/isAdditionalPropertiesTrue}}
 }
 
@@ -218,12 +218,12 @@ func (o {{classname}}) Without{{name}}() {{classname}} {
 {{/vars}}
 {{#isAdditionalPropertiesTrue}}
 // WithAdditionalProperties returns a copy of the model that carries a copy of the given extra properties; the receiver is unchanged.
-func (o {{classname}}) WithAdditionalProperties(value map[string]{{#vendorExtensions.additionalPropertiesValue}}{{#isNullable}}*{{/isNullable}}{{{dataType}}}{{/vendorExtensions.additionalPropertiesValue}}{{^vendorExtensions.additionalPropertiesValue}}any{{/vendorExtensions.additionalPropertiesValue}}) {{classname}} {
+func (o {{classname}}) WithAdditionalProperties(value map[string]{{#vendorExtensions.additionalPropertiesValue}}{{#isNullable}}*{{/isNullable}}{{/vendorExtensions.additionalPropertiesValue}}{{#vendorExtensions.decided.additionalPropertiesType}}{{{.}}}{{/vendorExtensions.decided.additionalPropertiesType}}{{^vendorExtensions.decided.additionalPropertiesType}}any{{/vendorExtensions.decided.additionalPropertiesType}}) {{classname}} {
 	if value == nil {
 		o.AdditionalProperties = nil
 		return o
 	}
-	o.AdditionalProperties = make(map[string]{{#vendorExtensions.additionalPropertiesValue}}{{#isNullable}}*{{/isNullable}}{{{dataType}}}{{/vendorExtensions.additionalPropertiesValue}}{{^vendorExtensions.additionalPropertiesValue}}any{{/vendorExtensions.additionalPropertiesValue}}, len(value))
+	o.AdditionalProperties = make(map[string]{{#vendorExtensions.additionalPropertiesValue}}{{#isNullable}}*{{/isNullable}}{{/vendorExtensions.additionalPropertiesValue}}{{#vendorExtensions.decided.additionalPropertiesType}}{{{.}}}{{/vendorExtensions.decided.additionalPropertiesType}}{{^vendorExtensions.decided.additionalPropertiesType}}any{{/vendorExtensions.decided.additionalPropertiesType}}, len(value))
 	for key, extra := range value {
 		o.AdditionalProperties[key] = extra
 	}
@@ -231,11 +231,11 @@ func (o {{classname}}) WithAdditionalProperties(value map[string]{{#vendorExtens
 }
 
 // GetAdditionalProperties returns a copy of the undeclared keys the model carries, so changing the returned map leaves the model unchanged. It is nil when there are none.
-func (o {{classname}}) GetAdditionalProperties() map[string]{{#vendorExtensions.additionalPropertiesValue}}{{#isNullable}}*{{/isNullable}}{{{dataType}}}{{/vendorExtensions.additionalPropertiesValue}}{{^vendorExtensions.additionalPropertiesValue}}any{{/vendorExtensions.additionalPropertiesValue}} {
+func (o {{classname}}) GetAdditionalProperties() map[string]{{#vendorExtensions.additionalPropertiesValue}}{{#isNullable}}*{{/isNullable}}{{/vendorExtensions.additionalPropertiesValue}}{{#vendorExtensions.decided.additionalPropertiesType}}{{{.}}}{{/vendorExtensions.decided.additionalPropertiesType}}{{^vendorExtensions.decided.additionalPropertiesType}}any{{/vendorExtensions.decided.additionalPropertiesType}} {
 	if o.AdditionalProperties == nil {
 		return nil
 	}
-	copied := make(map[string]{{#vendorExtensions.additionalPropertiesValue}}{{#isNullable}}*{{/isNullable}}{{{dataType}}}{{/vendorExtensions.additionalPropertiesValue}}{{^vendorExtensions.additionalPropertiesValue}}any{{/vendorExtensions.additionalPropertiesValue}}, len(o.AdditionalProperties))
+	copied := make(map[string]{{#vendorExtensions.additionalPropertiesValue}}{{#isNullable}}*{{/isNullable}}{{/vendorExtensions.additionalPropertiesValue}}{{#vendorExtensions.decided.additionalPropertiesType}}{{{.}}}{{/vendorExtensions.decided.additionalPropertiesType}}{{^vendorExtensions.decided.additionalPropertiesType}}any{{/vendorExtensions.decided.additionalPropertiesType}}, len(o.AdditionalProperties))
 	for key, extra := range o.AdditionalProperties {
 		copied[key] = extra
 	}
@@ -253,7 +253,7 @@ func New{{classname}}({{#requiredVars}}{{#lambda.ctorParam}}{{nameInCamelCase}}{
 {{/optionalVars}}
 	return &{{classname}}{
 {{#isAdditionalPropertiesTrue}}
-		AdditionalProperties: make(map[string]{{#vendorExtensions.additionalPropertiesValue}}{{#isNullable}}*{{/isNullable}}{{{dataType}}}{{/vendorExtensions.additionalPropertiesValue}}{{^vendorExtensions.additionalPropertiesValue}}any{{/vendorExtensions.additionalPropertiesValue}}),
+		AdditionalProperties: make(map[string]{{#vendorExtensions.additionalPropertiesValue}}{{#isNullable}}*{{/isNullable}}{{/vendorExtensions.additionalPropertiesValue}}{{#vendorExtensions.decided.additionalPropertiesType}}{{{.}}}{{/vendorExtensions.decided.additionalPropertiesType}}{{^vendorExtensions.decided.additionalPropertiesType}}any{{/vendorExtensions.decided.additionalPropertiesType}}),
 {{/isAdditionalPropertiesTrue}}
 {{#requiredVars}}
 		{{name}}: {{#lambda.ctorParam}}{{nameInCamelCase}}{{/lambda.ctorParam}},
