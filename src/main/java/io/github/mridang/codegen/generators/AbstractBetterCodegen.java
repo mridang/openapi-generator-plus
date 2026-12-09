@@ -90,6 +90,7 @@ import io.github.mridang.codegen.OpenApi32ParserExtension;
 import io.github.mridang.codegen.SpecWarnings;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.NamePipeline;
+import io.github.mridang.codegen.generators.model.TypeNode;
 import io.github.mridang.codegen.rules.ApplyReferenceOverridesRule;
 import io.github.mridang.codegen.rules.ContentEncodingRule;
 import io.github.mridang.codegen.rules.DropInternalOperationsRule;
@@ -290,6 +291,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final ModelDescriptor descriptor = modelDescriptor();
         if (descriptor != null) {
             reservedWords = new HashSet<>(descriptor.reserved());
+            applyTypeVocabulary(descriptor);
         }
 
         cliOptions.add(CliOption.newString("clientClassName",
@@ -523,6 +525,127 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Nullable
     protected ModelDescriptor modelDescriptor() {
         return null;
+    }
+
+    /**
+     * The openapi-generator type keys ({@link DefaultCodegen#getSchemaType} returns one for every
+     * primitive schema) and the scalar kind each one is. A language with a model descriptor gets
+     * its type mapping from this table and its scalar texts, so it registers no type itself.
+     */
+    private static final Map<String, TypeNode.ScalarKind> SCALAR_TYPE_KEYS = Map.ofEntries(
+            Map.entry("string", TypeNode.ScalarKind.STRING),
+            Map.entry("char", TypeNode.ScalarKind.STRING),
+            Map.entry("boolean", TypeNode.ScalarKind.BOOL),
+            Map.entry("int", TypeNode.ScalarKind.INT32),
+            Map.entry("integer", TypeNode.ScalarKind.INT32),
+            Map.entry("long", TypeNode.ScalarKind.INT64),
+            Map.entry("short", TypeNode.ScalarKind.INT16),
+            Map.entry("float", TypeNode.ScalarKind.FLOAT32),
+            Map.entry("double", TypeNode.ScalarKind.FLOAT64),
+            Map.entry("number", TypeNode.ScalarKind.NUMBER),
+            Map.entry("decimal", TypeNode.ScalarKind.DECIMAL),
+            Map.entry("BigDecimal", TypeNode.ScalarKind.DECIMAL),
+            Map.entry("date", TypeNode.ScalarKind.DATE),
+            Map.entry("DateTime", TypeNode.ScalarKind.DATE_TIME),
+            Map.entry("date-time", TypeNode.ScalarKind.DATE_TIME),
+            Map.entry("time", TypeNode.ScalarKind.TIME),
+            Map.entry("duration", TypeNode.ScalarKind.DURATION),
+            Map.entry("UUID", TypeNode.ScalarKind.UUID),
+            Map.entry("URI", TypeNode.ScalarKind.URI),
+            Map.entry("ByteArray", TypeNode.ScalarKind.BYTES),
+            Map.entry("byte", TypeNode.ScalarKind.BYTES),
+            Map.entry("binary", TypeNode.ScalarKind.BINARY),
+            Map.entry("file", TypeNode.ScalarKind.BINARY),
+            Map.entry("object", TypeNode.ScalarKind.ANY),
+            Map.entry("AnyType", TypeNode.ScalarKind.ANY));
+
+    /** The openapi-generator key of each container. */
+    private static final Map<ModelDescriptor.Container, String> CONTAINER_TYPE_KEYS = Map.of(
+            ModelDescriptor.Container.LIST, "array",
+            ModelDescriptor.Container.SET, "set",
+            ModelDescriptor.Container.MAP, "map");
+
+    /**
+     * Fills the type mapping, the import mapping, the container instantiations and the language
+     * primitives from a descriptor: every scalar key takes the descriptor's text for its kind, and
+     * every container key the descriptor's container name.
+     */
+    private void applyTypeVocabulary(final ModelDescriptor descriptor) {
+        for (final Map.Entry<String, TypeNode.ScalarKind> key : SCALAR_TYPE_KEYS.entrySet()) {
+            typeMapping.put(key.getKey(), descriptor.scalarText(key.getValue()));
+        }
+        for (final Map.Entry<ModelDescriptor.Container, String> key : CONTAINER_TYPE_KEYS.entrySet()) {
+            final String name = descriptor.containerName(key.getKey());
+            if (name != null) {
+                typeMapping.put(key.getValue(), name);
+            }
+            final String instantiation = descriptor.instantiation(key.getKey());
+            if (instantiation != null) {
+                instantiationTypes.put(key.getValue(), instantiation);
+            }
+        }
+        importMapping.putAll(descriptor.importFor());
+        if (!descriptor.primitives().isEmpty()) {
+            languageSpecificPrimitives = new HashSet<>(descriptor.primitives());
+        }
+    }
+
+    /**
+     * Adds the descriptor's imports for a model's own kind: a discriminator, and a union, which
+     * also imports each container its variants print (a {@code List<byte[]>} variant appears only
+     * in the union's type tokens, so no property brings its import).
+     */
+    private void addModelRoleImports(final CodegenModel model) {
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor == null) {
+            return;
+        }
+        if (model.discriminator != null) {
+            model.imports.addAll(descriptor.imports(ModelDescriptor.ImportRole.DISCRIMINATED_MODEL));
+        }
+        if (!model.oneOf.isEmpty() || !model.anyOf.isEmpty()) {
+            model.imports.addAll(descriptor.imports(ModelDescriptor.ImportRole.UNION_MODEL));
+            final Set<String> containers = new HashSet<>();
+            for (final ModelDescriptor.Container container : ModelDescriptor.Container.values()) {
+                final String name = descriptor.containerName(container);
+                if (name != null) {
+                    containers.add(name);
+                }
+            }
+            final Set<String> variants = new HashSet<>(model.oneOf);
+            variants.addAll(model.anyOf);
+            for (final String variant : variants) {
+                final java.util.regex.Matcher token = IDENTIFIER_TOKEN.matcher(variant);
+                while (token.find()) {
+                    if (containers.contains(token.group())) {
+                        model.imports.add(token.group());
+                    }
+                }
+            }
+        }
+    }
+
+    /** One identifier inside a printed type. */
+    private static final Pattern IDENTIFIER_TOKEN = Pattern.compile("[A-Za-z_][A-Za-z0-9_]*");
+
+    /** Adds the descriptor's enum imports to an enum model and to a model with an inline enum property. */
+    private void addEnumRoleImports(final ModelsMap objs) {
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor == null) {
+            return;
+        }
+        final List<String> imports = descriptor.imports(ModelDescriptor.ImportRole.ENUM_MODEL);
+        for (final ModelMap modelMap : objs.getModels()) {
+            final CodegenModel model = modelMap.getModel();
+            if (model.isEnum) {
+                model.imports.addAll(imports);
+            }
+            for (final CodegenProperty property : model.vars) {
+                if (property.isEnum) {
+                    model.imports.addAll(imports);
+                }
+            }
+        }
     }
 
     /** The language's descriptor, for a decision that only a migrated language takes from it. */
@@ -2490,6 +2613,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @SuppressWarnings("rawtypes")
     @Override
     public String getSchemaType(Schema schema) {
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor != null && descriptor.referencesNameTheModel() && schema != null && schema.get$ref() != null) {
+            return toModelName(ModelUtils.getSimpleRef(schema.get$ref()));
+        }
         final String type = super.getSchemaType(schema);
         if (typeMapping.containsKey(type)) {
             return typeMapping.get(type);
@@ -3562,7 +3689,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final String enclosing = currentModel;
         currentModel = toModelName(name);
         try {
-            return buildModel(name, schema);
+            final CodegenModel model = buildModel(name, schema);
+            addModelRoleImports(model);
+            return model;
         } finally {
             currentModel = enclosing;
         }
@@ -3741,6 +3870,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Override
     public ModelsMap postProcessModels(ModelsMap objs) {
         final ModelsMap result = postProcessModelsEnum(super.postProcessModels(objs));
+        addEnumRoleImports(result);
         for (final ModelMap modelMap : result.getModels()) {
             final CodegenModel model = modelMap.getModel();
             applyResolvedEnumLiterals(model);
@@ -5875,7 +6005,16 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * enum values should be emitted as bare literals or quoted
      * strings.
      */
-    protected abstract Set<String> getNumericDataTypes();
+    protected Set<String> getNumericDataTypes() {
+        final ModelDescriptor descriptor = requireModelDescriptor("numeric data types");
+        final Set<String> numeric = new HashSet<>();
+        for (final TypeNode.ScalarKind kind : TypeNode.ScalarKind.values()) {
+            if (kind.isNumeric()) {
+                numeric.add(descriptor.scalarText(kind));
+            }
+        }
+        return numeric;
+    }
 
     // =========================================================================
     // Gap 2 — Array / map type template declarations
@@ -6495,7 +6634,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * {@code JsonTypeName}). Default is empty.
      */
     protected List<String> getUniversalModelPropertyImports() {
-        return List.of();
+        return roleImports(ModelDescriptor.ImportRole.PROPERTY);
+    }
+
+    /** The descriptor's imports of a role, or none for a language without a descriptor. */
+    private List<String> roleImports(final ModelDescriptor.ImportRole role) {
+        final ModelDescriptor descriptor = modelDescriptor();
+        return descriptor == null ? List.of() : descriptor.imports(role);
     }
 
     /**
@@ -6504,7 +6649,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * Default is empty.
      */
     protected List<String> getEnumPropertyImports() {
-        return List.of();
+        return roleImports(ModelDescriptor.ImportRole.ENUM_PROPERTY);
     }
 
     /**
@@ -6513,7 +6658,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * {@code Arrays}. Default is empty.
      */
     protected List<String> getArrayPropertyImports() {
-        return List.of();
+        return roleImports(ModelDescriptor.ImportRole.LIST_PROPERTY);
     }
 
     /**
@@ -6522,7 +6667,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * {@code LinkedHashSet}. Default is empty.
      */
     protected List<String> getUniqueArrayPropertyImports() {
-        return List.of();
+        return roleImports(ModelDescriptor.ImportRole.SET_PROPERTY);
     }
 
     /**
@@ -6530,7 +6675,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * Used by Java for {@code HashMap}. Default is empty.
      */
     protected List<String> getMapPropertyImports() {
-        return List.of();
+        return roleImports(ModelDescriptor.ImportRole.MAP_PROPERTY);
     }
 
     // =========================================================================

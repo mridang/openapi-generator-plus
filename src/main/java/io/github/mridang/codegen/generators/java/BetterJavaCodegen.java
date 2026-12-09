@@ -50,9 +50,6 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(BetterJavaCodegen.class);
 
-    private static final Set<String> NUMERIC_DATA_TYPES =
-            Set.of("Integer", "Long", "Double", "Float", "Short", "BigDecimal");
-
     protected String sourceFolder = Path.of("src", "main", "java").toString();
     protected String invokerPackage = "org.openapitools";
 
@@ -70,68 +67,6 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         apiTemplateFiles.put("api/api.mustache", ".java");
         apiTemplateFiles.put("api/api_interface.mustache", "Interface.java");
 
-        typeMapping.put("array", "List");
-        typeMapping.put("map", "Map");
-        typeMapping.put("set", "Set");
-        typeMapping.put("boolean", "Boolean");
-        typeMapping.put("string", "String");
-        typeMapping.put("int", "Integer");
-        typeMapping.put("integer", "Integer");
-        typeMapping.put("long", "Long");
-        typeMapping.put("short", "Short");
-        typeMapping.put("float", "Float");
-        typeMapping.put("double", "Double");
-        typeMapping.put("number", "BigDecimal");
-        typeMapping.put("decimal", "BigDecimal");
-        typeMapping.put("char", "String");
-        typeMapping.put("object", "Object");
-        typeMapping.put("AnyType", "Object");
-        typeMapping.put("binary", "InputStream");
-        typeMapping.put("ByteArray", "byte[]");
-        typeMapping.put("byte", "byte[]");
-        typeMapping.put("file", "InputStream");
-        typeMapping.put("date", "LocalDate");
-        typeMapping.put("DateTime", "OffsetDateTime");
-        typeMapping.put("date-time", "OffsetDateTime");
-        typeMapping.put("time", "LocalTime");
-        typeMapping.put("duration", "Duration");
-        typeMapping.put("UUID", "UUID");
-        typeMapping.put("URI", "URI");
-        typeMapping.put("BigDecimal", "BigDecimal");
-
-        importMapping.put("List", "java.util.List");
-        importMapping.put("Set", "java.util.Set");
-        importMapping.put("Map", "java.util.Map");
-        importMapping.put("ArrayList", "java.util.ArrayList");
-        importMapping.put("Arrays", "java.util.Arrays");
-        importMapping.put("LinkedHashSet", "java.util.LinkedHashSet");
-        importMapping.put("HashMap", "java.util.HashMap");
-        importMapping.put("LocalDate", "java.time.LocalDate");
-        importMapping.put("OffsetDateTime", "java.time.OffsetDateTime");
-        importMapping.put("LocalTime", "java.time.LocalTime");
-        importMapping.put("Duration", "java.time.Duration");
-        importMapping.put("BigDecimal", "java.math.BigDecimal");
-        importMapping.put("UUID", "java.util.UUID");
-        importMapping.put("URI", "java.net.URI");
-        importMapping.put("InputStream", "java.io.InputStream");
-        importMapping.put("JsonProperty", "com.fasterxml.jackson.annotation.JsonProperty");
-        importMapping.put("JsonValue", "com.fasterxml.jackson.annotation.JsonValue");
-        importMapping.put("JsonCreator", "com.fasterxml.jackson.annotation.JsonCreator");
-        importMapping.put("JsonInclude", "com.fasterxml.jackson.annotation.JsonInclude");
-        importMapping.put("JsonTypeName", "com.fasterxml.jackson.annotation.JsonTypeName");
-        importMapping.put("JsonTypeInfo", "com.fasterxml.jackson.annotation.JsonTypeInfo");
-        importMapping.put("JsonSubTypes", "com.fasterxml.jackson.annotation.JsonSubTypes");
-
-        languageSpecificPrimitives =
-                new HashSet<>(
-                        Arrays.asList(
-                                "int", "long", "float", "double", "boolean", "byte", "short",
-                                "char", "Integer", "Long", "Float", "Double", "Boolean", "String",
-                                "Object", "byte[]", "void", "BodySource"));
-
-        instantiationTypes.put("array", "ArrayList");
-        instantiationTypes.put("set", "LinkedHashSet");
-        instantiationTypes.put("map", "HashMap");
 
         cliOptions.add(CliOption.newString(CodegenConstants.SOURCE_FOLDER,
                 CodegenConstants.SOURCE_FOLDER_DESC));
@@ -619,25 +554,6 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
             out.add(server);
         }
         return out;
-    }
-
-    /**
-     * Applies the {@link #toModelName} prefix to $ref property and parameter types. A schema reference
-     * names a component model, so it is resolved before the type mapping (issue #300): a model named
-     * {@code File} is referenced as {@code File}, not as the {@code InputStream} a binary format maps to.
-     */
-    @Override
-    @SuppressWarnings("rawtypes")
-    public String getSchemaType(Schema schema) {
-        if (schema != null && schema.get$ref() != null) {
-            final String model = toModelName(ModelUtils.getSimpleRef(schema.get$ref()));
-            return "Error".equals(model) ? "Model" + model : model;
-        }
-        final String type = super.getSchemaType(schema);
-        if ("Error".equals(type)) {
-            return "Model" + type;
-        }
-        return type;
     }
 
     /**
@@ -1504,42 +1420,6 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         // no-op: StatusEnum.PLACED is the correct Java form
     }
 
-    /** {@inheritDoc} */
-    @Override
-    protected Set<String> getNumericDataTypes() {
-        return NUMERIC_DATA_TYPES;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected List<String> getUniversalModelPropertyImports() {
-        return List.of("JsonProperty", "JsonInclude", "JsonTypeName");
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected List<String> getEnumPropertyImports() {
-        return List.of("JsonValue", "JsonCreator");
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected List<String> getArrayPropertyImports() {
-        return List.of("ArrayList", "Arrays");
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected List<String> getUniqueArrayPropertyImports() {
-        return List.of("LinkedHashSet");
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected List<String> getMapPropertyImports() {
-        return List.of("HashMap");
-    }
-
     /**
      * Replaces the {@code ArrayList} default value with a
      * {@code LinkedHashSet} for unique-item array properties.
@@ -1568,68 +1448,13 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * Adds Jackson enum serialization imports (JsonValue,
-     * JsonCreator) to enum models and properties. Cannot be
-     * standardized because Jackson is Java-specific.
-     */
-    @Override
-    public ModelsMap postProcessModelsEnum(ModelsMap objs) {
-        objs = super.postProcessModelsEnum(objs);
-        for (final ModelMap modelMap : objs.getModels()) {
-            final CodegenModel model = modelMap.getModel();
-            if (model.isEnum) {
-                model.imports.add("JsonValue");
-                model.imports.add("JsonCreator");
-            }
-            for (final CodegenProperty property : model.vars) {
-                if (property.isEnum) {
-                    model.imports.add("JsonValue");
-                    model.imports.add("JsonCreator");
-                }
-            }
-        }
-        return objs;
-    }
-
-    /**
-     * Adds Jackson discriminator and polymorphism imports
-     * (JsonTypeInfo, JsonSubTypes) for models with discriminators,
-     * and JsonValue/JsonCreator for oneOf/anyOf models. Cannot
-     * be standardized because Jackson is Java-specific.
+     * Marks the union variants for the typed factories, decorates the required-argument
+     * constructor's copies of the properties, and ends the model's summary with a period.
      */
     @SuppressWarnings("rawtypes")
     @Override
     public CodegenModel fromModel(String name, Schema schema) {
         final CodegenModel model = super.fromModel(name, schema);
-        if (model.discriminator != null) {
-            model.imports.add("JsonTypeInfo");
-            model.imports.add("JsonSubTypes");
-        }
-        if (!model.oneOf.isEmpty() || !model.anyOf.isEmpty()) {
-            model.imports.add("JsonValue");
-            model.imports.add("JsonCreator");
-            /* oneOf/anyOf variant types (e.g. List<byte[]>) are referenced
-             * only in the ONE_OF_SCHEMAS TypeReference tokens, not as model
-             * fields, so the property-driven import collection misses them.
-             * A pure-union wrapper has no vars, so without this its
-             * collection variants compile with an unresolved `List`/`Map`/
-             * `Set`. Add the simple import name (resolved to its FQN by the
-             * import mapping, exactly like a normal field type). */
-            final java.util.Set<String> variants = new java.util.HashSet<>();
-            variants.addAll(model.oneOf);
-            variants.addAll(model.anyOf);
-            for (final String variant : variants) {
-                if (variant.contains("List<") || variant.equals("List")) {
-                    model.imports.add("List");
-                }
-                if (variant.contains("Map<") || variant.equals("Map")) {
-                    model.imports.add("Map");
-                }
-                if (variant.contains("Set<") || variant.equals("Set")) {
-                    model.imports.add("Set");
-                }
-            }
-        }
         markUnionVariantFlags(model);
         /* requiredVars are copies of the properties the hook above decorated, so they are
          * decorated here for the required-argument constructor. */

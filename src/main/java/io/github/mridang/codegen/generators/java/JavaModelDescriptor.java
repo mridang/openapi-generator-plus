@@ -5,6 +5,8 @@ import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.Literal;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.Container;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.ImportRole;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.EnumForm;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.Equality;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.EscapeRule;
@@ -70,6 +72,30 @@ public final class JavaModelDescriptor {
                 .scalar(ScalarKind.BYTES, "byte[]")
                 .scalar(ScalarKind.ANY, "Object")
                 .scalar(ScalarKind.NULL, "Void")
+                .scalar(ScalarKind.INT16, "Short")
+                // A number with no format is exact: BigDecimal, like the decimal format.
+                .scalar(ScalarKind.NUMBER, "BigDecimal")
+                .scalar(ScalarKind.TIME, "LocalTime")
+                .scalar(ScalarKind.DURATION, "Duration")
+                .scalar(ScalarKind.BINARY, "InputStream")
+                .container(Container.LIST, "List", "ArrayList")
+                .container(Container.SET, "Set", "LinkedHashSet")
+                .container(Container.MAP, "Map", "HashMap")
+                .primitives(Set.of(
+                        "int", "long", "float", "double", "boolean", "byte", "short",
+                        "char", "Integer", "Long", "Float", "Double", "Boolean", "String",
+                        "Object", "byte[]", "void", "BodySource"))
+                // A reference is resolved to its component model before the type mapping (#300): a
+                // model named File is referenced as File, not as the InputStream a binary maps to.
+                .referencesNameTheModel(true)
+                .imports(ImportRole.PROPERTY, List.of("JsonProperty", "JsonInclude", "JsonTypeName"))
+                .imports(ImportRole.ENUM_PROPERTY, List.of("JsonValue", "JsonCreator"))
+                .imports(ImportRole.LIST_PROPERTY, List.of("ArrayList", "Arrays"))
+                .imports(ImportRole.SET_PROPERTY, List.of("LinkedHashSet"))
+                .imports(ImportRole.MAP_PROPERTY, List.of("HashMap"))
+                .imports(ImportRole.ENUM_MODEL, List.of("JsonValue", "JsonCreator"))
+                .imports(ImportRole.UNION_MODEL, List.of("JsonValue", "JsonCreator"))
+                .imports(ImportRole.DISCRIMINATED_MODEL, List.of("JsonTypeInfo", "JsonSubTypes"))
                 .list("List<{0}>")
                 .map("Map<String, {0}>")
                 .fieldCell(Presence.REQUIRED, new FieldCell("{0}", "", IfIndirect.SKIP))
@@ -86,11 +112,25 @@ public final class JavaModelDescriptor {
                 .importFor("List", "java.util.List")
                 .importFor("Set", "java.util.Set")
                 .importFor("Map", "java.util.Map")
+                .importFor("ArrayList", "java.util.ArrayList")
+                .importFor("Arrays", "java.util.Arrays")
+                .importFor("LinkedHashSet", "java.util.LinkedHashSet")
+                .importFor("HashMap", "java.util.HashMap")
                 .importFor("LocalDate", "java.time.LocalDate")
                 .importFor("OffsetDateTime", "java.time.OffsetDateTime")
+                .importFor("LocalTime", "java.time.LocalTime")
+                .importFor("Duration", "java.time.Duration")
                 .importFor("BigDecimal", "java.math.BigDecimal")
                 .importFor("UUID", "java.util.UUID")
                 .importFor("URI", "java.net.URI")
+                .importFor("InputStream", "java.io.InputStream")
+                .importFor("JsonProperty", "com.fasterxml.jackson.annotation.JsonProperty")
+                .importFor("JsonValue", "com.fasterxml.jackson.annotation.JsonValue")
+                .importFor("JsonCreator", "com.fasterxml.jackson.annotation.JsonCreator")
+                .importFor("JsonInclude", "com.fasterxml.jackson.annotation.JsonInclude")
+                .importFor("JsonTypeName", "com.fasterxml.jackson.annotation.JsonTypeName")
+                .importFor("JsonTypeInfo", "com.fasterxml.jackson.annotation.JsonTypeInfo")
+                .importFor("JsonSubTypes", "com.fasterxml.jackson.annotation.JsonSubTypes")
                 .capabilities(Equality.EQUALS_METHOD, Hashing.HASH_METHOD)
                 .forms(ObjectForm.CLASS, EnumForm.NATIVE_ENUM, UnionForm.SEALED_INTERFACE);
         for (final String clash : JAVA_LANG_CLASHES) {

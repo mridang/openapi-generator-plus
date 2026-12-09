@@ -981,5 +981,57 @@ class BetterJavaCodegenTest {
     assertTrue(model.contains("URI logo = null;"));
     assertFalse(model.contains("= \"null\";"));
   }
-}
 
+    @Test
+    void theTypeMappingComesFromTheDescriptor() {
+        Map<String, String> expected = new java.util.HashMap<>();
+        expected.put("array", "List");
+        expected.put("map", "Map");
+        expected.put("set", "Set");
+        expected.put("boolean", "Boolean");
+        expected.put("string", "String");
+        expected.put("int", "Integer");
+        expected.put("integer", "Integer");
+        expected.put("long", "Long");
+        expected.put("short", "Short");
+        expected.put("float", "Float");
+        expected.put("double", "Double");
+        expected.put("number", "BigDecimal");
+        expected.put("decimal", "BigDecimal");
+        expected.put("char", "String");
+        expected.put("object", "Object");
+        expected.put("AnyType", "Object");
+        expected.put("binary", "InputStream");
+        expected.put("ByteArray", "byte[]");
+        expected.put("byte", "byte[]");
+        expected.put("file", "InputStream");
+        expected.put("date", "LocalDate");
+        expected.put("DateTime", "OffsetDateTime");
+        expected.put("date-time", "OffsetDateTime");
+        expected.put("time", "LocalTime");
+        expected.put("duration", "Duration");
+        expected.put("UUID", "UUID");
+        expected.put("URI", "URI");
+        expected.put("BigDecimal", "BigDecimal");
+        assertEquals(expected, new BetterJavaCodegen().typeMapping());
+    }
+
+    @Test
+    void theInstantiationTypesAreTheMutableCollections() {
+        Map<String, String> instantiation = new BetterJavaCodegen().instantiationTypes();
+        assertEquals("ArrayList", instantiation.get("array"));
+        assertEquals("LinkedHashSet", instantiation.get("set"));
+        assertEquals("HashMap", instantiation.get("map"));
+    }
+
+    @Test
+    void theJacksonAnnotationsAreImportedFromTheirPackage() {
+        assertEquals("com.fasterxml.jackson.annotation.JsonSubTypes",
+                new BetterJavaCodegen().importMapping().get("JsonSubTypes"));
+    }
+
+    @Test
+    void bodySourceIsAPrimitiveAndNeverAModel() {
+        assertTrue(new BetterJavaCodegen().languageSpecificPrimitives().contains("BodySource"));
+    }
+}

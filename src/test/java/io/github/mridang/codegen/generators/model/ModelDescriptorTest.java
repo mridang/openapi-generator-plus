@@ -80,4 +80,46 @@ class ModelDescriptorTest {
             assertTrue(closed, f.getName() + " has an open type " + f.getType());
         }
     }
+
+    @Test
+    void anUndeclaredAddedKindTakesTheTextOfItsFallback() {
+        assertEquals("Integer", java().scalarText(TypeNode.ScalarKind.INT16));
+        assertEquals("byte[]", java().scalarText(TypeNode.ScalarKind.BINARY));
+    }
+
+    @Test
+    void aDeclaredAddedKindKeepsItsOwnText() {
+        assertEquals("Short", javaBuilder().scalar(TypeNode.ScalarKind.INT16, "Short").build()
+                .scalarText(TypeNode.ScalarKind.INT16));
+    }
+
+    @Test
+    void aContainerDeclaresItsNameAndItsInstantiation() {
+        ModelDescriptor d = javaBuilder().container(ModelDescriptor.Container.SET, "Set", "LinkedHashSet").build();
+        assertEquals("Set", d.containerName(ModelDescriptor.Container.SET));
+        assertEquals("LinkedHashSet", d.instantiation(ModelDescriptor.Container.SET));
+        org.junit.jupiter.api.Assertions.assertNull(d.containerName(ModelDescriptor.Container.MAP));
+    }
+
+    @Test
+    void aRoleWithNoImportsIsEmpty() {
+        assertTrue(java().imports(ModelDescriptor.ImportRole.UNION_MODEL).isEmpty());
+    }
+
+    @Test
+    void aRoleKeepsItsImportsInOrder() {
+        ModelDescriptor d = javaBuilder().imports(ModelDescriptor.ImportRole.PROPERTY, List.of("B", "A")).build();
+        assertEquals(List.of("B", "A"), d.imports(ModelDescriptor.ImportRole.PROPERTY));
+    }
+
+    @Test
+    void referencesDoNotNameTheModelUnlessDeclared() {
+        org.junit.jupiter.api.Assertions.assertFalse(java().referencesNameTheModel());
+        assertTrue(javaBuilder().referencesNameTheModel(true).build().referencesNameTheModel());
+    }
+
+    @Test
+    void primitivesAreDeclaredData() {
+        assertEquals(Set.of("int"), javaBuilder().primitives(Set.of("int")).build().primitives());
+    }
 }

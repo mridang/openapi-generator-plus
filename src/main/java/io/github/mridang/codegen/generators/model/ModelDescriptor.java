@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -39,6 +40,36 @@ public final class ModelDescriptor {
          * {@code underscore} and the text ({@code underscoreValue}).
          */
         CASED_SUFFIX
+    }
+
+    /** The three containers a type may be. */
+    public enum Container {
+        LIST,
+        SET,
+        MAP
+    }
+
+    /**
+     * Where an import of the language's own vocabulary (an annotation, a collection class a copy
+     * or a default names) is needed, beyond the imports of the types a model prints.
+     */
+    public enum ImportRole {
+        /** Every property of an object model. */
+        PROPERTY,
+        /** A property whose type is an inline enum. */
+        ENUM_PROPERTY,
+        /** A property that is a list. */
+        LIST_PROPERTY,
+        /** A property that is a set (a {@code uniqueItems} array). */
+        SET_PROPERTY,
+        /** A property that is a map. */
+        MAP_PROPERTY,
+        /** An enum model, and an object model with an inline enum property. */
+        ENUM_MODEL,
+        /** A model that is a oneOf or an anyOf union. */
+        UNION_MODEL,
+        /** A model with a discriminator. */
+        DISCRIMINATED_MODEL
     }
 
     /** How an identifier written only in capitals, digits and underscores is cased. */
@@ -150,6 +181,11 @@ public final class ModelDescriptor {
     private final String dir;
     private final String file;
     private final Map<String, String> importFor;
+    private final Map<Container, String> containerNames;
+    private final Map<Container, String> instantiations;
+    private final Set<String> primitives;
+    private final Map<ImportRole, List<String>> roleImports;
+    private final boolean referencesNameTheModel;
     private final Equality equality;
     private final Hashing hashing;
     private final ObjectForm objectForm;
@@ -179,6 +215,11 @@ public final class ModelDescriptor {
         this.dir = b.dir;
         this.file = b.file;
         this.importFor = Collections.unmodifiableMap(new HashMap<>(b.importFor));
+        this.containerNames = Collections.unmodifiableMap(new EnumMap<>(b.containerNames));
+        this.instantiations = Collections.unmodifiableMap(new EnumMap<>(b.instantiations));
+        this.primitives = Collections.unmodifiableSet(new HashSet<>(b.primitives));
+        this.roleImports = Collections.unmodifiableMap(new EnumMap<>(b.roleImports));
+        this.referencesNameTheModel = b.referencesNameTheModel;
         this.equality = b.equality;
         this.hashing = b.hashing;
         this.objectForm = b.objectForm;
@@ -228,8 +269,13 @@ public final class ModelDescriptor {
         return shadowedBuiltins;
     }
 
+    /** The text of a scalar kind, or the text of its fallback when the descriptor declares none. */
     public String scalarText(TypeNode.ScalarKind kind) {
-        return Objects.requireNonNull(scalars.get(kind), "no text for " + kind);
+        String text = scalars.get(kind);
+        if (text == null && kind.fallback() != null) {
+            return scalarText(kind.fallback());
+        }
+        return Objects.requireNonNull(text, "no text for " + kind);
     }
 
     /** The text of an unformatted integer, or null when the language does not split it (#270). */
@@ -291,6 +337,37 @@ public final class ModelDescriptor {
         return importFor;
     }
 
+    /** The bare name of a container type ({@code List}), or null when the language declares none. */
+    @Nullable
+    public String containerName(Container container) {
+        return containerNames.get(container);
+    }
+
+    /** The class a container is created with ({@code ArrayList}), or null when none is declared. */
+    @Nullable
+    public String instantiation(Container container) {
+        return instantiations.get(container);
+    }
+
+    /** The type names that are the language's own and never a model. */
+    public Set<String> primitives() {
+        return primitives;
+    }
+
+    /** The imports a role needs; empty when the language declares none. */
+    public List<String> imports(ImportRole role) {
+        return roleImports.getOrDefault(role, Collections.<String>emptyList());
+    }
+
+    /**
+     * True when a schema reference is always written as the referenced model's name, before any
+     * scalar type mapping: a model named {@code File} is referenced as {@code File}, and a
+     * reference to a scalar alias keeps the alias's name.
+     */
+    public boolean referencesNameTheModel() {
+        return referencesNameTheModel;
+    }
+
     public Equality equality() {
         return equality;
     }
@@ -342,6 +419,11 @@ public final class ModelDescriptor {
         private String dir = "";
         private String file = "{Name}";
         private final Map<String, String> importFor = new HashMap<>();
+        private final Map<Container, String> containerNames = new EnumMap<>(Container.class);
+        private final Map<Container, String> instantiations = new EnumMap<>(Container.class);
+        private final Set<String> primitives = new HashSet<>();
+        private final Map<ImportRole, List<String>> roleImports = new EnumMap<>(ImportRole.class);
+        private boolean referencesNameTheModel;
         private Equality equality = Equality.NONE;
         private Hashing hashing = Hashing.NONE;
         private ObjectForm objectForm = ObjectForm.CLASS;
@@ -446,6 +528,28 @@ public final class ModelDescriptor {
             return this;
         }
 
+        /** Declares the bare name of a container type and the class it is created with. */
+        public Builder container(Container container, String name, String instantiation) {
+            containerNames.put(container, name);
+            instantiations.put(container, instantiation);
+            return this;
+        }
+
+        public Builder primitives(Set<String> names) {
+            primitives.addAll(names);
+            return this;
+        }
+
+        public Builder imports(ImportRole role, List<String> names) {
+            roleImports.put(role, Collections.unmodifiableList(new java.util.ArrayList<>(names)));
+            return this;
+        }
+
+        public Builder referencesNameTheModel(boolean value) {
+            this.referencesNameTheModel = value;
+            return this;
+        }
+
         public Builder capabilities(Equality equality, Hashing hashing) {
             this.equality = equality;
             this.hashing = hashing;
@@ -473,7 +577,9 @@ public final class ModelDescriptor {
             requireText(digitPrefix, "digitPrefix");
             requireText(escapeText, "escapeText");
             for (TypeNode.ScalarKind kind : TypeNode.ScalarKind.values()) {
-                requireText(scalars.get(kind), "scalar " + kind);
+                if (kind.fallback() == null) {
+                    requireText(scalars.get(kind), "scalar " + kind);
+                }
             }
             requireHole(listPattern, "list");
             requireHole(mapPattern, "map");

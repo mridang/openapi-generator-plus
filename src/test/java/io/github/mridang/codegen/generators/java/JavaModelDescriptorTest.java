@@ -64,4 +64,49 @@ class JavaModelDescriptorTest {
         assertEquals("PENDING_REVIEW", NamePipeline.apply("pendingReview", CasingKind.ENUM_MEMBER, JAVA,
                 "Status.pendingReview"));
     }
+
+    @Test
+    void aNumberWithNoFormatIsBigDecimal() {
+        assertEquals("BigDecimal", JAVA.scalarText(io.github.mridang.codegen.generators.model.TypeNode.ScalarKind.NUMBER));
+    }
+
+    @Test
+    void aBinaryBodyIsAnInputStreamAndBase64IsAByteArray() {
+        assertEquals("InputStream", JAVA.scalarText(io.github.mridang.codegen.generators.model.TypeNode.ScalarKind.BINARY));
+        assertEquals("byte[]", JAVA.scalarText(io.github.mridang.codegen.generators.model.TypeNode.ScalarKind.BYTES));
+    }
+
+    @Test
+    void theContainersAreTheJavaUtilCollections() {
+        assertEquals("List", JAVA.containerName(ModelDescriptor.Container.LIST));
+        assertEquals("ArrayList", JAVA.instantiation(ModelDescriptor.Container.LIST));
+        assertEquals("LinkedHashSet", JAVA.instantiation(ModelDescriptor.Container.SET));
+        assertEquals("HashMap", JAVA.instantiation(ModelDescriptor.Container.MAP));
+    }
+
+    @Test
+    void everyPropertyImportsTheJacksonPropertyAnnotations() {
+        assertEquals(java.util.List.of("JsonProperty", "JsonInclude", "JsonTypeName"),
+                JAVA.imports(ModelDescriptor.ImportRole.PROPERTY));
+    }
+
+    @Test
+    void aDiscriminatedModelImportsTheJacksonSubtypeAnnotations() {
+        assertEquals(java.util.List.of("JsonTypeInfo", "JsonSubTypes"),
+                JAVA.imports(ModelDescriptor.ImportRole.DISCRIMINATED_MODEL));
+    }
+
+    @Test
+    void everyRoleImportHasAnImportMapping() {
+        for (ModelDescriptor.ImportRole role : ModelDescriptor.ImportRole.values()) {
+            for (String name : JAVA.imports(role)) {
+                assertTrue(JAVA.importFor().containsKey(name), role + " " + name);
+            }
+        }
+    }
+
+    @Test
+    void aReferenceNamesTheModel() {
+        assertTrue(JAVA.referencesNameTheModel());
+    }
 }
