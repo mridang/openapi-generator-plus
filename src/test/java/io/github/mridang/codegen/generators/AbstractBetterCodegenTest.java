@@ -4308,4 +4308,76 @@ class AbstractBetterCodegenTest {
     void aModelNamedLikeADescriptorOwnTypeTakesTheSuffix() {
         assertEquals("SetModel", new BetterPythonCodegen().toModelName("Set"));
     }
+
+    @Test
+    @DisplayName("a descriptor language writes a list, a set and an empty set default with its patterns")
+    void aDescriptorLanguageWritesContainerDefaultsWithItsPatterns() {
+        final BetterPythonCodegen python = new BetterPythonCodegen();
+        final ArraySchema unique = new ArraySchema().items(new StringSchema());
+        unique.setUniqueItems(true);
+        assertEquals(List.of("['a', 'b']", "{'a'}", "set()"), List.of(
+            python.formatArrayDefault(new ArraySchema(), "StrictStr", List.of("'a'", "'b'")),
+            python.formatArrayDefault(unique, "StrictStr", List.of("'a'")),
+            python.formatArrayDefault(unique, "StrictStr", List.of())));
+    }
+
+    @Test
+    @DisplayName("a descriptor language writes a map default with its entry pattern")
+    void aDescriptorLanguageWritesAMapDefaultWithItsEntryPattern() {
+        assertEquals("{'a': 1, 'b': 2}", new BetterPythonCodegen().formatMapDefault(
+            new io.swagger.v3.oas.models.media.MapSchema(), "StrictInt",
+            List.of(Map.entry("'a'", "1"), Map.entry("'b'", "2"))));
+    }
+
+    @Test
+    @DisplayName("a descriptor language builds a model default with named arguments")
+    void aDescriptorLanguageBuildsAModelDefaultWithNamedArguments() {
+        assertEquals("Tag(id=1, name='x')", new BetterPythonCodegen().formatModelDefault("Tag", List.of(
+            new AbstractBetterCodegen.ModelDefaultField("id", true, "1"),
+            new AbstractBetterCodegen.ModelDefaultField("name", false, "'x'"))));
+    }
+
+    @Test
+    @DisplayName("a descriptor language names an enum member default with its pattern")
+    void aDescriptorLanguageNamesAnEnumMemberDefaultWithItsPattern() {
+        final BetterPythonCodegen python = new BetterPythonCodegen();
+        assertEquals("Status.ACTIVE", python.formatEnumDefault("Status", "ACTIVE"));
+    }
+
+    @Test
+    @DisplayName("a descriptor language parses a date, a date-time and a decimal default from their text")
+    void aDescriptorLanguageWritesDateAndDecimalDefaultsWithItsLiterals() {
+        final BetterPythonCodegen python = new BetterPythonCodegen();
+        assertEquals(List.of(
+                "datetime.date.fromisoformat(\"2024-01-02\")",
+                "datetime.datetime.fromisoformat(\"2024-01-02T03:04:05.000+00:00\")",
+                "Decimal(\"1.50\")"),
+            List.of(
+                python.formatDateDefault(java.time.LocalDate.parse("2024-01-02")),
+                python.formatDateTimeDefault(java.time.OffsetDateTime.parse("2024-01-02T03:04:05Z")),
+                python.formatDecimalDefault(new BigDecimal("1.50"))));
+    }
+
+  @Test
+  void aPythonUnionDefaultIsWrappedByTheUnionsOwnConstructor() {
+    final BetterPythonCodegen codegen = new BetterPythonCodegen();
+    org.junit.jupiter.api.Assertions.assertEquals(
+        "ReadingLevel(\"high\")", codegen.formatUnionDefault("ReadingLevel", 0, "str", "\"high\""));
+    org.junit.jupiter.api.Assertions.assertEquals(
+        "ReadingLevel(7)", codegen.formatUnionDefault("ReadingLevel", 1, "int", "7"));
+  }
+
+  @Test
+  @DisplayName("each resolved enum kind maps to Python's raw type and literal")
+  void pythonEnumKindsMapToRawTypesAndLiterals() {
+    final BetterPythonCodegen codegen = new BetterPythonCodegen();
+    assertEquals("int", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.INTEGER, false));
+    assertEquals("int", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.INTEGER, true));
+    assertEquals("float", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.NUMBER, false));
+    assertEquals("", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.BOOLEAN, false));
+    assertEquals("str", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.STRING, false));
+    assertEquals("-1", codegen.formatEnumLiteral(AbstractBetterCodegen.EnumValueKind.INTEGER, "-1", false));
+    assertEquals("1.0", codegen.formatEnumLiteral(AbstractBetterCodegen.EnumValueKind.NUMBER, "1", false));
+    assertEquals("True", codegen.formatEnumLiteral(AbstractBetterCodegen.EnumValueKind.BOOLEAN, "true", false));
+  }
 }

@@ -15,7 +15,11 @@ public final class Literal {
         INT32,
         INT64,
         FLOAT64,
-        DECIMAL
+        DECIMAL,
+        /** A date default, its value the ISO-8601 date. */
+        DATE,
+        /** A date-time default, its value the RFC 3339 date-time with milliseconds and a numeric offset. */
+        DATE_TIME
     }
 
     private static final Pattern INTEGER = Pattern.compile("-?\\d+");

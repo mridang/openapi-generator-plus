@@ -137,4 +137,33 @@ class ModelDescriptorTest {
                 Set.of("Integer")), List.of(d.inheritedMembers(), d.classScopeNames(), d.ownTypeNames(),
                 d.primitives(), d.numericTypes()));
     }
+
+    @Test
+    void anEnumClauseHoldsTheRawTypeOfItsKind() {
+        ModelDescriptor d = javaBuilder().enumRawType(Literal.Kind.STRING, "str").enumClause("{0}, Enum", "Enum").build();
+        assertEquals(List.of("str, Enum", "Enum"),
+                List.of(d.enumClause(Literal.Kind.STRING), d.enumClause(Literal.Kind.BOOL)));
+    }
+
+    @Test
+    void anEnumClauseWithoutTheRawTypeHoleIsRejected() {
+        assertRejected(javaBuilder().enumClause("Enum", "Enum"), "enum clause pattern must contain {0}");
+    }
+
+    @Test
+    void anUndeclaredDefaultFormIsAbsent() {
+        assertEquals(null, java().defaultForm(ModelDescriptor.DefaultForm.LIST));
+    }
+
+    @Test
+    void aDefaultFormWithoutItsHoleIsRejected() {
+        assertRejected(javaBuilder().defaultForm(ModelDescriptor.DefaultForm.LIST, "[]"), "default LIST");
+    }
+
+    @Test
+    void theEmptySetAndTheSeparatorAreTakenAsTheyAre() {
+        ModelDescriptor d = javaBuilder().defaultForm(ModelDescriptor.DefaultForm.EMPTY_SET, "set()")
+                .defaultForm(ModelDescriptor.DefaultForm.SEPARATOR, ", ").build();
+        assertEquals("set()", d.defaultForm(ModelDescriptor.DefaultForm.EMPTY_SET));
+    }
 }

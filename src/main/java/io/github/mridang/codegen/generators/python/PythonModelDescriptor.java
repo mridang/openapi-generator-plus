@@ -5,6 +5,7 @@ import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.Literal;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.DefaultForm;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.FieldCell;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.IfIndirect;
 import io.github.mridang.codegen.generators.model.Presence;
@@ -128,6 +129,31 @@ public final class PythonModelDescriptor {
             .literal(Literal.Kind.INT64, "{0}")
             .literal(Literal.Kind.FLOAT64, "{0}")
             .literal(Literal.Kind.DECIMAL, "Decimal(\"{0}\")")
+            // A date or date-time default is parsed from its text; the module imports datetime for it.
+            .literal(Literal.Kind.DATE, "datetime.date.fromisoformat(\"{0}\")")
+            .literal(Literal.Kind.DATE_TIME, "datetime.datetime.fromisoformat(\"{0}\")")
+            // An enum mixes in its raw type, so its members compare and serialize as that type: int
+            // members are written as JSON numbers. A boolean enum has none, since Python cannot
+            // subclass bool, so its class is a plain Enum.
+            .enumRawType(Literal.Kind.STRING, "str")
+            .enumRawType(Literal.Kind.INT32, "int")
+            .enumRawType(Literal.Kind.INT64, "int")
+            .enumRawType(Literal.Kind.FLOAT64, "float")
+            .enumClause("{0}, Enum", "Enum")
+            // An inline enum is its own class, <Model><Field>Enum, and an array of it is a list of
+            // that class, so an element default names a member of it.
+            .inlineEnumsNamedByOwner(true)
+            .defaultForm(DefaultForm.LIST, "[{0}]")
+            .defaultForm(DefaultForm.SET, "{{0}}")
+            .defaultForm(DefaultForm.EMPTY_SET, "set()")
+            .defaultForm(DefaultForm.MAP, "{{0}}")
+            .defaultForm(DefaultForm.MAP_ENTRY, "{0}: {1}")
+            // A model default is built with keyword arguments named after its fields.
+            .defaultForm(DefaultForm.OBJECT, "{0}({1})")
+            .defaultForm(DefaultForm.ARGUMENT, "{0}={1}")
+            .defaultForm(DefaultForm.ENUM_MEMBER, "{0}.{1}")
+            .defaultForm(DefaultForm.UNION, "{0}({1})")
+            .defaultForm(DefaultForm.SEPARATOR, ", ")
             .layout("{base}/models", "{Name}.py")
             .modelImport("from {package}.{file} import {Name}")
             .importFor("date", "from datetime import date")

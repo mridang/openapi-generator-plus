@@ -146,4 +146,13 @@ class PythonModelDescriptorTest {
     void aUniqueItemsListIsASet() {
         assertEquals("Set[{0}]", PythonModelDescriptor.DESCRIPTOR.setPattern());
     }
+
+    @Test
+    void aStringEnumMixesInStrAndABooleanEnumIsAPlainEnum() {
+        assertEquals(List.of("str, Enum", "int, Enum", "float, Enum", "Enum"), List.of(
+                PythonModelDescriptor.DESCRIPTOR.enumClause(io.github.mridang.codegen.generators.model.Literal.Kind.STRING),
+                PythonModelDescriptor.DESCRIPTOR.enumClause(io.github.mridang.codegen.generators.model.Literal.Kind.INT64),
+                PythonModelDescriptor.DESCRIPTOR.enumClause(io.github.mridang.codegen.generators.model.Literal.Kind.FLOAT64),
+                PythonModelDescriptor.DESCRIPTOR.enumClause(io.github.mridang.codegen.generators.model.Literal.Kind.BOOL)));
+    }
 }

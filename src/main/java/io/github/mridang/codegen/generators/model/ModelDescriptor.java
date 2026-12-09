@@ -84,6 +84,33 @@ public final class ModelDescriptor {
         TAGGED_DISPATCH
     }
 
+    /**
+     * The spelling of a default that is built from parts: a container, a model or union constructor,
+     * or an enum member. A language that declares no pattern for a form writes no default of it.
+     */
+    public enum DefaultForm {
+        /** A list; {@code {0}} is the elements joined by the separator. */
+        LIST,
+        /** A non-empty {@code uniqueItems} list; {@code {0}} is the elements joined by the separator. */
+        SET,
+        /** An empty {@code uniqueItems} list, printed as it is. */
+        EMPTY_SET,
+        /** A map; {@code {0}} is the entries joined by the separator. */
+        MAP,
+        /** One map entry; {@code {0}} is the key literal and {@code {1}} the value literal. */
+        MAP_ENTRY,
+        /** A model built from some of its fields; {@code {0}} is the type, {@code {1}} the arguments. */
+        OBJECT,
+        /** One argument of an object default; {@code {0}} is the field name, {@code {1}} its literal. */
+        ARGUMENT,
+        /** A member of an enum; {@code {0}} is the enum type, {@code {1}} the member name. */
+        ENUM_MEMBER,
+        /** A union holding one variant; {@code {0}} is the union type, {@code {1}} the variant literal. */
+        UNION,
+        /** The text between two elements, entries or arguments, printed as it is. */
+        SEPARATOR
+    }
+
     /** One presence cell: the type pattern, an optional marker printed after the name, and the rule. */
     public static final class FieldCell {
         private final String type;
@@ -148,6 +175,11 @@ public final class ModelDescriptor {
     private final String trueLiteral;
     private final String falseLiteral;
     private final String modelImport;
+    private final Map<Literal.Kind, String> enumRawTypes;
+    private final String enumClause;
+    private final String enumClauseWithoutRawType;
+    private final boolean inlineEnumsNamedByOwner;
+    private final Map<DefaultForm, String> defaultForms;
 
     private ModelDescriptor(Builder b) {
         this.language = b.language;
@@ -187,6 +219,11 @@ public final class ModelDescriptor {
         this.trueLiteral = b.trueLiteral;
         this.falseLiteral = b.falseLiteral;
         this.modelImport = b.modelImport;
+        this.enumRawTypes = Collections.unmodifiableMap(new EnumMap<>(b.enumRawTypes));
+        this.enumClause = b.enumClause;
+        this.enumClauseWithoutRawType = b.enumClauseWithoutRawType;
+        this.inlineEnumsNamedByOwner = b.inlineEnumsNamedByOwner;
+        this.defaultForms = Collections.unmodifiableMap(new EnumMap<>(b.defaultForms));
     }
 
     public String language() {
@@ -390,6 +427,35 @@ public final class ModelDescriptor {
         return out;
     }
 
+    /** The raw type an enum of a literal kind declares, or the empty string when it takes none. */
+    public String enumRawType(Literal.Kind kind) {
+        String text = enumRawTypes.get(kind);
+        return text == null ? "" : text;
+    }
+
+    /**
+     * The base clause of an enum declaration: the {@code enumClause} pattern with the raw type as
+     * {@code {0}}, or the clause without a raw type when the kind declares none.
+     */
+    public String enumClause(Literal.Kind kind) {
+        String raw = enumRawType(kind);
+        return raw.isEmpty() ? enumClauseWithoutRawType : enumClause.replace("{0}", raw);
+    }
+
+    /**
+     * True when an inline enum is named after its owning model as well as its field ({@code
+     * <Model><Field>Enum}), so an element default names that class.
+     */
+    public boolean inlineEnumsNamedByOwner() {
+        return inlineEnumsNamedByOwner;
+    }
+
+    /** The pattern of a default form, or null when the language writes no default of that form. */
+    @Nullable
+    public String defaultForm(DefaultForm form) {
+        return defaultForms.get(form);
+    }
+
     /** Returns a builder for a descriptor of {@code language}. */
     public static Builder builder(String language) {
         return new Builder(language);
@@ -436,6 +502,11 @@ public final class ModelDescriptor {
         private String trueLiteral = "true";
         private String falseLiteral = "false";
         private String modelImport = "";
+        private final Map<Literal.Kind, String> enumRawTypes = new EnumMap<>(Literal.Kind.class);
+        private String enumClause = "{0}";
+        private String enumClauseWithoutRawType = "";
+        private boolean inlineEnumsNamedByOwner;
+        private final Map<DefaultForm, String> defaultForms = new EnumMap<>(DefaultForm.class);
 
         private Builder(String language) {
             this.language = language;
@@ -599,6 +670,31 @@ public final class ModelDescriptor {
             return this;
         }
 
+        /** Declares the raw type of an enum of a literal kind. */
+        public Builder enumRawType(Literal.Kind kind, String text) {
+            enumRawTypes.put(kind, text);
+            return this;
+        }
+
+        /** Declares the enum base clause, with ({@code {0}} the raw type) and without a raw type. */
+        public Builder enumClause(String withRawType, String withoutRawType) {
+            this.enumClause = withRawType;
+            this.enumClauseWithoutRawType = withoutRawType;
+            return this;
+        }
+
+        /** Declares that an inline enum is named after its owning model and its field. */
+        public Builder inlineEnumsNamedByOwner(boolean named) {
+            this.inlineEnumsNamedByOwner = named;
+            return this;
+        }
+
+        /** Declares the pattern of one default form. */
+        public Builder defaultForm(DefaultForm form, String pattern) {
+            defaultForms.put(form, pattern);
+            return this;
+        }
+
         /** Checks completeness (I14) and returns the descriptor. */
         public ModelDescriptor build() {
             requireText(language, "language");
@@ -623,6 +719,13 @@ public final class ModelDescriptor {
             requireText(nullLiteral, "nullLiteral");
             requireText(trueLiteral, "trueLiteral");
             requireText(falseLiteral, "falseLiteral");
+            requireHole(enumClause, "enum clause");
+            for (Map.Entry<DefaultForm, String> e : defaultForms.entrySet()) {
+                DefaultForm form = e.getKey();
+                if (form != DefaultForm.EMPTY_SET && form != DefaultForm.SEPARATOR) {
+                    requireHole(e.getValue(), "default " + form);
+                }
+            }
             if (!modelImport.isEmpty() && !modelImport.contains("{Name}")) {
                 throw new IllegalStateException(language + ": model import pattern must contain {Name}");
             }

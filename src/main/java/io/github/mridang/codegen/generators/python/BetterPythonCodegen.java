@@ -1545,40 +1545,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         return null;
     }
 
-    /** {@inheritDoc} */
-    @Override
-    protected String formatUnionDefault(
-            final String unionType, final int branch, final String branchType, final String literal) {
-        return unionType + "(" + literal + ")";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String formatEnumDefault(final String enumType, final String member) {
-        return enumType + "." + member;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected boolean rendersInlineEnumDefaults() {
-        return true;
-    }
-
-    /**
-     * A decimal element is built from its exact text, as a scalar decimal default is, so the
-     * list holds Decimal values and not floats.
-     */
-    @Override
-    protected String formatDecimalDefault(final java.math.BigDecimal value) {
-        return "Decimal(\"" + value.toPlainString() + "\")";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String inlineEnumType(final CodegenProperty items) {
-        return currentModelClassname() + items.datatypeWithEnum;
-    }
-
     /**
      * An enum property is emitted as its own enum class ({@code enumClass}). An array whose
      * elements are an inline enum is typed as a list of that enum, {@code List[<Model><Name>Enum]},
@@ -1589,7 +1555,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             return;
         }
         property.vendorExtensions.put("enumClass", true);
-        property.vendorExtensions.put("enumBase", enumBase(property));
         model.hasEnums = true;
         final CodegenProperty items = property.items;
         if (!property.isContainer || items == null || items.allowableValues == null
@@ -1607,116 +1572,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                 model.classname + property.enumName,
                 t -> (unique ? "Set[" : "List[") + t + "]",
                 t -> "List[" + t + "]");
-    }
-
-    /**
-     * The base class of an inline enum class: {@code int} when the members are integers, so they
-     * compare and serialize as JSON numbers, {@code str} otherwise. An array of an inline enum takes
-     * its base from the items, since the array property itself is a container.
-     */
-    @Nullable
-    private static String enumBase(final CodegenProperty property) {
-        final CodegenProperty source =
-                property.isContainer && property.items != null ? property.items : property;
-        final Object kind = source.vendorExtensions.get("enumValueKind");
-        if (kind instanceof String) {
-            switch (EnumValueKind.valueOf((String) kind)) {
-                case INTEGER:
-                    return "int";
-                case NUMBER:
-                    return "float";
-                case BOOLEAN:
-                    return null;
-                case STRING:
-                default:
-                    return "str";
-            }
-        }
-        return source.isInteger || source.isLong ? "int" : "str";
-    }
-
-    /** Parses the date from its text; the model module imports {@code datetime} for it. */
-    @Override
-    protected String formatDateDefault(final java.time.LocalDate date) {
-        return "datetime.date.fromisoformat(\"" + date + "\")";
-    }
-
-    /** Parses the aware date-time from its text with its offset. */
-    @Override
-    protected String formatDateTimeDefault(final java.time.OffsetDateTime dateTime) {
-        return "datetime.datetime.fromisoformat(\"" + wireDateTime(dateTime) + "\")";
-    }
-
-    /** The date-time as RFC 3339 text with milliseconds and a numeric offset. */
-    private static String wireDateTime(final java.time.OffsetDateTime dateTime) {
-        return dateTime.format(
-                java.time.format.DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm:ss.SSSxxx"));
-    }
-
-    /** Builds the model with keyword arguments named after its fields. */
-    @Override
-    protected String formatModelDefault(
-            final String modelType, final List<ModelDefaultField> fields) {
-        final List<String> arguments = new ArrayList<>();
-        for (final ModelDefaultField field : fields) {
-            arguments.add(field.varName + "=" + field.literal);
-        }
-        return modelType + "(" + String.join(", ", arguments) + ")";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    @SuppressWarnings("rawtypes")
-    protected String formatArrayDefault(
-            final Schema schema, final String itemType, final List<String> elements) {
-        if (Boolean.TRUE.equals(schema.getUniqueItems())) {
-            return elements.isEmpty() ? "set()" : "{" + String.join(", ", elements) + "}";
-        }
-        return "[" + String.join(", ", elements) + "]";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    @SuppressWarnings("rawtypes")
-    protected String formatMapDefault(
-            final Schema schema,
-            final String valueType,
-            final List<Map.Entry<String, String>> entries) {
-        final List<String> pairs = new ArrayList<>();
-        for (final Map.Entry<String, String> entry : entries) {
-            pairs.add(entry.getKey() + ": " + entry.getValue());
-        }
-        return "{" + String.join(", ", pairs) + "}";
-    }
-
-    /**
-     * {@inheritDoc}
-     *
-     * <p>A boolean enum has no raw type: Python cannot subclass {@code bool}, so its class is a plain
-     * {@code Enum}.
-     */
-    @Override
-    protected String enumRawType(final EnumValueKind kind, final boolean isLong) {
-        switch (kind) {
-            case INTEGER:
-                return "int";
-            case NUMBER:
-                return "float";
-            case BOOLEAN:
-                return "";
-            case STRING:
-            default:
-                return "str";
-        }
-    }
-
-    /** {@inheritDoc} Python spells the boolean members {@code True} and {@code False}. */
-    @Override
-    public String formatEnumLiteral(final EnumValueKind kind, final String value) {
-        if (kind == EnumValueKind.BOOLEAN) {
-            return Boolean.parseBoolean(value.trim()) ? "True" : "False";
-        }
-        return super.formatEnumLiteral(kind, value);
     }
 
     /**

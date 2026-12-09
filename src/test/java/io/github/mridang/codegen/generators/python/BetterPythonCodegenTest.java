@@ -493,7 +493,7 @@ class BetterPythonCodegenTest {
 
     final org.openapitools.codegen.CodegenProperty property = inlineEnumProperty("Allowance", grade);
 
-    assertEquals("int", property.vendorExtensions.get("enumBase"));
+    assertEquals("int, Enum", property.vendorExtensions.get("enumBaseClause"));
   }
 
   @Test
@@ -504,7 +504,7 @@ class BetterPythonCodegenTest {
 
     final org.openapitools.codegen.CodegenProperty property = inlineEnumProperty("Allowance", tier);
 
-    assertEquals("str", property.vendorExtensions.get("enumBase"));
+    assertEquals("str, Enum", property.vendorExtensions.get("enumBaseClause"));
   }
 
   @Test
@@ -518,7 +518,7 @@ class BetterPythonCodegenTest {
 
     final org.openapitools.codegen.CodegenProperty property = inlineEnumProperty("Allowance", grades);
 
-    assertEquals("int", property.vendorExtensions.get("enumBase"));
+    assertEquals("int, Enum", property.vendorExtensions.get("enumBaseClause"));
   }
 
   /** Builds a model holding one property, runs the Python post-processing and returns it. */
@@ -552,16 +552,6 @@ class BetterPythonCodegenTest {
 
     assertEquals("[Decimal(\"1.5\")]", property.defaultValue);
   }
-
-  @Test
-  void aUnionDefaultIsWrappedByTheUnionsOwnConstructor() {
-    final BetterPythonCodegen codegen = new BetterPythonCodegen();
-    org.junit.jupiter.api.Assertions.assertEquals(
-        "ReadingLevel(\"high\")", codegen.formatUnionDefault("ReadingLevel", 0, "str", "\"high\""));
-    org.junit.jupiter.api.Assertions.assertEquals(
-        "ReadingLevel(7)", codegen.formatUnionDefault("ReadingLevel", 1, "int", "7"));
-  }
-
     private static final String QUOTED_PARAM_SPEC =
             String.join(
                     "\n",
@@ -659,21 +649,6 @@ class BetterPythonCodegenTest {
                 .tokenUrl("https://id.example.com/token")
                 .scopes(new io.swagger.v3.oas.models.security.Scopes().addString("read", "Read"));
     }
-
-  @Test
-  @DisplayName("each resolved enum kind maps to this language's raw type and literal")
-  void enumKindsMapToRawTypesAndLiterals() {
-    final BetterPythonCodegen codegen = new BetterPythonCodegen();
-    assertEquals("int", codegen.enumRawType(EnumValueKind.INTEGER, false));
-    assertEquals("int", codegen.enumRawType(EnumValueKind.INTEGER, true));
-    assertEquals("float", codegen.enumRawType(EnumValueKind.NUMBER, false));
-    assertEquals("", codegen.enumRawType(EnumValueKind.BOOLEAN, false));
-    assertEquals("str", codegen.enumRawType(EnumValueKind.STRING, false));
-    assertEquals("-1", codegen.formatEnumLiteral(EnumValueKind.INTEGER, "-1", false));
-    assertEquals("1.0", codegen.formatEnumLiteral(EnumValueKind.NUMBER, "1", false));
-    assertEquals("True", codegen.formatEnumLiteral(EnumValueKind.BOOLEAN, "true", false));
-  }
-
   @Test
   void theImportTableNamesEveryTypesModuleAlias() {
     final BetterPythonCodegen codegen = new BetterPythonCodegen();
