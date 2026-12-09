@@ -56,6 +56,19 @@ class NormalizeUnionMemberRefRuleTest extends BaseRuleTest<NormalizeUnionMemberR
         assertNull(member(api, true).get$ref());
     }
 
+    @Test
+    @DisplayName("a member naming a component that only decorates another reference names the target")
+    void aDecoratedAliasMemberNamesTheTarget() {
+        final OpenAPI api = parse("    Num: {type: integer}\n"
+                + "    Alias:\n      $ref: '#/components/schemas/Num'\n      description: d\n"
+                + "    U:\n      oneOf:\n"
+                + "        - $ref: '#/components/schemas/Alias'\n"
+                + "        - type: string\n");
+        rule.apply(api, Map.of(), logger);
+
+        assertEquals("#/components/schemas/Num", member(api, true).get$ref());
+    }
+
     private static Schema<?> member(OpenAPI api, boolean oneOf) {
         final Schema<?> union = nn(api.getComponents().getSchemas().get("U"));
         final java.util.List<?> members = oneOf ? union.getOneOf() : union.getAnyOf();

@@ -581,6 +581,45 @@ class BetterPythonCodegenTest {
         assertFalse(doc.contains("Holds \"\"\" triple quotes"), doc);
     }
 
+    private static String pythonModel(Path tmp, String schemas, String file) throws IOException {
+        final Path spec = tmp.resolve("openapi.yaml");
+        Files.writeString(
+                spec,
+                "openapi: 3.1.0\ninfo:\n  title: Probe\n  version: '1'\npaths: {}\n"
+                        + "components:\n  schemas:\n" + schemas);
+        final Path out = tmp.resolve("out");
+        ProbeGenerator.generate("python-plus", Map.of("skipFormatter", "true"), out, spec.toString());
+        try (Stream<Path> files = Files.walk(out)) {
+            return Files.readString(files.filter(f -> f.getFileName().toString().equals(file))
+                    .findFirst()
+                    .orElseThrow());
+        }
+    }
+
+    /** A uuid default is a quoted string, so the generated module still parses. */
+    @Test
+    void aUuidDefaultIsQuoted(@TempDir Path tmp) throws IOException {
+        final String model = pythonModel(
+                tmp,
+                "    Holder:\n      type: object\n      properties:\n"
+                        + "        id:\n          type: string\n          format: uuid\n"
+                        + "          default: 3f2504e0-4f89-11d3-9a0c-0305e82c3301\n",
+                "holder.py");
+        assertTrue(model.contains("default='3f2504e0-4f89-11d3-9a0c-0305e82c3301'"), model);
+    }
+
+    /** A read-only and write-only property writes one json_schema_extra, not two keyword arguments. */
+    @Test
+    void aReadOnlyWriteOnlyPropertyHasOneSchemaExtra(@TempDir Path tmp) throws IOException {
+        final String model = pythonModel(
+                tmp,
+                "    Holder:\n      type: object\n      properties:\n"
+                        + "        token:\n          type: string\n          readOnly: true\n"
+                        + "          writeOnly: true\n",
+                "holder.py");
+        assertEquals(1, model.split("json_schema_extra=", -1).length - 1, model);
+    }
+
     private static String lineHolding(Path out, String marker) throws IOException {
         try (Stream<Path> files = Files.walk(out)) {
             for (final Path file : files.filter(Files::isRegularFile).collect(java.util.stream.Collectors.toList())) {

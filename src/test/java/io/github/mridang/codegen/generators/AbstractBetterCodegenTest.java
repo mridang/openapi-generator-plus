@@ -4361,6 +4361,26 @@ class AbstractBetterCodegenTest {
     }
 
     @Test
+    @DisplayName("a property the parent already built for another model still claims its name")
+    void aCachedPropertyStillClaimsItsNameInTheModel() {
+        final BetterCSharpCodegen codegen = new BetterCSharpCodegen();
+        final io.swagger.v3.oas.models.media.ObjectSchema other =
+                new io.swagger.v3.oas.models.media.ObjectSchema();
+        other.addProperty("name", new StringSchema());
+        codegen.fromModel("Other", other);
+        final io.swagger.v3.oas.models.media.ObjectSchema schema =
+                new io.swagger.v3.oas.models.media.ObjectSchema();
+        schema.addProperty("name", new StringSchema());
+        schema.addProperty("Name", new StringSchema());
+        final CodegenModel model = codegen.fromModel("CaseFields", schema);
+        final java.util.Set<String> identifiers = new java.util.HashSet<>();
+        for (final CodegenProperty property : model.vars) {
+            identifiers.add(property.name.toLowerCase(Locale.ROOT));
+        }
+        assertEquals(2, identifiers.size(), "identifiers: " + identifiers);
+    }
+
+    @Test
     @DisplayName("schemas whose class names collide case-insensitively get distinct class names")
     void schemasWhoseClassNamesCollideGetDistinctNames() {
         final AbstractBetterCodegen java = codegen("java");

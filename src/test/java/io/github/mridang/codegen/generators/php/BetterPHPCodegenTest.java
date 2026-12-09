@@ -1115,5 +1115,42 @@ class BetterPHPCodegenTest {
     assertTrue(model.contains("HttpSinkTypeEnum::HTTP"));
     assertFalse(model.contains("= 'http'"));
   }
-}
 
+  private static String generatePhpModel(final String schemas, final String file) throws IOException {
+    final String spec = "openapi: 3.1.0\ninfo:\n  title: Probe\n  version: '1'\npaths: {}\n"
+        + "components:\n  schemas:\n" + schemas;
+    final Path out = Files.createTempDirectory("php-model-probe").toAbsolutePath();
+    final Path yaml = Files.createTempFile("php-model-probe", ".yaml");
+    Files.writeString(yaml, spec, java.nio.charset.StandardCharsets.UTF_8);
+    ProbeGenerator.generate("php-plus", Map.of("skipFormatter", "true"), out, yaml.toString());
+    try (Stream<Path> files = Files.walk(out)) {
+      return Files.readString(
+          files.filter(p -> p.getFileName().toString().equals(file)).findFirst().orElseThrow(),
+          java.nio.charset.StandardCharsets.UTF_8);
+    }
+  }
+
+  @Test
+  void aClassTypedStringPropertyHasNoStringDefault() throws IOException {
+    final String model = generatePhpModel(
+        "    Holder:\n      type: object\n      properties:\n"
+            + "        id:\n          type: string\n          format: uuid\n"
+            + "          default: 00000000-0000-0000-0000-000000000000\n"
+            + "        at:\n          type: string\n          format: date-time\n"
+            + "          default: '2020-01-01T00:00:00Z'\n"
+            + "        file:\n          type: string\n          format: binary\n"
+            + "          default: abc\n"
+            + "        clock:\n          type: string\n          format: time\n"
+            + "          default: '03:04:05'\n"
+            + "        span:\n          type: string\n          format: duration\n"
+            + "          default: P1D\n"
+            + "        label:\n          type: string\n          default: abc\n",
+        "Holder.php");
+    assertFalse(model.contains("Uuid $id = '"), model);
+    assertFalse(model.contains("$at = '"), model);
+    assertFalse(model.contains("$file = '"), model);
+    assertFalse(model.contains("$clock = '"), model);
+    assertFalse(model.contains("$span = '"), model);
+    assertTrue(model.contains("$label = 'abc'"), model);
+  }
+}

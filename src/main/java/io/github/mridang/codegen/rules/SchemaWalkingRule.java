@@ -28,12 +28,16 @@ abstract class SchemaWalkingRule implements CustomNormalizationRule {
 
     private final Set<Schema<?>> visited = Collections.newSetFromMap(new IdentityHashMap<>());
 
+    /** The document being rewritten, for a rule that follows a reference to its component. */
+    @Nullable protected OpenAPI document;
+
     /** Rewrites one schema in place; called once per schema, never for a {@code $ref}. */
     protected abstract void visit(Schema<?> schema, Logger logger);
 
     @Override
     public final void apply(OpenAPI openAPI, Map<String, String> ruleConfig, Logger logger) {
         visited.clear();
+        document = openAPI;
         if (openAPI.getComponents() != null) {
             if (openAPI.getComponents().getSchemas() != null) {
                 for (Object schema :

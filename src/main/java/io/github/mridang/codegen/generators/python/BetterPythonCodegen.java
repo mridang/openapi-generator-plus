@@ -1538,7 +1538,8 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             if (ModelUtils.isBooleanSchema(unaliased)) {
                 return Boolean.parseBoolean(unaliased.getDefault().toString()) ? "True" : "False";
             }
-            if (ModelUtils.isStringSchema(unaliased)) {
+            if (ModelUtils.isStringSchema(unaliased) || ModelUtils.isUUIDSchema(unaliased)
+                    || ModelUtils.isURISchema(unaliased) || ModelUtils.isEmailSchema(unaliased)) {
                 // Same literal escaping as a string enum constant: backslash,
                 // quote and control characters, so the default evaluates to
                 // exactly the spec string.

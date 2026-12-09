@@ -22,15 +22,39 @@ public class NormalizeUnionMemberRefRule extends SchemaWalkingRule {
         rewrite((List<Schema>) (List) schema.getAnyOf(), logger);
     }
 
+    /**
+     * Follows a reference through the components that are themselves a decorated reference and
+     * nothing else ({@code Alias: {$ref: Number, description: ...}}), to the component that holds
+     * the type. The alias has no type of its own, so a member naming it would resolve to an
+     * untyped value.
+     */
     @SuppressWarnings({"rawtypes", "unchecked"})
-    private static void rewrite(List<Schema> members, Logger logger) {
+    private String resolve(final String start) {
+        String ref = start;
+        for (int hops = 0; hops < 16 && document != null && document.getComponents() != null
+                && document.getComponents().getSchemas() != null; hops++) {
+            final String name = ref.substring(ref.lastIndexOf('/') + 1);
+            final Schema target = document.getComponents().getSchemas().get(name);
+            final String next = referenceOf(target);
+            if (next == null || next.equals(ref)) {
+                break;
+            }
+            ref = next;
+        }
+        return ref;
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private void rewrite(List<Schema> members, Logger logger) {
         if (members == null) {
             return;
         }
         for (int i = 0; i < members.size(); i++) {
             final Schema<?> member = members.get(i);
-            final String ref = referenceOf(member);
-            if (ref != null && (member.get$ref() == null || hasSiblings(member))) {
+            final String direct = referenceOf(member);
+            final String ref = direct == null ? null : resolve(direct);
+            if (ref != null
+                    && (member.get$ref() == null || hasSiblings(member) || !ref.equals(direct))) {
                 final Schema bare = new Schema<>();
                 bare.set$ref(ref);
                 members.set(i, bare);

@@ -224,6 +224,27 @@ class BetterRubyCodegenTest {
         assertFalse(anyLineIs(out, "members = {"), "copy_with no longer splats a members hash");
     }
 
+    /** A union is a module, so a model built from an allOf of a union names no superclass. */
+    @Test
+    void anAllOfOfAUnionNamesNoSuperclass(@TempDir Path tmp) throws IOException {
+        final Path spec = tmp.resolve("openapi.yaml");
+        Files.writeString(
+                spec,
+                "openapi: 3.1.0\ninfo: {title: t, version: '1'}\npaths: {}\ncomponents:\n  schemas:\n"
+                        + "    Cat: {type: object, properties: {kind: {type: string}}}\n"
+                        + "    Dog: {type: object, properties: {kind: {type: string}}}\n"
+                        + "    Pet:\n      oneOf:\n        - $ref: '#/components/schemas/Cat'\n"
+                        + "        - $ref: '#/components/schemas/Dog'\n"
+                        + "      discriminator:\n        propertyName: kind\n"
+                        + "        mapping:\n          cat: '#/components/schemas/Cat'\n"
+                        + "          dog: '#/components/schemas/Dog'\n"
+                        + "    Single:\n      allOf:\n        - $ref: '#/components/schemas/Pet'\n");
+        final Path out = tmp.resolve("out");
+        ProbeGenerator.generate("ruby-plus", Map.of("skipFormatter", "true"), out, spec.toString());
+
+        assertFalse(anyLineIs(out, "class Single < Pet"), "the struct does not inherit from a module");
+    }
+
     private static boolean anyLineIs(Path out, String text) throws IOException {
         try (Stream<Path> files = Files.walk(out)) {
             for (final Path file : files.filter(Files::isRegularFile).collect(Collectors.toList())) {
