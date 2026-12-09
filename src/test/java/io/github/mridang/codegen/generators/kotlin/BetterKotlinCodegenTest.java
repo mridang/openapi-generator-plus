@@ -313,6 +313,20 @@ class BetterKotlinCodegenTest {
         assertEquals(true, variants.get(1).vendorExtensions.get("accessorWraps"));
     }
 
+    /* RC-6c: the wrap is decided on the whole declaration. A short type with a long name still runs past the limit. */
+    @Test
+    void aPropertyWhoseDeclarationRunsPastTheLimitWrapsEvenWhenItsTypeIsShort() {
+        CodegenProperty longName = new CodegenProperty();
+        longName.name = "a".repeat(90);
+        longName.dataType = "T".repeat(60);
+        CodegenProperty shortDeclaration = new CodegenProperty();
+        shortDeclaration.name = "value";
+        shortDeclaration.dataType = "String";
+
+        assertTrue(BetterKotlinCodegen.declarationExceedsLineLength(longName));
+        assertFalse(BetterKotlinCodegen.declarationExceedsLineLength(shortDeclaration));
+    }
+
     @Test
     void variantsThatWouldShareANameAreNumbered() {
         CodegenModel model = unionOf("String", "kotlin.String", "Int");

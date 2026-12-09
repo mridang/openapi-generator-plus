@@ -41,7 +41,7 @@
 {{/headerParams}}
 {{#formParams}}
 {{#required}}
-        if ({{#vendorExtensions.op.optionsParamRequired}}java.util.Objects.isNull(options) || {{/vendorExtensions.op.optionsParamRequired}}options.{{vendorExtensions.param.getterName}}() == null{{#vendorExtensions.param.stringTyped}} || options.{{vendorExtensions.param.getterName}}().isEmpty(){{/vendorExtensions.param.stringTyped}}) {
+        if ({{^vendorExtensions.param.optionsNullable}}java.util.Objects.isNull(options) || {{/vendorExtensions.param.optionsNullable}}options.{{vendorExtensions.param.getterName}}() == null{{#vendorExtensions.param.stringTyped}} || options.{{vendorExtensions.param.getterName}}().isEmpty(){{/vendorExtensions.param.stringTyped}}) {
             throw new IllegalArgumentException(
                     "Missing the required parameter '{{{vendorExtensions.wireLiteral}}}' when calling {{classname}}.{{operationId}}");
         }
@@ -158,7 +158,7 @@
 {{/vendorExtensions.param.formStyled}}
 {{/required}}
 {{^required}}
-        if ({{^vendorExtensions.op.optionsParamRequired}}options != null && {{/vendorExtensions.op.optionsParamRequired}}options.{{vendorExtensions.param.getterName}}() != null) {
+        if ({{#vendorExtensions.param.optionsNullable}}options != null && {{/vendorExtensions.param.optionsNullable}}options.{{vendorExtensions.param.getterName}}() != null) {
 {{#vendorExtensions.param.formStyled}}
             ValueSerializer.putQuery(formBody, "{{{vendorExtensions.wireLiteral}}}", ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options.{{vendorExtensions.param.getterName}}(), "query", "{{{dataType}}}", null, "{{style}}", {{isExplode}}), {{#vendorExtensions.param.formAllowReserved}}true{{/vendorExtensions.param.formAllowReserved}}{{^vendorExtensions.param.formAllowReserved}}false{{/vendorExtensions.param.formAllowReserved}});
 {{/vendorExtensions.param.formStyled}}

@@ -178,7 +178,8 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
         final JsonNode tree;
         try {
             tree = Yaml.mapper().readTree(content);
-        } catch (IOException e) {
+        } catch (IOException | RuntimeException e) {
+            // Not YAML or JSON: the stock reader reports the syntax error.
             return null;
         }
         if (!isOpenApi32(tree)) {
@@ -194,8 +195,11 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
         } catch (IOException e) {
             return SwaggerParseResult.ofError("Cannot read the OpenAPI 3.2 document: " + e.getMessage());
         }
+        // Every reference is local or absolute by now (toParsable), so the stock reader needs no
+        // base: with one it would resolve the document's own "#/..." references against $self
+        // and fetch the document from the network.
         final SwaggerParseResult result =
-                new OpenAPIV3Parser().readContents(converted, auth, options, base);
+                new OpenAPIV3Parser().readContents(converted, auth, options, null);
         if (result != null && result.getOpenAPI() != null) {
             result.getOpenAPI().setOpenapi(version);
         }
@@ -243,7 +247,7 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
         rewriteQueryStrings(root, warnings);
         rewritePrefixItems(root);
         if (base != null) {
-            localiseSelfReferences(root, locationUri(base));
+            resolveReferences(root, locationUri(base));
         }
         final JsonNode components = root.get("components");
         final JsonNode mediaTypes =
@@ -301,10 +305,12 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
 
     /**
      * Moves every operation the 3.1 model has no field for into a path item of its own (D159,
-     * D160). The 3.1 Path Item holds one operation per fixed method, and the generator reads
-     * operations from those fields only, so an operation under {@code query} or in
-     * {@code additionalOperations} goes into the {@code post} field of a new path item keyed
-     * {@code "<path> <METHOD>"}, right after its own path item, carrying its method in
+     * D160), in {@code paths} and {@code webhooks}. A reusable path item in {@code components} is
+     * only copied where it is referenced, so its own 3.2 operations are dropped. The 3.1
+     * Path Item holds one operation per fixed method, and the generator reads operations from
+     * those fields only, so an operation under {@code query} or in {@code additionalOperations}
+     * goes into the {@code post} field of a new path item keyed {@code "<key> <METHOD>"}, right
+     * after its own path item, carrying its method in
      * {@link #OPERATION_METHOD} and a copy of the path item's {@code summary},
      * {@code description}, {@code servers} and {@code parameters}. A path item that is a local
      * reference to {@code components.pathItems} contributes the operations of its target. An
@@ -315,52 +321,69 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
      * @param warnings the list the problems are added to
      */
     static void relocateOperations(final ObjectNode root, final ArrayNode warnings) {
-        final JsonNode paths = root.get("paths");
         final JsonNode components = root.get("components");
         final JsonNode pathItems = components == null ? null : components.get("pathItems");
-        if (paths instanceof ObjectNode) {
-            final ObjectNode rebuilt = root.objectNode();
-            final Iterator<Map.Entry<String, JsonNode>> entries = paths.properties().iterator();
-            boolean changed = false;
-            while (entries.hasNext()) {
-                final Map.Entry<String, JsonNode> entry = entries.next();
-                rebuilt.set(entry.getKey(), entry.getValue());
-                if (!(entry.getValue() instanceof ObjectNode)) {
-                    continue;
-                }
-                final ObjectNode item = (ObjectNode) entry.getValue();
-                final ObjectNode source = referencedPathItem(item, pathItems);
-                final Map<String, ObjectNode> extras = new java.util.LinkedHashMap<>();
-                if (source != null) {
-                    extras.putAll(extraOperations(source, refPointer(item), warnings));
-                }
-                extras.putAll(extraOperations(item, "#/paths/" + escape(entry.getKey()), warnings));
-                for (final Map.Entry<String, ObjectNode> extra : extras.entrySet()) {
-                    final ObjectNode synthetic = root.objectNode();
-                    copyShared(source, synthetic);
-                    copyShared(item, synthetic);
-                    extra.getValue().put(OPERATION_METHOD, extra.getKey());
-                    synthetic.set("post", extra.getValue());
-                    rebuilt.set(entry.getKey() + METHOD_SEPARATOR + extra.getKey(), synthetic);
-                    changed = true;
-                }
-                item.remove("query");
-                item.remove("additionalOperations");
-            }
-            if (changed) {
-                root.set("paths", rebuilt);
-            }
+        final ObjectNode paths = relocateItems(root, root.get("paths"), pathItems, "#/paths/",
+                warnings);
+        if (paths != null) {
+            root.set("paths", paths);
+        }
+        final ObjectNode webhooks = relocateItems(root, root.get("webhooks"), pathItems,
+                "#/webhooks/", warnings);
+        if (webhooks != null) {
+            root.set("webhooks", webhooks);
         }
         if (pathItems instanceof ObjectNode) {
-            final Iterator<Map.Entry<String, JsonNode>> items = pathItems.properties().iterator();
-            while (items.hasNext()) {
-                final JsonNode item = items.next().getValue();
+            // A reusable path item is generated only where a path or webhook references it, and
+            // that reference has its operations copied above. Keeping relocated copies here would
+            // repeat each operationId and key them by a name the reader rejects, so they are dropped.
+            for (final JsonNode item : pathItems) {
                 if (item instanceof ObjectNode) {
                     ((ObjectNode) item).remove("query");
                     ((ObjectNode) item).remove("additionalOperations");
                 }
             }
         }
+    }
+
+    /**
+     * Relocates the operations of one map of path items (the {@code paths}, the {@code webhooks} or
+     * {@code components.pathItems}) and returns the rebuilt map, in which each relocated operation
+     * sits right after its own item.
+     */
+    @Nullable private static ObjectNode relocateItems(final ObjectNode root,
+            @Nullable final JsonNode items, @Nullable final JsonNode pathItems, final String prefix,
+            final ArrayNode warnings) {
+        if (!(items instanceof ObjectNode)) {
+            return null;
+        }
+        final ObjectNode rebuilt = root.objectNode();
+        final Iterator<Map.Entry<String, JsonNode>> entries = items.properties().iterator();
+        while (entries.hasNext()) {
+            final Map.Entry<String, JsonNode> entry = entries.next();
+            rebuilt.set(entry.getKey(), entry.getValue());
+            if (!(entry.getValue() instanceof ObjectNode)) {
+                continue;
+            }
+            final ObjectNode item = (ObjectNode) entry.getValue();
+            final ObjectNode source = referencedPathItem(item, pathItems);
+            final Map<String, ObjectNode> extras = new java.util.LinkedHashMap<>();
+            if (source != null) {
+                extras.putAll(extraOperations(source, refPointer(item), warnings));
+            }
+            extras.putAll(extraOperations(item, prefix + escape(entry.getKey()), warnings));
+            for (final Map.Entry<String, ObjectNode> extra : extras.entrySet()) {
+                final ObjectNode synthetic = root.objectNode();
+                copyShared(source, synthetic);
+                copyShared(item, synthetic);
+                extra.getValue().put(OPERATION_METHOD, extra.getKey());
+                synthetic.set("post", extra.getValue());
+                rebuilt.set(entry.getKey() + METHOD_SEPARATOR + extra.getKey(), synthetic);
+            }
+            item.remove("query");
+            item.remove("additionalOperations");
+        }
+        return rebuilt;
     }
 
     /** The target of a path item that is a local reference to {@code components.pathItems}. */
@@ -537,23 +560,40 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
                                 .replace("~1", "/").replace("~0", "~"));
             }
         }
-        final JsonNode paths = root.get("paths");
-        if (paths != null) {
-            final Iterator<Map.Entry<String, JsonNode>> items = paths.properties().iterator();
-            while (items.hasNext()) {
-                final Map.Entry<String, JsonNode> item = items.next();
-                final String pointer = "#/paths/" + escape(item.getKey());
-                final JsonNode shared = item.getValue().get("parameters");
-                rewriteParameterList(shared, pointer + "/parameters", unsupported, warnings);
-                for (final String field : OPERATION_FIELD_ORDER) {
-                    final JsonNode operation = item.getValue().get(field);
-                    if (operation instanceof ObjectNode) {
-                        final JsonNode own = operation.get("parameters");
-                        rewriteParameterList(own, pointer + "/" + field + "/parameters", unsupported,
-                                warnings);
-                        checkQueryStringExclusive(root, shared, own, pointer + "/" + field,
-                                warnings);
-                    }
+        rewritePathItemParameters(root, root.get("paths"), "#/paths/", unsupported, warnings);
+        rewritePathItemParameters(root, root.get("webhooks"), "#/webhooks/", unsupported, warnings);
+        if (components != null) {
+            rewritePathItemParameters(root, components.get("pathItems"), "#/components/pathItems/",
+                    unsupported, warnings);
+        }
+    }
+
+    /**
+     * Rewrites the querystring parameters of every path item of one map: {@code paths},
+     * {@code webhooks} or {@code components.pathItems}, at the path-item and the operation level.
+     */
+    private static void rewritePathItemParameters(final ObjectNode root,
+            @Nullable final JsonNode items, final String prefix, final Set<String> unsupported,
+            final ArrayNode warnings) {
+        if (items == null) {
+            return;
+        }
+        final Iterator<Map.Entry<String, JsonNode>> entries = items.properties().iterator();
+        while (entries.hasNext()) {
+            final Map.Entry<String, JsonNode> item = entries.next();
+            if (!(item.getValue() instanceof ObjectNode)) {
+                continue;
+            }
+            final String pointer = prefix + escape(item.getKey());
+            final JsonNode shared = item.getValue().get("parameters");
+            rewriteParameterList(shared, pointer + "/parameters", unsupported, warnings);
+            for (final String field : OPERATION_FIELD_ORDER) {
+                final JsonNode operation = item.getValue().get(field);
+                if (operation instanceof ObjectNode) {
+                    final JsonNode own = operation.get("parameters");
+                    rewriteParameterList(own, pointer + "/" + field + "/parameters", unsupported,
+                            warnings);
+                    checkQueryStringExclusive(root, shared, own, pointer + "/" + field, warnings);
                 }
             }
         }
@@ -657,28 +697,46 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
                 ref.asText().substring(prefix.length()).replace("~1", "/").replace("~0", "~"));
     }
 
-    /** Replaces every reference that resolves to this document with its local fragment. */
-    private static void localiseSelfReferences(final JsonNode node, final URI self) {
+    /**
+     * Resolves every relative reference against the base URI of the document (D151). A reference
+     * that points at the document itself becomes a local one, and any other becomes an absolute
+     * location (a file path or a URL), so the stock reader loads it without a base and never
+     * fetches the document's own references.
+     */
+    private static void resolveReferences(final JsonNode node, final URI base) {
         if (node instanceof ObjectNode) {
             final ObjectNode object = (ObjectNode) node;
             final JsonNode ref = object.get("$ref");
             if (ref != null && ref.isTextual() && !ref.asText().startsWith("#")) {
-                final String value = ref.asText();
-                final int hash = value.indexOf('#');
-                final String document = hash < 0 ? value : value.substring(0, hash);
-                final String fragment = hash < 0 ? "" : value.substring(hash + 1);
-                try {
-                    if (sameDocument(self.resolve(URI.create(document)), self)) {
-                        object.put("$ref", "#" + fragment);
-                    }
-                } catch (IllegalArgumentException e) {
-                    // Not a URI reference: left for the reader to report.
+                final String resolved = resolveReference(ref.asText(), base);
+                if (resolved != null) {
+                    object.put("$ref", resolved);
                 }
             }
         }
         for (final JsonNode child : node) {
-            localiseSelfReferences(child, self);
+            resolveReferences(child, base);
         }
+    }
+
+    /** Returns the reference resolved against the base, or null when it is not a URI reference. */
+    @Nullable static String resolveReference(final String reference, final URI base) {
+        final int hash = reference.indexOf('#');
+        final String document = hash < 0 ? reference : reference.substring(0, hash);
+        final String fragment = hash < 0 ? "" : reference.substring(hash);
+        final URI target;
+        try {
+            target = base.resolve(URI.create(document)).normalize();
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+        if (sameDocument(target, base)) {
+            return fragment.isEmpty() ? "#" : fragment;
+        }
+        if (!"file".equals(target.getScheme())) {
+            return target + fragment;
+        }
+        return Paths.get(target).toString() + fragment;
     }
 
     private static boolean sameDocument(final URI a, final URI b) {

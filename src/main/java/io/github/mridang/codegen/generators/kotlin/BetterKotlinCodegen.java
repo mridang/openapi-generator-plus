@@ -1501,14 +1501,15 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         final ModelsMap result = super.postProcessModels(objs);
         for (final ModelMap modelMap : result.getModels()) {
             final CodegenModel model = modelMap.getModel();
-            /* A declared type longer than a line allows (a List of a long model name) is written on its own
-             * line after the colon, so the declaration never runs past the 140-column limit. */
+            /* A declaration whose one-line form runs past the limit writes its type on its own line after the
+             * colon. The override marker is not known yet, so postProcessAllModels decides again for the
+             * flattened properties once it is. */
             for (final List<CodegenProperty> props : List.of(model.vars, model.allVars, model.requiredVars, model.optionalVars)) {
                 for (final CodegenProperty prop : props) {
                     if (prop.vendorExtensions == null) {
                         prop.vendorExtensions = new java.util.HashMap<>();
                     }
-                    prop.vendorExtensions.put("wrapType", prop.dataType != null && prop.dataType.length() > 100);
+                    prop.vendorExtensions.put("wrapType", declarationExceedsLineLength(prop));
                 }
             }
             for (final CodegenProperty prop : model.vars) {
@@ -1517,6 +1518,27 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         }
         dropSamePackageImports(result);
         return result;
+    }
+
+    /**
+     * Whether the one-line form of a property declaration runs past {@link #KTLINT_MAX_LINE_LENGTH}: the
+     * indent, an {@code override} marker when the property overrides a base, {@code val name: Type?}
+     * and the default ({@code = null,} unless the property names one). ktlint cannot wrap a declaration,
+     * so a declaration past the limit has its type written on its own line by the template; the test
+     * is on the whole declaration, not on the type alone (RC-6c).
+     */
+    static boolean declarationExceedsLineLength(final CodegenProperty prop) {
+        final String name = prop.name == null ? "" : prop.name;
+        final String type = prop.dataType == null ? "" : prop.dataType;
+        final int tail = prop.defaultValue == null
+                ? " = null,".length()
+                : " = ".length() + prop.defaultValue.length() + ",".length();
+        final int override = prop.vendorExtensions != null
+                && Boolean.TRUE.equals(prop.vendorExtensions.get("overridesBase"))
+                ? "override ".length() : 0;
+        final int width = "  ".length() + override + "val ".length() + name.length()
+                + ": ".length() + type.length() + "?".length() + tail;
+        return width > KTLINT_MAX_LINE_LENGTH;
     }
 
     /**
@@ -1942,6 +1964,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                 for (final CodegenProperty prop : flattened) {
                     postProcessModelProperty(model, prop);
                     prop.vendorExtensions.put("overridesBase", declared.contains(prop.name));
+                    prop.vendorExtensions.put("wrapType", declarationExceedsLineLength(prop));
                     markPasswordRedaction(prop);
                 }
                 model.vars = flattened;

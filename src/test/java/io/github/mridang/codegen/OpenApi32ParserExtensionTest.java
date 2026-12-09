@@ -12,6 +12,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import io.github.mridang.codegen.generators.ProbeGenerator;
 import io.swagger.parser.OpenAPIParser;
 import io.swagger.v3.core.util.Json;
+import io.swagger.v3.core.util.Yaml;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.media.MediaType;
 import io.swagger.v3.oas.models.parameters.Parameter;
@@ -79,6 +80,13 @@ class OpenApi32ParserExtensionTest {
                 () -> assertEquals("Ledger Fixture", api.getInfo().getTitle()),
                 () -> assertEquals(6, api.getPaths().keySet().stream()
                         .map(OpenApi32ParserExtension::resourcePath).distinct().count()));
+    }
+
+    @Test
+    @DisplayName("a document that is not YAML is left to the stock reader's syntax report")
+    void unparsableSyntaxIsLeftToTheStockReader() {
+        assertNull(new OpenApi32ParserExtension().readContents(
+                "openapi: [unclosed\n", List.of(), new ParseOptions()));
     }
 
     @Test
@@ -495,5 +503,141 @@ class OpenApi32ParserExtensionTest {
         OpenApi32ParserExtension.rewritePrefixItems(root);
 
         assertTrue(root.get("example").has("prefixItems"));
+    }
+
+    @Test
+    @DisplayName("internal references resolve locally and never fetch the document's own $self")
+    void internalReferencesDoNotFetchSelf(@TempDir final Path dir) throws IOException {
+        final Path spec = dir.resolve("openapi.yaml");
+        Files.writeString(spec, "openapi: 3.2.0\n"
+                + "$self: https://reference.invalid/specs/openapi.yaml\n"
+                + "info: {title: T, version: '1'}\n"
+                + "paths:\n"
+                + "  /items:\n"
+                + "    get:\n"
+                + "      responses:\n"
+                + "        '200':\n"
+                + "          description: OK\n"
+                + "          content:\n"
+                + "            application/json:\n"
+                + "              schema: {$ref: '#/components/schemas/Item'}\n"
+                + "components:\n"
+                + "  schemas:\n"
+                + "    Item:\n"
+                + "      type: object\n", StandardCharsets.UTF_8);
+        final SwaggerParseResult result = readMessages(spec);
+        assertAll(
+                () -> assertEquals(List.of(), result.getMessages()),
+                () -> assertEquals("#/components/schemas/Item",
+                        mediaType(nn(result.getOpenAPI()), "/items", "200", "application/json")
+                                .getSchema().get$ref()));
+    }
+
+    @Test
+    @DisplayName("a relative reference resolves against $self, and a reference to $self is local")
+    void referencesResolveAgainstTheBase() {
+        final java.net.URI base = java.net.URI.create("https://api.example.com/specs/openapi.yaml");
+        assertAll(
+                () -> assertEquals("https://api.example.com/specs/common.yaml#/components/schemas/C",
+                        OpenApi32ParserExtension.resolveReference(
+                                "common.yaml#/components/schemas/C", base)),
+                () -> assertEquals("#/components/schemas/B", OpenApi32ParserExtension.resolveReference(
+                        "https://api.example.com/specs/openapi.yaml#/components/schemas/B", base)),
+                () -> assertEquals("#", OpenApi32ParserExtension.resolveReference(
+                        "openapi.yaml", base)),
+                () -> assertEquals("https://other.example.com/a.yaml#/x",
+                        OpenApi32ParserExtension.resolveReference(
+                                "https://other.example.com/a.yaml#/x", base)));
+    }
+
+    @Test
+    @DisplayName("query and additionalOperations of components.pathItems and webhooks are relocated")
+    void pathItemsInComponentsAndWebhooksAreRelocated(@TempDir final Path dir) throws IOException {
+        final Path spec = dir.resolve("openapi.yaml");
+        Files.writeString(spec, "openapi: 3.2.0\n"
+                + "info: {title: T, version: '1'}\n"
+                + "paths:\n"
+                + "  /items:\n"
+                + "    $ref: '#/components/pathItems/Items'\n"
+                + "webhooks:\n"
+                + "  onItem:\n"
+                + "    post: {responses: {'204': {description: OK}}}\n"
+                + "    query: {operationId: hookQuery, responses: {'204': {description: OK}}}\n"
+                + "    additionalOperations:\n"
+                + "      REPORT: {operationId: hookReport, responses: {'204': {description: OK}}}\n"
+                + "components:\n"
+                + "  pathItems:\n"
+                + "    Items:\n"
+                + "      get: {responses: {'204': {description: OK}}}\n"
+                + "      query: {operationId: itemsQuery, responses: {'204': {description: OK}}}\n"
+                + "      additionalOperations:\n"
+                + "        REPORT: {operationId: itemsReport, responses: {'204': {description: OK}}}\n"
+                + "    Unused:\n"
+                + "      query: {operationId: unusedQuery, responses: {'204': {description: OK}}}\n",
+                StandardCharsets.UTF_8);
+        final SwaggerParseResult result = readMessages(spec);
+        final OpenAPI api = nn(result.getOpenAPI());
+        assertAll(
+                () -> assertEquals(List.of(), result.getMessages()),
+                () -> assertEquals("itemsQuery", nn(api.getPaths().get("/items QUERY")).getPost()
+                        .getOperationId()),
+                () -> assertEquals("itemsReport", nn(api.getPaths().get("/items REPORT")).getPost()
+                        .getOperationId()),
+                () -> assertEquals("hookQuery", nn(api.getWebhooks().get("onItem QUERY")).getPost()
+                        .getOperationId()),
+                () -> assertEquals("hookReport", nn(api.getWebhooks().get("onItem REPORT"))
+                        .getPost().getOperationId()),
+                () -> assertNull(nn(api.getComponents().getPathItems().get("Items")).getPost()),
+                () -> assertTrue(api.getComponents().getPathItems().keySet().stream()
+                        .noneMatch(key -> key.contains(" "))));
+    }
+
+    @Test
+    @DisplayName("a querystring parameter on a path item in components or on a webhook is rewritten")
+    void querystringOnComponentPathItemsAndWebhooksIsRewritten(@TempDir final Path dir)
+            throws IOException {
+        final Path spec = dir.resolve("openapi.yaml");
+        Files.writeString(spec, "openapi: 3.2.0\n"
+                + "info: {title: T, version: '1'}\n"
+                + "paths:\n"
+                + "  /items:\n"
+                + "    $ref: '#/components/pathItems/Items'\n"
+                + "webhooks:\n"
+                + "  onItem:\n"
+                + "    parameters:\n"
+                + "      - name: filter\n"
+                + "        in: querystring\n"
+                + "        content:\n"
+                + "          application/x-www-form-urlencoded:\n"
+                + "            schema: {type: object, properties: {q: {type: string}}}\n"
+                + "    post: {responses: {'204': {description: OK}}}\n"
+                + "components:\n"
+                + "  pathItems:\n"
+                + "    Items:\n"
+                + "      parameters:\n"
+                + "        - name: filter\n"
+                + "          in: querystring\n"
+                + "          content:\n"
+                + "            application/x-www-form-urlencoded:\n"
+                + "              schema: {type: object, properties: {q: {type: string}}}\n"
+                + "      get: {responses: {'204': {description: OK}}}\n",
+                StandardCharsets.UTF_8);
+        final SwaggerParseResult result = readMessages(spec);
+        assertEquals(List.of(), result.getMessages());
+        final ObjectNode root = (ObjectNode) Yaml.mapper().readTree(Files.readString(spec));
+        OpenApi32ParserExtension.toParsable(root, null);
+        assertAll(
+                () -> assertEquals("query", root.at("/webhooks/onItem/parameters/0/in").asText()),
+                () -> assertEquals("form", root.at("/webhooks/onItem/parameters/0/style").asText()),
+                () -> assertEquals("query",
+                        root.at("/components/pathItems/Items/parameters/0/in").asText()),
+                () -> assertEquals("form",
+                        root.at("/components/pathItems/Items/parameters/0/style").asText()));
+    }
+
+    private static SwaggerParseResult readMessages(final Path spec) {
+        final ParseOptions options = new ParseOptions();
+        options.setResolve(true);
+        return new OpenAPIParser().readLocation(spec.toString(), null, options);
     }
 }

@@ -63,6 +63,24 @@ class BenchmarkRunnerTest {
     assertFalse(
         BenchmarkRunner.properties("python", "Train Travel API", false)
             .containsKey("skipFormatter"));
+  void aModelsOnlyRunSkipsTheFormatterAndKeepsItsOtherOptions() {
+    Map<String, Object> props = BenchmarkRunner.properties("node", "Train Travel API");
+    Map<String, Object> options = BenchmarkRunner.modelsOnly(props);
+    assertEquals("true", options.get("skipFormatter"));
+    assertEquals("train-travel-api", options.get("npmName"));
+    assertFalse(props.containsKey("skipFormatter"), "the caller's map must not change");
+  }
+
+  @Test
+  @ResourceLock(Resources.SYSTEM_PROPERTIES)
+  void aModelsOnlyRunSelectsEveryModelAndSupportingFile() {
+    try {
+      BenchmarkRunner.selectModelsOnly();
+      assertEquals("", org.openapitools.codegen.config.GlobalSettings.getProperty("models"));
+      assertEquals("", org.openapitools.codegen.config.GlobalSettings.getProperty("supportingFiles"));
+    } finally {
+      org.openapitools.codegen.config.GlobalSettings.reset();
+    }
   }
 
   @Test

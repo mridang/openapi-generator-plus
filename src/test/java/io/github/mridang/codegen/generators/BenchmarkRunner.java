@@ -2,6 +2,8 @@ package io.github.mridang.codegen.generators;
 
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.parser.OpenAPIParser;
+import java.util.HashMap;
+import org.openapitools.codegen.config.GlobalSettings;
 import io.swagger.v3.parser.core.models.SwaggerParseResult;
 import io.swagger.v3.parser.core.models.ParseOptions;
 import java.io.IOException;
@@ -17,8 +19,10 @@ import javax.annotation.Nullable;
 
 /**
  * Generates one SDK from an arbitrary OpenAPI document, for etc/benchmarks/run.sh. Run once per
- * language: {@code BenchmarkRunner <language> <spec-file> <output-dir>}. Exits non-zero when
- * generation throws, so the caller records a crash.
+ * language: {@code BenchmarkRunner <language> <spec-file> <output-dir> [models]}. Exits non-zero when
+ * generation throws, so the caller records a crash. With {@code models} only the models and the
+ * supporting files are generated, and the formatter is skipped so every compiler error is the
+ * generator's own (etc/benchmarks/run.sh models).
  *
  * <p>With {@code -Dbenchmark.skipFormatter=true} the language formatter container is not run, so
  * the output is the raw generator output: the snapshot mode of run.sh uses this as the oracle for
@@ -33,8 +37,8 @@ public final class BenchmarkRunner {
   private BenchmarkRunner() {}
 
   public static void main(String[] args) throws IOException {
-    if (args.length != 3) {
-      System.err.println("usage: BenchmarkRunner <language> <spec-file> <output-dir>");
+    if (args.length != 3 && !(args.length == 4 && "models".equals(args[3]))) {
+      System.err.println("usage: BenchmarkRunner <language> <spec-file> <output-dir> [models]");
       System.exit(2);
     }
     String language = args[0];
@@ -47,8 +51,32 @@ public final class BenchmarkRunner {
       System.exit(2);
       return;
     }
+    if (args.length == 4) {
+      selectModelsOnly();
+      props = modelsOnly(props);
+    }
     ClientGenerator.generateClient(
         language + "-plus", props, Path.of(args[2]).toAbsolutePath(), args[1]);
+  }
+
+  /**
+   * Selects the models and every supporting file, and nothing else. Both globals are comma-separated
+   * lists of names when set, so an empty value means all of them; a value such as "true" would name
+   * one model or file called "true" and write none.
+   */
+  static void selectModelsOnly() {
+    GlobalSettings.setProperty("models", "");
+    GlobalSettings.setProperty("supportingFiles", "");
+  }
+
+  /**
+   * The options of a models-only run: the same options, with the formatter skipped so the compiler
+   * sees the text the templates wrote.
+   */
+  static Map<String, Object> modelsOnly(Map<String, Object> properties) {
+    Map<String, Object> options = new HashMap<>(properties);
+    options.put("skipFormatter", "true");
+    return options;
   }
 
   /** The document's title, or a fallback when it declares none. */

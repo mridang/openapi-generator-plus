@@ -3330,6 +3330,29 @@ class AbstractBetterCodegenTest {
         assertEquals(true, paramDecorator(query).get("optionsNullable"));
     }
 
+    /*
+     * A form loop reads the operation's Options nullability from its own parameter
+     * (vendorExtensions.param.optionsNullable), not from vendorExtensions.op: a lookup made inside
+     * the loop can resolve in the parameter's scope and render the nullable branch for a
+     * non-nullable Options (Swift: "initializer for conditional binding must have Optional type").
+     */
+    @Test
+    void everyFormBodyLoopReadsTheOptionsNullabilityOfItsOwnParameter() throws IOException {
+        final Pattern formLoop = Pattern.compile("\\{\\{#formParams}}(.*?)\\{\\{/formParams}}", Pattern.DOTALL);
+        final List<String> offenders = new ArrayList<>();
+        try (Stream<Path> files = Files.walk(Path.of("src/main/resources/templates"))) {
+            for (final Path file : files.filter(f -> f.toString().endsWith(".mustache")).collect(Collectors.toList())) {
+                final Matcher m = formLoop.matcher(Files.readString(file));
+                while (m.find()) {
+                    if (m.group(1).contains("vendorExtensions.op.")) {
+                        offenders.add(file.toString());
+                    }
+                }
+            }
+        }
+        assertEquals(List.of(), offenders);
+    }
+
     @SuppressWarnings("unchecked")
     private static Map<String, Object> paramDecorator(CodegenParameter param) {
         return Objects.requireNonNull((Map<String, Object>) param.vendorExtensions.get("param"));
