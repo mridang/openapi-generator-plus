@@ -38,12 +38,6 @@ import io.github.mridang.codegen.generators.ProbeGenerator;
 class BetterCSharpCodegenTest {
 
   @Test
-  @DisplayName("a property may not share the name of its model (#308)")
-  void memberMayNotShareItsTypeName() {
-    assertThat(new BetterCSharpCodegen().memberMayShareTypeName()).isFalse();
-  }
-
-  @Test
   void escapesQuoteAndBackslashInAnApiKeyName() {
     assertThat(BetterCSharpCodegen.escapeStringLiteralBody("X-Api\"Key\\x"))
         .isEqualTo("X-Api\\\"Key\\\\x");
@@ -648,18 +642,6 @@ class BetterCSharpCodegenTest {
     assertEquals("Pet", codegen.clientPropertyName("Pet"));
     assertEquals(
         codegen.escapeReservedWord("Default"), codegen.clientPropertyName("Default"));
-  }
-
-  @Test
-  void shadowableBuiltinTypesAreQualifiedGlobally() {
-    assertEquals(
-        Map.of(
-            "Task", "global::System.Threading.Tasks.Task",
-            "Stream", "global::System.IO.Stream",
-            "Uri", "global::System.Uri",
-            "File", "global::System.IO.File",
-            "Type", "global::System.Type"),
-        new BetterCSharpCodegen().shadowableBuiltinTypes());
   }
 
   @Test

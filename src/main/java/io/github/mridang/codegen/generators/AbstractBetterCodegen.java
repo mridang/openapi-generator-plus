@@ -88,6 +88,7 @@ import org.openapitools.codegen.utils.ModelUtils;
 
 import io.github.mridang.codegen.OpenApi32ParserExtension;
 import io.github.mridang.codegen.SpecWarnings;
+import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.rules.ApplyReferenceOverridesRule;
 import io.github.mridang.codegen.rules.ContentEncodingRule;
 import io.github.mridang.codegen.rules.DropInternalOperationsRule;
@@ -510,7 +511,49 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * names in this language (e.g. CAMEL_CASE for Java,
      * SNAKE_CASE for Python).
      */
-    protected abstract NamingConvention getVarCasing();
+    protected NamingConvention getVarCasing() {
+        return requireModelDescriptor("getVarCasing").casing(ModelDescriptor.CasingKind.FIELD);
+    }
+
+    /**
+     * The language's model descriptor, the data the shared model generator reads, or null for a
+     * language whose model code is not migrated yet. When it is present the model hooks of this
+     * class read their values from it, so a migrated language declares data and overrides none of
+     * them (see "Shared model generator" in the shared AGENTS.md).
+     *
+     * @return the descriptor, or null
+     */
+    @Nullable
+    protected ModelDescriptor modelDescriptor() {
+        return null;
+    }
+
+    /** The model descriptor, which a hook with no default of its own needs. */
+    private ModelDescriptor requireModelDescriptor(final String hook) {
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor == null) {
+            throw new IllegalStateException(
+                    getName() + " declares no model descriptor and does not override " + hook);
+        }
+        return descriptor;
+    }
+
+    /**
+     * Fills the layout placeholders of a descriptor pattern: {@code {package}} and
+     * {@code {packagePath}} (the package with slashes), {@code {modelPackage}} and
+     * {@code {sourceFolder}}. Any other text, {@code {0}} included, is kept.
+     *
+     * @param pattern the descriptor pattern
+     * @return the pattern with its layout placeholders filled
+     */
+    protected final String expandModelLayout(final String pattern) {
+        final Object configured = additionalProperties.get("packageName");
+        final String pkg = configured == null ? "" : String.valueOf(configured);
+        return pattern.replace("{packagePath}", pkg.replace('.', '/'))
+                .replace("{package}", pkg)
+                .replace("{modelPackage}", modelPackage)
+                .replace("{sourceFolder}", getSourceFolder());
+    }
 
     /**
      * Returns the naming convention for operation ID method
@@ -524,7 +567,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * in this language (e.g. UPPER_SNAKE_CASE for Java,
      * PASCAL_CASE for C#).
      */
-    protected abstract NamingConvention getEnumCasing();
+    protected NamingConvention getEnumCasing() {
+        return requireModelDescriptor("getEnumCasing").casing(ModelDescriptor.CasingKind.ENUM_MEMBER);
+    }
 
     /**
      * Returns the Docker image used to run the code formatter
@@ -584,7 +629,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * PascalCase languages like TypeScript ("Empty").
      */
     protected String getEmptyEnumVarName() {
-        return "EMPTY";
+        final ModelDescriptor descriptor = modelDescriptor();
+        return descriptor == null ? "EMPTY" : descriptor.emptyEnumMember();
     }
 
     /**
@@ -2345,7 +2391,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * here makes those genuine keywords actually get escaped while collapsing
      * redundant case-variant duplicates.
      */
-    protected static Set<String> loadReservedWords(String resourcePath) {
+    public static Set<String> loadReservedWords(String resourcePath) {
         try (InputStream is = AbstractBetterCodegen.class.getResourceAsStream(resourcePath);
                 BufferedReader reader =
                         new BufferedReader(
@@ -3360,7 +3406,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @return the spelling a reference to the model takes in the SDK's code
      */
     protected String qualifiedModelReference(final String modelName) {
-        return modelName;
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor == null || descriptor.qualifiedReference() == null) {
+            return modelName;
+        }
+        return expandModelLayout(descriptor.qualifiedReference()).replace("{0}", modelName);
     }
 
     /**
@@ -4814,7 +4864,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * field of the same name would collide with.
      */
     protected Set<String> reservedMemberNames() {
-        return Set.of();
+        final ModelDescriptor descriptor = modelDescriptor();
+        return descriptor == null ? Set.of() : descriptor.reservedMembers();
     }
 
     /** Resolves the identifiers of one model's properties, unique without regard to case. */
@@ -5380,10 +5431,14 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             return getEmptyEnumVarName();
         }
         if (isNumericEnumDatatype(datatype)) {
-            return "NUMBER_"
+            final String number = "NUMBER_"
                     + value.replaceAll("-", "MINUS_")
                             .replaceAll("\\+", "PLUS_")
                             .replaceAll("\\.", "_DOT_");
+            final ModelDescriptor descriptor = modelDescriptor();
+            return descriptor != null && descriptor.casesNumericMembers()
+                    ? getEnumCasing().apply(number.toLowerCase(Locale.ROOT))
+                    : number;
         }
         // Symbol lookup: maps "+" → "plus", etc.
         final String symbol = getSymbolName(value);
@@ -5952,7 +6007,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @return the built-in simple name to its qualified spelling
      */
     protected Map<String, String> shadowableBuiltinTypes() {
-        return Map.of();
+        final ModelDescriptor descriptor = modelDescriptor();
+        return descriptor == null ? Map.of() : descriptor.shadowedBuiltins();
     }
 
     /**
@@ -6072,6 +6128,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @return whether to apply reserved-word escaping
      */
     protected boolean shouldEscapeReservedVarName(String name) {
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor != null && !descriptor.fieldsEscapeReserved()) {
+            return false;
+        }
         return isReservedWord(name) || inheritedMemberNames().contains(name);
     }
 
@@ -6103,7 +6163,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @return {@code true} when a property may share the name of its model, the default
      */
     protected boolean memberMayShareTypeName() {
-        return true;
+        final ModelDescriptor descriptor = modelDescriptor();
+        return descriptor == null || descriptor.memberMayShareTypeName();
     }
 
     /**

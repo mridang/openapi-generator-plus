@@ -5,6 +5,8 @@ import java.util.Collections;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -83,6 +85,38 @@ public final class ModelDescriptor {
         TAGGED_DISPATCH
     }
 
+    /** How an object names its parent (S4, catalogue row 17). */
+    public enum ParentForm {
+        NONE,
+        EXTENDS,
+        SEALED_SUBTYPE,
+        COMPOSITION
+    }
+
+    /**
+     * The default literals that are not a scalar {@link Literal.Kind}: a native date, a member of a
+     * referenced enum, a model built from its fields, and the array and map containers (D225). Each
+     * pattern names its parts {@code {0}} and {@code {1}}; see {@link ModelDescriptor#defaultLiteral}.
+     */
+    public enum DefaultForm {
+        /** {@code {0}} is the ISO date. */
+        DATE,
+        /** {@code {0}} is the ISO date-time with its offset. */
+        DATE_TIME,
+        /** {@code {0}} is the enum type, {@code {1}} the member name. */
+        ENUM_MEMBER,
+        /** {@code {0}} is the model type, {@code {1}} the joined {@link #MODEL_FIELD} parts. */
+        MODEL,
+        /** {@code {0}} is the field name, {@code {1}} its literal. */
+        MODEL_FIELD,
+        /** {@code {0}} is the joined element literals. */
+        ARRAY,
+        /** {@code {0}} is the joined {@link #MAP_ENTRY} parts. */
+        MAP,
+        /** {@code {0}} is the key literal, {@code {1}} the value literal. */
+        MAP_ENTRY
+    }
+
     /** One presence cell: the type pattern, an optional marker printed after the name, and the rule. */
     public static final class FieldCell {
         private final String type;
@@ -136,6 +170,34 @@ public final class ModelDescriptor {
     private final ObjectForm objectForm;
     private final EnumForm enumForm;
     private final UnionForm unionForm;
+    private final boolean fieldsEscapeReserved;
+    private final boolean memberMayShareTypeName;
+    private final Set<String> reservedMembers;
+    private final String emptyEnumMember;
+    private final boolean casesNumericMembers;
+    @Nullable
+    private final String qualifiedReference;
+    private final Map<String, String> generatorTypes;
+    private final Set<String> primitives;
+    private final Map<String, String> instantiation;
+    @Nullable
+    private final String setPattern;
+    @Nullable
+    private final String arrayTemplate;
+    @Nullable
+    private final String mapTemplate;
+    @Nullable
+    private final String mapKey;
+    @Nullable
+    private final String mapDefaultValue;
+    private final Set<String> numericTypes;
+    private final ParentForm parent;
+    private final Map<DefaultForm, String> defaultPatterns;
+    private final String defaultSeparator;
+    private final boolean inlineEnumDefaults;
+    private final boolean discriminatorDefaults;
+    private final boolean discriminatorOptional;
+    private final boolean keepsEnumMemberDefaults;
 
     private ModelDescriptor(Builder b) {
         this.language = b.language;
@@ -164,6 +226,28 @@ public final class ModelDescriptor {
         this.objectForm = b.objectForm;
         this.enumForm = b.enumForm;
         this.unionForm = b.unionForm;
+        this.fieldsEscapeReserved = b.fieldsEscapeReserved;
+        this.memberMayShareTypeName = b.memberMayShareTypeName;
+        this.reservedMembers = Collections.unmodifiableSet(new HashSet<>(b.reservedMembers));
+        this.emptyEnumMember = b.emptyEnumMember;
+        this.casesNumericMembers = b.casesNumericMembers;
+        this.qualifiedReference = b.qualifiedReference;
+        this.generatorTypes = Collections.unmodifiableMap(new LinkedHashMap<>(b.generatorTypes));
+        this.primitives = Collections.unmodifiableSet(new LinkedHashSet<>(b.primitives));
+        this.instantiation = Collections.unmodifiableMap(new LinkedHashMap<>(b.instantiation));
+        this.setPattern = b.setPattern;
+        this.arrayTemplate = b.arrayTemplate;
+        this.mapTemplate = b.mapTemplate;
+        this.mapKey = b.mapKey;
+        this.mapDefaultValue = b.mapDefaultValue;
+        this.numericTypes = Collections.unmodifiableSet(new HashSet<>(b.numericTypes));
+        this.parent = b.parent;
+        this.defaultPatterns = Collections.unmodifiableMap(new EnumMap<>(b.defaultPatterns));
+        this.defaultSeparator = b.defaultSeparator;
+        this.inlineEnumDefaults = b.inlineEnumDefaults;
+        this.discriminatorDefaults = b.discriminatorDefaults;
+        this.discriminatorOptional = b.discriminatorOptional;
+        this.keepsEnumMemberDefaults = b.keepsEnumMemberDefaults;
     }
 
     public String language() {
@@ -286,6 +370,159 @@ public final class ModelDescriptor {
         return unionForm;
     }
 
+    /** False when a field name that is a reserved word is kept as it is (its casing makes it legal). */
+    public boolean fieldsEscapeReserved() {
+        return fieldsEscapeReserved;
+    }
+
+    /** False when a field may not take the name of the model that holds it (C# CS0542). */
+    public boolean memberMayShareTypeName() {
+        return memberMayShareTypeName;
+    }
+
+    /** Member names every model already has, which a field takes only with a numeric suffix. */
+    public Set<String> reservedMembers() {
+        return reservedMembers;
+    }
+
+    /** The name of the enum member whose wire value is the empty string. */
+    public String emptyEnumMember() {
+        return emptyEnumMember;
+    }
+
+    /** True when a numeric enum member name ({@code NUMBER_1}) takes the enum-member casing too. */
+    public boolean casesNumericMembers() {
+        return casesNumericMembers;
+    }
+
+    /**
+     * The spelling of a reference to a model named like a shadowed built-in, {@code {0}} the model
+     * name, or null when a reference keeps the plain name. Layout placeholders such as
+     * {@code {package}} are filled by the generator.
+     */
+    @Nullable
+    public String qualifiedReference() {
+        return qualifiedReference;
+    }
+
+    /** The type text of each openapi-generator type and format key ({@code integer}, {@code date-time}). */
+    public Map<String, String> generatorTypes() {
+        return generatorTypes;
+    }
+
+    /** The type texts that are primitives of the language and need no import. */
+    public Set<String> primitives() {
+        return primitives;
+    }
+
+    /** The concrete type a container key ({@code array}, {@code map}) is instantiated as. */
+    public Map<String, String> instantiation() {
+        return instantiation;
+    }
+
+    /** The pattern of a {@code uniqueItems} array, {@code {0}} the item, or null when it is a list. */
+    @Nullable
+    public String setPattern() {
+        return setPattern;
+    }
+
+    /** The {@link String#format} template of an array declaration: container, then item. */
+    @Nullable
+    public String arrayTemplate() {
+        return arrayTemplate;
+    }
+
+    /** The {@link String#format} template of a map declaration: container, key, then value. */
+    @Nullable
+    public String mapTemplate() {
+        return mapTemplate;
+    }
+
+    /** The key type text of a map, or null when the generator default applies. */
+    @Nullable
+    public String mapKey() {
+        return mapKey;
+    }
+
+    /** The value type text of a map with no declared values, or null when the default applies. */
+    @Nullable
+    public String mapDefaultValue() {
+        return mapDefaultValue;
+    }
+
+    /** The type texts of the numeric types, whose enum members are bare literals. */
+    public Set<String> numericTypes() {
+        return numericTypes;
+    }
+
+    /** How an object names its discriminator parent. */
+    public ParentForm parent() {
+        return parent;
+    }
+
+    /** The pattern of a default form, or null when the language writes no such default. */
+    @Nullable
+    public String defaultPattern(DefaultForm form) {
+        return defaultPatterns.get(form);
+    }
+
+    /**
+     * The default literal of a form with its parts filled in, or null when the language declares
+     * no pattern for it. The parts are filled in one pass, so a part that contains a placeholder is
+     * printed as it is.
+     */
+    @Nullable
+    public String defaultLiteral(DefaultForm form, String... parts) {
+        String pattern = defaultPatterns.get(form);
+        return pattern == null ? null : fill(pattern, parts);
+    }
+
+    /** The text that joins the elements, entries and fields of a container or model default. */
+    public String defaultSeparator() {
+        return defaultSeparator;
+    }
+
+    /** True when an array of an inline enum is typed as a list of it, so an element default is written. */
+    public boolean inlineEnumDefaults() {
+        return inlineEnumDefaults;
+    }
+
+    /** True when a discriminator child sets its discriminator field to its mapping name by default. */
+    public boolean discriminatorDefaults() {
+        return discriminatorDefaults;
+    }
+
+    /** True when a defaulted discriminator field is taken out of the required fields. */
+    public boolean discriminatorOptional() {
+        return discriminatorOptional;
+    }
+
+    /** True when an enum field default stays the member reference ({@code StatusEnum.Placed}). */
+    public boolean keepsEnumMemberDefaults() {
+        return keepsEnumMemberDefaults;
+    }
+
+    /** Replaces {@code {0}}, {@code {1}} and so on in one pass; any other text is kept. */
+    public static String fill(String pattern, String... parts) {
+        StringBuilder out = new StringBuilder(pattern.length());
+        int i = 0;
+        while (i < pattern.length()) {
+            char c = pattern.charAt(i);
+            int close = pattern.indexOf('}', i);
+            if (c == '{' && close == i + 2 && Character.isDigit(pattern.charAt(i + 1))) {
+                int index = pattern.charAt(i + 1) - '0';
+                if (index < parts.length) {
+                    out.append(parts[index]);
+                    i = close + 1;
+                    continue;
+                }
+            }
+            out.append(c);
+            i++;
+        }
+        return out.toString();
+    }
+
     /** Returns a builder for a descriptor of {@code language}. */
     public static Builder builder(String language) {
         return new Builder(language);
@@ -321,6 +558,34 @@ public final class ModelDescriptor {
         private ObjectForm objectForm = ObjectForm.CLASS;
         private EnumForm enumForm = EnumForm.NATIVE_ENUM;
         private UnionForm unionForm = UnionForm.SEALED_INTERFACE;
+        private boolean fieldsEscapeReserved = true;
+        private boolean memberMayShareTypeName = true;
+        private final Set<String> reservedMembers = new HashSet<>();
+        private String emptyEnumMember = "EMPTY";
+        private boolean casesNumericMembers;
+        @Nullable
+        private String qualifiedReference;
+        private final Map<String, String> generatorTypes = new LinkedHashMap<>();
+        private final Set<String> primitives = new LinkedHashSet<>();
+        private final Map<String, String> instantiation = new LinkedHashMap<>();
+        @Nullable
+        private String setPattern;
+        @Nullable
+        private String arrayTemplate;
+        @Nullable
+        private String mapTemplate;
+        @Nullable
+        private String mapKey;
+        @Nullable
+        private String mapDefaultValue;
+        private final Set<String> numericTypes = new HashSet<>();
+        private ParentForm parent = ParentForm.NONE;
+        private final Map<DefaultForm, String> defaultPatterns = new EnumMap<>(DefaultForm.class);
+        private String defaultSeparator = ", ";
+        private boolean inlineEnumDefaults;
+        private boolean discriminatorDefaults;
+        private boolean discriminatorOptional;
+        private boolean keepsEnumMemberDefaults;
 
         private Builder(String language) {
             this.language = language;
@@ -428,6 +693,107 @@ public final class ModelDescriptor {
             return this;
         }
 
+        /** Keeps a field name that is a reserved word, for a casing that makes every keyword legal. */
+        public Builder keepsReservedFieldNames() {
+            this.fieldsEscapeReserved = false;
+            return this;
+        }
+
+        /** Forbids a field named like the model that holds it; such a field takes a suffix. */
+        public Builder forbidsMemberNamedLikeType() {
+            this.memberMayShareTypeName = false;
+            return this;
+        }
+
+        public Builder reservedMembers(Set<String> names) {
+            reservedMembers.addAll(names);
+            return this;
+        }
+
+        public Builder emptyEnumMember(String name) {
+            this.emptyEnumMember = name;
+            return this;
+        }
+
+        /** Gives a numeric enum member name the enum-member casing too ({@code NUMBER_1} is {@code Number1}). */
+        public Builder casesNumericMembers() {
+            this.casesNumericMembers = true;
+            return this;
+        }
+
+        public Builder qualifiedReference(String pattern) {
+            this.qualifiedReference = pattern;
+            return this;
+        }
+
+        public Builder generatorType(String key, String text) {
+            generatorTypes.put(key, text);
+            return this;
+        }
+
+        public Builder primitives(Set<String> texts) {
+            primitives.addAll(texts);
+            return this;
+        }
+
+        public Builder instantiation(String key, String text) {
+            instantiation.put(key, text);
+            return this;
+        }
+
+        public Builder set(String pattern) {
+            this.setPattern = pattern;
+            return this;
+        }
+
+        /** The {@link String#format} templates of array and map declarations, with the map key and fallback value. */
+        public Builder generatorContainers(String array, String map, String key, String defaultValue) {
+            this.arrayTemplate = array;
+            this.mapTemplate = map;
+            this.mapKey = key;
+            this.mapDefaultValue = defaultValue;
+            return this;
+        }
+
+        public Builder numericTypes(Set<String> texts) {
+            numericTypes.addAll(texts);
+            return this;
+        }
+
+        public Builder parent(ParentForm form) {
+            this.parent = form;
+            return this;
+        }
+
+        public Builder defaultPattern(DefaultForm form, String pattern) {
+            defaultPatterns.put(form, pattern);
+            return this;
+        }
+
+        public Builder defaultSeparator(String separator) {
+            this.defaultSeparator = separator;
+            return this;
+        }
+
+        /** Writes an element default of an array of an inline enum (D225). */
+        public Builder inlineEnumDefaults() {
+            this.inlineEnumDefaults = true;
+            return this;
+        }
+
+        /** Sets a discriminator child's discriminator field to its mapping name, out of the required fields. */
+        public Builder discriminatorDefaults(boolean optional) {
+            this.discriminatorDefaults = true;
+            this.discriminatorOptional = optional;
+            return this;
+        }
+
+        /** Keeps an enum field default as the member reference. */
+        public Builder keepsEnumMemberDefaults() {
+            this.keepsEnumMemberDefaults = true;
+            return this;
+        }
+
         /** Checks completeness (I14) and returns the descriptor. */
         public ModelDescriptor build() {
             requireText(language, "language");
@@ -467,6 +833,16 @@ public final class ModelDescriptor {
             if (!file.contains("{Name}")) {
                 throw new IllegalStateException(language + ": file pattern must contain {Name}");
             }
+            if (setPattern != null) {
+                requireHole(setPattern, "set");
+            }
+            if (qualifiedReference != null) {
+                requireHole(qualifiedReference, "qualified reference");
+            }
+            for (Map.Entry<DefaultForm, String> e : defaultPatterns.entrySet()) {
+                requireHole(e.getValue(), "default " + e.getKey());
+            }
+            requireText(emptyEnumMember, "emptyEnumMember");
             return new ModelDescriptor(this);
         }
 

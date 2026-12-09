@@ -4243,4 +4243,22 @@ class AbstractBetterCodegenTest {
             ((io.swagger.v3.oas.models.media.Schema<?>) schemas.get("Colours")
                 .getAdditionalProperties()).get$ref());
     }
+
+    @Test
+    @DisplayName("a C# property may not share the name of its model (#308), as its descriptor says")
+    void aCSharpMemberMayNotShareItsTypeName() {
+        assertFalse(new BetterCSharpCodegen().memberMayShareTypeName());
+    }
+
+    @Test
+    void theCSharpShadowableBuiltinTypesComeFromItsDescriptor() {
+        assertEquals(
+                Map.of(
+                        "Task", "global::System.Threading.Tasks.Task",
+                        "Stream", "global::System.IO.Stream",
+                        "Uri", "global::System.Uri",
+                        "File", "global::System.IO.File",
+                        "Type", "global::System.Type"),
+                new BetterCSharpCodegen().shadowableBuiltinTypes());
+    }
 }

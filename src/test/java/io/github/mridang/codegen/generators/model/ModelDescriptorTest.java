@@ -80,4 +80,32 @@ class ModelDescriptorTest {
             assertTrue(closed, f.getName() + " has an open type " + f.getType());
         }
     }
+
+    @Test
+    void fillReplacesEachPlaceholderOnceAndKeepsOtherBraces() {
+        assertEquals("new M { A = \"{1}\" }",
+                ModelDescriptor.fill("new {0} { {1} }", "M", "A = \"{1}\""));
+    }
+
+    @Test
+    void aDefaultLiteralIsNullWhenTheLanguageDeclaresNoPattern() {
+        assertEquals(null, java().defaultLiteral(ModelDescriptor.DefaultForm.DATE, "2024-01-02"));
+    }
+
+    @Test
+    void aSetPatternWithoutTheItemHoleIsRejected() {
+        assertRejected(javaBuilder().set("Set"), "set pattern must contain {0}");
+    }
+
+    @Test
+    void aDefaultPatternWithoutAHoleIsRejected() {
+        assertRejected(javaBuilder().defaultPattern(ModelDescriptor.DefaultForm.ARRAY, "[]"), "default ARRAY");
+    }
+
+    @Test
+    void theNameRulesDefaultToEscapingAndSharingTheTypeName() {
+        assertTrue(java().fieldsEscapeReserved());
+        assertTrue(java().memberMayShareTypeName());
+        assertEquals("EMPTY", java().emptyEnumMember());
+    }
 }

@@ -6,6 +6,7 @@ import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.ImportDeriver;
 import io.github.mridang.codegen.generators.NamingConvention;
+import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.rules.NormalizePrefixItemsRule;
 import io.swagger.v3.oas.models.media.Schema;
 import java.nio.file.Path;
@@ -51,31 +52,6 @@ import org.slf4j.LoggerFactory;
 public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
     /**
-     * The built-in types the SDK's own templates name that a model of the same name would shadow
-     * (issue #300). Each prints as {@code {{builtin.<Name>}}}: the plain name unless a model is
-     * named the same, then the qualified spelling.
-     */
-    @Override
-    protected Map<String, String> shadowableBuiltinTypes() {
-        return Map.of(
-                "Task", "global::System.Threading.Tasks.Task",
-                "Stream", "global::System.IO.Stream",
-                "Uri", "global::System.Uri",
-                "File", "global::System.IO.File",
-                "Type", "global::System.Type");
-    }
-
-    /**
-     * A reference to a model named like a built-in ({@code Task}, {@code Stream}, {@code Uri},
-     * {@code File}) is written through the models namespace, so {@code using System.Threading.Tasks}
-     * in the same file cannot make it ambiguous (CS0104). The declaration keeps the plain name.
-     */
-    @Override
-    protected String qualifiedModelReference(final String modelName) {
-        return "global::" + packageName + "." + modelPackage + "." + modelName;
-    }
-
-    /**
      * The 501 type is not named {@code NotImplementedException}: that name is
      * {@code System.NotImplementedException}, which every file importing both
      * namespaces would see as ambiguous.
@@ -89,6 +65,12 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
     }
 
     private static final Logger LOGGER = LoggerFactory.getLogger(BetterCSharpCodegen.class);
+
+    /** The C# models are decided by the shared model generator from this data. */
+    @Override
+    protected ModelDescriptor modelDescriptor() {
+        return CSharpModelDescriptor.DESCRIPTOR;
+    }
 
     /** One entry per per-scheme authenticator, read by {@code SchemeAuthenticatorTest}. */
     private final List<Map<String, Object>> schemeAuthTests = new ArrayList<>();
@@ -184,7 +166,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
          * compiler's {@code __arglist} family. Contextual keywords such as {@code record} are legal
          * identifiers and are not listed in {@code reserved-words/csharp.txt}.
          */
-        reservedWords = loadReservedWords("/reserved-words/csharp.txt");
+        reservedWords = new HashSet<>(CSharpModelDescriptor.DESCRIPTOR.reserved());
 
         cliOptions.add(CliOption.newString(CodegenConstants.PACKAGE_NAME,
                 CodegenConstants.PACKAGE_NAME_DESC));
@@ -234,40 +216,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         return "Spec";
     }
 
-    /** {@inheritDoc} */
-    @Override
-    protected NamingConvention getVarCasing() {
-        return NamingConvention.PASCAL_CASE;
-    }
-
-    /**
-     * Member names are PascalCased, and the PascalCase form of a C#
-     * keyword (e.g. {@code Class}, {@code Return}) is itself a valid
-     * identifier — C# keywords are lowercase. The inherited
-     * {@code isReservedWord} check lowercases the candidate before
-     * matching, so it would flag {@code Class}/{@code Return} and
-     * {@link #escapeReservedWord} would prepend an underscore, producing
-     * {@code _Class}/{@code _Return}, which CA1707 rejects. Returning
-     * {@code false} (as Go and Node do) keeps the clean PascalCase name;
-     * the original wire name is still preserved via the
-     * {@code [JsonPropertyName("...")]} attribute emitted from
-     * {@code baseName}.
-     */
-    @Override
-    protected boolean shouldEscapeReservedVarName(String name) {
-        return false;
-    }
-
-    /**
-     * C# forbids a member with the name of its enclosing type (CS0542), so a property {@code AccessToken}
-     * in the class {@code AccessToken} is renamed {@code AccessTokenValue} (issue #308). The wire name
-     * stays on {@code [JsonPropertyName]}.
-     */
-    @Override
-    protected boolean memberMayShareTypeName() {
-        return false;
-    }
-
     /** Visual Basic keywords, lowercased, that CA1716 rejects as an interface member name. */
     private static final Set<String> CA1716_KEYWORDS =
             loadReservedWords("/reserved-words/csharp-ca1716.txt");
@@ -304,12 +252,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
     /** {@inheritDoc} */
     @Override
     protected NamingConvention getOperationIdCasing() {
-        return NamingConvention.PASCAL_CASE;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected NamingConvention getEnumCasing() {
         return NamingConvention.PASCAL_CASE;
     }
 
@@ -354,20 +296,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         return path + "README.md";
     }
 
-    /**
-     * Gives an integer-enum member the same PascalCase naming as a string
-     * enum member: {@code NUMBER_1} becomes {@code Number1} and
-     * {@code NUMBER_MINUS_1} becomes {@code NumberMinus1} (F308).
-     */
-    @Override
-    public String toEnumVarName(String value, String datatype) {
-        final String name = super.toEnumVarName(value, datatype);
-        if (!value.isEmpty() && isNumericEnumDatatype(datatype)) {
-            return getEnumCasing().apply(name.toLowerCase(Locale.ROOT));
-        }
-        return name;
-    }
-
     /** {@inheritDoc} */
     @Override
     protected Set<String> getInjectedArgumentNames() {
@@ -385,12 +313,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
     @Override
     protected String getUniqueItemsSetType() {
         return "HashSet<";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getEmptyEnumVarName() {
-        return "Empty";
     }
 
     /**
@@ -1635,25 +1557,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
     @Override
     protected Set<String> rootObjectMemberNames() {
         return Set.of("ToString", "Equals", "GetHashCode", "GetType", "MemberwiseClone", "Finalize");
-    }
-
-    /**
-     * The members a generated model may not declare as a property: the ones System.Object declares
-     * (a property of the same name hides them, CS0108), and {@code Clone}, which a record may not
-     * declare (CS8859), and {@code HashCode}, which reads as a property of {@code GetHashCode}
-     * (CA1721). A model property of such a name takes a numeric suffix.
-     */
-    @Override
-    protected Set<String> reservedMemberNames() {
-        return Set.of(
-                "ToString",
-                "Equals",
-                "GetHashCode",
-                "GetType",
-                "MemberwiseClone",
-                "Finalize",
-                "Clone",
-                "HashCode");
     }
 
     /** {@inheritDoc} */
