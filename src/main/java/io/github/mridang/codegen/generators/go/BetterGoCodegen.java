@@ -269,46 +269,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
 
     /** {@inheritDoc} */
     @Override
-    protected Set<String> getNumericDataTypes() {
-        return Set.of("int32", "int64", "float32", "float64");
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String enumRawType(final EnumValueKind kind, final boolean isLong) {
-        switch (kind) {
-            case INTEGER:
-                return isLong ? "int64" : "int";
-            case NUMBER:
-                return "float64";
-            case BOOLEAN:
-                return "bool";
-            case STRING:
-            default:
-                return "string";
-        }
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getNullLiteral() {
-        return "nil";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getArrayTypeTemplate() {
-        return "[]%2$s";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getMapTypeTemplate() {
-        return "map[%2$s]%3$s";
-    }
-
-    /** {@inheritDoc} */
-    @Override
     protected String getUniqueItemsSetType() {
         return "Set[$1]";
     }
@@ -323,24 +283,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
     @Override
     protected String getSourceFolder() {
         return "pkg";
-    }
-
-    /**
-     * Returns {@code string} as the map key type because Go
-     * maps use string keys for JSON-derived schemas.
-     */
-    @Override
-    protected String getMapKeyType() {
-        return "string";
-    }
-
-    /**
-     * Returns {@code any} as the default map value
-     * type for Go's universal empty interface alias.
-     */
-    @Override
-    protected String getMapDefaultValueType() {
-        return "any";
     }
 
     /**

@@ -483,11 +483,19 @@ class BetterGoCodegenTest {
   @DisplayName("each resolved enum kind maps to this language's raw type and literal")
   void enumKindsMapToRawTypesAndLiterals() {
     final BetterGoCodegen codegen = new BetterGoCodegen();
-    assertEquals("int", codegen.enumRawType(EnumValueKind.INTEGER, false));
-    assertEquals("int64", codegen.enumRawType(EnumValueKind.INTEGER, true));
-    assertEquals("float64", codegen.enumRawType(EnumValueKind.NUMBER, false));
-    assertEquals("bool", codegen.enumRawType(EnumValueKind.BOOLEAN, false));
-    assertEquals("string", codegen.enumRawType(EnumValueKind.STRING, false));
+    final io.github.mridang.codegen.generators.model.ModelDescriptor go = GoModelDescriptor.DESCRIPTOR;
+    assertEquals("int", go.enumRawType(io.github.mridang.codegen.generators.model.Literal.Kind.INT32));
+    assertEquals(
+        "int64",
+        go.scalarText(io.github.mridang.codegen.generators.model.TypeNode.ScalarKind.INT64));
+    assertEquals(
+        "float64",
+        go.scalarText(io.github.mridang.codegen.generators.model.TypeNode.ScalarKind.FLOAT64));
+    assertEquals(
+        "bool", go.scalarText(io.github.mridang.codegen.generators.model.TypeNode.ScalarKind.BOOL));
+    assertEquals(
+        "string",
+        go.scalarText(io.github.mridang.codegen.generators.model.TypeNode.ScalarKind.STRING));
     assertEquals("-1", codegen.formatEnumLiteral(EnumValueKind.INTEGER, "-1", false));
     assertEquals("1.0", codegen.formatEnumLiteral(EnumValueKind.NUMBER, "1", false));
     assertEquals("true", codegen.formatEnumLiteral(EnumValueKind.BOOLEAN, "true", false));

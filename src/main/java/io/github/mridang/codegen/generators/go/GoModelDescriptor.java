@@ -106,6 +106,11 @@ public final class GoModelDescriptor {
                 .defaultForm(DefaultForm.ENUM_MEMBER, "{0}{1}")
                 .inlineEnumsNamedByOwner(true)
                 .inlineEnumDefaults(true)
+                // The legacy type builder's templates, the map key type, the value type of a map that
+                // declares none, and the enum raw types and numeric types the enum literals read.
+                .generatorContainers("[]%2$s", "map[%2$s]%3$s", "string", "any")
+                .numericTypes(Set.of("int32", "int64", "float32", "float64"))
+                .enumRawType(Literal.Kind.INT32, "int")
                 .list("[]{0}")
                 .map("map[string]{0}")
                 .boxing(Boxing.INDIRECTION, "*{0}")
@@ -113,11 +118,8 @@ public final class GoModelDescriptor {
                 .fieldCell(Presence.REQUIRED_NULLABLE, new FieldCell("*{0}", "", IfIndirect.SKIP))
                 .fieldCell(Presence.OPTIONAL, new FieldCell("*{0}", "", IfIndirect.SKIP))
                 .fieldCell(Presence.OPTIONAL_NULLABLE, new FieldCell("*{0}", "", IfIndirect.SKIP))
-                // A slice or a map is nil without a pointer.
-                .ifNilableContainer(Presence.REQUIRED, "{0}")
-                .ifNilableContainer(Presence.REQUIRED_NULLABLE, "{0}")
-                .ifNilableContainer(Presence.OPTIONAL, "{0}")
-                .ifNilableContainer(Presence.OPTIONAL_NULLABLE, "{0}")
+                // An optional slice or map is a pointer like any optional field, so an absent key and an empty
+                // container stay distinct (the cells above apply to a container too).
                 .literal(Literal.Kind.STRING, "\"{0}\"")
                 .literal(Literal.Kind.BOOL, "{0}")
                 .literal(Literal.Kind.INT32, "{0}")

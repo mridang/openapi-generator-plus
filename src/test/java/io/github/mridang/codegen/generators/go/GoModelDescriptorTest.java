@@ -72,8 +72,38 @@ class GoModelDescriptorTest {
     }
 
     @Test
-    void aRecursiveEdgeIsAPointerAndAContainerIsNilable() {
+    void aRecursiveEdgeIsAPointerAndAnOptionalContainerIsAPointerToo() {
         assertEquals("*{0}", GO.boxingPattern());
-        assertTrue(GO.nilableContainers());
+        assertFalse(GO.nilableContainers());
+    }
+
+    @Test
+    void aTimeOfDayIsAStringAndADurationIsTheStandardLibraryDuration() {
+        assertEquals("string", GO.scalarText(ScalarKind.TIME));
+        assertEquals("time.Duration", GO.scalarText(ScalarKind.DURATION));
+    }
+
+    @Test
+    void anIpAddressAndABinaryFormatAreTypesOfTheirOwn() {
+        assertEquals("netip.Addr", GO.extraTypes().get("ipv4"));
+        assertEquals("netip.Addr", GO.extraTypes().get("ipv6"));
+        assertEquals("[]byte", GO.extraTypes().get("binary"));
+        assertEquals("io.Reader", GO.scalarText(ScalarKind.BINARY));
+    }
+
+    @Test
+    void theContainerTemplatesAndTheEnumRawTypesAreDeclared() {
+        assertEquals("[]%2$s", GO.arrayTemplate());
+        assertEquals("map[%2$s]%3$s", GO.mapTemplate());
+        assertEquals("string", GO.mapKey());
+        assertEquals("any", GO.mapDefaultValue());
+        assertEquals("int", GO.enumRawType(io.github.mridang.codegen.generators.model.Literal.Kind.INT32));
+        assertEquals(java.util.Set.of("int32", "int64", "float32", "float64"), GO.numericTypes());
+    }
+
+    @Test
+    void aScalarEnumDefaultIsTheTypedConstant() {
+        assertEquals("{0}{1}", GO.defaultForm(ModelDescriptor.DefaultForm.ENUM_MEMBER));
+        assertEquals("OrderStatusEnumPlaced", ModelDescriptor.fill("{0}{1}", "OrderStatusEnum", "Placed"));
     }
 }
