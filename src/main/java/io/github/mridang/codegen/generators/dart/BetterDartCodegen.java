@@ -989,14 +989,21 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
      * {@code vendorExtensions.dartVariantDecode}, so the model template emits it as it is. The
      * decision is made here, once per variant, and not in the template's branches.
      */
-    private static void markVariantDecodes(final Map<String, ModelsMap> objs) {
+    static void markVariantDecodes(final Map<String, ModelsMap> objs) {
         for (final ModelsMap modelsMap : objs.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 final CodegenModel model = modelMap.getModel();
-                if (model.getComposedSchemas() == null || model.getComposedSchemas().getOneOf() == null) {
+                if (model.getComposedSchemas() == null) {
                     continue;
                 }
-                for (final CodegenProperty variant : model.getComposedSchemas().getOneOf()) {
+                final List<CodegenProperty> variants = new ArrayList<>();
+                if (model.getComposedSchemas().getOneOf() != null) {
+                    variants.addAll(model.getComposedSchemas().getOneOf());
+                }
+                if (model.getComposedSchemas().getAnyOf() != null) {
+                    variants.addAll(model.getComposedSchemas().getAnyOf());
+                }
+                for (final CodegenProperty variant : variants) {
                     variant.vendorExtensions.put("dartVariantDecode", variantDecode(variant));
                     variant.vendorExtensions.put("dartScalarVariant", isScalarVariant(variant));
                 }

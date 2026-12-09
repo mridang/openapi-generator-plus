@@ -3073,6 +3073,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             if (uri != null) {
                 return uri;
             }
+            final String formatted = descriptor.stringFormatDefault(unaliased.getFormat());
+            if (formatted != null) {
+                return formatted.replace("{0}", escaped);
+            }
             // A format the language types apart from its string (a UUID, a duration, a byte array) cannot
             // hold a string literal, so the default is left out rather than written as code that does not compile.
             if (unaliased.getFormat() != null
@@ -3604,9 +3608,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
         final Schema variant = variants.get(branch);
         final String literal = containerLiteral(variant, value, null);
+        /* A reference to a scalar alias names no model: the branch is the scalar the alias stands for. */
+        final Schema aliased = variant.get$ref() == null ? null
+                : ModelUtils.getSchema(this.openAPI, ModelUtils.getSimpleRef(variant.get$ref()));
         final String branchType = variant.get$ref() != null
+                && !(aliased != null && isScalarAlias(aliased))
                 ? toModelName(ModelUtils.getSimpleRef(variant.get$ref()))
-                : getTypeDeclaration(variant);
+                : getTypeDeclaration(aliased != null ? aliased : variant);
         final String wrapped = literal == null ? null
                 : formatUnionDefault(unionType, branch, branchType, literal,
                         union.getOneOf() == null || union.getOneOf().isEmpty());
@@ -3615,6 +3623,16 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     value, unionType, branchType);
         }
         return wrapped;
+    }
+
+    /** True when a component is a plain scalar (no enum, no members): a reference to it names no model. */
+    @SuppressWarnings("rawtypes")
+    private static boolean isScalarAlias(final Schema schema) {
+        return schema.getEnum() == null
+                && (schema.getProperties() == null || schema.getProperties().isEmpty())
+                && !ModelUtils.isComposedSchema(schema)
+                && (ModelUtils.isStringSchema(schema) || ModelUtils.isIntegerSchema(schema)
+                        || ModelUtils.isNumberSchema(schema) || ModelUtils.isBooleanSchema(schema));
     }
 
     /**
@@ -14425,6 +14443,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     final boolean resort = sortVarsByDefaultValue();
                     for (final CodegenDiscriminator.MappedModel mapped :
                             model.discriminator.getMappedModels()) {
+                        /* A schema that composes a discriminated oneOf through allOf is a descendant in
+                         * the generator's mapping, but it is not one of the union's variants, so the
+                         * union's discriminator values are not its own. */
+                        if (!model.oneOf.isEmpty() && !model.oneOf.contains(mapped.getModelName())) {
+                            continue;
+                        }
                         setDiscriminatorDefaultOnChild(
                                 result,
                                 mapped.getModelName(),
@@ -14785,7 +14809,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final Set<String> known = new TreeSet<>();
         for (final ModelsMap modelsMap : result.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
-                known.add(modelMap.getModel().classname);
+                /* A scalar alias is written to no file, so no file can import it; a property that
+                 * only shares its name (Item, Status) must not be taken for a use of it. */
+                if (!modelMap.getModel().isAlias) {
+                    known.add(modelMap.getModel().classname);
+                }
             }
         }
         modelImportPaths = modelImportPathTable(known, result);

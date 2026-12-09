@@ -11,6 +11,7 @@ import static io.github.mridang.codegen.generators.helpers.ModelFixtures.string;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.withDefault;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.mridang.codegen.generators.model.Literal;
 import io.github.mridang.codegen.generators.NamingConvention;
@@ -271,5 +272,14 @@ class NodeModelDescriptorTest {
         org.junit.jupiter.api.Assertions.assertTrue(NodeModelDescriptor.DESCRIPTOR.unionDefaultScalars().isEmpty());
         org.junit.jupiter.api.Assertions.assertTrue(NodeModelDescriptor.DESCRIPTOR.discriminatorDefaultIsLiteral());
         assertEquals("'{0}'", NodeModelDescriptor.DESCRIPTOR.defaultForm(DefaultForm.DISCRIMINATOR));
+    }
+
+    @Test
+    void aStringOfATypedFormatIsBuiltFromItsTextAndNeverLeftBare() {
+        for (String format : List.of("uuid", "email", "decimal", "duration", "time", "byte", "binary")) {
+            assertTrue(NodeModelDescriptor.DESCRIPTOR.stringFormatDefault(format).contains("{0}"), format);
+        }
+        assertEquals("'{0}' as UUID", NodeModelDescriptor.DESCRIPTOR.stringFormatDefault("uuid"));
+        assertEquals(null, NodeModelDescriptor.DESCRIPTOR.stringFormatDefault("date-time"));
     }
 }

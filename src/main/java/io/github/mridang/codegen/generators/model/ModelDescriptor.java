@@ -419,6 +419,7 @@ public final class ModelDescriptor {
     private final boolean discriminatorOnVariant;
     private final boolean discriminatorDefaultOptional;
     private final Map<DefaultForm, String> defaultForms;
+    private final Map<String, String> stringFormatDefaults;
     private final String defaultSeparator;
     private final String modelFieldSeparator;
     private final StringEscape stringEscape;
@@ -564,6 +565,7 @@ public final class ModelDescriptor {
         this.discriminatorOnVariant = b.discriminatorOnVariant;
         this.discriminatorDefaultOptional = b.discriminatorDefaultOptional;
         this.defaultForms = Collections.unmodifiableMap(new EnumMap<>(b.defaultForms));
+        this.stringFormatDefaults = Collections.unmodifiableMap(new java.util.HashMap<>(b.stringFormatDefaults));
         this.defaultSeparator = b.defaultSeparator;
         this.modelFieldSeparator = b.modelFieldSeparator;
         this.stringEscape = b.stringEscape;
@@ -1167,6 +1169,12 @@ public final class ModelDescriptor {
         return referencesNameTheModel;
     }
 
+    /** The default pattern of a string of {@code format}, or null when the language writes it as a plain string. */
+    @Nullable
+    public String stringFormatDefault(@Nullable String format) {
+        return format == null ? null : stringFormatDefaults.get(format);
+    }
+
     /** The pattern of a default form, or null when the language writes no such default. */
     @Nullable
     public String defaultForm(DefaultForm form) {
@@ -1693,6 +1701,7 @@ public final class ModelDescriptor {
         private boolean discriminatorOnVariant;
         private boolean discriminatorDefaultOptional;
         private final Map<DefaultForm, String> defaultForms = new EnumMap<>(DefaultForm.class);
+        private final Map<String, String> stringFormatDefaults = new java.util.HashMap<>();
         private String defaultSeparator = ", ";
         private String modelFieldSeparator = "";
         private StringEscape stringEscape = StringEscape.QUOTE_AND_BACKSLASH;
@@ -2156,6 +2165,15 @@ public final class ModelDescriptor {
 
         public Builder defaultForm(DefaultForm form, String pattern) {
             defaultForms.put(form, pattern);
+            return this;
+        }
+
+        /**
+         * The default of a string schema of one {@code format}, for a language whose type of that format is
+         * not a string ({@code {0}} is the escaped text): {@code '{0}' as UUID}, {@code new Decimal('{0}')}.
+         */
+        public Builder stringFormatDefault(String format, String pattern) {
+            stringFormatDefaults.put(format, pattern);
             return this;
         }
 
