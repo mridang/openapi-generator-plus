@@ -6,11 +6,13 @@ import io.github.mridang.codegen.generators.model.Literal;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.Container;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.DefaultForm;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.EnumForm;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.EnumMemberSpelling;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.Equality;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.EscapeRule;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.FieldCell;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.FieldOrder;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.Hashing;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.IfIndirect;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.ObjectForm;
@@ -40,7 +42,8 @@ public final class ElixirModelDescriptor {
                 .casing(CasingKind.FILE, NamingConvention.SNAKE_CASE)
                 .reserved(AbstractBetterCodegen.loadReservedWords("/reserved-words/elixir.txt"))
                 .escape(EscapeRule.PREFIX, "_")
-                .digitPrefix("_")
+                // A digit-leading field takes the letter n, as every language does (digitLeadingFallback).
+                .digitPrefix("n")
                 // An enum module defines all_values/0, so no member atom may take that name.
                 .reservedEnumMembers(Set.of("all_values", "ALL_VALUES"))
                 // An enum member is an atom, written in lower case.
@@ -79,6 +82,14 @@ public final class ElixirModelDescriptor {
                         ":inet.ip4_address()", ":inet.ip6_address()"))
                 .list("[{0}]")
                 .map("%{String.t() => {0}}")
+                // A uniqueItems array is a MapSet; its order is unspecified (S6).
+                .set("MapSet.t({0})")
+                // The typespec of the wire value that an enum module's value/1 returns.
+                .enumRawType(Literal.Kind.STRING, "String.t()")
+                .enumRawType(Literal.Kind.INT32, "integer()")
+                .enumRawType(Literal.Kind.INT64, "integer()")
+                .enumRawType(Literal.Kind.FLOAT64, "float()")
+                .enumRawType(Literal.Kind.BOOL, "boolean()")
                 .fieldCell(Presence.REQUIRED, new FieldCell("{0}", "", IfIndirect.SKIP))
                 .fieldCell(Presence.REQUIRED_NULLABLE, new FieldCell("{0} | nil", "", IfIndirect.SKIP))
                 .fieldCell(Presence.OPTIONAL, new FieldCell("{0} | nil", "", IfIndirect.SKIP))
@@ -90,6 +101,23 @@ public final class ElixirModelDescriptor {
                 .literal(Literal.Kind.FLOAT32, "{0}")
                 .literal(Literal.Kind.FLOAT64, "{0}")
                 .literal(Literal.Kind.DECIMAL, "Decimal.new(\"{0}\")")
+                .defaultForm(DefaultForm.NULL, "nil")
+                // An enum default is the member's atom, as the decoder builds it.
+                .defaultForm(DefaultForm.ENUM_MEMBER, ":{1}")
+                .defaultForm(DefaultForm.DATE, "~D[{0}]")
+                .defaultForm(DefaultForm.LIST, "[{0}]")
+                .defaultForm(DefaultForm.SET, "MapSet.new([{0}])")
+                // A map default has string keys, as a decoded map has (D225).
+                .defaultForm(DefaultForm.MAP, "%{{0}}")
+                .defaultForm(DefaultForm.MAP_ENTRY, "{0} => {1}")
+                // A union value is the bare value of its matched branch, with no wrapper.
+                .defaultForm(DefaultForm.UNION, "{3}")
+                .defaultSeparator(", ")
+                .inlineEnumDefaults(true)
+                // defstruct takes its plain atoms first and its key: default pairs last.
+                .fieldOrder(FieldOrder.STRUCT_DEFAULT_LAST)
+                // A variant struct carries its own discriminator value, so encoding writes it (Gap K).
+                .discriminatorDefaultOnVariant(true)
                 .layout("lib/{package}/models", "{Name}.ex")
                 .capabilities(Equality.NONE, Hashing.NONE)
                 .forms(ObjectForm.STRUCT, EnumForm.CLASS_CONSTANTS, UnionForm.TAGGED_DISPATCH)

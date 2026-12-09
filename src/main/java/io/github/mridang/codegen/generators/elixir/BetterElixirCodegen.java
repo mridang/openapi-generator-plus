@@ -60,22 +60,6 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(BetterElixirCodegen.class);
 
-    /**
-     * Types a {@code type: number} with {@code format: decimal} as the exact
-     * {@code Decimal.t()} (D135); the shared mapping gives every other number
-     * {@code float()}, and the base generator does not resolve that format to
-     * {@code decimal} for a number.
-     */
-    @Override
-    @SuppressWarnings("rawtypes")
-    public String getSchemaType(Schema schema) {
-        final String type = super.getSchemaType(schema);
-        if ("float()".equals(type) && schema != null && "decimal".equals(schema.getFormat())) {
-            return "Decimal.t()";
-        }
-        return type;
-    }
-
     /** {@inheritDoc} */
     @Override
     protected String errorSchemaTemplate() {
@@ -342,6 +326,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
             }
         }
         putGroupOperations(objs, "PetApi", "petGroup");
+        objs.putAll(constraintHelperUse(objs.get("constraintModels")));
         return super.postProcessSupportingFileData(objs);
     }
 
@@ -621,32 +606,6 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
     private static final String CREDO_MAX_LINE_LENGTH_DISABLE =
             "# credo:disable-for-next-line Credo.Check.Readability.MaxLineLength";
 
-    /** {@inheritDoc} */
-    @Override
-    protected Set<String> getNumericDataTypes() {
-        return Set.of("integer()", "float()");
-    }
-
-    /**
-     * {@inheritDoc}
-     *
-     * <p>The Elixir typespec of the wire value that {@code value/1} returns.
-     */
-    @Override
-    protected String enumRawType(final EnumValueKind kind, final boolean isLong) {
-        switch (kind) {
-            case INTEGER:
-                return "integer()";
-            case NUMBER:
-                return "float()";
-            case BOOLEAN:
-                return "boolean()";
-            case STRING:
-            default:
-                return "String.t()";
-        }
-    }
-
     /**
      * {@inheritDoc}
      *
@@ -658,55 +617,6 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
     public String formatEnumLiteral(final EnumValueKind kind, final String value) {
         final String literal = super.formatEnumLiteral(kind, value);
         return kind == EnumValueKind.NUMBER && "0.0".equals(literal) ? "+0.0" : literal;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getArrayTypeTemplate() {
-        return "[%2$s]";
-    }
-
-    /**
-     * Elixir uses {@code MapSet.t(Type)} for unique-item collections
-     * (the idiomatic Elixir set type).
-     */
-    @Override
-    protected String getUniqueItemsSetType() {
-        return "MapSet.t($1)";
-    }
-
-    /**
-     * Matches Elixir's bracket-wrapped type syntax {@code [Type]},
-     * capturing the inner type for replacement by
-     * {@link #getUniqueItemsSetType()}.
-     */
-    @Override
-    protected String getArrayContainerPattern() {
-        return "^\\[(.+)\\]$";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getMapTypeTemplate() {
-        return "%%{%2$s => %3$s}";
-    }
-
-    /**
-     * Returns {@code String.t()} as the map key type because Elixir
-     * maps use string keys for JSON-derived schemas.
-     */
-    @Override
-    protected String getMapKeyType() {
-        return "String.t()";
-    }
-
-    /**
-     * Returns {@code any()} as the default map value type
-     * for Elixir's dynamic type.
-     */
-    @Override
-    protected String getMapDefaultValueType() {
-        return "any()";
     }
 
     /**
@@ -1085,33 +995,6 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         return null;
     }
 
-    /** {@inheritDoc} */
-    @Override
-    protected String formatUnionDefault(
-            final String unionType, final int branch, final String branchType, final String literal) {
-        /* A single matched branch is the bare variant, with no wrapper. */
-        return literal;
-    }
-
-    /** The enum module's atom: the member name lower-cased, as a sibling enum default is. */
-    @Override
-    protected String formatEnumDefault(final String enumType, final String member) {
-        final String atom = member.toLowerCase(Locale.ROOT);
-        return atom.matches("[a-z_][a-zA-Z0-9_]*") ? ":" + atom : ":\"" + atom + "\"";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected boolean rendersInlineEnumDefaults() {
-        return true;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String formatDateDefault(final java.time.LocalDate date) {
-        return "~D[" + date + "]";
-    }
-
     /**
      * Writes the value the decoder builds: the wall-clock time at the wire offset, in
      * {@code Etc/UTC} with the offset kept on the struct, at millisecond precision.
@@ -1143,55 +1026,6 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
             pairs.add(field.varName + ": " + field.literal);
         }
         return "%" + moduleName + ".Models." + modelType + "{" + String.join(", ", pairs) + "}";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    @SuppressWarnings("rawtypes")
-    protected String formatArrayDefault(
-            final Schema schema, final String itemType, final List<String> elements) {
-        final String list = "[" + String.join(", ", elements) + "]";
-        return Boolean.TRUE.equals(schema.getUniqueItems()) ? "MapSet.new(" + list + ")" : list;
-    }
-
-    /** Writes a map default with string keys, as a decoded map has (D225). */
-    @Override
-    @SuppressWarnings("rawtypes")
-    protected String formatMapDefault(
-            final Schema schema,
-            final String valueType,
-            final List<Map.Entry<String, String>> entries) {
-        final List<String> pairs = new ArrayList<>();
-        for (final Map.Entry<String, String> entry : entries) {
-            pairs.add(entry.getKey() + " => " + entry.getValue());
-        }
-        return "%{" + String.join(", ", pairs) + "}";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected boolean sortVarsByDefaultValue() {
-        return true;
-    }
-
-    /**
-     * Keeps every defaulted property last in each struct. {@code defstruct} takes its plain
-     * atoms first and its {@code key: default} pairs last, and a property whose {@code $ref}
-     * carries a sibling default (F866) is written as a pair although its own
-     * {@code defaultValue} is empty, so the shared sort on {@code defaultValue} cannot see it.
-     * Runs after the shared pass, which re-sorts discriminator children, so the order is final.
-     */
-    @Override
-    public Map<String, ModelsMap> postProcessAllModels(Map<String, ModelsMap> objs) {
-        final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
-        for (final ModelsMap modelsMap : result.values()) {
-            for (final ModelMap modelMap : modelsMap.getModels()) {
-                modelMap.getModel().vars.sort(
-                        Comparator.comparing(p -> hasStructDefault(p) ? 1 : 0));
-            }
-        }
-        additionalProperties.putAll(constraintHelperUse(additionalProperties.get("constraintModels")));
-        return result;
     }
 
     /**
@@ -1241,32 +1075,6 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         flags.put("elixirConstraintHasMinSize", minSize);
         flags.put("elixirConstraintHasMaxSize", maxSize);
         return flags;
-    }
-
-    /** Whether the property is written as a {@code key: default} pair in {@code defstruct}. */
-    static boolean hasStructDefault(CodegenProperty property) {
-        return property.defaultValue != null
-                || Boolean.TRUE.equals(property.vendorExtensions.get("siblingDefaultIsEnum"));
-    }
-
-    /**
-     * Enables Gap K (auto-inject discriminator on serialise) for
-     * Elixir. The Elixir {@code defstruct} template emits keyword
-     * entries from {@code defaultValue}, so subtype structs gain
-     * {@code defstruct [:weight_kg, food_type: "dry"]} and the
-     * {@code ObjectSerializer} carries the discriminator value
-     * automatically.
-     */
-    @Override
-    protected boolean setsDiscriminatorDefaultOnChildren() {
-        return true;
-    }
-
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getNullLiteral() {
-        return "nil";
     }
 
     /** {@inheritDoc} */

@@ -92,7 +92,27 @@ public final class ModelDescriptor {
         MAP,
         MAP_ENTRY,
         MODEL,
-        MODEL_FIELD
+        MODEL_FIELD,
+        /**
+         * A union default: {@code {0}} is the union type, {@code {1}} the index of the matched
+         * branch, {@code {2}} the branch type and {@code {3}} the branch's own literal.
+         */
+        UNION
+    }
+
+    /** The order of an object's fields (catalogue row 25). */
+    public enum FieldOrder {
+        /** The declared order. */
+        DECLARED,
+        /** The declared order, with every field that has a default moved last. */
+        DEFAULT_VALUE_LAST,
+        /**
+         * As {@code DEFAULT_VALUE_LAST}, and a field whose {@code $ref} carries a sibling enum
+         * default (F866) also counts as defaulted, applied once more after the discriminator
+         * children are defaulted, so it is the final order (an Elixir {@code defstruct} takes its
+         * plain atoms first and its {@code key: default} pairs last).
+         */
+        STRUCT_DEFAULT_LAST
     }
 
     /** How a string literal escapes its text. */
@@ -245,6 +265,10 @@ public final class ModelDescriptor {
     private final boolean inlineEnumDefaults;
     private final boolean enumDefaultIsMember;
     private final Set<String> reservedEnumMembers;
+    @Nullable
+    private final String setPattern;
+    private final FieldOrder fieldOrder;
+    private final boolean discriminatorDefaultOnVariant;
     private final EnumMemberSpelling enumMemberSpelling;
     private final Equality equality;
     private final Hashing hashing;
@@ -289,6 +313,9 @@ public final class ModelDescriptor {
         this.inlineEnumDefaults = b.inlineEnumDefaults;
         this.enumDefaultIsMember = b.enumDefaultIsMember;
         this.reservedEnumMembers = Collections.unmodifiableSet(new HashSet<>(b.reservedEnumMembers));
+        this.setPattern = b.setPattern;
+        this.fieldOrder = b.fieldOrder;
+        this.discriminatorDefaultOnVariant = b.discriminatorDefaultOnVariant;
         this.enumMemberSpelling = b.enumMemberSpelling;
         this.equality = b.equality;
         this.hashing = b.hashing;
@@ -485,6 +512,29 @@ public final class ModelDescriptor {
         return reservedEnumMembers;
     }
 
+    /**
+     * The pattern of a {@code uniqueItems} array ({@code {0}} is the item), or null when the
+     * language writes it as its list.
+     */
+    @Nullable
+    public String setPattern() {
+        return setPattern;
+    }
+
+    /** The order of an object's fields; {@code DECLARED} unless declared. */
+    public FieldOrder fieldOrder() {
+        return fieldOrder;
+    }
+
+    /**
+     * True when each variant of a discriminated union defaults its discriminator property to its
+     * own value, and the property stays as required as the schema says. {@link
+     * #discriminatorOnVariant()} implies the default as well.
+     */
+    public boolean discriminatorDefaultOnVariant() {
+        return discriminatorDefaultOnVariant;
+    }
+
     /** How an enum declaration spells a member's identifier; {@code NAME} unless declared. */
     public EnumMemberSpelling enumMemberSpelling() {
         return enumMemberSpelling;
@@ -593,6 +643,10 @@ public final class ModelDescriptor {
         private boolean enumDefaultIsMember;
         private final Set<String> reservedEnumMembers = new HashSet<>();
         private EnumMemberSpelling enumMemberSpelling = EnumMemberSpelling.NAME;
+        @Nullable
+        private String setPattern;
+        private FieldOrder fieldOrder = FieldOrder.DECLARED;
+        private boolean discriminatorDefaultOnVariant;
         private Equality equality = Equality.NONE;
         private Hashing hashing = Hashing.NONE;
         private ObjectForm objectForm = ObjectForm.CLASS;
@@ -765,6 +819,22 @@ public final class ModelDescriptor {
             return this;
         }
 
+        public Builder fieldOrder(FieldOrder order) {
+            this.fieldOrder = order;
+            return this;
+        }
+
+        public Builder discriminatorDefaultOnVariant(boolean value) {
+            this.discriminatorDefaultOnVariant = value;
+            return this;
+        }
+
+        /** Declares the pattern of a {@code uniqueItems} array; {@code {0}} is the item. */
+        public Builder set(String pattern) {
+            this.setPattern = pattern;
+            return this;
+        }
+
         public Builder enumMemberSpelling(EnumMemberSpelling spelling) {
             this.enumMemberSpelling = spelling;
             return this;
@@ -808,6 +878,9 @@ public final class ModelDescriptor {
             }
             requireHole(listPattern, "list");
             requireHole(mapPattern, "map");
+            if (setPattern != null) {
+                requireHole(setPattern, "set");
+            }
             if (boxing == Boxing.INDIRECTION) {
                 requireHole(boxingPattern, "boxing");
             }
