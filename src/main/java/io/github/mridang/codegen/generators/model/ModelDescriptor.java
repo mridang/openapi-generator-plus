@@ -3,6 +3,7 @@ package io.github.mridang.codegen.generators.model;
 import io.github.mridang.codegen.generators.NamingConvention;
 import java.util.Collections;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -85,6 +86,27 @@ public final class ModelDescriptor {
         TAGGED_DISPATCH
     }
 
+    /**
+     * The forms of a default value that is not a plain literal. Each is a pattern: ENUM_MEMBER takes
+     * the enum reference {@code {0}} and the member {@code {1}}; DATE and DATE_TIME the ISO text
+     * {@code {0}}; LIST, SET and MAP the joined elements {@code {0}}; MAP_ENTRY the key {@code {0}}
+     * and the value {@code {1}}; MODEL the model reference {@code {0}} and the joined arguments
+     * {@code {1}}; MODEL_ARGUMENT the field name {@code {0}} and the value {@code {1}}; UNION the
+     * union type {@code {0}} and the variant's literal {@code {1}}.
+     */
+    public enum DefaultForm {
+        ENUM_MEMBER,
+        DATE,
+        DATE_TIME,
+        LIST,
+        SET,
+        MAP,
+        MAP_ENTRY,
+        MODEL,
+        MODEL_ARGUMENT,
+        UNION
+    }
+
     /** One presence cell: the type pattern, an optional marker printed after the name, and the rule. */
     public static final class FieldCell {
         private final String type;
@@ -123,6 +145,9 @@ public final class ModelDescriptor {
     private final String mapName;
     private final Set<String> primitiveKeywords;
     private final boolean declaresTypes;
+    private final Map<DefaultForm, String> defaultForms;
+    private final Set<TypeNode.ScalarKind> unionDefaultScalars;
+    private final boolean inlineEnumDefaults;
     private final boolean erasesContainerItems;
     private final String modelReference;
     private final EscapeRule escape;
@@ -169,6 +194,10 @@ public final class ModelDescriptor {
         this.mapName = b.mapName;
         this.primitiveKeywords = Collections.unmodifiableSet(new HashSet<>(b.primitiveKeywords));
         this.declaresTypes = b.declaresTypes;
+        this.defaultForms = Collections.unmodifiableMap(new EnumMap<>(b.defaultForms));
+        this.unionDefaultScalars = Collections.unmodifiableSet(b.unionDefaultScalars.isEmpty()
+                ? EnumSet.noneOf(TypeNode.ScalarKind.class) : EnumSet.copyOf(b.unionDefaultScalars));
+        this.inlineEnumDefaults = b.inlineEnumDefaults;
         this.erasesContainerItems = b.erasesContainerItems;
         this.modelReference = b.modelReference;
         this.escape = b.escape;
@@ -264,6 +293,22 @@ public final class ModelDescriptor {
      */
     public Set<String> primitiveKeywords() {
         return primitiveKeywords;
+    }
+
+    /** The pattern of a default form, or null when the language writes no such default. */
+    @Nullable
+    public String defaultForm(DefaultForm form) {
+        return defaultForms.get(form);
+    }
+
+    /** The scalar kinds whose variant default a union default may wrap with {@link DefaultForm#UNION}. */
+    public Set<TypeNode.ScalarKind> unionDefaultScalars() {
+        return unionDefaultScalars;
+    }
+
+    /** True when an element default of an inline enum is written as a member of the enum. */
+    public boolean inlineEnumDefaults() {
+        return inlineEnumDefaults;
     }
 
     /** True when the shared code declares the language's types from this descriptor. */
@@ -416,6 +461,9 @@ public final class ModelDescriptor {
         private String mapName = "";
         private final Set<String> primitiveKeywords = new HashSet<>();
         private boolean declaresTypes;
+        private final Map<DefaultForm, String> defaultForms = new EnumMap<>(DefaultForm.class);
+        private final Set<TypeNode.ScalarKind> unionDefaultScalars = new HashSet<>();
+        private boolean inlineEnumDefaults;
         private boolean erasesContainerItems;
         private String modelReference = "{0}";
         private EscapeRule escape = EscapeRule.SUFFIX;
@@ -507,6 +555,24 @@ public final class ModelDescriptor {
             this.declaresTypes = true;
             this.erasesContainerItems = erasesContainerItems;
             this.modelReference = modelReference;
+            return this;
+        }
+
+        /** Declares the pattern of a default form. */
+        public Builder defaultForm(DefaultForm form, String pattern) {
+            defaultForms.put(form, pattern);
+            return this;
+        }
+
+        /** Declares the scalar kinds whose variant default a union default may wrap. */
+        public Builder unionDefaultScalars(Set<TypeNode.ScalarKind> kinds) {
+            unionDefaultScalars.addAll(kinds);
+            return this;
+        }
+
+        /** Declares that an element default of an inline enum is written as a member of the enum. */
+        public Builder inlineEnumDefaults(boolean enabled) {
+            this.inlineEnumDefaults = enabled;
             return this;
         }
 
@@ -643,6 +709,12 @@ public final class ModelDescriptor {
                 requireText(listName, "listName");
                 requireText(setName, "setName");
                 requireText(mapName, "mapName");
+            }
+            for (Map.Entry<DefaultForm, String> e : defaultForms.entrySet()) {
+                requireHole(e.getValue(), "default form " + e.getKey());
+            }
+            if (!unionDefaultScalars.isEmpty() && !defaultForms.containsKey(DefaultForm.UNION)) {
+                throw new IllegalStateException(language + ": unionDefaultScalars needs the UNION default form");
             }
             for (Map.Entry<Literal.Kind, String> e : literals.entrySet()) {
                 requireHole(e.getValue(), "literal " + e.getKey());

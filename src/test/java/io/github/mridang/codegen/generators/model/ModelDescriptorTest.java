@@ -145,4 +145,24 @@ class ModelDescriptorTest {
     void aModelReferenceWithoutAHoleIsRejected() {
         assertRejected(javaBuilder().declaresTypes(false, "Pet"), "modelReference");
     }
+
+    @Test
+    void anUndeclaredDefaultFormIsNull() {
+        assertEquals(null, java().defaultForm(ModelDescriptor.DefaultForm.DATE));
+    }
+
+    @Test
+    void aDefaultFormWithoutAHoleIsRejected() {
+        assertRejected(javaBuilder().defaultForm(ModelDescriptor.DefaultForm.DATE, "today"), "default form DATE");
+    }
+
+    @Test
+    void unionDefaultScalarsNeedTheUnionForm() {
+        assertRejected(javaBuilder().unionDefaultScalars(Set.of(TypeNode.ScalarKind.STRING)), "UNION");
+    }
+
+    @Test
+    void inlineEnumDefaultsAreOffUnlessDeclared() {
+        assertEquals(false, java().inlineEnumDefaults());
+    }
 }

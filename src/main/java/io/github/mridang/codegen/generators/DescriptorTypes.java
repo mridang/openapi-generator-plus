@@ -147,4 +147,50 @@ public final class DescriptorTypes {
     public static String formatTemplate(String pattern, String hole) {
         return pattern.replace("%", "%%").replace("{0}", hole);
     }
+
+    /**
+     * Fills a pattern in one pass: each {@code {n}} becomes the n-th argument, so an argument that
+     * itself contains a placeholder is printed as it is.
+     */
+    public static String fill(String pattern, String... args) {
+        StringBuilder out = new StringBuilder(pattern.length() + 16);
+        int i = 0;
+        while (i < pattern.length()) {
+            char c = pattern.charAt(i);
+            if (c == '{' && i + 2 < pattern.length() && Character.isDigit(pattern.charAt(i + 1))
+                    && pattern.charAt(i + 2) == '}' && pattern.charAt(i + 1) - '0' < args.length) {
+                out.append(args[pattern.charAt(i + 1) - '0']);
+                i += 3;
+            } else {
+                out.append(c);
+                i++;
+            }
+        }
+        return out.toString();
+    }
+
+    /** The raw type of an enum of {@code kind}: the text of the scalar that kind stands for. */
+    public static String enumRawType(ModelDescriptor d, AbstractBetterCodegen.EnumValueKind kind, boolean isLong) {
+        switch (kind) {
+            case INTEGER:
+                return d.scalarText(isLong ? ScalarKind.INT64 : ScalarKind.INT32);
+            case NUMBER:
+                return d.scalarText(ScalarKind.FLOAT64);
+            case BOOLEAN:
+                return d.scalarText(ScalarKind.BOOL);
+            case STRING:
+            default:
+                return d.scalarText(ScalarKind.STRING);
+        }
+    }
+
+    /** True when a union default may wrap a variant of the printed type {@code branchType}. */
+    public static boolean wrapsUnionDefault(ModelDescriptor d, String branchType) {
+        for (ScalarKind kind : d.unionDefaultScalars()) {
+            if (d.scalarText(kind).equals(branchType)) {
+                return true;
+            }
+        }
+        return false;
+    }
 }

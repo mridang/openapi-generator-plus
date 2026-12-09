@@ -123,4 +123,36 @@ class DescriptorTypesTest {
     void aFormatTemplateDoublesPercentSigns() {
         assertEquals("%%List<%2$s>", DescriptorTypes.formatTemplate("%List<{0}>", "%2$s"));
     }
+
+    @Test
+    void fillReplacesEachHoleOnce() {
+        assertEquals("a {1} b", DescriptorTypes.fill("{0} b", "a {1}"));
+    }
+
+    @Test
+    void fillKeepsAHoleWithoutAnArgument() {
+        assertEquals("x {1}", DescriptorTypes.fill("{0} {1}", "x"));
+    }
+
+    @Test
+    void anIntegerEnumOfLongValuesIsTheInt64Text() {
+        assertEquals("Long", DescriptorTypes.enumRawType(ModelFixtures.java(),
+                AbstractBetterCodegen.EnumValueKind.INTEGER, true));
+    }
+
+    @Test
+    void aNumberEnumIsTheFloat64Text() {
+        assertEquals("Double", DescriptorTypes.enumRawType(ModelFixtures.java(),
+                AbstractBetterCodegen.EnumValueKind.NUMBER, false));
+    }
+
+    @Test
+    void aUnionDefaultWrapsOnlyTheDeclaredScalars() {
+        ModelDescriptor d = ModelFixtures.javaBuilder()
+                .defaultForm(ModelDescriptor.DefaultForm.UNION, "new {0}({1})")
+                .unionDefaultScalars(Set.of(io.github.mridang.codegen.generators.model.TypeNode.ScalarKind.STRING))
+                .build();
+        assertEquals(List.of(true, false), List.of(DescriptorTypes.wrapsUnionDefault(d, "String"),
+                DescriptorTypes.wrapsUnionDefault(d, "Long")));
+    }
 }
