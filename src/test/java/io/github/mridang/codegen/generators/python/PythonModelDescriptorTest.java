@@ -128,7 +128,7 @@ class PythonModelDescriptorTest {
     void theFileIsTheSnakeCaseModuleUnderTheModelsPackage() {
         Map<String, Schema<?>> components = new LinkedHashMap<>();
         components.put("PetOwner", named());
-        assertEquals("{base}/models/pet_owner.py", render(components, "PetOwner").path());
+        assertEquals("{packageName}/models/pet_owner.py", render(components, "PetOwner").path());
     }
 
     @Test
@@ -139,7 +139,7 @@ class PythonModelDescriptorTest {
     @Test
     void aPackagePrivateAliasIsImportedFromTheTypesModule() {
         assertEquals("from shop._types import OffsetDateTime",
-                PythonModelDescriptor.DESCRIPTOR.importsFor("shop").get("OffsetDateTime"));
+                PythonModelDescriptor.DESCRIPTOR.importFor().get("OffsetDateTime").replace("{base}", "shop"));
     }
 
     @Test

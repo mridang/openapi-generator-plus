@@ -743,7 +743,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * like Python (SNAKE_CASE) or TypeScript (KEBAB_CASE).
      */
     @Nullable protected NamingConvention getFilenameCasing() {
-        return null;
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor == null) {
+            return null;
+        }
+        final NamingConvention file = descriptor.casing(ModelDescriptor.CasingKind.FILE);
+        return file == descriptor.casing(ModelDescriptor.CasingKind.TYPE) ? null : file;
     }
 
     /**
@@ -2685,6 +2690,26 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * Writes the import of a model with the descriptor's {@code modelImport} pattern when the
+     * language declares one. A name with a space is already an import statement (a model name is
+     * an identifier), so it is kept as it is.
+     */
+    @Override
+    public String toModelImport(String name) {
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor == null || descriptor.modelImport().isEmpty()) {
+            return super.toModelImport(name);
+        }
+        if (name.indexOf(' ') >= 0) {
+            return name;
+        }
+        return descriptor.modelImport()
+                .replace("{package}", modelPackage())
+                .replace("{file}", toModelFilename(name))
+                .replace("{Name}", name);
+    }
+
+    /**
      * Returns the output directory for model source files,
      * constructed from the output root, {@link #getSourceFolder()},
      * and the model package (dots replaced by path separators).
@@ -2854,7 +2879,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             return literalOf(descriptor, Literal.Kind.INT32, value.toString());
         }
         if (ModelUtils.isBooleanSchema(unaliased)) {
-            return literalOf(descriptor, Literal.Kind.BOOL, value.toString());
+            return literalOf(descriptor, Literal.Kind.BOOL,
+                    Boolean.parseBoolean(value.toString()) ? getTrueLiteral() : getFalseLiteral());
         }
         return null;
     }
@@ -3227,7 +3253,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected boolean rendersInlineEnumDefaults() {
         final ModelDescriptor descriptor = modelDescriptor();
-        return descriptor != null && descriptor.inlineEnumDefaults();
+        return descriptor != null && (descriptor.inlineEnumDefaults() || descriptor.ownedInlineEnums());
     }
 
     /**
@@ -3240,6 +3266,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final ModelDescriptor descriptor = modelDescriptor();
         if (descriptor != null && descriptor.nestsInlineEnums()) {
             return currentModelClassname() + "." + items.datatypeWithEnum;
+        }
+        if (descriptor != null && descriptor.ownedInlineEnums()) {
+            return currentModelClassname() + items.datatypeWithEnum;
         }
         return items.datatypeWithEnum;
     }
@@ -3437,7 +3466,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Nullable
     protected String formatUnionDefault(
             final String unionType, final int branch, final String branchType, final String literal) {
-        return null;
+        return defaultForm(ModelDescriptor.DefaultForm.UNION, unionType, literal);
     }
 
     /**
@@ -3613,7 +3642,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Nullable
     protected String formatDateTimeDefault(final java.time.OffsetDateTime dateTime) {
-        return defaultForm(ModelDescriptor.DefaultForm.DATE_TIME, dateTime.toString());
+        final ModelDescriptor descriptor = modelDescriptor();
+        final String pattern = descriptor == null ? null : descriptor.dateTimeFormat();
+        return defaultForm(ModelDescriptor.DefaultForm.DATE_TIME, pattern == null
+                ? dateTime.toString()
+                : dateTime.format(java.time.format.DateTimeFormatter.ofPattern(pattern)));
     }
 
     /**
@@ -3671,6 +3704,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @SuppressWarnings("rawtypes")
     protected String formatArrayDefault(
             final Schema schema, final String itemType, final List<String> elements) {
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (Boolean.TRUE.equals(schema.getUniqueItems()) && elements.isEmpty() && descriptor != null
+                && descriptor.defaultForm(ModelDescriptor.DefaultForm.EMPTY_SET) != null) {
+            return descriptor.defaultForm(ModelDescriptor.DefaultForm.EMPTY_SET);
+        }
         return defaultForm(Boolean.TRUE.equals(schema.getUniqueItems())
                 ? ModelDescriptor.DefaultForm.SET : ModelDescriptor.DefaultForm.LIST,
                 String.join(defaultSeparator(), elements));
@@ -4946,6 +4984,80 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
 
         markNativeFormats(property);
+
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor != null && !descriptor.modelFormats().isEmpty()) {
+            if (property.isEnum) {
+                property.vendorExtensions.put("enumBaseClause", inlineEnumClause(descriptor, property));
+            }
+            keepStringForUriSubformats(property, descriptor.scalarText(TypeNode.ScalarKind.STRING));
+            applyModelFormats(descriptor, property);
+        }
+    }
+
+    /**
+     * The base clause of an inline enum's class, from the descriptor: the kind recorded on the
+     * property, or on its items for an array of an inline enum, and without a recorded kind an
+     * integer or a string by the property's type.
+     */
+    private static String inlineEnumClause(final ModelDescriptor descriptor, final CodegenProperty property) {
+        final CodegenProperty source =
+                property.isContainer && property.items != null ? property.items : property;
+        final Object recorded = source.vendorExtensions.get("enumValueKind");
+        final Literal.Kind kind = recorded instanceof String
+                ? literalKind(EnumValueKind.valueOf((String) recorded), source.isLong)
+                : source.isInteger || source.isLong ? Literal.Kind.INT64 : Literal.Kind.STRING;
+        return descriptor.enumClause(kind);
+    }
+
+    /**
+     * Spells a model field of a format the descriptor gives a model-only type with that type, by the
+     * format's rule, in declared order.
+     */
+    private static void applyModelFormats(final ModelDescriptor descriptor, final CodegenProperty property) {
+        for (final String format : descriptor.modelFormats()) {
+            final String source = descriptor.modelFormatSource(format);
+            final String target = descriptor.modelFormatType(format);
+            switch (descriptor.modelFormatRule(format)) {
+                case WHOLE_TYPE:
+                    if (source.equals(property.dataType)) {
+                        property.dataType = target;
+                        property.datatypeWithEnum = target;
+                    }
+                    break;
+                case FORMAT:
+                    if (format.equals(property.dataFormat)) {
+                        property.dataType = target;
+                        property.datatypeWithEnum = target;
+                    }
+                    break;
+                case TOKEN:
+                default:
+                    replaceFormatToken(property, format, source, target);
+                    break;
+            }
+        }
+    }
+
+    /** The {@code TOKEN} rule of {@link #applyModelFormats}: a word replaced in the field and its items. */
+    private static void replaceFormatToken(
+            final CodegenProperty property, final String format, final String source, final String target) {
+        final boolean scalar = format.equals(property.dataFormat);
+        final boolean items = property.items != null && format.equals(property.items.dataFormat);
+        if (!scalar && !items) {
+            return;
+        }
+        final String word = "\\b" + java.util.regex.Pattern.quote(source) + "\\b";
+        final String text = java.util.regex.Matcher.quoteReplacement(target);
+        if (property.dataType != null) {
+            property.dataType = property.dataType.replaceAll(word, text);
+        }
+        if (property.datatypeWithEnum != null) {
+            property.datatypeWithEnum = property.datatypeWithEnum.replaceAll(word, text);
+        }
+        if (items && property.items.dataType != null) {
+            property.items.dataType = property.items.dataType.replaceAll(word, text);
+        }
     }
 
     /**
@@ -5694,6 +5806,26 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         property.vendorExtensions.put("enumIsString", kind == EnumValueKind.STRING);
         property.vendorExtensions.put("enumIsInteger", kind == EnumValueKind.INTEGER);
         property.vendorExtensions.put("enumIsBoolean", kind == EnumValueKind.BOOLEAN);
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor != null && !descriptor.enumClause(literalKind(kind, property.isLong)).isEmpty()) {
+            property.vendorExtensions.put(
+                    "enumBaseClause", descriptor.enumClause(literalKind(kind, property.isLong)));
+        }
+    }
+
+    /** The literal kind of an enum kind: the raw type a descriptor declares is keyed by it. */
+    private static Literal.Kind literalKind(final EnumValueKind kind, final boolean isLong) {
+        switch (kind) {
+            case INTEGER:
+                return isLong ? Literal.Kind.INT64 : Literal.Kind.INT32;
+            case NUMBER:
+                return Literal.Kind.FLOAT64;
+            case BOOLEAN:
+                return Literal.Kind.BOOL;
+            case STRING:
+            default:
+                return Literal.Kind.STRING;
+        }
     }
 
     /** Resolves the kind of an enum model once, from its schema, as {@link #resolveEnumOfProperty} does. */
@@ -5711,6 +5843,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         model.vendorExtensions.put("enumIsString", kind == EnumValueKind.STRING);
         model.vendorExtensions.put("enumIsInteger", kind == EnumValueKind.INTEGER);
         model.vendorExtensions.put("enumIsBoolean", kind == EnumValueKind.BOOLEAN);
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor != null && !descriptor.enumClause(literalKind(kind, model.isLong)).isEmpty()) {
+            model.vendorExtensions.put(
+                    "enumBaseClause", descriptor.enumClause(literalKind(kind, model.isLong)));
+        }
     }
 
     /**
@@ -6342,7 +6479,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * Python/Rust → {@code "None"}) override.
      */
     protected String getNullLiteral() {
-        return "null";
+        final ModelDescriptor descriptor = modelDescriptor();
+        return descriptor == null ? "null" : descriptor.nullLiteral();
     }
 
     /**
@@ -6350,7 +6488,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * Defaults to {@code "true"}; Python overrides to {@code "True"}.
      */
     protected String getTrueLiteral() {
-        return "true";
+        final ModelDescriptor descriptor = modelDescriptor();
+        return descriptor == null ? "true" : descriptor.trueLiteral();
     }
 
     /**
@@ -6358,7 +6497,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * Defaults to {@code "false"}; Python overrides to {@code "False"}.
      */
     protected String getFalseLiteral() {
-        return "false";
+        final ModelDescriptor descriptor = modelDescriptor();
+        return descriptor == null ? "false" : descriptor.falseLiteral();
     }
 
     // =========================================================================
@@ -6425,7 +6565,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @return the extra type names the language's SDK declares, empty by default
      */
     protected Set<String> sdkOwnTypeNames() {
-        return Set.of();
+        final ModelDescriptor descriptor = modelDescriptor();
+        return descriptor == null ? Set.of() : descriptor.ownTypeNames();
     }
 
     /**
@@ -6578,7 +6719,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @return the member names a property must not take verbatim
      */
     protected Set<String> inheritedMemberNames() {
-        return Set.of();
+        final ModelDescriptor descriptor = modelDescriptor();
+        return descriptor == null ? Set.of() : descriptor.inheritedMembers();
     }
 
     /** The suffix a property takes when its name equals the name of the model that holds it (#308). */

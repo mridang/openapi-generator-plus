@@ -7,6 +7,8 @@ import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.DefaultForm;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.FieldCell;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.Equality;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.Hashing;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.IfIndirect;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.ModelFormatRule;
 import io.github.mridang.codegen.generators.model.Presence;
@@ -57,39 +59,24 @@ public final class PythonModelDescriptor {
                     "parse_raw", "schema", "schema_json", "update_forward_refs", "validate"))
             // A field named like one of these binds the name in the class scope, so the annotation
             // after it (Optional[int]) fails to type-check; such a field takes a numeric suffix.
-            .classScopeNames(Set.of(
+            .reservedMembers(Set.of(
                     "int", "float", "str", "bool", "bytes", "list", "dict", "date", "datetime",
                     "Decimal", "UUID", "Any", "Optional", "List", "Dict", "Union", "Set"))
             // The typing names the modules import, and the stdlib Decimal: a model of one of these
             // names would be defined beside that import (set.py: class Set next to from typing import
             // Set), so it takes the Model suffix like the other SDK-owned names.
             .ownTypeNames(Set.of("List", "Dict", "Set", "Optional", "Any", "Union", "Decimal"))
-            .typeMapping("integer", "StrictInt")
-            .typeMapping("long", "StrictInt")
-            .typeMapping("float", "LaxFloat")
-            .typeMapping("double", "LaxFloat")
-            .typeMapping("number", "JsonNumber")
-            .typeMapping("boolean", "StrictBool")
-            .typeMapping("string", "StrictStr")
-            .typeMapping("byte", "bytes")
-            .typeMapping("binary", "bytes")
-            .typeMapping("ByteArray", "bytes")
-            .typeMapping("date", "date")
-            .typeMapping("DateTime", "AwareDatetime")
-            .typeMapping("time", "datetime.time")
-            .typeMapping("duration", "ProtobufDuration")
-            .typeMapping("UUID", "uuid.UUID")
-            .typeMapping("URI", "UrlStr")
-            .typeMapping("object", "object")
-            .typeMapping("AnyType", "object")
-            .typeMapping("array", "List")
-            .typeMapping("set", "Set")
-            .typeMapping("map", "Dict")
-            .typeMapping("file", "bytes")
-            .typeMapping("File", "bytes")
-            .typeMapping("decimal", "Decimal")
-            .typeMapping("ipv4", "Ipv4Address")
-            .typeMapping("ipv6", "Ipv6Address")
+            // The operation-side spelling of a key whose model spelling differs (the model-only
+            // formats below), and the keys that are not a scalar.
+            .extraType("decimal", "Decimal")
+            .extraType("DateTime", "AwareDatetime")
+            .extraType("time", "datetime.time")
+            .extraType("File", "bytes")
+            .extraType("array", "List")
+            .extraType("set", "Set")
+            .extraType("map", "Dict")
+            .extraType("ipv4", "Ipv4Address")
+            .extraType("ipv6", "Ipv6Address")
             // The language's own type names, never a generated model, so no model import is written
             // for them. The <pkg>._types and <pkg>._duration aliases are here too; their imports come
             // from importFor.
@@ -106,6 +93,9 @@ public final class PythonModelDescriptor {
             .scalar(ScalarKind.BOOL, "StrictBool")
             .scalar(ScalarKind.INT32, "StrictInt")
             .scalar(ScalarKind.INT64, "StrictInt")
+            .scalar(ScalarKind.NUMBER, "JsonNumber")
+            .scalar(ScalarKind.TIME, "TimeOfDay")
+            .scalar(ScalarKind.DURATION, "ProtobufDuration")
             .scalar(ScalarKind.FLOAT32, "LaxFloat")
             .scalar(ScalarKind.FLOAT64, "LaxFloat")
             .scalar(ScalarKind.DECIMAL, "DecimalStr")
@@ -141,23 +131,26 @@ public final class PythonModelDescriptor {
             .enumRawType(Literal.Kind.INT64, "int")
             .enumRawType(Literal.Kind.FLOAT64, "float")
             .enumClause("{0}, Enum", "Enum")
-            // An inline enum is its own class, <Model><Field>Enum, and an array of it is a list of
-            // that class, so an element default names a member of it.
-            .inlineEnumsNamedByOwner(true)
             .defaultForm(DefaultForm.LIST, "[{0}]")
             .defaultForm(DefaultForm.SET, "{{0}}")
             .defaultForm(DefaultForm.EMPTY_SET, "set()")
             .defaultForm(DefaultForm.MAP, "{{0}}")
             .defaultForm(DefaultForm.MAP_ENTRY, "{0}: {1}")
             // A model default is built with keyword arguments named after its fields.
-            .defaultForm(DefaultForm.OBJECT, "{0}({1})")
-            .defaultForm(DefaultForm.ARGUMENT, "{0}={1}")
+            .defaultForm(DefaultForm.MODEL, "{0}({1})")
+            .defaultForm(DefaultForm.MODEL_FIELD, "{0}={1}")
+            .modelFieldSeparator(", ")
             .defaultForm(DefaultForm.ENUM_MEMBER, "{0}.{1}")
             .defaultForm(DefaultForm.UNION, "{0}({1})")
-            .defaultForm(DefaultForm.SEPARATOR, ", ")
-            // A variant of a discriminated union defaults its tag to its own mapping value, so a
-            // caller passing only the other fields does not fail on the missing tag.
-            .discriminatorOnVariant(true)
+            .defaultForm(DefaultForm.DATE, "datetime.date.fromisoformat(\"{0}\")")
+            .defaultForm(DefaultForm.DATE_TIME, "datetime.datetime.fromisoformat(\"{0}\")")
+            .dateTimeFormat("uuuu-MM-dd'T'HH:mm:ss.SSSxxx")
+            // Each variant of a discriminated union defaults its tag to its own mapping value, so a
+            // caller passing only the other fields does not fail on the missing tag. An inline enum
+            // is its own class, <Model><Field>Enum, and an array of it is a list of that class, so an
+            // element default names a member of it.
+            .defaultRules(false, true, false)
+            .ownedInlineEnums(true)
             // Model-only types. A string with format decimal is DecimalStr, which reads only a
             // string and writes plain notation. format: byte (and contentEncoding: base64) carries
             // base64 on the wire: the package's Base64Bytes decodes and encodes it, where plain bytes
@@ -171,7 +164,8 @@ public final class PythonModelDescriptor {
             .modelFormat("date-time", ModelFormatRule.TOKEN, "AwareDatetime", "OffsetDateTime")
             .modelFormat("time", ModelFormatRule.TOKEN, "datetime.time", "TimeOfDay")
             .modelFormat("password", ModelFormatRule.FORMAT, "StrictStr", "PasswordStr")
-            .layout("{base}/models", "{Name}.py")
+            .packageDefault("openapi_client")
+            .layout("{packageName}/models", "{Name}.py")
             .modelImport("from {package}.{file} import {Name}")
             .importFor("date", "from datetime import date")
             // Emitted module-qualified (datetime.time, datetime.timedelta), so the module itself is
@@ -200,7 +194,7 @@ public final class PythonModelDescriptor {
             .importFor("Base64Bytes", TYPES_MODULE + "Base64Bytes")
             .importFor("TimeOfDay", TYPES_MODULE + "TimeOfDay")
             .importFor("PasswordStr", TYPES_MODULE + "PasswordStr")
-            .capabilities(ModelDescriptor.Equality.DERIVE, ModelDescriptor.Hashing.HASH_METHOD)
+            .capabilities(Equality.DERIVE, Hashing.HASH_METHOD)
             .forms(ModelDescriptor.ObjectForm.CLASS, ModelDescriptor.EnumForm.NATIVE_ENUM,
                     ModelDescriptor.UnionForm.UNION_TYPE)
             .build();

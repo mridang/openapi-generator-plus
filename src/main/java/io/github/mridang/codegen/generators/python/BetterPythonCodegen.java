@@ -5,6 +5,7 @@ import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.BarrelFileEmitter;
 import io.github.mridang.codegen.generators.ImportDeriver;
 import io.github.mridang.codegen.generators.NamingConvention;
+import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import com.google.common.base.Splitter;
 import com.google.common.collect.ImmutableMap;
 import com.samskivert.mustache.Mustache;
@@ -120,9 +121,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         modelTemplateFiles.put("models/model.mustache", ".py");
         apiTemplateFiles.put("api/api.mustache", ".py");
 
-        // Names, scalar and format types, primitives, containers and literals are data.
-        useModelDescriptor(PythonModelDescriptor.DESCRIPTOR);
-
         // Only carry an extras bag (`additional_properties` + capture
         // validator) on models whose schema *explicitly* declares
         // `additionalProperties`, matching every other SDK in this repo.
@@ -148,6 +146,12 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                 "Documentation URL, written to the manifest and README (optional)."));
         cliOptions.add(CliOption.newString(OPTION_ISSUE_TRACKER_URL,
                 "Issue tracker URL, written to the manifest and README (optional)."));
+    }
+
+    /** The Python model descriptor. */
+    @Override
+    protected ModelDescriptor modelDescriptor() {
+        return PythonModelDescriptor.DESCRIPTOR;
     }
 
     /** The generated per-scheme authenticators that read an environment variable, for the unit test. */
@@ -1767,6 +1771,44 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         return result;
     }
 
+    /**
+     * Puts a union's variants in the order its {@code oneOf} or {@code anyOf} declares them (a
+     * variant the composed schemas do not list keeps its place after them), so the order a template
+     * prints is the declared one and not the order openapi-generator's set happens to have.
+     */
+    @Override
+    public ModelsMap postProcessModels(final ModelsMap objs) {
+        final ModelsMap result = super.postProcessModels(objs);
+        for (final ModelMap modelMap : result.getModels()) {
+            final CodegenModel model = modelMap.getModel();
+            if (model == null || model.getComposedSchemas() == null) {
+                continue;
+            }
+            if (model.oneOf != null) {
+                model.oneOf = inDeclaredOrder(model.oneOf, model.getComposedSchemas().getOneOf());
+            }
+            if (model.anyOf != null) {
+                model.anyOf = inDeclaredOrder(model.anyOf, model.getComposedSchemas().getAnyOf());
+            }
+        }
+        return result;
+    }
+
+    private static Set<String> inDeclaredOrder(
+            final Set<String> names, @Nullable final List<CodegenProperty> declared) {
+        if (declared == null || names.isEmpty()) {
+            return names;
+        }
+        final Set<String> ordered = new java.util.LinkedHashSet<>();
+        for (final CodegenProperty variant : declared) {
+            if (names.contains(variant.dataType)) {
+                ordered.add(variant.dataType);
+            }
+        }
+        ordered.addAll(names);
+        return ordered;
+    }
+
     /** {@inheritDoc} */
     @Override
     protected boolean buildsFqnModelImports() {
@@ -1789,7 +1831,11 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     /** {@inheritDoc} */
     @Override
     protected Map<String, String> getPropertyTypeImportMap() {
-        return PythonModelDescriptor.DESCRIPTOR.importsFor(packageName);
+        final Map<String, String> imports = new HashMap<>();
+        for (final Map.Entry<String, String> entry : PythonModelDescriptor.DESCRIPTOR.importFor().entrySet()) {
+            imports.put(entry.getKey(), entry.getValue().replace("{base}", packageName));
+        }
+        return imports;
     }
 
     /** {@inheritDoc} */

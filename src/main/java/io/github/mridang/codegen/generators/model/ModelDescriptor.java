@@ -99,7 +99,21 @@ public final class ModelDescriptor {
         /** A string default of {@code format: uri}, written as the language's URI value. */
         URI,
         /** An enum-typed discriminator default; takes the enum type and the member, like {@code ENUM_MEMBER}. */
-        DISCRIMINATOR_MEMBER
+        DISCRIMINATOR_MEMBER,
+        /** The default of an empty set: written whole, no elements to take. */
+        EMPTY_SET,
+        /** A union default: takes the union type and the literal of the matched variant. */
+        UNION
+    }
+
+    /** How a model-only type replaces the type text of a format on a model field. */
+    public enum ModelFormatRule {
+        /** The operation text is a word of the field's type; every occurrence is replaced. */
+        TOKEN,
+        /** The field's whole type is the operation text; it is replaced when it matches. */
+        WHOLE_TYPE,
+        /** The field has the format; its whole type is replaced. */
+        FORMAT
     }
 
     /** How a string literal escapes its text. */
@@ -330,6 +344,20 @@ public final class ModelDescriptor {
     private final ObjectForm objectForm;
     private final EnumForm enumForm;
     private final UnionForm unionForm;
+    private final Set<String> inheritedMembers;
+    private final Set<String> ownTypeNames;
+    private final String nullLiteral;
+    private final String trueLiteral;
+    private final String falseLiteral;
+    private final String modelImport;
+    private final String enumClause;
+    private final String enumClauseWithoutRawType;
+    private final boolean ownedInlineEnums;
+    @Nullable
+    private final String dateTimeFormat;
+    private final Map<String, String> modelFormatSources;
+    private final Map<String, String> modelFormatTypes;
+    private final Map<String, ModelFormatRule> modelFormatRules;
 
     private ModelDescriptor(Builder b) {
         this.language = b.language;
@@ -398,6 +426,19 @@ public final class ModelDescriptor {
         this.objectForm = b.objectForm;
         this.enumForm = b.enumForm;
         this.unionForm = b.unionForm;
+        this.inheritedMembers = Collections.unmodifiableSet(new HashSet<>(b.inheritedMembers));
+        this.ownTypeNames = Collections.unmodifiableSet(new HashSet<>(b.ownTypeNames));
+        this.nullLiteral = b.nullLiteral;
+        this.trueLiteral = b.trueLiteral;
+        this.falseLiteral = b.falseLiteral;
+        this.modelImport = b.modelImport;
+        this.enumClause = b.enumClause;
+        this.enumClauseWithoutRawType = b.enumClauseWithoutRawType;
+        this.ownedInlineEnums = b.ownedInlineEnums;
+        this.dateTimeFormat = b.dateTimeFormat;
+        this.modelFormatSources = Collections.unmodifiableMap(new java.util.LinkedHashMap<>(b.modelFormatSources));
+        this.modelFormatTypes = Collections.unmodifiableMap(new java.util.LinkedHashMap<>(b.modelFormatTypes));
+        this.modelFormatRules = Collections.unmodifiableMap(new HashMap<>(b.modelFormatRules));
     }
 
     public String language() {
@@ -827,6 +868,83 @@ public final class ModelDescriptor {
         return unionForm;
     }
 
+    /**
+     * The member names a model class inherits from its base class (pydantic's deprecated methods),
+     * plus names its body uses as a type: a field of one of these names is escaped like a reserved
+     * word, the wire name kept.
+     */
+    public Set<String> inheritedMembers() {
+        return inheritedMembers;
+    }
+
+    /** The type names the language's SDK declares, which a model of the same name must not take. */
+    public Set<String> ownTypeNames() {
+        return ownTypeNames;
+    }
+
+    /** The null literal of the language. */
+    public String nullLiteral() {
+        return nullLiteral;
+    }
+
+    /** The true literal of the language. */
+    public String trueLiteral() {
+        return trueLiteral;
+    }
+
+    /** The false literal of the language. */
+    public String falseLiteral() {
+        return falseLiteral;
+    }
+
+    /**
+     * The pattern of a model import statement ({@code {package}}, {@code {file}}, {@code {Name}}),
+     * or empty when the language keeps the generator's own import.
+     */
+    public String modelImport() {
+        return modelImport;
+    }
+
+    /** The base clause of an enum class of {@code kind}: the raw type mixed in, or the plain one. */
+    public String enumClause(Literal.Kind kind) {
+        String raw = enumRawType(kind);
+        return raw == null || raw.isEmpty() ? enumClauseWithoutRawType : enumClause.replace("{0}", raw);
+    }
+
+    /**
+     * The {@link java.time.format.DateTimeFormatter} pattern a date-time default is written with, or
+     * null for the ISO-8601 text of {@link java.time.OffsetDateTime#toString()}.
+     */
+    @Nullable
+    public String dateTimeFormat() {
+        return dateTimeFormat;
+    }
+
+    /** True when an inline enum is its own top-level class named after its owner and field. */
+    public boolean ownedInlineEnums() {
+        return ownedInlineEnums;
+    }
+
+    /** The formats that have a model-only type, in declared order. */
+    public Set<String> modelFormats() {
+        return modelFormatTypes.keySet();
+    }
+
+    /** The type text operations keep for {@code format}. */
+    public String modelFormatSource(String format) {
+        return Objects.requireNonNull(modelFormatSources.get(format), "no model format " + format);
+    }
+
+    /** The type text a model field of {@code format} takes. */
+    public String modelFormatType(String format) {
+        return Objects.requireNonNull(modelFormatTypes.get(format), "no model format " + format);
+    }
+
+    /** How {@code format}'s model type replaces the operation type. */
+    public ModelFormatRule modelFormatRule(String format) {
+        return Objects.requireNonNull(modelFormatRules.get(format), "no model format " + format);
+    }
+
     /** Returns a builder for a descriptor of {@code language}. */
     public static Builder builder(String language) {
         return new Builder(language);
@@ -907,6 +1025,20 @@ public final class ModelDescriptor {
         private ObjectForm objectForm = ObjectForm.CLASS;
         private EnumForm enumForm = EnumForm.NATIVE_ENUM;
         private UnionForm unionForm = UnionForm.SEALED_INTERFACE;
+        private final Set<String> inheritedMembers = new HashSet<>();
+        private final Set<String> ownTypeNames = new HashSet<>();
+        private String nullLiteral = "null";
+        private String trueLiteral = "true";
+        private String falseLiteral = "false";
+        private String modelImport = "";
+        private String enumClause = "{0}";
+        private String enumClauseWithoutRawType = "";
+        private boolean ownedInlineEnums;
+        @Nullable
+        private String dateTimeFormat;
+        private final Map<String, String> modelFormatSources = new java.util.LinkedHashMap<>();
+        private final Map<String, String> modelFormatTypes = new java.util.LinkedHashMap<>();
+        private final Map<String, ModelFormatRule> modelFormatRules = new HashMap<>();
 
         private Builder(String language) {
             this.language = language;
@@ -1206,6 +1338,53 @@ public final class ModelDescriptor {
             return this;
         }
 
+        public Builder inheritedMembers(Set<String> names) {
+            inheritedMembers.addAll(names);
+            return this;
+        }
+
+        public Builder ownTypeNames(Set<String> names) {
+            ownTypeNames.addAll(names);
+            return this;
+        }
+
+        public Builder keywords(String nullText, String trueText, String falseText) {
+            this.nullLiteral = nullText;
+            this.trueLiteral = trueText;
+            this.falseLiteral = falseText;
+            return this;
+        }
+
+        public Builder modelImport(String pattern) {
+            this.modelImport = pattern;
+            return this;
+        }
+
+        /** Declares the base clause of an enum class: {@code withRawType} has a {@code {0}} hole. */
+        public Builder enumClause(String withRawType, String withoutRawType) {
+            this.enumClause = withRawType;
+            this.enumClauseWithoutRawType = withoutRawType;
+            return this;
+        }
+
+        public Builder dateTimeFormat(String pattern) {
+            this.dateTimeFormat = pattern;
+            return this;
+        }
+
+        public Builder ownedInlineEnums(boolean owned) {
+            this.ownedInlineEnums = owned;
+            return this;
+        }
+
+        /** Declares the model-only type of a format and how it replaces the operation type. */
+        public Builder modelFormat(String format, ModelFormatRule rule, String operationText, String modelText) {
+            modelFormatSources.put(format, operationText);
+            modelFormatTypes.put(format, modelText);
+            modelFormatRules.put(format, rule);
+            return this;
+        }
+
         public Builder forms(ObjectForm object, EnumForm enumeration, UnionForm union) {
             this.objectForm = object;
             this.enumForm = enumeration;
@@ -1264,9 +1443,13 @@ public final class ModelDescriptor {
                 requireHole(e.getValue(), "literal " + e.getKey());
             }
             for (Map.Entry<DefaultForm, String> e : defaultForms.entrySet()) {
-                if (e.getKey() != DefaultForm.NULL) {
+                if (e.getKey() != DefaultForm.NULL && e.getKey() != DefaultForm.EMPTY_SET) {
                     requireHole(e.getValue(), "default " + e.getKey());
                 }
+            }
+            requireHole(enumClause, "enum clause");
+            if (!modelImport.isEmpty() && !modelImport.contains("{Name}")) {
+                throw new IllegalStateException(language + ": model import pattern must contain {Name}");
             }
             if (!file.contains("{Name}")) {
                 throw new IllegalStateException(language + ": file pattern must contain {Name}");
