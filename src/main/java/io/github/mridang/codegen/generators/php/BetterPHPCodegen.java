@@ -5,6 +5,7 @@ import static org.apache.commons.lang3.StringUtils.isNotBlank;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.ImportDeriver;
 import io.github.mridang.codegen.generators.NamingConvention;
+import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.media.Schema;
@@ -67,12 +68,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     /** Scheme constructor parameters that carry a secret and must stay out of stack traces. */
     private static final Set<String> SENSITIVE_PARAMS = Set.of("apiKey", "token", "password", "clientSecret");
 
-    /* Type names PHP forbids as a class name, in any letter case. */
-    private static final Set<String> FORBIDDEN_CLASS_NAMES =
-            Set.of(
-                    "int", "float", "bool", "string", "true", "false", "null", "void", "iterable",
-                    "object", "mixed", "never", "self", "parent");
-
     /**
      * The name of the body source class, which is the declared type of a raw {@code format: binary}
      * request body: the content is sent as it is read, so it never has to fit in memory.
@@ -110,79 +105,8 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         apiTemplateFiles.put("api/api.mustache", ".php");
         apiTemplateFiles.put("api/api_interface.mustache", "Interface.php");
 
-        typeMapping.put("integer", "int");
-        typeMapping.put("long", "int");
-        typeMapping.put("float", "float");
-        typeMapping.put("double", "float");
-        typeMapping.put("number", "float");
-        /* `format: decimal` is exact: brick/math's BigDecimal, read from the digits of the JSON
-         * text and never through a float (#157). The number-shaped form is mapped in
-         * getSchemaType, because the base generator types it as a plain number. */
-        typeMapping.put("decimal", DECIMAL_TYPE);
-        typeMapping.put("boolean", "bool");
-        typeMapping.put("string", "string");
-        typeMapping.put("byte", "string");
-        typeMapping.put("binary", "string");
-        typeMapping.put("ByteArray", "string");
-        typeMapping.put("date", "\\DateTime");
-        typeMapping.put("Date", "\\DateTime");
-        typeMapping.put("DateTime", "\\DateTime");
-        /* 4.8: OAS string formats `time` (RFC 3339 partial-time, e.g.
-         * "14:30:00") and `duration` (ISO-8601 duration, e.g. "P1DT2H").
-         * PHP has no dedicated time-of-day type, so we use
-         * \DateTimeImmutable (callers project the time portion via
-         * format('H:i:s')). \DateInterval natively parses ISO-8601
-         * duration strings via its constructor. */
-        typeMapping.put("time", "\\DateTimeImmutable");
-        typeMapping.put("duration", "\\DateInterval");
-        typeMapping.put("UUID", "\\Symfony\\Component\\Uid\\Uuid");
-        typeMapping.put("URI", "string");
-        typeMapping.put("object", "object");
-        typeMapping.put("AnyType", "mixed");
-        typeMapping.put("array", "\\Ds\\Vector");
-        typeMapping.put("set", "\\Ds\\Set");
-        typeMapping.put("map", "\\Ds\\Map");
-        typeMapping.put("Map", "\\Ds\\Map");
-        typeMapping.put("list", "\\Ds\\Vector");
-        typeMapping.put("file", "\\SplFileObject");
-        typeMapping.put("File", "\\SplFileObject");
-
-        languageSpecificPrimitives =
-                new HashSet<>(
-                        Arrays.asList(
-                                "int",
-                                "integer",
-                                "float",
-                                "string",
-                                "bool",
-                                "boolean",
-                                "object",
-                                "array",
-                                "mixed",
-                                "void",
-                                "null",
-                                "byte",
-                                "number",
-                                "\\DateTime",
-                                "\\DateTimeImmutable",
-                                "\\DateInterval",
-                                DECIMAL_TYPE,
-                                "\\SplFileObject",
-                                "\\Symfony\\Component\\Uid\\Uuid",
-                                "\\Ds\\Vector",
-                                "\\Ds\\Set",
-                                "\\Ds\\Map"));
-
-        instantiationTypes.put("array", "\\Ds\\Vector");
-        instantiationTypes.put("set", "\\Ds\\Set");
-        instantiationTypes.put("map", "\\Ds\\Map");
-        instantiationTypes.put("list", "\\Ds\\Vector");
-
-        /*
-         * Reserved words are the PHP reserved keywords (https://www.php.net/manual/en/reserved.keywords.php)
-         * as {@code token_get_all()} returns them, in {@code reserved-words/php.txt}.
-         */
-        reservedWords = loadReservedWords("/reserved-words/php.txt");
+        /* The type mapping, the language primitives and the instantiation types are derived from
+         * PhpModelDescriptor by the shared code. */
 
         cliOptions.add(CliOption.newString(CodegenConstants.INVOKER_PACKAGE,
                 CodegenConstants.INVOKER_PACKAGE_DESC));
@@ -200,38 +124,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     @Override
     public String getHelp() {
         return "Generates a minimal PHP client with Symfony HTTP Client and Symfony Serializer.";
-    }
-
-    /**
-     * Escapes a reserved word with a <em>trailing</em> underscore
-     * ({@code $and_}, {@code $class_}), overriding the base generator's
-     * leading-underscore scheme. A leading underscore on a public property
-     * name trips phpcs's {@code Squiz.NamingConventions.ValidVariableName}
-     * sniff, which reads {@code _} as a (mis-applied) visibility marker. The
-     * wire name is preserved separately via the property's
-     * {@code #[SerializedName(...)]} attribute, so only the PHP identifier
-     * changes; a trailing underscore is a legal PHP identifier and satisfies
-     * the sniff.
-     */
-    @Override
-    public String escapeReservedWord(String name) {
-        return name + "_";
-    }
-
-    /**
-     * Escapes a variable, property or parameter name only when PHP cannot use
-     * it. Every PHP keyword is a legal {@code $}-sigiled variable, a legal
-     * property name and, since PHP 8, a legal named argument, so
-     * {@code $and}, {@code $class} and {@code $return} stay as written. The one
-     * name a variable cannot take is {@code $this}. Class, method and constant
-     * names still go through the reserved-word list.
-     *
-     * @param name the cased, sanitized variable name
-     * @return whether the name must be escaped
-     */
-    @Override
-    protected boolean shouldEscapeReservedVarName(String name) {
-        return "this".equals(name);
     }
 
     /** {@inheritDoc} */
@@ -252,10 +144,10 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         return "spec";
     }
 
-    /** {@inheritDoc} */
+    /** The PHP model names and identifier rules, declared as data (see {@link PhpModelDescriptor}). */
     @Override
-    protected NamingConvention getVarCasing() {
-        return NamingConvention.CAMEL_CASE;
+    protected ModelDescriptor modelDescriptor() {
+        return PhpModelDescriptor.DESCRIPTOR;
     }
 
     /** {@inheritDoc} */
@@ -373,12 +265,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     @Override
     protected NamingConvention getOperationIdCasing() {
         return NamingConvention.CAMEL_CASE;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected NamingConvention getEnumCasing() {
-        return NamingConvention.UPPER_SNAKE_CASE;
     }
 
     /** {@inheritDoc} */
@@ -1329,109 +1215,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         return Path.of(outputFolder, toSrcPath(apiPackage)).toString();
     }
 
-    /*
-     * A model named like a type PHP forbids as a class name (String, Object, Int) takes the
-     * Model prefix; Error and Result are legal in the models namespace and keep their name.
-     */
-    @Override
-    public String toModelName(String name) {
-        final String modelName = super.toModelName(name);
-        if (FORBIDDEN_CLASS_NAMES.contains(modelName.toLowerCase(Locale.ROOT))) {
-            return "Model" + modelName;
-        }
-        return modelName;
-    }
-
-    /**
-     * Whether a schema is a {@code type: number} with {@code format: decimal}, which the base
-     * generator types as a plain number.
-     */
-    @SuppressWarnings("rawtypes")
-    static boolean isDecimalNumber(@Nullable Schema schema) {
-        return schema != null && "decimal".equals(schema.getFormat()) && ModelUtils.isNumberSchema(schema);
-    }
-
-    /**
-     * Overrides the base class because PHP needs special
-     * handling for {@code anyOf}/{@code oneOf} composed schemas
-     * (returns the raw type) and routes non-primitives through
-     * {@code toModelName()} for backslash-namespaced FQNs.
-     * Cannot be standardized because PHP's namespace resolution
-     * rules differ from all other languages.
-     */
-    @SuppressWarnings("rawtypes")
-    @Override
-    public String getSchemaType(Schema schema) {
-        final String type = super.getSchemaType(schema);
-
-        if (type == null) {
-            return "UNKNOWN_OPENAPI_TYPE";
-        }
-
-        if (isDecimalNumber(schema)) {
-            return DECIMAL_TYPE;
-        }
-
-        if ((schema.getAnyOf() != null && !schema.getAnyOf().isEmpty())
-                || (schema.getOneOf() != null && !schema.getOneOf().isEmpty())) {
-            return type;
-        }
-
-        if (languageSpecificPrimitives.contains(type)) {
-            return type;
-        }
-
-        return toModelName(type);
-    }
-
-    /**
-     * Overrides the base class because PHP uses {@code type[]}
-     * suffix for arrays, {@code array<K,V>} for maps, and
-     * {@code \\Namespace\\Class} FQN for {@code $ref} schemas.
-     * Cannot use base class hooks because the array marker
-     * position differs and {@code $ref} qualification has no
-     * hook.
-     */
-    @SuppressWarnings("rawtypes")
-    @Override
-    public String getTypeDeclaration(Schema p) {
-        if (ModelUtils.isArraySchema(p)) {
-            return Boolean.TRUE.equals(p.getUniqueItems()) ? "\\Ds\\Set" : "\\Ds\\Vector";
-        } else if (ModelUtils.isMapSchema(p)) {
-            return "\\Ds\\Map";
-        } else if (isNotBlank(p.get$ref())) {
-            final String type = super.getTypeDeclaration(p);
-            if (!languageSpecificPrimitives.contains(type)) {
-                return "\\" + modelPackage + "\\" + toModelName(type);
-            }
-            return type;
-        }
-        return super.getTypeDeclaration(p);
-    }
-
-    /**
-     * Overrides the base class to prefix non-primitive types
-     * with {@code \\} and the model package namespace for PHP
-     * FQN type hints. Cannot be standardized because no other
-     * language uses backslash-namespaced type references.
-     */
-    @Override
-    public String getTypeDeclaration(String name) {
-        if (!languageSpecificPrimitives.contains(name)) {
-            return "\\" + modelPackage + "\\" + name;
-        }
-        return super.getTypeDeclaration(name);
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected List<String[]> getModelNameSanitizationRules() {
-        return List.of(
-                new String[]{"\\]", ""},
-                new String[]{"[^\\w\\\\]+", "_"},
-                new String[]{"\\$", ""});
-    }
-
     /**
      * Returns the default value expression for a schema type.
      * Boolean, numeric, and integer defaults use their string
@@ -1470,99 +1253,24 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         return null;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * Decided by the shared code from {@code PhpModelDescriptor} (the UNION default form). Kept as a
+     * delegation only so the existing {@code BetterPHPCodegenTest} reaches it from this package.
+     */
     @Override
     @Nullable
     protected String formatUnionDefault(
             final String unionType, final int branch, final String branchType, final String literal) {
-        if (!"string".equals(branchType) && !"int".equals(branchType)) {
-            return null;
-        }
-        return "new " + unionType + "([" + literal + "])";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String formatEnumDefault(final String enumType, final String member) {
-        return "\\" + modelPackage + "\\" + enumType + "::" + member;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected boolean rendersInlineEnumDefaults() {
-        return true;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String inlineEnumType(final CodegenProperty items) {
-        return currentModelClassname() + items.datatypeWithEnum;
+        return super.formatUnionDefault(unionType, branch, branchType, literal);
     }
 
     /**
-     * Writes a date as a {@code new \DateTime} at midnight UTC, the value the decoder reads a
-     * full-date as; {@code new} is allowed in a parameter default since PHP 8.1 (D225).
+     * Decided by the shared code from the scalars of {@code PhpModelDescriptor}. Kept as a delegation
+     * only so the existing {@code BetterPHPCodegenTest} reaches it from this package.
      */
     @Override
-    protected String formatDateDefault(final java.time.LocalDate date) {
-        return "new \\DateTime('" + date + "T00:00:00+00:00')";
-    }
-
-    /** Writes a date-time as a {@code new \DateTime} with its offset (D225). */
-    @Override
-    protected String formatDateTimeDefault(final java.time.OffsetDateTime dateTime) {
-        return "new \\DateTime('" + dateTime + "')";
-    }
-
-    /** Calls the model's constructor with a named argument per property the default sets. */
-    @Override
-    protected String formatModelDefault(
-            final String modelType, final List<ModelDefaultField> fields) {
-        final List<String> arguments = new ArrayList<>();
-        for (final ModelDefaultField field : fields) {
-            arguments.add(field.varName + ": " + field.literal);
-        }
-        return "new \\" + modelPackage + "\\" + modelType
-                + "(" + String.join(", ", arguments) + ")";
-    }
-
-    /**
-     * Writes an array default as a {@code new} expression, which PHP allows in a parameter
-     * default (D225); a set is a {@code \Ds\Set}, any other array a {@code \Ds\Vector}.
-     */
-    @Override
-    @SuppressWarnings("rawtypes")
-    protected String formatArrayDefault(
-            final Schema schema, final String itemType, final List<String> elements) {
-        final String type = Boolean.TRUE.equals(schema.getUniqueItems())
-                ? "\\Ds\\Set" : "\\Ds\\Vector";
-        return "new " + type + "([" + String.join(", ", elements) + "])";
-    }
-
-    /** Writes a map default as a {@code new \Ds\Map} expression (D225). */
-    @Override
-    @SuppressWarnings("rawtypes")
-    protected String formatMapDefault(
-            final Schema schema,
-            final String valueType,
-            final List<Map.Entry<String, String>> entries) {
-        final List<String> pairs = new ArrayList<>();
-        for (final Map.Entry<String, String> entry : entries) {
-            pairs.add(entry.getKey() + " => " + entry.getValue());
-        }
-        return "new \\Ds\\Map([" + String.join(", ", pairs) + "])";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getArrayTypeTemplate() {
-        return "%1$s<%2$s>";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getMapTypeTemplate() {
-        return "%1$s<%2$s, %3$s>";
+    protected String enumRawType(final EnumValueKind kind, final boolean isLong) {
+        return super.enumRawType(kind, isLong);
     }
 
     /** {@inheritDoc} */
@@ -1577,12 +1285,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         return "call_";
     }
 
-    /** {@inheritDoc} */
-    @Override
-    protected Set<String> getNumericDataTypes() {
-        return Set.of("int", "float");
-    }
-
     /**
      * The backing type of an inline enum: {@code int} or {@code string} for a backed enum, and the
      * empty string for a number or boolean enum, which is a pure enum with a {@code value()} method.
@@ -1592,27 +1294,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             return "int";
         }
         return Boolean.TRUE.equals(var.vendorExtensions.get("enumIsString")) ? "string" : "";
-    }
-
-    /**
-     * {@inheritDoc}
-     *
-     * <p>A PHP backed enum takes only {@code int} or {@code string}. A number or boolean enum therefore
-     * has no backing type of its own and falls back to {@code string}; that is a known limit, not a fix.
-     */
-    @Override
-    protected String enumRawType(final EnumValueKind kind, final boolean isLong) {
-        switch (kind) {
-            case INTEGER:
-                return "int";
-            case NUMBER:
-                return "float";
-            case BOOLEAN:
-                return "bool";
-            case STRING:
-            default:
-                return "string";
-        }
     }
 
     /** {@inheritDoc} */
@@ -1703,26 +1384,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     @Override
     protected String toAuthFilename(String stem) {
         return pascalAuthFilename(stem, ".php");
-    }
-
-    /**
-     * An enum-typed discriminator default is the backed enum case with the mapping's wire value,
-     * because a string does not satisfy the enum parameter type.
-     */
-    @Nullable
-    @Override
-    protected String discriminatorDefaultFor(
-            final CodegenModel child, final CodegenProperty prop, final String literal) {
-        if (!prop.isEnum && !prop.isEnumRef) {
-            return literal;
-        }
-        final String member = enumMemberForQuotedLiteral(prop, literal);
-        if (member == null) {
-            return null;
-        }
-        /* An inline enum is named after its owning model, as the property type is. */
-        final String enumType = prop.isEnumRef ? prop.dataType : child.classname + prop.enumName;
-        return enumType + "::" + member;
     }
 
     /**
@@ -2388,68 +2049,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             return wire;
         }
         return null;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected void fixEnumDefaultValue(CodegenProperty prop, CodegenModel model) {
-        if (prop.defaultValue != null && prop.isEnum && prop.defaultValue.contains(".")) {
-            // Fix enum defaults: "StatusEnum.PLACED" → "OrderStatusEnum::PLACED"
-            final String[] parts = prop.defaultValue.split("\\s*\\.\\s*", 2);
-            if (parts.length == 2) {
-                prop.defaultValue = model.classname + parts[0] + "::" + parts[1];
-            }
-        }
-    }
-
-    /**
-     * Enables Gap K so polymorphic subtypes auto-emit their
-     * discriminator field on serialization. The PHP model template
-     * honours {@code defaultValue} on required constructor
-     * parameters via {@code string ${{name}} = 'mapped',}, so the
-     * caller can omit the discriminator when constructing a subtype.
-     */
-    @Override
-    protected boolean setsDiscriminatorDefaultOnChildren() {
-        return true;
-    }
-
-    /**
-     * Returns a single-quoted PHP string literal for the
-     * discriminator default value, matching PHP's idiomatic
-     * convention for non-interpolated string constants.
-     */
-    @Override
-    protected String formatDiscriminatorDefaultValue(String mappingName) {
-        return "'" + mappingName + "'";
-    }
-
-    /**
-     * Sort vars so properties carrying a default value (including
-     * the auto-injected discriminator default from Gap K) come
-     * last. PHP forbids non-defaulted parameters after defaulted
-     * parameters in a function signature (deprecated since 8.0,
-     * error in 9.0).
-     */
-    @Override
-    protected boolean sortVarsByDefaultValue() {
-        return true;
-    }
-
-    /**
-     * Move the discriminator property out of {@code requiredVars}
-     * and into {@code optionalVars} after defaulting. PHP's
-     * constructor template iterates {@code requiredVars} first
-     * then {@code optionalVars}, and a defaulted parameter
-     * (the discriminator) cannot precede a non-defaulted required
-     * parameter (other required fields) in the same parameter list.
-     * Demotion guarantees the discriminator is rendered after all
-     * non-defaulted required params, satisfying PHP's signature
-     * ordering rule.
-     */
-    @Override
-    protected boolean demotesDiscriminatorFromRequiredVars() {
-        return true;
     }
 
     /**
