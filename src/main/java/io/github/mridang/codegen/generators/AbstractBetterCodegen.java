@@ -2991,7 +2991,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @return the type name, {@code datatypeWithEnum} unless a language names it otherwise
      */
     protected String inlineEnumType(final CodegenProperty items) {
-        return items.datatypeWithEnum;
+        final ModelDescriptor descriptor = modelDescriptor();
+        return descriptor != null && descriptor.inlineEnumsNamedByModel()
+                ? currentModelClassname() + items.datatypeWithEnum
+                : items.datatypeWithEnum;
     }
 
     /**
@@ -3187,7 +3190,22 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Nullable
     protected String formatUnionDefault(
             final String unionType, final int branch, final String branchType, final String literal) {
-        return null;
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor == null || !jsonScalarTexts(descriptor).contains(branchType)) {
+            return null;
+        }
+        return descriptor.fillDefault(DefaultForm.UNION, unionType,
+                descriptor.casing(CasingKind.FIELD).apply(branchType), literal);
+    }
+
+    /** The type text of each JSON scalar: a string, an integer, a number and a boolean. */
+    private static Set<String> jsonScalarTexts(final ModelDescriptor descriptor) {
+        final Set<String> texts = new HashSet<>();
+        for (final ScalarKind kind : List.of(ScalarKind.STRING, ScalarKind.INT32, ScalarKind.INT64,
+                ScalarKind.FLOAT32, ScalarKind.FLOAT64, ScalarKind.BOOL)) {
+            texts.add(descriptor.scalarText(kind));
+        }
+        return texts;
     }
 
     /**

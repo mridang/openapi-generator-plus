@@ -103,6 +103,7 @@ class ModelDescriptorTest {
         assertFalse(java().discriminatorDefaultOnChildren());
         assertFalse(java().inlineEnumDefaults());
         assertTrue(java().primitiveUnionMembers());
+        assertFalse(java().inlineEnumsNamedByModel());
     }
 
     @Test

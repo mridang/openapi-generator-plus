@@ -4356,6 +4356,20 @@ class AbstractBetterCodegenTest {
                 () -> assertFalse(new BetterJavaCodegen().filtersOneOfAnyOfPrimitives()));
     }
 
+    /**
+     * A migrated language's union default of a scalar branch is the union's named constructor, cased
+     * like a field; a branch the language cannot write as a scalar literal is dropped.
+     */
+    @Test
+    void aUnionDefaultOfAMigratedLanguageUsesTheUnionsOwnConstructor() {
+        final BetterDartCodegen dart = new BetterDartCodegen();
+        assertAll(
+                () -> assertEquals("ReadingLevel.string('high')",
+                        dart.formatUnionDefault("ReadingLevel", 0, "String", "'high'")),
+                () -> assertEquals("ReadingLevel.int(7)", dart.formatUnionDefault("ReadingLevel", 1, "int", "7")),
+                () -> assertNull(dart.formatUnionDefault("ReadingLevel", 0, "List<String>", "[]")));
+    }
+
     /** A language that declares no descriptor keeps the shared defaults of every naming hook. */
     @Test
     void aLanguageWithoutADescriptorKeepsTheSharedNaming() {

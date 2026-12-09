@@ -599,20 +599,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     /** The call a decimal default is written with; it has no const form either. */
     private static final String DECIMAL_PARSE = "Decimal.parse(";
 
-    /** {@inheritDoc} */
-    @Override
-    @Nullable
-    protected String formatUnionDefault(
-            final String unionType, final int branch, final String branchType, final String literal) {
-        /* Only a scalar branch has a named constructor the union declares, and the constructors
-         * are const, so the default stays a const expression. */
-        if (!java.util.Set.of("String", "int", "double", "bool").contains(branchType)) {
-            return null;
-        }
-        return unionType + "." + Character.toLowerCase(branchType.charAt(0))
-                + branchType.substring(1) + "(" + literal + ")";
-    }
-
     /**
      * Hands the decoder the literal of a default (D225) as {@code vendorExtensions.decodeDefault}.
      * A Dart parameter default must be a constant and {@code DateTime} has no const
@@ -725,12 +711,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
          * decoder applies it (tagDecodeDefault). */
         return literal.contains(DATE_TIME_PARSE) || literal.contains(DECIMAL_PARSE)
                 ? literal : "const " + literal;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String inlineEnumType(final CodegenProperty items) {
-        return currentModelClassname() + items.datatypeWithEnum;
     }
 
     /**

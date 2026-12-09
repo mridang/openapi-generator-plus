@@ -110,7 +110,13 @@ public final class ModelDescriptor {
         /** {@code {0}} the field name, {@code {1}} the value literal. */
         OBJECT_ARGUMENT,
         /** {@code {0}} the discriminator value a child model defaults to. */
-        DISCRIMINATOR
+        DISCRIMINATOR,
+        /**
+         * {@code {0}} the union type, {@code {1}} the matched scalar branch's type in field casing (its
+         * constructor), {@code {2}} the branch's literal. Only a branch of a JSON scalar (a string,
+         * an integer, a number or a boolean) has such a constructor.
+         */
+        UNION
     }
 
     /** One presence cell: the type pattern, an optional marker printed after the name, and the rule. */
@@ -185,6 +191,7 @@ public final class ModelDescriptor {
     private final boolean discriminatorDefaultOnChildren;
     private final boolean inlineEnumDefaults;
     private final boolean primitiveUnionMembers;
+    private final boolean inlineEnumsNamedByModel;
 
     private ModelDescriptor(Builder b) {
         this.language = b.language;
@@ -231,6 +238,7 @@ public final class ModelDescriptor {
         this.discriminatorDefaultOnChildren = b.discriminatorDefaultOnChildren;
         this.inlineEnumDefaults = b.inlineEnumDefaults;
         this.primitiveUnionMembers = b.primitiveUnionMembers;
+        this.inlineEnumsNamedByModel = b.inlineEnumsNamedByModel;
     }
 
     public String language() {
@@ -488,6 +496,14 @@ public final class ModelDescriptor {
         return primitiveUnionMembers;
     }
 
+    /**
+     * True when an inline enum's type is named after the model that declares it as well as its
+     * property ({@code PetStatusEnum}), so two models' inline enums never share one name (#309).
+     */
+    public boolean inlineEnumsNamedByModel() {
+        return inlineEnumsNamedByModel;
+    }
+
     /** Returns a builder for a descriptor of {@code language}. */
     public static Builder builder(String language) {
         return new Builder(language);
@@ -542,6 +558,7 @@ public final class ModelDescriptor {
         private boolean discriminatorDefaultOnChildren;
         private boolean inlineEnumDefaults;
         private boolean primitiveUnionMembers = true;
+        private boolean inlineEnumsNamedByModel;
 
         private Builder(String language) {
             this.language = language;
@@ -728,6 +745,11 @@ public final class ModelDescriptor {
 
         public Builder primitiveUnionMembers(boolean listed) {
             this.primitiveUnionMembers = listed;
+            return this;
+        }
+
+        public Builder inlineEnumsNamedByModel(boolean named) {
+            this.inlineEnumsNamedByModel = named;
             return this;
         }
 

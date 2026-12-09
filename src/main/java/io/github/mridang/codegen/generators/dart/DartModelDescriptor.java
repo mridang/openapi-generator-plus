@@ -122,6 +122,10 @@ public final class DartModelDescriptor {
             .defaultForm(DefaultForm.OBJECT, "{0}({1})")
             .defaultForm(DefaultForm.OBJECT_ARGUMENT, "{0}: {1}")
             .defaultForm(DefaultForm.DISCRIMINATOR, "'{0}'")
+            // A scalar branch is built with the union's const named constructor: Value.string('x').
+            .defaultForm(DefaultForm.UNION, "{0}.{1}({2})")
+            // An inline enum is named after its model as well as its property (#309).
+            .inlineEnumsNamedByModel(true)
             // A subtype class defaults its discriminator: DryFood({this.foodType = 'dry', ...}).
             .discriminatorDefaultOnChildren(true)
             .inlineEnumDefaults(true)
