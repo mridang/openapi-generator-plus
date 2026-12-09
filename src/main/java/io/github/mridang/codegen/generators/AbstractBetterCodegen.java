@@ -93,6 +93,7 @@ import io.github.mridang.codegen.generators.model.Literal;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.ModelId;
 import io.github.mridang.codegen.generators.model.NamePipeline;
+import io.github.mridang.codegen.generators.model.PipelineInput;
 import io.github.mridang.codegen.generators.model.SharedModelGenerator;
 import io.github.mridang.codegen.generators.model.TypeNode;
 import io.github.mridang.codegen.rules.ApplyReferenceOverridesRule;
@@ -5660,6 +5661,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Override
     public String toEnumVarName(String value, String datatype) {
+        final ModelDescriptor model = modelDescriptor();
+        if (model != null) {
+            return NamePipeline.enumMember(value, isNumericEnumDatatype(datatype), model, pipelineInput());
+        }
         if (value.isEmpty()) {
             return getEmptyEnumVarName();
         }
@@ -5685,13 +5690,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             // A letter, not an underscore: see digitLeadingFallback.
             return getEnumCasing().apply("n") + cleaned;
         }
-        // Reserved-word escape after casing, unless the language uses the word as an enum member
-        final ModelDescriptor descriptor = modelDescriptor();
-        if (descriptor != null) {
-            return descriptor.escapes(ModelDescriptor.CasingKind.ENUM_MEMBER)
-                    ? NamePipeline.escapeReserved(cleaned, ModelDescriptor.CasingKind.ENUM_MEMBER, descriptor)
-                    : cleaned;
-        }
         return isReservedWord(cleaned) ? escapeReservedWord(cleaned) : cleaned;
     }
 
@@ -5706,13 +5704,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @return the uncased fallback identifier
      */
     protected static String emptyIdentifierFallback(String value) {
-        if (value.isBlank()) {
-            return "SPACE_" + value.length();
-        }
-        final StringBuilder hex = new StringBuilder("VALUE");
-        value.codePoints()
-                .forEach(cp -> hex.append('_').append(String.format(Locale.ROOT, "%04X", cp)));
-        return hex.toString();
+        return NamePipeline.emptyFallback(value);
     }
 
     /**
@@ -6471,7 +6463,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @return whether control characters are escaped in enum literals
      */
     protected boolean escapesEnumControlCharacters() {
-        return true;
+        final ModelDescriptor descriptor = modelDescriptor();
+        return descriptor == null || descriptor.escapesControlCharacters();
     }
 
     /**
@@ -13046,6 +13039,21 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * What the shared model pipeline gets from this run: the sanitiser and symbol words this
+     * generator names with, and the type names its runtime declares under the run's options.
+     * Built once, on first use after the options are read.
+     */
+    protected final PipelineInput pipelineInput() {
+        if (pipelineInput == null) {
+            pipelineInput = new PipelineInput(this::sanitizeName, specialCharReplacements, allSdkOwnTypeNames());
+        }
+        return pipelineInput;
+    }
+
+    @Nullable
+    private PipelineInput pipelineInput;
+
+    /**
      * Runs the shared model pipeline (resolve, decide, check, render) over the document's
      * component schemas for a language with a model descriptor, and attaches each model's decided
      * view to its codegen model as {@code vendorExtensions.decided}, the one way a decided value
@@ -13065,7 +13073,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         for (final Map.Entry<String, Schema> e : openAPI.getComponents().getSchemas().entrySet()) {
             components.put(e.getKey(), e.getValue());
         }
-        final Map<ModelId, DecidedModel> decided = SharedModelGenerator.generate(components, descriptor).models();
+        final Map<ModelId, DecidedModel> decided =
+                SharedModelGenerator.generate(components, descriptor, pipelineInput()).models();
         for (final ModelsMap modelsMap : models.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 final CodegenModel model = modelMap.getModel();

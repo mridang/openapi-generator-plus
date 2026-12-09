@@ -42,18 +42,28 @@ public final class ModelDecisions {
         this.boxedEdges = boxedEdges;
     }
 
-    /** Decides every graph-wide fact of {@code graph} for {@code descriptor}. */
+    /** Decides every graph-wide fact of {@code graph} for {@code descriptor} with the default input. */
     public static ModelDecisions decide(ModelGraph graph, ModelDescriptor descriptor) {
-        Map<String, String> typeCandidates = new HashMap<>();
+        return decide(graph, descriptor, PipelineInput.DEFAULT);
+    }
+
+    /** Decides every graph-wide fact of {@code graph} for {@code descriptor} and one run's input. */
+    public static ModelDecisions decide(ModelGraph graph, ModelDescriptor descriptor, PipelineInput input) {
+        List<String> typeBases = new ArrayList<>();
         Map<String, String> fileCandidates = new HashMap<>();
+        for (ModelId id : graph.declaredOrder()) {
+            typeBases.add(NamePipeline.typeName(id.key().replace('.', '_'), descriptor, input));
+        }
+        List<String> uniqueTypes = NamePipeline.uniqueTypes(typeBases);
+        Map<String, String> resolvedTypes = new HashMap<>();
+        for (int i = 0; i < uniqueTypes.size(); i++) {
+            resolvedTypes.put(graph.declaredOrder().get(i).key(), uniqueTypes.get(i));
+        }
         for (ModelId id : graph.models().keySet()) {
             String raw = id.key().replace('.', '_');
-            typeCandidates.put(id.key(), NamePipeline.apply(raw, CasingKind.TYPE,
-                    descriptor, id.key()));
             fileCandidates.put(id.key(), NamePipeline.apply(raw, CasingKind.FILE,
                     descriptor, id.key()));
         }
-        Map<String, String> resolvedTypes = NamePipeline.resolveCollisions(typeCandidates, descriptor, false);
         Map<String, String> resolvedFiles = NamePipeline.resolveCollisions(fileCandidates, descriptor,
                 !descriptor.caseSensitiveFiles());
         Map<ModelId, String> typeNames = new LinkedHashMap<>();
@@ -78,13 +88,8 @@ public final class ModelDecisions {
                 }
                 fieldNames.put(id, NamePipeline.resolveInOrder(bases, descriptor, false));
             } else if (m instanceof EnumModel) {
-                List<Model.Member> members = ((EnumModel) m).members();
-                List<String> bases = new ArrayList<>(members.size());
-                for (Model.Member mem : members) {
-                    bases.add(NamePipeline.apply(mem.wireValue(), CasingKind.ENUM_MEMBER,
-                            descriptor, id.key() + "." + mem.wireValue()));
-                }
-                memberNames.put(id, NamePipeline.resolveInOrder(bases, descriptor, false));
+                EnumModel en = (EnumModel) m;
+                memberNames.put(id, NamePipeline.enumMembers(en.members(), en.numeric(), descriptor, input));
             } else if (m instanceof UnionModel) {
                 List<Model.Variant> variants = ((UnionModel) m).variants();
                 List<String> bases = new ArrayList<>(variants.size());

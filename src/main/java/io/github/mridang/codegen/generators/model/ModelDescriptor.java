@@ -161,6 +161,13 @@ public final class ModelDescriptor {
     private final AllCapsRule allCapsFields;
     private final String digitPrefix;
     private final String invalidTypeStart;
+    private final String numberMemberPrefix;
+    private final String emptyMember;
+    private final String memberDigitWord;
+    private final boolean escapesControlCharacters;
+    private final String typeEscapeWord;
+    private final String typeClashPrefix;
+    private final String runtimeClashSuffix;
     private final int maxLength;
     private final boolean caseSensitiveFiles;
     private final Map<String, String> shadowedBuiltins;
@@ -210,6 +217,13 @@ public final class ModelDescriptor {
         this.allCapsFields = b.allCapsFields;
         this.digitPrefix = b.digitPrefix;
         this.invalidTypeStart = b.invalidTypeStart;
+        this.numberMemberPrefix = b.numberMemberPrefix;
+        this.emptyMember = b.emptyMember;
+        this.memberDigitWord = b.memberDigitWord;
+        this.escapesControlCharacters = b.escapesControlCharacters;
+        this.typeEscapeWord = b.typeEscapeWord;
+        this.typeClashPrefix = b.typeClashPrefix;
+        this.runtimeClashSuffix = b.runtimeClashSuffix;
         this.maxLength = b.maxLength;
         this.caseSensitiveFiles = b.caseSensitiveFiles;
         this.shadowedBuiltins = Collections.unmodifiableMap(new HashMap<>(b.shadowedBuiltins));
@@ -317,6 +331,53 @@ public final class ModelDescriptor {
      */
     public String invalidTypeStart() {
         return invalidTypeStart;
+    }
+
+    /**
+     * The word a member of a numeric enum starts with, followed by its value ({@code NUMBER_2},
+     * {@code NUMBER_MINUS_1}). The name is not cased.
+     */
+    public String numberMemberPrefix() {
+        return numberMemberPrefix;
+    }
+
+    /** The name of the member whose value is the empty string ({@code EMPTY}), not cased. */
+    public String emptyMember() {
+        return emptyMember;
+    }
+
+    /**
+     * The word put before a member name that starts with a digit, cased like the member
+     * ({@code 2xx} gives {@code N2XX} for upper snake case).
+     */
+    public String memberDigitWord() {
+        return memberDigitWord;
+    }
+
+    /**
+     * Whether a text member literal writes CR, LF and TAB as {@code \\r}, {@code \\n} and
+     * {@code \\t}. A literal form that keeps them raw (a Ruby single-quoted string) says false.
+     */
+    public boolean escapesControlCharacters() {
+        return escapesControlCharacters;
+    }
+
+    /**
+     * The word put before a type's raw name when the name is a reserved word, compared without
+     * regard to case, or starts with a digit ({@code class} gives {@code ModelClass}).
+     */
+    public String typeEscapeWord() {
+        return typeEscapeWord;
+    }
+
+    /** The prefix of a type name equal to a primitive of the language, or the empty string. */
+    public String typeClashPrefix() {
+        return typeClashPrefix;
+    }
+
+    /** The suffix of a type name the generated runtime already declares ({@code ArrayModel}). */
+    public String runtimeClashSuffix() {
+        return runtimeClashSuffix;
     }
 
     public int maxLength() {
@@ -498,6 +559,13 @@ public final class ModelDescriptor {
         private AllCapsRule allCapsFields = AllCapsRule.APPLY_CASING;
         private String digitPrefix = "_";
         private String invalidTypeStart = "";
+        private String numberMemberPrefix = "NUMBER_";
+        private String emptyMember = "EMPTY";
+        private String memberDigitWord = "n";
+        private boolean escapesControlCharacters = true;
+        private String typeEscapeWord = "model_";
+        private String typeClashPrefix = "";
+        private String runtimeClashSuffix = "Model";
         private int maxLength = 255;
         private boolean caseSensitiveFiles = true;
         private final Map<String, String> shadowedBuiltins = new HashMap<>();
@@ -587,6 +655,41 @@ public final class ModelDescriptor {
 
         public Builder invalidTypeStart(String start) {
             this.invalidTypeStart = Objects.requireNonNull(start, "start");
+            return this;
+        }
+
+        public Builder numberMemberPrefix(String prefix) {
+            this.numberMemberPrefix = Objects.requireNonNull(prefix, "prefix");
+            return this;
+        }
+
+        public Builder emptyMember(String name) {
+            this.emptyMember = Objects.requireNonNull(name, "name");
+            return this;
+        }
+
+        public Builder typeEscapeWord(String word) {
+            this.typeEscapeWord = Objects.requireNonNull(word, "word");
+            return this;
+        }
+
+        public Builder typeClashPrefix(String prefix) {
+            this.typeClashPrefix = Objects.requireNonNull(prefix, "prefix");
+            return this;
+        }
+
+        public Builder runtimeClashSuffix(String suffix) {
+            this.runtimeClashSuffix = Objects.requireNonNull(suffix, "suffix");
+            return this;
+        }
+
+        public Builder escapesControlCharacters(boolean escapes) {
+            this.escapesControlCharacters = escapes;
+            return this;
+        }
+
+        public Builder memberDigitWord(String word) {
+            this.memberDigitWord = Objects.requireNonNull(word, "word");
             return this;
         }
 
@@ -735,6 +838,9 @@ public final class ModelDescriptor {
                 throw new IllegalStateException(language + ": maxLength must be at least 16");
             }
             requireText(digitPrefix, "digitPrefix");
+            requireText(numberMemberPrefix, "numberMemberPrefix");
+            requireText(emptyMember, "emptyMember");
+            requireText(memberDigitWord, "memberDigitWord");
             requireText(escapeText, "escapeText");
             for (Map.Entry<CasingKind, String> e : escapeTextByKind.entrySet()) {
                 requireText(e.getValue(), "escapeText of " + e.getKey());

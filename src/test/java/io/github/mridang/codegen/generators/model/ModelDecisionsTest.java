@@ -20,6 +20,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 @SuppressWarnings("NullAway")
@@ -46,13 +47,34 @@ class ModelDecisionsTest {
     }
 
     @Test
-    void collidingTypeNamesGetTheNextNumberInCanonicalOrder() {
+    void collidingTypeNamesGetTheNextNumberInDeclaredOrder() {
         Map<String, Schema<?>> c = new LinkedHashMap<>();
         c.put("pet_store", object(props("id", string(null))));
         c.put("PetStore", object(props("id", string(null))));
-        ModelDecisions d = ModelDecisions.decide(resolved(c), java());
-        assertEquals("PetStore", d.typeName(ModelId.of("PetStore")));
-        assertEquals("PetStore2", d.typeName(ModelId.of("pet_store")));
+        ModelDecisions d = ModelDecisions.decide(ModelResolver.resolve(c), java());
+        assertEquals("PetStore", d.typeName(ModelId.of("pet_store")));
+        assertEquals("PetStore2", d.typeName(ModelId.of("PetStore")));
+    }
+
+    @Test
+    void typeNamesThatDifferOnlyInCaseAreNumbered() {
+        Map<String, Schema<?>> c = new LinkedHashMap<>();
+        c.put("status", object(props("id", string(null))));
+        c.put("STATUS", object(props("id", string(null))));
+        c.put("Status", object(props("id", string(null))));
+        ModelDecisions d = ModelDecisions.decide(ModelResolver.resolve(c), java());
+        assertEquals("Status", d.typeName(ModelId.of("status")));
+        assertEquals("STATUS2", d.typeName(ModelId.of("STATUS")));
+        assertEquals("Status3", d.typeName(ModelId.of("Status")));
+    }
+
+    @Test
+    void typeNamedLikeARuntimeTypeOfTheRunTakesTheClashSuffix() {
+        Map<String, Schema<?>> c = new LinkedHashMap<>();
+        c.put("Configuration", object(props("id", string(null))));
+        PipelineInput input = new PipelineInput(s -> s, Map.of(), Set.of("Configuration"));
+        ModelDecisions d = ModelDecisions.decide(ModelResolver.resolve(c), java(), input);
+        assertEquals("ConfigurationModel", d.typeName(ModelId.of("Configuration")));
     }
 
     @Test

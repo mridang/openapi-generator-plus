@@ -59,6 +59,21 @@ class RubyModelDescriptorTest {
     }
 
     @Test
+    void aTextMemberKeepsControlCharactersRawAndEscapesTheSingleQuote() {
+        Map<String, Schema<?>> c = new LinkedHashMap<>();
+        Schema<Object> clock = new Schema<>();
+        clock.setType("string");
+        clock.setEnum(List.<Object>of("o'clock", "a\\b", "line\n", "0000"));
+        c.put("Clock", clock);
+        DecidedModel d = SharedModelGenerator.generate(c, RUBY).models().get(ModelId.of("Clock"));
+        assertEquals("'o\\'clock'", d.members().get(0).literal());
+        assertEquals("'a\\\\b'", d.members().get(1).literal());
+        assertEquals("'line\n'", d.members().get(2).literal());
+        assertEquals("'0000'", d.members().get(3).literal());
+        assertEquals("N0000", d.members().get(3).name());
+    }
+
+    @Test
     void anOrdinaryFieldKeepsItsName() {
         assertEquals("name", field("name"));
     }

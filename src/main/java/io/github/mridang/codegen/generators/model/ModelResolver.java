@@ -46,7 +46,7 @@ public final class ModelResolver {
         for (String name : new TreeMap<>(components).keySet()) {
             resolver.componentType(name);
         }
-        return ModelGraph.of(resolver.models.values(), resolver.diagnostics);
+        return ModelGraph.of(resolver.models.values(), resolver.diagnostics, new ArrayList<>(components.keySet()));
     }
 
     /** True when a schema is declared as a model rather than an alias. */
@@ -113,12 +113,74 @@ public final class ModelResolver {
     }
 
     private Model buildEnum(ModelId id, Schema<?> s) {
+        List<Object> values = enumValues(s);
+        Object names = authorNames(s);
         List<Model.Member> members = new ArrayList<>();
+        int index = 0;
         for (Object v : s.getEnum()) {
-            members.add(new Model.Member(String.valueOf(v)));
+            if (v != null) {
+                members.add(new Model.Member(String.valueOf(v), authorName(names, index, String.valueOf(v))));
+            }
+            index++;
         }
         Literal def = enumDefault(id.key(), s, s.getDefault());
-        return new EnumModel(id, s.getDescription(), members, def);
+        boolean numeric = "integer".equals(s.getType()) || "number".equals(s.getType());
+        return new EnumModel(id, s.getDescription(), members, def, EnumModel.rawKindOf(s.getType(), values),
+                numeric);
+    }
+
+    /** The spellings an author can use for member names; the first one present wins. */
+    private static final List<String> NAME_KEYS = List.of("x-enum-varnames", "x-enumNames", "x-enumnames");
+
+    /** The non-null values of an enum, in declared order. */
+    private static List<Object> enumValues(Schema<?> s) {
+        List<Object> values = new ArrayList<>();
+        for (Object v : s.getEnum()) {
+            if (v != null) {
+                values.add(v);
+            }
+        }
+        return values;
+    }
+
+    /** The value of the first member-name spelling the schema carries, or null. */
+    @Nullable
+    private static Object authorNames(Schema<?> s) {
+        if (s.getExtensions() == null) {
+            return null;
+        }
+        for (String key : NAME_KEYS) {
+            if (s.getExtensions().containsKey(key)) {
+                return s.getExtensions().get(key);
+            }
+        }
+        return null;
+    }
+
+    /**
+     * The word an author gave the member at {@code index} of the schema's {@code enum} array (an
+     * array of names is matched by position, an object by wire value), trimmed; null when there is
+     * none or it has no letter or digit.
+     */
+    @Nullable
+    private static String authorName(@Nullable Object names, int index, String wire) {
+        Object raw = null;
+        if (names instanceof List) {
+            List<?> list = (List<?>) names;
+            raw = index < list.size() ? list.get(index) : null;
+        } else if (names instanceof Map) {
+            for (Map.Entry<?, ?> e : ((Map<?, ?>) names).entrySet()) {
+                if (String.valueOf(e.getKey()).equals(wire)) {
+                    raw = e.getValue();
+                    break;
+                }
+            }
+        }
+        if (!(raw instanceof String) || ((String) raw).isBlank()) {
+            return null;
+        }
+        String text = ((String) raw).trim();
+        return text.matches("(?s).*[\\p{L}\\p{N}].*") ? text : null;
     }
 
     private Model buildUnion(ModelId id, Schema<?> s) {
@@ -350,17 +412,16 @@ public final class ModelResolver {
         if (value == null) {
             return null;
         }
-        List<Model.Member> members = new ArrayList<>();
+        List<Object> values = enumValues(s);
         boolean found = false;
-        for (Object v : s.getEnum()) {
-            members.add(new Model.Member(String.valueOf(v)));
+        for (Object v : values) {
             found |= String.valueOf(v).equals(String.valueOf(value));
         }
         if (!found) {
             diagnostics.add(where + " has a default that is not a member of its enum; the default is dropped");
             return null;
         }
-        return Literal.of(EnumModel.rawKindOf(members), String.valueOf(value));
+        return Literal.of(EnumModel.rawKindOf(s.getType(), values), String.valueOf(value));
     }
 
     private static boolean typeMatches(Literal.Kind kind, Object value) {

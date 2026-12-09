@@ -66,11 +66,36 @@ class ModelResolverTest {
     }
 
     @Test
-    void enumComponentIsAnEnumWithRawKindFromItsMembers() {
+    void stringEnumOfDigitsKeepsTextRawKind() {
         Map<String, Schema<?>> c = components();
-        c.put("Flag", enumOf("true", "false"));
-        EnumModel flag = assertInstanceOf(EnumModel.class, ModelResolver.resolve(c).models().get(ModelId.of("Flag")));
-        assertEquals(Literal.Kind.BOOL, flag.rawKind());
+        c.put("Pin", enumOf("0000", "1234"));
+        EnumModel pin = assertInstanceOf(EnumModel.class, ModelResolver.resolve(c).models().get(ModelId.of("Pin")));
+        assertEquals(Literal.Kind.STRING, pin.rawKind());
+        assertFalse(pin.numeric());
+    }
+
+    @Test
+    void integerEnumHasAWholeRawKindAndNumericNames() {
+        Map<String, Schema<?>> c = components();
+        Schema<Object> s = new Schema<>();
+        s.setType("integer");
+        s.setEnum(java.util.Arrays.<Object>asList(1, 2, null));
+        c.put("Level", s);
+        EnumModel level = assertInstanceOf(EnumModel.class, ModelResolver.resolve(c).models().get(ModelId.of("Level")));
+        assertEquals(Literal.Kind.INT32, level.rawKind());
+        assertTrue(level.numeric());
+        assertEquals(2, level.members().size());
+    }
+
+    @Test
+    void authorMemberNamesAreReadByPosition() {
+        Map<String, Schema<?>> c = components();
+        Schema<?> s = enumOf("a", "b");
+        s.addExtension("x-enum-varnames", java.util.Arrays.asList("ALPHA", "  "));
+        c.put("Letter", s);
+        EnumModel letter = assertInstanceOf(EnumModel.class, ModelResolver.resolve(c).models().get(ModelId.of("Letter")));
+        assertEquals("ALPHA", letter.members().get(0).authorName());
+        assertNull(letter.members().get(1).authorName());
     }
 
     @Test

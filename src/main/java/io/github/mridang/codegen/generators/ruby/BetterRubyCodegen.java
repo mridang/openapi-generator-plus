@@ -1528,16 +1528,6 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         fixEnumRefDefault(prop, model);
     }
 
-    /**
-     * A single-quoted Ruby literal interprets only {@code \\} and {@code \'},
-     * so control characters stay raw in enum literals ({@code \n} would be a
-     * literal backslash-n).
-     */
-    @Override
-    protected boolean escapesEnumControlCharacters() {
-        return false;
-    }
-
 
     /**
      * A double-quoted Ruby literal interpolates {@code #{}}, {@code #@} and {@code #$}; the

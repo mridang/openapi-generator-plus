@@ -79,8 +79,7 @@ public final class ModelRenderer {
             printed.add(literalPattern(en.rawKind()));
             for (int i = 0; i < en.members().size(); i++) {
                 String wire = en.members().get(i).wireValue();
-                members.add(new DecidedModel.Member(decisions.memberName(id, i),
-                        literal(Literal.of(en.rawKind(), wire))));
+                members.add(new DecidedModel.Member(decisions.memberName(id, i), memberLiteral(en.rawKind(), wire)));
             }
         } else {
             UnionModel u = (UnionModel) m;
@@ -182,6 +181,25 @@ public final class ModelRenderer {
     private String literal(Literal lit) {
         String value = lit.kind() == Literal.Kind.STRING ? escape(lit.value()) : lit.value();
         return literalPattern(lit.kind()).replace(HOLE, value);
+    }
+
+    /**
+     * The literal of one enum member. A text value escapes the backslash, then CR, LF and TAB when
+     * the descriptor escapes control characters, then the quote its pattern wraps it in
+     * ({@code o'clock} is {@code 'o\\'clock'}).
+     */
+    private String memberLiteral(Literal.Kind kind, String wire) {
+        String pattern = literalPattern(kind);
+        int hole = pattern.indexOf(HOLE);
+        if (kind != Literal.Kind.STRING || hole <= 0) {
+            return pattern.replace(HOLE, wire);
+        }
+        String quote = pattern.substring(hole - 1, hole);
+        String body = wire.replace("\\", "\\\\");
+        if (descriptor.escapesControlCharacters()) {
+            body = body.replace("\r", "\\r").replace("\n", "\\n").replace("\t", "\\t");
+        }
+        return pattern.replace(HOLE, body.replace(quote, "\\" + quote));
     }
 
     /** Escapes a string for a double-quoted literal: a backslash and a quote are the only cases. */

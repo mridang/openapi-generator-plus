@@ -95,16 +95,29 @@ public abstract class Model {
         }
     }
 
-    /** One member of an enum: its wire value. */
+    /** One member of an enum: its wire value and the source word an author gave its name, if any. */
     public static final class Member {
         private final String wireValue;
+        @Nullable
+        private final String authorName;
 
         public Member(String wireValue) {
+            this(wireValue, null);
+        }
+
+        public Member(String wireValue, @Nullable String authorName) {
             this.wireValue = Objects.requireNonNull(wireValue, "wireValue");
+            this.authorName = authorName;
         }
 
         public String wireValue() {
             return wireValue;
+        }
+
+        /** The word an author gave this member ({@code x-enum-varnames}), named like a derived one. */
+        @Nullable
+        public String authorName() {
+            return authorName;
         }
 
         @Override

@@ -92,6 +92,7 @@ public final class RubyModelDescriptor {
                 // A field written in capitals only (MAX_RETRIES) is lowercased before snake casing.
                 .allCapsFields(AllCapsRule.LOWERCASE_FIRST)
                 .digitPrefix("n")
+                .escapesControlCharacters(false)
                 // A constant starts with an upper-case letter, so an enum class is never named
                 // from a field that starts with an underscore (_method, __refvalue) as it is.
                 .invalidTypeStart("_")
