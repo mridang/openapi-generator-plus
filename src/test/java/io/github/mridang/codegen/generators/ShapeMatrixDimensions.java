@@ -6,6 +6,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
+import javax.annotation.Nullable;
 
 /**
  * The catalogues the shape matrix is derived from, held as data, with the one rule that makes a
@@ -262,8 +263,8 @@ final class ShapeMatrixDimensions {
     return map;
   }
 
-  /** A mutable list of the given items. */
-  static List<Object> list(Object... items) {
+  /** A mutable list of the given items; an item may be null, as the enum that holds null needs. */
+  static List<Object> list(@Nullable Object... items) {
     return new ArrayList<>(Arrays.asList(items));
   }
 

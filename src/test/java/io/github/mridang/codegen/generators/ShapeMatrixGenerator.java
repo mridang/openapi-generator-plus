@@ -77,6 +77,9 @@ public final class ShapeMatrixGenerator {
   /** The component name of the long-name fixtures; 154 characters. */
   static final String LONG_NAME = "LongSegment".repeat(14);
 
+  /** The component name of the names-over-255 fixture; 264 characters. */
+  static final String LONG_NAME_OVER_255 = "LongSegment".repeat(24);
+
   /**
    * The dotted key of the fixed block; it repeats the segment "Shapes" and runs past 113 columns.
    */
@@ -386,6 +389,7 @@ public final class ShapeMatrixGenerator {
     Emitter em = new Emitter(reservedIdentifiers(), document32);
     anchors(em);
     fixedBlock(em);
+    gapShapes(em);
     if (document32) {
       referencedComponents(em);
     }
@@ -803,6 +807,256 @@ public final class ShapeMatrixGenerator {
                 obj("content", obj("multipart/form-data", obj("schema", ref("FixedForm")))),
                 "responses",
                 obj("200", obj("description", "ok")))));
+  }
+
+  /**
+   * The shapes of the audit gaps A to G that the grammar rows cannot express: two catalogue features
+   * in one union, the targeted triples of the form, alias and discriminator gaps, integer and number
+   * enum components, enums that hold null, the single-branch and null-branch oneOf in more slots,
+   * containers three levels deep, unions that loop through themselves, container defaults, a name
+   * over 255 characters, component names that collide once case is converted, and two inline
+   * objects with the same title. Each is written once in both documents, under the Gap prefix.
+   */
+  private static void gapShapes(Emitter em) {
+    // A: two catalogue features in one union.
+    component(
+        em,
+        "GapAAnyOfFreeOrArray",
+        obj(
+            "anyOf",
+            list(
+                ref("AnchorFreeObject"),
+                obj("type", "array", "items", ref("AnchorFreeObject")))));
+    component(
+        em,
+        "GapABinaryOrBinaryArray",
+        obj(
+            "oneOf",
+            list(
+                obj("type", "string", "format", "binary"),
+                obj(
+                    "type",
+                    "array",
+                    "items",
+                    obj("type", "string", "format", "binary")))));
+    component(
+        em,
+        "GapAEnumArrayOrBoolean",
+        obj(
+            "oneOf",
+            list(
+                obj("type", "array", "items", ref("AnchorEnum-2")),
+                ref("AnchorBoolean"))));
+    // B: targeted triples. The discriminated variants under an allOf parent are FixedRc7Parent,
+    // the form bodies FixedForm, and the aliases FixedRc14Alias; these are the missing triples.
+    component(
+        em,
+        "GapBDiscriminatedAllOfParent",
+        obj(
+            "allOf",
+            list(
+                ref("AnchorModel"),
+                obj(
+                    "oneOf",
+                    list(
+                        obj(
+                            "type",
+                            "object",
+                            "required",
+                            list("kind"),
+                            "properties",
+                            obj("kind", obj("type", "string", "enum", list("a")))),
+                        obj(
+                            "type",
+                            "object",
+                            "required",
+                            list("kind"),
+                            "properties",
+                            obj("kind", obj("type", "string", "enum", list("b"))))),
+                    "discriminator",
+                    obj("propertyName", "kind")))));
+    component(
+        em,
+        "AnchorDiscriminated-2",
+        obj(
+            "oneOf",
+            list(ref("AnchorCatA"), ref("AnchorCatB")),
+            "discriminator",
+            obj("propertyName", "kind")));
+    component(em, "GapBAllOfSuffixedUnion", obj("allOf", list(ref("AnchorDiscriminated-2"))));
+    component(
+        em,
+        "GapBFormattedAliasInContainers",
+        obj(
+            "type",
+            "object",
+            "properties",
+            obj(
+                "direct", ref("AnchorFormatted"),
+                "items", obj("type", "array", "items", ref("AnchorFormatted")),
+                "set",
+                    obj("type", "array", "uniqueItems", true, "items", ref("AnchorFormatted")),
+                "map", obj("type", "object", "additionalProperties", ref("AnchorFormatted")))));
+    // C: integer and number enums as components, enums that hold null, nullable enum refs.
+    component(em, "GapCIntegerEnum", obj("type", "integer", "enum", list(1, 2, 3)));
+    component(em, "GapCNumberEnum", obj("type", "number", "enum", list(1.5, 2.5)));
+    component(
+        em,
+        "GapCNullableEnumWithNull",
+        obj("type", list("string", "null"), "enum", list("alpha", "beta", null)));
+    component(
+        em,
+        "GapCNullableIntegerEnumRef",
+        obj(
+            "type",
+            "object",
+            "properties",
+            obj("level", obj("anyOf", list(ref("GapCIntegerEnum"), obj("type", "null"))))));
+    // D: a null branch, and a single-branch oneOf in the property, item and map slots.
+    component(
+        em,
+        "GapDNullBranch",
+        obj("oneOf", list(ref("AnchorModel"), obj("type", "null"))));
+    component(
+        em,
+        "GapDSingleBranchProperty",
+        obj(
+            "type",
+            "object",
+            "properties",
+            obj("only", obj("oneOf", list(ref("AnchorModel"))))));
+    component(
+        em,
+        "GapDSingleBranchItems",
+        obj("type", "array", "items", obj("oneOf", list(obj("type", "string")))));
+    component(
+        em,
+        "GapDSingleBranchMap",
+        obj(
+            "type",
+            "object",
+            "additionalProperties",
+            obj("anyOf", list(ref("AnchorPrimitive")))));
+    // E: containers three levels deep.
+    component(
+        em,
+        "GapEArrayOfArrayOfMap",
+        obj(
+            "type",
+            "array",
+            "items",
+            obj(
+                "type",
+                "array",
+                "items",
+                obj("type", "object", "additionalProperties", obj("type", "string")))));
+    component(
+        em,
+        "GapEMapOfArrayOfRef",
+        obj(
+            "type",
+            "object",
+            "additionalProperties",
+            obj("type", "array", "items", ref("AnchorModel"))));
+    component(
+        em,
+        "GapEMapOfMapOfArray",
+        obj(
+            "type",
+            "object",
+            "additionalProperties",
+            obj(
+                "type",
+                "object",
+                "additionalProperties",
+                obj("type", "array", "items", obj("type", "integer")))));
+    // F: unions that loop through themselves, directly and through a container.
+    component(
+        em,
+        "GapFSelfUnion",
+        obj("oneOf", list(ref("GapFSelfUnion"), obj("type", "string"))));
+    component(
+        em,
+        "GapFArrayOfSelfUnion",
+        obj(
+            "oneOf",
+            list(
+                obj("type", "string"),
+                obj("type", "array", "items", ref("GapFArrayOfSelfUnion")))));
+    component(
+        em,
+        "GapFMapOfSelfUnion",
+        obj(
+            "oneOf",
+            list(
+                obj("type", "integer"),
+                obj(
+                    "type",
+                    "object",
+                    "additionalProperties",
+                    ref("GapFMapOfSelfUnion")))));
+    // G: container defaults, a name over 255 characters, case collisions, duplicate titles.
+    component(
+        em,
+        "GapGContainerDefaults",
+        obj(
+            "type",
+            "object",
+            "properties",
+            obj(
+                "tags",
+                obj("type", "array", "items", obj("type", "string"), "default", list()),
+                "labels",
+                obj(
+                    "type",
+                    "object",
+                    "additionalProperties",
+                    obj("type", "string"),
+                    "default",
+                    obj()))));
+    component(em, LONG_NAME_OVER_255, obj("type", "string"));
+    component(
+        em,
+        "GapGLongNameHolder",
+        obj("type", "object", "properties", obj("long", ref(LONG_NAME_OVER_255))));
+    component(em, "gap_case_widget", obj("type", "object", "properties", obj("id", obj("type", "string"))));
+    component(em, "GapCaseWidget", obj("type", "object", "properties", obj("id", obj("type", "integer"))));
+    component(em, "gap-case-widget", obj("type", "object", "properties", obj("id", obj("type", "boolean"))));
+    component(
+        em,
+        "GapGCaseHolder",
+        obj(
+            "type",
+            "object",
+            "properties",
+            obj(
+                "lower", ref("gap_case_widget"),
+                "pascal", ref("GapCaseWidget"),
+                "hyphen", ref("gap-case-widget"))));
+    component(
+        em,
+        "GapGDuplicateTitles",
+        obj(
+            "type",
+            "object",
+            "properties",
+            obj(
+                "first",
+                obj(
+                    "type",
+                    "object",
+                    "title",
+                    "Shared Inline Title",
+                    "properties",
+                    obj("x", obj("type", "string"))),
+                "second",
+                obj(
+                    "type",
+                    "object",
+                    "title",
+                    "Shared Inline Title",
+                    "properties",
+                    obj("y", obj("type", "string"))))));
   }
 
   /**
