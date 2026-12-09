@@ -4,6 +4,7 @@ import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.ImportDeriver;
+import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen.SchemeAuthSpec;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
@@ -55,15 +56,10 @@ import org.slf4j.LoggerFactory;
 @SuppressWarnings("unused")
 public class BetterSwiftCodegen extends AbstractBetterCodegen {
 
-    /**
-     * The built-in type the SDK's own templates name that a model of the same name would shadow
-     * (issue #300). Swift's concurrency {@code Task} is qualified by its module, which is always
-     * visible, so {@code Task { ... }} and {@code Task<T, E>} keep working when a model is named
-     * {@code Task}.
-     */
+    /** Every Swift model decision is read from {@link SwiftModelDescriptor}. */
     @Override
-    protected Map<String, String> shadowableBuiltinTypes() {
-        return Map.of("Task", "_Concurrency.Task");
+    protected ModelDescriptor modelDescriptor() {
+        return SwiftModelDescriptor.DESCRIPTOR;
     }
 
     @Override
@@ -92,12 +88,9 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
     protected String packageVersion = "1.0.0";
 
     /**
-     * Initializes type mappings, template paths, and reserved
-     * words for the Swift language. Type mappings convert OpenAPI
-     * types to their Swift equivalents (e.g. integer to Int,
-     * DateTime to Date). Reserved words are loaded from a
-     * bundled word-list to avoid generating identifiers that
-     * clash with Swift keywords.
+     * Sets the template paths and output layout for the Swift SDK. The type
+     * mappings, reserved words and every other model decision come from
+     * {@link SwiftModelDescriptor}, which the base class reads.
      */
     public BetterSwiftCodegen() {
         outputFolder = Path.of("generated-code", "swift").toString();
@@ -109,64 +102,6 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
 
         modelPackage = "Models";
         apiPackage = "";
-
-        typeMapping.put("string", "String");
-        typeMapping.put("boolean", "Bool");
-        typeMapping.put("int", "Int");
-        typeMapping.put("integer", "Int");
-        typeMapping.put("long", "Int64");
-        typeMapping.put("short", "Int");
-        typeMapping.put("float", "Float");
-        typeMapping.put("double", "Double");
-        typeMapping.put("number", "Double");
-        typeMapping.put("decimal", "ExactDecimal");
-        typeMapping.put("date", "DateComponents");
-        typeMapping.put("DateTime", "Date");
-        // 4.8: format:time and format:duration. A time of day is a Foundation
-        // DateComponents holding hour, minute, second and nanosecond, as a
-        // calendar date holds year, month and day (D215). `duration` maps to
-        // the standard library's Duration (D145), which keeps every
-        // nanosecond and needs macOS 13 / iOS 16 / tvOS 16 / watchOS 9. The
-        // wire format is google.protobuf.Duration's protobuf-JSON form
-        // ("<seconds>s", e.g. "3600s", "1.500s"); the generated
-        // ISO8601Duration.swift file ships parseProtobufDuration /
-        // formatProtobufDuration helpers to convert between Duration and
-        // that decimal-seconds string.
-        typeMapping.put("time", "DateComponents");
-        typeMapping.put("duration", "Duration");
-        typeMapping.put("array", "Array");
-        typeMapping.put("List", "Array");
-        typeMapping.put("set", "Set");
-        typeMapping.put("map", "Dictionary");
-        typeMapping.put("object", "AnyCodable");
-        typeMapping.put("AnyType", "AnyCodable");
-        typeMapping.put("file", "Data");
-        typeMapping.put("binary", "Data");
-        typeMapping.put("ByteArray", "Data");
-        typeMapping.put("UUID", "UUID");
-        typeMapping.put("URI", "String");
-
-        languageSpecificPrimitives =
-                new HashSet<>(
-                        Arrays.asList(
-                                "String",
-                                "Bool",
-                                "Int",
-                                "Int32",
-                                "Int64",
-                                "Float",
-                                "Double",
-                                "Data",
-                                "Date",
-                                "DateComponents",
-                                "Duration",
-                                "TimeInterval",
-                                "UUID",
-                                "Void",
-                                "Any",
-                                "AnyObject"));
-
-        reservedWords = loadReservedWords("/reserved-words/swift.txt");
 
         cliOptions.add(CliOption.newString(CodegenConstants.PACKAGE_NAME,
                 CodegenConstants.PACKAGE_NAME_DESC));
@@ -217,21 +152,6 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * Gives an integer-enum member the same lowerCamel naming as the
-     * identifiers Swift uses elsewhere: {@code NUMBER_1} becomes
-     * {@code number1} and {@code NUMBER_MINUS_1} becomes {@code numberMinus1}
-     * (F308).
-     */
-    @Override
-    public String toEnumVarName(String value, String datatype) {
-        final String name = super.toEnumVarName(value, datatype);
-        if (!value.isEmpty() && isNumericEnumDatatype(datatype)) {
-            return getEnumCasing().apply(name.toLowerCase(Locale.ROOT));
-        }
-        return name;
-    }
-
-    /**
      * Names that the generated operation methods and options structs inject
      * beside the spec's own parameters, so a parameter named like one of them
      * gets the {@code Param} suffix instead of a duplicate declaration (F1055).
@@ -245,45 +165,6 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
                 "timeout",
                 "headers",
                 "maxRetries");
-    }
-
-    /**
-     * The Swift standard library and Foundation type names the generated files use by their bare
-     * name. A model of one of these names would shadow the built-in in every file of the module
-     * (a model named {@code String} made {@code enum CodingKeys: String} fail to compile), so it
-     * takes the model suffix instead. {@code Error} and {@code Result} keep the {@code Model} prefix
-     * that {@link #toModelName} already gives them.
-     */
-    @Override
-    protected Set<String> sdkOwnTypeNames() {
-        return Set.of(
-                "String",
-                "Int",
-                "Bool",
-                "Double",
-                "Float",
-                "Data",
-                "Date",
-                "URL",
-                "UUID",
-                "Decimal",
-                "Array",
-                "Dictionary",
-                "Set",
-                "Optional",
-                "Any",
-                "Void",
-                "Never",
-                "Codable",
-                "Encodable",
-                "Decodable",
-                "Hashable",
-                "Equatable",
-                "Sendable",
-                /* The SDK maps duration and time to Duration and DateComponents, and extends Duration. */
-                "Duration",
-                "DateComponents",
-                "TimeInterval");
     }
 
     /**
@@ -742,50 +623,8 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
 
     /** {@inheritDoc} */
     @Override
-    protected NamingConvention getVarCasing() {
-        return NamingConvention.CAMEL_CASE;
-    }
-
-    /** {@inheritDoc} */
-    @Override
     protected NamingConvention getOperationIdCasing() {
         return NamingConvention.CAMEL_CASE;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected NamingConvention getEnumCasing() {
-        return NamingConvention.CAMEL_CASE;
-    }
-
-    /**
-     * Prefixes a model named {@code Error} or {@code Result} with
-     * {@code Model}: a public {@code Error} struct shadows
-     * {@code Swift.Error} for the whole module, so every error type that
-     * conforms to {@code Error} stops compiling. Same rule as java.
-     */
-    @Override
-    public String toModelName(String name) {
-        final String modelName = super.toModelName(name);
-        if ("Error".equals(modelName) || "Result".equals(modelName)) {
-            return "Model" + modelName;
-        }
-        return modelName;
-    }
-
-    /** Applies the {@link #toModelName} prefix to $ref property and parameter types. */
-    @Override
-    @SuppressWarnings("rawtypes")
-    public String getSchemaType(Schema schema) {
-        final String type = super.getSchemaType(schema);
-        /* A number written as a decimal is the exact ExactDecimal, the same as the string form. */
-        if ("Double".equals(type) && schema != null && "decimal".equals(schema.getFormat())) {
-            return "ExactDecimal";
-        }
-        if ("Error".equals(type) || "Result".equals(type)) {
-            return "Model" + type;
-        }
-        return type;
     }
 
     /**
@@ -831,61 +670,6 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         }
         final String step = levels.get(from) ? "map" : "mapValues";
         return "try $0." + step + " { " + textTransform(levels, from + 1, fn) + " }";
-    }
-
-    /**
-     * Keeps a property named {@code type} unescaped. The reserved-word list is
-     * lowercased on load, so its {@code Type} entry (the metatype member, which
-     * only exists with a capital T) would otherwise rename the legal property
-     * {@code type} to {@code _type}.
-     */
-    @Override
-    protected boolean shouldEscapeReservedVarName(String name) {
-        return !"type".equals(name) && super.shouldEscapeReservedVarName(name);
-    }
-
-    /**
-     * A Swift property named like its struct or class compiles as a declaration, but a reference to the
-     * type inside its own body then resolves to the property (issue #308), so the property is renamed
-     * with the {@code Value} suffix and keeps its wire name.
-     */
-    @Override
-    protected boolean memberMayShareTypeName() {
-        return false;
-    }
-
-    /**
-     * Flags a property whose type can transitively reach its enclosing model —
-     * a direct self-reference (a tree node whose {@code child} is another node)
-     * or mutual recursion (Department -> Employee -> Department). A Swift struct
-     * is a value type, so such a stored property would have infinite size and
-     * fail to compile; opting in to the shared cycle-detection pass marks the
-     * recursive members so the model template stores them {@code @Indirect}
-     * (see Indirect.swift). An array or dictionary of the type is already
-     * heap-indirected and is not flagged.
-     */
-    @Override
-    protected boolean indirectsRecursiveProperties() {
-        return true;
-    }
-
-    /**
-     * A union is an enum that holds its variants by value, so a cycle that passes through a union needs the
-     * indirection on the cycle's property too (the enum and the struct it holds would otherwise have no size).
-     */
-    @Override
-    protected boolean recursesThroughUnionVariants() {
-        return true;
-    }
-
-    /**
-     * Flags a recursive model property so the model template stores it behind an
-     * {@code @Indirect} reference. Read in the template as
-     * {@code vendorExtensions.isSelfRecursive}. Idempotent.
-     */
-    @Override
-    protected void markRecursiveProperty(org.openapitools.codegen.CodegenProperty property) {
-        property.vendorExtensions.put("isSelfRecursive", true);
     }
 
     /**
@@ -1020,75 +804,6 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
                 + (generateExamples ? " examples/" : ""),
             "rm -rf .git"
         };
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected Set<String> getNumericDataTypes() {
-        return Set.of("Int", "Int32", "Int64", "Float", "Double");
-    }
-
-    /**
-     * {@inheritDoc}
-     *
-     * <p>Swift has no Bool raw type, so a boolean enum has none: its members carry their values through a
-     * generated {@code rawValue} and {@code Codable} conformance instead.
-     */
-    @Override
-    protected String enumRawType(final EnumValueKind kind, final boolean isLong) {
-        switch (kind) {
-            case INTEGER:
-                return "Int";
-            case NUMBER:
-                return "Double";
-            case BOOLEAN:
-                return "";
-            case STRING:
-            default:
-                return "String";
-        }
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getUniqueItemsSetType() {
-        return "Set<$1>";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getArrayContainerPattern() {
-        return "^\\[(.+)\\]$";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getArrayTypeTemplate() {
-        return "[%2$s]";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getMapTypeTemplate() {
-        return "[%2$s: %3$s]";
-    }
-
-    /**
-     * Returns {@code String} as the map key type because Swift
-     * dictionaries use String keys for JSON-derived schemas.
-     */
-    @Override
-    protected String getMapKeyType() {
-        return "String";
-    }
-
-    /**
-     * Returns {@code AnyCodable} as the default map value type
-     * for Swift's dynamic JSON value type.
-     */
-    @Override
-    protected String getMapDefaultValueType() {
-        return "AnyCodable";
     }
 
     /**
@@ -1473,188 +1188,6 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         return Path.of(outputFolder, "Sources", packageName, "Api").toString();
     }
 
-    /**
-     * A non-string enum's default is the member the shared layer matched by value, written as the
-     * case of the enum the model declares (a string enum keeps the default upstream gave it).
-     */
-    @Override
-    protected void fixEnumDefaultValue(
-            org.openapitools.codegen.CodegenProperty prop,
-            org.openapitools.codegen.CodegenModel model) {
-        if (prop.isEnum && prop.vendorExtensions.get("enumDefaultMember") instanceof String) {
-            if (Boolean.TRUE.equals(prop.vendorExtensions.get("enumIsBoolean"))) {
-                // A boolean enum has no raw value: its default is the case itself.
-                prop.defaultValue = model.classname + prop.enumName + "."
-                        + prop.vendorExtensions.get("enumDefaultMember");
-            } else {
-                // A number or integer enum takes the raw value of the member, which the template wraps.
-                prop.defaultValue = formatEnumLiteral(
-                        EnumValueKind.valueOf(String.valueOf(prop.vendorExtensions.get("enumValueKind"))),
-                        String.valueOf(prop.vendorExtensions.get("enumDefaultWire")));
-            }
-            return;
-        }
-        super.fixEnumDefaultValue(prop, model);
-    }
-
-    /**
-     * Returns the Swift default value literal for the given schema.
-     * Numeric and boolean defaults use their string representation;
-     * string defaults are wrapped in double quotes.
-     */
-    @Nullable
-    @SuppressWarnings("rawtypes")
-    @Override
-    public String toDefaultValue(Schema schema) {
-        final Schema resolved = ModelUtils.getReferencedSchema(this.openAPI, schema);
-        final String dateDefault = toDateDefaultValue(resolved);
-        if (dateDefault != null) {
-            return dateDefault;
-        }
-        if (ModelUtils.isArraySchema(resolved) || ModelUtils.isMapSchema(resolved)) {
-            return toContainerDefaultValue(resolved);
-        }
-        if (ModelUtils.isIntegerSchema(resolved)
-                || ModelUtils.isNumberSchema(resolved)
-                || ModelUtils.isBooleanSchema(resolved)) {
-            if (resolved.getDefault() != null) {
-                return resolved.getDefault().toString();
-            }
-        } else if (ModelUtils.isStringSchema(resolved)) {
-            if (resolved.getDefault() != null) {
-                // The shared enum literal escape: the literal evaluates to
-                // exactly the spec string (backslash, quote, control chars).
-                final String literal =
-                        quoteEnumValue(escapeEnumStringValue(String.valueOf(resolved.getDefault())));
-                if (schema.get$ref() != null && resolved.getEnum() != null) {
-                    // A component enum default is a case of that enum type,
-                    // looked up by its wire value like an inline enum default.
-                    return toModelName(ModelUtils.getSimpleRef(schema.get$ref()))
-                            + "(rawValue: " + literal + ")";
-                }
-                return literal;
-            }
-        }
-        return null;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    @SuppressWarnings("rawtypes")
-    protected String formatArrayDefault(
-            final Schema schema, final String itemType, final List<String> elements) {
-        return "[" + String.join(", ", elements) + "]";
-    }
-
-    /**
-     * Not rendered: Swift's ExactDecimal, which takes only integer literals's decimal type has no literal of a bare number, so an element default
-     * would not compile (D225).
-     */
-    @Override
-    @Nullable
-    protected String formatDecimalDefault(final java.math.BigDecimal value) {
-        return null;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    @Nullable
-    protected String formatUnionDefault(
-            final String unionType, final int branch, final String branchType, final String literal) {
-        if (!java.util.Set.of("String", "Int64", "Double", "Bool").contains(branchType)) {
-            return null;
-        }
-        /* The union is built from its variants as values of Any, so each is typed first. */
-        return unionType + ".from" + branchType + "(" + literal + ")";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String formatEnumDefault(final String enumType, final String member) {
-        return enumType + "." + member;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected boolean rendersInlineEnumDefaults() {
-        return true;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String inlineEnumType(final CodegenProperty items) {
-        return currentModelClassname() + items.datatypeWithEnum;
-    }
-
-    /** A {@code date} is the year, month and day, as the SDK decodes one. */
-    @Override
-    protected String formatDateDefault(final java.time.LocalDate date) {
-        return "DateComponents(year: " + date.getYear() + ", month: " + date.getMonthValue()
-                + ", day: " + date.getDayOfMonth() + ")";
-    }
-
-    /** A {@code date-time} is the instant, written as seconds since the Unix epoch. */
-    @Override
-    protected String formatDateTimeDefault(final java.time.OffsetDateTime dateTime) {
-        final java.math.BigDecimal seconds = java.math.BigDecimal.valueOf(dateTime.toEpochSecond())
-                .add(java.math.BigDecimal.valueOf(dateTime.getNano(), 9))
-                .stripTrailingZeros();
-        return "Date(timeIntervalSince1970: " + seconds.toPlainString() + ")";
-    }
-
-    /**
-     * Builds the model with its memberwise initializer, which takes the required properties
-     * first and then the optional ones, each in declaration order.
-     */
-    @Override
-    protected String formatModelDefault(
-            final String modelType, final List<ModelDefaultField> fields) {
-        final List<String> arguments = new ArrayList<>();
-        for (final boolean required : new boolean[] {true, false}) {
-            for (final ModelDefaultField field : fields) {
-                if (field.required == required) {
-                    arguments.add(field.varName.replace("`", "") + ": " + field.literal);
-                }
-            }
-        }
-        return modelType + "(" + String.join(", ", arguments) + ")";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    @SuppressWarnings("rawtypes")
-    protected String formatMapDefault(
-            final Schema schema,
-            final String valueType,
-            final List<Map.Entry<String, String>> entries) {
-        if (entries.isEmpty()) {
-            return "[:]";
-        }
-        final List<String> pairs = new ArrayList<>();
-        for (final Map.Entry<String, String> entry : entries) {
-            pairs.add(entry.getKey() + ": " + entry.getValue());
-        }
-        return "[" + String.join(", ", pairs) + "]";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getNullLiteral() {
-        return "nil";
-    }
-
-    /**
-     * Enables Gap K (auto-inject discriminator on serialise) for
-     * Swift. The Swift struct {@code init} template renders a
-     * default literal directly from {@code defaultValue}, so
-     * subtype structs gain {@code init(weightKg: ..., foodType:
-     * String = "dry")}.
-     */
-    @Override
-    protected boolean setsDiscriminatorDefaultOnChildren() {
-        return true;
-    }
-
     /** {@inheritDoc} */
     @Override
     protected String getSourceFolder() {
@@ -1909,26 +1442,14 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * Realises a classic allOf base (a schema with a discriminator that its
-     * children compose with allOf) as a union of its subtypes, as go does. A
-     * Swift struct cannot be subclassed, so decoding the base must return the
-     * subtype its discriminator names; the mapped subtypes become the base's
-     * oneOf set and its typed variants, and the union template's discriminator
-     * branch does the dispatch and rejects an unknown or missing value (S4,
-     * issue #104).
+     * Marks the tuple properties. The base class already realised each classic
+     * allOf base as a union, because the descriptor declares
+     * {@code parentAsUnion} (S4, issue #104).
      */
     @Override
     public Map<String, ModelsMap> postProcessAllModels(final Map<String, ModelsMap> objs) {
         final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
         markTupleProperties(result);
-        for (final ModelsMap modelsMap : result.values()) {
-            for (final ModelMap modelMap : modelsMap.getModels()) {
-                final CodegenModel model = modelMap.getModel();
-                if (Boolean.TRUE.equals(model.vendorExtensions.get("x-allof-base"))) {
-                    realiseClassicBaseAsUnion(model);
-                }
-            }
-        }
         return result;
     }
 
@@ -1985,34 +1506,6 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
                 }
             }
         }
-    }
-
-    /**
-     * The Swift spelling of a union variant's base name (#299): the variant type with every
-     * non-letter and non-digit dropped and each word capitalised, so {@code Reservation} stays
-     * {@code Reservation}, {@code [Data]} becomes {@code DataList} and {@code [String: Int]}
-     * ends in {@code Map}. The shared walker numbers a name that a second variant would share.
-     */
-    @Override
-    protected String unionVariantBaseName(final CodegenProperty variant) {
-        final StringBuilder name = new StringBuilder();
-        boolean startOfWord = true;
-        final String type = String.valueOf(variant.dataType);
-        for (int i = 0; i < type.length(); i++) {
-            final char c = type.charAt(i);
-            if (Character.isLetterOrDigit(c)) {
-                name.append(startOfWord ? Character.toUpperCase(c) : c);
-                startOfWord = false;
-            } else {
-                startOfWord = true;
-            }
-        }
-        if (type.startsWith("[") && type.contains(":")) {
-            name.append("Map");
-        } else if (type.startsWith("[")) {
-            name.append("List");
-        }
-        return name.toString();
     }
 
     private static String formatSwiftScopes(@Nullable Map<String, String> scopes) {
@@ -2210,12 +1703,6 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
                         "Options",
                         optionsClassName + ".swift")
                 .toString();
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected Set<String> getReservedEnumMemberNames() {
-        return Set.of("description");
     }
 
     /**

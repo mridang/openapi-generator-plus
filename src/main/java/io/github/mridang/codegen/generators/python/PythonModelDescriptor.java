@@ -135,7 +135,7 @@ public final class PythonModelDescriptor {
             .fieldCell(Presence.OPTIONAL_NULLABLE, new FieldCell("Optional[{0}]", "", IfIndirect.SKIP))
             .keywords("None", "True", "False")
             .literal(Literal.Kind.STRING, "'{0}'")
-            .stringEscape(ModelDescriptor.StringEscape.SINGLE_QUOTED)
+            .stringEscape(ModelDescriptor.StringEscape.CONTROL_CHARACTERS)
             .literal(Literal.Kind.BOOL, "{0}")
             .literal(Literal.Kind.INT32, "{0}")
             .literal(Literal.Kind.INT64, "{0}")

@@ -113,7 +113,7 @@ class AbstractBetterCodegenTest {
         for (final String lang : List.of("python", "dart", "node")) {
             rows.add(List.of(lang, "a\nb", "'a\\nb'"));
         }
-        rows.add(List.of("ruby", "a\nb", "'a\nb'"));
+        rows.add(List.of("ruby", "a\nb", "\"a\\nb\""));
         rows.add(List.of("php", "a\nb", "'a\nb'"));
         rows.add(List.of("csharp", "o'clock", "o'clock"));
         rows.add(List.of("csharp", "a\\b", "a\\\\b"));
@@ -4242,6 +4242,255 @@ class AbstractBetterCodegenTest {
             "#/components/schemas/ColoursValue",
             ((io.swagger.v3.oas.models.media.Schema<?>) schemas.get("Colours")
                 .getAdditionalProperties()).get$ref());
+    }
+
+    /**
+     * A migrated language overrides none of the naming hooks: each reads the language's model
+     * descriptor, so Dart's member, built-in and casing rules reach the generator from its data.
+     */
+    @Test
+    void theNamingHooksOfAMigratedLanguageReadItsDescriptor() {
+        final BetterDartCodegen dart = new BetterDartCodegen();
+        assertAll(
+                () -> assertFalse(dart.memberMayShareTypeName()),
+                () -> assertEquals(Map.of("File", "io.File"), dart.shadowableBuiltinTypes()),
+                () -> assertTrue(dart.alwaysQualifyBuiltinTypes()),
+                () -> assertEquals(Set.of("int", "double", "num", "bool", "dynamic", "override"),
+                        dart.reservedMemberNames()),
+                () -> assertEquals(Set.of("value"), dart.getReservedEnumMemberNames()),
+                () -> assertEquals(NamingConvention.CAMEL_CASE, dart.getVarCasing()),
+                () -> assertEquals(NamingConvention.CAMEL_CASE, dart.getEnumCasing()),
+                () -> assertEquals(NamingConvention.SNAKE_CASE, dart.getFilenameCasing()),
+                () -> assertEquals("class_", dart.escapeReservedWord("class")),
+                () -> assertFalse(dart.shouldEscapeReservedVarName("type")),
+                () -> assertTrue(dart.shouldEscapeReservedVarName("class")));
+    }
+
+    /** The descriptor's type clashes prefix a model and a reference to it, and its enum rules apply. */
+    @Test
+    void aMigratedLanguageNamesModelsAndMembersFromItsDescriptor() {
+        final BetterDartCodegen dart = new BetterDartCodegen();
+        assertAll(
+                () -> assertEquals("ModelError", dart.toModelName("Error")),
+                () -> assertEquals("Category", dart.toModelName("Category")),
+                () -> assertEquals("ModelDateTime",
+                        dart.getSchemaType(new Schema<>().$ref("#/components/schemas/DateTime"))),
+                () -> assertEquals("number1", dart.toEnumVarName("1", "int")),
+                () -> assertEquals("numberminus_1", dart.toEnumVarName("-1", "int")),
+                () -> assertEquals("index2", dart.toEnumVarName("index", "String")),
+                () -> assertEquals("create", dart.toEnumVarName("create", "String")));
+    }
+
+    /**
+     * A migrated language registers no type text: the type mapping, the container templates, the
+     * enum raw types and the decimal number all come from its descriptor's scalars and patterns.
+     */
+    @Test
+    void theTypeHooksOfAMigratedLanguageReadItsDescriptor() {
+        final BetterDartCodegen dart = new BetterDartCodegen();
+        final Schema<Object> decimalNumber = new Schema<>();
+        decimalNumber.setType("number");
+        decimalNumber.setFormat("decimal");
+        assertAll(
+                () -> assertEquals("int", dart.typeMapping().get("integer")),
+                () -> assertEquals("int", dart.typeMapping().get("long")),
+                () -> assertEquals("Uint8List", dart.typeMapping().get("binary")),
+                () -> assertEquals("UuidValue", dart.typeMapping().get("UUID")),
+                () -> assertEquals("String", dart.typeMapping().get("time")),
+                () -> assertEquals("Duration", dart.typeMapping().get("duration")),
+                () -> assertEquals("dart:typed_data", dart.importMapping().get("Uint8List")),
+                () -> assertTrue(dart.languageSpecificPrimitives().contains("UuidValue")),
+                () -> assertEquals("List<%2$s>", dart.getArrayTypeTemplate()),
+                () -> assertEquals("Map<String, %3$s>", dart.getMapTypeTemplate()),
+                () -> assertEquals("Set<", dart.getUniqueItemsSetType()),
+                () -> assertEquals("Object", dart.getMapDefaultValueType()),
+                () -> assertEquals(Set.of("int", "double", "num"), dart.getNumericDataTypes()),
+                () -> assertEquals("Decimal", dart.getSchemaType(decimalNumber)),
+                () -> assertEquals("int", dart.enumRawType(AbstractBetterCodegen.EnumValueKind.INTEGER, false)),
+                () -> assertEquals("int", dart.enumRawType(AbstractBetterCodegen.EnumValueKind.INTEGER, true)),
+                () -> assertEquals("double", dart.enumRawType(AbstractBetterCodegen.EnumValueKind.NUMBER, false)),
+                () -> assertEquals("bool", dart.enumRawType(AbstractBetterCodegen.EnumValueKind.BOOLEAN, false)),
+                () -> assertEquals("String", dart.enumRawType(AbstractBetterCodegen.EnumValueKind.STRING, false)));
+    }
+
+    /** A migrated language writes each default form through its descriptor's pattern. */
+    @Test
+    void theDefaultHooksOfAMigratedLanguageReadItsDescriptor() {
+        final BetterDartCodegen dart = new BetterDartCodegen();
+        final Schema<Object> unique = new Schema<>();
+        unique.setUniqueItems(true);
+        assertAll(
+                () -> assertEquals("Status.active", dart.formatEnumDefault("Status", "active")),
+                () -> assertEquals("DateTime.parse('2024-01-02')",
+                        dart.formatDateDefault(java.time.LocalDate.of(2024, 1, 2))),
+                () -> assertEquals("DateTime.parse('2024-01-02T03:04Z')",
+                        dart.formatDateTimeDefault(java.time.OffsetDateTime.of(2024, 1, 2, 3, 4, 0, 0,
+                                java.time.ZoneOffset.UTC))),
+                () -> assertEquals("Decimal.parse('1.50')", dart.formatDecimalDefault(new BigDecimal("1.50"))),
+                () -> assertEquals("<int>[1, 2]", dart.formatArrayDefault(new Schema<>(), "int", List.of("1", "2"))),
+                () -> assertEquals("<int>{1, 2}", dart.formatArrayDefault(unique, "int", List.of("1", "2"))),
+                () -> assertEquals("<String, int>{'a': 1}",
+                        dart.formatMapDefault(new Schema<>(), "int", List.of(Map.entry("'a'", "1")))),
+                () -> assertEquals("'dry'", dart.formatDiscriminatorDefaultValue("dry")),
+                () -> assertTrue(dart.setsDiscriminatorDefaultOnChildren()),
+                () -> assertTrue(dart.rendersInlineEnumDefaults()));
+    }
+
+    /**
+     * A migrated language's untyped map variant (its map pattern around its any type) is free-form,
+     * so it takes the raw payload; a typed map is not. Its primitive union members are filtered when
+     * its descriptor says the language lists none.
+     */
+    @Test
+    void anUntypedMapVariantOfAMigratedLanguageIsFreeForm() {
+        final BetterDartCodegen dart = new BetterDartCodegen();
+        final CodegenProperty untyped = new CodegenProperty();
+        untyped.isMap = true;
+        untyped.dataType = "Map<String, Object>";
+        final CodegenProperty typed = new CodegenProperty();
+        typed.isMap = true;
+        typed.dataType = "Map<String, String>";
+        assertAll(
+                () -> assertTrue(dart.isFreeFormUnionVariant(untyped)),
+                () -> assertFalse(dart.isFreeFormUnionVariant(typed)),
+                () -> assertTrue(dart.filtersOneOfAnyOfPrimitives()),
+                () -> assertFalse(new BetterJavaCodegen().filtersOneOfAnyOfPrimitives()));
+    }
+
+    /**
+     * A migrated language's union default of a scalar branch is the union's named constructor, cased
+     * like a field; a branch the language cannot write as a scalar literal is dropped.
+     */
+    @Test
+    void aUnionDefaultOfAMigratedLanguageUsesTheUnionsOwnConstructor() {
+        final BetterDartCodegen dart = new BetterDartCodegen();
+        assertAll(
+                () -> assertEquals("ReadingLevel.string('high')",
+                        dart.formatUnionDefault("ReadingLevel", 0, "String", "'high'")),
+                () -> assertEquals("ReadingLevel.int(7)", dart.formatUnionDefault("ReadingLevel", 1, "int", "7")),
+                () -> assertNull(dart.formatUnionDefault("ReadingLevel", 0, "List<String>", "[]")));
+    }
+
+    /** A language that declares no descriptor keeps the shared defaults of every naming hook. */
+    @Test
+    void aLanguageWithoutADescriptorKeepsTheSharedNaming() {
+        final BetterRustCodegen rust = new BetterRustCodegen();
+        assertAll(
+                () -> assertNull(rust.modelDescriptor()),
+                () -> assertEquals(Set.of(), rust.getReservedEnumMemberNames()),
+                () -> assertTrue(rust.memberMayShareTypeName()));
+    }
+
+    @Test
+    void aDescriptorLanguageTakesItsEnumRawTypesFromItsDescriptor() {
+        final BetterElixirCodegen codegen = new BetterElixirCodegen();
+        assertEquals("integer()", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.INTEGER, false));
+        assertEquals("integer()", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.INTEGER, true));
+        assertEquals("float()", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.NUMBER, false));
+        assertEquals("boolean()", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.BOOLEAN, false));
+        assertEquals("String.t()", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.STRING, false));
+    }
+
+    @Test
+    void aDescriptorLanguageWritesAUnionDefaultInItsUnionForm() {
+        final BetterElixirCodegen codegen = new BetterElixirCodegen();
+        assertEquals("\"high\"", codegen.formatUnionDefault("ReadingLevel", 0, "String", "\"high\""));
+        assertEquals("7", codegen.formatUnionDefault("ReadingLevel", 1, "integer", "7"));
+    }
+
+    @Test
+    void aDescriptorLanguageSpellsItsContainersFromItsPatterns() {
+        final BetterElixirCodegen codegen = new BetterElixirCodegen();
+        assertEquals("[integer()]", codegen.formatArrayType("list", "integer()"));
+        assertEquals("%{String.t() => any()}",
+                codegen.formatMapType("map()", codegen.getMapKeyType(), codegen.getMapDefaultValueType()));
+        assertEquals("MapSet.t(String.t())",
+                "[String.t()]".replaceFirst(codegen.getArrayContainerPattern(), codegen.getUniqueItemsSetType()));
+    }
+
+    @Test
+    void aDescriptorLanguageCountsEveryNumericScalarAsNumeric() {
+        assertTrue(new BetterElixirCodegen().getNumericDataTypes().containsAll(Set.of("integer()", "float()")));
+    }
+
+    @Test
+    void aDescriptorLanguageTypesADecimalNumberAsItsDecimalScalar() {
+        final BetterElixirCodegen codegen = new BetterElixirCodegen();
+        assertEquals("Decimal.t()",
+                codegen.getSchemaType(new io.swagger.v3.oas.models.media.NumberSchema().format("decimal")));
+        assertEquals("float()",
+                codegen.getSchemaType(new io.swagger.v3.oas.models.media.NumberSchema().format("double")));
+    }
+
+    @Test
+    void aDescriptorLanguageWritesItsDefaultsInItsDefaultForms() {
+        final BetterElixirCodegen codegen = new BetterElixirCodegen();
+        assertEquals(":high", codegen.formatEnumDefault("Mode", "HIGH"));
+        assertEquals("~D[2024-01-31]", codegen.formatDateDefault(java.time.LocalDate.parse("2024-01-31")));
+        assertEquals("[1, 2]", codegen.formatArrayDefault(
+                new io.swagger.v3.oas.models.media.ArraySchema(), "integer()", List.of("1", "2")));
+        assertEquals("MapSet.new([1])", codegen.formatArrayDefault(
+                new io.swagger.v3.oas.models.media.ArraySchema().uniqueItems(true), "integer()", List.of("1")));
+        assertEquals("%{\"a\" => 1, \"b\" => 2}", codegen.formatMapDefault(
+                new io.swagger.v3.oas.models.media.MapSchema(), "integer()",
+                List.of(Map.entry("\"a\"", "1"), Map.entry("\"b\"", "2"))));
+        assertEquals("nil", codegen.getNullLiteral());
+        assertTrue(codegen.rendersInlineEnumDefaults());
+    }
+
+    @Test
+    void aDescriptorLanguageWithStructDefaultsLastSortsAndDefaultsItsDiscriminator() {
+        final BetterElixirCodegen codegen = new BetterElixirCodegen();
+        assertTrue(codegen.sortVarsByDefaultValue());
+        assertTrue(codegen.setsDiscriminatorDefaultOnChildren());
+        assertFalse(codegen.demotesDiscriminatorFromRequiredVars());
+    }
+
+    @Test
+    void aDescriptorLanguageTakesItsNamingFromItsDescriptor() {
+        final BetterElixirCodegen codegen = new BetterElixirCodegen();
+        assertEquals(NamingConvention.SNAKE_CASE, codegen.getVarCasing());
+        assertEquals(NamingConvention.SNAKE_CASE, codegen.getEnumCasing());
+        assertEquals(NamingConvention.SNAKE_CASE, codegen.getFilenameCasing());
+        assertEquals("_end", codegen.escapeReservedWord("end"));
+        assertEquals("nameLowercase", codegen.enumMemberIdentifierKey());
+        assertEquals(Set.of("all_values", "ALL_VALUES"), codegen.getReservedEnumMemberNames());
+        assertEquals("String.t()", codegen.typeMapping().get("string"));
+        assertEquals(":inet.ip4_address()", codegen.typeMapping().get("ipv4"));
+        assertEquals("map()", codegen.typeMapping().get("object"));
+        assertEquals("any()", codegen.typeMapping().get("AnyType"));
+        assertEquals("list", codegen.typeMapping().get("array"));
+    }
+
+    @Test
+    void aLanguageWithoutAnIpv4TextLeavesTheIpv4KeyUnmapped() {
+        assertFalse(new BetterJavaCodegen().typeMapping().containsKey("ipv4"));
+    }
+
+    @Test
+    void aDescriptorLanguageWritesItsZeroFloatAndOthersKeepZeroPointZero() {
+        assertEquals("+0.0", new BetterElixirCodegen().formatEnumLiteral(AbstractBetterCodegen.EnumValueKind.NUMBER, "0"));
+        assertEquals("0.0", new BetterJavaCodegen().formatEnumLiteral(AbstractBetterCodegen.EnumValueKind.NUMBER, "0"));
+    }
+
+    @Test
+    void aDescriptorLanguageMarksAModelWithAPasswordProperty() {
+        final BetterElixirCodegen codegen = new BetterElixirCodegen();
+        final CodegenModel model = new CodegenModel();
+        final CodegenProperty secret = new CodegenProperty();
+        secret.baseName = "secret";
+        secret.isPassword = true;
+        model.vars.add(secret);
+        codegen.postProcessModelProperty(model, secret);
+        assertEquals(true, model.vendorExtensions.get("x-has-password-field"));
+    }
+
+    @Test
+    void aDescriptorLayoutNamesThePackageDirectory() {
+        final BetterElixirCodegen codegen = new BetterElixirCodegen();
+        codegen.setOutputDir("out");
+        codegen.additionalProperties().put("packageName", "petstore_client");
+        assertEquals(Path.of("out", "lib", "petstore_client", "models").toString(), codegen.modelFileFolder());
     }
 
     @Test

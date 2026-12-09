@@ -83,12 +83,12 @@ export type {{classname}} = {{#oneOf}}{{{.}}}{{^-last}} | {{/-last}}{{/oneOf}};
 export const {{classname}}Variants: readonly string[] = [{{#oneOf}}'{{{.}}}'{{^-last}}, {{/-last}}{{/oneOf}}];
 {{/wrapsOneOf}}
 {{#wrapsOneOf}}
-export type {{classname}}Type = {{#oneOf}}{{{.}}}{{^-last}} | {{/-last}}{{/oneOf}};
+export type {{classname}}Type = {{#vendorExtensions.decided.variants}}{{{typeText}}}{{^-last}} | {{/-last}}{{/vendorExtensions.decided.variants}};
 
 {{! A oneOf of models is a wrapper class, discriminated or not, so the serializer can decode into it with
     ObjectSerializer.deserialize. A bare type alias has no value to pass there (TS2693). }}
 export class {{classname}} {
-  static readonly ONE_OF_SCHEMAS: string[] = [{{#oneOf}}'{{{.}}}'{{^-last}}, {{/-last}}{{/oneOf}}];
+  static readonly ONE_OF_SCHEMAS: string[] = [{{#vendorExtensions.decided.variants}}'{{{typeText}}}'{{^-last}}, {{/-last}}{{/vendorExtensions.decided.variants}}];
 {{#discriminator}}
   static readonly DISCRIMINATOR_PROPERTY = '{{discriminator.propertyBaseName}}';
 {{#vendorExtensions.discriminatorDefault}}
@@ -111,18 +111,18 @@ export class {{classname}} {
   getActualInstance(): {{classname}}Type {
     return this.actualInstance;
   }
-{{#oneOf}}
+{{#vendorExtensions.decided.variants}}
 
-  /** Whether this union holds a {@link {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}}. */
-  is{{{.}}}(): boolean {
-    return this.actualInstance instanceof {{{.}}};
+  /** Whether this union holds a {@link {{#lambda.docComment}}{{{typeText}}}{{/lambda.docComment}}}. */
+  is{{{name}}}(): boolean {
+    return this.actualInstance instanceof {{{typeText}}};
   }
 
-  /** The held {@link {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}}, or null when this union holds another variant. */
-  as{{{.}}}(): {{{.}}} | null {
-    return this.actualInstance instanceof {{{.}}} ? this.actualInstance : null;
+  /** The held {@link {{#lambda.docComment}}{{{typeText}}}{{/lambda.docComment}}}, or null when this union holds another variant. */
+  as{{{name}}}(): {{{typeText}}} | null {
+    return this.actualInstance instanceof {{{typeText}}} ? this.actualInstance : null;
   }
-{{/oneOf}}
+{{/vendorExtensions.decided.variants}}
 
   /**
    * Value equality: two wrappers are equal when they hold equal variants.
