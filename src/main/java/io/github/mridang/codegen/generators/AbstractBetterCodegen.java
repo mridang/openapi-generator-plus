@@ -5839,7 +5839,31 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // One-shot: the first name a property asks for is the property's own name; any later
         // name in the same build (an inline enum, a default) is not a property and is not registered.
         namingProperty = false;
+        propertyNamed = true;
         return propertyVarNames.assign(name, cased);
+    }
+
+    /**
+     * The parent builds a property once per name and schema and hands the same object to every
+     * later model that asks, so a cached property never reaches {@code toVarName} and never claims
+     * its name in the model being built. A later property of that model could then take the same
+     * identifier. The cached property is registered here, and copied when its name has to differ.
+     */
+    private CodegenProperty resolveCachedPropertyName(final String wireName, final CodegenProperty cached) {
+        final PropertyVarNames names = propertyVarNames;
+        if (names == null) {
+            return cached;
+        }
+        final String unique = names.assign(wireName, casedVarName(wireName));
+        if (unique.equals(cached.name)) {
+            return cached;
+        }
+        final CodegenProperty copy = cached.clone();
+        copy.name = unique;
+        copy.nameInCamelCase = org.openapitools.codegen.utils.StringUtils.camelize(
+                unique, org.openapitools.codegen.utils.CamelizeOption.LOWERCASE_FIRST_LETTER);
+        copy.nameInPascalCase = org.openapitools.codegen.utils.StringUtils.camelize(unique);
+        return copy;
     }
 
     /** The variable name of {@code name} before any collision within its model is resolved. */
@@ -5863,6 +5887,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
     /** True only while a property's own name is being built (the first name it asks for). */
     private boolean namingProperty;
+
+    /** True once the property being built has had its name resolved against its model. */
+    private boolean propertyNamed;
 
     /** How many {@code fromProperty} calls are open, so the outermost one is the model property. */
     private int propertyDepth;
@@ -11190,12 +11217,18 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final boolean outermost = propertyDepth == 0;
         propertyDepth++;
         namingProperty = outermost;
-        final CodegenProperty property;
+        if (outermost) {
+            propertyNamed = false;
+        }
+        CodegenProperty property;
         try {
             property = super.fromProperty(name, p, required, schemaIsFromAdditionalProperties);
         } finally {
             propertyDepth--;
             namingProperty = false;
+        }
+        if (outermost && !propertyNamed) {
+            property = resolveCachedPropertyName(name, property);
         }
         renameMemberNamedLikeItsType(property);
         capturePropertyPluralExamples(property, p);
