@@ -6443,7 +6443,17 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 continue;
             }
             final String refName = prop.complexType != null ? prop.complexType : prop.dataType;
-            final Schema referenced = this.openAPI.getComponents().getSchemas().get(refName);
+            final Map<String, Schema> components = this.openAPI.getComponents().getSchemas();
+            Schema referenced = components.get(refName);
+            if (referenced == null) {
+                /* The property names the class, which a collision or a rename made differ from the key. */
+                for (final Map.Entry<String, Schema> entry : components.entrySet()) {
+                    if (refName.equals(toModelName(entry.getKey()))) {
+                        referenced = entry.getValue();
+                        break;
+                    }
+                }
+            }
             if (referenced != null && referenced.getEnum() != null && !referenced.getEnum().isEmpty()) {
                 recordEnumKind(prop, resolveEnumKind(openApiTypeOf(referenced), referenced.getEnum()));
             }

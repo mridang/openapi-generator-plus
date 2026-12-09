@@ -416,6 +416,29 @@ class AbstractBetterCodegenTest {
     }
 
     @Test
+    @DisplayName("a property of an enum component whose class name differs from its key still gets the raw type")
+    void anEnumRefPropertyOfARenamedComponentGetsItsRawType() {
+        final io.swagger.v3.oas.models.media.StringSchema phase =
+                new io.swagger.v3.oas.models.media.StringSchema();
+        phase.setEnum(List.of("warmup", "steady"));
+        final io.swagger.v3.oas.models.media.ObjectSchema holder =
+                new io.swagger.v3.oas.models.media.ObjectSchema();
+        holder.addProperty("phase", new io.swagger.v3.oas.models.media.Schema<>().$ref("#/components/schemas/Phase-2"));
+        final AbstractBetterCodegen codegen = codegen("dart");
+        codegen.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI().components(
+                new io.swagger.v3.oas.models.Components().addSchemas("Phase-2", phase)));
+        final CodegenModel model = codegen.fromModel("Holder", holder);
+        final CodegenProperty property = model.vars.get(0);
+        property.isEnumRef = true;
+        property.complexType = codegen.toModelName("Phase-2");
+        property.vendorExtensions.remove("enumRawType");
+
+        codegen.postProcessModels(modelsMapOf(model));
+
+        assertEquals("String", model.vars.get(0).vendorExtensions.get("enumRawType"));
+    }
+
+    @Test
     @DisplayName("an OAS 3.1 nullable array is a nullable array of its item type")
     void nullableOas31ArrayIsANullableArray() {
         final io.swagger.v3.oas.models.media.Schema<Object> array = new io.swagger.v3.oas.models.media.Schema<>();
