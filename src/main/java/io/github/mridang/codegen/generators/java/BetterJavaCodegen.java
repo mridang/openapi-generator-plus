@@ -640,24 +640,6 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         };
     }
 
-    /** {@inheritDoc} */
-    @Override
-    protected String getUniqueItemsSetType() {
-        return "LinkedHashSet<";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getArrayTypeTemplate() {
-        return "%1$s<%2$s>";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getMapTypeTemplate() {
-        return "%1$s<%2$s, %3$s>";
-    }
-
     /**
      * Processes user-supplied codegen options after they are
      * resolved. Reads the invoker package, Maven coordinates,
@@ -1177,90 +1159,12 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * Builds the argument list a classic allOf child passes to its base
-     * constructor: the base's own properties, in the base's order, read from
-     * the child's builder. A required non-nullable property is checked here,
-     * so the base constructor can take it as non-null.
-     */
-    @Override
-    protected void decorateClassicDiscriminatorChild(
-            final CodegenModel child, final CodegenModel base) {
-        final List<String> args = new ArrayList<>();
-        for (final CodegenProperty property : base.vars) {
-            final String value = "builder." + property.name;
-            if (property.required && !property.isNullable) {
-                args.add(
-                        "java.util.Objects.requireNonNull("
-                                + value
-                                + ", \""
-                                + property.name
-                                + " is required\")");
-            } else {
-                args.add(value);
-            }
-        }
-        child.vendorExtensions.put("superArgs", String.join(", ", args));
-    }
-
-    /**
-     * {@inheritDoc}
-     *
-     * <p>The union wrapper has one {@code of<Variant>} factory per branch; a {@code Long} branch
-     * takes a long literal.
-     */
-    @Override
-    @Nullable
-    protected String formatUnionDefault(
-            final String unionType, final int branch, final String branchType, final String literal) {
-        if (!branchType.matches("[A-Za-z][A-Za-z0-9]*")) {
-            return null;
-        }
-        final String typed = "Long".equals(branchType) && literal.matches("-?[0-9]+")
-                ? literal + "L" : literal;
-        return unionType + ".of" + branchType + "(" + typed + ")";
-    }
-
-    /**
-     * Replaces the {@code ArrayList} default value with a
-     * {@code LinkedHashSet} for unique-item array properties.
-     * All import additions are handled by the base-class
-     * declaration methods.
-     */
-    @Override
-    public void postProcessModelProperty(CodegenModel model, CodegenProperty property) {
-        super.postProcessModelProperty(model, property);
-        if (!model.isEnum && property.isArray && property.getUniqueItems()
-                && property.defaultValue != null) {
-            property.defaultValue =
-                    property.defaultValue.replace("new ArrayList<>(", "new LinkedHashSet<>(");
-        }
-        decorateForBuilder(property);
-    }
-
-    /**
-     * Records what the immutable model needs from a property: how its collection is copied and
-     * the name of its builder method. The builder method is named after the property, which is
-     * already escaped when it is a reserved word (see {@link #escapeReservedWord}).
-     */
-    private static void decorateForBuilder(CodegenProperty property) {
-        recordCollectionCopy(property);
-        property.vendorExtensions.put("builderName", property.name);
-    }
-
-    /**
-     * Marks the union variants for the typed factories, decorates the required-argument
-     * constructor's copies of the properties, and ends the model's summary with a period.
+     * Ends the model's summary with a period.
      */
     @SuppressWarnings("rawtypes")
     @Override
     public CodegenModel fromModel(String name, Schema schema) {
         final CodegenModel model = super.fromModel(name, schema);
-        markUnionVariantFlags(model);
-        /* requiredVars are copies of the properties the hook above decorated, so they are
-         * decorated here for the required-argument constructor. */
-        for (final CodegenProperty required : model.requiredVars) {
-            decorateForBuilder(required);
-        }
         // The model description is rendered as the type's header Javadoc, whose
         // summary sentence must end with a period under google_checks
         // (SummaryJavadoc). That Javadoc sits above the class-level
@@ -1268,74 +1172,6 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         // spec-supplied text to be compliant instead.
         model.description = endWithPeriod(model.description);
         return model;
-    }
-
-    /**
-     * Records how a collection-typed property is copied into the immutable model:
-     * {@code copyKind} is {@code List}, {@code Set} or {@code Map} (the
-     * {@code Collections.unmodifiableX} suffix) and {@code copyImpl} the mutable class the
-     * copy is made with. Scalars get neither.
-     */
-    private static void recordCollectionCopy(CodegenProperty property) {
-        final String type = property.isEnum ? property.datatypeWithEnum : property.dataType;
-        if (type == null) {
-            return;
-        }
-        if (type.startsWith("Set<")) {
-            property.vendorExtensions.put("copyKind", "Set");
-            property.vendorExtensions.put("copyImpl", "LinkedHashSet");
-        } else if (type.startsWith("List<")) {
-            property.vendorExtensions.put("copyKind", "List");
-            property.vendorExtensions.put("copyImpl", "ArrayList");
-        } else if (type.startsWith("Map<")) {
-            property.vendorExtensions.put("copyKind", "Map");
-            property.vendorExtensions.put("copyImpl", "LinkedHashMap");
-        }
-    }
-
-    /**
-     * The Java spelling of a union variant's base name (F878, #299): {@code List<String>} is
-     * {@code ListOfString} and {@code byte[]} is {@code ByteArray}, so the shared walker numbers
-     * {@code String} and {@code String2}. An absent type is {@code Object}.
-     */
-    @Override
-    protected String unionVariantBaseName(final CodegenProperty variant) {
-        final String type = variant.dataType == null ? "Object" : variant.dataType;
-        final StringBuilder name = new StringBuilder();
-        for (final String word :
-                type.replace("[]", " Array ").replace("<", " Of ").split("[^A-Za-z0-9]+", -1)) {
-            if (!word.isEmpty()) {
-                name.append(Character.toUpperCase(word.charAt(0))).append(word.substring(1));
-            }
-        }
-        return name.toString();
-    }
-
-    /**
-     * Marks the variants of a oneOf or anyOf union for the typed factories and accessors (F878):
-     * {@code isPlainVariant} is true when the variant is a bare class name, so an
-     * {@code instanceof} test is legal for it. The names come from the shared walker.
-     */
-    static void markUnionVariantFlags(CodegenModel model) {
-        if (model.getComposedSchemas() == null) {
-            return;
-        }
-        final List<List<CodegenProperty>> unions = new ArrayList<>();
-        if (model.getComposedSchemas().getOneOf() != null) {
-            unions.add(model.getComposedSchemas().getOneOf());
-        }
-        if (model.getComposedSchemas().getAnyOf() != null) {
-            unions.add(model.getComposedSchemas().getAnyOf());
-        }
-        for (final List<CodegenProperty> variants : unions) {
-            for (final CodegenProperty variant : variants) {
-                final String type = variant.dataType == null ? "Object" : variant.dataType;
-                variant.vendorExtensions.put("isPlainVariant", type.matches("[A-Za-z_][A-Za-z0-9_.]*"));
-                /* Object accepts every non-null value, so its test is a null check: Error Prone
-                 * (BadInstanceof) rejects instanceof Object as equivalent to a null check. */
-                variant.vendorExtensions.put("isObjectVariant", "Object".equals(type));
-            }
-        }
     }
 
     /**
@@ -1466,24 +1302,6 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
     @Override
     protected String toAuthFilename(String stem) {
         return pascalAuthFilename(stem, ".java");
-    }
-
-    /**
-     * An enum-typed discriminator default is the enum member with the mapping's wire value, because
-     * a string literal does not convert to the enum type (incompatible types in Java).
-     */
-    @Nullable
-    @Override
-    protected String discriminatorDefaultFor(final CodegenProperty prop, final String literal) {
-        if (!prop.isEnum && !prop.isEnumRef) {
-            return literal;
-        }
-        final String member = enumMemberForQuotedLiteral(prop, literal);
-        if (member == null) {
-            return null;
-        }
-        final String enumType = prop.datatypeWithEnum != null ? prop.datatypeWithEnum : prop.dataType;
-        return enumType + "." + member;
     }
 
     /**

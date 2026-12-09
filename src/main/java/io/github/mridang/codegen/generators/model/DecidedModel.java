@@ -2,6 +2,7 @@ package io.github.mridang.codegen.generators.model;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import javax.annotation.Nullable;
@@ -50,12 +51,36 @@ public final class DecidedModel {
         private final String deepEquals;
         private final String deepHash;
         private final String deepHashIt;
+        private final String equalsText;
+        private final String hashText;
 
         Equality(Mode mode, String deepEquals, String deepHash, String deepHashIt) {
+            this(mode, deepEquals, deepHash, deepHashIt, "", "");
+        }
+
+        Equality(Mode mode, String deepEquals, String deepHash, String deepHashIt, String equalsText,
+                String hashText) {
             this.mode = mode;
             this.deepEquals = deepEquals;
             this.deepHash = deepHash;
             this.deepHashIt = deepHashIt;
+            this.equalsText = equalsText;
+            this.hashText = hashText;
+        }
+
+        /** The same decision with the whole comparison and hash written as expressions. */
+        Equality written(String equalsText, String hashText) {
+            return new Equality(mode, deepEquals, deepHash, deepHashIt, equalsText, hashText);
+        }
+
+        /** The comparison of the field with the other instance's, for a language that writes one expression. */
+        public String equalsText() {
+            return equalsText;
+        }
+
+        /** The hash of the field, for a language that writes one expression. */
+        public String hashText() {
+            return hashText;
         }
 
         public Mode mode() {
@@ -107,6 +132,38 @@ public final class DecidedModel {
         }
     }
 
+    /**
+     * The decisions a field carries beyond its name, type and default: how its presence is marked,
+     * whether it writes an explicit null, which annotations it takes and how a collection is copied.
+     */
+    public static final class Marks {
+        static final Marks NONE = new Marks("", false, false, false, false, null, null,
+                Collections.<String, String>emptyMap());
+
+        private final String bareType;
+        private final boolean required;
+        private final boolean nullable;
+        private final boolean writesNull;
+        private final boolean container;
+        @Nullable
+        private final String copyKind;
+        @Nullable
+        private final String copyImpl;
+        private final Map<String, String> annotations;
+
+        Marks(String bareType, boolean required, boolean nullable, boolean writesNull, boolean container,
+                @Nullable String copyKind, @Nullable String copyImpl, Map<String, String> annotations) {
+            this.bareType = bareType;
+            this.required = required;
+            this.nullable = nullable;
+            this.writesNull = writesNull;
+            this.container = container;
+            this.copyKind = copyKind;
+            this.copyImpl = copyImpl;
+            this.annotations = Collections.unmodifiableMap(annotations);
+        }
+    }
+
     /** A decided field: its name, its wire name, its printed type and its presence marker. */
     public static final class Field {
         private final String name;
@@ -141,6 +198,14 @@ public final class DecidedModel {
             this.annotationLines = Collections.unmodifiableList(annotationLines);
         }
 
+        private Marks marks = Marks.NONE;
+
+        /** Sets the marks the renderer decided; called once, before the view is published. */
+        Field marked(Marks decided) {
+            this.marks = decided;
+            return this;
+        }
+
         public String name() {
             return name;
         }
@@ -151,6 +216,48 @@ public final class DecidedModel {
 
         public String typeText() {
             return typeText;
+        }
+
+        /** The printed type without the presence cell: the type of the stored value. */
+        public String bareType() {
+            return marks.bareType;
+        }
+
+        /** True when the key must be present (the presence is required, nullable or not). */
+        public boolean required() {
+            return marks.required;
+        }
+
+        /** True when the value may be null. */
+        public boolean nullable() {
+            return marks.nullable;
+        }
+
+        /** True when a null of this field is written as an explicit JSON null (D222). */
+        public boolean writesNull() {
+            return marks.writesNull;
+        }
+
+        /** True when the field's type is a list, a set or a map. */
+        public boolean container() {
+            return marks.container;
+        }
+
+        /** The name of the collection kind a copy of the field is made with, or null for a non-collection. */
+        @Nullable
+        public String copyKind() {
+            return marks.copyKind;
+        }
+
+        /** The mutable class the copy of a collection is made with, or null for a non-collection. */
+        @Nullable
+        public String copyImpl() {
+            return marks.copyImpl;
+        }
+
+        /** The annotation lines of the field by role: {@code wireName}, {@code nullable}, {@code writesNull}. */
+        public Map<String, String> annotations() {
+            return marks.annotations;
         }
 
         /** The printed type without the presence wrapper: what the field holds when it is set. */

@@ -4,8 +4,11 @@ import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.Literal;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.AnnotationRole;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.Container;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.ContentEquality;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.EqualityRole;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.DefaultForm;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.StringEscape;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.ImportRole;
@@ -21,6 +24,7 @@ import io.github.mridang.codegen.generators.model.ModelDescriptor.UnionForm;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.UppercaseNames;
 import io.github.mridang.codegen.generators.model.Presence;
 import io.github.mridang.codegen.generators.model.TypeNode.ScalarKind;
+import io.github.mridang.codegen.generators.model.TypeNode.Wire;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -55,6 +59,8 @@ public final class JavaModelDescriptor {
                 .casing(CasingKind.ENUM_MEMBER, NamingConvention.UPPER_SNAKE_CASE)
                 .casing(CasingKind.FILE, NamingConvention.PASCAL_CASE)
                 .reserved(reservedWords())
+                // goTo is escaped like goto: the escape is by the word, not by its spelling.
+                .reservedIgnoresCase(true)
                 // Checkstyle's ParameterName and MemberName need a leading lower-case letter, so the
                 // shared _ prefix is not usable: default becomes defaultValue and TRY becomes TRY_VALUE.
                 .escape(EscapeRule.CASED_SUFFIX, "Value")
@@ -104,10 +110,39 @@ public final class JavaModelDescriptor {
                 .imports(ImportRole.UNION_MODEL, List.of("JsonValue", "JsonCreator"))
                 .imports(ImportRole.DISCRIMINATED_MODEL, List.of("JsonTypeInfo", "JsonSubTypes"))
                 .list("List<{0}>")
+                .set("Set<{0}>")
                 .map("Map<String, {0}>")
+                .generatorContainers("%1$s<%2$s>", "%1$s<%2$s, %3$s>", null, null)
+                // A model copies a map into a LinkedHashMap so the copy keeps the caller's order.
+                .copyClass(Container.MAP, "LinkedHashMap")
+                .annotation(AnnotationRole.WIRE_NAME, "@JsonProperty(\"{0}\")")
+                .annotation(AnnotationRole.NULLABLE, "@Nullable")
+                .annotation(AnnotationRole.WRITES_NULL,
+                        "@com.fasterxml.jackson.annotation.JsonInclude("
+                                + "com.fasterxml.jackson.annotation.JsonInclude.Include.ALWAYS)")
+                // A decimal sent as a JSON string is written and read through the SDK's string codec.
+                .fieldAnnotation(ScalarKind.DECIMAL, Wire.JSON_STRING,
+                        "@com.fasterxml.jackson.databind.annotation.JsonSerialize("
+                                + "using = {invokerPackage}.ObjectSerializer.StringDecimalSerializer.class)")
+                .builderAnnotation(ScalarKind.DECIMAL, Wire.JSON_STRING,
+                        "@com.fasterxml.jackson.databind.annotation.JsonDeserialize("
+                                + "using = {invokerPackage}.ObjectSerializer.StringDecimalDeserializer.class)")
+                // An address stays a String but decodes strictly.
+                .builderAnnotation(ScalarKind.IPV4, Wire.JSON_STRING,
+                        "@com.fasterxml.jackson.databind.annotation.JsonDeserialize("
+                                + "using = {invokerPackage}.ObjectSerializer.Ipv4StringDeserializer.class)")
+                .builderAnnotation(ScalarKind.IPV6, Wire.JSON_STRING,
+                        "@com.fasterxml.jackson.databind.annotation.JsonDeserialize("
+                                + "using = {invokerPackage}.ObjectSerializer.Ipv6StringDeserializer.class)")
+                .itemAnnotation(ScalarKind.IPV4, Wire.JSON_STRING,
+                        "@com.fasterxml.jackson.databind.annotation.JsonDeserialize("
+                                + "contentUsing = {invokerPackage}.ObjectSerializer.Ipv4StringDeserializer.class)")
+                .itemAnnotation(ScalarKind.IPV6, Wire.JSON_STRING,
+                        "@com.fasterxml.jackson.databind.annotation.JsonDeserialize("
+                                + "contentUsing = {invokerPackage}.ObjectSerializer.Ipv6StringDeserializer.class)")
                 .fieldCell(Presence.REQUIRED, new FieldCell("{0}", "", IfIndirect.SKIP))
                 .fieldCell(Presence.REQUIRED_NULLABLE, new FieldCell("@Nullable {0}", "", IfIndirect.SKIP))
-                .fieldCell(Presence.OPTIONAL, new FieldCell("{0}", "", IfIndirect.SKIP))
+                .fieldCell(Presence.OPTIONAL, new FieldCell("@Nullable {0}", "", IfIndirect.SKIP))
                 .fieldCell(Presence.OPTIONAL_NULLABLE, new FieldCell("@Nullable {0}", "", IfIndirect.SKIP))
                 .literal(Literal.Kind.STRING, "\"{0}\"")
                 .literal(Literal.Kind.BOOL, "{0}")
@@ -137,6 +172,9 @@ public final class JavaModelDescriptor {
                 .defaultForm(DefaultForm.MODEL, "{0}.builder(){1}.build()")
                 .defaultForm(DefaultForm.MODEL_FIELD, ".{0}({1})")
                 .defaultSeparator(", ")
+                // A union is built through its of<Variant> factory, for a branch named by one bare word.
+                .defaultForm(DefaultForm.UNION, "{0}.of{2}({1})")
+                .unionDefaultBareNames(true)
                 .enumRawType(Literal.Kind.STRING, "String")
                 .enumRawType(Literal.Kind.INT32, "int")
                 .enumRawType(Literal.Kind.INT64, "long")
@@ -168,7 +206,27 @@ public final class JavaModelDescriptor {
                 .importFor("JsonTypeName", "com.fasterxml.jackson.annotation.JsonTypeName")
                 .importFor("JsonTypeInfo", "com.fasterxml.jackson.annotation.JsonTypeInfo")
                 .importFor("JsonSubTypes", "com.fasterxml.jackson.annotation.JsonSubTypes")
+                // An array is compared by content and a decimal by value, so a model's equals cannot
+                // use Objects.equals for them; a stream is compared as the object it is.
+                .contentEquality(ScalarKind.BYTES, ContentEquality.IDENTITY)
+                .contentEquality(ScalarKind.BINARY, ContentEquality.NONE)
+                .contentEquality(ScalarKind.DECIMAL, ContentEquality.NUMERIC)
+                .contentEquality(ScalarKind.NUMBER, ContentEquality.NUMERIC)
+                .equalityPattern(EqualityRole.FIELD_EQUALS, "java.util.Objects.equals(this.{a}, {b})")
+                .equalityPattern(EqualityRole.FIELD_HASH, "{a}")
+                .equalityPattern(EqualityRole.STRUCTURAL_EQUALS,
+                        "{invokerPackage}.ObjectSerializer.structuralEquals(this.{a}, {b})")
+                .equalityPattern(EqualityRole.STRUCTURAL_HASH,
+                        "{invokerPackage}.ObjectSerializer.structuralHashCode({a})")
+                .equalityPattern(EqualityRole.CONTENT_EQUALS, "java.util.Arrays.equals(this.{a}, {b})")
+                .equalityPattern(EqualityRole.CONTENT_HASH, "java.util.Arrays.hashCode({a})")
+                .equalityPattern(EqualityRole.OTHER_FIELD, "other.{a}")
                 .capabilities(Equality.EQUALS_METHOD, Hashing.HASH_METHOD)
+                .variantNaming(ModelDescriptor.VariantNaming.TYPE_TEXT, "Of", false)
+                .variantArrayWord("Array")
+                .anyVariantTestable(true)
+                // A free-form object keeps whatever JSON it holds, so it is an Object, not a Map.
+                .freeFormObjectIsAny(true)
                 .forms(ObjectForm.CLASS, EnumForm.NATIVE_ENUM, UnionForm.SEALED_INTERFACE);
         for (final String clash : JAVA_LANG_CLASHES) {
             b.shadowedBuiltin(clash, "Model" + clash);

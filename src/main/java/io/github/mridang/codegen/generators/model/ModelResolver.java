@@ -1,11 +1,11 @@
 package io.github.mridang.codegen.generators.model;
 
 import io.github.mridang.codegen.rules.NormalizeIntegerWidthRule;
-import javax.annotation.Nullable;
 import io.swagger.v3.oas.models.media.Discriminator;
 import io.swagger.v3.oas.models.media.Schema;
 import org.apache.commons.text.StringEscapeUtils;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import javax.annotation.Nullable;
 
 /**
  * Reads every component schema once and builds the immutable {@link ModelGraph}. A component is a
@@ -37,13 +38,25 @@ public final class ModelResolver {
     private final Map<ModelId, Schema<?>> inlineSources = new HashMap<>();
     private final List<String> diagnostics = new ArrayList<>();
 
-    private ModelResolver(Map<String, Schema<?>> components) {
+    private final boolean freeFormObjectIsAny;
+
+    private ModelResolver(Map<String, Schema<?>> components, boolean freeFormObjectIsAny) {
         this.components = components;
+        this.freeFormObjectIsAny = freeFormObjectIsAny;
     }
 
     /** Resolves every component of a document into a graph, with its diagnostics. */
     public static ModelGraph resolve(Map<String, Schema<?>> components) {
-        ModelResolver resolver = new ModelResolver(components);
+        return resolve(components, false);
+    }
+
+    /**
+     * Resolves every component of a document into a graph. A language that keeps a free-form object
+     * as the any type ({@link ModelDescriptor#freeFormObjectIsAny()}) has one resolve as the any
+     * scalar, not as a map of any.
+     */
+    public static ModelGraph resolve(Map<String, Schema<?>> components, boolean freeFormObjectIsAny) {
+        ModelResolver resolver = new ModelResolver(components, freeFormObjectIsAny);
         for (String name : new TreeMap<>(components).keySet()) {
             resolver.componentType(name);
         }
@@ -336,11 +349,40 @@ public final class ModelResolver {
 
     private Model.Field field(ModelId owner, String name, Schema<?> ps, boolean required) {
         TypeNode type = resolveType(owner, name, ps, 0);
-        boolean nullable = Boolean.TRUE.equals(ps.getNullable());
+        boolean nullable = allowsNull(ps, 0);
         Literal def = defaultOf(owner, name, ps);
         return new Model.Field(name, type, Presence.of(required, nullable), def,
                 Boolean.TRUE.equals(ps.getReadOnly()), Boolean.TRUE.equals(ps.getWriteOnly()),
                 ps.getDescription());
+    }
+
+    /**
+     * True when a schema accepts a JSON null: it is {@code nullable}, or a union with a {@code null}
+     * branch, or a reference to such a schema, or an {@code allOf} that wraps one.
+     */
+    private boolean allowsNull(Schema<?> s, int depth) {
+        if (depth > MAX_DEPTH) {
+            return false;
+        }
+        if (Boolean.TRUE.equals(s.getNullable())) {
+            return true;
+        }
+        if (s.get$ref() != null) {
+            String ref = refName(s.get$ref());
+            Schema<?> target = ref == null ? null : components.get(ref);
+            return target != null && allowsNull(target, depth + 1);
+        }
+        for (List<Schema> union : Arrays.asList(s.getAnyOf(), s.getOneOf())) {
+            if (union != null) {
+                for (Schema member : union) {
+                    if ("null".equals(member.getType())) {
+                        return true;
+                    }
+                }
+            }
+        }
+        List<Schema> all = s.getAllOf();
+        return all != null && all.size() == 1 && allowsNull(all.get(0), depth + 1);
     }
 
     @Nullable
@@ -404,6 +446,9 @@ public final class ModelResolver {
         }
         if ("object".equals(typeOf(s))) {
             Object ap = s.getAdditionalProperties();
+            if (ap == null && freeFormObjectIsAny) {
+                return TypeNode.Scalar.of(TypeNode.ScalarKind.ANY, TypeNode.Wire.JSON_NUMBER);
+            }
             TypeNode value = ap instanceof Schema
                     ? resolveType(holder, location + "Value", (Schema<?>) ap, depth + 1)
                     : TypeNode.Scalar.of(TypeNode.ScalarKind.ANY, TypeNode.Wire.JSON_NUMBER);
@@ -466,7 +511,7 @@ public final class ModelResolver {
         if ("date-time".equals(format)) {
             return TypeNode.ScalarKind.DATE_TIME;
         }
-        if ("decimal".equals(format)) {
+        if ("decimal".equals(format) || "number".equals(format)) {
             return TypeNode.ScalarKind.DECIMAL;
         }
         if ("time".equals(format)) {
@@ -481,8 +526,17 @@ public final class ModelResolver {
         if ("uri".equals(format) || "url".equals(format)) {
             return TypeNode.ScalarKind.URI;
         }
-        if ("binary".equals(format) || "byte".equals(format)) {
+        if ("binary".equals(format)) {
+            return TypeNode.ScalarKind.BINARY;
+        }
+        if ("byte".equals(format)) {
             return TypeNode.ScalarKind.BYTES;
+        }
+        if ("ipv4".equals(format)) {
+            return TypeNode.ScalarKind.IPV4;
+        }
+        if ("ipv6".equals(format)) {
+            return TypeNode.ScalarKind.IPV6;
         }
         return TypeNode.ScalarKind.STRING;
     }

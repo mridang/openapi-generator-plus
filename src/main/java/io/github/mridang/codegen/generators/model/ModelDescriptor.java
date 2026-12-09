@@ -168,6 +168,17 @@ public final class ModelDescriptor {
         NONE
     }
 
+    /**
+     * The annotation roles of a field. {@code WIRE_NAME} takes the escaped wire name as {@code {0}};
+     * {@code NULLABLE} marks a value that may be absent or null; {@code WRITES_NULL} keeps the key when
+     * the value is null.
+     */
+    public enum AnnotationRole {
+        WIRE_NAME,
+        NULLABLE,
+        WRITES_NULL
+    }
+
     /** How a language can provide hashing. */
     public enum Hashing {
         HASH_METHOD,
@@ -183,6 +194,8 @@ public final class ModelDescriptor {
      * {@code ==} the compiler flags, so a nullable field is compared with {@code equals}.
      */
     public enum ContentEquality {
+        /** The derived comparison is right for the kind; declared to stop a fallback kind's rule applying. */
+        NONE,
         IDENTITY,
         NUMERIC,
         VALUE_BASED,
@@ -230,7 +243,17 @@ public final class ModelDescriptor {
         /** The other instance's field, {@code {a}} the field name. */
         OTHER_FIELD,
         /** The name a hash expression binds the field's non-null value to. */
-        IMPLICIT_VALUE
+        IMPLICIT_VALUE,
+        /**
+         * A language that writes each field's comparison as one expression declares these four: the
+         * comparison and hash of a field with no special rule ({@code {a}} the field, {@code {b}} the
+         * other instance's field), and of a container or a numeric scalar. The identity roles then
+         * apply to a scalar of an {@code IDENTITY} kind alone.
+         */
+        FIELD_EQUALS,
+        FIELD_HASH,
+        STRUCTURAL_EQUALS,
+        STRUCTURAL_HASH
     }
 
     /** The syntactic form of an object. */
@@ -265,6 +288,14 @@ public final class ModelDescriptor {
         ENUM_WITH_PAYLOAD,
         UNION_TYPE,
         TAGGED_DISPATCH
+    }
+
+    /** Where the name of a union variant comes from. */
+    public enum VariantNaming {
+        /** The variant's wire name (its title or component key), or {@code Variant<n>}. */
+        WIRE_NAME,
+        /** The variant's printed type, one capitalised word per letter-or-digit run. */
+        TYPE_TEXT
     }
 
     /** How an enum declaration spells a member's identifier. */
@@ -334,9 +365,16 @@ public final class ModelDescriptor {
     private final Set<String> primitiveKeywords;
     private final boolean declaresTypes;
     private final Set<TypeNode.ScalarKind> unionDefaultScalars;
+    private final boolean unionDefaultBareNames;
     private final boolean discriminatorDefaultIsLiteral;
     private final FieldOrder fieldOrder;
     private final boolean inlineEnumsNamedByOwner;
+    private final VariantNaming variantNaming;
+    private final String variantGenericWord;
+    private final String variantArrayWord;
+    private final boolean variantSimpleName;
+    private final boolean anyVariantTestable;
+    private final boolean freeFormObjectIsAny;
     private final boolean erasesContainerItems;
     private final String modelReference;
     private final EscapeRule escape;
@@ -385,6 +423,7 @@ public final class ModelDescriptor {
     private final String mapDefaultValue;
     private final Set<String> numericTypes;
     private final boolean nestsInlineEnums;
+    private final boolean reservedIgnoresCase;
     private final String nestingSeparator;
     private final String packageDefault;
     private final boolean followsReferencedDefaults;
@@ -412,6 +451,8 @@ public final class ModelDescriptor {
     private final Map<String, String> importFor;
     private final Map<Container, String> containerNames;
     private final Map<Container, String> instantiations;
+    private final Map<Container, String> copyClasses;
+    private final Map<AnnotationRole, String> annotations;
     private final Set<String> primitives;
     private final Map<ImportRole, List<String>> roleImports;
     private final boolean referencesNameTheModel;
@@ -440,6 +481,8 @@ public final class ModelDescriptor {
     private final Map<TypeNode.ScalarKind, ContentEquality> contentEquality;
     private final Map<EqualityRole, String> equalityPatterns;
     private final Map<String, String> fieldAnnotations;
+    private final Map<String, String> builderAnnotations;
+    private final Map<String, String> itemAnnotations;
     private final ObjectForm objectForm;
     private final EnumForm enumForm;
     private final UnionForm unionForm;
@@ -488,10 +531,17 @@ public final class ModelDescriptor {
         this.primitiveKeywords = Collections.unmodifiableSet(new HashSet<>(b.primitiveKeywords));
         this.declaresTypes = b.declaresTypes;
         this.discriminatorDefaultIsLiteral = b.discriminatorDefaultIsLiteral;
+        this.unionDefaultBareNames = b.unionDefaultBareNames;
         this.unionDefaultScalars = Collections.unmodifiableSet(b.unionDefaultScalars.isEmpty()
                 ? EnumSet.noneOf(TypeNode.ScalarKind.class) : EnumSet.copyOf(b.unionDefaultScalars));
         this.fieldOrder = b.fieldOrder;
         this.inlineEnumsNamedByOwner = b.inlineEnumsNamedByOwner;
+        this.variantNaming = b.variantNaming;
+        this.variantGenericWord = b.variantGenericWord;
+        this.variantArrayWord = b.variantArrayWord;
+        this.variantSimpleName = b.variantSimpleName;
+        this.anyVariantTestable = b.anyVariantTestable;
+        this.freeFormObjectIsAny = b.freeFormObjectIsAny;
         this.erasesContainerItems = b.erasesContainerItems;
         this.modelReference = b.modelReference;
         this.escape = b.escape;
@@ -534,6 +584,7 @@ public final class ModelDescriptor {
         this.mapDefaultValue = b.mapDefaultValue;
         this.numericTypes = Collections.unmodifiableSet(new HashSet<>(b.numericTypes));
         this.nestsInlineEnums = b.nestsInlineEnums;
+        this.reservedIgnoresCase = b.reservedIgnoresCase;
         this.nestingSeparator = b.nestingSeparator;
         this.packageDefault = b.packageDefault;
         this.followsReferencedDefaults = b.followsReferencedDefaults;
@@ -558,6 +609,8 @@ public final class ModelDescriptor {
         this.importFor = Collections.unmodifiableMap(new HashMap<>(b.importFor));
         this.containerNames = Collections.unmodifiableMap(new EnumMap<>(b.containerNames));
         this.instantiations = Collections.unmodifiableMap(new EnumMap<>(b.instantiations));
+        this.copyClasses = Collections.unmodifiableMap(new EnumMap<>(b.copyClasses));
+        this.annotations = Collections.unmodifiableMap(new EnumMap<>(b.annotations));
         this.primitives = Collections.unmodifiableSet(new HashSet<>(b.primitives));
         this.roleImports = Collections.unmodifiableMap(new EnumMap<>(b.roleImports));
         this.referencesNameTheModel = b.referencesNameTheModel;
@@ -584,6 +637,8 @@ public final class ModelDescriptor {
         this.contentEquality = Collections.unmodifiableMap(new EnumMap<>(b.contentEquality));
         this.equalityPatterns = Collections.unmodifiableMap(new EnumMap<>(b.equalityPatterns));
         this.fieldAnnotations = Collections.unmodifiableMap(new HashMap<>(b.fieldAnnotations));
+        this.builderAnnotations = Collections.unmodifiableMap(new HashMap<>(b.builderAnnotations));
+        this.itemAnnotations = Collections.unmodifiableMap(new HashMap<>(b.itemAnnotations));
         this.objectForm = b.objectForm;
         this.enumForm = b.enumForm;
         this.unionForm = b.unionForm;
@@ -698,6 +753,14 @@ public final class ModelDescriptor {
     }
 
     /**
+     * True when a union default wraps only a branch whose printed type is a single bare name (letters
+     * and digits), because the branch's name is part of the union's constructor ({@code ofString}).
+     */
+    public boolean unionDefaultBareNames() {
+        return unionDefaultBareNames;
+    }
+
+    /**
      * The names an enum type declares itself (an all-values function, a values constant), which a
      * member may not take; a member that would is numbered like a duplicate.
      */
@@ -731,6 +794,63 @@ public final class ModelDescriptor {
     /** The order of an object's fields. */
     public FieldOrder fieldOrder() {
         return fieldOrder;
+    }
+
+    public VariantNaming variantNaming() {
+        return variantNaming;
+    }
+
+    /**
+     * The base name of a union variant named by its type text ({@link VariantNaming#TYPE_TEXT}),
+     * before a clash is numbered: a dotted type that is not generic keeps its last segment when the
+     * descriptor says so, each {@code <} becomes the descriptor's generic word ({@code Of} in
+     * {@code ListOfString}), each {@code []} the array word, and every run of letters and digits is a
+     * word with its first letter capitalised. Nothing is left for an empty or symbol-only type.
+     *
+     * @param typeText the printed type of the variant
+     * @return the base name, possibly empty
+     */
+    public String variantBaseName(String typeText) {
+        String simple = variantSimpleName && typeText.indexOf('<') < 0 && typeText.indexOf('.') > 0
+                ? typeText.substring(typeText.lastIndexOf('.') + 1) : typeText;
+        String spaced = variantArrayWord.isEmpty() ? simple : simple.replace("[]", " " + variantArrayWord + " ");
+        spaced = variantGenericWord.isEmpty() ? spaced : spaced.replace("<", " " + variantGenericWord + " ");
+        StringBuilder name = new StringBuilder();
+        for (String word : spaced.split("[^A-Za-z0-9]+", -1)) {
+            if (!word.isEmpty()) {
+                name.append(Character.toUpperCase(word.charAt(0))).append(word.substring(1));
+            }
+        }
+        return name.toString();
+    }
+
+    /**
+     * True when a union variant of the printed type {@code typeText} can be tested by its type: a
+     * named type (not generic, whose arguments the runtime erases), and the any type only when the
+     * descriptor tests it (every value is one, so its test is a null check). A dotted name counts by
+     * its last segment when the descriptor says so.
+     *
+     * @param typeText the printed type of the variant
+     * @return true for a bare named type
+     */
+    public boolean isPlainVariantType(String typeText) {
+        String simple = variantSimpleName && typeText.indexOf('<') < 0 && typeText.indexOf('.') > 0
+                ? typeText.substring(typeText.lastIndexOf('.') + 1) : typeText;
+        return simple.matches("[A-Za-z_][A-Za-z0-9_.]*") && (anyVariantTestable || !isAnyVariantType(typeText));
+    }
+
+    /**
+     * True when an object that declares neither properties nor {@code additionalProperties} (a
+     * free-form object) is the any type, not a map of any: the language keeps the whole value,
+     * whatever JSON it is. An object that declares {@code additionalProperties: true} stays a map.
+     */
+    public boolean freeFormObjectIsAny() {
+        return freeFormObjectIsAny;
+    }
+
+    /** True when the printed type of a variant is the any type, which every non-null value is. */
+    public boolean isAnyVariantType(String typeText) {
+        return typeText.equals(scalarText(TypeNode.ScalarKind.ANY));
     }
 
     /** True when an inline enum's type name is its owner's type name followed by the enum's name. */
@@ -976,6 +1096,19 @@ public final class ModelDescriptor {
         return numericTypes;
     }
 
+    /**
+     * True when a name is reserved if its lower-case spelling is a reserved word ({@code goTo} for
+     * {@code goto}), so a name is escaped whatever its case.
+     */
+    public boolean reservedIgnoresCase() {
+        return reservedIgnoresCase;
+    }
+
+    /** True when {@code name} is one of {@code words}, compared like {@link #reservedIgnoresCase()} says. */
+    public boolean isReserved(Set<String> words, String name) {
+        return words.contains(name) || (reservedIgnoresCase && words.contains(name.toLowerCase(Locale.ROOT)));
+    }
+
     /** True when an inline enum is nested in its model, so a default names it through the model. */
     public boolean nestsInlineEnums() {
         return nestsInlineEnums;
@@ -1016,7 +1149,11 @@ public final class ModelDescriptor {
     /** How the language's derived equality fails a scalar kind, or null when it does not. */
     @Nullable
     public ContentEquality contentEquality(TypeNode.ScalarKind kind) {
-        return contentEquality.get(kind);
+        ContentEquality rule = contentEquality.get(kind);
+        if (rule == null && kind.fallback() != null) {
+            return contentEquality(kind.fallback());
+        }
+        return rule;
     }
 
     /**
@@ -1025,7 +1162,37 @@ public final class ModelDescriptor {
      */
     @Nullable
     public String fieldAnnotation(TypeNode.ScalarKind kind, TypeNode.Wire wire) {
-        return fieldAnnotations.get(kind + "/" + wire);
+        String line = fieldAnnotations.get(kind + "/" + wire);
+        if (line == null && kind.fallback() != null) {
+            return fieldAnnotation(kind.fallback(), wire);
+        }
+        return line;
+    }
+
+    /**
+     * The annotation line a builder setter of a field whose type is a scalar of {@code kind} on the
+     * {@code wire} carries (a deserializer the language needs for that scalar), or null.
+     */
+    @Nullable
+    public String builderAnnotation(TypeNode.ScalarKind kind, TypeNode.Wire wire) {
+        String line = builderAnnotations.get(kind + "/" + wire);
+        if (line == null && kind.fallback() != null) {
+            return builderAnnotation(kind.fallback(), wire);
+        }
+        return line;
+    }
+
+    /**
+     * The annotation line a builder setter of a list whose items are scalars of {@code kind} on the
+     * {@code wire} carries, or null.
+     */
+    @Nullable
+    public String itemAnnotation(TypeNode.ScalarKind kind, TypeNode.Wire wire) {
+        String line = itemAnnotations.get(kind + "/" + wire);
+        if (line == null && kind.fallback() != null) {
+            return itemAnnotation(kind.fallback(), wire);
+        }
+        return line;
     }
 
     /** The expression pattern of an equality role, or null when the language declares none. */
@@ -1076,6 +1243,9 @@ public final class ModelDescriptor {
      * map of the any scalar unless the language declares its own text.
      */
     public String freeFormObject() {
+        if (freeFormObject == null && freeFormObjectIsAny) {
+            return Objects.requireNonNull(scalars.get(TypeNode.ScalarKind.ANY));
+        }
         return freeFormObject != null ? freeFormObject
                 : mapPattern.replace("{0}", scalars.get(TypeNode.ScalarKind.ANY));
     }
@@ -1148,6 +1318,22 @@ public final class ModelDescriptor {
     @Nullable
     public String instantiation(Container container) {
         return instantiations.get(container);
+    }
+
+    /**
+     * The mutable class a collection of a container kind is copied into when a model takes its own
+     * copy, or the instantiation class when the language declares none.
+     */
+    @Nullable
+    public String copyClass(Container container) {
+        String copy = copyClasses.get(container);
+        return copy != null ? copy : instantiations.get(container);
+    }
+
+    /** The annotation pattern of a role ({@code {0}} is the wire name), or null when the language has none. */
+    @Nullable
+    public String annotation(AnnotationRole role) {
+        return annotations.get(role);
     }
 
     /** The type names that are the language's own and never a model. */
@@ -1616,9 +1802,16 @@ public final class ModelDescriptor {
         private final Set<String> primitiveKeywords = new HashSet<>();
         private boolean declaresTypes;
         private final Set<TypeNode.ScalarKind> unionDefaultScalars = new HashSet<>();
+        private boolean unionDefaultBareNames;
         private boolean discriminatorDefaultIsLiteral;
         private FieldOrder fieldOrder = FieldOrder.DECLARED;
         private boolean inlineEnumsNamedByOwner;
+        private VariantNaming variantNaming = VariantNaming.WIRE_NAME;
+        private String variantGenericWord = "";
+        private String variantArrayWord = "";
+        private boolean variantSimpleName;
+        private boolean anyVariantTestable;
+        private boolean freeFormObjectIsAny;
         private boolean erasesContainerItems;
         private String modelReference = "{0}";
         private EscapeRule escape = EscapeRule.SUFFIX;
@@ -1667,6 +1860,7 @@ public final class ModelDescriptor {
         private String mapDefaultValue;
         private final Set<String> numericTypes = new HashSet<>();
         private boolean nestsInlineEnums;
+        private boolean reservedIgnoresCase;
         private String nestingSeparator = ".";
         private String packageDefault = "";
         private boolean followsReferencedDefaults;
@@ -1694,6 +1888,8 @@ public final class ModelDescriptor {
         private final Map<String, String> importFor = new HashMap<>();
         private final Map<Container, String> containerNames = new EnumMap<>(Container.class);
         private final Map<Container, String> instantiations = new EnumMap<>(Container.class);
+        private final Map<Container, String> copyClasses = new EnumMap<>(Container.class);
+        private final Map<AnnotationRole, String> annotations = new EnumMap<>(AnnotationRole.class);
         private final Set<String> primitives = new HashSet<>();
         private final Map<ImportRole, List<String>> roleImports = new EnumMap<>(ImportRole.class);
         private boolean referencesNameTheModel;
@@ -1723,6 +1919,8 @@ public final class ModelDescriptor {
                 new EnumMap<>(TypeNode.ScalarKind.class);
         private final Map<EqualityRole, String> equalityPatterns = new EnumMap<>(EqualityRole.class);
         private final Map<String, String> fieldAnnotations = new HashMap<>();
+        private final Map<String, String> builderAnnotations = new HashMap<>();
+        private final Map<String, String> itemAnnotations = new HashMap<>();
         private ObjectForm objectForm = ObjectForm.CLASS;
         private EnumForm enumForm = EnumForm.NATIVE_ENUM;
         private UnionForm unionForm = UnionForm.SEALED_INTERFACE;
@@ -1840,6 +2038,12 @@ public final class ModelDescriptor {
             return this;
         }
 
+        /** Declares that a union default wraps only a branch whose printed type is one bare name. */
+        public Builder unionDefaultBareNames(boolean bare) {
+            this.unionDefaultBareNames = bare;
+            return this;
+        }
+
         /** Declares the scalar kinds whose variant default a union default may wrap. */
         public Builder unionDefaultScalars(Set<TypeNode.ScalarKind> kinds) {
             unionDefaultScalars.addAll(kinds);
@@ -1849,6 +2053,35 @@ public final class ModelDescriptor {
         /** Declares the order of an object's fields. */
         public Builder fieldOrder(FieldOrder order) {
             this.fieldOrder = Objects.requireNonNull(order, "order");
+            return this;
+        }
+
+        /**
+         * Declares where union variant names come from; for {@link VariantNaming#TYPE_TEXT}, the word
+         * a {@code <} becomes and whether a dotted type keeps only its last segment.
+         */
+        public Builder variantNaming(VariantNaming naming, String genericWord, boolean simpleName) {
+            this.variantNaming = Objects.requireNonNull(naming, "naming");
+            this.variantGenericWord = Objects.requireNonNull(genericWord, "genericWord");
+            this.variantSimpleName = simpleName;
+            return this;
+        }
+
+        /** Declares the word a {@code []} in a variant's type text becomes in its name. */
+        public Builder variantArrayWord(String word) {
+            this.variantArrayWord = Objects.requireNonNull(word, "word");
+            return this;
+        }
+
+        /** Declares that a free-form object is the any type rather than a map of any. */
+        public Builder freeFormObjectIsAny(boolean any) {
+            this.freeFormObjectIsAny = any;
+            return this;
+        }
+
+        /** Declares that a variant of the any type has its own accessors, tested by a null check. */
+        public Builder anyVariantTestable(boolean testable) {
+            this.anyVariantTestable = testable;
             return this;
         }
 
@@ -2021,6 +2254,12 @@ public final class ModelDescriptor {
             return this;
         }
 
+        /** Reserved words match whatever the case of the name (see {@link ModelDescriptor#reservedIgnoresCase()}). */
+        public Builder reservedIgnoresCase(boolean ignores) {
+            this.reservedIgnoresCase = ignores;
+            return this;
+        }
+
         public Builder nestsInlineEnums(boolean nested) {
             this.nestsInlineEnums = nested;
             return this;
@@ -2120,6 +2359,18 @@ public final class ModelDescriptor {
 
         public Builder importFor(String identifier, String importName) {
             importFor.put(identifier, importName);
+            return this;
+        }
+
+        /** Declares the class a collection of {@code container} is copied into, where it differs from its instantiation. */
+        public Builder copyClass(Container container, String copy) {
+            copyClasses.put(container, copy);
+            return this;
+        }
+
+        /** Declares the annotation of a role. */
+        public Builder annotation(AnnotationRole role, String pattern) {
+            annotations.put(role, pattern);
             return this;
         }
 
@@ -2281,6 +2532,18 @@ public final class ModelDescriptor {
             return this;
         }
 
+        /** Declares the annotation line of a builder setter whose field is a scalar of {@code kind} on {@code wire}. */
+        public Builder builderAnnotation(TypeNode.ScalarKind kind, TypeNode.Wire wire, String line) {
+            builderAnnotations.put(kind + "/" + wire, line);
+            return this;
+        }
+
+        /** Declares the annotation line of a builder setter whose field is a list of scalars of {@code kind} on {@code wire}. */
+        public Builder itemAnnotation(TypeNode.ScalarKind kind, TypeNode.Wire wire, String line) {
+            itemAnnotations.put(kind + "/" + wire, line);
+            return this;
+        }
+
         /** Declares the expression pattern of an equality role. */
         public Builder equalityPattern(EqualityRole role, String pattern) {
             equalityPatterns.put(role, pattern);
@@ -2427,9 +2690,21 @@ public final class ModelDescriptor {
                     requireText(scalars.get(kind), "scalar " + kind);
                 }
             }
-            if (contentEquality.containsValue(ContentEquality.IDENTITY)) {
-                for (EqualityRole role : EqualityRole.values()) {
+            if (equalityPatterns.containsKey(EqualityRole.FIELD_EQUALS)) {
+                for (EqualityRole role : new EqualityRole[] {EqualityRole.FIELD_EQUALS, EqualityRole.FIELD_HASH,
+                        EqualityRole.STRUCTURAL_EQUALS, EqualityRole.STRUCTURAL_HASH}) {
                     requireText(equalityPatterns.get(role), "equality pattern " + role);
+                }
+                if (contentEquality.containsValue(ContentEquality.IDENTITY)) {
+                    requireText(equalityPatterns.get(EqualityRole.CONTENT_EQUALS), "equality pattern CONTENT_EQUALS");
+                    requireText(equalityPatterns.get(EqualityRole.CONTENT_HASH), "equality pattern CONTENT_HASH");
+                }
+            } else if (contentEquality.containsValue(ContentEquality.IDENTITY)) {
+                for (EqualityRole role : EqualityRole.values()) {
+                    if (role != EqualityRole.FIELD_EQUALS && role != EqualityRole.FIELD_HASH
+                            && role != EqualityRole.STRUCTURAL_EQUALS && role != EqualityRole.STRUCTURAL_HASH) {
+                        requireText(equalityPatterns.get(role), "equality pattern " + role);
+                    }
                 }
             }
             for (Map.Entry<String, String> e : formats.entrySet()) {

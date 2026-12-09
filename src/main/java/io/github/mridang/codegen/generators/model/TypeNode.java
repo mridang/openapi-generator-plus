@@ -59,6 +59,8 @@ public abstract class TypeNode {
                     return FLOAT64;
                 case TIME:
                 case DURATION:
+                case IPV4:
+                case IPV6:
                     return STRING;
                 case BINARY:
                     return BYTES;

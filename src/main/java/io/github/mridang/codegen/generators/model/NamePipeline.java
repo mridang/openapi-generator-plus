@@ -128,7 +128,7 @@ public final class NamePipeline {
         String qualified = descriptor.shadowedBuiltins().get(name);
         if (qualified != null) {
             name = qualified;
-        } else if (escapes && reserved.contains(name)) {
+        } else if (escapes && descriptor.isReserved(reserved, name)) {
             if (typeLike && descriptor.typeEscapePrefix() != null) {
                 name = descriptor.typeEscapePrefix() + name;
             } else {
@@ -441,7 +441,7 @@ public final class NamePipeline {
      * the kind's reserved words, and unchanged otherwise.
      */
     public static String escapeReserved(String name, CasingKind kind, ModelDescriptor descriptor) {
-        return descriptor.escapes(kind) && descriptor.reserved(kind).contains(name)
+        return descriptor.escapes(kind) && descriptor.isReserved(descriptor.reserved(kind), name)
                 ? spell(name, descriptor.escape(kind), descriptor.escapeText(kind)) : name;
     }
 

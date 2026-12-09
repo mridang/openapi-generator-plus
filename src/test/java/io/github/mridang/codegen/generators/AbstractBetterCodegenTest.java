@@ -4560,6 +4560,18 @@ class AbstractBetterCodegenTest {
                 () -> assertNull(dart.formatUnionDefault("ReadingLevel", 0, "List<String>", "[]")));
     }
 
+    /** Java builds a union default through the union's {@code of<Variant>} factory, for a bare-named branch. */
+    @Test
+    void aJavaUnionDefaultUsesTheUnionsFactoryAndDropsAnUnnamedBranch() {
+        final io.github.mridang.codegen.generators.java.BetterJavaCodegen java =
+                new io.github.mridang.codegen.generators.java.BetterJavaCodegen();
+        assertAll(
+                () -> assertEquals("Level.ofString(\"high\")",
+                        java.formatUnionDefault("Level", 0, "String", "\"high\"")),
+                () -> assertEquals("Level.ofLong(7L)", java.formatUnionDefault("Level", 1, "Long", "7L")),
+                () -> assertNull(java.formatUnionDefault("Level", 0, "List<String>", "x")));
+    }
+
     /** A language that declares no descriptor keeps the shared defaults of every naming hook. */
     @Test
     void aLanguageWithoutADescriptorKeepsTheSharedNaming() {

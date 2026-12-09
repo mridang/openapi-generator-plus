@@ -19,11 +19,12 @@ public final class PipelineInput {
 
     /** Replaces each character the core cannot use with an underscore, and keeps no symbols. */
     public static final PipelineInput DEFAULT =
-            new PipelineInput(s -> s.replaceAll("[^A-Za-z0-9_]", "_"), Map.of(), Set.of());
+            new PipelineInput(s -> s.replaceAll("[^A-Za-z0-9_]", "_"), Map.of(), Set.of(), Map.of());
 
     private final UnaryOperator<String> sanitizer;
     private final Map<String, String> symbolNames;
     private final Set<String> runtimeTypeNames;
+    private final Map<String, String> tokens;
 
     /**
      * @param sanitizer turns a raw word into one made of letters, digits and underscores only
@@ -32,6 +33,16 @@ public final class PipelineInput {
      */
     public PipelineInput(UnaryOperator<String> sanitizer, Map<String, String> symbolNames,
             Set<String> runtimeTypeNames) {
+        this(sanitizer, symbolNames, runtimeTypeNames, Map.of());
+    }
+
+    /**
+     * @param tokens the values of the {@code {name}} tokens in a descriptor's annotation text, such as
+     *     {@code invokerPackage}: a value only the generation knows
+     */
+    public PipelineInput(UnaryOperator<String> sanitizer, Map<String, String> symbolNames,
+            Set<String> runtimeTypeNames, Map<String, String> tokens) {
+        this.tokens = Collections.unmodifiableMap(new LinkedHashMap<>(tokens));
         this.sanitizer = Objects.requireNonNull(sanitizer, "sanitizer");
         this.symbolNames = Collections.unmodifiableMap(new LinkedHashMap<>(symbolNames));
         this.runtimeTypeNames = Collections.unmodifiableSet(new LinkedHashSet<>(runtimeTypeNames));
@@ -51,5 +62,10 @@ public final class PipelineInput {
     /** The type names the generated runtime declares in this run; a model may not take one. */
     public Set<String> runtimeTypeNames() {
         return runtimeTypeNames;
+    }
+
+    /** The values of the {@code {name}} tokens of a descriptor's annotation text. */
+    public Map<String, String> tokens() {
+        return tokens;
     }
 }

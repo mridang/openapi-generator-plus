@@ -820,11 +820,16 @@ public class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
   {{#deprecated}}
   @Deprecated
   {{/deprecated}}
-  @JsonProperty("{{{vendorExtensions.wireLiteral}}}")
-  {{#vendorExtensions.isDecimalString}}@com.fasterxml.jackson.databind.annotation.JsonSerialize(using = {{invokerPackage}}.ObjectSerializer.StringDecimalSerializer.class)
-  {{/vendorExtensions.isDecimalString}}{{^required}}@Nullable{{#vendorExtensions.writesNull}}
-  @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.ALWAYS){{/vendorExtensions.writesNull}}{{/required}}{{#required}}{{#isNullable}}@Nullable
-  @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.ALWAYS){{/isNullable}}{{/required}}
+  {{{vendorExtensions.decided.annotations.wireName}}}
+{{#vendorExtensions.decided.annotationLines}}
+  {{{.}}}
+{{/vendorExtensions.decided.annotationLines}}
+{{#vendorExtensions.decided.annotations.nullable}}
+  {{{.}}}
+{{/vendorExtensions.decided.annotations.nullable}}
+{{#vendorExtensions.decided.annotations.writesNull}}
+  {{{.}}}
+{{/vendorExtensions.decided.annotations.writesNull}}
   public final {{#isEnum}}{{{datatypeWithEnum}}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}} {{name}};
 
 {{/vendorExtensions.x-inherited}}
@@ -846,23 +851,23 @@ public class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
 {{#required}}
 {{^isNullable}}
     this.{{name}} =
-        {{#isByteArray}}{{name}}.clone(){{/isByteArray}}{{^isByteArray}}{{#vendorExtensions.copyKind}}java.util.Collections.unmodifiable{{vendorExtensions.copyKind}}(
-            new java.util.{{vendorExtensions.copyImpl}}<>({{name}})){{/vendorExtensions.copyKind}}{{^vendorExtensions.copyKind}}{{name}}{{/vendorExtensions.copyKind}}{{/isByteArray}};
+        {{#isByteArray}}{{name}}.clone(){{/isByteArray}}{{^isByteArray}}{{#vendorExtensions.decided.copyKind}}java.util.Collections.unmodifiable{{vendorExtensions.decided.copyKind}}(
+            new java.util.{{vendorExtensions.decided.copyImpl}}<>({{name}})){{/vendorExtensions.decided.copyKind}}{{^vendorExtensions.decided.copyKind}}{{name}}{{/vendorExtensions.decided.copyKind}}{{/isByteArray}};
 {{/isNullable}}
 {{#isNullable}}
     this.{{name}} =
-        {{#isByteArray}}{{name}} == null ? null : {{name}}.clone(){{/isByteArray}}{{^isByteArray}}{{#vendorExtensions.copyKind}}{{name}} == null
+        {{#isByteArray}}{{name}} == null ? null : {{name}}.clone(){{/isByteArray}}{{^isByteArray}}{{#vendorExtensions.decided.copyKind}}{{name}} == null
             ? null
-            : java.util.Collections.unmodifiable{{vendorExtensions.copyKind}}(
-                new java.util.{{vendorExtensions.copyImpl}}<>({{name}})){{/vendorExtensions.copyKind}}{{^vendorExtensions.copyKind}}{{name}}{{/vendorExtensions.copyKind}}{{/isByteArray}};
+            : java.util.Collections.unmodifiable{{vendorExtensions.decided.copyKind}}(
+                new java.util.{{vendorExtensions.decided.copyImpl}}<>({{name}})){{/vendorExtensions.decided.copyKind}}{{^vendorExtensions.decided.copyKind}}{{name}}{{/vendorExtensions.decided.copyKind}}{{/isByteArray}};
 {{/isNullable}}
 {{/required}}
 {{^required}}
     this.{{name}} =
-        {{#isByteArray}}{{name}} == null ? null : {{name}}.clone(){{/isByteArray}}{{^isByteArray}}{{#vendorExtensions.copyKind}}{{name}} == null
+        {{#isByteArray}}{{name}} == null ? null : {{name}}.clone(){{/isByteArray}}{{^isByteArray}}{{#vendorExtensions.decided.copyKind}}{{name}} == null
             ? null
-            : java.util.Collections.unmodifiable{{vendorExtensions.copyKind}}(
-                new java.util.{{vendorExtensions.copyImpl}}<>({{name}})){{/vendorExtensions.copyKind}}{{^vendorExtensions.copyKind}}{{name}}{{/vendorExtensions.copyKind}}{{/isByteArray}};
+            : java.util.Collections.unmodifiable{{vendorExtensions.decided.copyKind}}(
+                new java.util.{{vendorExtensions.decided.copyImpl}}<>({{name}})){{/vendorExtensions.decided.copyKind}}{{^vendorExtensions.decided.copyKind}}{{name}}{{/vendorExtensions.decided.copyKind}}{{/isByteArray}};
 {{/required}}
 {{/vars}}
   }
@@ -905,7 +910,7 @@ public class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
 {{/requiredVars}}
    */
   public {{classname}}({{#requiredVars}}{{#isNullable}}@Nullable {{/isNullable}}{{#isEnum}}{{{datatypeWithEnum}}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}} {{name}}{{^-last}}, {{/-last}}{{/requiredVars}}) {
-    this(new Builder(){{#requiredVars}}.{{vendorExtensions.builderName}}({{name}}){{/requiredVars}});
+    this(new Builder(){{#requiredVars}}.{{name}}({{name}}){{/requiredVars}});
   }
 {{/hasRequired}}
 {{^hasRequired}}
@@ -921,7 +926,7 @@ public class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
    * unmodifiable one, so the instance never shares a list with its caller. */
   private {{classname}}(Builder builder) {
 {{#vendorExtensions.x-allof-child}}
-    super({{{vendorExtensions.superArgs}}});
+    super({{#vendorExtensions.x-allof-base-vars}}{{#required}}{{^isNullable}}java.util.Objects.requireNonNull(builder.{{name}}, "{{name}} is required"){{/isNullable}}{{#isNullable}}builder.{{name}}{{/isNullable}}{{/required}}{{^required}}builder.{{name}}{{/required}}{{^-last}}, {{/-last}}{{/vendorExtensions.x-allof-base-vars}});
 {{/vendorExtensions.x-allof-child}}
     builder.requireNullableProperties();
 {{#vars}}
@@ -929,24 +934,24 @@ public class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
 {{#required}}
 {{^isNullable}}
     this.{{name}} =
-        {{#isByteArray}}java.util.Objects.requireNonNull(builder.{{name}}, "{{name}} is required").clone(){{/isByteArray}}{{^isByteArray}}{{#vendorExtensions.copyKind}}java.util.Collections.unmodifiable{{vendorExtensions.copyKind}}(
-            new java.util.{{vendorExtensions.copyImpl}}<>(
-                java.util.Objects.requireNonNull(builder.{{name}}, "{{name}} is required"))){{/vendorExtensions.copyKind}}{{^vendorExtensions.copyKind}}java.util.Objects.requireNonNull(builder.{{name}}, "{{name}} is required"){{/vendorExtensions.copyKind}}{{/isByteArray}};
+        {{#isByteArray}}java.util.Objects.requireNonNull(builder.{{name}}, "{{name}} is required").clone(){{/isByteArray}}{{^isByteArray}}{{#vendorExtensions.decided.copyKind}}java.util.Collections.unmodifiable{{vendorExtensions.decided.copyKind}}(
+            new java.util.{{vendorExtensions.decided.copyImpl}}<>(
+                java.util.Objects.requireNonNull(builder.{{name}}, "{{name}} is required"))){{/vendorExtensions.decided.copyKind}}{{^vendorExtensions.decided.copyKind}}java.util.Objects.requireNonNull(builder.{{name}}, "{{name}} is required"){{/vendorExtensions.decided.copyKind}}{{/isByteArray}};
 {{/isNullable}}
 {{#isNullable}}
     this.{{name}} =
-        {{#isByteArray}}builder.{{name}} == null ? null : builder.{{name}}.clone(){{/isByteArray}}{{^isByteArray}}{{#vendorExtensions.copyKind}}builder.{{name}} == null
+        {{#isByteArray}}builder.{{name}} == null ? null : builder.{{name}}.clone(){{/isByteArray}}{{^isByteArray}}{{#vendorExtensions.decided.copyKind}}builder.{{name}} == null
             ? null
-            : java.util.Collections.unmodifiable{{vendorExtensions.copyKind}}(
-                new java.util.{{vendorExtensions.copyImpl}}<>(builder.{{name}})){{/vendorExtensions.copyKind}}{{^vendorExtensions.copyKind}}builder.{{name}}{{/vendorExtensions.copyKind}}{{/isByteArray}};
+            : java.util.Collections.unmodifiable{{vendorExtensions.decided.copyKind}}(
+                new java.util.{{vendorExtensions.decided.copyImpl}}<>(builder.{{name}})){{/vendorExtensions.decided.copyKind}}{{^vendorExtensions.decided.copyKind}}builder.{{name}}{{/vendorExtensions.decided.copyKind}}{{/isByteArray}};
 {{/isNullable}}
 {{/required}}
 {{^required}}
     this.{{name}} =
-        {{#isByteArray}}builder.{{name}} == null ? null : builder.{{name}}.clone(){{/isByteArray}}{{^isByteArray}}{{#vendorExtensions.copyKind}}builder.{{name}} == null
+        {{#isByteArray}}builder.{{name}} == null ? null : builder.{{name}}.clone(){{/isByteArray}}{{^isByteArray}}{{#vendorExtensions.decided.copyKind}}builder.{{name}} == null
             ? null
-            : java.util.Collections.unmodifiable{{vendorExtensions.copyKind}}(
-                new java.util.{{vendorExtensions.copyImpl}}<>(builder.{{name}})){{/vendorExtensions.copyKind}}{{^vendorExtensions.copyKind}}builder.{{name}}{{/vendorExtensions.copyKind}}{{/isByteArray}};
+            : java.util.Collections.unmodifiable{{vendorExtensions.decided.copyKind}}(
+                new java.util.{{vendorExtensions.decided.copyImpl}}<>(builder.{{name}})){{/vendorExtensions.decided.copyKind}}{{^vendorExtensions.decided.copyKind}}builder.{{name}}{{/vendorExtensions.decided.copyKind}}{{/isByteArray}};
 {{/required}}
 {{/vendorExtensions.x-inherited}}
 {{/vars}}
@@ -1013,7 +1018,7 @@ public class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
     /**
      * Sets the "{{{vendorExtensions.wireLiteral}}}" property.
      *
-     * @param {{vendorExtensions.builderName}} the new value
+     * @param {{name}} the new value
      * @return this builder
 {{#deprecated}}
      * @deprecated This property is deprecated.
@@ -1022,27 +1027,18 @@ public class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
 {{#deprecated}}
     @Deprecated
 {{/deprecated}}
-    @JsonProperty("{{{vendorExtensions.wireLiteral}}}")
-{{#vendorExtensions.isDecimalString}}
-    @com.fasterxml.jackson.databind.annotation.JsonDeserialize(using = {{invokerPackage}}.ObjectSerializer.StringDecimalDeserializer.class)
-{{/vendorExtensions.isDecimalString}}
-{{#vendorExtensions.isIpv4}}
-    @com.fasterxml.jackson.databind.annotation.JsonDeserialize(using = {{invokerPackage}}.ObjectSerializer.Ipv4StringDeserializer.class)
-{{/vendorExtensions.isIpv4}}
-{{#vendorExtensions.isIpv6}}
-    @com.fasterxml.jackson.databind.annotation.JsonDeserialize(using = {{invokerPackage}}.ObjectSerializer.Ipv6StringDeserializer.class)
-{{/vendorExtensions.isIpv6}}
-{{#vendorExtensions.isIpv4Items}}
-    @com.fasterxml.jackson.databind.annotation.JsonDeserialize(contentUsing = {{invokerPackage}}.ObjectSerializer.Ipv4StringDeserializer.class)
-{{/vendorExtensions.isIpv4Items}}
-{{#vendorExtensions.isIpv6Items}}
-    @com.fasterxml.jackson.databind.annotation.JsonDeserialize(contentUsing = {{invokerPackage}}.ObjectSerializer.Ipv6StringDeserializer.class)
-{{/vendorExtensions.isIpv6Items}}
-    public Builder {{vendorExtensions.builderName}}({{^required}}@Nullable {{/required}}{{#required}}{{#isNullable}}@Nullable {{/isNullable}}{{/required}}{{#isEnum}}{{{datatypeWithEnum}}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}} {{vendorExtensions.builderName}}) {
-      this.{{name}} = {{#isByteArray}}{{vendorExtensions.builderName}} == null ? null : {{vendorExtensions.builderName}}.clone(){{/isByteArray}}{{^isByteArray}}{{#vendorExtensions.copyKind}}{{vendorExtensions.builderName}} == null
+    {{{vendorExtensions.decided.annotations.wireName}}}
+{{#vendorExtensions.decided.annotations.deserializer}}
+    {{{.}}}
+{{/vendorExtensions.decided.annotations.deserializer}}
+{{#vendorExtensions.decided.annotations.itemDeserializer}}
+    {{{.}}}
+{{/vendorExtensions.decided.annotations.itemDeserializer}}
+    public Builder {{name}}({{^required}}@Nullable {{/required}}{{#required}}{{#isNullable}}@Nullable {{/isNullable}}{{/required}}{{#isEnum}}{{{datatypeWithEnum}}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}} {{name}}) {
+      this.{{name}} = {{#isByteArray}}{{name}} == null ? null : {{name}}.clone(){{/isByteArray}}{{^isByteArray}}{{#vendorExtensions.decided.copyKind}}{{name}} == null
           ? null
-          : java.util.Collections.unmodifiable{{vendorExtensions.copyKind}}(
-              new java.util.{{vendorExtensions.copyImpl}}<>({{vendorExtensions.builderName}})){{/vendorExtensions.copyKind}}{{^vendorExtensions.copyKind}}{{vendorExtensions.builderName}}{{/vendorExtensions.copyKind}}{{/isByteArray}};
+          : java.util.Collections.unmodifiable{{vendorExtensions.decided.copyKind}}(
+              new java.util.{{vendorExtensions.decided.copyImpl}}<>({{name}})){{/vendorExtensions.decided.copyKind}}{{^vendorExtensions.decided.copyKind}}{{name}}{{/vendorExtensions.decided.copyKind}}{{/isByteArray}};
 {{#required}}
 {{#isNullable}}
       this.{{name}}IsSet = true;
@@ -1197,14 +1193,14 @@ public class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
     if (!(o instanceof {{classname}} other)) {
       return false;
     }
-    return {{^vars}}true{{/vars}}{{#vars}}{{#isByteArray}}java.util.Arrays.equals(this.{{name}}, other.{{name}}){{/isByteArray}}{{^isByteArray}}{{#isContainer}}{{invokerPackage}}.ObjectSerializer.structuralEquals(this.{{name}}, other.{{name}}){{/isContainer}}{{^isContainer}}{{#isNumber}}{{invokerPackage}}.ObjectSerializer.structuralEquals(this.{{name}}, other.{{name}}){{/isNumber}}{{^isNumber}}{{#isDecimal}}{{invokerPackage}}.ObjectSerializer.structuralEquals(this.{{name}}, other.{{name}}){{/isDecimal}}{{^isDecimal}}java.util.Objects.equals(this.{{name}}, other.{{name}}){{/isDecimal}}{{/isNumber}}{{/isContainer}}{{/isByteArray}}{{^-last}}
+    return {{^vars}}true{{/vars}}{{#vars}}{{{vendorExtensions.decided.equality.equalsText}}}{{^-last}}
         && {{/-last}}{{/vars}}{{#isAdditionalPropertiesTrue}}
         && {{invokerPackage}}.ObjectSerializer.structuralEquals(this.additionalProperties, other.additionalProperties){{/isAdditionalPropertiesTrue}};
   }
 
   @Override
   public int hashCode() {
-    return java.util.Objects.hash({{#vars}}{{#isByteArray}}java.util.Arrays.hashCode({{name}}){{/isByteArray}}{{^isByteArray}}{{#isContainer}}{{invokerPackage}}.ObjectSerializer.structuralHashCode({{name}}){{/isContainer}}{{^isContainer}}{{#isNumber}}{{invokerPackage}}.ObjectSerializer.structuralHashCode({{name}}){{/isNumber}}{{^isNumber}}{{#isDecimal}}{{invokerPackage}}.ObjectSerializer.structuralHashCode({{name}}){{/isDecimal}}{{^isDecimal}}{{name}}{{/isDecimal}}{{/isNumber}}{{/isContainer}}{{/isByteArray}}{{^-last}}, {{/-last}}{{/vars}}{{#isAdditionalPropertiesTrue}}{{#hasVars}}, {{/hasVars}}{{invokerPackage}}.ObjectSerializer.structuralHashCode(additionalProperties){{/isAdditionalPropertiesTrue}});
+    return java.util.Objects.hash({{#vars}}{{{vendorExtensions.decided.equality.hashText}}}{{^-last}}, {{/-last}}{{/vars}}{{#isAdditionalPropertiesTrue}}{{#hasVars}}, {{/hasVars}}{{invokerPackage}}.ObjectSerializer.structuralHashCode(additionalProperties){{/isAdditionalPropertiesTrue}});
   }
 
   @Override
