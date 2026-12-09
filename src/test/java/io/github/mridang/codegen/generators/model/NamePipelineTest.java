@@ -95,4 +95,69 @@ class NamePipelineTest {
         assertEquals(Collections.singletonMap("a", "Pet"),
                 NamePipeline.resolveCollisions(Collections.singletonMap("a", "Pet"), JAVA, false));
     }
+
+    private static final ModelDescriptor CASED = ModelFixtures.javaBuilder()
+            .escape(ModelDescriptor.EscapeRule.CASED_SUFFIX, "Value")
+            .uppercaseNames(ModelDescriptor.UppercaseNames.PRESERVE)
+            .build();
+
+    @Test
+    void casedSuffixEscapesALowerCaseWordWithTheText() {
+        assertEquals("defaultValue", NamePipeline.escapeReserved("default", CASED));
+    }
+
+    @Test
+    void casedSuffixEscapesAnUpperCaseWordWithTheUpperCaseText() {
+        assertEquals("TRY_VALUE", NamePipeline.escapeReserved("TRY", CASED));
+    }
+
+    @Test
+    void casedSuffixDropsLeadingUnderscores() {
+        assertEquals("classValue", NamePipeline.escapeReserved("__class", CASED));
+    }
+
+    @Test
+    void casedSuffixNamesABareUnderscore() {
+        assertEquals("underscoreValue", NamePipeline.escapeReserved("_", CASED));
+    }
+
+    @Test
+    void casedSuffixAppliesInTheFieldPipeline() {
+        assertEquals("newValue", NamePipeline.apply("new", ModelDescriptor.CasingKind.FIELD, CASED, "Pet.new"));
+    }
+
+    @Test
+    void suffixEscapeIsUnchanged() {
+        assertEquals("class_", NamePipeline.escapeReserved("class", JAVA));
+    }
+
+    @Test
+    void preserveKeepsAConstantStyleFieldName() {
+        assertEquals("MAX_RETRIES", NamePipeline.caseField("MAX_RETRIES", CASED));
+    }
+
+    @Test
+    void preserveStillCasesAMixedCaseFieldName() {
+        assertEquals("maxRetries", NamePipeline.caseField("max_retries", CASED));
+    }
+
+    @Test
+    void applyCasingCasesAConstantStyleFieldName() {
+        assertEquals(NamingConvention.CAMEL_CASE.apply("MAX_RETRIES"), NamePipeline.caseField("MAX_RETRIES", JAVA));
+    }
+
+    @Test
+    void lowercaseFirstLowersAConstantStyleFieldNameBeforeCasing() {
+        ModelDescriptor lower = ModelFixtures.javaBuilder()
+                .casing(ModelDescriptor.CasingKind.FIELD, NamingConvention.SNAKE_CASE)
+                .uppercaseNames(ModelDescriptor.UppercaseNames.LOWERCASE_FIRST)
+                .build();
+        assertEquals("http_method", NamePipeline.caseField("HTTP_METHOD", lower));
+    }
+
+    @Test
+    void fieldKindAppliesTheUppercaseRule() {
+        assertEquals("MAX_RETRIES", NamePipeline.apply("MAX_RETRIES", ModelDescriptor.CasingKind.FIELD, CASED,
+                "Pet.MAX_RETRIES"));
+    }
 }

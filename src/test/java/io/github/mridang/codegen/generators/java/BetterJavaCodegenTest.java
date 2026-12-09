@@ -187,11 +187,13 @@ class BetterJavaCodegenTest {
     void variablesAndOperationsAreCamelCaseAndEnumsUpperSnakeCase() {
         BetterJavaCodegen codegen = new BetterJavaCodegen();
         assertEquals(io.github.mridang.codegen.generators.NamingConvention.CAMEL_CASE,
-                codegen.getVarCasing());
+                codegen.modelDescriptor().casing(
+                        io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind.FIELD));
         assertEquals(io.github.mridang.codegen.generators.NamingConvention.CAMEL_CASE,
                 codegen.getOperationIdCasing());
         assertEquals(io.github.mridang.codegen.generators.NamingConvention.UPPER_SNAKE_CASE,
-                codegen.getEnumCasing());
+                codegen.modelDescriptor().casing(
+                        io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind.ENUM_MEMBER));
     }
 
     @Test
@@ -206,9 +208,9 @@ class BetterJavaCodegenTest {
     @Test
     void discriminatorHandlingIsEnabledForJava() {
         BetterJavaCodegen codegen = new BetterJavaCodegen();
-        assertTrue(codegen.setsDiscriminatorParent());
-        assertTrue(codegen.setsDiscriminatorDefaultOnChildren());
-        assertTrue(codegen.demotesDiscriminatorFromRequiredVars());
+        assertEquals(io.github.mridang.codegen.generators.model.ModelDescriptor.ParentForm.EXTENDS,
+                codegen.modelDescriptor().parentForm());
+        assertTrue(codegen.modelDescriptor().discriminatorOnVariant());
     }
 
     @Test
@@ -782,11 +784,13 @@ class BetterJavaCodegenTest {
   @DisplayName("each resolved enum kind maps to this language's raw type and literal")
   void enumKindsMapToRawTypesAndLiterals() {
     final BetterJavaCodegen codegen = new BetterJavaCodegen();
-    assertEquals("int", codegen.enumRawType(EnumValueKind.INTEGER, false));
-    assertEquals("long", codegen.enumRawType(EnumValueKind.INTEGER, true));
-    assertEquals("double", codegen.enumRawType(EnumValueKind.NUMBER, false));
-    assertEquals("boolean", codegen.enumRawType(EnumValueKind.BOOLEAN, false));
-    assertEquals("String", codegen.enumRawType(EnumValueKind.STRING, false));
+    final io.github.mridang.codegen.generators.model.ModelDescriptor d = codegen.modelDescriptor();
+    assertEquals("int", d.enumRawType(io.github.mridang.codegen.generators.model.Literal.Kind.INT32));
+    assertEquals("long", d.enumRawType(io.github.mridang.codegen.generators.model.Literal.Kind.INT64));
+    assertEquals("double", d.enumRawType(io.github.mridang.codegen.generators.model.Literal.Kind.FLOAT64));
+    assertEquals("boolean", d.enumRawType(io.github.mridang.codegen.generators.model.Literal.Kind.BOOL));
+    assertEquals("String", d.enumRawType(io.github.mridang.codegen.generators.model.Literal.Kind.STRING));
+    assertEquals("5L", codegen.formatEnumLiteral(EnumValueKind.INTEGER, "5", true));
     assertEquals("-1", codegen.formatEnumLiteral(EnumValueKind.INTEGER, "-1", false));
     assertEquals("1.0", codegen.formatEnumLiteral(EnumValueKind.NUMBER, "1", false));
     assertEquals("true", codegen.formatEnumLiteral(EnumValueKind.BOOLEAN, "true", false));
@@ -979,5 +983,57 @@ class BetterJavaCodegenTest {
     assertTrue(model.contains("URI logo = null;"));
     assertFalse(model.contains("= \"null\";"));
   }
-}
 
+    @Test
+    void theTypeMappingComesFromTheDescriptor() {
+        Map<String, String> expected = new java.util.HashMap<>();
+        expected.put("array", "List");
+        expected.put("map", "Map");
+        expected.put("set", "Set");
+        expected.put("boolean", "Boolean");
+        expected.put("string", "String");
+        expected.put("int", "Integer");
+        expected.put("integer", "Integer");
+        expected.put("long", "Long");
+        expected.put("short", "Short");
+        expected.put("float", "Float");
+        expected.put("double", "Double");
+        expected.put("number", "BigDecimal");
+        expected.put("decimal", "BigDecimal");
+        expected.put("char", "String");
+        expected.put("object", "Object");
+        expected.put("AnyType", "Object");
+        expected.put("binary", "InputStream");
+        expected.put("ByteArray", "byte[]");
+        expected.put("byte", "byte[]");
+        expected.put("file", "InputStream");
+        expected.put("date", "LocalDate");
+        expected.put("DateTime", "OffsetDateTime");
+        expected.put("date-time", "OffsetDateTime");
+        expected.put("time", "LocalTime");
+        expected.put("duration", "Duration");
+        expected.put("UUID", "UUID");
+        expected.put("URI", "URI");
+        expected.put("BigDecimal", "BigDecimal");
+        assertEquals(expected, new BetterJavaCodegen().typeMapping());
+    }
+
+    @Test
+    void theInstantiationTypesAreTheMutableCollections() {
+        Map<String, String> instantiation = new BetterJavaCodegen().instantiationTypes();
+        assertEquals("ArrayList", instantiation.get("array"));
+        assertEquals("LinkedHashSet", instantiation.get("set"));
+        assertEquals("HashMap", instantiation.get("map"));
+    }
+
+    @Test
+    void theJacksonAnnotationsAreImportedFromTheirPackage() {
+        assertEquals("com.fasterxml.jackson.annotation.JsonSubTypes",
+                new BetterJavaCodegen().importMapping().get("JsonSubTypes"));
+    }
+
+    @Test
+    void bodySourceIsAPrimitiveAndNeverAModel() {
+        assertTrue(new BetterJavaCodegen().languageSpecificPrimitives().contains("BodySource"));
+    }
+}
