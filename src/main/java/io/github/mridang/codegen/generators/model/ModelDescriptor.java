@@ -5,6 +5,8 @@ import java.util.Collections;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -111,6 +113,10 @@ public final class ModelDescriptor {
     private final String language;
     private final Map<CasingKind, NamingConvention> casing;
     private final Set<String> reserved;
+    private final Map<CasingKind, Set<String>> reservedByKind;
+    private final Set<String> forbiddenTypeNames;
+    private final String forbiddenTypePrefix;
+    private final Map<String, String> typeNameSanitizers;
     private final EscapeRule escape;
     private final String escapeText;
     private final String digitPrefix;
@@ -141,6 +147,14 @@ public final class ModelDescriptor {
         this.language = b.language;
         this.casing = Collections.unmodifiableMap(new EnumMap<>(b.casing));
         this.reserved = Collections.unmodifiableSet(new HashSet<>(b.reserved));
+        Map<CasingKind, Set<String>> byKind = new EnumMap<>(CasingKind.class);
+        for (Map.Entry<CasingKind, Set<String>> e : b.reservedByKind.entrySet()) {
+            byKind.put(e.getKey(), Collections.unmodifiableSet(new HashSet<>(e.getValue())));
+        }
+        this.reservedByKind = Collections.unmodifiableMap(byKind);
+        this.forbiddenTypeNames = Collections.unmodifiableSet(new HashSet<>(b.forbiddenTypeNames));
+        this.forbiddenTypePrefix = b.forbiddenTypePrefix;
+        this.typeNameSanitizers = Collections.unmodifiableMap(new LinkedHashMap<>(b.typeNameSanitizers));
         this.escape = b.escape;
         this.escapeText = b.escapeText;
         this.digitPrefix = b.digitPrefix;
@@ -176,6 +190,33 @@ public final class ModelDescriptor {
 
     public Set<String> reserved() {
         return reserved;
+    }
+
+    /**
+     * The words a name of {@code kind} may not take: the kind's own set when the descriptor declares
+     * one, otherwise {@link #reserved()}.
+     */
+    public Set<String> reserved(CasingKind kind) {
+        Set<String> own = reservedByKind.get(kind);
+        return own != null ? own : reserved;
+    }
+
+    /** Type names the language refuses in any letter case, lower-cased; a type that takes one is prefixed. */
+    public Set<String> forbiddenTypeNames() {
+        return forbiddenTypeNames;
+    }
+
+    /** The prefix that frees a forbidden type name, or the empty string when none is declared. */
+    public String forbiddenTypePrefix() {
+        return forbiddenTypePrefix;
+    }
+
+    /**
+     * The clean-up rules of a raw type name, applied in order before any other step: each key is a
+     * regular expression and its value the replacement.
+     */
+    public Map<String, String> typeNameSanitizers() {
+        return typeNameSanitizers;
     }
 
     public EscapeRule escape() {
@@ -296,6 +337,10 @@ public final class ModelDescriptor {
         private final String language;
         private final Map<CasingKind, NamingConvention> casing = new EnumMap<>(CasingKind.class);
         private final Set<String> reserved = new HashSet<>();
+        private final Map<CasingKind, Set<String>> reservedByKind = new EnumMap<>(CasingKind.class);
+        private final Set<String> forbiddenTypeNames = new HashSet<>();
+        private String forbiddenTypePrefix = "";
+        private final Map<String, String> typeNameSanitizers = new LinkedHashMap<>();
         private EscapeRule escape = EscapeRule.SUFFIX;
         private String escapeText = "_";
         private String digitPrefix = "_";
@@ -333,6 +378,27 @@ public final class ModelDescriptor {
 
         public Builder reserved(Set<String> words) {
             reserved.addAll(words);
+            return this;
+        }
+
+        /** Declares the reserved words of one identifier kind, in place of the shared set for that kind. */
+        public Builder reservedFor(CasingKind kind, Set<String> words) {
+            reservedByKind.put(kind, new HashSet<>(words));
+            return this;
+        }
+
+        /** Declares the type names refused in any letter case and the prefix that frees them. */
+        public Builder forbiddenTypeNames(Set<String> names, String prefix) {
+            for (String name : names) {
+                forbiddenTypeNames.add(name.toLowerCase(Locale.ROOT));
+            }
+            this.forbiddenTypePrefix = prefix;
+            return this;
+        }
+
+        /** Adds a clean-up rule of a raw type name; rules run in the order they are added. */
+        public Builder typeNameSanitizer(String regex, String replacement) {
+            typeNameSanitizers.put(regex, replacement);
             return this;
         }
 
@@ -440,6 +506,9 @@ public final class ModelDescriptor {
                 throw new IllegalStateException(language + ": maxLength must be at least 16");
             }
             requireText(digitPrefix, "digitPrefix");
+            if (!forbiddenTypeNames.isEmpty()) {
+                requireText(forbiddenTypePrefix, "forbiddenTypePrefix");
+            }
             requireText(escapeText, "escapeText");
             for (TypeNode.ScalarKind kind : TypeNode.ScalarKind.values()) {
                 requireText(scalars.get(kind), "scalar " + kind);

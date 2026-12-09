@@ -80,4 +80,32 @@ class ModelDescriptorTest {
             assertTrue(closed, f.getName() + " has an open type " + f.getType());
         }
     }
+
+    @Test
+    void reservedOfAKindFallsBackToTheSharedSet() {
+        assertTrue(java().reserved(ModelDescriptor.CasingKind.FIELD).contains("class"));
+    }
+
+    @Test
+    void reservedOfAKindIsItsOwnSetWhenDeclared() {
+        ModelDescriptor d = javaBuilder().reservedFor(ModelDescriptor.CasingKind.FIELD, Set.of("this")).build();
+        assertEquals(Set.of("this"), d.reserved(ModelDescriptor.CasingKind.FIELD));
+    }
+
+    @Test
+    void forbiddenTypeNamesAreLowerCased() {
+        ModelDescriptor d = javaBuilder().forbiddenTypeNames(Set.of("String"), "Model").build();
+        assertEquals(Set.of("string"), d.forbiddenTypeNames());
+    }
+
+    @Test
+    void forbiddenTypeNamesWithoutAPrefixAreRejected() {
+        assertRejected(javaBuilder().forbiddenTypeNames(Set.of("string"), ""), "forbiddenTypePrefix");
+    }
+
+    @Test
+    void typeNameSanitizersKeepTheirOrder() {
+        ModelDescriptor d = javaBuilder().typeNameSanitizer("b", "1").typeNameSanitizer("a", "2").build();
+        assertEquals(Arrays.asList("b", "a"), new java.util.ArrayList<>(d.typeNameSanitizers().keySet()));
+    }
 }

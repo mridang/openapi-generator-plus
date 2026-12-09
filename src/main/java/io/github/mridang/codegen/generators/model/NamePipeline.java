@@ -1,6 +1,7 @@
 package io.github.mridang.codegen.generators.model;
 
 import io.github.mridang.codegen.generators.NamingConvention;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -37,6 +38,46 @@ public final class NamePipeline {
      */
     public static String apply(String raw, NamingConvention convention, ModelDescriptor descriptor,
             String canonicalKey) {
+        return apply(raw, convention, descriptor.reserved(), descriptor, canonicalKey);
+    }
+
+    /**
+     * Returns the name of one raw key for one identifier kind: the casing and the reserved words of
+     * that kind, and, for a type or a file, the descriptor's type-name clean-up before step 1 and
+     * its forbidden type names after step 5.
+     *
+     * @param raw the raw key
+     * @param kind the identifier kind
+     * @param descriptor the language's name rules
+     * @param canonicalKey the canonical key of the node, used for the long-name hash
+     */
+    public static String apply(String raw, CasingKind kind, ModelDescriptor descriptor, String canonicalKey) {
+        boolean typeLike = kind == CasingKind.TYPE || kind == CasingKind.FILE;
+        String cleaned = typeLike ? sanitizeTypeName(raw, descriptor) : raw;
+        String name = apply(cleaned, descriptor.casing(kind), descriptor.reserved(kind), descriptor, canonicalKey);
+        return typeLike ? freeForbiddenTypeName(name, descriptor) : name;
+    }
+
+    /** Applies the descriptor's type-name clean-up rules, in order, to a raw type name. */
+    public static String sanitizeTypeName(String raw, ModelDescriptor descriptor) {
+        String name = raw;
+        for (Map.Entry<String, String> rule : descriptor.typeNameSanitizers().entrySet()) {
+            name = name.replaceAll(rule.getKey(), rule.getValue());
+        }
+        return name;
+    }
+
+    /**
+     * Prefixes a type name the language refuses in any letter case ({@code String} in PHP) with the
+     * descriptor's prefix; any other name is returned as it is.
+     */
+    public static String freeForbiddenTypeName(String name, ModelDescriptor descriptor) {
+        return descriptor.forbiddenTypeNames().contains(name.toLowerCase(Locale.ROOT))
+                ? descriptor.forbiddenTypePrefix() + name : name;
+    }
+
+    private static String apply(String raw, NamingConvention convention, Set<String> reserved,
+            ModelDescriptor descriptor, String canonicalKey) {
         // Step 1 and 2: split into words and apply the casing of the kind.
         String name = convention.apply(raw);
         // Step 3: replace each character the language cannot use.
@@ -52,7 +93,7 @@ public final class NamePipeline {
         String qualified = descriptor.shadowedBuiltins().get(name);
         if (qualified != null) {
             name = qualified;
-        } else if (descriptor.reserved().contains(name)) {
+        } else if (reserved.contains(name)) {
             name = escape(name, descriptor);
         }
         // Step 6: a name longer than maxLength keeps a prefix and a stable hash of its key.
@@ -117,7 +158,8 @@ public final class NamePipeline {
         return ignoreCase ? name.toLowerCase(Locale.ROOT) : name;
     }
 
-    private static String escape(String name, ModelDescriptor descriptor) {
+    /** Escapes a reserved word by the descriptor's rule. */
+    public static String escape(String name, ModelDescriptor descriptor) {
         switch (descriptor.escape()) {
             case PREFIX:
                 return descriptor.escapeText() + name;

@@ -48,10 +48,8 @@ public final class ModelDecisions {
         Map<String, String> fileCandidates = new HashMap<>();
         for (ModelId id : graph.models().keySet()) {
             String raw = id.key().replace('.', '_');
-            typeCandidates.put(id.key(), NamePipeline.apply(raw, descriptor.casing(CasingKind.TYPE),
-                    descriptor, id.key()));
-            fileCandidates.put(id.key(), NamePipeline.apply(raw, descriptor.casing(CasingKind.FILE),
-                    descriptor, id.key()));
+            typeCandidates.put(id.key(), NamePipeline.apply(raw, CasingKind.TYPE, descriptor, id.key()));
+            fileCandidates.put(id.key(), NamePipeline.apply(raw, CasingKind.FILE, descriptor, id.key()));
         }
         Map<String, String> resolvedTypes = NamePipeline.resolveCollisions(typeCandidates, descriptor, false);
         Map<String, String> resolvedFiles = NamePipeline.resolveCollisions(fileCandidates, descriptor,
@@ -73,16 +71,16 @@ public final class ModelDecisions {
                 List<Model.Field> fields = ((ObjectModel) m).fields();
                 List<String> bases = new ArrayList<>(fields.size());
                 for (Model.Field f : fields) {
-                    bases.add(NamePipeline.apply(f.wireName(), descriptor.casing(CasingKind.FIELD),
-                            descriptor, id.key() + "." + f.wireName()));
+                    bases.add(NamePipeline.apply(f.wireName(), CasingKind.FIELD, descriptor,
+                            id.key() + "." + f.wireName()));
                 }
                 fieldNames.put(id, NamePipeline.resolveInOrder(bases, descriptor, false));
             } else if (m instanceof EnumModel) {
                 List<Model.Member> members = ((EnumModel) m).members();
                 List<String> bases = new ArrayList<>(members.size());
                 for (Model.Member mem : members) {
-                    bases.add(NamePipeline.apply(mem.wireValue(), descriptor.casing(CasingKind.ENUM_MEMBER),
-                            descriptor, id.key() + "." + mem.wireValue()));
+                    bases.add(NamePipeline.apply(mem.wireValue(), CasingKind.ENUM_MEMBER, descriptor,
+                            id.key() + "." + mem.wireValue()));
                 }
                 memberNames.put(id, NamePipeline.resolveInOrder(bases, descriptor, false));
             } else if (m instanceof UnionModel) {
