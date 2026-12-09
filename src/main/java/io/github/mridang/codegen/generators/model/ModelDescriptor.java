@@ -398,6 +398,7 @@ public final class ModelDescriptor {
     private final Map<String, String> shadowedBuiltins;
     private final Map<String, String> qualifiedBuiltins;
     private final boolean memberMayShareTypeName;
+    private final boolean composedNamesClaimFields;
     private final Set<String> reservedMembers;
     private final Set<String> unreservedFields;
     private final boolean alwaysQualifyBuiltins;
@@ -465,6 +466,15 @@ public final class ModelDescriptor {
     private final String modelFieldSeparator;
     private final StringEscape stringEscape;
     @Nullable
+    private final String tuplePattern;
+    @Nullable
+    private final String singleTuplePattern;
+    private final boolean guardsRequiredReferences;
+    private final boolean obsoleteSkipsRequired;
+    private final boolean anyIsNullable;
+    @Nullable
+    private final String inlineEnumName;
+    @Nullable
     private final String controlStringPattern;
     private final int groupMinDigits;
     private final String groupSeparator;
@@ -472,6 +482,7 @@ public final class ModelDescriptor {
     private final boolean inlineEnumDefaults;
     private final boolean enumDefaultIsMember;
     private final boolean typedEnumLiterals;
+    private final boolean enumValuesQuotedByTemplate;
     @Nullable
     private final String zeroFloat;
     private final EnumMemberSpelling enumMemberSpelling;
@@ -565,6 +576,7 @@ public final class ModelDescriptor {
         this.shadowedBuiltins = Collections.unmodifiableMap(new HashMap<>(b.shadowedBuiltins));
         this.qualifiedBuiltins = Collections.unmodifiableMap(new HashMap<>(b.qualifiedBuiltins));
         this.memberMayShareTypeName = b.memberMayShareTypeName;
+        this.composedNamesClaimFields = b.composedNamesClaimFields;
         this.reservedMembers = Collections.unmodifiableSet(new HashSet<>(b.reservedMembers));
         this.unreservedFields = Collections.unmodifiableSet(new HashSet<>(b.unreservedFields));
         this.alwaysQualifyBuiltins = b.alwaysQualifyBuiltins;
@@ -622,6 +634,12 @@ public final class ModelDescriptor {
         this.defaultSeparator = b.defaultSeparator;
         this.modelFieldSeparator = b.modelFieldSeparator;
         this.stringEscape = b.stringEscape;
+        this.tuplePattern = b.tuplePattern;
+        this.singleTuplePattern = b.singleTuplePattern;
+        this.guardsRequiredReferences = b.guardsRequiredReferences;
+        this.obsoleteSkipsRequired = b.obsoleteSkipsRequired;
+        this.anyIsNullable = b.anyIsNullable;
+        this.inlineEnumName = b.inlineEnumName;
         this.controlStringPattern = b.controlStringPattern;
         this.groupMinDigits = b.groupMinDigits;
         this.groupSeparator = b.groupSeparator;
@@ -629,6 +647,7 @@ public final class ModelDescriptor {
         this.inlineEnumDefaults = b.inlineEnumDefaults;
         this.enumDefaultIsMember = b.enumDefaultIsMember;
         this.typedEnumLiterals = b.typedEnumLiterals;
+        this.enumValuesQuotedByTemplate = b.enumValuesQuotedByTemplate;
         this.zeroFloat = b.zeroFloat;
         this.enumMemberSpelling = b.enumMemberSpelling;
         this.letterTypeNames = b.letterTypeNames;
@@ -997,6 +1016,15 @@ public final class ModelDescriptor {
         return qualifiedBuiltins;
     }
 
+    /**
+     * True when a property inherited from a {@code $ref} member of an allOf is numbered if it is named
+     * like a word the model took for its members (the generic {@code Object} of an inline member).
+     * A language for which that name is no clash declares otherwise.
+     */
+    public boolean composedNamesClaimFields() {
+        return composedNamesClaimFields;
+    }
+
     /** False when a property may not take the name of its own model (C# CS0542, #308). */
     public boolean memberMayShareTypeName() {
         return memberMayShareTypeName;
@@ -1154,6 +1182,49 @@ public final class ModelDescriptor {
             return contentEquality(kind.fallback());
         }
         return rule;
+    }
+
+    /**
+     * The pattern of a tuple of two or more items ({@code {0}} is the items' types joined by a comma
+     * and a space), or null when the language declares no tuple syntax.
+     */
+    @Nullable
+    public String tuplePattern() {
+        return tuplePattern;
+    }
+
+    /** The pattern of a tuple of one item, which the language may spell differently, or null. */
+    @Nullable
+    public String singleTuplePattern() {
+        return singleTuplePattern;
+    }
+
+    /**
+     * True when a required, non-null field of a reference type is refused at decode when the payload
+     * holds an explicit null, because the language cannot enforce it in the type.
+     */
+    public boolean guardsRequiredReferences() {
+        return guardsRequiredReferences;
+    }
+
+    /** True when a deprecated field that must be given a value at construction carries no deprecation marker. */
+    public boolean obsoleteSkipsRequired() {
+        return obsoleteSkipsRequired;
+    }
+
+    /** True when a field of the any type may hold null, so it carries the nullable cell whatever its presence. */
+    public boolean anyIsNullable() {
+        return anyIsNullable;
+    }
+
+    /**
+     * The pattern of an inline enum's type name ({@code {0}} is the enum's field name, cased as a
+     * type, without the {@code Item} a list's item location carries), or null when an inline enum
+     * is named after its path like any other model.
+     */
+    @Nullable
+    public String inlineEnumName() {
+        return inlineEnumName;
     }
 
     /**
@@ -1433,6 +1504,15 @@ public final class ModelDescriptor {
      */
     public boolean enumDefaultIsMember() {
         return enumDefaultIsMember;
+    }
+
+    /**
+     * True when a template writes the quotes around a string enum value itself, so the value is
+     * handed over escaped but unquoted, while the literals a template prints whole (a server enum
+     * constant, a converter case) carry their quotes.
+     */
+    public boolean enumValuesQuotedByTemplate() {
+        return enumValuesQuotedByTemplate;
     }
 
     /**
@@ -1835,6 +1915,7 @@ public final class ModelDescriptor {
         private final Map<String, String> shadowedBuiltins = new HashMap<>();
         private final Map<String, String> qualifiedBuiltins = new HashMap<>();
         private boolean memberMayShareTypeName = true;
+        private boolean composedNamesClaimFields = true;
         private final Set<String> reservedMembers = new HashSet<>();
         private final Set<String> unreservedFields = new HashSet<>();
         private boolean alwaysQualifyBuiltins;
@@ -1902,6 +1983,15 @@ public final class ModelDescriptor {
         private String modelFieldSeparator = "";
         private StringEscape stringEscape = StringEscape.QUOTE_AND_BACKSLASH;
         @Nullable
+        private String tuplePattern;
+        @Nullable
+        private String singleTuplePattern;
+        private boolean guardsRequiredReferences;
+        private boolean obsoleteSkipsRequired;
+        private boolean anyIsNullable;
+        @Nullable
+        private String inlineEnumName;
+        @Nullable
         private String controlStringPattern;
         private int groupMinDigits;
         private String groupSeparator = "_";
@@ -1909,6 +1999,7 @@ public final class ModelDescriptor {
         private boolean inlineEnumDefaults;
         private boolean enumDefaultIsMember;
         private boolean typedEnumLiterals;
+        private boolean enumValuesQuotedByTemplate;
         @Nullable
         private String zeroFloat;
         private EnumMemberSpelling enumMemberSpelling = EnumMemberSpelling.NAME;
@@ -2166,6 +2257,12 @@ public final class ModelDescriptor {
 
         public Builder qualifiedBuiltin(String name, String qualified) {
             qualifiedBuiltins.put(name, qualified);
+            return this;
+        }
+
+        /** Declares that the words a model takes for its allOf members do not claim a property's name. */
+        public Builder composedNamesDoNotClaimFields() {
+            this.composedNamesClaimFields = false;
             return this;
         }
 
@@ -2478,6 +2575,36 @@ public final class ModelDescriptor {
             return this;
         }
 
+        /** Declares the tuple syntax: {@code multi} for two or more items and {@code single} for one. */
+        public Builder tuple(String multi, String single) {
+            this.tuplePattern = multi;
+            this.singleTuplePattern = single;
+            return this;
+        }
+
+        /** A required, non-null reference-typed field is checked for an explicit null at decode. */
+        public Builder guardsRequiredReferences(boolean value) {
+            this.guardsRequiredReferences = value;
+            return this;
+        }
+
+        /** A deprecated field that must be given a value at construction carries no deprecation marker. */
+        public Builder obsoleteSkipsRequired(boolean value) {
+            this.obsoleteSkipsRequired = value;
+            return this;
+        }
+
+        public Builder anyIsNullable(boolean value) {
+            this.anyIsNullable = value;
+            return this;
+        }
+
+        /** Names an inline enum by its field: the pattern's {@code {0}} is the cased field name. */
+        public Builder inlineEnumName(String pattern) {
+            this.inlineEnumName = pattern;
+            return this;
+        }
+
         public Builder enumRawType(Literal.Kind kind, String text) {
             enumRawTypes.put(kind, text);
             return this;
@@ -2490,6 +2617,12 @@ public final class ModelDescriptor {
 
         public Builder enumDefaultIsMember(boolean value) {
             this.enumDefaultIsMember = value;
+            return this;
+        }
+
+        /** A template writes the quotes around a string enum value (see {@link ModelDescriptor#enumValuesQuotedByTemplate()}). */
+        public Builder enumValuesQuotedByTemplate(boolean value) {
+            this.enumValuesQuotedByTemplate = value;
             return this;
         }
 
@@ -2721,6 +2854,15 @@ public final class ModelDescriptor {
             requireText(emptyEnumMember, "emptyEnumMember");
             if (setPattern != null) {
                 requireHole(setPattern, "set");
+            }
+            if (tuplePattern != null) {
+                requireHole(tuplePattern, "tuple");
+            }
+            if (singleTuplePattern != null) {
+                requireHole(singleTuplePattern, "single tuple");
+            }
+            if (inlineEnumName != null) {
+                requireHole(inlineEnumName, "inline enum name");
             }
             requireText(nullLiteral, "nullLiteral");
             requireText(trueLiteral, "trueLiteral");

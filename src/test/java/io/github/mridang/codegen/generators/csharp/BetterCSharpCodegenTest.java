@@ -48,38 +48,6 @@ class BetterCSharpCodegenTest {
     assertThat(BetterCSharpCodegen.escapeStringLiteralBody("X-API-Key")).isEqualTo("X-API-Key");
   }
 
-  @Test
-  void aFreeFormObjectPropertyIsComparedByContent() {
-    final org.openapitools.codegen.CodegenProperty property =
-        new org.openapitools.codegen.CodegenProperty();
-    property.isFreeFormObject = true;
-
-    BetterCSharpCodegen.routeFreeFormObjectThroughStructuralEquality(property);
-
-    assertThat(property.isAnyType).isTrue();
-  }
-
-  @Test
-  void aFreeFormObjectContainerIsLeftToItsStructuralPath() {
-    final org.openapitools.codegen.CodegenProperty property =
-        new org.openapitools.codegen.CodegenProperty();
-    property.isFreeFormObject = true;
-    property.isContainer = true;
-
-    BetterCSharpCodegen.routeFreeFormObjectThroughStructuralEquality(property);
-
-    assertThat(property.isAnyType).isFalse();
-  }
-
-  @Test
-  void aTypedPropertyIsNotFlaggedAsAnyType() {
-    final org.openapitools.codegen.CodegenProperty property =
-        new org.openapitools.codegen.CodegenProperty();
-
-    BetterCSharpCodegen.routeFreeFormObjectThroughStructuralEquality(property);
-
-    assertThat(property.isAnyType).isFalse();
-  }
   private static Map<String, Object> arg(final String kind, final boolean nullable) {
     final Map<String, Object> arg = new HashMap<>();
     arg.put("kind", kind);
@@ -312,72 +280,6 @@ class BetterCSharpCodegenTest {
         .isEqualTo(
             "[global::OpenApi.Models.Defaults.ModesEnum.Low,"
                 + " global::OpenApi.Models.Defaults.ModesEnum.High]");
-  }
-
-  @Test
-  void aUnionDefaultIsWrappedByTheUnionsOwnConstructor() {
-    final BetterCSharpCodegen codegen = new BetterCSharpCodegen();
-    org.junit.jupiter.api.Assertions.assertEquals(
-        "new ReadingLevel((object)\"high\")", codegen.formatUnionDefault("ReadingLevel", 0, "string", "\"high\""));
-    org.junit.jupiter.api.Assertions.assertEquals(
-        "new ReadingLevel((object)7L)", codegen.formatUnionDefault("ReadingLevel", 1, "long", "7"));
-  }
-
-  @Test
-  void aUnionDefaultOfABranchTheLanguageCannotWriteIsDropped() {
-    org.junit.jupiter.api.Assertions.assertNull(
-        new BetterCSharpCodegen().formatUnionDefault("ReadingLevel", 0, "string?", "\"x\""));
-  }
-
-  @Test
-  void aDeprecatedRequiredPropertyCarriesItsDeprecationInTheDocOnly() {
-    final CodegenModel model = new CodegenModel();
-    final org.openapitools.codegen.CodegenProperty property =
-        new org.openapitools.codegen.CodegenProperty();
-    property.deprecated = true;
-    property.required = true;
-    model.vars.add(property);
-
-    BetterCSharpCodegen.markObsoleteAttribute(model);
-
-    assertThat(property.vendorExtensions.get("obsoleteAttribute")).isEqualTo(false);
-  }
-
-  @Test
-  void aDeprecatedOptionalPropertyCarriesTheObsoleteAttribute() {
-    final CodegenModel model = new CodegenModel();
-    final org.openapitools.codegen.CodegenProperty property =
-        new org.openapitools.codegen.CodegenProperty();
-    property.deprecated = true;
-    property.required = false;
-    model.vars.add(property);
-
-    BetterCSharpCodegen.markObsoleteAttribute(model);
-
-    assertThat(property.vendorExtensions.get("obsoleteAttribute")).isEqualTo(true);
-  }
-
-  @Test
-  void aDeprecatedRequiredPropertyWithADefaultCarriesTheObsoleteAttribute() {
-    final CodegenModel model = new CodegenModel();
-    final org.openapitools.codegen.CodegenProperty property =
-        new org.openapitools.codegen.CodegenProperty();
-    property.deprecated = true;
-    property.required = true;
-    property.defaultValue = "\"dog\"";
-    model.vars.add(property);
-
-    BetterCSharpCodegen.markObsoleteAttribute(model);
-
-    assertThat(property.vendorExtensions.get("obsoleteAttribute")).isEqualTo(true);
-  }
-
-  @Test
-  void requiredValueTypeScalarsAreRecognised() {
-    assertThat(BetterCSharpCodegen.isValueTypeScalar("Guid")).isTrue();
-    assertThat(BetterCSharpCodegen.isValueTypeScalar("DateTimeOffset")).isTrue();
-    assertThat(BetterCSharpCodegen.isValueTypeScalar("string")).isFalse();
-    assertThat(BetterCSharpCodegen.isValueTypeScalar(null)).isFalse();
   }
 
     /* CS0108: an option property named like a System.Object member would hide it. */

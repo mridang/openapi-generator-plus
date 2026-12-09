@@ -160,7 +160,7 @@ public record Defaults
     public double? Weight { get; init; } = 2;
 
     [JsonPropertyName("ceiling")]
-    public long? Ceiling { get; init; } = 9000000000;
+    public long? Ceiling { get; init; } = 9000000000L;
 
     [JsonPropertyName("enabled")]
     public bool? Enabled { get; init; } = true;
@@ -206,7 +206,7 @@ public record Defaults
 
     [JsonPropertyName("categories")]
     public List<Category>? Categories { get; init; } =
-    [new global::PetstoreClient.Models.Category { Id = 1, Name = "first" }];
+    [new global::PetstoreClient.Models.Category { Id = 1L, Name = "first" }];
 
     [JsonPropertyName("modes")]
     public List<ModesEnum>? Modes { get; init; } =

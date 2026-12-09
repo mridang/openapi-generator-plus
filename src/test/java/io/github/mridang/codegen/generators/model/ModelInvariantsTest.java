@@ -161,6 +161,31 @@ class ModelInvariantsTest {
     }
 
     @Test
+    void i3AllowsOneNestedEnumNameInEachOwnerButNotTwoInOneOwner() {
+        EnumModel a = new EnumModel(ModelId.of("A#state"), null, Collections.singletonList(new Model.Member("x")), null);
+        EnumModel b = new EnumModel(ModelId.of("B#state"), null, Collections.singletonList(new Model.Member("x")), null);
+        EnumModel a2 = new EnumModel(ModelId.of("A#status"), null, Collections.singletonList(new Model.Member("x")), null);
+        Map<ModelId, String> files = new HashMap<>();
+        Map<ModelId, String> types = new HashMap<>();
+        for (EnumModel m : Arrays.asList(a, b, a2)) {
+            files.put(m.id(), m.id().key().replace('#', '_'));
+            types.put(m.id(), "StateEnum");
+        }
+        java.util.Set<ModelId> nested = new HashSet<>(Arrays.asList(a.id(), b.id(), a2.id()));
+        Map<ModelId, List<String>> members = new HashMap<>();
+        for (EnumModel m : Arrays.asList(a, b, a2)) {
+            members.put(m.id(), Collections.singletonList("X"));
+        }
+        ModelGraph owners = ModelGraph.of(Arrays.asList(a, b), Collections.<String>emptyList());
+        ModelDecisions across = new ModelDecisions(types, files, new HashMap<ModelId, List<String>>(), members,
+                new HashMap<ModelId, List<String>>(), new HashSet<ModelId>(), new HashSet<ModelId>(),
+                new HashSet<String>(), nested);
+        assertTrue(ModelInvariants.violations(owners, across, java()).stream().noneMatch(v -> v.startsWith("I3")));
+        ModelGraph oneOwner = ModelGraph.of(Arrays.asList(a, a2), Collections.<String>emptyList());
+        assertViolation(ModelInvariants.violations(oneOwner, across, java()), "I3");
+    }
+
+    @Test
     void i2ReportsAReservedTypeName() {
         ModelGraph g = ModelGraph.of(Collections.singletonList(object("Pet", Collections.<Model.Field>emptyList())),
                 Collections.emptyList());

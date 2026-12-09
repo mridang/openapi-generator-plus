@@ -213,6 +213,39 @@ class ModelDescriptorTest {
     }
 
     @Test
+    void aKindWithNoContentEqualityOrAnnotationTakesTheOneOfItsFallback() {
+        ModelDescriptor d = javaBuilder().contentEquality(TypeNode.ScalarKind.BYTES, ModelDescriptor.ContentEquality.IDENTITY)
+                .equalityPattern(ModelDescriptor.EqualityRole.CONTENT_EQUALS, "eq({a},{b})")
+                .equalityPattern(ModelDescriptor.EqualityRole.LIST_EQUALS, "l({a},{b},{0})")
+                .equalityPattern(ModelDescriptor.EqualityRole.LIST_LEFT, "{a}[{d}]")
+                .equalityPattern(ModelDescriptor.EqualityRole.LIST_RIGHT, "{b}[{d}]")
+                .equalityPattern(ModelDescriptor.EqualityRole.MAP_EQUALS, "m({a},{b},{0})")
+                .equalityPattern(ModelDescriptor.EqualityRole.MAP_LEFT, "{a}[{d}]")
+                .equalityPattern(ModelDescriptor.EqualityRole.MAP_RIGHT, "{b}[{d}]")
+                .equalityPattern(ModelDescriptor.EqualityRole.PLAIN_EQUALS, "p({a},{b})")
+                .equalityPattern(ModelDescriptor.EqualityRole.CONTENT_HASH, "h({a})")
+                .equalityPattern(ModelDescriptor.EqualityRole.PLAIN_HASH, "h({a})")
+                .equalityPattern(ModelDescriptor.EqualityRole.LIST_HASH, "h({0})")
+                .equalityPattern(ModelDescriptor.EqualityRole.LIST_HASH_ITEM, "i")
+                .equalityPattern(ModelDescriptor.EqualityRole.MAP_HASH, "h({0})")
+                .equalityPattern(ModelDescriptor.EqualityRole.MAP_HASH_ITEM, "i")
+                .equalityPattern(ModelDescriptor.EqualityRole.OTHER_FIELD, "o.{a}")
+                .equalityPattern(ModelDescriptor.EqualityRole.IMPLICIT_VALUE, "it")
+                .fieldAnnotation(TypeNode.ScalarKind.STRING, TypeNode.Wire.JSON_STRING, "@S").build();
+        assertEquals(ModelDescriptor.ContentEquality.IDENTITY, d.contentEquality(TypeNode.ScalarKind.BINARY));
+        assertEquals("@S", d.fieldAnnotation(TypeNode.ScalarKind.IPV4, TypeNode.Wire.JSON_STRING));
+        org.junit.jupiter.api.Assertions.assertNull(java().contentEquality(TypeNode.ScalarKind.TIME));
+    }
+
+    @Test
+    void theInlineEnumNameIsDeclaredData() {
+        org.junit.jupiter.api.Assertions.assertNull(java().inlineEnumName());
+        ModelDescriptor d = javaBuilder().inlineEnumName("{0}Enum").build();
+        assertEquals("{0}Enum", d.inlineEnumName());
+        assertRejected(javaBuilder().inlineEnumName("Enum"), "inline enum name pattern must contain {0}");
+    }
+
+    @Test
     void anUndeclaredDefaultFormIsAbsent() {
         org.junit.jupiter.api.Assertions.assertNull(java().defaultForm(ModelDescriptor.DefaultForm.MODEL));
     }

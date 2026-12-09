@@ -76,7 +76,7 @@ public record AttachPetFilesRequest : global::System.Text.Json.Serialization.IJs
         return other is not null
             && (
                 ReferenceEquals(this, other)
-                || EqualityComparer<System.IO.Stream>.Default.Equals(this.File, other.File)
+                || global::PetstoreClient.ObjectSerializer.StructuralEquals(this.File, other.File)
                     && EqualityComparer<string?>.Default.Equals(this.Caption, other.Caption)
             );
     }
@@ -84,7 +84,7 @@ public record AttachPetFilesRequest : global::System.Text.Json.Serialization.IJs
     public override int GetHashCode()
     {
         HashCode hash = default;
-        hash.Add(this.File);
+        hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.File));
         hash.Add(this.Caption);
         return hash.ToHashCode();
     }

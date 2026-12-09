@@ -312,29 +312,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
      * other C0 controls use their escape sequences.
      */
     static String escapeStringLiteralBody(String text) {
-        if (text == null) {
-            return "";
-        }
-        final StringBuilder out = new StringBuilder(text.length());
-        for (int i = 0; i < text.length(); i++) {
-            final char c = text.charAt(i);
-            if (c == '\\') {
-                out.append("\\\\");
-            } else if (c == '"') {
-                out.append("\\\"");
-            } else if (c == '\n') {
-                out.append("\\n");
-            } else if (c == '\r') {
-                out.append("\\r");
-            } else if (c == '\t') {
-                out.append("\\t");
-            } else if (c < 0x20 || c == 0x7F) {
-                out.append(String.format(Locale.ROOT, "\\u%04X", (int) c));
-            } else {
-                out.append(c);
-            }
-        }
-        return out.toString();
+        return text == null ? "" : CSharpModelDescriptor.DESCRIPTOR.escapeString(text);
     }
 
     /**
@@ -675,73 +653,10 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                 .toString();
     }
 
-    /** A string default is written with the C# string-literal escapes, controls included. */
-    @Override
-    protected String escapeStringDefault(final String text) {
-        return escapeStringLiteralBody(text);
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    @Nullable
-    protected String formatUnionDefault(
-            final String unionType, final int branch, final String branchType, final String literal) {
-        if (!branchType.matches("[a-z][a-z0-9]*")) {
-            return null;
-        }
-        final String typed = "long".equals(branchType) && literal.matches("-?[0-9]+")
-                ? literal + "L" : literal;
-        return "new " + unionType + "((object)" + typed + ")";
-    }
-
     /** {@inheritDoc} */
     @Override
     protected String getSourceFolder() {
         return sourceFolder;
-    }
-
-    /**
-     * {@inheritDoc}
-     *
-     * <p>The C# converters print each literal as it stands in a pattern, so a string member carries
-     * its own quotes here (the template no longer adds them).
-     */
-    @Override
-    public String formatEnumLiteral(final EnumValueKind kind, final String value) {
-        if (kind == EnumValueKind.STRING) {
-            return "\"" + escapeEnumStringValue(value) + "\"";
-        }
-        return super.formatEnumLiteral(kind, value);
-    }
-
-    /**
-     * The template supplies the quotes (see {@link #toEnumValue}), so the
-     * quote is escaped here, unconditionally and after the shared backslash
-     * doubling, instead of by {@code quoteEnumValue}.
-     */
-    @Override
-    protected List<String[]> getEnumStringEscapes() {
-        return List.<String[]>of(new String[]{"\"", "\\\\\""});
-    }
-
-    /** The quote is already escaped by the table, so only wrap the value. */
-    @Override
-    protected String toServerEnumLiteral(String value) {
-        return "\"" + escapeEnumStringValue(value) + "\"";
-    }
-
-    /**
-     * C# enum templates supply the surrounding double-quotes themselves
-     * (e.g. {@code [JsonStringEnumMemberName("{{{value}}}")]}).
-     * The base class {@code quoteEnumValue} must therefore be skipped;
-     * only escape control characters.
-     */
-    @Override
-    public String toEnumValue(String value, String datatype) {
-        if (isNumericEnumDatatype(datatype)) {
-            return value;
-        }
-        return escapeEnumStringValue(value);
     }
 
     /** {@inheritDoc} */
@@ -1191,15 +1106,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
     }
 
-    /** The positional types of every tuple component, for the property marking. */
-    private Set<String> tupleTypeStrings() {
-        final Set<String> types = new HashSet<>();
-        for (final Map<String, Object> spec : tupleSpecs.values()) {
-            types.add((String) spec.get("tupleType"));
-        }
-        return types;
-    }
-
     /** {@inheritDoc} */
     @Override
     protected boolean mintsOptionsForEveryOperation() {
@@ -1321,36 +1227,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                         "Options",
                         optionsClassName + ".cs")
                 .toString();
-    }
-
-    /**
-     * URI subformat discrimination: only {@code format: uri} maps to
-     * {@code System.Uri}. The {@code uri-reference} format may be relative
-     * and {@code uri-template} contains RFC 6570 placeholders, so both stay
-     * as plain {@code string}. See
-     * {@link AbstractBetterCodegen#keepStringForUriSubformats}.
-     */
-    @Override
-    public void postProcessModelProperty(
-            org.openapitools.codegen.CodegenModel model,
-            org.openapitools.codegen.CodegenProperty property) {
-        super.postProcessModelProperty(model, property);
-        keepStringForUriSubformats(property, "string");
-        routeFreeFormObjectThroughStructuralEquality(property);
-    }
-
-    /**
-     * A free-form {@code type: object} property (no declared properties) decodes to a JSON element,
-     * which {@code EqualityComparer<object>} compares by its document and position, so two decodes
-     * of the same JSON are never equal. Flagging it as an any-type makes the model compare and hash
-     * it by content through {@code ObjectSerializer.StructuralEquals}, like the any-type properties.
-     * A free-form container already compares structurally, so only a bare value is flagged.
-     */
-    static void routeFreeFormObjectThroughStructuralEquality(
-            final org.openapitools.codegen.CodegenProperty property) {
-        if (property.isFreeFormObject && !property.isContainer) {
-            property.isAnyType = true;
-        }
     }
 
     /**
@@ -1748,17 +1624,8 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * Marks each model file that references an {@code [Obsolete]} member so the
-     * template can emit a single file-level {@code #pragma warning disable
-     * CS0618} on exactly those files.
-     *
-     * <p>Generated models must still initialize, compare, hash, and serialize
-     * their own deprecated properties — and properties whose element type is a
-     * deprecated schema — which the C# compiler flags as CS0618. The
-     * {@code // <auto-generated/>} header does not silence CS0618 (it is a
-     * core compiler diagnostic, not an analyzer), so a file-scoped pragma is
-     * the correct file-level directive. It is emitted only where the finding
-     * genuinely occurs; clean model files carry no pragma.
+     * Drops the tuple components, which have no named type and so no model file; every reference
+     * to one already carries the positional type.
      */
     @Override
     public Map<String, ModelsMap> postProcessAllModels(Map<String, ModelsMap> objs) {
@@ -1774,141 +1641,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                                             modelMap.getModel().vendorExtensions.get("isTuple")));
         }
         result.values().removeIf(modelsMap -> modelsMap.getModels().isEmpty());
-        final Set<String> tupleTypes = tupleTypeStrings();
-
-        final Set<String> deprecatedModels = new HashSet<>();
-        for (final ModelsMap modelsMap : result.values()) {
-            for (final ModelMap modelMap : modelsMap.getModels()) {
-                final CodegenModel model = modelMap.getModel();
-                if (model.isDeprecated) {
-                    deprecatedModels.add(model.classname);
-                }
-            }
-        }
-
-        for (final ModelsMap modelsMap : result.values()) {
-            for (final ModelMap modelMap : modelsMap.getModels()) {
-                final CodegenModel model = modelMap.getModel();
-                if (referencesDeprecatedMember(model, deprecatedModels)) {
-                    modelMap.put("referencesDeprecated", true);
-                }
-                markValueTypeReferences(model, tupleTypes);
-                markGuardedRequiredProperties(model);
-                markObsoleteAttribute(model);
-            }
-        }
         return result;
-    }
-
-    /**
-     * Decides which deprecated properties carry {@code [Obsolete]}. C# rejects the attribute on a
-     * {@code required} member (CS9042, an error that {@code --warnaserror} does not change), so a
-     * deprecated property written with the {@code required} keyword keeps its deprecation in the
-     * doc remark only, as a deprecated Options parameter does (T2-3). A defaulted required
-     * property has no {@code required} keyword, so it keeps the attribute.
-     */
-    static void markObsoleteAttribute(final CodegenModel model) {
-        for (final CodegenProperty property : model.vars) {
-            property.vendorExtensions.put("obsoleteAttribute", carriesObsoleteAttribute(property));
-        }
-    }
-
-    /**
-     * Returns {@code true} when a property's generated member carries {@code [Obsolete]}: it is
-     * deprecated and is not a {@code required} member (see {@link #markObsoleteAttribute}).
-     */
-    static boolean carriesObsoleteAttribute(final CodegenProperty property) {
-        final boolean hasDefault = property.defaultValue != null && !property.defaultValue.isEmpty();
-        final boolean requiredMember = property.required && !hasDefault;
-        return property.deprecated && !requiredMember;
-    }
-
-    /** The C# value types a string format maps to: {@code uuid} is Guid, {@code date-time} is DateTimeOffset. */
-    private static final Set<String> VALUE_TYPE_SCALARS =
-            Set.of("Guid", "DateTimeOffset", "DateOnly", "TimeOnly", "TimeSpan");
-
-    /**
-     * Whether a data type is one of the {@link #VALUE_TYPE_SCALARS}. A required property of such a
-     * type cannot be null, so it takes no null guard.
-     */
-    static boolean isValueTypeScalar(@Nullable final String dataType) {
-        return dataType != null && VALUE_TYPE_SCALARS.contains(dataType);
-    }
-
-    /**
-     * Flags the properties whose type is a value type named by reference: an enum, a tuple
-     * (ValueTuple), or a value type a format maps to (a uuid or a date-time). The model template
-     * gives such a required property no null guard, because a value type cannot be null, and the
-     * guarded-property check skips it.
-     */
-    private static void markValueTypeReferences(
-            final CodegenModel model, final Set<String> tupleTypes) {
-        for (final CodegenProperty property : model.vars) {
-            final boolean tuple = !property.isContainer && tupleTypes.contains(property.dataType);
-            final boolean scalar = !property.isContainer && isValueTypeScalar(property.dataType);
-            if (property.isEnumRef || tuple || scalar) {
-                property.vendorExtensions.put("valueTypeRef", true);
-            }
-        }
-    }
-
-    /**
-     * Flags the required, non-null reference properties whose null is refused at decode
-     * (F316). The model keeps no check in its constructors or init accessors; the flag makes
-     * the template emit one {@code OnDeserialized} check per flagged property, so a wrong
-     * value fails loudly only when a payload is decoded. The conditions mirror the template's
-     * choice of a guarded backing field.
-     */
-    private static void markGuardedRequiredProperties(final CodegenModel model) {
-        boolean any = false;
-        for (final CodegenProperty property : model.vars) {
-            if (Boolean.TRUE.equals(property.vendorExtensions.get("x-inherited"))) {
-                // A classic allOf child reads an inherited property through its base,
-                // whose OnDeserialized owns the check (the backing field is private to it).
-                continue;
-            }
-            final boolean hasDefault =
-                    property.defaultValue != null && !property.defaultValue.isEmpty();
-            final boolean referenceTyped =
-                    property.isContainer
-                            || !property.isPrimitiveType
-                            || property.isString
-                            || property.isByteArray
-                            || property.isBinary;
-            if (property.required
-                    && !hasDefault
-                    && !property.isNullable
-                    && !property.isEnum
-                    && !Boolean.TRUE.equals(property.vendorExtensions.get("valueTypeRef"))
-                    && referenceTyped) {
-                property.vendorExtensions.put("guardedRequired", true);
-                any = true;
-            }
-        }
-        if (any) {
-            model.vendorExtensions.put("hasGuardedRequired", true);
-        }
-    }
-
-    /**
-     * Returns {@code true} when generating {@code model} produces a reference
-     * to an {@code [Obsolete]} member: the model itself is deprecated, it has a
-     * deprecated property, or a property's (element) type is a deprecated
-     * schema.
-     */
-    private static boolean referencesDeprecatedMember(
-            CodegenModel model, Set<String> deprecatedModels) {
-        if (model.isDeprecated) {
-            return true;
-        }
-        for (final CodegenProperty prop : model.allVars) {
-            if (carriesObsoleteAttribute(prop)
-                    || deprecatedModels.contains(prop.complexType)
-                    || (prop.items != null && deprecatedModels.contains(prop.items.complexType))) {
-                return true;
-            }
-        }
-        return false;
     }
 
     /**

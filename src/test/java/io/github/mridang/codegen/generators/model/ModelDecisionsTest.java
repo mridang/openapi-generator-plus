@@ -252,4 +252,17 @@ class ModelDecisionsTest {
         assertEquals("PetModesEnum", suffixed.typeName(ModelId.of("Pet#modesItem")));
         assertEquals("PetStatus", ModelDecisions.decide(g, java()).typeName(ModelId.of("Pet#status")));
     }
+
+    @Test
+    void anInheritedFieldNamedObjectIsNumberedOnlyWhereTheWordIsClaimedByTheAllOfMembers() {
+        Map<String, Schema<?>> c = new LinkedHashMap<>();
+        c.put("Base", object(props("object", string(null))));
+        Schema<Object> thing = new Schema<>();
+        thing.setAllOf(java.util.Arrays.asList(ref("Base"), object(props("value", string(null)))));
+        c.put("Thing", thing);
+        ModelGraph g = resolved(c);
+        assertEquals("object2", ModelDecisions.decide(g, java()).fieldName(ModelId.of("Thing"), 0));
+        assertEquals("object", ModelDecisions.decide(g, javaBuilder().composedNamesDoNotClaimFields().build())
+                .fieldName(ModelId.of("Thing"), 0));
+    }
 }

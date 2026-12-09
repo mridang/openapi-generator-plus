@@ -272,6 +272,37 @@ public abstract class TypeNode {
         }
     }
 
+    /** A fixed-length positional tuple (a {@code prefixItems} schema), written in the language's tuple syntax. */
+    public static final class Tuple extends TypeNode {
+        private final java.util.List<TypeNode> items;
+
+        public Tuple(java.util.List<TypeNode> items) {
+            if (Objects.requireNonNull(items, "items").isEmpty()) {
+                throw new IllegalArgumentException("a tuple has at least one item");
+            }
+            this.items = java.util.Collections.unmodifiableList(new java.util.ArrayList<>(items));
+        }
+
+        public java.util.List<TypeNode> items() {
+            return items;
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            return o instanceof Tuple && ((Tuple) o).items.equals(items);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash("tuple", items);
+        }
+
+        @Override
+        public String toString() {
+            return "Tuple" + items;
+        }
+    }
+
     /** A reference to a declared model. */
     public static final class Ref extends TypeNode {
         private final ModelId target;

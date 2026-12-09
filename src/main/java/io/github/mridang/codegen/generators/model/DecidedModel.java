@@ -141,8 +141,6 @@ public final class DecidedModel {
                 Collections.<String, String>emptyMap());
 
         private final String bareType;
-        private final boolean required;
-        private final boolean nullable;
         private final boolean writesNull;
         private final boolean container;
         @Nullable
@@ -154,8 +152,6 @@ public final class DecidedModel {
         Marks(String bareType, boolean required, boolean nullable, boolean writesNull, boolean container,
                 @Nullable String copyKind, @Nullable String copyImpl, Map<String, String> annotations) {
             this.bareType = bareType;
-            this.required = required;
-            this.nullable = nullable;
             this.writesNull = writesNull;
             this.container = container;
             this.copyKind = copyKind;
@@ -167,6 +163,8 @@ public final class DecidedModel {
     /** A decided field: its name, its wire name, its printed type and its presence marker. */
     public static final class Field {
         private final String name;
+        private final String argName;
+        private final String camelName;
         private final String wireName;
         private final String typeText;
         private final String valueTypeText;
@@ -179,12 +177,24 @@ public final class DecidedModel {
         private final String doc;
         private final Equality equality;
         private final List<String> annotationLines;
+        private final boolean required;
+        private final boolean nullable;
+        private final boolean absentable;
+        private final boolean obsolete;
+        private final boolean guarded;
+        private final boolean deprecated;
+        private boolean inherited;
+        @Nullable
+        private final ModelId enumModel;
 
-        Field(String name, String wireName, String typeText, String valueTypeText, String marker,
+        Field(String name, String argName, String camelName, String wireName, String typeText, String valueTypeText, String marker,
                 @Nullable String defaultText,
                 boolean boxed, boolean readOnly, boolean writeOnly, String doc, Equality equality,
-                List<String> annotationLines) {
+                List<String> annotationLines, boolean required, boolean nullable, boolean absentable,
+                boolean obsolete, boolean guarded, boolean deprecated, @Nullable ModelId enumModel) {
             this.name = name;
+            this.argName = argName;
+            this.camelName = camelName;
             this.wireName = wireName;
             this.typeText = typeText;
             this.valueTypeText = valueTypeText;
@@ -196,6 +206,78 @@ public final class DecidedModel {
             this.doc = doc;
             this.equality = equality;
             this.annotationLines = Collections.unmodifiableList(annotationLines);
+            this.required = required;
+            this.nullable = nullable;
+            this.absentable = absentable;
+            this.obsolete = obsolete;
+            this.guarded = guarded;
+            this.deprecated = deprecated;
+            this.enumModel = enumModel;
+        }
+
+        /**
+         * This field with a default the codegen spelled outside the shared tree (a container, a model or
+         * a discriminator default): the field is then absentable, is never guarded and, when deprecated,
+         * carries the deprecation marker.
+         */
+        public Field withDefault(String text) {
+            return new Field(name, argName, camelName, wireName, typeText, valueTypeText, marker, text, boxed, readOnly, writeOnly, doc, equality,
+                    annotationLines, required, nullable, true, deprecated, false, deprecated, enumModel)
+                    .inheritedIf(inherited);
+        }
+
+        /** This field marked as one the model takes from its parent. */
+        public Field withInherited() {
+            return new Field(name, argName, camelName, wireName, typeText, valueTypeText, marker, defaultText, boxed, readOnly, writeOnly, doc,
+                    equality, annotationLines, required, nullable, absentable, obsolete, guarded, deprecated,
+                    enumModel).inheritedIf(true);
+        }
+
+        private Field inheritedIf(boolean value) {
+            this.inherited = value;
+            return this;
+        }
+
+        /** True when the model takes the field from its parent, so the parent owns its decode check. */
+        public boolean inherited() {
+            return inherited;
+        }
+
+        /** True when the key must be present on the wire. */
+        public boolean required() {
+            return required;
+        }
+
+        /** True when the value may be an explicit null. */
+        public boolean nullable() {
+            return nullable;
+        }
+
+        /**
+         * True when the decoder accepts the field missing: it is optional, or it has a default that
+         * fills it in.
+         */
+        public boolean absentable() {
+            return absentable;
+        }
+
+        /** True when the field is printed with the language's deprecation marker. */
+        public boolean obsolete() {
+            return obsolete;
+        }
+
+        /**
+         * True when an explicit null in a payload is refused at decode: the field is required, not
+         * nullable, has no default and holds a reference type the language does not guard itself.
+         */
+        public boolean guarded() {
+            return guarded;
+        }
+
+        /** The enum model the field's type names, or null when the type is not a reference to an enum. */
+        @Nullable
+        public ModelId enumModel() {
+            return enumModel;
         }
 
         private Marks marks = Marks.NONE;
@@ -210,6 +292,19 @@ public final class DecidedModel {
             return name;
         }
 
+        /**
+         * The name as a parameter or a backing member: the field name in camel case, escaped when the
+         * language reserves it.
+         */
+        public String argName() {
+            return argName;
+        }
+
+        /** The name in camel case, as it stands before an escape (a private backing member is named by it). */
+        public String camelName() {
+            return camelName;
+        }
+
         public String wireName() {
             return wireName;
         }
@@ -221,16 +316,6 @@ public final class DecidedModel {
         /** The printed type without the presence cell: the type of the stored value. */
         public String bareType() {
             return marks.bareType;
-        }
-
-        /** True when the key must be present (the presence is required, nullable or not). */
-        public boolean required() {
-            return marks.required;
-        }
-
-        /** True when the value may be null. */
-        public boolean nullable() {
-            return marks.nullable;
         }
 
         /** True when a null of this field is written as an explicit JSON null (D222). */
@@ -490,6 +575,23 @@ public final class DecidedModel {
 
     public List<Field> fields() {
         return fields;
+    }
+
+    /** This view with the given fields in place of its own, in the same order. */
+    public DecidedModel withFields(List<Field> replaced) {
+        return new DecidedModel(id, kind, typeName, fileName, path, form, doc, parent, discriminator,
+                additionalPropertiesType, defaultText, equatable, hashable, imports, new java.util.ArrayList<>(replaced),
+                members, variants, rawType);
+    }
+
+    /** True when a field the model declares itself has its null refused at decode (see {@link Field#guarded()}). */
+    public boolean guardsAny() {
+        for (Field f : fields) {
+            if (f.guarded() && !f.inherited()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public List<Member> members() {

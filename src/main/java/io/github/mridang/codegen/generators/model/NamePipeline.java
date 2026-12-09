@@ -180,7 +180,8 @@ public final class NamePipeline {
 
     /**
      * Settles the clashes between the fields of one model in declared order, without regard to
-     * case. A field marked inherited is also numbered when its name equals one of the {@code
+     * case. A field named like a member every object has (the descriptor's reserved members) is
+     * numbered. A field marked inherited is also numbered when its name equals one of the {@code
      * composed} names an allOf model takes before its fields; a field not marked is not.
      *
      * @param bases the base name of each field, in declared order
@@ -199,6 +200,7 @@ public final class NamePipeline {
             String base = bases.get(i);
             String name = base;
             for (int n = 2; used.contains(comparable(name, true))
+                    || descriptor.reservedMembers().contains(name)
                     || (inherited.get(i) && seeds.contains(comparable(name, true))); n++) {
                 name = base + n;
             }

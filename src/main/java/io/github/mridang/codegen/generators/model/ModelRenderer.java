@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.model;
 
+import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.Boxing;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.FieldCell;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.IfIndirect;
@@ -25,11 +26,14 @@ public final class ModelRenderer {
     private static final Pattern IDENTIFIER = Pattern.compile("[A-Za-z_][A-Za-z0-9_]*");
     private static final String HOLE = "{0}";
 
+    private final ModelGraph graph;
     private final ModelDecisions decisions;
     private final ModelDescriptor descriptor;
     private final Map<String, String> tokens;
 
-    private ModelRenderer(ModelDecisions decisions, ModelDescriptor descriptor, Map<String, String> tokens) {
+    private ModelRenderer(ModelGraph graph, ModelDecisions decisions, ModelDescriptor descriptor,
+            Map<String, String> tokens) {
+        this.graph = graph;
         this.decisions = decisions;
         this.descriptor = descriptor;
         this.tokens = tokens;
@@ -48,7 +52,7 @@ public final class ModelRenderer {
      */
     public static Map<ModelId, DecidedModel> render(ModelGraph graph, ModelDecisions decisions,
             ModelDescriptor descriptor, Map<String, String> tokens) {
-        ModelRenderer r = new ModelRenderer(decisions, descriptor, tokens);
+        ModelRenderer r = new ModelRenderer(graph, decisions, descriptor, tokens);
         Map<ModelId, DecidedModel> out = new LinkedHashMap<>();
         for (Map.Entry<ModelId, Model> e : graph.models().entrySet()) {
             out.put(e.getKey(), r.model(e.getKey(), e.getValue()));
@@ -137,7 +141,8 @@ public final class ModelRenderer {
         }
     }
 
-    private DecidedModel.Field field(ModelId owner, int index, Model.Field f, Set<String> printed) {
+    private DecidedModel.Field field(ModelId owner, int index, Model.Field declared, Set<String> printed) {
+        Model.Field f = anyIsNullable(declared);
         String type = fieldType(owner, index, f);
         printed.add(type);
         String def = null;
@@ -148,9 +153,57 @@ public final class ModelRenderer {
         }
         FieldCell cell = descriptor.fieldCell(f.presence());
         String name = decisions.fieldName(owner, index);
-        return new DecidedModel.Field(name, f.wireName(), type, fieldValueType(owner, index, f),
+        boolean required = f.presence() == Presence.REQUIRED || f.presence() == Presence.REQUIRED_NULLABLE;
+        boolean nullable = f.presence() == Presence.REQUIRED_NULLABLE || f.presence() == Presence.OPTIONAL_NULLABLE;
+        boolean hasDefault = f.defaultValue() != null;
+        boolean absentable = !required || hasDefault;
+        boolean obsolete = f.deprecated() && (!descriptor.obsoleteSkipsRequired() || absentable);
+        boolean guarded = descriptor.guardsRequiredReferences() && f.presence() == Presence.REQUIRED
+                && !hasDefault && holdsReference(f.type());
+        ModelId enumModel = f.type() instanceof TypeNode.Ref
+                && graph.models().get(((TypeNode.Ref) f.type()).target()) instanceof EnumModel
+                ? ((TypeNode.Ref) f.type()).target() : null;
+        return new DecidedModel.Field(name, argName(name), NamingConvention.CAMEL_CASE.apply(name), f.wireName(), type, fieldValueType(owner, index, f),
                 cell.marker(), def, decisions.boxed(owner, index), f.readOnly(), f.writeOnly(), f.doc(),
-                equality(name, f), annotationLines(f.type())).marked(marks(owner, index, f));
+                equality(name, f), annotationLines(f.type()), required, nullable, absentable, obsolete,
+                guarded, f.deprecated(), enumModel).marked(marks(owner, index, f));
+    }
+
+    /** The field name as a parameter: camel case, escaped when the language reserves the word. */
+    private String argName(String name) {
+        String camel = NamingConvention.CAMEL_CASE.apply(name);
+        return descriptor.reserved().contains(camel) ? NamePipeline.escapeReserved(camel, descriptor) : camel;
+    }
+
+    /** A field of the any type is nullable when the language says the any type holds null. */
+    private Model.Field anyIsNullable(Model.Field f) {
+        boolean any = f.type() instanceof TypeNode.Scalar
+                && ((TypeNode.Scalar) f.type()).kind() == TypeNode.ScalarKind.ANY;
+        if (!descriptor.anyIsNullable() || !any) {
+            return f;
+        }
+        boolean required = f.presence() == Presence.REQUIRED || f.presence() == Presence.REQUIRED_NULLABLE;
+        return new Model.Field(f.wireName(), f.type(), Presence.of(required, true), f.defaultValue(),
+                f.readOnly(), f.writeOnly(), f.deprecated(), f.doc());
+    }
+
+    /**
+     * True when a value of the type can be null in the language without a nullable wrapper: a
+     * reference type. A value-type scalar, an enum and a tuple are never null, and the any type
+     * accepts null itself.
+     */
+    private boolean holdsReference(TypeNode t) {
+        if (t instanceof TypeNode.Scalar) {
+            TypeNode.Scalar s = (TypeNode.Scalar) t;
+            return !s.valueType() && s.kind() != TypeNode.ScalarKind.ANY && s.kind() != TypeNode.ScalarKind.NULL;
+        }
+        if (t instanceof TypeNode.Ref) {
+            return !(graph.models().get(((TypeNode.Ref) t).target()) instanceof EnumModel);
+        }
+        if (t instanceof TypeNode.MapOf && ((TypeNode.MapOf) t).freeForm() && descriptor.declaredFreeFormObject() != null) {
+            return false;
+        }
+        return t instanceof TypeNode.ListOf || t instanceof TypeNode.MapOf;
     }
 
     /**
@@ -422,6 +475,19 @@ public final class ModelRenderer {
                 return descriptor.declaredFreeFormObject();
             }
             return descriptor.mapPattern().replace(HOLE, typeText(((TypeNode.MapOf) t).value()));
+        }
+        if (t instanceof TypeNode.Tuple) {
+            List<TypeNode> items = ((TypeNode.Tuple) t).items();
+            String pattern = items.size() == 1 && descriptor.singleTuplePattern() != null
+                    ? descriptor.singleTuplePattern() : descriptor.tuplePattern();
+            if (pattern == null) {
+                throw new IllegalStateException(descriptor.language() + " declares no tuple syntax");
+            }
+            List<String> printed = new ArrayList<>();
+            for (TypeNode item : items) {
+                printed.add(typeText(item));
+            }
+            return pattern.replace(HOLE, String.join(", ", printed));
         }
         return decisions.typeName(((TypeNode.Ref) t).target());
     }

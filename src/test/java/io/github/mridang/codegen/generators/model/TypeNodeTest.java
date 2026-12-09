@@ -81,4 +81,10 @@ class TypeNodeTest {
                 TypeNode.ScalarKind.INT32, TypeNode.ScalarKind.INT64, TypeNode.ScalarKind.FLOAT32,
                 TypeNode.ScalarKind.FLOAT64, TypeNode.ScalarKind.DECIMAL, TypeNode.ScalarKind.NUMBER), numeric);
     }
+
+    @Test
+    void theAddressKindsFallBackToTheStringKind() {
+        assertEquals(TypeNode.ScalarKind.STRING, TypeNode.ScalarKind.IPV4.fallback());
+        assertEquals(TypeNode.ScalarKind.STRING, TypeNode.ScalarKind.IPV6.fallback());
+    }
 }

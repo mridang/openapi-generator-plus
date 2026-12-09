@@ -296,4 +296,12 @@ class NamePipelineTest {
         assertEquals("type", NamePipeline.apply("@type", ModelDescriptor.CasingKind.FIELD, d, "Pet.@type"));
         assertEquals("$", NamePipeline.sanitizeFieldName("$", d));
     }
+
+    @Test
+    void aFieldNamedLikeAReservedMemberIsNumbered() {
+        ModelDescriptor d = ModelFixtures.javaBuilder().reservedMembers(java.util.Set.of("GetType", "ToString")).build();
+        assertEquals(java.util.List.of("GetType2", "Name", "ToString2"),
+                NamePipeline.resolveFields(java.util.List.of("GetType", "Name", "ToString"),
+                        java.util.List.of(false, false, false), java.util.List.of(), d));
+    }
 }
