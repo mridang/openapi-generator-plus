@@ -108,6 +108,8 @@ public final class PythonModelDescriptor {
             .numericTypes(Set.of("int", "float", "StrictInt", "StrictFloat", "LaxFloat", "Decimal", "JsonNumber"))
             .scalar(ScalarKind.STRING, "StrictStr")
             .scalar(ScalarKind.BOOL, "StrictBool")
+            // An invented integer format is not bounded like int32: pydantic would reject a valid uint32.
+            .inventedIntegerFormatIsInt64(true)
             .scalar(ScalarKind.INT32, "StrictInt")
             .scalar(ScalarKind.INT64, "StrictInt")
             .scalar(ScalarKind.NUMBER, "JsonNumber")

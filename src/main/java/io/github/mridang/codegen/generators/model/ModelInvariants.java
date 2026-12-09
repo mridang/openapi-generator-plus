@@ -102,7 +102,9 @@ public final class ModelInvariants {
             out.add("I2 " + id + " has a " + kind + " name that starts with a digit: " + name);
         }
         ModelDescriptor.CasingKind casing = casingOf(kind);
-        if (d.escapes(casing) && d.isReserved(d.reserved(casing), name)) {
+        // A variant named by its type text is only the tail of of/is/as accessors, never an identifier.
+        boolean accessorTail = "variant".equals(kind) && d.variantNaming() == ModelDescriptor.VariantNaming.TYPE_TEXT;
+        if (!accessorTail && d.escapes(casing) && d.isReserved(d.reserved(casing), name)) {
             out.add("I2 " + id + " has a reserved " + kind + " name " + name);
         }
         if (name.length() > d.maxLength()) {

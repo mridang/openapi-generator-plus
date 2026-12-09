@@ -377,6 +377,7 @@ public final class ModelDescriptor {
     private final boolean variantSimpleName;
     private final boolean anyVariantTestable;
     private final boolean freeFormObjectIsAny;
+    private final boolean inventedIntegerFormatIsInt64;
     private final boolean erasesContainerItems;
     private final String modelReference;
     private final EscapeRule escape;
@@ -561,6 +562,7 @@ public final class ModelDescriptor {
         this.variantSimpleName = b.variantSimpleName;
         this.anyVariantTestable = b.anyVariantTestable;
         this.freeFormObjectIsAny = b.freeFormObjectIsAny;
+        this.inventedIntegerFormatIsInt64 = b.inventedIntegerFormatIsInt64;
         this.erasesContainerItems = b.erasesContainerItems;
         this.modelReference = b.modelReference;
         this.escape = b.escape;
@@ -870,6 +872,14 @@ public final class ModelDescriptor {
         String simple = variantSimpleName && typeText.indexOf('<') < 0 && typeText.indexOf('.') > 0
                 ? typeText.substring(typeText.lastIndexOf('.') + 1) : typeText;
         return simple.matches("[A-Za-z_][A-Za-z0-9_.]*") && (anyVariantTestable || !isAnyVariantType(typeText));
+    }
+
+    /**
+     * True when an integer with a format the document invents (unixtime, uint32) is a 64-bit integer,
+     * for a language whose 32-bit integer is bounded; false when it is a plain 32-bit integer.
+     */
+    public boolean inventedIntegerFormatIsInt64() {
+        return inventedIntegerFormatIsInt64;
     }
 
     /**
@@ -1949,6 +1959,7 @@ public final class ModelDescriptor {
         private boolean variantSimpleName;
         private boolean anyVariantTestable;
         private boolean freeFormObjectIsAny;
+        private boolean inventedIntegerFormatIsInt64;
         private boolean erasesContainerItems;
         private String modelReference = "{0}";
         private EscapeRule escape = EscapeRule.SUFFIX;
@@ -2224,6 +2235,12 @@ public final class ModelDescriptor {
         /** Declares the word a {@code []} in a variant's type text becomes in its name. */
         public Builder variantArrayWord(String word) {
             this.variantArrayWord = Objects.requireNonNull(word, "word");
+            return this;
+        }
+
+        /** An invented integer format is a 64-bit integer (see {@link ModelDescriptor#inventedIntegerFormatIsInt64()}). */
+        public Builder inventedIntegerFormatIsInt64(boolean int64) {
+            this.inventedIntegerFormatIsInt64 = int64;
             return this;
         }
 

@@ -595,7 +595,7 @@ public final class ModelResolver {
 
     /** The scalar of a schema, with the kind the descriptor declares for its type and format when it does. */
     private static TypeNode.Scalar scalarOf(Schema<?> s, @Nullable ModelDescriptor descriptor) {
-        TypeNode.Scalar base = plainScalarOf(s);
+        TypeNode.Scalar base = plainScalarOf(s, descriptor);
         String type = typeOf(s);
         TypeNode.ScalarKind declared = descriptor == null ? null : descriptor.modelFormatScalar(type, s.getFormat());
         if (declared == null && descriptor != null && type != null) {
@@ -604,7 +604,7 @@ public final class ModelResolver {
         return declared == null ? base : TypeNode.Scalar.of(declared, base.origin(), base.wire());
     }
 
-    private static TypeNode.Scalar plainScalarOf(Schema<?> s) {
+    private static TypeNode.Scalar plainScalarOf(Schema<?> s, @Nullable ModelDescriptor descriptor) {
         String declared = typeOf(s);
         String type = declared == null ? "" : declared;
         String format = s.getFormat();
@@ -614,6 +614,10 @@ public final class ModelResolver {
             case "integer":
                 // A format the document invents (unixtime, int16) is not a width: the type is a plain int32, as
                 // openapi-generator maps an unknown integer format.
+                if (format != null && !"int64".equals(format) && !"int32".equals(format)
+                        && descriptor != null && descriptor.inventedIntegerFormatIsInt64()) {
+                    return scalar(TypeNode.ScalarKind.INT64, TypeNode.Wire.JSON_NUMBER, TypeNode.Origin.DECLARED);
+                }
                 if (format != null && !"int64".equals(format)) {
                     return scalar(TypeNode.ScalarKind.INT32, TypeNode.Wire.JSON_NUMBER, TypeNode.Origin.DECLARED);
                 }

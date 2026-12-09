@@ -4556,7 +4556,7 @@ class AbstractBetterCodegenTest {
         assertAll(
                 () -> assertEquals("ReadingLevel.string('high')",
                         dart.formatUnionDefault("ReadingLevel", 0, "String", "'high'")),
-                () -> assertEquals("ReadingLevel.int(7)", dart.formatUnionDefault("ReadingLevel", 1, "int", "7")),
+                () -> assertEquals("ReadingLevel.int(7)", dart.formatUnionDefault("ReadingLevel", 1, "StrictInt", "7")),
                 () -> assertNull(dart.formatUnionDefault("ReadingLevel", 0, "List<String>", "[]")));
     }
 
@@ -5010,9 +5010,9 @@ class AbstractBetterCodegenTest {
   void aPythonUnionDefaultIsWrappedByTheUnionsOwnConstructor() {
     final BetterPythonCodegen codegen = new BetterPythonCodegen();
     org.junit.jupiter.api.Assertions.assertEquals(
-        "ReadingLevel(\"high\")", codegen.formatUnionDefault("ReadingLevel", 0, "str", "\"high\""));
+        "ReadingLevel(\"high\")", codegen.formatUnionDefault("ReadingLevel", 0, "StrictStr", "\"high\""));
     org.junit.jupiter.api.Assertions.assertEquals(
-        "ReadingLevel(7)", codegen.formatUnionDefault("ReadingLevel", 1, "int", "7"));
+        "ReadingLevel(7)", codegen.formatUnionDefault("ReadingLevel", 1, "StrictInt", "7"));
   }
 
   @Test
