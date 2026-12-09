@@ -21,6 +21,9 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	var out {{classname}}
+{{^vars}}
+	_ = members
+{{/vars}}
 {{#vars}}
 	if value, ok := members["{{{vendorExtensions.wireLiteral}}}"]; ok {
 {{#vendorExtensions.decodeRejectsNull}}
