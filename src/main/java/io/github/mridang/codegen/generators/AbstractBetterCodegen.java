@@ -88,6 +88,8 @@ import org.openapitools.codegen.utils.ModelUtils;
 
 import io.github.mridang.codegen.OpenApi32ParserExtension;
 import io.github.mridang.codegen.SpecWarnings;
+import io.github.mridang.codegen.generators.model.ModelDescriptor;
+import io.github.mridang.codegen.generators.model.NamePipeline;
 import io.github.mridang.codegen.rules.ApplyReferenceOverridesRule;
 import io.github.mridang.codegen.rules.ContentEncodingRule;
 import io.github.mridang.codegen.rules.DropInternalOperationsRule;
@@ -137,6 +139,28 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * default of 3 MB rejects large real specs such as the OpenAI API description (about 4 MB).
      */
     static final String MAX_YAML_CODE_POINTS_VALUE = "50000000";
+
+    /**
+     * The model descriptor of a language migrated to the shared model generator, or null for a
+     * language that is not migrated yet. Every model naming decision of a migrated language (the
+     * casing per kind, the reserved words and their escape, the names a model may not shadow) is
+     * read from it here, so the language class declares no naming override.
+     *
+     * @return the language's descriptor, or null
+     */
+    @Nullable
+    protected ModelDescriptor modelDescriptor() {
+        return null;
+    }
+
+    private ModelDescriptor requireModelDescriptor(final String what) {
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor == null) {
+            throw new IllegalStateException(getClass().getSimpleName() + " declares no " + what
+                    + " and no model descriptor");
+        }
+        return descriptor;
+    }
 
     static {
         raiseYamlCodePointLimit();
@@ -278,13 +302,19 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * Initializes shared codegen defaults by clearing the
      * inherited type and import mappings so that each language
      * subclass starts from a clean slate, and hides the
-     * generation timestamp to keep output deterministic.
+     * generation timestamp to keep output deterministic. A language that declares a
+     * {@link #modelDescriptor()} gets its reserved words from it, so it declares them as data only.
      */
     protected AbstractBetterCodegen() {
         super();
         typeMapping.clear();
         importMapping.clear();
         hideGenerationTimestamp = true;
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor != null) {
+            reservedWords = new HashSet<>(descriptor.reserved());
+            languageSpecificPrimitives = new HashSet<>(descriptor.primitives());
+        }
 
         cliOptions.add(CliOption.newString("clientClassName",
                 "Name of the generated API client class (default: Client).")
@@ -508,9 +538,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     /**
      * Returns the naming convention for variable and property
      * names in this language (e.g. CAMEL_CASE for Java,
-     * SNAKE_CASE for Python).
+     * SNAKE_CASE for Python). A migrated language declares it as the field casing of its
+     * {@link #modelDescriptor()}.
      */
-    protected abstract NamingConvention getVarCasing();
+    protected NamingConvention getVarCasing() {
+        return requireModelDescriptor("variable casing").casing(ModelDescriptor.CasingKind.FIELD);
+    }
 
     /**
      * Returns the naming convention for operation ID method
@@ -522,9 +555,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     /**
      * Returns the naming convention for enum constant names
      * in this language (e.g. UPPER_SNAKE_CASE for Java,
-     * PASCAL_CASE for C#).
+     * PASCAL_CASE for C#). A migrated language declares it as the enum member casing of its
+     * {@link #modelDescriptor()}.
      */
-    protected abstract NamingConvention getEnumCasing();
+    protected NamingConvention getEnumCasing() {
+        return requireModelDescriptor("enum casing").casing(ModelDescriptor.CasingKind.ENUM_MEMBER);
+    }
 
     /**
      * Returns the Docker image used to run the code formatter
@@ -2345,7 +2381,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * here makes those genuine keywords actually get escaped while collapsing
      * redundant case-variant duplicates.
      */
-    protected static Set<String> loadReservedWords(String resourcePath) {
+    public static Set<String> loadReservedWords(String resourcePath) {
         try (InputStream is = AbstractBetterCodegen.class.getResourceAsStream(resourcePath);
                 BufferedReader reader =
                         new BufferedReader(
@@ -2382,6 +2418,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Override
     public String escapeReservedWord(String name) {
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor != null) {
+            return NamePipeline.escape(name, descriptor);
+        }
         return "_" + name;
     }
 
@@ -2434,6 +2474,16 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Override
     public String getSchemaType(Schema schema) {
         final String type = super.getSchemaType(schema);
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor != null && schema != null && schema.get$ref() != null && type != null) {
+            final String mapped = typeMapping.get(type);
+            if (mapped != null && descriptor.shadowedBuiltins().containsKey(mapped)
+                    && !descriptor.primitives().contains(mapped)) {
+                // A reference to a model named like a built-in the mapping spells (a schema Map is
+                // the model ModelMap) names the model, not the built-in.
+                return toModelName(mapped);
+            }
+        }
         if (typeMapping.containsKey(type)) {
             return typeMapping.get(type);
         }
@@ -4752,6 +4802,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             name = "model_" + name;
         }
         final String cased = NamingConvention.PASCAL_CASE.apply(name);
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor != null) {
+            final String shadowed = descriptor.shadowedBuiltins().get(cased);
+            if (shadowed != null) {
+                return shadowed;
+            }
+        }
         final String collisionPrefix = getModelNameCollisionPrefix();
         if (!collisionPrefix.isEmpty() && languageSpecificPrimitives.contains(cased)) {
             return collisionPrefix + cased;
@@ -4870,6 +4927,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * ({@code LOWERCASE_FIRST}).
      */
     protected UppercaseIdentifierStrategy getUppercaseIdentifierStrategy() {
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor != null) {
+            return UppercaseIdentifierStrategy.valueOf(descriptor.allCapsFields().name());
+        }
         return UppercaseIdentifierStrategy.APPLY_CASING;
     }
 
@@ -5401,8 +5462,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             // A letter, not an underscore: see digitLeadingFallback.
             return getEnumCasing().apply("n") + cleaned;
         }
-        // Reserved-word escape after casing
-        return isReservedWord(cleaned) ? escapeReservedWord(cleaned) : cleaned;
+        // Reserved-word escape after casing, unless the language uses the word as an enum member
+        final ModelDescriptor descriptor = modelDescriptor();
+        final boolean escapes =
+                descriptor == null || descriptor.escapes(ModelDescriptor.CasingKind.ENUM_MEMBER);
+        return escapes && isReservedWord(cleaned) ? escapeReservedWord(cleaned) : cleaned;
     }
 
     /**

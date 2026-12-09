@@ -55,6 +55,22 @@ class BetterKotlinCodegenTest {
         assertEquals("_file", codegen.toVarName("file"));
     }
 
+    /* A reference to a map schema named Map names the model ModelMap, not the Kotlin Map. */
+    @Test
+    void aReferenceToAModelNamedLikeAStandardLibraryTypeNamesTheModel() {
+        BetterKotlinCodegen codegen = new BetterKotlinCodegen();
+        Schema<Object> map = new Schema<>();
+        map.setType("object");
+        map.setAdditionalProperties(new Schema<>().type("string"));
+        Schema<Object> text = new Schema<>();
+        text.setType("string");
+        OpenAPI openAPI = new OpenAPI().components(new Components()
+                .addSchemas("Map", map).addSchemas("Text", text));
+        codegen.setOpenAPI(openAPI);
+        assertEquals("ModelMap", codegen.getSchemaType(new Schema<>().$ref("#/components/schemas/Map")));
+        assertEquals("String", codegen.getSchemaType(new Schema<>().$ref("#/components/schemas/Text")));
+    }
+
     @Test
     void keywordEnumEntriesDropTheEscapeUnderscore() {
         BetterKotlinCodegen codegen = new BetterKotlinCodegen();

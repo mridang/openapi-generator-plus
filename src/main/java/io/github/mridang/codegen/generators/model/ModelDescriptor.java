@@ -3,6 +3,7 @@ package io.github.mridang.codegen.generators.model;
 import io.github.mridang.codegen.generators.NamingConvention;
 import java.util.Collections;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -31,6 +32,16 @@ public final class ModelDescriptor {
         SUFFIX,
         PREFIX,
         BACKTICK
+    }
+
+    /**
+     * How a name written in capitals only ({@code MAX_RETRIES}) is cased as a field: the kind's
+     * casing applied as usual, kept as it is, or lowercased before the casing.
+     */
+    public enum AllCapsRule {
+        APPLY_CASING,
+        PRESERVE,
+        LOWERCASE_FIRST
     }
 
     /** Whether a recursive edge needs an indirection. */
@@ -113,10 +124,13 @@ public final class ModelDescriptor {
     private final Set<String> reserved;
     private final EscapeRule escape;
     private final String escapeText;
+    private final Set<CasingKind> unescaped;
+    private final AllCapsRule allCapsFields;
     private final String digitPrefix;
     private final int maxLength;
     private final boolean caseSensitiveFiles;
     private final Map<String, String> shadowedBuiltins;
+    private final Set<String> primitives;
     private final Map<TypeNode.ScalarKind, String> scalars;
     @Nullable
     private final String unformattedInteger;
@@ -143,10 +157,13 @@ public final class ModelDescriptor {
         this.reserved = Collections.unmodifiableSet(new HashSet<>(b.reserved));
         this.escape = b.escape;
         this.escapeText = b.escapeText;
+        this.unescaped = Collections.unmodifiableSet(EnumSet.copyOf(b.unescaped));
+        this.allCapsFields = b.allCapsFields;
         this.digitPrefix = b.digitPrefix;
         this.maxLength = b.maxLength;
         this.caseSensitiveFiles = b.caseSensitiveFiles;
         this.shadowedBuiltins = Collections.unmodifiableMap(new HashMap<>(b.shadowedBuiltins));
+        this.primitives = Collections.unmodifiableSet(new HashSet<>(b.primitives));
         this.scalars = Collections.unmodifiableMap(new EnumMap<>(b.scalars));
         this.unformattedInteger = b.unformattedInteger;
         this.listPattern = b.listPattern;
@@ -186,6 +203,19 @@ public final class ModelDescriptor {
         return escapeText;
     }
 
+    /**
+     * True when a reserved word of {@code kind} is escaped. A kind is unescaped when the language
+     * can use the word as an identifier of that kind (a Kotlin enum entry {@code TRY}).
+     */
+    public boolean escapes(CasingKind kind) {
+        return !unescaped.contains(kind);
+    }
+
+    /** How a field name written in capitals only is cased. */
+    public AllCapsRule allCapsFields() {
+        return allCapsFields;
+    }
+
     public String digitPrefix() {
         return digitPrefix;
     }
@@ -201,6 +231,14 @@ public final class ModelDescriptor {
     /** Built-in names that a model may not take unqualified, mapped to their qualified spelling. */
     public Map<String, String> shadowedBuiltins() {
         return shadowedBuiltins;
+    }
+
+    /**
+     * The language's primitive type names. A model may not take one as its name (it is listed in
+     * {@link #shadowedBuiltins()} for that), but a reference that resolves to a primitive keeps it.
+     */
+    public Set<String> primitives() {
+        return primitives;
     }
 
     public String scalarText(TypeNode.ScalarKind kind) {
@@ -298,10 +336,13 @@ public final class ModelDescriptor {
         private final Set<String> reserved = new HashSet<>();
         private EscapeRule escape = EscapeRule.SUFFIX;
         private String escapeText = "_";
+        private final Set<CasingKind> unescaped = EnumSet.noneOf(CasingKind.class);
+        private AllCapsRule allCapsFields = AllCapsRule.APPLY_CASING;
         private String digitPrefix = "_";
         private int maxLength = 255;
         private boolean caseSensitiveFiles = true;
         private final Map<String, String> shadowedBuiltins = new HashMap<>();
+        private final Set<String> primitives = new HashSet<>();
         private final Map<TypeNode.ScalarKind, String> scalars = new EnumMap<>(TypeNode.ScalarKind.class);
         @Nullable
         private String unformattedInteger;
@@ -342,6 +383,17 @@ public final class ModelDescriptor {
             return this;
         }
 
+        /** Declares that a reserved word of {@code kind} is used as it is, without the escape. */
+        public Builder unescaped(CasingKind kind) {
+            unescaped.add(kind);
+            return this;
+        }
+
+        public Builder allCapsFields(AllCapsRule rule) {
+            this.allCapsFields = rule;
+            return this;
+        }
+
         public Builder digitPrefix(String prefix) {
             this.digitPrefix = prefix;
             return this;
@@ -359,6 +411,11 @@ public final class ModelDescriptor {
 
         public Builder shadowedBuiltin(String name, String qualified) {
             shadowedBuiltins.put(name, qualified);
+            return this;
+        }
+
+        public Builder primitives(Set<String> names) {
+            primitives.addAll(names);
             return this;
         }
 

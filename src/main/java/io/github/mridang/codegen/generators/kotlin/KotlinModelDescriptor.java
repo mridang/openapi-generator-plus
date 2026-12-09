@@ -1,0 +1,110 @@
+package io.github.mridang.codegen.generators.kotlin;
+
+import io.github.mridang.codegen.generators.AbstractBetterCodegen;
+import io.github.mridang.codegen.generators.NamingConvention;
+import io.github.mridang.codegen.generators.model.Literal;
+import io.github.mridang.codegen.generators.model.ModelDescriptor;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.AllCapsRule;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.Equality;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.EscapeRule;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.FieldCell;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.Hashing;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.IfIndirect;
+import io.github.mridang.codegen.generators.model.Presence;
+import io.github.mridang.codegen.generators.model.TypeNode.ScalarKind;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * How Kotlin models look, as data only: the shared model generator reads every Kotlin model
+ * decision from here, and {@link BetterKotlinCodegen} declares no model naming of its own.
+ */
+public final class KotlinModelDescriptor {
+
+    /**
+     * Kotlin standard-library types a schema name must not shadow in the models package, where
+     * fields use them unqualified (a model named {@code List} would turn every {@code List<T>}
+     * field into the model). Each takes the {@code Model} prefix, and so does a reference to it;
+     * the wire name is unchanged (F173).
+     */
+    private static final List<String> STANDARD_LIBRARY = List.of(
+            "Error", "Exception", "Throwable", "Result", "Nothing", "Number", "Array", "List", "Map",
+            "Set", "Pair", "Triple", "Comparable");
+
+    /**
+     * The Kotlin primitives. A schema named after one takes the {@code Model} prefix, but a
+     * reference that resolves to a primitive keeps it.
+     */
+    private static final Set<String> PRIMITIVES = Set.of(
+            "Int", "Long", "Float", "Double", "Boolean", "String", "Any", "ByteArray", "Short",
+            "Byte", "Char", "Unit", "BodySource");
+
+    /** The Kotlin descriptor. */
+    public static final ModelDescriptor DESCRIPTOR = build();
+
+    private KotlinModelDescriptor() {
+    }
+
+    private static ModelDescriptor build() {
+        final ModelDescriptor.Builder b = ModelDescriptor.builder("kotlin")
+                .casing(CasingKind.TYPE, NamingConvention.PASCAL_CASE)
+                .casing(CasingKind.FIELD, NamingConvention.CAMEL_CASE)
+                .casing(CasingKind.ENUM_MEMBER, NamingConvention.UPPER_SNAKE_CASE)
+                .casing(CasingKind.FILE, NamingConvention.PASCAL_CASE)
+                .reserved(AbstractBetterCodegen.loadReservedWords("/reserved-words/kotlin.txt"))
+                .escape(EscapeRule.PREFIX, "_")
+                // An enum entry named after a keyword (TRY) is a legal Kotlin identifier, and ktlint
+                // rejects the leading underscore of the escape.
+                .unescaped(CasingKind.ENUM_MEMBER)
+                .allCapsFields(AllCapsRule.PRESERVE)
+                .digitPrefix("_")
+                .scalar(ScalarKind.STRING, "String")
+                .scalar(ScalarKind.BOOL, "Boolean")
+                .scalar(ScalarKind.INT32, "Int")
+                .scalar(ScalarKind.INT64, "Long")
+                .scalar(ScalarKind.FLOAT32, "Float")
+                .scalar(ScalarKind.FLOAT64, "Double")
+                .scalar(ScalarKind.DECIMAL, "BigDecimal")
+                .scalar(ScalarKind.DATE, "LocalDate")
+                .scalar(ScalarKind.DATE_TIME, "OffsetDateTime")
+                .scalar(ScalarKind.UUID, "Uuid")
+                .scalar(ScalarKind.URI, "URI")
+                .scalar(ScalarKind.BYTES, "ByteArray")
+                .scalar(ScalarKind.ANY, "Any")
+                .scalar(ScalarKind.NULL, "Nothing?")
+                .list("List<{0}>")
+                .map("Map<String, {0}>")
+                .fieldCell(Presence.REQUIRED, new FieldCell("{0}", "", IfIndirect.SKIP))
+                .fieldCell(Presence.REQUIRED_NULLABLE, new FieldCell("{0}?", "", IfIndirect.SKIP))
+                .fieldCell(Presence.OPTIONAL, new FieldCell("{0}?", "", IfIndirect.SKIP))
+                .fieldCell(Presence.OPTIONAL_NULLABLE, new FieldCell("{0}?", "", IfIndirect.SKIP))
+                .literal(Literal.Kind.STRING, "\"{0}\"")
+                .literal(Literal.Kind.BOOL, "{0}")
+                .literal(Literal.Kind.INT32, "{0}")
+                .literal(Literal.Kind.INT64, "{0}L")
+                .literal(Literal.Kind.DECIMAL, "java.math.BigDecimal(\"{0}\")")
+                .layout("src/main/kotlin/{package}", "{Name}.kt")
+                .importFor("List", "kotlin.collections.List")
+                .importFor("Set", "kotlin.collections.Set")
+                .importFor("Map", "kotlin.collections.Map")
+                .importFor("LocalDate", "java.time.LocalDate")
+                .importFor("OffsetDateTime", "java.time.OffsetDateTime")
+                .importFor("LocalTime", "java.time.LocalTime")
+                .importFor("Duration", "java.time.Duration")
+                .importFor("BigDecimal", "java.math.BigDecimal")
+                .importFor("Uuid", "kotlin.uuid.Uuid")
+                .importFor("URI", "java.net.URI")
+                .capabilities(Equality.DERIVE, Hashing.DERIVE)
+                .forms(ModelDescriptor.ObjectForm.DATA_CLASS, ModelDescriptor.EnumForm.NATIVE_ENUM,
+                        ModelDescriptor.UnionForm.SEALED_INTERFACE);
+        b.primitives(PRIMITIVES);
+        for (final String name : STANDARD_LIBRARY) {
+            b.shadowedBuiltin(name, "Model" + name);
+        }
+        for (final String name : PRIMITIVES) {
+            b.shadowedBuiltin(name, "Model" + name);
+        }
+        return b.build();
+    }
+}

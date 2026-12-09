@@ -70,6 +70,15 @@ class ModelDescriptorTest {
     }
 
     @Test
+    void everyKindIsEscapedAndNoNameIsAPrimitiveUnlessDeclared() {
+        for (ModelDescriptor.CasingKind kind : ModelDescriptor.CasingKind.values()) {
+            assertTrue(java().escapes(kind), kind.name());
+        }
+        assertTrue(java().primitives().isEmpty());
+        assertEquals(ModelDescriptor.AllCapsRule.APPLY_CASING, java().allCapsFields());
+    }
+
+    @Test
     void everyFieldIsFinalAndOfAClosedType() {
         for (Field f : ModelDescriptor.class.getDeclaredFields()) {
             if (Modifier.isStatic(f.getModifiers())) {

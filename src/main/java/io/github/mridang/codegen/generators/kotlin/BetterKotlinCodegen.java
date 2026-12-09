@@ -3,6 +3,7 @@ package io.github.mridang.codegen.generators.kotlin;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.ImportDeriver;
 import io.github.mridang.codegen.generators.NamingConvention;
+import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen.SchemeAuthSpec;
 import io.swagger.v3.oas.models.media.Schema;
 import java.nio.file.Path;
@@ -113,27 +114,9 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         importMapping.put("Uuid", "kotlin.uuid.Uuid");
         importMapping.put("URI", "java.net.URI");
 
-        languageSpecificPrimitives =
-                new HashSet<>(
-                        Arrays.asList(
-                                "Int",
-                                "Long",
-                                "Float",
-                                "Double",
-                                "Boolean",
-                                "String",
-                                "Any",
-                                "ByteArray",
-                                "Short",
-                                "Byte",
-                                "Char",
-                                "Unit", "BodySource"));
-
         instantiationTypes.put("array", "ArrayList");
         instantiationTypes.put("set", "LinkedHashSet");
         instantiationTypes.put("map", "HashMap");
-
-        reservedWords = loadReservedWords("/reserved-words/kotlin.txt");
 
         cliOptions.add(CliOption.newString(CodegenConstants.SOURCE_FOLDER,
                 CodegenConstants.SOURCE_FOLDER_DESC));
@@ -221,30 +204,14 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
 
     /** {@inheritDoc} */
     @Override
-    protected NamingConvention getVarCasing() {
-        return NamingConvention.CAMEL_CASE;
+    protected ModelDescriptor modelDescriptor() {
+        return KotlinModelDescriptor.DESCRIPTOR;
     }
 
     /** {@inheritDoc} */
     @Override
     protected NamingConvention getOperationIdCasing() {
         return NamingConvention.CAMEL_CASE;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected NamingConvention getEnumCasing() {
-        return NamingConvention.UPPER_SNAKE_CASE;
-    }
-
-    /**
-     * An enum entry named after a Kotlin keyword ({@code try} is {@code TRY}) takes the shared
-     * leading underscore, which ktlint rejects; {@code TRY} is a legal Kotlin identifier.
-     */
-    @Override
-    public String toEnumVarName(String value, String datatype) {
-        final String name = super.toEnumVarName(value, datatype);
-        return name.startsWith("_") && name.length() > 1 ? name.substring(1) : name;
     }
 
     /**
@@ -540,66 +507,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * A schema named like a built-in type ({@code String}, {@code Any},
-     * {@code Int}) would shadow it across the whole models package, so it is
-     * generated with a {@code Model} prefix.
-     */
-    @Override
-    protected String getModelNameCollisionPrefix() {
-        return "Model";
-    }
-
-    /**
-     * Kotlin standard-library types that a schema name must not shadow in the
-     * models package, where fields use them unqualified (a model named
-     * {@code List} would turn every {@code List<T>} field into the model).
-     */
-    private static final Set<String> KOTLIN_BUILT_IN_TYPES =
-            Set.of(
-                    "Error",
-                    "Exception",
-                    "Throwable",
-                    "Result",
-                    "Nothing",
-                    "Number",
-                    "Array",
-                    "List",
-                    "Map",
-                    "Set",
-                    "Pair",
-                    "Triple",
-                    "Comparable");
-
-    /**
-     * A schema named after a standard-library type ({@code Error},
-     * {@code Result}, {@code List}, ...) takes the {@code Model} prefix, like
-     * the primitive names; the wire name is unchanged (F173).
-     */
-    @Override
-    public String toModelName(String name) {
-        final String modelName = super.toModelName(name);
-        return KOTLIN_BUILT_IN_TYPES.contains(modelName) ? "Model" + modelName : modelName;
-    }
-
-    /**
-     * Applies {@link #toModelName} to a reference to a schema named like a
-     * standard-library type. The base class returns the raw schema name for a
-     * {@code $ref}, so without this a property typed {@code Result} would
-     * resolve to {@code kotlin.Result} while the model file declares
-     * {@code ModelResult}. Only references are rewritten: the mapped
-     * {@code List}, {@code Map} and {@code Set} types keep their names.
-     */
-    @SuppressWarnings("rawtypes")
-    @Override
-    public String getSchemaType(Schema schema) {
-        final String type = super.getSchemaType(schema);
-        if (schema != null && schema.get$ref() != null && KOTLIN_BUILT_IN_TYPES.contains(type)) {
-            return toModelName(type);
-        }
-        return type;
-    }
-
-    /**
      * The names the generated operations add to their own signature or declare as
      * locals, so a path or body parameter that carries one is suffixed instead of
      * redeclaring it (F1055).
@@ -628,15 +535,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     @Override
     protected String getUniqueItemsSetType() {
         return "LinkedHashSet<";
-    }
-
-    /**
-     * Preserves all-uppercase identifiers (e.g. {@code MAX_RETRIES},
-     * {@code HTTP_METHOD}) as-is instead of camelCasing them.
-     */
-    @Override
-    protected UppercaseIdentifierStrategy getUppercaseIdentifierStrategy() {
-        return UppercaseIdentifierStrategy.PRESERVE;
     }
 
     /** {@inheritDoc} */
