@@ -35,6 +35,18 @@ import org.openapitools.codegen.CodegenComposedSchemas;
 /** Unit tests of the naming rules in {@link BetterKotlinCodegen}. */
 class BetterKotlinCodegenTest {
 
+    /** The Kotlin generator, with the shared hooks it inherits from its descriptor made callable. */
+    private static final class DescriptorProbe extends BetterKotlinCodegen {
+        @Override
+        protected String enumRawType(final EnumValueKind kind, final boolean isLong) {
+            return super.enumRawType(kind, isLong);
+        }
+
+        Set<String> numericDataTypes() {
+            return getNumericDataTypes();
+        }
+    }
+
     /* A schema named like a standard-library type would shadow it in the models package. */
     @Test
     void modelsNamedLikeStandardLibraryTypesGetThePrefix() {
@@ -69,6 +81,37 @@ class BetterKotlinCodegenTest {
         codegen.setOpenAPI(openAPI);
         assertEquals("ModelMap", codegen.getSchemaType(new Schema<>().$ref("#/components/schemas/Map")));
         assertEquals("String", codegen.getSchemaType(new Schema<>().$ref("#/components/schemas/Text")));
+    }
+
+    /* The type and import mappings are the descriptor's scalar texts, extra types and imports. */
+    @Test
+    void typeMappingsComeFromTheModelDescriptor() {
+        BetterKotlinCodegen codegen = new BetterKotlinCodegen();
+        assertEquals("Int", codegen.typeMapping().get("integer"));
+        assertEquals("Long", codegen.typeMapping().get("long"));
+        assertEquals("ByteArray", codegen.typeMapping().get("File"));
+        assertEquals("LocalTime", codegen.typeMapping().get("time"));
+        assertEquals("List", codegen.typeMapping().get("array"));
+        assertEquals("kotlin.uuid.Uuid", codegen.importMapping().get("Uuid"));
+        assertEquals("HashMap", codegen.instantiationTypes().get("map"));
+        assertEquals(Set.of("Int", "Long", "Float", "Double", "Short", "BigDecimal"),
+                new DescriptorProbe().numericDataTypes());
+    }
+
+    /* A list with unique items is a Set, a map a Map with String keys. */
+    @Test
+    void containersArePrintedWithTheDescriptorPatterns() {
+        BetterKotlinCodegen codegen = new BetterKotlinCodegen();
+        codegen.setOpenAPI(new OpenAPI().components(new Components()));
+        Schema<Object> unique = new Schema<>();
+        unique.setType("array");
+        unique.setUniqueItems(true);
+        unique.setItems(new Schema<>().type("string"));
+        Schema<Object> map = new Schema<>();
+        map.setType("object");
+        map.setAdditionalProperties(new Schema<>().type("integer").format("int64"));
+        assertEquals("Set<String>", codegen.getTypeDeclaration(unique));
+        assertEquals("Map<String, Long>", codegen.getTypeDeclaration(map));
     }
 
     @Test
@@ -837,7 +880,7 @@ class BetterKotlinCodegenTest {
   @Test
   @DisplayName("each resolved enum kind maps to this language's raw type and literal")
   void enumKindsMapToRawTypesAndLiterals() {
-    final BetterKotlinCodegen codegen = new BetterKotlinCodegen();
+    final DescriptorProbe codegen = new DescriptorProbe();
     assertEquals("Int", codegen.enumRawType(EnumValueKind.INTEGER, false));
     assertEquals("Long", codegen.enumRawType(EnumValueKind.INTEGER, true));
     assertEquals("Double", codegen.enumRawType(EnumValueKind.NUMBER, false));

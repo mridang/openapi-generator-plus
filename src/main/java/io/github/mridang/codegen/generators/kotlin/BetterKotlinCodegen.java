@@ -50,17 +50,12 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(BetterKotlinCodegen.class);
 
-    private static final Set<String> NUMERIC_DATA_TYPES =
-            Set.of("Int", "Long", "Double", "Float", "Short", "BigDecimal");
-
     protected String sourceFolder = Path.of("src", "main", "kotlin").toString();
     protected String invokerPackage = "org.openapitools";
 
     /**
-     * Initializes all Kotlin-specific type mappings, import
-     * mappings, language primitives, and template file
-     * registrations. Uses standard Kotlin types and
-     * kotlinx.serialization annotations for model schemas.
+     * Registers the Kotlin templates and options. The type and import mappings, the primitives and
+     * the reserved words come from {@link KotlinModelDescriptor}.
      */
     public BetterKotlinCodegen() {
         outputFolder = "generated-code/kotlin";
@@ -69,54 +64,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         modelTemplateFiles.put("models/model.mustache", ".kt");
         apiTemplateFiles.put("api/api.mustache", ".kt");
         apiTemplateFiles.put("api/api_interface.mustache", "Interface.kt");
-
-        typeMapping.put("array", "List");
-        typeMapping.put("map", "Map");
-        typeMapping.put("set", "Set");
-        typeMapping.put("boolean", "Boolean");
-        typeMapping.put("string", "String");
-        typeMapping.put("int", "Int");
-        typeMapping.put("integer", "Int");
-        typeMapping.put("long", "Long");
-        typeMapping.put("short", "Short");
-        typeMapping.put("float", "Float");
-        typeMapping.put("double", "Double");
-        typeMapping.put("number", "BigDecimal");
-        typeMapping.put("decimal", "BigDecimal");
-        typeMapping.put("char", "String");
-        typeMapping.put("object", "Any");
-        typeMapping.put("AnyType", "Any");
-        typeMapping.put("binary", "ByteArray");
-        typeMapping.put("ByteArray", "ByteArray");
-        typeMapping.put("byte", "ByteArray");
-        typeMapping.put("file", "ByteArray");
-        typeMapping.put("File", "ByteArray");
-        typeMapping.put("date", "LocalDate");
-        typeMapping.put("DateTime", "OffsetDateTime");
-        typeMapping.put("date-time", "OffsetDateTime");
-        typeMapping.put("time", "LocalTime");
-        typeMapping.put("duration", "Duration");
-        typeMapping.put("UUID", "Uuid");
-        typeMapping.put("URI", "URI");
-        typeMapping.put("BigDecimal", "BigDecimal");
-
-        importMapping.put("List", "kotlin.collections.List");
-        importMapping.put("Set", "kotlin.collections.Set");
-        importMapping.put("Map", "kotlin.collections.Map");
-        importMapping.put("HashMap", "kotlin.collections.HashMap");
-        importMapping.put("ArrayList", "kotlin.collections.ArrayList");
-        importMapping.put("LinkedHashSet", "kotlin.collections.LinkedHashSet");
-        importMapping.put("LocalDate", "java.time.LocalDate");
-        importMapping.put("OffsetDateTime", "java.time.OffsetDateTime");
-        importMapping.put("LocalTime", "java.time.LocalTime");
-        importMapping.put("Duration", "java.time.Duration");
-        importMapping.put("BigDecimal", "java.math.BigDecimal");
-        importMapping.put("Uuid", "kotlin.uuid.Uuid");
-        importMapping.put("URI", "java.net.URI");
-
-        instantiationTypes.put("array", "ArrayList");
-        instantiationTypes.put("set", "LinkedHashSet");
-        instantiationTypes.put("map", "HashMap");
 
         cliOptions.add(CliOption.newString(CodegenConstants.SOURCE_FOLDER,
                 CodegenConstants.SOURCE_FOLDER_DESC));
@@ -529,46 +476,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                 "serverUrl",
                 "declaredConsumes",
                 "effectiveRequestContentType");
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getUniqueItemsSetType() {
-        return "LinkedHashSet<";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected Set<String> getNumericDataTypes() {
-        return NUMERIC_DATA_TYPES;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String enumRawType(final EnumValueKind kind, final boolean isLong) {
-        switch (kind) {
-            case INTEGER:
-                return isLong ? "Long" : "Int";
-            case NUMBER:
-                return "Double";
-            case BOOLEAN:
-                return "Boolean";
-            case STRING:
-            default:
-                return "String";
-        }
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getArrayTypeTemplate() {
-        return "%1$s<%2$s>";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getMapTypeTemplate() {
-        return "%1$s<%2$s, %3$s>";
     }
 
     /** {@inheritDoc} */

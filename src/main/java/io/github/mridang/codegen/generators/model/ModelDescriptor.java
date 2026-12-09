@@ -136,6 +136,10 @@ public final class ModelDescriptor {
     private final String unformattedInteger;
     private final String listPattern;
     private final String mapPattern;
+    @Nullable
+    private final String setPattern;
+    private final Map<String, String> extraTypes;
+    private final Map<String, String> instantiations;
     private final Boxing boxing;
     @Nullable
     private final String boxingPattern;
@@ -168,6 +172,9 @@ public final class ModelDescriptor {
         this.unformattedInteger = b.unformattedInteger;
         this.listPattern = b.listPattern;
         this.mapPattern = b.mapPattern;
+        this.setPattern = b.setPattern;
+        this.extraTypes = Collections.unmodifiableMap(new HashMap<>(b.extraTypes));
+        this.instantiations = Collections.unmodifiableMap(new HashMap<>(b.instantiations));
         this.boxing = b.boxing;
         this.boxingPattern = b.boxingPattern;
         this.fieldCells = Collections.unmodifiableMap(new EnumMap<>(b.fieldCells));
@@ -259,6 +266,26 @@ public final class ModelDescriptor {
         return mapPattern;
     }
 
+    /** The pattern of a list with unique items, or null when it is spelled as a list. */
+    @Nullable
+    public String setPattern() {
+        return setPattern;
+    }
+
+    /**
+     * The type text of a generator type key that has no scalar kind: a container name
+     * ({@code array}, {@code map}, {@code set}) or a format the shared tree does not model
+     * ({@code time}, {@code duration}, {@code short}).
+     */
+    public Map<String, String> extraTypes() {
+        return extraTypes;
+    }
+
+    /** The concrete type a container key is instantiated as ({@code array} to {@code ArrayList}). */
+    public Map<String, String> instantiations() {
+        return instantiations;
+    }
+
     public Boxing boxing() {
         return boxing;
     }
@@ -348,6 +375,10 @@ public final class ModelDescriptor {
         private String unformattedInteger;
         private String listPattern = "";
         private String mapPattern = "";
+        @Nullable
+        private String setPattern;
+        private final Map<String, String> extraTypes = new HashMap<>();
+        private final Map<String, String> instantiations = new HashMap<>();
         private Boxing boxing = Boxing.NONE;
         @Nullable
         private String boxingPattern;
@@ -439,6 +470,21 @@ public final class ModelDescriptor {
             return this;
         }
 
+        public Builder set(String pattern) {
+            this.setPattern = pattern;
+            return this;
+        }
+
+        public Builder extraType(String key, String text) {
+            extraTypes.put(key, text);
+            return this;
+        }
+
+        public Builder instantiation(String key, String text) {
+            instantiations.put(key, text);
+            return this;
+        }
+
         public Builder boxing(Boxing rule, String pattern) {
             this.boxing = rule;
             this.boxingPattern = pattern;
@@ -503,6 +549,9 @@ public final class ModelDescriptor {
             }
             requireHole(listPattern, "list");
             requireHole(mapPattern, "map");
+            if (setPattern != null) {
+                requireHole(setPattern, "set");
+            }
             if (boxing == Boxing.INDIRECTION) {
                 requireHole(boxingPattern, "boxing");
             }

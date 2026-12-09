@@ -90,6 +90,7 @@ import io.github.mridang.codegen.OpenApi32ParserExtension;
 import io.github.mridang.codegen.SpecWarnings;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.NamePipeline;
+import io.github.mridang.codegen.generators.model.TypeNode;
 import io.github.mridang.codegen.rules.ApplyReferenceOverridesRule;
 import io.github.mridang.codegen.rules.ContentEncodingRule;
 import io.github.mridang.codegen.rules.DropInternalOperationsRule;
@@ -139,6 +140,39 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * default of 3 MB rejects large real specs such as the OpenAI API description (about 4 MB).
      */
     static final String MAX_YAML_CODE_POINTS_VALUE = "50000000";
+
+    /**
+     * The scalar kind of each openapi-generator type key, so a migrated language's type mapping is
+     * its descriptor's scalar text per kind. A key outside this table (a container name, a format
+     * the shared tree does not model) is one of the descriptor's {@code extraTypes}.
+     */
+    private static final Map<String, TypeNode.ScalarKind> GENERATOR_TYPE_KEYS = Map.ofEntries(
+            Map.entry("string", TypeNode.ScalarKind.STRING),
+            Map.entry("char", TypeNode.ScalarKind.STRING),
+            Map.entry("boolean", TypeNode.ScalarKind.BOOL),
+            Map.entry("int", TypeNode.ScalarKind.INT32),
+            Map.entry("integer", TypeNode.ScalarKind.INT32),
+            Map.entry("long", TypeNode.ScalarKind.INT64),
+            Map.entry("float", TypeNode.ScalarKind.FLOAT32),
+            Map.entry("double", TypeNode.ScalarKind.FLOAT64),
+            Map.entry("number", TypeNode.ScalarKind.DECIMAL),
+            Map.entry("decimal", TypeNode.ScalarKind.DECIMAL),
+            Map.entry("BigDecimal", TypeNode.ScalarKind.DECIMAL),
+            Map.entry("date", TypeNode.ScalarKind.DATE),
+            Map.entry("DateTime", TypeNode.ScalarKind.DATE_TIME),
+            Map.entry("date-time", TypeNode.ScalarKind.DATE_TIME),
+            Map.entry("UUID", TypeNode.ScalarKind.UUID),
+            Map.entry("URI", TypeNode.ScalarKind.URI),
+            Map.entry("binary", TypeNode.ScalarKind.BYTES),
+            Map.entry("ByteArray", TypeNode.ScalarKind.BYTES),
+            Map.entry("byte", TypeNode.ScalarKind.BYTES),
+            Map.entry("file", TypeNode.ScalarKind.BYTES),
+            Map.entry("File", TypeNode.ScalarKind.BYTES),
+            Map.entry("object", TypeNode.ScalarKind.ANY),
+            Map.entry("AnyType", TypeNode.ScalarKind.ANY));
+
+    /** The generator type keys of a numeric type that has no scalar kind of its own. */
+    private static final List<String> EXTRA_NUMERIC_KEYS = List.of("short");
 
     /**
      * The model descriptor of a language migrated to the shared model generator, or null for a
@@ -314,6 +348,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (descriptor != null) {
             reservedWords = new HashSet<>(descriptor.reserved());
             languageSpecificPrimitives = new HashSet<>(descriptor.primitives());
+            GENERATOR_TYPE_KEYS.forEach((key, kind) -> typeMapping.put(key, descriptor.scalarText(kind)));
+            typeMapping.putAll(descriptor.extraTypes());
+            importMapping.putAll(descriptor.importFor());
+            instantiationTypes.putAll(descriptor.instantiations());
         }
 
         cliOptions.add(CliOption.newString("clientClassName",
@@ -3379,14 +3417,23 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @SuppressWarnings("rawtypes")
     @Override
     public String getTypeDeclaration(Schema schema) {
+        final ModelDescriptor descriptor = modelDescriptor();
         if (ModelUtils.isArraySchema(schema)) {
             final Schema inner = ModelUtils.getSchemaItems(schema);
+            if (descriptor != null) {
+                final String pattern = ModelUtils.isSet(schema) && descriptor.setPattern() != null
+                        ? descriptor.setPattern() : descriptor.listPattern();
+                return pattern.replace("{0}", getTypeDeclaration(inner));
+            }
             return formatArrayType(getSchemaType(schema), getTypeDeclaration(inner));
         } else if (ModelUtils.isMapSchema(schema)) {
             final String valueType =
                     Optional.ofNullable(ModelUtils.getAdditionalProperties(schema))
                             .map(this::getTypeDeclaration)
                             .orElseGet(this::getMapDefaultValueType);
+            if (descriptor != null) {
+                return descriptor.mapPattern().replace("{0}", valueType);
+            }
             return formatMapType(getSchemaType(schema), getMapKeyType(), valueType);
         }
         if (schema.get$ref() != null) {
@@ -5265,7 +5312,20 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @param isLong whether the integer is 64-bit (the schema is int64 or an unformatted integer)
      * @return the raw type
      */
-    protected abstract String enumRawType(EnumValueKind kind, boolean isLong);
+    protected String enumRawType(EnumValueKind kind, boolean isLong) {
+        final ModelDescriptor descriptor = requireModelDescriptor("enum raw type");
+        switch (kind) {
+            case INTEGER:
+                return descriptor.scalarText(isLong ? TypeNode.ScalarKind.INT64 : TypeNode.ScalarKind.INT32);
+            case NUMBER:
+                return descriptor.scalarText(TypeNode.ScalarKind.FLOAT64);
+            case BOOLEAN:
+                return descriptor.scalarText(TypeNode.ScalarKind.BOOL);
+            case STRING:
+            default:
+                return descriptor.scalarText(TypeNode.ScalarKind.STRING);
+        }
+    }
 
     /**
      * Resolves the kind of an enum property once and records it for the templates: the kind and the raw
@@ -5873,7 +5933,21 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * enum values should be emitted as bare literals or quoted
      * strings.
      */
-    protected abstract Set<String> getNumericDataTypes();
+    protected Set<String> getNumericDataTypes() {
+        final ModelDescriptor descriptor = requireModelDescriptor("numeric data types");
+        final Set<String> numeric = new HashSet<>();
+        for (final TypeNode.ScalarKind kind : List.of(TypeNode.ScalarKind.INT32, TypeNode.ScalarKind.INT64,
+                TypeNode.ScalarKind.FLOAT32, TypeNode.ScalarKind.FLOAT64, TypeNode.ScalarKind.DECIMAL)) {
+            numeric.add(descriptor.scalarText(kind));
+        }
+        for (final String key : EXTRA_NUMERIC_KEYS) {
+            final String text = descriptor.extraTypes().get(key);
+            if (text != null) {
+                numeric.add(text);
+            }
+        }
+        return numeric;
+    }
 
     // =========================================================================
     // Gap 2 — Array / map type template declarations
@@ -5891,7 +5965,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      *   <li>Dart: {@code "List<%2$s>"}</li>
      * </ul>
      */
-    protected abstract String getArrayTypeTemplate();
+    protected String getArrayTypeTemplate() {
+        throw new IllegalStateException(getClass().getSimpleName()
+                + " declares no array type template; a migrated language spells lists with its descriptor");
+    }
 
     /**
      * Returns a {@link String#format} template for map types.
@@ -5905,7 +5982,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      *   <li>Rust: {@code "std::collections::HashMap<%2$s, %3$s>"}</li>
      * </ul>
      */
-    protected abstract String getMapTypeTemplate();
+    protected String getMapTypeTemplate() {
+        throw new IllegalStateException(getClass().getSimpleName()
+                + " declares no map type template; a migrated language spells maps with its descriptor");
+    }
 
     // =========================================================================
     // Gap 7 — Null / boolean literal declarations
