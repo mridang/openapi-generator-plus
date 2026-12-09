@@ -14,6 +14,8 @@ import io.github.mridang.codegen.generators.model.ModelDescriptor.EscapeRule;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.FieldCell;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.Hashing;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.IfIndirect;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.InlineEnumType;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.TypeAnnotationPlace;
 import io.github.mridang.codegen.generators.model.Presence;
 import io.github.mridang.codegen.generators.model.TypeNode.ScalarKind;
 import io.github.mridang.codegen.generators.model.TypeNode.Wire;
@@ -151,6 +153,15 @@ public final class KotlinModelDescriptor {
                 .fieldAnnotation(ScalarKind.TIME, Wire.JSON_STRING, "@Contextual")
                 .fieldAnnotation(ScalarKind.DURATION, Wire.JSON_STRING, "@Contextual")
                 .fieldAnnotation(ScalarKind.DECIMAL, Wire.JSON_NUMBER, "@Contextual")
+                .inlineEnumType(InlineEnumType.RAW)
+                .typeAnnotation("BigDecimal", TypeAnnotationPlace.ELEMENT, "@Contextual {0}")
+                .typeAnnotation("OffsetDateTime", TypeAnnotationPlace.ELEMENT, "@Contextual {0}")
+                .typeAnnotation("LocalDate", TypeAnnotationPlace.ELEMENT, "@Contextual {0}")
+                .typeAnnotation("LocalTime", TypeAnnotationPlace.ELEMENT, "@Contextual {0}")
+                .typeAnnotation("Duration", TypeAnnotationPlace.ELEMENT, "@Contextual {0}")
+                .typeAnnotation("Uuid", TypeAnnotationPlace.ELEMENT, "@Contextual {0}")
+                .typeAnnotation("URI", TypeAnnotationPlace.ELEMENT, "@Contextual {0}")
+                .typeAnnotation("Any", TypeAnnotationPlace.EVERYWHERE, "@Contextual {0}")
                 // A data class compares a ByteArray by identity and a BigDecimal by scale, and Kotlin 2.2
                 // flags == on a nullable java.time value, so those fields get a written equals and hashCode.
                 .contentEquality(ScalarKind.BYTES, ContentEquality.IDENTITY)

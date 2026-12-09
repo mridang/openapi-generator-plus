@@ -59,6 +59,22 @@ public final class ModelResolver {
                 || (s.getProperties() != null && !s.getProperties().isEmpty());
     }
 
+    /**
+     * The component an {@code allOf} of one {@code $ref} names, with no properties and no union
+     * (the normalizer's spelling of a {@code $ref} with siblings), or null. The codegen types such a
+     * schema as the component even when it also lists an {@code enum} that narrows it.
+     */
+    @Nullable
+    private String singleReference(Schema<?> s) {
+        List<Schema> all = s.getAllOf();
+        if (all == null || all.size() != 1 || all.get(0).get$ref() == null
+                || nonEmpty(s.getOneOf()) || nonEmpty(s.getAnyOf())
+                || (s.getProperties() != null && !s.getProperties().isEmpty())) {
+            return null;
+        }
+        return refName(all.get(0).get$ref());
+    }
+
     private static boolean nonEmpty(List<?> list) {
         return list != null && !list.isEmpty();
     }
@@ -118,7 +134,7 @@ public final class ModelResolver {
             members.add(new Model.Member(String.valueOf(v)));
         }
         Literal def = enumDefault(id.key(), s, s.getDefault());
-        return new EnumModel(id, s.getDescription(), members, def);
+        return new EnumModel(id, s.getDescription(), members, def, scalarOf(s));
     }
 
     private Model buildUnion(ModelId id, Schema<?> s) {
@@ -170,7 +186,9 @@ public final class ModelResolver {
         }
         if (s.getProperties() != null) {
             for (Map.Entry<String, Schema> e : s.getProperties().entrySet()) {
-                props.putIfAbsent(e.getKey(), e.getValue());
+                // A later allOf member redeclares a property in place: it keeps its first position
+                // and takes the later schema, as the codegen merges them.
+                props.put(e.getKey(), e.getValue());
             }
         }
         if (s.getRequired() != null) {
@@ -221,6 +239,10 @@ public final class ModelResolver {
             return ref == null ? TypeNode.Scalar.of(TypeNode.ScalarKind.ANY, TypeNode.Wire.JSON_NUMBER)
                     : componentType(ref);
         }
+        String single = singleReference(s);
+        if (single != null) {
+            return componentType(single);
+        }
         if ("array".equals(typeOf(s)) || s.getItems() != null) {
             TypeNode item = s.getItems() == null
                     ? TypeNode.Scalar.of(TypeNode.ScalarKind.ANY, TypeNode.Wire.JSON_NUMBER)
@@ -244,6 +266,11 @@ public final class ModelResolver {
         }
         if ("object".equals(typeOf(s))) {
             Object ap = s.getAdditionalProperties();
+            // An object with no properties that does not declare additional ones is free-form: the
+            // codegen types it as any value, not as a map (only additionalProperties makes a map).
+            if (ap == null || Boolean.FALSE.equals(ap)) {
+                return scalar(TypeNode.ScalarKind.ANY, TypeNode.Wire.JSON_NUMBER, TypeNode.Origin.DECLARED);
+            }
             TypeNode value = ap instanceof Schema
                     ? resolveType(holder, location + "Value", (Schema<?>) ap, depth + 1)
                     : TypeNode.Scalar.of(TypeNode.ScalarKind.ANY, TypeNode.Wire.JSON_NUMBER);

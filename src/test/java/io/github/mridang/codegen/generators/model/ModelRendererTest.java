@@ -179,4 +179,58 @@ class ModelRendererTest {
         assertEquals(DecidedModel.Equality.Mode.DEFAULT, out.fields().get(0).equality().mode());
         assertFalse(out.fields().get(0).equality().custom());
     }
+
+    @Test
+    void aListOfUniqueItemsPrintsTheSetPatternWhenTheLanguageHasOne() {
+        ObjectModel bag = new ObjectModel(ModelId.of("Bag"), null, Arrays.asList(
+                field("tags", new TypeNode.ListOf(STRING, true), Presence.REQUIRED, null)), null, null, null);
+        assertEquals("List<String>", render(graph(bag), java(), ModelId.of("Bag")).fields().get(0).typeText());
+        assertEquals("Set<String>", render(graph(bag),
+                io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder().set("Set<{0}>").build(),
+                ModelId.of("Bag")).fields().get(0).typeText());
+    }
+
+    @Test
+    void aTypeAnnotationMarksItsNameAtItsPlaceInAFieldType() {
+        TypeNode date = TypeNode.Scalar.of(TypeNode.ScalarKind.DATE, TypeNode.Wire.JSON_STRING);
+        TypeNode any = TypeNode.Scalar.of(TypeNode.ScalarKind.ANY, TypeNode.Wire.JSON_NUMBER);
+        ObjectModel duration = new ObjectModel(ModelId.of("Span"), null, Collections.<Model.Field>emptyList(),
+                null, null, null);
+        ObjectModel holder = new ObjectModel(ModelId.of("Holder"), null, Arrays.asList(
+                field("born", date, Presence.REQUIRED, null),
+                field("days", new TypeNode.ListOf(date, false), Presence.REQUIRED, null),
+                field("blob", any, Presence.REQUIRED, null),
+                field("spans", new TypeNode.MapOf(new TypeNode.Ref(ModelId.of("Span"))), Presence.REQUIRED, null)),
+                null, null, null);
+        ModelDescriptor d = io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder()
+                .typeAnnotation("LocalDate", ModelDescriptor.TypeAnnotationPlace.ELEMENT, "@Ctx {0}")
+                .typeAnnotation("Span", ModelDescriptor.TypeAnnotationPlace.ELEMENT, "@Ctx {0}")
+                .typeAnnotation("Object", ModelDescriptor.TypeAnnotationPlace.EVERYWHERE, "@Ctx {0}")
+                .build();
+        DecidedModel r = render(graph(duration, holder), d, ModelId.of("Holder"));
+        assertEquals("LocalDate", r.fields().get(0).typeText());
+        assertEquals("List<@Ctx LocalDate>", r.fields().get(1).typeText());
+        assertEquals("@Ctx Object", r.fields().get(2).typeText());
+        assertEquals("Map<String, @Ctx Span>", r.fields().get(3).typeText());
+        assertFalse(r.imports().contains("Ctx"));
+    }
+
+    @Test
+    void anInlineEnumPrintsItsDeclaredScalarWhenTheLanguagePrintsItRaw() {
+        TypeNode.Scalar raw = TypeNode.Scalar.of(TypeNode.ScalarKind.STRING, TypeNode.Wire.JSON_STRING);
+        EnumModel status = new EnumModel(ModelId.inline(ModelId.of("Pet"), "status"), null,
+                Arrays.asList(new Model.Member("a"), new Model.Member("b")), null, raw);
+        EnumModel kind = new EnumModel(ModelId.of("Kind"), null,
+                Arrays.asList(new Model.Member("x")), null, raw);
+        ObjectModel pet = new ObjectModel(ModelId.of("Pet"), null, Arrays.asList(
+                field("status", new TypeNode.Ref(status.id()), Presence.REQUIRED, null),
+                field("kind", new TypeNode.Ref(kind.id()), Presence.REQUIRED, null)), null, null, null);
+        ModelGraph g = graph(status, kind, pet);
+        DecidedModel byModel = render(g, java(), ModelId.of("Pet"));
+        DecidedModel byRaw = render(g, io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder()
+                .inlineEnumType(ModelDescriptor.InlineEnumType.RAW).build(), ModelId.of("Pet"));
+        assertEquals(byModel.fields().get(1).typeText(), byRaw.fields().get(1).typeText());
+        assertEquals("String", byRaw.fields().get(0).typeText());
+        assertFalse("String".equals(byModel.fields().get(0).typeText()));
+    }
 }

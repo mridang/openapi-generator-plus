@@ -103,6 +103,27 @@ public final class ModelDescriptor {
         NONE
     }
 
+    /** How a field type prints an enum declared inline (not a component). */
+    public enum InlineEnumType {
+        /** The enum's own model name. */
+        MODEL,
+        /** The scalar type the enum's schema declares (Kotlin nests the enum class in its owner). */
+        RAW
+    }
+
+    /**
+     * Where a field type carries the type annotation of a printed name: Kotlin marks a contextual
+     * type inside a container ({@code List<@Contextual BigDecimal>}), because the mark on the
+     * property does not reach a type argument, and marks {@code Any} everywhere. The annotation is
+     * keyed by the printed name, so a model printed with that name is marked too.
+     */
+    public enum TypeAnnotationPlace {
+        /** Only where the name is a list item or a map value, at any depth. */
+        ELEMENT,
+        /** Wherever the name is printed in a field type, the field's own type included. */
+        EVERYWHERE
+    }
+
     /**
      * How the language's derived equality fails a scalar kind, so the generator writes an explicit
      * comparison for a field that holds it: {@code IDENTITY} compares by reference (an array), so the
@@ -244,6 +265,9 @@ public final class ModelDescriptor {
     private final Map<TypeNode.ScalarKind, ContentEquality> contentEquality;
     private final Map<EqualityRole, String> equalityPatterns;
     private final Map<String, String> fieldAnnotations;
+    private final Map<String, String> typeAnnotations;
+    private final InlineEnumType inlineEnumType;
+    private final Map<String, TypeAnnotationPlace> typeAnnotationPlaces;
     private final Map<String, String> stringEscapes;
     private final ObjectForm objectForm;
     private final EnumForm enumForm;
@@ -288,6 +312,9 @@ public final class ModelDescriptor {
         this.contentEquality = Collections.unmodifiableMap(new EnumMap<>(b.contentEquality));
         this.equalityPatterns = Collections.unmodifiableMap(new EnumMap<>(b.equalityPatterns));
         this.fieldAnnotations = Collections.unmodifiableMap(new HashMap<>(b.fieldAnnotations));
+        this.typeAnnotations = Collections.unmodifiableMap(new HashMap<>(b.typeAnnotations));
+        this.inlineEnumType = b.inlineEnumType;
+        this.typeAnnotationPlaces = Collections.unmodifiableMap(new HashMap<>(b.typeAnnotationPlaces));
         this.stringEscapes = Collections.unmodifiableMap(new LinkedHashMap<>(b.stringEscapes));
         this.objectForm = b.objectForm;
         this.enumForm = b.enumForm;
@@ -382,6 +409,27 @@ public final class ModelDescriptor {
     @Nullable
     public String fieldAnnotation(TypeNode.ScalarKind kind, TypeNode.Wire wire) {
         return fieldAnnotations.get(kind + "/" + wire);
+    }
+
+    /** How a field type prints an enum declared inline. */
+    public InlineEnumType inlineEnumType() {
+        return inlineEnumType;
+    }
+
+    /**
+     * The pattern that annotates the printed name {@code text} in a field type at that place.
+     *
+     * @param text    the printed name of a scalar or a model
+     * @param element true when the name is a list item or a map value
+     * @return the pattern, or null when the name is printed bare there
+     */
+    @Nullable
+    public String typeAnnotation(String text, boolean element) {
+        TypeAnnotationPlace place = typeAnnotationPlaces.get(text);
+        if (place == null || (place == TypeAnnotationPlace.ELEMENT && !element)) {
+            return null;
+        }
+        return typeAnnotations.get(text);
     }
 
     /**
@@ -571,6 +619,9 @@ public final class ModelDescriptor {
                 new EnumMap<>(TypeNode.ScalarKind.class);
         private final Map<EqualityRole, String> equalityPatterns = new EnumMap<>(EqualityRole.class);
         private final Map<String, String> fieldAnnotations = new HashMap<>();
+        private final Map<String, String> typeAnnotations = new HashMap<>();
+        private InlineEnumType inlineEnumType = InlineEnumType.MODEL;
+        private final Map<String, TypeAnnotationPlace> typeAnnotationPlaces = new HashMap<>();
         private final Map<String, String> stringEscapes = new LinkedHashMap<>();
         private ObjectForm objectForm = ObjectForm.CLASS;
         private EnumForm enumForm = EnumForm.NATIVE_ENUM;
@@ -734,6 +785,19 @@ public final class ModelDescriptor {
             return this;
         }
 
+        /** Declares how a field type prints an inline enum. */
+        public Builder inlineEnumType(InlineEnumType type) {
+            this.inlineEnumType = Objects.requireNonNull(type, "type");
+            return this;
+        }
+
+        /** Declares the type annotation ({@code {0}} is the name) of a printed name at a place. */
+        public Builder typeAnnotation(String text, TypeAnnotationPlace place, String pattern) {
+            typeAnnotations.put(text, pattern);
+            typeAnnotationPlaces.put(text, place);
+            return this;
+        }
+
         /** Declares the escape of one character in a string literal. */
         public Builder stringEscape(char raw, String escaped) {
             stringEscapes.put(String.valueOf(raw), escaped);
@@ -781,6 +845,9 @@ public final class ModelDescriptor {
                 for (EqualityRole role : EqualityRole.values()) {
                     requireText(equalityPatterns.get(role), "equality pattern " + role);
                 }
+            }
+            for (Map.Entry<String, String> e : typeAnnotations.entrySet()) {
+                requireHole(e.getValue(), "type annotation " + e.getKey());
             }
             requireHole(listPattern, "list");
             requireHole(mapPattern, "map");

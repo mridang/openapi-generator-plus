@@ -25,10 +25,12 @@ public final class ModelRenderer {
     private static final Pattern IDENTIFIER = Pattern.compile("[A-Za-z_][A-Za-z0-9_]*");
     private static final String HOLE = "{0}";
 
+    private final ModelGraph graph;
     private final ModelDecisions decisions;
     private final ModelDescriptor descriptor;
 
-    private ModelRenderer(ModelDecisions decisions, ModelDescriptor descriptor) {
+    private ModelRenderer(ModelGraph graph, ModelDecisions decisions, ModelDescriptor descriptor) {
+        this.graph = graph;
         this.decisions = decisions;
         this.descriptor = descriptor;
     }
@@ -36,7 +38,7 @@ public final class ModelRenderer {
     /** Renders every model of {@code graph}, in canonical id order. */
     public static Map<ModelId, DecidedModel> render(ModelGraph graph, ModelDecisions decisions,
             ModelDescriptor descriptor) {
-        ModelRenderer r = new ModelRenderer(decisions, descriptor);
+        ModelRenderer r = new ModelRenderer(graph, decisions, descriptor);
         Map<ModelId, DecidedModel> out = new LinkedHashMap<>();
         for (Map.Entry<ModelId, Model> e : graph.models().entrySet()) {
             out.put(e.getKey(), r.model(e.getKey(), e.getValue()));
@@ -104,7 +106,7 @@ public final class ModelRenderer {
 
     private DecidedModel.Field field(ModelId owner, int index, Model.Field f, Set<String> printed) {
         String type = fieldType(owner, index, f);
-        printed.add(type);
+        printed.add(typeText(f.type()));
         String def = null;
         if (f.defaultValue() != null) {
             Literal typed = typedLiteral(f.type(), f.defaultValue());
@@ -254,7 +256,7 @@ public final class ModelRenderer {
      */
     private String fieldType(ModelId owner, int index, Model.Field f) {
         boolean boxed = decisions.boxed(owner, index);
-        String base = boxedText(typeText(f.type()), boxed, owner + " field " + index);
+        String base = boxedText(fieldTypeText(f.type(), false), boxed, owner + " field " + index);
         boolean container = f.type() instanceof TypeNode.ListOf || f.type() instanceof TypeNode.MapOf;
         if (container && descriptor.nilableContainers()) {
             return descriptor.ifNilableContainer(f.presence()).replace(HOLE, base);
@@ -266,23 +268,52 @@ public final class ModelRenderer {
         return cell.type().replace(HOLE, base);
     }
 
-    /** The printed type of a type node, without any presence cell. */
+    /** The printed type of a type node, without any presence cell or type annotation. */
     String typeText(TypeNode t) {
+        return printType(t, false, false);
+    }
+
+    /** The printed type of a field's type node, with the descriptor's type annotations. */
+    private String fieldTypeText(TypeNode t, boolean element) {
+        return printType(t, element, true);
+    }
+
+    private String printType(TypeNode t, boolean element, boolean annotated) {
         if (t instanceof TypeNode.Scalar) {
             TypeNode.Scalar s = (TypeNode.Scalar) t;
             String unformatted = descriptor.unformattedInteger();
-            if (s.origin() == TypeNode.Origin.UNFORMATTED_INTEGER && unformatted != null) {
-                return unformatted;
-            }
-            return descriptor.scalarText(s.kind());
+            String text = s.origin() == TypeNode.Origin.UNFORMATTED_INTEGER && unformatted != null
+                    ? unformatted : descriptor.scalarText(s.kind());
+            return annotate(text, element, annotated);
         }
         if (t instanceof TypeNode.ListOf) {
-            return descriptor.listPattern().replace(HOLE, typeText(((TypeNode.ListOf) t).item()));
+            TypeNode.ListOf l = (TypeNode.ListOf) t;
+            String set = descriptor.setPattern();
+            String pattern = l.unique() && set != null ? set : descriptor.listPattern();
+            return pattern.replace(HOLE, printType(l.item(), true, annotated));
         }
         if (t instanceof TypeNode.MapOf) {
-            return descriptor.mapPattern().replace(HOLE, typeText(((TypeNode.MapOf) t).value()));
+            return descriptor.mapPattern().replace(HOLE, printType(((TypeNode.MapOf) t).value(), true, annotated));
         }
-        return decisions.typeName(((TypeNode.Ref) t).target());
+        ModelId target = ((TypeNode.Ref) t).target();
+        TypeNode.Scalar raw = inlineEnumBase(target);
+        return raw != null ? printType(raw, element, annotated)
+                : annotate(decisions.typeName(target), element, annotated);
+    }
+
+    private String annotate(String text, boolean element, boolean annotated) {
+        String annotation = annotated ? descriptor.typeAnnotation(text, element) : null;
+        return annotation == null ? text : annotation.replace(HOLE, text);
+    }
+
+    /** The scalar an inline enum is printed as, when the descriptor prints inline enums raw. */
+    @Nullable
+    private TypeNode.Scalar inlineEnumBase(ModelId target) {
+        if (descriptor.inlineEnumType() != ModelDescriptor.InlineEnumType.RAW || target.key().indexOf('#') < 0) {
+            return null;
+        }
+        Model m = graph.models().get(target);
+        return m instanceof EnumModel ? ((EnumModel) m).base() : null;
     }
 
     /** The pattern of a literal kind. Its identifiers are imports; its value is data and is not. */

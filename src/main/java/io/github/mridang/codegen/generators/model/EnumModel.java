@@ -16,12 +16,24 @@ public final class EnumModel extends Model {
     @Nullable
     private final Literal defaultValue;
     private final Literal.Kind rawKind;
+    @Nullable
+    private final TypeNode.Scalar base;
 
     public EnumModel(ModelId id, @Nullable String doc, List<Model.Member> members, @Nullable Literal defaultValue) {
+        this(id, doc, members, defaultValue, null);
+    }
+
+    /**
+     * An enum whose schema declares the scalar type {@code base}, which a language that writes an
+     * inline enum as its raw type prints in the field type.
+     */
+    public EnumModel(ModelId id, @Nullable String doc, List<Model.Member> members, @Nullable Literal defaultValue,
+            @Nullable TypeNode.Scalar base) {
         super(id, doc);
         this.members = Collections.unmodifiableList(new ArrayList<>(Objects.requireNonNull(members, "members")));
         this.defaultValue = defaultValue;
         this.rawKind = rawKindOf(this.members);
+        this.base = base;
     }
 
     /**
@@ -64,6 +76,12 @@ public final class EnumModel extends Model {
         return rawKind;
     }
 
+    /** The scalar type the enum's schema declares, or null when it was not recorded. */
+    @Nullable
+    public TypeNode.Scalar base() {
+        return base;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof EnumModel)) {
@@ -71,11 +89,11 @@ public final class EnumModel extends Model {
         }
         EnumModel m = (EnumModel) o;
         return m.id().equals(id()) && m.doc().equals(doc()) && m.members.equals(members)
-                && Objects.equals(m.defaultValue, defaultValue);
+                && Objects.equals(m.defaultValue, defaultValue) && Objects.equals(m.base, base);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id(), doc(), members, defaultValue);
+        return Objects.hash(id(), doc(), members, defaultValue, base);
     }
 }

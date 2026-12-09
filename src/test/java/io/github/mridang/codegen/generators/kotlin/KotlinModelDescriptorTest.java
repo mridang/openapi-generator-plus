@@ -211,4 +211,34 @@ class KotlinModelDescriptorTest {
         assertTrue(fields.get(4).annotationLines().isEmpty());
         assertTrue(fields.get(5).annotationLines().isEmpty());
     }
+
+    /* The Kotlin codegen's dataType: a Set for unique items, @Contextual on a contextual type inside a
+     * container and on Any everywhere (a model named Duration included), an inline enum as its raw type. */
+    @Test
+    void fieldTypesPrintAsTheKotlinCodegenTypesThem() {
+        Map<String, Schema<?>> span = new LinkedHashMap<>();
+        span.put("secs", primitive("integer", "int64"));
+        Map<String, Schema<?>> props = new LinkedHashMap<>();
+        Schema<?> unique = array(string(null));
+        unique.setUniqueItems(true);
+        props.put("tags", unique);
+        props.put("stamps", array(string("date-time")));
+        props.put("prices", map(array(primitive("number", null))));
+        props.put("meta", new io.swagger.v3.oas.models.media.ObjectSchema());
+        props.put("blobs", array(new Schema<>()));
+        props.put("spans", array(ref("Duration")));
+        props.put("status", enumOf("on", "off"));
+        Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Duration", object(span));
+        components.put("Holder", object(props, "tags", "stamps", "prices", "meta", "blobs", "spans", "status"));
+        java.util.List<DecidedModel.Field> fields = SharedModelGenerator.generate(components, KOTLIN).models()
+                .get(ModelId.of("Holder")).fields();
+        assertEquals("Set<String>", fields.get(0).typeText());
+        assertEquals("List<@Contextual OffsetDateTime>", fields.get(1).typeText());
+        assertEquals("Map<String, List<@Contextual BigDecimal>>", fields.get(2).typeText());
+        assertEquals("@Contextual Any", fields.get(3).typeText());
+        assertEquals("List<@Contextual Any>", fields.get(4).typeText());
+        assertEquals("List<@Contextual Duration>", fields.get(5).typeText());
+        assertEquals("String", fields.get(6).typeText());
+    }
 }

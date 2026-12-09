@@ -334,4 +334,57 @@ class ModelResolverTest {
                 f.type());
         assertNull(ModelResolver.typeOf(new Schema<Object>()));
     }
+
+    @Test
+    void anObjectWithoutPropertiesOrAdditionalPropertiesIsAnyValue() {
+        Map<String, Schema<?>> c = components();
+        Schema<?> open = new io.swagger.v3.oas.models.media.ObjectSchema();
+        Schema<?> mapped = new io.swagger.v3.oas.models.media.ObjectSchema();
+        mapped.setAdditionalProperties(true);
+        c.put("Pet", object(props("meta", open, "extra", mapped)));
+        ObjectModel pet = objectAt(ModelResolver.resolve(c), "Pet");
+        TypeNode.Scalar meta = assertInstanceOf(TypeNode.Scalar.class, field(pet, "meta").type());
+        assertEquals(TypeNode.ScalarKind.ANY, meta.kind());
+        assertInstanceOf(TypeNode.MapOf.class, field(pet, "extra").type());
+    }
+
+    @Test
+    void anAllOfOfOneReferenceIsTheReferencedComponentEvenWithANarrowingEnum() {
+        Map<String, Schema<?>> c = components();
+        c.put("Kind", enumOf("a", "b"));
+        Schema<Object> narrowed = new Schema<>();
+        narrowed.setType("string");
+        narrowed.setEnum(Arrays.asList((Object) "a"));
+        narrowed.setAllOf(Arrays.asList(ref("Kind")));
+        c.put("Pet", object(props("kind", narrowed)));
+        TypeNode.Ref kind = assertInstanceOf(TypeNode.Ref.class,
+                field(objectAt(ModelResolver.resolve(c), "Pet"), "kind").type());
+        assertEquals(ModelId.of("Kind"), kind.target());
+    }
+
+    @Test
+    void aPropertyRedeclaredByALaterAllOfMemberKeepsItsPlaceAndTakesTheLaterSchema() {
+        Map<String, Schema<?>> c = components();
+        Schema<?> pet = new Schema<>();
+        pet.setAllOf(Arrays.asList(object(props("id", string(null), "name", string(null))),
+                object(props("id", primitive("integer", "int32")))));
+        c.put("Pet", pet);
+        ObjectModel model = objectAt(ModelResolver.resolve(c), "Pet");
+        assertEquals("id", model.fields().get(0).wireName());
+        TypeNode.Scalar id = assertInstanceOf(TypeNode.Scalar.class, model.fields().get(0).type());
+        assertEquals(TypeNode.ScalarKind.INT32, id.kind());
+    }
+
+    @Test
+    void anInlineEnumRecordsTheScalarItsSchemaDeclares() {
+        Map<String, Schema<?>> c = components();
+        Schema<Object> grade = new Schema<>();
+        grade.setType("integer");
+        grade.setFormat("int32");
+        grade.setEnum(Arrays.asList((Object) 1, 2));
+        c.put("Pet", object(props("grade", grade)));
+        ModelGraph g = ModelResolver.resolve(c);
+        EnumModel e = (EnumModel) g.models().get(ModelId.inline(ModelId.of("Pet"), "grade"));
+        assertEquals(TypeNode.ScalarKind.INT32, e.base().kind());
+    }
 }
