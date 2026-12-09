@@ -623,11 +623,6 @@ class BetterCSharpCodegenTest {
   @DisplayName("each resolved enum kind maps to this language's raw type and literal")
   void enumKindsMapToRawTypesAndLiterals() {
     final BetterCSharpCodegen codegen = new BetterCSharpCodegen();
-    assertEquals("int", codegen.enumRawType(EnumValueKind.INTEGER, false));
-    assertEquals("long", codegen.enumRawType(EnumValueKind.INTEGER, true));
-    assertEquals("double", codegen.enumRawType(EnumValueKind.NUMBER, false));
-    assertEquals("bool", codegen.enumRawType(EnumValueKind.BOOLEAN, false));
-    assertEquals("string", codegen.enumRawType(EnumValueKind.STRING, false));
     assertEquals("-1", codegen.formatEnumLiteral(EnumValueKind.INTEGER, "-1", false));
     assertEquals("1.0", codegen.formatEnumLiteral(EnumValueKind.NUMBER, "1", false));
     assertEquals("true", codegen.formatEnumLiteral(EnumValueKind.BOOLEAN, "true", false));

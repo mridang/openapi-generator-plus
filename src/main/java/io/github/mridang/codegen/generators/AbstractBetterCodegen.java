@@ -89,6 +89,7 @@ import org.openapitools.codegen.utils.ModelUtils;
 import io.github.mridang.codegen.OpenApi32ParserExtension;
 import io.github.mridang.codegen.SpecWarnings;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
+import io.github.mridang.codegen.generators.model.TypeNode;
 import io.github.mridang.codegen.rules.ApplyReferenceOverridesRule;
 import io.github.mridang.codegen.rules.ContentEncodingRule;
 import io.github.mridang.codegen.rules.DropInternalOperationsRule;
@@ -539,6 +540,19 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * Registers the descriptor's type vocabulary with openapi-generator: the type text of each
+     * type and format key, the primitives, the instantiation types and the reserved words. A
+     * migrated language calls this from its constructor instead of filling the maps itself.
+     */
+    protected final void registerModelDescriptorTypes() {
+        final ModelDescriptor descriptor = requireModelDescriptor("registerModelDescriptorTypes");
+        typeMapping.putAll(descriptor.generatorTypes());
+        languageSpecificPrimitives = new HashSet<>(descriptor.primitives());
+        instantiationTypes.putAll(descriptor.instantiation());
+        reservedWords = new HashSet<>(descriptor.reserved());
+    }
+
+    /**
      * Fills the layout placeholders of a descriptor pattern: {@code {package}} and
      * {@code {packagePath}} (the package with slashes), {@code {modelPackage}} and
      * {@code {sourceFolder}}. Any other text, {@code {0}} included, is kept.
@@ -611,7 +625,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * types.
      */
     @Nullable protected String getUniqueItemsSetType() {
-        return null;
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor == null || descriptor.setPattern() == null) {
+            return null;
+        }
+        final String pattern = descriptor.setPattern();
+        return pattern.substring(0, pattern.indexOf("{0}"));
     }
 
     /**
@@ -2503,6 +2522,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Override
     public String modelFileFolder() {
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor != null && !descriptor.dir().isEmpty()) {
+            return Path.of(outputFolder, expandModelLayout(descriptor.dir())).toString();
+        }
         return Path.of(outputFolder, getSourceFolder(),
                 modelPackage.replace('.', '/')).toString();
     }
@@ -3449,7 +3472,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * for language-specific types like {@code string}.
      */
     protected String getMapKeyType() {
-        return "String";
+        final ModelDescriptor descriptor = modelDescriptor();
+        return descriptor == null || descriptor.mapKey() == null ? "String" : descriptor.mapKey();
     }
 
     /**
@@ -3458,7 +3482,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * languages use {@code Object} but subclasses can override.
      */
     protected String getMapDefaultValueType() {
-        return "Object";
+        final ModelDescriptor descriptor = modelDescriptor();
+        return descriptor == null || descriptor.mapDefaultValue() == null
+                ? "Object" : descriptor.mapDefaultValue();
     }
 
     /**
@@ -5255,7 +5281,20 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @param isLong whether the integer is 64-bit (the schema is int64 or an unformatted integer)
      * @return the raw type
      */
-    protected abstract String enumRawType(EnumValueKind kind, boolean isLong);
+    protected String enumRawType(EnumValueKind kind, boolean isLong) {
+        final ModelDescriptor descriptor = requireModelDescriptor("enumRawType");
+        switch (kind) {
+            case INTEGER:
+                return descriptor.scalarText(isLong ? TypeNode.ScalarKind.INT64 : TypeNode.ScalarKind.INT32);
+            case NUMBER:
+                return descriptor.scalarText(TypeNode.ScalarKind.FLOAT64);
+            case BOOLEAN:
+                return descriptor.scalarText(TypeNode.ScalarKind.BOOL);
+            case STRING:
+            default:
+                return descriptor.scalarText(TypeNode.ScalarKind.STRING);
+        }
+    }
 
     /**
      * Resolves the kind of an enum property once and records it for the templates: the kind and the raw
@@ -5864,7 +5903,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * enum values should be emitted as bare literals or quoted
      * strings.
      */
-    protected abstract Set<String> getNumericDataTypes();
+    protected Set<String> getNumericDataTypes() {
+        return requireModelDescriptor("getNumericDataTypes").numericTypes();
+    }
 
     // =========================================================================
     // Gap 2 — Array / map type template declarations
@@ -5882,7 +5923,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      *   <li>Dart: {@code "List<%2$s>"}</li>
      * </ul>
      */
-    protected abstract String getArrayTypeTemplate();
+    protected String getArrayTypeTemplate() {
+        return java.util.Objects.requireNonNull(
+                requireModelDescriptor("getArrayTypeTemplate").arrayTemplate(), "arrayTemplate");
+    }
 
     /**
      * Returns a {@link String#format} template for map types.
@@ -5896,7 +5940,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      *   <li>Rust: {@code "std::collections::HashMap<%2$s, %3$s>"}</li>
      * </ul>
      */
-    protected abstract String getMapTypeTemplate();
+    protected String getMapTypeTemplate() {
+        return java.util.Objects.requireNonNull(
+                requireModelDescriptor("getMapTypeTemplate").mapTemplate(), "mapTemplate");
+    }
 
     // =========================================================================
     // Gap 7 — Null / boolean literal declarations

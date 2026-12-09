@@ -114,59 +114,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         apiTemplateFiles.put("api/api.mustache", ".cs");
         apiTemplateFiles.put("api/api_interface.mustache", ".cs");
 
-        typeMapping.put("integer", "int");
-        typeMapping.put("long", "long");
-        typeMapping.put("float", "float");
-        typeMapping.put("double", "double");
-        typeMapping.put("number", "decimal");
-        typeMapping.put("decimal", "decimal");
-        typeMapping.put("boolean", "bool");
-        typeMapping.put("string", "string");
-        typeMapping.put("byte", "byte[]");
-        typeMapping.put("binary", "System.IO.Stream");
-        typeMapping.put("ByteArray", "byte[]");
-        typeMapping.put("date", "DateOnly");
-        typeMapping.put("DateTime", "DateTimeOffset");
-        typeMapping.put("date-time", "DateTimeOffset");
-        // 4.8: format:time → TimeOnly (.NET 6+), format:duration → TimeSpan
-        // (rendered/parsed as protobuf-JSON by ProtobufDurationConverter in
-        // ObjectSerializer). TimeSpan's default JSON form is the .NET
-        // "[d.]hh:mm:ss[.fff]" string, which protobuf/gRPC-gateway backends
-        // such as Zitadel reject with 400; the converter instead emits the
-        // google.protobuf.Duration string form ("3600s", "1.5s"), matching
-        // the wire format every other language SDK produces.
-        typeMapping.put("time", "TimeOnly");
-        typeMapping.put("duration", "TimeSpan");
-        typeMapping.put("UUID", "Guid");
-        typeMapping.put("URI", "Uri");
-        typeMapping.put("ipv4", "System.Net.IPAddress");
-        typeMapping.put("ipv6", "System.Net.IPAddress");
-        typeMapping.put("object", "object");
-        typeMapping.put("AnyType", "object");
-        typeMapping.put("array", "List");
-        typeMapping.put("set", "HashSet");
-        typeMapping.put("map", "Dictionary");
-        typeMapping.put("File", "System.IO.Stream");
-        typeMapping.put("file", "System.IO.Stream");
-
-        languageSpecificPrimitives =
-                new HashSet<>(
-                        Arrays.asList(
-                                "int", "long", "float", "double", "decimal", "bool", "string",
-                                "byte[]", "void", "object", "DateOnly", "DateTimeOffset", "Guid",
-                                "TimeOnly", "TimeSpan", "BodySource"));
-
-        instantiationTypes.put("array", "List");
-        instantiationTypes.put("set", "HashSet");
-        instantiationTypes.put("map", "Dictionary");
-
-        /*
-         * Reserved words are the C# reserved keywords from the language keyword reference
-         * (https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/) plus the
-         * compiler's {@code __arglist} family. Contextual keywords such as {@code record} are legal
-         * identifiers and are not listed in {@code reserved-words/csharp.txt}.
-         */
-        reservedWords = new HashSet<>(CSharpModelDescriptor.DESCRIPTOR.reserved());
+        registerModelDescriptorTypes();
 
         cliOptions.add(CliOption.newString(CodegenConstants.PACKAGE_NAME,
                 CodegenConstants.PACKAGE_NAME_DESC));
@@ -307,12 +255,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                 "timeout",
                 "headers",
                 "maxRetries");
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getUniqueItemsSetType() {
-        return "HashSet<";
     }
 
     /**
@@ -725,17 +667,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * Returns the output directory for model source files by
-     * combining the output folder, source folder, package name,
-     * and model package converted to a directory path.
-     */
-    @Override
-    public String modelFileFolder() {
-        return Path.of(outputFolder, sourceFolder, packageName.replace(".", "/"), modelPackage)
-                .toString();
-    }
-
-    /**
      * Returns the output directory for API source files by
      * combining the output folder, source folder, package name,
      * and API package converted to a directory path.
@@ -744,27 +675,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
     public String apiFileFolder() {
         return Path.of(outputFolder, sourceFolder, packageName.replace(".", "/"), apiPackage)
                 .toString();
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getArrayTypeTemplate() {
-        return "%1$s<%2$s>";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getMapTypeTemplate() {
-        return "%1$s<%2$s, %3$s>";
-    }
-
-    /**
-     * Returns {@code string} as the map key type because C#
-     * dictionaries use string keys for JSON-derived schemas.
-     */
-    @Override
-    protected String getMapKeyType() {
-        return "string";
     }
 
     /*
@@ -1008,36 +918,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
     @Override
     protected boolean demotesDiscriminatorFromRequiredVars() {
         return true;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getMapDefaultValueType() {
-        return "object";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected Set<String> getNumericDataTypes() {
-        return Set.of(
-                "int", "uint", "long", "ulong", "short", "ushort",
-                "byte", "sbyte", "float", "double", "decimal");
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String enumRawType(final EnumValueKind kind, final boolean isLong) {
-        switch (kind) {
-            case INTEGER:
-                return isLong ? "long" : "int";
-            case NUMBER:
-                return "double";
-            case BOOLEAN:
-                return "bool";
-            case STRING:
-            default:
-                return "string";
-        }
     }
 
     /**

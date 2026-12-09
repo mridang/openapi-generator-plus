@@ -4261,4 +4261,24 @@ class AbstractBetterCodegenTest {
                         "Type", "global::System.Type"),
                 new BetterCSharpCodegen().shadowableBuiltinTypes());
     }
+
+    @Test
+    @DisplayName("each resolved C# enum kind maps to the raw type its descriptor's scalars name")
+    void theCSharpEnumRawTypesComeFromItsDescriptorScalars() {
+        final BetterCSharpCodegen codegen = new BetterCSharpCodegen();
+        assertEquals("int", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.INTEGER, false));
+        assertEquals("long", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.INTEGER, true));
+        assertEquals("double", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.NUMBER, false));
+        assertEquals("bool", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.BOOLEAN, false));
+        assertEquals("string", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.STRING, false));
+    }
+
+    @Test
+    void theCSharpContainerTypesComeFromItsDescriptor() {
+        final BetterCSharpCodegen codegen = new BetterCSharpCodegen();
+        assertEquals(List.of("%1$s<%2$s>", "%1$s<%2$s, %3$s>", "string", "object", "HashSet<"),
+                java.util.Arrays.asList(codegen.getArrayTypeTemplate(), codegen.getMapTypeTemplate(),
+                        codegen.getMapKeyType(), codegen.getMapDefaultValueType(),
+                        codegen.getUniqueItemsSetType()));
+    }
 }
