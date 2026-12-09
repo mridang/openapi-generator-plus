@@ -4297,7 +4297,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         addEnumRoleImports(result);
         for (final ModelMap modelMap : result.getModels()) {
             final CodegenModel model = modelMap.getModel();
-            keepDeclaredVariantOrder(model);
             applyResolvedEnumLiterals(model);
             recordReferencedEnumKinds(model);
             // Gap AX.1: propagate unevaluatedProperties:false flag onto the
@@ -5216,40 +5215,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
-     * Puts a union's variants in the order its {@code oneOf} or {@code anyOf} declares them (a variant
-     * the composed schemas do not list keeps its place after them), when the language declares it, so
-     * the order a template prints is the declared one and not the order the parser's set has.
-     */
-    private void keepDeclaredVariantOrder(final CodegenModel model) {
-        final ModelDescriptor descriptor = modelDescriptor();
-        if (descriptor == null || !descriptor.declaredVariantOrder() || model == null
-                || model.getComposedSchemas() == null) {
-            return;
-        }
-        if (model.oneOf != null) {
-            model.oneOf = inDeclaredOrder(model.oneOf, model.getComposedSchemas().getOneOf());
-        }
-        if (model.anyOf != null) {
-            model.anyOf = inDeclaredOrder(model.anyOf, model.getComposedSchemas().getAnyOf());
-        }
-    }
-
-    private static Set<String> inDeclaredOrder(
-            final Set<String> names, @Nullable final List<CodegenProperty> declared) {
-        if (declared == null || names.isEmpty()) {
-            return names;
-        }
-        final Set<String> ordered = new LinkedHashSet<>();
-        for (final CodegenProperty variant : declared) {
-            if (names.contains(variant.dataType)) {
-                ordered.add(variant.dataType);
-            }
-        }
-        ordered.addAll(names);
-        return ordered;
-    }
-
-    /**
      * Marks an enum property for its own enum class and, for an array of an inline enum, types the
      * array as a list (or set) of the model's enum class, which is no enum itself, so its field is
      * the container one.
@@ -5310,20 +5275,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return false;
     }
 
-    /**
-     * The base clause of an inline enum's class, from the descriptor: the kind recorded on the
-     * property, or on its items for an array of an inline enum, and without a recorded kind an
-     * integer or a string by the property's type.
-     */
-    private static String inlineEnumClause(final ModelDescriptor descriptor, final CodegenProperty property) {
-        final CodegenProperty source =
-                property.isContainer && property.items != null ? property.items : property;
-        final Object recorded = source.vendorExtensions.get("enumValueKind");
-        final Literal.Kind kind = recorded instanceof String
-                ? literalKind(EnumValueKind.valueOf((String) recorded), source.isLong)
-                : source.isInteger || source.isLong ? Literal.Kind.INT64 : Literal.Kind.STRING;
-        return descriptor.enumClause(kind);
-    }
 
     /**
      * Spells a model field of a format the descriptor gives a model-only type with that type, by the

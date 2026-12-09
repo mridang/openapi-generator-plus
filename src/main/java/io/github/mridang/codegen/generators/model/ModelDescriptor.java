@@ -373,7 +373,6 @@ public final class ModelDescriptor {
     private final boolean inlineEnumDefaults;
     private final boolean enumDefaultIsMember;
     private final boolean refSiblingEnumDefaultIsMember;
-    private final boolean declaredVariantOrder;
     private final boolean lazyDefaults;
     private final boolean inlineEnumArrays;
     private final boolean typedEnumLiterals;
@@ -475,7 +474,6 @@ public final class ModelDescriptor {
         this.inlineEnumDefaults = b.inlineEnumDefaults;
         this.enumDefaultIsMember = b.enumDefaultIsMember;
         this.refSiblingEnumDefaultIsMember = b.refSiblingEnumDefaultIsMember;
-        this.declaredVariantOrder = b.declaredVariantOrder;
         this.lazyDefaults = b.lazyDefaults;
         this.inlineEnumArrays = b.inlineEnumArrays;
         this.typedEnumLiterals = b.typedEnumLiterals;
@@ -954,11 +952,6 @@ public final class ModelDescriptor {
         return refSiblingEnumDefaultIsMember;
     }
 
-    /** True when the variants of a union keep the order the document declares them in, rather than the order of the parser's set. */
-    public boolean declaredVariantOrder() {
-        return declaredVariantOrder;
-    }
-
     /** True when a default that builds a value (a container, a union, a date) is built when the model is created, because the names it uses are imported after the class body. */
     public boolean lazyDefaults() {
         return lazyDefaults;
@@ -1210,7 +1203,6 @@ public final class ModelDescriptor {
         private boolean inlineEnumDefaults;
         private boolean enumDefaultIsMember;
         private boolean refSiblingEnumDefaultIsMember;
-        private boolean declaredVariantOrder;
         private boolean lazyDefaults;
         private boolean inlineEnumArrays;
         private boolean typedEnumLiterals;
@@ -1549,11 +1541,6 @@ public final class ModelDescriptor {
 
         public Builder lazyDefaults(boolean value) {
             this.lazyDefaults = value;
-            return this;
-        }
-
-        public Builder declaredVariantOrder(boolean value) {
-            this.declaredVariantOrder = value;
             return this;
         }
 

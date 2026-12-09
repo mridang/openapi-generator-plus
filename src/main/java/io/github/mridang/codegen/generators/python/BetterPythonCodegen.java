@@ -155,12 +155,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                 "Issue tracker URL, written to the manifest and README (optional)."));
     }
 
-    /** The Python model descriptor. */
-    @Override
-    protected ModelDescriptor modelDescriptor() {
-        return PythonModelDescriptor.DESCRIPTOR;
-    }
-
     /** The generated per-scheme authenticators that read an environment variable, for the unit test. */
     private final List<Map<String, Object>> perSchemeAuthEntries = new ArrayList<>();
 
