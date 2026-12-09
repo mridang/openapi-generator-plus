@@ -22,7 +22,6 @@ convenience
 default
 defer
 deinit
-didSet
 discard
 distributed
 do
@@ -101,5 +100,4 @@ var
 weak
 where
 while
-willSet
 yield
