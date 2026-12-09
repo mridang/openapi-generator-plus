@@ -2,6 +2,7 @@ package io.github.mridang.codegen.generators.model;
 
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.go;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.java;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.javaWithoutCapabilities;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -159,6 +160,20 @@ class ModelInvariantsTest {
                 new HashMap<ModelId, List<String>>(), new HashMap<ModelId, List<String>>(),
                 new HashSet<ModelId>(), new HashSet<ModelId>(), new HashSet<String>());
         assertViolation(ModelInvariants.violations(g, d, java()), "I2");
+    }
+
+    @Test
+    void i2AcceptsAReservedFieldNameTheLanguageKeepsLegal() {
+        ModelGraph g = ModelGraph.of(Collections.singletonList(object("Pet",
+                Collections.singletonList(field("type", TypeNode.Scalar.of(TypeNode.ScalarKind.STRING, TypeNode.Wire.JSON_STRING), Presence.REQUIRED)))),
+                Collections.emptyList());
+        ModelDescriptor legal = javaBuilder().reserved(Collections.singleton("type"))
+                .unescapedWord(ModelDescriptor.CasingKind.FIELD, "type").build();
+        ModelDecisions kept = ModelDecisions.decide(g, legal);
+        assertEquals("type", kept.fieldName(ModelId.of("Pet"), 0));
+        assertTrue(ModelInvariants.violations(g, kept, legal).isEmpty());
+        ModelDescriptor reserved = javaBuilder().reserved(Collections.singleton("type")).build();
+        assertViolation(ModelInvariants.violations(g, kept, reserved), "I2");
     }
 
     @Test

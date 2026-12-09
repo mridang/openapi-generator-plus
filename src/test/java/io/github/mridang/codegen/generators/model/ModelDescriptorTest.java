@@ -5,6 +5,7 @@ import static io.github.mridang.codegen.generators.helpers.ModelFixtures.goBuild
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.java;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -54,6 +55,25 @@ class ModelDescriptorTest {
     }
 
     @Test
+    void aSetPatternWithoutTheItemHoleIsRejected() {
+        assertRejected(javaBuilder().set("Set"), "set pattern");
+    }
+
+    @Test
+    void aDefaultPatternWithoutTheValueHoleIsRejected() {
+        assertRejected(javaBuilder().defaultPattern(ModelDescriptor.DefaultForm.MAP, "mapOf()"), "default MAP");
+    }
+
+    @Test
+    void noDefaultIsWrittenUnlessDeclared() {
+        for (ModelDescriptor.DefaultForm form : ModelDescriptor.DefaultForm.values()) {
+            assertEquals(null, java().defaultPattern(form), form.name());
+        }
+        assertTrue(!java().inlineEnumDefaults() && !java().discriminatorDefaultOnChildren()
+                && !java().enumDefaultIsMember());
+    }
+
+    @Test
     void aFileLayoutWithoutTheNameIsRejected() {
         assertRejected(javaBuilder().layout("models", "Pet.java"), "{Name}");
     }
@@ -67,6 +87,44 @@ class ModelDescriptorTest {
     void theGoDescriptorIsCompleteWithItsNilableContainers() {
         assertTrue(go().nilableContainers());
         assertEquals("*{0}", go().boxingPattern());
+    }
+
+    @Test
+    void aDescriptorDeclaresNoNamingExceptionUnlessAsked() {
+        assertTrue(java().escapes(ModelDescriptor.CasingKind.FIELD, "type"));
+        assertTrue(java().reservedEnumMembers().isEmpty());
+        assertEquals(ModelDescriptor.AllCapsRule.APPLY_CASING, java().numericEnumMembers());
+        assertTrue(java().qualifiedBuiltins().isEmpty());
+        assertTrue(java().suffixedTypeNames().isEmpty());
+        assertTrue(java().fieldMayShareTypeName());
+    }
+
+    @Test
+    void theNamingExceptionsAreKeptAsDeclared() {
+        ModelDescriptor d = javaBuilder()
+                .unescapedWord(ModelDescriptor.CasingKind.FIELD, "type")
+                .reservedEnumMembers(Set.of("description"))
+                .numericEnumMembers(ModelDescriptor.AllCapsRule.LOWERCASE_FIRST)
+                .qualifiedBuiltin("Task", "_Concurrency.Task")
+                .suffixedTypeNames(Set.of("Duration"))
+                .fieldMayShareTypeName(false)
+                .build();
+        assertFalse(d.escapes(ModelDescriptor.CasingKind.FIELD, "type"));
+        assertTrue(d.escapes(ModelDescriptor.CasingKind.ENUM_MEMBER, "type"));
+        assertEquals(Set.of("description"), d.reservedEnumMembers());
+        assertEquals(ModelDescriptor.AllCapsRule.LOWERCASE_FIRST, d.numericEnumMembers());
+        assertEquals("_Concurrency.Task", d.qualifiedBuiltins().get("Task"));
+        assertEquals(Set.of("Duration"), d.suffixedTypeNames());
+        assertFalse(d.fieldMayShareTypeName());
+    }
+
+    @Test
+    void everyKindIsEscapedAndNoNameIsAPrimitiveUnlessDeclared() {
+        for (ModelDescriptor.CasingKind kind : ModelDescriptor.CasingKind.values()) {
+            assertTrue(java().escapes(kind), kind.name());
+        }
+        assertTrue(java().primitives().isEmpty());
+        assertEquals(ModelDescriptor.AllCapsRule.APPLY_CASING, java().allCapsFields());
     }
 
     @Test

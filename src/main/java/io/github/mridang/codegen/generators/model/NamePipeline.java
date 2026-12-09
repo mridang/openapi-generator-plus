@@ -12,6 +12,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import javax.annotation.Nullable;
 
 /**
  * The only place a name is made. {@link #apply} runs the seven steps of the shared design on one
@@ -37,6 +38,11 @@ public final class NamePipeline {
      */
     public static String apply(String raw, NamingConvention convention, ModelDescriptor descriptor,
             String canonicalKey) {
+        return apply(raw, convention, descriptor, canonicalKey, null);
+    }
+
+    private static String apply(String raw, NamingConvention convention, ModelDescriptor descriptor,
+            String canonicalKey, @Nullable ModelDescriptor.CasingKind kind) {
         // Step 1 and 2: split into words and apply the casing of the kind.
         String name = convention.apply(raw);
         // Step 3: replace each character the language cannot use.
@@ -52,7 +58,7 @@ public final class NamePipeline {
         String qualified = descriptor.shadowedBuiltins().get(name);
         if (qualified != null) {
             name = qualified;
-        } else if (descriptor.reserved().contains(name)) {
+        } else if ((kind == null || descriptor.escapes(kind, name)) && descriptor.reserved().contains(name)) {
             name = escape(name, descriptor);
         }
         // Step 6: a name longer than maxLength keeps a prefix and a stable hash of its key.
@@ -61,6 +67,15 @@ public final class NamePipeline {
                     + HASH_PREFIX + hashOf(canonicalKey);
         }
         return name;
+    }
+
+    /**
+     * Returns the name of one raw key for one kind of identifier, with the casing of that kind; a
+     * reserved word of a kind, or one listed word of a kind, the descriptor leaves unescaped is kept.
+     */
+    public static String apply(String raw, ModelDescriptor.CasingKind kind, ModelDescriptor descriptor,
+            String canonicalKey) {
+        return apply(raw, descriptor.casing(kind), descriptor, canonicalKey, kind);
     }
 
     /**
@@ -117,7 +132,8 @@ public final class NamePipeline {
         return ignoreCase ? name.toLowerCase(Locale.ROOT) : name;
     }
 
-    private static String escape(String name, ModelDescriptor descriptor) {
+    /** Escapes a reserved word with the descriptor's escape rule. */
+    public static String escape(String name, ModelDescriptor descriptor) {
         switch (descriptor.escape()) {
             case PREFIX:
                 return descriptor.escapeText() + name;

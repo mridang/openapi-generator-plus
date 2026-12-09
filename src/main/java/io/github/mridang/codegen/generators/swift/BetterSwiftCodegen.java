@@ -4,6 +4,7 @@ import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.ImportDeriver;
+import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen.SchemeAuthSpec;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
@@ -55,15 +56,10 @@ import org.slf4j.LoggerFactory;
 @SuppressWarnings("unused")
 public class BetterSwiftCodegen extends AbstractBetterCodegen {
 
-    /**
-     * The built-in type the SDK's own templates name that a model of the same name would shadow
-     * (issue #300). Swift's concurrency {@code Task} is qualified by its module, which is always
-     * visible, so {@code Task { ... }} and {@code Task<T, E>} keep working when a model is named
-     * {@code Task}.
-     */
+    /** Every Swift model decision is read from {@link SwiftModelDescriptor}. */
     @Override
-    protected Map<String, String> shadowableBuiltinTypes() {
-        return Map.of("Task", "_Concurrency.Task");
+    protected ModelDescriptor modelDescriptor() {
+        return SwiftModelDescriptor.DESCRIPTOR;
     }
 
     @Override
@@ -166,8 +162,6 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
                                 "Any",
                                 "AnyObject"));
 
-        reservedWords = loadReservedWords("/reserved-words/swift.txt");
-
         cliOptions.add(CliOption.newString(CodegenConstants.PACKAGE_NAME,
                 CodegenConstants.PACKAGE_NAME_DESC));
         cliOptions.add(CliOption.newString(CodegenConstants.PACKAGE_VERSION,
@@ -217,21 +211,6 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * Gives an integer-enum member the same lowerCamel naming as the
-     * identifiers Swift uses elsewhere: {@code NUMBER_1} becomes
-     * {@code number1} and {@code NUMBER_MINUS_1} becomes {@code numberMinus1}
-     * (F308).
-     */
-    @Override
-    public String toEnumVarName(String value, String datatype) {
-        final String name = super.toEnumVarName(value, datatype);
-        if (!value.isEmpty() && isNumericEnumDatatype(datatype)) {
-            return getEnumCasing().apply(name.toLowerCase(Locale.ROOT));
-        }
-        return name;
-    }
-
-    /**
      * Names that the generated operation methods and options structs inject
      * beside the spec's own parameters, so a parameter named like one of them
      * gets the {@code Param} suffix instead of a duplicate declaration (F1055).
@@ -245,45 +224,6 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
                 "timeout",
                 "headers",
                 "maxRetries");
-    }
-
-    /**
-     * The Swift standard library and Foundation type names the generated files use by their bare
-     * name. A model of one of these names would shadow the built-in in every file of the module
-     * (a model named {@code String} made {@code enum CodingKeys: String} fail to compile), so it
-     * takes the model suffix instead. {@code Error} and {@code Result} keep the {@code Model} prefix
-     * that {@link #toModelName} already gives them.
-     */
-    @Override
-    protected Set<String> sdkOwnTypeNames() {
-        return Set.of(
-                "String",
-                "Int",
-                "Bool",
-                "Double",
-                "Float",
-                "Data",
-                "Date",
-                "URL",
-                "UUID",
-                "Decimal",
-                "Array",
-                "Dictionary",
-                "Set",
-                "Optional",
-                "Any",
-                "Void",
-                "Never",
-                "Codable",
-                "Encodable",
-                "Decodable",
-                "Hashable",
-                "Equatable",
-                "Sendable",
-                /* The SDK maps duration and time to Duration and DateComponents, and extends Duration. */
-                "Duration",
-                "DateComponents",
-                "TimeInterval");
     }
 
     /**
@@ -742,35 +682,8 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
 
     /** {@inheritDoc} */
     @Override
-    protected NamingConvention getVarCasing() {
-        return NamingConvention.CAMEL_CASE;
-    }
-
-    /** {@inheritDoc} */
-    @Override
     protected NamingConvention getOperationIdCasing() {
         return NamingConvention.CAMEL_CASE;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected NamingConvention getEnumCasing() {
-        return NamingConvention.CAMEL_CASE;
-    }
-
-    /**
-     * Prefixes a model named {@code Error} or {@code Result} with
-     * {@code Model}: a public {@code Error} struct shadows
-     * {@code Swift.Error} for the whole module, so every error type that
-     * conforms to {@code Error} stops compiling. Same rule as java.
-     */
-    @Override
-    public String toModelName(String name) {
-        final String modelName = super.toModelName(name);
-        if ("Error".equals(modelName) || "Result".equals(modelName)) {
-            return "Model" + modelName;
-        }
-        return modelName;
     }
 
     /** Applies the {@link #toModelName} prefix to $ref property and parameter types. */
@@ -781,9 +694,6 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         /* A number written as a decimal is the exact ExactDecimal, the same as the string form. */
         if ("Double".equals(type) && schema != null && "decimal".equals(schema.getFormat())) {
             return "ExactDecimal";
-        }
-        if ("Error".equals(type) || "Result".equals(type)) {
-            return "Model" + type;
         }
         return type;
     }
@@ -831,27 +741,6 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         }
         final String step = levels.get(from) ? "map" : "mapValues";
         return "try $0." + step + " { " + textTransform(levels, from + 1, fn) + " }";
-    }
-
-    /**
-     * Keeps a property named {@code type} unescaped. The reserved-word list is
-     * lowercased on load, so its {@code Type} entry (the metatype member, which
-     * only exists with a capital T) would otherwise rename the legal property
-     * {@code type} to {@code _type}.
-     */
-    @Override
-    protected boolean shouldEscapeReservedVarName(String name) {
-        return !"type".equals(name) && super.shouldEscapeReservedVarName(name);
-    }
-
-    /**
-     * A Swift property named like its struct or class compiles as a declaration, but a reference to the
-     * type inside its own body then resolves to the property (issue #308), so the property is renamed
-     * with the {@code Value} suffix and keeps its wire name.
-     */
-    @Override
-    protected boolean memberMayShareTypeName() {
-        return false;
     }
 
     /**
@@ -2210,12 +2099,6 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
                         "Options",
                         optionsClassName + ".swift")
                 .toString();
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected Set<String> getReservedEnumMemberNames() {
-        return Set.of("description");
     }
 
     /**

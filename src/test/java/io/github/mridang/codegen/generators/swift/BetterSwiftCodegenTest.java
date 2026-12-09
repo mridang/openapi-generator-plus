@@ -46,7 +46,7 @@ class BetterSwiftCodegenTest {
     @Test
   @DisplayName("a property may not share the name of its model (#308)")
   void memberMayNotShareItsTypeName() {
-    assertFalse(new BetterSwiftCodegen().memberMayShareTypeName());
+    assertFalse(SwiftModelDescriptor.DESCRIPTOR.fieldMayShareTypeName());
   }
 
   @Test
@@ -474,7 +474,7 @@ class BetterSwiftCodegenTest {
 
     @Test
     void taskIsQualifiedByItsConcurrencyModule() {
-        assertEquals(Map.of("Task", "_Concurrency.Task"), new BetterSwiftCodegen().shadowableBuiltinTypes());
+        assertEquals(Map.of("Task", "_Concurrency.Task"), SwiftModelDescriptor.DESCRIPTOR.qualifiedBuiltins());
     }
 
     @Test

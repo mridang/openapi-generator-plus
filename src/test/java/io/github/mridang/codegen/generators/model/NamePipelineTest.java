@@ -36,6 +36,14 @@ class NamePipelineTest {
     }
 
     @Test
+    void keepsAReservedWordOfAKindTheDescriptorLeavesUnescaped() {
+        ModelDescriptor d = ModelFixtures.javaBuilder()
+                .unescaped(ModelDescriptor.CasingKind.FIELD).build();
+        assertEquals("class", NamePipeline.apply("class", ModelDescriptor.CasingKind.FIELD, d, "Pet.class"));
+        assertEquals("class_", NamePipeline.apply("class", ModelDescriptor.CasingKind.FIELD, JAVA, "Pet.class"));
+    }
+
+    @Test
     void qualifiesAShadowedBuiltin() {
         assertEquals("java.lang.Object", NamePipeline.apply("object", NamingConvention.PASCAL_CASE, JAVA, "object"));
     }
@@ -88,6 +96,18 @@ class NamePipelineTest {
         candidates.put("a", "Pet");
         candidates.put("b", "pet");
         assertEquals("pet2", NamePipeline.resolveCollisions(candidates, JAVA, true).get("b"));
+    }
+
+    @Test
+    void aReservedWordListedAsLegalForItsKindIsKeptAndOtherKindsStillEscapeIt() {
+        ModelDescriptor d = ModelFixtures.javaBuilder()
+                .reserved(java.util.Set.of("type", "class"))
+                .escape(ModelDescriptor.EscapeRule.PREFIX, "_")
+                .unescapedWord(ModelDescriptor.CasingKind.FIELD, "type")
+                .build();
+        assertEquals("type", NamePipeline.apply("type", ModelDescriptor.CasingKind.FIELD, d, "Pet#type"));
+        assertEquals("_class", NamePipeline.apply("class", ModelDescriptor.CasingKind.FIELD, d, "Pet#class"));
+        assertEquals("_type", NamePipeline.apply("type", NamingConvention.CAMEL_CASE, d, "E#type"));
     }
 
     @Test

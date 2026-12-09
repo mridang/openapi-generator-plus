@@ -72,6 +72,20 @@ public final class ModelInvariants {
         }
     }
 
+    /** The identifier kind of a checked name; a reserved word the kind keeps legal is no violation. */
+    private static ModelDescriptor.CasingKind casingOf(String kind) {
+        switch (kind) {
+            case "field":
+                return ModelDescriptor.CasingKind.FIELD;
+            case "member":
+                return ModelDescriptor.CasingKind.ENUM_MEMBER;
+            case "file":
+                return ModelDescriptor.CasingKind.FILE;
+            default:
+                return ModelDescriptor.CasingKind.TYPE;
+        }
+    }
+
     private static void checkName(ModelId id, String name, String kind, ModelDescriptor d, List<String> out) {
         if (name == null || name.isEmpty()) {
             out.add("I2 " + id + " has an empty " + kind + " name");
@@ -83,7 +97,7 @@ public final class ModelInvariants {
         if (Character.isDigit(name.charAt(0))) {
             out.add("I2 " + id + " has a " + kind + " name that starts with a digit: " + name);
         }
-        if (d.reserved().contains(name)) {
+        if (d.reserved().contains(name) && d.escapes(casingOf(kind), name)) {
             out.add("I2 " + id + " has a reserved " + kind + " name " + name);
         }
         if (name.length() > d.maxLength()) {
