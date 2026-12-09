@@ -263,4 +263,18 @@ class ModelRendererTest {
         assertTrue(d.fields().get(0).overridesBase());
         assertFalse(d.fields().get(1).overridesBase());
     }
+
+    @Test
+    void aBooleanDefaultIsSpelledWithTheDescriptorKeywords() {
+        ObjectModel flags = new ObjectModel(ModelId.of("Flags"), null, Arrays.asList(
+                field("on", TypeNode.Scalar.of(TypeNode.ScalarKind.BOOL, TypeNode.Wire.JSON_NUMBER), Presence.OPTIONAL,
+                        Literal.of(Literal.Kind.BOOL, "true")),
+                field("off", TypeNode.Scalar.of(TypeNode.ScalarKind.BOOL, TypeNode.Wire.JSON_NUMBER),
+                        Presence.OPTIONAL, Literal.of(Literal.Kind.BOOL, "false"))), null, null, null);
+        DecidedModel d = render(graph(flags),
+                io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder()
+                        .keywords("None", "True", "False").build(), ModelId.of("Flags"));
+        assertEquals(Arrays.asList("True", "False"),
+                Arrays.asList(d.fields().get(0).defaultText(), d.fields().get(1).defaultText()));
+    }
 }

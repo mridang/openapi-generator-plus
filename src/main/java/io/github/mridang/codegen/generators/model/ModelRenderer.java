@@ -327,7 +327,12 @@ public final class ModelRenderer {
     }
 
     private static String literal(ModelDescriptor descriptor, Literal lit) {
-        String value = lit.kind() == Literal.Kind.STRING ? escape(lit.value(), descriptor) : lit.value();
+        String value = lit.value();
+        if (lit.kind() == Literal.Kind.STRING) {
+            value = escape(value, descriptor);
+        } else if (lit.kind() == Literal.Kind.BOOL) {
+            value = Boolean.parseBoolean(value) ? descriptor.trueLiteral() : descriptor.falseLiteral();
+        }
         if (descriptor.decimalPoint(lit.kind()) && !value.contains(".") && !value.contains("e")
                 && !value.contains("E")) {
             value = value + ".0";
