@@ -139,8 +139,7 @@ class PhpModelDescriptorTest {
         expected.put("Map", "\\Ds\\Map");
         expected.put("file", "\\SplFileObject");
         expected.put("File", "\\SplFileObject");
-        final Map<String, String> actual = new BetterPHPCodegen().typeMapping();
-        expected.forEach((key, text) -> assertEquals(text, actual.get(key), key));
+        assertEquals(expected, io.github.mridang.codegen.generators.DescriptorTypes.typeMapping(PHP));
     }
 
     @Test
@@ -149,14 +148,13 @@ class PhpModelDescriptorTest {
                 "mixed", "void", "null", "byte", "number", "\\DateTime", "\\DateTimeImmutable", "\\DateInterval",
                 "\\Brick\\Math\\BigDecimal", "\\SplFileObject", "\\Symfony\\Component\\Uid\\Uuid",
                 "\\Ds\\Vector", "\\Ds\\Set", "\\Ds\\Map"),
-                new BetterPHPCodegen().languageSpecificPrimitives());
+                io.github.mridang.codegen.generators.DescriptorTypes.primitives(PHP));
     }
 
     @Test
     void aModelIsReferencedByItsFullyQualifiedName() {
-        final BetterPHPCodegen codegen = new BetterPHPCodegen();
-        codegen.setModelPackage("Acme\\Models");
-        assertEquals("\\Acme\\Models\\Pet", codegen.getTypeDeclaration("Pet"));
+        assertEquals("\\Acme\\Models\\Pet",
+                io.github.mridang.codegen.generators.DescriptorTypes.modelReference("Pet", PHP, "Acme\\Models"));
     }
 
     @Test
@@ -190,20 +188,21 @@ class PhpModelDescriptorTest {
 
     @Test
     void aModelDefaultUsesNamedArguments() {
-        assertEquals("new \\M\\Pet(name: 'x')", form(ModelDescriptor.DefaultForm.MODEL, "Pet",
-                form(ModelDescriptor.DefaultForm.MODEL_FIELD, "name", "'x'")).replace("{modelPackage}", "M"));
+        assertEquals("new \\M\\Pet(name: 'x')", form(ModelDescriptor.DefaultForm.MODEL, "\\M\\Pet",
+                form(ModelDescriptor.DefaultForm.MODEL_FIELD, "name", "'x'")));
     }
 
     @Test
     void anEnumDefaultIsAMemberOfTheEnum() {
-        assertEquals("\\M\\Status::ON",
-                form(ModelDescriptor.DefaultForm.ENUM_MEMBER, "Status", "ON").replace("{modelPackage}", "M"));
+        assertEquals("\\M\\Status::ON", form(ModelDescriptor.DefaultForm.ENUM_MEMBER, "\\M\\Status", "ON"));
     }
 
     @Test
     void aUnionDefaultWrapsAStringOrAnInt() {
-        assertEquals(java.util.Set.of(io.github.mridang.codegen.generators.model.TypeNode.ScalarKind.STRING,
-                io.github.mridang.codegen.generators.model.TypeNode.ScalarKind.INT64), PHP.unionDefaultScalars());
+        assertEquals(java.util.List.of(true, true, false), java.util.List.of(
+                io.github.mridang.codegen.generators.DescriptorTypes.wrapsUnionDefault(PHP, "string"),
+                io.github.mridang.codegen.generators.DescriptorTypes.wrapsUnionDefault(PHP, "int"),
+                io.github.mridang.codegen.generators.DescriptorTypes.wrapsUnionDefault(PHP, "float")));
     }
 
     @Test

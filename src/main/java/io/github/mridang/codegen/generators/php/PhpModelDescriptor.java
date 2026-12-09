@@ -5,7 +5,6 @@ import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.Literal;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
-import io.github.mridang.codegen.generators.model.ModelDescriptor.Container;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.DefaultForm;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.FieldCell;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.IfIndirect;
@@ -74,47 +73,36 @@ public final class PhpModelDescriptor {
                 .scalar(ScalarKind.BYTES, "string")
                 .scalar(ScalarKind.ANY, "mixed")
                 .scalar(ScalarKind.NULL, "null")
-                .scalar(ScalarKind.TIME, "\\DateTimeImmutable")
-                .scalar(ScalarKind.DURATION, "\\DateInterval")
                 /* OAS string formats with no scalar kind: a time of day (RFC 3339 partial-time) is a
                  * \\DateTimeImmutable, PHP having no time-of-day type, and an ISO-8601 duration is a
                  * \\DateInterval, which parses it natively. */
-                .extraType("Date", "\\DateTime")
+                .extraType("time", "\\DateTimeImmutable")
+                .extraType("duration", "\\DateInterval")
                 .extraType("object", "object")
                 .extraType("file", "\\SplFileObject")
                 .extraType("File", "\\SplFileObject")
-                .extraType("Map", "\\Ds\\Map")
-                .extraType("list", "\\Ds\\Vector")
-                .container(Container.LIST, "\\Ds\\Vector", "\\Ds\\Vector")
-                .container(Container.SET, "\\Ds\\Set", "\\Ds\\Set")
-                .container(Container.MAP, "\\Ds\\Map", "\\Ds\\Map")
-                .primitives(Set.of("int", "integer", "float", "string", "bool", "boolean", "object", "array",
-                        "mixed", "void", "null", "byte", "number", "\\DateTime", "\\DateTimeImmutable",
-                        "\\DateInterval", "\\Brick\\Math\\BigDecimal", "\\SplFileObject",
-                        "\\Symfony\\Component\\Uid\\Uuid", "\\Ds\\Vector", "\\Ds\\Set", "\\Ds\\Map"))
-                .numericTypes(Set.of("int", "float"))
-                .generatorContainers("%1$s<%2$s>", "%1$s<%2$s, %3$s>", "String", "Object")
+                .collections("\\Ds\\Vector", "\\Ds\\Set", "\\Ds\\Map")
+                .primitiveKeywords(Set.of("integer", "boolean", "number", "byte", "array", "void"))
                 /* A PHP property type has no generics: a list, set or map is declared as its bare
                  * \\Ds collection and its items are written in the docblock. A model is referenced
                  * by its fully qualified name, which needs no use statement. */
-                .declaresTypes(true)
-                .qualifiedReference("\\{modelPackage}\\{0}")
+                .declaresTypes(true, "\\{package}\\{0}")
+                .numericTypes(Set.of("int", "float"))
+                .generatorContainers("\\Ds\\Vector<%2$s>", "\\Ds\\Map<string, %3$s>", null, null)
+                .modelFieldSeparator(", ")
                 /* Defaults that are not a plain literal (D225, D235): PHP allows new in a parameter
                  * default since 8.1, so a date, a collection and a model are new expressions; a date
                  * is midnight UTC, the value the decoder reads a full-date as. A union default wraps a
                  * string or int variant. An inline enum's element default is a member of the enum. */
-                .defaultForm(DefaultForm.ENUM_MEMBER, "\\{modelPackage}\\{0}::{1}")
-                .defaultForm(DefaultForm.INLINE_ENUM_MEMBER, "{0}::{1}")
+                .defaultForm(DefaultForm.ENUM_MEMBER, "{0}::{1}")
                 .defaultForm(DefaultForm.DATE, "new \\DateTime('{0}T00:00:00+00:00')")
                 .defaultForm(DefaultForm.DATE_TIME, "new \\DateTime('{0}')")
                 .defaultForm(DefaultForm.LIST, "new \\Ds\\Vector([{0}])")
                 .defaultForm(DefaultForm.SET, "new \\Ds\\Set([{0}])")
                 .defaultForm(DefaultForm.MAP, "new \\Ds\\Map([{0}])")
                 .defaultForm(DefaultForm.MAP_ENTRY, "{0} => {1}")
-                .defaultForm(DefaultForm.MODEL, "new \\{modelPackage}\\{0}({1})")
+                .defaultForm(DefaultForm.MODEL, "new {0}({1})")
                 .defaultForm(DefaultForm.MODEL_FIELD, "{0}: {1}")
-                .defaultSeparator(", ")
-                .modelFieldSeparator(", ")
                 .defaultForm(DefaultForm.UNION, "new {0}([{1}])")
                 .unionDefaultScalars(Set.of(ScalarKind.STRING, ScalarKind.INT64))
                 .inlineEnumDefaults(true)

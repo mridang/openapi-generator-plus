@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.mridang.codegen.generators.helpers.ModelFixtures;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.Equality;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.Hashing;
 import java.util.Arrays;
@@ -54,16 +55,6 @@ class ModelInvariantsTest {
                 Collections.singletonList(field("owner", new TypeNode.Ref(ModelId.of("Owner")), Presence.REQUIRED)))),
                 Collections.emptyList());
         assertViolation(violations(g, java()), "I1");
-    }
-
-    @Test
-    void i2DoesNotReportASharedReservedWordAsAFieldWhenTheFieldSetIsItsOwn() {
-        ModelDescriptor d = io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder()
-                .reservedFor(ModelDescriptor.CasingKind.FIELD, java.util.Set.of("this")).build();
-        TypeNode string = TypeNode.Scalar.of(TypeNode.ScalarKind.STRING, TypeNode.Wire.JSON_STRING);
-        ModelGraph g = ModelGraph.of(Collections.singletonList(object("Pet", Collections.singletonList(
-                field("class", string, Presence.REQUIRED)))), Collections.emptyList());
-        assertEquals(Collections.emptyList(), violations(g, d));
     }
 
     @Test
@@ -170,6 +161,32 @@ class ModelInvariantsTest {
                 new HashMap<ModelId, List<String>>(), new HashMap<ModelId, List<String>>(),
                 new HashSet<ModelId>(), new HashSet<ModelId>(), new HashSet<String>());
         assertViolation(ModelInvariants.violations(g, d, java()), "I2");
+    }
+
+    private static List<String> fieldViolations(String fieldName, ModelDescriptor descriptor) {
+        ModelGraph g = ModelGraph.of(Collections.singletonList(object("Pet", Collections.singletonList(
+                field("raw", TypeNode.Scalar.of(TypeNode.ScalarKind.STRING, TypeNode.Wire.JSON_STRING),
+                        Presence.REQUIRED)))), Collections.emptyList());
+        Map<ModelId, List<String>> fields = Collections.singletonMap(ModelId.of("Pet"),
+                Collections.singletonList(fieldName));
+        ModelDecisions d = new ModelDecisions(Collections.singletonMap(ModelId.of("Pet"), "Pet"),
+                Collections.singletonMap(ModelId.of("Pet"), "Pet"), fields, new HashMap<ModelId, List<String>>(),
+                new HashMap<ModelId, List<String>>(), new HashSet<ModelId>(), new HashSet<ModelId>(),
+                new HashSet<String>());
+        return ModelInvariants.violations(g, d, descriptor);
+    }
+
+    @Test
+    void i2ReportsAReservedFieldName() {
+        assertViolation(fieldViolations("class", java()), "I2");
+    }
+
+    @Test
+    void i2AcceptsAKeywordFieldWhenTheKindDeclaresItsOwnReservedWords() {
+        ModelDescriptor own = ModelFixtures.javaBuilder()
+                .reservedFor(ModelDescriptor.CasingKind.FIELD, java.util.Set.of("this")).build();
+        assertTrue(fieldViolations("class", own).isEmpty());
+        assertViolation(fieldViolations("this", own), "I2");
     }
 
     @Test
