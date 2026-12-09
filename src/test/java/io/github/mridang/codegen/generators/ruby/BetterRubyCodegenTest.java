@@ -756,4 +756,13 @@ class BetterRubyCodegenTest {
         new BetterRubyCodegen().fromModel("Guard", schema);
     assertEquals("_raise", model.vars.get(0).name);
   }
+
+    @Test
+    void anEnumDefaultThatIsAQuotedLiteralWithADotKeepsItsWholeValue() {
+        final org.openapitools.codegen.CodegenProperty prop = new org.openapitools.codegen.CodegenProperty();
+        prop.isEnum = true;
+        prop.defaultValue = "'chatkit.thread_item'";
+        new BetterRubyCodegen().fixEnumDefaultValue(prop, new org.openapitools.codegen.CodegenModel());
+        org.junit.jupiter.api.Assertions.assertEquals("'chatkit.thread_item'", prop.defaultValue);
+    }
 }

@@ -4546,7 +4546,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             return;
         }
         if (prop.defaultValue != null && prop.isEnum && prop.defaultValue.contains(".")
-                && !isNonStringEnum(prop)) {
+                && !isQuotedLiteral(prop.defaultValue) && !isNonStringEnum(prop)) {
             final String varName = prop.defaultValue.substring(
                     prop.defaultValue.lastIndexOf('.') + 1);
             // The base class sets the default to an enum REFERENCE
