@@ -322,6 +322,7 @@ public final class ModelDescriptor {
     private final String variantArrayWord;
     private final boolean variantSimpleName;
     private final boolean anyVariantTestable;
+    private final boolean freeFormObjectIsAny;
     private final boolean erasesContainerItems;
     private final String modelReference;
     private final EscapeRule escape;
@@ -424,6 +425,7 @@ public final class ModelDescriptor {
         this.variantArrayWord = b.variantArrayWord;
         this.variantSimpleName = b.variantSimpleName;
         this.anyVariantTestable = b.anyVariantTestable;
+        this.freeFormObjectIsAny = b.freeFormObjectIsAny;
         this.erasesContainerItems = b.erasesContainerItems;
         this.modelReference = b.modelReference;
         this.escape = b.escape;
@@ -613,6 +615,15 @@ public final class ModelDescriptor {
         String simple = variantSimpleName && typeText.indexOf('<') < 0 && typeText.indexOf('.') > 0
                 ? typeText.substring(typeText.lastIndexOf('.') + 1) : typeText;
         return simple.matches("[A-Za-z_][A-Za-z0-9_.]*") && (anyVariantTestable || !isAnyVariantType(typeText));
+    }
+
+    /**
+     * True when an object that declares neither properties nor {@code additionalProperties} (a
+     * free-form object) is the any type, not a map of any: the language keeps the whole value,
+     * whatever JSON it is. An object that declares {@code additionalProperties: true} stays a map.
+     */
+    public boolean freeFormObjectIsAny() {
+        return freeFormObjectIsAny;
     }
 
     /** True when the printed type of a variant is the any type, which every non-null value is. */
@@ -1139,6 +1150,7 @@ public final class ModelDescriptor {
         private String variantArrayWord = "";
         private boolean variantSimpleName;
         private boolean anyVariantTestable;
+        private boolean freeFormObjectIsAny;
         private boolean erasesContainerItems;
         private String modelReference = "{0}";
         private EscapeRule escape = EscapeRule.SUFFIX;
@@ -1302,6 +1314,12 @@ public final class ModelDescriptor {
         /** Declares the word a {@code []} in a variant's type text becomes in its name. */
         public Builder variantArrayWord(String word) {
             this.variantArrayWord = Objects.requireNonNull(word, "word");
+            return this;
+        }
+
+        /** Declares that a free-form object is the any type rather than a map of any. */
+        public Builder freeFormObjectIsAny(boolean any) {
+            this.freeFormObjectIsAny = any;
             return this;
         }
 

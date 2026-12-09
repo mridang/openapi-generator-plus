@@ -1,7 +1,6 @@
 package io.github.mridang.codegen.generators.model;
 
 import io.github.mridang.codegen.rules.NormalizeIntegerWidthRule;
-import javax.annotation.Nullable;
 import io.swagger.v3.oas.models.media.Discriminator;
 import io.swagger.v3.oas.models.media.Schema;
 import java.util.ArrayList;
@@ -12,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import javax.annotation.Nullable;
 
 /**
  * Reads every component schema once and builds the immutable {@link ModelGraph}. A component is a
@@ -36,13 +36,25 @@ public final class ModelResolver {
     private final Map<ModelId, Schema<?>> inlineSources = new HashMap<>();
     private final List<String> diagnostics = new ArrayList<>();
 
-    private ModelResolver(Map<String, Schema<?>> components) {
+    private final boolean freeFormObjectIsAny;
+
+    private ModelResolver(Map<String, Schema<?>> components, boolean freeFormObjectIsAny) {
         this.components = components;
+        this.freeFormObjectIsAny = freeFormObjectIsAny;
     }
 
     /** Resolves every component of a document into a graph, with its diagnostics. */
     public static ModelGraph resolve(Map<String, Schema<?>> components) {
-        ModelResolver resolver = new ModelResolver(components);
+        return resolve(components, false);
+    }
+
+    /**
+     * Resolves every component of a document into a graph. A language that keeps a free-form object
+     * as the any type ({@link ModelDescriptor#freeFormObjectIsAny()}) has one resolve as the any
+     * scalar, not as a map of any.
+     */
+    public static ModelGraph resolve(Map<String, Schema<?>> components, boolean freeFormObjectIsAny) {
+        ModelResolver resolver = new ModelResolver(components, freeFormObjectIsAny);
         for (String name : new TreeMap<>(components).keySet()) {
             resolver.componentType(name);
         }
@@ -221,6 +233,10 @@ public final class ModelResolver {
             return ref == null ? TypeNode.Scalar.of(TypeNode.ScalarKind.ANY, TypeNode.Wire.JSON_NUMBER)
                     : componentType(ref);
         }
+        Schema<?> wrapped = wrappedReference(s);
+        if (wrapped != null) {
+            return resolveType(holder, location, wrapped, depth + 1);
+        }
         if ("array".equals(typeOf(s)) || s.getItems() != null) {
             TypeNode item = s.getItems() == null
                     ? TypeNode.Scalar.of(TypeNode.ScalarKind.ANY, TypeNode.Wire.JSON_NUMBER)
@@ -244,12 +260,32 @@ public final class ModelResolver {
         }
         if ("object".equals(typeOf(s))) {
             Object ap = s.getAdditionalProperties();
+            if (ap == null && freeFormObjectIsAny) {
+                return TypeNode.Scalar.of(TypeNode.ScalarKind.ANY, TypeNode.Wire.JSON_NUMBER);
+            }
             TypeNode value = ap instanceof Schema
                     ? resolveType(holder, location + "Value", (Schema<?>) ap, depth + 1)
                     : TypeNode.Scalar.of(TypeNode.ScalarKind.ANY, TypeNode.Wire.JSON_NUMBER);
             return new TypeNode.MapOf(value);
         }
         return scalarOf(s);
+    }
+
+    /**
+     * The reference a schema only wraps, or null: a schema whose whole content is one {@code allOf}
+     * member that is a {@code $ref} (how a reference with siblings, such as {@code nullable}, is
+     * written) is that reference, not a model of its own.
+     */
+    @Nullable
+    private static Schema<?> wrappedReference(Schema<?> s) {
+        List<Schema> all = s.getAllOf();
+        if (all == null || all.size() != 1 || all.get(0).get$ref() == null) {
+            return null;
+        }
+        boolean bare = (s.getProperties() == null || s.getProperties().isEmpty())
+                && !nonEmpty(s.getOneOf()) && !nonEmpty(s.getAnyOf()) && !isEnum(s) && s.getItems() == null
+                && s.getAdditionalProperties() == null && typeOf(s) == null;
+        return bare ? all.get(0) : null;
     }
 
     /** Maps a primitive schema to its scalar, with the integer origin of the normalizer (#270). */

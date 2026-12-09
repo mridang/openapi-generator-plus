@@ -220,6 +220,8 @@ public final class JavaModelDescriptor {
                 .variantNaming(ModelDescriptor.VariantNaming.TYPE_TEXT, "Of", false)
                 .variantArrayWord("Array")
                 .anyVariantTestable(true)
+                // A free-form object keeps whatever JSON it holds, so it is an Object, not a Map.
+                .freeFormObjectIsAny(true)
                 .forms(ObjectForm.CLASS, EnumForm.NATIVE_ENUM, UnionForm.SEALED_INTERFACE);
         for (final String clash : JAVA_LANG_CLASHES) {
             b.shadowedBuiltin(clash, "Model" + clash);

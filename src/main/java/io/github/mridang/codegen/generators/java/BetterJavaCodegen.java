@@ -1216,32 +1216,15 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
             property.defaultValue =
                     property.defaultValue.replace("new ArrayList<>(", "new LinkedHashSet<>(");
         }
-        decorateForBuilder(property);
     }
 
     /**
-     * Records what the immutable model needs from a property: how its collection is copied and
-     * the name of its builder method. The builder method is named after the property, which is
-     * already escaped when it is a reserved word (see {@link #escapeReservedWord}).
-     */
-    private static void decorateForBuilder(CodegenProperty property) {
-        recordCollectionCopy(property);
-        property.vendorExtensions.put("builderName", property.name);
-    }
-
-    /**
-     * Decorates the required-argument constructor's copies of the properties and ends the model's
-     * summary with a period.
+     * Ends the model's summary with a period.
      */
     @SuppressWarnings("rawtypes")
     @Override
     public CodegenModel fromModel(String name, Schema schema) {
         final CodegenModel model = super.fromModel(name, schema);
-        /* requiredVars are copies of the properties the hook above decorated, so they are
-         * decorated here for the required-argument constructor. */
-        for (final CodegenProperty required : model.requiredVars) {
-            decorateForBuilder(required);
-        }
         // The model description is rendered as the type's header Javadoc, whose
         // summary sentence must end with a period under google_checks
         // (SummaryJavadoc). That Javadoc sits above the class-level
@@ -1249,29 +1232,6 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         // spec-supplied text to be compliant instead.
         model.description = endWithPeriod(model.description);
         return model;
-    }
-
-    /**
-     * Records how a collection-typed property is copied into the immutable model:
-     * {@code copyKind} is {@code List}, {@code Set} or {@code Map} (the
-     * {@code Collections.unmodifiableX} suffix) and {@code copyImpl} the mutable class the
-     * copy is made with. Scalars get neither.
-     */
-    private static void recordCollectionCopy(CodegenProperty property) {
-        final String type = property.isEnum ? property.datatypeWithEnum : property.dataType;
-        if (type == null) {
-            return;
-        }
-        if (type.startsWith("Set<")) {
-            property.vendorExtensions.put("copyKind", "Set");
-            property.vendorExtensions.put("copyImpl", "LinkedHashSet");
-        } else if (type.startsWith("List<")) {
-            property.vendorExtensions.put("copyKind", "List");
-            property.vendorExtensions.put("copyImpl", "ArrayList");
-        } else if (type.startsWith("Map<")) {
-            property.vendorExtensions.put("copyKind", "Map");
-            property.vendorExtensions.put("copyImpl", "LinkedHashMap");
-        }
     }
 
     /**

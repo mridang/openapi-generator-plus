@@ -51,7 +51,7 @@ public final class SharedModelGenerator {
      */
     public static Result generate(Map<String, Schema<?>> components, ModelDescriptor descriptor,
             Map<String, String> tokens) {
-        ModelGraph graph = ModelResolver.resolve(components);
+        ModelGraph graph = ModelResolver.resolve(components, descriptor.freeFormObjectIsAny());
         ModelDecisions decisions = ModelDecisions.decide(graph, descriptor);
         ModelInvariants.check(graph, decisions, descriptor);
         Map<ModelId, DecidedModel> models = ModelRenderer.render(graph, decisions, descriptor, tokens);

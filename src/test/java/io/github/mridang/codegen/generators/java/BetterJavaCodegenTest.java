@@ -304,27 +304,6 @@ class BetterJavaCodegenTest {
     }
 
     @Test
-    void recordsHowACollectionPropertyIsCopiedIntoTheImmutableModel() {
-        BetterJavaCodegen codegen = new BetterJavaCodegen();
-        String[][] rows = {
-            {"List<String>", "List", "ArrayList"},
-            {"Set<String>", "Set", "LinkedHashSet"},
-            {"Map<String, Integer>", "Map", "LinkedHashMap"},
-        };
-        for (String[] row : rows) {
-            CodegenProperty property = new CodegenProperty();
-            property.dataType = row[0];
-            codegen.postProcessModelProperty(new CodegenModel(), property);
-            assertEquals(row[1], property.vendorExtensions.get("copyKind"), row[0]);
-            assertEquals(row[2], property.vendorExtensions.get("copyImpl"), row[0]);
-        }
-        CodegenProperty scalar = new CodegenProperty();
-        scalar.dataType = "String";
-        codegen.postProcessModelProperty(new CodegenModel(), scalar);
-        assertTrue(scalar.vendorExtensions.get("copyKind") == null);
-    }
-
-    @Test
     void namesTheVariantsOfAUnionForTheTypedFactories() {
         CodegenModel model = new CodegenModel();
         List<CodegenProperty> variants = new java.util.ArrayList<>();

@@ -322,4 +322,33 @@ class ModelResolverTest {
                 f.type());
         assertNull(ModelResolver.typeOf(new Schema<Object>()));
     }
+
+    @Test
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    void aSchemaThatOnlyWrapsOneReferenceIsThatReference() {
+        Schema wrapper = new Schema();
+        wrapper.setAllOf(java.util.List.of(ref("Items")));
+        wrapper.setNullable(true);
+        Map<String, Schema<?>> c = components();
+        c.put("Holder", object(props("items", wrapper)));
+        c.put("Items", array(string(null)));
+        ModelGraph g = ModelResolver.resolve(c);
+        assertEquals(1, g.models().size());
+        assertInstanceOf(TypeNode.ListOf.class, field(objectAt(g, "Holder"), "items").type());
+    }
+
+    @Test
+    void aFreeFormObjectIsTheAnyTypeOnlyWhenTheLanguageKeepsItWhole() {
+        Map<String, Schema<?>> c = components();
+        Schema<?> open = object(props());
+        open.setAdditionalProperties(true);
+        c.put("Holder", object(props("extra", object(props()), "open", open, "typed", map(string(null)))));
+        TypeNode asMap = field(objectAt(ModelResolver.resolve(c), "Holder"), "extra").type();
+        TypeNode asAny = field(objectAt(ModelResolver.resolve(c, true), "Holder"), "extra").type();
+        TypeNode typed = field(objectAt(ModelResolver.resolve(c, true), "Holder"), "typed").type();
+        assertInstanceOf(TypeNode.MapOf.class, asMap);
+        assertInstanceOf(TypeNode.Scalar.class, asAny);
+        assertInstanceOf(TypeNode.MapOf.class, typed);
+        assertInstanceOf(TypeNode.MapOf.class, field(objectAt(ModelResolver.resolve(c, true), "Holder"), "open").type());
+    }
 }
