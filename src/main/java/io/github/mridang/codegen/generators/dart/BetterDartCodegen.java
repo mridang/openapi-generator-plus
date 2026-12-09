@@ -92,8 +92,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         modelPackage = "models";
         apiPackage = "api";
 
-        reservedWords = new HashSet<>(DartModelDescriptor.DESCRIPTOR.reserved());
-
         cliOptions.add(CliOption.newString(CodegenConstants.PACKAGE_NAME,
                 CodegenConstants.PACKAGE_NAME_DESC));
         cliOptions.add(CliOption.newString(CodegenConstants.PACKAGE_VERSION,

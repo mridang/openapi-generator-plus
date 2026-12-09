@@ -295,4 +295,40 @@ class ModelResolverTest {
         c.put("Status", enumOf("a", "b"));
         assertEquals(ModelResolver.resolve(c), ModelResolver.resolve(c));
     }
+
+    @Test
+    void aNumberIsDecimalUnlessItNamesABinaryFloat() {
+        assertEquals(TypeNode.ScalarKind.DECIMAL, ModelResolver.scalarOf(primitive("number", null)).kind());
+        assertEquals(TypeNode.ScalarKind.DECIMAL, ModelResolver.scalarOf(primitive("number", "decimal")).kind());
+        assertEquals(TypeNode.ScalarKind.FLOAT32, ModelResolver.scalarOf(primitive("number", "float")).kind());
+        assertEquals(TypeNode.ScalarKind.FLOAT64, ModelResolver.scalarOf(primitive("number", "double")).kind());
+    }
+
+    @Test
+    void timeAndDurationStringsHaveTheirOwnKinds() {
+        assertEquals(TypeNode.ScalarKind.TIME, ModelResolver.scalarOf(string("time")).kind());
+        assertEquals(TypeNode.ScalarKind.DURATION, ModelResolver.scalarOf(string("duration")).kind());
+    }
+
+    /* A decimal written as a JSON string is a decimal on the string wire. */
+    @Test
+    void aDecimalStringIsADecimalOnTheStringWire() {
+        TypeNode.Scalar ledger = ModelResolver.scalarOf(string("decimal"));
+        assertEquals(TypeNode.ScalarKind.DECIMAL, ledger.kind());
+        assertEquals(TypeNode.Wire.JSON_STRING, ledger.wire());
+    }
+
+    /* OpenAPI 3.1 writes the type as a list; the one non-null entry is the type. */
+    @Test
+    void anOpenApi31TypeListResolvesLikeItsOneType() {
+        Schema<Object> labels = new Schema<>();
+        labels.setTypes(new java.util.LinkedHashSet<>(Arrays.asList("object", "null")));
+        labels.setAdditionalProperties(string("byte"));
+        Map<String, Schema<?>> c = components();
+        c.put("Vault", object(props("labels", labels)));
+        Model.Field f = field(objectAt(ModelResolver.resolve(c), "Vault"), "labels");
+        assertEquals(new TypeNode.MapOf(TypeNode.Scalar.of(TypeNode.ScalarKind.BYTES, TypeNode.Wire.JSON_STRING)),
+                f.type());
+        assertNull(ModelResolver.typeOf(new Schema<Object>()));
+    }
 }

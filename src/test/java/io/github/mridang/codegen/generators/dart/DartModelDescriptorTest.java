@@ -56,10 +56,9 @@ class DartModelDescriptorTest {
         assertEquals(Set.of("type", "function"), DART.unreservedFields());
         assertEquals(Set.of("int", "double", "num", "bool", "dynamic", "override"), DART.reservedMembers());
         assertFalse(DART.memberMayShareTypeName());
-        assertEquals(Map.of("File", "io.File"), DART.shadowedBuiltins());
+        assertEquals(Map.of("File", "io.File"), DART.qualifiedBuiltins());
         assertTrue(DART.alwaysQualifyBuiltins());
-        assertEquals("Model", DART.typeClashPrefix());
-        assertTrue(DART.typeClashes().contains("Error"));
+        assertEquals("ModelError", DART.shadowedBuiltins().get("Error"));
         assertEquals("2", DART.enumMemberClashSuffix());
         assertTrue(DART.enumMemberClashes().contains("index"));
         assertEquals(Set.of("value"), DART.reservedEnumMembers());

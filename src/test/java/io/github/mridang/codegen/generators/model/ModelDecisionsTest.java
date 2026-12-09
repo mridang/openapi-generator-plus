@@ -51,7 +51,7 @@ class ModelDecisionsTest {
         Map<String, Schema<?>> c = new LinkedHashMap<>();
         c.put("Error", object(props("id", string(null))));
         c.put("Pet", object(props("id", string(null))));
-        ModelDescriptor d = javaBuilder().typeClashes("Model", java.util.Set.of("Error")).build();
+        ModelDescriptor d = javaBuilder().shadowedBuiltin("Error", "ModelError").build();
         ModelDecisions decisions = ModelDecisions.decide(resolved(c), d);
         assertEquals("ModelError", decisions.typeName(ModelId.of("Error")));
         assertEquals("Pet", decisions.typeName(ModelId.of("Pet")));

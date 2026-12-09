@@ -48,9 +48,9 @@ public final class ModelDecisions {
         Map<String, String> fileCandidates = new HashMap<>();
         for (ModelId id : graph.models().keySet()) {
             String raw = id.key().replace('.', '_');
-            typeCandidates.put(id.key(), withTypeClashPrefix(NamePipeline.apply(raw,
-                    descriptor.casing(CasingKind.TYPE), descriptor, id.key()), descriptor));
-            fileCandidates.put(id.key(), NamePipeline.apply(raw, descriptor.casing(CasingKind.FILE),
+            typeCandidates.put(id.key(), NamePipeline.apply(raw, CasingKind.TYPE,
+                    descriptor, id.key()));
+            fileCandidates.put(id.key(), NamePipeline.apply(raw, CasingKind.FILE,
                     descriptor, id.key()));
         }
         Map<String, String> resolvedTypes = NamePipeline.resolveCollisions(typeCandidates, descriptor, false);
@@ -73,15 +73,15 @@ public final class ModelDecisions {
                 List<Model.Field> fields = ((ObjectModel) m).fields();
                 List<String> bases = new ArrayList<>(fields.size());
                 for (Model.Field f : fields) {
-                    bases.add(NamePipeline.apply(f.wireName(), descriptor.casing(CasingKind.FIELD),
-                            descriptor, id.key() + "." + f.wireName()));
+                    bases.add(NamePipeline.apply(f.wireName(), CasingKind.FIELD, descriptor,
+                            id.key() + "." + f.wireName()));
                 }
                 fieldNames.put(id, NamePipeline.resolveInOrder(bases, descriptor, false));
             } else if (m instanceof EnumModel) {
                 List<Model.Member> members = ((EnumModel) m).members();
                 List<String> bases = new ArrayList<>(members.size());
                 for (Model.Member mem : members) {
-                    bases.add(NamePipeline.apply(mem.wireValue(), descriptor.casing(CasingKind.ENUM_MEMBER),
+                    bases.add(NamePipeline.apply(mem.wireValue(), CasingKind.ENUM_MEMBER,
                             descriptor, id.key() + "." + mem.wireValue()));
                 }
                 memberNames.put(id, NamePipeline.resolveInOrder(bases, descriptor, false));
@@ -89,7 +89,7 @@ public final class ModelDecisions {
                 List<Model.Variant> variants = ((UnionModel) m).variants();
                 List<String> bases = new ArrayList<>(variants.size());
                 for (Model.Variant v : variants) {
-                    bases.add(NamePipeline.apply(v.wireName(), descriptor.casing(CasingKind.TYPE),
+                    bases.add(NamePipeline.apply(v.wireName(), CasingKind.TYPE,
                             descriptor, id.key() + "." + v.wireName()));
                 }
                 variantNames.put(id, NamePipeline.resolveInOrder(bases, descriptor, false));
@@ -103,11 +103,6 @@ public final class ModelDecisions {
         return new ModelDecisions(typeNames, fileNames, fieldNames, memberNames, variantNames,
                 Collections.unmodifiableSet(equatable), Collections.unmodifiableSet(hashable),
                 Collections.unmodifiableSet(boxed));
-    }
-
-    /** A type name equal to a core type the descriptor lists takes the descriptor's prefix. */
-    private static String withTypeClashPrefix(String name, ModelDescriptor descriptor) {
-        return descriptor.typeClashes().contains(name) ? descriptor.typeClashPrefix() + name : name;
     }
 
     private static String indexKey(ModelId id, int index) {
