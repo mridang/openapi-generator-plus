@@ -213,4 +213,12 @@ class NamePipelineTest {
     void escapeAppliesTheDescriptorRule() {
         assertEquals("class_", NamePipeline.escapeReserved("class", JAVA));
     }
+
+    @Test
+    void fieldNameSanitizersRunBeforeTheFieldIsCased() {
+        ModelDescriptor d = ModelFixtures.javaBuilder().fieldNameSanitizer("^[^A-Za-z0-9_]+", "").build();
+        assertEquals("parent", NamePipeline.apply("$parent", ModelDescriptor.CasingKind.FIELD, d, "Pet.$parent"));
+        assertEquals("type", NamePipeline.apply("@type", ModelDescriptor.CasingKind.FIELD, d, "Pet.@type"));
+        assertEquals("$", NamePipeline.sanitizeFieldName("$", d));
+    }
 }

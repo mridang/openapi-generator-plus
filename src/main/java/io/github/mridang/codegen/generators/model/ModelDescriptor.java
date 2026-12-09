@@ -286,6 +286,7 @@ public final class ModelDescriptor {
     private final Set<String> forbiddenTypeNames;
     private final String forbiddenTypePrefix;
     private final Map<String, String> typeNameSanitizers;
+    private final Map<String, String> fieldNameSanitizers;
     private final String listName;
     private final String setName;
     private final String mapName;
@@ -375,6 +376,10 @@ public final class ModelDescriptor {
     private final String variantListSuffix;
     private final String variantMapSuffix;
     private final boolean boxesUnionVariants;
+    @Nullable
+    private final String inlineEnumTypeSuffix;
+    @Nullable
+    private final String freeFormObject;
     private final Set<String> reservedEnumMembers;
     private final boolean decimalElementDefaults;
 
@@ -390,6 +395,7 @@ public final class ModelDescriptor {
         this.forbiddenTypeNames = Collections.unmodifiableSet(new HashSet<>(b.forbiddenTypeNames));
         this.forbiddenTypePrefix = b.forbiddenTypePrefix;
         this.typeNameSanitizers = Collections.unmodifiableMap(new LinkedHashMap<>(b.typeNameSanitizers));
+        this.fieldNameSanitizers = Collections.unmodifiableMap(new LinkedHashMap<>(b.fieldNameSanitizers));
         this.listName = b.listName;
         this.setName = b.setName;
         this.mapName = b.mapName;
@@ -473,6 +479,8 @@ public final class ModelDescriptor {
         this.variantListSuffix = b.variantListSuffix;
         this.variantMapSuffix = b.variantMapSuffix;
         this.boxesUnionVariants = b.boxesUnionVariants;
+        this.inlineEnumTypeSuffix = b.inlineEnumTypeSuffix;
+        this.freeFormObject = b.freeFormObject;
         this.reservedEnumMembers = Collections.unmodifiableSet(new HashSet<>(b.reservedEnumMembers));
         this.decimalElementDefaults = b.decimalElementDefaults;
     }
@@ -519,6 +527,11 @@ public final class ModelDescriptor {
      */
     public Map<String, String> typeNameSanitizers() {
         return typeNameSanitizers;
+    }
+
+    /** The regex and replacement rules applied, in order, to a wire name before it is cased as a field. */
+    public Map<String, String> fieldNameSanitizers() {
+        return fieldNameSanitizers;
     }
 
     /** The bare name of the list type, without its item, or the empty string. */
@@ -1057,6 +1070,25 @@ public final class ModelDescriptor {
     }
 
     /**
+     * The suffix of the type name of an inline enum, which is then the owner's name, the field's name
+     * and this suffix ({@code PetStatusEnum}); null when the owner's name and the field's name are
+     * joined as they are. A list's item enum takes the list field's name.
+     */
+    @Nullable
+    public String inlineEnumTypeSuffix() {
+        return inlineEnumTypeSuffix;
+    }
+
+    /**
+     * The type of an object that declares neither properties nor additionalProperties, or null when
+     * it is a map of any like every other map (an {@code additionalProperties: true} map is one).
+     */
+    @Nullable
+    public String freeFormObject() {
+        return freeFormObject;
+    }
+
+    /**
      * False when the language writes no default for a decimal inside a container default, because
      * its decimal has no literal an element can take (D225); a decimal field's own default is kept.
      */
@@ -1083,6 +1115,7 @@ public final class ModelDescriptor {
         private final Set<String> forbiddenTypeNames = new HashSet<>();
         private String forbiddenTypePrefix = "";
         private final Map<String, String> typeNameSanitizers = new LinkedHashMap<>();
+        private final Map<String, String> fieldNameSanitizers = new LinkedHashMap<>();
         private String listName = "";
         private String setName = "";
         private String mapName = "";
@@ -1173,6 +1206,10 @@ public final class ModelDescriptor {
         private String variantListSuffix = "";
         private String variantMapSuffix = "";
         private boolean boxesUnionVariants;
+        @Nullable
+        private String inlineEnumTypeSuffix;
+        @Nullable
+        private String freeFormObject;
         private final Set<String> reservedEnumMembers = new HashSet<>();
         private boolean decimalElementDefaults = true;
 
@@ -1206,6 +1243,11 @@ public final class ModelDescriptor {
         }
 
         /** Adds a clean-up rule of a raw type name; rules run in the order they are added. */
+        public Builder fieldNameSanitizer(String regex, String replacement) {
+            fieldNameSanitizers.put(regex, replacement);
+            return this;
+        }
+
         public Builder typeNameSanitizer(String regex, String replacement) {
             typeNameSanitizers.put(regex, replacement);
             return this;
@@ -1591,6 +1633,16 @@ public final class ModelDescriptor {
 
         public Builder decimalElementDefaults(boolean written) {
             this.decimalElementDefaults = written;
+            return this;
+        }
+
+        public Builder freeFormObject(String text) {
+            this.freeFormObject = text;
+            return this;
+        }
+
+        public Builder inlineEnumTypeSuffix(String suffix) {
+            this.inlineEnumTypeSuffix = suffix;
             return this;
         }
 

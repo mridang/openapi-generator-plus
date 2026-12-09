@@ -322,4 +322,38 @@ class ModelResolverTest {
                 f.type());
         assertNull(ModelResolver.typeOf(new Schema<Object>()));
     }
+
+    @Test
+    void anObjectWithNoPropertiesAndNoAdditionalPropertiesIsAFreeFormMap() {
+        Schema<Object> free = new Schema<>();
+        free.setType("object");
+        Schema<Object> open = new Schema<>();
+        open.setType("object");
+        open.setAdditionalProperties(true);
+        Map<String, Schema<?>> c = components();
+        c.put("Tier", object(props("meta", free, "extra", open)));
+        ObjectModel tier = objectAt(ModelResolver.resolve(c), "Tier");
+        assertTrue(((TypeNode.MapOf) field(tier, "meta").type()).freeForm());
+        assertFalse(((TypeNode.MapOf) field(tier, "extra").type()).freeForm());
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    @Test
+    void aSingleReferenceWrappedInAllOfWithADefaultResolvesToTheReference() {
+        Schema<Object> wrapped = new Schema<>();
+        wrapped.setAllOf(new java.util.ArrayList<Schema>(java.util.Collections.singletonList((Schema) ref("Availability"))));
+        wrapped.setDefault("on-hold");
+        Map<String, Schema<?>> c = components();
+        c.put("Availability", enumOf("on-hold", "sold"));
+        c.put("StockItem", object(props("availability", wrapped)));
+        ModelGraph g = ModelResolver.resolve(c);
+        assertEquals(new TypeNode.Ref(ModelId.of("Availability")), field(objectAt(g, "StockItem"), "availability").type());
+        assertFalse(g.models().containsKey(ModelId.of("StockItem#availability")));
+    }
+
+    @Test
+    void aNumberWithNoFormatRecordsThatItHadNone() {
+        assertEquals(TypeNode.Origin.UNFORMATTED_NUMBER, ModelResolver.scalarOf(primitive("number", null)).origin());
+        assertEquals(TypeNode.Origin.DECLARED, ModelResolver.scalarOf(primitive("number", "double")).origin());
+    }
 }

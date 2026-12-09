@@ -47,7 +47,7 @@ public final class ModelDecisions {
         Map<String, String> typeCandidates = new HashMap<>();
         Map<String, String> fileCandidates = new HashMap<>();
         for (ModelId id : graph.models().keySet()) {
-            String raw = id.key().replace('.', '_');
+            String raw = rawTypeName(id, graph.models().get(id), descriptor);
             typeCandidates.put(id.key(), NamePipeline.apply(raw, CasingKind.TYPE,
                     descriptor, id.key()));
             fileCandidates.put(id.key(), NamePipeline.apply(raw, CasingKind.FILE,
@@ -103,6 +103,29 @@ public final class ModelDecisions {
         return new ModelDecisions(typeNames, fileNames, fieldNames, memberNames, variantNames,
                 Collections.unmodifiableSet(equatable), Collections.unmodifiableSet(hashable),
                 Collections.unmodifiableSet(boxed));
+    }
+
+    /**
+     * The name a model's type is cased from. An inline enum of a language that suffixes them is its
+     * owner's name, its field's name and the suffix, the name a list field's item enum shares with
+     * the list; any other model is its key.
+     */
+    private static String rawTypeName(ModelId id, Model model, ModelDescriptor descriptor) {
+        String key = id.key();
+        int hash = key.indexOf('#');
+        if (hash > 0 && model instanceof EnumModel && descriptor.inlineEnumTypeSuffix() != null) {
+            String location = key.substring(hash + 1);
+            while (location.endsWith("Item") && location.length() > 4) {
+                location = location.substring(0, location.length() - 4);
+            }
+            return capitalize(key.substring(0, hash).replace('.', '_')) + capitalize(location)
+                    + descriptor.inlineEnumTypeSuffix();
+        }
+        return key.replace('.', '_');
+    }
+
+    private static String capitalize(String s) {
+        return s.isEmpty() ? s : Character.toUpperCase(s.charAt(0)) + s.substring(1);
     }
 
     private static String indexKey(ModelId id, int index) {

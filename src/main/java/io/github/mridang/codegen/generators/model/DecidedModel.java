@@ -112,6 +112,7 @@ public final class DecidedModel {
         private final String name;
         private final String wireName;
         private final String typeText;
+        private final String valueTypeText;
         private final String marker;
         @Nullable
         private final String defaultText;
@@ -122,12 +123,14 @@ public final class DecidedModel {
         private final Equality equality;
         private final List<String> annotationLines;
 
-        Field(String name, String wireName, String typeText, String marker, @Nullable String defaultText,
+        Field(String name, String wireName, String typeText, String valueTypeText, String marker,
+                @Nullable String defaultText,
                 boolean boxed, boolean readOnly, boolean writeOnly, String doc, Equality equality,
                 List<String> annotationLines) {
             this.name = name;
             this.wireName = wireName;
             this.typeText = typeText;
+            this.valueTypeText = valueTypeText;
             this.marker = marker;
             this.defaultText = defaultText;
             this.boxed = boxed;
@@ -148,6 +151,11 @@ public final class DecidedModel {
 
         public String typeText() {
             return typeText;
+        }
+
+        /** The printed type without the presence wrapper: what the field holds when it is set. */
+        public String valueTypeText() {
+            return valueTypeText;
         }
 
         public String marker() {

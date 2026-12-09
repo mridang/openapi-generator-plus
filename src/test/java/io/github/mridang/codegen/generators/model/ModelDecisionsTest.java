@@ -179,4 +179,16 @@ class ModelDecisionsTest {
         c.put("Pet", object(props("age", primitive("integer", "int32"))));
         assertFalse(ModelDecisions.decide(resolved(c), go()).hashable(ModelId.of("Pet")));
     }
+
+    @Test
+    void anInlineEnumIsNamedForItsOwnerItsFieldAndTheSuffixWhereTheLanguageSuffixesThem() {
+        Map<String, Schema<?>> c = new LinkedHashMap<>();
+        c.put("Pet", object(props("status", enumOf("on", "off"), "modes", array(enumOf("a", "b")))));
+        ModelGraph g = ModelResolver.resolve(c);
+        ModelDecisions suffixed = ModelDecisions.decide(g, io.github.mridang.codegen.generators.helpers.ModelFixtures
+                .javaBuilder().inlineEnumTypeSuffix("Enum").build());
+        assertEquals("PetStatusEnum", suffixed.typeName(ModelId.of("Pet#status")));
+        assertEquals("PetModesEnum", suffixed.typeName(ModelId.of("Pet#modesItem")));
+        assertEquals("Pet_status", ModelDecisions.decide(g, java()).typeName(ModelId.of("Pet#status")));
+    }
 }

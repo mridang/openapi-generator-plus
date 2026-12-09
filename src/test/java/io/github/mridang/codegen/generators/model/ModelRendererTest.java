@@ -179,4 +179,44 @@ class ModelRendererTest {
         assertEquals(DecidedModel.Equality.Mode.DEFAULT, out.fields().get(0).equality().mode());
         assertFalse(out.fields().get(0).equality().custom());
     }
+
+    @Test
+    void aUniqueItemsFieldTakesTheDescriptorsSetTypeAndExposesTheTypeWithoutItsPresenceWrapper() {
+        io.github.mridang.codegen.generators.model.ModelDescriptor d = io.github.mridang.codegen.generators
+                .helpers.ModelFixtures.javaBuilder().uniqueItemsField("Set<{0}>").build();
+        ObjectModel pet = new ObjectModel(ModelId.of("Pet"), null, Arrays.asList(
+                field("tags", new TypeNode.ListOf(STRING, true), Presence.REQUIRED, null),
+                field("labels", new TypeNode.ListOf(STRING, false), Presence.REQUIRED, null)), null, null, null);
+        DecidedModel out = render(graph(pet), d, ModelId.of("Pet"));
+        assertEquals("Set<String>", out.fields().get(0).typeText());
+        assertEquals("Set<String>", out.fields().get(0).valueTypeText());
+        assertEquals("List<String>", out.fields().get(1).typeText());
+    }
+
+    @Test
+    void anUnformattedNumberTakesTheNumberTextWhereTheLanguageDeclaresOne() {
+        io.github.mridang.codegen.generators.model.ModelDescriptor d = io.github.mridang.codegen.generators
+                .helpers.ModelFixtures.javaBuilder().scalar(TypeNode.ScalarKind.NUMBER, "Double").build();
+        TypeNode bare = TypeNode.Scalar.of(TypeNode.ScalarKind.DECIMAL, TypeNode.Origin.UNFORMATTED_NUMBER,
+                TypeNode.Wire.JSON_NUMBER);
+        TypeNode decimal = TypeNode.Scalar.of(TypeNode.ScalarKind.DECIMAL, TypeNode.Wire.JSON_NUMBER);
+        ObjectModel pet = new ObjectModel(ModelId.of("Pet"), null, Arrays.asList(
+                field("ratio", bare, Presence.REQUIRED, null),
+                field("fee", decimal, Presence.REQUIRED, null)), null, null, null);
+        DecidedModel out = render(graph(pet), d, ModelId.of("Pet"));
+        assertEquals("Double", out.fields().get(0).typeText());
+        assertEquals(d.scalarText(TypeNode.ScalarKind.DECIMAL), out.fields().get(1).typeText());
+    }
+
+    @Test
+    void aFreeFormMapTakesTheDescriptorsFreeFormTypeAndAnOpenMapKeepsTheMapPattern() {
+        io.github.mridang.codegen.generators.model.ModelDescriptor d = io.github.mridang.codegen.generators
+                .helpers.ModelFixtures.javaBuilder().freeFormObject("AnyCodable").build();
+        ObjectModel pet = new ObjectModel(ModelId.of("Pet"), null, Arrays.asList(
+                field("meta", new TypeNode.MapOf(STRING, true), Presence.REQUIRED, null),
+                field("extra", new TypeNode.MapOf(STRING, false), Presence.REQUIRED, null)), null, null, null);
+        DecidedModel out = render(graph(pet), d, ModelId.of("Pet"));
+        assertEquals("AnyCodable", out.fields().get(0).typeText());
+        assertEquals("Map<String, String>", out.fields().get(1).typeText());
+    }
 }

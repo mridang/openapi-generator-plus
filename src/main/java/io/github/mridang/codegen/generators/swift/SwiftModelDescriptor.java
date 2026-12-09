@@ -64,6 +64,8 @@ public final class SwiftModelDescriptor {
                 // property named type is legal Swift.
                 .reservedFor(CasingKind.FIELD, FIELD_RESERVED)
                 .escape(EscapeRule.PREFIX, "_")
+                // A wire name that starts with a symbol ($parent, @type) is named without it.
+                .fieldNameSanitizer("^[^A-Za-z0-9_]+", "")
                 // An integer-enum member is lowerCamel like every other identifier: number1,
                 // numberMinus1 (F308).
                 .casesNumericMembers(true)
@@ -87,6 +89,8 @@ public final class SwiftModelDescriptor {
                 .scalar(ScalarKind.INT32, "Int")
                 .scalar(ScalarKind.INT64, "Int64")
                 .scalar(ScalarKind.INT16, "Int")
+                // An integer that declares no width is an Int; only a declared int64 is Int64.
+                .unformattedInteger("Int")
                 .scalar(ScalarKind.FLOAT32, "Float")
                 .scalar(ScalarKind.FLOAT64, "Double")
                 // A bare number is a double; only the decimal format is exact.
@@ -112,15 +116,17 @@ public final class SwiftModelDescriptor {
                 .list("[{0}]")
                 .map("[String: {0}]")
                 .generatorContainers("[%2$s]", "[%2$s: %3$s]", null, "AnyCodable")
+                // An object that declares no properties and no additionalProperties is any JSON.
+                .freeFormObject("AnyCodable")
                 .extraType("List", "Array")
                 .extraType("File", "Data")
                 .extraType("array", "Array")
                 .extraType("set", "Set")
                 .extraType("map", "Dictionary")
-                .fieldCell(Presence.REQUIRED, new FieldCell("{0}", "", IfIndirect.SKIP))
-                .fieldCell(Presence.REQUIRED_NULLABLE, new FieldCell("{0}?", "", IfIndirect.SKIP))
-                .fieldCell(Presence.OPTIONAL, new FieldCell("{0}?", "", IfIndirect.SKIP))
-                .fieldCell(Presence.OPTIONAL_NULLABLE, new FieldCell("{0}?", "", IfIndirect.SKIP))
+                .fieldCell(Presence.REQUIRED, new FieldCell("{0}", "", IfIndirect.WRAP))
+                .fieldCell(Presence.REQUIRED_NULLABLE, new FieldCell("{0}?", "", IfIndirect.WRAP))
+                .fieldCell(Presence.OPTIONAL, new FieldCell("{0}?", "", IfIndirect.WRAP))
+                .fieldCell(Presence.OPTIONAL_NULLABLE, new FieldCell("{0}?", "", IfIndirect.WRAP))
                 .literal(Literal.Kind.STRING, "\"{0}\"")
                 .literal(Literal.Kind.BOOL, "{0}")
                 .literal(Literal.Kind.INT32, "{0}")
@@ -161,11 +167,15 @@ public final class SwiftModelDescriptor {
                 .followsReferencedDefaults(true)
                 .defaultRules(true, true, false)
                 .layout("Sources/{package}/Models", "{Name}.swift")
-                // A struct is a value type, so a recursive stored property is held @Indirect
-                // (Indirect.swift); a union holds its variants by value, so a cycle through one is
-                // boxed too. An array or dictionary of the type is already heap-indirected.
-                .boxing(ModelDescriptor.Boxing.INDIRECTION, "Indirect<{0}>")
+                // A struct is a value type, so a recursive stored property is declared @Indirect
+                // (Indirect.swift) and keeps its own type; a union holds its variants by value, so
+                // a cycle through one is boxed too. An array or dictionary of the type is already
+                // heap-indirected.
+                .boxing(ModelDescriptor.Boxing.INDIRECTION, "{0}")
                 .boxesUnionVariants(true)
+                // An inline enum is its owner's name, the field's name and Enum (PetStatusEnum), as
+                // the enum a model declares for its own field is named.
+                .inlineEnumTypeSuffix("Enum")
                 // A struct cannot be subclassed, so a discriminated allOf base is the union of its
                 // mapped subtypes and decodes to the one its discriminator names (S4, #104).
                 .parentForm(ModelDescriptor.ParentForm.UNION)
