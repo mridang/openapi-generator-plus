@@ -1470,7 +1470,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     if let val = options.rank {
       queryParams["rank"] = ValueSerializer.maybeAllowReserved(
         ValueSerializer.serializeStyled(
-          "rank", value: val, location: "query", schemaType: "Int64", collectionFormat: "",
+          "rank", value: val, location: "query", schemaType: "Int", collectionFormat: "",
           style: "form", explode: true), allowReserved: false)
     } else {
       queryParams["rank"] = ValueSerializer.allowEmptyQuery("")
@@ -3066,7 +3066,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     if let val = options.snoozeMinutes {
       queryParams["snoozeMinutes"] = ValueSerializer.maybeAllowReserved(
         ValueSerializer.serializeStyled(
-          "snoozeMinutes", value: val, location: "query", schemaType: "Int64", collectionFormat: "",
+          "snoozeMinutes", value: val, location: "query", schemaType: "Int", collectionFormat: "",
           style: "form", explode: true), allowReserved: false)
     }
     do {

@@ -1,0 +1,10 @@
+module Petstore::Client::Models
+  module TracingConfiguration
+    def self.openapi_one_of: () -> Array[Symbol]
+    def self.serialize_oneof: (untyped) -> untyped
+    def self.as_tracing_configuration2: (untyped) -> TracingConfiguration2?
+    def self.tracing_configuration2_variant?: (untyped) -> bool
+    def self.from_tracing_configuration2: (TracingConfiguration2) -> TracingConfiguration2
+    def self.build: (untyped) -> untyped
+  end
+end

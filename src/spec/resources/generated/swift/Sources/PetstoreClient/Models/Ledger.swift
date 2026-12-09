@@ -11,8 +11,8 @@ import Foundation
 
 /// Ledger is a model class generated from the OpenAPI schema.
 public struct Ledger: Codable, Sendable, Equatable, Hashable {
-  public let entryId: Int64
-  public let entryIds: [Int64]?
+  public let entryId: Int
+  public let entryIds: [Int]?
 
   enum CodingKeys: String, CodingKey, CaseIterable {
     case entryId = "entryId"
@@ -20,7 +20,7 @@ public struct Ledger: Codable, Sendable, Equatable, Hashable {
   }
 
   /// Creates a new Ledger instance.
-  public init(entryId: Int64, entryIds: [Int64]? = nil) {
+  public init(entryId: Int, entryIds: [Int]? = nil) {
     self.entryId = entryId
     self.entryIds = entryIds
   }
@@ -28,7 +28,7 @@ public struct Ledger: Codable, Sendable, Equatable, Hashable {
   /// Returns a copy of this instance with the given properties replaced. A
   /// property left out keeps its value; to clear an optional property pass
   /// `.some(nil)`, since a bare `nil` also means "keep".
-  public func copy(entryId: Int64? = nil, entryIds: [Int64]?? = .none) -> Ledger {
+  public func copy(entryId: Int? = nil, entryIds: [Int]?? = .none) -> Ledger {
     return Ledger(entryId: entryId ?? self.entryId, entryIds: entryIds ?? self.entryIds)
   }
 
@@ -44,8 +44,9 @@ public struct Ledger: Codable, Sendable, Equatable, Hashable {
   /// "discard extras on deserialise" expectation.
   public init(from decoder: Decoder) throws {
     let container = try decoder.container(keyedBy: CodingKeys.self)
-    self.entryId = try container.decode(Int64.self, forKey: .entryId)
-    self.entryIds = try container.decodeIfPresent([Int64].self, forKey: .entryIds)
+    /* An integer property is an Int, but it is read as 32 bits, so a value past the 32-bit range or a fraction is refused. */
+    self.entryId = try container.decodeInt32(forKey: .entryId)
+    self.entryIds = try container.decodeIfPresent([Int].self, forKey: .entryIds)
   }
 
   /// Encodes this instance, omitting nil optional fields from the JSON output.

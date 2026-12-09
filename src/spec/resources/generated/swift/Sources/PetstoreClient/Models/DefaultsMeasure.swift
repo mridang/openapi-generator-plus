@@ -49,19 +49,19 @@ public struct DefaultsMeasure: Codable, @unchecked Sendable {
     return _values.lazy.compactMap { $0 as? String }.first
   }
 
-  /// Wraps a `Int64` as this anyOf, without the failable initialiser: a single variant is never empty.
-  public static func fromInt64(_ value: Int64) -> DefaultsMeasure {
+  /// Wraps a `Int` as this anyOf, without the failable initialiser: a single variant is never empty.
+  public static func fromInt(_ value: Int) -> DefaultsMeasure {
     return DefaultsMeasure(unchecked: [value])
   }
 
-  /// Whether any retained variant is a `Int64`.
-  public var isInt64: Bool {
-    return _values.contains { $0 is Int64 }
+  /// Whether any retained variant is a `Int`.
+  public var isInt: Bool {
+    return _values.contains { $0 is Int }
   }
 
-  /// The first retained variant that is a `Int64`, or nil when none is.
-  public var asInt64: Int64? {
-    return _values.lazy.compactMap { $0 as? Int64 }.first
+  /// The first retained variant that is a `Int`, or nil when none is.
+  public var asInt: Int? {
+    return _values.lazy.compactMap { $0 as? Int }.first
   }
 
   public init(from decoder: Decoder) throws {
@@ -74,7 +74,7 @@ public struct DefaultsMeasure: Codable, @unchecked Sendable {
     if let v = try? ObjectSerializer.decodeFromData(rawData, as: String.self) {
       matched.append(v)
     }
-    if let v = try? ObjectSerializer.decodeFromData(rawData, as: Int64.self) {
+    if let v = try? ObjectSerializer.decodeFromData(rawData, as: Int.self) {
       matched.append(v)
     }
     if matched.isEmpty {

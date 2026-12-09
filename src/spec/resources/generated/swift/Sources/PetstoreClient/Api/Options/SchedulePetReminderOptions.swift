@@ -3,7 +3,7 @@ import Foundation
 /// Options for the schedulePetReminder operation.
 public struct SchedulePetReminderOptions: Sendable {
   public let channel: String
-  public let snoozeMinutes: Int64?
+  public let snoozeMinutes: Int?
   /// Per-call timeout in milliseconds, greater than zero. Replaces the
   /// transport's timeout for this call; nil keeps it.
   public let timeout: Int?
@@ -19,7 +19,7 @@ public struct SchedulePetReminderOptions: Sendable {
   public let rawQuery: String?
 
   public init(
-    channel: String, snoozeMinutes: Int64? = nil, timeout: Int? = nil,
+    channel: String, snoozeMinutes: Int? = nil, timeout: Int? = nil,
     headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil
   ) {
     self.channel = channel

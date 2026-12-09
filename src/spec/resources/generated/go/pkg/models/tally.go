@@ -27,11 +27,11 @@ func NewTally(actualInstance any) Tally {
 	 * too: a type switch on ActualInstance then sees the same type however the union
 	 * was built. */
 	switch v := actualInstance.(type) {
-	case *Medication:
+	case *map[string]int32:
 		if v != nil {
 			actualInstance = *v
 		}
-	case *map[string]int32:
+	case *Medication:
 		if v != nil {
 			actualInstance = *v
 		}
@@ -77,7 +77,7 @@ func (o Tally) IsMedication() bool {
 // of the declared variants is rejected rather than sent.
 func (o Tally) MarshalJSON() ([]byte, error) {
 	switch o.value.(type) {
-	case Medication, map[string]int32:
+	case map[string]int32, Medication:
 		return marshalJSON(o.value)
 	}
 	return nil, fmt.Errorf("%T is not a variant of Tally", o.value)
