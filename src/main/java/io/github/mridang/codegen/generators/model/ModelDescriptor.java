@@ -10,6 +10,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 
 /**
@@ -430,6 +432,34 @@ public final class ModelDescriptor {
             return null;
         }
         return typeAnnotations.get(text);
+    }
+
+    /**
+     * Applies the type annotations to a type the codegen printed ({@code dataType}), as the renderer
+     * applies them to a field type: a name declared for {@code ELEMENT} is marked where it follows
+     * {@code <} or {@code ,} (a type argument), and a name declared for {@code EVERYWHERE} is marked
+     * wherever it stands alone, unless the type already carries that mark. A mark is never doubled.
+     *
+     * @param text the printed type
+     * @return the type with its annotations
+     */
+    public String annotateTypeText(String text) {
+        String out = text;
+        for (Map.Entry<String, String> e : typeAnnotations.entrySet()) {
+            if (typeAnnotationPlaces.get(e.getKey()) == TypeAnnotationPlace.ELEMENT) {
+                out = out.replaceAll("(?<=[<,]\\s{0,1})" + Pattern.quote(e.getKey()) + "(?![A-Za-z0-9_])",
+                        Matcher.quoteReplacement(e.getValue().replace("{0}", e.getKey())));
+            }
+        }
+        for (Map.Entry<String, String> e : typeAnnotations.entrySet()) {
+            String marker = e.getValue().replace("{0}", "").trim();
+            if (typeAnnotationPlaces.get(e.getKey()) == TypeAnnotationPlace.EVERYWHERE
+                    && (marker.isEmpty() || !out.contains(marker))) {
+                out = out.replaceAll("(?<![A-Za-z0-9_@])" + Pattern.quote(e.getKey()) + "(?![A-Za-z0-9_])",
+                        Matcher.quoteReplacement(e.getValue().replace("{0}", e.getKey())));
+            }
+        }
+        return out;
     }
 
     /**

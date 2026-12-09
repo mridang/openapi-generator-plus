@@ -123,4 +123,26 @@ class ModelDescriptorTest {
         IllegalStateException e = assertThrows(IllegalStateException.class, b::build);
         assertTrue(e.getMessage().contains("equality pattern"), e.getMessage());
     }
+
+    @Test
+    void aTypeAnnotationWithoutTheNameHoleIsRejected() {
+        assertRejected(javaBuilder().typeAnnotation("Object", ModelDescriptor.TypeAnnotationPlace.ELEMENT, "@Ctx"),
+                "type annotation Object");
+    }
+
+    @Test
+    void aPrintedTypeTakesItsAnnotationsOnceAtTheirPlaces() {
+        ModelDescriptor d = javaBuilder()
+                .typeAnnotation("LocalDate", ModelDescriptor.TypeAnnotationPlace.ELEMENT, "@Ctx {0}")
+                .typeAnnotation("Object", ModelDescriptor.TypeAnnotationPlace.EVERYWHERE, "@Ctx {0}")
+                .build();
+        assertEquals("LocalDate", d.annotateTypeText("LocalDate"));
+        assertEquals("Map<String, List<@Ctx LocalDate>>", d.annotateTypeText("Map<String, List<LocalDate>>"));
+        assertEquals("List<LocalDateRange>", d.annotateTypeText("List<LocalDateRange>"));
+        assertEquals("@Ctx Object", d.annotateTypeText("Object"));
+        assertEquals("Map<String, @Ctx Object>", d.annotateTypeText("Map<String, Object>"));
+        assertEquals("List<MyObject>", d.annotateTypeText("List<MyObject>"));
+        assertEquals("@Ctx Object", d.annotateTypeText(d.annotateTypeText("Object")));
+        assertEquals("List<@Ctx LocalDate>", d.annotateTypeText(d.annotateTypeText("List<LocalDate>")));
+    }
 }

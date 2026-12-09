@@ -1383,24 +1383,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * Restores plain {@code String} for {@code format: uri-reference} and
-     * {@code format: uri-template} properties so only absolute
-     * {@code format: uri} maps to {@code io.ktor.http.Url}.
-     */
-    @Override
-    public void postProcessModelProperty(CodegenModel model, CodegenProperty property) {
-        super.postProcessModelProperty(model, property);
-        keepStringForUriSubformats(property, "String");
-
-        if (property.isContainer && property.dataType != null) {
-            property.dataType = annotateContextualElements(property.dataType);
-        }
-        if (property.dataType != null) {
-            property.dataType = annotateAnyAsContextual(property.dataType);
-        }
-    }
-
-    /**
      * Flags every model whose value-semantics would be broken by the
      * {@code data class}-generated {@code equals}/{@code hashCode}.
      *
@@ -1950,37 +1932,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
             }
         }
         models.setImports(kept);
-    }
-
-    /**
-     * Annotates the element types of a container that kotlinx.serialization can only
-     * serialize through a contextual serializer ({@code BigDecimal}, the {@code java.time}
-     * types, {@code Uuid} and {@code URI}) in a model property. A scalar property gets
-     * {@code @Contextual} on the property itself; inside {@code List<...>} or
-     * {@code Map<..., ...>} the annotation has to sit on the type argument, or the
-     * compiler fails with "Serializer has not been found". Idempotent.
-     */
-    private static String annotateContextualElements(String dataType) {
-        return dataType.replaceAll(
-                "(?<=[<,]\\s{0,1})(BigDecimal|OffsetDateTime|LocalDate|LocalTime|Duration|Uuid|URI)(?![A-Za-z0-9_])",
-                "@Contextual $1");
-    }
-
-    /**
-     * Rewrites the bare token {@code Any} in a Kotlin type string to
-     * {@code @Contextual Any}, leaving other identifiers untouched
-     * (e.g. {@code Anywhere}, {@code MyAnyClass}). Idempotent. Applied to model
-     * properties only, so {@code Any}, {@code List<Any>} and {@code Map<String, Any>}
-     * serialize through kotlinx.serialization's contextual serializer, which
-     * {@code ObjectSerializer.createDefaultJson()} registers. {@code fromProperty}
-     * also types operation responses and parameters, where the marker is not valid Kotlin.
-     */
-    private static String annotateAnyAsContextual(String dataType) {
-        if (dataType.contains("@Contextual")) {
-            return dataType;
-        }
-        // Word-boundary replace of bare "Any" not already annotated.
-        return dataType.replaceAll("(?<![A-Za-z0-9_@])Any(?![A-Za-z0-9_])", "@Contextual Any");
     }
 
     /**

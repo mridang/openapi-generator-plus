@@ -4748,6 +4748,26 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
 
         markNativeFormats(property);
+        applyDescriptorTypeText(property);
+    }
+
+    /**
+     * Brings a model property's codegen type to the type the language's {@link ModelDescriptor}
+     * prints: a {@code uri-reference} or {@code uri-template} string stays the descriptor's string
+     * type (the resolver gives those formats no URI kind), and the descriptor's type annotations are
+     * applied ({@code List<@Contextual BigDecimal>}). A language without a descriptor is left alone.
+     *
+     * @param property the model property
+     */
+    private void applyDescriptorTypeText(final CodegenProperty property) {
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor == null) {
+            return;
+        }
+        keepStringForUriSubformats(property, descriptor.scalarText(TypeNode.ScalarKind.STRING));
+        if (property.dataType != null) {
+            property.dataType = descriptor.annotateTypeText(property.dataType);
+        }
     }
 
     /**

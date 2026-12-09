@@ -999,5 +999,26 @@ class BetterKotlinCodegenTest {
     assertTrue(model.contains("= null"));
     assertFalse(model.contains("= \"null\""));
   }
-}
 
+    /* A model property's dataType is the type the Kotlin descriptor prints: uri subformats stay String,
+     * and a contextual type inside a container carries @Contextual on the type argument. */
+    @Test
+    void aModelPropertyTypeIsTheDescriptorType() {
+        BetterKotlinCodegen codegen = new BetterKotlinCodegen();
+        Schema<Object> link = new Schema<>();
+        link.setType("string");
+        link.setFormat("uri-reference");
+        CodegenProperty linkField = codegen.fromProperty("link", link, false, false);
+        codegen.postProcessModelProperty(new CodegenModel(), linkField);
+        assertEquals("String", linkField.dataType);
+
+        Schema<Object> stamp = new Schema<>();
+        stamp.setType("string");
+        stamp.setFormat("date-time");
+        io.swagger.v3.oas.models.media.ArraySchema stamps = new io.swagger.v3.oas.models.media.ArraySchema();
+        stamps.setItems(stamp);
+        CodegenProperty stampsField = codegen.fromProperty("stamps", stamps, false, false);
+        codegen.postProcessModelProperty(new CodegenModel(), stampsField);
+        assertEquals("List<@Contextual OffsetDateTime>", stampsField.dataType);
+    }
+}
