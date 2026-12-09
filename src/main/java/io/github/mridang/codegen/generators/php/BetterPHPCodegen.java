@@ -1222,87 +1222,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * Whether a schema is a {@code type: number} with {@code format: decimal}, which the base
-     * generator types as a plain number.
-     */
-    @SuppressWarnings("rawtypes")
-    static boolean isDecimalNumber(@Nullable Schema schema) {
-        return schema != null && "decimal".equals(schema.getFormat()) && ModelUtils.isNumberSchema(schema);
-    }
-
-    /**
-     * Overrides the base class because PHP needs special
-     * handling for {@code anyOf}/{@code oneOf} composed schemas
-     * (returns the raw type) and routes non-primitives through
-     * {@code toModelName()} for backslash-namespaced FQNs.
-     * Cannot be standardized because PHP's namespace resolution
-     * rules differ from all other languages.
-     */
-    @SuppressWarnings("rawtypes")
-    @Override
-    public String getSchemaType(Schema schema) {
-        final String type = super.getSchemaType(schema);
-
-        if (type == null) {
-            return "UNKNOWN_OPENAPI_TYPE";
-        }
-
-        if (isDecimalNumber(schema)) {
-            return DECIMAL_TYPE;
-        }
-
-        if ((schema.getAnyOf() != null && !schema.getAnyOf().isEmpty())
-                || (schema.getOneOf() != null && !schema.getOneOf().isEmpty())) {
-            return type;
-        }
-
-        if (languageSpecificPrimitives.contains(type)) {
-            return type;
-        }
-
-        return toModelName(type);
-    }
-
-    /**
-     * Overrides the base class because PHP uses {@code type[]}
-     * suffix for arrays, {@code array<K,V>} for maps, and
-     * {@code \\Namespace\\Class} FQN for {@code $ref} schemas.
-     * Cannot use base class hooks because the array marker
-     * position differs and {@code $ref} qualification has no
-     * hook.
-     */
-    @SuppressWarnings("rawtypes")
-    @Override
-    public String getTypeDeclaration(Schema p) {
-        if (ModelUtils.isArraySchema(p)) {
-            return Boolean.TRUE.equals(p.getUniqueItems()) ? "\\Ds\\Set" : "\\Ds\\Vector";
-        } else if (ModelUtils.isMapSchema(p)) {
-            return "\\Ds\\Map";
-        } else if (isNotBlank(p.get$ref())) {
-            final String type = super.getTypeDeclaration(p);
-            if (!languageSpecificPrimitives.contains(type)) {
-                return "\\" + modelPackage + "\\" + toModelName(type);
-            }
-            return type;
-        }
-        return super.getTypeDeclaration(p);
-    }
-
-    /**
-     * Overrides the base class to prefix non-primitive types
-     * with {@code \\} and the model package namespace for PHP
-     * FQN type hints. Cannot be standardized because no other
-     * language uses backslash-namespaced type references.
-     */
-    @Override
-    public String getTypeDeclaration(String name) {
-        if (!languageSpecificPrimitives.contains(name)) {
-            return "\\" + modelPackage + "\\" + name;
-        }
-        return super.getTypeDeclaration(name);
-    }
-
-    /**
      * Returns the default value expression for a schema type.
      * Boolean, numeric, and integer defaults use their string
      * representation; string defaults are wrapped in single
@@ -1425,18 +1344,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
 
     /** {@inheritDoc} */
     @Override
-    protected String getArrayTypeTemplate() {
-        return "%1$s<%2$s>";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getMapTypeTemplate() {
-        return "%1$s<%2$s, %3$s>";
-    }
-
-    /** {@inheritDoc} */
-    @Override
     protected String getSourceFolder() {
         return "src";
     }
@@ -1445,12 +1352,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     @Override
     protected String getOperationIdReservedPrefix() {
         return "call_";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected Set<String> getNumericDataTypes() {
-        return Set.of("int", "float");
     }
 
     /**

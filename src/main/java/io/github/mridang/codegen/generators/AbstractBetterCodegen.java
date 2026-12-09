@@ -2462,6 +2462,15 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @SuppressWarnings("rawtypes")
     @Override
     public String getSchemaType(Schema schema) {
+        final String type = mappedSchemaType(schema);
+        final ModelDescriptor descriptor = modelDescriptor();
+        return descriptor != null && descriptor.declaresTypes()
+                ? DescriptorTypes.schemaType(schema, type, descriptor, languageSpecificPrimitives, this::toModelName)
+                : type;
+    }
+
+    @SuppressWarnings("rawtypes")
+    private String mappedSchemaType(Schema schema) {
         final String type = super.getSchemaType(schema);
         if (typeMapping.containsKey(type)) {
             return typeMapping.get(type);
@@ -2473,6 +2482,19 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             return toModelName(type);
         }
         return type;
+    }
+
+    /**
+     * A type name that is not a primitive names a model, so a language that declares types from
+     * its descriptor writes it through the descriptor's model reference pattern.
+     */
+    @Override
+    public String getTypeDeclaration(String name) {
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor != null && descriptor.declaresTypes() && !languageSpecificPrimitives.contains(name)) {
+            return DescriptorTypes.modelReference(name, descriptor, modelPackage);
+        }
+        return super.getTypeDeclaration(name);
     }
 
     /**
@@ -3358,6 +3380,25 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @SuppressWarnings("rawtypes")
     @Override
     public String getTypeDeclaration(Schema schema) {
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor == null || !descriptor.declaresTypes()) {
+            return sharedTypeDeclaration(schema);
+        }
+        if (descriptor.erasesContainerItems() && ModelUtils.isArraySchema(schema)) {
+            return Boolean.TRUE.equals(schema.getUniqueItems()) ? descriptor.setName() : descriptor.listName();
+        }
+        if (descriptor.erasesContainerItems() && ModelUtils.isMapSchema(schema)) {
+            return descriptor.mapName();
+        }
+        final String type = sharedTypeDeclaration(schema);
+        if (schema.get$ref() != null && !schema.get$ref().isBlank() && !languageSpecificPrimitives.contains(type)) {
+            return DescriptorTypes.modelReference(toModelName(type), descriptor, modelPackage);
+        }
+        return type;
+    }
+
+    @SuppressWarnings("rawtypes")
+    private String sharedTypeDeclaration(Schema schema) {
         if (ModelUtils.isArraySchema(schema)) {
             final Schema inner = ModelUtils.getSchemaItems(schema);
             return formatArrayType(getSchemaType(schema), getTypeDeclaration(inner));
@@ -5840,7 +5881,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * enum values should be emitted as bare literals or quoted
      * strings.
      */
-    protected abstract Set<String> getNumericDataTypes();
+    protected Set<String> getNumericDataTypes() {
+        return DescriptorTypes.numericTypes(requireModelDescriptor());
+    }
 
     // =========================================================================
     // Gap 2 — Array / map type template declarations
@@ -5858,7 +5901,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      *   <li>Dart: {@code "List<%2$s>"}</li>
      * </ul>
      */
-    protected abstract String getArrayTypeTemplate();
+    protected String getArrayTypeTemplate() {
+        return DescriptorTypes.formatTemplate(requireModelDescriptor().listPattern(), "%2$s");
+    }
 
     /**
      * Returns a {@link String#format} template for map types.
@@ -5872,7 +5917,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      *   <li>Rust: {@code "std::collections::HashMap<%2$s, %3$s>"}</li>
      * </ul>
      */
-    protected abstract String getMapTypeTemplate();
+    protected String getMapTypeTemplate() {
+        return DescriptorTypes.formatTemplate(requireModelDescriptor().mapPattern(), "%3$s");
+    }
 
     // =========================================================================
     // Gap 7 — Null / boolean literal declarations

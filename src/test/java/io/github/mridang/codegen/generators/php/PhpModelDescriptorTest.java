@@ -150,4 +150,20 @@ class PhpModelDescriptorTest {
                 "\\Ds\\Vector", "\\Ds\\Set", "\\Ds\\Map"),
                 io.github.mridang.codegen.generators.DescriptorTypes.primitives(PHP));
     }
+
+    @Test
+    void aModelIsReferencedByItsFullyQualifiedName() {
+        assertEquals("\\Acme\\Models\\Pet",
+                io.github.mridang.codegen.generators.DescriptorTypes.modelReference("Pet", PHP, "Acme\\Models"));
+    }
+
+    @Test
+    void aContainerDeclarationIsTheBareCollection() {
+        assertEquals(true, PHP.erasesContainerItems());
+    }
+
+    @Test
+    void theNumericTypesAreIntAndFloat() {
+        assertEquals(java.util.Set.of("int", "float"), io.github.mridang.codegen.generators.DescriptorTypes.numericTypes(PHP));
+    }
 }

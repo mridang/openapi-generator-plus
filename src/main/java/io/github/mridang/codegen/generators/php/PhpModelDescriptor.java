@@ -81,6 +81,10 @@ public final class PhpModelDescriptor {
                 .extraType("File", "\\SplFileObject")
                 .collections("\\Ds\\Vector", "\\Ds\\Set", "\\Ds\\Map")
                 .primitiveKeywords(Set.of("integer", "boolean", "number", "byte", "array", "void"))
+                /* A PHP property type has no generics: a list, set or map is declared as its bare
+                 * \\Ds collection and its items are written in the docblock. A model is referenced
+                 * by its fully qualified name, which needs no use statement. */
+                .declaresTypes(true, "\\{package}\\{0}")
                 .list("\\Ds\\Vector<{0}>")
                 .map("\\Ds\\Map<string, {0}>")
                 .fieldCell(Presence.REQUIRED, new FieldCell("{0}", "", IfIndirect.SKIP))
