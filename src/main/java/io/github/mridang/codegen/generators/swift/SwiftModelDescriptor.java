@@ -88,6 +88,14 @@ public final class SwiftModelDescriptor {
                 .scalar(ScalarKind.BYTES, "Data")
                 .scalar(ScalarKind.ANY, "AnyCodable")
                 .scalar(ScalarKind.NULL, "AnyCodable")
+                // A number written as a decimal is the exact ExactDecimal, like the string form.
+                .formatScalar("number", "decimal", ScalarKind.DECIMAL)
+                // An integer enum is Int whatever its width, and Swift has no Bool raw type, so a
+                // boolean enum carries its values through a generated rawValue instead.
+                .enumRawText(ScalarKind.INT64, "Int")
+                .enumRawText(ScalarKind.BOOL, "")
+                // A uniqueItems field is a Set; a parameter keeps the array.
+                .uniqueItemsField("Set<{0}>")
                 .list("[{0}]")
                 .map("[String: {0}]")
                 .extraType("number", "Double")

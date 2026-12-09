@@ -181,6 +181,10 @@ public final class ModelDescriptor {
     private final Map<String, String> qualifiedBuiltins;
     private final Set<String> suffixedTypeNames;
     private final boolean fieldMayShareTypeName;
+    private final Map<String, TypeNode.ScalarKind> formatScalars;
+    private final Map<TypeNode.ScalarKind, String> enumRawTexts;
+    @Nullable
+    private final String uniqueItemsField;
 
     private ModelDescriptor(Builder b) {
         this.language = b.language;
@@ -227,6 +231,9 @@ public final class ModelDescriptor {
         this.qualifiedBuiltins = Collections.unmodifiableMap(new HashMap<>(b.qualifiedBuiltins));
         this.suffixedTypeNames = Collections.unmodifiableSet(new HashSet<>(b.suffixedTypeNames));
         this.fieldMayShareTypeName = b.fieldMayShareTypeName;
+        this.formatScalars = Collections.unmodifiableMap(new HashMap<>(b.formatScalars));
+        this.enumRawTexts = Collections.unmodifiableMap(new EnumMap<>(b.enumRawTexts));
+        this.uniqueItemsField = b.uniqueItemsField;
     }
 
     public String language() {
@@ -449,6 +456,34 @@ public final class ModelDescriptor {
         return fieldMayShareTypeName;
     }
 
+    /**
+     * The scalar kind a generator type key takes when its schema has {@code format}, or null when
+     * the format does not change the type (a {@code number} with {@code format: decimal} is the
+     * exact decimal in a language whose bare number is a double).
+     */
+    @Nullable
+    public TypeNode.ScalarKind formatScalar(String typeKey, @Nullable String format) {
+        return format == null ? null : formatScalars.get(typeKey + "/" + format);
+    }
+
+    /**
+     * The raw type of an enum whose members are of {@code kind}: the scalar's text, unless the
+     * language declares another (Swift has no Bool raw type, so a boolean enum has none).
+     */
+    public String enumRawText(TypeNode.ScalarKind kind) {
+        String text = enumRawTexts.get(kind);
+        return text != null ? text : scalarText(kind);
+    }
+
+    /**
+     * The type of a {@code uniqueItems} array field, {@code {0}} the item, or null when it is a
+     * list. A parameter keeps the list spelling.
+     */
+    @Nullable
+    public String uniqueItemsField() {
+        return uniqueItemsField;
+    }
+
     /** Returns a builder for a descriptor of {@code language}. */
     public static Builder builder(String language) {
         return new Builder(language);
@@ -501,6 +536,10 @@ public final class ModelDescriptor {
         private final Map<String, String> qualifiedBuiltins = new HashMap<>();
         private final Set<String> suffixedTypeNames = new HashSet<>();
         private boolean fieldMayShareTypeName = true;
+        private final Map<String, TypeNode.ScalarKind> formatScalars = new HashMap<>();
+        private final Map<TypeNode.ScalarKind, String> enumRawTexts = new EnumMap<>(TypeNode.ScalarKind.class);
+        @Nullable
+        private String uniqueItemsField;
 
         private Builder(String language) {
             this.language = language;
@@ -686,6 +725,23 @@ public final class ModelDescriptor {
             return this;
         }
 
+        /** Declares that a schema of {@code typeKey} with {@code format} is a {@code kind}. */
+        public Builder formatScalar(String typeKey, String format, TypeNode.ScalarKind kind) {
+            formatScalars.put(typeKey + "/" + format, kind);
+            return this;
+        }
+
+        /** Declares the raw type of an enum of {@code kind}; the empty string means none. */
+        public Builder enumRawText(TypeNode.ScalarKind kind, String text) {
+            enumRawTexts.put(kind, text);
+            return this;
+        }
+
+        public Builder uniqueItemsField(String pattern) {
+            this.uniqueItemsField = pattern;
+            return this;
+        }
+
         /** Checks completeness (I14) and returns the descriptor. */
         public ModelDescriptor build() {
             requireText(language, "language");
@@ -706,6 +762,9 @@ public final class ModelDescriptor {
             requireHole(mapPattern, "map");
             if (setPattern != null) {
                 requireHole(setPattern, "set");
+            }
+            if (uniqueItemsField != null) {
+                requireHole(uniqueItemsField, "unique items field");
             }
             if (boxing == Boxing.INDIRECTION) {
                 requireHole(boxingPattern, "boxing");

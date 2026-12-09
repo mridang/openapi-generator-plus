@@ -425,11 +425,11 @@ class BetterSwiftCodegenTest {
   @DisplayName("each resolved enum kind maps to this language's raw type and literal")
   void enumKindsMapToRawTypesAndLiterals() {
     final BetterSwiftCodegen codegen = new BetterSwiftCodegen();
-    assertEquals("Int", codegen.enumRawType(EnumValueKind.INTEGER, false));
-    assertEquals("Int", codegen.enumRawType(EnumValueKind.INTEGER, true));
-    assertEquals("Double", codegen.enumRawType(EnumValueKind.NUMBER, false));
-    assertEquals("", codegen.enumRawType(EnumValueKind.BOOLEAN, false));
-    assertEquals("String", codegen.enumRawType(EnumValueKind.STRING, false));
+    assertEquals("Int", SwiftModelDescriptor.DESCRIPTOR.enumRawText(io.github.mridang.codegen.generators.model.TypeNode.ScalarKind.INT32));
+    assertEquals("Int", SwiftModelDescriptor.DESCRIPTOR.enumRawText(io.github.mridang.codegen.generators.model.TypeNode.ScalarKind.INT64));
+    assertEquals("Double", SwiftModelDescriptor.DESCRIPTOR.enumRawText(io.github.mridang.codegen.generators.model.TypeNode.ScalarKind.FLOAT64));
+    assertEquals("", SwiftModelDescriptor.DESCRIPTOR.enumRawText(io.github.mridang.codegen.generators.model.TypeNode.ScalarKind.BOOL));
+    assertEquals("String", SwiftModelDescriptor.DESCRIPTOR.enumRawText(io.github.mridang.codegen.generators.model.TypeNode.ScalarKind.STRING));
     assertEquals("-1", codegen.formatEnumLiteral(EnumValueKind.INTEGER, "-1", false));
     assertEquals("1.0", codegen.formatEnumLiteral(EnumValueKind.NUMBER, "1", false));
     assertEquals("true", codegen.formatEnumLiteral(EnumValueKind.BOOLEAN, "true", false));

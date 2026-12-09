@@ -647,6 +647,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * types.
      */
     @Nullable protected String getUniqueItemsSetType() {
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor != null && descriptor.uniqueItemsField() != null) {
+            return descriptor.uniqueItemsField().replace("{0}", "$1");
+        }
         return null;
     }
 
@@ -656,6 +660,14 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * with set types for unique-item properties.
      */
     protected String getArrayContainerPattern() {
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor != null && descriptor.uniqueItemsField() != null) {
+            // The list pattern with its item captured: [{0}] matches [Pet] and captures Pet.
+            final String list = descriptor.listPattern();
+            final int hole = list.indexOf("{0}");
+            return "^" + Pattern.quote(list.substring(0, hole)) + "(.+)"
+                    + Pattern.quote(list.substring(hole + "{0}".length())) + "$";
+        }
         return "^List<";
     }
 
@@ -2520,6 +2532,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     public String getSchemaType(Schema schema) {
         final String type = super.getSchemaType(schema);
         final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor != null && schema != null && type != null) {
+            final TypeNode.ScalarKind formatted = descriptor.formatScalar(type, schema.getFormat());
+            if (formatted != null) {
+                return descriptor.scalarText(formatted);
+            }
+        }
         if (descriptor != null && schema != null && schema.get$ref() != null && type != null) {
             final String mapped = typeMapping.get(type);
             if (mapped != null && descriptor.shadowedBuiltins().containsKey(mapped)
@@ -3537,6 +3555,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * languages use {@code Object} but subclasses can override.
      */
     protected String getMapDefaultValueType() {
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor != null) {
+            return descriptor.scalarText(TypeNode.ScalarKind.ANY);
+        }
         return "Object";
     }
 
@@ -5352,14 +5374,14 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final ModelDescriptor descriptor = requireModelDescriptor("enum raw type");
         switch (kind) {
             case INTEGER:
-                return descriptor.scalarText(isLong ? TypeNode.ScalarKind.INT64 : TypeNode.ScalarKind.INT32);
+                return descriptor.enumRawText(isLong ? TypeNode.ScalarKind.INT64 : TypeNode.ScalarKind.INT32);
             case NUMBER:
-                return descriptor.scalarText(TypeNode.ScalarKind.FLOAT64);
+                return descriptor.enumRawText(TypeNode.ScalarKind.FLOAT64);
             case BOOLEAN:
-                return descriptor.scalarText(TypeNode.ScalarKind.BOOL);
+                return descriptor.enumRawText(TypeNode.ScalarKind.BOOL);
             case STRING:
             default:
-                return descriptor.scalarText(TypeNode.ScalarKind.STRING);
+                return descriptor.enumRawText(TypeNode.ScalarKind.STRING);
         }
     }
 

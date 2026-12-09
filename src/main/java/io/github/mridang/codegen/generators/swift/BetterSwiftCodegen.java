@@ -106,62 +106,6 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         modelPackage = "Models";
         apiPackage = "";
 
-        typeMapping.put("string", "String");
-        typeMapping.put("boolean", "Bool");
-        typeMapping.put("int", "Int");
-        typeMapping.put("integer", "Int");
-        typeMapping.put("long", "Int64");
-        typeMapping.put("short", "Int");
-        typeMapping.put("float", "Float");
-        typeMapping.put("double", "Double");
-        typeMapping.put("number", "Double");
-        typeMapping.put("decimal", "ExactDecimal");
-        typeMapping.put("date", "DateComponents");
-        typeMapping.put("DateTime", "Date");
-        // 4.8: format:time and format:duration. A time of day is a Foundation
-        // DateComponents holding hour, minute, second and nanosecond, as a
-        // calendar date holds year, month and day (D215). `duration` maps to
-        // the standard library's Duration (D145), which keeps every
-        // nanosecond and needs macOS 13 / iOS 16 / tvOS 16 / watchOS 9. The
-        // wire format is google.protobuf.Duration's protobuf-JSON form
-        // ("<seconds>s", e.g. "3600s", "1.500s"); the generated
-        // ISO8601Duration.swift file ships parseProtobufDuration /
-        // formatProtobufDuration helpers to convert between Duration and
-        // that decimal-seconds string.
-        typeMapping.put("time", "DateComponents");
-        typeMapping.put("duration", "Duration");
-        typeMapping.put("array", "Array");
-        typeMapping.put("List", "Array");
-        typeMapping.put("set", "Set");
-        typeMapping.put("map", "Dictionary");
-        typeMapping.put("object", "AnyCodable");
-        typeMapping.put("AnyType", "AnyCodable");
-        typeMapping.put("file", "Data");
-        typeMapping.put("binary", "Data");
-        typeMapping.put("ByteArray", "Data");
-        typeMapping.put("UUID", "UUID");
-        typeMapping.put("URI", "String");
-
-        languageSpecificPrimitives =
-                new HashSet<>(
-                        Arrays.asList(
-                                "String",
-                                "Bool",
-                                "Int",
-                                "Int32",
-                                "Int64",
-                                "Float",
-                                "Double",
-                                "Data",
-                                "Date",
-                                "DateComponents",
-                                "Duration",
-                                "TimeInterval",
-                                "UUID",
-                                "Void",
-                                "Any",
-                                "AnyObject"));
-
         cliOptions.add(CliOption.newString(CodegenConstants.PACKAGE_NAME,
                 CodegenConstants.PACKAGE_NAME_DESC));
         cliOptions.add(CliOption.newString(CodegenConstants.PACKAGE_VERSION,
@@ -686,18 +630,6 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         return NamingConvention.CAMEL_CASE;
     }
 
-    /** Applies the {@link #toModelName} prefix to $ref property and parameter types. */
-    @Override
-    @SuppressWarnings("rawtypes")
-    public String getSchemaType(Schema schema) {
-        final String type = super.getSchemaType(schema);
-        /* A number written as a decimal is the exact ExactDecimal, the same as the string form. */
-        if ("Double".equals(type) && schema != null && "decimal".equals(schema.getFormat())) {
-            return "ExactDecimal";
-        }
-        return type;
-    }
-
     /**
      * The containers from the property down to its leaf, outermost first: {@code true} for an
      * array, {@code false} for a map. A scalar property has none.
@@ -909,75 +841,6 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
                 + (generateExamples ? " examples/" : ""),
             "rm -rf .git"
         };
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected Set<String> getNumericDataTypes() {
-        return Set.of("Int", "Int32", "Int64", "Float", "Double");
-    }
-
-    /**
-     * {@inheritDoc}
-     *
-     * <p>Swift has no Bool raw type, so a boolean enum has none: its members carry their values through a
-     * generated {@code rawValue} and {@code Codable} conformance instead.
-     */
-    @Override
-    protected String enumRawType(final EnumValueKind kind, final boolean isLong) {
-        switch (kind) {
-            case INTEGER:
-                return "Int";
-            case NUMBER:
-                return "Double";
-            case BOOLEAN:
-                return "";
-            case STRING:
-            default:
-                return "String";
-        }
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getUniqueItemsSetType() {
-        return "Set<$1>";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getArrayContainerPattern() {
-        return "^\\[(.+)\\]$";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getArrayTypeTemplate() {
-        return "[%2$s]";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getMapTypeTemplate() {
-        return "[%2$s: %3$s]";
-    }
-
-    /**
-     * Returns {@code String} as the map key type because Swift
-     * dictionaries use String keys for JSON-derived schemas.
-     */
-    @Override
-    protected String getMapKeyType() {
-        return "String";
-    }
-
-    /**
-     * Returns {@code AnyCodable} as the default map value type
-     * for Swift's dynamic JSON value type.
-     */
-    @Override
-    protected String getMapDefaultValueType() {
-        return "AnyCodable";
     }
 
     /**

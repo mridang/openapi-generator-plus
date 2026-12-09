@@ -18,6 +18,7 @@ import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
 import io.github.mridang.codegen.generators.model.ModelId;
 import io.github.mridang.codegen.generators.model.NamePipeline;
 import io.github.mridang.codegen.generators.model.SharedModelGenerator;
+import io.github.mridang.codegen.generators.model.TypeNode.ScalarKind;
 import io.swagger.v3.oas.models.media.Schema;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -84,6 +85,28 @@ class SwiftModelDescriptorTest {
         assertEquals("\"available\"", status.members().get(0).literal());
         assertEquals(ModelDescriptor.AllCapsRule.LOWERCASE_FIRST, SWIFT.numericEnumMembers());
         assertTrue(SWIFT.reservedEnumMembers().contains("description"));
+    }
+
+    @Test
+    void aDecimalNumberIsTheExactDecimalAndABareNumberADouble() {
+        assertEquals(ScalarKind.DECIMAL, SWIFT.formatScalar("number", "decimal"));
+        assertEquals("ExactDecimal", SWIFT.scalarText(ScalarKind.DECIMAL));
+        assertEquals("Double", SWIFT.extraTypes().get("number"));
+        assertEquals(null, SWIFT.formatScalar("string", "decimal"));
+    }
+
+    @Test
+    void aBooleanEnumHasNoRawTypeAndAnIntegerEnumIsInt() {
+        assertEquals("", SWIFT.enumRawText(ScalarKind.BOOL));
+        assertEquals("Int", SWIFT.enumRawText(ScalarKind.INT64));
+        assertEquals("Int", SWIFT.enumRawText(ScalarKind.INT32));
+        assertEquals("String", SWIFT.enumRawText(ScalarKind.STRING));
+    }
+
+    @Test
+    void aUniqueItemsFieldIsASetAndAMapWithoutValuesHoldsAnyCodable() {
+        assertEquals("Set<{0}>", SWIFT.uniqueItemsField());
+        assertEquals("AnyCodable", SWIFT.scalarText(ScalarKind.ANY));
     }
 
     @Test

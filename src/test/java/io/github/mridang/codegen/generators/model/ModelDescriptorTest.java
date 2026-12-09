@@ -119,6 +119,29 @@ class ModelDescriptorTest {
     }
 
     @Test
+    void aFormatChangesAScalarOnlyForItsTypeKey() {
+        ModelDescriptor d = javaBuilder().formatScalar("number", "decimal", TypeNode.ScalarKind.DECIMAL).build();
+        assertEquals(TypeNode.ScalarKind.DECIMAL, d.formatScalar("number", "decimal"));
+        assertEquals(null, d.formatScalar("string", "decimal"));
+        assertEquals(null, d.formatScalar("number", null));
+        assertEquals(null, java().formatScalar("number", "decimal"));
+    }
+
+    @Test
+    void anEnumRawTypeIsTheScalarTextUnlessDeclared() {
+        ModelDescriptor d = javaBuilder().enumRawText(TypeNode.ScalarKind.BOOL, "").build();
+        assertEquals("", d.enumRawText(TypeNode.ScalarKind.BOOL));
+        assertEquals(d.scalarText(TypeNode.ScalarKind.STRING), d.enumRawText(TypeNode.ScalarKind.STRING));
+    }
+
+    @Test
+    void aUniqueItemsFieldPatternNeedsItsItemHole() {
+        assertEquals(null, java().uniqueItemsField());
+        assertEquals("Set<{0}>", javaBuilder().uniqueItemsField("Set<{0}>").build().uniqueItemsField());
+        assertThrows(IllegalStateException.class, () -> javaBuilder().uniqueItemsField("Set").build());
+    }
+
+    @Test
     void everyKindIsEscapedAndNoNameIsAPrimitiveUnlessDeclared() {
         for (ModelDescriptor.CasingKind kind : ModelDescriptor.CasingKind.values()) {
             assertTrue(java().escapes(kind), kind.name());
