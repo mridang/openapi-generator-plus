@@ -83,7 +83,8 @@ public final class ModelInvariants {
         if (Character.isDigit(name.charAt(0))) {
             out.add("I2 " + id + " has a " + kind + " name that starts with a digit: " + name);
         }
-        if (d.reserved().contains(name)) {
+        ModelDescriptor.CasingKind casingKind = casingKindOf(kind);
+        if (d.escapes(casingKind) && d.reserved(casingKind).contains(name)) {
             out.add("I2 " + id + " has a reserved " + kind + " name " + name);
         }
         if (name.length() > d.maxLength()) {
@@ -91,6 +92,22 @@ public final class ModelInvariants {
         }
         if (d.shadowedBuiltins().containsKey(name)) {
             out.add("I3 " + id + " uses the shadowed built-in " + name + " unqualified");
+        }
+    }
+
+    /** The identifier kind a checked name is of, which decides the reserved words it must avoid. */
+    private static ModelDescriptor.CasingKind casingKindOf(String kind) {
+        switch (kind) {
+            case "field":
+                return ModelDescriptor.CasingKind.FIELD;
+            case "member":
+                return ModelDescriptor.CasingKind.ENUM_MEMBER;
+            case "file":
+                return ModelDescriptor.CasingKind.FILE;
+            case "type":
+            case "variant":
+            default:
+                return ModelDescriptor.CasingKind.TYPE;
         }
     }
 

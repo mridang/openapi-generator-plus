@@ -38,12 +38,6 @@ import io.github.mridang.codegen.generators.ProbeGenerator;
 class BetterCSharpCodegenTest {
 
   @Test
-  @DisplayName("a property may not share the name of its model (#308)")
-  void memberMayNotShareItsTypeName() {
-    assertThat(new BetterCSharpCodegen().memberMayShareTypeName()).isFalse();
-  }
-
-  @Test
   void escapesQuoteAndBackslashInAnApiKeyName() {
     assertThat(BetterCSharpCodegen.escapeStringLiteralBody("X-Api\"Key\\x"))
         .isEqualTo("X-Api\\\"Key\\\\x");
@@ -629,11 +623,6 @@ class BetterCSharpCodegenTest {
   @DisplayName("each resolved enum kind maps to this language's raw type and literal")
   void enumKindsMapToRawTypesAndLiterals() {
     final BetterCSharpCodegen codegen = new BetterCSharpCodegen();
-    assertEquals("int", codegen.enumRawType(EnumValueKind.INTEGER, false));
-    assertEquals("long", codegen.enumRawType(EnumValueKind.INTEGER, true));
-    assertEquals("double", codegen.enumRawType(EnumValueKind.NUMBER, false));
-    assertEquals("bool", codegen.enumRawType(EnumValueKind.BOOLEAN, false));
-    assertEquals("string", codegen.enumRawType(EnumValueKind.STRING, false));
     assertEquals("-1", codegen.formatEnumLiteral(EnumValueKind.INTEGER, "-1", false));
     assertEquals("1.0", codegen.formatEnumLiteral(EnumValueKind.NUMBER, "1", false));
     assertEquals("true", codegen.formatEnumLiteral(EnumValueKind.BOOLEAN, "true", false));
@@ -651,18 +640,6 @@ class BetterCSharpCodegenTest {
   }
 
   @Test
-  void shadowableBuiltinTypesAreQualifiedGlobally() {
-    assertEquals(
-        Map.of(
-            "Task", "global::System.Threading.Tasks.Task",
-            "Stream", "global::System.IO.Stream",
-            "Uri", "global::System.Uri",
-            "File", "global::System.IO.File",
-            "Type", "global::System.Type"),
-        new BetterCSharpCodegen().shadowableBuiltinTypes());
-  }
-
-  @Test
   @DisplayName("a property named like a System.Object member or Clone takes a suffix")
   void aPropertyNamedLikeAnObjectMemberIsRenamed() {
     final io.swagger.v3.oas.models.media.ObjectSchema schema =
@@ -675,19 +652,6 @@ class BetterCSharpCodegenTest {
     assertEquals("ToString2", model.vars.get(0).name);
     assertEquals("Clone2", model.vars.get(1).name);
     assertEquals("HashCode2", model.vars.get(2).name);
-  }
-
-  @Test
-  @DisplayName("a discriminator default on an enum property is the enum member, never a string")
-  void aDiscriminatorDefaultOnAnEnumIsTheMember() {
-    final CodegenProperty type = new CodegenProperty();
-    type.isEnum = true;
-    type.datatypeWithEnum = "TypeEnum";
-    type.allowableValues = new HashMap<>();
-    type.allowableValues.put("enumVars", List.of(Map.of("name", "Sqs", "value", "\"sqs\"")));
-    final BetterCSharpCodegen codegen = new BetterCSharpCodegen();
-    assertEquals("TypeEnum.Sqs", codegen.discriminatorDefaultFor(type, "\"sqs\""));
-    assertNull(codegen.discriminatorDefaultFor(type, "\"other\""));
   }
 
   @Test
@@ -726,5 +690,20 @@ class BetterCSharpCodegenTest {
     nullable.setFormat("uri");
     nullable.setDefault(com.fasterxml.jackson.databind.node.NullNode.getInstance());
     assertEquals("null", codegen.toDefaultValue(nullable));
+  }
+
+  @Test
+  @DisplayName("a reference to a string enum takes the enum's own default as its raw wire value")
+  void aReferenceToAStringEnumTakesTheEnumDefault() {
+    final io.swagger.v3.oas.models.media.StringSchema tier =
+        new io.swagger.v3.oas.models.media.StringSchema();
+    tier.setEnum(List.of("auto", "flex"));
+    tier.setDefault("auto");
+    final BetterCSharpCodegen codegen = new BetterCSharpCodegen();
+    codegen.setOpenAPI(new OpenAPI().components(new Components().addSchemas("Tier", tier)));
+    final io.swagger.v3.oas.models.media.Schema<Object> ref =
+        new io.swagger.v3.oas.models.media.Schema<>();
+    ref.set$ref("#/components/schemas/Tier");
+    assertEquals("auto", codegen.toDefaultValue(ref));
   }
 }

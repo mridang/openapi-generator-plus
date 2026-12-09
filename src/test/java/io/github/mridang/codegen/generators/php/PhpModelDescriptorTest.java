@@ -74,7 +74,7 @@ class PhpModelDescriptorTest {
 
     @Test
     void anEnumMemberThatIsAKeywordTakesATrailingUnderscore() {
-        assertEquals("class_", NamePipeline.escape("class", PHP));
+        assertEquals("class_", NamePipeline.escapeReserved("class", PHP));
     }
 
     @Test
@@ -139,7 +139,8 @@ class PhpModelDescriptorTest {
         expected.put("Map", "\\Ds\\Map");
         expected.put("file", "\\SplFileObject");
         expected.put("File", "\\SplFileObject");
-        assertEquals(expected, io.github.mridang.codegen.generators.DescriptorTypes.typeMapping(PHP));
+        final Map<String, String> actual = new BetterPHPCodegen().typeMapping();
+        expected.forEach((key, text) -> assertEquals(text, actual.get(key), key));
     }
 
     @Test
@@ -148,13 +149,14 @@ class PhpModelDescriptorTest {
                 "mixed", "void", "null", "byte", "number", "\\DateTime", "\\DateTimeImmutable", "\\DateInterval",
                 "\\Brick\\Math\\BigDecimal", "\\SplFileObject", "\\Symfony\\Component\\Uid\\Uuid",
                 "\\Ds\\Vector", "\\Ds\\Set", "\\Ds\\Map"),
-                io.github.mridang.codegen.generators.DescriptorTypes.primitives(PHP));
+                new BetterPHPCodegen().languageSpecificPrimitives());
     }
 
     @Test
     void aModelIsReferencedByItsFullyQualifiedName() {
-        assertEquals("\\Acme\\Models\\Pet",
-                io.github.mridang.codegen.generators.DescriptorTypes.modelReference("Pet", PHP, "Acme\\Models"));
+        final BetterPHPCodegen codegen = new BetterPHPCodegen();
+        codegen.setModelPackage("Acme\\Models");
+        assertEquals("\\Acme\\Models\\Pet", codegen.getTypeDeclaration("Pet"));
     }
 
     @Test
@@ -164,11 +166,11 @@ class PhpModelDescriptorTest {
 
     @Test
     void theNumericTypesAreIntAndFloat() {
-        assertEquals(java.util.Set.of("int", "float"), io.github.mridang.codegen.generators.DescriptorTypes.numericTypes(PHP));
+        assertEquals(java.util.Set.of("int", "float"), PHP.numericTypes());
     }
 
     private static String form(ModelDescriptor.DefaultForm form, String... args) {
-        return io.github.mridang.codegen.generators.DescriptorTypes.fill(PHP.defaultForm(form), args);
+        return ModelDescriptor.fill(PHP.defaultForm(form), args);
     }
 
     @Test
@@ -188,27 +190,25 @@ class PhpModelDescriptorTest {
 
     @Test
     void aModelDefaultUsesNamedArguments() {
-        assertEquals("new \\M\\Pet(name: 'x')", form(ModelDescriptor.DefaultForm.MODEL, "\\M\\Pet",
-                form(ModelDescriptor.DefaultForm.MODEL_ARGUMENT, "name", "'x'")));
+        assertEquals("new \\M\\Pet(name: 'x')", form(ModelDescriptor.DefaultForm.MODEL, "Pet",
+                form(ModelDescriptor.DefaultForm.MODEL_FIELD, "name", "'x'")).replace("{modelPackage}", "M"));
     }
 
     @Test
     void anEnumDefaultIsAMemberOfTheEnum() {
-        assertEquals("\\M\\Status::ON", form(ModelDescriptor.DefaultForm.ENUM_MEMBER, "\\M\\Status", "ON"));
+        assertEquals("\\M\\Status::ON",
+                form(ModelDescriptor.DefaultForm.ENUM_MEMBER, "Status", "ON").replace("{modelPackage}", "M"));
     }
 
     @Test
     void aUnionDefaultWrapsAStringOrAnInt() {
-        assertEquals(java.util.List.of(true, true, false), java.util.List.of(
-                io.github.mridang.codegen.generators.DescriptorTypes.wrapsUnionDefault(PHP, "string"),
-                io.github.mridang.codegen.generators.DescriptorTypes.wrapsUnionDefault(PHP, "int"),
-                io.github.mridang.codegen.generators.DescriptorTypes.wrapsUnionDefault(PHP, "float")));
+        assertEquals(java.util.Set.of(io.github.mridang.codegen.generators.model.TypeNode.ScalarKind.STRING,
+                io.github.mridang.codegen.generators.model.TypeNode.ScalarKind.INT64), PHP.unionDefaultScalars());
     }
 
     @Test
     void aBooleanEnumHasTheBoolRawType() {
-        assertEquals("bool", io.github.mridang.codegen.generators.DescriptorTypes.enumRawType(PHP,
-                io.github.mridang.codegen.generators.AbstractBetterCodegen.EnumValueKind.BOOLEAN, false));
+        assertEquals("bool", PHP.scalarText(io.github.mridang.codegen.generators.model.TypeNode.ScalarKind.BOOL));
     }
 
     @Test

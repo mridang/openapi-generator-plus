@@ -56,6 +56,16 @@ class ModelInvariantsTest {
     }
 
     @Test
+    void i2DoesNotReportASharedReservedWordAsAFieldWhenTheFieldSetIsItsOwn() {
+        ModelDescriptor d = io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder()
+                .reservedFor(ModelDescriptor.CasingKind.FIELD, java.util.Set.of("this")).build();
+        TypeNode string = TypeNode.Scalar.of(TypeNode.ScalarKind.STRING, TypeNode.Wire.JSON_STRING);
+        ModelGraph g = ModelGraph.of(Collections.singletonList(object("Pet", Collections.singletonList(
+                field("class", string, Presence.REQUIRED)))), Collections.emptyList());
+        assertEquals(Collections.emptyList(), violations(g, d));
+    }
+
+    @Test
     void i4ReportsADefaultOfTheWrongKind() {
         Model.Field f = new Model.Field("age", TypeNode.Scalar.of(TypeNode.ScalarKind.INT32, TypeNode.Wire.JSON_NUMBER),
                 Presence.REQUIRED, Literal.of(Literal.Kind.STRING, "x"), false, false, null);
