@@ -57,6 +57,21 @@ class CollapseUntypedAnyOfRuleTest extends BaseRuleTest<CollapseUntypedAnyOfRule
     }
 
     @Test
+    @DisplayName("an anyOf of a not-only branch and a null branch becomes an untyped nullable schema")
+    void notOnlyBranchWithNullBecomesUntypedNullable() {
+        final OpenAPI api = parse("    C:\n      type: object\n      required: [flag]\n      properties:\n"
+                + "        flag:\n          anyOf:\n            - not: {type: integer}\n              default: x\n"
+                + "            - type: \"null\"\n");
+        new NormalizeNullTypeRule().apply(api, Map.of(), logger);
+        rule.apply(api, Map.of(), logger);
+
+        final Schema<?> owner = nn(api.getComponents().getSchemas().get("C"));
+        final Schema<?> property = nn((Schema<?>) owner.getProperties().get("flag"));
+        assertNull(property.getAnyOf());
+        assertTrue(property.getNullable());
+    }
+
+    @Test
     @DisplayName("an anyOf with a typed branch is left as a composite")
     void typedBranchKeepsAnyOf() {
         final OpenAPI api = parse("    A:\n      anyOf:\n        - {}\n        - {type: string}\n");

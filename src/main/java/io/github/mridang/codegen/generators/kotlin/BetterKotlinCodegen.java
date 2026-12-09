@@ -391,8 +391,15 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     private static int declarationContaining(final List<String> lines, final int index) {
         final String text = lines.get(index).trim();
         final boolean comment = text.startsWith("*") || text.startsWith("/*") || text.startsWith("//");
-        final int step = comment ? 1 : -1;
+        final int step = comment || text.startsWith("@") ? 1 : -1;
         for (int line = index; line >= 0 && line < lines.size(); line += step) {
+            if (startsDeclaration(lines.get(line))) {
+                return line;
+            }
+        }
+        /* A long annotation or continuation line above the first declaration of the file has none above
+         * it, so it belongs to the declaration below. */
+        for (int line = index; line < lines.size(); line++) {
             if (startsDeclaration(lines.get(line))) {
                 return line;
             }

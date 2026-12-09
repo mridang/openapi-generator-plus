@@ -63,6 +63,9 @@ class BenchmarkRunnerTest {
     assertFalse(
         BenchmarkRunner.properties("python", "Train Travel API", false)
             .containsKey("skipFormatter"));
+  }
+
+  @Test
   void aModelsOnlyRunSkipsTheFormatterAndKeepsItsOtherOptions() {
     Map<String, Object> props = BenchmarkRunner.properties("node", "Train Travel API");
     Map<String, Object> options = BenchmarkRunner.modelsOnly(props);

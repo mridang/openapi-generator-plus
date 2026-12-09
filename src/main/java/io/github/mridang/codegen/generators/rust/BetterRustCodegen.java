@@ -985,6 +985,27 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         return "vec![" + String.join(", ", elements) + "]";
     }
 
+    /**
+     * A {@code oneOf} is an enum, so its default is the variant that holds the value; an
+     * {@code anyOf} is a struct of options, so its default sets the one option.
+     */
+    @Override
+    @Nullable
+    protected String formatUnionDefault(
+            final String unionType,
+            final int branch,
+            final String branchType,
+            final String literal,
+            final boolean anyOf) {
+        if (!anyOf) {
+            final org.openapitools.codegen.CodegenProperty probe = new org.openapitools.codegen.CodegenProperty();
+            probe.dataType = branchType;
+            final String variant = unionVariantBaseName(probe);
+            return variant.isEmpty() ? null : unionType + "::" + variant + "(" + literal + ")";
+        }
+        return formatUnionDefault(unionType, branch, branchType, literal);
+    }
+
     /** {@inheritDoc} */
     @Override
     @Nullable
@@ -993,7 +1014,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         if (!branchType.matches("[A-Za-z][A-Za-z0-9]*")) {
             return null;
         }
-        /* The union holds one Option field per branch, named after the branch's type. */
+        /* The anyOf struct holds one Option field per branch, named after the branch's type. */
         return unionType + " { " + branchType.toLowerCase(java.util.Locale.ROOT) + ": Some("
                 + literal + "), ..Default::default() }";
     }

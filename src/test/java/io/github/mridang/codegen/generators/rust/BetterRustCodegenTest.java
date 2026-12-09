@@ -352,6 +352,19 @@ class BetterRustCodegenTest {
   }
 
   @Test
+  void aOneOfDefaultIsTheEnumVariantThatHoldsTheValue() {
+    final BetterRustCodegen codegen = new BetterRustCodegen();
+    org.junit.jupiter.api.Assertions.assertEquals(
+        "FixedRc10Default::String(String::from(\"auto\"))",
+        codegen.formatUnionDefault("FixedRc10Default", 1, "String", "String::from(\"auto\")", false));
+    org.junit.jupiter.api.Assertions.assertEquals(
+        "ReadingLevel::I64(7)", codegen.formatUnionDefault("ReadingLevel", 1, "i64", "7", false));
+    org.junit.jupiter.api.Assertions.assertEquals(
+        "ReadingLevel::VecString(vec![])",
+        codegen.formatUnionDefault("ReadingLevel", 0, "Vec<String>", "vec![]", false));
+  }
+
+  @Test
   void aUnionDefaultOfABranchTheLanguageCannotWriteIsDropped() {
     org.junit.jupiter.api.Assertions.assertNull(
         new BetterRustCodegen().formatUnionDefault("ReadingLevel", 0, "Vec<String>", "vec![]"));

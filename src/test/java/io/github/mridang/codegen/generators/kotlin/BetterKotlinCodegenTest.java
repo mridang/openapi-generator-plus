@@ -637,6 +637,22 @@ class BetterKotlinCodegenTest {
                 codegen.markLongLine("src/main/kotlin/Api.kt", lines, 2));
     }
 
+    /* A long annotation above the first declaration of the file has no declaration above it. */
+    @Test
+    void aLongAnnotationAboveTheFirstDeclarationIsSuppressedOnTheDeclarationBelow() {
+        BetterKotlinCodegen codegen = new BetterKotlinCodegen();
+        List<String> lines = List.of("package a", "", "@Serializable(with = " + "X".repeat(150) + "::class)", "class A");
+
+        assertEquals(
+                List.of(
+                        "package a",
+                        "",
+                        "@Serializable(with = " + "X".repeat(150) + "::class)",
+                        "@Suppress(\"ktlint:standard:max-line-length\")",
+                        "class A"),
+                codegen.markLongLine("src/main/kotlin/A.kt", lines, 2));
+    }
+
     /* ktlint never measures an import or the package line, so neither is marked. */
     @Test
     void anImportOrPackageLineIsNeverMarked() {

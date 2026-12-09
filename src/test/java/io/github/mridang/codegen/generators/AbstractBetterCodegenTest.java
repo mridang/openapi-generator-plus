@@ -736,6 +736,42 @@ class AbstractBetterCodegenTest {
   }
 
   @Test
+  @DisplayName("a model name that starts with a digit, or gets a leading underscore for one, starts with a letter in every language")
+  void aDigitLeadingModelNameStartsWithALetterInEveryLanguage() {
+    for (final String language : CODEGENS.keySet()) {
+      for (final String raw : List.of("2Status", "2STATUS_r1126", "_2STATUS_r1126_value_value", "_2widget_value")) {
+        final String name = codegen(language).toModelName(raw);
+        assertTrue(Character.isLetter(name.charAt(0)), language + " " + raw + " -> " + name);
+        final String file = codegen(language).toModelFilename(raw);
+        assertTrue(Character.isLetter(file.charAt(0)), language + " " + raw + " file " + file);
+      }
+    }
+  }
+
+  @Test
+  @DisplayName("a container of a reference to a scalar alias or to a free-form object names neither, in every language")
+  void aContainerOfAScalarAliasOrAFreeFormObjectNamesNoClass() {
+    for (final String language : CODEGENS.keySet()) {
+      final AbstractBetterCodegen codegen = codegen(language);
+      codegen.setOpenAPI(new OpenAPI().components(new Components()
+          .addSchemas("SnowflakeType", new StringSchema().format("snowflake"))
+          .addSchemas("LiveDecisionJsonObject", new io.swagger.v3.oas.models.media.ObjectSchema())));
+      final Schema<?> alias = new Schema<>().$ref("#/components/schemas/SnowflakeType");
+      final Schema<?> free = new Schema<>().$ref("#/components/schemas/LiveDecisionJsonObject");
+      final List<String> declarations = List.of(
+          codegen.getTypeDeclaration(new io.swagger.v3.oas.models.media.ArraySchema().items(alias)),
+          codegen.getTypeDeclaration(new io.swagger.v3.oas.models.media.ArraySchema().items(alias).uniqueItems(true)),
+          codegen.getTypeDeclaration(new io.swagger.v3.oas.models.media.MapSchema().additionalProperties(alias)),
+          codegen.getTypeDeclaration(new io.swagger.v3.oas.models.media.ArraySchema().items(free)),
+          codegen.getTypeDeclaration(new io.swagger.v3.oas.models.media.MapSchema().additionalProperties(free)));
+      for (final String declaration : declarations) {
+        assertFalse(declaration.contains("Snowflake"), language + " " + declaration);
+        assertFalse(declaration.contains("LiveDecision"), language + " " + declaration);
+      }
+    }
+  }
+
+  @Test
   @DisplayName("the clash is checked on the PascalCase name, so a schema spelled in snake case also takes the suffix")
   void casingIsAppliedBeforeTheClashCheckInEveryLanguage() {
     for (final String language : CODEGENS.keySet()) {
@@ -1151,6 +1187,47 @@ class AbstractBetterCodegenTest {
     assertEquals("String2", second.vendorExtensions.get("variantName"));
     assertEquals("String3", third.vendorExtensions.get("variantName"));
     assertEquals("ListString", list.vendorExtensions.get("variantName"));
+  }
+
+  @Test
+  @DisplayName("The member name sets of a union hold model names, not raw component keys, in every language")
+  void theMemberNameSetsOfAUnionHoldModelNames() {
+    for (final String language : CODEGENS.keySet()) {
+      final AbstractBetterCodegen codegen = codegen(language);
+      codegen.setOpenAPI(new OpenAPI().components(new Components()
+          .addSchemas("ImageRefParam-2", new Schema<>().type("object"))));
+      final CodegenModel model = new CodegenModel();
+      model.name = "Body";
+      model.classname = "Body";
+      model.oneOf = new java.util.LinkedHashSet<>(List.of("ImageRefParam-2", "string"));
+      model.anyOf = new java.util.LinkedHashSet<>(List.of("ImageRefParam-2"));
+
+      codegen.postProcessAllModels(Map.of("Body", modelsMapOf(model)));
+
+      assertFalse(model.oneOf.contains("ImageRefParam-2"), language);
+      assertTrue(model.oneOf.contains(codegen.toModelName("ImageRefParam-2")), language);
+      assertTrue(model.oneOf.contains("string"), language);
+      assertTrue(model.anyOf.contains(codegen.toModelName("ImageRefParam-2")), language);
+    }
+  }
+
+  @Test
+  @DisplayName("A union variant that closes a cycle with no property in between is boxed")
+  void aUnionVariantThatReachesItsUnionIsBoxed() {
+    final AbstractBetterCodegen codegen = codegen("rust");
+    codegen.setOpenAPI(new OpenAPI().components(new Components()));
+    final CodegenModel model = new CodegenModel();
+    model.name = "Loop";
+    model.classname = "Loop";
+    final CodegenProperty self = variantOf("Loop");
+    self.complexType = "Loop";
+    final CodegenProperty text = variantOf("String");
+    model.setComposedSchemas(new CodegenComposedSchemas(null, List.of(self, text), null, null));
+
+    codegen.postProcessAllModels(Map.of("Loop", modelsMapOf(model)));
+
+    assertEquals("Box<Loop>", self.dataType);
+    assertEquals("String", text.dataType);
   }
 
   @Test
@@ -4022,6 +4099,28 @@ class AbstractBetterCodegenTest {
     assertEquals("String", property.vendorExtensions.get("enumRawType"));
     assertEquals(List.of("\"pending\"", "\"a'b\""), memberValues(property.allowableValues));
     assertEquals(true, property.vendorExtensions.get("enumIsString"));
+  }
+
+  @Test
+  @DisplayName("a nullable anyOf of an enum reference records the raw type of the enum, in every language")
+  void nullableAnyOfOfAnEnumReferenceRecordsTheRawType() {
+    for (final String language : CODEGENS.keySet()) {
+      final StringSchema phase = new StringSchema();
+      phase.setEnum(List.of("warmup", "steady"));
+      final AbstractBetterCodegen codegen = codegen(language);
+      codegen.setOpenAPI(new OpenAPI().components(new Components().addSchemas("Phase-2", phase)));
+      final Schema<?> nullType = new Schema<>();
+      nullType.setType("null");
+      final Schema<?> holder = new Schema<>();
+      holder.setAnyOf(List.of(new Schema<>().$ref("#/components/schemas/Phase-2"), nullType));
+
+      final CodegenProperty property = codegen.fromProperty("phase", holder, false, false);
+
+      assertEquals(
+          codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.STRING, false),
+          property.vendorExtensions.get("enumRawType"),
+          language);
+    }
   }
 
   @Test
