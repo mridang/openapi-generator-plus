@@ -4,6 +4,8 @@ import com.google.common.collect.ImmutableMap;
 import com.samskivert.mustache.Mustache;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import javax.annotation.Nullable;
+import io.github.mridang.codegen.generators.model.ModelDescriptor;
+import io.github.mridang.codegen.generators.model.NamePipeline;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.responses.ApiResponse;
@@ -285,6 +287,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         typeMapping.clear();
         importMapping.clear();
         hideGenerationTimestamp = true;
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor != null) {
+            reservedWords = new HashSet<>(descriptor.reserved());
+        }
 
         cliOptions.add(CliOption.newString("clientClassName",
                 "Name of the generated API client class (default: Client).")
@@ -510,7 +516,24 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * names in this language (e.g. CAMEL_CASE for Java,
      * SNAKE_CASE for Python).
      */
-    protected abstract NamingConvention getVarCasing();
+    protected NamingConvention getVarCasing() {
+        return requireModelDescriptor().casing(ModelDescriptor.CasingKind.FIELD);
+    }
+
+    /**
+     * The model descriptor of a language whose models the shared model generator decides, or null
+     * for a language not yet migrated. When it is set, the name rules below (casing, reserved words
+     * and their escape, type-name clean-up and forbidden type names) are read from it, and the
+     * language declares none of them in code. It must be a constant: the constructor reads it.
+     */
+    @Nullable protected ModelDescriptor modelDescriptor() {
+        return null;
+    }
+
+    private ModelDescriptor requireModelDescriptor() {
+        return Objects.requireNonNull(modelDescriptor(),
+                () -> getClass().getSimpleName() + " declares neither a model descriptor nor this rule");
+    }
 
     /**
      * Returns the naming convention for operation ID method
@@ -524,7 +547,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * in this language (e.g. UPPER_SNAKE_CASE for Java,
      * PASCAL_CASE for C#).
      */
-    protected abstract NamingConvention getEnumCasing();
+    protected NamingConvention getEnumCasing() {
+        return requireModelDescriptor().casing(ModelDescriptor.CasingKind.ENUM_MEMBER);
+    }
 
     /**
      * Returns the Docker image used to run the code formatter
@@ -2345,7 +2370,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * here makes those genuine keywords actually get escaped while collapsing
      * redundant case-variant duplicates.
      */
-    protected static Set<String> loadReservedWords(String resourcePath) {
+    public static Set<String> loadReservedWords(String resourcePath) {
         try (InputStream is = AbstractBetterCodegen.class.getResourceAsStream(resourcePath);
                 BufferedReader reader =
                         new BufferedReader(
@@ -2382,7 +2407,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Override
     public String escapeReservedWord(String name) {
-        return "_" + name;
+        final ModelDescriptor descriptor = modelDescriptor();
+        return descriptor != null ? NamePipeline.escape(name, descriptor) : "_" + name;
     }
 
     /**
@@ -4661,7 +4687,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Override
     public String toModelName(String name) {
         final String unique = uniqueModelNames.get(name);
-        return unique != null ? unique : baseModelName(name);
+        final String modelName = unique != null ? unique : baseModelName(name);
+        final ModelDescriptor descriptor = modelDescriptor();
+        return descriptor != null ? NamePipeline.freeForbiddenTypeName(modelName, descriptor) : modelName;
     }
 
     /**
@@ -5908,7 +5936,15 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @return ordered list of {@code [pattern, replacement]} pairs
      */
     protected List<String[]> getModelNameSanitizationRules() {
-        return List.of();
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor == null) {
+            return List.of();
+        }
+        final List<String[]> rules = new ArrayList<>();
+        for (final Map.Entry<String, String> rule : descriptor.typeNameSanitizers().entrySet()) {
+            rules.add(new String[] {rule.getKey(), rule.getValue()});
+        }
+        return rules;
     }
 
     /**
@@ -6072,6 +6108,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @return whether to apply reserved-word escaping
      */
     protected boolean shouldEscapeReservedVarName(String name) {
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor != null) {
+            return descriptor.reserved(ModelDescriptor.CasingKind.FIELD).contains(name);
+        }
         return isReservedWord(name) || inheritedMemberNames().contains(name);
     }
 

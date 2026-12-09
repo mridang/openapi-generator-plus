@@ -5,6 +5,7 @@ import static org.apache.commons.lang3.StringUtils.isNotBlank;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.ImportDeriver;
 import io.github.mridang.codegen.generators.NamingConvention;
+import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.media.Schema;
@@ -66,12 +67,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
 
     /** Scheme constructor parameters that carry a secret and must stay out of stack traces. */
     private static final Set<String> SENSITIVE_PARAMS = Set.of("apiKey", "token", "password", "clientSecret");
-
-    /* Type names PHP forbids as a class name, in any letter case. */
-    private static final Set<String> FORBIDDEN_CLASS_NAMES =
-            Set.of(
-                    "int", "float", "bool", "string", "true", "false", "null", "void", "iterable",
-                    "object", "mixed", "never", "self", "parent");
 
     /**
      * The name of the body source class, which is the declared type of a raw {@code format: binary}
@@ -178,12 +173,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         instantiationTypes.put("map", "\\Ds\\Map");
         instantiationTypes.put("list", "\\Ds\\Vector");
 
-        /*
-         * Reserved words are the PHP reserved keywords (https://www.php.net/manual/en/reserved.keywords.php)
-         * as {@code token_get_all()} returns them, in {@code reserved-words/php.txt}.
-         */
-        reservedWords = loadReservedWords("/reserved-words/php.txt");
-
         cliOptions.add(CliOption.newString(CodegenConstants.INVOKER_PACKAGE,
                 CodegenConstants.INVOKER_PACKAGE_DESC));
         cliOptions.add(CliOption.newString(CodegenConstants.PACKAGE_VERSION,
@@ -200,38 +189,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     @Override
     public String getHelp() {
         return "Generates a minimal PHP client with Symfony HTTP Client and Symfony Serializer.";
-    }
-
-    /**
-     * Escapes a reserved word with a <em>trailing</em> underscore
-     * ({@code $and_}, {@code $class_}), overriding the base generator's
-     * leading-underscore scheme. A leading underscore on a public property
-     * name trips phpcs's {@code Squiz.NamingConventions.ValidVariableName}
-     * sniff, which reads {@code _} as a (mis-applied) visibility marker. The
-     * wire name is preserved separately via the property's
-     * {@code #[SerializedName(...)]} attribute, so only the PHP identifier
-     * changes; a trailing underscore is a legal PHP identifier and satisfies
-     * the sniff.
-     */
-    @Override
-    public String escapeReservedWord(String name) {
-        return name + "_";
-    }
-
-    /**
-     * Escapes a variable, property or parameter name only when PHP cannot use
-     * it. Every PHP keyword is a legal {@code $}-sigiled variable, a legal
-     * property name and, since PHP 8, a legal named argument, so
-     * {@code $and}, {@code $class} and {@code $return} stay as written. The one
-     * name a variable cannot take is {@code $this}. Class, method and constant
-     * names still go through the reserved-word list.
-     *
-     * @param name the cased, sanitized variable name
-     * @return whether the name must be escaped
-     */
-    @Override
-    protected boolean shouldEscapeReservedVarName(String name) {
-        return "this".equals(name);
     }
 
     /** {@inheritDoc} */
@@ -256,6 +213,12 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     @Override
     protected NamingConvention getVarCasing() {
         return NamingConvention.CAMEL_CASE;
+    }
+
+    /** The PHP model names and identifier rules, declared as data (see {@link PhpModelDescriptor}). */
+    @Override
+    protected ModelDescriptor modelDescriptor() {
+        return PhpModelDescriptor.DESCRIPTOR;
     }
 
     /** {@inheritDoc} */
@@ -373,12 +336,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     @Override
     protected NamingConvention getOperationIdCasing() {
         return NamingConvention.CAMEL_CASE;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected NamingConvention getEnumCasing() {
-        return NamingConvention.UPPER_SNAKE_CASE;
     }
 
     /** {@inheritDoc} */
@@ -1329,19 +1286,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         return Path.of(outputFolder, toSrcPath(apiPackage)).toString();
     }
 
-    /*
-     * A model named like a type PHP forbids as a class name (String, Object, Int) takes the
-     * Model prefix; Error and Result are legal in the models namespace and keep their name.
-     */
-    @Override
-    public String toModelName(String name) {
-        final String modelName = super.toModelName(name);
-        if (FORBIDDEN_CLASS_NAMES.contains(modelName.toLowerCase(Locale.ROOT))) {
-            return "Model" + modelName;
-        }
-        return modelName;
-    }
-
     /**
      * Whether a schema is a {@code type: number} with {@code format: decimal}, which the base
      * generator types as a plain number.
@@ -1421,15 +1365,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             return "\\" + modelPackage + "\\" + name;
         }
         return super.getTypeDeclaration(name);
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected List<String[]> getModelNameSanitizationRules() {
-        return List.of(
-                new String[]{"\\]", ""},
-                new String[]{"[^\\w\\\\]+", "_"},
-                new String[]{"\\$", ""});
     }
 
     /**

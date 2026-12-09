@@ -1,0 +1,89 @@
+package io.github.mridang.codegen.generators.php;
+
+import io.github.mridang.codegen.generators.AbstractBetterCodegen;
+import io.github.mridang.codegen.generators.NamingConvention;
+import io.github.mridang.codegen.generators.model.Literal;
+import io.github.mridang.codegen.generators.model.ModelDescriptor;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.FieldCell;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.IfIndirect;
+import io.github.mridang.codegen.generators.model.Presence;
+import io.github.mridang.codegen.generators.model.TypeNode.ScalarKind;
+import java.util.Set;
+
+/**
+ * How PHP models look, as data. The shared generator reads every model decision it has taken over
+ * for PHP from this descriptor; {@code BetterPHPCodegen} declares no rule of its own for them.
+ *
+ * <p>Wired today (the shared code reads it on every generation): the casing of each identifier
+ * kind, the reserved words and their trailing-underscore escape, the one name a field cannot take
+ * ({@code $this}), the type names PHP refuses as a class name in any letter case and the prefix that
+ * frees them, and the clean-up rules of a type name. The remaining parts (scalars, containers,
+ * field cells, literals, layout) are declared for the shared pipeline and are read by it once the
+ * type, default and nullability steps of the PHP migration land.
+ */
+public final class PhpModelDescriptor {
+
+    /** The descriptor of the PHP models. */
+    public static final ModelDescriptor DESCRIPTOR = build();
+
+    private PhpModelDescriptor() {
+    }
+
+    private static ModelDescriptor build() {
+        return ModelDescriptor.builder("php")
+                .casing(CasingKind.TYPE, NamingConvention.PASCAL_CASE)
+                .casing(CasingKind.FIELD, NamingConvention.CAMEL_CASE)
+                .casing(CasingKind.ENUM_MEMBER, NamingConvention.UPPER_SNAKE_CASE)
+                .casing(CasingKind.FILE, NamingConvention.PASCAL_CASE)
+                /* The PHP reserved keywords as token_get_all() returns them
+                 * (https://www.php.net/manual/en/reserved.keywords.php). */
+                .reserved(AbstractBetterCodegen.loadReservedWords("/reserved-words/php.txt"))
+                /* A trailing underscore: a leading one on a public property trips phpcs's
+                 * Squiz.NamingConventions.ValidVariableName sniff, which reads it as a visibility
+                 * marker. The wire name is kept by the #[SerializedName] attribute. */
+                .escape(ModelDescriptor.EscapeRule.SUFFIX, "_")
+                /* Every keyword is a legal $-sigiled variable, property and (since PHP 8) named
+                 * argument; the one name a variable cannot take is $this. */
+                .reservedFor(CasingKind.FIELD, Set.of("this"))
+                /* Type names PHP forbids as a class name, in any letter case; Error and Result are
+                 * legal in the models namespace and keep their name. */
+                .forbiddenTypeNames(Set.of("int", "float", "bool", "string", "true", "false", "null", "void",
+                        "iterable", "object", "mixed", "never", "self", "parent"), "Model")
+                /* A ] and a $ are dropped and any other run of characters that is neither a word
+                 * character nor a namespace separator becomes an underscore. */
+                .typeNameSanitizer("\\]", "")
+                .typeNameSanitizer("[^\\w\\\\]+", "_")
+                .typeNameSanitizer("\\$", "")
+                .scalar(ScalarKind.STRING, "string")
+                .scalar(ScalarKind.BOOL, "bool")
+                .scalar(ScalarKind.INT32, "int")
+                .scalar(ScalarKind.INT64, "int")
+                .scalar(ScalarKind.FLOAT32, "float")
+                .scalar(ScalarKind.FLOAT64, "float")
+                .scalar(ScalarKind.DECIMAL, "\\Brick\\Math\\BigDecimal")
+                .scalar(ScalarKind.DATE, "\\DateTime")
+                .scalar(ScalarKind.DATE_TIME, "\\DateTime")
+                .scalar(ScalarKind.UUID, "\\Symfony\\Component\\Uid\\Uuid")
+                .scalar(ScalarKind.URI, "string")
+                .scalar(ScalarKind.BYTES, "string")
+                .scalar(ScalarKind.ANY, "mixed")
+                .scalar(ScalarKind.NULL, "null")
+                .list("\\Ds\\Vector<{0}>")
+                .map("\\Ds\\Map<string, {0}>")
+                .fieldCell(Presence.REQUIRED, new FieldCell("{0}", "", IfIndirect.SKIP))
+                .fieldCell(Presence.REQUIRED_NULLABLE, new FieldCell("?{0}", "", IfIndirect.SKIP))
+                .fieldCell(Presence.OPTIONAL, new FieldCell("?{0}", "", IfIndirect.SKIP))
+                .fieldCell(Presence.OPTIONAL_NULLABLE, new FieldCell("?{0}", "", IfIndirect.SKIP))
+                .literal(Literal.Kind.STRING, "'{0}'")
+                .literal(Literal.Kind.BOOL, "{0}")
+                .literal(Literal.Kind.INT32, "{0}")
+                .literal(Literal.Kind.INT64, "{0}")
+                .literal(Literal.Kind.FLOAT64, "{0}")
+                .literal(Literal.Kind.DECIMAL, "{0}")
+                .layout("lib/Models", "{Name}.php")
+                .forms(ModelDescriptor.ObjectForm.CLASS, ModelDescriptor.EnumForm.NATIVE_ENUM,
+                        ModelDescriptor.UnionForm.TAGGED_DISPATCH)
+                .build();
+    }
+}
