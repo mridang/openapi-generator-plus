@@ -254,6 +254,11 @@ public final class NamePipeline {
             name = descriptor.typeEscapeWord() + name;
         }
         String cased = descriptor.casing(ModelDescriptor.CasingKind.TYPE).apply(name);
+        if (!cased.isEmpty() && Character.isDigit(cased.charAt(0))) {
+            // Casing drops a leading underscore (an inline name such as _2STATUS_r1126), which can
+            // leave a digit first; the escape word goes in front and the name is cased again.
+            cased = descriptor.casing(ModelDescriptor.CasingKind.TYPE).apply(descriptor.typeEscapeWord() + cased);
+        }
         String shadowed = descriptor.shadowedBuiltins().get(cased);
         if (shadowed != null) {
             return shadowed;

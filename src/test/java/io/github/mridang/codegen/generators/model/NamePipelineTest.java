@@ -45,6 +45,7 @@ class NamePipelineTest {
     void namesATypeLikeTheGeneratorAndSettlesClashesInDeclaredOrder() {
         assertEquals("ModelClass", NamePipeline.typeName("Class", JAVA, INPUT));
         assertEquals("Model2fast", NamePipeline.typeName("2fast", JAVA, INPUT));
+        assertEquals("Model2STATUSR1126ValueValue", NamePipeline.typeName("_2STATUS_r1126_value_value", JAVA, INPUT));
         assertEquals(java.util.Arrays.asList("Status", "STATUS2", "Status3"),
                 NamePipeline.uniqueTypes(java.util.Arrays.asList("Status", "STATUS", "Status")));
     }

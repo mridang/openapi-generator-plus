@@ -50,6 +50,15 @@ class ModelInvariantsTest {
     }
 
     @Test
+    void aFieldMayCarryTheNameOfAShadowedBuiltInType() {
+        ModelGraph g = ModelGraph.of(Collections.singletonList(object("Pet",
+                Collections.singletonList(field("Decimal", TypeNode.Scalar.of(TypeNode.ScalarKind.STRING,
+                        TypeNode.Wire.JSON_STRING), Presence.REQUIRED)))), Collections.emptyList());
+        ModelDescriptor d = javaBuilder().shadowedBuiltin("Decimal", "ModelDecimal").build();
+        assertEquals(Collections.emptyList(), violations(g, d));
+    }
+
+    @Test
     void i1ReportsAReferenceToAnUndeclaredModel() {
         ModelGraph g = ModelGraph.of(Collections.singletonList(object("Pet",
                 Collections.singletonList(field("owner", new TypeNode.Ref(ModelId.of("Owner")), Presence.REQUIRED)))),
