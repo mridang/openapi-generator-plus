@@ -183,6 +183,30 @@ class ModelDescriptorTest {
     }
 
     @Test
+    void aUnionDefaultBuildsTheUnionFromAMatchingBranchAndSuffixesItsIntegerLiteral() {
+        ModelDescriptor d = javaBuilder().defaultForm(ModelDescriptor.DefaultForm.UNION, "new {0}((object){1})")
+                .unionBranches("[a-z][a-z0-9]*", java.util.Map.of("long", "L")).build();
+        assertEquals("new U((object)\"a\")", d.unionDefault("U", "string", "\"a\""));
+        assertEquals("new U((object)7L)", d.unionDefault("U", "long", "7"));
+        assertEquals("new U((object)7)", d.unionDefault("U", "int", "7"));
+        assertEquals("new U((object)1.5)", d.unionDefault("U", "long", "1.5"));
+    }
+
+    @Test
+    void aUnionDefaultIsDroppedForABranchTypeTheLanguageCannotBox() {
+        ModelDescriptor d = javaBuilder().defaultForm(ModelDescriptor.DefaultForm.UNION, "new {0}((object){1})")
+                .unionBranches("[a-z][a-z0-9]*", java.util.Map.of()).build();
+        org.junit.jupiter.api.Assertions.assertNull(d.unionDefault("U", "Pet", "x"));
+        org.junit.jupiter.api.Assertions.assertNull(java().unionDefault("U", "string", "x"));
+    }
+
+    @Test
+    void aDescriptorKeepsUriReferencesTypedUnlessItDeclaresThemAsStrings() {
+        org.junit.jupiter.api.Assertions.assertFalse(java().uriReferenceIsString());
+        assertTrue(javaBuilder().uriReferenceIsString(true).build().uriReferenceIsString());
+    }
+
+    @Test
     void anUndeclaredDefaultFormIsAbsent() {
         org.junit.jupiter.api.Assertions.assertNull(java().defaultForm(ModelDescriptor.DefaultForm.MODEL));
     }

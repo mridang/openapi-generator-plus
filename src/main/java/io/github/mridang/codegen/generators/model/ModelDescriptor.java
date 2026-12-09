@@ -99,7 +99,12 @@ public final class ModelDescriptor {
         /** A string default of {@code format: uri}, written as the language's URI value. */
         URI,
         /** An enum-typed discriminator default; takes the enum type and the member, like {@code ENUM_MEMBER}. */
-        DISCRIMINATOR_MEMBER
+        DISCRIMINATOR_MEMBER,
+        /**
+         * A union default: the union type ({@code {0}}) built from the literal of the matched branch
+         * ({@code {1}}). See {@link ModelDescriptor.Builder#unionBranches}.
+         */
+        UNION
     }
 
     /** How a string literal escapes its text. */
@@ -318,6 +323,10 @@ public final class ModelDescriptor {
     private final String defaultSeparator;
     private final String modelFieldSeparator;
     private final StringEscape stringEscape;
+    @Nullable
+    private final String unionBranchType;
+    private final Map<String, String> unionIntegerSuffixes;
+    private final boolean uriReferenceIsString;
     private final Map<Literal.Kind, String> enumRawTypes;
     private final boolean inlineEnumDefaults;
     private final boolean enumDefaultIsMember;
@@ -386,6 +395,9 @@ public final class ModelDescriptor {
         this.defaultSeparator = b.defaultSeparator;
         this.modelFieldSeparator = b.modelFieldSeparator;
         this.stringEscape = b.stringEscape;
+        this.unionBranchType = b.unionBranchType;
+        this.unionIntegerSuffixes = Collections.unmodifiableMap(new HashMap<>(b.unionIntegerSuffixes));
+        this.uriReferenceIsString = b.uriReferenceIsString;
         this.enumRawTypes = Collections.unmodifiableMap(new EnumMap<>(b.enumRawTypes));
         this.inlineEnumDefaults = b.inlineEnumDefaults;
         this.enumDefaultIsMember = b.enumDefaultIsMember;
@@ -735,6 +747,34 @@ public final class ModelDescriptor {
         return stringEscape;
     }
 
+    /**
+     * A union default, or null when the language writes none: the {@link DefaultForm#UNION} pattern
+     * filled with the union type and the branch's literal. The branch type must match the declared
+     * branch-type pattern (a language builds a union literal only from the types it can box), and an
+     * integer literal takes the suffix declared for its branch type, so a {@code long} branch is
+     * written as a {@code long}.
+     *
+     * @param unionType  the union's type name
+     * @param branchType the matched branch's type name
+     * @param literal    the branch's default, as a literal of its type
+     * @return the union literal, or null when none can be written
+     */
+    @Nullable
+    public String unionDefault(String unionType, String branchType, String literal) {
+        String pattern = defaultForms.get(DefaultForm.UNION);
+        if (pattern == null || unionBranchType == null || !branchType.matches(unionBranchType)) {
+            return null;
+        }
+        String suffix = unionIntegerSuffixes.get(branchType);
+        String typed = suffix != null && literal.matches("-?[0-9]+") ? literal + suffix : literal;
+        return fill(pattern, unionType, typed);
+    }
+
+    /** True when a {@code uri-reference} and a {@code uri-template} property keep the plain string type. */
+    public boolean uriReferenceIsString() {
+        return uriReferenceIsString;
+    }
+
     /** The raw type of an enum whose members are of {@code kind}, or null when none is declared. */
     @Nullable
     public String enumRawType(Literal.Kind kind) {
@@ -894,6 +934,10 @@ public final class ModelDescriptor {
         private String defaultSeparator = ", ";
         private String modelFieldSeparator = "";
         private StringEscape stringEscape = StringEscape.QUOTE_AND_BACKSLASH;
+        @Nullable
+        private String unionBranchType;
+        private final Map<String, String> unionIntegerSuffixes = new HashMap<>();
+        private boolean uriReferenceIsString;
         private final Map<Literal.Kind, String> enumRawTypes = new EnumMap<>(Literal.Kind.class);
         private boolean inlineEnumDefaults;
         private boolean enumDefaultIsMember;
@@ -1137,6 +1181,23 @@ public final class ModelDescriptor {
 
         public Builder stringEscape(StringEscape escape) {
             this.stringEscape = escape;
+            return this;
+        }
+
+        /**
+         * Declares which branch types a union default can be built from ({@code branchTypeRegex}
+         * must match the whole type name) and the suffix an integer literal of a branch type takes.
+         * Used with {@link DefaultForm#UNION}.
+         */
+        public Builder unionBranches(String branchTypeRegex, Map<String, String> integerSuffixes) {
+            this.unionBranchType = branchTypeRegex;
+            this.unionIntegerSuffixes.putAll(integerSuffixes);
+            return this;
+        }
+
+        /** A {@code uri-reference} and a {@code uri-template} property keep the plain string type. */
+        public Builder uriReferenceIsString(boolean value) {
+            this.uriReferenceIsString = value;
             return this;
         }
 

@@ -132,6 +132,12 @@ public final class CSharpModelDescriptor {
             .defaultForm(DefaultForm.URI, "new global::System.Uri(\"{0}\")")
             // An enum-typed discriminator defaults to its member, not the mapping string (CS0029).
             .defaultForm(DefaultForm.DISCRIMINATOR_MEMBER, "{0}.{1}")
+            // A union is built from a branch of a C# keyword type (string, int, long), boxed as object;
+            // a long literal needs its suffix to box as a long.
+            .defaultForm(DefaultForm.UNION, "new {0}((object){1})")
+            .unionBranches("[a-z][a-z0-9]*", java.util.Map.of("long", "L"))
+            .stringEscape(ModelDescriptor.StringEscape.CONTROL_CHARACTERS)
+            .uriReferenceIsString(true)
             .defaultSeparator(", ")
             .modelFieldSeparator(", ")
             .inlineEnumDefaults(true)

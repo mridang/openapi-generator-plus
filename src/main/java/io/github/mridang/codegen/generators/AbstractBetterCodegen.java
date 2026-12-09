@@ -3437,7 +3437,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Nullable
     protected String formatUnionDefault(
             final String unionType, final int branch, final String branchType, final String literal) {
-        return null;
+        final ModelDescriptor descriptor = modelDescriptor();
+        return descriptor == null ? null : descriptor.unionDefault(unionType, branchType, literal);
     }
 
     /**
@@ -4946,6 +4947,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
 
         markNativeFormats(property);
+
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor != null && descriptor.uriReferenceIsString()) {
+            keepStringForUriSubformats(property, descriptor.scalarText(TypeNode.ScalarKind.STRING));
+        }
     }
 
     /**

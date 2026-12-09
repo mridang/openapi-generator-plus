@@ -152,4 +152,18 @@ class CSharpModelDescriptorTest {
                         ModelDescriptor.fill(CSHARP.literal(Literal.Kind.FLOAT32), "1.5"),
                         CSHARP.defaultLiteral(DefaultForm.DISCRIMINATOR_MEMBER, "TypeEnum", "Sqs")));
     }
+
+    @Test
+    void aUnionDefaultBoxesTheBranchAsAnObjectAndAnIntegerLongTakesItsSuffix() {
+        assertEquals(List.of("new Measure((object)7L)", "new Measure((object)\"a\")", "null"),
+                java.util.Arrays.asList(CSHARP.unionDefault("Measure", "long", "7"),
+                        CSHARP.unionDefault("Measure", "string", "\"a\""),
+                        String.valueOf(CSHARP.unionDefault("Measure", "Pet", "x"))));
+    }
+
+    @Test
+    void stringDefaultsEscapeControlCharactersAndUriReferencesStayStrings() {
+        assertEquals("a\\tb\\u0001", CSHARP.escapeString("a\tb\u0001"));
+        org.junit.jupiter.api.Assertions.assertTrue(CSHARP.uriReferenceIsString());
+    }
 }
