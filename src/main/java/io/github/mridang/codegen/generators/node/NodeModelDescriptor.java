@@ -1,0 +1,96 @@
+package io.github.mridang.codegen.generators.node;
+
+import io.github.mridang.codegen.generators.AbstractBetterCodegen;
+import io.github.mridang.codegen.generators.NamingConvention;
+import io.github.mridang.codegen.generators.model.Literal;
+import io.github.mridang.codegen.generators.model.ModelDescriptor;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.EnumForm;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.Equality;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.EscapeRule;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.FieldCell;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.Hashing;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.IfIndirect;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.ObjectForm;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.UnionForm;
+import io.github.mridang.codegen.generators.model.Presence;
+import io.github.mridang.codegen.generators.model.TypeNode.ScalarKind;
+
+/**
+ * How Node's (TypeScript) models look: the data the shared model code reads for this language. It
+ * holds no logic; every value is a string, a set or an enum constant.
+ */
+public final class NodeModelDescriptor {
+
+    /** The prefix a type name takes when it would shadow a TypeScript primitive or global (D45). */
+    private static final String MODEL_PREFIX = "Model";
+
+    /**
+     * The Node model descriptor. The reserved words are the ECMAScript reserved words and
+     * strict-mode restricted identifiers (https://tc39.es/ecma262/#sec-keywords-and-reserved-words,
+     * https://tc39.es/ecma262/#sec-identifiers-static-semantics-early-errors) plus the TypeScript
+     * predefined type names and contextual keywords that cannot name a generated type
+     * (https://www.typescriptlang.org/docs/handbook/2/everyday-types.html). The contextual words stay
+     * listed because a generated type or module binding with that name fails to compile. A class
+     * member may take a reserved word as its name, so a field is never escaped.
+     *
+     * <p>A schema named like a global the generated code uses inside a model file ({@code Error},
+     * which it would shadow in every file that imports it, {@code Result}, {@code Object}, whose model
+     * shadowed {@code Object.assign} in the constructor, {@code Date} and {@code Map}) takes the
+     * {@code Model} prefix, as a schema named like a TypeScript primitive does (D45, F173).
+     */
+    public static final ModelDescriptor DESCRIPTOR = ModelDescriptor.builder("node")
+            .casing(CasingKind.TYPE, NamingConvention.PASCAL_CASE)
+            .casing(CasingKind.FIELD, NamingConvention.IDENTITY)
+            .casing(CasingKind.ENUM_MEMBER, NamingConvention.PASCAL_CASE)
+            .casing(CasingKind.FILE, NamingConvention.KEBAB_CASE)
+            .reserved(AbstractBetterCodegen.loadReservedWords("/reserved-words/node.txt"))
+            .escape(EscapeRule.PREFIX, MODEL_PREFIX)
+            .escapesReservedFields(false)
+            .digitPrefix(MODEL_PREFIX)
+            .shadowedBuiltin("Error", MODEL_PREFIX + "Error")
+            .shadowedBuiltin("Result", MODEL_PREFIX + "Result")
+            .shadowedBuiltin("Object", MODEL_PREFIX + "Object")
+            .shadowedBuiltin("Date", MODEL_PREFIX + "Date")
+            .shadowedBuiltin("Map", MODEL_PREFIX + "Map")
+            .scalar(ScalarKind.STRING, "string")
+            .scalar(ScalarKind.BOOL, "boolean")
+            .scalar(ScalarKind.INT32, "number")
+            // `format: int64` is a bigint (#270): a JavaScript number cannot hold every int64.
+            .scalar(ScalarKind.INT64, "bigint")
+            .unformattedInteger("number")
+            .scalar(ScalarKind.FLOAT32, "number")
+            .scalar(ScalarKind.FLOAT64, "number")
+            .scalar(ScalarKind.DECIMAL, "Decimal")
+            // A date is a plain YYYY-MM-DD string: JavaScript has no date-only type.
+            .scalar(ScalarKind.DATE, "string")
+            .scalar(ScalarKind.DATE_TIME, "Date")
+            .scalar(ScalarKind.UUID, "UUID")
+            .scalar(ScalarKind.URI, "URI")
+            .scalar(ScalarKind.BYTES, "Uint8Array")
+            .scalar(ScalarKind.ANY, "unknown")
+            .scalar(ScalarKind.NULL, "null")
+            .format("email", "Email")
+            .format("time", "Temporal.PlainTime")
+            .format("duration", "Temporal.Duration")
+            .list("Array<{0}>")
+            .set("Set<{0}>")
+            .map("{ [key: string]: {0} }")
+            .fieldCell(Presence.REQUIRED, new FieldCell("{0}", "", IfIndirect.SKIP))
+            .fieldCell(Presence.REQUIRED_NULLABLE, new FieldCell("{0} | null", "", IfIndirect.SKIP))
+            .fieldCell(Presence.OPTIONAL, new FieldCell("{0}", "?", IfIndirect.SKIP))
+            .fieldCell(Presence.OPTIONAL_NULLABLE, new FieldCell("{0} | null", "?", IfIndirect.SKIP))
+            .literal(Literal.Kind.STRING, "'{0}'")
+            .literal(Literal.Kind.BOOL, "{0}")
+            .literal(Literal.Kind.INT32, "{0}")
+            .literal(Literal.Kind.INT64, "{0}n")
+            .literal(Literal.Kind.FLOAT64, "{0}")
+            .literal(Literal.Kind.DECIMAL, "new Decimal('{0}')")
+            .layout("src/models", "{Name}.ts")
+            .capabilities(Equality.EQUALS_METHOD, Hashing.NONE)
+            .forms(ObjectForm.CLASS, EnumForm.UNION_OF_LITERALS, UnionForm.UNION_TYPE)
+            .build();
+
+    private NodeModelDescriptor() {
+    }
+}

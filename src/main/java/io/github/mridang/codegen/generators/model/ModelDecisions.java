@@ -74,7 +74,7 @@ public final class ModelDecisions {
                 List<String> bases = new ArrayList<>(fields.size());
                 for (Model.Field f : fields) {
                     bases.add(NamePipeline.apply(f.wireName(), descriptor.casing(CasingKind.FIELD),
-                            descriptor, id.key() + "." + f.wireName()));
+                            descriptor, id.key() + "." + f.wireName(), descriptor.escapesReservedFields()));
                 }
                 fieldNames.put(id, NamePipeline.resolveInOrder(bases, descriptor, false));
             } else if (m instanceof EnumModel) {

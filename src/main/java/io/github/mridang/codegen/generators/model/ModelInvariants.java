@@ -1,5 +1,7 @@
 package io.github.mridang.codegen.generators.model;
 
+import io.github.mridang.codegen.generators.NamingConvention;
+
 import io.github.mridang.codegen.generators.model.ModelDescriptor.Boxing;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -18,6 +20,8 @@ import java.util.regex.Pattern;
 public final class ModelInvariants {
 
     private static final Pattern NAME = Pattern.compile("[A-Za-z_`][A-Za-z0-9_.`]*");
+    /** A file name in kebab case keeps the hyphens its casing writes. */
+    private static final Pattern KEBAB_FILE_NAME = Pattern.compile("[A-Za-z_][A-Za-z0-9_.-]*");
 
     private ModelInvariants() {
     }
@@ -30,7 +34,9 @@ public final class ModelInvariants {
             ModelId id = e.getKey();
             Model m = e.getValue();
             checkName(id, decisions.typeName(id), "type", d, out);
-            checkName(id, decisions.fileName(id), "file", d, out);
+            checkName(id, decisions.fileName(id), "file", d, out,
+                    d.casing(ModelDescriptor.CasingKind.FILE) == NamingConvention.KEBAB_CASE ? KEBAB_FILE_NAME : NAME,
+                    true);
             if (m instanceof ObjectModel) {
                 checkObject(graph, decisions, d, (ObjectModel) m, out);
             } else if (m instanceof EnumModel) {
@@ -73,17 +79,22 @@ public final class ModelInvariants {
     }
 
     private static void checkName(ModelId id, String name, String kind, ModelDescriptor d, List<String> out) {
+        checkName(id, name, kind, d, out, NAME, true);
+    }
+
+    private static void checkName(ModelId id, String name, String kind, ModelDescriptor d, List<String> out,
+            Pattern legal, boolean reservedApplies) {
         if (name == null || name.isEmpty()) {
             out.add("I2 " + id + " has an empty " + kind + " name");
             return;
         }
-        if (!NAME.matcher(name).matches()) {
+        if (!legal.matcher(name).matches()) {
             out.add("I2 " + id + " has an invalid " + kind + " name " + name);
         }
         if (Character.isDigit(name.charAt(0))) {
             out.add("I2 " + id + " has a " + kind + " name that starts with a digit: " + name);
         }
-        if (d.reserved().contains(name)) {
+        if (reservedApplies && d.reserved().contains(name)) {
             out.add("I2 " + id + " has a reserved " + kind + " name " + name);
         }
         if (name.length() > d.maxLength()) {
@@ -118,7 +129,7 @@ public final class ModelInvariants {
         for (int i = 0; i < fields.size(); i++) {
             Model.Field f = fields.get(i);
             String name = decisions.fieldName(m.id(), i);
-            checkName(m.id(), name, "field", d, out);
+            checkName(m.id(), name, "field", d, out, NAME, d.escapesReservedFields());
             if (!names.add(name)) {
                 out.add("I3 " + m.id() + " has two fields named " + name);
             }

@@ -6,6 +6,7 @@ import io.github.mridang.codegen.generators.AbstractBetterCodegen.SchemeAuthSpec
 import io.github.mridang.codegen.generators.BarrelFileEmitter;
 import io.github.mridang.codegen.generators.ImportDeriver;
 import io.github.mridang.codegen.generators.NamingConvention;
+import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.rules.NormalizeIntegerWidthRule;
 import io.swagger.v3.oas.models.media.Schema;
 import java.nio.file.Path;
@@ -200,15 +201,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                                 // must not treat them as model classes.
                                 "Temporal.PlainTime", "Temporal.Duration"));
 
-        /*
-         * Reserved words are the ECMAScript reserved words and strict-mode restricted identifiers
-         * (https://tc39.es/ecma262/#sec-keywords-and-reserved-words, https://tc39.es/ecma262/#sec-identifiers-static-semantics-early-errors)
-         * plus the TypeScript predefined type names and contextual keywords that cannot name a generated
-         * type (https://www.typescriptlang.org/docs/handbook/2/everyday-types.html). The contextual words
-         * stay listed because a generated type or module binding with that name fails to compile.
-         */
-        reservedWords = loadReservedWords("/reserved-words/node.txt");
-
         additionalProperties.put(CodegenConstants.MODEL_PROPERTY_NAMING, "original");
         additionalProperties.put("importFileExtension", ".js");
 
@@ -228,6 +220,12 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                 "URL of the issue tracker, written to the package manifest and the README."));
         cliOptions.add(CliOption.newString(CodegenConstants.PACKAGE_VERSION,
                 "Version of the generated npm package (default: 1.0.0).").defaultValue("1.0.0"));
+    }
+
+    /** Node's models are declared by {@link NodeModelDescriptor}. */
+    @Override
+    protected ModelDescriptor modelDescriptor() {
+        return NodeModelDescriptor.DESCRIPTOR;
     }
 
     /** Returns the generator name used to select this codegen via the {@code -g} flag. */
@@ -262,20 +260,8 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
 
     /** {@inheritDoc} */
     @Override
-    protected NamingConvention getVarCasing() {
-        return NamingConvention.IDENTITY;
-    }
-
-    /** {@inheritDoc} */
-    @Override
     protected NamingConvention getOperationIdCasing() {
         return NamingConvention.CAMEL_CASE;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected NamingConvention getEnumCasing() {
-        return NamingConvention.PASCAL_CASE;
     }
 
     /** {@inheritDoc} */
@@ -297,12 +283,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             "npx prettier --write .",
             "rm -rf node_modules"
         };
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected NamingConvention getFilenameCasing() {
-        return NamingConvention.KEBAB_CASE;
     }
 
     /** {@inheritDoc} */
@@ -524,7 +504,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         final String clientClassName =
                 Objects.requireNonNull(
                         (String) additionalProperties.get("clientClassName"));
-        final String clientClassFile = getFilenameCasing().apply(clientClassName);
+        final String clientClassFile = Objects.requireNonNull(getFilenameCasing()).apply(clientClassName);
         additionalProperties.put("clientClassFile", clientClassFile);
         supportingFiles.add(
                 new SupportingFile("client.mustache", "src", clientClassFile + ".ts"));
@@ -1031,73 +1011,15 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         return true;
     }
 
-    /** {@inheritDoc} */
-    @Override
-    protected boolean shouldEscapeReservedVarName(String name) {
-        return false;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getModelNameCollisionPrefix() {
-        return "Model";
-    }
-
-    /** Schema names that would shadow a global or collide with another SDK's model name. */
-    private static final Set<String> SHADOWING_MODEL_NAMES = Set.of("Error", "Result", "Object");
-
-    /**
-     * Schema names that shadow a global the generated code uses inside a model file: {@code Date}
-     * (the date-time type and {@code new Date}, {@code instanceof Date}) and {@code Map}. A
-     * property typed with the global {@code Date} is not a reference, so only a {@code $ref} to a
-     * model of that name is renamed (see {@link #getSchemaType}).
-     */
-    private static final Set<String> GLOBAL_MODEL_NAMES = Set.of("Date", "Map");
-
-    /**
-     * Prefixes a schema named like the global {@code Error} (which it would shadow
-     * in every model file that imports it), like {@code Result}, or like {@code Object}
-     * (whose model shadowed {@code Object.assign} in the generated constructor) with {@code Model},
-     * matching the other SDKs (D45, F173). A schema named {@code Date} or {@code Map} takes the
-     * same prefix, so a model file never shadows the global the generated code calls. This is done
-     * here and not through the language primitives, because a primitive is never rewritten where a
-     * property refers to it.
-     */
-    @Override
-    public String toModelName(String name) {
-        final String modelName = super.toModelName(name);
-        return SHADOWING_MODEL_NAMES.contains(modelName) || GLOBAL_MODEL_NAMES.contains(modelName)
-                ? "Model" + modelName
-                : modelName;
-    }
-
-    /**
-     * Applies {@link #toModelName} to a reference to a schema named like a
-     * shadowing global. The base class returns the raw schema name for a
-     * {@code $ref}, so without this a property typed {@code Error} would import
-     * and decorate the global {@code Error} while the model file exports
-     * {@code ModelError}.
-     *
-     * <p>The same holds for a schema named like a language primitive, such as
-     * {@code Email} or {@code UUID}: the model file is written as {@code ModelEmail}
-     * (see {@link #getModelNameCollisionPrefix}), so a reference must name that class
-     * too, and not the branded scalar of the same name. A {@code format: email}
-     * string is not a reference, so it keeps the {@code Email} brand.
-     */
+    /** An unformatted integer was given int64 by NormalizeIntegerWidthRule; #270 keeps it a number. */
     @SuppressWarnings("rawtypes")
     @Override
     public String getSchemaType(Schema schema) {
         final String type = super.getSchemaType(schema);
-        /* An unformatted integer was given int64 by NormalizeIntegerWidthRule; #270 keeps it a number. */
         if ("bigint".equals(type) && NormalizeIntegerWidthRule.isUnformattedInteger(schema)) {
             return "number";
         }
-        if (schema != null
-                && schema.get$ref() != null
-                && (languageSpecificPrimitives.contains(type) || GLOBAL_MODEL_NAMES.contains(type))) {
-            return toModelName(type);
-        }
-        return SHADOWING_MODEL_NAMES.contains(type) ? toModelName(type) : type;
+        return type;
     }
 
     /**
@@ -1271,7 +1193,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         if (operations != null) {
             final String classname = (String) operations.get("classname");
             if (classname != null) {
-                operations.put("classFilename", getFilenameCasing().apply(classname));
+                operations.put("classFilename", Objects.requireNonNull(getFilenameCasing()).apply(classname));
             }
             @SuppressWarnings("unchecked")
             final List<CodegenOperation> decimalOps =

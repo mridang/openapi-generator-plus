@@ -121,7 +121,10 @@ public final class ModelDescriptor {
     @Nullable
     private final String unformattedInteger;
     private final String listPattern;
+    private final String setPattern;
     private final String mapPattern;
+    private final Map<String, String> formats;
+    private final boolean escapesReservedFields;
     private final Boxing boxing;
     @Nullable
     private final String boxingPattern;
@@ -150,7 +153,10 @@ public final class ModelDescriptor {
         this.scalars = Collections.unmodifiableMap(new EnumMap<>(b.scalars));
         this.unformattedInteger = b.unformattedInteger;
         this.listPattern = b.listPattern;
+        this.setPattern = b.setPattern == null ? b.listPattern : b.setPattern;
         this.mapPattern = b.mapPattern;
+        this.formats = Collections.unmodifiableMap(new HashMap<>(b.formats));
+        this.escapesReservedFields = b.escapesReservedFields;
         this.boxing = b.boxing;
         this.boxingPattern = b.boxingPattern;
         this.fieldCells = Collections.unmodifiableMap(new EnumMap<>(b.fieldCells));
@@ -217,8 +223,26 @@ public final class ModelDescriptor {
         return listPattern;
     }
 
+    /** The pattern of a {@code uniqueItems} list; the list pattern when the language has no set. */
+    public String setPattern() {
+        return setPattern;
+    }
+
     public String mapPattern() {
         return mapPattern;
+    }
+
+    /**
+     * The type text of a string format the scalar kinds do not name (for example {@code email} or
+     * {@code duration}), keyed by the OpenAPI format; a format absent here is its kind's text.
+     */
+    public Map<String, String> formats() {
+        return formats;
+    }
+
+    /** False when a field may take a reserved word as its name unescaped (a TypeScript class member). */
+    public boolean escapesReservedFields() {
+        return escapesReservedFields;
     }
 
     public Boxing boxing() {
@@ -306,7 +330,11 @@ public final class ModelDescriptor {
         @Nullable
         private String unformattedInteger;
         private String listPattern = "";
+        @Nullable
+        private String setPattern;
         private String mapPattern = "";
+        private final Map<String, String> formats = new HashMap<>();
+        private boolean escapesReservedFields = true;
         private Boxing boxing = Boxing.NONE;
         @Nullable
         private String boxingPattern;
@@ -382,6 +410,24 @@ public final class ModelDescriptor {
             return this;
         }
 
+        /** Declares the pattern of a {@code uniqueItems} list; without it a set prints as a list. */
+        public Builder set(String pattern) {
+            this.setPattern = pattern;
+            return this;
+        }
+
+        /** Declares the type text of one OpenAPI string format the scalar kinds do not name. */
+        public Builder format(String format, String text) {
+            formats.put(format, text);
+            return this;
+        }
+
+        /** Declares whether a field name that is a reserved word is escaped (true by default). */
+        public Builder escapesReservedFields(boolean escapes) {
+            this.escapesReservedFields = escapes;
+            return this;
+        }
+
         public Builder boxing(Boxing rule, String pattern) {
             this.boxing = rule;
             this.boxingPattern = pattern;
@@ -446,6 +492,12 @@ public final class ModelDescriptor {
             }
             requireHole(listPattern, "list");
             requireHole(mapPattern, "map");
+            if (setPattern != null) {
+                requireHole(setPattern, "set");
+            }
+            for (Map.Entry<String, String> e : formats.entrySet()) {
+                requireText(e.getValue(), "format " + e.getKey());
+            }
             if (boxing == Boxing.INDIRECTION) {
                 requireHole(boxingPattern, "boxing");
             }

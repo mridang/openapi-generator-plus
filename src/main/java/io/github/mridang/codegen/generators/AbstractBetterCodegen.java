@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableMap;
 import com.samskivert.mustache.Mustache;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import javax.annotation.Nullable;
+import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.responses.ApiResponse;
@@ -285,6 +286,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         typeMapping.clear();
         importMapping.clear();
         hideGenerationTimestamp = true;
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor != null) {
+            reservedWords = new HashSet<>(descriptor.reserved());
+        }
 
         cliOptions.add(CliOption.newString("clientClassName",
                 "Name of the generated API client class (default: Client).")
@@ -506,11 +511,35 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * The model descriptor of a language whose model decisions come from the shared model
+     * generator, or null for a language that is not migrated yet. It is a constant: the shared
+     * constructor reads it, so it must not depend on any instance field.
+     *
+     * @return the language's model descriptor, or null
+     */
+    @Nullable protected ModelDescriptor modelDescriptor() {
+        return null;
+    }
+
+    /** The descriptor of a migrated language; a hook below that has no other answer requires one. */
+    private ModelDescriptor requireModelDescriptor(final String hook) {
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor == null) {
+            throw new IllegalStateException(getClass().getSimpleName() + " declares no " + hook
+                    + " and no model descriptor");
+        }
+        return descriptor;
+    }
+
+    /**
      * Returns the naming convention for variable and property
      * names in this language (e.g. CAMEL_CASE for Java,
-     * SNAKE_CASE for Python).
+     * SNAKE_CASE for Python). A migrated language declares it as the field casing of its
+     * model descriptor.
      */
-    protected abstract NamingConvention getVarCasing();
+    protected NamingConvention getVarCasing() {
+        return requireModelDescriptor("var casing").casing(ModelDescriptor.CasingKind.FIELD);
+    }
 
     /**
      * Returns the naming convention for operation ID method
@@ -522,9 +551,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     /**
      * Returns the naming convention for enum constant names
      * in this language (e.g. UPPER_SNAKE_CASE for Java,
-     * PASCAL_CASE for C#).
+     * PASCAL_CASE for C#). A migrated language declares it as the enum member casing of its
+     * model descriptor.
      */
-    protected abstract NamingConvention getEnumCasing();
+    protected NamingConvention getEnumCasing() {
+        return requireModelDescriptor("enum casing").casing(ModelDescriptor.CasingKind.ENUM_MEMBER);
+    }
 
     /**
      * Returns the Docker image used to run the code formatter
@@ -543,10 +575,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     /**
      * Returns the naming convention for source file names, or
      * null if filenames match class names. Override in languages
-     * like Python (SNAKE_CASE) or TypeScript (KEBAB_CASE).
+     * like Python (SNAKE_CASE) or TypeScript (KEBAB_CASE). A migrated language declares it as
+     * the file casing of its model descriptor.
      */
     @Nullable protected NamingConvention getFilenameCasing() {
-        return null;
+        final ModelDescriptor descriptor = modelDescriptor();
+        return descriptor == null ? null : descriptor.casing(ModelDescriptor.CasingKind.FILE);
     }
 
     /**
@@ -2345,7 +2379,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * here makes those genuine keywords actually get escaped while collapsing
      * redundant case-variant duplicates.
      */
-    protected static Set<String> loadReservedWords(String resourcePath) {
+    public static Set<String> loadReservedWords(String resourcePath) {
         try (InputStream is = AbstractBetterCodegen.class.getResourceAsStream(resourcePath);
                 BufferedReader reader =
                         new BufferedReader(
@@ -2434,6 +2468,15 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Override
     public String getSchemaType(Schema schema) {
         final String type = super.getSchemaType(schema);
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor != null && schema != null && schema.get$ref() != null && type != null) {
+            final String mapped = typeMapping.getOrDefault(type, type);
+            // A reference names a model, never the scalar or built-in that shares its name: a
+            // schema named UUID is the model ModelUUID, not the branded scalar UUID.
+            if (languageSpecificPrimitives.contains(mapped) || descriptor.shadowedBuiltins().containsKey(mapped)) {
+                return toModelName(mapped);
+            }
+        }
         if (typeMapping.containsKey(type)) {
             return typeMapping.get(type);
         }
@@ -4661,7 +4704,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Override
     public String toModelName(String name) {
         final String unique = uniqueModelNames.get(name);
-        return unique != null ? unique : baseModelName(name);
+        final String modelName = unique != null ? unique : baseModelName(name);
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor == null) {
+            return modelName;
+        }
+        // A model named like a built-in the generated code uses takes the descriptor's spelling.
+        return descriptor.shadowedBuiltins().getOrDefault(modelName, modelName);
     }
 
     /**
@@ -5920,7 +5969,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @return collision prefix, or empty string for no collision handling
      */
     protected String getModelNameCollisionPrefix() {
-        return "";
+        final ModelDescriptor descriptor = modelDescriptor();
+        return descriptor != null && descriptor.escape() == ModelDescriptor.EscapeRule.PREFIX
+                ? descriptor.escapeText()
+                : "";
     }
 
     /**
@@ -6072,6 +6124,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @return whether to apply reserved-word escaping
      */
     protected boolean shouldEscapeReservedVarName(String name) {
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor != null && !descriptor.escapesReservedFields()) {
+            return false;
+        }
         return isReservedWord(name) || inheritedMemberNames().contains(name);
     }
 

@@ -26,6 +26,22 @@ class NamePipelineTest {
     }
 
     @Test
+    void aKebabCaseNameKeepsItsHyphens() {
+        assertEquals("pet-store", NamePipeline.apply("PetStore", NamingConvention.KEBAB_CASE, JAVA, "PetStore"));
+    }
+
+    @Test
+    void aHyphenIsReplacedInAnyOtherCasing() {
+        assertEquals("pet_store", NamePipeline.apply("pet-store", NamingConvention.IDENTITY, JAVA, "Pet.pet-store"));
+    }
+
+    @Test
+    void aReservedWordIsKeptWhenTheKindIsNotEscaped() {
+        assertEquals("class", NamePipeline.apply("class", NamingConvention.IDENTITY, JAVA, "Pet.class", false));
+        assertEquals("class_", NamePipeline.apply("class", NamingConvention.IDENTITY, JAVA, "Pet.class", true));
+    }
+
+    @Test
     void prefixesALeadingDigit() {
         assertEquals("_2fast", NamePipeline.apply("2fast", NamingConvention.PASCAL_CASE, JAVA, "Car.2fast"));
     }

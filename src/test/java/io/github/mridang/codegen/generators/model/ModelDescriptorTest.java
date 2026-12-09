@@ -54,6 +54,27 @@ class ModelDescriptorTest {
     }
 
     @Test
+    void aSetPatternWithoutTheItemHoleIsRejected() {
+        assertRejected(javaBuilder().set("Set"), "set pattern must contain {0}");
+    }
+
+    @Test
+    void aSetPatternDefaultsToTheListPattern() {
+        assertEquals("List<{0}>", java().setPattern());
+    }
+
+    @Test
+    void aFormatWithoutTextIsRejected() {
+        assertRejected(javaBuilder().format("email", ""), "format email is missing");
+    }
+
+    @Test
+    void reservedFieldsAreEscapedUnlessTheLanguageSaysOtherwise() {
+        assertTrue(java().escapesReservedFields());
+        assertEquals(false, javaBuilder().escapesReservedFields(false).build().escapesReservedFields());
+    }
+
+    @Test
     void aFileLayoutWithoutTheNameIsRejected() {
         assertRejected(javaBuilder().layout("models", "Pet.java"), "{Name}");
     }

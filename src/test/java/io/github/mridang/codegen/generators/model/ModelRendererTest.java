@@ -49,6 +49,24 @@ class ModelRendererTest {
     }
 
     @Test
+    void aUniqueListPrintsTheSetPatternWhenTheLanguageDeclaresOne() {
+        ObjectModel pet = new ObjectModel(ModelId.of("Pet"), null, Arrays.asList(
+                field("tags", new TypeNode.ListOf(STRING, true), Presence.REQUIRED, null),
+                field("names", new TypeNode.ListOf(STRING, false), Presence.REQUIRED, null)), null, null, null);
+        DecidedModel d = render(graph(pet), io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder()
+                .set("Set<{0}>").build(), ModelId.of("Pet"));
+        assertEquals("Set<String>", d.fields().get(0).typeText());
+        assertEquals("List<String>", d.fields().get(1).typeText());
+    }
+
+    @Test
+    void aUniqueListPrintsAsAListWhenTheLanguageHasNoSet() {
+        ObjectModel pet = new ObjectModel(ModelId.of("Pet"), null, Arrays.asList(
+                field("tags", new TypeNode.ListOf(STRING, true), Presence.REQUIRED, null)), null, null, null);
+        assertEquals("List<String>", render(graph(pet), java(), ModelId.of("Pet")).fields().get(0).typeText());
+    }
+
+    @Test
     void javaImportsAreTheIdentifiersThePrintedTypesUse() {
         ObjectModel pet = new ObjectModel(ModelId.of("Pet"), null, Arrays.asList(
                 field("tags", new TypeNode.ListOf(STRING, false), Presence.REQUIRED, null),

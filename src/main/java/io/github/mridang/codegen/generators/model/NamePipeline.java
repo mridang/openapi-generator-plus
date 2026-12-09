@@ -23,6 +23,8 @@ public final class NamePipeline {
     private static final int HASH_HEX_DIGITS = 8;
     private static final String HASH_PREFIX = "_";
     private static final String INVALID = "[^A-Za-z0-9_]";
+    /** Kebab case separates words with a hyphen, so a name in that casing keeps its hyphens. */
+    private static final String INVALID_KEBAB = "[^A-Za-z0-9_-]";
 
     private NamePipeline() {
     }
@@ -37,10 +39,19 @@ public final class NamePipeline {
      */
     public static String apply(String raw, NamingConvention convention, ModelDescriptor descriptor,
             String canonicalKey) {
+        return apply(raw, convention, descriptor, canonicalKey, true);
+    }
+
+    /**
+     * Returns the name of one raw key, with step 5's reserved-word escape applied only when
+     * {@code escapeReserved} is true (a language whose fields may take a reserved word passes false).
+     */
+    public static String apply(String raw, NamingConvention convention, ModelDescriptor descriptor,
+            String canonicalKey, boolean escapeReserved) {
         // Step 1 and 2: split into words and apply the casing of the kind.
         String name = convention.apply(raw);
-        // Step 3: replace each character the language cannot use.
-        name = name.replaceAll(INVALID, "_");
+        // Step 3: replace each character the language cannot use; a casing's own separator stays.
+        name = name.replaceAll(convention == NamingConvention.KEBAB_CASE ? INVALID_KEBAB : INVALID, "_");
         if (name.isEmpty()) {
             name = "_";
         }
@@ -52,7 +63,7 @@ public final class NamePipeline {
         String qualified = descriptor.shadowedBuiltins().get(name);
         if (qualified != null) {
             name = qualified;
-        } else if (descriptor.reserved().contains(name)) {
+        } else if (escapeReserved && descriptor.reserved().contains(name)) {
             name = escape(name, descriptor);
         }
         // Step 6: a name longer than maxLength keeps a prefix and a stable hash of its key.
