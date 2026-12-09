@@ -731,11 +731,13 @@ Where: `src/main/java/io/github/mridang/codegen/OpenApi32ParserExtension.java` (
 
 ## Shared model generator (design of the target)
 
-Status: this section is the design the model code migrates to. Nothing here moves until its migration step lands (see "Migration, language by language"). Until then `AbstractBetterCodegen` and the twelve `Better<Lang>Codegen` classes keep the logic they have today, and each step below names the code it removes.
+Status: this section is the design the model code migrates to. Nothing here moves until its migration step lands (see "Migration, language by language"). Until then `AbstractBetterCodegen` and the twelve `Better<Lang>Codegen` classes keep the logic they have today, and each step below names the code it removes. A benchmark failure class is a fact about today's output. Its fix is a separate commit in step 7, so no migration step changes any output, and the fix is never counted as migration work.
 
 ### Goal and rule
 
-All model generation logic lives in one language-neutral generator in the shared layer, in the package `io.github.mridang.codegen.generators.model`. A language does not write code for models. It declares how its models look as one immutable data object, `ModelDescriptor`, held in `<lang>/<Lang>ModelDescriptor.java` and built from strings, enums and lists only. There must be no per-language model logic: no `getTypeDeclaration`, `getSchemaType`, `toModelName`, `toVarName`, `toEnumVarName`, `toDefaultValue`, `postProcessModelProperty`, `fromModel`, `toModelFilename` or `toModelImport` override in a `Better<Lang>Codegen`, no nullability, default, derive, boxing or import rule written in a language class, and no decision in a model template. A model template only prints values the generator has already decided.
+All model generation logic lives in one language-neutral generator in the shared layer, in the package `io.github.mridang.codegen.generators.model`. A language does not write code for models. It declares how its models look as one immutable data object, `ModelDescriptor`, held in `<lang>/<Lang>ModelDescriptor.java` and built from strings, enums, numbers, booleans, lists and maps of those. There must be no per-language model logic: no `getTypeDeclaration`, `getSchemaType`, `toModelName`, `toVarName`, `toEnumVarName`, `toDefaultValue`, `postProcessModelProperty`, `fromModel`, `toModelFilename` or `toModelImport` override in a `Better<Lang>Codegen`, no nullability, default, derive, boxing or import rule written in a language class, no string test on type text in a language class (for example `dataType.startsWith("*")`), and no decision in a model template. A model template only prints values the generator has already decided, and it branches only on the kind of node it prints.
+
+The ratchet that enforces this is in section "Fast CI test". It checks three things for every migrated language: the declared methods named in the forbidden list (section "Decision catalogue"), the source text of the `Better<Lang>Codegen` for type-text string tests and calls to the shared helpers that decide models, and the Mustache tags of the language's `models/` templates against the record components of the decided view (section "How templates consume decided values").
 
 A language that cannot express something with the existing descriptor vocabulary does not get a code path. The vocabulary gains one shared constant (an enum value) with a unit test for every descriptor, and the language declares that constant.
 
@@ -744,23 +746,23 @@ A language that cannot express something with the existing descriptor vocabulary
 The normalised document (the existing `PreNormalizer`, `AdvancedOpenAPINormalizer` and `SpecPreChecks` output) goes through these steps, in order, and each step is a pure function of its input.
 
 1. `ModelResolver` reads every component schema and every inline schema once and builds an immutable `ModelGraph`: the type tree of section "Type tree", with every reference resolved.
-2. `ModelDecisions` computes, once, every fact that depends on the graph: the names, nullability, defaults, equality, hashing, boxing, inheritance, imports and file paths (section "Computed once").
-3. `ModelInvariants` checks the graph and the decisions. A violation fails generation with the model's id; it is never logged and skipped (section "Invariants").
+2. `ModelDecisions` computes, once, every fact that depends on the graph: the names, presence cells, defaults, equality, hashing, boxing, inheritance, imports and file paths (section "Computed once").
+3. `ModelInvariants` checks the graph and the decisions. A violation fails generation with the model's id. It is never logged and skipped (section "Invariants").
 4. `ModelRenderer` applies one `ModelDescriptor` to the checked graph. Its output is a `DecidedModel` view per model: the strings and flags a template prints. Rendering is a pure function of (descriptor, graph), so it is unit-testable as exact strings.
 5. The shared generator attaches each `DecidedModel` to the template context under `vendorExtensions`, without an `x-` prefix (the convention `vendorExtensions.op` already follows). This is the only way a model reaches a template.
 6. The model templates print. The Mustache context holds fully decided values and nothing to decide.
 
-`ModelResolver`, `ModelDecisions`, `ModelInvariants` and `ModelRenderer` are the four classes that replace the model code of `AbstractBetterCodegen` (the model parts of its 13716 lines: 19 model-related methods and 71 vendor-extension writes of all kinds) and of the twelve classes (9 to 12 model overrides each, 3 to 26 vendor-extension writes each, see the catalogue). The openapi-generator `CodegenModel` and `CodegenProperty` stay as the carrier the Mustache context is built from, so the walker that renders models and `ImportDeriver` keep their contract while the content is decided elsewhere.
+`ModelResolver`, `ModelDecisions`, `ModelInvariants` and `ModelRenderer` are the four classes that replace the model code of `AbstractBetterCodegen` and of the twelve `Better<Lang>Codegen` classes. The openapi-generator `CodegenModel` and `CodegenProperty` stay as the carrier the Mustache context is built from, so the walker that renders models and `ImportDeriver` keep their contract while the content is decided elsewhere.
 
 ### Type tree
 
 The tree is a sealed interface `TypeNode` with these kinds. A kind is never a string, and no node carries a schema.
 
-- `Scalar(kind, format)`, where kind is one of `STRING`, `BOOL`, `INT32`, `INT64`, `FLOAT32`, `FLOAT64`, `DECIMAL`, `DATE`, `DATE_TIME`, `UUID`, `URI`, `BYTES`, `ANY` or `NULL`. A `$ref` to a scalar schema resolves to the `Scalar` itself. A scalar alias is never a node, so it never reaches a container as a name (RC-14 by construction).
+- `Scalar(kind, format)`, where kind is one of `STRING`, `BOOL`, `INT32`, `INT64`, `FLOAT32`, `FLOAT64`, `DECIMAL`, `DATE`, `DATE_TIME`, `UUID`, `URI`, `BYTES`, `ANY` or `NULL`. In the target design a `$ref` to a scalar schema resolves to the `Scalar` itself, so a scalar alias never reaches a container as a name. Until the RC-1 and RC-14 commit of step 7, the resolver reproduces today's output exactly, defects included: a `$ref` to a scalar alias inside a container still prints the alias's class name (`AbstractBetterCodegen.java` `getTypeDeclaration`, about lines 3325 to 3348, falls through to the class name for a `$ref`; `BetterNodeCodegen.java` `getSchemaType`, about lines 1091 to 1100, returns `toModelName` for a `$ref` to a primitive). No test may assert the unaliased form before that commit, and no migration step may introduce it.
 - `ListOf(item, unique)`. `unique` records `uniqueItems`, and the order of items is kept as declared (S6).
-- `MapOf(value)`. The key is always a string. A `$ref` to a free-form object is a `MapOf`, not a `Ref` to an empty model, so the map kind is decided once (RC-1).
+- `MapOf(value)`. The key is always a string. A `$ref` to a free-form object is a `MapOf`, not a `Ref` to an empty model, so the map kind is decided once (RC-1). Until the RC-1 commit the resolver reproduces today's output for this case too.
 - `Ref(target)`, where `target` is a `ModelId` of a declared model. Construction fails when the target is not in `ModelGraph.models`, so no `Ref` can name a model that is not emitted.
-- `ObjectModel(id, fields, additionalProperties, parent, discriminator, doc)`. A `Field` holds `wireName`, `name`, `type`, `required`, `nullable`, `defaultValue`, `readOnly` and `writeOnly` (documentation only, D56), and `doc`. `additionalProperties` is a `TypeNode` or absent. `parent` is set only for an `allOf` with a discriminator (S4).
+- `ObjectModel(id, fields, additionalProperties, parent, discriminator, doc)`. A `Field` holds `wireName`, `name`, `type`, `presence` (one of the eight `Presence` values of section "Nullability and boxing"), `defaultValue`, `readOnly` and `writeOnly` (documentation only, D56), and `doc`. `additionalProperties` is a `TypeNode` or absent. `parent` is set only for an `allOf` with a discriminator (S4).
 - `EnumModel(id, rawKind, members, defaultValue, doc)`. A member holds `wireValue` and `name`. `rawKind` is computed from the members, not copied from the schema (RC-5).
 - `UnionModel(id, variants, discriminator, doc)`. A variant holds `wireName`, `discriminatorValue` and `type` (a `Ref`, or an inline `ObjectModel` that receives its own id). A single-branch `oneOf` or a composite alias with no fields is a `UnionModel` with one variant, so it is still emitted as a class (RC-9).
 - `ModelId`, a non-empty canonical key: the component key, or a synthetic path for an inline schema (`Holder.loc`, `Parent.itemsItem`). It is the identity of a model. It is never a display name, so no name is derived from a null schema name (RC-3).
@@ -772,22 +774,52 @@ Each row is decided in `ModelDecisions` and stored in the graph. No template, an
 | Decision | Computed from | Stored as | Consumed by |
 |---|---|---|---|
 | Emitted model set | every `ObjectModel`, `EnumModel` and `UnionModel` | `ModelGraph.emitted`, equal to the declared set | file writer, invariant I1 |
-| Scalar unaliasing | `$ref` resolution | `Scalar` in place of the `$ref` | every container |
-| Model, enum member, field, variant and file name | `NamePipeline` (one function per kind, see below) | `name` on each node | every template |
-| Nullability | `nullable` of the schema | `Field.nullable` | nullability style of the descriptor |
-| Written null | `nullable && (required \|\| hasDefault)` (D222) | `Field.writesNull` | encoder annotation |
-| Absent-able | `!required \|\| hasDefault`: the decoder accepts the field missing, and a required field with a default is filled (D59) | `Field.absentable` | decoder, validation |
-| Default value | the schema default, typed as the field | `Literal` node (kind and value) | literal patterns of the descriptor |
-| Equality | every reachable field type supports equality (fixed point over the graph, cycles allowed) | `ObjectModel.equality` | equality capability |
-| Hashing | the same closure, for hashing | `ObjectModel.hashable` | hashing capability (RC-15) |
-| Boxing of a recursive edge | Tarjan strongly connected components over `Ref` edges that are not inside `ListOf` or `MapOf` | `Ref.boxed` | boxing capability (RC-11) |
-| Inheritance | `allOf` with a discriminator and one object parent | `ObjectModel.parent`; a model that is a union variant is never a parent (S4) | object style |
-| Discriminator mapping | the schema discriminator, with the synthetic default | `discriminatorValue` per variant, unique per union | union style, decoder |
-| Imports | the closure of the types printed in the file | `DecidedModel.imports`, equal to the types used | `ImportDeriver` vocabulary |
+| Scalar unaliasing (from step 7 only; before it, today's output is reproduced) | `$ref` resolution | `Scalar` in place of the `$ref` | every container |
+| Model, enum member, field, variant and file name | `NamePipeline` (section "NamePipeline and determinism") | `name` on each node | every template |
+| Presence cell | `required`, `nullable` and whether a default exists (D59, D222) | `Field.presence` (one of eight values) | `fieldCells` of the descriptor |
+| Written null | `nullable && (required \|\| hasDefault)` (D222) | `DecidedField.writesNull` | `vocabulary.annotations.writesNull` |
+| Absent-able | `!required \|\| hasDefault`: the decoder accepts the field missing (D59) | `DecidedField.absentable` | decoder, validation |
+| Default value | the schema default, typed as the field | `Literal` node (kind and value) | `literals` of the descriptor |
+| Boxing of a recursive edge | Tarjan strongly connected components over `Ref` edges that are not inside `ListOf` or `MapOf` | `Ref.boxed` | `boxing` of the descriptor (RC-11) |
+| Equality | every reachable field type supports equality (fixed point over the graph, cycles allowed) | `ObjectModel.equality` | `capabilities.equality` (RC-15) |
+| Hashing | the same closure, for hashing | `ObjectModel.hashable` | `capabilities.hashing` (RC-15) |
+| Inheritance | `allOf` with a discriminator and one object parent | `ObjectModel.parent`; a model that is a union variant is never a parent (S4) | `objects.parent` |
+| Discriminator mapping | the schema discriminator, with the synthetic default | `discriminatorValue` per variant, unique per union | `unions` form, decoder |
+| Imports | the closure of the types printed in the file | `DecidedModel.imports`, equal to the types used | `vocabulary.importFor` |
 | File path | the layout of the descriptor and the file name | `DecidedModel.path`, unique without regard to case where the file system needs it | file writer |
 | Diagnostics | every construct that is skipped or ambiguous (for example D64 and #138) | `ModelGraph.diagnostics`, one entry each, returned, not logged inline | the warning log (RC-13) |
 
-`NamePipeline` is one function applied to every raw name, in this order: split the raw key into words; apply the casing of the kind (`Casing.type`, `field`, `enumMember`, `file`, using the existing `NamingConvention` constants); replace characters the language cannot use; add the descriptor's digit prefix when the first character is a digit (the fuzz class "identifier starting with a digit"); escape reserved words by the descriptor's escape rule; truncate to `maxLength` with a stable suffix made of the first eight hex digits of a hash of the full key, so a very long name is shortened the same way on every run (the fuzz class "very long names"); then resolve collisions in the scope in canonical order (`Status`, `Status2`, and `Status2` case-insensitively for files). The output is the only name any template sees.
+### NamePipeline and determinism
+
+`NamePipeline` is one function applied to every raw name, in this order, and it is the only place a name is made.
+
+1. Split the raw key into words (a run of letters or digits, split at case changes, digits and separators).
+2. Apply the casing of the kind (`Casing.type`, `field`, `enumMember`, `file`, using the existing `NamingConvention` constants).
+3. Replace each character the language cannot use with `_`.
+4. If the first character is a digit, prefix the descriptor's `digitPrefix`. This is the fuzz class "identifier starting with a digit".
+5. If the result is a reserved word, apply the descriptor's escape rule.
+6. If the result is longer than `maxLength`, keep the first `maxLength - 9` characters, add `_`, then add the first eight lowercase hexadecimal digits of the SHA-256 of the UTF-8 bytes of the full canonical `ModelId` (the four leading bytes, big-endian, each as two lowercase hex digits). This is the fuzz class "very long names". The same key gives the same name on every run and every machine.
+7. Resolve collisions within the scope in canonical order: candidates are sorted by the canonical `ModelId` string using `String.compareTo` (UTF-16 code unit order). The first keeps its name. Each later one gets the next number, `Status2`, `Status3`, and the suffix is added to the name after step 6, shortening the base so the result still fits `maxLength`. For file names where `caseSensitiveFiles` is false, the comparison is `toLowerCase(Locale.ROOT)`.
+
+The output of step 7 is the only name any template sees. Invariant I2 and I3 check it, and I12 checks that it is the same on two runs.
+
+### Nullability and boxing
+
+A field's type text is decided in two stages, and neither stage reads type text.
+
+1. Boxing, for a recursive `Ref` edge only. The descriptor's `boxing` is one pattern (for example `Box<{0}>` for Rust, `*{0}` for Go, or `NONE`). It wraps the base type first, so the boxed text is the innermost layer.
+2. The presence cell. `Field.presence` is one of eight values: the three booleans `required`, `nullable` and `defaulted` (the field has a default) combined. The descriptor has one entry per value, `fieldCells`, each with a `type` pattern whose `{0}` is the boxed text, an optional `marker` printed after the name (TypeScript `?`), and `ifIndirect`. `ifIndirect` is `WRAP` or `SKIP`: when the boxed text is already an indirection (a `Box` or a pointer, which the generator knows from the `Ref.boxed` decision and the `boxing` kind, never from the text), `SKIP` keeps it as it is.
+
+Each language's eight entries are complete. Invariant I14 fails when a descriptor lacks one of the eight keys. Examples of the cell table (the values are declared in the descriptors; the shape is shown here):
+
+| Presence | Java | Rust | Go | Node (TypeScript) |
+|---|---|---|---|---|
+| REQUIRED | `{0}` | `{0}` | `{0}` | `{0}` |
+| REQUIRED_NULLABLE | `@Nullable {0}` | `Option<{0}>` | `*{0}` | `{0} \| null` |
+| OPTIONAL | `{0}` | `Option<{0}>` (WRAP) | `*{0}` (SKIP) | `{0}`, marker `?` |
+| OPTIONAL_NULLABLE | `@Nullable {0}` | `Option<{0}>` (WRAP) | `*{0}` (SKIP) | `{0} \| null`, marker `?` |
+
+A recursive required Rust field is `Box<T>`, and the same field optional is `Option<Box<T>>`, because the Rust cell has `WRAP`. A recursive optional Go field is `*T`, not `**T`, because the Go cell has `SKIP`. The Node optional marker and the `| null` are separate pieces, so `?` never reaches a type. The `defaulted` value changes only whether the default literal is printed; a required field with a default is absent-able (D59). Java's row is read from `BetterJavaCodegen` and checked against the Java golden at step 3.
 
 ### Descriptor schema
 
@@ -799,15 +831,18 @@ A `ModelDescriptor` is an immutable record. Every field is a string, an enum con
 | `casing` | `type`, `field`, `enumMember`, `file`: each a `NamingConvention` | Identifier casing per kind. |
 | `names` | `reserved` (a set), `escape` (`SUFFIX`, `PREFIX` or `BACKTICK`, with its text), `digitPrefix`, `maxLength`, `caseSensitiveFiles`, `shadowedBuiltins` (built-in name to qualified spelling) | The name pipeline's data. |
 | `scalars` | one text per `Scalar` kind | The type text of each scalar. |
-| `containers` | `list` and `map` patterns with `{0}` for the item and `{0}`, `{1}` for key and value | Container syntax. |
-| `nullability` | `style` (`SUFFIX`, `UNION`, `WRAPPER`, `POINTER`, `ANNOTATION`, `NONE`) and its text | How an optional or nullable field is spelled. |
+| `containers` | `list` and `map` patterns: `{0}` is the item, `{0}` and `{1}` are key and value | Container syntax. |
+| `boxing` | `rule` (`NONE`, `INDIRECTION`), `pattern` (`{0}`, for example `Box<{0}>`) | How a recursive edge is boxed. |
+| `fieldCells` | the eight `Presence` keys, each `{type, marker, ifIndirect}` | How a field is spelled per presence. |
 | `objects` | `form` (`CLASS`, `DATA_CLASS`, `STRUCT`, `INTERFACE_AND_DATA`) and `parent` (`EXTENDS`, `SEALED_SUBTYPE`, `COMPOSITION`) | Object syntax and how inheritance is spelled. |
-| `enums` | `form` (`NATIVE_ENUM`, `CLASS_CONSTANTS`, `UNION_OF_LITERALS`, `INT_CONSTANTS`) | Enum syntax. |
+| `enums` | `form` (`NATIVE_ENUM`, `CLASS_CONSTANTS`, `UNION_OF_LITERALS`, `INT_CONSTANTS`), `enumBase` (a pattern, for example `{0}, Enum`, or empty) | Enum syntax, including the base clause the Python template now decides. |
 | `unions` | `form` (`SEALED_INTERFACE`, `ENUM_WITH_PAYLOAD`, `UNION_TYPE`, `TAGGED_DISPATCH`), `discriminatorOnVariant` | Union syntax. |
-| `capabilities` | `equality`, `hashing`, `boxingForRecursion` (`NONE` or `INDIRECTION`), `defaults` (`CONSTRUCTOR`, `FIELD_INITIALISER`, `DECODER`), `writesNull` (`ANNOTATION`, `ALWAYS_KEY`, `NONE`) | What the language can do, so the generator can decide. |
+| `capabilities` | `equality` (`EQUALS_METHOD`, `DERIVE`, `NONE`), `hashing` (`HASH_METHOD`, `DERIVE`, `NONE`), `defaults` (`CONSTRUCTOR`, `FIELD_INITIALISER`, `DECODER`), `writesNull` (`ANNOTATION`, `ALWAYS_KEY`, `NONE`), `wireNameAnnotation` (`ALWAYS`, `WHEN_DIFFERENT`) | What the language can do, so the generator can decide. |
 | `literals` | one pattern per literal kind, `{0}` the value | Exact literal text of each kind (D61). |
 | `layout` | `package` pattern, `dir` pattern, `file` pattern, `onePerFile` | File layout. |
-| `vocabulary` | `importFor` (type text to import name), `annotations` (role to text), `derives` (trait to text) | The names the imports and derives are written from. |
+| `vocabulary` | `importFor` (type text to import name), `annotations` (role to pattern, `{0}` the wire-name literal for `wireName`), `fieldWrapper` (for Python, `Field({0})`), `derives` (trait to text) | The names the imports, annotations and derives are written from. |
+
+Each annotation is a pattern with a placeholder, so the wire name can be printed. The generator renders the field's annotation strings once into `DecidedField.annotationLines` (a list, and the template loops over it; looping is not deciding). A language that wraps its keyword arguments in a call, such as Python `Field(alias='...')`, declares `annotations.wireName` as the keyword `alias='{0}'` and `fieldWrapper` as `Field({0})`. The generator joins the keyword arguments and renders `DecidedField.assignment` once (for example ` = Field(alias='foodType')`, or the empty string when there is nothing to print), and the template prints that one string. This is how `wireNameAnnotation` decides between `ALWAYS` and `WHEN_DIFFERENT` without a template branch.
 
 Example, the Java descriptor. The shape is exact; the values are read from `BetterJavaCodegen` and are confirmed by the zero-diff check of step 3 before the Java descriptor is used.
 
@@ -838,9 +873,18 @@ scalars:
 containers:
   list: "List<{0}>"
   map: "Map<String, {0}>"
-nullability: {style: ANNOTATION, text: "@Nullable"}
+boxing: {rule: NONE}
+fieldCells:
+  REQUIRED:                     {type: "{0}", ifIndirect: SKIP}
+  REQUIRED_NULLABLE:            {type: "@Nullable {0}", ifIndirect: SKIP}
+  REQUIRED_DEFAULTED:           {type: "{0}", ifIndirect: SKIP}
+  REQUIRED_NULLABLE_DEFAULTED:  {type: "@Nullable {0}", ifIndirect: SKIP}
+  OPTIONAL:                     {type: "{0}", ifIndirect: SKIP}
+  OPTIONAL_NULLABLE:            {type: "@Nullable {0}", ifIndirect: SKIP}
+  OPTIONAL_DEFAULTED:           {type: "{0}", ifIndirect: SKIP}
+  OPTIONAL_NULLABLE_DEFAULTED:  {type: "@Nullable {0}", ifIndirect: SKIP}
 objects: {form: CLASS, parent: EXTENDS}
-enums: {form: NATIVE_ENUM}
+enums: {form: NATIVE_ENUM, enumBase: ""}
 unions: {form: SEALED_INTERFACE, discriminatorOnVariant: true}
 capabilities:
   equality: EQUALS_METHOD
@@ -848,6 +892,7 @@ capabilities:
   boxingForRecursion: NONE
   defaults: CONSTRUCTOR
   writesNull: ANNOTATION
+  wireNameAnnotation: ALWAYS
 literals:
   STRING: "\"{0}\""
   INT32: "{0}"
@@ -858,14 +903,23 @@ literals:
 layout: {package: "{base}.models", dir: "src/main/java/{package}", file: "{Name}.java", onePerFile: true}
 vocabulary:
   importFor: {List: java.util.List, Map: java.util.Map, LocalDate: java.time.LocalDate, OffsetDateTime: java.time.OffsetDateTime, BigDecimal: java.math.BigDecimal, UUID: java.util.UUID, URI: java.net.URI}
-  annotations: {nullable: "@Nullable", writesNull: "@JsonInclude(JsonInclude.Include.ALWAYS)"}
+  annotations:
+    wireName: '@JsonProperty("{0}")'
+    writesNull: "@JsonInclude(JsonInclude.Include.ALWAYS)"
 ```
 
-A Java field such as the petstore `Defaults.label` (nullable, required, default `untitled`) is then printed from the tree: `type` is `@Nullable String`, `writesNull` is true, and the template emits the annotation and the field with no branch of its own. A Go, Rust or Swift descriptor differs in data only: the nullability style is `POINTER` or `WRAPPER`, the boxing capability is `INDIRECTION` for a recursive edge, and the union form is `ENUM_WITH_PAYLOAD`.
+The `boxing` and `fieldCells` keys are the ones the first draft lacked: a Java field's `@JsonProperty` and `@JsonInclude` come from `vocabulary.annotations` with the wire literal filled in, so the Java example prints the wire name (`java/models/model.mustache` lines 823 and 1025 read `vendorExtensions.wireLiteral` today). A Go, Rust or Swift descriptor differs in data only: `boxing` is `INDIRECTION` with its pattern, the Rust and Go cells differ as shown in "Nullability and boxing", and the union form is `ENUM_WITH_PAYLOAD`.
 
 ### How templates consume decided values
 
-A model template reads `model.name`, `model.fields` (each with `name`, `wireName`, `type` already rendered, `writesNull`, `absentable`, `defaultLiteral` when there is one), `model.variants`, `model.members` and `model.imports`. It prints them. Two rules bind every model template. A template may branch on the node kind only to choose which partial to include, because the kind decides the file's shape and nothing else. A template must not branch on a decision flag (nullable, required, equality, hashable, boxed, parent, discriminator presence, default presence), because each of those is already spelled in the `type` or `defaultLiteral` the template prints. The existing templates carry about 300 to 900 section tags each in `models/model.mustache` (see the catalogue); after migration each of those tags is either a kind choice or gone.
+A model template reads only the decided view. The view is the record `DecidedModel` (with `name`, `path`, `imports`, `kind`, `doc`, `fields`, `variants`, `members`, and `annotationLines` and `assignment` on each `DecidedField`). The rules that bind every model template are enforced by a test that reads the template text and the record components by reflection (section "Fast CI test"):
+
+- A variable tag (`{{x}}` or `{{{x}}}`) names a component of type `String`.
+- A section tag (`{{#x}}` or `{{^x}}`) names a component of type `List`, or one of the three kind booleans `isObject`, `isEnum` and `isUnion`. An inverted section of a `String` is a branch, and it is forbidden.
+- No tag names a decision flag. A flag such as `nullable`, `required`, `equality`, `hashable`, `boxed`, `parent`, `discriminator` or `enumIsBoolean` is not a component of the view, so a template cannot name it.
+- A tag never names a raw schema list (`oneOf`, `anyOf`, `allOf`), a vendor extension (`vendorExtensions.*`) or an untyped member name. The Swift and Node union lists read today (`swift/models/model.mustache` lines 800 and 813, `node/models/model.mustache` lines 83 and 91) are the reason this rule exists: after migration those lists are `model.variants`, whose names come from `NamePipeline`.
+
+The migrated template count is therefore a checked number, not an estimate. Today the models templates carry these section tags (counted by `grep -o '{{[#^/]'` over `src/main/resources/templates/<lang>/models/`): Java 674, Kotlin 754, C# 622, PHP 668, Python 322, Ruby 504, Node 790, Dart 1226, Go 470, Rust 646, Swift 892, Elixir 608. Of those, the number that branch on a decision flag is at least 67 (Python) and at most 320 (Swift), counted by a regex over the flag names, which is a lower bound. Python is the first language to change: `python/models/model.mustache` line 12 branches on `vendorExtensions.enumIsBoolean`, and step 2 moves that choice into `enums.enumBase`, so the base clause is printed, not decided. Every other section tag is either a kind choice (`isObject`, `isEnum`, `isUnion`) or it is removed when its language migrates. The exact inventory, one line per tag with its replacement, is produced in step 0.
 
 ### Invariants
 
@@ -878,116 +932,145 @@ A model template reads `model.name`, `model.fields` (each with `name`, `wireName
 | I3 | Name uniqueness: unique within its scope, unique without regard to case for file names when `caseSensitiveFiles` is false, and no name equals a shadowed built-in unless it is written qualified. |
 | I4 | Defaults: a default literal's kind matches its field's type; a required field with a default is filled when absent; an enum default is a member; a union default is a variant constructor. |
 | I5 | Equality and hashing closure: a model derives a trait only if every reachable field type has it. |
-| I6 | Recursion: every cycle of `Ref` edges that no `ListOf` or `MapOf` breaks contains a boxed edge when `boxingForRecursion` is `INDIRECTION`. |
+| I6 | Recursion: every cycle of `Ref` edges that no `ListOf` or `MapOf` breaks contains a boxed edge when `boxing` is `INDIRECTION`. |
 | I7 | Inheritance: a parent is an `ObjectModel` with a discriminator; a model has at most one parent; a model that is a union variant is never a parent (S4). |
 | I8 | Enums: at least one member; member names unique; wire values unique; `rawKind` is set from the members. |
 | I9 | Unions: at least one variant; variant names unique; discriminator values unique within the union. |
 | I10 | Containers hold only `Scalar`, `Ref`, `ObjectModel`, `ListOf`, `MapOf`, `EnumModel` or `UnionModel` nodes that are declared; no `$ref` survives into a container. |
 | I11 | Imports: a file's import set equals the closure of the types printed in it, no more and no less. |
-| I12 | Determinism: resolving the same document twice gives equal graphs and equal output; every collection is ordered by canonical key. |
+| I12 | Determinism: resolving the same document twice gives equal graphs and equal output; every collection is ordered by canonical key; every hash is the SHA-256 rule of section "NamePipeline and determinism". |
 | I13 | Diagnostics: every skipped or ambiguous construct appears in `ModelGraph.diagnostics`. |
+| I14 | Descriptor completeness: a descriptor declares all eight `Presence` keys in `fieldCells`, and every `boxing` pattern contains `{0}`. |
 
-### Failure classes and where they go
+### Failure classes and coverage
 
-The benchmark analysis (RC-1 to RC-15) and the fuzz-found classes map onto the design as follows. A class marked "by construction" cannot be written in the new types, so no invariant is needed for it. A class marked "invariant" is checked on every run.
+The benchmark analysis (`benchmark-analysis.md`, RC-1 to RC-15) and the fuzz-found classes map onto the design as follows. The column "mechanism" is the state after the class's own commit in step 7; before that commit the resolver reproduces today's output. The column "fast test" is what `mvn test` runs without Docker. The column "Docker only" is what can only be confirmed by a formatter or a compiler.
 
-| Class | Mechanism |
-|---|---|
-| RC-1 array items and `$ref` free-form maps lose the map type | By construction: the kind is decided once, a free-form `$ref` becomes `MapOf`. |
-| RC-2 union member names from the untyped list | By construction: there is no string list of members; each variant is a typed node with a name from `NamePipeline`. I2, I9. |
-| RC-3 null schema name reaches `toModelName` | By construction: `ModelId` is non-null and inline schemas get a synthetic path. I2. |
-| RC-4 `allOf` with one `$ref` to a union kept as parent | Invariant I7: a parent must be an object with a discriminator. |
-| RC-5 empty `enumRawType` | By construction: `rawKind` is computed from the members. I8. |
-| RC-6, RC-6b, RC-6c, RC-8, RC-12 | Not model decisions. RC-6 and RC-6c are the order of formatting and the line-length guard in the emit pipeline, and RC-8 is the environment. RC-12 is the nullability of an operation's Options argument; it moves onto the same nullability function when parameters are migrated (a later phase). |
-| RC-7 PHP nullable map and merged discriminator | Nullability is a field fact; the discriminator merge is one resolver pass that emits an `ObjectModel` with its discriminator. I4, I11. |
-| RC-9 single-branch `oneOf` alias not emitted | A composite alias is a declared `UnionModel`. I1. |
-| RC-10 Rust union default written as a struct literal | Union defaults are variant constructors. I4. |
-| RC-11 inline variant shares the union's title, self-reference not boxed | `NamePipeline` runs over the whole graph before rendering, so the names are unique; boxing is computed from the SCCs. I3, I6. |
-| RC-13 warnings only | Diagnostics are returned and counted. I13. |
-| RC-14 named scalar alias in a container gets no class | By construction: scalars are unaliased in the resolver, so a container never holds an alias. I10. |
-| RC-15 single-valued inline enum derives `Eq` and `Hash` | Equality and hashing are computed by closure over the fields, so a raw enum derives only what its kind allows. I5. |
-| Digit-leading identifiers (fuzz) | `NamePipeline` digit prefix. I2. |
-| Very long names (fuzz) | `NamePipeline` truncation with a stable suffix. I2, I3, I12. |
+| Class | Mechanism after its commit | Fast test | Docker only or not covered |
+|---|---|---|---|
+| RC-1 array items and `$ref` free-form maps lose the map type | `$ref` to a free-form object is a `MapOf`; kind decided once. | I10; matrix rows "free-form `$ref` in an array" and "in a union" | java, go, csharp and rust compile |
+| RC-2 union member names from the untyped list | Variants are typed nodes with `NamePipeline` names; templates cannot read the raw `oneOf` list. | I9; template whitelist (no `oneOf` tag, no `vendorExtensions`) | swift and node compile |
+| RC-3 null schema name reaches `toModelName` | `ModelId` is non-null; inline schemas get a synthetic path. | I2; matrix row "inline items" | none |
+| RC-4 `allOf` with one `$ref` to a union kept as parent | Parent must be an object with a discriminator. | I7; matrix row "allOf of a union" | ruby typecheck |
+| RC-5 empty `enumRawType` | `rawKind` computed from the members. | I8; matrix row "nullable enum `$ref` in anyOf" | dart analyzer |
+| RC-6, RC-6b, RC-6c (formatter order, retry, line length) | Not a model decision; the emit pipeline. | none | kotlin formatter. Outside this design. |
+| RC-7 PHP nullable map and merged discriminator | `presence` gives nullability; the discriminator merge is one resolver pass emitting an `ObjectModel` with its discriminator. | I4, I11; matrix row "discriminator with model-level required" | php typecheck |
+| RC-8 zstd functions missing in the PHP analysis image | Environment. | none | Outside this design. |
+| RC-9 single-branch `oneOf` alias not emitted | A composite alias is a declared `UnionModel`. | I1; matrix row "single-branch oneOf" | none |
+| RC-10 Rust union default written as a struct literal | Union defaults are variant constructors. | I4 (literal kind and constructor) | rust compile |
+| RC-11 inline variant shares the union's title; self-reference not boxed | `NamePipeline` over the whole graph; boxing from SCCs. | I3, I6; matrix rows "title sibling of `$ref`" and "self-referential union" | rust and swift compile |
+| RC-12 form-body `Options` guard (dart, swift, csharp) | Model side: the presence cell of a form field. Operation side: the nullability function is shared with parameters. | Model side: the cell table of section "Nullability and boxing". Operation side: none. | Operation side is step 8, not covered in this phase. |
+| RC-13 warnings only | Diagnostics returned and counted. | I13 | none |
+| RC-14 named scalar alias in a container gets no class | Resolver unaliasing (`Scalar` for the `$ref`). | I10; matrix row "scalar alias in a container" | java and node compile |
+| RC-15 single-valued inline enum derives `Eq` and `Hash` | Equality and hashing computed by closure. | I5; matrix row "single-valued inline enum in a struct" | rustc compile |
+| Digit-leading identifiers (fuzz) | `NamePipeline` digit prefix. | I2; matrix row and seeded names | none |
+| Very long names (fuzz) | `NamePipeline` truncation with a stable hash suffix. | I2, I3, I12; matrix row with a 300-character name | none |
 
-RC-1 and RC-14 share one function in the benchmark notes and ship together; in this design they are the same unaliasing step of the resolver. The RC fixes are not part of the migration. They are a separate phase after the migration, each one a commit with a test that fails before the fix.
+In short, the fast test covers the decision of 12 of the 15 RC classes and both fuzz classes. RC-6 family and RC-8 are not model decisions. RC-12 is covered on the model side only, and its operation side has no test until step 8. Seven classes (RC-1, RC-2, RC-7, RC-10, RC-11, RC-14 and RC-15) also need a compiler or formatter to confirm the final text, and that confirmation stays in the Docker run. No class is declared "impossible" unless its invariant or its construction is named above.
 
 ### Decision catalogue
 
-The shared model code makes the same 24 decisions for every language. Each decision is a row of the table below; the language declares its values for the row in its descriptor. The "lands in" column says where the decision goes today and where it goes after the migration.
+The shared model code makes the same 24 decisions for every language. Each decision is a row of the table below; the language declares its values for the row in its descriptor. The "after" column says where the decision goes once the language is migrated.
 
 | # | Decision | Today | After |
 |---|---|---|---|
 | 1 | Which schemas are models, enums and unions | `AbstractBetterCodegen.fromModel`, `buildModel` | `ModelResolver` |
 | 2 | Scalar unaliasing and container kind | `getTypeDeclaration` (shared, plus overrides in Node, Go and PHP) | `ModelResolver` |
-| 3 | Type syntax of list, map, set and nullable | `getSchemaType` and `formatArrayType`/`formatMapType` (shared) plus overrides | `containers`, `nullability` in descriptor |
+| 3 | Type syntax of list, map, set and nullable | `getSchemaType`, `formatArrayType`, `formatMapType` (shared) plus overrides | `containers`, `fieldCells` in descriptor |
 | 4 | Scalar type text | `typeMapping` maps in each `Better<Lang>Codegen` | `scalars` in descriptor |
 | 5 | Import of each type | `importMapping` maps, `ImportDeriver` | `vocabulary.importFor`, `ModelDecisions` |
-| 6 | Model name | `toModelName` (shared, plus overrides in C#, Dart, Go, Java, Kotlin, Node, PHP, Rust and Swift) | `NamePipeline` |
+| 6 | Model name | `toModelName` (shared, plus overrides) | `NamePipeline` |
 | 7 | Field name | `toVarName` and `postProcessModelProperty` | `NamePipeline` |
 | 8 | Enum member name | `toEnumVarName` (shared, plus overrides) and `dedupeEnumNames` | `NamePipeline` |
 | 9 | Reserved word escape | `escapeReservedWord` overrides | `names.reserved`, `names.escape` |
-| 10 | Identifier casing per kind | `NamingConvention` calls scattered in overrides | `casing` in descriptor |
-| 11 | File name and path | `toModelFilename`, `modelFileFolder`, per-language overrides | `layout`, `NamePipeline` |
-| 12 | Nullability spelling | `getTypeDeclaration` and property post-processing | `nullability` in descriptor, `Field.nullable` |
-| 13 | Written null (D222) | `markWritesNull` and per-language encoders | `Field.writesNull`, `capabilities.writesNull` |
-| 14 | Absent-able and required | property post-processing | `Field.absentable` |
-| 15 | Default literal | `toDefaultValue` (shared and twelve overrides) | `Literal`, `literals` in descriptor |
-| 16 | Enum raw kind | `enumRawType` per language | computed from members, `rawKind` |
+| 10 | Identifier casing per kind | `getVarCasing`, `getEnumCasing`, `getFilenameCasing` | `casing` in descriptor |
+| 11 | File name and path | `toModelFilename`, `modelFileFolder` | `layout`, `NamePipeline` |
+| 12 | Nullability spelling | `markWritesNull`, `getTypeDeclaration`, property post-processing | `fieldCells`, `Field.presence` |
+| 13 | Written null (D222) | `markWritesNull` and per-language encoders | `DecidedField.writesNull`, `capabilities.writesNull` |
+| 14 | Absent-able and required | property post-processing | `DecidedField.absentable` |
+| 15 | Default literal | `toDefaultValue` (shared and overrides), `formatModelDefault`, `formatArrayDefault` and the rest of the `format*Default` family | `Literal`, `literals` in descriptor |
+| 16 | Enum raw kind | `enumRawType`, `inlineEnumType` | computed from members, `rawKind` |
 | 17 | Object inheritance (S4) | `fromModel`, language templates | `ObjectModel.parent`, `objects.parent` |
-| 18 | Union syntax | union templates and per-language `getSchemaType` | `unions.form` |
-| 19 | Discriminator mapping | `CodegenDiscriminator` use in templates | `discriminatorValue`, `unions.discriminatorOnVariant` |
+| 18 | Union syntax | union templates, `getSchemaType` overrides | `unions.form` |
+| 19 | Discriminator mapping | `discriminatorDefaultFor`, `setsDiscriminatorDefaultOnChildren`, `demotesDiscriminatorFromRequiredVars` | `discriminatorValue`, `unions.discriminatorOnVariant` |
 | 20 | Equality | language templates (`equals`, `Equals`, `==`), RC-15 | `ObjectModel.equality`, `capabilities.equality` |
 | 21 | Hashing | language templates, RC-15 | `ObjectModel.hashable`, `capabilities.hashing` |
-| 22 | Boxing of recursive edges (RC-11) | Rust and Go overrides, `Better*` helpers | `Ref.boxed`, `capabilities.boxingForRecursion` |
+| 22 | Boxing of recursive edges (RC-11) | `markRecursiveProperty` (Go, Rust, Swift), `indirectsRecursiveProperties` | `Ref.boxed`, `boxing` |
 | 23 | Documentation of models, fields and variants | `escapeDocCommentLine` and per-language doc escapes | `doc` on each node, printed by templates |
 | 24 | Ambiguity and skip warnings (D64, #138, RC-13) | `ambiguousOneOfMessages` and inline logging | `ModelGraph.diagnostics` |
 
-Measured proxies for the size of each language's current model code. These count code sites, not decisions: the numbers come from `grep` on the current source and are a guide to the work, not a count of the 24 rows. The exact per-language decision list is produced in step 0 of the migration.
+Sizes. The size of each language's model code is measured with three counts, all reproducible with the commands below, run from the worktree root. They count code sites and template tags. They are not a count of the 24 rows, which step 0 produces, and they are the numbers to size the work with.
 
-| Language | Model-related overrides in `Better<Lang>Codegen` | Vendor-extension writes in that class | Distinct tokens in `models/` templates | Section tags in `models/model.mustache` |
-|---|---|---|---|---|
-| shared (`AbstractBetterCodegen`) | 19 | 71 | n/a | n/a |
-| Java | 9 | 12 | 34 | 337 |
-| Kotlin | 9 | 21 | 45 | 377 |
-| C# | 9 | 6 | 26 | 311 |
-| PHP | 12 | 11 | 25 | 325 |
-| Python | 10 | 6 | 23 | 159 |
-| Ruby | 12 | 7 | 27 | 190 |
-| Node | 10 | 14 | 35 | 393 |
-| Dart | 11 | 23 | 41 | 613 |
-| Go | 10 | 26 | 28 | 205 |
-| Rust | 12 | 14 | 28 | 323 |
-| Swift | 10 | 26 | 40 | 446 |
-| Elixir | 9 | 3 | 25 | 304 |
+- Forbidden declared methods: the number of distinct method names in `Better<Lang>Codegen.java` that appear in the forbidden list (below). Command: `grep -E '^\s+(public |protected |private |static |final )*[A-Za-z<>?, .\[\]]+ [a-zA-Z_]+\(' <file> | sed -E 's/.* ([a-zA-Z_]+)\(.*/\1/' | sort -u | grep -Fxf <list> | wc -l`.
+- Vendor-extension writes: `grep -c 'vendorExtensions\.put' <file>`.
+- Template section tags: `cat templates/<lang>/models/*.mustache | grep -o '{{[#^/]' | wc -l`.
+
+| Language | Forbidden declared methods | Vendor-extension writes | Model template section tags |
+|---|---|---|---|
+| shared (`AbstractBetterCodegen`) | 56 | 69 | n/a |
+| Java | 26 | 12 | 674 |
+| Kotlin | 26 | 21 | 754 |
+| C# | 35 | 6 | 622 |
+| PHP | 31 | 11 | 668 |
+| Python | 37 | 6 | 322 |
+| Ruby | 33 | 7 | 504 |
+| Node | 36 | 14 | 790 |
+| Dart | 35 | 23 | 1226 |
+| Go | 36 | 26 | 470 |
+| Rust | 38 | 14 | 646 |
+| Swift | 37 | 26 | 892 |
+| Elixir | 30 | 3 | 608 |
+
+The forbidden list is the set of model-decision method names that the ratchet of section "Fast CI test" refuses in a migrated language. It is the list the counts above use, and a change to it is an edit to this section with the reason written beside it:
+
+getTypeDeclaration, getSchemaType, toModelName, toVarName, toEnumVarName, toEnumName, toEnumValue, toDefaultValue, toContainerDefaultValue, formatModelDefault, formatArrayDefault, formatMapDefault, formatDateDefault, formatDateTimeDefault, formatDecimalDefault, formatEnumDefault, formatUnionDefault, formatDiscriminatorDefaultValue, formatScalarDefault, fixEnumDefaultValue, postProcessModelProperty, postProcessModels, postProcessAllModels, fromModel, fromProperty, toModelFilename, toModelImport, modelFileFolder, enumRawType, inlineEnumType, rendersInlineEnumDefaults, markRecursiveProperty, indirectsRecursiveProperties, markWritesNull, escapeReservedWord, shouldEscapeReservedVarName, dedupeEnumNames, getEnumCasing, getVarCasing, getFilenameCasing, getModelNameCollisionPrefix, getMapTypeTemplate, getArrayTypeTemplate, getMapKeyType, getMapDefaultValueType, getUniqueItemsSetType, getNumericDataTypes, getNullLiteral, getTrueLiteral, getFalseLiteral, quoteEnumValue, setsDiscriminatorDefaultOnChildren, demotesDiscriminatorFromRequiredVars, discriminatorDefaultFor, getEmptyEnumVarName, getReservedEnumMemberNames, reservedMemberNames, shadowableBuiltinTypes, qualifiedModelReference.
+
+The ratchet reflects over declared methods of any access, so `private` and `static` helpers count. A language that keeps a model rule in a helper with another name is caught by the source-text rule of the ratchet (section "Fast CI test"), which forbids the shared helper `NormalizeIntegerWidthRule` and string tests on type text in its class. The shared static `markWritesNull` (`AbstractBetterCodegen.java` about line 12686) is in the list and is removed in step 6.
 
 ### Migration, language by language
 
-Every step follows the same rule. The raw generator output for the languages not yet migrated does not change. For the language being migrated, the golden and the snapshot must not change: run `etc/benchmarks/run.sh <spec> snapshot` into a new root, then `etc/benchmarks/snapshot-diff.sh <baseline-root> <new-root> <lang>`, which must print nothing. Existing tests are not edited. The new tests are the ones in section "Fast CI test". Each step is one commit, `refactor(codegen): ...`, with the lock wrapper for every build.
+Every step follows the same rule. The raw generator output for the languages not yet migrated does not change. For the language being migrated, the golden and the snapshot must not change: run `SNAPSHOT_DIR=<new-root> LANGUAGES=<lang> etc/benchmarks/run.sh <spec> snapshot`, then `etc/benchmarks/snapshot-diff.sh <baseline-root> <new-root> <lang>`, which must print nothing. Existing tests are not edited. The new tests are the ones in section "Fast CI test", and each file they add mirrors a new source class. Each step is one commit, `refactor(codegen): ...`, with the build lock for every build.
 
-0. Catalogue. Produce the exact list of model decisions per language from the code, with the 24 rows above as the index, and add it to this section. Baseline snapshot of all twelve languages into a new root, self-checked with `snapshot-diff.sh`. No code change.
-1. Shared layer, unwired. Add `TypeNode`, `ModelGraph`, `ModelId`, `ModelResolver`, `ModelDecisions`, `NamePipeline`, `ModelInvariants`, `ModelRenderer` and `ModelDescriptor`, with their unit tests. Nothing calls them. Output unchanged.
-2. Python first. Python has few vendor-extension writes (6) and a model syntax with no nullability annotation of its own, so it tests the pipeline at the smallest cost. Write `PythonModelDescriptor`. Wire the shared generator into the Python model path only and delete Python's model overrides. The model templates print the decided values. Zero diff for Python.
-3. Java next, to prove the descriptor with a second syntax (annotations, sealed interfaces, `Long` literals). The example in section "Descriptor schema" is the starting point.
-4. Ruby, Elixir, Kotlin, C#, Node, PHP, Dart and Swift, in that order. Each adds the descriptor and deletes its overrides. Node and PHP carry the most union and discriminator cases (RC-7, RC-2) and are done after the shared cases are stable.
-5. Go and Rust last. Their pointer and boxing forms (`POINTER`, `INDIRECTION`) are the riskiest decisions (RC-10, RC-11, RC-15), so they come after the invariants have proved themselves on the other ten.
-6. Remove the shared model code. Once every language is migrated, delete the model methods of `AbstractBetterCodegen` and the vendor-extension writes they made. The shared class keeps only the non-model logic it has (literal escaping, doc comments, operations).
-7. RC fixes, one commit each, in the shared layer, each with the failing test first: RC-1 and RC-14 (unaliasing, `ModelResolver`), RC-3 (`ModelId`), RC-4 (I7), RC-5 (I8), RC-9, RC-10, RC-11, RC-13, RC-15. A golden changes only when the petstore output changes, and then it is regenerated for all twelve languages.
-8. Parameters (RC-12 and the operation side). The Options nullability moves onto the same `nullability` function. This is a later phase, not part of this migration.
+0. Catalogue and baseline. Produce the exact list of model decisions per language from the code, one line per forbidden method, vendor-extension write and template tag, each mapped to a row of the 24-row index, and add it to this section. Baseline snapshot of all twelve languages and of the matrix and petstore specs into a new root, self-checked with `snapshot-diff.sh`. No code change.
+0a. Shape matrix rows that do not depend on a defect. Add to `ShapeMatrixGenerator` the rows the matrix lacks today and that are not RC-specific: `requestBody` (JSON, `application/x-www-form-urlencoded` and `multipart/form-data`), `uniqueItems` arrays, a `default` on a `$ref` property, a sibling keyword next to a `$ref`, a discriminator with a model-level `required` list, and a 300-character schema name. Recapture the matrix baseline in step 0's root and self-check it. The matrix output changes once, here, and the change is recorded in the commit.
+1. Shared layer, unwired. Add `TypeNode`, `ModelGraph`, `ModelId`, `ModelResolver`, `ModelDecisions`, `NamePipeline`, `ModelInvariants`, `ModelRenderer` and `ModelDescriptor`, with their unit tests. Nothing calls them. Output unchanged. The ratchet constant of the migrated languages is empty at this step.
+2. Python first. Python has few vendor-extension writes (6) and a model syntax with no nullability annotation of its own, so it tests the pipeline at the smallest cost. Write `PythonModelDescriptor`, including the `fieldWrapper` and the `enumBase` for the enum base clause that `python/models/model.mustache` line 12 decides today. Wire the shared generator into the Python model path only and delete Python's model overrides. The model templates print the decided values. Zero diff for Python. Add `python` to the ratchet constant.
+3. Java next, to prove the descriptor with a second syntax (annotations, sealed interfaces, `Long` literals, the wire-name annotation). The example in section "Descriptor schema" is the starting point. Add `java` to the ratchet constant.
+4. Ruby, Elixir, Kotlin, C#, Node, PHP, Dart and Swift, in that order. Each adds the descriptor and deletes its overrides. Node and PHP carry the most union and discriminator cases (RC-7, RC-2) and are done after the shared cases are stable. Each step adds the language to the ratchet constant.
+5. Go and Rust last. Their pointer and boxing forms (`SKIP` and `WRAP` cells, `INDIRECTION` boxing) are the riskiest decisions (RC-10, RC-11, RC-15), so they come after the invariants have proved themselves on the other ten. Their strip-`*` helpers (`BetterGoCodegen.java` about lines 1110 and 1158) and `markRecursiveProperty` (about line 2149) disappear here.
+6. Remove the shared model code. Once every language is migrated, delete the model methods of `AbstractBetterCodegen` named in the forbidden list, the vendor-extension writes they made, and the shared static `markWritesNull`. The shared class keeps only the non-model logic it has (literal escaping, doc comments, operations).
+7. RC fixes, one commit each, in the shared layer, each with the failing test first. Each commit also adds its matrix row to `ShapeMatrixGenerator` and its invariant or template row to the fast test. RC-1 and RC-14 (unaliasing and the map kind, `ModelResolver`), RC-3 (`ModelId`), RC-4 (I7), RC-5 (I8), RC-9, RC-10, RC-11, RC-13, RC-15. A golden changes only when the petstore output changes, and then it is regenerated for all twelve languages. The RC-1 and RC-14 commits are the only ones that change Java and Node raw output for the discord and openai shapes, and their snapshot diff is reviewed as a bug fix, not as a refactor.
+8. Parameters (RC-12 operation side, and the RC-6 family is outside). The Options nullability moves onto the same `fieldCells` function. This is a later phase, not part of this migration, and it has no test until it starts.
+
+### Fuzz in CI
+
+The fuzz run the benchmark uses (`etc/benchmarks/run.sh matrix`, which writes the shape-matrix document) is a Docker job: it formats and compiles every language and needs the formatter containers. It stays a local or owner-scheduled run. The part that can run in CI on every push is the in-JVM part, and it runs inside `mvn test`, which `etc/ci-local.sh mvn -B test` and the CI test step already run, so no workflow file changes (the rule "never touch CI workflows" holds).
+
+The fuzzer lives in the repository, not the scratchpad. `ShapeMatrixGenerator` (test sources, package `generators`) gains one overload, `document(long seed)`, that returns the fixed matrix plus a seeded sample drawn with `java.util.Random(seed)` from the same grammar: container nesting to depth three, every leaf kind, component names with a digit suffix and digit-leading property names, names longer than 255 characters, reserved words and a `$ref` to a named scalar alias in every position. The sample is deterministic, so I12 holds. Its output is not checked in: the fuzz document is regenerated on each run, and the scratchpad file used for the benchmark is not a source.
+
+`SharedModelGeneratorTest` runs the shared model generator over seeds 1 to 20 for each of the twelve descriptors and asserts the invariants, the diagnostics set, I12 (two resolutions equal) and unique file paths. Twenty seeds of a few hundred schemas each is expected to take a few seconds; the number of seeds is the knob, and the budget is checked when the test is written. The digit-leading and long-name classes are asserted by I2 and I3 on the names the sample produces, and by explicit rows in `ShapeMatrixGenerator` so that the class is covered even if the sample misses it.
+
+The Docker-only part of the fuzz run (formatters and compilers over the matrix) stays out of `mvn test`. The table in section "Failure classes and coverage" names which classes need it.
 
 ### Fast CI test
 
-The invariants and the descriptors run in the normal `mvn test` step, with no Docker, no formatter and no network, in a few seconds. Each test mirrors the source file it covers (the test-layout rule in "Rules that live in the shared file"). Nothing in this test is a mock.
+The invariants and the descriptors run in the normal `mvn test` step, with no Docker, no formatter and no network, in a few seconds. Each new test file mirrors the new source class it covers, and the rule "mirror the source file" governs every file. This is a design of new unit tests for new classes; it adds no test to an existing file and changes no existing test. Nothing in this test is a mock.
 
-- `src/test/java/io/github/mridang/codegen/generators/model/ModelResolverTest.java`, `ModelDecisionsTest.java`, `NamePipelineTest.java`, `ModelInvariantsTest.java`, `ModelRendererTest.java`: unit tests of each class with small graphs built in the test. One test per invariant, each building a graph that breaks it, and one per name rule.
-- `src/test/java/io/github/mridang/codegen/generators/model/SharedModelGeneratorTest.java`, which mirrors `SharedModelGenerator.java`, the entry point that runs the pipeline. It loads the shape-matrix document (written by `ShapeMatrixGenerator`, whose document-building code is called in memory) and the petstore spec from `src/spec/resources/specs/petstore`, then, for each of the twelve `ModelDescriptor` constants, resolves, decides, checks the invariants, renders every model to exact strings and resolves a second time to compare. It asserts: no invariant violation, the diagnostics are the expected set, the two results are equal (I12), and every emitted file path is unique. It runs under the normal surefire configuration and is expected to take a few seconds for all twelve.
-- `src/test/java/io/github/mridang/codegen/generators/<lang>/<Lang>ModelDescriptorTest.java`, which mirrors `<Lang>ModelDescriptor.java`: the descriptor's fields are final and of the closed set, and a table of the literal, container, nullability and import patterns maps a fixed set of graphs to exact strings.
-- One new test in the existing `src/test/java/io/github/mridang/codegen/generators/AbstractBetterCodegenTest.java`, which mirrors `AbstractBetterCodegen.java`: a plain reflection check that every `Better<Lang>Codegen` declares none of the forbidden model methods listed above, for the languages in a constant set that grows by one name per migration step. It fails if a migrated language gets a model method back. This is the ratchet that keeps the rule true. Each migration step adds one name to that constant; no other existing test changes.
+- `src/test/java/io/github/mridang/codegen/generators/model/ModelResolverTest.java`, `ModelDecisionsTest.java`, `NamePipelineTest.java`, `ModelInvariantsTest.java`, `ModelRendererTest.java`: unit tests of each class with small graphs built in the test. One test per invariant, each building a graph that breaks it, and one per name rule, including the SHA-256 suffix on a fixed key (the expected hex is written into the test from a computed value, so a change of algorithm fails the test).
+- `src/test/java/io/github/mridang/codegen/generators/model/SharedModelGeneratorTest.java`, which mirrors `SharedModelGenerator.java`, the entry point that runs the pipeline. It needs the shape-matrix document in memory. `ShapeMatrixGenerator.document()` is package-private in the package `generators`, and `SharedModelGeneratorTest` is in `generators.model`, so the design needs one visibility change to an existing test source: `ShapeMatrixGenerator` and its `document()` and `document(long seed)` become `public`. That is a change to a helper's visibility, not to any test or test assertion, and it is the only change to an existing test file in this design. The test also loads the petstore spec from `src/spec/resources/specs/petstore`. For each of the twelve `ModelDescriptor` constants it resolves, decides, checks the invariants, renders every model to exact strings and resolves a second time to compare. It asserts: no invariant violation, the diagnostics are the expected set, the two results are equal (I12), and every emitted file path is unique.
+- `src/test/java/io/github/mridang/codegen/generators/model/ModelDescriptorTest.java`, which mirrors `ModelDescriptor.java`, and which holds the ratchet. The ratchet is a constant set of the migrated language ids (empty at step 1, one name added per step) and, for each migrated language, four plain checks that read files and declared methods, with no mock:
+  1. Reflection over `getDeclaredMethods()` of `Better<Lang>Codegen` refuses any name in the forbidden list of section "Decision catalogue".
+  2. The source text of `Better<Lang>Codegen.java` (read with `Files.readString`) refuses a string test on type text (a regular expression over `dataType`, `getDataType`, and calls to `startsWith`, `endsWith`, `replace` or `substring` on a variable that holds a type), the names `NormalizeIntegerWidthRule` and `markWritesNull`, and the literal `"*"` used as a type prefix. This catches a rule moved into a helper under another name.
+  3. The Mustache tags of `src/main/resources/templates/<lang>/models/*.mustache` are parsed, and each is checked against the record components of `DecidedModel` and `DecidedField` by reflection: a variable names a `String` component, a section names a `List` component or `isObject`, `isEnum` or `isUnion`, and an inverted section names a `List` or a kind boolean. A tag that names a decision flag or a raw schema list (`oneOf`, `anyOf`, `allOf`, `vendorExtensions`) fails. This is the template ratchet, and it is what makes RC-2 impossible to re-introduce in a migrated language, since a reflection test on Java method names cannot see a template.
+  4. The descriptor's fields are final and of the closed set, all eight `Presence` keys are present in `fieldCells`, and `boxing.pattern` contains `{0}` when the rule is not `NONE`.
+- `src/test/java/io/github/mridang/codegen/generators/<lang>/<Lang>ModelDescriptorTest.java`, which mirrors `<Lang>ModelDescriptor.java`: a table of the literal, container, field-cell and annotation patterns maps a fixed set of graphs to exact strings. Each language's table is written in the step that migrates it.
+- The ratchet's source-text check and template check do not need a new `AbstractBetterCodegenTest` case. An existing test is not edited. The ratchet is a new file that mirrors the descriptor, which is the class that owns the rule.
 
-The shape-matrix and petstore goldens stay where they are. The fast test does not replace them: it checks the decisions the goldens depend on, and the goldens check the text the decisions become after formatting.
+The shape-matrix and petstore goldens stay where they are. The fast test does not replace them: it checks the decisions the goldens depend on, and the goldens check the text the decisions become after formatting. The matrix rows of section "Failure classes and coverage" enter the fast test in the commit that fixes their class, so each one is red before its fix and green after it, and no row is ever skipped.
 
 ### What is not decided here
 
-The descriptor vocabulary above is the design. Its exact enum constants are settled by step 2 (Python) and step 3 (Java), and a change to the vocabulary after that is an edit to this section with the reason written beside it. Operation parameters, responses and the security schemes are outside this design, except where the nullability function is shared (step 8). The formatter order and the line-length guard (RC-6) are outside it.
+The descriptor vocabulary above is the design. Its exact enum constants are settled by step 2 (Python) and step 3 (Java), and a change to the vocabulary after that is an edit to this section with the reason written beside it. Operation parameters, responses and the security schemes are outside this design, except where the presence cell function is shared (step 8). The formatter order and the line-length guard (RC-6) are outside it, and so is the operation side of RC-12 until step 8. The Docker-only confirmations of section "Failure classes and coverage" stay in the benchmark run.
 
 ## Known limitations and out of scope
 
