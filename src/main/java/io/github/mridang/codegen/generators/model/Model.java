@@ -37,6 +37,7 @@ public abstract class Model {
         private final boolean writeOnly;
         private final String doc;
         private final boolean hasDefault;
+        private final boolean password;
 
         public Field(String wireName, TypeNode type, Presence presence, @Nullable Literal defaultValue,
                 boolean readOnly, boolean writeOnly, @Nullable String doc) {
@@ -49,6 +50,13 @@ public abstract class Model {
          */
         public Field(String wireName, TypeNode type, Presence presence, @Nullable Literal defaultValue,
                 boolean hasDefault, boolean readOnly, boolean writeOnly, @Nullable String doc) {
+            this(wireName, type, presence, defaultValue, hasDefault, readOnly, writeOnly, doc, false);
+        }
+
+        /** A field whose schema is a {@code password} string, which a printed model masks. */
+        public Field(String wireName, TypeNode type, Presence presence, @Nullable Literal defaultValue,
+                boolean hasDefault, boolean readOnly, boolean writeOnly, @Nullable String doc, boolean password) {
+            this.password = password;
             this.hasDefault = hasDefault || defaultValue != null;
             this.wireName = Objects.requireNonNull(wireName, "wireName");
             this.type = Objects.requireNonNull(type, "type");
@@ -61,6 +69,11 @@ public abstract class Model {
 
         public String wireName() {
             return wireName;
+        }
+
+        /** True when the schema's format is {@code password}. */
+        public boolean password() {
+            return password;
         }
 
         public TypeNode type() {
@@ -170,8 +183,18 @@ public abstract class Model {
         @Nullable
         private final String discriminatorValue;
         private final TypeNode type;
+        private final boolean synthetic;
 
         public Variant(String wireName, @Nullable String discriminatorValue, TypeNode type) {
+            this(wireName, discriminatorValue, type, false);
+        }
+
+        /**
+         * A variant whose schema gave it no name ({@code synthetic}): the wire name is a stand-in, and
+         * the variant is named from its type.
+         */
+        public Variant(String wireName, @Nullable String discriminatorValue, TypeNode type, boolean synthetic) {
+            this.synthetic = synthetic;
             this.wireName = Objects.requireNonNull(wireName, "wireName");
             this.discriminatorValue = discriminatorValue;
             this.type = Objects.requireNonNull(type, "type");
@@ -179,6 +202,11 @@ public abstract class Model {
 
         public String wireName() {
             return wireName;
+        }
+
+        /** True when the schema gave the variant no name or title, so it is named from its type. */
+        public boolean synthetic() {
+            return synthetic;
         }
 
         /** The discriminator value, or null when the union has no discriminator. */

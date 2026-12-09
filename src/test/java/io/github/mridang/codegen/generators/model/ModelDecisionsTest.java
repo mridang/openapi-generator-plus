@@ -252,4 +252,20 @@ class ModelDecisionsTest {
         assertEquals("PetModesEnum", suffixed.typeName(ModelId.of("Pet#modesItem")));
         assertEquals("Pet_status", ModelDecisions.decide(g, java()).typeName(ModelId.of("Pet#status")));
     }
+
+    @Test
+    void aVariantWithNoNameIsNamedFromItsTypeWithTheContainerSuffixAndNoForbiddenPrefix() {
+        io.github.mridang.codegen.generators.model.ModelDescriptor d = io.github.mridang.codegen.generators.helpers
+                .ModelFixtures.javaBuilder().variantContainerSuffixes("List", "Map")
+                .forbiddenTypeNames(java.util.Set.of("string"), "Model").build();
+        TypeNode str = TypeNode.Scalar.of(TypeNode.ScalarKind.STRING, TypeNode.Wire.JSON_STRING);
+        UnionModel union = new UnionModel(ModelId.of("Any"), null, List.of(
+                new Model.Variant("Variant0", null, str, true),
+                new Model.Variant("Variant1", null, new TypeNode.ListOf(str, false), true),
+                new Model.Variant("Variant2", null, new TypeNode.MapOf(str, false), true)), null);
+        ModelDecisions decisions = ModelDecisions.decide(ModelGraph.of(List.of(union), List.of()), d);
+        assertEquals("String", decisions.variantName(ModelId.of("Any"), 0));
+        assertEquals("StringList", decisions.variantName(ModelId.of("Any"), 1));
+        assertEquals("StringMap", decisions.variantName(ModelId.of("Any"), 2));
+    }
 }

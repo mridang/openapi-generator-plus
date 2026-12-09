@@ -149,9 +149,9 @@ Where: `models/model.mustache` (the tuple branch, which replaces the class body 
 Test: `tests/ObjectSerializerTest.mustache` (`serializationtuple`: the GeoPoint round trip and the shorter and longer arrays).
 
 ### Required defaults come last in the constructor (2026-12-08)
-Rule: `BetterPHPCodegen.orderRequiredDefaultsLast` stable-sorts `requiredVars` so a required property with a default (a required constant such as `event_version: const 1`) is written after the required properties without one. PHP reads a required parameter after a defaulted one as optional, which PHP 8 deprecates and PHPStan reports, so a Clay constructor reported 266 such lines before the sort. Spec order is kept within each group, so only the defaulted required parameter moves; the public constructor argument order of such a model changes, and the API surface snapshot is accepted for it.
+Rule: the shared field order (`DEFAULT_VALUE_LAST` in `PhpModelDescriptor`) stable-sorts the fields so a required property with a default (a required constant such as `event_version: const 1`) is written after the required properties without one. PHP reads a required parameter after a defaulted one as optional, which PHP 8 deprecates and PHPStan reports, so a Clay constructor reported 266 such lines before the sort. Spec order is kept within each group, so only the defaulted required parameter moves; the public constructor argument order of such a model changes, and the API surface snapshot is accepted for it.
 Why: the constructor is positional, and the defaulted parameter sat between required ones in spec order.
-Where: `models/model.mustache` (the constructor writes `requiredVars` then `optionalVars`), `BetterPHPCodegen.postProcessAllModels`. Test: `BetterPHPCodegenTest.aRequiredConstantIsNotWrittenBeforeARequiredParameter`.
+Where: `models/model.mustache` (the constructor writes the decided fields in order), `PhpModelDescriptor`. Test: `BetterPHPCodegenTest.aRequiredConstantIsNotWrittenBeforeARequiredParameter`.
 
 ### Container defaults and their elements (2026-11-30)
 Rule: a container property with a schema default is a nullable constructor parameter with a `null` default, and the constructor assigns `$x ?? $xDefault` where `$xDefault` is a local typed by a `@var` naming the full container type. An inline `@var` on the property assignment is not honoured by PHPStan, and an untyped literal `new \Ds\Vector([Swatch::RED, Swatch::BLUE])` infers `Ds\Vector<Swatch::BLUE|Swatch::RED>`, which `Ds\Vector<Swatch>` does not accept because `TValue` is not covariant. An array of `format: date` or `format: date-time` decodes each element to a `\DateTime` (`readDateFields`, `DATE_PROPERTIES` and `DATE_TIME_ITEM_PROPERTIES`), so a present array and its default hold the same type, since `DsVectorNormalizer` receives no element type.
@@ -449,7 +449,7 @@ Where: `base_api.mustache`, `auth/oauth/*.mustache`, `abstract_api_client.mustac
 
 ### Rendering and headers
 Rule: `ApiException::__toString()` shows at most 1024 body bytes with `... (N more bytes)`, escapes control characters as `\xNN`, and renders `authorization`, `proxy-authorization`, `cookie`, `set-cookie`, `www-authenticate`, `proxy-authenticate` and any header named like key, token or secret as `***`. A decoded response drops `content-encoding` and `content-length` from the returned headers (D92). Models with a `format: password` property define `__debugInfo()` that masks it.
-Where: `api_error.mustache`, `abstract_api_client.mustache`, `models/model.mustache` (`hasPasswordVars` set in `BetterPHPCodegen.postProcessModels`). Test: `ApiExceptionTest`, `DefaultApiClientUnitTest`, `ObjectSerializerTest`.
+Where: `api_error.mustache`, `abstract_api_client.mustache`, `models/model.mustache` (`decided.hasPasswordFields`). Test: `ApiExceptionTest`, `DefaultApiClientUnitTest`, `ObjectSerializerTest`.
 
 ### Decisions taken in batch 9 (verified)
 Rule: `TransportOptions::$maxRetries` (builder `maxRetries()`, default 2, 0 disables, negative rejected) retries a request after a network error that happened before a response and after 408, 409, 429 and 5xx except 501. The wait is 0.5 s doubling to 8 s, cut by up to 25% of jitter, and a `Retry-After` (seconds or HTTP date, at most 60 s) replaces it. The loop is `AbstractApiClient::sendWithRetries()`, which `BaseApi` uses for any client derived from `AbstractApiClient` (a bare `ApiClient` implementation sends once); it takes a header builder that is called on every attempt, so authentication, cookies and trace context are rebuilt. A body that is neither null nor a string (stream, multipart parts) is sent once. The whole call, waits included, stays inside the one `timeout` (an attempt is bounded by the remaining budget, and a wait that would outlast it ends the loop with the last failure). Token requests, redirect hops and the 401 replay go through `sendRequest()` and are not retried. A cancellation (S7) ends a wait early with `CancelledException`. F855 (public `invalidateAccessToken()`, one replay, no replay of a non-string body), F858 (PKCE S256; the nonce came later with D140) and F1080 (rendering cap, `\xNN`, masked headers) were already in place from batch 7 and are unchanged. F825 is rust only.
@@ -494,19 +494,40 @@ Test: `BetterPHPCodegenTest` (every-operation flag, which fields read the enviro
 - Not run by a spec: the warnings-fatal phpDocumentor docs build (`make docs`, deferred).
 - Typed `int64` values above 2^53 lose precision through Symfony's `float` step (README caveat; not fixable without changing the wire layer).
 
-## Shared model generator migration (state of the PHP step)
+## Shared model generator (state of the PHP step)
 
-PHP's model rules are moving onto the shared model generator (shared file, section "Shared model generator (design of the target)"). Every step so far left the raw generator output of the petstore, discord, matrix, openai, svix, travel and twilio snapshots byte-identical (`etc/benchmarks/snapshot-diff.sh`) and the golden unchanged.
+PHP models are written from the decided model of the shared model generator (shared file, section "Shared model generator (design of the target)"). `AbstractBetterCodegen.attachDecidedModels` runs the pipeline `ModelResolver`, `ModelDecisions`, `ModelRenderer` during every real generation and stores each `DecidedModel` at `vendorExtensions.decided` on the model and on each property (matched by wire name). The model templates print that data and nothing else about a model's shape.
 
-Moved: PHP declares these as data in `PhpModelDescriptor`, and shared code reads them (the name rules in `AbstractBetterCodegen` and `NamePipeline`, the type rules in `DescriptorTypes`). Casing per identifier kind, the reserved words and the trailing-underscore escape, the field-only reserved word `this`, the forbidden class names and their `Model` prefix, the type-name clean-up rules, the type table (scalars, `time`, `duration`, `object`, `file`, the `\Ds` collections and the primitive keywords), the type declarations (bare collections, fully qualified model references, decimal numbers), the numeric types, the enum raw types, every default form (enum member, date, date-time, list, set, map, model, union, discriminator), the field order (`DEFAULT_VALUE_LAST`), the discriminator default on a variant and its demotion, and the owner-named inline enums. The overrides that held them are deleted from `BetterPHPCodegen`.
+Moved to shared code and `PhpModelDescriptor` data, and deleted from `BetterPHPCodegen`: the name rules and escapes, the type table and declarations, every default form, field order, the owner-named inline enums, the union variant names, accessors and type checks (`variantCheck`, `refVariantCheck`), the discriminator mapping and the subtype list, `oneOf` against `anyOf`, the wire flags (byte, int32, date, date-time item, password, writes-null), the copy methods (`copyMethods("with", ...)`), the constructor parameter type and default (`absentDefault`, `bodyContainerDefaults`), nullability and the nullable parameter type, equality, and the enum member names and raw types. The `formatUnionDefault`, `enumRawType`, `requiredNullableNames`, `orderRequiredDefaultsLast`, `has*Vars` and copy-argument code and the `model_var_type` fallback are gone.
 
-Kept, with the reason:
+Kept in `BetterPHPCodegen`, each with its reason:
 
-- `formatUnionDefault` and `enumRawType`: one-line delegations to the shared, descriptor-driven code. The existing `BetterPHPCodegenTest` calls them on `BetterPHPCodegen` from the php package, where the protected base method is not visible, and an existing test is not edited.
-- `toDefaultValue` and its `toContainerDefaultValue` call: a PHP string default is single-quoted unless it holds a control character, which only a double-quoted literal can spell (`toPhpStringLiteral`). That is an escape function, not a pattern, and the descriptor's `literals` cannot express the fallback yet.
-- `postProcessModelProperty` (URI sub-formats kept as strings, arrays of inline enums typed as their enum class), `postProcessModels` (one file per inline enum, union variant lists, the `has*Vars` flags, `requiredNullableNames`, copy arguments, `orderRequiredDefaultsLast`, sibling defaults) and `postProcessAllModels` (the constraint validator's PHP conditions): they feed the PHP model templates, which still read `CodegenModel`. They move when the templates print the decided view (`DecidedModel`), which is the next step and changes no output only if done for every tag at once.
-- `modelFileFolder`: the folder is derived from the configured namespace (`invokerPackage`, `modelPackage`), a per-project value, so a fixed `layout.dir` cannot give it.
-- The model templates (`templates/php/models/`): unchanged; they still branch on `CodegenModel` flags and vendor extensions.
+- `modelFileFolder`: the folder derives from the configured namespace (`invokerPackage`, `modelPackage`), a per-project value a fixed layout directory cannot give.
+- `writeInlineEnums`, `decidedEnumVars` and `phpBackingType`: the file writer of the enum class. It writes the members the shared generator named and decided. The backing type is a language runtime fact: a PHP enum can be backed only by `int` or `string`, so a number or boolean enum is a pure enum with a `value()` method.
+- `toDefaultValue` with `toPhpStringLiteral`: an escape function. A string default is single-quoted unless it holds a control character, which only a double-quoted literal can spell. The descriptor's `controlStringPattern` carries the pattern, and the escape function remains for the API code that has no model.
+- `postProcessModelProperty` (URI sub-formats kept as strings, an array of an inline enum typed as its enum class): it feeds the Options and the serializer, which read `CodegenProperty`, not the model.
+- `postProcessAllModels`, `isBigDecimal`, `phpBoundCondition`, `phpRegex`, `inheritanceDepth`: the constraint validator. PHP cannot order an object with an operator (`BigDecimal` compares by method), a PCRE pattern needs delimiters and the `u` modifier, and the `instanceof` chain must test a subclass before its parent. These are formatting and runtime facts, not model decisions. `isPhpNullable` reads the decided type.
+- `rewriteImportBlock` and `libraryTypeImports`: `use` statement layout and the Composer package of each library type. Formatting and a runtime fact.
+- `docArrayType`, `docMapType`, `docLeafType`, `withDsGenerics`, `phpDocReturnType` and `resolvePhpType`: PHPDoc text of API parameters and return types. The model's own doc types come from the decided model.
+
+Not yet decided by the shared generator: typed tuples (`vendorExtensions.isTuple`), which the model template still iterates through `{{#vars}}`.
+
+### Differences from before the shared generator
+
+Each group is an intended, harmless change. Names, ordering and qualification differ; the approach (decorators, docblocks, `\Ds` collections, readonly promoted constructor, copy methods) does not.
+
+- A model class used in a type, a default or a mapping is written fully qualified (`\PetstoreClient\Models\Pet`) instead of as a short name with a `use`. One rule for every reference, and no import collision.
+- `DISCRIMINATOR_MAPPING` lists variants in the order of the decided model, not the order of the legacy mapping.
+- A `oneOf` or `anyOf` with a discriminator and no mapping names each model variant by its schema name (the implicit mapping of the OpenAPI document), so the lookup runs. Before, such a union always threw.
+- A union variant that is an enum gets `from`, `is` and `as` accessors, and its deserialiser names the enum class. Before, the variant was typed `string` and had no accessor.
+- A union whose variant has no name takes the name of its type, with `List` or `Map` for a container (`StringList`), instead of `Variant0`.
+- A copy method (`withX`) lists its named arguments in field order of the decided model. Order of named arguments has no effect.
+- An optional container with a default takes `?\Ds\Map $x = null` and builds the default in the body, as before; the decided model now states this.
+- A parameter tag reads `@param \Ds\Map<string, string>|null $x` for a field the decided model marks nullable.
+- An enum case that is a reserved word is no longer given a trailing underscore (`LIST`, not `LIST_`): a PHP enum case may be a reserved word.
+- An integer of an unknown format (`uint64`) counts as a 32-bit integer for the wire flag, which is the shared default.
+- A schema that composes a union with its own properties becomes one object with the merged properties, instead of an empty class. (`LiveServerEvent` becomes a discriminated union wrapper.)
+- A model that merges an inherited property no longer renames it with a number (`object2`): `composedNameClashes(false)` keeps the property flat.
 
 ## Line length (the guard in AbstractBetterCodegen)
 

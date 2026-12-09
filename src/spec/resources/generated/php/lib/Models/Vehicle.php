@@ -24,8 +24,8 @@ class Vehicle implements \Ds\Hashable, \Stringable
 
     /** @var array<string, class-string> */
     private const array DISCRIMINATOR_MAPPING = [
-        'car' => Car::class,
-        'truck' => Truck::class
+        'car' => \PetstoreClient\Models\Car::class,
+        'truck' => \PetstoreClient\Models\Truck::class
     ];
 
     /**

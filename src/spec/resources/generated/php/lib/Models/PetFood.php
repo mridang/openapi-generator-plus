@@ -25,8 +25,8 @@ class PetFood implements \Ds\Hashable
 
     /** @var array<string, class-string> */
     private const array DISCRIMINATOR_MAPPING = [
-        'dry' => DryFood::class,
-        'wet' => WetFood::class
+        'dry' => \PetstoreClient\Models\DryFood::class,
+        'wet' => \PetstoreClient\Models\WetFood::class
     ];
 
     private mixed $actualInstance;

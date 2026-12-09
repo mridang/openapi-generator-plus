@@ -124,8 +124,7 @@ final readonly class {{classname}} implements \Ds\Hashable
 }
 {{/vendorExtensions.isTuple}}
 {{^vendorExtensions.isTuple}}
-{{#oneOf}}
-{{#-first}}
+{{#vendorExtensions.decided.oneOf}}
 {{#isDeprecated}}
 /**
 {{#description}}
@@ -163,8 +162,8 @@ final readonly class {{classname}} implements \Ds\Hashable
 {{/isDeprecated}}
 class {{classname}} implements \Ds\Hashable
 {
-{{^discriminator}}
-{{#hasByteVariants}}
+{{^vendorExtensions.decided.discriminator}}
+{{#vendorExtensions.decided.hasByteVariants}}
     /**
      * The `format: byte` variants of this oneOf: the actual instance holds raw
      * bytes and the serializer applies base64 at the wire boundary.
@@ -172,33 +171,29 @@ class {{classname}} implements \Ds\Hashable
      * @var list<string>
      */
     protected const array BYTE_VARIANTS = [
-{{#composedSchemas.oneOf}}
-{{#isByteArray}}
+{{#vendorExtensions.decided.variants}}
+{{#bytes}}
         'scalar',
-{{/isByteArray}}
-{{^isByteArray}}
-{{#isArray}}
-{{#items.isByteArray}}
+{{/bytes}}
+{{#byteList}}
         'list',
-{{/items.isByteArray}}
-{{/isArray}}
-{{/isByteArray}}
-{{/composedSchemas.oneOf}}
+{{/byteList}}
+{{/vendorExtensions.decided.variants}}
     ];
 
-{{/hasByteVariants}}
-{{/discriminator}}
-{{#discriminator}}
-    private const string DISCRIMINATOR_PROPERTY = '{{discriminator.propertyBaseName}}';
+{{/vendorExtensions.decided.hasByteVariants}}
+{{/vendorExtensions.decided.discriminator}}
+{{#vendorExtensions.decided.discriminator}}
+    private const string DISCRIMINATOR_PROPERTY = '{{{.}}}';
 
     /** @var array<string, class-string> */
     private const array DISCRIMINATOR_MAPPING = [
-{{#mappedModels}}
-        '{{mappingName}}' => {{modelName}}::class{{^-last}},{{/-last}}
-{{/mappedModels}}
+{{#vendorExtensions.decided.mappedVariants}}
+        '{{discriminatorValue}}' => {{{typeText}}}::class{{^-last}},{{/-last}}
+{{/vendorExtensions.decided.mappedVariants}}
     ];
-{{/discriminator}}
-{{^discriminator}}
+{{/vendorExtensions.decided.discriminator}}
+{{^vendorExtensions.decided.discriminator}}
     /** @return array<callable> */
     private static function oneOfCandidates(): array
     {
@@ -212,27 +207,23 @@ class {{classname}} implements \Ds\Hashable
     wire-form helper so a base64 string round-trips as raw bytes instead of
     passing through as a plain string; an array-of-byte branch validates a
     list of base64 strings the same way. }}
-{{#composedSchemas.oneOf}}
-{{#isByteArray}}
+{{#vendorExtensions.decided.variants}}
+{{#bytes}}
             fn(mixed $d): string => \{{invokerPackage}}\ObjectSerializer::decodeByteOneOfScalar($d),
-{{/isByteArray}}
-{{^isByteArray}}
-{{#isArray}}
-{{#items.isByteArray}}
+{{/bytes}}
+{{#byteList}}
             fn(mixed $d): \Ds\Vector => \{{invokerPackage}}\ObjectSerializer::decodeByteOneOfArray($d),
-{{/items.isByteArray}}
-{{^items.isByteArray}}
-            fn(mixed $d): mixed => is_array($d) && !array_is_list($d) ? throw new \UnexpectedValueException('A JSON object is not a list') : \{{invokerPackage}}\ObjectSerializer::deserialize($d, \{{invokerPackage}}\ObjectSerializer::qualifySchemaName('{{{dataType}}}')),
-{{/items.isByteArray}}
-{{/isArray}}
-{{^isArray}}
-            fn(mixed $d): mixed => \{{invokerPackage}}\ObjectSerializer::deserialize(is_string($d) ? json_encode($d, JSON_THROW_ON_ERROR) : $d, \{{invokerPackage}}\ObjectSerializer::qualifySchemaName('{{{dataType}}}')),
-{{/isArray}}
-{{/isByteArray}}
-{{/composedSchemas.oneOf}}
+{{/byteList}}
+{{#list}}
+            fn(mixed $d): mixed => is_array($d) && !array_is_list($d) ? throw new \UnexpectedValueException('A JSON object is not a list') : \{{invokerPackage}}\ObjectSerializer::deserialize($d, \{{invokerPackage}}\ObjectSerializer::qualifySchemaName('{{{typeText}}}')),
+{{/list}}
+{{#plain}}
+            fn(mixed $d): mixed => \{{invokerPackage}}\ObjectSerializer::deserialize(is_string($d) ? json_encode($d, JSON_THROW_ON_ERROR) : $d, \{{invokerPackage}}\ObjectSerializer::qualifySchemaName('{{{typeText}}}')),
+{{/plain}}
+{{/vendorExtensions.decided.variants}}
         ];
     }
-{{/discriminator}}
+{{/vendorExtensions.decided.discriminator}}
 
     private mixed $actualInstance;
 
@@ -245,20 +236,21 @@ class {{classname}} implements \Ds\Hashable
     {
         return $this->actualInstance;
     }
-{{#unionVariants}}
+{{#vendorExtensions.decided.variants}}
+{{#accessor}}
 
     /**
-     * Creates this union holding a {{label}}.
+     * Creates this union holding a {{name}}.
      */
-    public static function from{{label}}({{{nativeType}}} $value): self
+    public static function from{{name}}({{{typeText}}} $value): self
     {
         return new self($value);
     }
 
     /**
-     * Whether this union holds a {{label}}.
+     * Whether this union holds a {{name}}.
      */
-    public function is{{label}}(): bool
+    public function is{{name}}(): bool
     {
         $value = $this->actualInstance;
 
@@ -266,29 +258,30 @@ class {{classname}} implements \Ds\Hashable
     }
 
     /**
-     * The {{label}} this union holds, or null when it holds another variant.
+     * The {{name}} this union holds, or null when it holds another variant.
      */
-    public function as{{label}}(): ?{{{nativeType}}}
+    public function as{{name}}(): ?{{{typeText}}}
     {
         $value = $this->actualInstance;
 
         return {{{check}}} ? $value : null;
     }
-{{/unionVariants}}
+{{/accessor}}
+{{/vendorExtensions.decided.variants}}
 
     public static function build(mixed $data): self
     {
-{{#discriminator}}
+{{#vendorExtensions.decided.discriminator}}
 {{#vendorExtensions.discriminatorDefault}}
         /* defaultMapping (D187): a missing or unlisted value is the default variant. */
-{{#hasMappedModels}}
+{{#vendorExtensions.decided.hasMappedVariants}}
         $discValue = is_array($data) ? ($data[self::DISCRIMINATOR_PROPERTY] ?? null) : null;
         $class = (is_string($discValue) ? (self::DISCRIMINATOR_MAPPING[$discValue] ?? null) : null)
             ?? \{{modelPackage}}\{{vendorExtensions.discriminatorDefault}}::class;
-{{/hasMappedModels}}
-{{^hasMappedModels}}
+{{/vendorExtensions.decided.hasMappedVariants}}
+{{^vendorExtensions.decided.hasMappedVariants}}
         $class = \{{modelPackage}}\{{vendorExtensions.discriminatorDefault}}::class;
-{{/hasMappedModels}}
+{{/vendorExtensions.decided.hasMappedVariants}}
         return new self(\{{invokerPackage}}\ObjectSerializer::deserialize($data, $class));
 {{/vendorExtensions.discriminatorDefault}}
 {{^vendorExtensions.discriminatorDefault}}
@@ -310,7 +303,7 @@ class {{classname}} implements \Ds\Hashable
             );
         }
         $discValue = $data[self::DISCRIMINATOR_PROPERTY];
-{{#hasMappedModels}}
+{{#vendorExtensions.decided.hasMappedVariants}}
         $class = self::DISCRIMINATOR_MAPPING[$discValue] ?? null;
         if ($class === null) {
             throw new \InvalidArgumentException(
@@ -318,25 +311,23 @@ class {{classname}} implements \Ds\Hashable
             );
         }
         return new self(\{{invokerPackage}}\ObjectSerializer::deserialize($data, $class));
-{{/hasMappedModels}}
-{{^hasMappedModels}}
+{{/vendorExtensions.decided.hasMappedVariants}}
+{{^vendorExtensions.decided.hasMappedVariants}}
         throw new \InvalidArgumentException(
             "Unknown discriminator value '$discValue' for " . self::class
         );
-{{/hasMappedModels}}
+{{/vendorExtensions.decided.hasMappedVariants}}
 {{/vendorExtensions.discriminatorDefault}}
-{{/discriminator}}
-{{^discriminator}}
+{{/vendorExtensions.decided.discriminator}}
+{{^vendorExtensions.decided.discriminator}}
         return new self(\{{invokerPackage}}\ObjectSerializer::resolveOneOf($data, self::oneOfCandidates()));
-{{/discriminator}}
+{{/vendorExtensions.decided.discriminator}}
     }
 {{>model_equals}}
 }
-{{/-first}}
-{{/oneOf}}
-{{^oneOf}}
-{{#anyOf}}
-{{#-first}}
+{{/vendorExtensions.decided.oneOf}}
+{{^vendorExtensions.decided.oneOf}}
+{{#vendorExtensions.decided.anyOf}}
 {{#isDeprecated}}
 /**
 {{#description}}
@@ -438,28 +429,29 @@ class {{classname}} implements \Ds\Hashable
     {
         return $this->matchedInstances;
     }
-{{#unionVariants}}
+{{#vendorExtensions.decided.variants}}
+{{#accessor}}
 
     /**
-     * Creates this union holding a {{label}}.
+     * Creates this union holding a {{name}}.
      */
-    public static function from{{label}}({{{nativeType}}} $value): self
+    public static function from{{name}}({{{typeText}}} $value): self
     {
         return new self([$value]);
     }
 
     /**
-     * Whether a matched variant is a {{label}}.
+     * Whether a matched variant is a {{name}}.
      */
-    public function is{{label}}(): bool
+    public function is{{name}}(): bool
     {
-        return $this->as{{label}}() !== null;
+        return $this->as{{name}}() !== null;
     }
 
     /**
-     * The first matched {{label}}, or null when no matched variant is one.
+     * The first matched {{name}}, or null when no matched variant is one.
      */
-    public function as{{label}}(): ?{{{nativeType}}}
+    public function as{{name}}(): ?{{{typeText}}}
     {
         foreach ($this->matchedInstances as $value) {
             if ({{{check}}}) {
@@ -469,7 +461,8 @@ class {{classname}} implements \Ds\Hashable
 
         return null;
     }
-{{/unionVariants}}
+{{/accessor}}
+{{/vendorExtensions.decided.variants}}
 
     public static function build(mixed $data): self
     {
@@ -477,9 +470,8 @@ class {{classname}} implements \Ds\Hashable
     }
 {{>model_equals}}
 }
-{{/-first}}
-{{/anyOf}}
-{{^anyOf}}
+{{/vendorExtensions.decided.anyOf}}
+{{^vendorExtensions.decided.anyOf}}
 use Symfony\Component\Serializer\Attribute\SerializedName;
 
 {{#isDeprecated}}
@@ -520,14 +512,14 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
 class {{classname}}{{#parentSchema}} extends {{{parent}}}{{/parentSchema}} implements \Ds\Hashable
 {
 {{#vendorExtensions.x-allof-base}}
-{{#discriminator}}
-    private const string DISCRIMINATOR_PROPERTY = '{{discriminator.propertyBaseName}}';
+{{#vendorExtensions.decided.discriminator}}
+    private const string DISCRIMINATOR_PROPERTY = '{{{.}}}';
 
     /** @var array<string, class-string> */
     private const array DISCRIMINATOR_MAPPING = [
-{{#mappedModels}}
-        '{{mappingName}}' => {{modelName}}::class{{^-last}},{{/-last}}
-{{/mappedModels}}
+{{#vendorExtensions.decided.mappedVariants}}
+        '{{discriminatorValue}}' => {{{typeText}}}::class{{^-last}},{{/-last}}
+{{/vendorExtensions.decided.mappedVariants}}
     ];
 
     /**
@@ -543,7 +535,7 @@ class {{classname}}{{#parentSchema}} extends {{{parent}}}{{/parentSchema}} imple
      */
     public static function subtypeClass(array $payload): string
     {
-{{#hasMappedModels}}
+{{#vendorExtensions.decided.hasMappedVariants}}
 {{#vendorExtensions.discriminatorDefault}}
         /* defaultMapping (D187): a missing or unlisted value is the default variant. */
         $discValue = $payload[self::DISCRIMINATOR_PROPERTY] ?? null;
@@ -572,8 +564,8 @@ class {{classname}}{{#parentSchema}} extends {{{parent}}}{{/parentSchema}} imple
             );
         }
         return $class;
-{{/hasMappedModels}}
-{{^hasMappedModels}}
+{{/vendorExtensions.decided.hasMappedVariants}}
+{{^vendorExtensions.decided.hasMappedVariants}}
 {{#vendorExtensions.discriminatorDefault}}
         return \{{modelPackage}}\{{vendorExtensions.discriminatorDefault}}::class;
 {{/vendorExtensions.discriminatorDefault}}
@@ -588,12 +580,12 @@ class {{classname}}{{#parentSchema}} extends {{{parent}}}{{/parentSchema}} imple
             "Unknown discriminator value for " . self::class
         );
 {{/vendorExtensions.discriminatorDefault}}
-{{/hasMappedModels}}
+{{/vendorExtensions.decided.hasMappedVariants}}
     }
 
-{{/discriminator}}
+{{/vendorExtensions.decided.discriminator}}
 {{/vendorExtensions.x-allof-base}}
-{{#hasByteVars}}
+{{#vendorExtensions.decided.hasByteFields}}
     /**
      * The `format: byte` properties: they hold raw bytes and the serializer
      * applies base64 at the wire boundary.
@@ -602,26 +594,14 @@ class {{classname}}{{#parentSchema}} extends {{{parent}}}{{/parentSchema}} imple
      */
     protected const array BYTE_PROPERTIES = [
 {{#vars}}
-{{#isArray}}
-{{#items.isByteArray}}
-        '{{name}}' => 'list',
-{{/items.isByteArray}}
-{{/isArray}}
-{{#isMap}}
-{{#items.isByteArray}}
-        '{{name}}' => 'map',
-{{/items.isByteArray}}
-{{/isMap}}
-{{^isContainer}}
-{{#isByteArray}}
-        '{{name}}' => 'scalar',
-{{/isByteArray}}
-{{/isContainer}}
+{{#vendorExtensions.decided.byteKind}}
+        '{{name}}' => '{{.}}',
+{{/vendorExtensions.decided.byteKind}}
 {{/vars}}
     ];
 
-{{/hasByteVars}}
-{{#hasInt32Vars}}
+{{/vendorExtensions.decided.hasByteFields}}
+{{#vendorExtensions.decided.hasInt32Fields}}
     /**
      * The wire names of the `int32` properties: the serializer refuses a decoded
      * value outside the 32-bit range.
@@ -630,20 +610,14 @@ class {{classname}}{{#parentSchema}} extends {{{parent}}}{{/parentSchema}} imple
      */
     protected const array INT32_PROPERTIES = [
 {{#vars}}
-{{#isInteger}}
-{{^isContainer}}
-{{^isEnum}}
-{{^isEnumRef}}
+{{#vendorExtensions.decided.int32}}
         '{{{vendorExtensions.wireLiteral}}}',
-{{/isEnumRef}}
-{{/isEnum}}
-{{/isContainer}}
-{{/isInteger}}
+{{/vendorExtensions.decided.int32}}
 {{/vars}}
     ];
 
-{{/hasInt32Vars}}
-{{#hasDateVars}}
+{{/vendorExtensions.decided.hasInt32Fields}}
+{{#vendorExtensions.decided.hasDateFields}}
     /**
      * The wire names of the `format: date` properties: the serializer reads and
      * writes them as a calendar day (YYYY-MM-DD), not as a date-time.
@@ -652,21 +626,14 @@ class {{classname}}{{#parentSchema}} extends {{{parent}}}{{/parentSchema}} imple
      */
     protected const array DATE_PROPERTIES = [
 {{#vars}}
-{{^isContainer}}
-{{#isDate}}
+{{#vendorExtensions.decided.date}}
         '{{{vendorExtensions.wireLiteral}}}',
-{{/isDate}}
-{{/isContainer}}
-{{#isArray}}
-{{#items.isDate}}
-        '{{{vendorExtensions.wireLiteral}}}',
-{{/items.isDate}}
-{{/isArray}}
+{{/vendorExtensions.decided.date}}
 {{/vars}}
     ];
 
-{{/hasDateVars}}
-{{#hasDateTimeItemVars}}
+{{/vendorExtensions.decided.hasDateFields}}
+{{#vendorExtensions.decided.hasDateTimeItemFields}}
     /**
      * The wire names of the arrays of `format: date-time` properties: the serializer reads
      * each element as a \DateTime, so an element decoded from the wire matches a default.
@@ -675,15 +642,13 @@ class {{classname}}{{#parentSchema}} extends {{{parent}}}{{/parentSchema}} imple
      */
     protected const array DATE_TIME_ITEM_PROPERTIES = [
 {{#vars}}
-{{#isArray}}
-{{#items.isDateTime}}
+{{#vendorExtensions.decided.dateTimeItems}}
         '{{{vendorExtensions.wireLiteral}}}',
-{{/items.isDateTime}}
-{{/isArray}}
+{{/vendorExtensions.decided.dateTimeItems}}
 {{/vars}}
     ];
 
-{{/hasDateTimeItemVars}}
+{{/vendorExtensions.decided.hasDateTimeItemFields}}
 {{#vendorExtensions.hasTypedAdditionalProperties}}
     /**
      * The decode type of an additional property value: the serializer decodes each extra
@@ -704,7 +669,7 @@ class {{classname}}{{#parentSchema}} extends {{{parent}}}{{/parentSchema}} imple
 {{/isNullable}}
 {{/vendorExtensions.additionalPropertiesValue}}
 {{/vendorExtensions.hasTypedAdditionalProperties}}
-{{#hasRequiredNullableVars}}
+{{#vendorExtensions.decided.hasWritesNullFields}}
     /**
      * The nullable properties whose null is written as null (D222): the required ones, whose key is
      * always on the wire, and the optional ones with a schema default.
@@ -712,12 +677,14 @@ class {{classname}}{{#parentSchema}} extends {{{parent}}}{{/parentSchema}} imple
      * @var list<string>
      */
     protected const array REQUIRED_NULLABLE_PROPERTIES = [
-{{#requiredNullableNames}}
-        '{{.}}',
-{{/requiredNullableNames}}
+{{#vars}}
+{{#vendorExtensions.decided.writesNull}}
+        '{{baseName}}',
+{{/vendorExtensions.decided.writesNull}}
+{{/vars}}
     ];
 
-{{/hasRequiredNullableVars}}
+{{/vendorExtensions.decided.hasWritesNullFields}}
 {{#vars}}
 {{#description}}
     /**
@@ -918,12 +885,12 @@ class {{classname}}{{#parentSchema}} extends {{{parent}}}{{/parentSchema}} imple
      * @param {{#vendorExtensions.decided}}{{{docTypeText}}}{{/vendorExtensions.decided}} ${{name}}
 {{/isContainer}}
      */
-    public function {{vendorExtensions.withMethod}}({{>model_var_type}} ${{name}}): self
+    public function {{vendorExtensions.decided.copyMethod}}({{>model_var_type}} ${{name}}): self
     {
         return new self(
-{{#vendorExtensions.copyArguments}}
-            {{{line}}},
-{{/vendorExtensions.copyArguments}}
+{{#vendorExtensions.decided.copyArguments}}
+            {{{.}}},
+{{/vendorExtensions.decided.copyArguments}}
         );
     }
 {{/vars}}
@@ -944,7 +911,7 @@ class {{classname}}{{#parentSchema}} extends {{{parent}}}{{/parentSchema}} imple
         );
     }
 {{/isAdditionalPropertiesTrue}}
-{{#hasPasswordVars}}
+{{#vendorExtensions.decided.hasPasswordFields}}
 
     /**
      * Masks the `format: password` properties so var_dump() and print_r() never
@@ -955,7 +922,7 @@ class {{classname}}{{#parentSchema}} extends {{{parent}}}{{/parentSchema}} imple
     public function __debugInfo(): array
     {
         $vars = get_object_vars($this);
-        foreach ([{{#vars}}{{#isPassword}}'{{name}}', {{/isPassword}}{{/vars}}] as $name) {
+        foreach ([{{#vars}}{{#vendorExtensions.decided.password}}'{{name}}', {{/vendorExtensions.decided.password}}{{/vars}}] as $name) {
             if (($vars[$name] ?? null) !== null) {
                 $vars[$name] = '***';
             }
@@ -963,7 +930,7 @@ class {{classname}}{{#parentSchema}} extends {{{parent}}}{{/parentSchema}} imple
 
         return $vars;
     }
-{{/hasPasswordVars}}
+{{/vendorExtensions.decided.hasPasswordFields}}
 
     /**
      * The string form names the class and lists each property with its contents (lists, maps and
@@ -974,23 +941,23 @@ class {{classname}}{{#parentSchema}} extends {{{parent}}}{{/parentSchema}} imple
     {
         $parts = [];
         foreach (get_object_vars($this) as $name => $value) {
-{{#hasPasswordVars}}
-            $masked = in_array($name, [{{#vars}}{{#isPassword}}'{{name}}', {{/isPassword}}{{/vars}}], true);
+{{#vendorExtensions.decided.hasPasswordFields}}
+            $masked = in_array($name, [{{#vars}}{{#vendorExtensions.decided.password}}'{{name}}', {{/vendorExtensions.decided.password}}{{/vars}}], true);
             $parts[] = $name . '=' . ($masked && $value !== null
                 ? '***'
                 : \{{invokerPackage}}\ObjectSerializer::describeValue($value));
-{{/hasPasswordVars}}
-{{^hasPasswordVars}}
+{{/vendorExtensions.decided.hasPasswordFields}}
+{{^vendorExtensions.decided.hasPasswordFields}}
             $parts[] = $name . '=' . \{{invokerPackage}}\ObjectSerializer::describeValue($value);
-{{/hasPasswordVars}}
+{{/vendorExtensions.decided.hasPasswordFields}}
         }
 
         return (new \ReflectionClass($this))->getShortName() . '(' . implode(', ', $parts) . ')';
     }
 {{>model_equals}}
 }
-{{/anyOf}}
-{{/oneOf}}
+{{/vendorExtensions.decided.anyOf}}
+{{/vendorExtensions.decided.oneOf}}
 {{/vendorExtensions.isTuple}}
 {{/isEnum}}
 {{/model}}

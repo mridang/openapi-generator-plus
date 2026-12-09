@@ -102,8 +102,13 @@ public final class ModelDecisions {
                 List<Model.Variant> variants = ((UnionModel) m).variants();
                 List<String> bases = new ArrayList<>(variants.size());
                 for (Model.Variant v : variants) {
-                    bases.add(NamePipeline.apply(v.wireName(), CasingKind.TYPE,
-                            descriptor, id.key() + "." + v.wireName()));
+                    String key = id.key() + "." + v.wireName();
+                    // A word taken from a type is no type name, so it is not freed from a name the
+                    // language forbids for a type (a String variant stays String).
+                    bases.add(v.synthetic()
+                            ? NamePipeline.apply(typeWord(v.type(), descriptor, typeNames), descriptor.casing(CasingKind.TYPE),
+                                    descriptor, key)
+                            : NamePipeline.apply(v.wireName(), CasingKind.TYPE, descriptor, key));
                 }
                 variantNames.put(id, NamePipeline.resolveInOrder(bases, descriptor, false));
             }
@@ -135,6 +140,41 @@ public final class ModelDecisions {
                     + descriptor.inlineEnumTypeSuffix();
         }
         return key.replace('.', '_');
+    }
+
+    /**
+     * The word a variant with no name takes from its type: a scalar's printed text, a list or map as
+     * its item or value with the descriptor's container suffix (a list of strings is {@code StringList}).
+     */
+    private static String typeWord(TypeNode type, ModelDescriptor descriptor, Map<ModelId, String> typeNames) {
+        if (type instanceof TypeNode.ListOf) {
+            return typeWord(((TypeNode.ListOf) type).item(), descriptor, typeNames) + descriptor.variantListSuffix();
+        }
+        if (type instanceof TypeNode.MapOf) {
+            return typeWord(((TypeNode.MapOf) type).value(), descriptor, typeNames) + descriptor.variantMapSuffix();
+        }
+        if (type instanceof TypeNode.Scalar) {
+            String text = descriptor.scalarText(((TypeNode.Scalar) type).kind());
+            StringBuilder word = new StringBuilder();
+            boolean start = true;
+            for (int i = 0; i < text.length(); i++) {
+                char c = text.charAt(i);
+                if (Character.isLetterOrDigit(c)) {
+                    word.append(start ? Character.toUpperCase(c) : c);
+                    start = false;
+                } else {
+                    start = true;
+                }
+            }
+            return word.toString();
+        }
+        if (type instanceof TypeNode.Ref) {
+            String name = typeNames.get(((TypeNode.Ref) type).target());
+            if (name != null) {
+                return name;
+            }
+        }
+        return "Value";
     }
 
     private static String capitalize(String s) {

@@ -517,4 +517,55 @@ class ModelDescriptorTest {
         assertEquals(List.of(ModelDescriptor.ModelFormatRule.TOKEN, ModelDescriptor.ModelFormatRule.FORMAT),
                 List.of(d.modelFormatRule("date-time"), d.modelFormatRule("password")));
     }
+
+    private static ModelDescriptor.Builder withControl() {
+        return io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder()
+                .controlStringPattern("\"{0}\"");
+    }
+
+    @Test
+    void aStringWithAControlCharacterTakesTheControlPatternAndItsFormat() {
+        ModelDescriptor d = withControl().controlEscapes("\\x%02X", "$", false).build();
+        assertEquals("\"a\\x01b\"", d.stringLiteral("a\u0001b"));
+        assertEquals("\"\\$x\\n\"", d.stringLiteral("$x\n"));
+        assertEquals("\"#{x}\\n\"", d.stringLiteral("#{x}\n"));
+    }
+
+    @Test
+    void aHashBeforeAnInterpolationOpenerIsEscapedUnlessTheLanguageDoesNotReadOne() {
+        ModelDescriptor ruby = withControl().build();
+        assertEquals("\"\\#{x}\\n\"", ruby.stringLiteral("#{x}\n"));
+        ModelDescriptor php = withControl().controlEscapes("\\x%02X", "$", false).build();
+        assertEquals("\"#{x}\\n\"", php.stringLiteral("#{x}\n"));
+    }
+
+    @Test
+    void theDefaultFlagsOfADescriptorWriteDecimalDefaultsAndLeaveTheHooksOff() {
+        ModelDescriptor d = io.github.mridang.codegen.generators.helpers.ModelFixtures.java();
+        assertTrue(d.decimalDefaults());
+        assertFalse(d.hookDefaults());
+        assertEquals(null, d.copyPrefix());
+        assertEquals(null, d.absentDefault());
+        assertFalse(d.bodyContainerDefaults());
+        assertEquals(null, d.variantCheck(TypeNode.ScalarKind.STRING));
+        assertEquals(null, d.refVariantCheck());
+    }
+
+    @Test
+    void theFlagsTheBuilderTakesAreReadBack() {
+        ModelDescriptor d = io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder()
+                .decimalDefaults(false).hookDefaults(true).absentDefault("null").bodyContainerDefaults(true)
+                .copyMethods("with", "{0}: a", "{0}: b", "c").variantCheck(TypeNode.ScalarKind.STRING, "is_string")
+                .refVariantCheck("is {0}").build();
+        assertFalse(d.decimalDefaults());
+        assertTrue(d.hookDefaults());
+        assertEquals("null", d.absentDefault());
+        assertTrue(d.bodyContainerDefaults());
+        assertEquals("with", d.copyPrefix());
+        assertEquals("{0}: a", d.copyCarried());
+        assertEquals("{0}: b", d.copyReplaced());
+        assertEquals("c", d.copyAdditional());
+        assertEquals("is_string", d.variantCheck(TypeNode.ScalarKind.STRING));
+        assertEquals("is {0}", d.refVariantCheck());
+    }
 }

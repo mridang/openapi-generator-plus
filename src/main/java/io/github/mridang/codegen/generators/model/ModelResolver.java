@@ -106,6 +106,54 @@ public final class ModelResolver {
         return null;
     }
 
+    /**
+     * True for a schema that composes properties with allOf and also lists the variants of a union: the
+     * codegen merges the properties of every variant into one object, so it is one object here too.
+     */
+    private boolean composesProperties(Schema<?> s) {
+        return nonEmpty(s.getAllOf()) && hasProperties(s);
+    }
+
+    private boolean hasProperties(Schema<?> s) {
+        if (s.getProperties() != null && !s.getProperties().isEmpty()) {
+            return true;
+        }
+        if (nonEmpty(s.getAllOf())) {
+            for (Schema member : s.getAllOf()) {
+                if (hasProperties(member)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Adds the properties of the variants of a union that an allOf composes with other properties, each
+     * after the properties already collected; a variant's required names are required of the merged object.
+     */
+    private void mergeUnionProperties(Schema<?> s, Map<String, Schema<?>> props, Set<String> required, int depth) {
+        if (depth > MAX_DEPTH) {
+            return;
+        }
+        if (nonEmpty(s.getAllOf())) {
+            for (Schema member : s.getAllOf()) {
+                mergeUnionProperties(member, props, required, depth + 1);
+            }
+        }
+        List<Schema> variants = nonEmpty(s.getAnyOf()) ? s.getAnyOf() : s.getOneOf();
+        if (!nonEmpty(variants) || (depth == 0 && !composesProperties(s))) {
+            return;
+        }
+        for (Schema variant : variants) {
+            Map<String, Schema<?>> own = new LinkedHashMap<>();
+            collectProperties(variant, own, required, new HashSet<String>(), 0);
+            for (Map.Entry<String, Schema<?>> e : own.entrySet()) {
+                props.putIfAbsent(e.getKey(), e.getValue());
+            }
+        }
+    }
+
     private static boolean nonEmpty(List<?> list) {
         return list != null && !list.isEmpty();
     }
@@ -146,7 +194,7 @@ public final class ModelResolver {
         if (nonEmpty(s.getEnum())) {
             return buildEnum(id, s);
         }
-        if (nonEmpty(s.getOneOf()) || nonEmpty(s.getAnyOf())) {
+        if ((nonEmpty(s.getOneOf()) || nonEmpty(s.getAnyOf())) && !composesProperties(s)) {
             return buildUnion(id, s);
         }
         Schema<?> inherited = unionThroughAllOf(s);
@@ -156,6 +204,7 @@ public final class ModelResolver {
         Map<String, Schema<?>> props = new LinkedHashMap<>();
         Set<String> required = new HashSet<>();
         collectProperties(s, props, required, new HashSet<String>(), 0);
+        mergeUnionProperties(s, props, required, 0);
         List<Model.Field> fields = new ArrayList<>();
         for (Map.Entry<String, Schema<?>> e : props.entrySet()) {
             fields.add(field(id, e.getKey(), e.getValue(), required.contains(e.getKey())));
@@ -328,17 +377,19 @@ public final class ModelResolver {
             String ref = refName(alt.get$ref());
             String wire;
             TypeNode type;
+            boolean synthetic = false;
             if (ref != null) {
                 wire = ref;
                 type = componentType(ref);
             } else {
+                synthetic = alt.getTitle() == null;
                 wire = alt.getTitle() != null ? alt.getTitle() : "Variant" + i;
                 type = resolveType(id, "oneOf" + i, alt, 0);
             }
             String value = discriminator == null ? null : valueByRef.getOrDefault(wire, wire);
-            variants.add(new Model.Variant(wire, value, type));
+            variants.add(new Model.Variant(wire, value, type, synthetic));
         }
-        return new UnionModel(id, s.getDescription(), variants, discriminator);
+        return new UnionModel(id, s.getDescription(), variants, discriminator, !nonEmpty(s.getOneOf()));
     }
 
     /** Adds the properties of a schema, following an allOf and a reference, in declared order. */
@@ -373,7 +424,7 @@ public final class ModelResolver {
         Literal def = defaultOf(owner, name, ps);
         return new Model.Field(name, type, Presence.of(required, nullable), def, ps.getDefault() != null,
                 Boolean.TRUE.equals(ps.getReadOnly()), Boolean.TRUE.equals(ps.getWriteOnly()),
-                ps.getDescription());
+                ps.getDescription(), "password".equals(ps.getFormat()));
     }
 
     @Nullable
@@ -483,7 +534,9 @@ public final class ModelResolver {
             case "string":
                 return scalar(stringKind(format), TypeNode.Wire.JSON_STRING, TypeNode.Origin.DECLARED);
             case "integer":
-                if ("int32".equals(format)) {
+                // A format other than int64 (int32, or one the codegen does not know, such as uint16 or
+                // uint64) is the codegen's default integer type, which is 32 bits wide.
+                if (format != null && !"int64".equals(format)) {
                     return scalar(TypeNode.ScalarKind.INT32, TypeNode.Wire.JSON_NUMBER, TypeNode.Origin.DECLARED);
                 }
                 // The normalizer gives an unformatted integer the int64 format, so only its record tells that

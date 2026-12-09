@@ -433,7 +433,16 @@ public final class ModelDescriptor {
     private final String controlEscaped;
     private final boolean controlHashEscape;
     private final boolean decimalDefaults;
+    private final boolean composedNameClashes;
     private final boolean hookDefaults;
+    @Nullable
+    private final String absentDefault;
+    private final boolean bodyContainerDefaults;
+    @Nullable
+    private final String copyPrefix;
+    private final String copyCarried;
+    private final String copyReplaced;
+    private final String copyAdditional;
     private final Map<TypeNode.ScalarKind, String> variantChecks;
     @Nullable
     private final String refVariantCheck;
@@ -590,7 +599,14 @@ public final class ModelDescriptor {
         this.controlEscaped = b.controlEscaped;
         this.controlHashEscape = b.controlHashEscape;
         this.decimalDefaults = b.decimalDefaults;
+        this.composedNameClashes = b.composedNameClashes;
         this.hookDefaults = b.hookDefaults;
+        this.absentDefault = b.absentDefault;
+        this.bodyContainerDefaults = b.bodyContainerDefaults;
+        this.copyPrefix = b.copyPrefix;
+        this.copyCarried = b.copyCarried;
+        this.copyReplaced = b.copyReplaced;
+        this.copyAdditional = b.copyAdditional;
         this.variantChecks = Collections.unmodifiableMap(new EnumMap<>(b.variantChecks));
         this.refVariantCheck = b.refVariantCheck;
         this.groupMinDigits = b.groupMinDigits;
@@ -1643,6 +1659,15 @@ public final class ModelDescriptor {
     }
 
     /**
+     * True when an inherited field must not take the name an allOf composition gives its own
+     * members ({@code all_of_0}, a referenced model's name, {@code Object}); the field is then
+     * renamed with a number. A language whose models hold the inherited fields flat sets it false.
+     */
+    public boolean composedNameClashes() {
+        return composedNameClashes;
+    }
+
+    /**
      * False when the language writes no default for a field of a decimal type, because its decimal is
      * an object no literal can build (a PHP parameter default allows no static call).
      */
@@ -1657,6 +1682,47 @@ public final class ModelDescriptor {
      */
     public boolean hookDefaults() {
         return hookDefaults;
+    }
+
+    /**
+     * What a constructor parameter of an optional field with no default takes ({@code null}), or null
+     * when the language gives such a parameter no default.
+     */
+    @Nullable
+    public String absentDefault() {
+        return absentDefault;
+    }
+
+    /**
+     * True when a collection default is written in the constructor body, the parameter taking null,
+     * because the language allows only a constant as a parameter default.
+     */
+    public boolean bodyContainerDefaults() {
+        return bodyContainerDefaults;
+    }
+
+    /**
+     * The prefix of the method that copies an immutable model with one field replaced
+     * ({@code with} gives {@code withName}), or null when the language has no such method.
+     */
+    @Nullable
+    public String copyPrefix() {
+        return copyPrefix;
+    }
+
+    /** The argument of the copy that carries a field over; {@code {0}} is the field's name. */
+    public String copyCarried() {
+        return copyCarried;
+    }
+
+    /** The argument of the copy that takes the method parameter; {@code {0}} is the field's name. */
+    public String copyReplaced() {
+        return copyReplaced;
+    }
+
+    /** The argument that carries the additional properties over, or the empty string. */
+    public String copyAdditional() {
+        return copyAdditional;
     }
 
     /**
@@ -1794,7 +1860,16 @@ public final class ModelDescriptor {
         private String controlEscaped = "";
         private boolean controlHashEscape = true;
         private boolean decimalDefaults = true;
+        private boolean composedNameClashes = true;
         private boolean hookDefaults;
+        @Nullable
+        private String absentDefault;
+        private boolean bodyContainerDefaults;
+        @Nullable
+        private String copyPrefix;
+        private String copyCarried = "";
+        private String copyReplaced = "";
+        private String copyAdditional = "";
         private final Map<TypeNode.ScalarKind, String> variantChecks = new EnumMap<>(TypeNode.ScalarKind.class);
         @Nullable
         private String refVariantCheck;
@@ -2334,6 +2409,31 @@ public final class ModelDescriptor {
             return this;
         }
 
+        /** Declares the default of the constructor parameter of an optional field that has none. */
+        public Builder absentDefault(String text) {
+            this.absentDefault = Objects.requireNonNull(text, "text");
+            return this;
+        }
+
+        /** Declares that a collection default is written in the constructor body, not as the parameter's default. */
+        public Builder bodyContainerDefaults(boolean inBody) {
+            this.bodyContainerDefaults = inBody;
+            return this;
+        }
+
+        /**
+         * Declares the copy method of an immutable model: the method name prefix, the argument that
+         * carries a field over, the one that takes the parameter ({@code {0}} is the field's name in
+         * both) and the one that carries the additional properties over.
+         */
+        public Builder copyMethods(String prefix, String carried, String replaced, String additional) {
+            this.copyPrefix = Objects.requireNonNull(prefix, "prefix");
+            this.copyCarried = Objects.requireNonNull(carried, "carried");
+            this.copyReplaced = Objects.requireNonNull(replaced, "replaced");
+            this.copyAdditional = Objects.requireNonNull(additional, "additional");
+            return this;
+        }
+
         /** Declares the test of a union's scalar variant; {@code {0}} is the variant's type text. */
         public Builder variantCheck(TypeNode.ScalarKind kind, String check) {
             variantChecks.put(kind, Objects.requireNonNull(check, "check"));
@@ -2349,6 +2449,12 @@ public final class ModelDescriptor {
         /** Declares that the decided model takes the non-scalar defaults from the shared default hooks. */
         public Builder hookDefaults(boolean value) {
             this.hookDefaults = value;
+            return this;
+        }
+
+        /** Whether an inherited field is renamed when it clashes with a composed member name; default true. */
+        public Builder composedNameClashes(boolean renamed) {
+            this.composedNameClashes = renamed;
             return this;
         }
 

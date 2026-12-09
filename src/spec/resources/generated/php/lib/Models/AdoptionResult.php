@@ -25,8 +25,8 @@ class AdoptionResult implements \Ds\Hashable
 
     /** @var array<string, class-string> */
     private const array DISCRIMINATOR_MAPPING = [
-        'approved' => ApprovedAdoption::class,
-        'rejected' => RejectedAdoption::class
+        'approved' => \PetstoreClient\Models\ApprovedAdoption::class,
+        'rejected' => \PetstoreClient\Models\RejectedAdoption::class
     ];
 
     private mixed $actualInstance;

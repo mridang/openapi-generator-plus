@@ -23,7 +23,7 @@ class RetentionLength implements \Ds\Hashable
     {
         return [
             /* phpcs:ignore Generic.Files.LineLength.TooLong */
-            fn (mixed $d): mixed => \PetstoreClient\ObjectSerializer::deserialize(is_string($d) ? json_encode($d, JSON_THROW_ON_ERROR) : $d, \PetstoreClient\ObjectSerializer::qualifySchemaName('string')),
+            fn (mixed $d): mixed => \PetstoreClient\ObjectSerializer::deserialize(is_string($d) ? json_encode($d, JSON_THROW_ON_ERROR) : $d, \PetstoreClient\ObjectSerializer::qualifySchemaName('\PetstoreClient\Models\RetentionLengthOneOf0Enum')),
             /* phpcs:ignore Generic.Files.LineLength.TooLong */
             fn (mixed $d): mixed => \PetstoreClient\ObjectSerializer::deserialize(is_string($d) ? json_encode($d, JSON_THROW_ON_ERROR) : $d, \PetstoreClient\ObjectSerializer::qualifySchemaName('string')),
         ];
@@ -39,6 +39,34 @@ class RetentionLength implements \Ds\Hashable
     public function getActualInstance(): mixed
     {
         return $this->actualInstance;
+    }
+
+    /**
+     * Creates this union holding a RetentionLengthOneOf0Enum.
+     */
+    public static function fromRetentionLengthOneOf0Enum(\PetstoreClient\Models\RetentionLengthOneOf0Enum $value): self
+    {
+        return new self($value);
+    }
+
+    /**
+     * Whether this union holds a RetentionLengthOneOf0Enum.
+     */
+    public function isRetentionLengthOneOf0Enum(): bool
+    {
+        $value = $this->actualInstance;
+
+        return $value instanceof \PetstoreClient\Models\RetentionLengthOneOf0Enum;
+    }
+
+    /**
+     * The RetentionLengthOneOf0Enum this union holds, or null when it holds another variant.
+     */
+    public function asRetentionLengthOneOf0Enum(): ?\PetstoreClient\Models\RetentionLengthOneOf0Enum
+    {
+        $value = $this->actualInstance;
+
+        return $value instanceof \PetstoreClient\Models\RetentionLengthOneOf0Enum ? $value : null;
     }
 
     /**

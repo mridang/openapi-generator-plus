@@ -295,4 +295,15 @@ class NamePipelineTest {
         assertEquals("type", NamePipeline.apply("@type", ModelDescriptor.CasingKind.FIELD, d, "Pet.@type"));
         assertEquals("$", NamePipeline.sanitizeFieldName("$", d));
     }
+
+    @Test
+    void anInheritedFieldTakesANumberWhereItClashesWithAComposedNameUnlessTheLanguageKeepsFieldsFlat() {
+        List<String> bases = java.util.Arrays.asList("object", "id");
+        List<Boolean> inherited = java.util.Arrays.asList(true, true);
+        List<String> composed = java.util.Arrays.asList("all_of_0", "Object");
+        assertEquals(java.util.Arrays.asList("object2", "id"),
+                NamePipeline.resolveFields(bases, inherited, composed, JAVA));
+        ModelDescriptor flat = ModelFixtures.javaBuilder().composedNameClashes(false).build();
+        assertEquals(bases, NamePipeline.resolveFields(bases, inherited, composed, flat));
+    }
 }

@@ -24,8 +24,8 @@ class Shape implements \Ds\Hashable, \Stringable
 
     /** @var array<string, class-string> */
     private const array DISCRIMINATOR_MAPPING = [
-        'Circle' => Circle::class,
-        'Square' => Square::class
+        'Circle' => \PetstoreClient\Models\Circle::class,
+        'Square' => \PetstoreClient\Models\Square::class
     ];
 
     /**

@@ -157,6 +157,7 @@ public final class PhpModelDescriptor {
                 .controlStringPattern("\"{0}\"")
                 .controlEscapes("\\x%02X", "$", false)
                 .decimalDefaults(false)
+                .composedNameClashes(false)
                 .hookDefaults(true)
                 /* A union holds one value and tells its variants apart with these tests. A variant
                  * that is a collection, a file, mixed or an object has none, and so no accessor. */
@@ -176,6 +177,14 @@ public final class PhpModelDescriptor {
                 .variantCheck(ScalarKind.UUID, "$value instanceof {0}")
                 .variantCheck(ScalarKind.DECIMAL, "$value instanceof {0}")
                 .refVariantCheck("$value instanceof {0}")
+                /* The copy of an immutable model names its constructor arguments. */
+                /* A parameter default must be a constant, so a list or map default is built in the
+                 * constructor body and the parameter takes null. */
+                .absentDefault("null")
+                .bodyContainerDefaults(true)
+                .variantContainerSuffixes("List", "Map")
+                .copyMethods("with", "{0}: $this->{0}", "{0}: ${0}",
+                        "additionalProperties: $this->additionalProperties")
                 .layout("lib/Models", "{Name}.php")
                 .forms(ModelDescriptor.ObjectForm.CLASS, ModelDescriptor.EnumForm.NATIVE_ENUM,
                         ModelDescriptor.UnionForm.TAGGED_DISPATCH)

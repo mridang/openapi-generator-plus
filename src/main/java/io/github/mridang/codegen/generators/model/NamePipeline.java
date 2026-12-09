@@ -199,7 +199,7 @@ public final class NamePipeline {
             String base = bases.get(i);
             String name = base;
             for (int n = 2; used.contains(comparable(name, true))
-                    || (inherited.get(i) && seeds.contains(comparable(name, true))); n++) {
+                    || (descriptor.composedNameClashes() && inherited.get(i) && seeds.contains(comparable(name, true))); n++) {
                 name = base + n;
             }
             used.add(comparable(name, true));

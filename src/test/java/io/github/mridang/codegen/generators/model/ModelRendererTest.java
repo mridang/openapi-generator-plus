@@ -246,4 +246,152 @@ class ModelRendererTest {
         assertEquals("AnyCodable", out.fields().get(0).typeText());
         assertEquals("Map<String, String>", out.fields().get(1).typeText());
     }
+
+    private static ModelDescriptor.Builder javaWith() {
+        return io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder();
+    }
+
+    @Test
+    void aCopyMethodNamesEveryFieldAndTakesTheParameterForItsOwn() {
+        ModelDescriptor d = javaWith().copyMethods("with", "{0}: this.{0}", "{0}: {0}", "extra: this.extra").build();
+        ObjectModel pet = new ObjectModel(ModelId.of("Pet"), null, Arrays.asList(
+                field("name", STRING, Presence.REQUIRED, null),
+                field("age", STRING, Presence.OPTIONAL, null)), new TypeNode.MapOf(STRING, false), null, null);
+        DecidedModel out = render(graph(pet), d, ModelId.of("Pet"));
+        assertEquals("withName", out.fields().get(0).copyMethod());
+        assertEquals(Arrays.asList("name: name", "age: this.age", "extra: this.extra"),
+                out.fields().get(0).copyArguments());
+        assertEquals(Arrays.asList("name: this.name", "age: age", "extra: this.extra"),
+                out.fields().get(1).copyArguments());
+    }
+
+    @Test
+    void aLanguageWithNoCopyMethodGivesNone() {
+        ObjectModel pet = new ObjectModel(ModelId.of("Pet"), null, Arrays.asList(
+                field("name", STRING, Presence.REQUIRED, null)), null, null, null);
+        assertEquals(null, render(graph(pet), java(), ModelId.of("Pet")).fields().get(0).copyMethod());
+    }
+
+    @Test
+    void anOptionalFieldWithNoDefaultTakesTheAbsentDefaultInTheConstructor() {
+        ModelDescriptor d = javaWith().absentDefault("null").build();
+        ObjectModel pet = new ObjectModel(ModelId.of("Pet"), null, Arrays.asList(
+                field("name", STRING, Presence.REQUIRED, null),
+                field("nick", STRING, Presence.OPTIONAL, null)), null, null, null);
+        DecidedModel out = render(graph(pet), d, ModelId.of("Pet"));
+        assertEquals(null, out.fields().get(0).ctorDefault());
+        assertEquals("null", out.fields().get(1).ctorDefault());
+        assertEquals("String", out.fields().get(1).ctorType());
+    }
+
+    @Test
+    void aWireFieldIsFlaggedByItsKindForTheSerializer() {
+        ObjectModel pet = new ObjectModel(ModelId.of("Pet"), null, Arrays.asList(
+                field("blob", TypeNode.Scalar.of(TypeNode.ScalarKind.BYTES, TypeNode.Wire.JSON_STRING),
+                        Presence.REQUIRED, null),
+                field("blobs", new TypeNode.ListOf(
+                        TypeNode.Scalar.of(TypeNode.ScalarKind.BYTES, TypeNode.Wire.JSON_STRING), false),
+                        Presence.REQUIRED, null),
+                field("blobMap", new TypeNode.MapOf(
+                        TypeNode.Scalar.of(TypeNode.ScalarKind.BYTES, TypeNode.Wire.JSON_STRING), false),
+                        Presence.REQUIRED, null),
+                field("count", TypeNode.Scalar.of(TypeNode.ScalarKind.INT32, TypeNode.Wire.JSON_NUMBER),
+                        Presence.REQUIRED, null),
+                field("day", TypeNode.Scalar.of(TypeNode.ScalarKind.DATE, TypeNode.Wire.JSON_STRING),
+                        Presence.REQUIRED, null),
+                field("days", new TypeNode.ListOf(
+                        TypeNode.Scalar.of(TypeNode.ScalarKind.DATE, TypeNode.Wire.JSON_STRING), false),
+                        Presence.REQUIRED, null),
+                field("moments", new TypeNode.ListOf(
+                        TypeNode.Scalar.of(TypeNode.ScalarKind.DATE_TIME, TypeNode.Wire.JSON_STRING), false),
+                        Presence.REQUIRED, null)), null, null, null);
+        DecidedModel out = render(graph(pet), java(), ModelId.of("Pet"));
+        assertEquals("scalar", out.fields().get(0).byteKind());
+        assertEquals("list", out.fields().get(1).byteKind());
+        assertEquals("map", out.fields().get(2).byteKind());
+        assertTrue(out.fields().get(3).int32());
+        assertTrue(out.fields().get(4).date());
+        assertTrue(out.fields().get(5).date());
+        assertTrue(out.fields().get(6).dateTimeItems());
+        assertTrue(out.hasByteFields() && out.hasInt32Fields() && out.hasDateFields()
+                && out.hasDateTimeItemFields());
+        assertFalse(out.hasPasswordFields());
+    }
+
+    @Test
+    void aNullableFieldWritesItsNullWhenRequiredOrDefaultedButNotWhenOptional() {
+        ObjectModel pet = new ObjectModel(ModelId.of("Pet"), null, Arrays.asList(
+                field("a", STRING, Presence.REQUIRED_NULLABLE, null),
+                field("b", STRING, Presence.OPTIONAL_NULLABLE, null),
+                field("c", STRING, Presence.OPTIONAL_NULLABLE, Literal.of(Literal.Kind.STRING, "x")),
+                field("d", STRING, Presence.REQUIRED, null)), null, null, null);
+        DecidedModel out = render(graph(pet), java(), ModelId.of("Pet"));
+        assertTrue(out.fields().get(0).writesNull());
+        assertFalse(out.fields().get(1).writesNull());
+        assertTrue(out.fields().get(2).writesNull());
+        assertFalse(out.fields().get(3).writesNull());
+        assertTrue(out.hasWritesNullFields());
+    }
+
+    @Test
+    void aPasswordFieldIsMasked() {
+        ObjectModel user = new ObjectModel(ModelId.of("User"), null, Arrays.asList(
+                new Model.Field("secret", STRING, Presence.REQUIRED, null, false, false, false, null, true)),
+                null, null, null);
+        DecidedModel out = render(graph(user), java(), ModelId.of("User"));
+        assertTrue(out.fields().get(0).password());
+        assertTrue(out.hasPasswordFields());
+    }
+
+    @Test
+    void aUnionGetsAnAccessorForEachVariantTheLanguageCanTestAndNoneTwice() {
+        ModelDescriptor d = javaWith().variantCheck(TypeNode.ScalarKind.STRING, "is_string($v)")
+                .variantCheck(TypeNode.ScalarKind.BYTES, "is_string($v)").scalar(TypeNode.ScalarKind.BYTES, "String")
+                .refVariantCheck("$v instanceof {0}").build();
+        ObjectModel pet = new ObjectModel(ModelId.of("Pet"), null, Collections.<Model.Field>emptyList(), null,
+                null, null);
+        UnionModel union = new UnionModel(ModelId.of("Any"), null, Arrays.asList(
+                new Model.Variant("Variant0", null, STRING, true),
+                new Model.Variant("Variant1", null,
+                        TypeNode.Scalar.of(TypeNode.ScalarKind.BYTES, TypeNode.Wire.JSON_STRING), true),
+                new Model.Variant("Pet", null, new TypeNode.Ref(ModelId.of("Pet"))),
+                new Model.Variant("Variant3", null, new TypeNode.ListOf(STRING, false), true)), null, false);
+        DecidedModel out = render(graph(pet, union), d, ModelId.of("Any"));
+        assertTrue(out.oneOf());
+        assertFalse(out.anyOf());
+        assertEquals("is_string($v)", out.variants().get(0).check());
+        assertTrue(out.variants().get(0).accessor());
+        assertFalse(out.variants().get(1).accessor());
+        assertEquals("$v instanceof Pet", out.variants().get(2).check());
+        assertTrue(out.variants().get(2).accessor());
+        assertEquals(null, out.variants().get(3).check());
+        assertTrue(out.variants().get(3).list());
+        assertTrue(out.variants().get(1).bytes());
+        assertTrue(out.hasByteVariants());
+    }
+
+    @Test
+    void aUnionListedUnderAnyOfIsFlaggedSo() {
+        UnionModel union = new UnionModel(ModelId.of("Any"), null,
+                Arrays.asList(new Model.Variant("Variant0", null, STRING, true)), null, true);
+        DecidedModel out = render(graph(union), java(), ModelId.of("Any"));
+        assertTrue(out.anyOf());
+        assertFalse(out.oneOf());
+    }
+
+    @Test
+    void aDiscriminatedBaseListsItsSubtypesWithTheValueTheMappingGivesThem() {
+        ObjectModel base = new ObjectModel(ModelId.of("Shape"), null, Arrays.asList(
+                field("kind", STRING, Presence.REQUIRED, null)), null, null, "kind", Collections.<String>emptyList(),
+                java.util.Set.of(), Map.of("Circle", "round"));
+        ObjectModel circle = new ObjectModel(ModelId.of("Circle"), null, Collections.<Model.Field>emptyList(), null,
+                ModelId.of("Shape"), null);
+        ObjectModel square = new ObjectModel(ModelId.of("Square"), null, Collections.<Model.Field>emptyList(), null,
+                ModelId.of("Shape"), null);
+        DecidedModel out = render(graph(base, circle, square), java(), ModelId.of("Shape"));
+        assertEquals(2, out.mappedVariants().size());
+        assertEquals("round", out.mappedVariants().get(0).discriminatorValue());
+        assertEquals("Square", out.mappedVariants().get(1).discriminatorValue());
+        assertTrue(out.hasMappedVariants());
+    }
 }

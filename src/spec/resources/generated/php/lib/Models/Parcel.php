@@ -22,8 +22,8 @@ class Parcel implements \Ds\Hashable
 
     /** @var array<string, class-string> */
     private const array DISCRIMINATOR_MAPPING = [
-        'letter' => Letter::class,
-        'packet' => Packet::class
+        'letter' => \PetstoreClient\Models\Letter::class,
+        'packet' => \PetstoreClient\Models\Packet::class
     ];
 
     private mixed $actualInstance;

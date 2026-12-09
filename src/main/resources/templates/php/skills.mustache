@@ -512,9 +512,9 @@ Models are generated as PHP classes under the `{{invokerPackage}}\Models` namesp
 {{#models}}{{#model}}{{#-first}}{{^isEnum}}{{#vars}}{{#-first}}```php file
 use {{invokerPackage}}\Models\{{classname}};
 
-function {{vendorExtensions.withMethod}}From({{classname}} $model, {{classname}} $other): {{classname}}
+function {{vendorExtensions.decided.copyMethod}}From({{classname}} $model, {{classname}} $other): {{classname}}
 {
-    return $model->{{vendorExtensions.withMethod}}($other->{{name}});
+    return $model->{{vendorExtensions.decided.copyMethod}}($other->{{name}});
 }
 ```{{/-first}}{{/vars}}{{/isEnum}}{{/-first}}{{/model}}{{/models}}
 

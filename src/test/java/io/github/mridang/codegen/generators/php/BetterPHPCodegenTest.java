@@ -449,6 +449,20 @@ class BetterPHPCodegenTest {
         assertEquals(false, BetterPHPCodegen.isPhpNullable(new CodegenProperty()));
     }
 
+    /** Exposes the shared default and enum hooks, which PHP no longer overrides, to this test. */
+    private static final class DefaultsProbe extends BetterPHPCodegen {
+        @Override
+        protected @javax.annotation.Nullable String formatUnionDefault(
+                String unionType, int branch, String branchType, String literal) {
+            return super.formatUnionDefault(unionType, branch, branchType, literal);
+        }
+
+        @Override
+        protected String enumRawType(EnumValueKind kind, boolean isLong) {
+            return super.enumRawType(kind, isLong);
+        }
+    }
+
     /** Exposes the protected reserved-word lookup of BetterPHPCodegen to this test. */
     private static final class ReservedWordProbe extends BetterPHPCodegen {
       boolean isReserved(String word) {
@@ -613,7 +627,7 @@ class BetterPHPCodegenTest {
 
   @Test
   void aUnionDefaultIsWrappedByTheUnionsOwnConstructor() {
-    final BetterPHPCodegen codegen = new BetterPHPCodegen();
+    final DefaultsProbe codegen = new DefaultsProbe();
     org.junit.jupiter.api.Assertions.assertEquals(
         "new \\\\PetstoreClient\\\\Models\\\\ReadingLevel(['high'])", codegen.formatUnionDefault("\\\\PetstoreClient\\\\Models\\\\ReadingLevel", 0, "string", "'high'"));
     org.junit.jupiter.api.Assertions.assertEquals(
@@ -623,7 +637,7 @@ class BetterPHPCodegenTest {
   @Test
   void aUnionDefaultOfABranchTheLanguageCannotWriteIsDropped() {
     org.junit.jupiter.api.Assertions.assertNull(
-        new BetterPHPCodegen().formatUnionDefault("\\\\PetstoreClient\\\\Models\\\\ReadingLevel", 0, "float", "1.5"));
+        new DefaultsProbe().formatUnionDefault("\\\\PetstoreClient\\\\Models\\\\ReadingLevel", 0, "float", "1.5"));
   }
 
     private static final String QUOTED_PARAM_SPEC =
@@ -968,7 +982,7 @@ class BetterPHPCodegenTest {
   @Test
   @DisplayName("each resolved enum kind maps to this language's raw type and literal")
   void enumKindsMapToRawTypesAndLiterals() {
-    final BetterPHPCodegen codegen = new BetterPHPCodegen();
+    final DefaultsProbe codegen = new DefaultsProbe();
     assertEquals("int", codegen.enumRawType(EnumValueKind.INTEGER, false));
     assertEquals("int", codegen.enumRawType(EnumValueKind.INTEGER, true));
     assertEquals("float", codegen.enumRawType(EnumValueKind.NUMBER, false));
@@ -1033,12 +1047,10 @@ class BetterPHPCodegenTest {
             "paths: {}",
             "components:",
             "  schemas:",
-            "    Track: {type: object, properties: {type: {type: string}, name: {type: string}}}",
-            "    Episode: {type: object, properties: {type: {type: string}, show: {type: string}}}",
             "    Item:",
             "      oneOf:",
-            "        - $ref: '#/components/schemas/Track'",
-            "        - $ref: '#/components/schemas/Episode'",
+            "        - type: string",
+            "        - type: integer",
             "      discriminator:",
             "        propertyName: type",
             "");
@@ -1058,6 +1070,77 @@ class BetterPHPCodegenTest {
     assertTrue(
             model.contains("Unknown discriminator value '$discValue' for "),
             "an unmapped discriminator value is refused");
+  }
+
+  @Test
+  @DisplayName("a container default built in the constructor body takes an explicit nullable type")
+  void aBodyBuiltContainerDefaultTakesAnExplicitNullableParameter(@TempDir Path tmp)
+      throws IOException {
+    final String spec =
+        String.join(
+            "\n",
+            "openapi: 3.0.3",
+            "info: {title: Containers, version: '1'}",
+            "paths: {}",
+            "components:",
+            "  schemas:",
+            "    Bag:",
+            "      type: object",
+            "      properties:",
+            "        counters:",
+            "          type: object",
+            "          additionalProperties: {type: integer}",
+            "          default: {}",
+            "");
+    final Path specFile = tmp.resolve("openapi.yaml");
+    Files.writeString(specFile, spec);
+    final Path out = tmp.resolve("out");
+    ProbeGenerator.generate(
+        "php-plus",
+        Map.of("invokerPackage", "BagClient", "skipFormatter", "true"),
+        out,
+        specFile.toString());
+
+    final String model = Files.readString(out.resolve("lib/Models/Bag.php"));
+    assertTrue(model.contains("?\\Ds\\Map $counters = null,"), "the parameter is explicitly nullable");
+  }
+
+  @Test
+  @DisplayName("a discriminator with no mapping names each model variant by its schema name")
+  void anImplicitDiscriminatorMapsEachVariantByItsSchemaName(@TempDir Path tmp) throws IOException {
+    final String spec =
+        String.join(
+            "\n",
+            "openapi: 3.0.3",
+            "info: {title: Unmapped, version: '1'}",
+            "paths: {}",
+            "components:",
+            "  schemas:",
+            "    Track: {type: object, properties: {type: {type: string}, name: {type: string}}}",
+            "    Episode: {type: object, properties: {type: {type: string}, show: {type: string}}}",
+            "    Item:",
+            "      oneOf:",
+            "        - $ref: '#/components/schemas/Track'",
+            "        - $ref: '#/components/schemas/Episode'",
+            "      discriminator:",
+            "        propertyName: type",
+            "");
+    final Path specFile = tmp.resolve("openapi.yaml");
+    Files.writeString(specFile, spec);
+    final Path out = tmp.resolve("out");
+    ProbeGenerator.generate(
+            "php-plus",
+            Map.of("invokerPackage", "UnmappedClient", "skipFormatter", "true"),
+            out,
+            specFile.toString());
+
+    final String model = Files.readString(out.resolve("lib/Models/Item.php"));
+    assertTrue(
+            model.contains("'Track' => \\UnmappedClient\\Models\\Track::class"),
+            "a variant is mapped by its schema name");
+    assertTrue(
+            model.contains("self::DISCRIMINATOR_MAPPING[$discValue]"),
+            "the mapping is looked up");
   }
 
   @Test

@@ -66,6 +66,7 @@ public final class ModelRenderer {
         String defaultText = null;
         DecidedModel.Kind kind;
         String form;
+        boolean anyOf = false;
         if (m instanceof ObjectModel) {
             ObjectModel o = (ObjectModel) m;
             kind = DecidedModel.Kind.OBJECT;
@@ -81,6 +82,7 @@ public final class ModelRenderer {
             for (int i = 0; i < o.fields().size(); i++) {
                 fields.add(field(id, i, o.fields().get(i), printed));
             }
+            addCopies(fields, o.additionalProperties() != null);
             if (o.discriminator() != null) {
                 // A discriminated base names its subtypes: the models that extend it.
                 for (Map.Entry<ModelId, Model> e : models.entrySet()) {
@@ -108,6 +110,7 @@ public final class ModelRenderer {
         } else {
             UnionModel u = (UnionModel) m;
             kind = DecidedModel.Kind.UNION;
+            anyOf = u.anyOf();
             form = descriptor.unionForm().name();
             Set<String> accessors = new TreeSet<>();
             discriminator = u.discriminator();
@@ -128,7 +131,7 @@ public final class ModelRenderer {
         String rawType = m instanceof EnumModel ? rawTypeText(((EnumModel) m).rawKind()) : null;
         return new DecidedModel(id, kind, decisions.typeName(id), fileName, path(fileName), form,
                 m.doc(), parent, discriminator, additional, defaultText, decisions.equatable(id),
-                decisions.hashable(id), imports(printed), fields, members, variants, rawType);
+                decisions.hashable(id), imports(printed), fields, members, variants, rawType, anyOf);
     }
 
     private static boolean isChildOf(ObjectModel child, ModelId base) {
@@ -192,11 +195,75 @@ public final class ModelRenderer {
         FieldCell cell = descriptor.fieldCell(f.presence(), defaulted);
         String name = decisions.fieldName(owner, index);
         String valueType = fieldValueType(owner, index, f);
-        return new DecidedModel.Field(name, f.wireName(), type, valueType,
+        DecidedModel.Field decided = new DecidedModel.Field(name, f.wireName(), type, valueType,
                 cell.marker(), def, decisions.boxed(owner, index), f.readOnly(), f.writeOnly(), f.doc(),
                 equality(name, f), annotationLines(f.type()), docTypeText(owner, index, f, type, valueType),
                 paramDocTypeText(owner, index, f, defaulted),
-                boxedText(typeText(f.type(), true), decisions.boxed(owner, index), owner + " field " + index));
+                boxedText(typeText(f.type(), true), decisions.boxed(owner, index), owner + " field " + index),
+                byteKind(f.type()), isScalar(f.type(), TypeNode.ScalarKind.INT32),
+                isScalar(f.type(), TypeNode.ScalarKind.DATE)
+                        || (f.type() instanceof TypeNode.ListOf
+                                && isScalar(((TypeNode.ListOf) f.type()).item(), TypeNode.ScalarKind.DATE)),
+                f.type() instanceof TypeNode.ListOf
+                        && isScalar(((TypeNode.ListOf) f.type()).item(), TypeNode.ScalarKind.DATE_TIME),
+                f.password(), writesNull(f, def));
+        boolean container = f.type() instanceof TypeNode.ListOf || f.type() instanceof TypeNode.MapOf;
+        boolean optional = f.presence() == Presence.OPTIONAL || f.presence() == Presence.OPTIONAL_NULLABLE;
+        if (def != null && container && descriptor.bodyContainerDefaults()) {
+            // The default is built in the constructor body, so the parameter takes null.
+            decided.constructor(descriptor.fieldCell(Presence.OPTIONAL_NULLABLE, false).type().replace(HOLE, valueType),
+                    descriptor.absentDefault());
+        } else {
+            decided.constructor(type, def != null ? def : (optional ? descriptor.absentDefault() : null));
+        }
+        return decided;
+    }
+
+    private boolean writesNull(Model.Field f, @Nullable String def) {
+        boolean nullable = f.presence() == Presence.REQUIRED_NULLABLE || f.presence() == Presence.OPTIONAL_NULLABLE;
+        boolean required = f.presence() == Presence.REQUIRED_NULLABLE;
+        boolean nullDefault = def != null && def.equals(descriptor.defaultForm(ModelDescriptor.DefaultForm.NULL));
+        boolean any = f.type() instanceof TypeNode.Scalar
+                && ((TypeNode.Scalar) f.type()).kind() == TypeNode.ScalarKind.ANY;
+        return nullable && !any && (required || (f.hasDefault() && !nullDefault));
+    }
+
+    /** Gives each field the copy method and arguments the descriptor declares. */
+    private void addCopies(List<DecidedModel.Field> fields, boolean additional) {
+        String prefix = descriptor.copyPrefix();
+        if (prefix == null) {
+            return;
+        }
+        for (int i = 0; i < fields.size(); i++) {
+            List<String> arguments = new ArrayList<>();
+            for (int j = 0; j < fields.size(); j++) {
+                String name = fields.get(j).name();
+                arguments.add((i == j ? descriptor.copyReplaced() : descriptor.copyCarried()).replace(HOLE, name));
+            }
+            if (additional) {
+                arguments.add(descriptor.copyAdditional());
+            }
+            String name = fields.get(i).name();
+            fields.get(i).copy(prefix + Character.toUpperCase(name.charAt(0)) + name.substring(1), arguments);
+        }
+    }
+
+    private static boolean isScalar(TypeNode type, TypeNode.ScalarKind kind) {
+        return type instanceof TypeNode.Scalar && ((TypeNode.Scalar) type).kind() == kind;
+    }
+
+    @Nullable
+    private static String byteKind(TypeNode type) {
+        if (isBytes(type)) {
+            return "scalar";
+        }
+        if (type instanceof TypeNode.ListOf && isBytes(((TypeNode.ListOf) type).item())) {
+            return "list";
+        }
+        if (type instanceof TypeNode.MapOf && isBytes(((TypeNode.MapOf) type).value())) {
+            return "map";
+        }
+        return null;
     }
 
     /**

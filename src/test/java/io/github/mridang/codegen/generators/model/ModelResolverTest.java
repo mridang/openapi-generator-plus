@@ -415,4 +415,93 @@ class ModelResolverTest {
         assertEquals(TypeNode.Origin.UNFORMATTED_NUMBER, ModelResolver.scalarOf(primitive("number", null)).origin());
         assertEquals(TypeNode.Origin.DECLARED, ModelResolver.scalarOf(primitive("number", "double")).origin());
     }
+
+    private static Schema<?> allOf(Schema<?>... members) {
+        Schema<Object> s = new Schema<>();
+        s.setAllOf(new java.util.ArrayList<>(Arrays.asList((Schema[]) members)));
+        return s;
+    }
+
+    @Test
+    void aFormatTheCodegenDoesNotKnowIsItsDefaultIntegerWhichIs32Bits() {
+        Map<String, Schema<?>> c = components();
+        c.put("Pet", object(props("a", primitive("integer", "uint64"), "b", primitive("integer", "int64"))));
+        ObjectModel pet = objectAt(ModelResolver.resolve(c), "Pet");
+        assertEquals(TypeNode.ScalarKind.INT32, ((TypeNode.Scalar) field(pet, "a").type()).kind());
+        assertEquals(TypeNode.ScalarKind.INT64, ((TypeNode.Scalar) field(pet, "b").type()).kind());
+    }
+
+    @Test
+    void anAllOfOfOneReferenceToAnEnumWithItsOwnEnumListIsTheReferencedEnum() {
+        Map<String, Schema<?>> c = components();
+        c.put("Kind", enumOf("a", "b", "c"));
+        @SuppressWarnings("unchecked")
+        Schema<Object> narrowed = (Schema<Object>) allOf(ref("Kind"));
+        narrowed.setEnum(new java.util.ArrayList<>(Arrays.<Object>asList("a", "b")));
+        c.put("Pet", object(props("kind", narrowed)));
+        ObjectModel pet = objectAt(ModelResolver.resolve(c), "Pet");
+        assertEquals(new TypeNode.Ref(ModelId.of("Kind")), field(pet, "kind").type());
+    }
+
+    @Test
+    void aLaterAllOfMemberRedeclaresAPropertyInPlace() {
+        Map<String, Schema<?>> c = components();
+        c.put("A", object(props("links", string(null))));
+        c.put("Pet", allOf(ref("A"), object(props("links", primitive("integer", "int32")))));
+        ObjectModel pet = objectAt(ModelResolver.resolve(c), "Pet");
+        assertEquals(TypeNode.ScalarKind.INT32, ((TypeNode.Scalar) field(pet, "links").type()).kind());
+    }
+
+    @Test
+    void anObjectThatComposesAUnionWithPropertiesMergesTheVariantPropertiesAndRequiredNames() {
+        Map<String, Schema<?>> c = components();
+        c.put("One", object(props("id", string(null), "a", string(null)), "id"));
+        c.put("Two", object(props("id", string(null), "b", string(null))));
+        Schema<Object> union = new Schema<>();
+        union.setAnyOf(new java.util.ArrayList<>(Arrays.<Schema<?>>asList(ref("One"), ref("Two"))));
+        c.put("Event", allOf(union, object(props("seq", primitive("integer", "int32")), "seq")));
+        ModelGraph g = ModelResolver.resolve(c);
+        ObjectModel event = objectAt(g, "Event");
+        assertEquals(Arrays.asList("seq", "id", "a", "b"),
+                event.fields().stream().map(Model.Field::wireName).collect(java.util.stream.Collectors.toList()));
+        assertEquals(Presence.REQUIRED, field(event, "id").presence());
+        assertEquals(Presence.OPTIONAL, field(event, "a").presence());
+    }
+
+    @Test
+    void anObjectThatInheritsFromADiscriminatedBaseNamesItAsItsParent() {
+        Map<String, Schema<?>> c = components();
+        Schema<?> base = object(props("kind", string(null)), "kind");
+        base.setDiscriminator(new Discriminator().propertyName("kind").mapping("round", "#/components/schemas/Circle"));
+        c.put("Shape", base);
+        c.put("Circle", allOf(ref("Shape"), object(props("radius", primitive("integer", "int32")))));
+        ModelGraph g = ModelResolver.resolve(c);
+        assertEquals(ModelId.of("Shape"), objectAt(g, "Circle").parent());
+        assertEquals(Map.of("Circle", "round"), objectAt(g, "Shape").discriminatorMapping());
+        assertNull(objectAt(g, "Shape").parent());
+    }
+
+    @Test
+    void aVariantWithNoNameOrTitleIsSyntheticAndAReferenceIsNot() {
+        Map<String, Schema<?>> c = components();
+        c.put("Pet", object(props("id", string(null))));
+        c.put("Any", oneOf(null, string(null), ref("Pet")));
+        UnionModel any = assertInstanceOf(UnionModel.class, ModelResolver.resolve(c).models().get(ModelId.of("Any")));
+        assertTrue(any.variants().get(0).synthetic());
+        assertFalse(any.variants().get(1).synthetic());
+        assertFalse(any.anyOf());
+    }
+
+    @Test
+    void anAllOfThatWrapsOnlyAUnionIsThatUnionAndAnAnyOfUnionIsFlaggedAnyOf() {
+        Map<String, Schema<?>> c = components();
+        c.put("Pet", object(props("id", string(null))));
+        Schema<Object> union = new Schema<>();
+        union.setAnyOf(new java.util.ArrayList<>(Arrays.<Schema<?>>asList(ref("Pet"), string(null))));
+        c.put("Choice", union);
+        c.put("Wrapped", allOf(ref("Choice")));
+        ModelGraph g = ModelResolver.resolve(c);
+        assertTrue(assertInstanceOf(UnionModel.class, g.models().get(ModelId.of("Choice"))).anyOf());
+        assertInstanceOf(UnionModel.class, g.models().get(ModelId.of("Wrapped")));
+    }
 }

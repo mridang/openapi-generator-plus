@@ -126,12 +126,32 @@ public final class DecidedModel {
         private final String docTypeText;
         private final String paramDocTypeText;
         private final String docValueTypeText;
+        @Nullable
+        private final String byteKind;
+        private final boolean int32;
+        private final boolean date;
+        private final boolean dateTimeItems;
+        private final boolean password;
+        private final boolean writesNull;
+        private String ctorType = "";
+        @Nullable
+        private String ctorDefault;
+        @Nullable
+        private String copyMethod;
+        private List<String> copyArguments = Collections.emptyList();
 
         Field(String name, String wireName, String typeText, String valueTypeText, String marker,
                 @Nullable String defaultText,
                 boolean boxed, boolean readOnly, boolean writeOnly, String doc, Equality equality,
                 List<String> annotationLines, String docTypeText, String paramDocTypeText,
-                String docValueTypeText) {
+                String docValueTypeText, @Nullable String byteKind, boolean int32, boolean date,
+                boolean dateTimeItems, boolean password, boolean writesNull) {
+            this.writesNull = writesNull;
+            this.password = password;
+            this.byteKind = byteKind;
+            this.int32 = int32;
+            this.date = date;
+            this.dateTimeItems = dateTimeItems;
             this.docValueTypeText = docValueTypeText;
             this.paramDocTypeText = paramDocTypeText;
             this.docTypeText = docTypeText;
@@ -155,6 +175,75 @@ public final class DecidedModel {
 
         public String wireName() {
             return wireName;
+        }
+
+        /**
+         * How the wire carries a byte string field: {@code scalar} for one, {@code list} or {@code map}
+         * for a collection of them, or null when the field holds none.
+         */
+        @Nullable
+        public String byteKind() {
+            return byteKind;
+        }
+
+        /**
+         * True when a null of the field is written as an explicit null: it is nullable and is either
+         * required or has a schema default (D222).
+         */
+        public boolean writesNull() {
+            return writesNull;
+        }
+
+        void constructor(String type, @Nullable String defaultText) {
+            this.ctorType = type;
+            this.ctorDefault = defaultText;
+        }
+
+        /** The type text of the constructor parameter of this field. */
+        public String ctorType() {
+            return ctorType;
+        }
+
+        /** The default of the constructor parameter, or null when it has none. */
+        @Nullable
+        public String ctorDefault() {
+            return ctorDefault;
+        }
+
+        void copy(String method, List<String> arguments) {
+            this.copyMethod = method;
+            this.copyArguments = Collections.unmodifiableList(arguments);
+        }
+
+        /** The name of the method that copies the model with this field replaced, or null for none. */
+        @Nullable
+        public String copyMethod() {
+            return copyMethod;
+        }
+
+        /** The arguments of that copy, in field order, the additional properties last. */
+        public List<String> copyArguments() {
+            return copyArguments;
+        }
+
+        /** True when the field is a password, which a printed model masks. */
+        public boolean password() {
+            return password;
+        }
+
+        /** True when the field is a 32-bit integer the wire may carry outside its range. */
+        public boolean int32() {
+            return int32;
+        }
+
+        /** True when the field is a calendar date, or a list of them. */
+        public boolean date() {
+            return date;
+        }
+
+        /** True when the field is a list of date-times. */
+        public boolean dateTimeItems() {
+            return dateTimeItems;
         }
 
         public String typeText() {
@@ -372,12 +461,14 @@ public final class DecidedModel {
     private final List<Variant> variants;
     @Nullable
     private final String rawType;
+    private final boolean anyOf;
 
     DecidedModel(ModelId id, Kind kind, String typeName, String fileName, String path, String form,
             String doc, @Nullable String parent, @Nullable String discriminator,
             @Nullable String additionalPropertiesType, @Nullable String defaultText, boolean equatable,
             boolean hashable, Set<String> imports, List<Field> fields, List<Member> members,
-            List<Variant> variants, @Nullable String rawType) {
+            List<Variant> variants, @Nullable String rawType, boolean anyOf) {
+        this.anyOf = anyOf;
         this.id = Objects.requireNonNull(id, "id");
         this.kind = kind;
         this.typeName = typeName;
@@ -484,6 +575,76 @@ public final class DecidedModel {
 
     public List<Variant> variants() {
         return variants;
+    }
+
+    /** True when a field holds byte strings. */
+    public boolean hasByteFields() {
+        for (Field f : fields) {
+            if (f.byteKind() != null) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** True when a null of some field is written as an explicit null. */
+    public boolean hasWritesNullFields() {
+        for (Field f : fields) {
+            if (f.writesNull()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** True when a field is a password. */
+    public boolean hasPasswordFields() {
+        for (Field f : fields) {
+            if (f.password()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** True when a field is a 32-bit integer. */
+    public boolean hasInt32Fields() {
+        for (Field f : fields) {
+            if (f.int32()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** True when a field is a calendar date or a list of them. */
+    public boolean hasDateFields() {
+        for (Field f : fields) {
+            if (f.date()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** True when a field is a list of date-times. */
+    public boolean hasDateTimeItemFields() {
+        for (Field f : fields) {
+            if (f.dateTimeItems()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** True when the model is a union whose variants are listed under oneOf. */
+    public boolean oneOf() {
+        return kind == Kind.UNION && !anyOf;
+    }
+
+    /** True when the model is a union whose variants are listed under anyOf. */
+    public boolean anyOf() {
+        return kind == Kind.UNION && anyOf;
     }
 
     /** The variants that name a model and carry a discriminator value: the entries of its mapping. */
