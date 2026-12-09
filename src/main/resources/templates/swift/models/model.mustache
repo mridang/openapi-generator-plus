@@ -197,11 +197,13 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
 {{/isAdditionalPropertiesTrue}}
 
 {{^isAdditionalPropertiesTrue}}
+{{#hasVars}}
     enum CodingKeys: String, CodingKey, CaseIterable {
 {{#vars}}
         case {{name}} = "{{{vendorExtensions.wireLiteral}}}"
 {{/vars}}
     }
+{{/hasVars}}
 
 {{#hasVars}}
     /// Creates a new {{classname}} instance.
