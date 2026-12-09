@@ -501,3 +501,28 @@ These model decisions stay in `BetterSwiftCodegen`, because they are not data:
 | `postProcessAllModels` (`markTupleProperties`) | a tuple (D188) is a typealias whose coding is written by hand in the model, read from the resolved item types |
 | `postProcessModels` (`hasPasswordVars`) | a per-model template flag that the redaction of secrets reads (S15) |
 
+
+### Template and decided model
+
+`models/model.mustache` reads `vendorExtensions.decided` (the shared pipeline's `DecidedModel`, attached by `AbstractBetterCodegen.attachDecidedModels`) for the boxing of a recursive field: `@Indirect` is declared where the decided field is `boxed`, and the descriptor's boxing pattern is `{0}` because the wrapper is a declaration attribute and the field keeps its own type. The shared generator already decides, from the descriptor, the swift text of every field (`Set` for a unique-items field, `Double` for a bare number, `AnyCodable` for a free-form object, the `Enum`-suffixed name of an inline enum, a name without its leading symbol). The template does not print that text yet: the type text of a field, the init and copy parameters, the union variants and the enum members still come from the codegen's own property and variant values, so these decisions are still made twice.
+
+Still outside the shared generator, with the reason each cannot move yet:
+
+| Decision | Where | State |
+|---|---|---|
+| field, init and copy type text | `models/model.mustache` (`dataType`, `enumName`) | open: on real specs the decided text differs for an inline object model (`GetStations200ResponseAllOfLinks`), an array that is an `allOf` member, a field named like a contextual keyword (`didSet`), and a name collision (`name5`) |
+| union variant names and types | `models/model.mustache` (`composedSchemas`, `variantName`, `mappedModels`), `AbstractBetterCodegen.nameUnionVariants` | open: the decided variants are not read |
+| defaults | `defaultValue` from the codegen, `siblingDefault*` | open: the decided default is not read |
+| text codecs for duration, date and time | `postProcessModelProperty` | open: they wrap helper calls level by level through nested containers |
+| tuples | `markTupleProperties` | open: a swift tuple is not Codable, so the model codes it by hand |
+| password redaction flag | `postProcessModels` | open: a per-model template flag |
+| import block | `rewriteImportBlock` and its delimiters | formatting only |
+| file folder | `modelFileFolder` | the package name is known only after `processOpts` |
+
+### Differences from before the shared generator
+
+| Group | Files | Why it is harmless |
+|---|---|---|
+| a property named `didSet` keeps its name | matrix `ReservedWordFields3` | `didSet` is a contextual keyword, legal as a property name, so it is not escaped |
+| a property whose default is `null` decodes an absent key as `nil` through `contains` | openai `RealtimeSession` | the same value as the plain `decodeIfPresent`, written explicitly |
+| a nullable `string` property whose default is `null` has no default | svix `McpOAuthConsentIn`; `SettingsInternalOut` has the same shape (its diff was cut off by the hunk limit and not read line by line) | the old output wrote the string `"null"` as the default, a bug |
