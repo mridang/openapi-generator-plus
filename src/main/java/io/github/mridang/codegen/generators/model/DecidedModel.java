@@ -673,9 +673,13 @@ public final class DecidedModel {
 
     /** This view with the given fields in place of its own, in the same order. */
     public DecidedModel withFields(List<Field> replaced) {
-        return new DecidedModel(id, kind, typeName, fileName, path, form, doc, parent, discriminator,
+        DecidedModel copy = new DecidedModel(id, kind, typeName, fileName, path, form, doc, parent, discriminator,
                 additionalPropertiesType, defaultText, equatable, hashable, imports, new java.util.ArrayList<>(replaced),
                 members, variants, rawType, enumClause);
+        copy.nestedEnums = nestedEnums;
+        copy.rawPrimitive = rawPrimitive;
+        copy.declaringField = declaringField;
+        return copy;
     }
 
     /** True when a field the model declares itself has its null refused at decode (see {@link Field#guarded()}). */

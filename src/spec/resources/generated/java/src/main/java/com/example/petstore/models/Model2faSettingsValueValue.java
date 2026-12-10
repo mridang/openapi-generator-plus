@@ -10,6 +10,7 @@
 
 package com.example.petstore.models;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 import javax.annotation.Nullable;
 
@@ -17,6 +18,57 @@ import javax.annotation.Nullable;
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
     using = Model2faSettingsValueValue.Model2faSettingsValueValueDeserializer.class)
 public class Model2faSettingsValueValue {
+
+  /** Allowed values for the {@code modes} property. */
+  public enum ModesEnum {
+    /** The {@code "low"} value. */
+    LOW("low"),
+    /** The {@code "high"} value. */
+    HIGH("high");
+
+    private final String value;
+
+    ModesEnum(String value) {
+      this.value = value;
+    }
+
+    /**
+     * Returns the wire value of this enum constant.
+     *
+     * @return the wire value
+     */
+    @JsonValue
+    public String getValue() {
+      return value;
+    }
+
+    /**
+     * Returns the wire value, so the string form of a constant is what is sent.
+     *
+     * @return the wire value as a string
+     */
+    @Override
+    public String toString() {
+      return String.valueOf(value);
+    }
+
+    /**
+     * Returns the enum constant for the given wire value.
+     *
+     * @param value the wire value
+     * @return the matching enum constant
+     * @throws IllegalArgumentException if no constant matches
+     */
+    @JsonCreator
+    public static ModesEnum fromValue(String value) {
+      for (ModesEnum b : values()) {
+        if (java.util.Objects.equals(b.value, value)) {
+          return b;
+        }
+      }
+      throw new IllegalArgumentException("Unexpected value '" + value + "' for enum ModesEnum");
+    }
+  }
 
   /* Variant type tokens in schema declaration order. TypeReference (not
    * Class.class) keeps a generic variant such as List<String> representable;

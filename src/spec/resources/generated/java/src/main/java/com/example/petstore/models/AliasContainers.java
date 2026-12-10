@@ -44,26 +44,26 @@ public class AliasContainers {
   /** The {@code bags} property. */
   @JsonProperty("bags")
   @Nullable
-  public final List<Map<String, Object>> bags;
+  public final List<Object> bags;
 
   /** The {@code bagsByName} property. */
   @JsonProperty("bagsByName")
   @Nullable
-  public final Map<String, Map<String, Object>> bagsByName;
+  public final Map<String, Object> bagsByName;
 
   /** The {@code bagsOrNone} property. */
   @JsonProperty("bagsOrNone")
   @Nullable
   @com.fasterxml.jackson.annotation.JsonInclude(
       com.fasterxml.jackson.annotation.JsonInclude.Include.ALWAYS)
-  public final List<Map<String, Object>> bagsOrNone;
+  public final List<Object> bagsOrNone;
 
   /**
    * Creates an instance with all required properties.
    *
    * @param bagsOrNone the {@code bagsOrNone} property
    */
-  public AliasContainers(@Nullable List<Map<String, Object>> bagsOrNone) {
+  public AliasContainers(@Nullable List<Object> bagsOrNone) {
     this(new Builder().bagsOrNone(bagsOrNone));
   }
 
@@ -146,12 +146,9 @@ public class AliasContainers {
     @Nullable private Set<String> uniqueIds;
     @Nullable private Map<String, String> idsByName;
     @Nullable private List<UUID> sessions;
-    @Nullable private List<Map<String, Object>> bags;
-    @Nullable private Map<String, Map<String, Object>> bagsByName;
-
-    @Nullable
-    private List<Map<String, Object>> bagsOrNone = new java.util.ArrayList<>(java.util.List.of());
-
+    @Nullable private List<Object> bags;
+    @Nullable private Map<String, Object> bagsByName;
+    @Nullable private List<Object> bagsOrNone = new java.util.ArrayList<>(java.util.List.of());
     private boolean bagsOrNoneIsSet;
 
     private Builder() {}
@@ -223,7 +220,7 @@ public class AliasContainers {
      * @return this builder
      */
     @JsonProperty("bags")
-    public Builder bags(@Nullable List<Map<String, Object>> bags) {
+    public Builder bags(@Nullable List<Object> bags) {
       this.bags =
           bags == null
               ? null
@@ -238,7 +235,7 @@ public class AliasContainers {
      * @return this builder
      */
     @JsonProperty("bagsByName")
-    public Builder bagsByName(@Nullable Map<String, Map<String, Object>> bagsByName) {
+    public Builder bagsByName(@Nullable Map<String, Object> bagsByName) {
       this.bagsByName =
           bagsByName == null
               ? null
@@ -253,7 +250,7 @@ public class AliasContainers {
      * @return this builder
      */
     @JsonProperty("bagsOrNone")
-    public Builder bagsOrNone(@Nullable List<Map<String, Object>> bagsOrNone) {
+    public Builder bagsOrNone(@Nullable List<Object> bagsOrNone) {
       this.bagsOrNone =
           bagsOrNone == null
               ? null
