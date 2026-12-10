@@ -186,6 +186,8 @@ public final class JavaModelDescriptor {
                 // An inline enum is declared inside its model and named by its field: Pet.StatusEnum.
                 .nestsInlineEnums(true)
                 .nestedEnumsBareInOwner(true)
+                // A discriminated union is the base class of its variants, as Jackson subtypes need.
+                .variantsExtendTheirUnion(true)
                 .inlineEnumTypeSuffix("Enum")
                 // StatusEnum.PLACED is the Java form of an enum default.
                 .enumDefaultIsMember(true)

@@ -502,6 +502,7 @@ public final class DecidedModel {
     private final String enumClause;
     private List<DecidedModel> nestedEnums = Collections.emptyList();
     private boolean rawPrimitive;
+    private boolean variantsExtendIt;
     @Nullable
     private String declaringField;
 
@@ -564,6 +565,21 @@ public final class DecidedModel {
             }
         }
         this.nestedEnums = Collections.unmodifiableList(merged);
+    }
+
+    /** Records that the variants of this discriminated union extend it. */
+    DecidedModel extendedByVariants() {
+        this.variantsExtendIt = true;
+        return this;
+    }
+
+    /**
+     * True when this union is the base class of its variants: the language makes a discriminated union the
+     * parent of its variants and no earlier union has claimed one of them. A union that is not is decoded
+     * from its variants instead.
+     */
+    public boolean variantsExtendIt() {
+        return variantsExtendIt;
     }
 
     /** Records the field of the owning model that declares this nested enum. */
@@ -679,6 +695,7 @@ public final class DecidedModel {
         copy.nestedEnums = nestedEnums;
         copy.rawPrimitive = rawPrimitive;
         copy.declaringField = declaringField;
+        copy.variantsExtendIt = variantsExtendIt;
         return copy;
     }
 

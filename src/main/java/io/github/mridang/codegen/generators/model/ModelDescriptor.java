@@ -428,6 +428,7 @@ public final class ModelDescriptor {
     private final Set<String> numericTypes;
     private final boolean nestsInlineEnums;
     private final boolean nestedEnumsBareInOwner;
+    private final boolean variantsExtendTheirUnion;
     private final boolean reservedIgnoresCase;
     private final String nestingSeparator;
     private final String packageDefault;
@@ -611,6 +612,7 @@ public final class ModelDescriptor {
         this.numericTypes = Collections.unmodifiableSet(new HashSet<>(b.numericTypes));
         this.nestsInlineEnums = b.nestsInlineEnums;
         this.nestedEnumsBareInOwner = b.nestedEnumsBareInOwner;
+        this.variantsExtendTheirUnion = b.variantsExtendTheirUnion;
         this.reservedIgnoresCase = b.reservedIgnoresCase;
         this.nestingSeparator = b.nestingSeparator;
         this.packageDefault = b.packageDefault;
@@ -1162,6 +1164,14 @@ public final class ModelDescriptor {
      */
     public boolean nestedEnumsBareInOwner() {
         return nestedEnumsBareInOwner;
+    }
+
+    /**
+     * True when a discriminated union is the base class of its variants (a class has one base class, so
+     * a variant already claimed by an earlier union cannot extend a second one).
+     */
+    public boolean variantsExtendTheirUnion() {
+        return variantsExtendTheirUnion;
     }
 
     /**
@@ -2046,6 +2056,7 @@ public final class ModelDescriptor {
         private final Set<String> numericTypes = new HashSet<>();
         private boolean nestsInlineEnums;
         private boolean nestedEnumsBareInOwner;
+        private boolean variantsExtendTheirUnion;
         private boolean reservedIgnoresCase;
         private String nestingSeparator = ".";
         private String packageDefault = "";
@@ -2474,6 +2485,12 @@ public final class ModelDescriptor {
         /** Reserved words match whatever the case of the name (see {@link ModelDescriptor#reservedIgnoresCase()}). */
         public Builder reservedIgnoresCase(boolean ignores) {
             this.reservedIgnoresCase = ignores;
+            return this;
+        }
+
+        /** Declares that a discriminated union is the base class of its variants. */
+        public Builder variantsExtendTheirUnion(boolean extend) {
+            this.variantsExtendTheirUnion = extend;
             return this;
         }
 

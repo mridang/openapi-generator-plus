@@ -115,6 +115,24 @@ class ModelRendererTest {
     }
 
     @Test
+    void aVariantAlreadyClaimedByAnEarlierUnionIsNotExtendedByASecondOne() {
+        ObjectModel dog = new ObjectModel(ModelId.of("Dog"), null, Collections.<Model.Field>emptyList(), null, null, null);
+        ObjectModel cat = new ObjectModel(ModelId.of("Cat"), null, Collections.<Model.Field>emptyList(), null, null, null);
+        UnionModel first = new UnionModel(ModelId.of("Pet"), null, Arrays.asList(
+                new Model.Variant("Dog", "woof", new TypeNode.Ref(ModelId.of("Dog"))),
+                new Model.Variant("Cat", "meow", new TypeNode.Ref(ModelId.of("Cat")))), "kind");
+        UnionModel second = new UnionModel(ModelId.of("Titled"), null, Arrays.asList(
+                new Model.Variant("Dog", "Dog", new TypeNode.Ref(ModelId.of("Dog")))), "kind");
+        ModelGraph g = graph(dog, cat, second, first);
+        ModelDescriptor extending = io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder()
+                .variantsExtendTheirUnion(true).build();
+        assertEquals(java.util.List.of(true, false),
+                java.util.List.of(render(g, extending, ModelId.of("Pet")).variantsExtendIt(),
+                        render(g, extending, ModelId.of("Titled")).variantsExtendIt()));
+        assertFalse(render(g, java(), ModelId.of("Pet")).variantsExtendIt());
+    }
+
+    @Test
     void goBoxesARecursiveOptionalFieldAsAPointer() {
         ObjectModel node = new ObjectModel(ModelId.of("Node"), null, Collections.singletonList(
                 field("child", new TypeNode.Ref(ModelId.of("Node")), Presence.OPTIONAL, null)), null, null, null);

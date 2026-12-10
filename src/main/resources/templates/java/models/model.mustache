@@ -177,6 +177,7 @@ public record {{classname}}(
 {{/externalDocumentation}}
 {{/description}}
 {{/isDeprecated}}
+{{#vendorExtensions.decided.variantsExtendIt}}
 {{#discriminator}}
 @JsonTypeInfo(
     use = JsonTypeInfo.Id.NAME,
@@ -195,7 +196,8 @@ public abstract class {{classname}} {
   protected {{classname}}() {}
 }
 {{/discriminator}}
-{{^discriminator}}
+{{/vendorExtensions.decided.variantsExtendIt}}
+{{^vendorExtensions.decided.variantsExtendIt}}
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
     using = {{classname}}.{{classname}}Deserializer.class)
 public class {{classname}} {
@@ -324,7 +326,7 @@ public class {{classname}} {
     }
   }
 }
-{{/discriminator}}
+{{/vendorExtensions.decided.variantsExtendIt}}
 {{/-first}}
 {{/oneOf}}
 {{^oneOf}}

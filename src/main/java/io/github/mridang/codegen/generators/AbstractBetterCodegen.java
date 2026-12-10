@@ -14480,7 +14480,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                                 prop.defaultValue = field.defaultText();
                             }
                             final DecidedModel inlineEnum = inlineEnumOf(decided, owner, prop.baseName);
-                            LOGGER.warn("DBGX {} {} {} {} {}", model.name, prop.baseName, prop.defaultValue, field.defaultText(), inlineEnum != null);
                             if (inlineEnum != null) {
                                 prop.vendorExtensions.put("decidedEnum", inlineEnum);
                                 if (descriptor.decidedDefaults() && field.defaultText() == null

@@ -6,6 +6,7 @@ import io.github.mridang.codegen.generators.model.ModelDescriptor.FieldCell;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.IfIndirect;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -59,6 +60,26 @@ public final class ModelRenderer {
         Map<ModelId, DecidedModel> out = new LinkedHashMap<>();
         for (Map.Entry<ModelId, Model> e : graph.models().entrySet()) {
             out.put(e.getKey(), r.model(e.getKey(), e.getValue()));
+        }
+        if (descriptor.variantsExtendTheirUnion()) {
+            // A class has one base class: the first union, in name order, to list a variant is its base.
+            Set<ModelId> claimed = new java.util.HashSet<>();
+            Set<ModelId> byName = new TreeSet<>(Comparator.comparing(ModelId::key));
+            byName.addAll(out.keySet());
+            for (ModelId id : byName) {
+                Model m = graph.models().get(id);
+                if (!(m instanceof UnionModel) || ((UnionModel) m).discriminator() == null) {
+                    continue;
+                }
+                List<ModelId> targets = new ArrayList<>();
+                for (Model.Variant v : ((UnionModel) m).variants()) {
+                    targets.addAll(refsOf(v.type()));
+                }
+                if (Collections.disjoint(claimed, targets)) {
+                    claimed.addAll(targets);
+                    Objects.requireNonNull(out.get(id), "decided union").extendedByVariants();
+                }
+            }
         }
         for (Map.Entry<ModelId, DecidedModel> e : out.entrySet()) {
             String raw = e.getValue().rawType();
