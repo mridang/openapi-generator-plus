@@ -78,10 +78,10 @@ public final class ModelResolver {
             resolver.componentType(name);
         }
         Map<String, TypeNode.Tuple> tuples = new java.util.LinkedHashMap<>();
-        for (String name : components.keySet()) {
-            Schema<?> s = components.get(name);
-            if (s != null && resolver.tupled(s) && resolver.aliases.get(name) instanceof TypeNode.Tuple) {
-                tuples.put(name, (TypeNode.Tuple) resolver.aliases.get(name));
+        for (Map.Entry<String, Schema<?>> e : components.entrySet()) {
+            Schema<?> s = e.getValue();
+            if (s != null && resolver.tupled(s) && resolver.aliases.get(e.getKey()) instanceof TypeNode.Tuple) {
+                tuples.put(e.getKey(), (TypeNode.Tuple) resolver.aliases.get(e.getKey()));
             }
         }
         return ModelGraph.of(resolver.models.values(), resolver.diagnostics, new ArrayList<>(components.keySet()),

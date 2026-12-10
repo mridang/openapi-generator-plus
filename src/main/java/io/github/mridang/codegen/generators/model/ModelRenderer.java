@@ -475,7 +475,7 @@ public final class ModelRenderer {
             case DATE:
                 return fillOneValue(ModelDescriptor.DefaultForm.DATE, value);
             case DATE_TIME:
-                String instant = value;
+                String instant;
                 try {
                     instant = java.time.OffsetDateTime.parse(value).toString();
                 } catch (java.time.format.DateTimeParseException e) {
