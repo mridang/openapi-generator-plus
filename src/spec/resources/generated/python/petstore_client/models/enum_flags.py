@@ -42,7 +42,7 @@ class EnumFlags(ApiModel):
     EnumFlags
     """
 
-    flag: EnumFlagsFlagEnum = Field(alias="flag", default=EnumFlagsFlagEnum.TRUE_)
+    flag: EnumFlagsFlagEnum = Field(alias="flag", default=EnumFlagsFlagEnum.TRUE)
     ratio: Optional[EnumFlagsRatioEnum] = Field(default=None, alias="ratio")
     name: Optional[StrictStr] = Field(default=None, alias="name")
 

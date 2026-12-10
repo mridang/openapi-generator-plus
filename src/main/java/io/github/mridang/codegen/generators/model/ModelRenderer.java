@@ -152,6 +152,9 @@ public final class ModelRenderer {
             kind = DecidedModel.Kind.UNION;
             form = descriptor.unionForm().name();
             discriminator = u.discriminator();
+            if (discriminator != null && descriptor.unionOwnsVariants() && !ownedVariants().containsValue(id)) {
+                discriminator = null;
+            }
             for (int i = 0; i < u.variants().size(); i++) {
                 Model.Variant v = u.variants().get(i);
                 String type = boxedText(variantTypeText(v.type()), decisions.boxedVariant(id, i), id + " variant " + i);
@@ -215,6 +218,9 @@ public final class ModelRenderer {
         if (descriptor.parentForm() != ModelDescriptor.ParentForm.EXTENDS) {
             return null;
         }
+        if (descriptor.unionOwnsVariants()) {
+            return ownedVariants().get(o.id());
+        }
         for (ModelId declared : graph.declaredOrder()) {
             Model m = graph.models().get(declared);
             if (m instanceof UnionModel && ((UnionModel) m).discriminator() != null) {
@@ -226,6 +232,45 @@ public final class ModelRenderer {
             }
         }
         return null;
+    }
+
+    @Nullable
+    private Map<ModelId, ModelId> owned;
+
+    /**
+     * For a language whose union owns its variants: each variant object by the discriminated union that
+     * claims it. A union claims its variants only when it can claim all of them (each an object with no
+     * parent that no earlier union claimed); otherwise it claims none and is a plain union.
+     */
+    private Map<ModelId, ModelId> ownedVariants() {
+        if (owned != null) {
+            return owned;
+        }
+        Map<ModelId, ModelId> claim = new java.util.HashMap<>();
+        for (ModelId declared : graph.declaredOrder()) {
+            Model m = graph.models().get(declared);
+            if (!(m instanceof UnionModel) || ((UnionModel) m).discriminator() == null) {
+                continue;
+            }
+            List<ModelId> targets = new ArrayList<>();
+            boolean all = true;
+            for (Model.Variant v : ((UnionModel) m).variants()) {
+                Model target = v.type() instanceof TypeNode.Ref ? graph.models().get(((TypeNode.Ref) v.type()).target()) : null;
+                if (target instanceof ObjectModel && ((ObjectModel) target).parent() == null
+                        && !claim.containsKey(target.id()) && !targets.contains(target.id())) {
+                    targets.add(target.id());
+                } else {
+                    all = false;
+                }
+            }
+            if (all) {
+                for (ModelId t : targets) {
+                    claim.put(t, declared);
+                }
+            }
+        }
+        owned = claim;
+        return owned;
     }
 
     /** True when the type is an object whose parent is the union {@code id}: it extends the union. */

@@ -57,6 +57,7 @@ public record AliasContainers
     [JsonPropertyName("bagsByName")]
     public Dictionary<string, Dictionary<string, object>>? BagsByName { get; init; }
 
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     [JsonPropertyName("bagsOrNone")]
     public List<Dictionary<string, object>>? BagsOrNone { get; init; } = [];
 

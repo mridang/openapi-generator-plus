@@ -481,6 +481,7 @@ public final class ModelDescriptor {
     @Nullable
     private final String sampleDefault;
     private final boolean tuplesHaveNoModelFile;
+    private final boolean unionOwnsVariants;
     private final boolean anyIsNullable;
     @Nullable
     private final String inlineEnumName;
@@ -661,6 +662,7 @@ public final class ModelDescriptor {
         this.sampleLiterals = Collections.unmodifiableMap(new java.util.EnumMap<>(b.sampleLiterals));
         this.sampleDefault = b.sampleDefault;
         this.tuplesHaveNoModelFile = b.tuplesHaveNoModelFile;
+        this.unionOwnsVariants = b.unionOwnsVariants;
         this.anyIsNullable = b.anyIsNullable;
         this.inlineEnumName = b.inlineEnumName;
         this.controlStringPattern = b.controlStringPattern;
@@ -1257,6 +1259,15 @@ public final class ModelDescriptor {
     @Nullable
     public String sampleDefault() {
         return sampleDefault;
+    }
+
+    /**
+     * True when a discriminated union is the parent of its variants only if it can claim every one
+     * (each an object with no parent of its own that no earlier union claimed); any other discriminated
+     * union is a plain union, because a class has one parent.
+     */
+    public boolean unionOwnsVariants() {
+        return unionOwnsVariants;
     }
 
     /** True when a tuple component has no model file: every reference to it is the positional type. */
@@ -2113,6 +2124,7 @@ public final class ModelDescriptor {
         @Nullable
         private String sampleDefault;
         private boolean tuplesHaveNoModelFile;
+        private boolean unionOwnsVariants;
         private boolean anyIsNullable;
         @Nullable
         private String inlineEnumName;
@@ -2745,6 +2757,12 @@ public final class ModelDescriptor {
         /** Declares the sample of an item with no sample literal ({@code {0}} is the item's type). */
         public Builder sampleDefault(String pattern) {
             this.sampleDefault = pattern;
+            return this;
+        }
+
+        /** A discriminated union is the parent of its variants only when it can claim all of them. */
+        public Builder unionOwnsVariants(boolean owns) {
+            this.unionOwnsVariants = owns;
             return this;
         }
 

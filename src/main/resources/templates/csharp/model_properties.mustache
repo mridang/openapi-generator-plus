@@ -28,11 +28,9 @@
 {{#defaultText}}
 {{! A schema default the shared code spelled (a container, a discriminator, a union or an enum): the
     default fills the field when the key is absent, so it is not wire-required. }}
-{{^required}}
-{{#vendorExtensions.writesNull}}
+{{#nullable}}
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
-{{/vendorExtensions.writesNull}}
-{{/required}}
+{{/nullable}}
     [JsonPropertyName("{{{vendorExtensions.wireLiteral}}}")]
     public {{{typeText}}} {{name}} { get; init; } = {{{.}}};
 {{/defaultText}}

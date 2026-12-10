@@ -78,7 +78,7 @@ class Allowance(ApiModel):
         default=AllowanceWeightEnum.NUMBER_1_DOT_0, alias="weight"
     )
     confirmed: Optional[AllowanceConfirmedEnum] = Field(
-        default=AllowanceConfirmedEnum.TRUE_, alias="confirmed"
+        default=AllowanceConfirmedEnum.TRUE, alias="confirmed"
     )
     step: Optional[StrictInt] = Field(
         default=None, alias="step", ge=-2147483648, le=2147483647

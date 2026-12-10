@@ -14,8 +14,83 @@ using System.Text.Json.Serialization;
 namespace PetstoreClient.Models;
 
 [JsonConverter(typeof(TitledDiscriminatedMembersConverter))]
-public abstract record TitledDiscriminatedMembers
+public class TitledDiscriminatedMembers(object value)
+    : IEquatable<TitledDiscriminatedMembers>,
+        global::PetstoreClient.IOneOfWrapper
 {
+    /// <summary>The wrapped variant. The wrapper is immutable: to change it, build another one.</summary>
+    public object? ActualInstance { get; } = value;
+
+    /// <summary>Wraps a <c>DryFood</c> value as this union.</summary>
+    /// <param name="value">The variant value.</param>
+    /// <returns>A union holding <paramref name="value"/>.</returns>
+    public static TitledDiscriminatedMembers FromDryFood(DryFood value)
+    {
+        return new TitledDiscriminatedMembers(value);
+    }
+
+    /// <summary>Whether the wrapped variant is a <c>DryFood</c>.</summary>
+    /// <returns>True when it is.</returns>
+    public bool IsDryFood()
+    {
+        return ActualInstance is DryFood;
+    }
+
+    /// <summary>The wrapped variant as a <c>DryFood</c>.</summary>
+    /// <returns>The variant, or null when another variant is wrapped.</returns>
+    public DryFood? AsDryFood()
+    {
+        return ActualInstance is DryFood variant ? variant : null;
+    }
+
+    /// <summary>Wraps a <c>WetFood</c> value as this union.</summary>
+    /// <param name="value">The variant value.</param>
+    /// <returns>A union holding <paramref name="value"/>.</returns>
+    public static TitledDiscriminatedMembers FromWetFood(WetFood value)
+    {
+        return new TitledDiscriminatedMembers(value);
+    }
+
+    /// <summary>Whether the wrapped variant is a <c>WetFood</c>.</summary>
+    /// <returns>True when it is.</returns>
+    public bool IsWetFood()
+    {
+        return ActualInstance is WetFood;
+    }
+
+    /// <summary>The wrapped variant as a <c>WetFood</c>.</summary>
+    /// <returns>The variant, or null when another variant is wrapped.</returns>
+    public WetFood? AsWetFood()
+    {
+        return ActualInstance is WetFood variant ? variant : null;
+    }
+
+    bool global::PetstoreClient.IOneOfWrapper.HoldsVariant =>
+        false || ActualInstance is DryFood || ActualInstance is WetFood;
+
+    /// <summary>Value equality on the wrapped variant.</summary>
+    public bool Equals(TitledDiscriminatedMembers? other)
+    {
+        return other is not null
+            && (
+                ReferenceEquals(this, other)
+                || global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                    ActualInstance,
+                    other.ActualInstance
+                )
+            );
+    }
+
+    public override bool Equals(object? obj)
+    {
+        return Equals(obj as TitledDiscriminatedMembers);
+    }
+
+    public override int GetHashCode()
+    {
+        return global::PetstoreClient.ObjectSerializer.StructuralHashCode(ActualInstance);
+    }
+
     private sealed class TitledDiscriminatedMembersConverter
         : JsonConverter<TitledDiscriminatedMembers>
     {
@@ -27,27 +102,30 @@ public abstract record TitledDiscriminatedMembers
         {
             using JsonDocument doc = JsonDocument.ParseValue(ref reader);
             string raw = doc.RootElement.GetRawText();
-            if (doc.RootElement.TryGetProperty("foodType", out JsonElement disc))
+            /* Variants are tried in schema declaration order (composedSchemas
+             * keeps it; the bare oneOf set is alphabetical); first match wins. */
+            try
             {
-                if (disc.ValueKind == JsonValueKind.Null)
-                {
-                    throw new JsonException("Missing discriminator property 'foodType'");
-                }
-                if (disc.ValueKind != JsonValueKind.String)
-                {
-                    throw new JsonException(
-                        $"Discriminator property 'foodType' of TitledDiscriminatedMembers must be a string, got {disc.ValueKind}"
-                    );
-                }
-                string? discValue = disc.GetString();
-                return discValue switch
-                {
-                    _ => throw new JsonException(
-                        $"Unknown discriminator value for TitledDiscriminatedMembers: '{discValue}'"
-                    ),
-                };
+                return new TitledDiscriminatedMembers(
+                    JsonSerializer.Deserialize<DryFood>(raw, options)!
+                );
             }
-            throw new JsonException("Missing discriminator property 'foodType'");
+            catch (JsonException) { }
+            try
+            {
+                return new TitledDiscriminatedMembers(
+                    JsonSerializer.Deserialize<WetFood>(raw, options)!
+                );
+            }
+            catch (JsonException) { }
+            /* No schema in the union matched — throw rather than silently
+             * store a raw value (or, like Dart, an empty object). The 7-SDK
+             * majority (Python/Swift/Dart/Go/Rust plus Java/Kotlin/Node here)
+             * surfaces oneOf no-match as a deserialize error so data-shape
+             * bugs fail loudly instead of producing type-confused data. */
+            throw new JsonException(
+                $"JSON did not match any schema in the TitledDiscriminatedMembers union: {raw}"
+            );
         }
 
         public override void Write(
@@ -56,7 +134,13 @@ public abstract record TitledDiscriminatedMembers
             JsonSerializerOptions options
         )
         {
-            JsonSerializer.Serialize(writer, value, value.GetType(), options);
+            if (!((global::PetstoreClient.IOneOfWrapper)value).HoldsVariant)
+            {
+                throw new JsonException(
+                    $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the TitledDiscriminatedMembers union"
+                );
+            }
+            JsonSerializer.Serialize(writer, value.ActualInstance, options);
         }
     }
 }

@@ -85,6 +85,7 @@ public final class CSharpModelDescriptor {
             // (A) is not a tuple in C#.
             .tuple("({0})", "ValueTuple<{0}>")
             .tuplesHaveNoModelFile(true)
+            .unionOwnsVariants(true)
             .sampleLiteral(ScalarKind.DECIMAL, "1.5m")
             .sampleLiteral(ScalarKind.FLOAT64, "1.5d")
             .sampleLiteral(ScalarKind.INT32, "7")

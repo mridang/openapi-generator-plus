@@ -341,7 +341,7 @@ class CSharpModelDescriptorTest {
 
     @SuppressWarnings({"rawtypes", "unchecked"})
     @Test
-    void aUnionVariantIsDerivedOnlyWhenTheUnionIsItsParent() {
+    void aDiscriminatedUnionOwnsItsVariantsOnlyWhenItCanClaimAllOfThem() {
         Schema<?> food = object(props("kind", string(null), "name", string(null)), "kind");
         food.setDiscriminator(new io.swagger.v3.oas.models.media.Discriminator().propertyName("kind"));
         Schema<Object> dry = new Schema<>();
@@ -351,7 +351,27 @@ class CSharpModelDescriptorTest {
         c.put("Dry", dry);
         c.put("Wet", object(props("kind", string(null), "water", string(null)), "kind"));
         c.put("Either", oneOf("kind", ref("Dry"), ref("Wet")));
-        List<DecidedModel.Variant> variants = render(c).get("Either").variants();
-        assertEquals(List.of(false, true), List.of(variants.get(0).derived(), variants.get(1).derived()));
+        c.put("Left", object(props("kind", string(null)), "kind"));
+        c.put("Right", object(props("kind", string(null)), "kind"));
+        c.put("Both", oneOf("kind", ref("Left"), ref("Right")));
+        Map<String, DecidedModel> out = render(c);
+        assertEquals(null, out.get("Either").discriminator());
+        assertEquals(List.of(false, false), List.of(out.get("Either").variants().get(0).derived(),
+                out.get("Either").variants().get(1).derived()));
+        assertEquals("kind", out.get("Both").discriminator());
+        assertEquals(List.of(true, true), List.of(out.get("Both").variants().get(0).derived(),
+                out.get("Both").variants().get(1).derived()));
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    @Test
+    void aRequiredListThatMayBeNullKeepsItsNullWhenASpelledDefaultIsLaidOverIt() {
+        Schema<Object> maybe = new Schema<>();
+        maybe.setAnyOf(new ArrayList<Schema>(List.of((Schema) array(string(null)), new Schema<>().type("null"))));
+        Map<String, Schema<?>> c = new LinkedHashMap<>();
+        c.put("Bag", object(props("items", maybe), "items"));
+        DecidedModel.Field items = render(c).get("Bag").fields().get(0);
+        org.junit.jupiter.api.Assertions.assertTrue(items.nullable());
+        org.junit.jupiter.api.Assertions.assertTrue(items.withDefault("[]").nullable());
     }
 }
