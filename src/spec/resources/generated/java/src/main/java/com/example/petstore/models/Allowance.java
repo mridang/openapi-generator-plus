@@ -172,7 +172,7 @@ public class Allowance {
     @JsonCreator
     public static WeightEnum fromValue(double value) {
       for (WeightEnum b : values()) {
-        if (b.value == value) {
+        if (java.util.Objects.equals(b.value, value)) {
           return b;
         }
       }

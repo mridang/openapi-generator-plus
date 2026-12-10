@@ -306,6 +306,8 @@ Intended, harmless differences of the generated models, each decided by the shar
 - An integer enum takes the narrowest raw type that holds every member (`int` where `long` was written), by the shared value-fit rule.
 - Inline enums are nested in their owner and named by field (`ObjectEnum`, not `Object2Enum`); the number suffix was a counter of collisions that the per-owner scope removes.
 - A field merged into a model from several composed variants takes the first variant's declaration and is optional when any variant leaves it out; before, the last one won and it was required.
+- A free-form object inside a container (`List<Object>`, `Map<String, Object>`) is the any type `Object`, where it was a `Map<String, Object>` element, as the shared resolver decides it once for every language.
+- A discriminated union whose variants an earlier union (in name order) already owns is the wrapper form with a decoding class (`TitledDiscriminatedMembers`), where it was an abstract class with an empty `@JsonSubTypes({})` that could decode nothing; a Java class has one base class (`variantsExtendTheirUnion`).
 - A union variant with an inline enum is the enum's raw value type, and a variant that holds any object is `Object`, as the variant has no schema to decode into.
 
 Java has no boxing (`Boxing.NONE`) and writes equality and hashing as methods in the template; neither is a decision in `BetterJavaCodegen`.

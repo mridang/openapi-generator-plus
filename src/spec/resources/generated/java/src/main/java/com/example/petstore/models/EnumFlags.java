@@ -111,7 +111,7 @@ public class EnumFlags {
     @JsonCreator
     public static RatioEnum fromValue(double value) {
       for (RatioEnum b : values()) {
-        if (b.value == value) {
+        if (java.util.Objects.equals(b.value, value)) {
           return b;
         }
       }

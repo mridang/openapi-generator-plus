@@ -94,8 +94,9 @@ public final class JavaModelDescriptor {
                         "int", "long", "float", "double", "boolean", "byte", "short",
                         "char", "Integer", "Long", "Float", "Double", "Boolean", "String",
                         "Object", "byte[]", "void", "BodySource"))
-                // An enum's wire value of a primitive type is compared with ==, an object with equals.
-                .comparedByIdentity(Set.of("int", "long", "float", "double", "boolean", "short", "byte", "char"))
+                // An enum's wire value of an integral or boolean type is compared with ==, anything else
+                // with equals; a floating point value is never compared with == (SpotBugs FE_FLOATING_POINT_EQUALITY).
+                .comparedByIdentity(Set.of("int", "long", "boolean", "short", "byte", "char"))
                 // A reference is resolved to its component model before the type mapping (#300): a
                 // model named File is referenced as File, not as the InputStream a binary maps to.
                 .referencesNameTheModel(true)
