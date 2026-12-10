@@ -264,7 +264,7 @@ public record Allowance
     public WeightEnum? Weight { get; init; } = WeightEnum.Number1Dot0;
 
     [JsonPropertyName("confirmed")]
-    public ConfirmedEnum? Confirmed { get; init; } = ConfirmedEnum._True;
+    public ConfirmedEnum? Confirmed { get; init; } = ConfirmedEnum.True;
 
     [JsonPropertyName("step")]
     public int? Step { get; init; }

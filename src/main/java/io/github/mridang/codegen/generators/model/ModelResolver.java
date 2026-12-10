@@ -890,10 +890,28 @@ public final class ModelResolver {
         return only;
     }
 
+    /**
+     * The value a property schema gives a field when none is sent: its default, otherwise its
+     * {@code const}, otherwise the one value of an inline enum of one value (the parser's spelling of a const).
+     */
+    @Nullable
+    private static Object fixedValue(Schema<?> ps) {
+        if (ps.getDefault() != null) {
+            return ps.getDefault();
+        }
+        if (ps.getConst() != null) {
+            return ps.getConst();
+        }
+        if (ps.get$ref() == null && ps.getEnum() != null && ps.getEnum().size() == 1 && ps.getEnum().get(0) != null) {
+            return ps.getEnum().get(0);
+        }
+        return null;
+    }
+
     /** The default of a field, or null. A default that does not fit its type is dropped and reported. */
     @Nullable
     private Literal defaultOf(ModelId owner, String field, Schema<?> ps) {
-        Object value = ps.getDefault();
+        Object value = fixedValue(ps);
         if (value == null) {
             return null;
         }

@@ -436,14 +436,29 @@ public final class DecidedModel {
         private final String discriminatorValue;
         private final String typeText;
         private final boolean reference;
+        private final boolean derived;
 
         Variant(String name, String wireName, @Nullable String discriminatorValue, String typeText,
                 boolean reference) {
+            this(name, wireName, discriminatorValue, typeText, reference, false);
+        }
+
+        Variant(String name, String wireName, @Nullable String discriminatorValue, String typeText,
+                boolean reference, boolean derived) {
+            this.derived = derived;
             this.name = name;
             this.wireName = wireName;
             this.discriminatorValue = discriminatorValue;
             this.typeText = typeText;
             this.reference = reference;
+        }
+
+        /**
+         * True when the variant extends the union (the union is the parent the variant takes), so a
+         * value of the variant is a value of the union. A variant that has another parent is not.
+         */
+        public boolean derived() {
+            return derived;
         }
 
         /** True when the variant is a reference to a model of the document, so it names a class. */

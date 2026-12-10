@@ -557,4 +557,24 @@ class ModelResolverTest {
         assertEquals(Presence.OPTIONAL, field(event, "b").presence());
         assertEquals(Presence.OPTIONAL, field(event, "lane").presence());
     }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    @Test
+    void aConstAndAnInlineEnumOfOneValueEachFixTheDefaultOfTheirField() {
+        Schema<Object> constant = new Schema<>();
+        constant.setType("string");
+        constant.setConst("thread_item");
+        Schema<Object> single = new Schema<>();
+        single.setType("string");
+        single.setEnum(new java.util.ArrayList<Object>(java.util.List.of("only")));
+        Schema<Object> several = new Schema<>();
+        several.setType("string");
+        several.setEnum(new java.util.ArrayList<Object>(java.util.List.of("a", "b")));
+        Map<String, Schema<?>> c = components();
+        c.put("Pet", object(props("kind", constant, "mode", single, "tier", several)));
+        ObjectModel pet = objectAt(ModelResolver.resolve(c), "Pet");
+        assertEquals(Literal.of(Literal.Kind.STRING, "thread_item"), field(pet, "kind").defaultValue());
+        assertEquals(Literal.of(Literal.Kind.STRING, "only"), field(pet, "mode").defaultValue());
+        assertNull(field(pet, "tier").defaultValue());
+    }
 }

@@ -145,7 +145,7 @@ public record EnumFlags
     }
 
     [JsonPropertyName("flag")]
-    public FlagEnum Flag { get; init; } = FlagEnum._True;
+    public FlagEnum Flag { get; init; } = FlagEnum.True;
 
     [JsonPropertyName("ratio")]
     public RatioEnum? Ratio { get; init; }

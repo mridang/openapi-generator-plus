@@ -135,7 +135,9 @@ public abstract record {{classname}}
                 return discValue switch
                 {
                     {{#vendorExtensions.decided.variants}}
+                    {{#derived}}
                     "{{discriminatorValue}}" => JsonSerializer.Deserialize<{{{typeText}}}>(raw, options),
+                    {{/derived}}
                     {{/vendorExtensions.decided.variants}}
                     _ => throw new JsonException(
                         $"Unknown discriminator value for {{classname}}: '{discValue}'")

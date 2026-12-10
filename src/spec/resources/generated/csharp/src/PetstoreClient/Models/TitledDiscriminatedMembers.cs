@@ -42,8 +42,6 @@ public abstract record TitledDiscriminatedMembers
                 string? discValue = disc.GetString();
                 return discValue switch
                 {
-                    "DryFood" => JsonSerializer.Deserialize<DryFood>(raw, options),
-                    "WetFood" => JsonSerializer.Deserialize<WetFood>(raw, options),
                     _ => throw new JsonException(
                         $"Unknown discriminator value for TitledDiscriminatedMembers: '{discValue}'"
                     ),

@@ -5,6 +5,7 @@ import static io.github.mridang.codegen.generators.helpers.ModelFixtures.enumOf;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.map;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.nullable;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.object;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.oneOf;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.primitive;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.ref;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.string;
@@ -328,5 +329,29 @@ class CSharpModelDescriptorTest {
         assertEquals("ValueTuple<List<string>>", solo.typeText());
         assertEquals("default(List<string>)", solo.items().get(0).sample());
         org.junit.jupiter.api.Assertions.assertTrue(solo.single());
+    }
+
+    private static Map<String, Schema<?>> props(Object... kv) {
+        Map<String, Schema<?>> out = new LinkedHashMap<>();
+        for (int i = 0; i < kv.length; i += 2) {
+            out.put((String) kv[i], (Schema<?>) kv[i + 1]);
+        }
+        return out;
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    @Test
+    void aUnionVariantIsDerivedOnlyWhenTheUnionIsItsParent() {
+        Schema<?> food = object(props("kind", string(null), "name", string(null)), "kind");
+        food.setDiscriminator(new io.swagger.v3.oas.models.media.Discriminator().propertyName("kind"));
+        Schema<Object> dry = new Schema<>();
+        dry.setAllOf(new ArrayList<Schema>(List.of((Schema) ref("Food"), (Schema) object(props("fat", string(null))))));
+        Map<String, Schema<?>> c = new LinkedHashMap<>();
+        c.put("Food", food);
+        c.put("Dry", dry);
+        c.put("Wet", object(props("kind", string(null), "water", string(null)), "kind"));
+        c.put("Either", oneOf("kind", ref("Dry"), ref("Wet")));
+        List<DecidedModel.Variant> variants = render(c).get("Either").variants();
+        assertEquals(List.of(false, true), List.of(variants.get(0).derived(), variants.get(1).derived()));
     }
 }

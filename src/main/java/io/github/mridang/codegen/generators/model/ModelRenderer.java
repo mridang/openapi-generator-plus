@@ -162,7 +162,7 @@ public final class ModelRenderer {
                 }
                 printed.add(type);
                 variants.add(new DecidedModel.Variant(decisions.variantName(id, i), v.wireName(),
-                        v.discriminatorValue(), type, v.type() instanceof TypeNode.Ref));
+                        v.discriminatorValue(), type, v.type() instanceof TypeNode.Ref, extendsUnion(id, v.type())));
             }
         }
         String fileName = decisions.fileName(id);
@@ -226,6 +226,19 @@ public final class ModelRenderer {
             }
         }
         return null;
+    }
+
+    /** True when the type is an object whose parent is the union {@code id}: it extends the union. */
+    private boolean extendsUnion(ModelId id, TypeNode t) {
+        if (!(t instanceof TypeNode.Ref)) {
+            return false;
+        }
+        Model target = graph.models().get(((TypeNode.Ref) t).target());
+        if (!(target instanceof ObjectModel)) {
+            return false;
+        }
+        ModelId parentId = parentOf((ObjectModel) target);
+        return parentId != null && id.equals(parentId);
     }
 
     /** The wire names of the fields the model takes from the base it composes . */
