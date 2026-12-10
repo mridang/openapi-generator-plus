@@ -3204,16 +3204,17 @@ PetstoreClient.Models.TextChoice: public virtual bool Equals(PetstoreClient.Mode
 PetstoreClient.Models.Tier: Large = 2
 PetstoreClient.Models.Tier: Medium = 1
 PetstoreClient.Models.Tier: Small = 0
-PetstoreClient.Models.TitledDiscriminatedMembers: protected .ctor()
-PetstoreClient.Models.TitledDiscriminatedMembers: protected .ctor(PetstoreClient.Models.TitledDiscriminatedMembers original)
-PetstoreClient.Models.TitledDiscriminatedMembers: protected virtual System.Type EqualityContract { get; }
-PetstoreClient.Models.TitledDiscriminatedMembers: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
+PetstoreClient.Models.TitledDiscriminatedMembers: public .ctor(object value)
+PetstoreClient.Models.TitledDiscriminatedMembers: public PetstoreClient.Models.DryFood? AsDryFood()
+PetstoreClient.Models.TitledDiscriminatedMembers: public PetstoreClient.Models.WetFood? AsWetFood()
+PetstoreClient.Models.TitledDiscriminatedMembers: public bool Equals(PetstoreClient.Models.TitledDiscriminatedMembers? other)
+PetstoreClient.Models.TitledDiscriminatedMembers: public bool IsDryFood()
+PetstoreClient.Models.TitledDiscriminatedMembers: public bool IsWetFood()
+PetstoreClient.Models.TitledDiscriminatedMembers: public object? ActualInstance { get; }
 PetstoreClient.Models.TitledDiscriminatedMembers: public override bool Equals(object? obj)
 PetstoreClient.Models.TitledDiscriminatedMembers: public override int GetHashCode()
-PetstoreClient.Models.TitledDiscriminatedMembers: public override string ToString()
-PetstoreClient.Models.TitledDiscriminatedMembers: public static bool op_Equality(PetstoreClient.Models.TitledDiscriminatedMembers? left, PetstoreClient.Models.TitledDiscriminatedMembers? right)
-PetstoreClient.Models.TitledDiscriminatedMembers: public static bool op_Inequality(PetstoreClient.Models.TitledDiscriminatedMembers? left, PetstoreClient.Models.TitledDiscriminatedMembers? right)
-PetstoreClient.Models.TitledDiscriminatedMembers: public virtual bool Equals(PetstoreClient.Models.TitledDiscriminatedMembers? other)
+PetstoreClient.Models.TitledDiscriminatedMembers: public static PetstoreClient.Models.TitledDiscriminatedMembers FromDryFood(PetstoreClient.Models.DryFood value)
+PetstoreClient.Models.TitledDiscriminatedMembers: public static PetstoreClient.Models.TitledDiscriminatedMembers FromWetFood(PetstoreClient.Models.WetFood value)
 PetstoreClient.Models.TitledMembers: public .ctor(object value)
 PetstoreClient.Models.TitledMembers: public PetstoreClient.Models.Note? AsNote()
 PetstoreClient.Models.TitledMembers: public PetstoreClient.Models.Tagged? AsTagged()
@@ -3533,7 +3534,6 @@ public abstract record PetstoreClient.Models.ConstUnion : System.IEquatable<Pets
 public abstract record PetstoreClient.Models.Parcel : System.IEquatable<PetstoreClient.Models.Parcel>
 public abstract record PetstoreClient.Models.PetFood : System.IEquatable<PetstoreClient.Models.PetFood>
 public abstract record PetstoreClient.Models.Shape : System.IEquatable<PetstoreClient.Models.Shape>, System.Text.Json.Serialization.IJsonOnDeserialized
-public abstract record PetstoreClient.Models.TitledDiscriminatedMembers : System.IEquatable<PetstoreClient.Models.TitledDiscriminatedMembers>
 public abstract record PetstoreClient.Models.Vehicle : System.IEquatable<PetstoreClient.Models.Vehicle>, System.Text.Json.Serialization.IJsonOnDeserialized
 public class PetstoreClient.Api.AdoptionsApi : PetstoreClient.Api.BaseApi, PetstoreClient.Api.IAdoptionsApi
 public class PetstoreClient.Api.DocumentsApi : PetstoreClient.Api.BaseApi, PetstoreClient.Api.IDocumentsApi
@@ -3606,6 +3606,7 @@ public class PetstoreClient.Models.SetPetAvatarThumbnailRequest : PetstoreClient
 public class PetstoreClient.Models.SlotChoice : PetstoreClient.IOneOfWrapper, System.IEquatable<PetstoreClient.Models.SlotChoice>
 public class PetstoreClient.Models.SlotChoice2 : System.IEquatable<PetstoreClient.Models.SlotChoice2>
 public class PetstoreClient.Models.Tally : PetstoreClient.IOneOfWrapper, System.IEquatable<PetstoreClient.Models.Tally>
+public class PetstoreClient.Models.TitledDiscriminatedMembers : PetstoreClient.IOneOfWrapper, System.IEquatable<PetstoreClient.Models.TitledDiscriminatedMembers>
 public class PetstoreClient.Models.TitledMembers : PetstoreClient.IOneOfWrapper, System.IEquatable<PetstoreClient.Models.TitledMembers>
 public class PetstoreClient.Models.TracingConfiguration : PetstoreClient.IOneOfWrapper, System.IEquatable<PetstoreClient.Models.TracingConfiguration>
 public class PetstoreClient.Models.TreatmentChoice : PetstoreClient.IOneOfWrapper, System.IEquatable<PetstoreClient.Models.TreatmentChoice>
