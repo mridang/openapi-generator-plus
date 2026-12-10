@@ -123,6 +123,9 @@ public final class ModelInvariants {
         Set<String> files = new HashSet<>();
         Set<String> nestedTypes = new HashSet<>();
         for (ModelId id : graph.models().keySet()) {
+            if (decisions.nestedOwner(id) != null) {
+                continue;
+            }
             // A nested inline enum is unique within its owner only.
             String owner = id.key().substring(0, Math.max(id.key().lastIndexOf('#'), 0));
             boolean unique = decisions.nested(id)

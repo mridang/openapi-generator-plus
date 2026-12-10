@@ -3528,7 +3528,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected String inlineEnumType(final CodegenProperty items) {
         final ModelDescriptor descriptor = modelDescriptor();
-        if (descriptor != null && descriptor.nestsInlineEnums()) {
+        if (descriptor != null && descriptor.nestsInlineEnums() && !descriptor.nestedEnumsBareInOwner()) {
             return currentModelClassname() + descriptor.nestingSeparator() + items.datatypeWithEnum;
         }
         if (descriptor != null && descriptor.inlineEnumsInModel()) {
@@ -14459,7 +14459,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                             continue;
                         }
                         for (final DecidedModel.Field field : variant.fields()) {
-                            byWire.putIfAbsent(field.wireName(), field);
+                            if (byWire.putIfAbsent(field.wireName(), field) == null) {
+                                view.adoptNested(variant.nestedEnums().stream()
+                                        .filter(e -> field.name().equals(e.declaringField()))
+                                        .collect(java.util.stream.Collectors.toList()));
+                            }
                         }
                     }
                 }

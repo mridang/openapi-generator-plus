@@ -428,9 +428,15 @@ public final class ModelResolver {
                 }
                 type = descriptor != null && descriptor.inlineEnumVariantsAsScalars() && isEnum(alt)
                         ? scalarOf(alt, descriptor) : resolveType(id, "oneOf" + i, plain, 0);
+                // A variant that holds any object has no type to decode into, so it is the any type.
+                if (freeFormObjectIsAny && type instanceof TypeNode.MapOf
+                        && ((TypeNode.MapOf) type).value() instanceof TypeNode.Scalar
+                        && ((TypeNode.Scalar) ((TypeNode.MapOf) type).value()).kind() == TypeNode.ScalarKind.ANY) {
+                    type = TypeNode.Scalar.of(TypeNode.ScalarKind.ANY, TypeNode.Wire.JSON_NUMBER);
+                }
                 // An alternative that only wraps a reference is named for the model it refers to.
                 wire = alt.getTitle() != null ? alt.getTitle()
-                        : type instanceof TypeNode.Ref && ((TypeNode.Ref) type).target().key().indexOf('#') < 0
+                        : type instanceof TypeNode.Ref && ((TypeNode.Ref) type).target().key().indexOf("#") < 0
                                 ? ((TypeNode.Ref) type).target().key() : "Variant" + i;
             }
             String value = discriminator == null ? null : valueByRef.getOrDefault(wire, wire);
@@ -647,14 +653,24 @@ public final class ModelResolver {
      * the schema declares anything of its own.
      */
     @Nullable
-    private static Schema<?> singleReference(Schema<?> s) {
+    private Schema<?> singleReference(Schema<?> s) {
         if (s.getAllOf() != null && s.getAllOf().size() == 1 && ((Schema<?>) s.getAllOf().get(0)).get$ref() != null
                 && !nonEmpty(s.getOneOf()) && !nonEmpty(s.getAnyOf())
                 && (s.getProperties() == null || s.getProperties().isEmpty())
                 && s.getAdditionalProperties() == null && s.getDiscriminator() == null) {
-            return (Schema<?>) s.getAllOf().get(0);
+            Schema<?> reference = (Schema<?>) s.getAllOf().get(0);
+            // An enum that narrows the enum it wraps (a discriminator pinned to one of the values) is
+            // that enum: the narrowing would only declare a second type with fewer members.
+            if (s.getEnum() == null || isEnumReference(reference)) {
+                return reference;
+            }
         }
         return null;
+    }
+
+    private boolean isEnumReference(Schema<?> reference) {
+        Schema<?> target = followRefs(reference);
+        return target != null && isEnum(target);
     }
 
     /** Maps a primitive schema to its scalar, with the integer origin of the normalizer (#270). */

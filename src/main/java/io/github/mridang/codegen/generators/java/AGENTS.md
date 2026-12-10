@@ -301,8 +301,21 @@ Intended, harmless differences of the generated models, each decided by the shar
 - A nullable property with a schema default whose type is a `$ref` wrapped in `allOf` now carries `@JsonInclude(ALWAYS)`, where the wrapper hid its default (D222).
 - A `BigDecimal` field is compared by value (`structuralEquals`), where it was compared with `Objects.equals` when its schema had no `decimal` format.
 - A field that references a union with a `null` branch is nullable (`@Nullable`), as the shared resolver follows a reference to the schema that holds the null branch.
+- An alias scalar inside a container prints as its underlying type (`Set<String>`, not `Set<SnowflakeType>`), as the shared generator unwraps scalar aliases once everywhere (RC-14).
+- An inline enum item default names the nested type (`Defaults.ModesEnum.LOW`), and a `double` enum literal has the `D` suffix, so the literal and the declared raw type agree.
+- An integer enum takes the narrowest raw type that holds every member (`int` where `long` was written), by the shared value-fit rule.
+- Inline enums are nested in their owner and named by field (`ObjectEnum`, not `Object2Enum`); the number suffix was a counter of collisions that the per-owner scope removes.
+- A field merged into a model from several composed variants takes the first variant's declaration and is optional when any variant leaves it out; before, the last one won and it was required.
+- A union variant with an inline enum is the enum's raw value type, and a variant that holds any object is `Object`, as the variant has no schema to decode into.
 
 Java has no boxing (`Boxing.NONE`) and writes equality and hashing as methods in the template; neither is a decision in `BetterJavaCodegen`.
+
+What stays in `BetterJavaCodegen` and the model templates, and why:
+
+- Defaults (`defaultValue`, container and union default text) are still built in `AbstractBetterCodegen` from the descriptor's `DefaultForm`s, because the shared resolver drops container and model defaults; the templates print them as given.
+- Tuple records, `additionalPropertiesType`, the `x-allof-*` flags and the choice between enum, union and object class are structure the templates select with legacy flags; the decided model carries the data, not yet the structure.
+- Jackson class annotations and the `toString` shape of secrets are runtime facts of the Jackson and redaction choices, not model decisions.
+- `fromModel` and the end-with-period rule on descriptions are formatting only.
 
 ## Known limitations and out of scope
 

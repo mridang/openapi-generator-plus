@@ -94,6 +94,8 @@ public final class JavaModelDescriptor {
                         "int", "long", "float", "double", "boolean", "byte", "short",
                         "char", "Integer", "Long", "Float", "Double", "Boolean", "String",
                         "Object", "byte[]", "void", "BodySource"))
+                // An enum's wire value of a primitive type is compared with ==, an object with equals.
+                .comparedByIdentity(Set.of("int", "long", "float", "double", "boolean", "short", "byte", "char"))
                 // A reference is resolved to its component model before the type mapping (#300): a
                 // model named File is referenced as File, not as the InputStream a binary maps to.
                 .referencesNameTheModel(true)
@@ -181,6 +183,10 @@ public final class JavaModelDescriptor {
                 .enumRawType(Literal.Kind.FLOAT64, "double")
                 .enumRawType(Literal.Kind.BOOL, "boolean")
                 .inlineEnumDefaults(true)
+                // An inline enum is declared inside its model and named by its field: Pet.StatusEnum.
+                .nestsInlineEnums(true)
+                .nestedEnumsBareInOwner(true)
+                .inlineEnumTypeSuffix("Enum")
                 // StatusEnum.PLACED is the Java form of an enum default.
                 .enumDefaultIsMember(true)
                 .layout("src/main/java/{package}", "{Name}.java")
@@ -227,6 +233,8 @@ public final class JavaModelDescriptor {
                 .anyVariantTestable(true)
                 // A free-form object keeps whatever JSON it holds, so it is an Object, not a Map.
                 .freeFormObjectIsAny(true)
+                // A union variant that is an inline enum holds the enum's wire type: String, not a type of its own.
+                .inlineEnumVariantsAsScalars(true)
                 .forms(ObjectForm.CLASS, EnumForm.NATIVE_ENUM, UnionForm.SEALED_INTERFACE);
         for (final String clash : JAVA_LANG_CLASHES) {
             b.shadowedBuiltin(clash, "Model" + clash);

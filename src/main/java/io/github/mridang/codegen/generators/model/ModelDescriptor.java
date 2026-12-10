@@ -427,6 +427,7 @@ public final class ModelDescriptor {
     private final String mapDefaultValue;
     private final Set<String> numericTypes;
     private final boolean nestsInlineEnums;
+    private final boolean nestedEnumsBareInOwner;
     private final boolean reservedIgnoresCase;
     private final String nestingSeparator;
     private final String packageDefault;
@@ -460,6 +461,7 @@ public final class ModelDescriptor {
     private final Map<Container, String> copyClasses;
     private final Map<AnnotationRole, String> annotations;
     private final Set<String> primitives;
+    private final Set<String> comparedByIdentity;
     private final Map<ImportRole, List<String>> roleImports;
     private final boolean referencesNameTheModel;
     private final ParentForm parentForm;
@@ -608,6 +610,7 @@ public final class ModelDescriptor {
         this.mapDefaultValue = b.mapDefaultValue;
         this.numericTypes = Collections.unmodifiableSet(new HashSet<>(b.numericTypes));
         this.nestsInlineEnums = b.nestsInlineEnums;
+        this.nestedEnumsBareInOwner = b.nestedEnumsBareInOwner;
         this.reservedIgnoresCase = b.reservedIgnoresCase;
         this.nestingSeparator = b.nestingSeparator;
         this.packageDefault = b.packageDefault;
@@ -638,6 +641,7 @@ public final class ModelDescriptor {
         this.copyClasses = Collections.unmodifiableMap(new EnumMap<>(b.copyClasses));
         this.annotations = Collections.unmodifiableMap(new EnumMap<>(b.annotations));
         this.primitives = Collections.unmodifiableSet(new HashSet<>(b.primitives));
+        this.comparedByIdentity = Collections.unmodifiableSet(new HashSet<>(b.comparedByIdentity));
         this.roleImports = Collections.unmodifiableMap(new EnumMap<>(b.roleImports));
         this.referencesNameTheModel = b.referencesNameTheModel;
         this.parentForm = b.parentForm;
@@ -1153,6 +1157,14 @@ public final class ModelDescriptor {
     }
 
     /**
+     * True when a nested inline enum is named bare inside the model that declares it ({@code StatusEnum}
+     * in {@code Pet}) and qualified everywhere else ({@code Pet.StatusEnum}).
+     */
+    public boolean nestedEnumsBareInOwner() {
+        return nestedEnumsBareInOwner;
+    }
+
+    /**
      * True when a name is reserved if its lower-case spelling is a reserved word ({@code goTo} for
      * {@code goto}), so a name is escaped whatever its case.
      */
@@ -1450,6 +1462,14 @@ public final class ModelDescriptor {
     /** The type names that are the language's own and never a model. */
     public Set<String> primitives() {
         return primitives;
+    }
+
+    /**
+     * The types whose values a language compares with its identity operator ({@code ==}) where any
+     * other type is compared with {@code equals}: Java's primitives.
+     */
+    public Set<String> comparedByIdentity() {
+        return comparedByIdentity;
     }
 
     /** The imports a role needs; empty when the language declares none. */
@@ -2025,6 +2045,7 @@ public final class ModelDescriptor {
         private String mapDefaultValue;
         private final Set<String> numericTypes = new HashSet<>();
         private boolean nestsInlineEnums;
+        private boolean nestedEnumsBareInOwner;
         private boolean reservedIgnoresCase;
         private String nestingSeparator = ".";
         private String packageDefault = "";
@@ -2058,6 +2079,7 @@ public final class ModelDescriptor {
         private final Map<Container, String> copyClasses = new EnumMap<>(Container.class);
         private final Map<AnnotationRole, String> annotations = new EnumMap<>(AnnotationRole.class);
         private final Set<String> primitives = new HashSet<>();
+        private final Set<String> comparedByIdentity = new HashSet<>();
         private final Map<ImportRole, List<String>> roleImports = new EnumMap<>(ImportRole.class);
         private boolean referencesNameTheModel;
         private ParentForm parentForm = ParentForm.COMPOSITION;
@@ -2455,6 +2477,11 @@ public final class ModelDescriptor {
             return this;
         }
 
+        public Builder nestedEnumsBareInOwner(boolean bare) {
+            this.nestedEnumsBareInOwner = bare;
+            return this;
+        }
+
         public Builder nestsInlineEnums(boolean nested) {
             this.nestsInlineEnums = nested;
             return this;
@@ -2607,6 +2634,11 @@ public final class ModelDescriptor {
 
         public Builder enumMemberSpelling(EnumMemberSpelling spelling) {
             this.enumMemberSpelling = spelling;
+            return this;
+        }
+
+        public Builder comparedByIdentity(Set<String> names) {
+            comparedByIdentity.addAll(names);
             return this;
         }
 
