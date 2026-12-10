@@ -129,12 +129,12 @@ public class Allowance {
 
   /** Allowed values for the {@code weight} property. */
   public enum WeightEnum {
-    /** The {@code 0.5} value. */
-    NUMBER_0_DOT_5(0.5),
-    /** The {@code 1.0} value. */
-    NUMBER_1_DOT_0(1.0),
-    /** The {@code 2.5} value. */
-    NUMBER_2_DOT_5(2.5);
+    /** The {@code 0.5D} value. */
+    NUMBER_0_DOT_5(0.5D),
+    /** The {@code 1.0D} value. */
+    NUMBER_1_DOT_0(1.0D),
+    /** The {@code 2.5D} value. */
+    NUMBER_2_DOT_5(2.5D);
 
     private final double value;
 

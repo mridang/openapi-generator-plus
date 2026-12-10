@@ -26,6 +26,13 @@ class JavaModelDescriptorTest {
     private static final ModelDescriptor JAVA = JavaModelDescriptor.DESCRIPTOR;
 
     @Test
+    void anEnumValueIsComparedByIdentityOnlyWhenIntegralOrBoolean() {
+        assertEquals(java.util.List.of(true, true, false, false),
+                java.util.List.of(JAVA.comparedByIdentity().contains("int"), JAVA.comparedByIdentity().contains("boolean"),
+                        JAVA.comparedByIdentity().contains("double"), JAVA.comparedByIdentity().contains("float")));
+    }
+
+    @Test
     void aReservedFieldTakesTheValueSuffix() {
         assertEquals("defaultValue", NamePipeline.apply("default", CasingKind.FIELD, JAVA, "Pet.default"));
     }

@@ -130,6 +130,9 @@ public final class ModelInvariants {
             if (!unique) {
                 out.add("I3 type name " + decisions.typeName(id) + " is used by more than one model");
             }
+            if (decisions.nested(id)) {
+                continue;
+            }
             String file = d.caseSensitiveFiles() ? decisions.fileName(id)
                     : decisions.fileName(id).toLowerCase(Locale.ROOT);
             if (!files.add(file)) {

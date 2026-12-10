@@ -1,7 +1,9 @@
 package io.github.mridang.codegen.generators.model;
 
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.array;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.enumOf;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.java;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.object;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.string;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -34,5 +36,17 @@ class DecidedModelTest {
         DecidedModel.Field field = tags();
         assertEquals(field.annotations(), field.withInherited().annotations());
         assertEquals(field.copyKind(), field.withInherited().copyKind());
+    }
+
+    @Test
+    void aModelWithReplacedFieldsKeepsTheEnumsItDeclares() {
+        Map<String, Schema<?>> props = new LinkedHashMap<>();
+        props.put("status", enumOf("open", "closed"));
+        Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Pet", object(props));
+        ModelDescriptor nesting = javaBuilder().nestsInlineEnums(true).inlineEnumName("{0}Enum").build();
+        DecidedModel pet = SharedModelGenerator.generate(components, nesting).models().get(ModelId.of("Pet"));
+        assertEquals(1, pet.nestedEnums().size());
+        assertEquals(pet.nestedEnums(), pet.withFields(pet.fields()).nestedEnums());
     }
 }

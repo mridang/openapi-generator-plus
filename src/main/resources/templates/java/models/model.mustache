@@ -17,21 +17,19 @@ import javax.annotation.Nullable;
 /** {{classname}}. */
 {{/description}}
 public enum {{classname}} {
-  {{#allowableValues}}
-  {{#enumVars}}
-  {{#enumDescription}}
+  {{#vendorExtensions.decided.members}}
+  {{#doc}}
   /** {{#lambda.javadocDescription}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.javadocDescription}} */
-  {{/enumDescription}}
-  {{^enumDescription}}
-  /** The {@code {{{value}}}} value. */
-  {{/enumDescription}}
-  {{{name}}}({{{value}}}){{^-last}},{{/-last}}{{#-last}};{{/-last}}
-  {{/enumVars}}
-  {{/allowableValues}}
+  {{/doc}}
+  {{^doc}}
+  /** The {@code {{{literal}}}} value. */
+  {{/doc}}
+  {{{name}}}({{{literal}}}){{^-last}},{{/-last}}{{#-last}};{{/-last}}
+{{/vendorExtensions.decided.members}}
 
-  private final {{{vendorExtensions.enumRawType}}} value;
+  private final {{{vendorExtensions.decided.rawType}}} value;
 
-  {{classname}}({{{vendorExtensions.enumRawType}}} value) {
+  {{classname}}({{{vendorExtensions.decided.rawType}}} value) {
     this.value = value;
   }
 
@@ -41,7 +39,7 @@ public enum {{classname}} {
    * @return the wire value
    */
   @com.fasterxml.jackson.annotation.JsonValue
-  public {{{vendorExtensions.enumRawType}}} getValue() {
+  public {{{vendorExtensions.decided.rawType}}} getValue() {
     return value;
   }
 
@@ -63,9 +61,9 @@ public enum {{classname}} {
    * @throws IllegalArgumentException if no constant matches
    */
   @com.fasterxml.jackson.annotation.JsonCreator
-  public static {{classname}} fromValue({{{vendorExtensions.enumRawType}}} value) {
+  public static {{classname}} fromValue({{{vendorExtensions.decided.rawType}}} value) {
     for ({{classname}} b : values()) {
-      {{^vendorExtensions.enumIsInteger}}{{^vendorExtensions.enumIsBoolean}}if (java.util.Objects.equals(b.value, value)) {{/vendorExtensions.enumIsBoolean}}{{/vendorExtensions.enumIsInteger}}{{#vendorExtensions.enumIsInteger}}if (b.value == value) {{/vendorExtensions.enumIsInteger}}{{#vendorExtensions.enumIsBoolean}}if (b.value == value) {{/vendorExtensions.enumIsBoolean}}{
+      {{#vendorExtensions.decided.rawPrimitive}}if (b.value == value) {{/vendorExtensions.decided.rawPrimitive}}{{^vendorExtensions.decided.rawPrimitive}}if (java.util.Objects.equals(b.value, value)) {{/vendorExtensions.decided.rawPrimitive}}{
         return b;
       }
     }
@@ -179,6 +177,7 @@ public record {{classname}}(
 {{/externalDocumentation}}
 {{/description}}
 {{/isDeprecated}}
+{{#vendorExtensions.decided.variantsExtendIt}}
 {{#discriminator}}
 @JsonTypeInfo(
     use = JsonTypeInfo.Id.NAME,
@@ -197,10 +196,12 @@ public abstract class {{classname}} {
   protected {{classname}}() {}
 }
 {{/discriminator}}
-{{^discriminator}}
+{{/vendorExtensions.decided.variantsExtendIt}}
+{{^vendorExtensions.decided.variantsExtendIt}}
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
     using = {{classname}}.{{classname}}Deserializer.class)
 public class {{classname}} {
+{{>nested_enums}}
 
   /* Variant type tokens for the union, in schema declaration order (the
    * first variant that decodes wins). TypeReference (not Class.class) is
@@ -208,8 +209,8 @@ public class {{classname}} {
    * List<String> — are representable; List<String>.class is not legal Java. */
   private static final java.util.List<com.fasterxml.jackson.core.type.TypeReference<?>>
       ONE_OF_SCHEMAS = java.util.List.of(
-    {{#composedSchemas.oneOf}}new com.fasterxml.jackson.core.type.TypeReference<{{{dataType}}}>() {}{{^-last}},
-    {{/-last}}{{/composedSchemas.oneOf}}
+    {{#vendorExtensions.decided.variants}}new com.fasterxml.jackson.core.type.TypeReference<{{{typeText}}}>() {}{{^-last}},
+    {{/-last}}{{/vendorExtensions.decided.variants}}
   );
 
   private Object actualInstance;
@@ -233,47 +234,47 @@ public class {{classname}} {
     return actualInstance;
   }
 
-{{#composedSchemas.oneOf}}
+{{#vendorExtensions.decided.variants}}
 
   /**
-   * Wraps a {@code {{{dataType}}}} as this union.
+   * Wraps a {@code {{{typeText}}}} as this union.
    *
-   * @param value the {@code {{{dataType}}}} variant
+   * @param value the {@code {{{typeText}}}} variant
    * @return the union holding {@code value}
    */
-  public static {{classname}} of{{vendorExtensions.variantName}}({{{dataType}}} value) {
+  public static {{classname}} of{{name}}({{{typeText}}} value) {
     return new {{classname}}(value);
   }
-{{#vendorExtensions.isPlainVariant}}
+{{#testable}}
 
   /**
-   * Tells whether this union holds a {@code {{{dataType}}}}.
+   * Tells whether this union holds a {@code {{{typeText}}}}.
    *
-   * @return {@code true} when the wrapped variant is a {@code {{{dataType}}}}
+   * @return {@code true} when the wrapped variant is a {@code {{{typeText}}}}
    */
-  public boolean is{{vendorExtensions.variantName}}() {
-    return {{#vendorExtensions.isObjectVariant}}actualInstance != null{{/vendorExtensions.isObjectVariant}}{{^vendorExtensions.isObjectVariant}}actualInstance instanceof {{{dataType}}}{{/vendorExtensions.isObjectVariant}};
+  public boolean is{{name}}() {
+    return {{#anyType}}actualInstance != null{{/anyType}}{{^anyType}}actualInstance instanceof {{{typeText}}}{{/anyType}};
   }
 
   /**
-   * Returns the wrapped variant as a {@code {{{dataType}}}}.
+   * Returns the wrapped variant as a {@code {{{typeText}}}}.
    *
    * @return the variant, or empty when this union holds another variant
    */
-  public java.util.Optional<{{{dataType}}}> as{{vendorExtensions.variantName}}() {
-{{#vendorExtensions.isObjectVariant}}
+  public java.util.Optional<{{{typeText}}}> as{{name}}() {
+{{#anyType}}
     return actualInstance != null
         ? java.util.Optional.of(actualInstance)
         : java.util.Optional.empty();
-{{/vendorExtensions.isObjectVariant}}
-{{^vendorExtensions.isObjectVariant}}
-    return actualInstance instanceof {{{dataType}}} variant
+{{/anyType}}
+{{^anyType}}
+    return actualInstance instanceof {{{typeText}}} variant
         ? java.util.Optional.of(variant)
         : java.util.Optional.empty();
-{{/vendorExtensions.isObjectVariant}}
+{{/anyType}}
   }
-{{/vendorExtensions.isPlainVariant}}
-{{/composedSchemas.oneOf}}
+{{/testable}}
+{{/vendorExtensions.decided.variants}}
 
   /* Value equality on the wrapped variant, so two unions decoded from the
    * same JSON compare equal (byte[] and List variants by content). */
@@ -325,7 +326,7 @@ public class {{classname}} {
     }
   }
 }
-{{/discriminator}}
+{{/vendorExtensions.decided.variantsExtendIt}}
 {{/-first}}
 {{/oneOf}}
 {{^oneOf}}
@@ -373,14 +374,15 @@ public class {{classname}} {
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
     using = {{classname}}.{{classname}}Deserializer.class)
 public class {{classname}} {
+{{>nested_enums}}
 
   /* Variant type tokens in schema declaration order. TypeReference (not
    * Class.class) keeps a generic variant such as List<String> representable;
    * the erased classes check that a retained value is one of the variants. */
   private static final java.util.List<com.fasterxml.jackson.core.type.TypeReference<?>>
       ANY_OF_SCHEMAS = java.util.List.of(
-    {{#composedSchemas.anyOf}}new com.fasterxml.jackson.core.type.TypeReference<{{{dataType}}}>() {}{{^-last}},
-    {{/-last}}{{/composedSchemas.anyOf}}
+    {{#vendorExtensions.decided.variants}}new com.fasterxml.jackson.core.type.TypeReference<{{{typeText}}}>() {}{{^-last}},
+    {{/-last}}{{/vendorExtensions.decided.variants}}
   );
 
   private static final java.util.List<Class<?>> ANY_OF_CLASSES =
@@ -476,51 +478,51 @@ public class {{classname}} {
     return java.util.Collections.unmodifiableList(matchedInstances);
   }
 
-{{#composedSchemas.anyOf}}
+{{#vendorExtensions.decided.variants}}
 
   /**
-   * Wraps a {@code {{{dataType}}}} as this union.
+   * Wraps a {@code {{{typeText}}}} as this union.
    *
-   * @param value the {@code {{{dataType}}}} variant
+   * @param value the {@code {{{typeText}}}} variant
    * @return the union holding {@code value}
    */
-  public static {{classname}} of{{vendorExtensions.variantName}}({{{dataType}}} value) {
+  public static {{classname}} of{{name}}({{{typeText}}} value) {
     Object variant = value;
     return new {{classname}}(variant);
   }
-{{#vendorExtensions.isPlainVariant}}
+{{#testable}}
 
   /**
-   * Tells whether this union retained a {@code {{{dataType}}}}.
+   * Tells whether this union retained a {@code {{{typeText}}}}.
    *
-   * @return {@code true} when a retained variant is a {@code {{{dataType}}}}
+   * @return {@code true} when a retained variant is a {@code {{{typeText}}}}
    */
-  public boolean is{{vendorExtensions.variantName}}() {
-    return matchedInstances.stream().anyMatch(instance -> {{#vendorExtensions.isObjectVariant}}instance != null{{/vendorExtensions.isObjectVariant}}{{^vendorExtensions.isObjectVariant}}instance instanceof {{{dataType}}}{{/vendorExtensions.isObjectVariant}});
+  public boolean is{{name}}() {
+    return matchedInstances.stream().anyMatch(instance -> {{#anyType}}instance != null{{/anyType}}{{^anyType}}instance instanceof {{{typeText}}}{{/anyType}});
   }
 
   /**
-   * Returns the first retained variant that is a {@code {{{dataType}}}}.
+   * Returns the first retained variant that is a {@code {{{typeText}}}}.
    *
-   * @return the variant, or empty when no retained variant is a {@code {{{dataType}}}}
+   * @return the variant, or empty when no retained variant is a {@code {{{typeText}}}}
    */
-  public java.util.Optional<{{{dataType}}}> as{{vendorExtensions.variantName}}() {
+  public java.util.Optional<{{{typeText}}}> as{{name}}() {
     for (Object instance : matchedInstances) {
-{{#vendorExtensions.isObjectVariant}}
+{{#anyType}}
       if (instance != null) {
         return java.util.Optional.of(instance);
       }
-{{/vendorExtensions.isObjectVariant}}
-{{^vendorExtensions.isObjectVariant}}
-      if (instance instanceof {{{dataType}}} variant) {
+{{/anyType}}
+{{^anyType}}
+      if (instance instanceof {{{typeText}}} variant) {
         return java.util.Optional.of(variant);
       }
-{{/vendorExtensions.isObjectVariant}}
+{{/anyType}}
     }
     return java.util.Optional.empty();
   }
-{{/vendorExtensions.isPlainVariant}}
-{{/composedSchemas.anyOf}}
+{{/testable}}
+{{/vendorExtensions.decided.variants}}
 
   /* Value equality on the retained variants, in order, so two unions decoded
    * from the same JSON compare equal (byte[] and List variants by content). */
@@ -715,68 +717,7 @@ public class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
 {{/vendorExtensions.x-allof-child}}
 {{/parent}}
 {{/vendorExtensions.x-allof-base}}
-{{#vars}}
-{{#isEnum}}
-
-  /** Allowed values for the {@code {{name}}} property. */
-  public enum {{enumName}} {
-    {{#allowableValues}}
-    {{#enumVars}}
-    {{#enumDescription}}
-    /** {{#lambda.javadocDescription}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.javadocDescription}} */
-    {{/enumDescription}}
-    {{^enumDescription}}
-    /** The {@code {{{value}}}} value. */
-    {{/enumDescription}}
-    {{{name}}}({{{value}}}){{^-last}},{{/-last}}{{#-last}};{{/-last}}
-    {{/enumVars}}
-    {{/allowableValues}}
-
-    private final {{{vendorExtensions.enumRawType}}} value;
-
-    {{enumName}}({{{vendorExtensions.enumRawType}}} value) {
-      this.value = value;
-    }
-
-    /**
-     * Returns the wire value of this enum constant.
-     *
-     * @return the wire value
-     */
-    @JsonValue
-    public {{{vendorExtensions.enumRawType}}} getValue() {
-      return value;
-    }
-
-    /**
-     * Returns the wire value, so the string form of a constant is what is sent.
-     *
-     * @return the wire value as a string
-     */
-    @Override
-    public String toString() {
-      return String.valueOf(value);
-    }
-
-    /**
-     * Returns the enum constant for the given wire value.
-     *
-     * @param value the wire value
-     * @return the matching enum constant
-     * @throws IllegalArgumentException if no constant matches
-     */
-    @JsonCreator
-    public static {{enumName}} fromValue({{{vendorExtensions.enumRawType}}} value) {
-      for ({{enumName}} b : values()) {
-        {{^vendorExtensions.enumIsInteger}}{{^vendorExtensions.enumIsBoolean}}if (java.util.Objects.equals(b.value, value)) {{/vendorExtensions.enumIsBoolean}}{{/vendorExtensions.enumIsInteger}}{{#vendorExtensions.enumIsInteger}}if (b.value == value) {{/vendorExtensions.enumIsInteger}}{{#vendorExtensions.enumIsBoolean}}if (b.value == value) {{/vendorExtensions.enumIsBoolean}}{
-          return b;
-        }
-      }
-      throw new IllegalArgumentException("Unexpected value '" + value + "' for enum {{enumName}}");
-    }
-  }
-{{/isEnum}}
-{{/vars}}
+{{>nested_enums}}
 
 {{#vars}}
 {{^vendorExtensions.x-inherited}}
@@ -830,7 +771,7 @@ public class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
 {{#vendorExtensions.decided.annotations.writesNull}}
   {{{.}}}
 {{/vendorExtensions.decided.annotations.writesNull}}
-  public final {{#isEnum}}{{{datatypeWithEnum}}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}} {{name}};
+  public final {{{vendorExtensions.decided.bareType}}} {{name}};
 
 {{/vendorExtensions.x-inherited}}
 {{/vars}}
@@ -846,29 +787,29 @@ public class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
    * @param {{name}} the {{name}} property
   {{/vars}}
    */
-  protected {{classname}}({{#vars}}{{^required}}@Nullable {{/required}}{{#required}}{{#isNullable}}@Nullable {{/isNullable}}{{/required}}{{#isEnum}}{{{datatypeWithEnum}}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}} {{name}}{{^-last}}, {{/-last}}{{/vars}}) {
+  protected {{classname}}({{#vars}}{{#vendorExtensions.decided.annotations.nullable}}{{{.}}} {{/vendorExtensions.decided.annotations.nullable}}{{{vendorExtensions.decided.bareType}}} {{name}}{{^-last}}, {{/-last}}{{/vars}}) {
 {{#vars}}
-{{#required}}
-{{^isNullable}}
+{{#vendorExtensions.decided.required}}
+{{^vendorExtensions.decided.nullable}}
     this.{{name}} =
-        {{#isByteArray}}{{name}}.clone(){{/isByteArray}}{{^isByteArray}}{{#vendorExtensions.decided.copyKind}}java.util.Collections.unmodifiable{{vendorExtensions.decided.copyKind}}(
-            new java.util.{{vendorExtensions.decided.copyImpl}}<>({{name}})){{/vendorExtensions.decided.copyKind}}{{^vendorExtensions.decided.copyKind}}{{name}}{{/vendorExtensions.decided.copyKind}}{{/isByteArray}};
-{{/isNullable}}
-{{#isNullable}}
+        {{#vendorExtensions.decided.equality.content}}{{name}}.clone(){{/vendorExtensions.decided.equality.content}}{{^vendorExtensions.decided.equality.content}}{{#vendorExtensions.decided.copyKind}}java.util.Collections.unmodifiable{{vendorExtensions.decided.copyKind}}(
+            new java.util.{{vendorExtensions.decided.copyImpl}}<>({{name}})){{/vendorExtensions.decided.copyKind}}{{^vendorExtensions.decided.copyKind}}{{name}}{{/vendorExtensions.decided.copyKind}}{{/vendorExtensions.decided.equality.content}};
+{{/vendorExtensions.decided.nullable}}
+{{#vendorExtensions.decided.nullable}}
     this.{{name}} =
-        {{#isByteArray}}{{name}} == null ? null : {{name}}.clone(){{/isByteArray}}{{^isByteArray}}{{#vendorExtensions.decided.copyKind}}{{name}} == null
+        {{#vendorExtensions.decided.equality.content}}{{name}} == null ? null : {{name}}.clone(){{/vendorExtensions.decided.equality.content}}{{^vendorExtensions.decided.equality.content}}{{#vendorExtensions.decided.copyKind}}{{name}} == null
             ? null
             : java.util.Collections.unmodifiable{{vendorExtensions.decided.copyKind}}(
-                new java.util.{{vendorExtensions.decided.copyImpl}}<>({{name}})){{/vendorExtensions.decided.copyKind}}{{^vendorExtensions.decided.copyKind}}{{name}}{{/vendorExtensions.decided.copyKind}}{{/isByteArray}};
-{{/isNullable}}
-{{/required}}
-{{^required}}
+                new java.util.{{vendorExtensions.decided.copyImpl}}<>({{name}})){{/vendorExtensions.decided.copyKind}}{{^vendorExtensions.decided.copyKind}}{{name}}{{/vendorExtensions.decided.copyKind}}{{/vendorExtensions.decided.equality.content}};
+{{/vendorExtensions.decided.nullable}}
+{{/vendorExtensions.decided.required}}
+{{^vendorExtensions.decided.required}}
     this.{{name}} =
-        {{#isByteArray}}{{name}} == null ? null : {{name}}.clone(){{/isByteArray}}{{^isByteArray}}{{#vendorExtensions.decided.copyKind}}{{name}} == null
+        {{#vendorExtensions.decided.equality.content}}{{name}} == null ? null : {{name}}.clone(){{/vendorExtensions.decided.equality.content}}{{^vendorExtensions.decided.equality.content}}{{#vendorExtensions.decided.copyKind}}{{name}} == null
             ? null
             : java.util.Collections.unmodifiable{{vendorExtensions.decided.copyKind}}(
-                new java.util.{{vendorExtensions.decided.copyImpl}}<>({{name}})){{/vendorExtensions.decided.copyKind}}{{^vendorExtensions.decided.copyKind}}{{name}}{{/vendorExtensions.decided.copyKind}}{{/isByteArray}};
-{{/required}}
+                new java.util.{{vendorExtensions.decided.copyImpl}}<>({{name}})){{/vendorExtensions.decided.copyKind}}{{^vendorExtensions.decided.copyKind}}{{name}}{{/vendorExtensions.decided.copyKind}}{{/vendorExtensions.decided.equality.content}};
+{{/vendorExtensions.decided.required}}
 {{/vars}}
   }
 {{/vendorExtensions.x-allof-base}}
@@ -909,7 +850,7 @@ public class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
    * @param {{name}} the {@code {{name}}} property
 {{/requiredVars}}
    */
-  public {{classname}}({{#requiredVars}}{{#isNullable}}@Nullable {{/isNullable}}{{#isEnum}}{{{datatypeWithEnum}}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}} {{name}}{{^-last}}, {{/-last}}{{/requiredVars}}) {
+  public {{classname}}({{#requiredVars}}{{#vendorExtensions.decided.annotations.nullable}}{{{.}}} {{/vendorExtensions.decided.annotations.nullable}}{{{vendorExtensions.decided.bareType}}} {{name}}{{^-last}}, {{/-last}}{{/requiredVars}}) {
     this(new Builder(){{#requiredVars}}.{{name}}({{name}}){{/requiredVars}});
   }
 {{/hasRequired}}
@@ -926,33 +867,33 @@ public class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
    * unmodifiable one, so the instance never shares a list with its caller. */
   private {{classname}}(Builder builder) {
 {{#vendorExtensions.x-allof-child}}
-    super({{#vendorExtensions.x-allof-base-vars}}{{#required}}{{^isNullable}}java.util.Objects.requireNonNull(builder.{{name}}, "{{name}} is required"){{/isNullable}}{{#isNullable}}builder.{{name}}{{/isNullable}}{{/required}}{{^required}}builder.{{name}}{{/required}}{{^-last}}, {{/-last}}{{/vendorExtensions.x-allof-base-vars}});
+    super({{#vendorExtensions.x-allof-base-vars}}{{#vendorExtensions.decided.required}}{{^vendorExtensions.decided.nullable}}java.util.Objects.requireNonNull(builder.{{name}}, "{{name}} is required"){{/vendorExtensions.decided.nullable}}{{#vendorExtensions.decided.nullable}}builder.{{name}}{{/vendorExtensions.decided.nullable}}{{/vendorExtensions.decided.required}}{{^vendorExtensions.decided.required}}builder.{{name}}{{/vendorExtensions.decided.required}}{{^-last}}, {{/-last}}{{/vendorExtensions.x-allof-base-vars}});
 {{/vendorExtensions.x-allof-child}}
     builder.requireNullableProperties();
 {{#vars}}
 {{^vendorExtensions.x-inherited}}
-{{#required}}
-{{^isNullable}}
+{{#vendorExtensions.decided.required}}
+{{^vendorExtensions.decided.nullable}}
     this.{{name}} =
-        {{#isByteArray}}java.util.Objects.requireNonNull(builder.{{name}}, "{{name}} is required").clone(){{/isByteArray}}{{^isByteArray}}{{#vendorExtensions.decided.copyKind}}java.util.Collections.unmodifiable{{vendorExtensions.decided.copyKind}}(
+        {{#vendorExtensions.decided.equality.content}}java.util.Objects.requireNonNull(builder.{{name}}, "{{name}} is required").clone(){{/vendorExtensions.decided.equality.content}}{{^vendorExtensions.decided.equality.content}}{{#vendorExtensions.decided.copyKind}}java.util.Collections.unmodifiable{{vendorExtensions.decided.copyKind}}(
             new java.util.{{vendorExtensions.decided.copyImpl}}<>(
-                java.util.Objects.requireNonNull(builder.{{name}}, "{{name}} is required"))){{/vendorExtensions.decided.copyKind}}{{^vendorExtensions.decided.copyKind}}java.util.Objects.requireNonNull(builder.{{name}}, "{{name}} is required"){{/vendorExtensions.decided.copyKind}}{{/isByteArray}};
-{{/isNullable}}
-{{#isNullable}}
+                java.util.Objects.requireNonNull(builder.{{name}}, "{{name}} is required"))){{/vendorExtensions.decided.copyKind}}{{^vendorExtensions.decided.copyKind}}java.util.Objects.requireNonNull(builder.{{name}}, "{{name}} is required"){{/vendorExtensions.decided.copyKind}}{{/vendorExtensions.decided.equality.content}};
+{{/vendorExtensions.decided.nullable}}
+{{#vendorExtensions.decided.nullable}}
     this.{{name}} =
-        {{#isByteArray}}builder.{{name}} == null ? null : builder.{{name}}.clone(){{/isByteArray}}{{^isByteArray}}{{#vendorExtensions.decided.copyKind}}builder.{{name}} == null
+        {{#vendorExtensions.decided.equality.content}}builder.{{name}} == null ? null : builder.{{name}}.clone(){{/vendorExtensions.decided.equality.content}}{{^vendorExtensions.decided.equality.content}}{{#vendorExtensions.decided.copyKind}}builder.{{name}} == null
             ? null
             : java.util.Collections.unmodifiable{{vendorExtensions.decided.copyKind}}(
-                new java.util.{{vendorExtensions.decided.copyImpl}}<>(builder.{{name}})){{/vendorExtensions.decided.copyKind}}{{^vendorExtensions.decided.copyKind}}builder.{{name}}{{/vendorExtensions.decided.copyKind}}{{/isByteArray}};
-{{/isNullable}}
-{{/required}}
-{{^required}}
+                new java.util.{{vendorExtensions.decided.copyImpl}}<>(builder.{{name}})){{/vendorExtensions.decided.copyKind}}{{^vendorExtensions.decided.copyKind}}builder.{{name}}{{/vendorExtensions.decided.copyKind}}{{/vendorExtensions.decided.equality.content}};
+{{/vendorExtensions.decided.nullable}}
+{{/vendorExtensions.decided.required}}
+{{^vendorExtensions.decided.required}}
     this.{{name}} =
-        {{#isByteArray}}builder.{{name}} == null ? null : builder.{{name}}.clone(){{/isByteArray}}{{^isByteArray}}{{#vendorExtensions.decided.copyKind}}builder.{{name}} == null
+        {{#vendorExtensions.decided.equality.content}}builder.{{name}} == null ? null : builder.{{name}}.clone(){{/vendorExtensions.decided.equality.content}}{{^vendorExtensions.decided.equality.content}}{{#vendorExtensions.decided.copyKind}}builder.{{name}} == null
             ? null
             : java.util.Collections.unmodifiable{{vendorExtensions.decided.copyKind}}(
-                new java.util.{{vendorExtensions.decided.copyImpl}}<>(builder.{{name}})){{/vendorExtensions.decided.copyKind}}{{^vendorExtensions.decided.copyKind}}builder.{{name}}{{/vendorExtensions.decided.copyKind}}{{/isByteArray}};
-{{/required}}
+                new java.util.{{vendorExtensions.decided.copyImpl}}<>(builder.{{name}})){{/vendorExtensions.decided.copyKind}}{{^vendorExtensions.decided.copyKind}}builder.{{name}}{{/vendorExtensions.decided.copyKind}}{{/vendorExtensions.decided.equality.content}};
+{{/vendorExtensions.decided.required}}
 {{/vendorExtensions.x-inherited}}
 {{/vars}}
 {{#isAdditionalPropertiesTrue}}
@@ -979,11 +920,11 @@ public class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
     Builder builder = new Builder();
 {{#vars}}
     builder.{{name}} = this.{{name}};
-{{#required}}
-{{#isNullable}}
+{{#vendorExtensions.decided.required}}
+{{#vendorExtensions.decided.nullable}}
     builder.{{name}}IsSet = true;
-{{/isNullable}}
-{{/required}}
+{{/vendorExtensions.decided.nullable}}
+{{/vendorExtensions.decided.required}}
 {{/vars}}
 {{#isAdditionalPropertiesTrue}}
     builder.additionalProperties.putAll(this.additionalProperties);
@@ -1001,12 +942,12 @@ public class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
 {{#vars}}
-    @Nullable private {{#isEnum}}{{{datatypeWithEnum}}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}} {{name}}{{#defaultValue}}{{^isContainer}} = {{{.}}}{{/isContainer}}{{#isContainer}}{{#required}} = {{{.}}}{{/required}}{{^required}}{{#vendorExtensions.containerDefault}} = {{{defaultValue}}}{{/vendorExtensions.containerDefault}}{{/required}}{{/isContainer}}{{/defaultValue}}{{^defaultValue}}{{#vendorExtensions.siblingDefaultIsEnum}} = {{{vendorExtensions.siblingDefaultEnumType}}}.{{{vendorExtensions.siblingDefaultEnumVar}}}{{/vendorExtensions.siblingDefaultIsEnum}}{{/defaultValue}};
-{{#required}}
-{{#isNullable}}
+    @Nullable private {{{vendorExtensions.decided.bareType}}} {{name}}{{#defaultValue}}{{^vendorExtensions.decided.container}} = {{{.}}}{{/vendorExtensions.decided.container}}{{#vendorExtensions.decided.container}}{{#vendorExtensions.decided.required}} = {{{.}}}{{/vendorExtensions.decided.required}}{{^vendorExtensions.decided.required}}{{#vendorExtensions.containerDefault}} = {{{defaultValue}}}{{/vendorExtensions.containerDefault}}{{/vendorExtensions.decided.required}}{{/vendorExtensions.decided.container}}{{/defaultValue}}{{^defaultValue}}{{#vendorExtensions.siblingDefaultIsEnum}} = {{{vendorExtensions.siblingDefaultEnumType}}}.{{{vendorExtensions.siblingDefaultEnumVar}}}{{/vendorExtensions.siblingDefaultIsEnum}}{{/defaultValue}};
+{{#vendorExtensions.decided.required}}
+{{#vendorExtensions.decided.nullable}}
     private boolean {{name}}IsSet;
-{{/isNullable}}
-{{/required}}
+{{/vendorExtensions.decided.nullable}}
+{{/vendorExtensions.decided.required}}
 {{/vars}}
 {{#isAdditionalPropertiesTrue}}
     private final java.util.Map<String, {{#additionalPropertiesType}}{{{additionalPropertiesType}}}{{/additionalPropertiesType}}{{^additionalPropertiesType}}Object{{/additionalPropertiesType}}> additionalProperties = new java.util.LinkedHashMap<>();
@@ -1034,16 +975,16 @@ public class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
 {{#vendorExtensions.decided.annotations.itemDeserializer}}
     {{{.}}}
 {{/vendorExtensions.decided.annotations.itemDeserializer}}
-    public Builder {{name}}({{^required}}@Nullable {{/required}}{{#required}}{{#isNullable}}@Nullable {{/isNullable}}{{/required}}{{#isEnum}}{{{datatypeWithEnum}}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}} {{name}}) {
-      this.{{name}} = {{#isByteArray}}{{name}} == null ? null : {{name}}.clone(){{/isByteArray}}{{^isByteArray}}{{#vendorExtensions.decided.copyKind}}{{name}} == null
+    public Builder {{name}}({{#vendorExtensions.decided.annotations.nullable}}{{{.}}} {{/vendorExtensions.decided.annotations.nullable}}{{{vendorExtensions.decided.bareType}}} {{name}}) {
+      this.{{name}} = {{#vendorExtensions.decided.equality.content}}{{name}} == null ? null : {{name}}.clone(){{/vendorExtensions.decided.equality.content}}{{^vendorExtensions.decided.equality.content}}{{#vendorExtensions.decided.copyKind}}{{name}} == null
           ? null
           : java.util.Collections.unmodifiable{{vendorExtensions.decided.copyKind}}(
-              new java.util.{{vendorExtensions.decided.copyImpl}}<>({{name}})){{/vendorExtensions.decided.copyKind}}{{^vendorExtensions.decided.copyKind}}{{name}}{{/vendorExtensions.decided.copyKind}}{{/isByteArray}};
-{{#required}}
-{{#isNullable}}
+              new java.util.{{vendorExtensions.decided.copyImpl}}<>({{name}})){{/vendorExtensions.decided.copyKind}}{{^vendorExtensions.decided.copyKind}}{{name}}{{/vendorExtensions.decided.copyKind}}{{/vendorExtensions.decided.equality.content}};
+{{#vendorExtensions.decided.required}}
+{{#vendorExtensions.decided.nullable}}
       this.{{name}}IsSet = true;
-{{/isNullable}}
-{{/required}}
+{{/vendorExtensions.decided.nullable}}
+{{/vendorExtensions.decided.required}}
       return this;
     }
 {{/vars}}
@@ -1157,13 +1098,13 @@ public class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
       }
 {{/isUnevaluatedPropertiesFalse}}
 {{#vars}}
-{{#required}}
-{{#isNullable}}
+{{#vendorExtensions.decided.required}}
+{{#vendorExtensions.decided.nullable}}
       if (!{{name}}IsSet) {
         throw new IllegalArgumentException("{{name}} is required");
       }
-{{/isNullable}}
-{{/required}}
+{{/vendorExtensions.decided.nullable}}
+{{/vendorExtensions.decided.required}}
 {{/vars}}
     }
 
@@ -1208,7 +1149,7 @@ public class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
     StringBuilder sb = new StringBuilder();
     sb.append(getClass().getSimpleName()).append("{");
 {{#vars}}
-    sb.append("{{^-first}}, {{/-first}}{{name}}=").append({{#isByteArray}}java.util.Arrays.toString({{name}}){{/isByteArray}}{{^isByteArray}}{{#isContainer}}{{invokerPackage}}.ObjectSerializer.structuralToString({{name}}){{/isContainer}}{{^isContainer}}{{#isPassword}}({{name}} == null ? "null" : "***"){{/isPassword}}{{^isPassword}}{{name}}{{/isPassword}}{{/isContainer}}{{/isByteArray}});
+    sb.append("{{^-first}}, {{/-first}}{{name}}=").append({{#vendorExtensions.decided.equality.content}}java.util.Arrays.toString({{name}}){{/vendorExtensions.decided.equality.content}}{{^vendorExtensions.decided.equality.content}}{{#vendorExtensions.decided.container}}{{invokerPackage}}.ObjectSerializer.structuralToString({{name}}){{/vendorExtensions.decided.container}}{{^vendorExtensions.decided.container}}{{#isPassword}}({{name}} == null ? "null" : "***"){{/isPassword}}{{^isPassword}}{{name}}{{/isPassword}}{{/vendorExtensions.decided.container}}{{/vendorExtensions.decided.equality.content}});
 {{/vars}}
 {{#isAdditionalPropertiesTrue}}
     sb.append("{{#hasVars}}, {{/hasVars}}additionalProperties=").append({{invokerPackage}}.ObjectSerializer.structuralToString(additionalProperties));

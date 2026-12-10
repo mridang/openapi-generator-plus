@@ -70,10 +70,10 @@ public class EnumFlags {
 
   /** Allowed values for the {@code ratio} property. */
   public enum RatioEnum {
-    /** The {@code 1.5} value. */
-    NUMBER_1_DOT_5(1.5),
-    /** The {@code 2.5} value. */
-    NUMBER_2_DOT_5(2.5);
+    /** The {@code 1.5D} value. */
+    NUMBER_1_DOT_5(1.5D),
+    /** The {@code 2.5D} value. */
+    NUMBER_2_DOT_5(2.5D);
 
     private final double value;
 

@@ -10,18 +10,151 @@
 
 package com.example.petstore.models;
 
-import com.fasterxml.jackson.annotation.JsonSubTypes;
-import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import com.fasterxml.jackson.annotation.JsonValue;
 
 /** TitledDiscriminatedMembers. */
-@JsonTypeInfo(
-    use = JsonTypeInfo.Id.NAME,
-    include = JsonTypeInfo.As.EXISTING_PROPERTY,
-    property = "foodType",
-    visible = true)
-@JsonSubTypes({})
-public abstract class TitledDiscriminatedMembers {
+@com.fasterxml.jackson.databind.annotation.JsonDeserialize(
+    using = TitledDiscriminatedMembers.TitledDiscriminatedMembersDeserializer.class)
+public class TitledDiscriminatedMembers {
 
-  /** Creates a new instance. */
-  protected TitledDiscriminatedMembers() {}
+  /* Variant type tokens for the union, in schema declaration order (the
+   * first variant that decodes wins). TypeReference (not Class.class) is
+   * used so that primitive/array/generic variants — e.g. String, byte[],
+   * List<String> — are representable; List<String>.class is not legal Java. */
+  private static final java.util.List<com.fasterxml.jackson.core.type.TypeReference<?>>
+      ONE_OF_SCHEMAS =
+          java.util.List.of(
+              new com.fasterxml.jackson.core.type.TypeReference<DryFood>() {},
+              new com.fasterxml.jackson.core.type.TypeReference<WetFood>() {});
+
+  private Object actualInstance;
+
+  /**
+   * Wraps a concrete variant of this union.
+   *
+   * @param value the concrete variant instance
+   */
+  public TitledDiscriminatedMembers(Object value) {
+    this.actualInstance = value;
+  }
+
+  /**
+   * Returns the wrapped concrete variant instance.
+   *
+   * @return the concrete variant instance
+   */
+  @JsonValue
+  public Object getActualInstance() {
+    return actualInstance;
+  }
+
+  /**
+   * Wraps a {@code DryFood} as this union.
+   *
+   * @param value the {@code DryFood} variant
+   * @return the union holding {@code value}
+   */
+  public static TitledDiscriminatedMembers ofDryFood(DryFood value) {
+    return new TitledDiscriminatedMembers(value);
+  }
+
+  /**
+   * Tells whether this union holds a {@code DryFood}.
+   *
+   * @return {@code true} when the wrapped variant is a {@code DryFood}
+   */
+  public boolean isDryFood() {
+    return actualInstance instanceof DryFood;
+  }
+
+  /**
+   * Returns the wrapped variant as a {@code DryFood}.
+   *
+   * @return the variant, or empty when this union holds another variant
+   */
+  public java.util.Optional<DryFood> asDryFood() {
+    return actualInstance instanceof DryFood variant
+        ? java.util.Optional.of(variant)
+        : java.util.Optional.empty();
+  }
+
+  /**
+   * Wraps a {@code WetFood} as this union.
+   *
+   * @param value the {@code WetFood} variant
+   * @return the union holding {@code value}
+   */
+  public static TitledDiscriminatedMembers ofWetFood(WetFood value) {
+    return new TitledDiscriminatedMembers(value);
+  }
+
+  /**
+   * Tells whether this union holds a {@code WetFood}.
+   *
+   * @return {@code true} when the wrapped variant is a {@code WetFood}
+   */
+  public boolean isWetFood() {
+    return actualInstance instanceof WetFood;
+  }
+
+  /**
+   * Returns the wrapped variant as a {@code WetFood}.
+   *
+   * @return the variant, or empty when this union holds another variant
+   */
+  public java.util.Optional<WetFood> asWetFood() {
+    return actualInstance instanceof WetFood variant
+        ? java.util.Optional.of(variant)
+        : java.util.Optional.empty();
+  }
+
+  /* Value equality on the wrapped variant, so two unions decoded from the
+   * same JSON compare equal (byte[] and List variants by content). */
+  @Override
+  public boolean equals(Object o) {
+    if (this == o) {
+      return true;
+    }
+    if (!(o instanceof TitledDiscriminatedMembers other)) {
+      return false;
+    }
+    return com.example.petstore.ObjectSerializer.structuralEquals(
+        this.actualInstance, other.actualInstance);
+  }
+
+  @Override
+  public int hashCode() {
+    return com.example.petstore.ObjectSerializer.structuralHashCode(actualInstance);
+  }
+
+  static class TitledDiscriminatedMembersDeserializer
+      extends com.fasterxml.jackson.databind.JsonDeserializer<TitledDiscriminatedMembers> {
+    @Override
+    public TitledDiscriminatedMembers deserialize(
+        com.fasterxml.jackson.core.JsonParser p,
+        com.fasterxml.jackson.databind.DeserializationContext ctxt)
+        throws java.io.IOException {
+      com.fasterxml.jackson.databind.JsonNode node = ctxt.readTree(p);
+      for (com.fasterxml.jackson.core.type.TypeReference<?> schema : ONE_OF_SCHEMAS) {
+        try {
+          com.fasterxml.jackson.databind.JavaType type =
+              ctxt.getTypeFactory().constructType(schema);
+          Object value = ctxt.readTreeAsValue(node, type);
+          return new TitledDiscriminatedMembers(value);
+        } catch (Exception ignored) {
+          /* This union variant did not match; try the next. A total
+          no-match throws after the loop. */
+        }
+      }
+      /* No schema in the union matched — throw rather than silently store
+       * the raw JSON tree as the actualInstance. This aligns the oneOf
+       * (no-discriminator) path with the seven SDKs that already throw on
+       * no-match (Python, Swift, Dart, Go, Rust, ...) and with this SDK's
+       * own anyOf path, so data-shape bugs surface loudly. */
+      throw com.fasterxml.jackson.databind.exc.MismatchedInputException.from(
+          p,
+          TitledDiscriminatedMembers.class,
+          "JSON did not match any schema in the TitledDiscriminatedMembers union: " + node);
+    }
+  }
 }

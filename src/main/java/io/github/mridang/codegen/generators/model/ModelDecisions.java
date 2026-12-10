@@ -103,6 +103,9 @@ public final class ModelDecisions {
             }
         }
         for (ModelId id : graph.models().keySet()) {
+            if (nested.contains(id)) {
+                continue;
+            }
             String raw = rawTypeName(id, graph.models().get(id), descriptor);
             fileCandidates.put(id.key(), NamePipeline.apply(raw, CasingKind.FILE,
                     descriptor, id.key()));
@@ -112,8 +115,17 @@ public final class ModelDecisions {
         Map<ModelId, String> typeNames = new LinkedHashMap<>();
         Map<ModelId, String> fileNames = new LinkedHashMap<>();
         for (ModelId id : graph.models().keySet()) {
-            typeNames.put(id, resolvedTypes.get(id.key()));
-            fileNames.put(id, resolvedFiles.get(id.key()));
+            if (!nested.contains(id)) {
+                typeNames.put(id, resolvedTypes.get(id.key()));
+                fileNames.put(id, resolvedFiles.get(id.key()));
+            }
+        }
+        for (ModelId id : graph.models().keySet()) {
+            if (nested.contains(id)) {
+                // A nested inline enum is declared in the file of the model that owns it.
+                typeNames.put(id, resolvedTypes.get(id.key()));
+                fileNames.put(id, fileNames.get(ownerOf(id)));
+            }
         }
 
         TypePrinter printer = new TypePrinter(typeNames, descriptor);
@@ -188,14 +200,26 @@ public final class ModelDecisions {
         while (location.length() > 4 && location.endsWith("Item")) {
             location = location.substring(0, location.length() - 4);
         }
-        String cased = NamePipeline.apply(location, CasingKind.TYPE, descriptor, key);
+        // The pattern is filled before the name is cased, so a reserved or shadowing word (class, object)
+        // is checked on the whole name (ClassEnum) and not on the fragment.
         String pattern = descriptor.inlineEnumName();
-        return pattern == null ? cased : pattern.replace("{0}", cased);
+        String whole = pattern == null ? location : pattern.replace("{0}", location);
+        return NamePipeline.apply(whole, CasingKind.TYPE, descriptor, key);
     }
 
     /** True when the model is an inline enum nested in its owner, named relative to it. */
     public boolean nested(ModelId id) {
         return nested.contains(id);
+    }
+
+    /** The model a nested inline enum is declared in, or null when the enum is not nested. */
+    @Nullable
+    public ModelId nestedOwner(ModelId id) {
+        return nested.contains(id) ? ownerOf(id) : null;
+    }
+
+    private static ModelId ownerOf(ModelId id) {
+        return ModelId.of(id.key().substring(0, id.key().lastIndexOf('#')));
     }
 
     /**

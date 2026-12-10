@@ -265,4 +265,16 @@ class ModelDecisionsTest {
         assertEquals("object", ModelDecisions.decide(g, javaBuilder().composedNamesDoNotClaimFields().build())
                 .fieldName(ModelId.of("Thing"), 0));
     }
+
+    @Test
+    void anInlineEnumIsNamedByItsFieldInItsOwnerWhereTheLanguageNestsIt() {
+        Map<String, Schema<?>> c = new LinkedHashMap<>();
+        c.put("Pet", object(props("status", enumOf("open", "closed"))));
+        c.put("Order", object(props("status", enumOf("placed", "shipped"))));
+        ModelDescriptor nesting = javaBuilder().nestsInlineEnums(true).inlineEnumName("{0}Enum").build();
+        ModelDecisions d = ModelDecisions.decide(resolved(c), nesting);
+        assertEquals(List.of(ModelId.of("Pet"), "StatusEnum", ModelId.of("Order"), "StatusEnum"),
+                List.of(d.nestedOwner(ModelId.of("Pet#status")), d.typeName(ModelId.of("Pet#status")),
+                        d.nestedOwner(ModelId.of("Order#status")), d.typeName(ModelId.of("Order#status"))));
+    }
 }
