@@ -19,14 +19,21 @@ public final class SharedModelGenerator {
     public static final class Result {
         private final Map<ModelId, DecidedModel> models;
         private final List<String> diagnostics;
+        private final Map<String, DecidedTuple> tuples;
 
-        Result(Map<ModelId, DecidedModel> models, List<String> diagnostics) {
+        Result(Map<ModelId, DecidedModel> models, List<String> diagnostics, Map<String, DecidedTuple> tuples) {
+            this.tuples = Collections.unmodifiableMap(tuples);
             this.models = Collections.unmodifiableMap(models);
             this.diagnostics = Collections.unmodifiableList(diagnostics);
         }
 
         public Map<ModelId, DecidedModel> models() {
             return models;
+        }
+
+        /** The tuple components of the document by name, in component order; none has a model. */
+        public Map<String, DecidedTuple> tuples() {
+            return tuples;
         }
 
         public List<String> diagnostics() {
@@ -55,6 +62,8 @@ public final class SharedModelGenerator {
         ModelDecisions decisions = ModelDecisions.decide(graph, descriptor, input);
         ModelInvariants.check(graph, decisions, descriptor);
         Map<ModelId, DecidedModel> models = ModelRenderer.render(graph, decisions, descriptor, input.tokens());
-        return new Result(models, graph.diagnostics());
+        Map<String, DecidedTuple> tuples = descriptor.tuplePattern() == null ? Map.of()
+                : ModelRenderer.renderTuples(graph, decisions, descriptor, input.tokens(), input);
+        return new Result(models, graph.diagnostics(), tuples);
     }
 }

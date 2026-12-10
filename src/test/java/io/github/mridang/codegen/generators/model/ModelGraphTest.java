@@ -47,4 +47,15 @@ class ModelGraphTest {
         assertTrue(a.equals(b));
         assertEquals(a.hashCode(), b.hashCode());
     }
+
+    @Test
+    void aGraphKeepsTheNamedTuplesInTheOrderGiven() {
+        java.util.Map<String, TypeNode.Tuple> tuples = new java.util.LinkedHashMap<>();
+        TypeNode.Tuple one = new TypeNode.Tuple(Collections.singletonList(TypeNode.Scalar.of(TypeNode.ScalarKind.STRING, TypeNode.Wire.JSON_STRING)));
+        tuples.put("b", one);
+        tuples.put("a", one);
+        ModelGraph g = ModelGraph.of(Collections.emptyList(), Collections.emptyList(), Collections.emptyList(), tuples);
+        assertEquals(Arrays.asList("b", "a"), new java.util.ArrayList<>(g.tuples().keySet()));
+        assertTrue(ModelGraph.of(Collections.emptyList(), Collections.emptyList()).tuples().isEmpty());
+    }
 }

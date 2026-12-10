@@ -20,8 +20,11 @@ public final class ModelGraph {
     private final Map<ModelId, Model> models;
     private final List<String> diagnostics;
     private final List<ModelId> declaredOrder;
+    private final Map<String, TypeNode.Tuple> tuples;
 
-    private ModelGraph(Map<ModelId, Model> models, List<String> diagnostics, List<ModelId> declaredOrder) {
+    private ModelGraph(Map<ModelId, Model> models, List<String> diagnostics, List<ModelId> declaredOrder,
+            Map<String, TypeNode.Tuple> tuples) {
+        this.tuples = Collections.unmodifiableMap(tuples);
         this.models = Collections.unmodifiableMap(models);
         this.diagnostics = Collections.unmodifiableList(diagnostics);
         this.declaredOrder = Collections.unmodifiableList(declaredOrder);
@@ -42,6 +45,15 @@ public final class ModelGraph {
      */
     public static ModelGraph of(Collection<? extends Model> declared, List<String> diagnostics,
             List<String> componentOrder) {
+        return of(declared, diagnostics, componentOrder, Map.of());
+    }
+
+    /**
+     * Builds a graph that also holds the named tuples of the document: the components that are a
+     * positional tuple and so have no model, by name, in the order of {@code componentOrder}.
+     */
+    public static ModelGraph of(Collection<? extends Model> declared, List<String> diagnostics,
+            List<String> componentOrder, Map<String, TypeNode.Tuple> tuples) {
         Map<ModelId, Model> byId = new TreeMap<>();
         for (Model m : Objects.requireNonNull(declared, "declared")) {
             if (byId.put(m.id(), m) != null) {
@@ -57,7 +69,12 @@ public final class ModelGraph {
         }
         order.addAll(byId.keySet());
         return new ModelGraph(byId, new ArrayList<>(Objects.requireNonNull(diagnostics, "diagnostics")),
-                new ArrayList<>(order));
+                new ArrayList<>(order), new java.util.LinkedHashMap<>(tuples));
+    }
+
+    /** The tuple components of the document by name, in component order; each has no model. */
+    public Map<String, TypeNode.Tuple> tuples() {
+        return tuples;
     }
 
     /**

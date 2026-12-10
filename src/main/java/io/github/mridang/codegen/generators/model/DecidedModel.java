@@ -184,6 +184,7 @@ public final class DecidedModel {
         private final boolean guarded;
         private final boolean deprecated;
         private boolean inherited;
+        private final boolean redacted;
         @Nullable
         private final ModelId enumModel;
 
@@ -191,7 +192,8 @@ public final class DecidedModel {
                 @Nullable String defaultText,
                 boolean boxed, boolean readOnly, boolean writeOnly, String doc, Equality equality,
                 List<String> annotationLines, boolean required, boolean nullable, boolean absentable,
-                boolean obsolete, boolean guarded, boolean deprecated, @Nullable ModelId enumModel) {
+                boolean obsolete, boolean guarded, boolean deprecated, boolean redacted, @Nullable ModelId enumModel) {
+            this.redacted = redacted;
             this.name = name;
             this.argName = argName;
             this.camelName = camelName;
@@ -222,7 +224,7 @@ public final class DecidedModel {
          */
         public Field withDefault(String text) {
             return new Field(name, argName, camelName, wireName, typeText, valueTypeText, marker, text, boxed, readOnly, writeOnly, doc, equality,
-                    annotationLines, required, nullable, true, deprecated, false, deprecated, enumModel)
+                    annotationLines, required, nullable, true, deprecated, false, deprecated, redacted, enumModel)
                     .inheritedIf(inherited).marked(marks);
         }
 
@@ -230,7 +232,7 @@ public final class DecidedModel {
         public Field withInherited() {
             return new Field(name, argName, camelName, wireName, typeText, valueTypeText, marker, defaultText, boxed, readOnly, writeOnly, doc,
                     equality, annotationLines, required, nullable, absentable, obsolete, guarded, deprecated,
-                    enumModel).inheritedIf(true).marked(marks);
+                    redacted, enumModel).inheritedIf(true).marked(marks);
         }
 
         private Field inheritedIf(boolean value) {
@@ -241,6 +243,11 @@ public final class DecidedModel {
         /** True when the model takes the field from its parent, so the parent owns its decode check. */
         public boolean inherited() {
             return inherited;
+        }
+
+        /** True when the field is a secret and the language prints it as stars in its string form. */
+        public boolean redacted() {
+            return redacted;
         }
 
         /** True when the key must be present on the wire. */
@@ -390,13 +397,20 @@ public final class DecidedModel {
     public static final class Member {
         private final String name;
         private final String literal;
+        private final String wire;
         @Nullable
         private final String doc;
 
-        Member(String name, String literal, @Nullable String doc) {
+        Member(String name, String literal, String wire, @Nullable String doc) {
             this.name = name;
             this.literal = literal;
+            this.wire = wire;
             this.doc = doc;
+        }
+
+        /** The wire value as the schema wrote it, with no quotes and no suffix. */
+        public String wire() {
+            return wire;
         }
 
         /** The author's description of the member, or null. */
@@ -481,12 +495,28 @@ public final class DecidedModel {
     private final String rawType;
     @Nullable
     private final String enumClause;
+    private final boolean composesBase;
+    @Nullable
+    private final String additionalPropertiesMapType;
+    private final boolean typedAdditionalProperties;
+    private final boolean inclusiveUnion;
+    private final boolean integerEnum;
+    private final List<DecidedModel> nestedEnums;
 
     DecidedModel(ModelId id, Kind kind, String typeName, String fileName, String path, String form,
             String doc, @Nullable String parent, @Nullable String discriminator,
             @Nullable String additionalPropertiesType, @Nullable String defaultText, boolean equatable,
             boolean hashable, Set<String> imports, List<Field> fields, List<Member> members,
-            List<Variant> variants, @Nullable String rawType, @Nullable String enumClause) {
+            List<Variant> variants, @Nullable String rawType, @Nullable String enumClause, boolean composesBase,
+            boolean integerEnum, List<DecidedModel> nestedEnums, @Nullable String additionalPropertiesMapType,
+            boolean typedAdditionalProperties, boolean inclusiveUnion) {
+        this.enumClause = enumClause;
+        this.inclusiveUnion = inclusiveUnion;
+        this.typedAdditionalProperties = typedAdditionalProperties;
+        this.additionalPropertiesMapType = additionalPropertiesMapType;
+        this.composesBase = composesBase;
+        this.integerEnum = integerEnum;
+        this.nestedEnums = Collections.unmodifiableList(nestedEnums);
         this.id = Objects.requireNonNull(id, "id");
         this.kind = kind;
         this.typeName = typeName;
@@ -505,7 +535,6 @@ public final class DecidedModel {
         this.members = Collections.unmodifiableList(members);
         this.variants = Collections.unmodifiableList(variants);
         this.rawType = rawType;
-        this.enumClause = enumClause;
     }
 
     /**
@@ -528,6 +557,26 @@ public final class DecidedModel {
 
     public ModelId id() {
         return id;
+    }
+
+    /** True for an enum. */
+    public boolean enumeration() {
+        return kind == Kind.ENUM;
+    }
+
+    /** True for an object. */
+    public boolean object() {
+        return kind == Kind.OBJECT;
+    }
+
+    /** True for a union of exactly one matching variant (a {@code oneOf}). */
+    public boolean exclusiveUnion() {
+        return kind == Kind.UNION && !inclusiveUnion;
+    }
+
+    /** True for a union a value may match in several variants at once (an {@code anyOf}). */
+    public boolean inclusiveUnion() {
+        return kind == Kind.UNION && inclusiveUnion;
     }
 
     public Kind kind() {
@@ -556,6 +605,11 @@ public final class DecidedModel {
         return doc;
     }
 
+    /** True for an object with a discriminator, no parent and subtypes (its variants): the base of a discriminated family. */
+    public boolean discriminatedBase() {
+        return kind == Kind.OBJECT && discriminator != null && parent == null && !variants.isEmpty();
+    }
+
     /** The printed parent type, or null. */
     @Nullable
     public String parent() {
@@ -572,6 +626,20 @@ public final class DecidedModel {
     @Nullable
     public String additionalPropertiesType() {
         return additionalPropertiesType;
+    }
+
+    /** True when the schema declares a value type for additional properties other than the any type. */
+    public boolean typedAdditionalProperties() {
+        return typedAdditionalProperties;
+    }
+
+    /**
+     * The printed map type of additional properties, of the declared value type or of the any type, or
+     * null for a model that is not an object.
+     */
+    @Nullable
+    public String additionalPropertiesMapType() {
+        return additionalPropertiesMapType;
     }
 
     /** The printed default of an enum, or null. */
@@ -601,7 +669,33 @@ public final class DecidedModel {
     public DecidedModel withFields(List<Field> replaced) {
         return new DecidedModel(id, kind, typeName, fileName, path, form, doc, parent, discriminator,
                 additionalPropertiesType, defaultText, equatable, hashable, imports, new java.util.ArrayList<>(replaced),
-                members, variants, rawType, enumClause);
+                members, variants, rawType, enumClause, composesBase, integerEnum, nestedEnums, additionalPropertiesMapType, typedAdditionalProperties, inclusiveUnion);
+    }
+
+    /** This view with the given inline enums, the ones its fields declare, in the order its fields use them. */
+    public DecidedModel withNestedEnums(List<DecidedModel> nested) {
+        return new DecidedModel(id, kind, typeName, fileName, path, form, doc, parent, discriminator,
+                additionalPropertiesType, defaultText, equatable, hashable, imports, fields, members, variants,
+                rawType, enumClause, composesBase, integerEnum, new java.util.ArrayList<>(nested), additionalPropertiesMapType, typedAdditionalProperties, inclusiveUnion);
+    }
+
+    /**
+     * True when the model extends the object it composes with allOf (a discriminated base), so the
+     * parent declares the fields it repeats and owns their decode check. A subtype of a union is not
+     * one: the union holds no fields.
+     */
+    public boolean composesBase() {
+        return composesBase;
+    }
+
+    /** True for an enum whose wire values are whole numbers. */
+    public boolean integerEnum() {
+        return integerEnum;
+    }
+
+    /** The enums the model's fields declare inline, nested in the model, in the order the fields use them. */
+    public List<DecidedModel> nestedEnums() {
+        return nestedEnums;
     }
 
     /** True when a field the model declares itself has its null refused at decode (see {@link Field#guarded()}). */

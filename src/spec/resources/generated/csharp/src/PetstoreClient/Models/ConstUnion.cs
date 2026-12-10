@@ -41,8 +41,8 @@ public abstract record ConstUnion
                 string? discValue = disc.GetString();
                 return discValue switch
                 {
-                    "other_item" => JsonSerializer.Deserialize<ConstChildB>(raw, options),
                     "thread_item" => JsonSerializer.Deserialize<ConstChildA>(raw, options),
+                    "other_item" => JsonSerializer.Deserialize<ConstChildB>(raw, options),
                     _ => throw new JsonException(
                         $"Unknown discriminator value for ConstUnion: '{discValue}'"
                     ),

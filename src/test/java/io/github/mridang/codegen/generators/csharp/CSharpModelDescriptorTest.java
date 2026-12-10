@@ -12,7 +12,9 @@ import static io.github.mridang.codegen.generators.helpers.ModelFixtures.withDef
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
+import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.model.DecidedModel;
+import io.github.mridang.codegen.generators.model.DecidedTuple;
 import io.github.mridang.codegen.generators.model.Literal;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
@@ -290,5 +292,41 @@ class CSharpModelDescriptorTest {
         org.junit.jupiter.api.Assertions.assertTrue(field("Meta").equality().content());
         org.junit.jupiter.api.Assertions.assertTrue(field("Tags").equality().content());
         org.junit.jupiter.api.Assertions.assertFalse(field("Name").equality().content());
+    }
+
+    @Test
+    void enumWireValuesAreEscapedUnquotedForTheTemplateAndQuotedWhenPrintedWhole() {
+        BetterCSharpCodegen codegen = new BetterCSharpCodegen();
+        assertEquals("a\\\"b\\n", codegen.toEnumValue("a\"b\n", "String"));
+        assertEquals("\"a\\\"b\\n\"",
+                codegen.formatEnumLiteral(AbstractBetterCodegen.EnumValueKind.STRING, "a\"b\n"));
+    }
+
+    @Test
+    void aTupleComponentHasNoModelAndIsDecidedWithItsPositionalTypeAndSamples() {
+        SharedModelGenerator.Result result = SharedModelGenerator.generate(presenceComponents(), CSHARP);
+        org.junit.jupiter.api.Assertions.assertFalse(result.models().containsKey(ModelId.of("Pair")));
+        DecidedTuple pair = result.tuples().get("Pair");
+        assertEquals("(string, int)", pair.typeText());
+        assertEquals(List.of("\"sample\"", "7"), List.of(pair.items().get(0).sample(), pair.items().get(1).sample()));
+        assertEquals(List.of(false, true), List.of(pair.items().get(0).last(), pair.items().get(1).last()));
+        org.junit.jupiter.api.Assertions.assertFalse(pair.single());
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    @Test
+    void aTupleOfOneItemIsAValueTupleAndAnItemWithNoSampleLiteralTakesTheDefaultSample() {
+        Schema<?> tuple = new Schema<>();
+        tuple.setType("object");
+        tuple.addExtension(io.github.mridang.codegen.rules.NormalizePrefixItemsRule.X_TUPLE, true);
+        Map<String, Schema<?>> items = new LinkedHashMap<>();
+        items.put("0", array(string(null)));
+        tuple.setProperties((Map) items);
+        Map<String, Schema<?>> c = new LinkedHashMap<>();
+        c.put("Solo", tuple);
+        DecidedTuple solo = SharedModelGenerator.generate(c, CSHARP).tuples().get("Solo");
+        assertEquals("ValueTuple<List<string>>", solo.typeText());
+        assertEquals("default(List<string>)", solo.items().get(0).sample());
+        org.junit.jupiter.api.Assertions.assertTrue(solo.single());
     }
 }

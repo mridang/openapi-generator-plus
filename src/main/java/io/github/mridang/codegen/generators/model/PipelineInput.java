@@ -25,6 +25,7 @@ public final class PipelineInput {
     private final Map<String, String> symbolNames;
     private final Set<String> runtimeTypeNames;
     private final Map<String, String> tokens;
+    private final UnaryOperator<String> layout;
 
     /**
      * @param sanitizer turns a raw word into one made of letters, digits and underscores only
@@ -33,19 +34,36 @@ public final class PipelineInput {
      */
     public PipelineInput(UnaryOperator<String> sanitizer, Map<String, String> symbolNames,
             Set<String> runtimeTypeNames) {
-        this(sanitizer, symbolNames, runtimeTypeNames, Map.of());
+        this(sanitizer, symbolNames, runtimeTypeNames, Map.of(), UnaryOperator.identity());
+    }
+
+    public PipelineInput(UnaryOperator<String> sanitizer, Map<String, String> symbolNames,
+            Set<String> runtimeTypeNames, Map<String, String> tokens) {
+        this(sanitizer, symbolNames, runtimeTypeNames, tokens, UnaryOperator.identity());
+    }
+
+    public PipelineInput(UnaryOperator<String> sanitizer, Map<String, String> symbolNames,
+            Set<String> runtimeTypeNames, UnaryOperator<String> layout) {
+        this(sanitizer, symbolNames, runtimeTypeNames, Map.of(), layout);
     }
 
     /**
      * @param tokens the values of the {@code {name}} tokens in a descriptor's annotation text, such as
      *     {@code invokerPackage}: a value only the generation knows
+     * @param layout fills the layout placeholders ({@code {package}}) of a default form's pattern
      */
     public PipelineInput(UnaryOperator<String> sanitizer, Map<String, String> symbolNames,
-            Set<String> runtimeTypeNames, Map<String, String> tokens) {
+            Set<String> runtimeTypeNames, Map<String, String> tokens, UnaryOperator<String> layout) {
         this.tokens = Collections.unmodifiableMap(new LinkedHashMap<>(tokens));
+        this.layout = Objects.requireNonNull(layout, "layout");
         this.sanitizer = Objects.requireNonNull(sanitizer, "sanitizer");
         this.symbolNames = Collections.unmodifiableMap(new LinkedHashMap<>(symbolNames));
         this.runtimeTypeNames = Collections.unmodifiableSet(new LinkedHashSet<>(runtimeTypeNames));
+    }
+
+    /** The pattern with the run's layout placeholders filled. */
+    public String layout(String pattern) {
+        return layout.apply(pattern);
     }
 
     /** The sanitised form of {@code raw}. */

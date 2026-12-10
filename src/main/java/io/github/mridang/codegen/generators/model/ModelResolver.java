@@ -10,6 +10,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -76,7 +77,15 @@ public final class ModelResolver {
         for (String name : new TreeMap<>(components).keySet()) {
             resolver.componentType(name);
         }
-        return ModelGraph.of(resolver.models.values(), resolver.diagnostics, new ArrayList<>(components.keySet()));
+        Map<String, TypeNode.Tuple> tuples = new java.util.LinkedHashMap<>();
+        for (String name : components.keySet()) {
+            Schema<?> s = components.get(name);
+            if (s != null && resolver.tupled(s) && resolver.aliases.get(name) instanceof TypeNode.Tuple) {
+                tuples.put(name, (TypeNode.Tuple) resolver.aliases.get(name));
+            }
+        }
+        return ModelGraph.of(resolver.models.values(), resolver.diagnostics, new ArrayList<>(components.keySet()),
+                tuples);
     }
 
     /** True when a schema is declared as a model rather than an alias. */
@@ -259,6 +268,10 @@ public final class ModelResolver {
         if (nonEmpty(s.getOneOf()) || nonEmpty(s.getAnyOf())) {
             return buildUnion(id, s);
         }
+        Schema<?> wrapped = unionThroughAllOf(s);
+        if (wrapped != null) {
+            return buildUnion(id, wrapped);
+        }
         Map<String, Schema<?>> props = new LinkedHashMap<>();
         Set<String> required = new HashSet<>();
         collectProperties(s, props, required, new HashSet<String>(), 0);
@@ -266,8 +279,88 @@ public final class ModelResolver {
         for (Map.Entry<String, Schema<?>> e : props.entrySet()) {
             fields.add(field(id, e.getKey(), e.getValue(), required.contains(e.getKey())));
         }
-        return new ObjectModel(id, s.getDescription(), fields, additionalProperties(id, s), null, discriminatorOf(s),
-                composedNames(s), refWires(s));
+        ModelId parent = null;
+        String parentName = discriminatedParent(s, 0);
+        if (parentName != null && componentType(parentName) instanceof TypeNode.Ref) {
+            parent = ((TypeNode.Ref) componentType(parentName)).target();
+        }
+        boolean additionalNullable = s.getAdditionalProperties() instanceof Schema
+                && acceptsNull((Schema<?>) s.getAdditionalProperties(), new HashSet<String>());
+        return new ObjectModel(id, s.getDescription(), fields, additionalProperties(id, s), parent,
+                discriminatorOf(s), composedNames(s), refWires(s), discriminatorMapping(s), additionalNullable);
+    }
+
+    /**
+     * A schema that adds nothing of its own to a union it wraps in an {@code allOf} (no properties of
+     * its own or of another member, one union written inline or referenced): the union it is, with the
+     * wrapper's discriminator and description, or null.
+     */
+    @Nullable
+    private Schema<?> unionThroughAllOf(Schema<?> s) {
+        if (!nonEmpty(s.getAllOf()) || (s.getProperties() != null && !s.getProperties().isEmpty())) {
+            return null;
+        }
+        Schema<?> union = null;
+        for (Schema member : s.getAllOf()) {
+            String name = refName(member.get$ref());
+            Schema<?> target = member.get$ref() == null ? member : name == null ? null : components.get(name);
+            if (target == null) {
+                return null;
+            }
+            if (nonEmpty(target.getOneOf()) || nonEmpty(target.getAnyOf())) {
+                if (union != null) {
+                    return null;
+                }
+                union = target;
+            } else if ((target.getProperties() != null && !target.getProperties().isEmpty()) || nonEmpty(target.getAllOf())) {
+                return null;
+            }
+        }
+        if (union == null) {
+            return null;
+        }
+        Schema<Object> merged = new Schema<>();
+        merged.setOneOf(nonEmpty(union.getOneOf()) ? union.getOneOf() : null);
+        merged.setAnyOf(nonEmpty(union.getOneOf()) ? null : union.getAnyOf());
+        merged.setDiscriminator(s.getDiscriminator() != null ? s.getDiscriminator() : union.getDiscriminator());
+        merged.setDescription(s.getDescription() != null ? s.getDescription() : union.getDescription());
+        return merged;
+    }
+
+    /** The explicit discriminator mapping of a schema: wire value to the component it names. */
+    private Map<String, ModelId> discriminatorMapping(Schema<?> s) {
+        Map<String, ModelId> mapping = new LinkedHashMap<>();
+        if (s.getDiscriminator() != null && s.getDiscriminator().getMapping() != null) {
+            for (Map.Entry<String, String> e : s.getDiscriminator().getMapping().entrySet()) {
+                String target = refName(e.getValue());
+                if (target != null && components.containsKey(target)) {
+                    mapping.put(e.getKey(), ModelId.of(target));
+                }
+            }
+        }
+        return mapping;
+    }
+
+    /**
+     * The component a schema inherits from: the first {@code allOf} reference to an object that has a
+     * discriminator and no parent of its own (a discriminated base), or null. The fields of the base
+     * are still collected into the child, so the child lists every field.
+     */
+    @Nullable
+    private String discriminatedParent(Schema<?> s, int depth) {
+        if (depth > MAX_DEPTH || !nonEmpty(s.getAllOf())) {
+            return null;
+        }
+        for (Schema member : s.getAllOf()) {
+            String name = refName(member.get$ref());
+            Schema<?> base = name == null ? null : components.get(name);
+            if (base != null && base.getDiscriminator() != null && !isEnum(base)
+                    && !nonEmpty(base.getOneOf()) && !nonEmpty(base.getAnyOf())
+                    && discriminatedParent(base, depth + 1) == null) {
+                return name;
+            }
+        }
+        return null;
     }
 
     /** The wire names the {@code $ref} members of an allOf schema contribute. */
@@ -436,7 +529,7 @@ public final class ModelResolver {
             String value = discriminator == null ? null : valueByRef.getOrDefault(wire, wire);
             variants.add(new Model.Variant(wire, value, type));
         }
-        return new UnionModel(id, s.getDescription(), variants, discriminator);
+        return new UnionModel(id, s.getDescription(), variants, discriminator, !nonEmpty(s.getOneOf()));
     }
 
     /**
@@ -460,18 +553,24 @@ public final class ModelResolver {
                 Map<String, Schema<?>> memberProps = new LinkedHashMap<>();
                 collectProperties(member, memberProps, required, visited, depth + 1);
                 props.putAll(memberProps);
-                // A oneOf or anyOf inside an allOf adds the properties of each of its variants, as
-                // the document loader flattens it.
-                if (nonEmpty(member.getOneOf())) {
-                    for (Object variant : member.getOneOf()) {
-                        collectProperties((Schema<?>) variant, props, required, visited, depth + 1);
-                    }
+            }
+        }
+        List<Schema> alternatives = nonEmpty(s.getOneOf()) ? s.getOneOf() : s.getAnyOf();
+        if (nonEmpty(alternatives)) {
+            // A union written inside an allOf next to more properties: the object carries the properties of
+            // every alternative, each optional unless every alternative requires it.
+            Set<String> common = null;
+            for (Schema alternative : alternatives) {
+                Set<String> own = new LinkedHashSet<>();
+                collectProperties(alternative, props, own, new HashSet<>(visited), depth + 1);
+                if (common == null) {
+                    common = new LinkedHashSet<>(own);
+                } else {
+                    common.retainAll(own);
                 }
-                if (nonEmpty(member.getAnyOf())) {
-                    for (Object variant : member.getAnyOf()) {
-                        collectProperties((Schema<?>) variant, props, required, visited, depth + 1);
-                    }
-                }
+            }
+            if (common != null) {
+                required.addAll(common);
             }
         }
         if (s.getProperties() != null) {
@@ -519,7 +618,7 @@ public final class ModelResolver {
         Literal def = defaultOf(owner, name, ps);
         return new Model.Field(name, type, Presence.of(required, nullable), def,
                 Boolean.TRUE.equals(ps.getReadOnly()), Boolean.TRUE.equals(ps.getWriteOnly()),
-                Boolean.TRUE.equals(ps.getDeprecated()), ps.getDescription());
+                Boolean.TRUE.equals(ps.getDeprecated()), ps.getDescription(), "password".equals(ps.getFormat()));
     }
 
     /**

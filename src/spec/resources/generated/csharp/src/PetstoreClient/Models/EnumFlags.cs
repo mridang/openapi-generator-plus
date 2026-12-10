@@ -42,7 +42,7 @@ public record EnumFlags
     [JsonConverter(typeof(FlagEnumConverter))]
     public enum FlagEnum
     {
-        _True,
+        True,
     }
 
     /// <summary>
@@ -61,7 +61,7 @@ public record EnumFlags
             bool? value = System.Text.Json.JsonSerializer.Deserialize<bool>(ref reader, options);
             return value switch
             {
-                true => FlagEnum._True,
+                true => FlagEnum.True,
                 _ => throw new System.Text.Json.JsonException(
                     $"Unknown value '{value}' for enum FlagEnum."
                 ),
@@ -78,7 +78,7 @@ public record EnumFlags
                 writer,
                 value switch
                 {
-                    FlagEnum._True => true,
+                    FlagEnum.True => true,
                     _ => throw new System.Text.Json.JsonException(
                         $"Unknown value '{value}' for enum FlagEnum."
                     ),

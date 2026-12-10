@@ -3,7 +3,9 @@ package io.github.mridang.codegen.generators.model;
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
+import java.util.Map;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -20,6 +22,8 @@ public final class ObjectModel extends Model {
     private final ModelId parent;
     @Nullable
     private final String discriminator;
+    private final Map<String, ModelId> discriminatorMapping;
+    private final boolean additionalNullable;
 
     /**
      * Creates an object. {@code additionalProperties} and {@code parent} may be null; {@code
@@ -39,7 +43,28 @@ public final class ObjectModel extends Model {
     public ObjectModel(ModelId id, @Nullable String doc, List<Field> fields,
             @Nullable TypeNode additionalProperties, @Nullable ModelId parent, @Nullable String discriminator,
             List<String> composedNames, Set<String> inheritedWires) {
+        this(id, doc, fields, additionalProperties, parent, discriminator, composedNames, inheritedWires, Map.of());
+    }
+
+    /**
+     * @param discriminatorMapping the explicit discriminator mapping of the schema: wire value to the
+     *        model it names, in declared order
+     */
+    public ObjectModel(ModelId id, @Nullable String doc, List<Field> fields,
+            @Nullable TypeNode additionalProperties, @Nullable ModelId parent, @Nullable String discriminator,
+            List<String> composedNames, Set<String> inheritedWires, Map<String, ModelId> discriminatorMapping) {
+        this(id, doc, fields, additionalProperties, parent, discriminator, composedNames, inheritedWires,
+                discriminatorMapping, false);
+    }
+
+    /** @param additionalNullable whether the value of an additional property may be an explicit null */
+    public ObjectModel(ModelId id, @Nullable String doc, List<Field> fields,
+            @Nullable TypeNode additionalProperties, @Nullable ModelId parent, @Nullable String discriminator,
+            List<String> composedNames, Set<String> inheritedWires, Map<String, ModelId> discriminatorMapping,
+            boolean additionalNullable) {
         super(id, doc);
+        this.additionalNullable = additionalNullable;
+        this.discriminatorMapping = Collections.unmodifiableMap(new LinkedHashMap<>(discriminatorMapping));
         this.inheritedWires = Collections.unmodifiableSet(new LinkedHashSet<>(inheritedWires));
         this.composedNames = Collections.unmodifiableList(new ArrayList<>(Objects.requireNonNull(composedNames)));
         this.fields = Collections.unmodifiableList(new ArrayList<>(Objects.requireNonNull(fields, "fields")));
@@ -82,6 +107,28 @@ public final class ObjectModel extends Model {
     @Nullable
     public String discriminator() {
         return discriminator;
+    }
+
+    /** The explicit discriminator mapping: wire value to the model it names, in declared order. */
+    public Map<String, ModelId> discriminatorMapping() {
+        return discriminatorMapping;
+    }
+
+    /** This object with {@code parent} as its parent. */
+    public ObjectModel withParent(@Nullable ModelId parent) {
+        return new ObjectModel(id(), doc(), fields, additionalProperties, parent, discriminator, composedNames,
+                inheritedWires, discriminatorMapping, additionalNullable);
+    }
+
+    /** This object with the nullability of its additional property value set. */
+    public ObjectModel withAdditionalNullable(boolean nullable) {
+        return new ObjectModel(id(), doc(), fields, additionalProperties, parent, discriminator, composedNames,
+                inheritedWires, discriminatorMapping, nullable);
+    }
+
+    /** True when the value of an additional property may be an explicit null. */
+    public boolean additionalNullable() {
+        return additionalNullable;
     }
 
     @Override

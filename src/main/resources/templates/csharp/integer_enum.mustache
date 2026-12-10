@@ -8,19 +8,17 @@
 }}[JsonConverter(typeof({{classname}}Converter))]
 public enum {{classname}}
 {
-    {{#allowableValues}}
-    {{#enumVars}}
-    {{#enumDescription}}
+    {{#members}}
+    {{#doc}}
     /// <summary>
     /// {{#lambda.escapeXml}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.escapeXml}}
     /// </summary>
-    {{/enumDescription}}
-    {{name}} = {{{value}}},
+    {{/doc}}
+    {{name}} = {{{wire}}},
 {{^-last}}
 
 {{/-last}}
-    {{/enumVars}}
-    {{/allowableValues}}
+    {{/members}}
 }
 
 /// <summary>
@@ -40,11 +38,9 @@ internal sealed class {{classname}}Converter : JsonConverter<{{classname}}>
         long value = reader.GetInt64();
         return value switch
         {
-            {{#allowableValues}}
-            {{#enumVars}}
-            {{{value}}} => {{classname}}.{{name}},
-            {{/enumVars}}
-            {{/allowableValues}}
+            {{#members}}
+            {{{literal}}} => {{classname}}.{{name}},
+            {{/members}}
             _ => throw new JsonException($"Unknown value '{value}' for enum {{classname}}.")
         };
     }
@@ -53,11 +49,9 @@ internal sealed class {{classname}}Converter : JsonConverter<{{classname}}>
     {
         writer.WriteNumberValue(value switch
         {
-            {{#allowableValues}}
-            {{#enumVars}}
-            {{classname}}.{{name}} => {{{value}}},
-            {{/enumVars}}
-            {{/allowableValues}}
+            {{#members}}
+            {{classname}}.{{name}} => {{{literal}}},
+            {{/members}}
             _ => throw new JsonException($"Unknown value '{value}' for enum {{classname}}.")
         });
     }

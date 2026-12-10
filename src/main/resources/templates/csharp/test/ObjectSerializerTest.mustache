@@ -13,28 +13,28 @@ namespace Test;
 public static class ObjectSerializerTest
 {
 {{#tupleTypes}}
-    public class {{classname}}TupleTests
+    public class {{typeName}}TupleTests
     {
-        [Fact(DisplayName = "a {{classname}} tuple round-trips through a JSON array of its elements in index order")]
+        [Fact(DisplayName = "a {{typeName}} tuple round-trips through a JSON array of its elements in index order")]
         [Trait("bhv", "serializationobject012")]
-        public void {{classname}}TupleRoundTripsThroughAJsonArrayOfItsElementsInIndexOrder()
+        public void {{typeName}}TupleRoundTripsThroughAJsonArrayOfItsElementsInIndexOrder()
         {
             var serializer = new ObjectSerializer();
-            {{{tupleType}}} original = {{{sampleExpr}}};
+            {{{typeText}}} original = {{#single}}{{#items}}new ValueTuple<{{{typeText}}}>({{{sample}}}){{/items}}{{/single}}{{^single}}({{#items}}{{{sample}}}{{^last}}, {{/last}}{{/items}}){{/single}};
 
-            var decoded = serializer.Deserialize<{{{tupleType}}}>(serializer.Serialize(original));
+            var decoded = serializer.Deserialize<{{{typeText}}}>(serializer.Serialize(original));
 
             Assert.Equal(original, decoded);
         }
 
-        [Fact(DisplayName = "a {{classname}} tuple rejects a JSON array whose length is not its element count")]
+        [Fact(DisplayName = "a {{typeName}} tuple rejects a JSON array whose length is not its element count")]
         [Trait("bhv", "serializationobject012")]
-        public void {{classname}}TupleRejectsAJsonArrayWhoseLengthIsNotItsElementCount()
+        public void {{typeName}}TupleRejectsAJsonArrayWhoseLengthIsNotItsElementCount()
         {
             var serializer = new ObjectSerializer();
 
-            Assert.Throws<SerializationException>(() => serializer.Deserialize<{{{tupleType}}}>("[]"));
-            Assert.Throws<SerializationException>(() => serializer.Deserialize<{{{tupleType}}}>("{{{wrongLengthJson}}}"));
+            Assert.Throws<SerializationException>(() => serializer.Deserialize<{{{typeText}}}>("[]"));
+            Assert.Throws<SerializationException>(() => serializer.Deserialize<{{{typeText}}}>("[{{#items}}null,{{/items}}null]"));
         }
     }
 

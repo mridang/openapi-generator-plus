@@ -2,59 +2,53 @@
     Integer-backed enum declared inline on a property. Mirrors integer_enum, nested
     in the model: the wire form is a JSON number, members carry their numeric values,
     and unknown values throw rather than round-tripping.
-}}    [JsonConverter(typeof({{enumName}}Converter))]
-    public enum {{enumName}}
+}}    [JsonConverter(typeof({{typeName}}Converter))]
+    public enum {{typeName}}
     {
-        {{#allowableValues}}
-        {{#enumVars}}
-        {{#enumDescription}}
+        {{#members}}
+        {{#doc}}
         /// <summary>
         /// {{#lambda.escapeXml}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.escapeXml}}
         /// </summary>
-        {{/enumDescription}}
-        {{name}} = {{{value}}},
+        {{/doc}}
+        {{name}} = {{{wire}}},
 {{^-last}}
 
 {{/-last}}
-        {{/enumVars}}
-        {{/allowableValues}}
+        {{/members}}
     }
 
     /// <summary>
-    /// Serializes <see cref="{{enumName}}"/> to and from its OpenAPI wire integer
+    /// Serializes <see cref="{{typeName}}"/> to and from its OpenAPI wire integer
     /// values; unknown values throw a <see cref="System.Text.Json.JsonException"/>.
     /// </summary>
-    private sealed class {{enumName}}Converter : JsonConverter<{{enumName}}>
+    private sealed class {{typeName}}Converter : JsonConverter<{{typeName}}>
     {
-        public override {{enumName}} Read(ref System.Text.Json.Utf8JsonReader reader, {{builtin.Type}} typeToConvert, System.Text.Json.JsonSerializerOptions options)
+        public override {{typeName}} Read(ref System.Text.Json.Utf8JsonReader reader, {{builtin.Type}} typeToConvert, System.Text.Json.JsonSerializerOptions options)
         {
             if (reader.TokenType != System.Text.Json.JsonTokenType.Number)
             {
-                throw new System.Text.Json.JsonException($"Expected a JSON number for enum {{enumName}} but got {reader.TokenType}.");
+                throw new System.Text.Json.JsonException($"Expected a JSON number for enum {{typeName}} but got {reader.TokenType}.");
             }
 
             long value = reader.GetInt64();
             return value switch
             {
-                {{#allowableValues}}
-                {{#enumVars}}
-                {{{value}}} => {{enumName}}.{{name}},
-                {{/enumVars}}
-                {{/allowableValues}}
-                _ => throw new System.Text.Json.JsonException($"Unknown value '{value}' for enum {{enumName}}.")
+                {{#members}}
+                {{{literal}}} => {{typeName}}.{{name}},
+                {{/members}}
+                _ => throw new System.Text.Json.JsonException($"Unknown value '{value}' for enum {{typeName}}.")
             };
         }
 
-        public override void Write(System.Text.Json.Utf8JsonWriter writer, {{enumName}} value, System.Text.Json.JsonSerializerOptions options)
+        public override void Write(System.Text.Json.Utf8JsonWriter writer, {{typeName}} value, System.Text.Json.JsonSerializerOptions options)
         {
             writer.WriteNumberValue(value switch
             {
-                {{#allowableValues}}
-                {{#enumVars}}
-                {{enumName}}.{{name}} => {{{value}}},
-                {{/enumVars}}
-                {{/allowableValues}}
-                _ => throw new System.Text.Json.JsonException($"Unknown value '{value}' for enum {{enumName}}.")
+                {{#members}}
+                {{typeName}}.{{name}} => {{{literal}}},
+                {{/members}}
+                _ => throw new System.Text.Json.JsonException($"Unknown value '{value}' for enum {{typeName}}.")
             });
         }
     }

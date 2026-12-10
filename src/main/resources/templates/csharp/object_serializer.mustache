@@ -520,7 +520,7 @@ internal partial class ObjectSerializer
         options.Converters.Add(new FiniteDoubleConverter());
         options.Converters.Add(new HashSetJsonConverterFactory());
         {{#tupleTypes}}
-        options.Converters.Add(new {{converterName}}());
+        options.Converters.Add(new {{typeName}}TupleConverter());
         {{/tupleTypes}}
         return options;
     }
@@ -1584,37 +1584,37 @@ internal sealed class HashSetJsonConverter<T> : JsonConverter<HashSet<T>>
 
 {{#tupleTypes}}
 /// <summary>
-/// Reads and writes the {{classname}} tuple as a JSON array of exactly {{arity}}
+/// Reads and writes the {{typeName}} tuple as a JSON array of exactly {{arity}}
 /// elements, in index order. A value that is not an array, or an array
 /// of any other length, is a <see cref="JsonException"/>.
 /// </summary>
-internal sealed class {{converterName}} : JsonConverter<{{{tupleType}}}>
+internal sealed class {{typeName}}TupleConverter : JsonConverter<{{{typeText}}}>
 {
-    public override {{{tupleType}}} Read(ref Utf8JsonReader reader, {{builtin.Type}} typeToConvert, JsonSerializerOptions options)
+    public override {{{typeText}}} Read(ref Utf8JsonReader reader, {{builtin.Type}} typeToConvert, JsonSerializerOptions options)
     {
         using JsonDocument document = JsonDocument.ParseValue(ref reader);
         JsonElement root = document.RootElement;
         if (root.ValueKind != JsonValueKind.Array)
         {
-            throw new JsonException($"Expected a JSON array for {{classname}} but got {root.ValueKind}.");
+            throw new JsonException($"Expected a JSON array for {{typeName}} but got {root.ValueKind}.");
         }
         if (root.GetArrayLength() != {{arity}})
         {
-            throw new JsonException($"Expected {{arity}} elements for {{classname}} but got {root.GetArrayLength()}.");
+            throw new JsonException($"Expected {{arity}} elements for {{typeName}} but got {root.GetArrayLength()}.");
         }
-        {{#elements}}
-        {{{dataType}}} item{{number}} = ReadElement<{{{dataType}}}>(root[{{index}}], options);
-        {{/elements}}
-        return {{{construct}}};
+        {{#items}}
+        {{{typeText}}} item{{number}} = ReadElement<{{{typeText}}}>(root[{{index}}], options);
+        {{/items}}
+        return {{#single}}{{#items}}new ValueTuple<{{{typeText}}}>(item1){{/items}}{{/single}}{{^single}}({{#items}}item{{number}}{{^last}}, {{/last}}{{/items}}){{/single}};
     }
 
-    public override void Write(Utf8JsonWriter writer, {{{tupleType}}} value, JsonSerializerOptions options)
+    public override void Write(Utf8JsonWriter writer, {{{typeText}}} value, JsonSerializerOptions options)
     {
-        {{{bindings}}}
+        {{#single}}var item1 = value.Item1;{{/single}}{{^single}}var ({{#items}}item{{number}}{{^last}}, {{/last}}{{/items}}) = value;{{/single}}
         writer.WriteStartArray();
-        {{#elements}}
+        {{#items}}
         JsonSerializer.Serialize(writer, item{{number}}, options);
-        {{/elements}}
+        {{/items}}
         writer.WriteEndArray();
     }
 

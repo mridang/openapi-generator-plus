@@ -7,7 +7,7 @@ import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.ImportDeriver;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
-import io.github.mridang.codegen.rules.NormalizePrefixItemsRule;
+import io.github.mridang.codegen.generators.model.DecidedTuple;
 import io.swagger.v3.oas.models.media.Schema;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -74,15 +74,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
     /** One entry per per-scheme authenticator, read by {@code SchemeAuthenticatorTest}. */
     private final List<Map<String, Object>> schemeAuthTests = new ArrayList<>();
-
-    /**
-     * The tuple components of the document (D188, #85), keyed by schema name, each with its
-     * positional type. Built on first use because a property's type names the tuple.
-     */
-    private final Map<String, Map<String, Object>> tupleSpecs = new LinkedHashMap<>();
-
-    /** Tuple schema names whose positional type is being built, to stop a cycle. */
-    private final Set<String> tupleInProgress = new HashSet<>();
 
     /**
      * The behaviour token of the empty-variable failure test of each named scheme authenticator:
@@ -955,155 +946,17 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
         additionalProperties.put("clientSchemes", clientSchemes);
         additionalProperties.put("hasClientSchemes", !clientSchemes.isEmpty());
-        additionalProperties.put("tupleTypes", tupleTypes());
-    }
-
-    /**
-     * The tuple components of the document, in component order (D188, #85). A tuple has no named
-     * type in C#: every property and parameter that refers to it is typed by its positional type,
-     * and the object serializer registers one converter per tuple in its default options.
-     */
-    private List<Map<String, Object>> tupleTypes() {
-        final List<Map<String, Object>> tuples = new ArrayList<>();
-        if (openAPI == null
-                || openAPI.getComponents() == null
-                || openAPI.getComponents().getSchemas() == null) {
-            return tuples;
-        }
-        for (final String name : openAPI.getComponents().getSchemas().keySet()) {
-            final Map<String, Object> tuple = tupleSpec(name);
-            if (tuple != null) {
-                tuples.add(tuple);
-            }
-        }
-        return tuples;
     }
 
     /**
      * Maps a component name to its type name. A tuple component is named by its positional type,
-     * so every reference to it (a property, a parameter, a response, an array item) is typed as the
-     * tuple; any other name is mapped as before.
+     * as the shared pipeline decided it, so every reference to it (a property, a parameter, a
+     * response, an array item) is typed as the tuple; any other name is mapped as before.
      */
     @Override
     public String toModelName(final String name) {
-        final Map<String, Object> tuple = tupleSpec(name);
-        final Object type = tuple == null ? null : tuple.get("tupleType");
-        return type instanceof String ? (String) type : super.toModelName(name);
-    }
-
-    /** The positional type of the tuple component {@code name}, or null when it is not a tuple. */
-    @Nullable private Map<String, Object> tupleSpec(final String name) {
-        if (name == null) {
-            return null;
-        }
-        if (tupleSpecs.containsKey(name)) {
-            return tupleSpecs.get(name);
-        }
-        if (openAPI == null
-                || openAPI.getComponents() == null
-                || openAPI.getComponents().getSchemas() == null
-                || tupleInProgress.contains(name)) {
-            return null;
-        }
-        final Schema<?> schema = openAPI.getComponents().getSchemas().get(name);
-        if (schema == null
-                || schema.getExtensions() == null
-                || !Boolean.TRUE.equals(schema.getExtensions().get(NormalizePrefixItemsRule.X_TUPLE))) {
-            return null;
-        }
-        tupleInProgress.add(name);
-        final Map<String, Object> spec;
-        try {
-            spec = buildTupleSpec(name, schema);
-        } finally {
-            tupleInProgress.remove(name);
-        }
-        if (spec != null) {
-            tupleSpecs.put(name, spec);
-        }
-        return spec;
-    }
-
-    /**
-     * Builds the positional type, the element list and the snippets the converter and the test
-     * template need. The slots keep the order of the prefixItems, and each slot's type is the
-     * normal mapping of its item schema. A tuple of one element is ValueTuple of T, because (T)
-     * is not a tuple in C#.
-     */
-    @SuppressWarnings("rawtypes")
-    @Nullable private Map<String, Object> buildTupleSpec(final String name, final Schema<?> schema) {
-        final Map<String, Schema> items = schema.getProperties();
-        if (items == null || items.isEmpty()) {
-            return null;
-        }
-        final List<Map<String, Object>> elements = new ArrayList<>();
-        final List<String> types = new ArrayList<>();
-        final List<String> locals = new ArrayList<>();
-        final List<String> samples = new ArrayList<>();
-        for (final Schema item : items.values()) {
-            final String dataType =
-                    item.get$ref() != null
-                            ? toModelName(ModelUtils.getSimpleRef(item.get$ref()))
-                            : getTypeDeclaration(item);
-            final int index = types.size();
-            final String sample = tupleSampleLiteral(dataType);
-            elements.add(
-                    Map.of(
-                            "number", index + 1,
-                            "index", index,
-                            "dataType", dataType,
-                            "sample", sample));
-            types.add(dataType);
-            locals.add("item" + (index + 1));
-            samples.add(sample);
-        }
-        final int arity = types.size();
-        final String localList = String.join(", ", locals);
-        final String tupleType =
-                arity == 1
-                        ? "ValueTuple<" + types.get(0) + ">"
-                        : "(" + String.join(", ", types) + ")";
-        final String bindings =
-                arity == 1 ? "var item1 = value.Item1;" : "var (" + localList + ") = value;";
-        final String construct =
-                arity == 1 ? "new ValueTuple<" + types.get(0) + ">(item1)" : "(" + localList + ")";
-        final String sampleExpr =
-                arity == 1
-                        ? "new ValueTuple<" + types.get(0) + ">(" + samples.get(0) + ")"
-                        : "(" + String.join(", ", samples) + ")";
-        final Map<String, Object> spec = new HashMap<>();
-        spec.put("classname", super.toModelName(name));
-        spec.put("converterName", super.toModelName(name) + "TupleConverter");
-        spec.put("tupleType", tupleType);
-        spec.put("arity", arity);
-        spec.put("elements", elements);
-        spec.put("bindings", bindings);
-        spec.put("construct", construct);
-        spec.put("sampleExpr", sampleExpr);
-        spec.put("wrongLengthJson", "[" + "null,".repeat(arity) + "null]");
-        return spec;
-    }
-
-    /** A C# literal of a neutral sample value for a tuple element of the given type. */
-    private static String tupleSampleLiteral(final String dataType) {
-        switch (dataType) {
-            case "decimal":
-                return "1.5m";
-            case "double":
-                return "1.5d";
-            case "float":
-                return "1.5f";
-            case "int":
-                return "7";
-            case "long":
-                return "7L";
-            case "bool":
-                return "true";
-            case "string":
-                return "\"sample\"";
-            default:
-                return "default(" + dataType + ")";
-        }
+        final DecidedTuple tuple = sharedTuple(name);
+        return tuple == null ? super.toModelName(name) : tuple.typeText();
     }
 
     /** {@inheritDoc} */
@@ -1621,27 +1474,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             }
         }
         return false;
-    }
-
-    /**
-     * Drops the tuple components, which have no named type and so no model file; every reference
-     * to one already carries the positional type.
-     */
-    @Override
-    public Map<String, ModelsMap> postProcessAllModels(Map<String, ModelsMap> objs) {
-        final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
-
-        /* A tuple has no named type, so its component produces no model file; every reference
-         * to it already carries the positional type (see toModelName). */
-        for (final ModelsMap modelsMap : result.values()) {
-            modelsMap.getModels()
-                    .removeIf(
-                            modelMap ->
-                                    Boolean.TRUE.equals(
-                                            modelMap.getModel().vendorExtensions.get("isTuple")));
-        }
-        result.values().removeIf(modelsMap -> modelsMap.getModels().isEmpty());
-        return result;
     }
 
     /**

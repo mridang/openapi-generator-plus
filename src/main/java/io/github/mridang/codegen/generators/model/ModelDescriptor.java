@@ -476,6 +476,11 @@ public final class ModelDescriptor {
     private final String singleTuplePattern;
     private final boolean guardsRequiredReferences;
     private final boolean obsoleteSkipsRequired;
+    private final boolean redactsSecrets;
+    private final Map<TypeNode.ScalarKind, String> sampleLiterals;
+    @Nullable
+    private final String sampleDefault;
+    private final boolean tuplesHaveNoModelFile;
     private final boolean anyIsNullable;
     @Nullable
     private final String inlineEnumName;
@@ -652,6 +657,10 @@ public final class ModelDescriptor {
         this.singleTuplePattern = b.singleTuplePattern;
         this.guardsRequiredReferences = b.guardsRequiredReferences;
         this.obsoleteSkipsRequired = b.obsoleteSkipsRequired;
+        this.redactsSecrets = b.redactsSecrets;
+        this.sampleLiterals = Collections.unmodifiableMap(new java.util.EnumMap<>(b.sampleLiterals));
+        this.sampleDefault = b.sampleDefault;
+        this.tuplesHaveNoModelFile = b.tuplesHaveNoModelFile;
         this.anyIsNullable = b.anyIsNullable;
         this.inlineEnumName = b.inlineEnumName;
         this.controlStringPattern = b.controlStringPattern;
@@ -1233,6 +1242,31 @@ public final class ModelDescriptor {
      */
     public boolean guardsRequiredReferences() {
         return guardsRequiredReferences;
+    }
+
+    /**
+     * The literal of a neutral sample value for an item of the given scalar kind, written in the
+     * language, or null when the language declares none; a test fixture builds a tuple from them.
+     */
+    @Nullable
+    public String sampleLiteral(TypeNode.ScalarKind kind) {
+        return sampleLiterals.get(kind);
+    }
+
+    /** The pattern of a sample value of an item with no declared sample ({@code {0}} is its type), or null. */
+    @Nullable
+    public String sampleDefault() {
+        return sampleDefault;
+    }
+
+    /** True when a tuple component has no model file: every reference to it is the positional type. */
+    public boolean tuplesHaveNoModelFile() {
+        return tuplesHaveNoModelFile;
+    }
+
+    /** True when the string form of a model prints a secret field ({@code format: password}) as stars. */
+    public boolean redactsSecrets() {
+        return redactsSecrets;
     }
 
     /** True when a deprecated field that must be given a value at construction carries no deprecation marker. */
@@ -2074,6 +2108,11 @@ public final class ModelDescriptor {
         private String singleTuplePattern;
         private boolean guardsRequiredReferences;
         private boolean obsoleteSkipsRequired;
+        private boolean redactsSecrets;
+        private final Map<TypeNode.ScalarKind, String> sampleLiterals = new EnumMap<>(TypeNode.ScalarKind.class);
+        @Nullable
+        private String sampleDefault;
+        private boolean tuplesHaveNoModelFile;
         private boolean anyIsNullable;
         @Nullable
         private String inlineEnumName;
@@ -2694,6 +2733,30 @@ public final class ModelDescriptor {
         /** A required, non-null reference-typed field is checked for an explicit null at decode. */
         public Builder guardsRequiredReferences(boolean value) {
             this.guardsRequiredReferences = value;
+            return this;
+        }
+
+        /** Declares the sample literal of a scalar kind, for the test fixture of a tuple. */
+        public Builder sampleLiteral(TypeNode.ScalarKind kind, String literal) {
+            this.sampleLiterals.put(kind, literal);
+            return this;
+        }
+
+        /** Declares the sample of an item with no sample literal ({@code {0}} is the item's type). */
+        public Builder sampleDefault(String pattern) {
+            this.sampleDefault = pattern;
+            return this;
+        }
+
+        /** A tuple component has no model file of its own. */
+        public Builder tuplesHaveNoModelFile(boolean none) {
+            this.tuplesHaveNoModelFile = none;
+            return this;
+        }
+
+        /** Declares that the string form of a model hides its secret fields. */
+        public Builder redactsSecrets(boolean redacts) {
+            this.redactsSecrets = redacts;
             return this;
         }
 

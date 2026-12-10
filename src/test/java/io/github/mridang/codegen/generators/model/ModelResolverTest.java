@@ -522,4 +522,39 @@ class ModelResolverTest {
                 io.github.mridang.codegen.generators.helpers.ModelFixtures.java()), "Pet"), "fees").type())
                 .unique());
     }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    @Test
+    void anAllOfThatOnlyWrapsAnAnyOfIsAnInclusiveUnion() {
+        Schema<Object> union = new Schema<>();
+        union.setAnyOf(new java.util.ArrayList<Schema>(Arrays.asList((Schema) ref("A"), (Schema) ref("B"))));
+        Schema<Object> wrapper = new Schema<>();
+        wrapper.setAllOf(new java.util.ArrayList<Schema>(java.util.Collections.singletonList((Schema) union)));
+        Map<String, Schema<?>> c = components();
+        c.put("A", object(props("a", string(null))));
+        c.put("B", object(props("b", string(null))));
+        c.put("Event", wrapper);
+        UnionModel event = assertInstanceOf(UnionModel.class, ModelResolver.resolve(c).models().get(ModelId.of("Event")));
+        assertTrue(event.inclusive());
+        assertEquals(2, event.variants().size());
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    @Test
+    void anAnyOfNextToPropertiesInAnAllOfContributesEveryAlternativesPropertiesAsOptionalUnlessAllRequireThem() {
+        Schema<Object> union = new Schema<>();
+        union.setAnyOf(new java.util.ArrayList<Schema>(Arrays.asList((Schema) ref("A"), (Schema) ref("B"))));
+        Schema<Object> wrapper = new Schema<>();
+        wrapper.setAllOf(new java.util.ArrayList<Schema>(Arrays.asList(
+                (Schema) union, (Schema) object(props("lane", string(null))))));
+        Map<String, Schema<?>> c = components();
+        c.put("A", object(props("type", string(null), "a", string(null)), "type", "a"));
+        c.put("B", object(props("type", string(null), "b", string(null)), "type"));
+        c.put("Event", wrapper);
+        ObjectModel event = objectAt(ModelResolver.resolve(c), "Event");
+        assertEquals(Presence.REQUIRED, field(event, "type").presence());
+        assertEquals(Presence.OPTIONAL, field(event, "a").presence());
+        assertEquals(Presence.OPTIONAL, field(event, "b").presence());
+        assertEquals(Presence.OPTIONAL, field(event, "lane").presence());
+    }
 }

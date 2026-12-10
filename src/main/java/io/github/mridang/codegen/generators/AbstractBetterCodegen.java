@@ -92,6 +92,7 @@ import org.openapitools.codegen.utils.ModelUtils;
 import io.github.mridang.codegen.OpenApi32ParserExtension;
 import io.github.mridang.codegen.SpecWarnings;
 import io.github.mridang.codegen.generators.model.DecidedModel;
+import io.github.mridang.codegen.generators.model.DecidedTuple;
 import io.github.mridang.codegen.generators.model.Literal;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.ModelId;
@@ -14233,7 +14234,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
         // A referenced enum is named through its namespace by the template, so the default names the bare type.
         final String enumType = prop.datatypeWithEnum != null ? prop.datatypeWithEnum : prop.dataType;
-        return discriminatorForm
+        return discriminatorForm && !prop.isEnumRef
                 ? defaultForm(ModelDescriptor.DefaultForm.DISCRIMINATOR_MEMBER, enumType, member)
                 : formatEnumDefault(enumType, member);
     }
@@ -14396,13 +14397,62 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 tokens.put("invokerPackage", String.valueOf(invoker));
             }
             pipelineInput = new PipelineInput(this::sanitizeName, specialCharReplacements,
-                    allSdkOwnTypeNames(), tokens);
+                    allSdkOwnTypeNames(), tokens, this::expandModelLayout);
         }
         return pipelineInput;
     }
 
     @Nullable
     private PipelineInput pipelineInput;
+
+    @Nullable
+    private SharedModelGenerator.Result sharedResult;
+
+    private boolean sharedBuilding;
+
+    private Set<String> sharedComponents = java.util.Collections.emptySet();
+
+    /**
+     * The shared pipeline's result for the document, built on first use and again when the components change: the decided models and
+     * the tuple components. Null without a descriptor or a document, and while it is being built (a
+     * name asked for during the build is the generator's own).
+     */
+    @SuppressWarnings("rawtypes")
+    @Nullable
+    protected final SharedModelGenerator.Result sharedModels() {
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (sharedBuilding || descriptor == null || openAPI == null
+                || openAPI.getComponents() == null || openAPI.getComponents().getSchemas() == null) {
+            return sharedResult;
+        }
+        // A rule may add a component after the first ask, so the result is kept only for the same components.
+        final Set<String> declared = new LinkedHashSet<>(openAPI.getComponents().getSchemas().keySet());
+        if (sharedResult != null && declared.equals(sharedComponents)) {
+            return sharedResult;
+        }
+        sharedComponents = declared;
+        final Map<String, Schema<?>> components = new LinkedHashMap<>();
+        for (final Map.Entry<String, Schema> e : openAPI.getComponents().getSchemas().entrySet()) {
+            components.put(e.getKey(), e.getValue());
+        }
+        sharedBuilding = true;
+        try {
+            sharedResult = SharedModelGenerator.generate(components, descriptor, pipelineInput());
+        } finally {
+            sharedBuilding = false;
+        }
+        for (final String diagnostic : sharedResult.diagnostics()) {
+            LOGGER.warn("shared model generator: {}", diagnostic);
+        }
+        return sharedResult;
+    }
+
+    /** The tuple component {@code name} as the shared pipeline decided it, or null when it is not one. */
+    @Nullable
+    protected final DecidedTuple sharedTuple(@Nullable final String name) {
+        final SharedModelGenerator.Result generated = sharedModels();
+        return generated == null || name == null ? null : generated.tuples().get(name);
+    }
 
     /**
      * Runs the shared model pipeline ({@link SharedModelGenerator}) over the document's component
@@ -14424,11 +14474,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         for (final Map.Entry<String, Schema> e : openAPI.getComponents().getSchemas().entrySet()) {
             components.put(e.getKey(), e.getValue());
         }
-        final SharedModelGenerator.Result generated =
-                SharedModelGenerator.generate(components, descriptor, pipelineInput());
-        for (final String diagnostic : generated.diagnostics()) {
-            LOGGER.warn("shared model generator: {}", diagnostic);
+        sharedResult = null;
+        final SharedModelGenerator.Result generated = sharedModels();
+        if (generated == null) {
+            return;
         }
+        additionalProperties.put("tupleTypes", new ArrayList<>(generated.tuples().values()));
         final Map<ModelId, DecidedModel> decided = generated.models();
         for (final ModelsMap modelsMap : models.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
@@ -14573,6 +14624,22 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * Removes the models of tuple components for a language whose tuple has no model file: every
+     * reference to one already carries the positional type.
+     */
+    private void dropTupleModels(final Map<String, ModelsMap> result) {
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor == null || !descriptor.tuplesHaveNoModelFile()) {
+            return;
+        }
+        for (final ModelsMap modelsMap : result.values()) {
+            modelsMap.getModels().removeIf(
+                    modelMap -> Boolean.TRUE.equals(modelMap.getModel().vendorExtensions.get("isTuple")));
+        }
+        result.values().removeIf(modelsMap -> modelsMap.getModels().isEmpty());
+    }
+
+    /**
      * Wires discriminator-to-subtype parent links (Gap 20), builds
      * fully-qualified model imports (Gap 24), removes the
      * discriminator property from child struct field lists (Gap 25),
@@ -14583,6 +14650,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     public Map<String, ModelsMap> postProcessAllModels(Map<String, ModelsMap> objs) {
         final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
         attachDecidedModels(result);
+        dropTupleModels(result);
         // Names every union variant before any template renders (#299), so the templates read
         // vendorExtensions.variantName and no language names a variant on its own.
         final Set<CodegenProperty> namedVariants = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
@@ -14774,15 +14842,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     continue;
                 }
                 final Map<String, String> spelled = new HashMap<>();
-                final Set<String> inherited = new HashSet<>();
                 for (final List<CodegenProperty> props : Arrays.asList(model.vars, model.allVars)) {
                     if (props == null) {
                         continue;
                     }
                     for (final CodegenProperty prop : props) {
-                        if (Boolean.TRUE.equals(prop.vendorExtensions.get("x-inherited"))) {
-                            inherited.add(prop.baseName);
-                        }
                         if (prop.defaultValue != null && !prop.defaultValue.isEmpty()) {
                             spelled.putIfAbsent(prop.baseName, prop.defaultValue);
                         }
@@ -14794,9 +14858,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     DecidedModel.Field next = field;
                     if (field.defaultText() == null && spelled.containsKey(field.wireName())) {
                         next = field.withDefault(spelled.get(field.wireName()));
-                    }
-                    if (inherited.contains(field.wireName())) {
-                        next = next.withInherited();
                     }
                     replaced.add(next);
                     byWire.putIfAbsent(next.wireName(), next);

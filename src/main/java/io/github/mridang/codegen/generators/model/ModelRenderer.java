@@ -39,6 +39,39 @@ public final class ModelRenderer {
         this.tokens = tokens;
     }
 
+    /**
+     * The tuple components of {@code graph}, in component order, as the language writes them: the
+     * positional type text and one printed type and sample value per item.
+     */
+    public static Map<String, DecidedTuple> renderTuples(ModelGraph graph, ModelDecisions decisions,
+            ModelDescriptor descriptor, Map<String, String> tokens, PipelineInput input) {
+        ModelRenderer r = new ModelRenderer(graph, decisions, descriptor, tokens);
+        Map<String, DecidedTuple> out = new LinkedHashMap<>();
+        for (Map.Entry<String, TypeNode.Tuple> e : graph.tuples().entrySet()) {
+            List<DecidedTuple.Item> items = new ArrayList<>();
+            List<TypeNode> nodes = e.getValue().items();
+            for (int i = 0; i < nodes.size(); i++) {
+                String text = r.typeText(nodes.get(i));
+                items.add(new DecidedTuple.Item(i + 1, text, r.sample(nodes.get(i), text), i == nodes.size() - 1));
+            }
+            out.put(e.getKey(), new DecidedTuple(e.getKey(), NamePipeline.typeName(e.getKey(), descriptor, input),
+                    r.typeText(e.getValue()), items));
+        }
+        return out;
+    }
+
+    /** A sample value of an item: its scalar kind's sample literal, otherwise the descriptor's default sample. */
+    private String sample(TypeNode node, String typeText) {
+        if (node instanceof TypeNode.Scalar) {
+            String literal = descriptor.sampleLiteral(((TypeNode.Scalar) node).kind());
+            if (literal != null) {
+                return literal;
+            }
+        }
+        String pattern = descriptor.sampleDefault();
+        return pattern == null ? "" : pattern.replace(HOLE, typeText);
+    }
+
     /** Renders every model of {@code graph}, in canonical id order. */
     public static Map<ModelId, DecidedModel> render(ModelGraph graph, ModelDecisions decisions,
             ModelDescriptor descriptor) {
@@ -56,6 +89,12 @@ public final class ModelRenderer {
         Map<ModelId, DecidedModel> out = new LinkedHashMap<>();
         for (Map.Entry<ModelId, Model> e : graph.models().entrySet()) {
             out.put(e.getKey(), r.model(e.getKey(), e.getValue()));
+        }
+        for (Map.Entry<ModelId, Model> e : graph.models().entrySet()) {
+            DecidedModel view = out.get(e.getKey());
+            if (view != null && e.getValue() instanceof ObjectModel) {
+                out.put(e.getKey(), view.withNestedEnums(r.nestedEnums((ObjectModel) e.getValue(), out)));
+            }
         }
         return out;
     }
@@ -76,15 +115,24 @@ public final class ModelRenderer {
             kind = DecidedModel.Kind.OBJECT;
             form = descriptor.objectForm().name();
             discriminator = o.discriminator();
-            if (o.parent() != null) {
-                parent = decisions.typeName(o.parent());
+            ModelId parentId = parentOf(o);
+            if (parentId != null) {
+                parent = decisions.typeName(parentId);
+            }
+            Set<String> taken = inheritedFields(o);
+            if (o.parent() == null && o.discriminator() != null) {
+                variants.addAll(subtypes(o));
             }
             if (o.additionalProperties() != null) {
                 additional = typeText(o.additionalProperties());
                 printed.add(additional);
+                if (o.additionalNullable()) {
+                    additional = descriptor.fieldCell(Presence.REQUIRED_NULLABLE).type().replace(HOLE, additional);
+                }
             }
             for (int i = 0; i < o.fields().size(); i++) {
-                fields.add(field(id, i, o.fields().get(i), printed));
+                DecidedModel.Field decided = field(id, i, o.fields().get(i), printed);
+                fields.add(taken.contains(decided.wireName()) ? decided.withInherited() : decided);
             }
         } else if (m instanceof EnumModel) {
             EnumModel en = (EnumModel) m;
@@ -97,7 +145,7 @@ public final class ModelRenderer {
             for (int i = 0; i < en.members().size(); i++) {
                 Model.Member member = en.members().get(i);
                 members.add(new DecidedModel.Member(decisions.memberName(id, i),
-                        literal(Literal.of(en.rawKind(), member.wireValue())), member.doc()));
+                        literal(Literal.of(en.rawKind(), member.wireValue())), member.wireValue(), member.doc()));
             }
         } else {
             UnionModel u = (UnionModel) m;
@@ -122,7 +170,126 @@ public final class ModelRenderer {
         return new DecidedModel(id, kind, decisions.typeName(id), fileName, path(fileName), form,
                 m.doc(), parent, discriminator, additional, defaultText, decisions.equatable(id),
                 decisions.hashable(id), imports(printed), fields, members, variants, rawType,
-                m instanceof EnumModel ? descriptor.enumClause(((EnumModel) m).rawKind()) : null);
+                m instanceof EnumModel ? descriptor.enumClause(((EnumModel) m).rawKind()) : null,
+                m instanceof ObjectModel && ((ObjectModel) m).parent() != null,
+                m instanceof EnumModel && integerKind(((EnumModel) m).rawKind()), new ArrayList<>(),
+                additionalMapType(m, additional), typedAdditional(m), m instanceof UnionModel && ((UnionModel) m).inclusive());
+    }
+
+    /**
+     * The map type of the additional properties of an object: of the declared value type, or of the any
+     * type when the schema allows any extra property; null for a model that is not an object.
+     */
+    @Nullable
+    private String additionalMapType(Model m, @Nullable String additional) {
+        if (!(m instanceof ObjectModel)) {
+            return null;
+        }
+        String value = additional != null ? additional : descriptor.scalarText(TypeNode.ScalarKind.ANY);
+        return descriptor.mapPattern().replace(HOLE, value);
+    }
+
+    /** True when the object declares the schema of its additional properties, and it is not the any type. */
+    private static boolean typedAdditional(Model m) {
+        if (!(m instanceof ObjectModel) || ((ObjectModel) m).additionalProperties() == null) {
+            return false;
+        }
+        TypeNode t = ((ObjectModel) m).additionalProperties();
+        return !(t instanceof TypeNode.Scalar && ((TypeNode.Scalar) t).kind() == TypeNode.ScalarKind.ANY);
+    }
+
+    private static boolean integerKind(Literal.Kind kind) {
+        return kind == Literal.Kind.INT32 || kind == Literal.Kind.INT64;
+    }
+
+    /**
+     * The model {@code o} extends: the base it composes with allOf, otherwise, for a language whose
+     * parent form is {@code EXTENDS}, the first discriminated union (in declared order) that lists it
+     * as a variant, so a variant is a subtype of the union that claims it first.
+     */
+    @Nullable
+    private ModelId parentOf(ObjectModel o) {
+        if (o.parent() != null) {
+            return o.parent();
+        }
+        if (descriptor.parentForm() != ModelDescriptor.ParentForm.EXTENDS) {
+            return null;
+        }
+        for (ModelId declared : graph.declaredOrder()) {
+            Model m = graph.models().get(declared);
+            if (m instanceof UnionModel && ((UnionModel) m).discriminator() != null) {
+                for (Model.Variant v : ((UnionModel) m).variants()) {
+                    if (v.type() instanceof TypeNode.Ref && ((TypeNode.Ref) v.type()).target().equals(o.id())) {
+                        return declared;
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    /** The wire names of the fields the model takes from the base it composes . */
+    private Set<String> inheritedFields(ObjectModel o) {
+        Set<String> names = new TreeSet<>();
+        Model parent = o.parent() == null ? null : graph.models().get(o.parent());
+        if (parent instanceof ObjectModel) {
+            for (Model.Field f : ((ObjectModel) parent).fields()) {
+                names.add(f.wireName());
+            }
+        }
+        return names;
+    }
+
+    /**
+     * The subtypes of a discriminated base: the models that compose it, each with its discriminator
+     * value (the explicit mapping's, else the model's own name), in the order of their values.
+     */
+    private List<DecidedModel.Variant> subtypes(ObjectModel base) {
+        Map<ModelId, String> valueOf = new java.util.LinkedHashMap<>();
+        for (Map.Entry<String, ModelId> e : base.discriminatorMapping().entrySet()) {
+            valueOf.putIfAbsent(e.getValue(), e.getKey());
+        }
+        for (Map.Entry<ModelId, Model> e : graph.models().entrySet()) {
+            ModelId parentId = e.getValue() instanceof ObjectModel ? ((ObjectModel) e.getValue()).parent() : null;
+            if (parentId != null && base.id().equals(parentId)) {
+                valueOf.putIfAbsent(e.getKey(), e.getKey().key());
+            }
+        }
+        List<DecidedModel.Variant> out = new ArrayList<>();
+        for (Map.Entry<ModelId, String> e : valueOf.entrySet()) {
+            if (graph.models().containsKey(e.getKey())) {
+                String type = decisions.typeName(e.getKey());
+                out.add(new DecidedModel.Variant(type, e.getKey().key(), e.getValue(), type, true));
+            }
+        }
+        out.sort(java.util.Comparator.comparing(DecidedModel.Variant::discriminatorValue));
+        return out;
+    }
+
+    /**
+     * The enums an object's fields declare inline, in the order its fields first use them: a field
+     * of the enum, or of a list or map of it, whose id is nested under the object's own.
+     */
+    private List<DecidedModel> nestedEnums(ObjectModel o, Map<ModelId, DecidedModel> rendered) {
+        Map<ModelId, DecidedModel> found = new java.util.LinkedHashMap<>();
+        Set<String> taken = inheritedFields(o);
+        for (Model.Field f : o.fields()) {
+            if (taken.contains(f.wireName())) {
+                continue;
+            }
+            TypeNode t = f.type();
+            while (t instanceof TypeNode.ListOf || t instanceof TypeNode.MapOf) {
+                t = t instanceof TypeNode.ListOf ? ((TypeNode.ListOf) t).item() : ((TypeNode.MapOf) t).value();
+            }
+            if (t instanceof TypeNode.Ref) {
+                ModelId target = ((TypeNode.Ref) t).target();
+                if (target.key().startsWith(o.id().key() + "#") && graph.models().get(target) instanceof EnumModel
+                        && rendered.containsKey(target)) {
+                    found.putIfAbsent(target, rendered.get(target));
+                }
+            }
+        }
+        return new ArrayList<>(found.values());
     }
 
     /** The descriptor's enum raw type text for a raw kind: its own, otherwise the scalar's. */
@@ -152,14 +319,14 @@ public final class ModelRenderer {
         String type = fieldType(owner, index, f);
         printed.add(type);
         String def = null;
-        if (f.defaultValue() != null) {
-            def = enumMemberDefault(f);
-            if (def == null) {
+        Literal declaredDefault = effectiveDefault(f);
+        if (declaredDefault != null) {
+            if (f.defaultValue() != null) {
                 def = temporalDefault(f);
             }
             if (def == null) {
-                Literal typed = typedLiteral(f.type(), f.defaultValue());
-                def = literal(typed);
+                Literal typed = typedLiteral(f.type(), declaredDefault);
+                def = defaultText(f, typed);
                 printed.add(literalPattern(typed.kind()));
             } else {
                 printed.add(def);
@@ -169,7 +336,7 @@ public final class ModelRenderer {
         String name = decisions.fieldName(owner, index);
         boolean required = f.presence() == Presence.REQUIRED || f.presence() == Presence.REQUIRED_NULLABLE;
         boolean nullable = f.presence() == Presence.REQUIRED_NULLABLE || f.presence() == Presence.OPTIONAL_NULLABLE;
-        boolean hasDefault = f.defaultValue() != null;
+        boolean hasDefault = declaredDefault != null;
         boolean absentable = !required || hasDefault;
         boolean obsolete = f.deprecated() && (!descriptor.obsoleteSkipsRequired() || absentable);
         boolean guarded = descriptor.guardsRequiredReferences() && f.presence() == Presence.REQUIRED
@@ -180,7 +347,98 @@ public final class ModelRenderer {
         return new DecidedModel.Field(name, argName(name), NamingConvention.CAMEL_CASE.apply(name), f.wireName(), type, fieldValueType(owner, index, f),
                 cell.marker(), def, decisions.boxed(owner, index), f.readOnly(), f.writeOnly(), f.doc(),
                 equality(name, f), annotationLines(f.type()), required, nullable, absentable, obsolete,
-                guarded, f.deprecated(), enumModel).marked(marks(owner, index, f));
+                guarded, f.deprecated(), f.secret() && descriptor.redactsSecrets(), enumModel).marked(marks(owner, index, f));
+    }
+
+    /**
+     * The default a field takes: its own, otherwise, for a language that follows referenced defaults,
+     * the default of the enum its type names.
+     */
+    @Nullable
+    private Literal effectiveDefault(Model.Field f) {
+        if (f.defaultValue() != null || f.presence() == Presence.REQUIRED || f.presence() == Presence.REQUIRED_NULLABLE || !descriptor.followsReferencedDefaults()
+                || !(f.type() instanceof TypeNode.Ref)) {
+            return f.defaultValue();
+        }
+        Model target = graph.models().get(((TypeNode.Ref) f.type()).target());
+        return target instanceof EnumModel ? ((EnumModel) target).defaultValue() : null;
+    }
+
+    /**
+     * The text of a field's default: the member of an enum (the descriptor's {@code ENUM_MEMBER} form),
+     * a date, a date-time or a uri (its own form), otherwise the typed literal.
+     */
+    private String defaultText(Model.Field f, Literal typed) {
+        TypeNode t = f.type();
+        if (t instanceof TypeNode.Ref) {
+            ModelId target = ((TypeNode.Ref) t).target();
+            Model m = graph.models().get(target);
+            if (m instanceof EnumModel) {
+                String member = enumMemberDefault(target, (EnumModel) m, typed.value());
+                if (member != null) {
+                    return member;
+                }
+            }
+        } else if (t instanceof TypeNode.Scalar) {
+            String form = scalarDefaultForm(((TypeNode.Scalar) t).kind(), typed.value());
+            if (form != null) {
+                return form;
+            }
+        }
+        return literal(typed);
+    }
+
+    /** The default of an enum field as the descriptor's enum-member form, or null when it declares none. */
+    @Nullable
+    private String enumMemberDefault(ModelId target, EnumModel en, String wire) {
+        for (int i = 0; i < en.members().size(); i++) {
+            if (en.members().get(i).wireValue().equals(wire)) {
+                String type = decisions.typeName(target);
+                int owner = target.key().indexOf('#');
+                if (!descriptor.enumDefaultIsMember()) {
+                    return null;
+                }
+                if (owner >= 0 && descriptor.nestsInlineEnums()) {
+                    // A nested enum is in scope of its owner, so its member is named from the enum alone.
+                    return type + "." + decisions.memberName(target, i);
+                }
+                String text = descriptor.defaultLiteral(ModelDescriptor.DefaultForm.ENUM_MEMBER, type,
+                        decisions.memberName(target, i));
+                return text == null ? null : decisions.layout(text);
+            }
+        }
+        return null;
+    }
+
+    /** The default of a date, a date-time or a uri in the descriptor's form for it, or null. */
+    @Nullable
+    private String scalarDefaultForm(TypeNode.ScalarKind kind, String value) {
+        switch (kind) {
+            case DATE:
+                return fillOneValue(ModelDescriptor.DefaultForm.DATE, value);
+            case DATE_TIME:
+                String instant = value;
+                try {
+                    instant = java.time.OffsetDateTime.parse(value).toString();
+                } catch (java.time.format.DateTimeParseException e) {
+                    instant = value;
+                }
+                return fillOneValue(ModelDescriptor.DefaultForm.DATE_TIME, instant);
+            case URI:
+                return fillOneValue(ModelDescriptor.DefaultForm.URI, descriptor.escapeString(value));
+            default:
+                return null;
+        }
+    }
+
+    /** A default form of one text part, or null when the form takes more than one part or is absent. */
+    @Nullable
+    private String fillOneValue(ModelDescriptor.DefaultForm form, String value) {
+        String pattern = descriptor.defaultForm(form);
+        if (pattern == null || pattern.contains("{1}")) {
+            return null;
+        }
+        return decisions.layout(ModelDescriptor.fill(pattern, value));
     }
 
     /** The field name as a parameter: camel case, escaped when the language reserves the word. */
@@ -198,7 +456,7 @@ public final class ModelRenderer {
         }
         boolean required = f.presence() == Presence.REQUIRED || f.presence() == Presence.REQUIRED_NULLABLE;
         return new Model.Field(f.wireName(), f.type(), Presence.of(required, true), f.defaultValue(),
-                f.readOnly(), f.writeOnly(), f.deprecated(), f.doc());
+                f.readOnly(), f.writeOnly(), f.deprecated(), f.doc(), f.secret());
     }
 
     /**
@@ -300,31 +558,6 @@ public final class ModelRenderer {
             }
         } catch (java.time.format.DateTimeParseException e) {
             return null;
-        }
-        return null;
-    }
-
-    /**
-     * The default of a field that holds an enum, written as the member of the enum when the
-     * language's enum default is a member and declares the member form; null otherwise.
-     */
-    @Nullable
-    private String enumMemberDefault(Model.Field f) {
-        String form = descriptor.defaultForm(ModelDescriptor.DefaultForm.ENUM_MEMBER);
-        Literal value = f.defaultValue();
-        if (form == null || value == null || !descriptor.enumDefaultIsMember() || !(f.type() instanceof TypeNode.Ref)) {
-            return null;
-        }
-        ModelId target = ((TypeNode.Ref) f.type()).target();
-        Model model = graph.models().get(target);
-        if (!(model instanceof EnumModel)) {
-            return null;
-        }
-        List<Model.Member> members = ((EnumModel) model).members();
-        for (int i = 0; i < members.size(); i++) {
-            if (members.get(i).wireValue().equals(value.value())) {
-                return form.replace("{0}", decisions.typeName(target)).replace("{1}", decisions.memberName(target, i));
-            }
         }
         return null;
     }

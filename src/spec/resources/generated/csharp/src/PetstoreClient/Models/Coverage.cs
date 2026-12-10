@@ -21,9 +21,9 @@ public enum Coverage
 {
     Basic,
 
-    _Try,
+    Try,
 
-    _Class,
+    Class,
 
     Gold,
 }
@@ -47,8 +47,8 @@ internal sealed class CoverageConverter : JsonConverter<Coverage>
         return value switch
         {
             "basic" => Coverage.Basic,
-            "try" => Coverage._Try,
-            "class" => Coverage._Class,
+            "try" => Coverage.Try,
+            "class" => Coverage.Class,
             "gold﻿" => Coverage.Gold,
             _ => throw new JsonException($"Unknown value '{value}' for enum Coverage."),
         };
@@ -61,8 +61,8 @@ internal sealed class CoverageConverter : JsonConverter<Coverage>
             value switch
             {
                 Coverage.Basic => "basic",
-                Coverage._Try => "try",
-                Coverage._Class => "class",
+                Coverage.Try => "try",
+                Coverage.Class => "class",
                 Coverage.Gold => "gold﻿",
                 _ => throw new JsonException($"Unknown value '{value}' for enum Coverage."),
             },

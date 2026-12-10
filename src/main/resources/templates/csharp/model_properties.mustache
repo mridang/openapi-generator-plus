@@ -1,4 +1,4 @@
-    {{#vars}}{{^vendorExtensions.x-inherited}}{{#vendorExtensions.decided}}
+    {{#vars}}{{#vendorExtensions.decided}}{{^inherited}}
     {{#description}}
     /// <summary>
     /// {{#lambda.escapeXml}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.escapeXml}}
@@ -10,12 +10,12 @@
 {{#vendorExtensions.pluralExamples}}
     /// <example>{{#lambda.escapeXml}}{{{summary}}}: {{{value}}}{{/lambda.escapeXml}}</example>
 {{/vendorExtensions.pluralExamples}}
-{{#isReadOnly}}
+{{#readOnly}}
     /// <remarks>This property is read-only.</remarks>
-{{/isReadOnly}}
-{{#isWriteOnly}}
+{{/readOnly}}
+{{#writeOnly}}
     /// <remarks>This property is write-only.</remarks>
-{{/isWriteOnly}}
+{{/writeOnly}}
 {{#deprecated}}
     /// <remarks>Deprecated.</remarks>
 {{/deprecated}}
@@ -25,7 +25,7 @@
 {{#annotationLines}}
     {{{.}}}
 {{/annotationLines}}
-{{#defaultValue}}
+{{#defaultText}}
 {{! A schema default the shared code spelled (a container, a discriminator, a union or an enum): the
     default fills the field when the key is absent, so it is not wire-required. }}
 {{^required}}
@@ -34,9 +34,9 @@
 {{/vendorExtensions.writesNull}}
 {{/required}}
     [JsonPropertyName("{{{vendorExtensions.wireLiteral}}}")]
-    public {{{typeText}}} {{name}} { get; init; } = {{#isEnumRef}}global::{{packageName}}.Models.{{/isEnumRef}}{{{.}}};
-{{/defaultValue}}
-{{^defaultValue}}
+    public {{{typeText}}} {{name}} { get; init; } = {{{.}}};
+{{/defaultText}}
+{{^defaultText}}
 {{#required}}
     [JsonRequired]
 {{#nullable}}
@@ -61,9 +61,8 @@
 {{^guarded}}
     public {{#required}}required {{/required}}{{{typeText}}} {{name}} { get; init; }{{^required}}{{#vendorExtensions.siblingDefaultIsEnum}} = global::{{packageName}}.Models.{{vendorExtensions.siblingDefaultEnumType}}.{{vendorExtensions.siblingDefaultEnumVar}};{{/vendorExtensions.siblingDefaultIsEnum}}{{/required}}
 {{/guarded}}
-{{/defaultValue}}
-{{/vendorExtensions.decided}}
+{{/defaultText}}
 {{^-last}}
 
 {{/-last}}
-    {{/vendorExtensions.x-inherited}}{{/vars}}
+    {{/inherited}}{{/vendorExtensions.decided}}{{/vars}}
