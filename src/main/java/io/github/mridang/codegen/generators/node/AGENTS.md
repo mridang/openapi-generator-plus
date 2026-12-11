@@ -285,6 +285,7 @@ The shared pipeline (`SharedModelGenerator`) runs during every node generation (
 What `BetterNodeCodegen` keeps about models, each a fact of the runtime or the project, not a model decision:
 
 - `modelDescriptor`: returns `NodeModelDescriptor`.
+- `printsCompositionTypes`: a TypeScript model file flattens an `allOf` into its fields and names only the parent it extends, so only a union imports its members.
 - `postProcessAllModels`: records the model class names, so the import derivation does not take a model for a library type of the same name.
 - `libraryTypeImports`, `importDelimiters`, `formatImportLine`, `presentImports`, `rewriteImportBlock`: how a TypeScript file imports, which is syntax and package layout.
 - `getModelImportContextKey`, `filtersOptionsOnlyModelImports`: the template variable and filter of the API file imports.

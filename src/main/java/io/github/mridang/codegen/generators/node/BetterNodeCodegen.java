@@ -2140,6 +2140,15 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         postProcessFile(Path.of(barrelPath).toFile(), "source");
     }
 
+    /**
+     * A oneOf or anyOf union names its variants in its own file; every other model flattens its
+     * composed members into its properties, so none of those is printed and none is imported.
+     */
+    @Override
+    protected boolean printsCompositionTypes(final CodegenModel model) {
+        return !model.oneOf.isEmpty() || !model.anyOf.isEmpty();
+    }
+
     /** Records the model class names, which the import derivation must not take for library types. */
     @Override
     public Map<String, ModelsMap> postProcessAllModels(Map<String, ModelsMap> objs) {
