@@ -9,6 +9,7 @@
 
 import { DryFood } from "./dry-food.js";
 import { WetFood } from "./wet-food.js";
+
 export type TitledDiscriminatedMembersType = DryFood | WetFood;
 
 export class TitledDiscriminatedMembers {

@@ -49,7 +49,7 @@ export class ConstChildA {
   static readonly __requiredNullableFields: ReadonlySet<string> = new Set([]);
 
   @Expose({ name: "object" })
-  readonly object: ConstChildAObjectEnum = "thread_item";
+  readonly object: ConstChildAObjectEnum = ConstChildAObjectEnum.ThreadItem;
 
   constructor(data?: Partial<ConstChildA>) {
     Object.assign(
@@ -59,7 +59,7 @@ export class ConstChildA {
       ),
     );
     if (this.object === undefined) {
-      this.object = "thread_item";
+      this.object = ConstChildAObjectEnum.ThreadItem;
     }
   }
 

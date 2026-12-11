@@ -241,6 +241,7 @@ export const EnumFlagsFlagEnum = {
 } as const;
 export type EnumFlagsFlagEnum =
   (typeof EnumFlagsFlagEnum)[keyof typeof EnumFlagsFlagEnum];
+
 export const EnumFlagsRatioEnum = {
   Number1Dot5: 1.5,
   Number2Dot5: 2.5,

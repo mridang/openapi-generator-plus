@@ -87,4 +87,14 @@ class TypeNodeTest {
         assertEquals(TypeNode.ScalarKind.STRING, TypeNode.ScalarKind.IPV4.fallback());
         assertEquals(TypeNode.ScalarKind.STRING, TypeNode.ScalarKind.IPV6.fallback());
     }
+
+    @Test
+    void theNullabilityOfAnItemOrAValueIsPartOfAContainersIdentity() {
+        TypeNode text = TypeNode.Scalar.of(TypeNode.ScalarKind.STRING, TypeNode.Wire.JSON_STRING);
+
+        org.junit.jupiter.api.Assertions.assertNotEquals(
+                new TypeNode.ListOf(text, false, true), new TypeNode.ListOf(text, false));
+        org.junit.jupiter.api.Assertions.assertNotEquals(
+                new TypeNode.MapOf(text, false, true), new TypeNode.MapOf(text, false));
+    }
 }

@@ -9,6 +9,7 @@
 
 import { Letter } from "./letter.js";
 import { Packet } from "./packet.js";
+
 export type ParcelType = Letter | Packet;
 
 export class Parcel {

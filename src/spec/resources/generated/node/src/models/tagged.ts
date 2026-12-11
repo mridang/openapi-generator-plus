@@ -83,6 +83,17 @@ export class Tagged {
     ) {
       throw new TypeError(`modes must be an array, got ${typeof this.modes}`);
     }
+    if (this.modes != null) {
+      const modesValues = Object.values(TaggedModesEnum);
+      for (const __v of this.modes as Iterable<unknown>) {
+        if (__v != null && !(modesValues as readonly unknown[]).includes(__v)) {
+          throw new TypeError(
+            `Unknown enum value for modes (TaggedModesEnum): ${JSON.stringify(__v)}. ` +
+              `Expected one of [${modesValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+          );
+        }
+      }
+    }
   }
 
   /**

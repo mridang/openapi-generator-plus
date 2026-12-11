@@ -6059,7 +6059,11 @@ const roundTripModels: Array<[string, (value: unknown) => unknown]> = [
   [
     "AliasOfUnion",
     (value: unknown) =>
-      ObjectSerializer.deserialize(value, RoundTripModels.AliasOfUnion),
+      roundTripFirst(value, [
+        (variant: unknown) => variant,
+        (variant: unknown) =>
+          ObjectSerializer.deserialize(variant, RoundTripModels.Note),
+      ]),
   ],
   [
     "Allowance",

@@ -138,7 +138,9 @@ public final class DecidedModel {
      */
     public static final class Marks {
         static final Marks NONE = new Marks("", false, false, false, false, null, null,
-                Collections.<String, String>emptyMap());
+                Collections.<String, String>emptyMap(), null);
+        @Nullable
+        private final Shape shape;
 
         private final String bareType;
         private final boolean writesNull;
@@ -150,7 +152,9 @@ public final class DecidedModel {
         private final Map<String, String> annotations;
 
         Marks(String bareType, boolean required, boolean nullable, boolean writesNull, boolean container,
-                @Nullable String copyKind, @Nullable String copyImpl, Map<String, String> annotations) {
+                @Nullable String copyKind, @Nullable String copyImpl, Map<String, String> annotations,
+                @Nullable Shape shape) {
+            this.shape = shape;
             this.bareType = bareType;
             this.writesNull = writesNull;
             this.container = container;
@@ -320,6 +324,25 @@ public final class DecidedModel {
             return typeText;
         }
 
+        /** What the field's value is: the scalar, container or referenced kind a codec branches on. */
+        @Nullable
+        public Shape shape() {
+            return marks.shape;
+        }
+
+        /**
+         * True unless the parent's declaration of the field is enough: an inherited field is declared
+         * again only to take a default of its own.
+         */
+        public boolean redeclared() {
+            return !inherited || defaultText != null;
+        }
+
+        /** True when the field is named differently from its wire name. */
+        public boolean renamed() {
+            return !name.equals(wireName);
+        }
+
         /** The printed type without the presence cell: the type of the stored value. */
         public String bareType() {
             return marks.bareType;
@@ -439,6 +462,33 @@ public final class DecidedModel {
         private final boolean derived;
         private final boolean testable;
         private final boolean anyType;
+        private boolean classBacked;
+        @Nullable
+        private String anyText;
+
+        /** Records that the variant is a free-form object, listed to a decoder as the any type. */
+        Variant freeForm(@Nullable String any) {
+            this.anyText = any;
+            return this;
+        }
+
+        /**
+         * The type a decoder lists the variant as: its type, or the any type for a free-form object,
+         * which has nothing to decode into.
+         */
+        public String schemaText() {
+            return anyText != null ? anyText : typeText;
+        }
+
+        Variant classBacked(boolean value) {
+            this.classBacked = value;
+            return this;
+        }
+
+        /** True when the variant is a model that compiles to a class, so a value can be tested for it. */
+        public boolean hasClass() {
+            return classBacked;
+        }
 
         Variant(String name, String wireName, @Nullable String discriminatorValue, String typeText,
                 boolean reference) {
@@ -497,6 +547,81 @@ public final class DecidedModel {
         public String typeText() {
             return typeText;
         }
+    }
+
+    /** One discriminator value and the type it selects. */
+    public static final class Mapping {
+        private final String value;
+        private final String typeName;
+        private final boolean last;
+
+        Mapping(String value, String typeName, boolean last) {
+            this.value = value;
+            this.typeName = typeName;
+            this.last = last;
+        }
+
+        public String value() {
+            return value;
+        }
+
+        public String typeName() {
+            return typeName;
+        }
+
+        /** True for the last entry, so a template can separate the entries. */
+        public boolean last() {
+            return last;
+        }
+    }
+
+    private List<Mapping> discriminatorMapping = Collections.emptyList();
+    @Nullable
+    private Shape additionalShape;
+    private boolean aliasUnion;
+    private List<String> aliasTypes = Collections.emptyList();
+
+    /** Records what a codec needs beyond the declaration; called once, before the view is published. */
+    DecidedModel codec(List<Mapping> mapping, @Nullable Shape additional, boolean alias, List<String> types) {
+        this.discriminatorMapping = Collections.unmodifiableList(mapping);
+        this.additionalShape = additional;
+        this.aliasUnion = alias;
+        this.aliasTypes = Collections.unmodifiableList(types);
+        return this;
+    }
+
+    /** The discriminator values and the types they select, ordered by value. */
+    public List<Mapping> discriminatorMapping() {
+        return discriminatorMapping;
+    }
+
+    /** The shape of the values of additional properties, or null when the schema declares no value type. */
+    @Nullable
+    public Shape additionalShape() {
+        return additionalShape;
+    }
+
+    /** True for a union the language writes as a type alias, with no class of its own. */
+    public boolean aliasUnion() {
+        return aliasUnion;
+    }
+
+    /**
+     * The members of a union alias: its variant types, less those that only lead back to the alias
+     * through other aliases, or the any type when nothing is left.
+     */
+    public List<String> aliasTypes() {
+        return aliasTypes;
+    }
+
+    /** True when a field is named differently from its wire name. */
+    public boolean renamesAny() {
+        return fields.stream().anyMatch(Field::renamed);
+    }
+
+    /** True when a field holds a password. */
+    public boolean hasPassword() {
+        return fields.stream().anyMatch(f -> f.shape() != null && f.shape().password());
     }
 
     private final ModelId id;
@@ -717,6 +842,10 @@ public final class DecidedModel {
     private DecidedModel marksOf(DecidedModel from) {
         this.rawPrimitive = from.rawPrimitive;
         this.declaringField = from.declaringField;
+        this.discriminatorMapping = from.discriminatorMapping;
+        this.additionalShape = from.additionalShape;
+        this.aliasUnion = from.aliasUnion;
+        this.aliasTypes = from.aliasTypes;
         return this;
     }
 

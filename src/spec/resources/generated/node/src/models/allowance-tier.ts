@@ -89,6 +89,9 @@ export class AllowanceTier {
         Object.entries(data ?? {}).filter(([key]) => key !== "__proto__"),
       ),
     );
+    if (this.meta != null && typeof this.meta === "object") {
+      this.meta = Object.freeze({ ...this.meta }) as typeof this.meta;
+    }
     if (Array.isArray(this.tags)) {
       this.tags = Object.freeze([...this.tags]) as typeof this.tags;
     }

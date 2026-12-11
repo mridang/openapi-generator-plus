@@ -11,16 +11,16 @@ import { Category } from "./category.js";
 import { DefaultsMeasure } from "./defaults-measure.js";
 import { ReadingLevel } from "./reading-level.js";
 import { Swatch } from "./swatch.js";
-import { Expose, Type, Transform } from "class-transformer";
+import { Expose, Transform, Type } from "class-transformer";
+import { Decimal } from "../brand.js";
 import {
-  reattachAdditionalProperties,
   ObjectSerializer,
+  decodeInt64Field,
   decodePlainNumber,
   decodePlainNumberArray,
-  decodeInt64Field,
   plainDate,
+  reattachAdditionalProperties,
 } from "../object-serializer.js";
-import { Decimal } from "../brand.js";
 
 export class Defaults {
   /**
@@ -379,43 +379,6 @@ export class Defaults {
       throw new TypeError(`tags must be an array, got ${typeof this.tags}`);
     }
     if (
-      this.dates != null &&
-      !Array.isArray(this.dates) &&
-      !((this.dates as unknown) instanceof Set)
-    ) {
-      throw new TypeError(`dates must be an array, got ${typeof this.dates}`);
-    }
-    if (
-      this.modes != null &&
-      !Array.isArray(this.modes) &&
-      !((this.modes as unknown) instanceof Set)
-    ) {
-      throw new TypeError(`modes must be an array, got ${typeof this.modes}`);
-    }
-    if (
-      this.amounts != null &&
-      !Array.isArray(this.amounts) &&
-      !((this.amounts as unknown) instanceof Set)
-    ) {
-      throw new TypeError(
-        `amounts must be an array, got ${typeof this.amounts}`,
-      );
-    }
-    /* `format: date` is a plain YYYY-MM-DD string, kept exactly as it came: it
-     * must be a real calendar day. A Date is accepted and read as its UTC date. */
-    if (this.since != null) {
-      Object.assign(this, { since: plainDate(this.since, "since") });
-    }
-    if (this.tags != null) {
-      for (const __e of this.tags as Iterable<unknown>) {
-        if (__e != null && typeof __e !== "string") {
-          throw new TypeError(
-            `tags elements must be strings, got ${typeof __e}`,
-          );
-        }
-      }
-    }
-    if (
       this.swatches != null &&
       !Array.isArray(this.swatches) &&
       !((this.swatches as unknown) instanceof Set)
@@ -424,13 +387,12 @@ export class Defaults {
         `swatches must be an array, got ${typeof this.swatches}`,
       );
     }
-    if (this.dates != null) {
-      const dates = Array.from(this.dates as Iterable<unknown>, (__e) =>
-        __e == null ? __e : plainDate(__e, "dates element"),
-      );
-      Object.assign(this, {
-        dates: (this.dates as unknown) instanceof Set ? new Set(dates) : dates,
-      });
+    if (
+      this.dates != null &&
+      !Array.isArray(this.dates) &&
+      !((this.dates as unknown) instanceof Set)
+    ) {
+      throw new TypeError(`dates must be an array, got ${typeof this.dates}`);
     }
     if (
       this.stamps != null &&
@@ -448,14 +410,21 @@ export class Defaults {
         `categories must be an array, got ${typeof this.categories}`,
       );
     }
-    if (this.categories != null) {
-      for (const __e of this.categories as Iterable<unknown>) {
-        if (__e != null && (typeof __e !== "object" || Array.isArray(__e))) {
-          throw new TypeError(
-            `categories elements must be objects, got ${Array.isArray(__e) ? "array" : typeof __e}`,
-          );
-        }
-      }
+    if (
+      this.modes != null &&
+      !Array.isArray(this.modes) &&
+      !((this.modes as unknown) instanceof Set)
+    ) {
+      throw new TypeError(`modes must be an array, got ${typeof this.modes}`);
+    }
+    if (
+      this.amounts != null &&
+      !Array.isArray(this.amounts) &&
+      !((this.amounts as unknown) instanceof Set)
+    ) {
+      throw new TypeError(
+        `amounts must be an array, got ${typeof this.amounts}`,
+      );
     }
     if (
       this.readings != null &&
@@ -465,6 +434,37 @@ export class Defaults {
       throw new TypeError(
         `readings must be an array, got ${typeof this.readings}`,
       );
+    }
+    /* `format: date` is a plain YYYY-MM-DD string, kept exactly as it came: it
+     * must be a real calendar day. A Date is accepted and read as its UTC date. */
+    if (this.since != null) {
+      Object.assign(this, { since: plainDate(this.since, "since") });
+    }
+    if (this.tags != null) {
+      for (const __e of this.tags as Iterable<unknown>) {
+        if (__e != null && typeof __e !== "string") {
+          throw new TypeError(
+            `tags elements must be strings, got ${typeof __e}`,
+          );
+        }
+      }
+    }
+    if (this.dates != null) {
+      const dates = Array.from(this.dates as Iterable<unknown>, (__e) =>
+        __e == null ? __e : plainDate(__e, "dates element"),
+      );
+      Object.assign(this, {
+        dates: (this.dates as unknown) instanceof Set ? new Set(dates) : dates,
+      });
+    }
+    if (this.categories != null) {
+      for (const __e of this.categories as Iterable<unknown>) {
+        if (__e != null && (typeof __e !== "object" || Array.isArray(__e))) {
+          throw new TypeError(
+            `categories elements must be objects, got ${Array.isArray(__e) ? "array" : typeof __e}`,
+          );
+        }
+      }
     }
     if (this.mode != null) {
       const modeValues = Object.values(DefaultsModeEnum);
@@ -484,13 +484,27 @@ export class Defaults {
         );
       }
     }
-    if (this.swatches != null && Array.isArray(this.swatches)) {
+    if (this.swatches != null) {
       const swatchesValues = Object.values(Swatch);
-      for (const __v of this.swatches as readonly unknown[]) {
-        if (!(swatchesValues as readonly unknown[]).includes(__v)) {
+      for (const __v of this.swatches as Iterable<unknown>) {
+        if (
+          __v != null &&
+          !(swatchesValues as readonly unknown[]).includes(__v)
+        ) {
           throw new TypeError(
             `Unknown enum value for swatches (Swatch): ${JSON.stringify(__v)}. ` +
               `Expected one of [${swatchesValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+          );
+        }
+      }
+    }
+    if (this.modes != null) {
+      const modesValues = Object.values(DefaultsModesEnum);
+      for (const __v of this.modes as Iterable<unknown>) {
+        if (__v != null && !(modesValues as readonly unknown[]).includes(__v)) {
+          throw new TypeError(
+            `Unknown enum value for modes (DefaultsModesEnum): ${JSON.stringify(__v)}. ` +
+              `Expected one of [${modesValues.map((v) => JSON.stringify(v)).join(", ")}].`,
           );
         }
       }
@@ -686,6 +700,7 @@ export const DefaultsModeEnum = {
 } as const;
 export type DefaultsModeEnum =
   (typeof DefaultsModeEnum)[keyof typeof DefaultsModeEnum];
+
 export const DefaultsModesEnum = {
   Low: "low",
   Medium: "medium",

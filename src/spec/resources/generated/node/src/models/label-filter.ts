@@ -9,6 +9,7 @@
 
 import { LabelMatch } from "./label-match.js";
 import { LabelNot } from "./label-not.js";
+
 export type LabelFilterType = LabelMatch | LabelNot;
 
 export class LabelFilter {

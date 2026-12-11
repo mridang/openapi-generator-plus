@@ -538,6 +538,7 @@ public final class ModelDescriptor {
     private final String variantListSuffix;
     private final String variantMapSuffix;
     private final boolean boxesUnionVariants;
+    private final boolean aliasesUnionsOfValues;
     @Nullable
     private final String inlineEnumTypeSuffix;
     private final boolean decimalElementDefaults;
@@ -717,6 +718,7 @@ public final class ModelDescriptor {
         this.variantListSuffix = b.variantListSuffix;
         this.variantMapSuffix = b.variantMapSuffix;
         this.boxesUnionVariants = b.boxesUnionVariants;
+        this.aliasesUnionsOfValues = b.aliasesUnionsOfValues;
         this.inlineEnumTypeSuffix = b.inlineEnumTypeSuffix;
         this.decimalElementDefaults = b.decimalElementDefaults;
     }
@@ -1974,6 +1976,11 @@ public final class ModelDescriptor {
         return variantMapSuffix;
     }
 
+    /** True when a oneOf of values that are not classes is written as a type alias. */
+    public boolean aliasesUnionsOfValues() {
+        return aliasesUnionsOfValues;
+    }
+
     /**
      * True when a union holds its variants by value, so a cycle through a union is boxed on its
      * field too (the enum and the struct it holds would otherwise have no size).
@@ -2202,6 +2209,7 @@ public final class ModelDescriptor {
         private String variantListSuffix = "";
         private String variantMapSuffix = "";
         private boolean boxesUnionVariants;
+        private boolean aliasesUnionsOfValues;
         @Nullable
         private String inlineEnumTypeSuffix;
         private boolean decimalElementDefaults = true;
@@ -3044,6 +3052,15 @@ public final class ModelDescriptor {
 
         public Builder inlineEnumTypeSuffix(String suffix) {
             this.inlineEnumTypeSuffix = suffix;
+            return this;
+        }
+
+        /**
+         * A oneOf with no discriminator and a variant that is not a class is a type alias, with no
+         * class of its own.
+         */
+        public Builder aliasesUnionsOfValues(boolean value) {
+            this.aliasesUnionsOfValues = value;
             return this;
         }
 

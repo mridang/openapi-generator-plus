@@ -10,13 +10,13 @@
 import { Category } from "./category.js";
 import { GeoPoint } from "./geo-point.js";
 import { Tag } from "./tag.js";
-import { Expose, Type, Transform } from "class-transformer";
+import { Expose, Transform, Type } from "class-transformer";
+import { Decimal, Email, URI } from "../brand.js";
 import {
-  reattachAdditionalProperties,
-  decodePlainNumber,
   decodeInt64Field,
+  decodePlainNumber,
+  reattachAdditionalProperties,
 } from "../object-serializer.js";
-import { URI, Email, Decimal } from "../brand.js";
 
 /**
  * A pet record extended with owner information
@@ -284,6 +284,13 @@ export class PetWithOwner {
         photoUrls: new Set(this.photoUrls as unknown as unknown[]),
       });
     }
+    if (
+      this.tags != null &&
+      !Array.isArray(this.tags) &&
+      !((this.tags as unknown) instanceof Set)
+    ) {
+      throw new TypeError(`tags must be an array, got ${typeof this.tags}`);
+    }
     if (this.homepageUrl != null && typeof this.homepageUrl !== "string") {
       throw new TypeError(
         `homepageUrl must be a string, got ${typeof this.homepageUrl}`,
@@ -343,13 +350,6 @@ export class PetWithOwner {
           );
         }
       }
-    }
-    if (
-      this.tags != null &&
-      !Array.isArray(this.tags) &&
-      !((this.tags as unknown) instanceof Set)
-    ) {
-      throw new TypeError(`tags must be an array, got ${typeof this.tags}`);
     }
     if (this.tags != null) {
       for (const __e of this.tags as Iterable<unknown>) {

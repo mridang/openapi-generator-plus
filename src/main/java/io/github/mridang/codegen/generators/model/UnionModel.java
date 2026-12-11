@@ -13,6 +13,12 @@ public final class UnionModel extends Model {
     @Nullable
     private final String discriminator;
     private final boolean inclusive;
+    private final java.util.Map<String, ModelId> discriminatorMapping;
+
+    /** The discriminator values the document maps to a model, in document order. */
+    public java.util.Map<String, ModelId> discriminatorMapping() {
+        return discriminatorMapping;
+    }
 
     public UnionModel(ModelId id, @Nullable String doc, List<Model.Variant> variants, @Nullable String discriminator) {
         this(id, doc, variants, discriminator, false);
@@ -21,7 +27,15 @@ public final class UnionModel extends Model {
     /** @param inclusive true for an {@code anyOf}: a value may satisfy several variants at once */
     public UnionModel(ModelId id, @Nullable String doc, List<Model.Variant> variants, @Nullable String discriminator,
             boolean inclusive) {
+        this(id, doc, variants, discriminator, inclusive, Collections.<String, ModelId>emptyMap());
+    }
+
+    /** @param discriminatorMapping the discriminator values the document maps to a model */
+    public UnionModel(ModelId id, @Nullable String doc, List<Model.Variant> variants, @Nullable String discriminator,
+            boolean inclusive, java.util.Map<String, ModelId> discriminatorMapping) {
         super(id, doc);
+        this.discriminatorMapping =
+                Collections.unmodifiableMap(new java.util.LinkedHashMap<>(discriminatorMapping));
         this.inclusive = inclusive;
         this.variants = Collections.unmodifiableList(new ArrayList<>(Objects.requireNonNull(variants, "variants")));
         this.discriminator = discriminator;
@@ -49,7 +63,8 @@ public final class UnionModel extends Model {
         }
         UnionModel m = (UnionModel) o;
         return m.id().equals(id()) && m.doc().equals(doc()) && m.variants.equals(variants)
-                && Objects.equals(m.discriminator, discriminator) && m.inclusive == inclusive;
+                && Objects.equals(m.discriminator, discriminator) && m.inclusive == inclusive
+                && m.discriminatorMapping.equals(discriminatorMapping);
     }
 
     @Override

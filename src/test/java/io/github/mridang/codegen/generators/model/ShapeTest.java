@@ -1,0 +1,62 @@
+package io.github.mridang.codegen.generators.model;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.Collections;
+import org.junit.jupiter.api.Test;
+
+class ShapeTest {
+
+    private static Shape scalar(TypeNode.ScalarKind kind, TypeNode.Wire wire) {
+        return Shape.scalar(TypeNode.Scalar.of(kind, wire), "x", false);
+    }
+
+    @Test
+    void aDeclaredInt64IsToldFromAnUnformattedInteger() {
+        Shape declared = scalar(TypeNode.ScalarKind.INT64, TypeNode.Wire.JSON_NUMBER);
+        Shape plain = Shape.scalar(TypeNode.Scalar.of(TypeNode.ScalarKind.INT64,
+                TypeNode.Origin.UNFORMATTED_INTEGER, TypeNode.Wire.JSON_NUMBER), "x", false);
+
+        assertTrue(declared.int64());
+        assertFalse(declared.unformattedInteger());
+        assertTrue(plain.unformattedInteger());
+        assertFalse(plain.int64());
+        assertTrue(Shape.list(declared, false, "x", false).holdsInt64());
+        assertFalse(Shape.list(plain, false, "x", false).holdsInt64());
+    }
+
+    @Test
+    void aDecimalIsToldByTheJsonTypeItTravelsAs() {
+        assertTrue(scalar(TypeNode.ScalarKind.DECIMAL, TypeNode.Wire.JSON_NUMBER).decimalNumber());
+        assertTrue(scalar(TypeNode.ScalarKind.DECIMAL, TypeNode.Wire.JSON_STRING).decimalString());
+    }
+
+    @Test
+    void onlyAStringWithNoFormatIsPlainText() {
+        Shape email = Shape.scalar(TypeNode.Scalar.ofFormat(TypeNode.ScalarKind.STRING,
+                TypeNode.Origin.DECLARED, TypeNode.Wire.JSON_STRING, "email"), "x", false);
+
+        assertTrue(scalar(TypeNode.ScalarKind.STRING, TypeNode.Wire.JSON_STRING).plainText());
+        assertTrue(email.text());
+        assertFalse(email.plainText());
+    }
+
+    @Test
+    void aValueWithNoCheckOfItsOwnIsTakenAsItIs() {
+        assertTrue(scalar(TypeNode.ScalarKind.UUID, TypeNode.Wire.JSON_STRING).asIs());
+        assertTrue(Shape.tuple("x", false).asIs());
+        assertFalse(scalar(TypeNode.ScalarKind.BOOL, TypeNode.Wire.JSON_NUMBER).asIs());
+    }
+
+    @Test
+    void aUnionWithoutAClassIsAnAlias() {
+        Shape alias = Shape.reference(Shape.Kind.UNION, "Mixed", false, false, Collections.singletonList("string"));
+        Shape wrapper = Shape.reference(Shape.Kind.UNION, "Pet", false, true, Collections.<String>emptyList());
+
+        assertTrue(alias.unionAlias());
+        assertFalse(wrapper.unionAlias());
+        assertEquals("Mixed", alias.refName());
+    }
+}

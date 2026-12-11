@@ -11,7 +11,7 @@ import { Color } from "./color.js";
 import { ModelError } from "./model-error.js";
 import { ModelResult } from "./model-result.js";
 import { Separator } from "./separator.js";
-import { Expose, Type, Transform } from "class-transformer";
+import { Expose, Transform, Type } from "class-transformer";
 import { Temporal } from "temporal-polyfill";
 import {
   durationFromProtoJson,
@@ -343,15 +343,6 @@ export class EdgeCases {
         `expiresAt must be a valid Date, got ${String(this.expiresAt)}`,
       );
     }
-    if (this.phase != null) {
-      const phaseValues = Object.values(EdgeCasesPhaseEnum);
-      if (!(phaseValues as readonly unknown[]).includes(this.phase)) {
-        throw new TypeError(
-          `Unknown enum value for phase (EdgeCasesPhaseEnum): ${JSON.stringify(this.phase)}. ` +
-            `Expected one of [${phaseValues.map((v) => JSON.stringify(v)).join(", ")}].`,
-        );
-      }
-    }
     if (this.favoriteColor != null) {
       const favoriteColorValues = Object.values(Color);
       if (
@@ -371,6 +362,15 @@ export class EdgeCases {
         throw new TypeError(
           `Unknown enum value for separator (Separator): ${JSON.stringify(this.separator)}. ` +
             `Expected one of [${separatorValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+        );
+      }
+    }
+    if (this.phase != null) {
+      const phaseValues = Object.values(EdgeCasesPhaseEnum);
+      if (!(phaseValues as readonly unknown[]).includes(this.phase)) {
+        throw new TypeError(
+          `Unknown enum value for phase (EdgeCasesPhaseEnum): ${JSON.stringify(this.phase)}. ` +
+            `Expected one of [${phaseValues.map((v) => JSON.stringify(v)).join(", ")}].`,
         );
       }
     }

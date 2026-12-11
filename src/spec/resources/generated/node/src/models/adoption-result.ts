@@ -9,6 +9,7 @@
 
 import { ApprovedAdoption } from "./approved-adoption.js";
 import { RejectedAdoption } from "./rejected-adoption.js";
+
 /**
  * The decision on an adoption, discriminated by outcome
  */

@@ -281,12 +281,14 @@ export const DocumentShapesSignersEnum = {
 } as const;
 export type DocumentShapesSignersEnum =
   (typeof DocumentShapesSignersEnum)[keyof typeof DocumentShapesSignersEnum];
+
 export const DocumentShapesModeEnum = {
   On: "on",
   Off: "off",
 } as const;
 export type DocumentShapesModeEnum =
   (typeof DocumentShapesModeEnum)[keyof typeof DocumentShapesModeEnum];
+
 export const DocumentShapesDirectionEnum = {
   ASC: "ASC",
   DESC: "DESC",

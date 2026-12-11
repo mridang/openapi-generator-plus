@@ -9,6 +9,7 @@
 
 import { Note } from "./note.js";
 import { Tagged } from "./tagged.js";
+
 export type Model2faSettingsValueValueType = Note | Tagged;
 
 /**

@@ -9,6 +9,7 @@
 
 import { ConstChildA } from "./const-child-a.js";
 import { ConstChildB } from "./const-child-b.js";
+
 export type ConstUnionType = ConstChildA | ConstChildB;
 
 export class ConstUnion {

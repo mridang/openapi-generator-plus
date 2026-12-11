@@ -91,6 +91,17 @@ export class WrapperInner {
     if (this.extra != null && typeof this.extra !== "string") {
       throw new TypeError(`extra must be a string, got ${typeof this.extra}`);
     }
+    if (this.modes != null) {
+      const modesValues = Object.values(WrapperInnerModesEnum);
+      for (const __v of this.modes as Iterable<unknown>) {
+        if (__v != null && !(modesValues as readonly unknown[]).includes(__v)) {
+          throw new TypeError(
+            `Unknown enum value for modes (WrapperInnerModesEnum): ${JSON.stringify(__v)}. ` +
+              `Expected one of [${modesValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+          );
+        }
+      }
+    }
   }
 
   /**

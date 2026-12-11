@@ -570,4 +570,11 @@ class ModelDescriptorTest {
                 List.of(d.nestsInlineEnums(), d.nestedEnumsBareInOwner(),
                         d.comparedByIdentity().contains("long")));
     }
+
+    @Test
+    void unionsOfValuesAreClassesUnlessTheLanguageAliasesThem() {
+        org.junit.jupiter.api.Assertions.assertFalse(java().aliasesUnionsOfValues());
+        assertTrue(io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder()
+                .aliasesUnionsOfValues(true).build().aliasesUnionsOfValues());
+    }
 }

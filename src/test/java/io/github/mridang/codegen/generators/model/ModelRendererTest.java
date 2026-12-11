@@ -279,4 +279,152 @@ class ModelRendererTest {
         assertEquals("Map<String, Map<String, String>>", out.fields().get(1).typeText());
         assertEquals("object", out.fields().get(2).typeText());
     }
+
+    private static io.github.mridang.codegen.generators.model.ModelDescriptor aliasing() {
+        return io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder()
+                .aliasesUnionsOfValues(true).build();
+    }
+
+    private static ObjectModel object(String name, Model.Field... fields) {
+        return new ObjectModel(ModelId.of(name), null, Arrays.asList(fields), null, null, null);
+    }
+
+    private static Model.Variant to(String name) {
+        return new Model.Variant(name, null, new TypeNode.Ref(ModelId.of(name)));
+    }
+
+    @Test
+    void aUnionOfClassesIsAClassAndAUnionWithAValueIsAnAliasWhereTheLanguageAliasesThem() {
+        UnionModel classes = new UnionModel(ModelId.of("Pet"), null, Arrays.asList(to("Cat")), null);
+        UnionModel mixed = new UnionModel(ModelId.of("Mixed"), null,
+                Arrays.asList(to("Cat"), new Model.Variant("text", null, STRING)), null);
+        ModelGraph g = graph(object("Cat"), classes, mixed);
+
+        assertFalse(render(g, aliasing(), ModelId.of("Pet")).aliasUnion());
+        assertTrue(render(g, aliasing(), ModelId.of("Mixed")).aliasUnion());
+        assertEquals(Arrays.asList("Cat", "String"), render(g, aliasing(), ModelId.of("Mixed")).aliasTypes());
+        assertEquals(true, render(g, aliasing(), ModelId.of("Pet")).variants().get(0).hasClass());
+        assertFalse(render(g, java(), ModelId.of("Mixed")).aliasUnion());
+    }
+
+    @Test
+    void anAliasLeavesOutAMemberThatOnlyLeadsBackToItThroughAliases() {
+        UnionModel first = new UnionModel(ModelId.of("First"), null,
+                Arrays.asList(to("Second"), new Model.Variant("text", null, STRING)), null);
+        UnionModel second = new UnionModel(ModelId.of("Second"), null,
+                Arrays.asList(to("First"), new Model.Variant("text", null, STRING)), null);
+
+        assertEquals(Arrays.asList("String"),
+                render(graph(first, second), aliasing(), ModelId.of("First")).aliasTypes());
+    }
+
+    @Test
+    void aDiscriminatedUnionListsEveryMappedValueAndTheOwnValueOfAnUnmappedVariant() {
+        java.util.Map<String, ModelId> explicit = new java.util.LinkedHashMap<>();
+        explicit.put("puppy", ModelId.of("Dog"));
+        explicit.put("hound", ModelId.of("Dog"));
+        UnionModel pet = new UnionModel(ModelId.of("Pet"), null, Arrays.asList(
+                new Model.Variant("Dog", "hound", new TypeNode.Ref(ModelId.of("Dog"))),
+                new Model.Variant("Cat", "Cat", new TypeNode.Ref(ModelId.of("Cat")))), "kind", false, explicit);
+
+        java.util.List<String> entries = new java.util.ArrayList<>();
+        for (DecidedModel.Mapping m
+                : render(graph(object("Dog"), object("Cat"), pet), java(), ModelId.of("Pet")).discriminatorMapping()) {
+            entries.add(m.value() + "=" + m.typeName() + (m.last() ? "." : ""));
+        }
+        assertEquals(Arrays.asList("Cat=Cat", "hound=Dog", "puppy=Dog."), entries);
+    }
+
+    @Test
+    void aFieldCarriesTheShapeOfItsValueDownToTheItemsAndTheirNullability() {
+        ObjectModel box = object("Box",
+                field("rows", new TypeNode.ListOf(new TypeNode.ListOf(new TypeNode.Ref(ModelId.of("Cat")), false),
+                        false, true), Presence.OPTIONAL, null),
+                field("by_name", new TypeNode.MapOf(STRING, false, true), Presence.OPTIONAL, null));
+        DecidedModel d = render(graph(object("Cat"), box), java(), ModelId.of("Box"));
+
+        Shape rows = d.fields().get(0).shape();
+        assertTrue(rows.list());
+        assertTrue(rows.item().nullable());
+        assertTrue(rows.element().object());
+        assertEquals("Cat", rows.element().refName());
+        assertTrue(d.fields().get(1).shape().map());
+        assertTrue(d.fields().get(1).shape().item().nullable());
+        assertTrue(d.fields().get(1).renamed());
+        assertTrue(d.renamesAny());
+    }
+
+    @Test
+    void aPasswordFieldIsReportedByTheModel() {
+        TypeNode secret = TypeNode.Scalar.ofFormat(TypeNode.ScalarKind.STRING, TypeNode.Origin.DECLARED,
+                TypeNode.Wire.JSON_STRING, "password");
+        assertTrue(render(graph(object("Login", field("secret", secret, Presence.OPTIONAL, null))), java(),
+                ModelId.of("Login")).hasPassword());
+        assertFalse(render(graph(object("Open", field("name", STRING, Presence.OPTIONAL, null))), java(),
+                ModelId.of("Open")).hasPassword());
+    }
+
+    @Test
+    void typedAdditionalPropertiesCarryTheShapeOfTheirValues() {
+        ObjectModel bag = new ObjectModel(ModelId.of("Bag"), null, Collections.<Model.Field>emptyList(), STRING,
+                null, null);
+        assertTrue(render(graph(bag), java(), ModelId.of("Bag")).additionalShape().text());
+        assertEquals(null, render(graph(object("Cat")), java(), ModelId.of("Cat")).additionalShape());
+    }
+
+    @Test
+    void anInheritedFieldIsDeclaredAgainOnlyToTakeADefault() {
+        DecidedModel.Field plain = render(graph(object("Cat", field("name", STRING, Presence.OPTIONAL, null))),
+                java(), ModelId.of("Cat")).fields().get(0);
+
+        assertTrue(plain.redeclared());
+        assertFalse(plain.withInherited().redeclared());
+        assertTrue(plain.withInherited().withDefault("\"x\"").redeclared());
+    }
+
+    @Test
+    void aFreeFormUnionVariantIsListedToADecoderAsTheAnyType() {
+        UnionModel choice = new UnionModel(ModelId.of("Choice"), null, Arrays.asList(
+                new Model.Variant("free", null, new TypeNode.MapOf(
+                        TypeNode.Scalar.of(TypeNode.ScalarKind.ANY, TypeNode.Wire.JSON_STRING), true)),
+                new Model.Variant("text", null, STRING)), null);
+        java.util.List<DecidedModel.Variant> variants =
+                render(graph(choice), java(), ModelId.of("Choice")).variants();
+
+        assertEquals(java().scalarText(TypeNode.ScalarKind.ANY), variants.get(0).schemaText());
+        assertEquals("String", variants.get(1).schemaText());
+    }
+
+    @Test
+    void aNumberEnumIsShapedAsAnEnumAndNotAsADecimal() {
+        EnumModel ratio = new EnumModel(ModelId.of("Ratio"), null,
+                Collections.singletonList(new Model.Member("1.5")), null, Literal.Kind.FLOAT64, true);
+        Shape shape = render(graph(ratio, object("Flags",
+                        field("ratio", new TypeNode.Ref(ModelId.of("Ratio")), Presence.OPTIONAL, null))),
+                java(), ModelId.of("Flags")).fields().get(0).shape();
+
+        assertTrue(shape.enumeration());
+        assertFalse(shape.decimal());
+    }
+
+    @Test
+    void aReferenceToATupleModelIsShapedAsATupleAndNotAsAnObject() {
+        ObjectModel point = new ObjectModel(ModelId.of("Point"), null, Collections.<Model.Field>emptyList(), null,
+                null, null, Collections.<String>emptyList(), Collections.<String>emptySet(),
+                Collections.<String, ModelId>emptyMap(), false, true);
+        Shape shape = render(graph(point, object("Pin",
+                        field("at", new TypeNode.Ref(ModelId.of("Point")), Presence.OPTIONAL, null))),
+                java(), ModelId.of("Pin")).fields().get(0).shape();
+
+        assertTrue(shape.tuple());
+        assertFalse(shape.object());
+    }
+
+    @Test
+    void aUnionWhoseDiscriminatorMapsNoValueListsNone() {
+        UnionModel pet = new UnionModel(ModelId.of("Pet"), null, Arrays.asList(
+                new Model.Variant("Dog", "Dog", new TypeNode.Ref(ModelId.of("Dog")))), "kind");
+
+        assertTrue(render(graph(object("Dog"), pet), java(), ModelId.of("Pet")).discriminatorMapping().isEmpty());
+    }
 }

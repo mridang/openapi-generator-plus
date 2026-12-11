@@ -9,6 +9,7 @@
 
 import { Medication } from "./medication.js";
 import { Surgery } from "./surgery.js";
+
 /**
  * A medication or a surgery, without a discriminator
  */

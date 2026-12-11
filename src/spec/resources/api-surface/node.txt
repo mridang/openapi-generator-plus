@@ -100,17 +100,6 @@ AliasContainers.static readonly __requiredNullableFields: ReadonlySet<string>
 AliasContainers.static readonly __stringDecimalFields: ReadonlySet<string>
 AliasContainers.static readonly __uuidFields: ReadonlySet<string>
 AliasContainers.with(patch: Partial<AliasContainers>): AliasContainers
-AliasOfUnion.__validate(): void
-AliasOfUnion.constructor(data?: Partial<AliasOfUnion>)
-AliasOfUnion.equals(other: unknown): boolean
-AliasOfUnion.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
-AliasOfUnion.readonly text?: string | undefined
-AliasOfUnion.static readonly __decimalFields: ReadonlySet<string>
-AliasOfUnion.static readonly __propertyNames: ReadonlySet<string>
-AliasOfUnion.static readonly __requiredNullableFields: ReadonlySet<string>
-AliasOfUnion.static readonly __stringDecimalFields: ReadonlySet<string>
-AliasOfUnion.static readonly __uuidFields: ReadonlySet<string>
-AliasOfUnion.with(patch: Partial<AliasOfUnion>): AliasOfUnion
 Allowance.__validate(): void
 Allowance.constructor(data?: Partial<Allowance>)
 Allowance.equals(other: unknown): boolean
@@ -2735,7 +2724,6 @@ class AdoptionOutcome
 class AdoptionResult
 class AdoptionsApi extends BaseApi implements AdoptionsApiInterface
 class AliasContainers
-class AliasOfUnion
 class Allowance
 class AllowanceTier
 class ApiError<T = unknown> extends OpenAPIError
@@ -2959,6 +2947,7 @@ class Wrapper
 class WrapperInner
 const AdoptionClassEnum: { readonly Economy: "economy"; readonly Business: "business"; }
 const AdoptionStatusEnum: { readonly Pending: "pending"; readonly Approved: "approved"; readonly Rejected: "rejected"; }
+const AliasOfUnionVariants: readonly string[]
 const AllowanceConfirmedEnum: { readonly True: true; }
 const AllowanceGradeEnum: { readonly Number1: 1; readonly Number2: 2; readonly Number3: 3; }
 const AllowanceOffsetEnum: { readonly NumberMinus1: -1; readonly Number0: 0; readonly Number1: 1; }
@@ -3085,6 +3074,7 @@ opentelemetry/OpenTelemetryCallHookOptions.readonly tracerProvider?: TracerProvi
 type AdoptionClassEnum = (typeof AdoptionClassEnum)[keyof typeof AdoptionClassEnum]
 type AdoptionResultType = ApprovedAdoption | RejectedAdoption
 type AdoptionStatusEnum = (typeof AdoptionStatusEnum)[keyof typeof AdoptionStatusEnum]
+type AliasOfUnion = string | Note
 type AllowanceConfirmedEnum = (typeof AllowanceConfirmedEnum)[keyof typeof AllowanceConfirmedEnum]
 type AllowanceGradeEnum = (typeof AllowanceGradeEnum)[keyof typeof AllowanceGradeEnum]
 type AllowanceOffsetEnum = (typeof AllowanceOffsetEnum)[keyof typeof AllowanceOffsetEnum]

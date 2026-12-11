@@ -187,18 +187,45 @@ public final class ModelRenderer {
                 printed.add(type);
                 variants.add(new DecidedModel.Variant(decisions.variantName(id, i), v.wireName(),
                         v.discriminatorValue(), type, v.type() instanceof TypeNode.Ref, extendsUnion(id, v.type()),
-                        descriptor.isPlainVariantType(type), descriptor.isAnyVariantType(type)));
+                        descriptor.isPlainVariantType(type), descriptor.isAnyVariantType(type))
+                        .classBacked(v.type() instanceof TypeNode.Ref
+                                && classBacked().contains(((TypeNode.Ref) v.type()).target()))
+                        .freeForm(v.type() instanceof TypeNode.MapOf && ((TypeNode.MapOf) v.type()).freeForm()
+                                ? descriptor.scalarText(TypeNode.ScalarKind.ANY) : null));
             }
         }
         String fileName = decisions.fileName(id);
         String rawType = m instanceof EnumModel ? rawTypeText(((EnumModel) m).rawKind()) : null;
-        return new DecidedModel(id, kind, decisions.typeName(id), fileName, path(fileName), form,
+        List<DecidedModel.Mapping> mapping = new ArrayList<>();
+        Shape additionalShape = null;
+        boolean alias = false;
+        List<String> aliasTypes = new ArrayList<>();
+        if (m instanceof ObjectModel) {
+            ObjectModel o = (ObjectModel) m;
+            if (discriminator != null) {
+                mapping = mapping(o.discriminatorMapping(), variants);
+            }
+            if (o.additionalProperties() != null && typedAdditional(m)) {
+                additionalShape = shape(o.additionalProperties(), o.additionalNullable());
+            }
+        } else if (m instanceof UnionModel) {
+            // A union that maps no value is matched by the shape of its variants, so it lists none.
+            if (discriminator != null && !((UnionModel) m).discriminatorMapping().isEmpty()) {
+                mapping = mapping(((UnionModel) m).discriminatorMapping(), variants);
+            }
+            alias = !classBacked().contains(id);
+            if (alias) {
+                aliasTypes = aliasTypes(id, (UnionModel) m);
+            }
+        }
+        DecidedModel view = new DecidedModel(id, kind, decisions.typeName(id), fileName, path(fileName), form,
                 m.doc(), parent, discriminator, additional, defaultText, decisions.equatable(id),
                 decisions.hashable(id), imports(printed), fields, members, variants, rawType,
                 m instanceof EnumModel ? descriptor.enumClause(((EnumModel) m).rawKind()) : null,
                 m instanceof ObjectModel && ((ObjectModel) m).parent() != null,
                 m instanceof EnumModel && integerKind(((EnumModel) m).rawKind()), new ArrayList<>(),
                 additionalMapType(m, additional), typedAdditional(m), m instanceof UnionModel && ((UnionModel) m).inclusive());
+        return view.codec(mapping, additionalShape, alias, aliasTypes);
     }
 
     /**
@@ -618,7 +645,147 @@ public final class ModelRenderer {
         }
         return new DecidedModel.Marks(bare, required, nullable, writesNull, kind != null,
                 kind == null ? null : descriptor.containerName(kind),
-                kind == null ? null : descriptor.copyClass(kind), annotations);
+                kind == null ? null : descriptor.copyClass(kind), annotations, shape(f.type(), false));
+    }
+
+    /** The shape of a value of a type, as a codec branches on it. */
+    private Shape shape(TypeNode t, boolean nullable) {
+        if (t instanceof TypeNode.Scalar) {
+            return Shape.scalar((TypeNode.Scalar) t, typeText(t), nullable);
+        }
+        if (t instanceof TypeNode.ListOf) {
+            TypeNode.ListOf list = (TypeNode.ListOf) t;
+            return Shape.list(shape(list.item(), list.nullableItem()), list.unique(), typeText(t), nullable);
+        }
+        if (t instanceof TypeNode.MapOf) {
+            TypeNode.MapOf map = (TypeNode.MapOf) t;
+            return Shape.map(shape(map.value(), map.nullableValue()), map.freeForm(), typeText(t), nullable);
+        }
+        if (!(t instanceof TypeNode.Ref)) {
+            return Shape.tuple(typeText(t), nullable);
+        }
+        ModelId target = ((TypeNode.Ref) t).target();
+        Model model = graph.models().get(target);
+        if (model instanceof ObjectModel && ((ObjectModel) model).positional()) {
+            return Shape.tuple(typeText(t), nullable);
+        }
+        List<String> variantTypes = new ArrayList<>();
+        Shape.Kind kind = Shape.Kind.OBJECT;
+        if (model instanceof EnumModel) {
+            kind = Shape.Kind.ENUM;
+        } else if (model instanceof UnionModel) {
+            kind = Shape.Kind.UNION;
+            for (Model.Variant v : ((UnionModel) model).variants()) {
+                String type = variantTypeText(v.type());
+                if (!variantTypes.contains(type)) {
+                    variantTypes.add(type);
+                }
+            }
+        }
+        return Shape.reference(kind, typeText(t), nullable, classBacked().contains(target), variantTypes);
+    }
+
+    @Nullable
+    private Set<ModelId> classes;
+
+    /**
+     * The models that compile to a class: every object and, unless the language aliases unions of
+     * values, every union. Where it does, a oneOf is a class when it has a discriminator or when every
+     * variant is itself a class, which is settled by growing the set until no further union joins it.
+     */
+    private Set<ModelId> classBacked() {
+        if (classes != null) {
+            return classes;
+        }
+        Set<ModelId> found = new java.util.HashSet<>();
+        for (Map.Entry<ModelId, Model> e : graph.models().entrySet()) {
+            Model m = e.getValue();
+            if (m instanceof ObjectModel || (m instanceof UnionModel
+                    && (((UnionModel) m).inclusive() || !descriptor.aliasesUnionsOfValues()
+                            || ((UnionModel) m).discriminator() != null))) {
+                found.add(e.getKey());
+            }
+        }
+        boolean grew = true;
+        while (grew) {
+            grew = false;
+            for (Map.Entry<ModelId, Model> e : graph.models().entrySet()) {
+                if (e.getValue() instanceof UnionModel && !found.contains(e.getKey())
+                        && ((UnionModel) e.getValue()).variants().stream().allMatch(v -> v.type() instanceof TypeNode.Ref
+                                && found.contains(((TypeNode.Ref) v.type()).target()))) {
+                    found.add(e.getKey());
+                    grew = true;
+                }
+            }
+        }
+        classes = found;
+        return found;
+    }
+
+    /** True when {@code from} is a union alias that reaches {@code target} through union aliases only. */
+    private boolean reachesThroughAliases(ModelId from, ModelId target) {
+        Set<ModelId> seen = new java.util.HashSet<>();
+        List<ModelId> queue = new ArrayList<>();
+        queue.add(from);
+        while (!queue.isEmpty()) {
+            ModelId at = queue.remove(queue.size() - 1);
+            if (at.equals(target)) {
+                return true;
+            }
+            Model m = graph.models().get(at);
+            if (seen.add(at) && m instanceof UnionModel && !classBacked().contains(at)) {
+                for (Model.Variant v : ((UnionModel) m).variants()) {
+                    if (v.type() instanceof TypeNode.Ref) {
+                        queue.add(((TypeNode.Ref) v.type()).target());
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    /** The members of a union alias: a cycle of aliases adds no value of its own. */
+    private List<String> aliasTypes(ModelId id, UnionModel union) {
+        List<String> types = new ArrayList<>();
+        for (Model.Variant v : union.variants()) {
+            if (v.type() instanceof TypeNode.Ref && reachesThroughAliases(((TypeNode.Ref) v.type()).target(), id)) {
+                continue;
+            }
+            String type = variantTypeText(v.type());
+            if (!types.contains(type)) {
+                types.add(type);
+            }
+        }
+        if (types.isEmpty()) {
+            types.add(descriptor.scalarText(TypeNode.ScalarKind.ANY));
+        }
+        return types;
+    }
+
+    /**
+     * Every discriminator value of a model and the type it selects: the values the document maps,
+     * then the own value of each variant or subtype it does not map, ordered by value.
+     */
+    private List<DecidedModel.Mapping> mapping(Map<String, ModelId> explicit, List<DecidedModel.Variant> variants) {
+        Map<String, String> byValue = new java.util.TreeMap<>();
+        Set<String> mapped = new java.util.HashSet<>();
+        for (Map.Entry<String, ModelId> e : explicit.entrySet()) {
+            if (graph.models().containsKey(e.getValue())) {
+                String type = decisions.typeName(e.getValue());
+                byValue.put(e.getKey(), type);
+                mapped.add(type);
+            }
+        }
+        for (DecidedModel.Variant v : variants) {
+            if (v.reference() && v.discriminatorValue() != null && !mapped.contains(v.typeText())) {
+                byValue.putIfAbsent(v.discriminatorValue(), v.typeText());
+            }
+        }
+        List<DecidedModel.Mapping> out = new ArrayList<>();
+        for (Map.Entry<String, String> e : byValue.entrySet()) {
+            out.add(new DecidedModel.Mapping(e.getKey(), e.getValue(), out.size() == byValue.size() - 1));
+        }
+        return out;
     }
 
     /** Replaces the {@code {name}} tokens of an annotation text with their generation values. */

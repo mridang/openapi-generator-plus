@@ -9,10 +9,10 @@
 
 import { AllowanceTier } from "./allowance-tier.js";
 import { Reference } from "./reference.js";
-import { Expose, Type, Transform } from "class-transformer";
+import { Expose, Transform, Type } from "class-transformer";
 import {
-  reattachAdditionalProperties,
   ObjectSerializer,
+  reattachAdditionalProperties,
 } from "../object-serializer.js";
 
 export class Allowance {
@@ -131,6 +131,16 @@ export class Allowance {
   readonly parts?: Array<AllowanceTier>;
   @Expose({ name: "rows" })
   @Type(() => AllowanceTier)
+  /* A nested model that declares additionalProperties keeps its free-form
+   * wire keys: class-transformer drops every key without an @Expose. */
+  @Transform(
+    ({ value, obj }) =>
+      reattachAdditionalProperties(
+        value,
+        (obj as Record<string, unknown>)["rows"],
+      ),
+    { toClassOnly: true },
+  )
   readonly rows?: Array<Array<AllowanceTier>>;
   @Expose({ name: "byGroup" })
   readonly byGroup?: { [key: string]: Array<AllowanceTier> };
@@ -268,6 +278,13 @@ export class Allowance {
       );
     }
     if (
+      this.parts != null &&
+      !Array.isArray(this.parts) &&
+      !((this.parts as unknown) instanceof Set)
+    ) {
+      throw new TypeError(`parts must be an array, got ${typeof this.parts}`);
+    }
+    if (
       this.rows != null &&
       !Array.isArray(this.rows) &&
       !((this.rows as unknown) instanceof Set)
@@ -314,13 +331,6 @@ export class Allowance {
           );
         }
       }
-    }
-    if (
-      this.parts != null &&
-      !Array.isArray(this.parts) &&
-      !((this.parts as unknown) instanceof Set)
-    ) {
-      throw new TypeError(`parts must be an array, got ${typeof this.parts}`);
     }
     if (this.parts != null) {
       for (const __e of this.parts as Iterable<unknown>) {
@@ -548,6 +558,7 @@ export const AllowanceGradeEnum = {
 } as const;
 export type AllowanceGradeEnum =
   (typeof AllowanceGradeEnum)[keyof typeof AllowanceGradeEnum];
+
 export const AllowanceOffsetEnum = {
   NumberMinus1: -1,
   Number0: 0,
@@ -555,6 +566,7 @@ export const AllowanceOffsetEnum = {
 } as const;
 export type AllowanceOffsetEnum =
   (typeof AllowanceOffsetEnum)[keyof typeof AllowanceOffsetEnum];
+
 export const AllowanceWeightEnum = {
   Number0Dot5: 0.5,
   Number1Dot0: 1.0,
@@ -562,6 +574,7 @@ export const AllowanceWeightEnum = {
 } as const;
 export type AllowanceWeightEnum =
   (typeof AllowanceWeightEnum)[keyof typeof AllowanceWeightEnum];
+
 export const AllowanceConfirmedEnum = {
   True: true,
 } as const;

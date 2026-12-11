@@ -9,7 +9,7 @@
 
 import { Label } from "./label.js";
 import { Measurement } from "./measurement.js";
-import { Expose, Type, Transform } from "class-transformer";
+import { Expose, Transform, Type } from "class-transformer";
 import { reattachAdditionalProperties } from "../object-serializer.js";
 
 export class UniqueRanking {
@@ -120,6 +120,41 @@ export class UniqueRanking {
         `measurements must be an array, got ${typeof this.measurements}`,
       );
     }
+    /**
+     * uniqueItems: the declared field type is Set<T>, but deserialization
+     * (plainToInstance) and hand-construction both deliver a plain Array —
+     * class-transformer cannot build a Set from a JSON array. Coerce the
+     * validated array into a Set here so the runtime shape matches the
+     * static Set<T> type and callers can use .has()/.add() without a
+     * TypeError. Duplicate elements collapse, honouring uniqueItems. An
+     * already-Set value (re-construction) is left untouched.
+     */
+    if (this.measurements != null && Array.isArray(this.measurements)) {
+      Object.assign(this, {
+        measurements: new Set(this.measurements as unknown as unknown[]),
+      });
+    }
+    if (
+      this.labels != null &&
+      !Array.isArray(this.labels) &&
+      !((this.labels as unknown) instanceof Set)
+    ) {
+      throw new TypeError(`labels must be an array, got ${typeof this.labels}`);
+    }
+    /**
+     * uniqueItems: the declared field type is Set<T>, but deserialization
+     * (plainToInstance) and hand-construction both deliver a plain Array —
+     * class-transformer cannot build a Set from a JSON array. Coerce the
+     * validated array into a Set here so the runtime shape matches the
+     * static Set<T> type and callers can use .has()/.add() without a
+     * TypeError. Duplicate elements collapse, honouring uniqueItems. An
+     * already-Set value (re-construction) is left untouched.
+     */
+    if (this.labels != null && Array.isArray(this.labels)) {
+      Object.assign(this, {
+        labels: new Set(this.labels as unknown as unknown[]),
+      });
+    }
     if (this.measurements != null) {
       for (const __e of this.measurements as Iterable<unknown>) {
         if (__e != null && (typeof __e !== "object" || Array.isArray(__e))) {
@@ -128,13 +163,6 @@ export class UniqueRanking {
           );
         }
       }
-    }
-    if (
-      this.labels != null &&
-      !Array.isArray(this.labels) &&
-      !((this.labels as unknown) instanceof Set)
-    ) {
-      throw new TypeError(`labels must be an array, got ${typeof this.labels}`);
     }
     if (this.labels != null) {
       for (const __e of this.labels as Iterable<unknown>) {

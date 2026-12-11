@@ -218,10 +218,22 @@ public abstract class TypeNode {
     public static final class ListOf extends TypeNode {
         private final TypeNode item;
         private final boolean unique;
+        private final boolean nullableItem;
 
         public ListOf(TypeNode item, boolean unique) {
+            this(item, unique, false);
+        }
+
+        /** @param nullableItem true when an item may be null */
+        public ListOf(TypeNode item, boolean unique, boolean nullableItem) {
             this.item = Objects.requireNonNull(item, "item");
             this.unique = unique;
+            this.nullableItem = nullableItem;
+        }
+
+        /** True when an item may be null. */
+        public boolean nullableItem() {
+            return nullableItem;
         }
 
         public TypeNode item() {
@@ -238,12 +250,12 @@ public abstract class TypeNode {
                 return false;
             }
             ListOf l = (ListOf) o;
-            return l.unique == unique && l.item.equals(item);
+            return l.unique == unique && l.nullableItem == nullableItem && l.item.equals(item);
         }
 
         @Override
         public int hashCode() {
-            return Objects.hash(item, unique);
+            return Objects.hash(item, unique, nullableItem);
         }
 
         @Override
@@ -256,6 +268,7 @@ public abstract class TypeNode {
     public static final class MapOf extends TypeNode {
         private final TypeNode value;
         private final boolean freeForm;
+        private final boolean nullableValue;
 
         public MapOf(TypeNode value) {
             this(value, false);
@@ -263,8 +276,19 @@ public abstract class TypeNode {
 
         /** A map; {@code freeForm} is true for an object that declares neither properties nor additionalProperties. */
         public MapOf(TypeNode value, boolean freeForm) {
+            this(value, freeForm, false);
+        }
+
+        /** @param nullableValue true when a value may be null */
+        public MapOf(TypeNode value, boolean freeForm, boolean nullableValue) {
             this.value = Objects.requireNonNull(value, "value");
             this.freeForm = freeForm;
+            this.nullableValue = nullableValue;
+        }
+
+        /** True when a value may be null. */
+        public boolean nullableValue() {
+            return nullableValue;
         }
 
         public TypeNode value() {
@@ -278,12 +302,13 @@ public abstract class TypeNode {
 
         @Override
         public boolean equals(Object o) {
-            return o instanceof MapOf && ((MapOf) o).value.equals(value) && ((MapOf) o).freeForm == freeForm;
+            return o instanceof MapOf && ((MapOf) o).value.equals(value) && ((MapOf) o).freeForm == freeForm
+                    && ((MapOf) o).nullableValue == nullableValue;
         }
 
         @Override
         public int hashCode() {
-            return Objects.hash("map", value, freeForm);
+            return Objects.hash("map", value, freeForm, nullableValue);
         }
 
         @Override

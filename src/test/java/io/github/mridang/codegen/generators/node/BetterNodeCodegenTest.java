@@ -645,28 +645,6 @@ class BetterNodeCodegenTest {
   }
 
   @Test
-  void aNumberEnumIsNotReadAsADecimal() {
-    final io.swagger.v3.oas.models.media.NumberSchema ratio =
-        new io.swagger.v3.oas.models.media.NumberSchema();
-    ratio.setEnum(java.util.List.of(
-        java.math.BigDecimal.valueOf(1.5), java.math.BigDecimal.valueOf(2.5)));
-    final io.swagger.v3.oas.models.media.ObjectSchema flags =
-        new io.swagger.v3.oas.models.media.ObjectSchema();
-    flags.addProperty("ratio", ratio);
-    final BetterNodeCodegen codegen = new BetterNodeCodegen();
-    codegen.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI()
-        .components(new io.swagger.v3.oas.models.Components()));
-    final org.openapitools.codegen.CodegenModel model = codegen.fromModel("Flags", flags);
-    final org.openapitools.codegen.CodegenProperty property = model.vars.get(0);
-
-    codegen.postProcessModelProperty(model, property);
-
-    org.junit.jupiter.api.Assertions.assertNull(
-        property.vendorExtensions.get("isPlainNumberDecimal"));
-    org.junit.jupiter.api.Assertions.assertNotEquals("Decimal", property.dataType);
-  }
-
-  @Test
   void anArrayOfAnInlineEnumIsTypedAsAnArrayOfTheModelsEnum() {
     final io.swagger.v3.oas.models.media.StringSchema mode =
         new io.swagger.v3.oas.models.media.StringSchema();
@@ -713,50 +691,6 @@ class BetterNodeCodegenTest {
     org.junit.jupiter.api.Assertions.assertEquals(true, property.vendorExtensions.get("unionItems"));
     org.junit.jupiter.api.Assertions.assertEquals(true, property.items.vendorExtensions.get("isUnionItem"));
   }
-
-    private static Map<String, String> importOf(final String name) {
-        final Map<String, String> imp = new HashMap<>();
-        imp.put("classname", name);
-        return imp;
-    }
-
-    @Test
-    void aOneOfUnionImportsOnlyItsVariants() {
-        final org.openapitools.codegen.CodegenModel parcel = new org.openapitools.codegen.CodegenModel();
-        parcel.oneOf = new java.util.TreeSet<>(List.of("Letter", "Packet"));
-        final List<Map<String, String>> imports =
-                List.of(importOf("Letter"), importOf("Packet"), importOf("LetterRoute"));
-
-        final List<String> kept = new BetterNodeCodegen().filterModelImports(parcel, imports).stream()
-                .map(imp -> imp.get("classname"))
-                .collect(Collectors.toList());
-
-        assertEquals(List.of("Letter", "Packet"), kept);
-    }
-
-    @Test
-    void aOneOfUnionIgnoresAVariantsPropertyTypeEvenWhenListedAmongItsProperties() {
-        final org.openapitools.codegen.CodegenModel parcel = new org.openapitools.codegen.CodegenModel();
-        parcel.oneOf = new java.util.TreeSet<>(List.of("Letter"));
-        final CodegenProperty route = new CodegenProperty();
-        route.dataType = "LetterRoute";
-        parcel.vars.add(route);
-        final List<Map<String, String>> imports = List.of(importOf("Letter"), importOf("LetterRoute"));
-
-        final List<String> kept = new BetterNodeCodegen().filterModelImports(parcel, imports).stream()
-                .map(imp -> imp.get("classname"))
-                .collect(Collectors.toList());
-
-        assertEquals(List.of("Letter"), kept);
-    }
-
-    @Test
-    void aModelThatIsNotAUnionKeepsEveryImport() {
-        final org.openapitools.codegen.CodegenModel letter = new org.openapitools.codegen.CodegenModel();
-        final List<Map<String, String>> imports = List.of(importOf("LetterRoute"));
-
-        assertEquals(imports, new BetterNodeCodegen().filterModelImports(letter, imports));
-    }
 
     private static final String HEALTH_PING_SPEC = String.join(
             "\n",
@@ -1275,45 +1209,92 @@ class BetterNodeCodegenTest {
     assertEquals("Widget", codegen.toModelName("Widget"));
   }
 
-    private static org.openapitools.codegen.CodegenModel unionModel(
-            final String name, final boolean enumeration, final String... oneOf) {
-        final org.openapitools.codegen.CodegenModel model = new org.openapitools.codegen.CodegenModel();
-        model.classname = name;
-        model.isEnum = enumeration;
-        model.oneOf = new java.util.TreeSet<>(List.of(oneOf));
-        return model;
+    /** An alias of a union has no constructor, so its default is the value itself. */
+    @Test
+    void aDefaultOfAnAliasUnionIsTheBareValue() throws IOException {
+        final String spec = String.join(
+                "\n",
+                "openapi: 3.1.0",
+                "info: {title: t, version: '1'}",
+                "paths: {}",
+                "components:",
+                "  schemas:",
+                "    Mixed:",
+                "      oneOf:",
+                "        - type: string",
+                "        - type: integer",
+                "    Settings:",
+                "      type: object",
+                "      properties:",
+                "        value:",
+                "          allOf: [{$ref: '#/components/schemas/Mixed'}]",
+                "          default: plain",
+                "");
+        final Path out = Path.of("target", "node-alias-union-default").toAbsolutePath();
+        final Path file = Files.createTempFile("node-alias-default", ".yaml");
+        Files.writeString(file, spec, StandardCharsets.UTF_8);
+        ProbeGenerator.generate("node-plus", Map.of("skipFormatter", "true"), out, file.toString());
+        assertFalse(generatedFile(out, "src/models/settings.ts").contains("new Mixed("));
     }
 
-    private static java.util.Map<String, org.openapitools.codegen.model.ModelsMap> modelsOf(
-            final org.openapitools.codegen.CodegenModel... models) {
-        final java.util.Map<String, org.openapitools.codegen.model.ModelsMap> all = new java.util.LinkedHashMap<>();
-        for (final org.openapitools.codegen.CodegenModel model : models) {
-            final org.openapitools.codegen.model.ModelMap map = new org.openapitools.codegen.model.ModelMap();
-            map.setModel(model);
-            final org.openapitools.codegen.model.ModelsMap holder = new org.openapitools.codegen.model.ModelsMap();
-            holder.setModels(List.of(map));
-            all.put(model.classname, holder);
-        }
-        return all;
+    private static final String PARCEL_SPEC = String.join(
+            "\n",
+            "openapi: 3.0.3",
+            "info: {title: t, version: '1'}",
+            "paths:",
+            "  /parcel:",
+            "    get:",
+            "      operationId: getParcel",
+            "      responses:",
+            "        '200':",
+            "          description: ok",
+            "          content: {application/json: {schema: {$ref: '#/components/schemas/Letter'}}}",
+            "        '201':",
+            "          description: made",
+            "          content: {application/json: {schema: {$ref: '#/components/schemas/Packet'}}}",
+            "components:",
+            "  schemas:",
+            "    Parcel:",
+            "      oneOf:",
+            "        - $ref: '#/components/schemas/Letter'",
+            "        - $ref: '#/components/schemas/Packet'",
+            "    Letter:",
+            "      type: object",
+            "      required: [route]",
+            "      properties:",
+            "        route: {$ref: '#/components/schemas/Route'}",
+            "    Packet:",
+            "      type: object",
+            "      required: [weight]",
+            "      properties:",
+            "        weight: {type: integer}",
+            "    Route:",
+            "      type: object",
+            "      properties:",
+            "        stop: {type: string}",
+            "");
+
+    private static Path generateParcel(final String name) throws IOException {
+        final Path out = Path.of("target", name).toAbsolutePath();
+        final Path file = Files.createTempFile("node-parcel", ".yaml");
+        Files.writeString(file, PARCEL_SPEC, StandardCharsets.UTF_8);
+        ProbeGenerator.generate("node-plus", Map.of("skipFormatter", "true"), out, file.toString());
+        return out;
     }
 
     @Test
-    void anEnumAndAnAliasUnionAreNotClassesButAUnionOfClassesIs() {
-        final org.openapitools.codegen.CodegenModel object = unionModel("Cat", false);
-        final org.openapitools.codegen.CodegenModel enumeration = unionModel("Color", true);
-        final org.openapitools.codegen.CodegenModel wrapper = unionModel("Pet", false, "Cat");
-        final org.openapitools.codegen.CodegenModel alias = unionModel("Mixed", false, "Cat", "Color");
-        final java.util.Set<String> classes =
-                BetterNodeCodegen.classBackedModelNames(modelsOf(object, enumeration, wrapper, alias));
-        assertEquals(java.util.Set.of("Cat", "Pet"), classes);
+    void aOneOfUnionImportsItsVariantsAndNotTheirPropertyTypes() throws IOException {
+        final String union = generatedFile(generateParcel("node-union-imports"), "src/models/parcel.ts");
+
+        assertTrue(union.contains("import { Letter }") && union.contains("import { Packet }"));
+        assertFalse(union.contains("import { Route }"));
     }
 
     @Test
-    void aCycleOfAliasUnionsIsFoundThroughAliasUnionsOnly() {
-        final java.util.Map<String, java.util.Set<String>> unions = new java.util.HashMap<>();
-        unions.put("A", java.util.Set.of("B", "string"));
-        unions.put("B", java.util.Set.of("A", "string"));
-        assertTrue(BetterNodeCodegen.reachesAliasUnion("B", "A", unions));
-        assertFalse(BetterNodeCodegen.reachesAliasUnion("string", "A", unions));
+    void aSuccessResponseOfAUnionClassIsBuiltThroughTheClass() throws IOException {
+        final Path out = generateParcel("node-union-response");
+        final String api = Files.readString(out.resolve("src/api/default-api.ts"), StandardCharsets.UTF_8);
+
+        assertTrue(api.contains("new GetParcelResponse(ObjectSerializer.deserialize(json, Letter)!)"));
     }
 }

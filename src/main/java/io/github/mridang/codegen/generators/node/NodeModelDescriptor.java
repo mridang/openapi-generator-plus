@@ -174,6 +174,13 @@ public final class NodeModelDescriptor {
                     "any", "unknown", "void", "undefined", "null", "Array", "Set", "Uint8Array", "UUID", "URI",
                     "Email", "Decimal", "bigint", "Temporal.PlainTime", "Temporal.Duration")))
             // A numeric enum member is cased like the others: Number1, NumberMinus2.
+            // A oneOf with a variant that is no class (a primitive, an array, an enum) and no
+            // discriminator is a type alias: there is nothing to test it for with instanceof.
+            .aliasesUnionsOfValues(true)
+            // An enum default names its member, also one written beside the $ref to the enum.
+            .enumDefaultIsMember(true)
+            .decidedDefaults(true)
+            .refSiblingEnumDefaultIsMember(true)
             .casesNumericMembers(true)
             .emptyEnumMember("Empty")
             .layout("src/models", "{Name}.ts")

@@ -4177,7 +4177,25 @@ const roundTripModels: Array<[string, (value: unknown) => unknown]> = [
 {{/isEnum}}
 {{#isObject}}
 {{^model.vendorExtensions.isTuple}}
+{{^model.vendorExtensions.decided.aliasUnion}}
   ['{{classname}}', (value: unknown) => ObjectSerializer.deserialize(value, RoundTripModels.{{classname}})],
+{{/model.vendorExtensions.decided.aliasUnion}}
+{{#model.vendorExtensions.decided.aliasUnion}}
+  [
+    '{{classname}}',
+    (value: unknown) =>
+      roundTripFirst(value, [
+{{#model.vendorExtensions.decided.variants}}
+{{#hasClass}}
+        (variant: unknown) => ObjectSerializer.deserialize(variant, RoundTripModels.{{{typeText}}}),
+{{/hasClass}}
+{{^hasClass}}
+        (variant: unknown) => variant,
+{{/hasClass}}
+{{/model.vendorExtensions.decided.variants}}
+      ]),
+  ],
+{{/model.vendorExtensions.decided.aliasUnion}}
 {{/model.vendorExtensions.isTuple}}
 {{/isObject}}
 {{#isUnion}}

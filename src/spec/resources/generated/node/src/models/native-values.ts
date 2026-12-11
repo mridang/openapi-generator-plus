@@ -9,18 +9,18 @@
 
 import { Expose, Transform } from "class-transformer";
 import { Temporal } from "temporal-polyfill";
+import { Decimal, Email, URI } from "../brand.js";
 import {
-  durationFromProtoJson,
-  durationToProtoJson,
-  isTemporalValue,
   decodePlainNumber,
   decodePlainNumberArray,
   decodeStringDecimal,
-  plainDate,
+  durationFromProtoJson,
+  durationToProtoJson,
   isIpv4Address,
   isIpv6Address,
+  isTemporalValue,
+  plainDate,
 } from "../object-serializer.js";
-import { URI, Email, Decimal } from "../brand.js";
 
 export class NativeValues {
   /**

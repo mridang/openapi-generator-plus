@@ -9,6 +9,7 @@
 
 import { NumberChoice } from "./number-choice.js";
 import { TextChoice } from "./text-choice.js";
+
 export type SlotChoiceType = TextChoice | NumberChoice;
 
 export class SlotChoice {

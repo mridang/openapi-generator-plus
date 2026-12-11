@@ -99,15 +99,6 @@ export class Subscription {
         throw new TypeError("rank is required");
       }
     }
-    if (this.interval != null) {
-      const intervalValues = Object.values(SubscriptionIntervalEnum);
-      if (!(intervalValues as readonly unknown[]).includes(this.interval)) {
-        throw new TypeError(
-          `Unknown enum value for interval (SubscriptionIntervalEnum): ${JSON.stringify(this.interval)}. ` +
-            `Expected one of [${intervalValues.map((v) => JSON.stringify(v)).join(", ")}].`,
-        );
-      }
-    }
     if (this.tier != null) {
       const tierValues = Object.values(Tier);
       if (!(tierValues as readonly unknown[]).includes(this.tier)) {
@@ -141,6 +132,15 @@ export class Subscription {
         throw new TypeError(
           `Unknown enum value for bucket (Bucket): ${JSON.stringify(this.bucket)}. ` +
             `Expected one of [${bucketValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+        );
+      }
+    }
+    if (this.interval != null) {
+      const intervalValues = Object.values(SubscriptionIntervalEnum);
+      if (!(intervalValues as readonly unknown[]).includes(this.interval)) {
+        throw new TypeError(
+          `Unknown enum value for interval (SubscriptionIntervalEnum): ${JSON.stringify(this.interval)}. ` +
+            `Expected one of [${intervalValues.map((v) => JSON.stringify(v)).join(", ")}].`,
         );
       }
     }

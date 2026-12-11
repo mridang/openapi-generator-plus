@@ -96,6 +96,7 @@ import io.github.mridang.codegen.generators.model.DecidedTuple;
 import io.github.mridang.codegen.generators.model.Literal;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.ModelId;
+import io.github.mridang.codegen.generators.model.Shape;
 import io.github.mridang.codegen.generators.model.NamePipeline;
 import io.github.mridang.codegen.generators.model.PipelineInput;
 import io.github.mridang.codegen.generators.model.SharedModelGenerator;
@@ -14862,6 +14863,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     if (field.defaultText() == null && spelled.containsKey(field.wireName())) {
                         next = field.withDefault(spelled.get(field.wireName()));
                     }
+                    final String bare = unwrappedAliasDefault(next);
+                    if (bare != null) {
+                        next = next.withDefault(bare);
+                    }
                     replaced.add(next);
                     byWire.putIfAbsent(next.wireName(), next);
                 }
@@ -14880,6 +14885,22 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 }
             }
         }
+    }
+
+    /**
+     * A union that is a type alias has no constructor, so the default of a field of that type is the
+     * branch literal itself and not {@code new Union(literal)}; null when nothing is to unwrap.
+     */
+    @Nullable
+    private static String unwrappedAliasDefault(final DecidedModel.Field field) {
+        final String text = field.defaultText();
+        final Shape shape = field.shape();
+        if (text == null || shape == null || !shape.unionAlias()) {
+            return null;
+        }
+        final String prefix = "new " + shape.refName() + "(";
+        return text.startsWith(prefix) && text.endsWith(")")
+                ? text.substring(prefix.length(), text.length() - 1) : null;
     }
 
     /**

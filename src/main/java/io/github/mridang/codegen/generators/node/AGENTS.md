@@ -85,7 +85,7 @@ Test: golden README and `test/metadata.test.mustache`.
 ### allOf with a discriminator uses class inheritance (S4, 2026-11-16)
 Rule: the allOf parent with a discriminator is a base class that subtypes extend; a model reused in two unions is never re-parented, a oneOf of models is a type alias plus a wrapper class, so the alias is never referenced as a value (a bare alias fails tsc with TS2693); a union of primitives or arrays stays a plain alias. An operation whose success responses return such a wrapper builds each success through the wrapper (`new Wrapper(...)`), never a bare variant, so the declared return type holds.
 Why: a class has one parent. Inheritance only where the schema is allOf plus discriminator.
-Where: `models/model.mustache`, `BetterNodeCodegen.setsDiscriminatorDefaultOnChildren`, `demotesDiscriminatorFromRequiredVars`.
+Where: `models/model.mustache`, `NodeModelDescriptor`.
 Landed (#104): the base class carries `DISCRIMINATOR_PROPERTY` and `DISCRIMINATOR_MAPPING`, and `ObjectSerializer.deserialize` routes a decode of the base (own static property, since subtypes inherit statics) to the subtype the value names; a missing or unlisted value throws `SerializationError` naming it. Not done: a property typed as the base inside another model is still decoded as the base by class-transformer (`@Type`), not routed.
 Test: `test/composed-schema.test.mustache` (bhv unions 301-304, bhv serializationobject 301).
 
@@ -148,7 +148,7 @@ Test: the spec run itself.
 ### `type: number` and `format: decimal` are decimal.js `Decimal` (D83, D135)
 Rule: a bare `type: number` and a `format: decimal` field or parameter, number- or string-shaped, are the `Decimal` class of `decimal.js`, re-exported from `brand.ts`. Decode builds it from the number's source text, recorded by the `JSON.parse` reviver (`context.source`, always present at the Node 22 floor), never from the double; a string-shaped field accepts only a JSON string holding a plain decimal number. Encode reads the Decimal from the holder in the replacer (its `toJSON` has already run and may give an exponent) and writes `decimalText`: plain notation with every digit, a bare JSON number through `JSON.rawJSON`, or a JSON string for a field in `__stringDecimalFields`. decimal.js keeps no scale, so `decimalFromText` records the written places of a decoded value in a `WeakMap` and `12.50` is written back as `12.50`; a value the caller builds is written with the places it needs. Never call `Decimal.set`: the global configuration belongs to the caller. An array field of number-shaped decimals is `Array<Decimal>` read by `decodePlainNumberArray`; a decimal response body, bare or the leaf of an array or map, is typed `Decimal` by `markDecimalReturn` and read by `ObjectSerializer.deserializeDecimal` (`isDecimalLeaf` in `deserialize_arg`), which takes the element's text from the source `deserializeArray`/`deserializeMap` set around it and a bare body's text from `withNumberSource`, which `BaseApi` sets around the response deserializer (#187).
 Why: the owner chose decimal.js in #157 so callers get exact arithmetic; the branded string kept the digits but offered none.
-Where: `brand.mustache`, `object_serializer.mustache`, `value_serializer.mustache`, `deep_input.mustache`, `models/model.mustache`, `readme.mustache`, `BetterNodeCodegen.java` (`postProcessModelProperty`, `fromParameter`). Test: `serializationobject410` to `413`, `serializationparam106`, `models018`.
+Where: `brand.mustache`, `object_serializer.mustache`, `value_serializer.mustache`, `deep_input.mustache`, `models/model.mustache`, `readme.mustache`, `NodeModelDescriptor`, `BetterNodeCodegen.fromParameter`. Test: `serializationobject410` to `413`, `serializationparam106`, `models018`.
 Test: `serializationobject410` to `413`, `serializationparam106`, `models018`, `misc088` in `test/object-serializer.test.mustache` and `test/value-serializer.test.mustache`.
 
 ### Model names that collide get the `Model` prefix (D45)
@@ -160,7 +160,7 @@ Test: `NodeReservedWordsSpec`.
 ### Unions of primitives are aliases with no wrapper
 Rule: `setPetAvatarThumbnailRequest` is `Array<Uint8Array> | Uint8Array`; there is no `actualInstance` accessor. Union classes for object variants carry `equals()` like plain models (D24), and variants are tried in declaration order via `ONE_OF_SCHEMAS`/`ANY_OF_SCHEMAS` (D64).
 Why: TypeScript has no wrapper class for a primitive union.
-Where: `models/model.mustache`, `BetterNodeCodegen.getTypeDeclaration`.
+Where: `models/model.mustache`, `NodeModelDescriptor.aliasesUnionsOfValues`.
 Test: `test/composed-schema.test.mustache`.
 
 ### Response headers on failure carry the real map (D13, D92)
@@ -280,14 +280,16 @@ The order in `BaseApi.invokeCall` (the shared path of `invokeApiForResult` and `
 
 Node's model data is declared once, as data, in `NodeModelDescriptor`: the casing of each identifier kind, the reserved words, the `Model` prefix for a reserved type name (`typeEscapePrefix`) and the `_` prefix for any other reserved name, the shadowed globals and brand types, the scalar and format texts (`bigint` for a declared `int64`, `number` for an unformatted integer, #270), the list, set and map patterns, the presence cells, the literal and default patterns (null, enum member, union, discriminator, date, date-time, model, list, set, map, single-precision float), the ECMAScript string escape, the reserved member names, the discriminator rule and the inline-enum-array typing. `BetterNodeCodegen` declares none of these: `AbstractBetterCodegen.modelDescriptor()` returns the descriptor and the shared hooks read it. `NodeModelDescriptorTest` pins the descriptor against small schema trees.
 
-The shared pipeline (`SharedModelGenerator`) runs during every node generation (`attachDecidedModels`), so an invariant violation fails the generation, and the decided view is on `vendorExtensions.decided` of each model and property. The model template prints the decided union variants (`decided.variants`: the variant names behind `is<Variant>()` and `as<Variant>()`, the variant type texts of the wrapper class, its `Type` alias and `ONE_OF_SCHEMAS`).
+The shared pipeline (`SharedModelGenerator`) runs during every node generation (`attachDecidedModels`), so an invariant violation fails the generation. The decided view is on `vendorExtensions.decided` of each model and property, and `models/model.mustache` prints from it: the kind of the model, the union variants and discriminator mapping, whether a union is a class or a type alias (`aliasesUnionsOfValues` in the descriptor), each field's default, nullability and rename, and the `Shape` of its value, from which the template picks the decorators, the decoder (`model_decode_arg.mustache`) and the checks. The template writes no `import` line; the import derivation adds every one from the identifiers the file uses. Documentation text, constraints and the read-only, write-only and deprecated marks are still read from `CodegenModel`.
 
-Kept in `BetterNodeCodegen`, each with the reason it is not data yet:
+What `BetterNodeCodegen` keeps about models, each a fact of the runtime or the project, not a model decision:
 
-- `postProcessModelProperty`. A bare `type: number` and a `format: decimal` become `Decimal` at the property level while the type mapping keeps `number` (D83), and `format: email` and the `uri-reference` and `uri-template` subformats are retyped there too. The method also writes the serializer flags the model template reads (`isBigint`, `hasBigint` and the `10n` property default, `isTimeFormat`, `isDurationFormat`, `isPasswordFormat`, `isRenamedWire`, `isPlainNumberDecimal`, `isStringDecimal`). They are class-transformer decorator inputs (`@Transform`, `@Type`), which are node's own runtime approach, not a model decision. Not yet moved: the decided field carries a type text but no serializer role.
-- `postProcessAllModels`. The per-model template flags (`wrapsOneOf`, `hasTypeDecorator`, `hasTransformDecorator`, `serializerImports` and the brand imports) pick which runtime helpers a file imports; the `import` lines of the decorators and helpers are node-only runtime facts.
-- `languageSpecificPrimitives`. openapi-generator's model-import filter reads it, and it holds words that are no type text of the descriptor (`void`, `undefined`, `any`).
-- The model template still prints each field's declaration (`readonly name?: type = default`), its constructor defaults, the decorators and the validation from `CodegenModel`. The decided field defaults are typed scalar literals only: the enum-member, union, container and model defaults of a field and the inline-enum names are still written by `AbstractBetterCodegen`'s default pipeline (`toDefaultValue` and the `format*Default` family, which read the descriptor). A union alias of primitives (`export type X = string | number`) still prints from `oneOf`, because the decided variant of an inline enum names a model node has no file for.
+- `modelDescriptor`: returns `NodeModelDescriptor`.
+- `postProcessAllModels`: records the model class names, so the import derivation does not take a model for a library type of the same name.
+- `libraryTypeImports`, `importDelimiters`, `formatImportLine`, `presentImports`, `rewriteImportBlock`: how a TypeScript file imports, which is syntax and package layout.
+- `getModelImportContextKey`, `filtersOptionsOnlyModelImports`: the template variable and filter of the API file imports.
+- `markBigint`, `markDecimalReturn` and the parameter handling in `fromParameter`: they type and decode operation parameters and responses, which the model generator does not cover.
+- `markWrappedSuccessResponses`: an operation whose return type is a union class (read from the decided view) builds the response through it.
 
 ### Differences from before the shared generator
 
@@ -307,6 +309,12 @@ Each is an intended difference, classified as naming, ordering or a bug fixed:
 - A schema key with a leading underscore names the type without it (`_Name` is `Name`), so its file name is valid. Naming.
 - An empty object decodes into a `oneOf` or `anyOf` of variants with no required field; before, no variant matched. Bug fixed.
 - A union whose discriminator has no mapped value is matched by the shape of its variants, as C# does; before, every payload was rejected. Bug fixed.
+- An inline enum array is checked element by element (a `null` element is skipped, and a `Set` is checked like an array). Bug fixed.
+- A map property whose values need no decoding (`AllowanceTier.meta`) is copied and frozen like other containers. Bug fixed.
+- A `uniqueItems` field typed `Set<T>` is turned into a `Set`, and a `uniqueItems` field typed `Array<T>` (decimals) is not. Bug fixed.
+- A schema that is an alias of a union (`AliasOfUnion`) is the type alias `string | Note`, not a class with a `text` field. Bug fixed.
+- A `const` property default names the enum member (`ConstChildAObjectEnum.ThreadItem`), not the wire string. Naming; the value is the same.
+- The checks of a constructor run in field order, with enum checks last, and the imports are sorted by the import derivation. Ordering.
 
 ## Known limitations and out of scope
 

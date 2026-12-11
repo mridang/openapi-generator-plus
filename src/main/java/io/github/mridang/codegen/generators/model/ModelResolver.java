@@ -287,7 +287,7 @@ public final class ModelResolver {
         boolean additionalNullable = s.getAdditionalProperties() instanceof Schema
                 && acceptsNull((Schema<?>) s.getAdditionalProperties(), new HashSet<String>());
         return new ObjectModel(id, s.getDescription(), fields, additionalProperties(id, s), parent,
-                discriminatorOf(s), composedNames(s), refWires(s), discriminatorMapping(s), additionalNullable);
+                discriminatorOf(s), composedNames(s), refWires(s), discriminatorMapping(s), additionalNullable, isTuple(s));
     }
 
     /**
@@ -332,7 +332,8 @@ public final class ModelResolver {
         Map<String, ModelId> mapping = new LinkedHashMap<>();
         if (s.getDiscriminator() != null && s.getDiscriminator().getMapping() != null) {
             for (Map.Entry<String, String> e : s.getDiscriminator().getMapping().entrySet()) {
-                String target = refName(e.getValue());
+                // A mapping value is a reference or the bare name of a component.
+                String target = e.getValue().indexOf('/') < 0 ? e.getValue() : refName(e.getValue());
                 if (target != null && components.containsKey(target)) {
                     mapping.put(e.getKey(), ModelId.of(target));
                 }
@@ -535,7 +536,8 @@ public final class ModelResolver {
             String value = discriminator == null ? null : valueByRef.getOrDefault(wire, wire);
             variants.add(new Model.Variant(wire, value, type));
         }
-        return new UnionModel(id, s.getDescription(), variants, discriminator, !nonEmpty(s.getOneOf()));
+        return new UnionModel(id, s.getDescription(), variants, discriminator, !nonEmpty(s.getOneOf()),
+                discriminator == null ? new LinkedHashMap<>() : discriminatorMapping(s));
     }
 
     /**
@@ -589,6 +591,11 @@ public final class ModelResolver {
         if (s.getRequired() != null) {
             required.addAll(s.getRequired());
         }
+    }
+
+    /** Whether a value of the schema may be null, however the document spells it. */
+    private boolean nullableSchema(Schema<?> s) {
+        return allowsNull(s, 0) || acceptsNull(s, new HashSet<String>()) || mayBeNull(s);
     }
 
     /**
@@ -700,7 +707,7 @@ public final class ModelResolver {
                     && ((TypeNode.Scalar) item).kind() == TypeNode.ScalarKind.DECIMAL) {
                 unique = false;
             }
-            return new TypeNode.ListOf(item, unique);
+            return new TypeNode.ListOf(item, unique, s.getItems() != null && nullableSchema(s.getItems()));
         }
         if (tupled(s)) {
             return tupleOf(ModelId.inline(holder, location), s, depth);
@@ -741,7 +748,8 @@ public final class ModelResolver {
             TypeNode value = ap instanceof Schema
                     ? resolveType(holder, location + "Value", (Schema<?>) ap, depth + 1)
                     : TypeNode.Scalar.of(TypeNode.ScalarKind.ANY, TypeNode.Wire.JSON_NUMBER);
-            return new TypeNode.MapOf(value, ap == null || Boolean.FALSE.equals(ap));
+            return new TypeNode.MapOf(value, ap == null || Boolean.FALSE.equals(ap),
+                    ap instanceof Schema && nullableSchema((Schema<?>) ap));
         }
         return scalarOf(s, descriptor);
     }

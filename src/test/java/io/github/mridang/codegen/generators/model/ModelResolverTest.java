@@ -577,4 +577,38 @@ class ModelResolverTest {
         assertEquals(Literal.of(Literal.Kind.STRING, "only"), field(pet, "mode").defaultValue());
         assertNull(field(pet, "tier").defaultValue());
     }
+
+    @Test
+    void aListItemAndAMapValueRecordWhetherTheyMayBeNull() {
+        Map<String, Schema<?>> c = components();
+        c.put("Box", object(props("some", array(nullable(string(null))), "none", array(string(null)),
+                "by_name", map(nullable(string(null))))));
+        ObjectModel box = objectAt(ModelResolver.resolve(c), "Box");
+
+        assertTrue(assertInstanceOf(TypeNode.ListOf.class, field(box, "some").type()).nullableItem());
+        assertFalse(assertInstanceOf(TypeNode.ListOf.class, field(box, "none").type()).nullableItem());
+        assertTrue(assertInstanceOf(TypeNode.MapOf.class, field(box, "by_name").type()).nullableValue());
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    @Test
+    void aDiscriminatorMappingNamesItsModelByReferenceOrByBareName() {
+        Map<String, Schema<?>> c = components();
+        c.put("Dog", object(props("kind", string(null))));
+        c.put("Cat", object(props("kind", string(null))));
+        Discriminator kind = new Discriminator().propertyName("kind");
+        kind.mapping("hound", "#/components/schemas/Dog");
+        kind.mapping("tom", "Cat");
+        Schema pet = oneOf("kind", ref("Dog"), ref("Cat"));
+        pet.setDiscriminator(kind);
+        c.put("Pet", pet);
+
+        UnionModel union = assertInstanceOf(UnionModel.class,
+                ModelResolver.resolve(c).models().get(ModelId.of("Pet")));
+
+        Map<String, ModelId> expected = new LinkedHashMap<>();
+        expected.put("hound", ModelId.of("Dog"));
+        expected.put("tom", ModelId.of("Cat"));
+        assertEquals(expected, union.discriminatorMapping());
+    }
 }

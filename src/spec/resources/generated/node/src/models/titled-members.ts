@@ -9,6 +9,7 @@
 
 import { Note } from "./note.js";
 import { Tagged } from "./tagged.js";
+
 export type TitledMembersType = Note | Tagged;
 
 export class TitledMembers {
