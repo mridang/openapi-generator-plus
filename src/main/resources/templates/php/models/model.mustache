@@ -168,32 +168,24 @@ final readonly class {{classname}} implements \Ds\Hashable
 class {{classname}} implements \Ds\Hashable
 {
 {{^discriminator}}
-{{#hasByteVariants}}
-    /**
-     * The `format: byte` variants of this oneOf: the actual instance holds raw
-     * bytes and the serializer applies base64 at the wire boundary.
-     *
-     * @var list<string>
-     */
-    protected const array BYTE_VARIANTS = [
-{{#composedSchemas.oneOf}}
-{{#isByteArray}}
-        'scalar',
-{{/isByteArray}}
-{{^isByteArray}}
-{{#isArray}}
-{{#items.isByteArray}}
-        'list',
-{{/items.isByteArray}}
-{{/isArray}}
-{{/isByteArray}}
-{{/composedSchemas.oneOf}}
-    ];
-
-{{/hasByteVariants}}
+{{>one_of_byte_variants}}
 {{/discriminator}}
 {{#discriminator}}
+{{^hasMappedModels}}
+{{^vendorExtensions.discriminatorDefault}}
+{{>one_of_byte_variants}}
+{{/vendorExtensions.discriminatorDefault}}
+{{/hasMappedModels}}
+{{/discriminator}}
+{{#discriminator}}
+{{#hasMappedModels}}
     private const string DISCRIMINATOR_PROPERTY = '{{discriminator.propertyBaseName}}';
+{{/hasMappedModels}}
+{{^hasMappedModels}}
+{{#vendorExtensions.discriminatorDefault}}
+    private const string DISCRIMINATOR_PROPERTY = '{{discriminator.propertyBaseName}}';
+{{/vendorExtensions.discriminatorDefault}}
+{{/hasMappedModels}}
 
     /** @var array<string, class-string> */
     private const array DISCRIMINATOR_MAPPING = [
@@ -203,39 +195,14 @@ class {{classname}} implements \Ds\Hashable
     ];
 {{/discriminator}}
 {{^discriminator}}
-    /** @return array<callable> */
-    private static function oneOfCandidates(): array
-    {
-        return [
-{{! Drive the candidate list from composedSchemas.oneOf rather than the
-    bare oneOf set: composedSchemas.oneOf preserves the OAS declaration
-    order (so a scalar variant is tried before a container variant, never
-    mis-parsing a base64 string as a list) and carries per-branch format
-    info (isByteArray / items.isByteArray) that the flattened oneOf string
-    set loses. A scalar format:byte branch routes through the base64
-    wire-form helper so a base64 string round-trips as raw bytes instead of
-    passing through as a plain string; an array-of-byte branch validates a
-    list of base64 strings the same way. }}
-{{#composedSchemas.oneOf}}
-{{#isByteArray}}
-            fn(mixed $d): string => \{{invokerPackage}}\ObjectSerializer::decodeByteOneOfScalar($d),
-{{/isByteArray}}
-{{^isByteArray}}
-{{#isArray}}
-{{#items.isByteArray}}
-            fn(mixed $d): \Ds\Vector => \{{invokerPackage}}\ObjectSerializer::decodeByteOneOfArray($d),
-{{/items.isByteArray}}
-{{^items.isByteArray}}
-            fn(mixed $d): mixed => is_array($d) && !array_is_list($d) ? throw new \UnexpectedValueException('A JSON object is not a list') : \{{invokerPackage}}\ObjectSerializer::deserialize($d, \{{invokerPackage}}\ObjectSerializer::qualifySchemaName('{{{dataType}}}')),
-{{/items.isByteArray}}
-{{/isArray}}
-{{^isArray}}
-            fn(mixed $d): mixed => \{{invokerPackage}}\ObjectSerializer::deserialize(is_string($d) ? json_encode($d, JSON_THROW_ON_ERROR) : $d, \{{invokerPackage}}\ObjectSerializer::qualifySchemaName('{{{dataType}}}')),
-{{/isArray}}
-{{/isByteArray}}
-{{/composedSchemas.oneOf}}
-        ];
-    }
+{{>one_of_candidates}}
+{{/discriminator}}
+{{#discriminator}}
+{{^hasMappedModels}}
+{{^vendorExtensions.discriminatorDefault}}
+{{>one_of_candidates}}
+{{/vendorExtensions.discriminatorDefault}}
+{{/hasMappedModels}}
 {{/discriminator}}
 
     private mixed $actualInstance;
@@ -296,6 +263,7 @@ class {{classname}} implements \Ds\Hashable
         return new self(\{{invokerPackage}}\ObjectSerializer::deserialize($data, $class));
 {{/vendorExtensions.discriminatorDefault}}
 {{^vendorExtensions.discriminatorDefault}}
+{{#hasMappedModels}}
         /* Gap AU: throw on missing / unknown / non-string discriminator
          * value. Previously this fell through to `return new self($data)`
          * which wrapped the raw array in a oneOf container — the result
@@ -314,7 +282,6 @@ class {{classname}} implements \Ds\Hashable
             );
         }
         $discValue = $data[self::DISCRIMINATOR_PROPERTY];
-{{#hasMappedModels}}
         $class = self::DISCRIMINATOR_MAPPING[$discValue] ?? null;
         if ($class === null) {
             throw new \InvalidArgumentException(
@@ -324,9 +291,7 @@ class {{classname}} implements \Ds\Hashable
         return new self(\{{invokerPackage}}\ObjectSerializer::deserialize($data, $class));
 {{/hasMappedModels}}
 {{^hasMappedModels}}
-        throw new \InvalidArgumentException(
-            "Unknown discriminator value '$discValue' for " . self::class
-        );
+        return new self(\{{invokerPackage}}\ObjectSerializer::resolveOneOf($data, self::oneOfCandidates()));
 {{/hasMappedModels}}
 {{/vendorExtensions.discriminatorDefault}}
 {{/discriminator}}
