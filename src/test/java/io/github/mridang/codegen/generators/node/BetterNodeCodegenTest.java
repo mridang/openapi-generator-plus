@@ -645,6 +645,28 @@ class BetterNodeCodegenTest {
   }
 
   @Test
+  void aNumberEnumIsNotReadAsADecimal() {
+    final io.swagger.v3.oas.models.media.NumberSchema ratio =
+        new io.swagger.v3.oas.models.media.NumberSchema();
+    ratio.setEnum(java.util.List.of(
+        java.math.BigDecimal.valueOf(1.5), java.math.BigDecimal.valueOf(2.5)));
+    final io.swagger.v3.oas.models.media.ObjectSchema flags =
+        new io.swagger.v3.oas.models.media.ObjectSchema();
+    flags.addProperty("ratio", ratio);
+    final BetterNodeCodegen codegen = new BetterNodeCodegen();
+    codegen.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI()
+        .components(new io.swagger.v3.oas.models.Components()));
+    final org.openapitools.codegen.CodegenModel model = codegen.fromModel("Flags", flags);
+    final org.openapitools.codegen.CodegenProperty property = model.vars.get(0);
+
+    codegen.postProcessModelProperty(model, property);
+
+    org.junit.jupiter.api.Assertions.assertNull(
+        property.vendorExtensions.get("isPlainNumberDecimal"));
+    org.junit.jupiter.api.Assertions.assertNotEquals("Decimal", property.dataType);
+  }
+
+  @Test
   void anArrayOfAnInlineEnumIsTypedAsAnArrayOfTheModelsEnum() {
     final io.swagger.v3.oas.models.media.StringSchema mode =
         new io.swagger.v3.oas.models.media.StringSchema();

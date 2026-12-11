@@ -294,7 +294,10 @@ Kept in `BetterNodeCodegen`, each with the reason it is not data yet:
 Each is an intended difference, classified as naming, ordering or a bug fixed:
 
 - A union wrapper lists its variants in schema order (the type alias, `ONE_OF_SCHEMAS`, the accessors); before, the order was alphabetical. Ordering.
-- A boolean `const` or `enum` member is `_True`, not `NumberTrue`. Naming.
+- A boolean `const` or `enum` member is `True`, not `NumberTrue` (`AllowanceConfirmedEnum.True`). Naming; a source-breaking rename of the member, the wire value is unchanged.
+- An enum member named like a reserved word is not escaped (`Coverage.Try`, `Coverage.Class`, not `_Try`, `_Class`), because an object key may be any word. Naming; a source-breaking rename of the member.
+- A union type alias lists its members in schema order (`string | Note`, not `Note | string`). Ordering; the type is the same.
+- A `type: number` enum is typed by its members and read as a plain number; it was also marked as a `Decimal`, which rejected every value on decode and left an unused import. Bug fixed.
 - A `$ref` to a schema that is an alias of a string (discord `SnowflakeType`) is typed as that schema or as `string`, not the non-existent `ModelString`. Bug fixed.
 - A default on an array of decimals is written (`[new Decimal("1.5"), new Decimal("2.25")]`); before it was dropped. Bug fixed.
 - A nullable property that has an enum default through a `$ref` is listed in `__requiredNullableFields`, as a property with a literal default is. Bug fixed (D222).

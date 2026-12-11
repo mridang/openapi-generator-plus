@@ -1574,12 +1574,19 @@ export class ObjectSerializer {
       const oneOfSchemas = clsRecord["ONE_OF_SCHEMAS"] as string[] | undefined;
       const discProp = clsRecord["DISCRIMINATOR_PROPERTY"] as
         string | undefined;
-      const discMapping = clsRecord["DISCRIMINATOR_MAPPING"] as
+      const declaredMapping = clsRecord["DISCRIMINATOR_MAPPING"] as
         Record<string, string> | undefined;
       /* defaultMapping (D187): the variant a missing or unlisted value decodes as. */
       const discDefault = clsRecord["DISCRIMINATOR_DEFAULT"] as
         string | undefined;
       const schemas = anyOfSchemas ?? oneOfSchemas;
+      /* A union whose discriminator maps no value cannot select by it, so its variants are matched by shape. */
+      const discMapping =
+        schemas &&
+        discDefault === undefined &&
+        Object.keys(declaredMapping ?? {}).length === 0
+          ? undefined
+          : declaredMapping;
 
       /**
        * A class-based base type (allOf plus a discriminator) owns the mapping
@@ -1748,7 +1755,13 @@ export class ObjectSerializer {
               const hasValues = Object.values(
                 instance as Record<string, unknown>,
               ).some((v) => v !== undefined);
-              if (hasValues) {
+              /* An empty object is a valid value of a variant with no required field. */
+              const isEmptyObject =
+                typeof json === "object" &&
+                json !== null &&
+                !Array.isArray(json) &&
+                Object.keys(json).length === 0;
+              if (hasValues || isEmptyObject) {
                 /**
                  * Gap S (union): class-transformer's plainToInstance bypasses
                  * the variant model's constructor, so a candidate with a

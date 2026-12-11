@@ -2597,6 +2597,11 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         return Boolean.TRUE.equals(prop.vendorExtensions.get("isPlainNumberDecimal"));
     }
 
+    /** Whether the schema is an enum, which is typed by its members and never as a Decimal. */
+    private static boolean isEnumProperty(CodegenProperty prop) {
+        return prop.isEnum || prop.isEnumRef;
+    }
+
     /**
      * Whether a scalar schema is a number-shaped decimal: a {@code type: number} with no
      * format or with {@code format: decimal}, which this SDK reads as a {@code Decimal}.
@@ -2604,6 +2609,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     private static boolean isNumberDecimalLeaf(@Nullable CodegenProperty leaf) {
         return leaf != null
                 && !leaf.isContainer
+                && !isEnumProperty(leaf)
                 && (leaf.isNumber || "number".equals(leaf.openApiType))
                 && (leaf.dataFormat == null || "decimal".equals(leaf.dataFormat))
                 && !"string".equals(leaf.openApiType);
@@ -2903,11 +2909,13 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         }
         final boolean isPlainNumber =
                 !property.isContainer
+                        && !isEnumProperty(property)
                         && (property.isNumber || "number".equals(property.openApiType))
                         && (property.dataFormat == null || "decimal".equals(property.dataFormat))
                         && !"string".equals(property.openApiType);
         final boolean isStringDecimal =
-                !property.isContainer && "decimal".equals(property.dataFormat) && !isPlainNumber;
+                !property.isContainer && !isEnumProperty(property)
+                        && "decimal".equals(property.dataFormat) && !isPlainNumber;
         if (isPlainNumber || isStringDecimal) {
             property.dataType = "Decimal";
             property.datatypeWithEnum = "Decimal";
