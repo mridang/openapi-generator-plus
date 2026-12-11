@@ -305,6 +305,8 @@ Each is an intended difference, classified as naming, ordering or a bug fixed:
 - A `float` default is written (`0.25`); a decimal default is built once, `new Decimal('1.5')`, and an enum default whose wire value has a dot keeps the whole value as the member (`ResponseDeleted`). Bug fixed.
 - An inline enum of a reserved-word field is named from the wire name (`ReservedWordFields3ConstructorEnum`), not from the escaped field name. Naming.
 - A schema key with a leading underscore names the type without it (`_Name` is `Name`), so its file name is valid. Naming.
+- An empty object decodes into a `oneOf` or `anyOf` of variants with no required field; before, no variant matched. Bug fixed.
+- A union whose discriminator has no mapped value is matched by the shape of its variants, as C# does; before, every payload was rejected. Bug fixed.
 
 ## Known limitations and out of scope
 
