@@ -633,7 +633,42 @@ public final class ModelResolver {
         Literal def = defaultOf(owner, name, ps);
         return new Model.Field(name, type, Presence.of(required, nullable), def,
                 Boolean.TRUE.equals(ps.getReadOnly()), Boolean.TRUE.equals(ps.getWriteOnly()),
-                Boolean.TRUE.equals(ps.getDeprecated()), ps.getDescription(), "password".equals(ps.getFormat()));
+                deprecated(ps) || referencesDeprecated(ps), ps.getDescription(), "password".equals(ps.getFormat()));
+    }
+
+    /** Whether the schema a property refers to is deprecated (an inline union is lifted to a component). */
+    private boolean referencesDeprecated(Schema<?> ps) {
+        Schema<?> target = followRefs(unwrapSoleRef(ps));
+        return target != null && deprecated(target);
+    }
+
+    /**
+     * Whether a property is deprecated: its schema says so, or it is a union of one real member and
+     * {@code null} (how a nullable reference is written in 3.1) and that member says so.
+     */
+    private static boolean deprecated(Schema<?> ps) {
+        if (Boolean.TRUE.equals(ps.getDeprecated())) {
+            return true;
+        }
+        for (List<Schema> members : Arrays.asList(ps.getOneOf(), ps.getAnyOf())) {
+            if (members == null) {
+                continue;
+            }
+            Schema<?> real = null;
+            int count = 0;
+            for (Schema<?> member : members) {
+                boolean isNull = "null".equals(member.getType()) || (member.getTypes() != null
+                        && member.getTypes().size() == 1 && member.getTypes().contains("null"));
+                if (!isNull) {
+                    real = member;
+                    count++;
+                }
+            }
+            if (count == 1 && real != null && Boolean.TRUE.equals(real.getDeprecated())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

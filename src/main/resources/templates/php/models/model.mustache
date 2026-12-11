@@ -417,7 +417,7 @@ class {{classname}} implements \Ds\Hashable
 {{>model_equals}}
 }
 {{/vendorExtensions.decided.inclusiveUnion}}
-{{#vendorExtensions.decided.object}}
+{{^vendorExtensions.decided.exclusiveUnion}}{{^vendorExtensions.decided.inclusiveUnion}}
 use Symfony\Component\Serializer\Attribute\SerializedName;
 
 {{#isDeprecated}}
@@ -896,7 +896,7 @@ class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{vendorExtensi
     }
 {{>model_equals}}
 }
-{{/vendorExtensions.decided.object}}
+{{/vendorExtensions.decided.inclusiveUnion}}{{/vendorExtensions.decided.exclusiveUnion}}
 {{/vendorExtensions.decided.positional}}
 {{/vendorExtensions.decided.enumeration}}
 {{/model}}

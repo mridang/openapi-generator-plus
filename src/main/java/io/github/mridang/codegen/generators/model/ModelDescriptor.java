@@ -1,6 +1,7 @@
 package io.github.mridang.codegen.generators.model;
 
 import io.github.mridang.codegen.generators.NamingConvention;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.EnumSet;
@@ -493,6 +494,7 @@ public final class ModelDescriptor {
     private final String controlCharacterForm;
     private final boolean defaultedTakeRequiredCell;
     private final boolean freeFormObjectInContainers;
+    private final Set<TypeNode.ScalarKind> defaultlessKinds;
     private final String docNullSuffix;
     private final String copyKept;
     private final String copyReplaced;
@@ -687,6 +689,7 @@ public final class ModelDescriptor {
         this.controlCharacterForm = b.controlCharacterForm;
         this.defaultedTakeRequiredCell = b.defaultedTakeRequiredCell;
         this.freeFormObjectInContainers = b.freeFormObjectInContainers;
+        this.defaultlessKinds = Collections.unmodifiableSet(new HashSet<>(b.defaultlessKinds));
         this.docNullSuffix = b.docNullSuffix;
         this.copyKept = b.copyKept;
         this.copyReplaced = b.copyReplaced;
@@ -1714,6 +1717,14 @@ public final class ModelDescriptor {
     }
 
     /**
+     * The scalar kinds whose value is a class the language cannot write as a constant, so a default of
+     * such a field is not declared (a PHP parameter default cannot be a Uuid).
+     */
+    public Set<TypeNode.ScalarKind> defaultlessKinds() {
+        return defaultlessKinds;
+    }
+
+    /**
      * True when a free-form object held inside a container or a variant is written as the declared
      * free-form type, as it is for a field of its own, and not as a map of the any type.
      */
@@ -2233,6 +2244,7 @@ public final class ModelDescriptor {
         @Nullable
         private String controlStringPattern;
         private boolean freeFormObjectInContainers;
+        private final Set<TypeNode.ScalarKind> defaultlessKinds = new HashSet<>();
         private boolean defaultedTakeRequiredCell;
         private String docNullSuffix = "";
         private String copyKept = "";
@@ -2845,6 +2857,12 @@ public final class ModelDescriptor {
          */
         public Builder controlStringPattern(String pattern) {
             this.controlStringPattern = Objects.requireNonNull(pattern, "pattern");
+            return this;
+        }
+
+        /** Declares the scalar kinds whose default is not written (a class value, not a constant). */
+        public Builder defaultlessKinds(TypeNode.ScalarKind... kinds) {
+            defaultlessKinds.addAll(Arrays.asList(kinds));
             return this;
         }
 

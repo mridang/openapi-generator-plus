@@ -468,6 +468,11 @@ public final class ModelRenderer {
         printed.add(type);
         String def = null;
         Literal declaredDefault = effectiveDefault(f);
+        if (declaredDefault != null && f.type() instanceof TypeNode.Scalar
+                && descriptor.defaultlessKinds().contains(((TypeNode.Scalar) f.type()).kind())
+                && temporalDefault(f) == null) {
+            declaredDefault = null;
+        }
         if (declaredDefault != null) {
             if (f.defaultValue() != null) {
                 def = temporalDefault(f);
@@ -589,7 +594,12 @@ public final class ModelRenderer {
                 label = decisions.typeName(((TypeNode.Ref) type).target());
                 test = descriptor.variantModelTest().replace(HOLE, text);
             } else if (type instanceof TypeNode.Scalar) {
-                String[] own = descriptor.variantTest(((TypeNode.Scalar) type).kind());
+                TypeNode.Scalar scalar = (TypeNode.Scalar) type;
+                // A number with no format is declared as the language's number, whatever it is parsed as.
+                TypeNode.ScalarKind kind = scalar.origin() == TypeNode.Origin.UNFORMATTED_NUMBER
+                        && descriptor.declaresScalar(TypeNode.ScalarKind.NUMBER)
+                                ? TypeNode.ScalarKind.NUMBER : scalar.kind();
+                String[] own = descriptor.variantTest(kind);
                 if (own != null) {
                     label = own[0];
                     test = own[1];

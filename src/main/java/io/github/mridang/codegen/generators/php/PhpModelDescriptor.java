@@ -39,6 +39,8 @@ public final class PhpModelDescriptor {
         for (String word : words) {
             out.add(word.toUpperCase(java.util.Locale.ROOT));
         }
+        /* The member of an empty wire value is EMPTY, a name the language allows. */
+        out.remove("EMPTY");
         return out;
     }
 
@@ -105,6 +107,9 @@ public final class PhpModelDescriptor {
                 .numericTypes(Set.of("int", "float"))
                 .freeFormObject("object")
                 .freeFormObjectInContainers(true)
+                /* A parameter default must be a constant, and these values are classes. */
+                .defaultlessKinds(ScalarKind.UUID, ScalarKind.DECIMAL,
+                        ScalarKind.BINARY, ScalarKind.DURATION, ScalarKind.TIME)
                 .anyIsNullable(true)
                 .followsReferencedDefaults(true)
                 .decidedDefaults(true)
