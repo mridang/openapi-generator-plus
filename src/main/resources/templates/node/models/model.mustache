@@ -379,7 +379,7 @@ export class {{classname}} {
 
 {{/vendorExtensions.decided.inclusiveUnion}}
 {{^vendorExtensions.decided.inclusiveUnion}}
-{{#vendorExtensions.isTuple}}
+{{#vendorExtensions.decided.positional}}
 
 {{#description}}
 /**
@@ -393,8 +393,8 @@ export type {{classname}} = [{{#vars}}{{{vendorExtensions.decided.typeText}}}{{^
 {{>decided_enum}}
 {{/vendorExtensions.decidedEnum}}
 {{/vars}}
-{{/vendorExtensions.isTuple}}
-{{^vendorExtensions.isTuple}}
+{{/vendorExtensions.decided.positional}}
+{{^vendorExtensions.decided.positional}}
 
 {{#isDeprecated}}
 /**
@@ -1549,7 +1549,7 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
 {{>decided_enum}}
 {{/vendorExtensions.decidedEnum}}
 {{/vars}}
-{{/vendorExtensions.isTuple}}
+{{/vendorExtensions.decided.positional}}
 {{/vendorExtensions.decided.inclusiveUnion}}
 {{/vendorExtensions.decided.exclusiveUnion}}
 {{/vendorExtensions.decided.enumeration}}

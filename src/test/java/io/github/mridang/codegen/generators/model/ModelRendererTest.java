@@ -418,6 +418,7 @@ class ModelRendererTest {
 
         assertTrue(shape.tuple());
         assertFalse(shape.object());
+        assertTrue(render(graph(point), java(), ModelId.of("Point")).positional());
     }
 
     @Test

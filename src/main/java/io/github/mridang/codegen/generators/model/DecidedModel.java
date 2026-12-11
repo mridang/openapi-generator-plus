@@ -579,6 +579,20 @@ public final class DecidedModel {
     @Nullable
     private Shape additionalShape;
     private boolean aliasUnion;
+    private boolean positional;
+
+    DecidedModel positional(boolean value) {
+        this.positional = value;
+        return this;
+    }
+
+    /**
+     * True when the model is a tuple that the language declares as a named type of its own; a
+     * language with a tuple pattern in its descriptor has no model for it.
+     */
+    public boolean positional() {
+        return positional;
+    }
     private List<String> aliasTypes = Collections.emptyList();
 
     /** Records what a codec needs beyond the declaration; called once, before the view is published. */
@@ -845,6 +859,7 @@ public final class DecidedModel {
         this.discriminatorMapping = from.discriminatorMapping;
         this.additionalShape = from.additionalShape;
         this.aliasUnion = from.aliasUnion;
+        this.positional = from.positional;
         this.aliasTypes = from.aliasTypes;
         return this;
     }

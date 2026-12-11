@@ -225,7 +225,8 @@ public final class ModelRenderer {
                 m instanceof ObjectModel && ((ObjectModel) m).parent() != null,
                 m instanceof EnumModel && integerKind(((EnumModel) m).rawKind()), new ArrayList<>(),
                 additionalMapType(m, additional), typedAdditional(m), m instanceof UnionModel && ((UnionModel) m).inclusive());
-        return view.codec(mapping, additionalShape, alias, aliasTypes);
+        return view.codec(mapping, additionalShape, alias, aliasTypes)
+                .positional(m instanceof ObjectModel && ((ObjectModel) m).positional());
     }
 
     /**

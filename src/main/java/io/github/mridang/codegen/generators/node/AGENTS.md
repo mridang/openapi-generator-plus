@@ -282,6 +282,8 @@ Node's model data is declared once, as data, in `NodeModelDescriptor`: the casin
 
 The shared pipeline (`SharedModelGenerator`) runs during every node generation (`attachDecidedModels`), so an invariant violation fails the generation. The decided view is on `vendorExtensions.decided` of each model and property, and `models/model.mustache` prints from it: the kind of the model, the union variants and discriminator mapping, whether a union is a class or a type alias (`aliasesUnionsOfValues` in the descriptor), each field's default, nullability and rename, and the `Shape` of its value, from which the template picks the decorators, the decoder (`model_decode_arg.mustache`) and the checks. The template writes no `import` line; the import derivation adds every one from the identifiers the file uses. Documentation text, constraints and the read-only, write-only and deprecated marks are still read from `CodegenModel`.
 
+A `prefixItems` tuple stays a model with a file of its own (`export type LetterRoute = [string, number]`), marked `decided.positional`. The descriptor declares no tuple pattern, because that path (`DecidedTuple`, as C# uses it) writes the tuple inline at each reference and removes the named type.
+
 What `BetterNodeCodegen` keeps about models, each a fact of the runtime or the project, not a model decision:
 
 - `modelDescriptor`: returns `NodeModelDescriptor`.
@@ -311,6 +313,7 @@ Each is an intended difference, classified as naming, ordering or a bug fixed:
 - An empty object decodes into a `oneOf` or `anyOf` of variants with no required field; before, no variant matched. Bug fixed.
 - A union whose discriminator has no mapped value is matched by the shape of its variants, as C# does; before, every payload was rejected. Bug fixed.
 - An inline enum array is checked element by element (a `null` element is skipped, and a `Set` is checked like an array). Bug fixed.
+- A list of lists of a model (`Allowance.rows`) keeps the additional properties of its elements, as a flat list does. Bug fixed.
 - A map property whose values need no decoding (`AllowanceTier.meta`) is copied and frozen like other containers. Bug fixed.
 - A `uniqueItems` field typed `Set<T>` is turned into a `Set`, and a `uniqueItems` field typed `Array<T>` (decimals) is not. Bug fixed.
 - A schema that is an alias of a union (`AliasOfUnion`) is the type alias `string | Note`, not a class with a `text` field. Bug fixed.
