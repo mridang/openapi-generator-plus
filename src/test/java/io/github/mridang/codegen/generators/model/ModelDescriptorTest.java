@@ -577,4 +577,46 @@ class ModelDescriptorTest {
         assertTrue(io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder()
                 .aliasesUnionsOfValues(true).build().aliasesUnionsOfValues());
     }
+
+    @Test
+    void aBackedEnumTypeIsAnyTypeUnlessTheLanguageNamesThem() {
+        assertTrue(java().backedEnumType("float"));
+        ModelDescriptor php = javaBuilder().backedEnumTypes(java.util.Set.of("string", "int")).build();
+        assertTrue(php.backedEnumType("int"));
+        assertFalse(php.backedEnumType("bool"));
+    }
+
+    @Test
+    void aVariantTestIsAbsentUnlessTheLanguageDeclaresIt() {
+        assertNull(java().variantTest(TypeNode.ScalarKind.STRING));
+        ModelDescriptor d = javaBuilder().variantTest(TypeNode.ScalarKind.STRING, "String", "is_string($value)")
+                .variantModelTest("$value instanceof {0}").build();
+        assertEquals("String", d.variantTest(TypeNode.ScalarKind.STRING)[0]);
+        assertEquals("$value instanceof {0}", d.variantModelTest());
+    }
+
+    @Test
+    void theCopyArgumentFormsAndTheDocNullSuffixAreDeclared() {
+        ModelDescriptor d = javaBuilder().copyArgumentForms("{0}: $this->{0}", "{0}: ${0}").docNullSuffix("|null").build();
+        assertEquals("{0}: $this->{0}", d.copyKept());
+        assertEquals("{0}: ${0}", d.copyReplaced());
+        assertEquals("|null", d.docNullSuffix());
+        assertEquals("", java().docNullSuffix());
+    }
+
+    @Test
+    void aControlCharacterTakesTheFormTheLanguageDeclaresAndADollarIsEscapedOnRequest() {
+        ModelDescriptor d = javaBuilder().stringEscape(ModelDescriptor.StringEscape.CONTROL_CHARACTERS)
+                .literal(Literal.Kind.STRING, "'{0}'").controlStringPattern("\"{0}\"")
+                .controlCharacterForm("\\x%02X").controlEscapesDollar(true).build();
+        assertEquals("\"a\\x01b\\$c\"", d.stringLiteral("a\u0001b$c"));
+    }
+
+    @Test
+    void aScalarKindWithNoWritableDefaultIsListedByTheLanguage() {
+        assertTrue(java().defaultlessKinds().isEmpty());
+        assertTrue(javaBuilder().defaultlessKinds(TypeNode.ScalarKind.UUID).build().defaultlessKinds()
+                .contains(TypeNode.ScalarKind.UUID));
+        assertFalse(java().freeFormObjectInContainers());
+    }
 }

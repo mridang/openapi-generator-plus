@@ -277,46 +277,8 @@ class BetterPHPCodegenTest {
                 BetterPHPCodegen.schemeCredentialEnvVars(scheme("BasicAuthenticator", "username", "password"), ctx));
     }
 
-    @Test
-    void startsAReferencedEnumPropertyAtTheDefaultNextToTheReference() {
-        final CodegenProperty property = siblingDefault("on-hold", true);
-        property.dataType = "\\Acme\\Models\\Availability";
-        property.vendorExtensions.put("siblingDefaultEnumVar", "ON_HOLD");
 
-        assertEquals("\\Acme\\Models\\Availability::ON_HOLD", BetterPHPCodegen.siblingDefaultLiteral(property));
-    }
 
-    @Test
-    void startsAReferencedScalarPropertyAtTheDefaultNextToTheReference() {
-        final CodegenProperty text = siblingDefault("it's", false);
-        text.dataType = "string";
-        final CodegenProperty count = siblingDefault("3", false);
-        count.dataType = "int";
-        final CodegenProperty ratio = siblingDefault("0.5", false);
-        ratio.dataType = "float";
-        final CodegenProperty flag = siblingDefault("true", false);
-        flag.dataType = "bool";
-
-        assertEquals("'it\\'s'", BetterPHPCodegen.siblingDefaultLiteral(text));
-        assertEquals("3", BetterPHPCodegen.siblingDefaultLiteral(count));
-        assertEquals("0.5", BetterPHPCodegen.siblingDefaultLiteral(ratio));
-        assertEquals("true", BetterPHPCodegen.siblingDefaultLiteral(flag));
-    }
-
-    @Test
-    void leavesAPropertyWithoutAConstantFormOfItsSiblingDefaultAlone() {
-        final CodegenProperty model = siblingDefault("{}", false);
-        model.dataType = "\\Acme\\Models\\Address";
-        final CodegenProperty count = siblingDefault("many", false);
-        count.dataType = "int";
-        final CodegenProperty plain = new CodegenProperty();
-        plain.vendorExtensions = new HashMap<>();
-        plain.dataType = "string";
-
-        assertNull(BetterPHPCodegen.siblingDefaultLiteral(model));
-        assertNull(BetterPHPCodegen.siblingDefaultLiteral(count));
-        assertNull(BetterPHPCodegen.siblingDefaultLiteral(plain));
-    }
 
     @Test
     void writesTheSecurityRequirementOfAnOperationAsAlternativesOfSchemeIds() {
@@ -366,14 +328,6 @@ class BetterPHPCodegenTest {
                 null, null, null, null, null, null, null);
     }
 
-    private static CodegenProperty siblingDefault(String wire, boolean isEnum) {
-        final CodegenProperty property = new CodegenProperty();
-        property.vendorExtensions = new HashMap<>();
-        property.vendorExtensions.put("siblingDefault", wire);
-        property.vendorExtensions.put("siblingDefaultIsEnum", isEnum);
-        return property;
-    }
-
     @Test
     void writesThePackageMetadataOptionsIntoTheComposerManifest() {
         final Map<String, Object> options = new HashMap<>();
@@ -419,19 +373,6 @@ class BetterPHPCodegenTest {
         assertEquals("/a\\\\\\/b/u", BetterPHPCodegen.phpRegex("a\\\\/b"));
     }
 
-    @Test
-    void aPropertyIsNullableByTheRuleOfItsDeclaredType() {
-        final CodegenProperty optional = new CodegenProperty();
-        assertTrue(BetterPHPCodegen.isPhpNullable(optional));
-        final CodegenProperty required = new CodegenProperty();
-        required.required = true;
-        assertEquals(false, BetterPHPCodegen.isPhpNullable(required));
-        required.isNullable = true;
-        assertTrue(BetterPHPCodegen.isPhpNullable(required));
-        final CodegenProperty defaulted = new CodegenProperty();
-        defaulted.defaultValue = "3";
-        assertEquals(false, BetterPHPCodegen.isPhpNullable(defaulted));
-    }
 
     /** Exposes the protected reserved-word lookup of BetterPHPCodegen to this test. */
     private static final class ReservedWordProbe extends BetterPHPCodegen {
@@ -536,79 +477,9 @@ class BetterPHPCodegenTest {
         assertFalse(api.contains("Models\\Thing',"), "no quoted model class name");
     }
 
-  @Test
-  void anArrayOfAnInlineEnumHoldsTheModelsEnumCases() {
-    final io.swagger.v3.oas.models.media.StringSchema mode =
-        new io.swagger.v3.oas.models.media.StringSchema();
-    mode.setEnum(List.of("low", "high"));
-    final io.swagger.v3.oas.models.media.ArraySchema modes =
-        new io.swagger.v3.oas.models.media.ArraySchema();
-    modes.setItems(mode);
-    modes.setDefault(List.of("low", "high"));
-    final io.swagger.v3.oas.models.media.ObjectSchema defaults =
-        new io.swagger.v3.oas.models.media.ObjectSchema();
-    defaults.addProperty("modes", modes);
-    final BetterPHPCodegen codegen = new BetterPHPCodegen();
-    codegen.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI()
-        .components(new io.swagger.v3.oas.models.Components()));
-    final org.openapitools.codegen.CodegenModel model = codegen.fromModel("Defaults", defaults);
-    final CodegenProperty property = model.vars.get(0);
 
-    codegen.postProcessModelProperty(model, property);
 
-    assertFalse(property.isEnum);
-    assertTrue(property.items.isEnumRef);
-    assertTrue(property.items.dataType.endsWith("\\DefaultsModesEnum"), property.items.dataType);
-    assertTrue(property.defaultValue.contains("DefaultsModesEnum::LOW"), property.defaultValue);
-  }
 
-  @Test
-  @DisplayName("an optional and a required copy of an inline enum array name the same enum and document it the same")
-  void everyCopyOfAnInlineEnumArrayNamesTheSameEnum() {
-    final io.swagger.v3.oas.models.media.StringSchema mode =
-        new io.swagger.v3.oas.models.media.StringSchema();
-    mode.setEnum(List.of("low", "high"));
-    final io.swagger.v3.oas.models.media.ArraySchema modes =
-        new io.swagger.v3.oas.models.media.ArraySchema();
-    modes.setItems(mode);
-    final io.swagger.v3.oas.models.media.ObjectSchema tagged =
-        new io.swagger.v3.oas.models.media.ObjectSchema();
-    tagged.addProperty("modes", modes);
-    final BetterPHPCodegen codegen = new BetterPHPCodegen();
-    codegen.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI()
-        .components(new io.swagger.v3.oas.models.Components()));
-    final org.openapitools.codegen.CodegenModel model = codegen.fromModel("Tagged", tagged);
-    final org.openapitools.codegen.model.ModelMap modelMap = new org.openapitools.codegen.model.ModelMap();
-    modelMap.setModel(model);
-    final org.openapitools.codegen.model.ModelsMap models = new org.openapitools.codegen.model.ModelsMap();
-    models.setModels(new ArrayList<>(List.of(modelMap)));
-
-    codegen.postProcessAllModels(Map.of("Tagged", models));
-
-    final CodegenProperty inVars = model.vars.get(0);
-    final CodegenProperty inOptional = model.optionalVars.get(0);
-    assertTrue(inVars.items.dataType.endsWith("\\TaggedModesEnum"), inVars.items.dataType);
-    assertEquals(inVars.items.dataType, inOptional.items.dataType);
-    assertEquals(inVars.vendorExtensions.get("docType"), inOptional.vendorExtensions.get("docType"));
-    assertTrue(
-        String.valueOf(inOptional.vendorExtensions.get("docType")).contains("\\TaggedModesEnum>"),
-        String.valueOf(inOptional.vendorExtensions.get("docType")));
-  }
-
-  @Test
-  void aUnionDefaultIsWrappedByTheUnionsOwnConstructor() {
-    final BetterPHPCodegen codegen = new BetterPHPCodegen();
-    org.junit.jupiter.api.Assertions.assertEquals(
-        "new \\\\PetstoreClient\\\\Models\\\\ReadingLevel(['high'])", codegen.formatUnionDefault("\\\\PetstoreClient\\\\Models\\\\ReadingLevel", 0, "string", "'high'"));
-    org.junit.jupiter.api.Assertions.assertEquals(
-        "new \\\\PetstoreClient\\\\Models\\\\ReadingLevel([7])", codegen.formatUnionDefault("\\\\PetstoreClient\\\\Models\\\\ReadingLevel", 1, "int", "7"));
-  }
-
-  @Test
-  void aUnionDefaultOfABranchTheLanguageCannotWriteIsDropped() {
-    org.junit.jupiter.api.Assertions.assertNull(
-        new BetterPHPCodegen().formatUnionDefault("\\\\PetstoreClient\\\\Models\\\\ReadingLevel", 0, "float", "1.5"));
-  }
 
     private static final String QUOTED_PARAM_SPEC =
             String.join(
@@ -773,37 +644,6 @@ class BetterPHPCodegenTest {
     assertEquals("\"(\\\"a\\\") b\"", BetterPHPCodegen.phpDocTagValue("(\"a\") b"));
   }
 
-  @Test
-  void anArrayOfArraysOfAnInlineEnumNamesTheEnumAtTheInnermostItem() {
-    final BetterPHPCodegen codegen = new BetterPHPCodegen();
-    codegen.setModelPackage("Models");
-    final CodegenModel model = new CodegenModel();
-    model.classname = "Document";
-    final Map<String, Object> values = Map.of("values", List.of("email"));
-    final CodegenProperty leaf = new CodegenProperty();
-    leaf.dataType = "string";
-    leaf.allowableValues = values;
-    final CodegenProperty inner = new CodegenProperty();
-    inner.isArray = true;
-    inner.isContainer = true;
-    inner.dataType = "\\Ds\\Vector";
-    inner.items = leaf;
-    inner.allowableValues = values;
-    final CodegenProperty outer = new CodegenProperty();
-    outer.isArray = true;
-    outer.isContainer = true;
-    outer.isEnum = true;
-    outer.enumName = "Signers";
-    outer.dataType = "\\Ds\\Vector";
-    outer.items = inner;
-    codegen.postProcessModelProperty(model, outer);
-    /* The property gets its own items chain (#309), so the named leaf is the one on the chain. */
-    final CodegenProperty chainInner = outer.items;
-    final CodegenProperty chainLeaf = chainInner.items;
-    assertEquals("\\Models\\DocumentSigners", chainLeaf.dataType);
-    assertTrue(chainLeaf.isEnumRef);
-    assertEquals("\\Ds\\Vector", chainInner.dataType);
-  }
 
     /* Import derivation (issue #297): the model and enum source files of the SDK. */
     private static final String MODEL_PATH = "lib/Models/Pet.php";
@@ -953,11 +793,6 @@ class BetterPHPCodegenTest {
   @DisplayName("each resolved enum kind maps to this language's raw type and literal")
   void enumKindsMapToRawTypesAndLiterals() {
     final BetterPHPCodegen codegen = new BetterPHPCodegen();
-    assertEquals("int", codegen.enumRawType(EnumValueKind.INTEGER, false));
-    assertEquals("int", codegen.enumRawType(EnumValueKind.INTEGER, true));
-    assertEquals("float", codegen.enumRawType(EnumValueKind.NUMBER, false));
-    assertEquals("bool", codegen.enumRawType(EnumValueKind.BOOLEAN, false));
-    assertEquals("string", codegen.enumRawType(EnumValueKind.STRING, false));
     assertEquals("-1", codegen.formatEnumLiteral(EnumValueKind.INTEGER, "-1", false));
     assertEquals("1.0", codegen.formatEnumLiteral(EnumValueKind.NUMBER, "1", false));
     assertEquals("true", codegen.formatEnumLiteral(EnumValueKind.BOOLEAN, "true", false));
@@ -1007,7 +842,7 @@ class BetterPHPCodegenTest {
   }
 
   @Test
-  @DisplayName("a discriminator that maps no variant does not look up an empty mapping")
+  @DisplayName("a discriminator that maps no variant matches by shape and looks up no mapping")
   void anUnmappedDiscriminatorDoesNotLookUpAnEmptyMapping(@TempDir Path tmp) throws IOException {
     final String spec =
         String.join(
@@ -1037,11 +872,11 @@ class BetterPHPCodegenTest {
 
     final String model = Files.readString(out.resolve("lib/Models/Item.php"));
     assertFalse(
-            model.contains("self::DISCRIMINATOR_MAPPING[$discValue]"),
-            "no lookup into the empty DISCRIMINATOR_MAPPING constant");
+            model.contains("self::DISCRIMINATOR_MAPPING"),
+            "no lookup into an empty DISCRIMINATOR_MAPPING constant");
     assertTrue(
-            model.contains("Unknown discriminator value '$discValue' for "),
-            "an unmapped discriminator value is refused");
+            model.contains("resolveOneOf($data, self::oneOfCandidates())"),
+            "a value is matched to the variant its shape fits");
   }
 
   @Test

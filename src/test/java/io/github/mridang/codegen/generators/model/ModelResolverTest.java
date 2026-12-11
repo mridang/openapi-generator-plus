@@ -611,4 +611,46 @@ class ModelResolverTest {
         expected.put("tom", ModelId.of("Cat"));
         assertEquals(expected, union.discriminatorMapping());
     }
+
+    @Test
+    void anObjectThatForbidsUnevaluatedPropertiesIsClosed() {
+        Map<String, Schema<?>> c = components();
+        Schema<?> closed = object(props("a", string(null)));
+        Schema<?> forbidden = new io.swagger.v3.oas.models.media.JsonSchema();
+        forbidden.setBooleanSchemaValue(false);
+        closed.setUnevaluatedProperties(forbidden);
+        c.put("Closed", closed);
+        c.put("Open", object(props("a", string(null))));
+        ModelGraph g = ModelResolver.resolve(c);
+        assertTrue(objectAt(g, "Closed").closed());
+        assertFalse(objectAt(g, "Open").closed());
+    }
+
+    @Test
+    void aPropertyIsDeprecatedWhenItsOnlyRealUnionMemberIs() {
+        Schema<?> member = string(null);
+        member.setDeprecated(true);
+        Schema<Object> union = new Schema<>();
+        union.setAnyOf(Arrays.asList(member, primitive("null", null)));
+        Map<String, Schema<?>> c = components();
+        c.put("Holder", object(props("value", union)));
+        assertTrue(objectAt(ModelResolver.resolve(c), "Holder").fields().get(0).deprecated());
+    }
+
+    @Test
+    void aPropertyIsDeprecatedWhenTheComponentItReferencesIs() {
+        Schema<?> lifted = object(props("a", string(null)));
+        lifted.setDeprecated(true);
+        Map<String, Schema<?>> c = components();
+        c.put("Lifted", lifted);
+        c.put("Holder", object(props("value", ref("Lifted"))));
+        assertTrue(objectAt(ModelResolver.resolve(c), "Holder").fields().get(0).deprecated());
+    }
+
+    @Test
+    void aPropertyOfAnUndeprecatedUnionIsNotDeprecated() {
+        Map<String, Schema<?>> c = components();
+        c.put("Holder", object(props("value", nullable(string(null)))));
+        assertFalse(objectAt(ModelResolver.resolve(c), "Holder").fields().get(0).deprecated());
+    }
 }

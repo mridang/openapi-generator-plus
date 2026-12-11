@@ -1,20 +1,28 @@
 package io.github.mridang.codegen.generators.php;
 
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.array;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.enumOf;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.nullable;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.oneOf;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.ref;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.withDefault;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.map;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.object;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.primitive;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.string;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
 import io.github.mridang.codegen.generators.model.ModelId;
 import io.github.mridang.codegen.generators.model.NamePipeline;
+import io.github.mridang.codegen.generators.model.PipelineInput;
 import io.github.mridang.codegen.generators.model.SharedModelGenerator;
 import io.swagger.v3.oas.models.media.Schema;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
@@ -211,8 +219,8 @@ class PhpModelDescriptorTest {
     }
 
     @Test
-    void fieldsWithADefaultComeLast() {
-        assertEquals(ModelDescriptor.FieldOrder.DEFAULT_VALUE_LAST, PHP.fieldOrder());
+    void fieldsKeepTheirDeclaredOrder() {
+        assertEquals(ModelDescriptor.FieldOrder.DECLARED, PHP.fieldOrder());
     }
 
     @Test
@@ -229,5 +237,163 @@ class PhpModelDescriptorTest {
     @Test
     void anInlineEnumIsNamedByItsOwner() {
         assertEquals(true, PHP.inlineEnumsNamedByOwner());
+    }
+
+    private static final PipelineInput ACME = new PipelineInput(w -> w.replaceAll("[^A-Za-z0-9_]", "_"),
+            Map.of(), java.util.Set.of(), Map.of("modelPackage", "Acme\\Models"));
+
+    private static Map<String, Schema<?>> components(Object... named) {
+        Map<String, Schema<?>> out = new LinkedHashMap<>();
+        for (int i = 0; i < named.length; i += 2) {
+            out.put((String) named[i], (Schema<?>) named[i + 1]);
+        }
+        return out;
+    }
+
+    private static Schema<?> tag() {
+        Map<String, Schema<?>> props = new LinkedHashMap<>();
+        props.put("label", string(null));
+        return object(props);
+    }
+
+    private static DecidedModel model(Map<String, Schema<?>> components, String name) {
+        return SharedModelGenerator.generate(components, PHP, ACME).models().get(ModelId.of(name));
+    }
+
+    private static DecidedModel.Field only(Schema<?> field, boolean required, Object... more) {
+        Map<String, Schema<?>> props = new LinkedHashMap<>();
+        props.put("value", field);
+        Map<String, Schema<?>> all = components("Holder", required ? object(props, "value") : object(props));
+        for (int i = 0; i < more.length; i += 2) {
+            all.put((String) more[i], (Schema<?>) more[i + 1]);
+        }
+        return model(all, "Holder").fields().get(0);
+    }
+
+    @Test
+    void aModelIsReferencedByItsQualifiedName() {
+        DecidedModel.Field f = only(ref("Tag"), true, "Tag", tag());
+        assertEquals("\\Acme\\Models\\Tag", f.propertyType());
+    }
+
+    @Test
+    void anOptionalDefaultedEnumReferenceTakesTheRequiredCellAndTheQualifiedMember() {
+        DecidedModel.Field f = only(withDefault(ref("Availability"), "on-hold"), false,
+                "Availability", enumOf("in-stock", "on-hold"));
+        assertEquals("\\Acme\\Models\\Availability", f.propertyType());
+        assertEquals("\\Acme\\Models\\Availability::ON_HOLD", f.defaultText());
+    }
+
+    @Test
+    void aStringDefaultBesideAReferenceIsSingleQuoted() {
+        DecidedModel.Field f = only(withDefault(string(null), "it's"), false);
+        assertEquals("'it\\'s'", f.defaultText());
+        assertEquals("string", f.propertyType());
+    }
+
+    @Test
+    void aListWithADefaultIsDeclaredBareAndItsParameterIsNullable() {
+        DecidedModel.Field f = only(array(string(null)), false).withDefault("new \\Ds\\Vector(['a'])");
+        assertEquals("\\Ds\\Vector", f.propertyType());
+        assertEquals("?\\Ds\\Vector", f.parameterType());
+        assertEquals("\\Ds\\Vector<string>", f.varDoc());
+        assertEquals("\\Ds\\Vector<string>|null", f.paramDoc());
+    }
+
+    @Test
+    void aRequiredNullableListWithADefaultKeepsANullableProperty() {
+        DecidedModel.Field f = only(nullable(array(string(null))), true).withDefault("new \\Ds\\Vector(['a'])");
+        assertEquals("?\\Ds\\Vector", f.propertyType());
+        assertEquals("\\Ds\\Vector<string>|null", f.varDoc());
+    }
+
+    @Test
+    void anOptionalListIsNullableAndDocumentedWithNull() {
+        DecidedModel.Field f = only(array(string(null)), false);
+        assertEquals("?\\Ds\\Vector", f.propertyType());
+        assertEquals("\\Ds\\Vector<string>|null", f.varDoc());
+        assertEquals(true, f.collection());
+        assertEquals(true, f.admitsNull());
+    }
+
+    @Test
+    void aFreeFormObjectIsNoCollectionAndStaysAnObjectInAList() {
+        Schema<?> free = object(new LinkedHashMap<>());
+        assertEquals(false, only(free, false).collection());
+        assertEquals("\\Ds\\Vector<object>|null", only(array(object(new LinkedHashMap<>())), false).varDoc());
+    }
+
+    @Test
+    void aUuidDefaultIsDroppedBecauseAParameterDefaultCannotBeAClass() {
+        assertNull(only(withDefault(string("uuid"), "3f2504e0-4f89-11d3-9a0c-0305e82c3301"), false).defaultText());
+    }
+
+    @Test
+    void aFieldNamedLikeAKeywordIsAParameterNamedAsIsButThisIsEscaped() {
+        Map<String, Schema<?>> props = new LinkedHashMap<>();
+        props.put("class", string(null));
+        props.put("this", string(null));
+        DecidedModel holder = model(components("Holder", object(props)), "Holder");
+        assertEquals("class", holder.fields().get(0).argName());
+        assertEquals("this_", holder.fields().get(1).argName());
+    }
+
+    @Test
+    void anEnumCaseNamedLikeAKeywordIsEscapedAndTheEmptyCaseIsNot() {
+        DecidedModel e = model(components("Flag", enumOf("true", "class", "")), "Flag");
+        assertEquals(List.of("TRUE_", "CLASS_", "EMPTY"),
+                e.members().stream().map(DecidedModel.Member::name).collect(java.util.stream.Collectors.toList()));
+    }
+
+    @Test
+    void anInlineEnumListIsDocumentedWithTheQualifiedEnum() {
+        DecidedModel.Field f = only(array(enumOf("low", "high")), false);
+        assertEquals("\\Ds\\Vector<\\Acme\\Models\\HolderValueEnum>|null", f.varDoc());
+    }
+
+    @Test
+    void aListOfListsOfAnInlineEnumNamesTheEnumAtTheInnermostItem() {
+        DecidedModel.Field f = only(array(array(enumOf("a"))), false);
+        assertEquals("\\Ds\\Vector<\\Ds\\Vector<\\Acme\\Models\\HolderValueEnum>>|null", f.varDoc());
+    }
+
+    @Test
+    void anInlineEnumNamedInCapitalsIsNamedLikeAWord() {
+        Map<String, Schema<?>> props = new LinkedHashMap<>();
+        props.put("STATUS", enumOf("a", "b"));
+        DecidedModel status = model(components("Holder", object(props)), "Holder#STATUS");
+        assertEquals("HolderStatusEnum", status.typeName());
+    }
+
+    @Test
+    void aModelVariantIsLabelledByItsTypeAndAnUnformattedNumberIsAFloat() {
+        Map<String, Schema<?>> all = components("Tag", tag(),
+                "Either", oneOf(null, ref("Tag"), primitive("number", null)));
+        DecidedModel either = model(all, "Either");
+        assertEquals(List.of("Tag", "Float"),
+                either.variants().stream().map(DecidedModel.Variant::label).collect(java.util.stream.Collectors.toList()));
+        assertEquals("is_float($value)", either.variants().get(1).test());
+    }
+
+    @Test
+    void aFieldCopyReplacesItsOwnArgumentAndKeepsTheOthers() {
+        Map<String, Schema<?>> props = new LinkedHashMap<>();
+        props.put("first_name", string(null));
+        props.put("age", primitive("integer", "int32"));
+        DecidedModel holder = model(components("Holder", object(props, "first_name", "age")), "Holder");
+        assertEquals(List.of("firstName: $firstName", "age: $this->age"), holder.fields().get(0).copyArguments());
+    }
+
+    @Test
+    void theConstructorTakesRequiredFieldsWithoutADefaultFirst() {
+        Map<String, Schema<?>> props = new LinkedHashMap<>();
+        props.put("a", withDefault(primitive("integer", "int32"), 1));
+        props.put("b", string(null));
+        props.put("c", string(null));
+        DecidedModel holder = model(components("Holder", object(props, "a", "b")), "Holder");
+        assertEquals(List.of("b", "a"),
+                holder.requiredFields().stream().map(DecidedModel.Field::name).collect(java.util.stream.Collectors.toList()));
+        assertEquals(List.of("c"),
+                holder.optionalFields().stream().map(DecidedModel.Field::name).collect(java.util.stream.Collectors.toList()));
     }
 }

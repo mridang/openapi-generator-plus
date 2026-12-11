@@ -49,4 +49,37 @@ class DecidedModelTest {
         assertEquals(1, pet.nestedEnums().size());
         assertEquals(pet.nestedEnums(), pet.withFields(pet.fields()).nestedEnums());
     }
+
+    @Test
+    void anAdoptedFieldIsACopyWithTheCopyArgumentsOfItsNewModel() {
+        Map<String, Schema<?>> petProps = new LinkedHashMap<>();
+        petProps.put("a", string(null));
+        petProps.put("b", string(null));
+        Map<String, Schema<?>> otherProps = new LinkedHashMap<>();
+        otherProps.put("x", string(null));
+        Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Pet", object(petProps));
+        components.put("Other", object(otherProps));
+        ModelDescriptor copying = javaBuilder().copyArgumentForms("{0}: keep", "{0}: new").build();
+        Map<ModelId, DecidedModel> models = SharedModelGenerator.generate(components, copying).models();
+        DecidedModel pet = models.get(ModelId.of("Pet"));
+        DecidedModel other = models.get(ModelId.of("Other"));
+        other.adoptFields(pet.fields());
+        assertEquals(2, other.fields().size());
+        assertEquals(java.util.Arrays.asList("a: new", "b: keep"), other.fields().get(0).copyArguments());
+        assertEquals(java.util.Arrays.asList("a: keep", "b: new"), pet.fields().get(1).copyArguments());
+    }
+
+    @Test
+    void theRequiredFieldsWithoutADefaultComeBeforeTheOnesWithOne() {
+        Map<String, Schema<?>> props = new LinkedHashMap<>();
+        props.put("a", io.github.mridang.codegen.generators.helpers.ModelFixtures.withDefault(string(null), "x"));
+        props.put("b", string(null));
+        Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Pet", object(props, "a", "b"));
+        DecidedModel pet = SharedModelGenerator.generate(components, java()).models().get(ModelId.of("Pet"));
+        assertEquals(java.util.Arrays.asList("b", "a"),
+                pet.requiredFields().stream().map(DecidedModel.Field::name).collect(java.util.stream.Collectors.toList()));
+        assertEquals(0, pet.optionalFields().size());
+    }
 }

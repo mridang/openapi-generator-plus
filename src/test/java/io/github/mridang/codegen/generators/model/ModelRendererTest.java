@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.swagger.v3.oas.models.media.Schema;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -427,5 +428,47 @@ class ModelRendererTest {
                 new Model.Variant("Dog", "Dog", new TypeNode.Ref(ModelId.of("Dog")))), "kind");
 
         assertTrue(render(graph(object("Dog"), pet), java(), ModelId.of("Pet")).discriminatorMapping().isEmpty());
+    }
+
+    private static Map<String, Schema<?>> discriminated(Map<String, String> mapping) {
+        Map<String, Schema<?>> tag = new java.util.LinkedHashMap<>();
+        tag.put("kind", io.github.mridang.codegen.generators.helpers.ModelFixtures.string(null));
+        Map<String, Schema<?>> components = new java.util.LinkedHashMap<>();
+        components.put("Cat", io.github.mridang.codegen.generators.helpers.ModelFixtures.object(tag));
+        components.put("Dog", io.github.mridang.codegen.generators.helpers.ModelFixtures.object(tag));
+        Schema<?> pet = io.github.mridang.codegen.generators.helpers.ModelFixtures.oneOf("kind",
+                io.github.mridang.codegen.generators.helpers.ModelFixtures.ref("Cat"),
+                io.github.mridang.codegen.generators.helpers.ModelFixtures.ref("Dog"));
+        if (!mapping.isEmpty()) {
+            pet.getDiscriminator().setMapping(mapping);
+        }
+        components.put("Pet", pet);
+        return components;
+    }
+
+    @Test
+    void aDiscriminatorThatMapsNoVariantPicksNoneByMapping() {
+        DecidedModel pet = SharedModelGenerator.generate(discriminated(Map.of()), java()).models().get(ModelId.of("Pet"));
+        assertFalse(pet.discriminatedByMapping());
+        assertFalse(pet.mapped());
+    }
+
+    @Test
+    void aDiscriminatorWithAMappingPicksTheVariantByIt() {
+        DecidedModel pet = SharedModelGenerator.generate(
+                discriminated(Map.of("cat", "#/components/schemas/Cat")), java()).models().get(ModelId.of("Pet"));
+        assertTrue(pet.discriminatedByMapping());
+        assertTrue(pet.mapped());
+        assertEquals(null, pet.discriminatorDefault());
+    }
+
+    @Test
+    void aDefaultMappingIsTheVariantAnUnlistedValueFallsBackTo() {
+        PipelineInput input = new PipelineInput(w -> w, Map.of(), java.util.Set.of(), Map.of(),
+                java.util.function.UnaryOperator.identity(), Map.of("Pet", "Dog"));
+        DecidedModel pet = SharedModelGenerator.generate(discriminated(Map.of()), java(), input).models().get(ModelId.of("Pet"));
+        assertTrue(pet.discriminatedByMapping());
+        assertFalse(pet.mapped());
+        assertEquals("Dog", pet.discriminatorDefault());
     }
 }
