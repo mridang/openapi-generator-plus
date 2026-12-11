@@ -236,7 +236,8 @@ public final class ModelDecisions {
                 location = location.substring(0, location.length() - 4);
             }
             // A location written in capitals (STATUS) is a word, not an acronym: it is cased like a field.
-            if (location.equals(location.toUpperCase(java.util.Locale.ROOT))) {
+            if (descriptor.wordedInlineEnumLocations()
+                    && location.equals(location.toUpperCase(java.util.Locale.ROOT))) {
                 location = location.toLowerCase(java.util.Locale.ROOT);
             }
             return capitalize(key.substring(0, hash).replace('.', '_')) + capitalize(location)

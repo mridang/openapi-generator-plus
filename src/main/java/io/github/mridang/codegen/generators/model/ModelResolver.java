@@ -633,7 +633,15 @@ public final class ModelResolver {
         Literal def = defaultOf(owner, name, ps);
         return new Model.Field(name, type, Presence.of(required, nullable), def,
                 Boolean.TRUE.equals(ps.getReadOnly()), Boolean.TRUE.equals(ps.getWriteOnly()),
-                deprecated(ps) || referencesDeprecated(ps), ps.getDescription(), "password".equals(ps.getFormat()));
+                fieldDeprecated(ps), ps.getDescription(), "password".equals(ps.getFormat()));
+    }
+
+    /** Whether a property is deprecated: by its own schema, and through a reference when the language reads it so. */
+    private boolean fieldDeprecated(Schema<?> ps) {
+        if (descriptor != null && descriptor.deprecatedByReference()) {
+            return deprecated(ps) || referencesDeprecated(ps);
+        }
+        return Boolean.TRUE.equals(ps.getDeprecated());
     }
 
     /** Whether the schema a property refers to is deprecated (an inline union is lifted to a component). */

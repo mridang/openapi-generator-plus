@@ -707,10 +707,9 @@ public final class ModelRenderer {
     /** The field name as a parameter: camel case, escaped when the language reserves the word. */
     private String argName(String name) {
         String camel = NamingConvention.CAMEL_CASE.apply(name);
-        return descriptor.escapes(ModelDescriptor.CasingKind.FIELD)
-                && descriptor.isReserved(descriptor.reserved(ModelDescriptor.CasingKind.FIELD), camel)
-                        ? NamePipeline.escapeReserved(camel, descriptor)
-                        : camel;
+        Set<String> words = descriptor.declaresReserved(ModelDescriptor.CasingKind.FIELD)
+                ? descriptor.reserved(ModelDescriptor.CasingKind.FIELD) : descriptor.reserved();
+        return descriptor.isReserved(words, camel) ? NamePipeline.escapeReserved(camel, descriptor) : camel;
     }
 
     /** A field of the any type is nullable when the language says the any type holds null. */

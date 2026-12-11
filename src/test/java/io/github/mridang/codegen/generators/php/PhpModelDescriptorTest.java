@@ -11,6 +11,7 @@ import static io.github.mridang.codegen.generators.helpers.ModelFixtures.object;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.primitive;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.string;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 import io.github.mridang.codegen.generators.model.DecidedModel;
@@ -395,5 +396,10 @@ class PhpModelDescriptorTest {
                 holder.requiredFields().stream().map(DecidedModel.Field::name).collect(java.util.stream.Collectors.toList()));
         assertEquals(List.of("c"),
                 holder.optionalFields().stream().map(DecidedModel.Field::name).collect(java.util.stream.Collectors.toList()));
+    }
+
+    @Test
+    void aDecimalElementOfAListDefaultIsNotWrittenBecauseABigDecimalIsAnObject() {
+        assertFalse(PHP.decimalElementDefaults());
     }
 }

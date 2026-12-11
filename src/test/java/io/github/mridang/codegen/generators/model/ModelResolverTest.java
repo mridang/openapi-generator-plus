@@ -634,7 +634,7 @@ class ModelResolverTest {
         union.setAnyOf(Arrays.asList(member, primitive("null", null)));
         Map<String, Schema<?>> c = components();
         c.put("Holder", object(props("value", union)));
-        assertTrue(objectAt(ModelResolver.resolve(c), "Holder").fields().get(0).deprecated());
+        assertTrue(objectAt(ModelResolver.resolve(c, FOLLOWS), "Holder").fields().get(0).deprecated());
     }
 
     @Test
@@ -644,13 +644,26 @@ class ModelResolverTest {
         Map<String, Schema<?>> c = components();
         c.put("Lifted", lifted);
         c.put("Holder", object(props("value", ref("Lifted"))));
-        assertTrue(objectAt(ModelResolver.resolve(c), "Holder").fields().get(0).deprecated());
+        assertTrue(objectAt(ModelResolver.resolve(c, FOLLOWS), "Holder").fields().get(0).deprecated());
     }
 
     @Test
     void aPropertyOfAnUndeprecatedUnionIsNotDeprecated() {
         Map<String, Schema<?>> c = components();
         c.put("Holder", object(props("value", nullable(string(null)))));
+        assertFalse(objectAt(ModelResolver.resolve(c, FOLLOWS), "Holder").fields().get(0).deprecated());
+    }
+
+    private static final io.github.mridang.codegen.generators.model.ModelDescriptor FOLLOWS =
+            io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder().deprecatedByReference(true).build();
+
+    @Test
+    void aReferenceIsNotReadForDeprecationUnlessTheLanguageAsks() {
+        Schema<?> lifted = object(props("a", string(null)));
+        lifted.setDeprecated(true);
+        Map<String, Schema<?>> c = components();
+        c.put("Lifted", lifted);
+        c.put("Holder", object(props("value", ref("Lifted"))));
         assertFalse(objectAt(ModelResolver.resolve(c), "Holder").fields().get(0).deprecated());
     }
 }

@@ -557,6 +557,8 @@ public final class ModelDescriptor {
     @Nullable
     private final String inlineEnumTypeSuffix;
     private final boolean decimalElementDefaults;
+    private final boolean wordedInlineEnumLocations;
+    private final boolean deprecatedByReference;
 
     private ModelDescriptor(Builder b) {
         this.language = b.language;
@@ -747,6 +749,8 @@ public final class ModelDescriptor {
         this.aliasesUnionsOfValues = b.aliasesUnionsOfValues;
         this.inlineEnumTypeSuffix = b.inlineEnumTypeSuffix;
         this.decimalElementDefaults = b.decimalElementDefaults;
+        this.wordedInlineEnumLocations = b.wordedInlineEnumLocations;
+        this.deprecatedByReference = b.deprecatedByReference;
     }
 
     public String language() {
@@ -2100,6 +2104,22 @@ public final class ModelDescriptor {
         return decimalElementDefaults;
     }
 
+    /**
+     * True when an inline enum named by a location written in capitals ({@code STATUS}) is named as a
+     * word ({@code HolderStatusEnum}), as a field is cased; false keeps the capitals.
+     */
+    public boolean wordedInlineEnumLocations() {
+        return wordedInlineEnumLocations;
+    }
+
+    /**
+     * True when a property is deprecated also when the schema it refers to, or the only real member of
+     * its nullable union, is deprecated; false reads the deprecation of the property's own schema only.
+     */
+    public boolean deprecatedByReference() {
+        return deprecatedByReference;
+    }
+
     /** Returns a builder for a descriptor of {@code language}. */
     public static Builder builder(String language) {
         return new Builder(language);
@@ -2310,6 +2330,8 @@ public final class ModelDescriptor {
         @Nullable
         private String inlineEnumTypeSuffix;
         private boolean decimalElementDefaults = true;
+        private boolean wordedInlineEnumLocations;
+        private boolean deprecatedByReference;
 
         private Builder(String language) {
             this.language = language;
@@ -3219,6 +3241,18 @@ public final class ModelDescriptor {
 
         public Builder decimalElementDefaults(boolean written) {
             this.decimalElementDefaults = written;
+            return this;
+        }
+
+        /** Names an inline enum of a capitals location as a word; see {@link #wordedInlineEnumLocations()}. */
+        public Builder wordedInlineEnumLocations(boolean worded) {
+            this.wordedInlineEnumLocations = worded;
+            return this;
+        }
+
+        /** Reads deprecation through a reference; see {@link #deprecatedByReference()}. */
+        public Builder deprecatedByReference(boolean followed) {
+            this.deprecatedByReference = followed;
             return this;
         }
 

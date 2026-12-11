@@ -108,6 +108,9 @@ public final class PhpModelDescriptor {
                 .freeFormObject("object")
                 .freeFormObjectInContainers(true)
                 /* A parameter default must be a constant, and these values are classes. */
+                .decimalElementDefaults(false)
+                .wordedInlineEnumLocations(true)
+                .deprecatedByReference(true)
                 .defaultlessKinds(ScalarKind.UUID, ScalarKind.DECIMAL,
                         ScalarKind.BINARY, ScalarKind.DURATION, ScalarKind.TIME)
                 .anyIsNullable(true)
