@@ -104,15 +104,12 @@ class SlotChoice2 {
   /// Creates a [SlotChoice2] from a JSON value, retaining every variant
   /// that decodes so a payload satisfying several variants keeps all data.
   factory SlotChoice2.fromJson(Object? json) {
-    if (json is! Map<String, dynamic>) {
-      throw SerializationException(
-        'Data does not match any oneOf schemas for SlotChoice2',
-      );
-    }
     final decoded = <Object?>[];
-    try {
-      decoded.add(SlotChoice.fromJson(json));
-    } catch (_) {}
+    if (json is Map<String, dynamic>) {
+      try {
+        decoded.add(SlotChoice.fromJson(json));
+      } catch (_) {}
+    }
     /* A free-form variant has no type to decode into: the payload itself is the value. */
     decoded.add(json);
     if (decoded.isEmpty) {
