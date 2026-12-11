@@ -34,6 +34,14 @@ public final class PhpModelDescriptor {
     private PhpModelDescriptor() {
     }
 
+    private static Set<String> upperCased(Set<String> words) {
+        Set<String> out = new java.util.HashSet<>();
+        for (String word : words) {
+            out.add(word.toUpperCase(java.util.Locale.ROOT));
+        }
+        return out;
+    }
+
     private static ModelDescriptor build() {
         return ModelDescriptor.builder("php")
                 .casing(CasingKind.TYPE, NamingConvention.PASCAL_CASE)
@@ -50,6 +58,9 @@ public final class PhpModelDescriptor {
                 /* Every keyword is a legal $-sigiled variable, property and (since PHP 8) named
                  * argument; the one name a variable cannot take is $this. */
                 .reservedFor(CasingKind.FIELD, Set.of("this"))
+                /* A case is a class constant, which cannot be a keyword in any letter case (TRUE,
+                 * CLASS); an enum case is spelled in capitals, so the keywords are capitalised. */
+                .reservedFor(CasingKind.ENUM_MEMBER, upperCased(AbstractBetterCodegen.loadReservedWords("/reserved-words/php.txt")))
                 /* Type names PHP forbids as a class name, in any letter case; Error and Result are
                  * legal in the models namespace and keep their name. */
                 .forbiddenTypeNames(Set.of("int", "float", "bool", "string", "true", "false", "null", "void",
@@ -72,6 +83,10 @@ public final class PhpModelDescriptor {
                 .scalar(ScalarKind.URI, "string")
                 .scalar(ScalarKind.BYTES, "string")
                 .scalar(ScalarKind.ANY, "mixed")
+                .scalar(ScalarKind.TIME, "\\DateTimeImmutable")
+                .scalar(ScalarKind.DURATION, "\\DateInterval")
+                .scalar(ScalarKind.NUMBER, "float")
+                .scalar(ScalarKind.BINARY, "\\SplFileObject")
                 .scalar(ScalarKind.NULL, "null")
                 /* OAS string formats with no scalar kind: a time of day (RFC 3339 partial-time) is a
                  * \\DateTimeImmutable, PHP having no time-of-day type, and an ISO-8601 duration is a
@@ -88,6 +103,12 @@ public final class PhpModelDescriptor {
                  * by its fully qualified name, which needs no use statement. */
                 .declaresTypes(true, "\\{package}\\{0}")
                 .numericTypes(Set.of("int", "float"))
+                .freeFormObject("object")
+                .freeFormObjectInContainers(true)
+                .anyIsNullable(true)
+                .followsReferencedDefaults(true)
+                .decidedDefaults(true)
+                .enumDefaultIsMember(true)
                 .generatorContainers("\\Ds\\Vector<%2$s>", "\\Ds\\Map<string, %3$s>", null, null)
                 .modelFieldSeparator(", ")
                 /* Defaults that are not a plain literal (D225, D235): PHP allows new in a parameter
@@ -111,17 +132,50 @@ public final class PhpModelDescriptor {
                 /* PHP forbids a parameter without a default after one with a default (deprecated in
                  * 8.0), so fields with a default come last; each subtype carries its mapping value as
                  * the discriminator default, which is then an optional parameter. */
-                .fieldOrder(ModelDescriptor.FieldOrder.DEFAULT_VALUE_LAST)
+                .fieldOrder(ModelDescriptor.FieldOrder.DECLARED)
                 .discriminator(true, true)
                 /* An inline enum is its own class file, named after its owning model
                  * (OrderStatusEnum), so its default and its discriminator default name it so. */
                 .inlineEnumsNamedByOwner(true)
+                .inlineEnumTypeSuffix("Enum")
                 .list("\\Ds\\Vector<{0}>")
                 .map("\\Ds\\Map<string, {0}>")
+                .set("\\Ds\\Set<{0}>")
+                .defaultedTakeRequiredCell(true)
+                .docNullSuffix("|null")
+                .copyArgumentForms("{0}: $this->{0}", "{0}: ${0}")
+                /* An enum is backed by a string or an int; a number or boolean enum is a pure enum with
+                 * a value() method (PHP backs no other type). */
+                .backedEnumTypes(Set.of("string", "int"))
+                .variantModelTest("$value instanceof {0}")
+                .variantTest(ScalarKind.STRING, "String", "is_string($value)")
+                .variantTest(ScalarKind.BYTES, "String", "is_string($value)")
+                .variantTest(ScalarKind.URI, "String", "is_string($value)")
+                .variantTest(ScalarKind.PASSWORD, "String", "is_string($value)")
+                .variantTest(ScalarKind.IPV4, "String", "is_string($value)")
+                .variantTest(ScalarKind.IPV6, "String", "is_string($value)")
+                .variantTest(ScalarKind.INT32, "Int", "is_int($value)")
+                .variantTest(ScalarKind.INT16, "Int", "is_int($value)")
+                .variantTest(ScalarKind.INT64, "Int", "is_int($value)")
+                .variantTest(ScalarKind.FLOAT32, "Float", "is_float($value)")
+                .variantTest(ScalarKind.FLOAT64, "Float", "is_float($value)")
+                .variantTest(ScalarKind.NUMBER, "Float", "is_float($value)")
+                .variantTest(ScalarKind.BOOL, "Bool", "is_bool($value)")
+                .variantTest(ScalarKind.DATE, "DateTime", "$value instanceof \\DateTime")
+                .variantTest(ScalarKind.DATE_TIME, "DateTime", "$value instanceof \\DateTime")
+                .variantTest(ScalarKind.TIME, "DateTimeImmutable", "$value instanceof \\DateTimeImmutable")
+                .variantTest(ScalarKind.DURATION, "DateInterval", "$value instanceof \\DateInterval")
+                .variantTest(ScalarKind.DECIMAL, "BigDecimal", "$value instanceof \\Brick\\Math\\BigDecimal")
+                .variantTest(ScalarKind.UUID, "Uuid", "$value instanceof \\Symfony\\Component\\Uid\\Uuid")
                 .fieldCell(Presence.REQUIRED, new FieldCell("{0}", "", IfIndirect.SKIP))
                 .fieldCell(Presence.REQUIRED_NULLABLE, new FieldCell("?{0}", "", IfIndirect.SKIP))
                 .fieldCell(Presence.OPTIONAL, new FieldCell("?{0}", "", IfIndirect.SKIP))
                 .fieldCell(Presence.OPTIONAL_NULLABLE, new FieldCell("?{0}", "", IfIndirect.SKIP))
+                /* A string with a control character is a double-quoted literal, the only form PHP can
+                 * spell a newline or a control code in; its dollar sign is escaped. */
+                .controlStringPattern("\"{0}\"")
+                .controlCharacterForm("\\x%02X")
+                .controlEscapesDollar(true)
                 .literal(Literal.Kind.STRING, "'{0}'")
                 .literal(Literal.Kind.BOOL, "{0}")
                 .literal(Literal.Kind.INT32, "{0}")

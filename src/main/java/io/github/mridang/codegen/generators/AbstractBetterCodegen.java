@@ -14397,8 +14397,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             if (invoker != null) {
                 tokens.put("invokerPackage", String.valueOf(invoker));
             }
+            if (modelPackage != null) {
+                tokens.put("modelPackage", modelPackage);
+            }
             pipelineInput = new PipelineInput(this::sanitizeName, specialCharReplacements,
-                    allSdkOwnTypeNames(), tokens, this::expandModelLayout);
+                    allSdkOwnTypeNames(), tokens, this::expandModelLayout, discriminatorDefaults);
         }
         return pipelineInput;
     }
@@ -14516,6 +14519,24 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                                         .filter(e -> field.name().equals(e.declaringField()))
                                         .collect(java.util.stream.Collectors.toList()));
                             }
+                        }
+                    }
+                }
+                if (view.fields().isEmpty() && model.vars != null) {
+                    // The model merges its composed variants and declares no field of its own: it takes the
+                    // decided field of each property it lists, in the order it lists them.
+                    final List<DecidedModel.Field> adopted = new ArrayList<>();
+                    for (final CodegenProperty prop : model.vars) {
+                        final DecidedModel.Field field = byWire.get(prop.baseName);
+                        if (field != null) {
+                            adopted.add(field);
+                        }
+                    }
+                    if (!adopted.isEmpty()) {
+                        view.adoptFields(adopted);
+                        byWire.clear();
+                        for (final DecidedModel.Field field : view.fields()) {
+                            byWire.putIfAbsent(field.wireName(), field);
                         }
                     }
                 }

@@ -25,6 +25,7 @@ public final class ObjectModel extends Model {
     private final Map<String, ModelId> discriminatorMapping;
     private final boolean additionalNullable;
     private final boolean positional;
+    private final boolean closed;
 
     /**
      * Creates an object. {@code additionalProperties} and {@code parent} may be null; {@code
@@ -72,7 +73,17 @@ public final class ObjectModel extends Model {
             @Nullable TypeNode additionalProperties, @Nullable ModelId parent, @Nullable String discriminator,
             List<String> composedNames, Set<String> inheritedWires, Map<String, ModelId> discriminatorMapping,
             boolean additionalNullable, boolean positional) {
+        this(id, doc, fields, additionalProperties, parent, discriminator, composedNames, inheritedWires,
+                discriminatorMapping, additionalNullable, positional, false);
+    }
+
+    /** @param closed true when the schema declares {@code unevaluatedProperties: false} */
+    public ObjectModel(ModelId id, @Nullable String doc, List<Field> fields,
+            @Nullable TypeNode additionalProperties, @Nullable ModelId parent, @Nullable String discriminator,
+            List<String> composedNames, Set<String> inheritedWires, Map<String, ModelId> discriminatorMapping,
+            boolean additionalNullable, boolean positional, boolean closed) {
         super(id, doc);
+        this.closed = closed;
         this.positional = positional;
         this.additionalNullable = additionalNullable;
         this.discriminatorMapping = Collections.unmodifiableMap(new LinkedHashMap<>(discriminatorMapping));
@@ -128,13 +139,18 @@ public final class ObjectModel extends Model {
     /** This object with {@code parent} as its parent. */
     public ObjectModel withParent(@Nullable ModelId parent) {
         return new ObjectModel(id(), doc(), fields, additionalProperties, parent, discriminator, composedNames,
-                inheritedWires, discriminatorMapping, additionalNullable, positional);
+                inheritedWires, discriminatorMapping, additionalNullable, positional, closed);
     }
 
     /** This object with the nullability of its additional property value set. */
     public ObjectModel withAdditionalNullable(boolean nullable) {
         return new ObjectModel(id(), doc(), fields, additionalProperties, parent, discriminator, composedNames,
-                inheritedWires, discriminatorMapping, nullable, positional);
+                inheritedWires, discriminatorMapping, nullable, positional, closed);
+    }
+
+    /** True when the schema rejects a property it does not declare ({@code unevaluatedProperties: false}). */
+    public boolean closed() {
+        return closed;
     }
 
     /** True when the model is a tuple, which travels as a JSON array and not as an object. */
@@ -155,7 +171,7 @@ public final class ObjectModel extends Model {
         ObjectModel m = (ObjectModel) o;
         return m.id().equals(id()) && m.doc().equals(doc()) && m.fields.equals(fields)
                 && Objects.equals(m.additionalProperties, additionalProperties)
-                && m.positional == positional && Objects.equals(m.parent, parent) && Objects.equals(m.discriminator, discriminator);
+                && m.positional == positional && m.closed == closed && Objects.equals(m.parent, parent) && Objects.equals(m.discriminator, discriminator);
     }
 
     @Override

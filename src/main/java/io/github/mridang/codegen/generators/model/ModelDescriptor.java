@@ -6,6 +6,7 @@ import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.LinkedHashMap;
 import java.util.Locale;
@@ -489,6 +490,18 @@ public final class ModelDescriptor {
     private final String inlineEnumName;
     @Nullable
     private final String controlStringPattern;
+    private final String controlCharacterForm;
+    private final boolean defaultedTakeRequiredCell;
+    private final boolean freeFormObjectInContainers;
+    private final String docNullSuffix;
+    private final String copyKept;
+    private final String copyReplaced;
+    @Nullable
+    private final Set<String> backedEnumTypes;
+    private final Map<TypeNode.ScalarKind, String[]> variantTests;
+    @Nullable
+    private final String variantModelTest;
+    private final boolean controlEscapesDollar;
     private final int groupMinDigits;
     private final String groupSeparator;
     private final Map<Literal.Kind, String> enumRawTypes;
@@ -671,6 +684,16 @@ public final class ModelDescriptor {
         this.anyIsNullable = b.anyIsNullable;
         this.inlineEnumName = b.inlineEnumName;
         this.controlStringPattern = b.controlStringPattern;
+        this.controlCharacterForm = b.controlCharacterForm;
+        this.defaultedTakeRequiredCell = b.defaultedTakeRequiredCell;
+        this.freeFormObjectInContainers = b.freeFormObjectInContainers;
+        this.docNullSuffix = b.docNullSuffix;
+        this.copyKept = b.copyKept;
+        this.copyReplaced = b.copyReplaced;
+        this.backedEnumTypes = b.backedEnumTypes == null ? null : Collections.unmodifiableSet(new LinkedHashSet<>(b.backedEnumTypes));
+        this.variantTests = Collections.unmodifiableMap(new EnumMap<>(b.variantTests));
+        this.variantModelTest = b.variantModelTest;
+        this.controlEscapesDollar = b.controlEscapesDollar;
         this.groupMinDigits = b.groupMinDigits;
         this.groupSeparator = b.groupSeparator;
         this.enumRawTypes = Collections.unmodifiableMap(new EnumMap<>(b.enumRawTypes));
@@ -1690,6 +1713,54 @@ public final class ModelDescriptor {
         return pattern == null ? "\"" + escapeString(value) + "\"" : pattern.replace("{0}", escapeString(value));
     }
 
+    /**
+     * True when a free-form object held inside a container or a variant is written as the declared
+     * free-form type, as it is for a field of its own, and not as a map of the any type.
+     */
+    public boolean freeFormObjectInContainers() {
+        return freeFormObjectInContainers;
+    }
+
+    /**
+     * True when an optional field that is not nullable and has a default is declared with the cell of a
+     * required field: its default fills it in, so it is never null (PHP: {@code OrderStatus $s = Placed}).
+     */
+    public boolean defaultedTakeRequiredCell() {
+        return defaultedTakeRequiredCell;
+    }
+
+    /** The text appended to a documentation type to say it may be null ({@code |null}); empty when none. */
+    public String docNullSuffix() {
+        return docNullSuffix;
+    }
+
+    /** The argument of a copy that keeps a field: {@code {0}} is the field's name; empty when the language has none. */
+    public String copyKept() {
+        return copyKept;
+    }
+
+    /** The argument of a copy that replaces a field: {@code {0}} is the field's name. */
+    public String copyReplaced() {
+        return copyReplaced;
+    }
+
+    /** True when an enum of the raw type is backed (its cases carry a value in the declaration). */
+    public boolean backedEnumType(String rawType) {
+        return backedEnumTypes == null || backedEnumTypes.contains(rawType);
+    }
+
+    /** The label and the test of a union variant of the scalar kind, as {@code {label, test}}; null when it has none. */
+    @Nullable
+    public String[] variantTest(TypeNode.ScalarKind kind) {
+        return variantTests.get(kind);
+    }
+
+    /** The test of a union variant that is a model, with {@code {0}} for its type; null when none is declared. */
+    @Nullable
+    public String variantModelTest() {
+        return variantModelTest;
+    }
+
     /** True when the language writes a value that holds a control character in a pattern of its own. */
     public boolean hasControlStringPattern() {
         return controlStringPattern != null;
@@ -1704,7 +1775,7 @@ public final class ModelDescriptor {
         return false;
     }
 
-    private static String escapeControl(String text, char quote) {
+    private String escapeControl(String text, char quote) {
         StringBuilder out = new StringBuilder(text.length() + 8);
         for (int i = 0; i < text.length(); i++) {
             char c = text.charAt(i);
@@ -1719,8 +1790,10 @@ public final class ModelDescriptor {
             } else if (c == '\t') {
                 out.append("\\t");
             } else if (c < 0x20 || c == 0x7F) {
-                out.append(String.format(java.util.Locale.ROOT, "\\u%04X", (int) c));
-            } else if (c == '#' && quote == '"' && i + 1 < text.length() && "{$@".indexOf(text.charAt(i + 1)) >= 0) {
+                out.append(String.format(java.util.Locale.ROOT, controlCharacterForm, (int) c));
+            } else if (c == '$' && controlEscapesDollar) {
+                out.append("\\$");
+            } else if (c == '#' && quote == '"' && !controlEscapesDollar && i + 1 < text.length() && "{$@".indexOf(text.charAt(i + 1)) >= 0) {
                 out.append("\\#");
             } else {
                 out.append(c);
@@ -2159,6 +2232,18 @@ public final class ModelDescriptor {
         private String inlineEnumName;
         @Nullable
         private String controlStringPattern;
+        private boolean freeFormObjectInContainers;
+        private boolean defaultedTakeRequiredCell;
+        private String docNullSuffix = "";
+        private String copyKept = "";
+        private String copyReplaced = "";
+        @Nullable
+        private Set<String> backedEnumTypes;
+        private final Map<TypeNode.ScalarKind, String[]> variantTests = new EnumMap<>(TypeNode.ScalarKind.class);
+        @Nullable
+        private String variantModelTest;
+        private String controlCharacterForm = "\\u%04X";
+        private boolean controlEscapesDollar;
         private int groupMinDigits;
         private String groupSeparator = "_";
         private final Map<Literal.Kind, String> enumRawTypes = new EnumMap<>(Literal.Kind.class);
@@ -2760,6 +2845,75 @@ public final class ModelDescriptor {
          */
         public Builder controlStringPattern(String pattern) {
             this.controlStringPattern = Objects.requireNonNull(pattern, "pattern");
+            return this;
+        }
+
+        /** Declares that a free-form object inside a container keeps the declared free-form type. */
+        public Builder freeFormObjectInContainers(boolean value) {
+            this.freeFormObjectInContainers = value;
+            return this;
+        }
+
+        /** Declares that a defaulted optional field that is not nullable is declared like a required one. */
+        public Builder defaultedTakeRequiredCell(boolean take) {
+            this.defaultedTakeRequiredCell = take;
+            return this;
+        }
+
+        /** Declares the text that marks a documentation type as nullable ({@code |null}). */
+        public Builder docNullSuffix(String suffix) {
+            this.docNullSuffix = Objects.requireNonNull(suffix, "suffix");
+            return this;
+        }
+
+        /**
+         * Declares the argument of a copy for a field it keeps and for the field it replaces; {@code {0}}
+         * is the field's name.
+         */
+        public Builder copyArgumentForms(String kept, String replaced) {
+            this.copyKept = Objects.requireNonNull(kept, "kept");
+            this.copyReplaced = Objects.requireNonNull(replaced, "replaced");
+            return this;
+        }
+
+        /** Declares the raw types an enum is backed with; the others are pure enums. Every type is backed by default. */
+        public Builder backedEnumTypes(Set<String> types) {
+            this.backedEnumTypes = new LinkedHashSet<>(types);
+            return this;
+        }
+
+        /**
+         * Declares the label of a union variant of a scalar kind (the suffix of its factory) and the
+         * expression that is true when {@code $value} is one.
+         */
+        public Builder variantTest(TypeNode.ScalarKind kind, String label, String test) {
+            this.variantTests.put(kind, new String[] {label, test});
+            return this;
+        }
+
+        /** Declares the expression that is true when a value is a union variant that is a model; {@code {0}} is its type. */
+        public Builder variantModelTest(String test) {
+            this.variantModelTest = Objects.requireNonNull(test, "test");
+            return this;
+        }
+
+        /**
+         * Declares how a control character with no short escape is written in a control string: a
+         * {@link String#format} pattern of the character code. The default is {@code \\u%04X}; PHP
+         * writes {@code \\x%02X}.
+         */
+        public Builder controlCharacterForm(String form) {
+            this.controlCharacterForm = Objects.requireNonNull(form, "form");
+            return this;
+        }
+
+        /**
+         * Declares that a control string escapes a dollar sign ({@code \$}), the character a PHP
+         * double-quoted string interpolates on. It replaces the Ruby rule that escapes a {@code #}
+         * before an interpolation opener, which PHP would print as a literal backslash.
+         */
+        public Builder controlEscapesDollar(boolean escapes) {
+            this.controlEscapesDollar = escapes;
             return this;
         }
 

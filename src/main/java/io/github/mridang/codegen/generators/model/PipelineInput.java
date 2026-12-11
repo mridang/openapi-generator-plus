@@ -26,6 +26,7 @@ public final class PipelineInput {
     private final Set<String> runtimeTypeNames;
     private final Map<String, String> tokens;
     private final UnaryOperator<String> layout;
+    private final Map<String, String> discriminatorDefaults;
 
     /**
      * @param sanitizer turns a raw word into one made of letters, digits and underscores only
@@ -54,6 +55,18 @@ public final class PipelineInput {
      */
     public PipelineInput(UnaryOperator<String> sanitizer, Map<String, String> symbolNames,
             Set<String> runtimeTypeNames, Map<String, String> tokens, UnaryOperator<String> layout) {
+        this(sanitizer, symbolNames, runtimeTypeNames, tokens, layout, Map.of());
+    }
+
+    /**
+     * @param discriminatorDefaults the {@code defaultMapping} of each discriminated schema, by schema name,
+     *     as the name of the schema it references: the parser keeps no field for it (OpenAPI 3.2), so the
+     *     generator reads it from the document and hands it in
+     */
+    public PipelineInput(UnaryOperator<String> sanitizer, Map<String, String> symbolNames,
+            Set<String> runtimeTypeNames, Map<String, String> tokens, UnaryOperator<String> layout,
+            Map<String, String> discriminatorDefaults) {
+        this.discriminatorDefaults = Collections.unmodifiableMap(new LinkedHashMap<>(discriminatorDefaults));
         this.tokens = Collections.unmodifiableMap(new LinkedHashMap<>(tokens));
         this.layout = Objects.requireNonNull(layout, "layout");
         this.sanitizer = Objects.requireNonNull(sanitizer, "sanitizer");
@@ -85,5 +98,10 @@ public final class PipelineInput {
     /** The values of the {@code {name}} tokens of a descriptor's annotation text. */
     public Map<String, String> tokens() {
         return tokens;
+    }
+
+    /** The schema each discriminated schema falls back to when no mapping value matches, by schema name. */
+    public Map<String, String> discriminatorDefaults() {
+        return discriminatorDefaults;
     }
 }

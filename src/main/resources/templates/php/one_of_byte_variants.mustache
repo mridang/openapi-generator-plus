@@ -1,4 +1,4 @@
-{{#hasByteVariants}}
+{{#vendorExtensions.decided.hasByteVariants}}
     /**
      * The `format: byte` variants of this oneOf: the actual instance holds raw
      * bytes and the serializer applies base64 at the wire boundary.
@@ -6,18 +6,11 @@
      * @var list<string>
      */
     protected const array BYTE_VARIANTS = [
-{{#composedSchemas.oneOf}}
-{{#isByteArray}}
-        'scalar',
-{{/isByteArray}}
-{{^isByteArray}}
-{{#isArray}}
-{{#items.isByteArray}}
-        'list',
-{{/items.isByteArray}}
-{{/isArray}}
-{{/isByteArray}}
-{{/composedSchemas.oneOf}}
+{{#vendorExtensions.decided.variants}}
+{{#bytesKind}}
+        '{{{bytesKind}}}',
+{{/bytesKind}}
+{{/vendorExtensions.decided.variants}}
     ];
 
-{{/hasByteVariants}}
+{{/vendorExtensions.decided.hasByteVariants}}

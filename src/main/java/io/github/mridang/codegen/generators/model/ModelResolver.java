@@ -287,7 +287,9 @@ public final class ModelResolver {
         boolean additionalNullable = s.getAdditionalProperties() instanceof Schema
                 && acceptsNull((Schema<?>) s.getAdditionalProperties(), new HashSet<String>());
         return new ObjectModel(id, s.getDescription(), fields, additionalProperties(id, s), parent,
-                discriminatorOf(s), composedNames(s), refWires(s), discriminatorMapping(s), additionalNullable, isTuple(s));
+                discriminatorOf(s), composedNames(s), refWires(s), discriminatorMapping(s), additionalNullable, isTuple(s),
+                s.getUnevaluatedProperties() != null
+                        && Boolean.FALSE.equals(s.getUnevaluatedProperties().getBooleanSchemaValue()));
     }
 
     /**

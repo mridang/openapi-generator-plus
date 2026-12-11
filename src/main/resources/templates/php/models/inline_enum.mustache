@@ -5,34 +5,34 @@ namespace {{modelPackage}};
 /**
  * Allowed values of the {{baseName}} property of {{modelClassname}}.
  */
-enum {{enumClassName}}{{#isBacked}}: {{backingType}}{{/isBacked}}
+enum {{inlineEnum.typeName}}{{#inlineEnum.backedEnum}}: {{{inlineEnum.rawType}}}{{/inlineEnum.backedEnum}}
 {
-{{#enumVars}}
-{{#enumDescription}}
+{{#inlineEnum.members}}
+{{#doc}}
     /** {{#lambda.phpdocDescription}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.phpdocDescription}} */
-{{/enumDescription}}
-    case {{{name}}}{{#isBacked}} = {{{value}}}{{/isBacked}};
-{{/enumVars}}
-{{^isBacked}}
+{{/doc}}
+    case {{{name}}}{{#inlineEnum.backedEnum}} = {{{literal}}}{{/inlineEnum.backedEnum}};
+{{/inlineEnum.members}}
+{{^inlineEnum.backedEnum}}
 
     /** Returns the wire value of this case, as the enum's JSON number or boolean. */
-    public function value(): {{{rawType}}}
+    public function value(): {{{inlineEnum.rawType}}}
     {
         return match ($this) {
-{{#enumVars}}
-            self::{{{name}}} => {{{value}}},
-{{/enumVars}}
+{{#inlineEnum.members}}
+            self::{{{name}}} => {{{literal}}},
+{{/inlineEnum.members}}
         };
     }
 
     /** Returns the case whose wire value is $value, or throws a ValueError when no case has it. */
-    public static function from({{{rawType}}} $value): self
+    public static function from({{{inlineEnum.rawType}}} $value): self
     {
         return self::tryFrom($value) ?? throw new \ValueError(json_encode($value) . ' is not a valid value for ' . self::class);
     }
 
     /** Returns the case whose wire value is $value, or null when no case has it. */
-    public static function tryFrom({{{rawType}}} $value): ?self
+    public static function tryFrom({{{inlineEnum.rawType}}} $value): ?self
     {
         foreach (self::cases() as $case) {
             if ($case->value() === $value) {
@@ -41,5 +41,5 @@ enum {{enumClassName}}{{#isBacked}}: {{backingType}}{{/isBacked}}
         }
         return null;
     }
-{{/isBacked}}
+{{/inlineEnum.backedEnum}}
 }

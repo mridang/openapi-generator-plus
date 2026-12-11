@@ -245,6 +245,11 @@ public final class Shape {
         return is(TypeNode.ScalarKind.DURATION);
     }
 
+    /** A value of any type: the language's free-form value. */
+    public boolean any() {
+        return is(TypeNode.ScalarKind.ANY);
+    }
+
     /** Bytes that travel as base64 text ({@code format: byte}). */
     public boolean bytes() {
         return is(TypeNode.ScalarKind.BYTES);

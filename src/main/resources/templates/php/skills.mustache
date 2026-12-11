@@ -509,14 +509,14 @@ Each API group is exposed as a typed property on the client (e.g., `$client->{{#
 
 Models are generated as PHP classes under the `{{invokerPackage}}\Models` namespace. They are immutable: properties are `readonly` and `withX()` returns a changed copy. A `oneOf` or `anyOf` wrapper has `fromX()`, `isX()` and `asX()` per variant, and an operation with several 2xx responses returns such a wrapper decoded by the status code that arrived.
 
-{{#models}}{{#model}}{{#-first}}{{^isEnum}}{{#vars}}{{#-first}}```php file
+{{#models}}{{#model}}{{#-first}}{{^vendorExtensions.decided.enumeration}}{{#vendorExtensions.decided.fields}}{{#-first}}```php file
 use {{invokerPackage}}\Models\{{classname}};
 
-function {{vendorExtensions.withMethod}}From({{classname}} $model, {{classname}} $other): {{classname}}
+function with{{pascalName}}From({{classname}} $model, {{classname}} $other): {{classname}}
 {
-    return $model->{{vendorExtensions.withMethod}}($other->{{name}});
+    return $model->with{{pascalName}}($other->{{name}});
 }
-```{{/-first}}{{/vars}}{{/isEnum}}{{/-first}}{{/model}}{{/models}}
+```{{/-first}}{{/vendorExtensions.decided.fields}}{{/vendorExtensions.decided.enumeration}}{{/-first}}{{/model}}{{/models}}
 
 ## Binary / File Uploads
 

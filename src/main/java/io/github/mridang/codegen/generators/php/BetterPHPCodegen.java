@@ -5,7 +5,10 @@ import static org.apache.commons.lang3.StringUtils.isNotBlank;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.ImportDeriver;
 import io.github.mridang.codegen.generators.NamingConvention;
+import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
+import io.github.mridang.codegen.generators.model.ModelId;
+import io.github.mridang.codegen.generators.model.SharedModelGenerator;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.media.Schema;
@@ -479,7 +482,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                 .put(
                         "phpSingleQuoted",
                         (fragment, writer) ->
-                                writer.write(escapePhpSingleQuoted(fragment.execute())));
+                                writer.write(PhpModelDescriptor.DESCRIPTOR.escapeString(fragment.execute())));
     }
 
     /** The docblock continuation marker (see {@link #docComment}). */
@@ -548,8 +551,8 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     /**
      * Adds the php-only data the constraint validator (D189) needs to each entry the shared
      * {@code ConstraintChecks} computed: {@code phpNullable} on a property whose declared PHP type
-     * admits {@code null} (the same rule as {@code model_var_type.mustache}, so the validator never
-     * compares a non-nullable property with null), and {@code phpPattern} on a pattern check, the
+     * admits {@code null} (the decided field says so, so the validator never compares a non-nullable
+     * property with null), and {@code phpPattern} on a pattern check, the
      * pattern wrapped in PCRE delimiters.
      *
      * @param objs the processed models
@@ -559,6 +562,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     @SuppressWarnings("unchecked")
     public Map<String, ModelsMap> postProcessAllModels(Map<String, ModelsMap> objs) {
         final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
+        writeInlineEnumFiles(result.keySet());
         final Object models = additionalProperties.get("constraintModels");
         if (!(models instanceof List)) {
             return result;
@@ -583,7 +587,9 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                 if (!(prop instanceof CodegenProperty) || !(checks instanceof List)) {
                     continue;
                 }
-                entry.put("phpNullable", isPhpNullable((CodegenProperty) prop));
+                final Object decided = ((CodegenProperty) prop).vendorExtensions.get("decided");
+                entry.put("phpNullable", decided instanceof DecidedModel.Field
+                        && ((DecidedModel.Field) decided).admitsNull());
                 final boolean decimal = isBigDecimal((CodegenProperty) prop);
                 for (final Object c : (List<?>) checks) {
                     final Map<String, Object> check = (Map<String, Object>) c;
@@ -662,23 +668,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * Whether the declared PHP type of a model property admits {@code null}, by the rule of
-     * {@code model_var_type.mustache}.
-     *
-     * @param prop the property
-     * @return whether the property's type is nullable
-     */
-    static boolean isPhpNullable(CodegenProperty prop) {
-        if (prop.required) {
-            return prop.isNullable && !prop.isAnyType;
-        }
-        if (prop.defaultValue == null) {
-            return !prop.isAnyType || prop.isEnum;
-        }
-        return !prop.isContainer && !prop.isEnum && prop.isNullable;
-    }
-
-    /**
      * Wraps a pattern in the {@code /} delimiters of PCRE with the {@code u} modifier, escaping
      * every {@code /} that is not already escaped.
      *
@@ -703,61 +692,15 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * Escapes text for the body of a PHP single-quoted string literal, where
-     * only the backslash and the single quote are special.
-     *
-     * @param text the raw text
-     * @return the text safe between two single quotes
-     */
-    static String escapePhpSingleQuoted(@Nullable String text) {
-        if (text == null) {
-            return "";
-        }
-        return text.replace("\\", "\\\\").replace("'", "\\'");
-    }
-
-    /**
-     * Renders a raw string as a PHP string literal that evaluates to exactly
-     * that string. A single-quoted literal is used unless the text holds a
-     * control character, which only a double-quoted literal can spell as an
-     * escape sequence.
+     * Renders a raw string as a PHP string literal that evaluates to exactly that string, by the
+     * descriptor: single-quoted unless the text holds a control character, which only a double-quoted
+     * literal can spell. Operation code (credentials, URLs, scopes) writes its literals with it.
      *
      * @param text the raw string value
      * @return a PHP string literal, quotes included
      */
     static String toPhpStringLiteral(String text) {
-        boolean hasControl = false;
-        for (int i = 0; i < text.length(); i++) {
-            if (text.charAt(i) < 0x20 || text.charAt(i) == 0x7F) {
-                hasControl = true;
-                break;
-            }
-        }
-        if (!hasControl) {
-            return "'" + escapePhpSingleQuoted(text) + "'";
-        }
-        final StringBuilder sb = new StringBuilder(text.length() + 8).append('"');
-        for (int i = 0; i < text.length(); i++) {
-            final char c = text.charAt(i);
-            if (c == '\\') {
-                sb.append("\\\\");
-            } else if (c == '"') {
-                sb.append("\\\"");
-            } else if (c == '$') {
-                sb.append("\\$");
-            } else if (c == '\n') {
-                sb.append("\\n");
-            } else if (c == '\r') {
-                sb.append("\\r");
-            } else if (c == '\t') {
-                sb.append("\\t");
-            } else if (c < 0x20 || c == 0x7F) {
-                sb.append(String.format(java.util.Locale.ROOT, "\\x%02X", (int) c));
-            } else {
-                sb.append(c);
-            }
-        }
-        return sb.append('"').toString();
+        return PhpModelDescriptor.DESCRIPTOR.stringLiteral(text);
     }
 
     /**
@@ -1292,17 +1235,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     @Override
     protected String getOperationIdReservedPrefix() {
         return "call_";
-    }
-
-    /**
-     * The backing type of an inline enum: {@code int} or {@code string} for a backed enum, and the
-     * empty string for a number or boolean enum, which is a pure enum with a {@code value()} method.
-     */
-    private static String phpBackingType(final CodegenProperty var) {
-        if (Boolean.TRUE.equals(var.vendorExtensions.get("enumIsInteger"))) {
-            return "int";
-        }
-        return Boolean.TRUE.equals(var.vendorExtensions.get("enumIsString")) ? "string" : "";
     }
 
     /** {@inheritDoc} */
@@ -1992,75 +1924,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * Every URI format ({@code uri}, {@code uri-reference}, {@code uri-template}) is a plain
-     * {@code string} in PHP: the native URI type needs PHP 8.5 and the floor is 8.3. The
-     * subformat check stays so a future typed mapping of {@code uri} does not capture the other two.
-     */
-    @Override
-    public void postProcessModelProperty(CodegenModel model, CodegenProperty property) {
-        super.postProcessModelProperty(model, property);
-        keepStringForUriSubformats(property, "string");
-        /* An array of an inline enum is a Vector of the model's enum cases, typed as an array of a
-         * referenced enum is (the items name the class in full, as swatches does). */
-        final String enumType = markInlineEnumArray(model, property);
-        if (enumType != null) {
-            final String qualified = "\\" + modelPackage + "\\" + enumType;
-            /* The enum is the innermost item, so an array of arrays of the enum names it at that depth. */
-            CodegenProperty leaf = property.items;
-            while (leaf.items != null && (leaf.isArray || leaf.isMap)) {
-                leaf = leaf.items;
-            }
-            leaf.isEnumRef = true;
-            leaf.isPrimitiveType = false;
-            leaf.dataType = qualified;
-            leaf.baseType = qualified;
-        }
-    }
-
-    /**
-     * The PHP constant expression for a {@code default} written next to a {@code $ref} (F866), so
-     * the constructor starts the property at that value: an enum case ({@code \Ns\Availability::ON_HOLD})
-     * for a referenced enum, a literal for a referenced string, integer, number or boolean.
-     * Returns {@code null} when the property has no such default or its type has no constant form.
-     *
-     * @param property the property after the shared pass captured the sibling default
-     * @return the constructor default, or {@code null}
-     */
-    @Nullable
-    static String siblingDefaultLiteral(CodegenProperty property) {
-        if (property.vendorExtensions == null || property.vendorExtensions.get("siblingDefault") == null) {
-            return null;
-        }
-        final String wire = String.valueOf(property.vendorExtensions.get("siblingDefault"));
-        if (Boolean.TRUE.equals(property.vendorExtensions.get("siblingDefaultIsEnum"))) {
-            final Object member = property.vendorExtensions.get("siblingDefaultEnumVar");
-            if (member == null || property.dataType == null) {
-                return null;
-            }
-            return property.dataType + "::" + member;
-        }
-        final String type = property.dataType;
-        if ("string".equals(type)) {
-            return toPhpStringLiteral(wire);
-        }
-        try {
-            if ("int".equals(type)) {
-                return Long.toString(Long.parseLong(wire));
-            }
-            if ("float".equals(type)) {
-                final double value = Double.parseDouble(wire);
-                return Double.isFinite(value) ? wire : null;
-            }
-        } catch (NumberFormatException e) {
-            return null;
-        }
-        if ("bool".equals(type) && ("true".equals(wire) || "false".equals(wire))) {
-            return wire;
-        }
-        return null;
-    }
-
-    /**
      * Rewrites binary <em>response</em> return types from
      * {@code \SplFileObject} to {@code string}.
      *
@@ -2521,256 +2384,40 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * Renders each inline (property-level) enum of every model into its own
-     * file named after the enum. PSR-4 loads a class only from a file named
-     * after it, so an enum declared inside its model's file could not be
-     * referenced before the model itself had been loaded.
+     * Renders each inline (property-level) enum into its own file named after the enum. PSR-4 loads a
+     * class only from a file named after it, so an enum declared inside its model's file could not be
+     * referenced before the model itself had been loaded. The enums, their names and their members are
+     * the shared generator's decided ones. A model that is not generated (an inline request body)
+     * declares no enum.
+     *
+     * @param generated the names of the generated models
      */
-    @Override
-    public ModelsMap postProcessModels(ModelsMap objs) {
-        final ModelsMap result = super.postProcessModels(objs);
-        for (final ModelMap modelMap : result.getModels()) {
-            final CodegenModel model = modelMap.getModel();
-            if (model == null || model.isEnum) {
+    private void writeInlineEnumFiles(final Set<String> generated) {
+        final SharedModelGenerator.Result shared = sharedModels();
+        if (shared == null) {
+            return;
+        }
+        for (final DecidedModel view : shared.models().values()) {
+            final String key = view.id().key();
+            final int cut = key.lastIndexOf('#');
+            if (!view.enumeration() || cut <= 0) {
                 continue;
             }
-            modelMap.put(
-                    "hasByteVariants",
-                    model.getComposedSchemas() != null
-                            && model.getComposedSchemas().getOneOf() != null
-                            && model.getComposedSchemas().getOneOf().stream().anyMatch(
-                                    BetterPHPCodegen::holdsBytes));
-            modelMap.put("unionVariants", unionVariants(model));
-            /* A discriminator with no mapped variant (a oneOf whose discriminator names no
-             * schema) renders an empty DISCRIMINATOR_MAPPING. PHPStan types the literal `[]`
-             * as array{}, so a lookup into it is an error; the template does not emit one. */
-            modelMap.put("hasMappedModels", model.discriminator != null
-                    && model.discriminator.getMappedModels() != null
-                    && !model.discriminator.getMappedModels().isEmpty());
-            if (model.vars == null) {
+            String location = key.substring(cut + 1);
+            while (location.endsWith("Item") && location.length() > 4) {
+                location = location.substring(0, location.length() - 4);
+            }
+            final DecidedModel owner = shared.models().get(ModelId.of(key.substring(0, cut)));
+            if (!generated.contains(key.substring(0, cut))) {
                 continue;
             }
-            addSiblingDefaultLiterals(model);
-            orderRequiredDefaultsLast(model);
-            modelMap.put("hasByteVars", model.vars.stream().anyMatch(
-                    BetterPHPCodegen::holdsBytes));
-            /* A scalar int32 property is range-checked on decode (D210): PHP's int is
-             * 64-bit, so the 32-bit bound is not a type check the language makes. */
-            modelMap.put("hasInt32Vars", model.vars.stream().anyMatch(
-                    var -> var.isInteger && !var.isContainer && !var.isEnum && !var.isEnumRef));
-            /* A `format: date` property, or an array of them, is a \DateTime like a
-             * date-time, so the serializer is told which ones carry a calendar day only
-             * (YYYY-MM-DD). */
-            modelMap.put("hasDateVars", model.vars.stream().anyMatch(
-                    var -> (var.isDate && !var.isContainer)
-                            || (var.isArray && var.items != null && var.items.isDate)));
-            /* An array of `format: date-time` properties: each element is read as a \DateTime. */
-            modelMap.put("hasDateTimeItemVars", model.vars.stream().anyMatch(
-                    var -> var.isArray && var.items != null && var.items.isDateTime));
-            addCopyArguments(model);
-            modelMap.put("hasPasswordVars", model.vars.stream().anyMatch(
-                    var -> var.isPassword));
-            final List<String> requiredNullableNames = new ArrayList<>();
-            for (final CodegenProperty var : model.vars) {
-                /* A required nullable property, or an optional one with a schema default
-                 * (D222): a null of it is written as null. */
-                if (writesNull(var) && !var.isAnyType) {
-                    requiredNullableNames.add(var.baseName);
-                }
-            }
-            modelMap.put("requiredNullableNames", requiredNullableNames);
-            modelMap.put("hasRequiredNullableVars", !requiredNullableNames.isEmpty());
-            for (final CodegenProperty var : model.vars) {
-                /* An enum property, or an array of an inline enum (typed as its enum's list) */
-                if (!Boolean.TRUE.equals(var.vendorExtensions.get("enumClass"))
-                        || var.allowableValues == null) {
-                    continue;
-                }
-                final String enumClassName = model.classname + var.enumName;
-                final Map<String, Object> ctx = new HashMap<>();
-                ctx.put("modelPackage", modelPackage);
-                ctx.put("modelClassname", model.classname);
-                ctx.put("baseName", var.baseName);
-                ctx.put("enumClassName", enumClassName);
-                ctx.put("backingType", phpBackingType(var));
-                ctx.put("isBacked", !phpBackingType(var).isEmpty());
-                ctx.put("rawType", String.valueOf(var.vendorExtensions.get("enumRawType")));
-                ctx.put("enumVars", var.allowableValues.get("enumVars"));
-                writePhpClassFile(modelFileFolder(), enumClassName,
-                        "models/inline_enum.mustache", ctx);
-            }
+            final Map<String, Object> ctx = new HashMap<>();
+            ctx.put("modelPackage", modelPackage);
+            ctx.put("modelClassname", owner == null ? key.substring(0, cut) : owner.typeName());
+            ctx.put("baseName", location);
+            ctx.put("inlineEnum", view);
+            writePhpClassFile(modelFileFolder(), view.typeName(), "models/inline_enum.mustache", ctx);
         }
-        return result;
-    }
-
-    /**
-     * Writes {@code siblingDefaultLiteral} onto every property that has a constant form of its
-     * default beside a {@code $ref}, in each list the model template reads. It is not the
-     * property's own default, which would move the property behind the other optional ones and
-     * drop its {@code null}, so the constructor reads this one instead. The lists hold separate
-     * property objects, so each is visited.
-     */
-    private static void addSiblingDefaultLiterals(CodegenModel model) {
-        final List<List<CodegenProperty>> lists =
-                Arrays.asList(model.vars, model.allVars, model.requiredVars, model.optionalVars);
-        for (final List<CodegenProperty> list : lists) {
-            if (list == null) {
-                continue;
-            }
-            for (final CodegenProperty property : list) {
-                final String literal = siblingDefaultLiteral(property);
-                if (literal != null) {
-                    property.vendorExtensions.put("siblingDefaultLiteral", literal);
-                }
-            }
-        }
-    }
-
-    /**
-     * Moves the required properties that carry a default behind the required ones without a
-     * default. The constructor writes {@code requiredVars} in order, and PHP reads a required
-     * parameter after a defaulted one as optional, which PHP 8 deprecates and PHPStan reports.
-     * A required constant such as {@code event_version: const 1} is the case that does this. The
-     * sort is stable, so each group keeps its spec order and no other parameter moves.
-     */
-    private static void orderRequiredDefaultsLast(CodegenModel model) {
-        if (model.requiredVars != null) {
-            model.requiredVars.sort(Comparator.comparing(prop -> prop.defaultValue != null));
-        }
-    }
-
-    /**
-     * Gives each property of an immutable model its copy method: {@code withMethod} is the
-     * method name and {@code copyArguments} the named constructor arguments of the copy, every
-     * other property carried over and this one replaced by the method parameter.
-     */
-    private static void addCopyArguments(CodegenModel model) {
-        for (int index = 0; index < model.vars.size(); index++) {
-            final CodegenProperty property = model.vars.get(index);
-            final List<Map<String, String>> arguments = new ArrayList<>();
-            for (int other = 0; other < model.vars.size(); other++) {
-                final String name = model.vars.get(other).name;
-                final Map<String, String> argument = new HashMap<>();
-                argument.put("line", name + ": " + (other == index ? "$" : "$this->") + name);
-                arguments.add(argument);
-            }
-            if (model.isAdditionalPropertiesTrue) {
-                final Map<String, String> carried = new HashMap<>();
-                carried.put("line", "additionalProperties: $this->additionalProperties");
-                arguments.add(carried);
-            }
-            if (property.vendorExtensions == null) {
-                property.vendorExtensions = new HashMap<>();
-            }
-            property.vendorExtensions.put("withMethod", "with" + upperFirst(property.name));
-            property.vendorExtensions.put("copyArguments", arguments);
-        }
-    }
-
-    private static String upperFirst(String name) {
-        return name.isEmpty() ? name : name.substring(0, 1).toUpperCase(Locale.ROOT) + name.substring(1);
-    }
-
-    /**
-     * The variants of a oneOf or anyOf wrapper that get a typed factory and accessors
-     * ({@code fromX}, {@code isX}, {@code asX}). Each entry carries {@code label} (the method
-     * suffix), {@code nativeType}, {@code check} (a test of {@code $value}) and the variant
-     * property as {@code prop} for its PHPDoc type. A variant of no checkable type is left out.
-     */
-    private static List<Map<String, Object>> unionVariants(CodegenModel model) {
-        final List<Map<String, Object>> variants = new ArrayList<>();
-        if (model.getComposedSchemas() == null) {
-            return variants;
-        }
-        List<CodegenProperty> source = model.getComposedSchemas().getOneOf();
-        if (source == null || source.isEmpty()) {
-            source = model.getComposedSchemas().getAnyOf();
-        }
-        if (source == null) {
-            return variants;
-        }
-        final Set<String> labels = new HashSet<>();
-        for (final CodegenProperty variant : source) {
-            final String type = variant.dataType;
-            if (type == null) {
-                continue;
-            }
-            final String label;
-            final String check;
-            final String nativeType = type;
-            if (type.startsWith("\\Ds\\") || type.equals("\\SplFileObject")) {
-                continue;
-            }
-            if (type.startsWith("\\")) {
-                final String shortName = type.substring(type.lastIndexOf('\\') + 1);
-                label = shortName;
-                check = "$value instanceof " + type;
-            } else {
-                switch (type) {
-                    case "string":
-                    case "byte":
-                        label = "String";
-                        check = "is_string($value)";
-                        break;
-                    case "int":
-                    case "integer":
-                        label = "Int";
-                        check = "is_int($value)";
-                        break;
-                    case "float":
-                    case "number":
-                        label = "Float";
-                        check = "is_float($value)";
-                        break;
-                    case "bool":
-                    case "boolean":
-                        label = "Bool";
-                        check = "is_bool($value)";
-                        break;
-                    default:
-                        continue;
-                }
-            }
-            final String phpNativeType;
-            switch (type) {
-                case "byte":
-                    phpNativeType = "string";
-                    break;
-                case "integer":
-                    phpNativeType = "int";
-                    break;
-                case "number":
-                    phpNativeType = "float";
-                    break;
-                case "boolean":
-                    phpNativeType = "bool";
-                    break;
-                default:
-                    phpNativeType = nativeType;
-            }
-            if (!labels.add(label)) {
-                continue;
-            }
-            final Map<String, Object> entry = new HashMap<>();
-            entry.put("label", label);
-            entry.put("nativeType", phpNativeType);
-            entry.put("check", check);
-            entry.put("prop", variant);
-            variants.add(entry);
-        }
-        return variants;
-    }
-
-    /**
-     * Whether a property is a {@code format: byte} value, or a list or map of
-     * them. The model template emits a private constant naming such properties
-     * so the serializer can base64-encode and decode them at the wire boundary.
-     */
-    private static boolean holdsBytes(CodegenProperty prop) {
-        if (prop.isByteArray) {
-            return true;
-        }
-        return (prop.isArray || prop.isMap) && prop.items != null && prop.items.isByteArray;
     }
 
     /** Renders {@code template} with {@code ctx} into {@code folder/className.php}. */

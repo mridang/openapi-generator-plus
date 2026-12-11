@@ -61,7 +61,8 @@ public final class SharedModelGenerator {
         ModelGraph graph = ModelResolver.resolve(components, descriptor);
         ModelDecisions decisions = ModelDecisions.decide(graph, descriptor, input);
         ModelInvariants.check(graph, decisions, descriptor);
-        Map<ModelId, DecidedModel> models = ModelRenderer.render(graph, decisions, descriptor, input.tokens());
+        Map<ModelId, DecidedModel> models = ModelRenderer.render(graph, decisions, descriptor, input.tokens(),
+                input.discriminatorDefaults());
         Map<String, DecidedTuple> tuples = descriptor.tuplePattern() == null ? Map.of()
                 : ModelRenderer.renderTuples(graph, decisions, descriptor, input.tokens(), input);
         return new Result(models, graph.diagnostics(), tuples);
