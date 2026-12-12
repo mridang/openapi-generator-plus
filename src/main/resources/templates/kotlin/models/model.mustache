@@ -19,22 +19,21 @@ import kotlinx.serialization.serializer
 
 {{#models}}
 {{#model}}
-{{#isEnum}}
-{{#vendorExtensions.enumIsString}}
+{{#vendorExtensions.decided.enumeration}}
 {{#description}}
 /** {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} */
 {{/description}}
+{{#vendorExtensions.decided}}
+{{#stringValued}}
 @Serializable
 enum class {{classname}}(val value: String) {
-  {{#allowableValues}}
-  {{#enumVars}}
-  {{#enumDescription}}
+  {{#members}}
+  {{#doc}}
   /** {{#lambda.kdoc}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.kdoc}} */
-  {{/enumDescription}}
-  @SerialName({{{value}}})
-  {{{name}}}({{{value}}}){{^-last}},{{/-last}}{{#-last}};{{/-last}}
-  {{/enumVars}}
-  {{/allowableValues}}
+  {{/doc}}
+  @SerialName({{{literal}}})
+  {{{name}}}({{{literal}}}){{^-last}},{{/-last}}{{#-last}};{{/-last}}
+  {{/members}}
 
   /** The wire value, so an enum interpolated into a string reads as it does on the wire. */
   override fun toString(): String = value.toString()
@@ -45,33 +44,28 @@ enum class {{classname}}(val value: String) {
         ?: throw IllegalArgumentException("Unexpected value '$value' for enum {{classname}}")
   }
 }
-{{/vendorExtensions.enumIsString}}
-{{^vendorExtensions.enumIsString}}
-{{#description}}
-/** {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} */
-{{/description}}
+{{/stringValued}}
+{{^stringValued}}
 @Serializable(with = {{classname}}.Serializer::class)
-enum class {{classname}}(val value: {{{vendorExtensions.enumRawType}}}) {
-  {{#allowableValues}}
-  {{#enumVars}}
-  {{#enumDescription}}
+enum class {{classname}}(val value: {{{rawType}}}) {
+  {{#members}}
+  {{#doc}}
   /** {{#lambda.kdoc}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.kdoc}} */
-  {{/enumDescription}}
-  {{{name}}}({{{value}}}){{^-last}},{{/-last}}{{#-last}};{{/-last}}
-  {{/enumVars}}
-  {{/allowableValues}}
+  {{/doc}}
+  {{{name}}}({{{literal}}}){{^-last}},{{/-last}}{{#-last}};{{/-last}}
+  {{/members}}
 
   /** The wire value, so an enum interpolated into a string reads as it does on the wire. */
   override fun toString(): String = value.toString()
 
   companion object {
-    fun fromValue(value: {{{vendorExtensions.enumRawType}}}): {{classname}} =
+    fun fromValue(value: {{{rawType}}}): {{classname}} =
       entries.firstOrNull { it.value == value }
         ?: throw IllegalArgumentException("Unexpected value '$value' for enum {{classname}}")
   }
 
   internal object Serializer : kotlinx.serialization.KSerializer<{{classname}}> {
-    private val wire = serializer<{{{vendorExtensions.enumRawType}}}>()
+    private val wire = serializer<{{{rawType}}}>()
 
     override val descriptor = wire.descriptor
 
@@ -84,9 +78,10 @@ enum class {{classname}}(val value: {{{vendorExtensions.enumRawType}}}) {
       fromValue(decoder.decodeSerializableValue(wire))
   }
 }
-{{/vendorExtensions.enumIsString}}
-{{/isEnum}}
-{{^isEnum}}
+{{/stringValued}}
+{{/vendorExtensions.decided}}
+{{/vendorExtensions.decided.enumeration}}
+{{^vendorExtensions.decided.enumeration}}
 {{#oneOf}}
 {{#-first}}
 {{^vendorExtensions.decided.discriminatedByMapping}}
@@ -1506,6 +1501,6 @@ data class {{classname}}(
 {{/isDiscriminatedBase}}
 {{/anyOf}}
 {{/oneOf}}
-{{/isEnum}}
+{{/vendorExtensions.decided.enumeration}}
 {{/model}}
 {{/models}}

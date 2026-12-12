@@ -514,6 +514,7 @@ public final class ModelDescriptor {
     @Nullable
     private final String variantModelTest;
     private final boolean controlEscapesDollar;
+    private final boolean stringEscapesDollar;
     private final int groupMinDigits;
     private final String groupSeparator;
     private final Map<Literal.Kind, String> enumRawTypes;
@@ -711,6 +712,7 @@ public final class ModelDescriptor {
         this.variantTests = Collections.unmodifiableMap(new EnumMap<>(b.variantTests));
         this.variantModelTest = b.variantModelTest;
         this.controlEscapesDollar = b.controlEscapesDollar;
+        this.stringEscapesDollar = b.stringEscapesDollar;
         this.groupMinDigits = b.groupMinDigits;
         this.groupSeparator = b.groupSeparator;
         this.enumRawTypes = Collections.unmodifiableMap(new EnumMap<>(b.enumRawTypes));
@@ -1885,6 +1887,8 @@ public final class ModelDescriptor {
                 out.append("\\\\");
             } else if (c == quote) {
                 out.append('\\').append(quote);
+            } else if (c == '$' && stringEscapesDollar) {
+                out.append("\\$");
             } else if (stringEscape != StringEscape.QUOTE_AND_BACKSLASH && c == '\n') {
                 out.append("\\n");
             } else if (stringEscape != StringEscape.QUOTE_AND_BACKSLASH && c == '\r') {
@@ -2295,6 +2299,7 @@ public final class ModelDescriptor {
         private boolean tuplesHaveNoModelFile;
         private boolean unionOwnsVariants;
         private boolean anyIsNullable;
+        private boolean stringEscapesDollar;
         @Nullable
         private String inlineEnumName;
         @Nullable
@@ -2999,6 +3004,12 @@ public final class ModelDescriptor {
         public Builder digitGrouping(int minDigits, String separator) {
             this.groupMinDigits = minDigits;
             this.groupSeparator = Objects.requireNonNull(separator, "separator");
+            return this;
+        }
+
+        /** Declares that a string literal escapes the dollar sign, as a language with string templates needs. */
+        public Builder stringEscapesDollar(boolean value) {
+            this.stringEscapesDollar = value;
             return this;
         }
 

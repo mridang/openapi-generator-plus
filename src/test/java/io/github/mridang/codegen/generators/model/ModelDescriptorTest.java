@@ -622,4 +622,10 @@ class ModelDescriptorTest {
                 .contains(TypeNode.ScalarKind.UUID));
         assertFalse(java().freeFormObjectInContainers());
     }
+
+    @Test
+    void aLiteralEscapesTheDollarSignOnlyWhenTheLanguageAsksForIt() {
+        assertEquals("a$b", javaBuilder().build().escapeString("a$b"));
+        assertEquals("a\\$b", javaBuilder().stringEscapesDollar(true).build().escapeString("a$b"));
+    }
 }
