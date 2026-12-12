@@ -279,14 +279,14 @@ public final class DecidedModel {
         public Field withDefault(String text) {
             return new Field(name, argName, camelName, wireName, typeText, valueTypeText, marker, text, boxed, readOnly, writeOnly, doc, equality,
                     annotationLines, required, nullable, true, deprecated, false, deprecated, redacted, enumModel)
-                    .inheritedIf(inherited).marked(marks).copying(copyArguments).wireLiteral(wireLiteral);
+                    .inheritedIf(inherited).marked(marks).copying(copyArguments).wireLiteral(wireLiteral).index(index);
         }
 
         /** This field marked as one the model takes from its parent. */
         public Field withInherited() {
             return new Field(name, argName, camelName, wireName, typeText, valueTypeText, marker, defaultText, boxed, readOnly, writeOnly, doc,
                     equality, annotationLines, required, nullable, absentable, obsolete, guarded, deprecated,
-                    redacted, enumModel).inheritedIf(true).marked(marks).copying(copyArguments).wireLiteral(wireLiteral);
+                    redacted, enumModel).inheritedIf(true).marked(marks).copying(copyArguments).wireLiteral(wireLiteral).index(index);
         }
 
         private Field inheritedIf(boolean value) {
@@ -400,7 +400,7 @@ public final class DecidedModel {
             return new Field(name, argName, camelName, wireName, typeText, valueTypeText, marker, defaultText,
                     boxed, readOnly, writeOnly, doc, equality, annotationLines, required, nullable, absentable,
                     obsolete, guarded, deprecated, redacted, enumModel)
-                    .inheritedIf(inherited).marked(marks).wireLiteral(wireLiteral);
+                    .inheritedIf(inherited).marked(marks).wireLiteral(wireLiteral).index(index);
         }
 
         /** The wire name written in the body of a string literal of the language. */
@@ -409,6 +409,19 @@ public final class DecidedModel {
         }
 
         private String wireLiteral = "";
+
+        private int index;
+
+        /** Sets the position of the field in its model; called once, before the view is published. */
+        Field index(int position) {
+            this.index = position;
+            return this;
+        }
+
+        /** The zero-based position of the field among the fields of its model: the index of a tuple element. */
+        public int index() {
+            return index;
+        }
 
         Field wireLiteral(String escaped) {
             this.wireLiteral = escaped;
@@ -926,6 +939,17 @@ public final class DecidedModel {
         return withoutDefault;
     }
 
+    /** The fields the model takes from its parent, in declared order: the arguments of the call to the parent's constructor. */
+    public List<Field> inheritedFields() {
+        List<Field> taken = new java.util.ArrayList<>();
+        for (Field f : fields) {
+            if (f.inherited()) {
+                taken.add(f);
+            }
+        }
+        return taken;
+    }
+
     /** The fields that follow the required ones in the constructor, in declared order. */
     public List<Field> optionalFields() {
         List<Field> optional = new java.util.ArrayList<>();
@@ -1142,6 +1166,39 @@ public final class DecidedModel {
         return doc;
     }
 
+    @Nullable
+    private String parentDiscriminator;
+    @Nullable
+    private String additionalValueType;
+
+    DecidedModel additionalValueType(@Nullable String text) {
+        this.additionalValueType = text;
+        return this;
+    }
+
+    /**
+     * The printed type of the values of additional properties, with no null wrapper, or null when the
+     * schema takes no additional properties. The any type is its printed text.
+     */
+    @Nullable
+    public String additionalValueType() {
+        return additionalValueType;
+    }
+
+    DecidedModel parentDiscriminator(@Nullable String property) {
+        this.parentDiscriminator = property;
+        return this;
+    }
+
+    /**
+     * The discriminator property of the parent this model composes with allOf, or null when the model
+     * has no parent or the parent declares no discriminator: the model is then a subtype of that base.
+     */
+    @Nullable
+    public String parentDiscriminator() {
+        return parentDiscriminator;
+    }
+
     /** True for an object with a discriminator, no parent and subtypes (its variants): the base of a discriminated family. */
     public boolean discriminatedBase() {
         return kind == Kind.OBJECT && discriminator != null && parent == null && !variants.isEmpty();
@@ -1227,6 +1284,8 @@ public final class DecidedModel {
         this.additionalShape = from.additionalShape;
         this.aliasUnion = from.aliasUnion;
         this.positional = from.positional;
+        this.parentDiscriminator = from.parentDiscriminator;
+        this.additionalValueType = from.additionalValueType;
         this.aliasTypes = from.aliasTypes;
         this.backedEnum = from.backedEnum;
         this.discriminatorDefault = from.discriminatorDefault;

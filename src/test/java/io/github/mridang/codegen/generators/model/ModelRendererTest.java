@@ -79,6 +79,37 @@ class ModelRendererTest {
     }
 
     @Test
+    void aDefaultOfAStringBackedValueTypeIsWrittenInTheFormTheDescriptorDeclaresForIt() {
+        ModelDescriptor forms = io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder()
+                .scalar(TypeNode.ScalarKind.UUID, "UUID")
+                .scalar(TypeNode.ScalarKind.TIME, "LocalTime")
+                .scalar(TypeNode.ScalarKind.DURATION, "Duration")
+                .scalar(TypeNode.ScalarKind.BYTES, "byte[]")
+                .scalar(TypeNode.ScalarKind.BINARY, "InputStream")
+                .defaultForm(ModelDescriptor.DefaultForm.UUID, "UUID.fromString(\"{0}\")")
+                .defaultForm(ModelDescriptor.DefaultForm.TIME, "LocalTime.parse(\"{0}\")")
+                .defaultForm(ModelDescriptor.DefaultForm.DURATION, "Duration.parse(\"{0}\")")
+                .defaultForm(ModelDescriptor.DefaultForm.BYTES, "Base64.decode(\"{0}\")")
+                .defaultForm(ModelDescriptor.DefaultForm.BINARY, "stream(\"{0}\")")
+                .build();
+        TypeNode.ScalarKind[] kinds = {TypeNode.ScalarKind.UUID, TypeNode.ScalarKind.TIME,
+            TypeNode.ScalarKind.DURATION, TypeNode.ScalarKind.BYTES, TypeNode.ScalarKind.BINARY};
+        String[] values = {"3f2504e0-4f89-11d3-9a0c-0305e82c3301", "03:04:05", "P1D", "eA==", "x"};
+        java.util.List<Model.Field> fields = new java.util.ArrayList<>();
+        for (int i = 0; i < kinds.length; i++) {
+            fields.add(field("f" + i, TypeNode.Scalar.of(kinds[i], TypeNode.Wire.JSON_STRING), Presence.OPTIONAL,
+                    Literal.of(Literal.Kind.STRING, values[i])));
+        }
+        DecidedModel d = render(graph(new ObjectModel(ModelId.of("Pet"), null, fields, null, null, null)), forms,
+                ModelId.of("Pet"));
+        assertEquals("UUID.fromString(\"3f2504e0-4f89-11d3-9a0c-0305e82c3301\")", d.fields().get(0).defaultText());
+        assertEquals("LocalTime.parse(\"03:04:05\")", d.fields().get(1).defaultText());
+        assertEquals("Duration.parse(\"P1D\")", d.fields().get(2).defaultText());
+        assertEquals("Base64.decode(\"eA==\")", d.fields().get(3).defaultText());
+        assertEquals("stream(\"x\")", d.fields().get(4).defaultText());
+    }
+
+    @Test
     void javaEnumPrintsItsMembersAndDefault() {
         EnumModel status = new EnumModel(ModelId.of("Status"), null, Arrays.asList(new Model.Member("active"),
                 new Model.Member("closed")), Literal.of(Literal.Kind.STRING, "active"));

@@ -10,97 +10,106 @@
 
 package com.example.petstore.models;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
-import javax.annotation.Nullable;
+import com.fasterxml.jackson.annotation.JsonValue;
 
 /** AliasOfUnion. */
-@com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = AliasOfUnion.Builder.class)
+@com.fasterxml.jackson.databind.annotation.JsonDeserialize(
+    using = AliasOfUnion.AliasOfUnionDeserializer.class)
 public class AliasOfUnion {
 
-  /** The {@code text} property. */
-  @JsonProperty("text")
-  @Nullable
-  public final String text;
+  /* Variant type tokens for the union, in schema declaration order (the
+   * first variant that decodes wins). TypeReference (not Class.class) is
+   * used so that primitive/array/generic variants — e.g. String, byte[],
+   * List<String> — are representable; List<String>.class is not legal Java. */
+  private static final java.util.List<com.fasterxml.jackson.core.type.TypeReference<?>>
+      ONE_OF_SCHEMAS =
+          java.util.List.of(
+              new com.fasterxml.jackson.core.type.TypeReference<String>() {},
+              new com.fasterxml.jackson.core.type.TypeReference<Note>() {});
 
-  /** Creates an instance with every property at its default. */
-  public AliasOfUnion() {
-    this(new Builder());
-  }
+  private Object actualInstance;
 
-  /* The one place an instance is made, so the required properties are checked for the
-   * constructor, the builder and deserialization alike. A collection is copied into an
-   * unmodifiable one, so the instance never shares a list with its caller. */
-  private AliasOfUnion(Builder builder) {
-    builder.requireNullableProperties();
-    this.text = builder.text;
+  /**
+   * Wraps a concrete variant of this union.
+   *
+   * @param value the concrete variant instance
+   */
+  public AliasOfUnion(Object value) {
+    this.actualInstance = value;
   }
 
   /**
-   * Creates a builder with every property at its default.
+   * Returns the wrapped concrete variant instance.
    *
-   * @return a new builder
+   * @return the concrete variant instance
    */
-  public static Builder builder() {
-    return new Builder();
+  @JsonValue
+  public Object getActualInstance() {
+    return actualInstance;
   }
 
   /**
-   * Creates a builder that starts from this instance, so a copy with one property changed is {@code
-   * instance.toBuilder().property(value).build()}.
+   * Wraps a {@code String} as this union.
    *
-   * @return a new builder holding this instance's properties
+   * @param value the {@code String} variant
+   * @return the union holding {@code value}
    */
-  public Builder toBuilder() {
-    Builder builder = new Builder();
-    builder.text = this.text;
-    return builder;
+  public static AliasOfUnion ofString(String value) {
+    return new AliasOfUnion(value);
   }
 
-  /** Builds AliasOfUnion instances; it is also what deserialization populates. */
-  @com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder(withPrefix = "")
-  @com.fasterxml.jackson.annotation.JsonAutoDetect(
-      fieldVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
-      getterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
-      isGetterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
-      setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
-      creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
-  public static final class Builder {
-    @Nullable private String text;
-
-    private Builder() {}
-
-    /**
-     * Sets the "text" property.
-     *
-     * @param text the new value
-     * @return this builder
-     */
-    @JsonProperty("text")
-    public Builder text(@Nullable String text) {
-      this.text = text;
-      return this;
-    }
-
-    /* A required nullable property accepts null but not silence, so it must have been set. */
-    void requireNullableProperties() {}
-
-    /**
-     * Builds the instance.
-     *
-     * @return the new instance
-     * @throws NullPointerException if a required property is not set
-     * @throws IllegalArgumentException if a required nullable property was never set
-     */
-    public AliasOfUnion build() {
-      return new AliasOfUnion(this);
-    }
+  /**
+   * Tells whether this union holds a {@code String}.
+   *
+   * @return {@code true} when the wrapped variant is a {@code String}
+   */
+  public boolean isString() {
+    return actualInstance instanceof String;
   }
 
-  /* Value-equality based on all declared fields. Generated so model
-   * instances work correctly as Set/Map keys and in test assertions.
-   * Uses pattern-matching `instanceof other` (Java 16+) — required by
-   * Error Prone's PatternMatchingInstanceof rule and avoids the
-   * EqualsGetClass warning that plain getClass() comparison triggers. */
+  /**
+   * Returns the wrapped variant as a {@code String}.
+   *
+   * @return the variant, or empty when this union holds another variant
+   */
+  public java.util.Optional<String> asString() {
+    return actualInstance instanceof String variant
+        ? java.util.Optional.of(variant)
+        : java.util.Optional.empty();
+  }
+
+  /**
+   * Wraps a {@code Note} as this union.
+   *
+   * @param value the {@code Note} variant
+   * @return the union holding {@code value}
+   */
+  public static AliasOfUnion ofNote(Note value) {
+    return new AliasOfUnion(value);
+  }
+
+  /**
+   * Tells whether this union holds a {@code Note}.
+   *
+   * @return {@code true} when the wrapped variant is a {@code Note}
+   */
+  public boolean isNote() {
+    return actualInstance instanceof Note;
+  }
+
+  /**
+   * Returns the wrapped variant as a {@code Note}.
+   *
+   * @return the variant, or empty when this union holds another variant
+   */
+  public java.util.Optional<Note> asNote() {
+    return actualInstance instanceof Note variant
+        ? java.util.Optional.of(variant)
+        : java.util.Optional.empty();
+  }
+
+  /* Value equality on the wrapped variant, so two unions decoded from the
+   * same JSON compare equal (byte[] and List variants by content). */
   @Override
   public boolean equals(Object o) {
     if (this == o) {
@@ -109,20 +118,43 @@ public class AliasOfUnion {
     if (!(o instanceof AliasOfUnion other)) {
       return false;
     }
-    return java.util.Objects.equals(this.text, other.text);
+    return com.example.petstore.ObjectSerializer.structuralEquals(
+        this.actualInstance, other.actualInstance);
   }
 
   @Override
   public int hashCode() {
-    return java.util.Objects.hash(text);
+    return com.example.petstore.ObjectSerializer.structuralHashCode(actualInstance);
   }
 
-  @Override
-  public String toString() {
-    StringBuilder sb = new StringBuilder();
-    sb.append(getClass().getSimpleName()).append("{");
-    sb.append("text=").append(text);
-    sb.append("}");
-    return sb.toString();
+  static class AliasOfUnionDeserializer
+      extends com.fasterxml.jackson.databind.JsonDeserializer<AliasOfUnion> {
+    @Override
+    public AliasOfUnion deserialize(
+        com.fasterxml.jackson.core.JsonParser p,
+        com.fasterxml.jackson.databind.DeserializationContext ctxt)
+        throws java.io.IOException {
+      com.fasterxml.jackson.databind.JsonNode node = ctxt.readTree(p);
+      for (com.fasterxml.jackson.core.type.TypeReference<?> schema : ONE_OF_SCHEMAS) {
+        try {
+          com.fasterxml.jackson.databind.JavaType type =
+              ctxt.getTypeFactory().constructType(schema);
+          Object value = ctxt.readTreeAsValue(node, type);
+          return new AliasOfUnion(value);
+        } catch (Exception ignored) {
+          /* This union variant did not match; try the next. A total
+          no-match throws after the loop. */
+        }
+      }
+      /* No schema in the union matched — throw rather than silently store
+       * the raw JSON tree as the actualInstance. This aligns the oneOf
+       * (no-discriminator) path with the seven SDKs that already throw on
+       * no-match (Python, Swift, Dart, Go, Rust, ...) and with this SDK's
+       * own anyOf path, so data-shape bugs surface loudly. */
+      throw com.fasterxml.jackson.databind.exc.MismatchedInputException.from(
+          p,
+          AliasOfUnion.class,
+          "JSON did not match any schema in the AliasOfUnion union: " + node);
+    }
   }
 }

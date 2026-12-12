@@ -105,6 +105,16 @@ public final class ModelDescriptor {
         MODEL_FIELD,
         /** A string default of {@code format: uri}, written as the language's URI value. */
         URI,
+        /** A string default of {@code format: uuid}, written as the language's UUID value. */
+        UUID,
+        /** A string default of {@code format: time}, written as the language's time value. */
+        TIME,
+        /** A string default of {@code format: duration}, written as the language's duration value. */
+        DURATION,
+        /** A string default of {@code format: byte}, the base64 text, written as the language's byte array. */
+        BYTES,
+        /** A string default of {@code format: binary}, written as the language's stream of those characters. */
+        BINARY,
         /** An enum-typed discriminator default; takes the enum type and the member, like {@code ENUM_MEMBER}. */
         DISCRIMINATOR_MEMBER,
         /** A decimal element of a container default, built from its exact text (a language whose scalar default cannot be one). */
@@ -510,6 +520,7 @@ public final class ModelDescriptor {
     private final boolean inlineEnumDefaults;
     private final boolean enumDefaultIsMember;
     private final boolean refSiblingEnumDefaultIsMember;
+    private final boolean skipsImplicitContainerDefaults;
     private final boolean lazyDefaults;
     private final boolean decidedDefaults;
     private final boolean inlineEnumArrays;
@@ -706,6 +717,7 @@ public final class ModelDescriptor {
         this.inlineEnumDefaults = b.inlineEnumDefaults;
         this.enumDefaultIsMember = b.enumDefaultIsMember;
         this.refSiblingEnumDefaultIsMember = b.refSiblingEnumDefaultIsMember;
+        this.skipsImplicitContainerDefaults = b.skipsImplicitContainerDefaults;
         this.lazyDefaults = b.lazyDefaults;
         this.decidedDefaults = b.decidedDefaults;
         this.inlineEnumArrays = b.inlineEnumArrays;
@@ -1673,6 +1685,15 @@ public final class ModelDescriptor {
     }
 
     /**
+     * True when an optional container whose schema declares no default has no default in the decided
+     * model: the language's own empty-container initializer for it is not laid over the field. A
+     * required container keeps it.
+     */
+    public boolean skipsImplicitContainerDefaults() {
+        return skipsImplicitContainerDefaults;
+    }
+
+    /**
      * True when the field default the model template prints is the one the shared generator decided
      * (a scalar or an enum member), which replaces the default the base class builds; a container, a
      * model or a union default is still the base class's.
@@ -2297,6 +2318,7 @@ public final class ModelDescriptor {
         private boolean inlineEnumDefaults;
         private boolean enumDefaultIsMember;
         private boolean refSiblingEnumDefaultIsMember;
+        private boolean skipsImplicitContainerDefaults;
         private boolean lazyDefaults;
         private boolean decidedDefaults;
         private boolean inlineEnumArrays;
@@ -3072,6 +3094,11 @@ public final class ModelDescriptor {
 
         public Builder refSiblingEnumDefaultIsMember(boolean value) {
             this.refSiblingEnumDefaultIsMember = value;
+            return this;
+        }
+
+        public Builder skipsImplicitContainerDefaults(boolean value) {
+            this.skipsImplicitContainerDefaults = value;
             return this;
         }
 

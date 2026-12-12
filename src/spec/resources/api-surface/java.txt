@@ -2739,15 +2739,16 @@ com.example.petstore.models.AliasContainers: public final java.util.Set<java.lan
 com.example.petstore.models.AliasContainers: public int hashCode()
 com.example.petstore.models.AliasContainers: public java.lang.String toString()
 com.example.petstore.models.AliasContainers: public static com.example.petstore.models.AliasContainers$Builder builder()
-com.example.petstore.models.AliasOfUnion$Builder: public com.example.petstore.models.AliasOfUnion build()
-com.example.petstore.models.AliasOfUnion$Builder: public com.example.petstore.models.AliasOfUnion$Builder text(java.lang.String)
 com.example.petstore.models.AliasOfUnion: public boolean equals(java.lang.Object)
-com.example.petstore.models.AliasOfUnion: public com.example.petstore.models.AliasOfUnion$Builder toBuilder()
-com.example.petstore.models.AliasOfUnion: public com.example.petstore.models.AliasOfUnion()
-com.example.petstore.models.AliasOfUnion: public final java.lang.String text
+com.example.petstore.models.AliasOfUnion: public boolean isNote()
+com.example.petstore.models.AliasOfUnion: public boolean isString()
+com.example.petstore.models.AliasOfUnion: public com.example.petstore.models.AliasOfUnion(java.lang.Object)
 com.example.petstore.models.AliasOfUnion: public int hashCode()
-com.example.petstore.models.AliasOfUnion: public java.lang.String toString()
-com.example.petstore.models.AliasOfUnion: public static com.example.petstore.models.AliasOfUnion$Builder builder()
+com.example.petstore.models.AliasOfUnion: public java.lang.Object getActualInstance()
+com.example.petstore.models.AliasOfUnion: public java.util.Optional<com.example.petstore.models.Note> asNote()
+com.example.petstore.models.AliasOfUnion: public java.util.Optional<java.lang.String> asString()
+com.example.petstore.models.AliasOfUnion: public static com.example.petstore.models.AliasOfUnion ofNote(com.example.petstore.models.Note)
+com.example.petstore.models.AliasOfUnion: public static com.example.petstore.models.AliasOfUnion ofString(java.lang.String)
 com.example.petstore.models.Allowance$Builder: public com.example.petstore.models.Allowance build()
 com.example.petstore.models.Allowance$Builder: public com.example.petstore.models.Allowance$Builder byGroup(java.util.Map<java.lang.String, java.util.List<com.example.petstore.models.AllowanceTier>>)
 com.example.petstore.models.Allowance$Builder: public com.example.petstore.models.Allowance$Builder codes(java.util.List<java.lang.String>)
@@ -5006,7 +5007,6 @@ public final class com.example.petstore.models.Adoption$ClassEnum extends java.l
 public final class com.example.petstore.models.Adoption$StatusEnum extends java.lang.Enum<com.example.petstore.models.Adoption$StatusEnum>
 public final class com.example.petstore.models.AdoptionOutcome$Builder
 public final class com.example.petstore.models.AliasContainers$Builder
-public final class com.example.petstore.models.AliasOfUnion$Builder
 public final class com.example.petstore.models.Allowance$Builder
 public final class com.example.petstore.models.Allowance$ConfirmedEnum extends java.lang.Enum<com.example.petstore.models.Allowance$ConfirmedEnum>
 public final class com.example.petstore.models.Allowance$GradeEnum extends java.lang.Enum<com.example.petstore.models.Allowance$GradeEnum>
