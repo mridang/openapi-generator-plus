@@ -51,9 +51,9 @@ defmodule PetstoreClient.Models.ApprovedAdoption do
   @spec json_key_order() :: [String.t()]
   def json_key_order do
     [
+      "outcome",
       "adoptionId",
-      "approvedAt",
-      "outcome"
+      "approvedAt"
     ]
   end
 

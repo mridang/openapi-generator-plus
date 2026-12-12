@@ -46,8 +46,8 @@ defmodule PetstoreClient.Models.Packet do
   @spec json_key_order() :: [String.t()]
   def json_key_order do
     [
-      "weightKg",
-      "kind"
+      "kind",
+      "weightKg"
     ]
   end
 

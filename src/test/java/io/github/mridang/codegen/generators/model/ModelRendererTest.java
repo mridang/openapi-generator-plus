@@ -502,4 +502,80 @@ class ModelRendererTest {
         assertFalse(pet.mapped());
         assertEquals("Dog", pet.discriminatorDefault());
     }
+
+    private static Map<ModelId, DecidedModel> annotated(Model... models) {
+        ModelDescriptor d = io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder()
+                .scalar(TypeNode.ScalarKind.UUID, "String")
+                .annotations("{module}.{0}.t()", "{0}.t()", ":{0}", " | ")
+                .runtimeScalar(TypeNode.ScalarKind.UUID, "UUID")
+                .build();
+        ModelGraph g = graph(models);
+        return ModelRenderer.render(g, ModelDecisions.decide(g, d), d, Map.of("moduleName", "Api"), Map.of());
+    }
+
+    @Test
+    void anAnnotationNamesAModelThroughTheModuleWithThePresenceCellApplied() {
+        ObjectModel tag = new ObjectModel(ModelId.of("Tag"), null, Collections.<Model.Field>emptyList(), null,
+                null, null);
+        ObjectModel pet = new ObjectModel(ModelId.of("Pet"), null, Arrays.asList(
+                field("tags", new TypeNode.ListOf(new TypeNode.Ref(ModelId.of("Tag")), false),
+                        Presence.REQUIRED_NULLABLE, null),
+                field("id", TypeNode.Scalar.of(TypeNode.ScalarKind.UUID, TypeNode.Wire.JSON_STRING),
+                        Presence.REQUIRED, null)), null, null, null);
+        DecidedModel d = annotated(tag, pet).get(ModelId.of("Pet"));
+        assertEquals("@Nullable List<Api.Tag.t()>", d.fields().get(0).typespec());
+        assertEquals("List<Tag>", d.fields().get(0).runtimeType());
+        assertEquals("String", d.fields().get(1).typespec());
+        assertEquals("UUID", d.fields().get(1).runtimeType());
+    }
+
+    @Test
+    void anInlineEnumInAContainerIsAnnotatedByItsMembersAndOpensTheContainerAroundItsDescriptor() {
+        ModelId inline = ModelId.inline(ModelId.of("Pet"), "moods");
+        EnumModel mood = new EnumModel(inline, null,
+                Arrays.asList(new Model.Member("on"), new Model.Member("off")), null);
+        ObjectModel pet = new ObjectModel(ModelId.of("Pet"), null, Arrays.asList(
+                field("moods", new TypeNode.ListOf(new TypeNode.Ref(inline), false), Presence.REQUIRED, null),
+                field("mood", new TypeNode.Ref(inline), Presence.REQUIRED, null)), null, null, null);
+        DecidedModel d = annotated(pet, mood).get(ModelId.of("Pet"));
+        DecidedModel.Field many = d.fields().get(0);
+        assertEquals("List<:ON | :OFF>", many.typespec());
+        assertEquals("List<", many.runtimeOpen());
+        assertEquals(">", many.runtimeClose());
+        assertEquals(d.fields().get(1).inlineEnum(), many.inlineEnum());
+        assertEquals("", d.fields().get(1).runtimeOpen());
+    }
+
+    @Test
+    void theDiscriminatorOfAVariantIsEnforcedAlthoughItHasADefault() {
+        ObjectModel pet = new ObjectModel(ModelId.of("Pet"), null, Arrays.asList(
+                field("kind", STRING, Presence.REQUIRED, Literal.of(Literal.Kind.STRING, "cat")),
+                field("name", STRING, Presence.REQUIRED, null),
+                field("nick", STRING, Presence.REQUIRED_NULLABLE, null)), null, null, null);
+        DecidedModel d = render(graph(pet), java(), ModelId.of("Pet"));
+        assertEquals(Arrays.asList("name", "nick"),
+                d.enforcedFields().stream().map(DecidedModel.Field::name).collect(java.util.stream.Collectors.toList()));
+        assertEquals("kind", d.structFields().get(2).name());
+        assertEquals(Arrays.asList("name"), d.requiredValueFields().stream().map(DecidedModel.Field::name)
+                .collect(java.util.stream.Collectors.toList()));
+        DecidedModel marked = d.withFields(Arrays.asList(d.fields().get(0).asDiscriminator(), d.fields().get(1),
+                d.fields().get(2)));
+        assertEquals(3, marked.enforcedFields().size());
+    }
+
+    @Test
+    void aNumberWithNoFormatDefaultsToAFloatLiteralWhereTheNumberTypeIsTheDouble() {
+        ModelDescriptor d = io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder()
+                .scalar(TypeNode.ScalarKind.NUMBER, "Double")
+                .scalar(TypeNode.ScalarKind.FLOAT64, "Double")
+                .literal(Literal.Kind.FLOAT64, "{0}d")
+                .literal(Literal.Kind.DECIMAL, "new BigDecimal({0})")
+                .build();
+        TypeNode unformatted = TypeNode.Scalar.of(TypeNode.ScalarKind.DECIMAL, TypeNode.Origin.UNFORMATTED_NUMBER,
+                TypeNode.Wire.JSON_NUMBER);
+        ObjectModel pet = new ObjectModel(ModelId.of("Pet"), null, Collections.singletonList(
+                field("fee", unformatted, Presence.OPTIONAL, Literal.of(Literal.Kind.DECIMAL, "0.5"))),
+                null, null, null);
+        assertEquals("0.5d", render(graph(pet), d, ModelId.of("Pet")).fields().get(0).defaultText());
+    }
 }

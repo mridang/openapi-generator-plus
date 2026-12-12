@@ -172,9 +172,9 @@ defmodule PetstoreClient.Models.Allowance do
           tier: PetstoreClient.Models.AllowanceTier.t() | nil,
           parts: [PetstoreClient.Models.AllowanceTier.t()] | nil,
           rows: [[PetstoreClient.Models.AllowanceTier.t()]] | nil,
-          by_group: %{String.t() => [AllowanceTier]} | nil,
+          by_group: %{String.t() => [PetstoreClient.Models.AllowanceTier.t()]} | nil,
           reference: PetstoreClient.Models.Reference.t() | nil,
-          references_by_name: %{String.t() => Reference} | nil,
+          references_by_name: %{String.t() => PetstoreClient.Models.Reference.t()} | nil,
           weight: WeightEnum.t() | nil,
           confirmed: ConfirmedEnum.t() | nil
         }

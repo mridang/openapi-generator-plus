@@ -31,15 +31,16 @@ The `elixir-plus` generator (`BetterElixirCodegen`) emits a Mix project: a `lib/
 
 ## Model descriptor
 
-`ElixirModelDescriptor` holds every model decision that is data. The shared code in `AbstractBetterCodegen` and the `model` package reads it: names and casing, reserved words and the `_` escape, the scalar and container typespecs, the set form `MapSet.t({0})`, the decimal number, enum raw types, the `+0.0` zero float, the default forms (`nil`, `:member`, `~D[...]`, lists, `MapSet.new`, maps), the field order that puts defaulted fields last, the discriminator default on each variant, and the `lib/{packageName}/models` directory. Change a model decision in the descriptor, not in `BetterElixirCodegen`.
+`ElixirModelDescriptor` holds every model decision that is data, and the shared `model` package decides the models from it: names and casing, reserved words and the `_` escape, the scalar and container typespecs, the set form `MapSet.t({0})`, the decimal number, enum raw types, the `+0.0` zero float, the default forms (`nil`, `:member`, `~D[...]`, lists, `MapSet.new`, maps), the discriminator default on each variant, how a type annotation names a struct or a nested enum (`annotations`), the names `ObjectSerializer` needs for a binary, UUID, URI or decimal string (`runtimeScalar`) and the `lib/{packageName}/models` directory. `models/model.mustache` reads only the decided view (`vendorExtensions.decided`) for every model decision; what it still reads from the codegen model is documentation text and names (`classname`, `description`, `isDeprecated`, `externalDocumentation`, plural examples). Change a model decision in the descriptor or the shared package, not in `BetterElixirCodegen`.
 
-These model rules stay in `BetterElixirCodegen` because they compute a value and are not data:
+`models/model_fieldless.mustache` writes a schema that only renames another one, which has no decided view.
 
-- `toDefaultValue` and `toContainerDefaultValue` follow a `$ref` to the schema it names, write an enum default as an atom and a decimal as `Decimal.new` of its plain text.
-- `fixEnumDefaultValue` turns the member a default names into its atom.
+These runtime facts stay in `BetterElixirCodegen` because they compute a value and are not data:
+
 - `formatDateTimeDefault` writes a UTC sigil, or a `%DateTime{}` struct when the value has an offset, which a format string cannot choose.
 - `formatModelDefault` needs the module name of the generated SDK, which is known only at run time.
-- `quoteEnumValue` escapes the `#{` interpolation opener in an Elixir string.
+- `toModuleTypespec` writes the typespecs of operation parameters and return types with the same module name.
+- `getEnumStringEscapes` escapes the `#{` interpolation opener in an operation's enum string literals; the descriptor's `stringReplacement` does the same in model files.
 
 Derives, boxing and the union shape do not apply. Elixir is dynamic: a struct has no derive list, a recursive field needs no box, and a oneOf is a typespec union that `models/model.mustache` writes.
 
@@ -171,7 +172,7 @@ D208: `raw_query` is a field of every `<Operation>Options` struct and a key of t
 
 ### Identifiers, enum literals, reserved words
 
-Rule: a digit-leading name gets the letter `n` before casing; model names that collide with SDK module names take the `Model` prefix; enum string literals escape the quote, backslash and the interpolation opener `#{` (written `\#{`); text that lands in an interpolating heredoc goes through `escapeUnsafeCharacters`. Dropping the escape for `and`, `or` and `not` is intended only if they compile as struct keys under `--warnings-as-errors`; that was not verified. Why: generated source must evaluate to exactly the spec's bytes. Where: `BetterElixirCodegen` (`toDefaultValue`, `escapeUnsafeCharacters`, `toHeredocText`, `getEnumStringEscapes`), `models/model.mustache`, `reserved-words/elixir.txt`. Test: `ElixirReservedWordsSpec`, `ElixirFormattingSpec`.
+Rule: a digit-leading name gets the letter `n` before casing; model names that collide with SDK module names take the `Model` prefix; enum string literals escape the quote, backslash and the interpolation opener `#{` (written `\#{`); text that lands in an interpolating heredoc goes through `escapeUnsafeCharacters`. Dropping the escape for `and`, `or` and `not` is intended only if they compile as struct keys under `--warnings-as-errors`; that was not verified. Why: generated source must evaluate to exactly the spec's bytes. Where: `ElixirModelDescriptor` (`stringReplacement`), `BetterElixirCodegen` (`escapeUnsafeCharacters`, `toHeredocText`, `getEnumStringEscapes`), `models/model.mustache`, `reserved-words/elixir.txt`. Test: `ElixirReservedWordsSpec`, `ElixirFormattingSpec`.
 
 ### A call hook around every call; OpenTelemetry as a recipe (#158, #108)
 
@@ -569,3 +570,17 @@ Rule: a caller picks the response media type with the per-call `Accept` header (
 ### Tuples (issue #85, prefixItems)
 
 Rule: a tuple schema is the language's native tuple as the public type. The `Models.<Name>` module of a tuple model has no struct: `@type t :: {float(), float(), String.t()}` (element types from each item's normal mapping), `tuple_arity/0`, `element_types/0` (the element descriptors in index order), `build/1` (decode a JSON array, raising `SerializationError` for a non-array or any other length) and `serialize/1` (encode the elements in index order). The shared Java model sets `isTuple` and `tupleArity`, and the template reads only those. A nested tuple field is walked by `ObjectSerializer.sanitize_field_value/2` (a tuple value whose declared type has `tuple_arity/0` goes to that module's `serialize/1`), decoded by the `convert_to_type/2` branch that calls `build/1`, and a null element of an array of tuples raises. Why: a native tuple is the idiomatic type and needs no wrapper; a struct would hide the arity behind field names; Elixir has no tuple behaviour that every value could share, so the module owns the arity check. Where: `models/model.mustache` (the `vendorExtensions.isTuple` branch inside `anyOf`), `object_serializer.mustache`, `skills.mustache` (the ModelCopy example skips a tuple model). Test: `test/object_serializer_test.mustache`, describe "tuple models" (GeoPoint round trip, array order, and the shorter and longer arrays). Known risk, not verified: `constraint_validator.mustache` matches constrained models as structs, so a tuple model whose items carry constraints is untested there.
+
+## Differences from before the shared generator
+
+Each is an intended difference, classified as naming, ordering or a bug fixed:
+
+- `openapi_types/0` marks an absent-able property as `"T | nil"`, as the typespec does. Naming of the runtime type only; `ObjectSerializer` strips the marker.
+- `openapi_types/0`, `json_key_order/0`, `attribute_map/0` and the typespec list properties in schema declaration order, inherited properties first; `defstruct` puts the defaulted ones last. Ordering.
+- A model inside a list, map or set is named in full in a typespec (`[MyApi.Models.Pet.t()]`, not `[Pet]`), and a `uniqueItems` query parameter is typed `MapSet.t(T)`, not `list()`. Bug fixed: a bare alias names no module.
+- An enum default is the member's atom, also in a list and for a value written `1` for the member `1.0`. Bug fixed: the wire string was quoted as an atom that the decoder never builds when the member name differs.
+- A required `const` property has its value as the default, so it is no longer in `required_fields/0` or `@enforce_keys` unless it is the discriminator. A change of behaviour: a payload without it now decodes.
+- A union variant is named from its schema name (`from_tracing_configuration/1`), not from the class the schema was renamed to. Naming; a source-breaking rename where two names collide.
+- An inline enum is named from the wire name (`WIDGETEnum`), and an integer enum declared `format: int32` is range checked like any int32. Naming and bug fixed.
+- A schema that only refers to a union (`AliasOfUnion`) is that union, not a struct with one `text` field, and a `oneOf` with a discriminator and no mapping is matched by the schema name (a mapping entry to a type outside the union is no longer written). Bug fixed.
+- A `deprecated` property written as a `$ref` or as a union with `null` is documented as deprecated. Bug fixed.

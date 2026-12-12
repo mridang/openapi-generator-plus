@@ -1503,7 +1503,7 @@ public final class DecidedModel {
      * whose default only names the variant.
      */
     public List<Field> enforcedFields() {
-        return select(structFields(), f -> f.required()
+        return select(fields, f -> f.required()
                 && (f.defaultText() == null || f.discriminator));
     }
 

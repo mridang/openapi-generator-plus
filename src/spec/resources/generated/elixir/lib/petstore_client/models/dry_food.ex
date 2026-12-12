@@ -50,9 +50,9 @@ defmodule PetstoreClient.Models.DryFood do
   @spec json_key_order() :: [String.t()]
   def json_key_order do
     [
+      "foodType",
       "weightKg",
-      "pricePerKg",
-      "foodType"
+      "pricePerKg"
     ]
   end
 

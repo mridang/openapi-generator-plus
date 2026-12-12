@@ -519,6 +519,11 @@ defmodule PetstoreClient.ValueSerializer do
     String.replace_suffix(rest, "]", "")
   end
 
+  # A `uniqueItems` array parameter is typed "MapSet.t(Inner)"; its element is Inner.
+  defp enum_element_type("MapSet.t(" <> rest) when is_binary(rest) do
+    String.replace_suffix(rest, ")", "")
+  end
+
   defp enum_element_type(schema_type), do: schema_type
 
   defp serialize_nil(:query), do: nil

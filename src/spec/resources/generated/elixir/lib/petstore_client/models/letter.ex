@@ -49,9 +49,9 @@ defmodule PetstoreClient.Models.Letter do
   @spec json_key_order() :: [String.t()]
   def json_key_order do
     [
+      "kind",
       "pages",
-      "route",
-      "kind"
+      "route"
     ]
   end
 

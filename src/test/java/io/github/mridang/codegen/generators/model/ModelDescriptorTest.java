@@ -634,4 +634,23 @@ class ModelDescriptorTest {
         assertEquals("a\uFEFFb", javaBuilder().build().escapeString("a\uFEFFb"));
         assertEquals("a\\uFEFFb", javaBuilder().stringEscapesInvisible(true).build().escapeString("a\uFEFFb"));
     }
+
+    @Test
+    void aStringReplacementAppliesAfterTheOtherEscapes() {
+        ModelDescriptor d = io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder()
+                .stringReplacement("#{", "\\#{")
+                .build();
+        assertEquals("a \\\"\\#{x}", d.escapeString("a \"#{x}"));
+    }
+
+    @Test
+    void aRuntimeScalarNamesADecimalOnlyWhenItIsCarriedAsAString() {
+        ModelDescriptor d = io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder()
+                .runtimeScalar(TypeNode.ScalarKind.DECIMAL, "DecimalString")
+                .build();
+        assertEquals("DecimalString",
+                d.runtimeScalar(TypeNode.ScalarKind.DECIMAL, TypeNode.Wire.JSON_STRING));
+        assertEquals(null, d.runtimeScalar(TypeNode.ScalarKind.DECIMAL, TypeNode.Wire.JSON_NUMBER));
+        assertEquals(null, d.runtimeScalar(TypeNode.ScalarKind.UUID, TypeNode.Wire.JSON_STRING));
+    }
 }

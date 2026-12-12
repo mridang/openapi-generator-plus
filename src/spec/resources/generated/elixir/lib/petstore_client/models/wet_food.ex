@@ -47,8 +47,8 @@ defmodule PetstoreClient.Models.WetFood do
   @spec json_key_order() :: [String.t()]
   def json_key_order do
     [
-      "volumeMl",
-      "foodType"
+      "foodType",
+      "volumeMl"
     ]
   end
 

@@ -28,26 +28,26 @@ defmodule PetstoreClient.Models.TracingConfiguration do
   Wraps a `TracingConfiguration2` as a `TracingConfiguration`: the union value is the variant itself, so
   this checks the type and returns it. Raises `ArgumentError` for any other value.
   """
-  @spec from_tracing_configuration2(PetstoreClient.Models.TracingConfiguration2.t()) ::
+  @spec from_tracing_configuration(PetstoreClient.Models.TracingConfiguration2.t()) ::
           PetstoreClient.Models.TracingConfiguration2.t()
-  def from_tracing_configuration2(
+  def from_tracing_configuration(
         %{__struct__: PetstoreClient.Models.TracingConfiguration2} = value
       ),
       do: value
 
-  def from_tracing_configuration2(value) do
+  def from_tracing_configuration(value) do
     raise ArgumentError,
           "Expected a TracingConfiguration2 for TracingConfiguration, got: #{inspect(value)}"
   end
 
   @doc "Whether a built `TracingConfiguration` value is a `TracingConfiguration2`."
-  @spec tracing_configuration2?(t()) :: boolean()
-  def tracing_configuration2?(tracing_configuration),
+  @spec tracing_configuration?(t()) :: boolean()
+  def tracing_configuration?(tracing_configuration),
     do: match?(%{__struct__: PetstoreClient.Models.TracingConfiguration2}, tracing_configuration)
 
   @doc "The `TracingConfiguration2` variant of a built `TracingConfiguration` value, or `nil` when it is another variant."
-  @spec as_tracing_configuration2(t()) :: PetstoreClient.Models.TracingConfiguration2.t() | nil
-  def as_tracing_configuration2(tracing_configuration) do
+  @spec as_tracing_configuration(t()) :: PetstoreClient.Models.TracingConfiguration2.t() | nil
+  def as_tracing_configuration(tracing_configuration) do
     if match?(%{__struct__: PetstoreClient.Models.TracingConfiguration2}, tracing_configuration),
       do: tracing_configuration,
       else: nil

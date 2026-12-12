@@ -666,4 +666,17 @@ class ModelResolverTest {
         c.put("Holder", object(props("value", ref("Lifted"))));
         assertFalse(objectAt(ModelResolver.resolve(c), "Holder").fields().get(0).deprecated());
     }
+
+    @Test
+    void aNumberEnumDefaultNamesTheMemberOfTheSameAmount() {
+        Schema<?> weight = new Schema<Object>().type("number");
+        @SuppressWarnings("unchecked")
+        Schema<Object> open = (Schema<Object>) weight;
+        open.setEnum(java.util.Arrays.asList(new java.math.BigDecimal("0.5"), new java.math.BigDecimal("1.0")));
+        open.setDefault(1);
+        Map<String, Schema<?>> c = components();
+        c.put("Pet", object(props("weight", weight)));
+        ObjectModel pet = objectAt(ModelResolver.resolve(c), "Pet");
+        assertEquals("1.0", field(pet, "weight").defaultValue().value());
+    }
 }

@@ -50,9 +50,9 @@ defmodule PetstoreClient.Models.Circle do
   @spec json_key_order() :: [String.t()]
   def json_key_order do
     [
+      "shapeType",
       "label",
-      "radius",
-      "shapeType"
+      "radius"
     ]
   end
 

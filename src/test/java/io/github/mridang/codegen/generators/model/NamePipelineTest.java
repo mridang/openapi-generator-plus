@@ -304,4 +304,14 @@ class NamePipelineTest {
                 NamePipeline.resolveFields(java.util.List.of("GetType", "Name", "ToString"),
                         java.util.List.of(false, false, false), java.util.List.of(), d));
     }
+
+    @Test
+    void lowersEveryMemberOfALanguageThatSpellsMembersInLowerCase() {
+        ModelDescriptor lower = io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder()
+                .enumMemberSpelling(ModelDescriptor.EnumMemberSpelling.LOWER_CASE)
+                .build();
+        List<String> names = NamePipeline.enumMembers(java.util.Arrays.asList(new Model.Member("onHold"),
+                new Model.Member("x", "Given")), false, lower, INPUT);
+        assertEquals(java.util.Arrays.asList("on_hold", "given"), names);
+    }
 }

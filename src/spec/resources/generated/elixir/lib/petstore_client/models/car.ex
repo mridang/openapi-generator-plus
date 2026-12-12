@@ -51,9 +51,9 @@ defmodule PetstoreClient.Models.Car do
   @spec json_key_order() :: [String.t()]
   def json_key_order do
     [
+      "vehicleType",
       "plate",
-      "doorCount",
-      "vehicleType"
+      "doorCount"
     ]
   end
 

@@ -215,14 +215,15 @@ defmodule PetstoreClient.Api.StoreApiBehaviour do
               PetstoreClient.Api.Options.GetGroupedCategoriesOptions.t() | nil,
               keyword()
             ) ::
-              {:ok, [%{String.t() => Category}]} | {:error, Exception.t()}
+              {:ok, [%{String.t() => PetstoreClient.Models.Category.t()}]}
+              | {:error, Exception.t()}
 
   @callback get_grouped_categories!(
               PetstoreClient.Api.StoreApi.t(),
               PetstoreClient.Api.Options.GetGroupedCategoriesOptions.t() | nil,
               keyword()
             ) ::
-              [%{String.t() => Category}]
+              [%{String.t() => PetstoreClient.Models.Category.t()}]
 
   @callback get_grouped_categories_with_http_info(
               PetstoreClient.Api.StoreApi.t(),
@@ -434,14 +435,14 @@ defmodule PetstoreClient.Api.StoreApiBehaviour do
               PetstoreClient.Api.Options.GetSwatchGroupsOptions.t() | nil,
               keyword()
             ) ::
-              {:ok, [%{String.t() => Swatch}]} | {:error, Exception.t()}
+              {:ok, [%{String.t() => PetstoreClient.Models.Swatch.t()}]} | {:error, Exception.t()}
 
   @callback get_swatch_groups!(
               PetstoreClient.Api.StoreApi.t(),
               PetstoreClient.Api.Options.GetSwatchGroupsOptions.t() | nil,
               keyword()
             ) ::
-              [%{String.t() => Swatch}]
+              [%{String.t() => PetstoreClient.Models.Swatch.t()}]
 
   @callback get_swatch_groups_with_http_info(
               PetstoreClient.Api.StoreApi.t(),
@@ -1922,7 +1923,7 @@ defmodule PetstoreClient.Api.StoreApi do
           PetstoreClient.Api.Options.GetGroupedCategoriesOptions.t() | nil,
           keyword()
         ) ::
-          {:ok, [%{String.t() => Category}]} | {:error, Exception.t()}
+          {:ok, [%{String.t() => PetstoreClient.Models.Category.t()}]} | {:error, Exception.t()}
   @impl true
   def get_grouped_categories(%__MODULE__{} = api, options \\ nil, opts \\ []) do
     case get_grouped_categories_with_http_info(api, options, opts) do
@@ -1955,7 +1956,7 @@ defmodule PetstoreClient.Api.StoreApi do
           PetstoreClient.Api.Options.GetGroupedCategoriesOptions.t() | nil,
           keyword()
         ) ::
-          [%{String.t() => Category}]
+          [%{String.t() => PetstoreClient.Models.Category.t()}]
   @impl true
   def get_grouped_categories!(%__MODULE__{} = api, options \\ nil, opts \\ []) do
     case get_grouped_categories(api, options, opts) do
@@ -3385,7 +3386,7 @@ defmodule PetstoreClient.Api.StoreApi do
           PetstoreClient.Api.Options.GetSwatchGroupsOptions.t() | nil,
           keyword()
         ) ::
-          {:ok, [%{String.t() => Swatch}]} | {:error, Exception.t()}
+          {:ok, [%{String.t() => PetstoreClient.Models.Swatch.t()}]} | {:error, Exception.t()}
   @impl true
   def get_swatch_groups(%__MODULE__{} = api, options \\ nil, opts \\ []) do
     case get_swatch_groups_with_http_info(api, options, opts) do
@@ -3418,7 +3419,7 @@ defmodule PetstoreClient.Api.StoreApi do
           PetstoreClient.Api.Options.GetSwatchGroupsOptions.t() | nil,
           keyword()
         ) ::
-          [%{String.t() => Swatch}]
+          [%{String.t() => PetstoreClient.Models.Swatch.t()}]
   @impl true
   def get_swatch_groups!(%__MODULE__{} = api, options \\ nil, opts \\ []) do
     case get_swatch_groups(api, options, opts) do
