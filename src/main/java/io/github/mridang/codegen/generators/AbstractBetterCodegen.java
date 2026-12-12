@@ -14872,7 +14872,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                         continue;
                     }
                     for (final CodegenProperty prop : props) {
-                        if (prop.defaultValue != null && !prop.defaultValue.isEmpty()) {
+                        if (prop.defaultValue != null && !prop.defaultValue.isEmpty()
+                                && !isImplicitContainerDefault(prop)) {
                             spelled.putIfAbsent(prop.baseName, prop.defaultValue);
                         }
                     }
@@ -14906,6 +14907,17 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 }
             }
         }
+    }
+
+    /**
+     * Whether the default of a property is the empty container the base class hands back for a
+     * container with no default of its own, on an optional property of a language that leaves such a
+     * container null.
+     */
+    private boolean isImplicitContainerDefault(final CodegenProperty prop) {
+        final ModelDescriptor descriptor = modelDescriptor();
+        return descriptor != null && descriptor.skipsImplicitContainerDefaults() && prop.isContainer
+                && !prop.required && !Boolean.TRUE.equals(prop.vendorExtensions.get("containerDefault"));
     }
 
     /**
@@ -15488,19 +15500,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
-     * Hook for a language that needs more than the shared markers on a classic
-     * allOf child, called once per child after the markers are set. Default
-     * no-op.
-     *
-     * @param child the subtype model
-     * @param base the discriminated base model it composes
-     */
-    protected void decorateClassicDiscriminatorChild(
-            final CodegenModel child, final CodegenModel base) {
-        // no-op; languages with constructors that chain to the base override.
-    }
-
-    /**
      * Marks classic allOf inheritance for the templates (issue #104). The
      * base gets {@code x-allof-base}; each mapped child that composes the
      * base (its {@code parent} is the base) gets {@code x-allof-child}, and
@@ -15536,11 +15535,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 child.vendorExtensions.put("x-allof-base-name", base.classname);
                 child.vendorExtensions.put(
                         "x-allof-base-filename", toModelFilename(base.classname));
-                child.vendorExtensions.put(
-                        "x-allof-discriminator-property",
-                        base.discriminator.getPropertyBaseName());
-                child.vendorExtensions.put("x-allof-base-vars", base.vars);
-                decorateClassicDiscriminatorChild(child, base);
                 for (final List<CodegenProperty> list : List.of(
                         child.vars, child.allVars, child.requiredVars,
                         child.optionalVars, child.readWriteVars)) {

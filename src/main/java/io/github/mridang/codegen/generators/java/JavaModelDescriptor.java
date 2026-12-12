@@ -166,6 +166,13 @@ public final class JavaModelDescriptor {
                 .defaultForm(DefaultForm.ENUM_MEMBER, "{0}.{1}")
                 .defaultForm(DefaultForm.DATE, "java.time.LocalDate.parse(\"{0}\")")
                 .defaultForm(DefaultForm.DATE_TIME, "java.time.OffsetDateTime.parse(\"{0}\")")
+                .defaultForm(DefaultForm.URI, "java.net.URI.create(\"{0}\")")
+                .defaultForm(DefaultForm.UUID, "java.util.UUID.fromString(\"{0}\")")
+                .defaultForm(DefaultForm.TIME, "java.time.LocalTime.parse(\"{0}\")")
+                .defaultForm(DefaultForm.DURATION, "java.time.Duration.parse(\"{0}\")")
+                .defaultForm(DefaultForm.BYTES, "java.util.Base64.getDecoder().decode(\"{0}\")")
+                .defaultForm(DefaultForm.BINARY,
+                        "new java.io.ByteArrayInputStream(\"{0}\".getBytes(java.nio.charset.StandardCharsets.UTF_8))")
                 .defaultForm(DefaultForm.EMPTY_CONTAINER, "new {0}<>()")
                 .defaultForm(DefaultForm.LIST, "new java.util.ArrayList<>(java.util.List.of({0}))")
                 .defaultForm(DefaultForm.SET, "new java.util.LinkedHashSet<>(java.util.List.of({0}))")
@@ -192,6 +199,12 @@ public final class JavaModelDescriptor {
                 .unionOwnsVariants(true)
                 // StatusEnum.PLACED is the Java form of an enum default.
                 .enumDefaultIsMember(true)
+                // A default written beside a $ref to an enum is that enum's member.
+                .refSiblingEnumDefaultIsMember(true)
+                // An optional container with no declared default is null, so an absent key stays apart from an empty list.
+                .skipsImplicitContainerDefaults(true)
+                // A password is kept out of the string form.
+                .redactsSecrets(true)
                 .layout("src/main/java/{package}", "{Name}.java")
                 .importFor("List", "java.util.List")
                 .importFor("Set", "java.util.Set")

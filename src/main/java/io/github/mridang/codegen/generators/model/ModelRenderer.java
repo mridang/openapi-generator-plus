@@ -139,6 +139,7 @@ public final class ModelRenderer {
         String parent = null;
         String discriminator = null;
         String additional = null;
+        String additionalValue = null;
         String defaultText = null;
         DecidedModel.Kind kind;
         String form;
@@ -157,6 +158,7 @@ public final class ModelRenderer {
             }
             if (o.additionalProperties() != null) {
                 additional = typeText(o.additionalProperties());
+                additionalValue = additional;
                 printed.add(additional);
                 if (o.additionalNullable()) {
                     additional = descriptor.fieldCell(Presence.REQUIRED_NULLABLE).type().replace(HOLE, additional);
@@ -245,6 +247,8 @@ public final class ModelRenderer {
         boolean backed = rawType == null || descriptor.backedEnumType(rawType);
         return view.codec(mapping, additionalShape, alias, aliasTypes)
                 .positional(m instanceof ObjectModel && ((ObjectModel) m).positional())
+                .parentDiscriminator(parentDiscriminator(m))
+                .additionalValueType(additionalValue)
                 .extras(backed, defaultVariant, m instanceof ObjectModel && ((ObjectModel) m).closed(),
                         descriptor.copyKept(), descriptor.copyReplaced());
     }
@@ -265,6 +269,16 @@ public final class ModelRenderer {
             value = typeText(o.additionalProperties()) + descriptor.docNullSuffix();
         }
         return descriptor.mapPattern().replace(HOLE, value);
+    }
+
+    /** The discriminator of the object the model composes with allOf, or null when it has none. */
+    @Nullable
+    private String parentDiscriminator(Model m) {
+        if (!(m instanceof ObjectModel) || ((ObjectModel) m).parent() == null) {
+            return null;
+        }
+        Model base = graph.models().get(((ObjectModel) m).parent());
+        return base instanceof ObjectModel ? ((ObjectModel) base).discriminator() : null;
     }
 
     /** True when the object declares the schema of its additional properties, and it is not the any type. */
@@ -501,7 +515,7 @@ public final class ModelRenderer {
                 cell.marker(), def, decisions.boxed(owner, index), f.readOnly(), f.writeOnly(), f.doc(),
                 equality(name, f), annotationLines(f.type()), required, nullable, absentable, obsolete,
                 guarded, f.deprecated(), f.secret() && descriptor.redactsSecrets(), enumModel)
-                .marked(marks(owner, index, f)).wireLiteral(descriptor.escapeString(f.wireName()));
+                .marked(marks(owner, index, f)).wireLiteral(descriptor.escapeString(f.wireName())).index(index);
     }
 
     /**
@@ -681,7 +695,7 @@ public final class ModelRenderer {
         return null;
     }
 
-    /** The default of a date, a date-time or a uri in the descriptor's form for it, or null. */
+    /** The default of a date, a date-time, a uri, a uuid, a time, a duration, bytes or a stream in the descriptor's form for it, or null. */
     @Nullable
     private String scalarDefaultForm(TypeNode.ScalarKind kind, String value) {
         switch (kind) {
@@ -697,6 +711,16 @@ public final class ModelRenderer {
                 return fillOneValue(ModelDescriptor.DefaultForm.DATE_TIME, instant);
             case URI:
                 return fillOneValue(ModelDescriptor.DefaultForm.URI, descriptor.escapeString(value));
+            case UUID:
+                return fillOneValue(ModelDescriptor.DefaultForm.UUID, descriptor.escapeString(value));
+            case TIME:
+                return fillOneValue(ModelDescriptor.DefaultForm.TIME, descriptor.escapeString(value));
+            case DURATION:
+                return fillOneValue(ModelDescriptor.DefaultForm.DURATION, descriptor.escapeString(value));
+            case BYTES:
+                return fillOneValue(ModelDescriptor.DefaultForm.BYTES, descriptor.escapeString(value));
+            case BINARY:
+                return fillOneValue(ModelDescriptor.DefaultForm.BINARY, descriptor.escapeString(value));
             default:
                 return null;
         }

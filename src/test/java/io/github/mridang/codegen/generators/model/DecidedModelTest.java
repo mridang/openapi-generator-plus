@@ -82,4 +82,77 @@ class DecidedModelTest {
                 pet.requiredFields().stream().map(DecidedModel.Field::name).collect(java.util.stream.Collectors.toList()));
         assertEquals(0, pet.optionalFields().size());
     }
+
+    private static Map<ModelId, DecidedModel> family(boolean discriminated) {
+        Map<String, Schema<?>> baseProps = new LinkedHashMap<>();
+        baseProps.put("kind", string(null));
+        baseProps.put("name", string(null));
+        Schema<?> base = object(baseProps, "kind");
+        if (discriminated) {
+            io.swagger.v3.oas.models.media.Discriminator discriminator = new io.swagger.v3.oas.models.media.Discriminator();
+            discriminator.setPropertyName("kind");
+            base.setDiscriminator(discriminator);
+        }
+        Map<String, Schema<?>> childProps = new LinkedHashMap<>();
+        childProps.put("legs", string(null));
+        io.swagger.v3.oas.models.media.ComposedSchema child = new io.swagger.v3.oas.models.media.ComposedSchema();
+        child.setAllOf(java.util.Arrays.asList(
+                io.github.mridang.codegen.generators.helpers.ModelFixtures.ref("Animal"), object(childProps)));
+        Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Animal", base);
+        components.put("Dog", child);
+        return SharedModelGenerator.generate(components, java()).models();
+    }
+
+    @Test
+    void aSubtypeNamesTheDiscriminatorOfItsParent() {
+        assertEquals("kind", family(true).get(ModelId.of("Dog")).parentDiscriminator());
+    }
+
+    @Test
+    void aSubtypeOfAParentWithoutADiscriminatorNamesNone() {
+        assertEquals(null, family(false).get(ModelId.of("Dog")).parentDiscriminator());
+    }
+
+    @Test
+    void aModelWithoutAParentNamesNoParentDiscriminator() {
+        assertEquals(null, family(true).get(ModelId.of("Animal")).parentDiscriminator());
+    }
+
+    @Test
+    void theInheritedFieldsAreTheOnesTheParentDeclares() {
+        DecidedModel dog = family(true).get(ModelId.of("Dog"));
+        assertEquals(java.util.Arrays.asList("kind", "name"),
+                dog.inheritedFields().stream().map(DecidedModel.Field::name).collect(java.util.stream.Collectors.toList()));
+        assertEquals(0, family(true).get(ModelId.of("Animal")).inheritedFields().size());
+    }
+
+    @Test
+    void theValueTypeOfAdditionalPropertiesCarriesNoNullWrapper() {
+        Map<String, Schema<?>> one = new LinkedHashMap<>();
+        one.put("a", string(null));
+        Schema<?> open = object(one);
+        open.setAdditionalProperties(string(null));
+        Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Bag", open);
+        components.put("Closed", object(one));
+        Map<ModelId, DecidedModel> models = SharedModelGenerator.generate(components, java()).models();
+        assertEquals("String", models.get(ModelId.of("Bag")).additionalValueType());
+        assertEquals(null, models.get(ModelId.of("Closed")).additionalValueType());
+    }
+
+    @Test
+    void everyFieldKnowsItsPositionInItsModel() {
+        Map<String, Schema<?>> props = new LinkedHashMap<>();
+        props.put("a", string(null));
+        props.put("b", string(null));
+        props.put("c", string(null));
+        Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Pet", object(props));
+        DecidedModel pet = SharedModelGenerator.generate(components, java()).models().get(ModelId.of("Pet"));
+        assertEquals(java.util.Arrays.asList(0, 1, 2),
+                pet.fields().stream().map(DecidedModel.Field::index).collect(java.util.stream.Collectors.toList()));
+        assertEquals(1, pet.fields().get(1).withDefault("x").index());
+        assertEquals(2, pet.fields().get(2).withInherited().index());
+    }
 }
