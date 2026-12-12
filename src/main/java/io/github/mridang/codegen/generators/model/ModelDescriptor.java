@@ -539,6 +539,7 @@ public final class ModelDescriptor {
     private final Map<String, String> builderAnnotations;
     private final Map<String, String> itemAnnotations;
     private final Map<TypeNode.ScalarKind, String> elementAnnotations;
+    private final Map<TypeNode.ScalarKind, String> fieldTypeAnnotations;
     private final ObjectForm objectForm;
     private final EnumForm enumForm;
     private final UnionForm unionForm;
@@ -736,6 +737,7 @@ public final class ModelDescriptor {
         this.builderAnnotations = Collections.unmodifiableMap(new HashMap<>(b.builderAnnotations));
         this.itemAnnotations = Collections.unmodifiableMap(new HashMap<>(b.itemAnnotations));
         this.elementAnnotations = Collections.unmodifiableMap(new EnumMap<>(b.elementAnnotations));
+        this.fieldTypeAnnotations = Collections.unmodifiableMap(new EnumMap<>(b.fieldTypeAnnotations));
         this.objectForm = b.objectForm;
         this.enumForm = b.enumForm;
         this.unionForm = b.unionForm;
@@ -1391,6 +1393,12 @@ public final class ModelDescriptor {
      * set, or the value of a map ({@code List<@Contextual OffsetDateTime>}), or null. It sits in the type
      * and not on the field, because a field's own annotation does not reach a type argument.
      */
+    @javax.annotation.Nullable
+    public String fieldTypeAnnotation(TypeNode.ScalarKind kind) {
+        return fieldTypeAnnotations.get(kind);
+    }
+
+    /** The annotation written before the type of a scalar field of {@code kind}, or null (see {@link #elementAnnotation}). */
     @javax.annotation.Nullable
     public String elementAnnotation(TypeNode.ScalarKind kind) {
         return elementAnnotations.get(kind);
@@ -2342,6 +2350,7 @@ public final class ModelDescriptor {
         private final Map<String, String> builderAnnotations = new HashMap<>();
         private final Map<String, String> itemAnnotations = new HashMap<>();
         private final Map<TypeNode.ScalarKind, String> elementAnnotations = new EnumMap<>(TypeNode.ScalarKind.class);
+        private final Map<TypeNode.ScalarKind, String> fieldTypeAnnotations = new EnumMap<>(TypeNode.ScalarKind.class);
         private ObjectForm objectForm = ObjectForm.CLASS;
         private EnumForm enumForm = EnumForm.NATIVE_ENUM;
         private UnionForm unionForm = UnionForm.SEALED_INTERFACE;
@@ -3173,6 +3182,12 @@ public final class ModelDescriptor {
          * Declares the annotation a scalar of {@code kind} carries in the type of a list item, a set item or
          * a map value (see {@link ModelDescriptor#elementAnnotation}).
          */
+        public Builder fieldTypeAnnotation(TypeNode.ScalarKind kind, String annotation) {
+            fieldTypeAnnotations.put(Objects.requireNonNull(kind, "kind"), Objects.requireNonNull(annotation, "annotation"));
+            return this;
+        }
+
+        /** Declares the annotation a scalar of {@code kind} carries in the type of a list item, set item or map value. */
         public Builder elementAnnotation(TypeNode.ScalarKind kind, String annotation) {
             elementAnnotations.put(Objects.requireNonNull(kind, "kind"), Objects.requireNonNull(annotation, "annotation"));
             return this;
