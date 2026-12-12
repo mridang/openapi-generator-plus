@@ -448,6 +448,7 @@ public final class ModelDescriptor {
     private final String mapDefaultValue;
     private final Set<String> numericTypes;
     private final boolean nestsInlineEnums;
+    private final boolean declaresInlineEnumsInOwner;
     private final boolean nestedEnumsBareInOwner;
     private final boolean reservedIgnoresCase;
     private final String nestingSeparator;
@@ -669,6 +670,7 @@ public final class ModelDescriptor {
         this.mapDefaultValue = b.mapDefaultValue;
         this.numericTypes = Collections.unmodifiableSet(new HashSet<>(b.numericTypes));
         this.nestsInlineEnums = b.nestsInlineEnums;
+        this.declaresInlineEnumsInOwner = b.declaresInlineEnumsInOwner;
         this.nestedEnumsBareInOwner = b.nestedEnumsBareInOwner;
         this.reservedIgnoresCase = b.reservedIgnoresCase;
         this.nestingSeparator = b.nestingSeparator;
@@ -1273,6 +1275,11 @@ public final class ModelDescriptor {
     /** True when an inline enum is nested in its model, so a default names it through the model. */
     public boolean nestsInlineEnums() {
         return nestsInlineEnums;
+    }
+
+    /** True when a model's file declares its own inline enums under their owner-prefixed names. */
+    public boolean declaresInlineEnumsInOwner() {
+        return declaresInlineEnumsInOwner;
     }
 
     /** The text between a model's name and a type nested in it: {@code .} unless declared ({@code ::} in Ruby). */
@@ -2343,6 +2350,7 @@ public final class ModelDescriptor {
         private String mapDefaultValue;
         private final Set<String> numericTypes = new HashSet<>();
         private boolean nestsInlineEnums;
+        private boolean declaresInlineEnumsInOwner;
         private boolean nestedEnumsBareInOwner;
         private boolean reservedIgnoresCase;
         private String nestingSeparator = ".";
@@ -2815,6 +2823,15 @@ public final class ModelDescriptor {
 
         public Builder nestedEnumsBareInOwner(boolean bare) {
             this.nestedEnumsBareInOwner = bare;
+            return this;
+        }
+
+        /**
+         * Declares that a model's file declares its own inline enums under their owner-prefixed
+         * names, without nesting them in the owner's scope.
+         */
+        public Builder declaresInlineEnumsInOwner(boolean declared) {
+            this.declaresInlineEnumsInOwner = declared;
             return this;
         }
 

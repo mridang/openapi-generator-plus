@@ -14,11 +14,11 @@ use super::Priority;
 
 /// Serde default for the optional `availability` field: when the property is
 /// ABSENT from the wire payload the schema's `default` applies, so an
-/// omitted `availability` deserializes to the declared default rather than
-/// `None`. An explicit `null` still maps to `None`, and a present value is
-/// taken as-is.
+/// omitted `availability` deserializes to the declared default variant
+/// rather than `None`. An explicit `null` still maps to `None`, and a
+/// present value is taken as-is.
 fn default_availability() -> Option<Availability> {
-    Some(String::from("on-hold"))
+    Some(Availability::OnHold)
 }
 
 /// StockItem is a model class generated from the OpenAPI schema.
@@ -47,7 +47,7 @@ impl StockItem {
              * serializes the schema default (e.g. `"mode":"medium"`), matching
              * the other SDKs. The schema default may not be the first variant,
              * so the declared variant is used rather than `Default::default()`. */
-            availability: Some(String::from("on-hold")),
+            availability: Some(Availability::OnHold),
             matrix: None,
         }
     }
@@ -91,7 +91,7 @@ impl Default for StockItem {
             /* Optional field with a schema default: seed the declared default
              * so `default()` matches `new()` (and the wire output of the other
              * SDKs) rather than emitting `None`. */
-            availability: Some(String::from("on-hold")),
+            availability: Some(Availability::OnHold),
             matrix: None,
         }
     }

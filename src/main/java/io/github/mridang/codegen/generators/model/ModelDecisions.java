@@ -335,7 +335,12 @@ public final class ModelDecisions {
     /** True when a value of the type can be hashed, given the models {@code set} holds. */
     static boolean hashable(TypeNode t, ModelDescriptor descriptor, Set<ModelId> set) {
         if (t instanceof TypeNode.Scalar) {
-            return !descriptor.unhashableScalars().contains(((TypeNode.Scalar) t).kind());
+            TypeNode.Scalar scalar = (TypeNode.Scalar) t;
+            // A number with no format is declared as the language's number, whatever it is parsed as.
+            TypeNode.ScalarKind kind = scalar.origin() == TypeNode.Origin.UNFORMATTED_NUMBER
+                    && descriptor.declaresScalar(TypeNode.ScalarKind.NUMBER)
+                            ? TypeNode.ScalarKind.NUMBER : scalar.kind();
+            return !descriptor.unhashableScalars().contains(kind);
         }
         if (t instanceof TypeNode.Ref) {
             return set.contains(((TypeNode.Ref) t).target());

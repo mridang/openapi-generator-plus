@@ -189,6 +189,16 @@ public final class Shape {
         return is(TypeNode.ScalarKind.DECIMAL);
     }
 
+    /** A decimal the schema asks for, not a number with no format that the language prints as a float. */
+    public boolean declaredDecimal() {
+        return decimal() && scalar != null && scalar.origin() != TypeNode.Origin.UNFORMATTED_NUMBER;
+    }
+
+    /** A {@link #declaredDecimal()} written as a JSON number. */
+    public boolean declaredDecimalNumber() {
+        return declaredDecimal() && decimalNumber();
+    }
+
     /** A decimal written as a JSON number. */
     public boolean decimalNumber() {
         return decimal() && scalar != null && scalar.wire() == TypeNode.Wire.JSON_NUMBER;

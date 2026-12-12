@@ -14,13 +14,50 @@ use super::Rank;
 use super::Stage;
 use super::Tier;
 
+/// Typed enum for Subscription.interval.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Default, serde::Serialize)]
+pub enum SubscriptionIntervalEnum {
+    /// Billed every month.
+    #[default]
+    #[serde(rename = "month")]
+    MONTHLY,
+    /// Billed every year.
+    #[serde(rename = "year")]
+    YEARLY,
+}
+
+impl std::fmt::Display for SubscriptionIntervalEnum {
+    /// Writes the wire value, not the variant name.
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(match self {
+            SubscriptionIntervalEnum::MONTHLY => "month",
+            SubscriptionIntervalEnum::YEARLY => "year",
+        })
+    }
+}
+
+impl<'de> serde::Deserialize<'de> for SubscriptionIntervalEnum {
+    /// Reads a declared wire value; any other value fails the decode with an
+    /// error that names the enum and the value.
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let value = <String as serde::Deserialize>::deserialize(deserializer)?;
+        match value.as_str() {
+            "month" => Ok(SubscriptionIntervalEnum::MONTHLY),
+            "year" => Ok(SubscriptionIntervalEnum::YEARLY),
+            _ => Err(serde::de::Error::custom(format!(
+                "unknown value {value:?} for enum SubscriptionIntervalEnum"
+            ))),
+        }
+    }
+}
+
 /// Serde default for the optional `tier` field: when the property is
 /// ABSENT from the wire payload the schema's `default` applies, so an
-/// omitted `tier` deserializes to the declared default rather than
-/// `None`. An explicit `null` still maps to `None`, and a present value is
-/// taken as-is.
+/// omitted `tier` deserializes to the declared default variant
+/// rather than `None`. An explicit `null` still maps to `None`, and a
+/// present value is taken as-is.
 fn default_tier() -> Option<Tier> {
-    Some(String::from("m"))
+    Some(Tier::Medium)
 }
 
 /// Subscription is a model class generated from the OpenAPI schema.
@@ -52,7 +89,7 @@ impl Subscription {
              * serializes the schema default (e.g. `"mode":"medium"`), matching
              * the other SDKs. The schema default may not be the first variant,
              * so the declared variant is used rather than `Default::default()`. */
-            tier: Some(String::from("m")),
+            tier: Some(Tier::Medium),
             stage: None,
             bucket: None,
             interval: None,
@@ -114,7 +151,7 @@ impl Default for Subscription {
             /* Optional field with a schema default: seed the declared default
              * so `default()` matches `new()` (and the wire output of the other
              * SDKs) rather than emitting `None`. */
-            tier: Some(String::from("m")),
+            tier: Some(Tier::Medium),
             stage: None,
             bucket: None,
             interval: None,

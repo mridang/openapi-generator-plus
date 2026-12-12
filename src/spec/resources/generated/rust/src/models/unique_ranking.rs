@@ -15,12 +15,8 @@ use super::Measurement;
 /// UniqueRanking is a model class generated from the OpenAPI schema.
 #[derive(Debug, Clone, PartialEq, Default, serde::Serialize, serde::Deserialize)]
 pub struct UniqueRanking {
-    #[serde(
-        rename = "measurements",
-        skip_serializing_if = "Option::is_none",
-        serialize_with = "crate::object_serializer::sorted_set::option"
-    )]
-    pub measurements: Option<std::collections::HashSet<Measurement>>,
+    #[serde(rename = "measurements", skip_serializing_if = "Option::is_none")]
+    pub measurements: Option<Vec<Measurement>>,
     #[serde(
         rename = "labels",
         skip_serializing_if = "Option::is_none",
@@ -41,10 +37,7 @@ impl UniqueRanking {
     /// Returns this value with `measurements` replaced, every other field kept.
     /// A model is not changed in place: bind the result, or call it on a
     /// clone to keep the original.
-    pub fn with_measurements(
-        mut self,
-        measurements: std::collections::HashSet<Measurement>,
-    ) -> Self {
+    pub fn with_measurements(mut self, measurements: Vec<Measurement>) -> Self {
         self.measurements = Some(measurements);
         self
     }

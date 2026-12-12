@@ -590,11 +590,18 @@ public final class ModelRenderer {
         return new ArrayList<>(found.values());
     }
 
+    /** True when {@code owner} declares the enum {@code ref}: nested in it, or an inline enum it writes itself. */
+    private boolean declaredIn(ModelId owner, ModelId ref) {
+        return java.util.Objects.equals(owner, decisions.nestedOwner(ref))
+                || (descriptor.declaresInlineEnumsInOwner() && ref.key().startsWith(owner.key() + "#")
+                        && graph.models().get(ref) instanceof EnumModel);
+    }
+
     private void declare(ModelId owner, List<ModelId> refs, String declaredBy, Map<ModelId, DecidedModel> rendered,
             Map<ModelId, DecidedModel> found) {
         for (ModelId ref : refs) {
             DecidedModel enumView = rendered.get(ref);
-            if (enumView != null && java.util.Objects.equals(owner, decisions.nestedOwner(ref)) && !found.containsKey(ref)) {
+            if (enumView != null && declaredIn(owner, ref) && !found.containsKey(ref)) {
                 found.put(ref, enumView.declaredBy(declaredBy));
             }
         }

@@ -62,7 +62,6 @@ public final class RustModelDescriptor {
                 .shadowedBuiltin("Err", "ModelErr")
                 .shadowedBuiltin("String", "ModelString")
                 .digitPrefix("_")
-                .memberDigitWord("_")
                 .emptyEnumMember("Empty")
                 // An integer member takes the casing of every other variant: Number1, NumberMinus1.
                 .casesNumericMembers(true)
@@ -123,8 +122,15 @@ public final class RustModelDescriptor {
                 .inlineEnumsNamedByOwner(true)
                 .inlineEnumTypeSuffix("Enum")
                 .inlineEnumDefaults(true)
+                // The owner's file declares each inline enum, such as PetStatusEnum.
+                .declaresInlineEnumsInOwner(true)
+                // An enum default is the variant, and a discriminator keeps its wire text.
+                .enumDefaultIsMember(true)
+                .discriminatorDefaultIsLiteral(true)
                 .discriminator(true, true)
                 .decidedDefaults(true)
+                // A property that references a component with a default takes it, such as a Swatch.
+                .followsReferencedDefaults(true)
                 // A format: password field is masked in Debug (F867).
                 .redactsSecrets(true)
                 .stringEscape(StringEscape.CONTROL_CHARACTERS)

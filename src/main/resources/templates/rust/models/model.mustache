@@ -43,7 +43,7 @@ pub type {{classname}} = ({{#fields}}{{{typeText}}}{{^-last}}, {{/-last}}{{/fiel
 {{#holdsDiscriminator}}
 /// Serde default for the discriminator `{{name}}`: a payload that leaves out
 /// `{{baseName}}` takes the value this schema's mapping declares.
-fn default_{{#lambda.unraw}}{{name}}{{/lambda.unraw}}() -> {{{valueTypeText}}} {
+fn default_{{#lambda.unraw}}{{name}}{{/lambda.unraw}}() -> {{#shape.enumeration}}String{{/shape.enumeration}}{{^shape.enumeration}}{{{valueTypeText}}}{{/shape.enumeration}} {
     {{{defaultText}}}.to_string()
 }
 
@@ -53,9 +53,16 @@ fn default_{{#lambda.unraw}}{{name}}{{/lambda.unraw}}() -> {{{valueTypeText}}} {
 {{#defaultText}}
 /// Serde default for the optional `{{name}}` field: when the property is
 /// ABSENT from the wire payload the schema's `default` applies, so an
-/// omitted `{{baseName}}` deserializes to the declared default rather than
-/// `None`. An explicit `null` still maps to `None`, and a present value is
-/// taken as-is.
+{{#shape.enumeration}}
+/// omitted `{{baseName}}` deserializes to the declared default variant
+/// rather than `None`. An explicit `null` still maps to `None`, and a
+/// present value is taken as-is.
+{{/shape.enumeration}}
+{{^shape.enumeration}}
+/// omitted `{{baseName}}` deserializes to `Some({{{defaultText}}})` rather
+/// than `None`. An explicit `null` still maps to `None`, and a present value
+/// is taken as-is.
+{{/shape.enumeration}}
 fn default_{{#lambda.unraw}}{{name}}{{/lambda.unraw}}() -> {{{typeText}}} {
     Some({{{defaultText}}})
 }
@@ -125,7 +132,7 @@ pub struct {{classname}} {
      * mapping value; left as a plain (non-Option) field so callers
      * can read it without unwrapping. */
     #[serde(rename = "{{{wireLiteral}}}", default = "default_{{#lambda.unraw}}{{name}}{{/lambda.unraw}}")]
-    pub {{name}}: {{{valueTypeText}}},
+    pub {{name}}: {{#shape.enumeration}}String{{/shape.enumeration}}{{^shape.enumeration}}{{{valueTypeText}}}{{/shape.enumeration}},
 {{/holdsDiscriminator}}
 {{^holdsDiscriminator}}
 {{>model_field_serde}}
