@@ -9,6 +9,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.regex.Matcher;
@@ -113,7 +114,115 @@ public final class ModelRenderer {
                 out.put(e.getKey(), view.withNestedEnums(r.nestedEnums(e.getValue(), out)));
             }
         }
+        if (descriptor.annotationReference() != null) {
+            for (Map.Entry<ModelId, Model> e : graph.models().entrySet()) {
+                DecidedModel view = out.get(e.getKey());
+                if (view != null) {
+                    r.annotate(e.getValue(), view, out);
+                }
+            }
+        }
         return out;
+    }
+
+    /** Writes the type annotations and the runtime types of a model's fields. */
+    private void annotate(Model m, DecidedModel view, Map<ModelId, DecidedModel> rendered) {
+        if (!(m instanceof ObjectModel)) {
+            return;
+        }
+        ObjectModel o = (ObjectModel) m;
+        for (int i = 0; i < o.fields().size() && i < view.fields().size(); i++) {
+            Model.Field f = anyIsNullable(o.fields().get(i));
+            StringBuilder open = new StringBuilder();
+            StringBuilder close = new StringBuilder();
+            TypeNode inner = f.type();
+            while (inner instanceof TypeNode.ListOf || inner instanceof TypeNode.MapOf) {
+                TypeNode next = inner instanceof TypeNode.ListOf ? ((TypeNode.ListOf) inner).item()
+                        : ((TypeNode.MapOf) inner).value();
+                String pattern = containerPattern(inner);
+                int hole = pattern.indexOf(HOLE);
+                if (hole < 0) {
+                    break;
+                }
+                open.append(pattern, 0, hole);
+                close.insert(0, pattern.substring(hole + HOLE.length()));
+                inner = next;
+            }
+            DecidedModel inline = inner instanceof TypeNode.Ref && isInlineEnum(((TypeNode.Ref) inner).target())
+                    ? rendered.get(((TypeNode.Ref) inner).target()) : null;
+            String runtime = null;
+            if (f.type() instanceof TypeNode.Scalar) {
+                TypeNode.Scalar s = (TypeNode.Scalar) f.type();
+                runtime = descriptor.runtimeScalar(s.kind(), s.wire());
+            }
+            DecidedModel.Field field = view.fields().get(i);
+            String cell = descriptor.fieldCell(f.presence()).type()
+                    .replace(HOLE, annotationText(f.type(), false));
+            field.annotated(new DecidedModel.Annotation(cell, runtime == null ? typeText(f.type()) : runtime,
+                    inline == null ? "" : open.toString(), inline == null ? "" : close.toString(), inline));
+        }
+        TypeNode extra = o.additionalProperties();
+        String additional = extra == null ? descriptor.scalarText(TypeNode.ScalarKind.ANY)
+                : annotationText(extra, false);
+        if (extra != null && o.additionalNullable()) {
+            additional = descriptor.fieldCell(Presence.REQUIRED_NULLABLE).type().replace(HOLE, additional);
+        }
+        view.annotations(additional);
+    }
+
+    private static boolean refers(TypeNode t) {
+        if (t instanceof TypeNode.ListOf) {
+            return refers(((TypeNode.ListOf) t).item());
+        }
+        if (t instanceof TypeNode.MapOf) {
+            return refers(((TypeNode.MapOf) t).value());
+        }
+        return t instanceof TypeNode.Ref;
+    }
+
+    private boolean isInlineEnum(ModelId id) {
+        return id.key().indexOf('#') >= 0 && graph.models().get(id) instanceof EnumModel;
+    }
+
+    private String containerPattern(TypeNode t) {
+        if (t instanceof TypeNode.ListOf) {
+            return ((TypeNode.ListOf) t).unique() && descriptor.setPattern() != null
+                    ? descriptor.setPattern() : descriptor.listPattern();
+        }
+        return descriptor.mapPattern();
+    }
+
+    /**
+     * A type as a type annotation writes it: a model by the descriptor's annotation reference, an inline
+     * enum held directly by its nested reference, and one held in a container by the union of its members.
+     */
+    private String annotationText(TypeNode t, boolean contained) {
+        if (!refers(t)) {
+            return typeText(t);
+        }
+        if (t instanceof TypeNode.ListOf || t instanceof TypeNode.MapOf) {
+            String pattern = containerPattern(t);
+            TypeNode item = t instanceof TypeNode.ListOf ? ((TypeNode.ListOf) t).item()
+                    : ((TypeNode.MapOf) t).value();
+            return pattern.indexOf(HOLE) < 0 ? pattern : pattern.replace(HOLE, annotationText(item, true));
+        }
+        if (!(t instanceof TypeNode.Ref)) {
+            return typeText(t);
+        }
+        ModelId target = ((TypeNode.Ref) t).target();
+        String name = decisions.typeName(target);
+        if (!isInlineEnum(target)) {
+            return Objects.requireNonNull(descriptor.annotationReference()).replace("{module}", tokens.getOrDefault("moduleName", "")).replace(HOLE, name);
+        }
+        if (!contained) {
+            return descriptor.annotationNestedReference().replace(HOLE, name);
+        }
+        EnumModel en = (EnumModel) Objects.requireNonNull(graph.models().get(target));
+        List<String> members = new ArrayList<>();
+        for (int i = 0; i < en.members().size(); i++) {
+            members.add(descriptor.annotationEnumMember().replace(HOLE, decisions.memberName(target, i)));
+        }
+        return String.join(descriptor.annotationEnumSeparator(), members);
     }
 
     /** The models a type refers to, through its containers. */
@@ -1334,6 +1443,16 @@ public final class ModelRenderer {
                 && ((TypeNode.Scalar) type).kind() == TypeNode.ScalarKind.FLOAT32
                 && descriptor.literal(Literal.Kind.FLOAT32) != null) {
             return Literal.of(Literal.Kind.FLOAT32, lit.value());
+        }
+        // A number with no format is declared as the language's number; where that is the double float,
+        // its default is a float literal and not the exact decimal it would be parsed as.
+        if (lit.kind() == Literal.Kind.DECIMAL && type instanceof TypeNode.Scalar
+                && ((TypeNode.Scalar) type).origin() == TypeNode.Origin.UNFORMATTED_NUMBER
+                && descriptor.declaresScalar(TypeNode.ScalarKind.NUMBER)
+                && descriptor.declaresScalar(TypeNode.ScalarKind.FLOAT64)
+                && descriptor.scalarText(TypeNode.ScalarKind.NUMBER)
+                        .equals(descriptor.scalarText(TypeNode.ScalarKind.FLOAT64))) {
+            return Literal.of(Literal.Kind.FLOAT64, lit.value());
         }
         return lit;
     }

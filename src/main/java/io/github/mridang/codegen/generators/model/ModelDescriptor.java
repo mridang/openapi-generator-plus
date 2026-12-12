@@ -515,6 +515,13 @@ public final class ModelDescriptor {
     private final String variantModelTest;
     private final boolean controlEscapesDollar;
     private final boolean stringEscapesDollar;
+    private final Map<String, String> stringReplacements;
+    @Nullable
+    private final String annotationReference;
+    private final String annotationNestedReference;
+    private final String annotationEnumMember;
+    private final String annotationEnumSeparator;
+    private final Map<TypeNode.ScalarKind, String> runtimeScalars;
     private final boolean stringEscapesInvisible;
     private final int groupMinDigits;
     private final String groupSeparator;
@@ -714,6 +721,12 @@ public final class ModelDescriptor {
         this.variantModelTest = b.variantModelTest;
         this.controlEscapesDollar = b.controlEscapesDollar;
         this.stringEscapesDollar = b.stringEscapesDollar;
+        this.stringReplacements = Collections.unmodifiableMap(new LinkedHashMap<>(b.stringReplacements));
+        this.annotationReference = b.annotationReference;
+        this.annotationNestedReference = b.annotationNestedReference;
+        this.annotationEnumMember = b.annotationEnumMember;
+        this.annotationEnumSeparator = b.annotationEnumSeparator;
+        this.runtimeScalars = Collections.unmodifiableMap(new LinkedHashMap<>(b.runtimeScalars));
         this.stringEscapesInvisible = b.stringEscapesInvisible;
         this.groupMinDigits = b.groupMinDigits;
         this.groupSeparator = b.groupSeparator;
@@ -1907,7 +1920,44 @@ public final class ModelDescriptor {
                 out.append(c);
             }
         }
-        return out.toString();
+        String escaped = out.toString();
+        for (Map.Entry<String, String> replacement : stringReplacements.entrySet()) {
+            escaped = escaped.replace(replacement.getKey(), replacement.getValue());
+        }
+        return escaped;
+    }
+
+    /** How a type annotation names a model, or null when annotations are the printed types. */
+    @Nullable
+    public String annotationReference() {
+        return annotationReference;
+    }
+
+    /** How a type annotation names an inline enum held directly. */
+    public String annotationNestedReference() {
+        return annotationNestedReference;
+    }
+
+    /** How a type annotation writes one member of an inline enum held in a container. */
+    public String annotationEnumMember() {
+        return annotationEnumMember;
+    }
+
+    /** What joins the members of {@link #annotationEnumMember()}. */
+    public String annotationEnumSeparator() {
+        return annotationEnumSeparator;
+    }
+
+    /**
+     * The runtime name of a scalar field, or null when its printed type is enough. A decimal is named
+     * only when it is written as a JSON string.
+     */
+    @Nullable
+    public String runtimeScalar(TypeNode.ScalarKind kind, TypeNode.Wire wire) {
+        if (kind == TypeNode.ScalarKind.DECIMAL && wire != TypeNode.Wire.JSON_STRING) {
+            return null;
+        }
+        return runtimeScalars.get(kind);
     }
 
     /** How a child of a discriminated parent is written; {@code COMPOSITION} unless declared. */
@@ -2304,6 +2354,13 @@ public final class ModelDescriptor {
         private boolean unionOwnsVariants;
         private boolean anyIsNullable;
         private boolean stringEscapesDollar;
+        private final Map<String, String> stringReplacements = new LinkedHashMap<>();
+        @Nullable
+        private String annotationReference;
+        private String annotationNestedReference = "{0}";
+        private String annotationEnumMember = "{0}";
+        private String annotationEnumSeparator = " | ";
+        private final Map<TypeNode.ScalarKind, String> runtimeScalars = new LinkedHashMap<>();
         private boolean stringEscapesInvisible;
         @Nullable
         private String inlineEnumName;
@@ -3015,6 +3072,35 @@ public final class ModelDescriptor {
         /** Declares that a string literal escapes an invisible format character (a byte order mark) as a unicode escape. */
         public Builder stringEscapesInvisible(boolean value) {
             this.stringEscapesInvisible = value;
+            return this;
+        }
+
+        /** Replaces {@code from} with {@code to} in every escaped string body, after the other escapes. */
+        public Builder stringReplacement(String from, String to) {
+            this.stringReplacements.put(from, to);
+            return this;
+        }
+
+        /**
+         * Declares how a type annotation is written apart from the printed type: a model by
+         * {@code reference} ({@code {0}} its name, {@code {module}} the SDK's module), an inline enum held
+         * directly by {@code nested}, and one held in a container by its members, each by {@code member},
+         * joined with {@code separator}.
+         */
+        public Builder annotations(String reference, String nested, String member, String separator) {
+            this.annotationReference = reference;
+            this.annotationNestedReference = nested;
+            this.annotationEnumMember = member;
+            this.annotationEnumSeparator = separator;
+            return this;
+        }
+
+        /**
+         * Declares the name a runtime codec resolves a scalar field of {@code kind} by, when the printed
+         * type does not tell it apart.
+         */
+        public Builder runtimeScalar(TypeNode.ScalarKind kind, String name) {
+            this.runtimeScalars.put(kind, name);
             return this;
         }
 

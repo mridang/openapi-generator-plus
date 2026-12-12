@@ -1014,15 +1014,23 @@ public final class ModelResolver {
             return null;
         }
         List<Object> values = enumValues(s);
-        boolean found = false;
         for (Object v : values) {
-            found |= String.valueOf(v).equals(String.valueOf(value));
+            if (sameValue(v, value)) {
+                // The member's own spelling: a default of 1 names the member 1.0.
+                return Literal.of(EnumModel.rawKindOf(s.getType(), values), String.valueOf(v));
+            }
         }
-        if (!found) {
-            diagnostics.add(where + " has a default that is not a member of its enum; the default is dropped");
-            return null;
+        diagnostics.add(where + " has a default that is not a member of its enum; the default is dropped");
+        return null;
+    }
+
+    /** True when two enum values are equal: numbers by amount, every other value by its text. */
+    private static boolean sameValue(@Nullable Object member, Object value) {
+        if (member instanceof Number && value instanceof Number) {
+            return new java.math.BigDecimal(member.toString())
+                    .compareTo(new java.math.BigDecimal(value.toString())) == 0;
         }
-        return Literal.of(EnumModel.rawKindOf(s.getType(), values), String.valueOf(value));
+        return String.valueOf(member).equals(String.valueOf(value));
     }
 
     private static boolean typeMatches(Literal.Kind kind, Object value) {

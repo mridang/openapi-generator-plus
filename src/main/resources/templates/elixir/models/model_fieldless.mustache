@@ -1,0 +1,47 @@
+defmodule {{moduleName}}.Models.{{classname}} do
+  {{#isDeprecated}}
+  @moduledoc deprecated: "This schema is deprecated."
+  {{/isDeprecated}}
+  {{#description}}
+  @moduledoc """
+  {{{.}}}
+  {{#externalDocumentation}}
+
+  See [{{#lambda.elixirHeredoc}}{{{description}}}{{/lambda.elixirHeredoc}}]({{{url}}})
+  {{/externalDocumentation}}
+  """
+  {{/description}}
+  {{^description}}
+  @moduledoc """
+  Model for {{classname}}.
+  {{#externalDocumentation}}
+
+  See [{{#lambda.elixirHeredoc}}{{{description}}}{{/lambda.elixirHeredoc}}]({{{url}}})
+  {{/externalDocumentation}}
+  """
+  {{/description}}
+
+  @type t :: %__MODULE__{}
+
+  defstruct []
+
+  @doc "Attribute mapping from Elixir field name to JSON key."
+  @spec attribute_map() :: %{atom() => String.t()}
+  def attribute_map, do: %{}
+
+  @doc "Inverse mapping from JSON key to Elixir field name."
+  @spec json_key_map() :: %{String.t() => atom()}
+  def json_key_map, do: %{}
+
+  @doc "JSON keys in schema declaration order (none for this schema)."
+  @spec json_key_order() :: [String.t()]
+  def json_key_order, do: []
+
+  @doc "JSON keys of required, non-nullable properties (none for this schema)."
+  @spec required_fields() :: [String.t()]
+  def required_fields, do: []
+
+  @doc "Attribute type mapping."
+  @spec openapi_types() :: %{atom() => String.t()}
+  def openapi_types, do: %{}
+end

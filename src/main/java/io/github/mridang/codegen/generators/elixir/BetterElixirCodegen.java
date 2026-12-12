@@ -887,67 +887,6 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * A non-string enum's default is the atom of the member the shared layer matched by value, as the
-     * struct default an absent property takes (a string enum keeps its own form).
-     */
-    @Override
-    protected void fixEnumDefaultValue(
-            org.openapitools.codegen.CodegenProperty prop,
-            org.openapitools.codegen.CodegenModel model) {
-        if (prop.vendorExtensions.get("enumDefaultMember") instanceof String) {
-            prop.defaultValue = ":" + prop.vendorExtensions.get("enumDefaultMember");
-        }
-    }
-
-    /**
-     * Returns nil (null) for default values because Elixir
-     * uses pattern matching and default function arguments
-     * rather than inline field defaults.
-     */
-    @Nullable
-    @SuppressWarnings("rawtypes")
-    @Override
-    public String toDefaultValue(Schema schema) {
-        final Schema resolved = ModelUtils.getReferencedSchema(this.openAPI, schema);
-        final String dateDefault = toDateDefaultValue(resolved);
-        if (dateDefault != null) {
-            return dateDefault;
-        }
-        if (ModelUtils.isArraySchema(resolved) || ModelUtils.isMapSchema(resolved)) {
-            return toContainerDefaultValue(resolved);
-        }
-        if (resolved.getDefault() != null) {
-            // An enum field's wire default ("medium") must become its atom
-            // form (:"medium") so an absent property yields the same typed
-            // value the deserializer produces for a present one — the struct
-            // @type declares enum fields as atoms, and ObjectSerializer
-            // atomizes the wire value verbatim via String.to_atom/1. Emitting
-            // the raw string here would leave the struct default as a String,
-            // diverging from the present-property path.
-            if (resolved.getEnum() != null && !resolved.getEnum().isEmpty()) {
-                return ":\"" + escapeText(String.valueOf(resolved.getDefault())) + "\"";
-            } else if ("decimal".equals(resolved.getFormat())) {
-                // A Decimal default is built from its exact text, never from a float literal.
-                final Object raw = resolved.getDefault();
-                final String text = raw instanceof java.math.BigDecimal
-                        ? ((java.math.BigDecimal) raw).toPlainString()
-                        : String.valueOf(raw);
-                return "Decimal.new(\"" + escapeText(text) + "\")";
-            } else if (ModelUtils.isStringSchema(resolved)) {
-                // The shared literal escape, so #{ cannot interpolate and the
-                // default is exactly the spec string.
-                return quoteEnumValue(escapeEnumStringValue(String.valueOf(resolved.getDefault())));
-            } else if (ModelUtils.isBooleanSchema(resolved)) {
-                return resolved.getDefault().toString();
-            } else if (ModelUtils.isIntegerSchema(resolved)
-                    || ModelUtils.isNumberSchema(resolved)) {
-                return resolved.getDefault().toString();
-            }
-        }
-        return null;
-    }
-
-    /**
      * Writes the value the decoder builds: the wall-clock time at the wire offset, in
      * {@code Etc/UTC} with the offset kept on the struct, at millisecond precision.
      */
@@ -1581,17 +1520,15 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         return String.join("\n", out);
     }
 
+    /** A bare PascalCase name in a typespec: not a qualified call ({@code String.t()}) and not an atom. */
+    private static final Pattern BARE_MODEL =
+            Pattern.compile("(?<![\\w.:\"])([A-Z][A-Za-z0-9_]*)(?![\\w.(\"])");
+
     /**
-     * Rewrites a single Elixir type descriptor into valid typespec form.
-     *
-     * <p>A descriptor that is already a stdlib/primitive type (it contains a
-     * parenthesis like {@code integer()}/{@code String.t()}/{@code MapSet.t(_)},
-     * is a {@code %{...}} map, or is {@code nil}/{@code term()}) is returned
-     * verbatim. A list wrapper {@code [Inner]} is rewritten by recursing on its
-     * inner descriptor. Anything else is a bare model alias and is qualified to
-     * {@code <moduleName>.Models.<Alias>.t()}. An empty fragment yields the empty
-     * string so {@code {{^returnType}}nil{{/returnType}}} fallbacks are
-     * unaffected.
+     * Qualifies every bare model name of a typespec text the shared model generator printed
+     * ({@code [Pet]}, {@code MapSet.t(Pet)}, {@code %{String.t() => Pet}}) to the struct typespec
+     * {@code <moduleName>.Models.<Name>.t()}. The module name of the generated SDK is known only at
+     * run time, so the descriptor cannot spell it. An empty fragment yields the empty string.
      */
     static String toModuleTypespec(@Nullable String rawType, String moduleName) {
         if (rawType == null) {
@@ -1601,19 +1538,9 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         if (t.isEmpty()) {
             return "";
         }
-        // List wrapper: [Inner] -> [<transformed Inner>]. This also covers
-        // nested arrays such as [[integer()]].
-        if (t.startsWith("[") && t.endsWith("]")) {
-            return "[" + toModuleTypespec(t.substring(1, t.length() - 1), moduleName) + "]";
-        }
-        // Already a valid stdlib/primitive descriptor — leave untouched.
-        // A parenthesis covers integer()/String.t()/Date.t()/MapSet.t(...);
-        // a brace covers %{...} map descriptors; nil/term() are bare but valid.
-        if (t.indexOf('(') >= 0 || t.indexOf('{') >= 0 || "nil".equals(t) || "term()".equals(t)) {
-            return t;
-        }
-        // Bare PascalCase model alias — qualify to a struct typespec.
-        return moduleName + ".Models." + t + ".t()";
+        return BARE_MODEL.matcher(t).replaceAll(
+                m -> java.util.regex.Matcher.quoteReplacement(
+                        moduleName + ".Models." + m.group(1) + ".t()"));
     }
 
     /**
@@ -1637,6 +1564,9 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         // Elixir array container is rendered as [Inner] by the codegen.
         if (p.isArray && dt.startsWith("[") && dt.endsWith("]")) {
             return "list(" + elementTypespec(dt.substring(1, dt.length() - 1), moduleName) + ")";
+        }
+        if (p.isArray && dt.startsWith("MapSet.t(")) {
+            return toModuleTypespec(dt, moduleName);
         }
         if (p.isArray) {
             return "list()";

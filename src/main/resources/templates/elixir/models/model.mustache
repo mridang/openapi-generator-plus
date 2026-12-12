@@ -2,7 +2,8 @@
 
 {{#models}}
 {{#model}}
-{{#isEnum}}
+{{#vendorExtensions.decided}}
+{{#enumeration}}
 defmodule {{moduleName}}.Models.{{classname}} do
   {{#isDeprecated}}
   @moduledoc deprecated: "This schema is deprecated."
@@ -10,39 +11,35 @@ defmodule {{moduleName}}.Models.{{classname}} do
   @moduledoc """
   {{#description}}{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{/description}}{{^description}}Enumeration of allowed values for {{classname}}.{{/description}}
 
-  Values are exposed as atoms (e.g. `:{{#allowableValues}}{{#enumVars}}{{#-first}}{{nameLowercase}}{{/-first}}{{/enumVars}}{{/allowableValues}}`) and as the canonical
+  Values are exposed as atoms (e.g. `:{{#members}}{{#-first}}{{name}}{{/-first}}{{/members}}`) and as the canonical
   wire value via `value/1` when wire interop is needed.
   """
 
   @typedoc "One of the allowed enum atoms for {{classname}}."
-  @type t :: {{#allowableValues}}{{#enumVars}}:"{{nameLowercase}}"{{^-last}} | {{/-last}}{{/enumVars}}{{/allowableValues}}
-{{#allowableValues}}
-{{#enumVars}}
-{{#enumDescription}}
+  @type t :: {{#members}}:"{{name}}"{{^-last}} | {{/-last}}{{/members}}
+{{#members}}
+{{#doc}}
   @doc """
   {{#lambda.singleLine}}{{#lambda.elixirHeredoc}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.elixirHeredoc}}{{/lambda.singleLine}}
   """
-{{/enumDescription}}
-{{^enumDescription}}
-  @doc "Enum value `{{nameLowercase}}`"
-{{/enumDescription}}
-  def {{nameLowercase}}, do: :"{{nameLowercase}}"
+{{/doc}}
+{{^doc}}
+  @doc "Enum value `{{name}}`"
+{{/doc}}
+  def {{name}}, do: :"{{name}}"
 
-{{/enumVars}}
-{{/allowableValues}}
+{{/members}}
   @doc "All allowed values as atoms."
   @spec all_values() :: [t(), ...]
   def all_values do
-    [{{#allowableValues}}{{#enumVars}}{{nameLowercase}}(){{^-last}}, {{/-last}}{{/enumVars}}{{/allowableValues}}]
+    [{{#members}}{{name}}(){{^-last}}, {{/-last}}{{/members}}]
   end
 
   @doc "Map an atom to its wire string value."
-  @spec value(t()) :: {{#vendorExtensions.enumIsInteger}}{{#allowableValues}}{{#enumVars}}{{{value}}}{{^-last}} | {{/-last}}{{/enumVars}}{{/allowableValues}}{{/vendorExtensions.enumIsInteger}}{{#vendorExtensions.enumIsBoolean}}{{#allowableValues}}{{#enumVars}}{{{value}}}{{^-last}} | {{/-last}}{{/enumVars}}{{/allowableValues}}{{/vendorExtensions.enumIsBoolean}}{{^vendorExtensions.enumIsInteger}}{{^vendorExtensions.enumIsBoolean}}{{{vendorExtensions.enumRawType}}}{{/vendorExtensions.enumIsBoolean}}{{/vendorExtensions.enumIsInteger}}
-{{#allowableValues}}
-{{#enumVars}}
-  def value(:"{{nameLowercase}}"), do: {{{value}}}
-{{/enumVars}}
-{{/allowableValues}}
+  @spec value(t()) :: {{#integerEnum}}{{#members}}{{{literal}}}{{^-last}} | {{/-last}}{{/members}}{{/integerEnum}}{{#booleanValued}}{{#members}}{{{literal}}}{{^-last}} | {{/-last}}{{/members}}{{/booleanValued}}{{^integerEnum}}{{^booleanValued}}{{{rawType}}}{{/booleanValued}}{{/integerEnum}}
+{{#members}}
+  def value(:"{{name}}"), do: {{{literal}}}
+{{/members}}
 
   @doc """
   Map a wire value back to its atom — the inverse of `value/1`.
@@ -54,17 +51,14 @@ defmodule {{moduleName}}.Models.{{classname}} do
   the caller can raise instead of minting an arbitrary atom.
   """
   @spec from_value(term()) :: t() | {:error, term()}
-{{#allowableValues}}
-{{#enumVars}}
-  def from_value({{{value}}}), do: :"{{nameLowercase}}"
-{{/enumVars}}
-{{/allowableValues}}
+{{#members}}
+  def from_value({{{literal}}}), do: :"{{name}}"
+{{/members}}
   def from_value(value), do: {:error, value}
 end
-{{/isEnum}}
-{{^isEnum}}
-{{#oneOf}}
-{{#-first}}
+{{/enumeration}}
+{{^enumeration}}
+{{#exclusiveUnion}}
 defmodule {{moduleName}}.Models.{{classname}} do
   {{#isDeprecated}}
   @moduledoc deprecated: "This schema is deprecated."
@@ -80,24 +74,24 @@ defmodule {{moduleName}}.Models.{{classname}} do
   @type t :: term()
 
   {{#discriminator}}
-  {{#oneOf}}
+  {{#variants}}
   {{#-first}}
   @doc "List of types defined in oneOf (OpenAPI v3)."
-  @spec openapi_one_of() :: [{{#oneOf}}:"{{.}}"{{^-last}} | {{/-last}}{{/oneOf}}, ...]
+  @spec openapi_one_of() :: [{{#variants}}:"{{typeText}}"{{^-last}} | {{/-last}}{{/variants}}, ...]
   def openapi_one_of do
     [
   {{/-first}}
-      :"{{.}}"{{^-last}},{{/-last}}
+      :"{{typeText}}"{{^-last}},{{/-last}}
   {{#-last}}
     ]
   end
 
   {{/-last}}
-  {{/oneOf}}
+  {{/variants}}
   {{/discriminator}}
   {{^discriminator}}
-  {{! Variants are tried in schema declaration order (composedSchemas keeps it); the bare oneOf set is alphabetical. }}
-  {{#composedSchemas.oneOf}}
+  {{! Variants are tried in schema declaration order, as the shared generator lists them. }}
+  {{#variants}}
   {{#-first}}
   @doc "List of types defined in oneOf (OpenAPI v3), in declaration order."
   @dialyzer {:nowarn_function, openapi_one_of: 0}
@@ -105,61 +99,61 @@ defmodule {{moduleName}}.Models.{{classname}} do
   def openapi_one_of do
     [
   {{/-first}}
-      :"{{#isAnyType}}AnyType{{/isAnyType}}{{^isAnyType}}{{{dataType}}}{{/isAnyType}}"{{^-last}},{{/-last}}
+      :"{{#anyType}}AnyType{{/anyType}}{{^anyType}}{{{typeText}}}{{/anyType}}"{{^-last}},{{/-last}}
   {{#-last}}
     ]
   end
 
   {{/-last}}
-  {{/composedSchemas.oneOf}}
+  {{/variants}}
   {{/discriminator}}
   {{#discriminator}}
   @doc "Discriminator property name."
-  def openapi_discriminator_name, do: :{{propertyBaseName}}
+  def openapi_discriminator_name, do: :{{discriminator}}
 
-  {{#mappedModels}}
+  {{#discriminatorMapping}}
   {{#-first}}
   @doc "Discriminator mapping."
   def openapi_discriminator_mapping do
     %{
   {{/-first}}
-      "{{{mappingName}}}" => :{{modelName}}{{^-last}},{{/-last}}
+      "{{{value}}}" => :{{typeName}}{{^-last}},{{/-last}}
   {{#-last}}
     }
   end
 
   {{/-last}}
-  {{/mappedModels}}
+  {{/discriminatorMapping}}
   {{/discriminator}}
-{{#composedSchemas.oneOf}}
-  {{#isModel}}
+{{#variants}}
+  {{#hasClass}}
   @doc """
-  Wraps a `{{{dataType}}}` as a `{{classname}}`: the union value is the variant itself, so
+  Wraps a `{{{typeText}}}` as a `{{classname}}`: the union value is the variant itself, so
   this checks the type and returns it. Raises `ArgumentError` for any other value.
   """
-  @spec from_{{#lambda.elixirSnake}}{{vendorExtensions.variantName}}{{/lambda.elixirSnake}}({{moduleName}}.Models.{{{dataType}}}.t()) :: {{moduleName}}.Models.{{{dataType}}}.t()
-  def from_{{#lambda.elixirSnake}}{{vendorExtensions.variantName}}{{/lambda.elixirSnake}}(%{__struct__: {{moduleName}}.Models.{{{dataType}}}} = value), do: value
+  @spec from_{{#lambda.elixirSnake}}{{name}}{{/lambda.elixirSnake}}({{moduleName}}.Models.{{{typeText}}}.t()) :: {{moduleName}}.Models.{{{typeText}}}.t()
+  def from_{{#lambda.elixirSnake}}{{name}}{{/lambda.elixirSnake}}(%{__struct__: {{moduleName}}.Models.{{{typeText}}}} = value), do: value
 
-  def from_{{#lambda.elixirSnake}}{{vendorExtensions.variantName}}{{/lambda.elixirSnake}}(value) do
+  def from_{{#lambda.elixirSnake}}{{name}}{{/lambda.elixirSnake}}(value) do
     raise ArgumentError,
-          "Expected a {{{dataType}}} for {{classname}}, got: #{inspect(value)}"
+          "Expected a {{{typeText}}} for {{classname}}, got: #{inspect(value)}"
   end
 
-  @doc "Whether a built `{{classname}}` value is a `{{{dataType}}}`."
-  @spec {{#lambda.elixirSnake}}{{vendorExtensions.variantName}}{{/lambda.elixirSnake}}?(t()) :: boolean()
-  def {{#lambda.elixirSnake}}{{vendorExtensions.variantName}}{{/lambda.elixirSnake}}?({{#lambda.elixirSnake}}{{classname}}{{/lambda.elixirSnake}}),
-    do: match?(%{__struct__: {{moduleName}}.Models.{{{dataType}}}}, {{#lambda.elixirSnake}}{{classname}}{{/lambda.elixirSnake}})
+  @doc "Whether a built `{{classname}}` value is a `{{{typeText}}}`."
+  @spec {{#lambda.elixirSnake}}{{name}}{{/lambda.elixirSnake}}?(t()) :: boolean()
+  def {{#lambda.elixirSnake}}{{name}}{{/lambda.elixirSnake}}?({{#lambda.elixirSnake}}{{classname}}{{/lambda.elixirSnake}}),
+    do: match?(%{__struct__: {{moduleName}}.Models.{{{typeText}}}}, {{#lambda.elixirSnake}}{{classname}}{{/lambda.elixirSnake}})
 
-  @doc "The `{{{dataType}}}` variant of a built `{{classname}}` value, or `nil` when it is another variant."
-  @spec as_{{#lambda.elixirSnake}}{{vendorExtensions.variantName}}{{/lambda.elixirSnake}}(t()) :: {{moduleName}}.Models.{{{dataType}}}.t() | nil
-  def as_{{#lambda.elixirSnake}}{{vendorExtensions.variantName}}{{/lambda.elixirSnake}}({{#lambda.elixirSnake}}{{classname}}{{/lambda.elixirSnake}}) do
-    if match?(%{__struct__: {{moduleName}}.Models.{{{dataType}}}}, {{#lambda.elixirSnake}}{{classname}}{{/lambda.elixirSnake}}),
+  @doc "The `{{{typeText}}}` variant of a built `{{classname}}` value, or `nil` when it is another variant."
+  @spec as_{{#lambda.elixirSnake}}{{name}}{{/lambda.elixirSnake}}(t()) :: {{moduleName}}.Models.{{{typeText}}}.t() | nil
+  def as_{{#lambda.elixirSnake}}{{name}}{{/lambda.elixirSnake}}({{#lambda.elixirSnake}}{{classname}}{{/lambda.elixirSnake}}) do
+    if match?(%{__struct__: {{moduleName}}.Models.{{{typeText}}}}, {{#lambda.elixirSnake}}{{classname}}{{/lambda.elixirSnake}}),
       do: {{#lambda.elixirSnake}}{{classname}}{{/lambda.elixirSnake}},
       else: nil
   end
 
-  {{/isModel}}
-{{/composedSchemas.oneOf}}
+  {{/hasClass}}
+{{/variants}}
   @doc "Build the appropriate type from data."
   @spec build({{#discriminator}}map() | list() | nil{{/discriminator}}{{^discriminator}}term(){{/discriminator}}) :: term()
   {{#discriminator}}
@@ -174,16 +168,16 @@ defmodule {{moduleName}}.Models.{{classname}} do
   def build(data) do
   {{#discriminator}}
     discriminator_value = data[to_string(openapi_discriminator_name())]
-  {{#vendorExtensions.discriminatorDefault}}
+  {{#discriminatorDefault}}
     # defaultMapping (D187): a missing or unlisted value is the default variant.
     if is_nil(discriminator_value) or
          not Map.has_key?(openapi_discriminator_mapping(), to_string(discriminator_value)) do
-      {{moduleName}}.ObjectSerializer.convert_to_type(data, "{{vendorExtensions.discriminatorDefault}}")
+      {{moduleName}}.ObjectSerializer.convert_to_type(data, "{{discriminatorDefault}}")
     else
       do_build_discriminated(data, discriminator_value)
     end
-  {{/vendorExtensions.discriminatorDefault}}
-  {{^vendorExtensions.discriminatorDefault}}
+  {{/discriminatorDefault}}
+  {{^discriminatorDefault}}
     # Raise on missing/unknown discriminator instead of silently
     # returning nil. Aligns with Python, Swift, Dart, Go, Rust
     # which throw on union no-match (5 of 12 SDKs already strict;
@@ -194,7 +188,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
     end
 
     do_build_discriminated(data, discriminator_value)
-  {{/vendorExtensions.discriminatorDefault}}
+  {{/discriminatorDefault}}
   {{/discriminator}}
   {{^discriminator}}
     result =
@@ -258,7 +252,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
   {{/discriminator}}
   {{#discriminator}}
   defp do_build_discriminated(data, discriminator_value) do
-    {{#mappedModels}}
+    {{#discriminatorMapping}}
     {{#-first}}
     klass_name = Map.get(openapi_discriminator_mapping(), to_string(discriminator_value))
 
@@ -280,8 +274,8 @@ defmodule {{moduleName}}.Models.{{classname}} do
 
     {{moduleName}}.ObjectSerializer.convert_to_type(data, to_string(klass_name))
     {{/-first}}
-    {{/mappedModels}}
-    {{^mappedModels}}
+    {{/discriminatorMapping}}
+    {{^discriminatorMapping}}
     # Gap 4.7: with no explicit mapping the discriminator value is
     # used as the type name directly. Refuse the build if that name
     # is not one of the `oneOf` `$ref` entries.
@@ -298,15 +292,13 @@ defmodule {{moduleName}}.Models.{{classname}} do
     end
 
     {{moduleName}}.ObjectSerializer.convert_to_type(data, candidate)
-    {{/mappedModels}}
+    {{/discriminatorMapping}}
   end
   {{/discriminator}}
 end
-{{/-first}}
-{{/oneOf}}
-{{^oneOf}}
-{{#anyOf}}
-{{#-first}}
+{{/exclusiveUnion}}
+{{^exclusiveUnion}}
+{{#inclusiveUnion}}
 defmodule {{moduleName}}.Models.{{classname}} do
   {{#isDeprecated}}
   @moduledoc deprecated: "This schema is deprecated."
@@ -322,49 +314,49 @@ defmodule {{moduleName}}.Models.{{classname}} do
   @type t :: term()
 
   {{! Variants are kept in schema declaration order (composedSchemas); the bare anyOf set is alphabetical. }}
-  {{#composedSchemas.anyOf}}
+  {{#variants}}
   {{#-first}}
   @doc "List of types defined in anyOf (OpenAPI v3), in declaration order."
   @spec openapi_any_of() :: [String.t()]
   def openapi_any_of do
     [
   {{/-first}}
-      "{{#isAnyType}}AnyType{{/isAnyType}}{{^isAnyType}}{{{dataType}}}{{/isAnyType}}"{{^-last}},{{/-last}}
+      "{{#anyType}}AnyType{{/anyType}}{{^anyType}}{{{typeText}}}{{/anyType}}"{{^-last}},{{/-last}}
   {{#-last}}
     ]
   end
 
   {{/-last}}
-  {{/composedSchemas.anyOf}}
-{{#composedSchemas.anyOf}}
-  {{#isModel}}
+  {{/variants}}
+{{#variants}}
+  {{#hasClass}}
   @doc """
-  Wraps a `{{{dataType}}}` as a `{{classname}}`: the union value is the variant itself, so
+  Wraps a `{{{typeText}}}` as a `{{classname}}`: the union value is the variant itself, so
   this checks the type and returns it. Raises `ArgumentError` for any other value.
   """
-  @spec from_{{#lambda.elixirSnake}}{{vendorExtensions.variantName}}{{/lambda.elixirSnake}}({{moduleName}}.Models.{{{dataType}}}.t()) :: {{moduleName}}.Models.{{{dataType}}}.t()
-  def from_{{#lambda.elixirSnake}}{{vendorExtensions.variantName}}{{/lambda.elixirSnake}}(%{__struct__: {{moduleName}}.Models.{{{dataType}}}} = value), do: value
+  @spec from_{{#lambda.elixirSnake}}{{name}}{{/lambda.elixirSnake}}({{moduleName}}.Models.{{{typeText}}}.t()) :: {{moduleName}}.Models.{{{typeText}}}.t()
+  def from_{{#lambda.elixirSnake}}{{name}}{{/lambda.elixirSnake}}(%{__struct__: {{moduleName}}.Models.{{{typeText}}}} = value), do: value
 
-  def from_{{#lambda.elixirSnake}}{{vendorExtensions.variantName}}{{/lambda.elixirSnake}}(value) do
+  def from_{{#lambda.elixirSnake}}{{name}}{{/lambda.elixirSnake}}(value) do
     raise ArgumentError,
-          "Expected a {{{dataType}}} for {{classname}}, got: #{inspect(value)}"
+          "Expected a {{{typeText}}} for {{classname}}, got: #{inspect(value)}"
   end
 
-  @doc "Whether a built `{{classname}}` value is a `{{{dataType}}}`."
-  @spec {{#lambda.elixirSnake}}{{vendorExtensions.variantName}}{{/lambda.elixirSnake}}?(t()) :: boolean()
-  def {{#lambda.elixirSnake}}{{vendorExtensions.variantName}}{{/lambda.elixirSnake}}?({{#lambda.elixirSnake}}{{classname}}{{/lambda.elixirSnake}}),
-    do: match?(%{__struct__: {{moduleName}}.Models.{{{dataType}}}}, {{#lambda.elixirSnake}}{{classname}}{{/lambda.elixirSnake}})
+  @doc "Whether a built `{{classname}}` value is a `{{{typeText}}}`."
+  @spec {{#lambda.elixirSnake}}{{name}}{{/lambda.elixirSnake}}?(t()) :: boolean()
+  def {{#lambda.elixirSnake}}{{name}}{{/lambda.elixirSnake}}?({{#lambda.elixirSnake}}{{classname}}{{/lambda.elixirSnake}}),
+    do: match?(%{__struct__: {{moduleName}}.Models.{{{typeText}}}}, {{#lambda.elixirSnake}}{{classname}}{{/lambda.elixirSnake}})
 
-  @doc "The `{{{dataType}}}` variant of a built `{{classname}}` value, or `nil` when it is another variant."
-  @spec as_{{#lambda.elixirSnake}}{{vendorExtensions.variantName}}{{/lambda.elixirSnake}}(t()) :: {{moduleName}}.Models.{{{dataType}}}.t() | nil
-  def as_{{#lambda.elixirSnake}}{{vendorExtensions.variantName}}{{/lambda.elixirSnake}}({{#lambda.elixirSnake}}{{classname}}{{/lambda.elixirSnake}}) do
-    if match?(%{__struct__: {{moduleName}}.Models.{{{dataType}}}}, {{#lambda.elixirSnake}}{{classname}}{{/lambda.elixirSnake}}),
+  @doc "The `{{{typeText}}}` variant of a built `{{classname}}` value, or `nil` when it is another variant."
+  @spec as_{{#lambda.elixirSnake}}{{name}}{{/lambda.elixirSnake}}(t()) :: {{moduleName}}.Models.{{{typeText}}}.t() | nil
+  def as_{{#lambda.elixirSnake}}{{name}}{{/lambda.elixirSnake}}({{#lambda.elixirSnake}}{{classname}}{{/lambda.elixirSnake}}) do
+    if match?(%{__struct__: {{moduleName}}.Models.{{{typeText}}}}, {{#lambda.elixirSnake}}{{classname}}{{/lambda.elixirSnake}}),
       do: {{#lambda.elixirSnake}}{{classname}}{{/lambda.elixirSnake}},
       else: nil
   end
 
-  {{/isModel}}
-{{/composedSchemas.anyOf}}
+  {{/hasClass}}
+{{/variants}}
   @doc "Build the appropriate type from data."
   @spec build(term()) :: term()
   def build(data) do
@@ -400,37 +392,36 @@ defmodule {{moduleName}}.Models.{{classname}} do
   def matched_instances(nil), do: []
   def matched_instances(value), do: [value]
 end
-{{/-first}}
-{{/anyOf}}
-{{^anyOf}}
-{{#vendorExtensions.isTuple}}
+{{/inclusiveUnion}}
+{{^inclusiveUnion}}
+{{#positional}}
 defmodule {{moduleName}}.Models.{{classname}} do
   {{#isDeprecated}}
   @moduledoc deprecated: "This schema is deprecated."
   {{/isDeprecated}}
   @moduledoc """
-  {{#description}}{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{/description}}{{^description}}Tuple model for {{classname}}: a JSON array of exactly {{vendorExtensions.tupleArity}} elements, held as an Elixir tuple of the same arity.{{/description}}
+  {{#description}}{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{/description}}{{^description}}Tuple model for {{classname}}: a JSON array of exactly {{arity}} elements, held as an Elixir tuple of the same arity.{{/description}}
   """
 
-  @typedoc "A JSON array of exactly {{vendorExtensions.tupleArity}} elements, held as a tuple."
+  @typedoc "A JSON array of exactly {{arity}} elements, held as a tuple."
   @type t ::
           {
-  {{#vars}}
-            {{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{#isNullable}} | nil{{/isNullable}}{{^-last}},{{/-last}}
-  {{/vars}}
+  {{#fields}}
+            {{{typespec}}}{{^-last}},{{/-last}}
+  {{/fields}}
           }
 
   @doc "Number of elements in the JSON array, and in the tuple."
-  @spec tuple_arity() :: {{vendorExtensions.tupleArity}}
-  def tuple_arity, do: {{vendorExtensions.tupleArity}}
+  @spec tuple_arity() :: {{arity}}
+  def tuple_arity, do: {{arity}}
 
   @doc false
   @spec element_types() :: [String.t()]
   def element_types do
     [
-  {{#vars}}
-      "{{#isByteArray}}ByteArray{{/isByteArray}}{{^isByteArray}}{{#isUuid}}UUID{{/isUuid}}{{^isUuid}}{{#isUri}}URI{{/isUri}}{{^isUri}}{{#vendorExtensions.isDecimalString}}DecimalString{{/vendorExtensions.isDecimalString}}{{^vendorExtensions.isDecimalString}}{{{dataType}}}{{/vendorExtensions.isDecimalString}}{{/isUri}}{{/isUuid}}{{/isByteArray}}"{{^-last}},{{/-last}}
-  {{/vars}}
+  {{#fields}}
+      "{{{runtimeType}}}"{{^-last}},{{/-last}}
+  {{/fields}}
     ]
   end
 
@@ -438,7 +429,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
   Decodes a JSON array into the tuple. An array of any other length raises `SerializationError`, and so does a value that is not an array.
   """
   @spec build(term()) :: t()
-  def build(data) when is_list(data) and length(data) == {{vendorExtensions.tupleArity}} do
+  def build(data) when is_list(data) and length(data) == {{arity}} do
     data
     |> Enum.zip(element_types())
     |> Enum.map(fn {item, type} -> {{moduleName}}.ObjectSerializer.convert_to_type(item, type) end)
@@ -447,7 +438,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
 
   def build(data) when is_list(data) do
     raise {{moduleName}}.Errors.SerializationError,
-          message: "Expected a JSON array of {{vendorExtensions.tupleArity}} elements for {{classname}}, got #{length(data)} elements"
+          message: "Expected a JSON array of {{arity}} elements for {{classname}}, got #{length(data)} elements"
   end
 
   def build(data) do
@@ -459,7 +450,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
   Encodes the tuple as a JSON array of its elements in index order. A tuple of any other arity raises `SerializationError`.
   """
   @spec serialize(t()) :: [term()]
-  def serialize(value) when is_tuple(value) and tuple_size(value) == {{vendorExtensions.tupleArity}} do
+  def serialize(value) when is_tuple(value) and tuple_size(value) == {{arity}} do
     value
     |> Tuple.to_list()
     |> Enum.zip(element_types())
@@ -468,12 +459,12 @@ defmodule {{moduleName}}.Models.{{classname}} do
 
   def serialize(value) do
     raise {{moduleName}}.Errors.SerializationError,
-          message: "Expected a {{vendorExtensions.tupleArity}}-element tuple for {{classname}}, got #{inspect(value)}"
+          message: "Expected a {{arity}}-element tuple for {{classname}}, got #{inspect(value)}"
   end
 end
-{{/vendorExtensions.isTuple}}
-{{^vendorExtensions.isTuple}}
-{{#hasVars}}
+{{/positional}}
+{{^positional}}
+{{#hasFields}}
 defmodule {{moduleName}}.Models.{{classname}} do
   {{#isDeprecated}}
   @moduledoc deprecated: "This schema is deprecated."
@@ -487,17 +478,17 @@ defmodule {{moduleName}}.Models.{{classname}} do
 
       {{#lambda.elixirHeredoc}}{{{value}}}{{/lambda.elixirHeredoc}}
 {{/vendorExtensions.pluralExamples}}{{/vars}}
-{{#vars}}{{#deprecated}}
+{{#structFields}}{{#deprecated}}
 
   **Deprecated field** `{{name}}` — this property is deprecated.
-{{/deprecated}}{{/vars}}
-{{#vars}}{{#isReadOnly}}
+{{/deprecated}}{{/structFields}}
+{{#structFields}}{{#readOnly}}
 
   **Read-only field** `{{name}}` — set by the server; it is sent and received like any other field.
-{{/isReadOnly}}{{#isWriteOnly}}
+{{/readOnly}}{{#writeOnly}}
 
   **Write-only field** `{{name}}` — never returned by the server; it is sent and received like any other field.
-{{/isWriteOnly}}{{/vars}}
+{{/writeOnly}}{{/structFields}}
   {{#externalDocumentation}}
 
   See [{{#lambda.elixirHeredoc}}{{{description}}}{{/lambda.elixirHeredoc}}]({{{url}}})
@@ -513,17 +504,17 @@ defmodule {{moduleName}}.Models.{{classname}} do
 
       {{#lambda.elixirHeredoc}}{{{value}}}{{/lambda.elixirHeredoc}}
 {{/vendorExtensions.pluralExamples}}{{/vars}}
-{{#vars}}{{#deprecated}}
+{{#structFields}}{{#deprecated}}
 
   **Deprecated field** `{{name}}` — this property is deprecated.
-{{/deprecated}}{{/vars}}
-{{#vars}}{{#isReadOnly}}
+{{/deprecated}}{{/structFields}}
+{{#structFields}}{{#readOnly}}
 
   **Read-only field** `{{name}}` — set by the server; it is sent and received like any other field.
-{{/isReadOnly}}{{#isWriteOnly}}
+{{/readOnly}}{{#writeOnly}}
 
   **Write-only field** `{{name}}` — never returned by the server; it is sent and received like any other field.
-{{/isWriteOnly}}{{/vars}}
+{{/writeOnly}}{{/structFields}}
   {{#externalDocumentation}}
 
   See [{{#lambda.elixirHeredoc}}{{{description}}}{{/lambda.elixirHeredoc}}]({{{url}}})
@@ -531,39 +522,38 @@ defmodule {{moduleName}}.Models.{{classname}} do
   """
   {{/description}}
 
-{{#vars}}
-{{#isEnum}}
-{{^isArray}}
-{{#allowableValues}}
-  defmodule {{enumName}} do
-    @moduledoc "Allowed values of {{classname}}.{{{vendorExtensions.wireLiteral}}}"
+{{#structFields}}
+{{^container}}
+{{#inlineEnum}}
+  defmodule {{typeName}} do
+    @moduledoc "Allowed values of {{classname}}.{{{wireLiteral}}}"
 
-    @typedoc "One of the allowed enum atoms for {{classname}}.{{{vendorExtensions.wireLiteral}}}."
-    @type t :: {{#enumVars}}:"{{nameLowercase}}"{{^-last}} | {{/-last}}{{/enumVars}}
-{{#enumVars}}
+    @typedoc "One of the allowed enum atoms for {{classname}}.{{{wireLiteral}}}."
+    @type t :: {{#members}}:"{{name}}"{{^-last}} | {{/-last}}{{/members}}
+{{#members}}
 
-{{#enumDescription}}
+{{#doc}}
     @doc """
     {{#lambda.singleLine}}{{#lambda.elixirHeredoc}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.elixirHeredoc}}{{/lambda.singleLine}}
     """
-{{/enumDescription}}
-{{^enumDescription}}
-    @doc "Enum value `{{nameLowercase}}`"
-{{/enumDescription}}
-    def {{nameLowercase}}, do: :"{{nameLowercase}}"
-{{/enumVars}}
+{{/doc}}
+{{^doc}}
+    @doc "Enum value `{{name}}`"
+{{/doc}}
+    def {{name}}, do: :"{{name}}"
+{{/members}}
 
     @doc "All allowed values as atoms."
     @spec all_values() :: [t(), ...]
     def all_values do
-      [{{#enumVars}}{{nameLowercase}}(){{^-last}}, {{/-last}}{{/enumVars}}]
+      [{{#members}}{{name}}(){{^-last}}, {{/-last}}{{/members}}]
     end
 
     @doc "Map an atom to its wire value."
-    @spec value(t()) :: {{#vendorExtensions.enumIsInteger}}{{#enumVars}}{{{value}}}{{^-last}} | {{/-last}}{{/enumVars}}{{/vendorExtensions.enumIsInteger}}{{#vendorExtensions.enumIsBoolean}}{{#enumVars}}{{{value}}}{{^-last}} | {{/-last}}{{/enumVars}}{{/vendorExtensions.enumIsBoolean}}{{^vendorExtensions.enumIsInteger}}{{^vendorExtensions.enumIsBoolean}}{{{vendorExtensions.enumRawType}}}{{/vendorExtensions.enumIsBoolean}}{{/vendorExtensions.enumIsInteger}}
-{{#enumVars}}
-    def value(:"{{nameLowercase}}"), do: {{{value}}}
-{{/enumVars}}
+    @spec value(t()) :: {{#integerEnum}}{{#members}}{{{literal}}}{{^-last}} | {{/-last}}{{/members}}{{/integerEnum}}{{#booleanValued}}{{#members}}{{{literal}}}{{^-last}} | {{/-last}}{{/members}}{{/booleanValued}}{{^integerEnum}}{{^booleanValued}}{{{rawType}}}{{/booleanValued}}{{/integerEnum}}
+{{#members}}
+    def value(:"{{name}}"), do: {{{literal}}}
+{{/members}}
 
     @doc """
     Map a wire value back to its atom, the inverse of `value/1`.
@@ -571,70 +561,57 @@ defmodule {{moduleName}}.Models.{{classname}} do
     Returns `{:error, value}` for an unrecognised wire value.
     """
     @spec from_value(term()) :: t() | {:error, term()}
-{{#enumVars}}
-    def from_value({{{value}}}), do: :"{{nameLowercase}}"
-{{/enumVars}}
+{{#members}}
+    def from_value({{{literal}}}), do: :"{{name}}"
+{{/members}}
     def from_value(value), do: {:error, value}
   end
 
-{{/allowableValues}}
-{{/isArray}}
-{{/isEnum}}
-{{/vars}}
+{{/inlineEnum}}
+{{/container}}
+{{/structFields}}
   @type t :: %__MODULE__{
-  {{#vars}}
-          {{name}}: {{#isEnum}}{{^isArray}}{{enumName}}.t(){{/isArray}}{{#isArray}}{{{vendorExtensions.enumArrayOpen}}}{{#allowableValues}}{{#enumVars}}:"{{nameLowercase}}"{{^-last}} | {{/-last}}{{/enumVars}}{{/allowableValues}}{{{vendorExtensions.enumArrayClose}}}{{/isArray}}{{/isEnum}}{{^isEnum}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{/isEnum}}{{^required}} | nil{{/required}}{{#required}}{{#isNullable}} | nil{{/isNullable}}{{/required}}{{^-last}},{{/-last}}{{#-last}}{{#isAdditionalPropertiesTrue}},{{/isAdditionalPropertiesTrue}}{{/-last}}
-  {{/vars}}
-  {{#isAdditionalPropertiesTrue}}
-          additional_properties: %{String.t() => {{#vendorExtensions.additionalPropertiesValue}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{#isNullable}} | nil{{/isNullable}}{{/vendorExtensions.additionalPropertiesValue}}{{^vendorExtensions.additionalPropertiesValue}}any(){{/vendorExtensions.additionalPropertiesValue}}}
-  {{/isAdditionalPropertiesTrue}}
+  {{#structFields}}
+          {{name}}: {{{typespec}}}{{^-last}},{{/-last}}{{#-last}}{{#openProperties}},{{/openProperties}}{{/-last}}
+  {{/structFields}}
+  {{#openProperties}}
+          additional_properties: %{String.t() => {{{additionalTypespec}}}}
+  {{/openProperties}}
         }
 
   {{#hasRequired}}
   @enforce_keys [
-  {{#requiredVars}}
-  {{^defaultValue}}
+  {{#enforcedFields}}
     :{{name}}{{^-last}},{{/-last}}
-  {{/defaultValue}}
-  {{#defaultValue}}
-  {{#isDiscriminator}}
-    :{{name}}{{^-last}},{{/-last}}
-  {{/isDiscriminator}}
-  {{/defaultValue}}
-  {{/requiredVars}}
+  {{/enforcedFields}}
   ]
   {{/hasRequired}}
-  {{#vendorExtensions.x-has-password-field}}
+  {{#hasSecrets}}
   # format: password fields stay out of inspect/1 and log lines.
-  @derive {Inspect, except: [{{#vars}}{{#isPassword}}:{{name}}, {{/isPassword}}{{/vars}}]}
+  @derive {Inspect, except: [{{#secretFields}}:{{name}}, {{/secretFields}}]}
 
-  {{/vendorExtensions.x-has-password-field}}
+  {{/hasSecrets}}
   defstruct [
-  {{#vars}}
-{{#defaultValue}}
-    {{name}}: {{{defaultValue}}}{{^-last}},{{/-last}}{{#-last}}{{#isAdditionalPropertiesTrue}},{{/isAdditionalPropertiesTrue}}{{/-last}}
-{{/defaultValue}}
-{{^defaultValue}}
-{{#vendorExtensions.siblingDefaultIsEnum}}
-    {{name}}: :"{{#lambda.lowercase}}{{{vendorExtensions.siblingDefaultEnumVar}}}{{/lambda.lowercase}}"{{^-last}},{{/-last}}{{#-last}}{{#isAdditionalPropertiesTrue}},{{/isAdditionalPropertiesTrue}}{{/-last}}
-{{/vendorExtensions.siblingDefaultIsEnum}}
-{{^vendorExtensions.siblingDefaultIsEnum}}
-    :{{name}}{{^-last}},{{/-last}}{{#-last}}{{#isAdditionalPropertiesTrue}},{{/isAdditionalPropertiesTrue}}{{/-last}}
-{{/vendorExtensions.siblingDefaultIsEnum}}
-{{/defaultValue}}
-  {{/vars}}
-  {{#isAdditionalPropertiesTrue}}
+  {{#structFields}}
+{{#defaultText}}
+    {{name}}: {{{defaultText}}}{{^-last}},{{/-last}}{{#-last}}{{#openProperties}},{{/openProperties}}{{/-last}}
+{{/defaultText}}
+{{^defaultText}}
+    :{{name}}{{^-last}},{{/-last}}{{#-last}}{{#openProperties}},{{/openProperties}}{{/-last}}
+{{/defaultText}}
+  {{/structFields}}
+  {{#openProperties}}
     additional_properties: %{}
-  {{/isAdditionalPropertiesTrue}}
+  {{/openProperties}}
   ]
 
   @doc "Attribute mapping from Elixir field name to JSON key."
   @spec attribute_map() :: %{atom() => String.t()}
   def attribute_map do
     %{
-  {{#vars}}
-      {{name}}: "{{{vendorExtensions.wireLiteral}}}"{{^-last}},{{/-last}}
-  {{/vars}}
+  {{#structFields}}
+      {{name}}: "{{{wireLiteral}}}"{{^-last}},{{/-last}}
+  {{/structFields}}
     }
   end
 
@@ -648,22 +625,18 @@ defmodule {{moduleName}}.Models.{{classname}} do
   @spec json_key_order() :: [String.t()]
   def json_key_order do
     [
-  {{#allVars}}
-      "{{{vendorExtensions.wireLiteral}}}"{{^-last}},{{/-last}}
-  {{/allVars}}
+  {{#fields}}
+      "{{{wireLiteral}}}"{{^-last}},{{/-last}}
+  {{/fields}}
     ]
   end
 
   # The JSON keys declared format: int32, range checked on decode. No @spec:
   # for a model with none the function only returns false.
   @doc false
-{{#allVars}}
-{{#isInteger}}
-{{#dataFormat}}
-  def int32_key?("{{{vendorExtensions.wireLiteral}}}"), do: true
-{{/dataFormat}}
-{{/isInteger}}
-{{/allVars}}
+{{#int32Fields}}
+  def int32_key?("{{{wireLiteral}}}"), do: true
+{{/int32Fields}}
   def int32_key?(_key), do: false
 
   @doc """
@@ -679,13 +652,9 @@ defmodule {{moduleName}}.Models.{{classname}} do
   @spec required_fields() :: [String.t()]
   def required_fields do
     []
-  {{#requiredVars}}
-  {{^defaultValue}}
-  {{^isNullable}}
-    |> List.insert_at(-1, "{{{vendorExtensions.wireLiteral}}}")
-  {{/isNullable}}
-  {{/defaultValue}}
-  {{/requiredVars}}
+  {{#requiredValueFields}}
+    |> List.insert_at(-1, "{{{wireLiteral}}}")
+  {{/requiredValueFields}}
   end
 
   @doc """
@@ -699,13 +668,9 @@ defmodule {{moduleName}}.Models.{{classname}} do
   @spec required_nullable_fields() :: [String.t()]
   def required_nullable_fields do
     []
-  {{#requiredVars}}
-  {{^defaultValue}}
-  {{#isNullable}}
-    |> List.insert_at(-1, "{{{vendorExtensions.wireLiteral}}}")
-  {{/isNullable}}
-  {{/defaultValue}}
-  {{/requiredVars}}
+  {{#requiredNullableFields}}
+    |> List.insert_at(-1, "{{{wireLiteral}}}")
+  {{/requiredNullableFields}}
   end
 
   # The JSON keys whose nil is written as null: the required nullable
@@ -714,36 +679,33 @@ defmodule {{moduleName}}.Models.{{classname}} do
   @spec null_written_fields() :: [String.t()]
   def null_written_fields do
     []
-  {{#vars}}
-  {{#vendorExtensions.writesNull}}
-    |> List.insert_at(-1, "{{{vendorExtensions.wireLiteral}}}")
-  {{/vendorExtensions.writesNull}}
-  {{/vars}}
+  {{#nullWrittenFields}}
+    |> List.insert_at(-1, "{{{wireLiteral}}}")
+  {{/nullWrittenFields}}
   end
 
   @doc "Attribute type mapping."
   @spec openapi_types() :: %{atom() => String.t()}
   def openapi_types do
     %{
-  {{#vars}}
-      {{name}}: "{{#isEnum}}{{{vendorExtensions.enumArrayOpen}}}Enum<{{#allowableValues}}{{#enumVars}}{{nameLowercase}}={{#lambda.elixirEnumWire}}{{{value}}}{{/lambda.elixirEnumWire}}{{^-last}},{{/-last}}{{/enumVars}}{{/allowableValues}}>{{{vendorExtensions.enumArrayClose}}}{{/isEnum}}{{^isEnum}}{{#isByteArray}}ByteArray{{/isByteArray}}{{^isByteArray}}{{#isUuid}}UUID{{/isUuid}}{{^isUuid}}{{#isUri}}URI{{/isUri}}{{^isUri}}{{#vendorExtensions.isDecimalString}}DecimalString{{/vendorExtensions.isDecimalString}}{{^vendorExtensions.isDecimalString}}{{{dataType}}}{{/vendorExtensions.isDecimalString}}{{/isUri}}{{/isUuid}}{{/isByteArray}}{{/isEnum}}"{{^-last}},{{/-last}}
-  {{/vars}}
+  {{#structFields}}
+      {{name}}: "{{#inlineEnum}}{{{runtimeOpen}}}Enum<{{#members}}{{name}}={{#lambda.elixirEnumWire}}{{{literal}}}{{/lambda.elixirEnumWire}}{{^-last}},{{/-last}}{{/members}}>{{{runtimeClose}}}{{/inlineEnum}}{{^inlineEnum}}{{{runtimeType}}}{{/inlineEnum}}"{{^-last}},{{/-last}}
+  {{/structFields}}
     }
   end
 
-{{#hasChildren}}
-{{#discriminator}}
+{{#discriminatedBase}}
   @doc "Discriminator property name."
-  @spec openapi_discriminator_name() :: :{{propertyBaseName}}
-  def openapi_discriminator_name, do: :{{propertyBaseName}}
+  @spec openapi_discriminator_name() :: :{{discriminator}}
+  def openapi_discriminator_name, do: :{{discriminator}}
 
   @doc "Discriminator mapping: each wire value names the subtype it decodes into."
-  @spec openapi_discriminator_mapping() :: %{String.t() => {{#mappedModels}}:{{modelName}}{{^-last}} | {{/-last}}{{/mappedModels}}}
+  @spec openapi_discriminator_mapping() :: %{String.t() => {{#discriminatorMapping}}:{{typeName}}{{^-last}} | {{/-last}}{{/discriminatorMapping}}}
   def openapi_discriminator_mapping do
     %{
-  {{#mappedModels}}
-      "{{{mappingName}}}" => :{{modelName}}{{^-last}},{{/-last}}
-  {{/mappedModels}}
+  {{#discriminatorMapping}}
+      "{{{value}}}" => :{{typeName}}{{^-last}},{{/-last}}
+  {{/discriminatorMapping}}
     }
   end
 
@@ -761,17 +723,17 @@ defmodule {{moduleName}}.Models.{{classname}} do
 
   def build(data) do
     discriminator_value = data[to_string(openapi_discriminator_name())]
-{{#vendorExtensions.discriminatorDefault}}
+{{#discriminatorDefault}}
 
     # defaultMapping (D187): a missing or unlisted value is the default variant.
     klass_name =
       Map.get(openapi_discriminator_mapping(), to_string(discriminator_value)) ||
-        "{{vendorExtensions.discriminatorDefault}}"
+        "{{discriminatorDefault}}"
 
     {{moduleName}}.ObjectSerializer.convert_to_type(data, to_string(klass_name))
   end
-{{/vendorExtensions.discriminatorDefault}}
-{{^vendorExtensions.discriminatorDefault}}
+{{/discriminatorDefault}}
+{{^discriminatorDefault}}
 
     if is_nil(discriminator_value) do
       raise {{moduleName}}.Errors.SerializationError,
@@ -787,128 +749,48 @@ defmodule {{moduleName}}.Models.{{classname}} do
 
     {{moduleName}}.ObjectSerializer.convert_to_type(data, to_string(klass_name))
   end
-{{/vendorExtensions.discriminatorDefault}}
+{{/discriminatorDefault}}
 
-{{/discriminator}}
-{{/hasChildren}}
-{{#isAdditionalPropertiesTrue}}
+{{/discriminatedBase}}
+{{#openProperties}}
   @doc "Whether this model accepts additional properties."
   def additional_properties, do: true
-{{#additionalPropertiesType}}
+{{#typedAdditionalProperties}}
 
   @doc "The type of additional property values."
-  def additional_properties_type, do: "{{{additionalPropertiesType}}}"
-{{#vendorExtensions.additionalPropertiesValue}}
-{{#isInteger}}
-{{#dataFormat}}
+  def additional_properties_type, do: "{{{additionalValueType}}}"
+{{#additionalShape}}
+{{#int32}}
 
   @doc false
   def additional_properties_int32?, do: true
-{{/dataFormat}}
-{{/isInteger}}
-{{/vendorExtensions.additionalPropertiesValue}}
-{{#vendorExtensions.additionalPropertiesValue}}
-{{#isNullable}}
+{{/int32}}
+{{#nullable}}
 
   @doc "Whether a null additional property value is kept."
   def additional_properties_nullable, do: true
-{{/isNullable}}
-{{/vendorExtensions.additionalPropertiesValue}}
-{{/additionalPropertiesType}}
-{{/isAdditionalPropertiesTrue}}
-{{#isUnevaluatedPropertiesFalse}}
+{{/nullable}}
+{{/additionalShape}}
+{{/typedAdditionalProperties}}
+{{/openProperties}}
+{{#closed}}
   @doc false
   @spec strict_properties?() :: true
   def strict_properties?, do: true
-{{/isUnevaluatedPropertiesFalse}}
+{{/closed}}
 end
-{{/hasVars}}
-{{^hasVars}}
-defmodule {{moduleName}}.Models.{{classname}} do
-  {{#isDeprecated}}
-  @moduledoc deprecated: "This schema is deprecated."
-  {{/isDeprecated}}
-  {{#description}}
-  @moduledoc """
-  {{{.}}}
-{{#vars}}{{#vendorExtensions.pluralExamples}}
-
-  ## {{#lambda.elixirHeredoc}}{{{summary}}}{{/lambda.elixirHeredoc}}
-
-      {{#lambda.elixirHeredoc}}{{{value}}}{{/lambda.elixirHeredoc}}
-{{/vendorExtensions.pluralExamples}}{{/vars}}
-{{#vars}}{{#deprecated}}
-
-  **Deprecated field** `{{name}}` — this property is deprecated.
-{{/deprecated}}{{/vars}}
-{{#vars}}{{#isReadOnly}}
-
-  **Read-only field** `{{name}}` — set by the server; it is sent and received like any other field.
-{{/isReadOnly}}{{#isWriteOnly}}
-
-  **Write-only field** `{{name}}` — never returned by the server; it is sent and received like any other field.
-{{/isWriteOnly}}{{/vars}}
-  {{#externalDocumentation}}
-
-  See [{{#lambda.elixirHeredoc}}{{{description}}}{{/lambda.elixirHeredoc}}]({{{url}}})
-  {{/externalDocumentation}}
-  """
-  {{/description}}
-  {{^description}}
-  @moduledoc """
-  Model for {{classname}}.
-{{#vars}}{{#vendorExtensions.pluralExamples}}
-
-  ## {{#lambda.elixirHeredoc}}{{{summary}}}{{/lambda.elixirHeredoc}}
-
-      {{#lambda.elixirHeredoc}}{{{value}}}{{/lambda.elixirHeredoc}}
-{{/vendorExtensions.pluralExamples}}{{/vars}}
-{{#vars}}{{#deprecated}}
-
-  **Deprecated field** `{{name}}` — this property is deprecated.
-{{/deprecated}}{{/vars}}
-{{#vars}}{{#isReadOnly}}
-
-  **Read-only field** `{{name}}` — set by the server; it is sent and received like any other field.
-{{/isReadOnly}}{{#isWriteOnly}}
-
-  **Write-only field** `{{name}}` — never returned by the server; it is sent and received like any other field.
-{{/isWriteOnly}}{{/vars}}
-  {{#externalDocumentation}}
-
-  See [{{#lambda.elixirHeredoc}}{{{description}}}{{/lambda.elixirHeredoc}}]({{{url}}})
-  {{/externalDocumentation}}
-  """
-  {{/description}}
-
-  @type t :: %__MODULE__{}
-
-  defstruct []
-
-  @doc "Attribute mapping from Elixir field name to JSON key."
-  @spec attribute_map() :: %{atom() => String.t()}
-  def attribute_map, do: %{}
-
-  @doc "Inverse mapping from JSON key to Elixir field name."
-  @spec json_key_map() :: %{String.t() => atom()}
-  def json_key_map, do: %{}
-
-  @doc "JSON keys in schema declaration order (none for this schema)."
-  @spec json_key_order() :: [String.t()]
-  def json_key_order, do: []
-
-  @doc "JSON keys of required, non-nullable properties (none for this schema)."
-  @spec required_fields() :: [String.t()]
-  def required_fields, do: []
-
-  @doc "Attribute type mapping."
-  @spec openapi_types() :: %{atom() => String.t()}
-  def openapi_types, do: %{}
-end
-{{/hasVars}}
-{{/vendorExtensions.isTuple}}
-{{/anyOf}}
-{{/oneOf}}
-{{/isEnum}}
+{{/hasFields}}
+{{^hasFields}}
+{{>models/model_fieldless}}
+{{/hasFields}}
+{{/positional}}
+{{/inclusiveUnion}}
+{{/exclusiveUnion}}
+{{/enumeration}}
+{{/vendorExtensions.decided}}
+{{! A schema that only renames another one has no decided view: it is an empty struct. }}
+{{^vendorExtensions.decided}}
+{{>models/model_fieldless}}
+{{/vendorExtensions.decided}}
 {{/model}}
 {{/models}}

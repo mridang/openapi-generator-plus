@@ -14400,6 +14400,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             if (modelPackage != null) {
                 tokens.put("modelPackage", modelPackage);
             }
+            final Object module = additionalProperties.get("moduleName");
+            if (module != null) {
+                tokens.put("moduleName", String.valueOf(module));
+            }
             pipelineInput = new PipelineInput(this::sanitizeName, specialCharReplacements,
                     allSdkOwnTypeNames(), tokens, this::expandModelLayout, discriminatorDefaults);
         }
@@ -14867,11 +14871,15 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     continue;
                 }
                 final Map<String, String> spelled = new HashMap<>();
+                final Set<String> discriminators = new HashSet<>();
                 for (final List<CodegenProperty> props : Arrays.asList(model.vars, model.allVars)) {
                     if (props == null) {
                         continue;
                     }
                     for (final CodegenProperty prop : props) {
+                        if (prop.isDiscriminator) {
+                            discriminators.add(prop.baseName);
+                        }
                         if (prop.defaultValue != null && !prop.defaultValue.isEmpty()
                                 && !isImplicitContainerDefault(prop)) {
                             spelled.putIfAbsent(prop.baseName, prop.defaultValue);
@@ -14888,6 +14896,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     final String bare = unwrappedAliasDefault(next);
                     if (bare != null) {
                         next = next.withDefault(bare);
+                    }
+                    if (discriminators.contains(next.wireName())) {
+                        next = next.asDiscriminator();
                     }
                     replaced.add(next);
                     byWire.putIfAbsent(next.wireName(), next);

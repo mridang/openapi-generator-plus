@@ -50,6 +50,28 @@ public final class ElixirModelDescriptor {
                 .enumMemberSpelling(EnumMemberSpelling.LOWER_CASE)
                 // A module name starts with a letter, so __refvalue names its enum Refvalue, not __refvalueEnum.
                 .letterTypeNames(true)
+                // An inline enum is a module nested in its owner, named after the field.
+                .inlineEnumName("{0}Enum")
+                // A type annotation names a struct by its full module, a nested enum by its own type and a
+                // list of an inline enum by the union of its atoms.
+                .annotations("{module}.Models.{0}.t()", "{0}.t()", ":\"{0}\"", " | ")
+                // The object serializer tells these from a plain string or number by name.
+                .runtimeScalar(ScalarKind.BYTES, "ByteArray")
+                .runtimeScalar(ScalarKind.UUID, "UUID")
+                .runtimeScalar(ScalarKind.URI, "URI")
+                .runtimeScalar(ScalarKind.DECIMAL, "DecimalString")
+                // A password field is held back from inspect/1.
+                .redactsSecrets(true)
+                // A property is deprecated by its own schema or the one it refers to.
+                .deprecatedByReference(true)
+                // A date-time default is the sigil or struct the generator spells; a Decimal is built from its exact
+                // text and never from a float.
+                .defaultlessKinds(ScalarKind.DATE_TIME)
+                .stringFormatDefault("decimal", "Decimal.new(\"{0}\")")
+                // A field's default is the decided one, and an enum default is the member's quoted atom.
+                .decidedDefaults(true)
+                .enumDefaultIsMember(true)
+                .refSiblingEnumDefaultIsMember(true)
                 .scalar(ScalarKind.STRING, "String.t()")
                 .scalar(ScalarKind.BOOL, "boolean()")
                 .scalar(ScalarKind.INT16, "integer()")
@@ -84,6 +106,11 @@ public final class ElixirModelDescriptor {
                         ":inet.ip4_address()", ":inet.ip6_address()"))
                 .list("[{0}]")
                 .map("%{String.t() => {0}}")
+                // An object with no declared properties is the bare map type, as before.
+                .freeFormObject("map()")
+                // A hash-brace inside a double-quoted string would interpolate, so it is written escaped.
+                .stringEscape(ModelDescriptor.StringEscape.NEWLINES_AND_TABS)
+                .stringReplacement("#{", "\\#{")
                 // The legacy type builder spells a list [x] and a map %{String.t() => x}; a map has string keys.
                 .generatorContainers("[%2$s]", "%%{%2$s => %3$s}", "String.t()", "any()")
                 // A uniqueItems array is a MapSet; its order is unspecified (S6).

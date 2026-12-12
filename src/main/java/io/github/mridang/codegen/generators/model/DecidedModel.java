@@ -214,6 +214,25 @@ public final class DecidedModel {
         }
     }
 
+    /** How a field is annotated and how a runtime codec names its type. */
+    static final class Annotation {
+        private final String typespec;
+        private final String runtimeType;
+        private final String runtimeOpen;
+        private final String runtimeClose;
+        @Nullable
+        private final DecidedModel inlineEnum;
+
+        Annotation(String typespec, String runtimeType, String runtimeOpen, String runtimeClose,
+                @Nullable DecidedModel inlineEnum) {
+            this.typespec = typespec;
+            this.runtimeType = runtimeType;
+            this.runtimeOpen = runtimeOpen;
+            this.runtimeClose = runtimeClose;
+            this.inlineEnum = inlineEnum;
+        }
+    }
+
     /** A decided field: its name, its wire name, its printed type and its presence marker. */
     public static final class Field {
         private final String name;
@@ -279,14 +298,16 @@ public final class DecidedModel {
         public Field withDefault(String text) {
             return new Field(name, argName, camelName, wireName, typeText, valueTypeText, marker, text, boxed, readOnly, writeOnly, doc, equality,
                     annotationLines, required, nullable, true, deprecated, false, deprecated, redacted, enumModel)
-                    .inheritedIf(inherited).marked(marks).copying(copyArguments).wireLiteral(wireLiteral).index(index);
+                    .inheritedIf(inherited).marked(marks).copying(copyArguments).wireLiteral(wireLiteral).index(index)
+                    .annotated(annotation).discriminating(discriminator);
         }
 
         /** This field marked as one the model takes from its parent. */
         public Field withInherited() {
             return new Field(name, argName, camelName, wireName, typeText, valueTypeText, marker, defaultText, boxed, readOnly, writeOnly, doc,
                     equality, annotationLines, required, nullable, absentable, obsolete, guarded, deprecated,
-                    redacted, enumModel).inheritedIf(true).marked(marks).copying(copyArguments).wireLiteral(wireLiteral).index(index);
+                    redacted, enumModel).inheritedIf(true).marked(marks).copying(copyArguments).wireLiteral(wireLiteral).index(index)
+                    .annotated(annotation).discriminating(discriminator);
         }
 
         private Field inheritedIf(boolean value) {
@@ -380,6 +401,24 @@ public final class DecidedModel {
             return shape != null && shape.int32() && !marks.container && enumModel == null;
         }
 
+        private boolean int32InlineEnum() {
+            DecidedModel inline = inlineEnum();
+            return inline != null && !marks.container && inline.rawKind == Literal.Kind.INT32;
+        }
+
+        private boolean discriminator;
+
+        /**
+         * This field marked as the one that holds the discriminator value of the model: a constructor
+         * must still be given it, although its default names the variant.
+         */
+        public Field asDiscriminator() {
+            Field copy = duplicate();
+            copy.discriminator = true;
+            copy.copyArguments = copyArguments;
+            return copy;
+        }
+
         boolean dateOrDates() {
             Shape shape = marks.shape;
             return shape != null && (shape.date() || (shape.list() && itemIs(shape, Shape::date)));
@@ -400,7 +439,56 @@ public final class DecidedModel {
             return new Field(name, argName, camelName, wireName, typeText, valueTypeText, marker, defaultText,
                     boxed, readOnly, writeOnly, doc, equality, annotationLines, required, nullable, absentable,
                     obsolete, guarded, deprecated, redacted, enumModel)
-                    .inheritedIf(inherited).marked(marks).wireLiteral(wireLiteral).index(index);
+                    .inheritedIf(inherited).marked(marks).wireLiteral(wireLiteral).index(index).annotated(annotation).discriminating(discriminator);
+        }
+
+        private Field discriminating(boolean value) {
+            this.discriminator = value;
+            return this;
+        }
+
+        @Nullable
+        private Annotation annotation;
+
+        /** Records the type annotation and the runtime type of the field; called once, before the view is published. */
+        Field annotated(@Nullable Annotation value) {
+            this.annotation = value;
+            return this;
+        }
+
+        /**
+         * The type written in a type annotation, with the presence cell applied and every model named as
+         * an annotation names it; empty when the language declares no annotation form.
+         */
+        public String typespec() {
+            return annotation == null ? "" : annotation.typespec;
+        }
+
+        /**
+         * The text before the enum descriptor of a field that holds an inline enum, inside its containers;
+         * empty otherwise.
+         */
+        public String runtimeOpen() {
+            return annotation == null ? "" : annotation.runtimeOpen;
+        }
+
+        /** The text after the enum descriptor, closing the containers {@link #runtimeOpen()} opened. */
+        public String runtimeClose() {
+            return annotation == null ? "" : annotation.runtimeClose;
+        }
+
+        /**
+         * The name a runtime codec resolves the field's type by, for a type that is not an inline enum: the
+         * printed type, or the descriptor's name for a scalar the printed type does not tell apart.
+         */
+        public String runtimeType() {
+            return annotation == null ? typeText : annotation.runtimeType;
+        }
+
+        /** The inline enum the field holds, directly or in containers; null when it holds none. */
+        @Nullable
+        public DecidedModel inlineEnum() {
+            return annotation == null ? null : annotation.inlineEnum;
         }
 
         /** The wire name written in the body of a string literal of the language. */
@@ -1292,6 +1380,7 @@ public final class DecidedModel {
         this.closed = from.closed;
         this.copyKept = from.copyKept;
         this.copyReplaced = from.copyReplaced;
+        this.additionalTypespec = from.additionalTypespec;
         return this;
     }
 
@@ -1400,6 +1489,87 @@ public final class DecidedModel {
             }
         }
         return false;
+    }
+
+    /** The fields in the order a struct declares them: those with no default first, then the defaulted ones. */
+    public List<Field> structFields() {
+        List<Field> ordered = new java.util.ArrayList<>(fields);
+        ordered.sort(java.util.Comparator.comparingInt(f -> f.defaultText() == null ? 0 : 1));
+        return ordered;
+    }
+
+    /**
+     * The fields a constructor must be given: required with no default, and the required discriminator,
+     * whose default only names the variant.
+     */
+    public List<Field> enforcedFields() {
+        return select(structFields(), f -> f.required()
+                && (f.defaultText() == null || f.discriminator));
+    }
+
+    /** The fields held back from the string form of the model. */
+    public List<Field> secretFields() {
+        return select(structFields(), Field::redacted);
+    }
+
+    /** The required fields that must be present and not null. */
+    public List<Field> requiredValueFields() {
+        return select(structFields(), f -> f.required() && !f.nullable() && f.defaultText() == null);
+    }
+
+    /** The required fields whose key must be present but whose value may be null. */
+    public List<Field> requiredNullableFields() {
+        return select(structFields(), f -> f.required() && f.nullable() && f.defaultText() == null);
+    }
+
+    /** The fields whose null is written as an explicit null. */
+    public List<Field> nullWrittenFields() {
+        return select(structFields(), Field::writesNull);
+    }
+
+    /** The fields that are a 32-bit integer, which a decoder range checks. */
+    public List<Field> int32Fields() {
+        return select(fields, f -> f.int32Scalar() || f.int32InlineEnum());
+    }
+
+    private static List<Field> select(List<Field> from, java.util.function.Predicate<Field> keep) {
+        return from.stream().filter(keep).collect(java.util.stream.Collectors.toList());
+    }
+
+    private String additionalTypespec = "";
+
+    /** Records the annotation of the additional values; called once, before the view is published. */
+    DecidedModel annotations(String additional) {
+        this.additionalTypespec = additional;
+        return this;
+    }
+
+    /** True when a field is required, whether or not it has a default. */
+    public boolean hasRequired() {
+        return fields.stream().anyMatch(Field::required);
+    }
+
+    public boolean hasFields() {
+        return !fields.isEmpty();
+    }
+
+    public boolean hasSecrets() {
+        return fields.stream().anyMatch(Field::redacted);
+    }
+
+    /** True when the schema takes additional properties. */
+    public boolean openProperties() {
+        return additionalValueType != null || additionalPropertiesType != null;
+    }
+
+    /** True for an enum whose wire values are booleans. */
+    public boolean booleanValued() {
+        return rawKind == Literal.Kind.BOOL;
+    }
+
+    /** The annotation of the values of additional properties; empty when the language declares no annotation form. */
+    public String additionalTypespec() {
+        return additionalTypespec;
     }
 
     public List<Member> members() {
