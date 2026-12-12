@@ -20,25 +20,37 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
 
 class Square extends Shape implements \Ds\Hashable
 {
+    #[SerializedName('shapeType')]
+    public readonly string $shapeType;
+
     #[SerializedName('label')]
     public readonly ?string $label;
 
     #[SerializedName('side')]
     public readonly float $side;
 
-    #[SerializedName('shapeType')]
-    public readonly string $shapeType;
-
     /**
      */
     public function __construct(
         float $side,
-        ?string $label = null,
         string $shapeType = 'Square',
+        ?string $label = null,
     ) {
+        $this->shapeType = $shapeType;
         $this->label = $label;
         $this->side = $side;
-        $this->shapeType = $shapeType;
+    }
+
+    /**
+     * Returns a copy of this model with shapeType replaced. This model is not changed.
+     */
+    public function withShapeType(string $shapeType): self
+    {
+        return new self(
+            side: $this->side,
+            shapeType: $shapeType,
+            label: $this->label,
+        );
     }
 
     /**
@@ -48,8 +60,8 @@ class Square extends Shape implements \Ds\Hashable
     {
         return new self(
             side: $this->side,
-            label: $label,
             shapeType: $this->shapeType,
+            label: $label,
         );
     }
 
@@ -60,20 +72,8 @@ class Square extends Shape implements \Ds\Hashable
     {
         return new self(
             side: $side,
-            label: $this->label,
             shapeType: $this->shapeType,
-        );
-    }
-
-    /**
-     * Returns a copy of this model with shapeType replaced. This model is not changed.
-     */
-    public function withShapeType(string $shapeType): self
-    {
-        return new self(
-            side: $this->side,
             label: $this->label,
-            shapeType: $shapeType,
         );
     }
 

@@ -16,44 +16,90 @@ declare(strict_types=1);
 
 namespace PetstoreClient\Models;
 
-use Symfony\Component\Serializer\Attribute\SerializedName;
-
-class AliasOfUnion implements \Ds\Hashable, \Stringable
+class AliasOfUnion implements \Ds\Hashable
 {
-    #[SerializedName('text')]
-    public readonly ?string $text;
+    /** @return array<callable> */
+    private static function oneOfCandidates(): array
+    {
+        return [
+            /* phpcs:ignore Generic.Files.LineLength.TooLong */
+            fn (mixed $d): mixed => \PetstoreClient\ObjectSerializer::deserialize(is_string($d) ? json_encode($d, JSON_THROW_ON_ERROR) : $d, \PetstoreClient\ObjectSerializer::qualifySchemaName('string')),
+            /* phpcs:ignore Generic.Files.LineLength.TooLong */
+            fn (mixed $d): mixed => \PetstoreClient\ObjectSerializer::deserialize(is_string($d) ? json_encode($d, JSON_THROW_ON_ERROR) : $d, \PetstoreClient\ObjectSerializer::qualifySchemaName(\PetstoreClient\Models\Note::class)),
+        ];
+    }
 
-    /**
-     */
-    public function __construct(
-        ?string $text = null,
-    ) {
-        $this->text = $text;
+    private mixed $actualInstance;
+
+    public function __construct(mixed $actualInstance = null)
+    {
+        $this->actualInstance = $actualInstance;
+    }
+
+    public function getActualInstance(): mixed
+    {
+        return $this->actualInstance;
     }
 
     /**
-     * Returns a copy of this model with text replaced. This model is not changed.
+     * Creates this union holding a String.
      */
-    public function withText(?string $text): self
+    public static function fromString(string $value): self
     {
-        return new self(
-            text: $text,
-        );
+        return new self($value);
     }
 
     /**
-     * The string form names the class and lists each property with its contents (lists, maps and
-     * byte fields included), so interpolating a model shows what it holds. A password property is
-     * shown as *** and never printed, matching __debugInfo().
+     * Whether this union holds a String.
      */
-    public function __toString(): string
+    public function isString(): bool
     {
-        $parts = [];
-        foreach (get_object_vars($this) as $name => $value) {
-            $parts[] = $name . '=' . \PetstoreClient\ObjectSerializer::describeValue($value);
-        }
+        $value = $this->actualInstance;
 
-        return (new \ReflectionClass($this))->getShortName() . '(' . implode(', ', $parts) . ')';
+        return is_string($value);
+    }
+
+    /**
+     * The String this union holds, or null when it holds another variant.
+     */
+    public function asString(): ?string
+    {
+        $value = $this->actualInstance;
+
+        return is_string($value) ? $value : null;
+    }
+
+    /**
+     * Creates this union holding a Note.
+     */
+    public static function fromNote(\PetstoreClient\Models\Note $value): self
+    {
+        return new self($value);
+    }
+
+    /**
+     * Whether this union holds a Note.
+     */
+    public function isNote(): bool
+    {
+        $value = $this->actualInstance;
+
+        return $value instanceof \PetstoreClient\Models\Note;
+    }
+
+    /**
+     * The Note this union holds, or null when it holds another variant.
+     */
+    public function asNote(): ?\PetstoreClient\Models\Note
+    {
+        $value = $this->actualInstance;
+
+        return $value instanceof \PetstoreClient\Models\Note ? $value : null;
+    }
+
+    public static function build(mixed $data): self
+    {
+        return new self(\PetstoreClient\ObjectSerializer::resolveOneOf($data, self::oneOfCandidates()));
     }
 
     /**

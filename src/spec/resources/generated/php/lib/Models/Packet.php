@@ -20,31 +20,20 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
 
 class Packet implements \Ds\Hashable, \Stringable
 {
-    #[SerializedName('weightKg')]
-    public readonly ?float $weightKg;
-
     #[SerializedName('kind')]
     public readonly string $kind;
+
+    #[SerializedName('weightKg')]
+    public readonly ?float $weightKg;
 
     /**
      */
     public function __construct(
-        ?float $weightKg = null,
         string $kind = 'packet',
+        ?float $weightKg = null,
     ) {
-        $this->weightKg = $weightKg;
         $this->kind = $kind;
-    }
-
-    /**
-     * Returns a copy of this model with weightKg replaced. This model is not changed.
-     */
-    public function withWeightKg(?float $weightKg): self
-    {
-        return new self(
-            weightKg: $weightKg,
-            kind: $this->kind,
-        );
+        $this->weightKg = $weightKg;
     }
 
     /**
@@ -53,8 +42,19 @@ class Packet implements \Ds\Hashable, \Stringable
     public function withKind(string $kind): self
     {
         return new self(
-            weightKg: $this->weightKg,
             kind: $kind,
+            weightKg: $this->weightKg,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with weightKg replaced. This model is not changed.
+     */
+    public function withWeightKg(?float $weightKg): self
+    {
+        return new self(
+            kind: $this->kind,
+            weightKg: $weightKg,
         );
     }
 

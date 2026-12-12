@@ -48,15 +48,15 @@ class Order implements \Ds\Hashable, \Stringable
     #[SerializedName('shipDate')]
     public readonly ?\DateTime $shipDate;
 
-    #[SerializedName('complete')]
-    public readonly ?bool $complete;
-
     /**
      * Order Status
      * @example approved
      */
     #[SerializedName('status')]
     public readonly OrderStatusEnum $status;
+
+    #[SerializedName('complete')]
+    public readonly ?bool $complete;
 
     /**
      */
@@ -74,8 +74,8 @@ class Order implements \Ds\Hashable, \Stringable
         $this->quantity = $quantity;
         $this->trackingId = $trackingId;
         $this->shipDate = $shipDate;
-        $this->complete = $complete;
         $this->status = $status;
+        $this->complete = $complete;
     }
 
     /**
@@ -159,22 +159,6 @@ class Order implements \Ds\Hashable, \Stringable
     }
 
     /**
-     * Returns a copy of this model with complete replaced. This model is not changed.
-     */
-    public function withComplete(?bool $complete): self
-    {
-        return new self(
-            id: $this->id,
-            petId: $this->petId,
-            quantity: $this->quantity,
-            trackingId: $this->trackingId,
-            shipDate: $this->shipDate,
-            status: $this->status,
-            complete: $complete,
-        );
-    }
-
-    /**
      * Returns a copy of this model with status replaced. This model is not changed.
      */
     public function withStatus(OrderStatusEnum $status): self
@@ -187,6 +171,22 @@ class Order implements \Ds\Hashable, \Stringable
             shipDate: $this->shipDate,
             status: $status,
             complete: $this->complete,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with complete replaced. This model is not changed.
+     */
+    public function withComplete(?bool $complete): self
+    {
+        return new self(
+            id: $this->id,
+            petId: $this->petId,
+            quantity: $this->quantity,
+            trackingId: $this->trackingId,
+            shipDate: $this->shipDate,
+            status: $this->status,
+            complete: $complete,
         );
     }
 

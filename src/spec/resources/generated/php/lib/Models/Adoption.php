@@ -38,6 +38,9 @@ class Adoption implements \Ds\Hashable, \Stringable
     #[SerializedName('status')]
     public readonly AdoptionStatusEnum $status;
 
+    #[SerializedName('feeUsd')]
+    public readonly float $feeUsd;
+
     #[SerializedName('coverage')]
     public readonly ?\PetstoreClient\Models\Coverage $coverage;
 
@@ -49,9 +52,6 @@ class Adoption implements \Ds\Hashable, \Stringable
 
     #[SerializedName('class')]
     public readonly ?AdoptionClassEnum $class;
-
-    #[SerializedName('feeUsd')]
-    public readonly float $feeUsd;
 
     /**
      */
@@ -72,11 +72,11 @@ class Adoption implements \Ds\Hashable, \Stringable
         $this->adoptedAt = $adoptedAt;
         $this->homeVisit = $homeVisit;
         $this->status = $status;
+        $this->feeUsd = $feeUsd;
         $this->coverage = $coverage;
         $this->object = $object;
         $this->type = $type;
         $this->class = $class;
-        $this->feeUsd = $feeUsd;
     }
 
     /**
@@ -175,6 +175,25 @@ class Adoption implements \Ds\Hashable, \Stringable
     }
 
     /**
+     * Returns a copy of this model with feeUsd replaced. This model is not changed.
+     */
+    public function withFeeUsd(float $feeUsd): self
+    {
+        return new self(
+            id: $this->id,
+            petId: $this->petId,
+            adoptedAt: $this->adoptedAt,
+            homeVisit: $this->homeVisit,
+            status: $this->status,
+            feeUsd: $feeUsd,
+            coverage: $this->coverage,
+            object: $this->object,
+            type: $this->type,
+            class: $this->class,
+        );
+    }
+
+    /**
      * Returns a copy of this model with coverage replaced. This model is not changed.
      */
     public function withCoverage(?\PetstoreClient\Models\Coverage $coverage): self
@@ -247,25 +266,6 @@ class Adoption implements \Ds\Hashable, \Stringable
             object: $this->object,
             type: $this->type,
             class: $class,
-        );
-    }
-
-    /**
-     * Returns a copy of this model with feeUsd replaced. This model is not changed.
-     */
-    public function withFeeUsd(float $feeUsd): self
-    {
-        return new self(
-            id: $this->id,
-            petId: $this->petId,
-            adoptedAt: $this->adoptedAt,
-            homeVisit: $this->homeVisit,
-            status: $this->status,
-            feeUsd: $feeUsd,
-            coverage: $this->coverage,
-            object: $this->object,
-            type: $this->type,
-            class: $this->class,
         );
     }
 

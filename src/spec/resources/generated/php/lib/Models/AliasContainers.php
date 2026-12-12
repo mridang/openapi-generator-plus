@@ -59,7 +59,7 @@ class AliasContainers implements \Ds\Hashable, \Stringable
     public readonly ?\Ds\Vector $bagsOrNone;
 
     /**
-     * @param \Ds\Vector<object>|null|null $bagsOrNone
+     * @param \Ds\Vector<object>|null $bagsOrNone
      * @param \Ds\Vector<string>|null $ids
      * @param \Ds\Set<string>|null $uniqueIds
      * @param \Ds\Map<string, string>|null $idsByName
@@ -82,7 +82,7 @@ class AliasContainers implements \Ds\Hashable, \Stringable
         $this->sessions = $sessions;
         $this->bags = $bags;
         $this->bagsByName = $bagsByName;
-        /** @var \Ds\Vector<object> $bagsOrNoneDefault */
+        /** @var \Ds\Vector<object>|null $bagsOrNoneDefault */
         $bagsOrNoneDefault = new \Ds\Vector([]);
         $this->bagsOrNone = $bagsOrNone ?? $bagsOrNoneDefault;
     }
@@ -198,7 +198,7 @@ class AliasContainers implements \Ds\Hashable, \Stringable
     /**
      * Returns a copy of this model with bagsOrNone replaced. This model is not changed.
      *
-     * @param \Ds\Vector<object> $bagsOrNone
+     * @param \Ds\Vector<object>|null $bagsOrNone
      */
     public function withBagsOrNone(?\Ds\Vector $bagsOrNone): self
     {

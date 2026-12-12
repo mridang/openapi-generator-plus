@@ -18,7 +18,16 @@ namespace PetstoreClient\Models;
 
 class TitledDiscriminatedMembers implements \Ds\Hashable
 {
-    private const string DISCRIMINATOR_PROPERTY = 'foodType';
+    /** @return array<callable> */
+    private static function oneOfCandidates(): array
+    {
+        return [
+            /* phpcs:ignore Generic.Files.LineLength.TooLong */
+            fn (mixed $d): mixed => \PetstoreClient\ObjectSerializer::deserialize(is_string($d) ? json_encode($d, JSON_THROW_ON_ERROR) : $d, \PetstoreClient\ObjectSerializer::qualifySchemaName(\PetstoreClient\Models\DryFood::class)),
+            /* phpcs:ignore Generic.Files.LineLength.TooLong */
+            fn (mixed $d): mixed => \PetstoreClient\ObjectSerializer::deserialize(is_string($d) ? json_encode($d, JSON_THROW_ON_ERROR) : $d, \PetstoreClient\ObjectSerializer::qualifySchemaName(\PetstoreClient\Models\WetFood::class)),
+        ];
+    }
 
     private mixed $actualInstance;
 
@@ -90,27 +99,7 @@ class TitledDiscriminatedMembers implements \Ds\Hashable
 
     public static function build(mixed $data): self
     {
-        /* Gap AU: throw on missing / unknown / non-string discriminator
-         * value. Previously this fell through to `return new self($data)`
-         * which wrapped the raw array in a oneOf container — the result
-         * couldn't be `instanceof DryFood`-checked. The other 10 SDKs
-         * throw — PHP now matches. */
-        if (!is_array($data) || !isset($data[self::DISCRIMINATOR_PROPERTY])) {
-            throw new \InvalidArgumentException(
-                "Missing discriminator field '" . self::DISCRIMINATOR_PROPERTY
-                . "' in " . self::class . " payload"
-            );
-        }
-        if (!is_string($data[self::DISCRIMINATOR_PROPERTY])) {
-            throw new \InvalidArgumentException(
-                "Discriminator field '" . self::DISCRIMINATOR_PROPERTY
-                . "' for " . self::class . " must be a string"
-            );
-        }
-        $discValue = $data[self::DISCRIMINATOR_PROPERTY];
-        throw new \InvalidArgumentException(
-            "Unknown discriminator value '$discValue' for " . self::class
-        );
+        return new self(\PetstoreClient\ObjectSerializer::resolveOneOf($data, self::oneOfCandidates()));
     }
 
     /**

@@ -20,25 +20,37 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
 
 class Circle extends Shape implements \Ds\Hashable
 {
+    #[SerializedName('shapeType')]
+    public readonly string $shapeType;
+
     #[SerializedName('label')]
     public readonly ?string $label;
 
     #[SerializedName('radius')]
     public readonly float $radius;
 
-    #[SerializedName('shapeType')]
-    public readonly string $shapeType;
-
     /**
      */
     public function __construct(
         float $radius,
-        ?string $label = null,
         string $shapeType = 'Circle',
+        ?string $label = null,
     ) {
+        $this->shapeType = $shapeType;
         $this->label = $label;
         $this->radius = $radius;
-        $this->shapeType = $shapeType;
+    }
+
+    /**
+     * Returns a copy of this model with shapeType replaced. This model is not changed.
+     */
+    public function withShapeType(string $shapeType): self
+    {
+        return new self(
+            radius: $this->radius,
+            shapeType: $shapeType,
+            label: $this->label,
+        );
     }
 
     /**
@@ -48,8 +60,8 @@ class Circle extends Shape implements \Ds\Hashable
     {
         return new self(
             radius: $this->radius,
-            label: $label,
             shapeType: $this->shapeType,
+            label: $label,
         );
     }
 
@@ -60,20 +72,8 @@ class Circle extends Shape implements \Ds\Hashable
     {
         return new self(
             radius: $radius,
-            label: $this->label,
             shapeType: $this->shapeType,
-        );
-    }
-
-    /**
-     * Returns a copy of this model with shapeType replaced. This model is not changed.
-     */
-    public function withShapeType(string $shapeType): self
-    {
-        return new self(
-            radius: $this->radius,
             label: $this->label,
-            shapeType: $shapeType,
         );
     }
 

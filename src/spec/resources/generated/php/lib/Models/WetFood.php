@@ -30,11 +30,11 @@ class WetFood implements \Ds\Hashable, \Stringable
         'volumeMl',
     ];
 
-    #[SerializedName('volumeMl')]
-    public readonly int $volumeMl;
-
     #[SerializedName('foodType')]
     public readonly string $foodType;
+
+    #[SerializedName('volumeMl')]
+    public readonly int $volumeMl;
 
     /**
      */
@@ -42,19 +42,8 @@ class WetFood implements \Ds\Hashable, \Stringable
         int $volumeMl,
         string $foodType = 'wet',
     ) {
-        $this->volumeMl = $volumeMl;
         $this->foodType = $foodType;
-    }
-
-    /**
-     * Returns a copy of this model with volumeMl replaced. This model is not changed.
-     */
-    public function withVolumeMl(int $volumeMl): self
-    {
-        return new self(
-            volumeMl: $volumeMl,
-            foodType: $this->foodType,
-        );
+        $this->volumeMl = $volumeMl;
     }
 
     /**
@@ -65,6 +54,17 @@ class WetFood implements \Ds\Hashable, \Stringable
         return new self(
             volumeMl: $this->volumeMl,
             foodType: $foodType,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with volumeMl replaced. This model is not changed.
+     */
+    public function withVolumeMl(int $volumeMl): self
+    {
+        return new self(
+            volumeMl: $volumeMl,
+            foodType: $this->foodType,
         );
     }
 

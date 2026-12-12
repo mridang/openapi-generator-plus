@@ -20,25 +20,37 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
 
 class DryFood implements \Ds\Hashable, \Stringable
 {
+    #[SerializedName('foodType')]
+    public readonly string $foodType;
+
     #[SerializedName('weightKg')]
     public readonly float $weightKg;
 
     #[SerializedName('pricePerKg')]
     public readonly ?\Brick\Math\BigDecimal $pricePerKg;
 
-    #[SerializedName('foodType')]
-    public readonly string $foodType;
-
     /**
      */
     public function __construct(
         float $weightKg,
-        ?\Brick\Math\BigDecimal $pricePerKg = null,
         string $foodType = 'dry',
+        ?\Brick\Math\BigDecimal $pricePerKg = null,
     ) {
+        $this->foodType = $foodType;
         $this->weightKg = $weightKg;
         $this->pricePerKg = $pricePerKg;
-        $this->foodType = $foodType;
+    }
+
+    /**
+     * Returns a copy of this model with foodType replaced. This model is not changed.
+     */
+    public function withFoodType(string $foodType): self
+    {
+        return new self(
+            weightKg: $this->weightKg,
+            foodType: $foodType,
+            pricePerKg: $this->pricePerKg,
+        );
     }
 
     /**
@@ -48,8 +60,8 @@ class DryFood implements \Ds\Hashable, \Stringable
     {
         return new self(
             weightKg: $weightKg,
-            pricePerKg: $this->pricePerKg,
             foodType: $this->foodType,
+            pricePerKg: $this->pricePerKg,
         );
     }
 
@@ -60,20 +72,8 @@ class DryFood implements \Ds\Hashable, \Stringable
     {
         return new self(
             weightKg: $this->weightKg,
-            pricePerKg: $pricePerKg,
             foodType: $this->foodType,
-        );
-    }
-
-    /**
-     * Returns a copy of this model with foodType replaced. This model is not changed.
-     */
-    public function withFoodType(string $foodType): self
-    {
-        return new self(
-            weightKg: $this->weightKg,
-            pricePerKg: $this->pricePerKg,
-            foodType: $foodType,
+            pricePerKg: $pricePerKg,
         );
     }
 

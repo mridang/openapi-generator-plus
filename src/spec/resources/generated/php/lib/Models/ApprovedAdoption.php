@@ -20,14 +20,14 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
 
 class ApprovedAdoption implements \Ds\Hashable, \Stringable
 {
+    #[SerializedName('outcome')]
+    public readonly string $outcome;
+
     #[SerializedName('adoptionId')]
     public readonly \Symfony\Component\Uid\Uuid $adoptionId;
 
     #[SerializedName('approvedAt')]
     public readonly \DateTime $approvedAt;
-
-    #[SerializedName('outcome')]
-    public readonly string $outcome;
 
     /**
      */
@@ -36,9 +36,21 @@ class ApprovedAdoption implements \Ds\Hashable, \Stringable
         \DateTime $approvedAt,
         string $outcome = 'approved',
     ) {
+        $this->outcome = $outcome;
         $this->adoptionId = $adoptionId;
         $this->approvedAt = $approvedAt;
-        $this->outcome = $outcome;
+    }
+
+    /**
+     * Returns a copy of this model with outcome replaced. This model is not changed.
+     */
+    public function withOutcome(string $outcome): self
+    {
+        return new self(
+            adoptionId: $this->adoptionId,
+            approvedAt: $this->approvedAt,
+            outcome: $outcome,
+        );
     }
 
     /**
@@ -62,18 +74,6 @@ class ApprovedAdoption implements \Ds\Hashable, \Stringable
             adoptionId: $this->adoptionId,
             approvedAt: $approvedAt,
             outcome: $this->outcome,
-        );
-    }
-
-    /**
-     * Returns a copy of this model with outcome replaced. This model is not changed.
-     */
-    public function withOutcome(string $outcome): self
-    {
-        return new self(
-            adoptionId: $this->adoptionId,
-            approvedAt: $this->approvedAt,
-            outcome: $outcome,
         );
     }
 

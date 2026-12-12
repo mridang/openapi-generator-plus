@@ -46,6 +46,12 @@ class Allowance implements \Ds\Hashable, \Stringable
     #[SerializedName('offset')]
     public readonly ?AllowanceOffsetEnum $offset;
 
+    #[SerializedName('weight')]
+    public readonly AllowanceWeightEnum $weight;
+
+    #[SerializedName('confirmed')]
+    public readonly AllowanceConfirmedEnum $confirmed;
+
     #[SerializedName('step')]
     public readonly ?int $step;
 
@@ -79,12 +85,6 @@ class Allowance implements \Ds\Hashable, \Stringable
     #[SerializedName('referencesByName')]
     public readonly ?\Ds\Map $referencesByName;
 
-    #[SerializedName('weight')]
-    public readonly AllowanceWeightEnum $weight;
-
-    #[SerializedName('confirmed')]
-    public readonly AllowanceConfirmedEnum $confirmed;
-
     /**
      * @param \Ds\Vector<string>|null $codes
      * @param \Ds\Map<string, int>|null $limits
@@ -116,6 +116,8 @@ class Allowance implements \Ds\Hashable, \Stringable
         $this->ratio = $ratio;
         $this->grade = $grade;
         $this->offset = $offset;
+        $this->weight = $weight;
+        $this->confirmed = $confirmed;
         $this->step = $step;
         $this->codes = $codes;
         $this->limits = $limits;
@@ -125,8 +127,6 @@ class Allowance implements \Ds\Hashable, \Stringable
         $this->byGroup = $byGroup;
         $this->reference = $reference;
         $this->referencesByName = $referencesByName;
-        $this->weight = $weight;
-        $this->confirmed = $confirmed;
     }
 
     /**
@@ -242,6 +242,56 @@ class Allowance implements \Ds\Hashable, \Stringable
             offset: $offset,
             weight: $this->weight,
             confirmed: $this->confirmed,
+            step: $this->step,
+            codes: $this->codes,
+            limits: $this->limits,
+            tier: $this->tier,
+            parts: $this->parts,
+            rows: $this->rows,
+            byGroup: $this->byGroup,
+            reference: $this->reference,
+            referencesByName: $this->referencesByName,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with weight replaced. This model is not changed.
+     */
+    public function withWeight(AllowanceWeightEnum $weight): self
+    {
+        return new self(
+            label: $this->label,
+            count: $this->count,
+            ratio: $this->ratio,
+            grade: $this->grade,
+            offset: $this->offset,
+            weight: $weight,
+            confirmed: $this->confirmed,
+            step: $this->step,
+            codes: $this->codes,
+            limits: $this->limits,
+            tier: $this->tier,
+            parts: $this->parts,
+            rows: $this->rows,
+            byGroup: $this->byGroup,
+            reference: $this->reference,
+            referencesByName: $this->referencesByName,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with confirmed replaced. This model is not changed.
+     */
+    public function withConfirmed(AllowanceConfirmedEnum $confirmed): self
+    {
+        return new self(
+            label: $this->label,
+            count: $this->count,
+            ratio: $this->ratio,
+            grade: $this->grade,
+            offset: $this->offset,
+            weight: $this->weight,
+            confirmed: $confirmed,
             step: $this->step,
             codes: $this->codes,
             limits: $this->limits,
@@ -488,56 +538,6 @@ class Allowance implements \Ds\Hashable, \Stringable
             byGroup: $this->byGroup,
             reference: $this->reference,
             referencesByName: $referencesByName,
-        );
-    }
-
-    /**
-     * Returns a copy of this model with weight replaced. This model is not changed.
-     */
-    public function withWeight(AllowanceWeightEnum $weight): self
-    {
-        return new self(
-            label: $this->label,
-            count: $this->count,
-            ratio: $this->ratio,
-            grade: $this->grade,
-            offset: $this->offset,
-            weight: $weight,
-            confirmed: $this->confirmed,
-            step: $this->step,
-            codes: $this->codes,
-            limits: $this->limits,
-            tier: $this->tier,
-            parts: $this->parts,
-            rows: $this->rows,
-            byGroup: $this->byGroup,
-            reference: $this->reference,
-            referencesByName: $this->referencesByName,
-        );
-    }
-
-    /**
-     * Returns a copy of this model with confirmed replaced. This model is not changed.
-     */
-    public function withConfirmed(AllowanceConfirmedEnum $confirmed): self
-    {
-        return new self(
-            label: $this->label,
-            count: $this->count,
-            ratio: $this->ratio,
-            grade: $this->grade,
-            offset: $this->offset,
-            weight: $this->weight,
-            confirmed: $confirmed,
-            step: $this->step,
-            codes: $this->codes,
-            limits: $this->limits,
-            tier: $this->tier,
-            parts: $this->parts,
-            rows: $this->rows,
-            byGroup: $this->byGroup,
-            reference: $this->reference,
-            referencesByName: $this->referencesByName,
         );
     }
 

@@ -30,25 +30,37 @@ class Letter implements \Ds\Hashable, \Stringable
         'pages',
     ];
 
+    #[SerializedName('kind')]
+    public readonly string $kind;
+
     #[SerializedName('pages')]
     public readonly ?int $pages;
 
     #[SerializedName('route')]
     public readonly ?\PetstoreClient\Models\LetterRoute $route;
 
-    #[SerializedName('kind')]
-    public readonly string $kind;
-
     /**
      */
     public function __construct(
+        string $kind = 'letter',
         ?int $pages = null,
         ?\PetstoreClient\Models\LetterRoute $route = null,
-        string $kind = 'letter',
     ) {
+        $this->kind = $kind;
         $this->pages = $pages;
         $this->route = $route;
-        $this->kind = $kind;
+    }
+
+    /**
+     * Returns a copy of this model with kind replaced. This model is not changed.
+     */
+    public function withKind(string $kind): self
+    {
+        return new self(
+            kind: $kind,
+            pages: $this->pages,
+            route: $this->route,
+        );
     }
 
     /**
@@ -57,9 +69,9 @@ class Letter implements \Ds\Hashable, \Stringable
     public function withPages(?int $pages): self
     {
         return new self(
+            kind: $this->kind,
             pages: $pages,
             route: $this->route,
-            kind: $this->kind,
         );
     }
 
@@ -69,21 +81,9 @@ class Letter implements \Ds\Hashable, \Stringable
     public function withRoute(?\PetstoreClient\Models\LetterRoute $route): self
     {
         return new self(
+            kind: $this->kind,
             pages: $this->pages,
             route: $route,
-            kind: $this->kind,
-        );
-    }
-
-    /**
-     * Returns a copy of this model with kind replaced. This model is not changed.
-     */
-    public function withKind(string $kind): self
-    {
-        return new self(
-            pages: $this->pages,
-            route: $this->route,
-            kind: $kind,
         );
     }
 

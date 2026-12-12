@@ -24,7 +24,7 @@ class Roster implements \Ds\Hashable, \Stringable
      * The decode type of an additional property value: the serializer decodes each extra
      * like the element of a map of this type.
      */
-    protected const string ADDITIONAL_PROPERTIES_TYPE = 'Category';
+    protected const string ADDITIONAL_PROPERTIES_TYPE = \PetstoreClient\Models\Category::class;
 
     #[SerializedName('label')]
     public readonly ?string $label;

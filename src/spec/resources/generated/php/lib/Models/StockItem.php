@@ -24,7 +24,7 @@ class StockItem implements \Ds\Hashable, \Stringable
     public readonly \PetstoreClient\Models\Priority $priority;
 
     #[SerializedName('availability')]
-    public readonly ?\PetstoreClient\Models\Availability $availability;
+    public readonly \PetstoreClient\Models\Availability $availability;
 
     /**
      * Quantity grid as an array of integer arrays
@@ -38,7 +38,7 @@ class StockItem implements \Ds\Hashable, \Stringable
      */
     public function __construct(
         \PetstoreClient\Models\Priority $priority,
-        ?\PetstoreClient\Models\Availability $availability = \PetstoreClient\Models\Availability::ON_HOLD,
+        \PetstoreClient\Models\Availability $availability = \PetstoreClient\Models\Availability::ON_HOLD,
         ?\Ds\Vector $matrix = null,
     ) {
         $this->priority = $priority;
@@ -61,7 +61,7 @@ class StockItem implements \Ds\Hashable, \Stringable
     /**
      * Returns a copy of this model with availability replaced. This model is not changed.
      */
-    public function withAvailability(?\PetstoreClient\Models\Availability $availability): self
+    public function withAvailability(\PetstoreClient\Models\Availability $availability): self
     {
         return new self(
             priority: $this->priority,

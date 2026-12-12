@@ -61,13 +61,6 @@ class Defaults implements \Ds\Hashable, \Stringable
         'label',
     ];
 
-    #[SerializedName('swatch')]
-    public readonly ?\PetstoreClient\Models\Swatch $swatch;
-
-    /** @var \Ds\Vector<\Brick\Math\BigDecimal>|null */
-    #[SerializedName('amounts')]
-    public readonly ?\Ds\Vector $amounts;
-
     #[SerializedName('retries')]
     public readonly int $retries;
 
@@ -79,6 +72,9 @@ class Defaults implements \Ds\Hashable, \Stringable
 
     #[SerializedName('greeting')]
     public readonly string $greeting;
+
+    #[SerializedName('swatch')]
+    public readonly \PetstoreClient\Models\Swatch $swatch;
 
     #[SerializedName('ratio')]
     public readonly float $ratio;
@@ -126,6 +122,10 @@ class Defaults implements \Ds\Hashable, \Stringable
     #[SerializedName('modes')]
     public readonly \Ds\Vector $modes;
 
+    /** @var \Ds\Vector<\Brick\Math\BigDecimal>|null */
+    #[SerializedName('amounts')]
+    public readonly ?\Ds\Vector $amounts;
+
     #[SerializedName('measure')]
     public readonly \PetstoreClient\Models\DefaultsMeasure $measure;
 
@@ -149,7 +149,7 @@ class Defaults implements \Ds\Hashable, \Stringable
         DefaultsModeEnum $mode = DefaultsModeEnum::MEDIUM,
         ?string $label = 'untitled',
         string $greeting = "it's \"quoted\" \\ back\tslash\nnext \$USD #{x} a*/b",
-        ?\PetstoreClient\Models\Swatch $swatch = \PetstoreClient\Models\Swatch::GREEN,
+        \PetstoreClient\Models\Swatch $swatch = \PetstoreClient\Models\Swatch::GREEN,
         float $ratio = 1.5,
         float $scale = 0.25,
         float $weight = 2,
@@ -167,12 +167,11 @@ class Defaults implements \Ds\Hashable, \Stringable
         \PetstoreClient\Models\DefaultsMeasure $measure = new \PetstoreClient\Models\DefaultsMeasure([7]),
         ?\Ds\Vector $readings = null,
     ) {
-        $this->swatch = $swatch;
-        $this->amounts = $amounts;
         $this->retries = $retries;
         $this->mode = $mode;
         $this->label = $label;
         $this->greeting = $greeting;
+        $this->swatch = $swatch;
         $this->ratio = $ratio;
         $this->scale = $scale;
         $this->weight = $weight;
@@ -202,72 +201,11 @@ class Defaults implements \Ds\Hashable, \Stringable
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
         $modesDefault = new \Ds\Vector([\PetstoreClient\Models\DefaultsModesEnum::LOW, \PetstoreClient\Models\DefaultsModesEnum::HIGH]);
         $this->modes = $modes ?? $modesDefault;
+        $this->amounts = $amounts;
         $this->measure = $measure;
         /** @var \Ds\Vector<\PetstoreClient\Models\ReadingLevel> $readingsDefault */
         $readingsDefault = new \Ds\Vector([new ReadingLevel(['high'])]);
         $this->readings = $readings ?? $readingsDefault;
-    }
-
-    /**
-     * Returns a copy of this model with swatch replaced. This model is not changed.
-     */
-    public function withSwatch(?\PetstoreClient\Models\Swatch $swatch): self
-    {
-        return new self(
-            retries: $this->retries,
-            mode: $this->mode,
-            label: $this->label,
-            greeting: $this->greeting,
-            swatch: $swatch,
-            ratio: $this->ratio,
-            scale: $this->scale,
-            weight: $this->weight,
-            ceiling: $this->ceiling,
-            enabled: $this->enabled,
-            tags: $this->tags,
-            limits: $this->limits,
-            since: $this->since,
-            swatches: $this->swatches,
-            dates: $this->dates,
-            stamps: $this->stamps,
-            categories: $this->categories,
-            modes: $this->modes,
-            amounts: $this->amounts,
-            measure: $this->measure,
-            readings: $this->readings,
-        );
-    }
-
-    /**
-     * Returns a copy of this model with amounts replaced. This model is not changed.
-     *
-     * @param \Ds\Vector<\Brick\Math\BigDecimal>|null $amounts
-     */
-    public function withAmounts(?\Ds\Vector $amounts): self
-    {
-        return new self(
-            retries: $this->retries,
-            mode: $this->mode,
-            label: $this->label,
-            greeting: $this->greeting,
-            swatch: $this->swatch,
-            ratio: $this->ratio,
-            scale: $this->scale,
-            weight: $this->weight,
-            ceiling: $this->ceiling,
-            enabled: $this->enabled,
-            tags: $this->tags,
-            limits: $this->limits,
-            since: $this->since,
-            swatches: $this->swatches,
-            dates: $this->dates,
-            stamps: $this->stamps,
-            categories: $this->categories,
-            modes: $this->modes,
-            amounts: $amounts,
-            measure: $this->measure,
-            readings: $this->readings,
-        );
     }
 
     /**
@@ -371,6 +309,36 @@ class Defaults implements \Ds\Hashable, \Stringable
             label: $this->label,
             greeting: $greeting,
             swatch: $this->swatch,
+            ratio: $this->ratio,
+            scale: $this->scale,
+            weight: $this->weight,
+            ceiling: $this->ceiling,
+            enabled: $this->enabled,
+            tags: $this->tags,
+            limits: $this->limits,
+            since: $this->since,
+            swatches: $this->swatches,
+            dates: $this->dates,
+            stamps: $this->stamps,
+            categories: $this->categories,
+            modes: $this->modes,
+            amounts: $this->amounts,
+            measure: $this->measure,
+            readings: $this->readings,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with swatch replaced. This model is not changed.
+     */
+    public function withSwatch(\PetstoreClient\Models\Swatch $swatch): self
+    {
+        return new self(
+            retries: $this->retries,
+            mode: $this->mode,
+            label: $this->label,
+            greeting: $this->greeting,
+            swatch: $swatch,
             ratio: $this->ratio,
             scale: $this->scale,
             weight: $this->weight,
@@ -789,6 +757,38 @@ class Defaults implements \Ds\Hashable, \Stringable
             categories: $this->categories,
             modes: $modes,
             amounts: $this->amounts,
+            measure: $this->measure,
+            readings: $this->readings,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with amounts replaced. This model is not changed.
+     *
+     * @param \Ds\Vector<\Brick\Math\BigDecimal>|null $amounts
+     */
+    public function withAmounts(?\Ds\Vector $amounts): self
+    {
+        return new self(
+            retries: $this->retries,
+            mode: $this->mode,
+            label: $this->label,
+            greeting: $this->greeting,
+            swatch: $this->swatch,
+            ratio: $this->ratio,
+            scale: $this->scale,
+            weight: $this->weight,
+            ceiling: $this->ceiling,
+            enabled: $this->enabled,
+            tags: $this->tags,
+            limits: $this->limits,
+            since: $this->since,
+            swatches: $this->swatches,
+            dates: $this->dates,
+            stamps: $this->stamps,
+            categories: $this->categories,
+            modes: $this->modes,
+            amounts: $amounts,
             measure: $this->measure,
             readings: $this->readings,
         );

@@ -21,7 +21,7 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
 class Subscription implements \Ds\Hashable, \Stringable
 {
     #[SerializedName('tier')]
-    public readonly ?\PetstoreClient\Models\Tier $tier;
+    public readonly \PetstoreClient\Models\Tier $tier;
 
     #[SerializedName('rank')]
     public readonly \PetstoreClient\Models\Rank $rank;
@@ -39,7 +39,7 @@ class Subscription implements \Ds\Hashable, \Stringable
      */
     public function __construct(
         \PetstoreClient\Models\Rank $rank,
-        ?\PetstoreClient\Models\Tier $tier = \PetstoreClient\Models\Tier::MEDIUM,
+        \PetstoreClient\Models\Tier $tier = \PetstoreClient\Models\Tier::MEDIUM,
         ?\PetstoreClient\Models\Stage $stage = null,
         ?\PetstoreClient\Models\Bucket $bucket = null,
         ?SubscriptionIntervalEnum $interval = null,
@@ -54,7 +54,7 @@ class Subscription implements \Ds\Hashable, \Stringable
     /**
      * Returns a copy of this model with tier replaced. This model is not changed.
      */
-    public function withTier(?\PetstoreClient\Models\Tier $tier): self
+    public function withTier(\PetstoreClient\Models\Tier $tier): self
     {
         return new self(
             rank: $this->rank,

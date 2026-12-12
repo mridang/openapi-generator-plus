@@ -20,14 +20,14 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
 
 class EnumFlags implements \Ds\Hashable, \Stringable
 {
+    #[SerializedName('flag')]
+    public readonly EnumFlagsFlagEnum $flag;
+
     #[SerializedName('ratio')]
     public readonly ?EnumFlagsRatioEnum $ratio;
 
     #[SerializedName('name')]
     public readonly ?string $name;
-
-    #[SerializedName('flag')]
-    public readonly EnumFlagsFlagEnum $flag;
 
     /**
      */
@@ -36,9 +36,21 @@ class EnumFlags implements \Ds\Hashable, \Stringable
         ?EnumFlagsRatioEnum $ratio = null,
         ?string $name = null,
     ) {
+        $this->flag = $flag;
         $this->ratio = $ratio;
         $this->name = $name;
-        $this->flag = $flag;
+    }
+
+    /**
+     * Returns a copy of this model with flag replaced. This model is not changed.
+     */
+    public function withFlag(EnumFlagsFlagEnum $flag): self
+    {
+        return new self(
+            flag: $flag,
+            ratio: $this->ratio,
+            name: $this->name,
+        );
     }
 
     /**
@@ -62,18 +74,6 @@ class EnumFlags implements \Ds\Hashable, \Stringable
             flag: $this->flag,
             ratio: $this->ratio,
             name: $name,
-        );
-    }
-
-    /**
-     * Returns a copy of this model with flag replaced. This model is not changed.
-     */
-    public function withFlag(EnumFlagsFlagEnum $flag): self
-    {
-        return new self(
-            flag: $flag,
-            ratio: $this->ratio,
-            name: $this->name,
         );
     }
 

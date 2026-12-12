@@ -30,14 +30,14 @@ class Car extends Vehicle implements \Ds\Hashable
         'doorCount',
     ];
 
+    #[SerializedName('vehicleType')]
+    public readonly string $vehicleType;
+
     #[SerializedName('plate')]
     public readonly string $plate;
 
     #[SerializedName('doorCount')]
     public readonly int $doorCount;
-
-    #[SerializedName('vehicleType')]
-    public readonly string $vehicleType;
 
     /**
      */
@@ -46,9 +46,21 @@ class Car extends Vehicle implements \Ds\Hashable
         int $doorCount,
         string $vehicleType = 'car',
     ) {
+        $this->vehicleType = $vehicleType;
         $this->plate = $plate;
         $this->doorCount = $doorCount;
-        $this->vehicleType = $vehicleType;
+    }
+
+    /**
+     * Returns a copy of this model with vehicleType replaced. This model is not changed.
+     */
+    public function withVehicleType(string $vehicleType): self
+    {
+        return new self(
+            plate: $this->plate,
+            doorCount: $this->doorCount,
+            vehicleType: $vehicleType,
+        );
     }
 
     /**
@@ -72,18 +84,6 @@ class Car extends Vehicle implements \Ds\Hashable
             plate: $this->plate,
             doorCount: $doorCount,
             vehicleType: $this->vehicleType,
-        );
-    }
-
-    /**
-     * Returns a copy of this model with vehicleType replaced. This model is not changed.
-     */
-    public function withVehicleType(string $vehicleType): self
-    {
-        return new self(
-            plate: $this->plate,
-            doorCount: $this->doorCount,
-            vehicleType: $vehicleType,
         );
     }
 

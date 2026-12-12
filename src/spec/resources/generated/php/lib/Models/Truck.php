@@ -30,25 +30,37 @@ class Truck extends Vehicle implements \Ds\Hashable
         'payloadKg',
     ];
 
+    #[SerializedName('vehicleType')]
+    public readonly string $vehicleType;
+
     #[SerializedName('plate')]
     public readonly string $plate;
 
     #[SerializedName('payloadKg')]
     public readonly ?int $payloadKg;
 
-    #[SerializedName('vehicleType')]
-    public readonly string $vehicleType;
-
     /**
      */
     public function __construct(
         string $plate,
-        ?int $payloadKg = null,
         string $vehicleType = 'truck',
+        ?int $payloadKg = null,
     ) {
+        $this->vehicleType = $vehicleType;
         $this->plate = $plate;
         $this->payloadKg = $payloadKg;
-        $this->vehicleType = $vehicleType;
+    }
+
+    /**
+     * Returns a copy of this model with vehicleType replaced. This model is not changed.
+     */
+    public function withVehicleType(string $vehicleType): self
+    {
+        return new self(
+            plate: $this->plate,
+            vehicleType: $vehicleType,
+            payloadKg: $this->payloadKg,
+        );
     }
 
     /**
@@ -58,8 +70,8 @@ class Truck extends Vehicle implements \Ds\Hashable
     {
         return new self(
             plate: $plate,
-            payloadKg: $this->payloadKg,
             vehicleType: $this->vehicleType,
+            payloadKg: $this->payloadKg,
         );
     }
 
@@ -70,20 +82,8 @@ class Truck extends Vehicle implements \Ds\Hashable
     {
         return new self(
             plate: $this->plate,
-            payloadKg: $payloadKg,
             vehicleType: $this->vehicleType,
-        );
-    }
-
-    /**
-     * Returns a copy of this model with vehicleType replaced. This model is not changed.
-     */
-    public function withVehicleType(string $vehicleType): self
-    {
-        return new self(
-            plate: $this->plate,
-            payloadKg: $this->payloadKg,
-            vehicleType: $vehicleType,
+            payloadKg: $payloadKg,
         );
     }
 

@@ -20,14 +20,14 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
 
 class RejectedAdoption implements \Ds\Hashable, \Stringable
 {
+    #[SerializedName('outcome')]
+    public readonly string $outcome;
+
     #[SerializedName('adoptionId')]
     public readonly \Symfony\Component\Uid\Uuid $adoptionId;
 
     #[SerializedName('reason')]
     public readonly string $reason;
-
-    #[SerializedName('outcome')]
-    public readonly string $outcome;
 
     /**
      */
@@ -36,9 +36,21 @@ class RejectedAdoption implements \Ds\Hashable, \Stringable
         string $reason,
         string $outcome = 'rejected',
     ) {
+        $this->outcome = $outcome;
         $this->adoptionId = $adoptionId;
         $this->reason = $reason;
-        $this->outcome = $outcome;
+    }
+
+    /**
+     * Returns a copy of this model with outcome replaced. This model is not changed.
+     */
+    public function withOutcome(string $outcome): self
+    {
+        return new self(
+            adoptionId: $this->adoptionId,
+            reason: $this->reason,
+            outcome: $outcome,
+        );
     }
 
     /**
@@ -62,18 +74,6 @@ class RejectedAdoption implements \Ds\Hashable, \Stringable
             adoptionId: $this->adoptionId,
             reason: $reason,
             outcome: $this->outcome,
-        );
-    }
-
-    /**
-     * Returns a copy of this model with outcome replaced. This model is not changed.
-     */
-    public function withOutcome(string $outcome): self
-    {
-        return new self(
-            adoptionId: $this->adoptionId,
-            reason: $this->reason,
-            outcome: $outcome,
         );
     }
 
