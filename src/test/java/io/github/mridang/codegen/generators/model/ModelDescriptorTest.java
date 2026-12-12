@@ -231,9 +231,12 @@ class ModelDescriptorTest {
                 .equalityPattern(ModelDescriptor.EqualityRole.MAP_HASH_ITEM, "i")
                 .equalityPattern(ModelDescriptor.EqualityRole.OTHER_FIELD, "o.{a}")
                 .equalityPattern(ModelDescriptor.EqualityRole.IMPLICIT_VALUE, "it")
-                .fieldAnnotation(TypeNode.ScalarKind.STRING, TypeNode.Wire.JSON_STRING, "@S").build();
+                .fieldAnnotation(TypeNode.ScalarKind.STRING, TypeNode.Wire.JSON_STRING, "@S")
+                .elementAnnotation(TypeNode.ScalarKind.DATE, "@C").build();
         assertEquals(ModelDescriptor.ContentEquality.IDENTITY, d.contentEquality(TypeNode.ScalarKind.BINARY));
         assertEquals("@S", d.fieldAnnotation(TypeNode.ScalarKind.IPV4, TypeNode.Wire.JSON_STRING));
+        assertEquals("@C", d.elementAnnotation(TypeNode.ScalarKind.DATE));
+        org.junit.jupiter.api.Assertions.assertNull(d.elementAnnotation(TypeNode.ScalarKind.STRING));
         org.junit.jupiter.api.Assertions.assertNull(java().contentEquality(TypeNode.ScalarKind.TIME));
     }
 
