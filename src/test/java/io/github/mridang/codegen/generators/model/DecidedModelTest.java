@@ -7,7 +7,10 @@ import static io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBui
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.object;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.string;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.swagger.v3.oas.models.media.IntegerSchema;
 import io.swagger.v3.oas.models.media.Schema;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -81,5 +84,32 @@ class DecidedModelTest {
         assertEquals(java.util.Arrays.asList("b", "a"),
                 pet.requiredFields().stream().map(DecidedModel.Field::name).collect(java.util.stream.Collectors.toList()));
         assertEquals(0, pet.optionalFields().size());
+    }
+
+    private static DecidedModel enumModel(Schema<?> schema) {
+        Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Level", schema);
+        return SharedModelGenerator.generate(components, java()).models().get(ModelId.of("Level"));
+    }
+
+    @Test
+    void anEnumOfStringsIsStringValued() {
+        DecidedModel level = enumModel(enumOf("open", "closed"));
+        assertTrue(level.stringValued());
+        assertFalse(level.int32Valued());
+        assertFalse(level.int64Valued());
+    }
+
+    @Test
+    void anEnumOfWholeNumbersNamesItsWidth() {
+        IntegerSchema narrow = new IntegerSchema();
+        narrow.setEnum(java.util.Arrays.asList(1, 2));
+        IntegerSchema wide = new IntegerSchema();
+        wide.setFormat("int64");
+        wide.setEnum(java.util.Arrays.asList(1L, 5000000000L));
+        assertTrue(enumModel(narrow).int32Valued());
+        assertFalse(enumModel(narrow).stringValued());
+        assertTrue(enumModel(wide).int64Valued());
+        assertFalse(enumModel(wide).int32Valued());
     }
 }

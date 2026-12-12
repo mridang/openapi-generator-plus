@@ -1221,6 +1221,7 @@ public final class DecidedModel {
     /** Copies the marks the renderer sets after a view is built onto this view. */
     private DecidedModel marksOf(DecidedModel from) {
         this.rawPrimitive = from.rawPrimitive;
+        this.rawKind = from.rawKind;
         this.declaringField = from.declaringField;
         this.discriminatorMapping = from.discriminatorMapping;
         this.additionalShape = from.additionalShape;
@@ -1300,6 +1301,30 @@ public final class DecidedModel {
      */
     public boolean rawPrimitive() {
         return rawPrimitive;
+    }
+
+    @Nullable
+    private Literal.Kind rawKind;
+
+    /** Records the kind of the wire values of an enum; called once, before the view is published. */
+    DecidedModel rawKind(@Nullable Literal.Kind kind) {
+        this.rawKind = kind;
+        return this;
+    }
+
+    /** True for an enum whose wire values are strings. */
+    public boolean stringValued() {
+        return rawKind == Literal.Kind.STRING;
+    }
+
+    /** True for an enum whose wire values are 32-bit whole numbers. */
+    public boolean int32Valued() {
+        return rawKind == Literal.Kind.INT32;
+    }
+
+    /** True for an enum whose wire values are 64-bit whole numbers. */
+    public boolean int64Valued() {
+        return rawKind == Literal.Kind.INT64;
     }
 
     /** Records whether the wire value of this enum is compared by identity. */

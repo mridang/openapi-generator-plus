@@ -244,6 +244,7 @@ public final class ModelRenderer {
         }
         boolean backed = rawType == null || descriptor.backedEnumType(rawType);
         return view.codec(mapping, additionalShape, alias, aliasTypes)
+                .rawKind(m instanceof EnumModel ? ((EnumModel) m).rawKind() : null)
                 .positional(m instanceof ObjectModel && ((ObjectModel) m).positional())
                 .extras(backed, defaultVariant, m instanceof ObjectModel && ((ObjectModel) m).closed(),
                         descriptor.copyKept(), descriptor.copyReplaced());
@@ -1192,6 +1193,12 @@ public final class ModelRenderer {
      * the map of the any type, not the type the language declares for a free-form field of its own.
      */
     private String nestedTypeText(TypeNode t) {
+        if (t instanceof TypeNode.Scalar) {
+            String annotation = descriptor.elementAnnotation(((TypeNode.Scalar) t).kind());
+            if (annotation != null) {
+                return annotation + " " + typeText(t);
+            }
+        }
         if (t instanceof TypeNode.Ref && ((TypeNode.Ref) t).target().key().indexOf('#') >= 0
                 && !descriptor.nestsInlineEnums()) {
             return qualify(decisions.typeName(((TypeNode.Ref) t).target()));
