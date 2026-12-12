@@ -34,10 +34,10 @@ impl Car {
     /// Creates a new Car instance with required parameters.
     pub fn new(plate: String, door_count: i32) -> Self {
         Self {
-            plate,
-            door_count,
             /* Auto-set discriminator from oneOf mapping. */
             vehicle_type: "car".to_string(),
+            plate,
+            door_count,
         }
     }
 
@@ -68,10 +68,10 @@ impl Car {
 impl Default for Car {
     fn default() -> Self {
         Self {
-            plate: Default::default(),
-            door_count: Default::default(),
             /* Auto-set discriminator from oneOf mapping. */
             vehicle_type: "car".to_string(),
+            plate: Default::default(),
+            door_count: Default::default(),
         }
     }
 }

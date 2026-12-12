@@ -37,10 +37,10 @@ impl RejectedAdoption {
     /// Creates a new RejectedAdoption instance with required parameters.
     pub fn new(adoption_id: uuid::Uuid, reason: String) -> Self {
         Self {
-            adoption_id,
-            reason,
             /* Auto-set discriminator from oneOf mapping. */
             outcome: "rejected".to_string(),
+            adoption_id,
+            reason,
         }
     }
 
@@ -71,10 +71,10 @@ impl RejectedAdoption {
 impl Default for RejectedAdoption {
     fn default() -> Self {
         Self {
-            adoption_id: Default::default(),
-            reason: Default::default(),
             /* Auto-set discriminator from oneOf mapping. */
             outcome: "rejected".to_string(),
+            adoption_id: Default::default(),
+            reason: Default::default(),
         }
     }
 }

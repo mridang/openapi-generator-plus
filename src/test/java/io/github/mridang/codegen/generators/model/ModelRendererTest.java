@@ -603,4 +603,69 @@ class ModelRendererTest {
                 view.nestedEnums().stream().map(DecidedModel::typeName).collect(java.util.stream.Collectors.toList()));
     }
 
+    @Test
+    void aUniqueListOfAnItemTheSetCannotHoldPrintsAsAList() {
+        ObjectModel pet = new ObjectModel(ModelId.of("Pet"), null, Arrays.asList(
+                field("weights", new TypeNode.ListOf(
+                        TypeNode.Scalar.of(TypeNode.ScalarKind.FLOAT64, TypeNode.Wire.JSON_NUMBER), true),
+                        Presence.REQUIRED, null),
+                field("names", new TypeNode.ListOf(STRING, true), Presence.REQUIRED, null)), null, null, null);
+        ModelDescriptor d = io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder()
+                .unhashable(java.util.Set.of(TypeNode.ScalarKind.FLOAT64),
+                        java.util.Set.of(ModelDescriptor.Container.SET))
+                .set("Set<{0}>")
+                .build();
+        DecidedModel view = render(graph(pet), d, ModelId.of("Pet"));
+        assertEquals("List<Double>", view.fields().get(0).typeText());
+        assertTrue(view.fields().get(0).shape().uniqueAsList());
+        assertFalse(view.fields().get(1).shape().uniqueAsList());
+        assertEquals("Set<String>", view.fields().get(1).typeText());
+    }
+
+    @Test
+    void aMappingValueSelectsTheVariantThatBoxesItsType() {
+        ObjectModel leaf = new ObjectModel(ModelId.of("Leaf"), null, Collections.<Model.Field>emptyList(), null, null,
+                null);
+        ObjectModel branch = new ObjectModel(ModelId.of("Branch"), null, Collections.singletonList(
+                field("child", new TypeNode.Ref(ModelId.of("Node")), Presence.REQUIRED, null)), null, null, null);
+        UnionModel node = new UnionModel(ModelId.of("Node"), null, Arrays.asList(
+                new Model.Variant("Leaf", "leaf", new TypeNode.Ref(ModelId.of("Leaf"))),
+                new Model.Variant("Branch", "branch", new TypeNode.Ref(ModelId.of("Branch")))), "kind", false,
+                Map.of("b", ModelId.of("Branch")));
+        ModelDescriptor d = io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder()
+                .boxing(ModelDescriptor.Boxing.INDIRECTION, "Box<{0}>")
+                .boxesUnionVariants(true)
+                .build();
+        DecidedModel view = render(graph(leaf, branch, node), d, ModelId.of("Node"));
+        assertEquals(Arrays.asList("b=Box<Branch>", "leaf=Leaf"), view.discriminatorMapping().stream()
+                .map(m -> m.value() + "=" + m.variantType())
+                .collect(java.util.stream.Collectors.toList()));
+    }
+
+    @Test
+    void aDiscriminatedBaseWithSubtypesNamesModelsAndALoneObjectNamesNone() {
+        ObjectModel base = new ObjectModel(ModelId.of("Base"), null, Collections.<Model.Field>emptyList(), null, null,
+                "kind");
+        ObjectModel child = new ObjectModel(ModelId.of("Child"), null, Collections.<Model.Field>emptyList(), null,
+                ModelId.of("Base"), null);
+        ObjectModel lone = new ObjectModel(ModelId.of("Lone"), null, Collections.<Model.Field>emptyList(), null, null,
+                null);
+        assertTrue(render(graph(base, child), java(), ModelId.of("Base")).namesModels());
+        assertFalse(render(graph(lone), java(), ModelId.of("Lone")).namesModels());
+    }
+
+    @Test
+    void aVariantThatIsItsOwnUnionIsBoxed() {
+        UnionModel loop = new UnionModel(ModelId.of("Loop"), null, Arrays.asList(
+                new Model.Variant("Loop", null, new TypeNode.Ref(ModelId.of("Loop"))),
+                new Model.Variant("String", null, STRING)), null);
+        ModelDescriptor d = io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder()
+                .boxing(ModelDescriptor.Boxing.INDIRECTION, "Box<{0}>")
+                .boxesUnionVariants(true)
+                .build();
+        DecidedModel view = render(graph(loop), d, ModelId.of("Loop"));
+        assertEquals("Box<Loop>", view.variants().get(0).typeText());
+        assertEquals("String", view.variants().get(1).typeText());
+    }
+
 }

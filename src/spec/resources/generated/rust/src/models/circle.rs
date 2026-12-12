@@ -34,10 +34,10 @@ impl Circle {
     /// Creates a new Circle instance with required parameters.
     pub fn new(radius: f64) -> Self {
         Self {
-            radius,
-            label: None,
             /* Auto-set discriminator from oneOf mapping. */
             shape_type: "Circle".to_string(),
+            radius,
+            label: None,
         }
     }
 
@@ -68,10 +68,10 @@ impl Circle {
 impl Default for Circle {
     fn default() -> Self {
         Self {
-            radius: Default::default(),
-            label: None,
             /* Auto-set discriminator from oneOf mapping. */
             shape_type: "Circle".to_string(),
+            radius: Default::default(),
+            label: None,
         }
     }
 }

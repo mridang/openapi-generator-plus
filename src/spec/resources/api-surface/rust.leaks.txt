@@ -119,3 +119,11 @@ fn petstore::models::ApprovedAdoption::new(uuid::Uuid, petstore::date_time::Date
 fn petstore::models::ApprovedAdoption::with_adoption_id(self, uuid::Uuid) -> Self | format: uuid maps to uuid::Uuid
 fn petstore::models::RejectedAdoption::new(uuid::Uuid, String) -> Self | format: uuid maps to uuid::Uuid
 fn petstore::models::RejectedAdoption::with_adoption_id(self, uuid::Uuid) -> Self | format: uuid maps to uuid::Uuid
+field petstore::models::AliasContainers::sessions: Option<Vec<uuid::Uuid>> | format: uuid maps to uuid::Uuid
+field petstore::models::DecimalContainers::amounts: Option<Vec<rust_decimal::Decimal>> | format: decimal maps to rust_decimal::Decimal
+field petstore::models::DecimalContainers::amounts_by_name: Option<HashMap<String, rust_decimal::Decimal>> | format: decimal maps to rust_decimal::Decimal
+field petstore::models::DecimalContainers::unique_amounts: Option<HashSet<rust_decimal::Decimal>> | format: decimal maps to rust_decimal::Decimal
+fn petstore::models::AliasContainers::with_sessions(self, Vec<uuid::Uuid>) -> Self | format: uuid maps to uuid::Uuid
+fn petstore::models::DecimalContainers::with_amounts(self, Vec<rust_decimal::Decimal>) -> Self | format: decimal maps to rust_decimal::Decimal
+fn petstore::models::DecimalContainers::with_amounts_by_name(self, HashMap<String, rust_decimal::Decimal>) -> Self | format: decimal maps to rust_decimal::Decimal
+fn petstore::models::DecimalContainers::with_unique_amounts(self, HashSet<rust_decimal::Decimal>) -> Self | format: decimal maps to rust_decimal::Decimal

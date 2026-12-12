@@ -33,22 +33,23 @@
 
 The class keeps these facts, each for a reason outside the model generator:
 
-- The `typeMapping` entries and reserved words of the constructor: the operation side (parameters, return types) reads them before any model exists.
 - `renamePreludeModels` in `fromOperation`: a return type or error body still carries the raw schema name, so it is pointed at the renamed model.
-- `formatEnumStringLiteral` and `getNullLiteral`: the literals of parameter enums and defaults.
-- The casing hooks and `modelFileFolder`: file placement and operation names.
+- `getOperationIdCasing`: an operation is not a model, so the model generator does not name it.
+
+Type text, reserved words and casing come from `RustModelDescriptor`, for operations too.
 
 ## Differences from before the shared generator
 
 Each is an intended difference:
 
 - A `oneOf` with a discriminator and no mapping is matched by the shape of its variants. It was an enum with no variant, so it did not decode at all. Bug fixed.
-- A schema that only refers to a union (`AliasOfUnion`) is that union, not a struct with one `text` field. Bug fixed.
-- More models derive `Eq` and `Hash`: a `uuid`, date or raw-enum field no longer blocks them. A `uniqueItems` list of such a model is a `HashSet`, not a `Vec`.
-- A boolean enum variant is written `True`, not `r#True` (the same identifier to the compiler).
-- A map that is reached through a reference is written with sorted keys, like every other map.
-- Each inline enum has a `Display` implementation, including the item enum of a list.
-- Inline enums are declared before the default functions of the struct. Ordering.
+- A schema that only refers to a union (`AliasOfUnion`) is that union, not a struct with one `text` field. This changes the public API. Bug fixed.
+- More models derive `Eq` and `Hash`: a UUID, date or tuple field no longer blocks them.
+- A boolean enum variant is written `True`, not `r#True`, and `Try` is not written `r#Try`. The compiler reads each pair as the same identifier.
+- A constant discriminator value is written as its enum member (`ConstChildAObjectEnum::ThreadItem.to_string()`), not as a string literal.
+- Each inline enum has a `Display` implementation, which includes the item enum of a list.
+- Order only: inline enums come before the default functions of the struct. In a struct literal, the required fields come before the optional fields.
+- The documentation comment of a defaulted field that refers to an enum component names "the declared default variant".
 
 ## Idioms (deliberate differences from the other eleven)
 

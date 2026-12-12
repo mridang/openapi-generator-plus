@@ -32,6 +32,7 @@ public final class Shape {
     private final boolean unique;
     private final boolean freeForm;
     private final boolean classBacked;
+    private boolean uniqueAsList;
     private final java.util.List<String> variantTypes;
 
     private Shape(Kind kind, @Nullable TypeNode.Scalar scalar, @Nullable Shape item, @Nullable String refName,
@@ -57,6 +58,13 @@ public final class Shape {
     static Shape list(Shape item, boolean unique, String typeText, boolean nullable) {
         return new Shape(Kind.LIST, null, item, null, typeText, nullable, unique, false, false,
                 java.util.Collections.<String>emptyList());
+    }
+
+    /** A list whose schema asks for unique items that the language cannot hold in a set. */
+    static Shape uniqueAsList(Shape item, String typeText, boolean nullable) {
+        Shape shape = list(item, false, typeText, nullable);
+        shape.uniqueAsList = true;
+        return shape;
     }
 
     static Shape map(Shape value, boolean freeForm, String typeText, boolean nullable) {
@@ -103,6 +111,11 @@ public final class Shape {
     /** True for a list whose items are unique. */
     public boolean unique() {
         return unique;
+    }
+
+    /** True for a list of unique items that is printed as a list, so its wire order is still a set's. */
+    public boolean uniqueAsList() {
+        return uniqueAsList;
     }
 
     /** True for a map that is a free-form object. */

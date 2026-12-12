@@ -105,16 +105,18 @@ pub struct {{classname}} {
 {{#example}}
     /// Example: `{{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}`
 {{/example}}
-{{#isReadOnly}}
+{{#vendorExtensions.decided}}
+{{#readOnly}}
     ///
     /// Read-only: set by the server. It is still sent and received like any
     /// other field.
-{{/isReadOnly}}
-{{#isWriteOnly}}
+{{/readOnly}}
+{{#writeOnly}}
     ///
     /// Write-only: the server does not return it. It is still sent and
     /// received like any other field.
-{{/isWriteOnly}}
+{{/writeOnly}}
+{{/vendorExtensions.decided}}
 {{#vendorExtensions.pluralExamples}}
     /// ## {{#lambda.rustdoc}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.rustdoc}}
     /// {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
@@ -192,10 +194,11 @@ impl std::fmt::Debug for {{classname}} {
 {{#hasFields}}
 impl {{classname}} {
     /// Creates a new {{classname}} instance with required parameters.
-    pub fn new({{#requiredVars}}{{#vendorExtensions.decided}}{{^holdsDiscriminator}}{{name}}: {{{typeText}}}, {{/holdsDiscriminator}}{{/vendorExtensions.decided}}{{/requiredVars}}) -> Self {
+    pub fn new({{#vars}}{{#vendorExtensions.decided}}{{#required}}{{^holdsDiscriminator}}{{name}}: {{{typeText}}}, {{/holdsDiscriminator}}{{/required}}{{/vendorExtensions.decided}}{{/vars}}) -> Self {
         Self {
-{{#requiredVars}}
+{{#vars}}
 {{#vendorExtensions.decided}}
+{{#required}}
 {{#holdsDiscriminator}}
             /* Auto-set discriminator from oneOf mapping. */
             {{name}}: {{{defaultText}}}.to_string(),
@@ -203,10 +206,12 @@ impl {{classname}} {
 {{^holdsDiscriminator}}
             {{name}},
 {{/holdsDiscriminator}}
+{{/required}}
 {{/vendorExtensions.decided}}
-{{/requiredVars}}
-{{#optionalVars}}
+{{/vars}}
+{{#vars}}
 {{#vendorExtensions.decided}}
+{{^required}}
 {{#holdsDiscriminator}}
             /* Auto-set discriminator from oneOf mapping. */
             {{name}}: {{{defaultText}}}.to_string(),
@@ -226,8 +231,9 @@ impl {{classname}} {
             {{name}}: None,
 {{/defaultText}}
 {{/holdsDiscriminator}}
+{{/required}}
 {{/vendorExtensions.decided}}
-{{/optionalVars}}
+{{/vars}}
 {{#openProperties}}
             additional_properties: std::collections::HashMap::new(),
 {{/openProperties}}
@@ -269,8 +275,9 @@ impl {{classname}} {
 impl Default for {{classname}} {
     fn default() -> Self {
         Self {
-{{#requiredVars}}
+{{#vars}}
 {{#vendorExtensions.decided}}
+{{#required}}
 {{#holdsDiscriminator}}
             /* Auto-set discriminator from oneOf mapping. */
             {{name}}: {{{defaultText}}}.to_string(),
@@ -278,10 +285,12 @@ impl Default for {{classname}} {
 {{^holdsDiscriminator}}
             {{name}}: Default::default(),
 {{/holdsDiscriminator}}
+{{/required}}
 {{/vendorExtensions.decided}}
-{{/requiredVars}}
-{{#optionalVars}}
+{{/vars}}
+{{#vars}}
 {{#vendorExtensions.decided}}
+{{^required}}
 {{#holdsDiscriminator}}
             /* Auto-set discriminator from oneOf mapping. */
             {{name}}: {{{defaultText}}}.to_string(),
@@ -297,8 +306,9 @@ impl Default for {{classname}} {
             {{name}}: None,
 {{/defaultText}}
 {{/holdsDiscriminator}}
+{{/required}}
 {{/vendorExtensions.decided}}
-{{/optionalVars}}
+{{/vars}}
 {{#openProperties}}
             additional_properties: std::collections::HashMap::new(),
 {{/openProperties}}

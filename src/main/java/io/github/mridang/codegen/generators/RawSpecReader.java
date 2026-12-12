@@ -314,6 +314,12 @@ public final class RawSpecReader {
                             owner.getKey(), property.getKey());
                     continue;
                 }
+                // The inliner may already have made a component of this property. The tuple
+                // component replaces it, and two components would claim one model name.
+                final String inlined = owner.getKey() + "_" + property.getKey();
+                if (!components.has(inlined)) {
+                    schemas.remove(inlined);
+                }
                 final ObjectNode copy = ((ObjectNode) property.getValue()).deepCopy();
                 OpenApi32ParserExtension.rewritePrefixItems(copy);
                 schemas.put(name, Json.mapper().convertValue(copy, Schema.class));

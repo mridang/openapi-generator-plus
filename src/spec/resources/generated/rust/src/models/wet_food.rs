@@ -32,9 +32,9 @@ impl WetFood {
     /// Creates a new WetFood instance with required parameters.
     pub fn new(volume_ml: i32) -> Self {
         Self {
-            volume_ml,
             /* Auto-set discriminator from oneOf mapping. */
             food_type: "wet".to_string(),
+            volume_ml,
         }
     }
 
@@ -57,9 +57,9 @@ impl WetFood {
 impl Default for WetFood {
     fn default() -> Self {
         Self {
-            volume_ml: Default::default(),
             /* Auto-set discriminator from oneOf mapping. */
             food_type: "wet".to_string(),
+            volume_ml: Default::default(),
         }
     }
 }

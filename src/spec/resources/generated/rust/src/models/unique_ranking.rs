@@ -15,7 +15,11 @@ use super::Measurement;
 /// UniqueRanking is a model class generated from the OpenAPI schema.
 #[derive(Debug, Clone, PartialEq, Default, serde::Serialize, serde::Deserialize)]
 pub struct UniqueRanking {
-    #[serde(rename = "measurements", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "measurements",
+        skip_serializing_if = "Option::is_none",
+        serialize_with = "crate::object_serializer::sorted_set::option"
+    )]
     pub measurements: Option<Vec<Measurement>>,
     #[serde(
         rename = "labels",

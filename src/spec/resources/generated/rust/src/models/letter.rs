@@ -36,10 +36,10 @@ impl Letter {
     /// Creates a new Letter instance with required parameters.
     pub fn new() -> Self {
         Self {
-            pages: None,
-            route: None,
             /* Auto-set discriminator from oneOf mapping. */
             kind: "letter".to_string(),
+            pages: None,
+            route: None,
         }
     }
 
@@ -70,10 +70,10 @@ impl Letter {
 impl Default for Letter {
     fn default() -> Self {
         Self {
-            pages: None,
-            route: None,
             /* Auto-set discriminator from oneOf mapping. */
             kind: "letter".to_string(),
+            pages: None,
+            route: None,
         }
     }
 }

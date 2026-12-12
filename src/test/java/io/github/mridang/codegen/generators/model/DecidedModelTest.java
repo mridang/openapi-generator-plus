@@ -185,4 +185,12 @@ class DecidedModelTest {
         assertEquals(1, pet.fields().get(1).withDefault("x").index());
         assertEquals(2, pet.fields().get(2).withInherited().index());
     }
+
+    @Test
+    void aDiscriminatorIsHeldOnlyWhenThereIsAValueToWrite() {
+        DecidedModel.Field field = tags().asDiscriminator();
+        assertFalse(field.holdsDiscriminator());
+        assertTrue(field.withDefault("\"cat\"").holdsDiscriminator());
+    }
+
 }

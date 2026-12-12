@@ -39,10 +39,10 @@ impl DryFood {
     /// Creates a new DryFood instance with required parameters.
     pub fn new(weight_kg: f64) -> Self {
         Self {
-            weight_kg,
-            price_per_kg: None,
             /* Auto-set discriminator from oneOf mapping. */
             food_type: "dry".to_string(),
+            weight_kg,
+            price_per_kg: None,
         }
     }
 
@@ -73,10 +73,10 @@ impl DryFood {
 impl Default for DryFood {
     fn default() -> Self {
         Self {
-            weight_kg: Default::default(),
-            price_per_kg: None,
             /* Auto-set discriminator from oneOf mapping. */
             food_type: "dry".to_string(),
+            weight_kg: Default::default(),
+            price_per_kg: None,
         }
     }
 }

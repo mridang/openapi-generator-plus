@@ -34,10 +34,10 @@ impl Square {
     /// Creates a new Square instance with required parameters.
     pub fn new(side: f64) -> Self {
         Self {
-            side,
-            label: None,
             /* Auto-set discriminator from oneOf mapping. */
             shape_type: "Square".to_string(),
+            side,
+            label: None,
         }
     }
 
@@ -68,10 +68,10 @@ impl Square {
 impl Default for Square {
     fn default() -> Self {
         Self {
-            side: Default::default(),
-            label: None,
             /* Auto-set discriminator from oneOf mapping. */
             shape_type: "Square".to_string(),
+            side: Default::default(),
+            label: None,
         }
     }
 }

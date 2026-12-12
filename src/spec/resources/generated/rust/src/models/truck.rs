@@ -34,10 +34,10 @@ impl Truck {
     /// Creates a new Truck instance with required parameters.
     pub fn new(plate: String) -> Self {
         Self {
-            plate,
-            payload_kg: None,
             /* Auto-set discriminator from oneOf mapping. */
             vehicle_type: "truck".to_string(),
+            plate,
+            payload_kg: None,
         }
     }
 
@@ -68,10 +68,10 @@ impl Truck {
 impl Default for Truck {
     fn default() -> Self {
         Self {
-            plate: Default::default(),
-            payload_kg: None,
             /* Auto-set discriminator from oneOf mapping. */
             vehicle_type: "truck".to_string(),
+            plate: Default::default(),
+            payload_kg: None,
         }
     }
 }

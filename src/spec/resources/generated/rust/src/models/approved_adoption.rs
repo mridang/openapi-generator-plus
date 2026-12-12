@@ -37,10 +37,10 @@ impl ApprovedAdoption {
     /// Creates a new ApprovedAdoption instance with required parameters.
     pub fn new(adoption_id: uuid::Uuid, approved_at: crate::date_time::DateTime) -> Self {
         Self {
-            adoption_id,
-            approved_at,
             /* Auto-set discriminator from oneOf mapping. */
             outcome: "approved".to_string(),
+            adoption_id,
+            approved_at,
         }
     }
 
@@ -71,10 +71,10 @@ impl ApprovedAdoption {
 impl Default for ApprovedAdoption {
     fn default() -> Self {
         Self {
-            adoption_id: Default::default(),
-            approved_at: Default::default(),
             /* Auto-set discriminator from oneOf mapping. */
             outcome: "approved".to_string(),
+            adoption_id: Default::default(),
+            approved_at: Default::default(),
         }
     }
 }

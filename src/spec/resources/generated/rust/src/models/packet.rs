@@ -32,9 +32,9 @@ impl Packet {
     /// Creates a new Packet instance with required parameters.
     pub fn new() -> Self {
         Self {
-            weight_kg: None,
             /* Auto-set discriminator from oneOf mapping. */
             kind: "packet".to_string(),
+            weight_kg: None,
         }
     }
 
@@ -57,9 +57,9 @@ impl Packet {
 impl Default for Packet {
     fn default() -> Self {
         Self {
-            weight_kg: None,
             /* Auto-set discriminator from oneOf mapping. */
             kind: "packet".to_string(),
+            weight_kg: None,
         }
     }
 }

@@ -1004,8 +1004,9 @@ public final class ModelRenderer {
         }
         if (t instanceof TypeNode.ListOf) {
             TypeNode.ListOf list = (TypeNode.ListOf) t;
-            return Shape.list(shape(list.item(), list.nullableItem()), list.unique() && !setFallsBack(list), typeText(t),
-                    nullable);
+            Shape item = shape(list.item(), list.nullableItem());
+            return setFallsBack(list) ? Shape.uniqueAsList(item, typeText(t), nullable)
+                    : Shape.list(item, list.unique(), typeText(t), nullable);
         }
         if (t instanceof TypeNode.MapOf) {
             TypeNode.MapOf map = (TypeNode.MapOf) t;

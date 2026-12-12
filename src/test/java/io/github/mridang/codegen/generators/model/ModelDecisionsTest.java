@@ -302,4 +302,19 @@ class ModelDecisionsTest {
         assertTrue(d.defaultable(ModelId.of("Loose")));
     }
 
+    @Test
+    void aDiscriminatedBaseDeclaredAsAUnionHashesAndDefaultsByItsSubtypes() {
+        ObjectModel base = new ObjectModel(ModelId.of("Shape"), null, List.of(), null, null, "kind");
+        ObjectModel circle = new ObjectModel(ModelId.of("Circle"), null, List.of(new Model.Field("radius",
+                TypeNode.Scalar.of(TypeNode.ScalarKind.FLOAT64, TypeNode.Wire.JSON_NUMBER), Presence.OPTIONAL, null,
+                false, false, null)), null, ModelId.of("Shape"), null);
+        ModelDescriptor d = javaBuilder()
+                .parentForm(ModelDescriptor.ParentForm.UNION)
+                .unhashable(Set.of(TypeNode.ScalarKind.FLOAT64), Set.of())
+                .build();
+        ModelDecisions decisions = ModelDecisions.decide(ModelGraph.of(List.of(base, circle), List.of()), d);
+        assertFalse(decisions.hashable(ModelId.of("Shape")));
+        assertFalse(decisions.defaultable(ModelId.of("Shape")));
+    }
+
 }

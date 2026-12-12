@@ -640,6 +640,23 @@ class BetterRustCodegenTest {
       "      required: [either]",
       "      properties:",
       "        either: {$ref: '#/components/schemas/Either'}",
+      "    FilterExpression:",
+      "      oneOf:",
+      "        - {$ref: '#/components/schemas/FilterNot'}",
+      "        - {type: string}",
+      "    FilterNot:",
+      "      type: object",
+      "      required: [not]",
+      "      properties:",
+      "        not: {$ref: '#/components/schemas/FilterExpression'}",
+      "    Holder:",
+      "      type: object",
+      "      properties:",
+      "        signers:",
+      "          type: array",
+      "          items:",
+      "            type: array",
+      "            items: {type: string, enum: [email]}",
       "");
 
   private static String model(final String file) throws IOException {
@@ -648,6 +665,16 @@ class BetterRustCodegenTest {
     Files.writeString(spec, MODEL_SPEC, StandardCharsets.UTF_8);
     ProbeGenerator.generate("rust-plus", Map.of("skipFormatter", "true"), out, spec.toString());
     return Files.readString(out.resolve("src/models/" + file + ".rs"), StandardCharsets.UTF_8);
+  }
+
+  @Test
+  void aPropertyClosingACycleThroughAUnionVariantIsBoxed() throws IOException {
+    assertThat(model("filter_not")).contains("pub not: Box<FilterExpression>,");
+  }
+
+  @Test
+  void anArrayOfArraysOfAnInlineEnumKeepsBothLevels() throws IOException {
+    assertThat(model("holder")).contains("Vec<Vec<HolderSignersEnum>>", "pub enum HolderSignersEnum {");
   }
 
   @Test

@@ -16,6 +16,7 @@ import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.Objects;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -302,6 +303,20 @@ class RawSpecReaderTest {
         assertEquals("#/components/schemas/LetterRoute",
                 Objects.requireNonNull(letter.getProperties().get("route")).get$ref());
         assertEquals("string", Objects.requireNonNull(letter.getProperties().get("kind")).getType());
+    }
+
+    @Test
+    @DisplayName("the component the inliner made of an inline tuple is dropped for the tuple's own")
+    void dropsTheInlinersComponentOfAnInlineTuple(@TempDir final Path dir) throws IOException {
+        final Schema<Object> letter = letterModel();
+        @SuppressWarnings("rawtypes")
+        final Map<String, Schema> schemas = new LinkedHashMap<>();
+        schemas.put("Letter", letter);
+        schemas.put("Letter_route", new Schema<>().type("array"));
+
+        RawSpecReader.hoistInlineTuples(schemas, write(dir, INLINE_TUPLE_SPEC).toString());
+
+        assertEquals(Set.of("Letter", "LetterRoute"), schemas.keySet());
     }
 
     @Test

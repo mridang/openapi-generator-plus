@@ -1259,25 +1259,6 @@ class AbstractBetterCodegenTest {
   }
 
   @Test
-  @DisplayName("A union variant that closes a cycle with no property in between is boxed")
-  void aUnionVariantThatReachesItsUnionIsBoxed() {
-    final AbstractBetterCodegen codegen = codegen("rust");
-    codegen.setOpenAPI(new OpenAPI().components(new Components()));
-    final CodegenModel model = new CodegenModel();
-    model.name = "Loop";
-    model.classname = "Loop";
-    final CodegenProperty self = variantOf("Loop");
-    self.complexType = "Loop";
-    final CodegenProperty text = variantOf("String");
-    model.setComposedSchemas(new CodegenComposedSchemas(null, List.of(self, text), null, null));
-
-    codegen.postProcessAllModels(Map.of("Loop", modelsMapOf(model)));
-
-    assertEquals("Box<Loop>", self.dataType);
-    assertEquals("String", text.dataType);
-  }
-
-  @Test
   @DisplayName("A variant with no word in its type is named Value")
   void aVariantWithNoWordInItsTypeIsNamedValue() {
     final AbstractBetterCodegen codegen = codegen("php");
@@ -1354,17 +1335,6 @@ class AbstractBetterCodegenTest {
     }
     union.discriminator.setMappedModels(new java.util.LinkedHashSet<>(mapped));
     return union;
-  }
-
-  @Test
-  @DisplayName("Rust boxes a property that closes a cycle through a union variant")
-  void aPropertyClosingAUnionCycleIsBoxedInRust() {
-    final AbstractBetterCodegen codegen = codegen("rust");
-    final OpenAPI api = new OpenAPI().components(new Components());
-    codegen.setOpenAPI(api);
-    final Map<String, ModelsMap> all = unionCycleModels();
-    codegen.postProcessAllModels(all);
-    assertEquals("Box<FilterExpression>", unionCycleProperty(all).dataType);
   }
 
   @Test
@@ -4315,7 +4285,6 @@ class AbstractBetterCodegenTest {
                         "python", "List[List[HolderSignersEnum]]",
                         "dart", "List<List<HolderSignersEnum>>",
                         "node", "Array<Array<HolderSignersEnum>>",
-                        "rust", "Vec<Vec<HolderSignersEnum>>",
                         "swift", "[[HolderSignersEnum]]",
                         "go", "[][]HolderSignersEnum",
                         "ruby", "Array<Array<Holder::SignersEnum>>");
@@ -5103,6 +5072,26 @@ class AbstractBetterCodegenTest {
         python.postProcessModels(models);
         assertEquals(List.of("Zebra", "Ant"), new ArrayList<>(animal.oneOf));
     }
+    @Test
+    void anInclusiveUnionDefaultSetsTheMemberOfItsBranch() {
+        assertEquals("Fallback { label: Some(Label::new()), ..Default::default() }",
+                new BetterRustCodegen().formatUnionDefault("Fallback", 0, "Label", "Label::new()", true));
+    }
+
+    @Test
+    void anOptionalFieldOfAModelDefaultIsChainedOntoTheConstructor() {
+        assertEquals("Tag::new(1).with_name(String::from(\"x\"))",
+                new BetterRustCodegen().formatModelDefault("Tag", List.of(
+                        new AbstractBetterCodegen.ModelDefaultField("id", true, "1"),
+                        new AbstractBetterCodegen.ModelDefaultField("name", false, "String::from(\"x\")"))));
+    }
+
+    @Test
+    void aStringDefaultIsEscapedInsideItsDefaultForm() {
+        assertEquals("String::from(\"a\\\"b\")", new BetterRustCodegen().toDefaultValue(
+                new io.swagger.v3.oas.models.media.StringSchema()._default("a\"b")));
+    }
+
     /** A language with no model descriptor: every language the generator ships has one. */
     private static final class DescriptorlessCodegen extends BetterRustCodegen {
         @Override
