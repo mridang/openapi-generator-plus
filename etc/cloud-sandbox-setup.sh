@@ -125,15 +125,11 @@ EOF
 chmod +x /usr/local/bin/ccr-up.sh
 /usr/local/bin/ccr-up.sh
 
-echo "== 5/6 PHP: composer plugin that downloads package zips from proxy.golang.org instead of api.github.com (blocked)"
-# Covers most packages; a few (new tags, phpstan/phpstan) still 404 -> see docs below. Plugin itself installs from git.
-COMPOSER_IMG=$(grep -o 'composer:2@sha256:[0-9a-f]*' src/spec/java/io/github/mridang/codegen/spec/php/PhpSpec.java | head -1)
-CH=/root/.cache/php/composer; mkdir -p "$CH"
-[ -f "$CH/composer.json" ] || echo '{"config":{"allow-plugins":{"shyim/composer-go-proxy":true}}}' > "$CH/composer.json"
-docker run --rm --label parity.guard=1 -v "$CH":/ch -e COMPOSER_HOME=/ch -e COMPOSER_ALLOW_SUPERUSER=1 "$COMPOSER_IMG" \
-  composer global require shyim/composer-go-proxy -n --prefer-source --ignore-platform-reqs || echo "WARN: plugin install failed"
+echo "== 5/6 PHP: build every Composer package archive from git (api.github.com zipballs answer 403 here)"
+# Fills Composer's file cache for the PHP formatter and the PHP specs; run it again after the composer.json changes.
+etc/sandbox-composer-warm.sh
 
 echo "== 6/6 done. Not automated (do by hand if wanted):"
-echo "  * devbox.json: remove the swift package line (github:mridang/nixpkgs is unreachable); do not commit that edit."
+echo "  * devbox.json must not list the swift package (github:mridang/nixpkgs is unreachable here)."
 echo "  * run: export PATH=$SHIM:\$PATH ; devbox run -- mvn verify -Dgroups=<lang>"
 echo "  * Disk: ~70 GiB cap. Rust cache (~7G) and Docker images (~23G) dominate; run fewer languages at once."
