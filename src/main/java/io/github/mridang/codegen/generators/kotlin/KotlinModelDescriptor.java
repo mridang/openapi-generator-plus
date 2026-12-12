@@ -78,7 +78,7 @@ public final class KotlinModelDescriptor {
                 .scalar(ScalarKind.UUID, "Uuid")
                 .scalar(ScalarKind.URI, "URI")
                 .scalar(ScalarKind.BYTES, "ByteArray")
-                .scalar(ScalarKind.ANY, "Any")
+                .scalar(ScalarKind.ANY, "@Contextual Any")
                 .scalar(ScalarKind.NULL, "Nothing?")
                 .scalar(ScalarKind.INT16, "Short")
                 // A number with no format is exact, like the decimal format.
@@ -114,6 +114,18 @@ public final class KotlinModelDescriptor {
                 // Inline enum elements and an enum field's default are written as the entry
                 // (StatusEnum.PLACED); each child of a discriminated parent defaults its discriminator.
                 .defaultRules(true, true, true)
+                // An inline enum is a nested class of the model that declares it, named after the field
+                // (StatusEnum) and written bare inside its owner.
+                .nestsInlineEnums(true)
+                .nestedEnumsBareInOwner(true)
+                .inlineEnumName("{0}Enum")
+                .anyIsNullable(true)
+                .decidedDefaults(true)
+                .followsReferencedDefaults(true)
+                .parentForm(ModelDescriptor.ParentForm.EXTENDS)
+                .unionOwnsVariants(true)
+                .redactsSecrets(true)
+                .annotation(ModelDescriptor.AnnotationRole.WRITES_NULL, "@{invokerPackage}.WritesNull")
                 .layout("src/main/kotlin/{package}", "{Name}.kt")
                 .importFor("List", "kotlin.collections.List")
                 .importFor("Set", "kotlin.collections.Set")
@@ -139,6 +151,41 @@ public final class KotlinModelDescriptor {
                 .fieldAnnotation(ScalarKind.TIME, Wire.JSON_STRING, "@Contextual")
                 .fieldAnnotation(ScalarKind.DURATION, Wire.JSON_STRING, "@Contextual")
                 .fieldAnnotation(ScalarKind.DECIMAL, Wire.JSON_NUMBER, "@Contextual")
+                .fieldAnnotation(ScalarKind.NUMBER, Wire.JSON_NUMBER, "@Contextual")
+                .fieldAnnotation(ScalarKind.ANY, Wire.JSON_NUMBER, "@Contextual")
+                // A field's annotation does not reach a type argument, so the same scalars carry the mark in
+                // the type of a list item or a map value.
+                .elementAnnotation(ScalarKind.DATE, "@Contextual")
+                .elementAnnotation(ScalarKind.DATE_TIME, "@Contextual")
+                .elementAnnotation(ScalarKind.UUID, "@Contextual")
+                .elementAnnotation(ScalarKind.URI, "@Contextual")
+                .elementAnnotation(ScalarKind.TIME, "@Contextual")
+                .elementAnnotation(ScalarKind.DURATION, "@Contextual")
+                .elementAnnotation(ScalarKind.DECIMAL, "@Contextual")
+                .elementAnnotation(ScalarKind.NUMBER, "@Contextual")
+                // The strict serializers refuse a number that is not of the field's exact type.
+                .fieldAnnotation(ScalarKind.INT64, Wire.JSON_NUMBER,
+                        "@Serializable(with = {invokerPackage}.StrictLongSerializer::class)")
+                .fieldAnnotation(ScalarKind.INT32, Wire.JSON_NUMBER,
+                        "@Serializable(with = {invokerPackage}.StrictIntSerializer::class)")
+                .fieldAnnotation(ScalarKind.INT16, Wire.JSON_NUMBER,
+                        "@Serializable(with = {invokerPackage}.StrictShortSerializer::class)")
+                .fieldAnnotation(ScalarKind.FLOAT32, Wire.JSON_NUMBER,
+                        "@Serializable(with = {invokerPackage}.StrictFloatSerializer::class)")
+                .fieldAnnotation(ScalarKind.FLOAT64, Wire.JSON_NUMBER,
+                        "@Serializable(with = {invokerPackage}.StrictDoubleSerializer::class)")
+                .fieldAnnotation(ScalarKind.BOOL, Wire.JSON_NUMBER,
+                        "@Serializable(with = {invokerPackage}.StrictBooleanSerializer::class)")
+                .fieldAnnotation(ScalarKind.DECIMAL, Wire.JSON_STRING,
+                        "@Serializable(with = {invokerPackage}.StringDecimalSerializer::class)")
+                .fieldAnnotation(ScalarKind.IPV4, Wire.JSON_STRING,
+                        "@Serializable(with = {invokerPackage}.Ipv4StringSerializer::class)")
+                .fieldAnnotation(ScalarKind.IPV6, Wire.JSON_STRING,
+                        "@Serializable(with = {invokerPackage}.Ipv6StringSerializer::class)")
+                .itemAnnotation(ScalarKind.IPV4, Wire.JSON_STRING,
+                        "@Serializable(with = {invokerPackage}.Ipv4StringListSerializer::class)")
+                .itemAnnotation(ScalarKind.IPV6, Wire.JSON_STRING,
+                        "@Serializable(with = {invokerPackage}.Ipv6StringListSerializer::class)")
                 // A data class compares a ByteArray by identity and a BigDecimal by scale, and Kotlin 2.2
                 // flags == on a nullable java.time value, so those fields get a written equals and hashCode.
                 .contentEquality(ScalarKind.BYTES, ContentEquality.IDENTITY)
