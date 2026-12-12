@@ -525,6 +525,7 @@ All intended. The golden of every PHP snapshot was regenerated and read.
 - A union variant that is an unformatted `number` is a `Float` (`is_float`), as before; `format: decimal` is a `BigDecimal`.
 - A property deprecated through the union member or the inline component it refers to is marked `@deprecated`.
 - No file is written for the inline enums of a union or an alias of a union, or of an inline request body, because no model of the SDK refers to them; the legacy codegen wrote orphan files (`ConstUnionObjectEnum`, `TitledMembersModesEnum`).
+- A string value that holds a control character is written as a double-quoted literal with the escape (`"a\nb"`), as a default already was; the enum case literal was a single-quoted string with a raw line break. Both evaluate to the same value.
 - A tuple that an `allOf` adopts no longer lists its integer elements in `INT32_PROPERTIES` (`UnionR1522`).
 
 ## Line length (the guard in AbstractBetterCodegen)

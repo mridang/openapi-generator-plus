@@ -1805,7 +1805,9 @@ public final class ModelDescriptor {
             } else if (c == '\t') {
                 out.append("\\t");
             } else if (c < 0x20 || c == 0x7F) {
-                out.append(String.format(java.util.Locale.ROOT, controlCharacterForm, (int) c));
+                out.append(controlCharacterForm
+                        .replace("%02X", String.format(java.util.Locale.ROOT, "%02X", (int) c))
+                        .replace("%04X", String.format(java.util.Locale.ROOT, "%04X", (int) c)));
             } else if (c == '$' && controlEscapesDollar) {
                 out.append("\\$");
             } else if (c == '#' && quote == '"' && !controlEscapesDollar && i + 1 < text.length() && "{$@".indexOf(text.charAt(i + 1)) >= 0) {

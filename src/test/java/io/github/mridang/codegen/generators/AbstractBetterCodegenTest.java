@@ -114,7 +114,7 @@ class AbstractBetterCodegenTest {
             rows.add(List.of(lang, "a\nb", "'a\\nb'"));
         }
         rows.add(List.of("ruby", "a\nb", "\"a\\nb\""));
-        rows.add(List.of("php", "a\nb", "'a\nb'"));
+        rows.add(List.of("php", "a\nb", "\"a\\nb\""));
         rows.add(List.of("csharp", "o'clock", "o'clock"));
         rows.add(List.of("csharp", "a\\b", "a\\\\b"));
         rows.add(List.of("csharp", "say \"hi\"", "say \\\"hi\\\""));

@@ -222,6 +222,15 @@ public final class ModelDecisions {
         return ModelId.of(id.key().substring(0, id.key().lastIndexOf('#')));
     }
 
+    private static boolean noLowerCase(String text) {
+        for (int i = 0; i < text.length(); i++) {
+            if (Character.isLowerCase(text.charAt(i))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     /**
      * The name a model's type is cased from. An inline enum of a language that suffixes them is its
      * owner's name, its field's name and the suffix, the name a list field's item enum shares with
@@ -236,9 +245,12 @@ public final class ModelDecisions {
                 location = location.substring(0, location.length() - 4);
             }
             // A location written in capitals (STATUS) is a word, not an acronym: it is cased like a field.
-            if (descriptor.wordedInlineEnumLocations()
-                    && location.equals(location.toUpperCase(java.util.Locale.ROOT))) {
-                location = location.toLowerCase(java.util.Locale.ROOT);
+            if (descriptor.wordedInlineEnumLocations() && noLowerCase(location)) {
+                StringBuilder lowered = new StringBuilder(location.length());
+                for (int i = 0; i < location.length(); i++) {
+                    lowered.append(Character.toLowerCase(location.charAt(i)));
+                }
+                location = lowered.toString();
             }
             return capitalize(key.substring(0, hash).replace('.', '_')) + capitalize(location)
                     + descriptor.inlineEnumTypeSuffix();
