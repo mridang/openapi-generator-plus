@@ -1,0 +1,197 @@
+package io.github.mridang.codegen.rules;
+
+import com.fasterxml.jackson.core.type.TypeReference;
+import io.github.mridang.codegen.SpecWarnings;
+import io.swagger.v3.core.util.Json31;
+import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.Operation;
+import io.swagger.v3.oas.models.PathItem;
+import io.swagger.v3.oas.models.media.Content;
+import io.swagger.v3.oas.models.media.MediaType;
+import io.swagger.v3.oas.models.media.Schema;
+import io.swagger.v3.oas.models.media.StringSchema;
+import io.swagger.v3.oas.models.responses.ApiResponse;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import javax.annotation.Nullable;
+import org.slf4j.Logger;
+
+/**
+ * Reads the schema of a streamed response (D120, streaming.md section 4.1.1) and makes the
+ * schema of a server-sent events response the schema of its {@code data} payload.
+ *
+ * <p>A streamed media type is JSON Lines, JSON text sequences or {@code text/event-stream}. Its
+ * item schema is {@code itemSchema} in OpenAPI 3.2, which the 3.2 loader already moves onto
+ * {@code schema}; in 3.0 and 3.1 documents the same schema is carried as the
+ * {@code x-oai-itemSchema} extension. Where a streamed media type declares both, the item schema
+ * wins and the {@code schema} is ignored with a warning.
+ *
+ * <p>For {@code text/event-stream} the schema is the event envelope only when it has a {@code data}
+ * property (the {@code data}, {@code event}, {@code id} and {@code retry} fields). Then the events
+ * carry the decoded value of the {@code contentSchema} of {@code data} when that is JSON, and a
+ * string otherwise, and the rule rewrites the media type's schema to that payload schema. A schema
+ * with no {@code data} property is the event data itself, so the stream is typed by that schema
+ * and the rule leaves it alone.
+ */
+public final class StreamedMediaTypeRule implements CustomNormalizationRule {
+
+    /** The extension that carries {@code itemSchema} in a 3.0 or 3.1 document (the x- name). */
+    public static final String ITEM_SCHEMA_EXTENSION = "x-oai-itemSchema";
+
+    private static final Set<String> JSON_LINES =
+            Set.of("application/x-ndjson", "application/jsonl", "application/jsonlines");
+
+    private static final String SSE = "text/event-stream";
+
+    private static final TypeReference<Schema<?>> SCHEMA_TYPE = new TypeReference<Schema<?>>() { };
+
+    /** Warnings of the last {@link #check} run, for the strict mode. */
+    private final List<String> found = new ArrayList<>();
+
+    /**
+     * Applies the rule; the strict flag is read from the system property.
+     *
+     * @param openAPI the document, rewritten in place
+     * @param logger the logger of the generator
+     */
+    public static void check(OpenAPI openAPI, Logger logger) {
+        check(openAPI, Boolean.getBoolean(SpecWarnings.STRICT_PROPERTY), logger);
+    }
+
+    /**
+     * Applies the rule, and fails the run when {@code strict} is set and a streamed media type
+     * declares both {@code schema} and an item schema.
+     *
+     * @param openAPI the document, rewritten in place
+     * @param strict whether a warning fails the run
+     * @param logger the logger of the generator
+     */
+    public static void check(OpenAPI openAPI, boolean strict, Logger logger) {
+        final StreamedMediaTypeRule rule = new StreamedMediaTypeRule();
+        rule.apply(openAPI, Collections.emptyMap(), logger);
+        if (strict && !rule.found.isEmpty()) {
+            throw new IllegalStateException("The specification uses " + rule.found.size()
+                    + " streamed media type(s) that declare both schema and itemSchema, and "
+                    + SpecWarnings.STRICT_PROPERTY + " is set: " + String.join(", ", rule.found));
+        }
+    }
+
+    @Override
+    public void apply(OpenAPI openAPI, Map<String, String> ruleConfig, Logger logger) {
+        if (openAPI.getPaths() != null) {
+            for (Map.Entry<String, PathItem> path : openAPI.getPaths().entrySet()) {
+                if (path.getValue() == null) {
+                    continue;
+                }
+                for (Operation operation : path.getValue().readOperations()) {
+                    if (operation.getResponses() == null) {
+                        continue;
+                    }
+                    for (Map.Entry<String, ApiResponse> response : operation.getResponses().entrySet()) {
+                        if (response.getValue() != null) {
+                            rewriteContent(openAPI, response.getValue().getContent(), logger);
+                        }
+                    }
+                }
+            }
+        }
+        if (openAPI.getComponents() != null && openAPI.getComponents().getResponses() != null) {
+            for (ApiResponse response : openAPI.getComponents().getResponses().values()) {
+                if (response != null) {
+                    rewriteContent(openAPI, response.getContent(), logger);
+                }
+            }
+        }
+    }
+
+    private void rewriteContent(OpenAPI openAPI, @Nullable Content content, Logger logger) {
+        if (content == null) {
+            return;
+        }
+        for (Map.Entry<String, MediaType> entry : content.entrySet()) {
+            if (entry.getValue() != null) {
+                rewriteMediaType(openAPI, entry.getKey(), entry.getValue(), logger);
+            }
+        }
+    }
+
+    private void rewriteMediaType(OpenAPI openAPI, String mediaType, MediaType media, Logger logger) {
+        final String base = baseType(mediaType);
+        final boolean sse = SSE.equals(base);
+        if (!sse && !JSON_LINES.contains(base) && !isJsonSeq(base)) {
+            return;
+        }
+        final Object raw = media.getExtensions() == null
+                ? null : media.getExtensions().remove(ITEM_SCHEMA_EXTENSION);
+        if (raw != null) {
+            final Schema<?> item = Json31.mapper().convertValue(raw, SCHEMA_TYPE);
+            if (media.getSchema() != null) {
+                found.add(mediaType);
+                logger.warn("Spec warning: {} declares both schema and itemSchema; the schema is"
+                        + " ignored for streaming and the itemSchema is used.", mediaType);
+            }
+            media.setSchema(item);
+        }
+        if (sse && media.getSchema() != null) {
+            final Schema<?> payload = eventDataSchema(openAPI, media.getSchema());
+            if (payload != null) {
+                media.setSchema(payload);
+            }
+        }
+    }
+
+    /**
+     * The schema of the data of one event when the schema is an envelope with a {@code data}
+     * property: the {@code contentSchema} of {@code data} when that is a JSON media type,
+     * otherwise a string. Returns null when the schema has no {@code data} property, so the
+     * schema is the event data itself.
+     */
+    @Nullable
+    private static Schema<?> eventDataSchema(OpenAPI openAPI, Schema<?> envelope) {
+        final Schema<?> resolved = resolve(openAPI, envelope);
+        if (resolved == null || resolved.getProperties() == null
+                || !resolved.getProperties().containsKey("data")) {
+            return null;
+        }
+        final Schema<?> data = resolve(openAPI, resolved.getProperties().get("data"));
+        if (data != null && data.getContentSchema() != null && isJson(data.getContentMediaType())) {
+            return data.getContentSchema();
+        }
+        return new StringSchema();
+    }
+
+    @Nullable
+    private static Schema<?> resolve(OpenAPI openAPI, @Nullable Schema<?> schema) {
+        if (schema == null || schema.get$ref() == null || openAPI.getComponents() == null
+                || openAPI.getComponents().getSchemas() == null) {
+            return schema;
+        }
+        final String ref = schema.get$ref();
+        final String prefix = "#/components/schemas/";
+        if (!ref.startsWith(prefix)) {
+            return schema;
+        }
+        final Schema<?> target = openAPI.getComponents().getSchemas().get(ref.substring(prefix.length()));
+        return target == null ? schema : target;
+    }
+
+    private static boolean isJson(@Nullable String contentMediaType) {
+        if (contentMediaType == null) {
+            return false;
+        }
+        final String base = baseType(contentMediaType);
+        return "application/json".equals(base) || base.endsWith("+json");
+    }
+
+    private static boolean isJsonSeq(String base) {
+        return "application/json-seq".equals(base) || base.endsWith("+json-seq");
+    }
+
+    private static String baseType(String mediaType) {
+        return mediaType.split(";", 2)[0].trim().toLowerCase(Locale.ROOT);
+    }
+}

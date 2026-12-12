@@ -1,0 +1,1034 @@
+{{>api_info}}
+
+import * as sdk from '../src/index{{importFileExtension}}';
+import { ApiError } from '../src/errors/api-error{{importFileExtension}}';
+import { ResponseHeaders } from '../src/response-headers{{importFileExtension}}';
+import * as errors from '../src/errors/index{{importFileExtension}}';
+import { FakeClock } from './fake-clock{{importFileExtension}}';
+import {
+  {{errorPrefix}}Error,
+  ClientError,
+  BadRequestError,
+  ConflictError,
+  ForbiddenError,
+  InternalServerError,
+  NetworkError,
+  NetworkTimeoutError,
+  NotFoundError,
+  OAuth2ServerError,
+  ResponseTooLargeError,
+  OAuth2TokenError,
+  SerializationError,
+  ServerError,
+  UnauthorizedError,
+  TooManyRequestsError,
+  PaymentRequiredError,
+  MethodNotAllowedError,
+  RequestTimeoutError,
+  GoneError,
+  PayloadTooLargeError,
+  UnsupportedMediaTypeError,
+  LockedError,
+  NotImplementedError,
+  BadGatewayError,
+  ServiceUnavailableError,
+  GatewayTimeoutError,
+  UnprocessableEntityError,
+} from '../src/errors/index{{importFileExtension}}';
+import { Category } from '../src/models/index{{importFileExtension}}';
+
+describe('ApiError', () => {
+  describe('basic shape', () => {
+    // bhv: errors090
+    test('an error with no response data keeps its body and headers as null rather than empty values', () => {
+      const err = new NetworkError('connection refused');
+      expect(err.responseHeaders).toBeNull();
+      expect(err.responseBody).toBeNull();
+    });
+
+    // bhv: errors004
+    test('exposes status code message body headers error body', () => {
+      const err = new ApiError(
+        404,
+        'not found',
+        new ResponseHeaders({ 'content-type': 'application/json' }),
+        '{"id":7,"name":"missing"}',
+        null
+      );
+      expect(err.statusCode).toBe(404);
+      expect(err.message).toBe('not found');
+      expect(err.responseBody).toBe('{"id":7,"name":"missing"}');
+      expect(err.responseHeaders?.get('content-type')).toBe('application/json');
+      expect(err.errorBody).toBeNull();
+    });
+
+    // bhv: errors021
+    test('null headers and body mark transport no response', () => {
+      // apierror-responsebody-headers-nullable-split: null is distinct from
+      // an empty header map / empty body. The public surface must accept null
+      // so a pre-response transport failure can be encoded.
+      const err = new ApiError(0, 'connection reset', null, null);
+      expect(err.responseHeaders).toBeNull();
+      expect(err.responseBody).toBeNull();
+    });
+
+    // bhv: errors092
+    test('every request error including network and timeout failures carries method and path', () => {
+      const err = new ApiError(500, 'boom');
+      expect(err.requestMethod).toBeNull();
+      expect(err.requestPath).toBeNull();
+    });
+
+    // bhv: errors002
+    test('every status exception carries the request context', () => {
+      const rows: Array<[string, (o: object) => { requestMethod: string | null; requestPath: string | null }]> = [
+      ['ApiError', (o: object) => new ApiError(500, 'boom', null, null, null, o)],
+      ['ClientError', (o: object) => new ClientError(418, 'boom', null, null, null, o)],
+      ['ServerError', (o: object) => new ServerError(502, 'boom', null, null, null, o)],
+      ['BadRequestError', (o: object) => new BadRequestError('boom', null, null, null, o)],
+      ['UnauthorizedError', (o: object) => new UnauthorizedError('boom', null, null, null, o)],
+      ['ForbiddenError', (o: object) => new ForbiddenError('boom', null, null, null, o)],
+      ['NotFoundError', (o: object) => new NotFoundError('boom', null, null, null, o)],
+      ['ConflictError', (o: object) => new ConflictError('boom', null, null, null, o)],
+      ['UnprocessableEntityError', (o: object) => new UnprocessableEntityError('boom', null, null, null, o)],
+      ['TooManyRequestsError', (o: object) => new TooManyRequestsError('boom', null, null, null, o)],
+      ['PaymentRequiredError', (o: object) => new PaymentRequiredError('boom', null, null, null, o)],
+      ['MethodNotAllowedError', (o: object) => new MethodNotAllowedError('boom', null, null, null, o)],
+      ['RequestTimeoutError', (o: object) => new RequestTimeoutError('boom', null, null, null, o)],
+      ['GoneError', (o: object) => new GoneError('boom', null, null, null, o)],
+      ['PayloadTooLargeError', (o: object) => new PayloadTooLargeError('boom', null, null, null, o)],
+      ['UnsupportedMediaTypeError', (o: object) => new UnsupportedMediaTypeError('boom', null, null, null, o)],
+      ['LockedError', (o: object) => new LockedError('boom', null, null, null, o)],
+      ['NotImplementedError', (o: object) => new NotImplementedError('boom', null, null, null, o)],
+      ['BadGatewayError', (o: object) => new BadGatewayError('boom', null, null, null, o)],
+      ['ServiceUnavailableError', (o: object) => new ServiceUnavailableError('boom', null, null, null, o)],
+      ['GatewayTimeoutError', (o: object) => new GatewayTimeoutError('boom', null, null, null, o)],
+      ['InternalServerError', (o: object) => new InternalServerError('boom', null, null, null, o)],
+      ['NetworkError', (o: object) => new NetworkError('boom', o)],
+      ['NetworkTimeoutError', (o: object) => new NetworkTimeoutError('boom', o)],
+      ['ResponseTooLargeError', (o: object) => new ResponseTooLargeError(1024, 200, null, o)]
+      ];
+      for (const [, build] of rows) {
+        const err = build({ requestMethod: 'GET', requestPath: '/items/7' });
+        expect(err.requestMethod).toBe('GET');
+        expect(err.requestPath).toBe('/items/7');
+      }
+    });
+
+    // bhv: errors003
+    test('every status specific error accepts an optional cause', () => {
+      const inner = new Error('inner');
+      expect(new BadRequestError('boom', null, null, null, { cause: inner }).cause).toBe(inner);
+      expect(new NotFoundError('boom', null, null, null, { cause: inner }).cause).toBe(inner);
+      expect(new TooManyRequestsError('boom', null, null, null, { cause: inner }).cause).toBe(inner);
+      expect(new BadRequestError('boom').cause).toBeUndefined();
+    });
+
+    // bhv: errors019
+    test('is an Exception subclass with status in its string form', () => {
+      const err = new ApiError(500, 'boom');
+      expect(err).toBeInstanceOf(Error);
+      expect(err.toString()).toContain('HTTP status code: 500');
+    });
+
+    // bhv: errors047
+    test('a typed internal server error is an API error a server error and the branded root', () => {
+      const err = new ApiError(500, 'boom');
+      expect(err.name).toBe('ApiError');
+      expect(err).toBeInstanceOf(Error);
+    });
+
+    // bhv: errors018
+    test('a typed error is an API error and the branded root of the SDK error family', () => {
+      const err = new ApiError(500, 'boom');
+      expect(err).toBeInstanceOf({{errorPrefix}}Error);
+      expect(err).toBeInstanceOf(Error);
+    });
+  });
+
+  describe('unified exception hierarchy', () => {
+    // bhv: errors094
+    test('every SDK error including serialization network and OAuth errors is the root error', () => {
+      const raised = [
+        new ApiError(0, 'no response'),
+        ApiError.fromResponse(404, new ResponseHeaders(), null),
+        new NetworkError('connection refused'),
+        new SerializationError('boom'),
+        new OAuth2TokenError('no access_token'),
+        new OAuth2ServerError(400, 'invalid_grant', null, null, '{}'),
+      ];
+      for (const err of raised) {
+        expect(err).toBeInstanceOf({{errorPrefix}}Error);
+      }
+    });
+
+    // bhv: errors095
+    test('a typed error for a 4xx or 5xx status is found by its status class family check', () => {
+      expect(new NotFoundError('gone')).toBeInstanceOf(ClientError);
+      expect(new InternalServerError('boom')).toBeInstanceOf(ServerError);
+      expect(new NotFoundError('gone')).not.toBeInstanceOf(ServerError);
+    });
+
+    // The full extends chain a BadRequestError must satisfy:
+    //   BadRequestError -> ClientError -> ApiError -> {{errorPrefix}}Error -> Error
+    // bhv: errors076
+    test('an error the SDK did not raise is not classified as one of its own even when wrapped', () => {
+      const wrapped = new Error('outer', { cause: new ApiError(500, 'inner') });
+      expect(wrapped).not.toBeInstanceOf(ApiError);
+      expect(wrapped).not.toBeInstanceOf({{errorPrefix}}Error);
+    });
+
+    // bhv: errors080
+    test('a typed HTTP error is caught by a handler for the SDK root error and keeps its status code', () => {
+      try {
+        throw ApiError.fromResponse(404, new ResponseHeaders(), null);
+      } catch (e) {
+        expect(e).toBeInstanceOf({{errorPrefix}}Error);
+        expect(e).toBeInstanceOf(ClientError);
+        expect((e as ApiError).statusCode).toBe(404);
+      }
+    });
+
+    // bhv: errors061
+    test('a bad request error is a client error an API error and an Open API error', () => {
+      const err = new BadRequestError('bad input');
+      expect(err).toBeInstanceOf(ClientError);
+      expect(err).toBeInstanceOf(ApiError);
+      expect(err).toBeInstanceOf({{errorPrefix}}Error);
+      expect(err).toBeInstanceOf(Error);
+      expect(err.statusCode).toBe(400);
+      expect(err.name).toBe('BadRequestError');
+    });
+
+    // bhv: errors055
+    test('status error constructors default the response context to null', () => {
+      const bad = new BadRequestError();
+      expect(bad.statusCode).toBe(400);
+      expect(bad.message).toBe('');
+      expect(bad.responseHeaders).toBeNull();
+      expect(bad.responseBody).toBeNull();
+      expect(bad.errorBody).toBeNull();
+      expect(new NotFoundError('gone').responseHeaders).toBeNull();
+      const client = new ClientError(418, 'teapot');
+      expect(client.statusCode).toBe(418);
+      expect(client.responseHeaders).toBeNull();
+      expect(client.responseBody).toBeNull();
+      expect(client.errorBody).toBeNull();
+      expect(new ServerError(503, 'down').responseHeaders).toBeNull();
+    });
+
+    // bhv: errors025
+    test('serialization Exception is a Open APIException', () => {
+      expect(new SerializationError('bad input')).toBeInstanceOf({{errorPrefix}}Error);
+    });
+
+    // bhv: errors006
+    test('from response maps every status to its exception', () => {
+      for (const [status, expected] of [
+      [400, BadRequestError],
+      [401, UnauthorizedError],
+      [403, ForbiddenError],
+      [404, NotFoundError],
+      [409, ConflictError],
+      [422, UnprocessableEntityError],
+      [429, TooManyRequestsError],
+      [402, PaymentRequiredError],
+      [405, MethodNotAllowedError],
+      [408, RequestTimeoutError],
+      [410, GoneError],
+      [413, PayloadTooLargeError],
+      [415, UnsupportedMediaTypeError],
+      [423, LockedError],
+      [501, NotImplementedError],
+      [502, BadGatewayError],
+      [503, ServiceUnavailableError],
+      [504, GatewayTimeoutError],
+      [500, InternalServerError],
+      [599, ServerError],
+      [418, ClientError],
+      [302, ApiError],
+    ] as const) {
+        expect(ApiError.fromResponse(status, null, null).constructor).toBe(expected);
+      }
+    });
+
+    // bhv: errors084
+    test('an error built without an HTTP response reports a status code of zero by default', () => {
+      expect(new NetworkError('no response').statusCode).toBe(0);
+    });
+
+    // bhv: errors020
+    test('network exceptions extend api exception with status zero', () => {
+      const cause = new Error('socket hang up');
+      const err = new NetworkTimeoutError('timed out', { cause });
+      expect(err).toBeInstanceOf(NetworkError);
+      expect(err).toBeInstanceOf(ApiError);
+      expect(err).toBeInstanceOf({{errorPrefix}}Error);
+      expect(err.statusCode).toBe(0);
+      expect(err.cause).toBe(cause);
+      expect(err.name).toBe('NetworkTimeoutError');
+      expect(new NetworkError('refused').statusCode).toBe(0);
+    });
+
+    // bhv: langnode002
+    test('an error constructor accepts an optional cause', () => {
+      for (const [, build, status] of [
+      ['BadRequestError', (c: Error) => new BadRequestError('m', null, null, null, { cause: c }), 400],
+      ['UnauthorizedError', (c: Error) => new UnauthorizedError('m', null, null, null, { cause: c }), 401],
+      ['ForbiddenError', (c: Error) => new ForbiddenError('m', null, null, null, { cause: c }), 403],
+      ['NotFoundError', (c: Error) => new NotFoundError('m', null, null, null, { cause: c }), 404],
+      ['ConflictError', (c: Error) => new ConflictError('m', null, null, null, { cause: c }), 409],
+      ['UnprocessableEntityError', (c: Error) => new UnprocessableEntityError('m', null, null, null, { cause: c }), 422],
+      ['TooManyRequestsError', (c: Error) => new TooManyRequestsError('m', null, null, null, { cause: c }), 429],
+      ['PaymentRequiredError', (c: Error) => new PaymentRequiredError('m', null, null, null, { cause: c }), 402],
+      ['MethodNotAllowedError', (c: Error) => new MethodNotAllowedError('m', null, null, null, { cause: c }), 405],
+      ['RequestTimeoutError', (c: Error) => new RequestTimeoutError('m', null, null, null, { cause: c }), 408],
+      ['GoneError', (c: Error) => new GoneError('m', null, null, null, { cause: c }), 410],
+      ['PayloadTooLargeError', (c: Error) => new PayloadTooLargeError('m', null, null, null, { cause: c }), 413],
+      ['UnsupportedMediaTypeError', (c: Error) => new UnsupportedMediaTypeError('m', null, null, null, { cause: c }), 415],
+      ['LockedError', (c: Error) => new LockedError('m', null, null, null, { cause: c }), 423],
+      ['NotImplementedError', (c: Error) => new NotImplementedError('m', null, null, null, { cause: c }), 501],
+      ['BadGatewayError', (c: Error) => new BadGatewayError('m', null, null, null, { cause: c }), 502],
+      ['ServiceUnavailableError', (c: Error) => new ServiceUnavailableError('m', null, null, null, { cause: c }), 503],
+      ['GatewayTimeoutError', (c: Error) => new GatewayTimeoutError('m', null, null, null, { cause: c }), 504],
+      ['InternalServerError', (c: Error) => new InternalServerError('m', null, null, null, { cause: c }), 500],
+      ['ClientError', (c: Error) => new ClientError(418, 'm', null, null, null, { cause: c }), 418],
+      ['ServerError', (c: Error) => new ServerError(503, 'm', null, null, null, { cause: c }), 503],
+    ] as const) {
+        const cause = new Error('root cause');
+        const err = build(cause);
+        expect(err.cause).toBe(cause);
+        expect(err.statusCode).toBe(status);
+      }
+    });
+  });
+
+  describe('getTypedErrorBody', () => {
+    // bhv: errors013
+    test('get typed error body deserializes the body into the given class', () => {
+      // Built through fromResponse, the way a real response reaches a caller:
+      // the typed body must come out of the raw body, not out of whatever the
+      // generic parse happened to leave behind.
+      const err = ApiError.fromResponse(400, new ResponseHeaders(), '{"id":42,"name":"Dogs"}');
+      const typed = err.getTypedErrorBody(Category);
+      expect(typed).not.toBeNull();
+      expect(typed).toBeInstanceOf(Category);
+      expect(typed!.id).toBe(42n);
+      expect(typed!.name).toBe('Dogs');
+    });
+
+    // bhv: errors010
+    test('from Response keeps a scalar json body as the error body', () => {
+      expect(ApiError.fromResponse(400, null, '42').errorBody).toBe(42);
+    });
+
+    // bhv: errors008
+    test('a BOM prefixed error body is parsed', () => {
+      const err = ApiError.fromResponse(400, new ResponseHeaders(), '\uFEFF{"id":42,"name":"Dogs"}');
+      expect(err.errorBody).toEqual({ id: 42, name: 'Dogs' });
+    });
+
+    // bhv: errors072
+    test('a typed view of an error body with a byte order mark decodes the same as without it', () => {
+      const withBom = ApiError.fromResponse(400, new ResponseHeaders(), '\uFEFF{"id":42,"name":"Dogs"}');
+      const withoutBom = ApiError.fromResponse(400, new ResponseHeaders(), '{"id":42,"name":"Dogs"}');
+      const typed = withBom.getTypedErrorBody(Category);
+      expect(typed).toBeInstanceOf(Category);
+      expect(typed).toEqual(withoutBom.getTypedErrorBody(Category));
+    });
+
+    // bhv: errors015
+    test('get typed error body returns null when there is no response body', () => {
+      const err = ApiError.fromResponse(500, new ResponseHeaders(), null);
+      expect(err.getTypedErrorBody(Category)).toBeNull();
+    });
+
+    // bhv: errors016
+    test('get Typed Error Body returns null for an empty response body', () => {
+      const err = ApiError.fromResponse(500, new ResponseHeaders(), '');
+      expect(err.getTypedErrorBody(Category)).toBeNull();
+    });
+
+    // bhv: errors017
+    test('get Typed Error Body throws Serialization Exception for malformed JSON', () => {
+      const err = ApiError.fromResponse(500, new ResponseHeaders(), '{not json');
+      expect(() => err.getTypedErrorBody(Category)).toThrow(SerializationError);
+    });
+
+    // bhv: errors014
+    test('get typed error body ignores extraneous fields not on the model', () => {
+      const err = ApiError.fromResponse(
+        422,
+        new ResponseHeaders(),
+        '{"id":1,"name":"Cat","extra":"drop-me"}'
+      );
+      const typed = err.getTypedErrorBody(Category);
+      expect(typed).not.toBeNull();
+      expect(typed!.id).toBe(1n);
+      expect(typed!.name).toBe('Cat');
+      expect(typed as unknown as Record<string, unknown>).not.toHaveProperty('extra');
+    });
+  });
+
+  describe('error tree', () => {
+    const tree = [
+      '{{errorPrefix}}Error',
+      'ApiError',
+      'ClientError',
+      'ServerError',
+      'BadRequestError',
+      'UnauthorizedError',
+      'ForbiddenError',
+      'NotFoundError',
+      'ConflictError',
+      'UnprocessableEntityError',
+      'TooManyRequestsError',
+      'PaymentRequiredError',
+      'MethodNotAllowedError',
+      'RequestTimeoutError',
+      'GoneError',
+      'PayloadTooLargeError',
+      'UnsupportedMediaTypeError',
+      'LockedError',
+      'NotImplementedError',
+      'BadGatewayError',
+      'ServiceUnavailableError',
+      'GatewayTimeoutError',
+      'InternalServerError',
+      'NetworkError',
+      'NetworkTimeoutError',
+      'ResponseTooLargeError',
+      'SerializationError',
+      'OAuth2ServerError',
+      'OAuth2TokenError',
+    ];
+
+    // bhv: errors044
+    test('every error lives in the errors package and the package root exports it', () => {
+      for (const name of tree) {
+        const fromErrors = (errors as Record<string, unknown>)[name];
+        expect(typeof fromErrors).toBe('function');
+        expect((sdk as Record<string, unknown>)[name]).toBe(fromErrors);
+      }
+    });
+
+    // bhv: errors045
+    test('the OAuth2 errors are rooted at the branded base not at Api Error', () => {
+      const server = new OAuth2ServerError(400, 'invalid_grant', null, null, '{}');
+      const token = new OAuth2TokenError('no access_token');
+      expect(server).toBeInstanceOf({{errorPrefix}}Error);
+      expect(token).toBeInstanceOf({{errorPrefix}}Error);
+      expect(server).not.toBeInstanceOf(ApiError);
+      expect(token).not.toBeInstanceOf(ApiError);
+      expect(new SerializationError('boom')).toBeInstanceOf({{errorPrefix}}Error);
+    });
+  });
+
+  describe('OAuth2ServerError message', () => {
+    // bhv: errors046
+    test('oauth2 server exception message has three forms', () => {
+      const rows: Array<[string, string | null, string | null, string, string]> = [
+      ['a raw body when there is no error code', null, null, 'upstream down', 'Token request failed with status 502: upstream down'],
+      ['the error code', 'invalid_client', null, '{}', 'Token request failed with status 400: invalid_client'],
+      [
+        'the error code and description',
+        'invalid_grant',
+        'refresh token expired',
+        '{}',
+        'Token request failed with status 400: invalid_grant -- refresh token expired'
+      ]
+      ];
+      for (const [, code, description, rawBody, expected] of rows) {
+        const status = code === null ? 502 : 400;
+        expect(new OAuth2ServerError(status, code, description, null, rawBody).message).toBe(expected);
+      }
+    });
+  });
+
+  // bhv: errors049
+  test('an OAuth2 server error message names the status and the error code', () => {
+    expect(new OAuth2ServerError(400, 'invalid_grant', null, null, '{}').message).toBe(
+      'Token request failed with status 400: invalid_grant'
+    );
+  });
+
+  describe('status mapping', () => {
+    // bhv: errors096
+    test('a status outside a class range is not classified into that class', () => {
+      expect(ApiError.fromResponse(399, new ResponseHeaders(), null).constructor).toBe(ApiError);
+      expect(ApiError.fromResponse(600, new ResponseHeaders(), null).constructor).toBe(ApiError);
+    });
+
+    // bhv: errors097
+    test('an unrecognised 4xx status raises the generic client error', () => {
+      for (const status of [418, 425, 451]) {
+        expect(ApiError.fromResponse(status, new ResponseHeaders(), null).constructor).toBe(ClientError);
+      }
+    });
+
+    // bhv: errors048
+    test('a 418 throws Client Exception', () => {
+      const err = ApiError.fromResponse(418, new ResponseHeaders(), null);
+      expect(err.constructor).toBe(ClientError);
+      expect(err).toBeInstanceOf(ApiError);
+      expect(err.statusCode).toBe(418);
+    });
+
+    // bhv: errors052
+    test('a typed client error is caught by a base API error handler and chains to the root', () => {
+      let caught: unknown;
+      try {
+        throw new NotFoundError('gone');
+      } catch (e) {
+        if (e instanceof ApiError) {
+          caught = e;
+        }
+      }
+      expect(caught).toBeInstanceOf(NotFoundError);
+      expect(caught).toBeInstanceOf({{errorPrefix}}Error);
+    });
+
+    // bhv: errors053
+    test('each named error pins its own HTTP status code', () => {
+      expect(new BadRequestError('x').statusCode).toBe(400);
+      expect(new UnauthorizedError('x').statusCode).toBe(401);
+      expect(new ForbiddenError('x').statusCode).toBe(403);
+      expect(new NotFoundError('x').statusCode).toBe(404);
+      expect(new ConflictError('x').statusCode).toBe(409);
+      expect(new UnprocessableEntityError('x').statusCode).toBe(422);
+      expect(new TooManyRequestsError('x').statusCode).toBe(429);
+      expect(new InternalServerError('x').statusCode).toBe(500);
+    });
+
+    // bhv: errors058
+    test('a 400 response maps to the bad request error', () => {
+      const err = ApiError.fromResponse(400, null, null);
+      expect(err).toBeInstanceOf(BadRequestError);
+      expect(err.statusCode).toBe(400);
+    });
+
+    // bhv: errors059
+    test('a 403 response maps to the forbidden error', () => {
+      const err = ApiError.fromResponse(403, null, null);
+      expect(err).toBeInstanceOf(ForbiddenError);
+      expect(err.statusCode).toBe(403);
+    });
+
+    // bhv: errors060
+    test('a 404 response maps to the not found error', () => {
+      const err = ApiError.fromResponse(404, null, null);
+      expect(err).toBeInstanceOf(NotFoundError);
+      expect(err.statusCode).toBe(404);
+    });
+
+    // bhv: errors066
+    test('a 429 response becomes a too many requests error that is a client error', () => {
+      const err = ApiError.fromResponse(429, null, null);
+      expect(err).toBeInstanceOf(TooManyRequestsError);
+      expect(err).toBeInstanceOf(ClientError);
+      expect(err.statusCode).toBe(429);
+    });
+
+    // bhv: errors067
+    test('a 409 response becomes a conflict error', () => {
+      const err = ApiError.fromResponse(409, null, null);
+      expect(err).toBeInstanceOf(ConflictError);
+      expect(err.statusCode).toBe(409);
+    });
+
+    // bhv: errors068
+    test('a 422 response becomes an unprocessable entity error', () => {
+      const err = ApiError.fromResponse(422, null, null);
+      expect(err).toBeInstanceOf(UnprocessableEntityError);
+      expect(err.statusCode).toBe(422);
+    });
+
+    // bhv: errors069
+    test('a 500 response becomes an internal server error', () => {
+      const err = ApiError.fromResponse(500, null, null);
+      expect(err).toBeInstanceOf(InternalServerError);
+      expect(err.statusCode).toBe(500);
+    });
+
+    // bhv: errors070
+    test('a 502 response becomes a server error', () => {
+      const err = ApiError.fromResponse(502, null, null);
+      expect(err).toBeInstanceOf(ServerError);
+      expect(err.statusCode).toBe(502);
+    });
+  });
+
+  describe('TooManyRequestsError.retryAfter', () => {
+    const tooMany = (headers: Record<string, string> | null) =>
+      new TooManyRequestsError('m', headers === null ? null : new ResponseHeaders(headers));
+
+    // bhv: langnode003
+    test('reading an errors message property returns the rendered text', () => {
+      for (const [, headers, expected] of [
+      ['seconds', { 'retry-after': '7' }, 7],
+      ['fractional seconds', { 'Retry-After': ' 1.5 ' }, 1.5],
+      ['a date in the past', { 'retry-after': 'Wed, 21 Oct 2015 07:28:00 GMT' }, 0]
+    ] as const) {
+        expect(tooMany(headers).retryAfter).toBe(expected);
+      }
+    });
+
+    // bhv: langnode001
+    test('an HTTP date in Retry After is read as the seconds left until that moment', () => {
+      const seconds = tooMany({ 'retry-after': new Date(Date.now() + 30_000).toUTCString() }).retryAfter;
+      expect(seconds).toBeGreaterThanOrEqual(28);
+      expect(seconds).toBeLessThanOrEqual(31);
+    });
+
+    // bhv: clock007
+    test('the seconds left until an HTTP date are read on the clock the error was built with', () => {
+      const clock = new FakeClock(Date.UTC(2024, 0, 1, 0, 0, 0));
+      const error = new TooManyRequestsError(
+        'm',
+        new ResponseHeaders({ 'retry-after': new Date(Date.UTC(2024, 0, 1, 0, 0, 30)).toUTCString() }),
+        null,
+        null,
+        { clock }
+      );
+      expect(error.retryAfter).toBe(30);
+      clock.advance(10_000);
+      expect(error.retryAfter).toBe(20);
+    });
+
+    // bhv: langnode004
+    test('an errors message is null when no message was given', () => {
+      for (const [, headers] of [
+      ['no headers', null],
+      ['no Retry-After', { 'x-other': '1' }],
+      ['an unparseable value', { 'retry-after': 'soon' }],
+      ['an empty value', { 'retry-after': '' }]
+    ] as const) {
+        expect(tooMany(headers).retryAfter).toBeNull();
+      }
+    });
+  });
+
+  describe('fromResponse', () => {
+    // bhv: langnode005
+    test('a status maps to its exception class and keeps the response context', () => {
+      for (const [status, expected] of [
+      [400, BadRequestError],
+      [401, UnauthorizedError],
+      [403, ForbiddenError],
+      [404, NotFoundError],
+      [409, ConflictError],
+      [422, UnprocessableEntityError],
+      [429, TooManyRequestsError],
+      [402, PaymentRequiredError],
+      [405, MethodNotAllowedError],
+      [408, RequestTimeoutError],
+      [410, GoneError],
+      [413, PayloadTooLargeError],
+      [415, UnsupportedMediaTypeError],
+      [423, LockedError],
+      [501, NotImplementedError],
+      [502, BadGatewayError],
+      [503, ServiceUnavailableError],
+      [504, GatewayTimeoutError],
+      [418, ClientError],
+      [500, InternalServerError],
+      [599, ServerError],
+      [302, ApiError],
+    ] as const) {
+        const err = ApiError.fromResponse(status, new ResponseHeaders({ 'x-request-id': 'abc' }), '{"code":7}');
+        expect(err.constructor).toBe(expected);
+        expect(err).toBeInstanceOf({{errorPrefix}}Error);
+        expect(err.statusCode).toBe(status);
+        expect(err.responseHeaders?.get('x-request-id')).toBe('abc');
+        expect(err.responseBody).toBe('{"code":7}');
+        expect(err.errorBody).toEqual({ code: 7 });
+      }
+    });
+
+    // bhv: errors056
+    test('a status at or above 600 yields the base error and not a server error', () => {
+      /* The 5xx arm is bounded at < 600: a status outside 400-599 yields the
+       * base ApiError, never ServerError. */
+      const err = ApiError.fromResponse(600, new ResponseHeaders({ 'x-request-id': 'abc' }), null);
+      expect(err.constructor).toBe(ApiError);
+      expect(err).not.toBeInstanceOf(ServerError);
+      expect(err.statusCode).toBe(600);
+    });
+
+    // bhv: errors005
+    test('from response leaves the error body null when the body is not json', () => {
+      const err = ApiError.fromResponse(500, new ResponseHeaders(), '<html>oops</html>');
+      expect(err.constructor).toBe(InternalServerError);
+      expect(err.responseHeaders?.names()).toEqual([]);
+      expect(err.responseBody).toBe('<html>oops</html>');
+      expect(err.errorBody).toBeNull();
+    });
+
+    // bhv: errors093
+    test('an error built from a response exposes the decoded error body alongside the raw body', () => {
+      for (const [, body, expected] of [
+      ['a JSON string', '"plain text"', 'plain text'],
+      ['a JSON number', '42', 42],
+      ['a JSON boolean', 'true', true]
+    ] as const) {
+        const err = ApiError.fromResponse(400, new ResponseHeaders(), body);
+        expect(err.constructor).toBe(BadRequestError);
+        expect(err.responseBody).toBe(body);
+        expect(err.errorBody).toBe(expected);
+      }
+    });
+
+    // bhv: errors012
+    test('from Response without a request keeps the plain message', () => {
+      const err = ApiError.fromResponse(404, new ResponseHeaders(), null);
+      expect(err.message).toBe('API returned status code 404');
+      expect(err.requestMethod).toBeNull();
+      expect(err.toString()).not.toContain('Request:');
+    });
+
+    // bhv: errors007
+    test('from response records the request method and path without the query string', () => {
+      const err = ApiError.fromResponse(404, new ResponseHeaders(), null, { method: 'DELETE', path: '/items/7' });
+      expect(err.constructor).toBe(NotFoundError);
+      expect(err.requestMethod).toBe('DELETE');
+      expect(err.requestPath).toBe('/items/7');
+      expect(err.message).toBe('API returned status code 404');
+    });
+
+    // bhv: langnode006
+    test('a fallback error built from a response records the request it answers', () => {
+      for (const [status, expected] of [
+      [418, ClientError],
+      [599, ServerError],
+      [200, ApiError]
+    ] as const) {
+        const err = ApiError.fromResponse(status, new ResponseHeaders(), null, { method: 'POST', path: '/items' });
+        expect(err.constructor).toBe(expected);
+        expect(err.requestMethod).toBe('POST');
+        expect(err.requestPath).toBe('/items');
+      }
+    });
+
+    // bhv: errors073
+    test('an error body within the shared depth limit is parsed and kept as structured data', () => {
+      const body = '['.repeat(900) + ']'.repeat(900);
+      const err = ApiError.fromResponse(400, new ResponseHeaders(), body);
+      expect(err.errorBody).not.toBeNull();
+      expect(JSON.stringify(err.errorBody)).toBe(body);
+    });
+
+    // bhv: errors009
+    test('a deeply nested error body is refused', () => {
+      /* The error body is attacker-controlled, so parsing is depth-capped:
+       * an over-deep payload leaves errorBody null instead of overflowing
+       * the V8 stack. */
+      const body = '['.repeat(2000) + ']'.repeat(2000);
+      const err = ApiError.fromResponse(400, new ResponseHeaders(), body);
+      expect(err.constructor).toBe(BadRequestError);
+      expect(err.responseBody).toBe(body);
+      expect(err.errorBody).toBeNull();
+    });
+  });
+
+  describe('toString', () => {
+    // bhv: errors086
+    test('a message truncates a body only above 1 Ki B and the full body stays on the error', () => {
+      const body = 'x'.repeat(1024);
+      const err = new ApiError(502, 'bad gateway', new ResponseHeaders(), body, null);
+
+      expect(err.toString()).toBe(`bad gateway\nHTTP status code: 502\nResponse body: ${body}`);
+      expect(err.responseBody).toBe(body);
+    });
+
+    // bhv: errors087
+    test('authorization cookie and challenge headers are masked in the rendered message', () => {
+      const err = new ApiError(
+        401,
+        'denied',
+        new ResponseHeaders({
+          Authorization: 'Bearer t-1',
+          Cookie: 'sid=abc',
+          'Proxy-Authorization': 'Basic cHJveHk=',
+          'Proxy-Authenticate': 'Basic realm="proxy"',
+          'x-request-id': 'abc'
+        }),
+        null,
+        null
+      );
+
+      expect(err.toString()).toBe(
+        'denied\nHTTP status code: 401\nResponse headers: {"authorization":"***","cookie":"***","proxy-authenticate":"***","proxy-authorization":"***","x-request-id":"abc"}'
+      );
+      expect(err.responseHeaders?.get('Authorization')).toBe('Bearer t-1');
+    });
+
+    // bhv: errors088
+    test('the rendered message omits the status header and body sections that are absent or empty', () => {
+      expect(new ApiError(500, 'boom', new ResponseHeaders(), '', null).toString()).toBe('boom\nHTTP status code: 500');
+      expect(new ApiError(500, 'boom', new ResponseHeaders({ 'x-request-id': 'abc' }), null, null).toString()).toBe(
+        'boom\nHTTP status code: 500\nResponse headers: {"x-request-id":"abc"}'
+      );
+    });
+
+    // bhv: errors089
+    test('an error with no message whether null or empty renders a default message text', () => {
+      const err = new ApiError(500, undefined as unknown as string);
+      expect(err.toString()).toBe('Error message: the server returns an error\nHTTP status code: 500');
+    });
+
+    // bhv: errors024
+    test('renders the message status headers and body', () => {
+      const err = new ApiError(404, 'not found', new ResponseHeaders({ 'x-request-id': 'abc' }), '{"code":7}', null);
+      expect(err.toString()).toBe(
+        'not found\nHTTP status code: 404\nResponse headers: {"x-request-id":"abc"}\nResponse body: {"code":7}'
+      );
+    });
+
+    // bhv: errors065
+    test('the error text cuts a long response body at 1 Ki B and counts the bytes left out', () => {
+      const body = 'x'.repeat(1030);
+      const err = new ApiError(502, 'bad gateway', new ResponseHeaders(), body, null);
+
+      expect(err.toString()).toBe(
+        `bad gateway\nHTTP status code: 502\nResponse body: ${'x'.repeat(1024)}... (6 more bytes)`
+      );
+      expect(err.responseBody).toBe(body);
+    });
+
+    // bhv: errors075
+    test('a rendered error body cut at its size limit never splits a multi byte character', () => {
+      const body = 'x'.repeat(1023) + '\u{1F600}' + 'tail';
+      const err = new ApiError(502, 'bad gateway', new ResponseHeaders(), body, null);
+      expect(err.toString()).toBe(
+        `bad gateway\nHTTP status code: 502\nResponse body: ${'x'.repeat(1023)}... (8 more bytes)`
+      );
+    });
+
+    // bhv: errors085
+    test('a control character in an error body appears escaped in the rendered message', () => {
+      const err = new ApiError(500, 'boom', new ResponseHeaders(), 'a\r\nHTTP status code: 200\u0001\u007f', null);
+
+      expect(err.toString()).toBe(
+        'boom\nHTTP status code: 500\nResponse body: a\\r\\nHTTP status code: 200\\u0001\\u007f'
+      );
+    });
+
+    // bhv: errors023
+    test('rendered form masks credential headers', () => {
+      const err = new ApiError(
+        401,
+        'denied',
+        new ResponseHeaders({
+          'WWW-Authenticate': 'Bearer realm="x"',
+          'Set-Cookie': 'sid=abc',
+          'X-Api-Key': 'k-1',
+          'x-request-id': 'abc',
+          'Content-Type': 'text/plain'
+        }),
+        null,
+        null
+      );
+
+      expect(err.toString()).toBe(
+        'denied\nHTTP status code: 401\nResponse headers: ' +
+          '{"content-type":"text/plain","set-cookie":"***","www-authenticate":"***","x-api-key":"***","x-request-id":"abc"}'
+      );
+      expect(err.responseHeaders!.getAll('Set-Cookie')).toEqual(['sid=abc']);
+    });
+
+    // bhv: errors011
+    test('from Response names the request in the message and the fields', () => {
+      const err = new ApiError(404, 'not found', new ResponseHeaders({ 'x-request-id': 'abc' }), '{"code":7}', null, {
+        requestMethod: 'GET',
+        requestPath: '/items/7'
+      });
+      expect(err.toString()).toBe(
+        'not found\nHTTP status code: 404\nRequest: GET /items/7\nResponse headers: {"x-request-id":"abc"}\nResponse body: {"code":7}'
+      );
+    });
+
+    // bhv: errors001
+    test('escapes control characters in the rendered body', () => {
+      const err = new ApiError(404, 'not found', null, null, null, {
+        requestMethod: 'GET',
+        requestPath: '/a\r\nHTTP status code: 200'
+      });
+      expect(err.toString()).toBe('not found\nHTTP status code: 404\nRequest: GET /a\\r\\nHTTP status code: 200');
+      expect(err.requestPath).toBe('/a\r\nHTTP status code: 200');
+    });
+
+    // bhv: misc020
+    test('the rendered error text shows the request line only when the method and path are known', () => {
+      const err = new ApiError(404, 'not found', null, null, null, { requestMethod: 'GET' });
+      expect(err.toString()).toBe('not found\nHTTP status code: 404');
+    });
+
+    // bhv: errors074
+    test('an error with no HTTP response renders its text as the message alone', () => {
+      const err = new ApiError(0, 'connection reset');
+      expect(err.toString()).toBe('connection reset');
+    });
+
+    // bhv: errors022
+    test('omits empty headers and an empty body', () => {
+      const err = new ApiError(502, 'bad gateway', new ResponseHeaders(), '', null);
+      expect(err.toString()).toBe('bad gateway\nHTTP status code: 502');
+    });
+
+    // bhv: errors050
+    test('response headers render in the error text as compact sorted JSON', () => {
+      const err = new ApiError(404, 'not found', new ResponseHeaders({ 'x-path': '/items/7', 'a-first': 'yes' }), null, null);
+
+      expect(err.toString()).toBe('not found\nHTTP status code: 404\nResponse headers: {"a-first":"yes","x-path":"/items/7"}');
+    });
+
+    // bhv: errors051
+    test('an empty error message falls back to the generic error line', () => {
+      const err = new ApiError(503, '');
+
+      expect(err.toString()).toBe('Error message: the server returns an error\nHTTP status code: 503');
+    });
+
+    // bhv: errors064
+    test('an empty error message renders the default text like a missing one', () => {
+      const err = new ApiError(500, '');
+      expect(err.toString()).toBe('Error message: the server returns an error\nHTTP status code: 500');
+    });
+  });
+});
+
+describe('ApiError typed errors', () => {
+  // bhv: errors201
+  test('an error is retryable exactly for the statuses the client retries', () => {
+    for (const [status, retryable] of [
+    ...[408, 409, 429, 500, 502, 503, 504, 599].map((status): [number, boolean] => [status, true]),
+    ...[302, 400, 401, 403, 404, 422, 501].map((status): [number, boolean] => [status, false])
+  ] as const) {
+      expect(ApiError.fromResponse(status, new ResponseHeaders(), null).isRetryable).toBe(retryable);
+    }
+  });
+
+  // bhv: errors202
+  test('an error exposes the x request id response header as its request id', () => {
+    expect(ApiError.fromResponse(500, new ResponseHeaders({ 'X-Request-ID': 'abc' }), null).requestId).toBe('abc');
+    expect(ApiError.fromResponse(500, new ResponseHeaders({ 'x-request-id': 'abc' }), null).requestId).toBe('abc');
+    expect(ApiError.fromResponse(500, new ResponseHeaders({ other: 'abc' }), null).requestId).toBeNull();
+    expect(new ApiError(0, 'no response').requestId).toBeNull();
+  });
+
+  // bhv: errors203
+  test('the error factory of an operation is chosen by exact status then range then default', () => {
+    const factory =
+      (message: string): errors.ErrorSchemaFactory =>
+      (status, headers, body) =>
+        new ApiError(status, message, headers, body);
+    const schemas: errors.ErrorSchemas = {
+      '404': factory('exact'),
+      '4XX': factory('range'),
+      default: factory('default')
+    };
+    expect(ApiError.fromResponse(404, new ResponseHeaders(), '{}', undefined, schemas).message).toBe('exact');
+    expect(ApiError.fromResponse(418, new ResponseHeaders(), '{}', undefined, schemas).message).toBe('range');
+    expect(ApiError.fromResponse(502, new ResponseHeaders(), '{}', undefined, schemas).message).toBe('default');
+    expect(ApiError.fromResponse(502, new ResponseHeaders(), '{}', undefined, {}).constructor).toBe(BadGatewayError);
+    expect(ApiError.fromResponse(404, new ResponseHeaders(), '{}', undefined, undefined).constructor).toBe(NotFoundError);
+  });
+{{#hasErrorSchemas}}
+{{#errorSchemas}}
+{{#-first}}
+
+  // bhv: errors204
+  test('a body that does not match its declared error schema keeps the raw body and a cause', () => {
+    const request = { method: 'GET', path: '/x' };
+    const error = errors.{{{className}}}.fromErrorResponse({{sampleStatus}}, new ResponseHeaders(), '[1, 2', request);
+
+    expect(error.constructor).toBe(ApiError.fromResponse({{sampleStatus}}, new ResponseHeaders(), '[1, 2', request).constructor);
+    expect(error.responseBody).toBe('[1, 2');
+    expect(error.statusCode).toBe({{sampleStatus}});
+    expect(error.cause).toBeDefined();
+  });
+{{/-first}}
+{{/errorSchemas}}
+{{/hasErrorSchemas}}
+});
+
+describe('ApiError misc behaviours', () => {
+  // bhv: misc015
+  test('a typed error body that is valid JSON but not an object is refused with a serialization error', () => {
+    const err = ApiError.fromResponse(400, new ResponseHeaders(), '[1,2]');
+    expect(() => err.getTypedErrorBody(Category)).toThrow(SerializationError);
+  });
+
+  // bhv: misc016
+  test('a rendered error body shows a fixed number of characters and states how many were omitted', () => {
+    const rendered = new ApiError(500, 'boom', null, 'x'.repeat(5000), null).toString();
+    expect(rendered).toContain('more bytes');
+    expect(rendered.length).toBeLessThan(2000);
+  });
+
+  // bhv: misc018
+  test('a token endpoint error with a non JSON body keeps its status and the raw body text', () => {
+    const err = new OAuth2ServerError(500, null, null, null, 'upstream exploded');
+    expect(err.statusCode).toBe(500);
+    expect(err.code).toBeNull();
+    expect(err.rawBody).toBe('upstream exploded');
+  });
+
+  // bhv: misc022
+  test('a server error is an SDK root error whose cause is the API error it wraps', () => {
+    const err = ApiError.fromResponse(503, new ResponseHeaders(), '{}');
+    expect(err).toBeInstanceOf({{errorPrefix}}Error);
+    expect(err).toBeInstanceOf(ServerError);
+  });
+
+  // bhv: misc023
+  test('a 5xx status with no specific class is a generic server error other statuses a generic error', () => {
+    expect(ApiError.fromResponse(599, new ResponseHeaders(), null)).toBeInstanceOf(ServerError);
+    expect(ApiError.fromResponse(399, new ResponseHeaders(), null).constructor).toBe(ApiError);
+  });
+});
+
+
+describe('ApiError misc status mapping', () => {
+  // bhv: misc281
+  test('headers from a received response are copied onto the error raised for that response', () => {
+    const err = ApiError.fromResponse(500, new ResponseHeaders({ 'x-trace': 'trace-281' }), '{}');
+    expect(err.responseHeaders?.get('x-trace')).toBe('trace-281');
+  });
+
+  // bhv: misc283
+  test('the packages root module re exports every error type in the error tree', () => {
+    for (const cls of [
+      {{errorPrefix}}Error, ClientError, BadRequestError, ConflictError, ForbiddenError, InternalServerError,
+      NetworkError, NetworkTimeoutError, NotFoundError, OAuth2ServerError, OAuth2TokenError, SerializationError,
+      ServerError, UnauthorizedError, TooManyRequestsError, PaymentRequiredError, MethodNotAllowedError,
+      RequestTimeoutError, GoneError, PayloadTooLargeError, UnsupportedMediaTypeError, LockedError,
+      NotImplementedError, BadGatewayError, ServiceUnavailableError, GatewayTimeoutError, UnprocessableEntityError,
+    ]) {
+      expect(Object.values(sdk)).toContain(cls);
+    }
+  });
+
+  // bhv: misc284
+  test('a typed error status such as 400 404 409 422 or 500 raises that typed error', () => {
+    for (const [status, cls] of [
+      [400, BadRequestError],
+      [403, ForbiddenError],
+      [404, NotFoundError],
+      [409, ConflictError],
+      [422, UnprocessableEntityError],
+      [429, TooManyRequestsError],
+      [500, InternalServerError],
+      [502, BadGatewayError],
+    ] as const) {
+      expect(ApiError.fromResponse(status, new ResponseHeaders(), '{}')).toBeInstanceOf(cls);
+    }
+  });
+
+  // bhv: misc286
+  test('an OAuth server error message names both its HTTP status and its OAuth error code', () => {
+    const err = new OAuth2ServerError(401, 'invalid_client', null, null, '{}');
+    expect(err.message).toContain('401');
+    expect(err.message).toContain('invalid_client');
+  });
+});

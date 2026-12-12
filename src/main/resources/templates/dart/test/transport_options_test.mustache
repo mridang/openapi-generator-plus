@@ -1,0 +1,667 @@
+{{>api_info}}
+{{#generateTests}}
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:test/test.dart';
+import 'package:{{packageName}}/{{packageName}}.dart';
+
+void main() {
+  group('TransportOptions', () {
+    test('a cancellation handle given to the builder is stored on the built configuration', tags: ['misc135'], () {
+      final cancellation = CancellationToken();
+
+      final options =
+          TransportOptions.builder().cancellationToken(cancellation).build();
+
+      expect(identical(options.cancellationToken, cancellation), isTrue);
+    });
+
+    test('a zero timeout is refused when the configuration is built with an argument error', tags: ['misc134'], () {
+      expect(
+        () => TransportOptions.builder().timeout(0),
+        throwsA(isA<ArgumentError>()),
+      );
+    });
+
+    test('credential bearing header names are recognised in any letter case others are not', tags: ['misc175'], () {
+      final text = TransportOptions.builder()
+          .defaultHeader('aUtHoRiZaTiOn', 'Bearer hidden-secret')
+          .build()
+          .toString();
+
+      expect(text, isNot(contains('hidden-secret')));
+    });
+
+    test('the inspect form shows the values of default headers whose names are not sensitive', tags: ['misc180'], () {
+      final text = TransportOptions.builder()
+          .defaultHeader('X-Visible', 'shown-value')
+          .defaultHeader('Authorization', 'Bearer hidden-secret')
+          .build()
+          .toString();
+
+      expect(text, contains('shown-value'));
+      expect(text, isNot(contains('hidden-secret')));
+    });
+
+    test('a non connection HTTP connection value or one with a CA bundle is refused when built', tags: ['misc186'], () {
+      expect(
+        () => TransportOptionsBuilder()
+            .httpClient(http.Client())
+            .caCertPath('ca.pem')
+            .build(),
+        throwsArgumentError,
+      );
+    });
+
+    test('configuration mistakes and wrong call order produce errors that are not API errors', tags: ['misc026'], () {
+      expect(
+        () => TransportOptions.builder().timeout(-1),
+        throwsA(allOf(isA<ArgumentError>(), isNot(isA<ApiException>()))),
+      );
+    });
+
+    test('the transport options builder entry point carries the values set on it and the same defaults', tags: ['options060'], () {
+      final builder = TransportOptions.builder();
+      expect(builder, isA<TransportOptionsBuilder>());
+      expect(TransportOptions.builder().timeout(5000).build().timeout, equals(5000));
+    });
+
+    test('an injected HTTP client is none unless supplied and a supplied one is kept as the same instance', tags: ['options058'], () {
+      expect(TransportOptionsBuilder().build().httpClient, isNull);
+      final custom = MockClient((_) async => http.Response('', 200));
+      expect(TransportOptionsBuilder().httpClient(custom).build().httpClient, same(custom));
+    });
+
+    test('a supplied HTTP client conflicts with sdk proxy and tls settings', tags: ['lifecycle024'], () {
+      final custom = MockClient((_) async => http.Response('', 200));
+      expect(
+        () => TransportOptionsBuilder().httpClient(custom).proxy('http://proxy:3128').build(),
+        throwsArgumentError,
+      );
+      expect(
+        () => TransportOptionsBuilder().httpClient(custom).caCertPath('/tmp/ca.pem').build(),
+        throwsArgumentError,
+      );
+      expect(
+        () => TransportOptionsBuilder().httpClient(custom).verifySsl(false).build(),
+        throwsArgumentError,
+      );
+    });
+
+    test('max Retries defaults to 2', tags: ['options026'], () {
+      expect(TransportOptionsBuilder().build().maxRetries, equals(2));
+      expect(TransportOptionsBuilder().maxRetries(0).build().maxRetries, equals(0));
+      expect(TransportOptionsBuilder().maxRetries(5).build().maxRetries, equals(5));
+    });
+
+    test('a negative max Retries is rejected', tags: ['options007'], () {
+      expect(() => TransportOptionsBuilder().maxRetries(-1), throwsArgumentError);
+    });
+
+    test('the default client exposes the retry policy of its options', tags: ['langdart079'], () {
+      final client = DefaultApiClient(
+        transportOptions: TransportOptionsBuilder().maxRetries(4).timeout(2500).build(),
+      );
+      addTearDown(client.close);
+
+      expect(client, isA<RetryingApiClient>());
+      expect(client.maxRetries, equals(4));
+      expect(client.timeoutMillis, equals(2500));
+    });
+
+    test('verify Ssl defaults to true', tags: ['options043'], () {
+      final opts = TransportOptionsBuilder().build();
+      expect(opts.verifySsl, isTrue);
+    });
+
+    test('ca Cert Path defaults to null', tags: ['options018'], () {
+      final opts = TransportOptionsBuilder().build();
+      expect(opts.caCertPath, isNull);
+    });
+
+    test('proxy defaults to null', tags: ['options032'], () {
+      final opts = TransportOptionsBuilder().build();
+      expect(opts.proxy, isNull);
+    });
+
+    test('the timeout defaults to 60000 ms which is 60 seconds', tags: ['options039'], () {
+      final opts = TransportOptionsBuilder().build();
+      expect(opts.timeout, equals(60000));
+    });
+
+    test('follow Redirects defaults to true', tags: ['options020'], () {
+      final opts = TransportOptionsBuilder().build();
+      expect(opts.followRedirects, isTrue);
+    });
+
+    test('max Redirects defaults to null', tags: ['options025'], () {
+      final opts = TransportOptionsBuilder().build();
+      expect(opts.maxRedirects, isNull);
+    });
+
+    test('user Agent defaults to non empty string', tags: ['options041'], () {
+      final opts = TransportOptionsBuilder().build();
+      expect(opts.userAgent, isNotEmpty);
+    });
+
+    test('user Agent defaults to the published artifact name version and language', tags: ['options042'], () {
+      final opts = TransportOptionsBuilder().build();
+      expect(opts.userAgent,
+          matches(RegExp(r'^{{packageName}}/[^ ]+ \(dart\)$')));
+    });
+
+    test('a user agent set on transport options is kept as given and none sends no User Agent header', tags: ['options061'], () {
+      final opts = TransportOptionsBuilder().userAgent(null).build();
+      expect(opts.userAgent, isNull);
+    });
+
+    test('default Headers defaults to empty map', tags: ['options019'], () {
+      final opts = TransportOptionsBuilder().build();
+      expect(opts.defaultHeaders, isEmpty);
+    });
+
+    test('inject Request Id defaults to false', tags: ['options022'], () {
+      final opts = TransportOptionsBuilder().build();
+      expect(opts.injectRequestId, isFalse);
+    });
+
+    test('builder sets all fields', tags: ['config010'], () {
+      final opts = TransportOptionsBuilder()
+          .verifySsl(false)
+          .caCertPath('/path/to/ca.pem')
+          .proxy('http://proxy.example.com:8080')
+          .timeout(30000)
+          .followRedirects(false)
+          .maxRedirects(5)
+          .userAgent('CustomAgent/2.0')
+          .defaultHeader('X-Custom', 'value')
+          .injectRequestId(true)
+          .build();
+
+      expect(opts.verifySsl, isFalse);
+      expect(opts.caCertPath, equals('/path/to/ca.pem'));
+      expect(opts.proxy, isNotNull);
+      expect(opts.proxy.toString(), contains('proxy.example.com'));
+      expect(opts.timeout, equals(30000));
+      expect(opts.followRedirects, isFalse);
+      expect(opts.maxRedirects, equals(5));
+      expect(opts.userAgent, equals('CustomAgent/2.0'));
+      expect(opts.defaultHeaders['X-Custom'], equals('value'));
+      expect(opts.injectRequestId, isTrue);
+    });
+
+    test('follow Redirects defaults to true with null max Redirects', tags: ['options021'], () {
+      final opts = TransportOptionsBuilder()
+          .followRedirects(true)
+          .build();
+
+      expect(opts.followRedirects, isTrue);
+      expect(opts.maxRedirects, isNull);
+    });
+
+    test('a negative max Redirects is rejected at configuration', tags: ['options045'], () {
+      expect(
+        () => TransportOptionsBuilder().maxRedirects(-1),
+        throwsA(isA<ArgumentError>().having(
+          (e) => e.message,
+          'message',
+          'Invalid maxRedirects: must not be negative (got -1)',
+        )),
+      );
+      expect(TransportOptionsBuilder().maxRedirects(0).build().maxRedirects, equals(0));
+    });
+
+    test('a proxy URL with a scheme other than http or https is rejected', tags: ['options051'], () {
+      expect(
+        () => TransportOptionsBuilder().proxy('socks5://proxy.example.com:1080').build(),
+        throwsA(isA<ArgumentError>().having(
+          (e) => e.message,
+          'message',
+          'Invalid proxy URL (must use http or https scheme)',
+        )),
+      );
+    });
+
+    test('a negative timeout is rejected at configuration', tags: ['options047'], () {
+      expect(
+        () => TransportOptionsBuilder().timeout(-1),
+        throwsA(isA<ArgumentError>().having(
+          (e) => e.message,
+          'message',
+          'Invalid timeout: must be a positive number of milliseconds (got -1)',
+        )),
+      );
+    });
+
+    test('rejects a non positive timeout with the canonical message', tags: ['options033'], () {
+      for (final value in [-1, 0]) {
+        expect(
+          () => TransportOptionsBuilder().timeout(value),
+          throwsA(isA<ArgumentError>().having(
+            (e) => e.message,
+            'message',
+            'Invalid timeout: must be a positive number of milliseconds (got $value)',
+          )),
+        );
+      }
+    });
+
+    test('a proxy URL with an unterminated IPv6 literal is rejected', tags: ['options010'], () {
+      expect(
+        () => TransportOptionsBuilder().proxy('http://[::1:3128').build(),
+        throwsA(isA<ArgumentError>()
+            .having((e) => e.message, 'message', equals('Invalid proxy URL'))),
+      );
+    });
+
+    test('a proxy URL with no host is rejected', tags: ['options011'], () {
+      expect(
+        () => TransportOptionsBuilder().proxy('http://:3128').build(),
+        throwsA(isA<ArgumentError>().having(
+            (e) => e.message, 'message', equals('Invalid proxy URL (missing host)'))),
+      );
+    });
+
+    test('inspect masks the proxy password and sensitive default headers', tags: ['options023'], () {
+      final opts = TransportOptionsBuilder()
+          .proxy('http://user:secret-pw@proxy.test:3128')
+          .defaultHeader('Authorization', 'Bearer secret-token')
+          .build();
+
+      final text = opts.toString();
+
+      expect(text, isNot(contains('secret-pw')));
+      expect(text, isNot(contains('secret-token')));
+    });
+
+    test('max Retries is set by the builder and by the constructor 0 disabling retries', tags: ['options027'], () {
+      expect(TransportOptionsBuilder().maxRetries(5).build().maxRetries, equals(5));
+      expect(TransportOptionsBuilder().maxRetries(0).build().maxRetries, equals(0));
+    });
+
+    test('a proxy URL carrying credentials is accepted', tags: ['options052'], () {
+      final opts = TransportOptionsBuilder()
+          .proxy('http://user:pass@proxy.test:3128')
+          .build();
+
+      expect(opts.proxy, isNotNull);
+      expect(opts.proxy!.userInfo, equals('user:pass'));
+    });
+
+    test('invalid proxy URL throws error', tags: ['options024'], () {
+      expect(
+        () => TransportOptionsBuilder().proxy('not a valid url').build(),
+        throwsA(isA<ArgumentError>()
+            .having((e) => e, 'not an SDK exception', isNot(isA<{{errorPrefix}}Exception>()))),
+      );
+    });
+
+    test('a proxy URL error never carries the user info', tags: ['options008'], () {
+      const rejected = {
+        'a secret@proxy:3128': 'Invalid proxy URL',
+        'ftp://user:secret@proxy:21': 'Invalid proxy URL (must use http or https scheme)',
+        'http://user:secret@:3128': 'Invalid proxy URL (missing host)',
+        'http://user:secret@[::1:3128': 'Invalid proxy URL',
+      };
+      rejected.forEach((url, message) {
+        expect(
+          () => TransportOptionsBuilder().proxy(url).build(),
+          throwsA(isA<ArgumentError>()
+              .having((e) => e.message, 'message', equals(message))
+              .having((e) => e.toString(), 'toString', isNot(contains('secret')))),
+        );
+      });
+    });
+
+    test('a proxy URL with an IPv6 literal host is accepted and kept verbatim', tags: ['options009'], () {
+      for (final url in [
+        'http://user:pw@proxy:3128',
+        'http://[::1]:3128',
+        'http://proxy:3128/path?q=1',
+      ]) {
+        expect(TransportOptionsBuilder().proxy(url).build().proxy,
+            equals(Uri.parse(url)));
+      }
+      expect(
+          TransportOptionsBuilder().proxy('http://[::1]:3128').build().proxy!.host,
+          equals('::1'));
+    });
+
+    test('an invalid proxy URL is rejected at build not in the setter', tags: ['options013'], () {
+      final builder = TransportOptionsBuilder();
+
+      expect(() => builder.proxy('ftp://proxy:21'), returnsNormally);
+      expect(builder.build, throwsArgumentError);
+    });
+
+    test('clearing the proxy with no value removes a proxy set earlier and an empty string is refused', tags: ['misc056'], () {
+      final opts = TransportOptionsBuilder()
+          .proxy('http://proxy.test:8080')
+          .proxy('')
+          .build();
+
+      expect(opts.proxy, isNull);
+    });
+
+    test('null proxy url is accepted', tags: ['options030'], () {
+      final opts = TransportOptionsBuilder()
+          .proxy('')
+          .build();
+
+      expect(opts.proxy, isNull);
+    });
+
+    test('builder methods return same instance', tags: ['options015'], () {
+      final builder = TransportOptionsBuilder();
+
+      final result = builder
+          .verifySsl(true)
+          .userAgent('Test/1.0')
+          .timeout(10000);
+
+      expect(result, isNotNull);
+
+      final opts = result.build();
+      expect(opts.userAgent, equals('Test/1.0'));
+      expect(opts.timeout, equals(10000));
+    });
+
+    test('accumulates headers from default Header calls', tags: ['options012'], () {
+      final opts = TransportOptionsBuilder()
+          .defaultHeader('X-First', 'one')
+          .defaultHeader('X-Second', 'two')
+          .build();
+
+      expect(opts.defaultHeaders.length, equals(2));
+      expect(opts.defaultHeaders['X-First'], equals('one'));
+      expect(opts.defaultHeaders['X-Second'], equals('two'));
+    });
+
+    test('merges headers from default Headers call', tags: ['options028'], () {
+      final opts = TransportOptionsBuilder()
+          .defaultHeader('X-First', 'one')
+          .defaultHeaders({
+            'X-Second': 'two',
+            'X-Third': 'three',
+          })
+          .build();
+
+      expect(opts.defaultHeaders.length, equals(3));
+      expect(opts.defaultHeaders['X-First'], equals('one'));
+      expect(opts.defaultHeaders['X-Second'], equals('two'));
+      expect(opts.defaultHeaders['X-Third'], equals('three'));
+    });
+
+    test('modifying source map does not affect built options', tags: ['options029'], () {
+      final opts = TransportOptionsBuilder()
+          .defaultHeader('X-Test', 'value')
+          .build();
+
+      final headers = opts.defaultHeaders;
+      headers['X-Mutated'] = 'should-not-affect-options';
+
+      final original = opts.defaultHeaders;
+      expect(original.containsKey('X-Mutated'), isFalse);
+    });
+
+    test('builder produces independent instances', tags: ['config006'], () {
+      final builder = TransportOptionsBuilder().verifySsl(false);
+      final first = builder.build();
+      final second = builder.build();
+
+      expect(first.verifySsl, equals(second.verifySsl));
+      expect(identical(first, second), isFalse);
+    });
+  });
+
+  group('TransportOptions', () {
+    test('the timeout defaults to 60 seconds', tags: ['options038'], () {
+      // Default TransportOptions applies a 60-second end-to-end request timeout.
+      final opts = TransportOptionsBuilder().build();
+      expect(opts.timeout, equals(60000));
+    });
+
+    test('setting timeout to 5000 is accessible', tags: ['options036'], () {
+      final opts = TransportOptionsBuilder().timeout(5000).build();
+      expect(opts.timeout, equals(5000));
+    });
+
+    test('timeout field is named exactly timeout', tags: ['options040'], () {
+      // Verify via the property that the field is named 'timeout'
+      // (not e.g. 'connectionTimeout').
+      final opts = TransportOptionsBuilder().timeout(1000).build();
+      expect(opts.timeout, isNotNull);
+      expect(opts.timeout, equals(1000));
+    });
+  });
+
+  group('TransportOptions', () {
+    test('setting proxy URL is preserved on read back', tags: ['options035'], () {
+      final opts = TransportOptionsBuilder()
+          .proxy('http://proxy.example.com:8080')
+          .build();
+      expect(opts.proxy, isNotNull);
+      expect(opts.proxy.toString(), contains('proxy.example.com'));
+    });
+
+    test('setting proxy is supported on all platforms', tags: ['options034'], () {
+      // Proxy configuration must not throw on any Dart platform.
+      expect(
+        () => TransportOptionsBuilder()
+            .proxy('http://proxy.example.com:8080')
+            .build(),
+        returnsNormally,
+      );
+    });
+  });
+
+  group('TransportOptions validation', () {
+    test('timeout can be explicitly disabled', tags: ['options037'], () {
+      final opts = TransportOptionsBuilder().timeout(null).build();
+
+      expect(opts.timeout, isNull);
+    });
+
+    const rejected = {
+      'not-a-valid-url': 'Invalid proxy URL',
+      'ftp://proxy.example.com:21':
+          'Invalid proxy URL (must use http or https scheme)',
+      'socks5://proxy.example.com:1080':
+          'Invalid proxy URL (must use http or https scheme)',
+      'http://': 'Invalid proxy URL (missing host)',
+    };
+    test('a proxy URL is rejected with the canonical message', tags: ['options031'], () {
+      rejected.forEach((url, message) {
+        expect(
+          () => TransportOptionsBuilder().proxy(url).build(),
+          throwsA(
+            isA<ArgumentError>().having(
+              (e) => e.message,
+              'message',
+              equals(message),
+            ),
+          ),
+          reason: 'proxy "$url"',
+        );
+      });
+    });
+
+    test('an upper case proxy scheme is accepted', tags: ['options014'], () {
+      final opts = TransportOptionsBuilder()
+          .proxy('HTTP://proxy.example.com:8080')
+          .build();
+
+      expect(opts.proxy!.scheme, equals('http'));
+      expect(opts.proxy!.host, equals('proxy.example.com'));
+    });
+
+    test('an unreadable CA certificate path fails at construction with an error that names the path', tags: ['errors083'], () {
+      const path = '/nonexistent/dir/ca-bundle.pem';
+
+      expect(
+        () => DefaultApiClient(
+            transportOptions: TransportOptionsBuilder().caCertPath(path).build()),
+        throwsA(isA<ArgumentError>()
+            .having((e) => '${e.message}', 'message', contains(path))),
+      );
+    });
+
+    test('a CA certificate path that does not exist fails construction naming the certificate', tags: ['errors098'], () {
+      const path = '/nonexistent/ca.pem';
+
+      expect(
+        () => DefaultApiClient(
+            transportOptions: TransportOptionsBuilder().caCertPath(path).build()),
+        throwsA(isA<ArgumentError>().having(
+            (e) => '${e.message}',
+            'message',
+            allOf(contains(path), contains('failed to read CA certificate')))),
+      );
+    });
+
+    test('a caller HTTP client or connection is refused at construction when a proxy is also configured', tags: ['transport078'], () {
+      final custom = MockClient((_) async => http.Response('', 200));
+
+      expect(
+        () => TransportOptionsBuilder()
+            .httpClient(custom)
+            .proxy('http://proxy.example.com:3128')
+            .build(),
+        throwsArgumentError,
+      );
+    });
+
+    test('a proxy setting the client cannot apply fails construction rather than being dropped', tags: ['transport080'], () {
+      expect(
+        () => TransportOptionsBuilder()
+            .proxy('socks5://proxy.example.com:1080')
+            .build(),
+        throwsArgumentError,
+      );
+    });
+
+    test('a caller supplied transport hook is unset unless given and a supplied one is kept unchanged', tags: ['options059'], () {
+      expect(TransportOptionsBuilder().build().httpClient, isNull);
+      final custom = MockClient((_) async => http.Response('', 200));
+      final opts = TransportOptionsBuilder().httpClient(custom).build();
+
+      expect(opts.httpClient, same(custom));
+    });
+
+    test('the printable form of transport options shows the configured maximum number of retries', tags: ['options064'], () {
+      final text = TransportOptionsBuilder().maxRetries(4).build().toString();
+
+      expect(text, contains('maxRetries'));
+      expect(text, contains('4'));
+    });
+
+    test('the printable transport options never show a proxy password or caller supplied hook values', tags: ['options065'], () {
+      final text = TransportOptionsBuilder()
+          .proxy('http://user:hunter2@proxy.example.com:3128')
+          .build()
+          .toString();
+
+      expect(text, isNot(contains('hunter2')));
+    });
+
+    test('the printable transport options show a proxy URL with no credentials exactly as configured', tags: ['options066'], () {
+      final text = TransportOptionsBuilder()
+          .proxy('http://proxy.example.com:3128')
+          .build()
+          .toString();
+
+      expect(text, contains('http://proxy.example.com:3128'));
+    });
+
+    test('transport options built with a valid proxy URL keep it and with no proxy it is unset', tags: ['options067'], () {
+      final withProxy = TransportOptionsBuilder()
+          .proxy('http://proxy.example.com:3128')
+          .build();
+
+      expect(withProxy.proxy.toString(), equals('http://proxy.example.com:3128'));
+      expect(TransportOptionsBuilder().build().proxy, isNull);
+    });
+  });
+  group('Transport options refusals', () {
+    test('supplying both a caller HTTP client and a caller transport is refused at construction', tags: ['misc034'], () {
+      expect(
+        () => TransportOptionsBuilder()
+            .httpClient(http.Client())
+            .proxy('http://proxy.example.com:3128')
+            .build(),
+        throwsA(isA<ArgumentError>()),
+      );
+    });
+
+    test('a custom HTTP connection with TLS verification disabled is refused when options are built', tags: ['misc042'], () {
+      expect(
+        () => TransportOptionsBuilder()
+            .httpClient(http.Client())
+            .verifySsl(false)
+            .build(),
+        throwsA(isA<ArgumentError>()
+            .having((e) => '${e.message}', 'message', contains('verifySsl'))),
+      );
+    });
+    test('a malformed proxy URL fails construction with an invalid proxy URL error', tags: ['misc298'], () {
+      expect(
+        () => TransportOptionsBuilder().proxy('not-a-valid-url').build(),
+        throwsA(isA<ArgumentError>().having(
+          (e) => e.message,
+          'message',
+          startsWith('Invalid proxy URL'),
+        )),
+      );
+    });
+
+    test('a SOCKS proxy scheme fails at construction with the documented error message', tags: ['options068'], () {
+      expect(
+        () => TransportOptionsBuilder().proxy('socks5://proxy.example.com:1080').build(),
+        throwsA(isA<ArgumentError>().having(
+          (e) => e.message,
+          'message',
+          equals('Invalid proxy URL (must use http or https scheme)'),
+        )),
+      );
+    });
+  });
+
+  group('TransportOptions contentDecoder', () {
+    test('a decoder registered under a non token name or under identity is refused naming the name', tags: ['transport802'], () {
+      for (final name in ['', 'x reverse', 'x,reverse', 'identity', 'Identity']) {
+        expect(
+          () => TransportOptionsBuilder().contentDecoder(name, (encoded) => encoded),
+          throwsA(isA<ArgumentError>().having(
+            (e) => e.message,
+            'message',
+            equals("Invalid content decoder name: must be an HTTP token other than identity (got '$name')"),
+          )),
+        );
+      }
+    });
+  });
+
+  group('TransportOptions maxResponseBytes', () {
+    test('the maximum response size is off by default and refuses zero or a negative value', tags: ['options069'], () {
+      expect(TransportOptionsBuilder().build().maxResponseBytes, isNull);
+      expect(TransportOptionsBuilder().maxResponseBytes(1024).build().maxResponseBytes, equals(1024));
+      expect(TransportOptionsBuilder().maxResponseBytes(1024).build().toString(),
+          contains('maxResponseBytes: 1024'));
+      expect(
+        TransportOptionsBuilder().maxResponseBytes(1024).maxResponseBytes(null).build().maxResponseBytes,
+        isNull,
+      );
+      for (final value in [0, -1]) {
+        expect(
+          () => TransportOptionsBuilder().maxResponseBytes(value),
+          throwsA(isA<ArgumentError>().having(
+            (e) => e.message,
+            'message',
+            equals('Invalid maxResponseBytes: must be a positive number of bytes (got $value)'),
+          )),
+        );
+      }
+    });
+  });
+}
+{{/generateTests}}

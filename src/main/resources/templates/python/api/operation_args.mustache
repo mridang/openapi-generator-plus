@@ -1,0 +1,22 @@
+{{#vendorExtensions.op.signatureArgs}}
+{{#isPath}}
+        {{paramName}}: {{{dataType}}},
+{{/isPath}}
+{{#isBody}}
+        {{paramName}}: {{#nullable}}Optional[{{/nullable}}{{{dataType}}}{{#nullable}}] = None{{/nullable}},
+{{/isBody}}
+{{#isOptions}}
+{{^nullable}}
+        {{paramName}}: {{{dataType}}},
+{{/nullable}}
+{{#nullable}}
+        {{paramName}}: Optional[{{{dataType}}}] = None,
+{{/nullable}}
+{{/isOptions}}
+{{#isServer}}
+        {{paramName}}: Optional['{{{dataType}}}'] = None,
+{{/isServer}}
+{{/vendorExtensions.op.signatureArgs}}
+{{#vendorExtensions.hasMultipleConsumes}}
+        request_content_type: Optional[str] = None,
+{{/vendorExtensions.hasMultipleConsumes}}

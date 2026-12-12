@@ -1,0 +1,66 @@
+    {{#vars}}{{#vendorExtensions.decided}}{{^inherited}}
+    {{#description}}
+    /// <summary>
+    /// {{#lambda.escapeXml}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.escapeXml}}
+    /// </summary>
+    {{/description}}
+{{#example}}
+    /// <example>{{#lambda.escapeXml}}{{{.}}}{{/lambda.escapeXml}}</example>
+{{/example}}
+{{#vendorExtensions.pluralExamples}}
+    /// <example>{{#lambda.escapeXml}}{{{summary}}}: {{{value}}}{{/lambda.escapeXml}}</example>
+{{/vendorExtensions.pluralExamples}}
+{{#readOnly}}
+    /// <remarks>This property is read-only.</remarks>
+{{/readOnly}}
+{{#writeOnly}}
+    /// <remarks>This property is write-only.</remarks>
+{{/writeOnly}}
+{{#deprecated}}
+    /// <remarks>Deprecated.</remarks>
+{{/deprecated}}
+{{#obsolete}}
+    [Obsolete("This property is deprecated.")]
+{{/obsolete}}
+{{#annotationLines}}
+    {{{.}}}
+{{/annotationLines}}
+{{#defaultText}}
+{{! A schema default the shared code spelled (a container, a discriminator, a union or an enum): the
+    default fills the field when the key is absent, so it is not wire-required. }}
+{{#nullable}}
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+{{/nullable}}
+    [JsonPropertyName("{{{vendorExtensions.wireLiteral}}}")]
+    public {{{typeText}}} {{name}} { get; init; } = {{{.}}};
+{{/defaultText}}
+{{^defaultText}}
+{{#required}}
+    [JsonRequired]
+{{#nullable}}
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+{{/nullable}}
+{{/required}}
+{{^required}}
+{{#vendorExtensions.writesNull}}
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+{{/vendorExtensions.writesNull}}
+{{/required}}
+    [JsonPropertyName("{{{vendorExtensions.wireLiteral}}}")]
+{{#guarded}}
+    public required {{{typeText}}} {{name}}
+    {
+        get => _{{camelName}};
+        init => _{{camelName}} = value;
+    }
+
+    private readonly {{{typeText}}} _{{camelName}} = null!;
+{{/guarded}}
+{{^guarded}}
+    public {{#required}}required {{/required}}{{{typeText}}} {{name}} { get; init; }{{^required}}{{#vendorExtensions.siblingDefaultIsEnum}} = global::{{packageName}}.Models.{{vendorExtensions.siblingDefaultEnumType}}.{{vendorExtensions.siblingDefaultEnumVar}};{{/vendorExtensions.siblingDefaultIsEnum}}{{/required}}
+{{/guarded}}
+{{/defaultText}}
+{{^-last}}
+
+{{/-last}}
+    {{/inherited}}{{/vendorExtensions.decided}}{{/vars}}

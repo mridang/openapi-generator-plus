@@ -1,0 +1,10 @@
+host = os.environ["{{envBaseUrlVariable}}"]
+token = os.environ["{{envTokenVariable}}"]
+with {{clientClassName}}.with_token(host, token) as client:
+{{#hasExampleOperation}}
+    result = await client.{{#exampleOperationGroup}}{{clientPropertyName}}{{/exampleOperationGroup}}.{{#exampleOperation}}{{operationId}}(){{/exampleOperation}}
+    print(result)
+{{/hasExampleOperation}}
+{{^hasExampleOperation}}
+    pass
+{{/hasExampleOperation}}

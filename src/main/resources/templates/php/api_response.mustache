@@ -1,0 +1,23 @@
+{{>api_info}}
+namespace {{invokerPackage}};
+
+/**
+ * Represents an HTTP API response.
+ *
+ * @category Class
+ * @package  {{invokerPackage}}
+ */
+class ApiHttpResponse
+{
+    /**
+     * @param int                    $statusCode HTTP status code
+     * @param string                 $body       Response body
+     * @param ResponseHeaders       $headers    Response headers (unmodifiable; repeated lines kept, see ResponseHeaders)
+     */
+    public function __construct(
+        public readonly int $statusCode,
+        public readonly string $body,
+        public readonly ResponseHeaders $headers
+    ) {
+    }
+}

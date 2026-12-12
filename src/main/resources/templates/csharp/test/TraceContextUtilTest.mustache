@@ -1,0 +1,262 @@
+{{>api_info}}
+
+using System.Diagnostics;
+using {{packageName}};
+using Xunit;
+
+namespace Test;
+
+public class TraceContextUtilTest
+{
+    [Fact(DisplayName = "a trace propagator the caller registers injects trace context and keeps existing headers")]
+    [Trait("bhv", "misc002")]
+    public void ATracePropagatorTheCallerRegistersInjectsTraceContextAndKeepsExistingHeaders()
+    {
+        using var listener = new ActivityListener
+        {
+            ShouldListenTo = _ => true,
+            Sample = (ref ActivityCreationOptions<ActivityContext> _) =>
+                ActivitySamplingResult.AllDataAndRecorded,
+        };
+        ActivitySource.AddActivityListener(listener);
+
+        using var source = new ActivitySource("test.trace");
+        using var activity = source.StartActivity("TestOperation");
+        Assert.NotNull(activity);
+
+        DistributedContextPropagator previous = DistributedContextPropagator.Current;
+        try
+        {
+            // A propagator that writes nothing: with an active activity, no
+            // traceparent appears, which proves the caller's propagator was used.
+            DistributedContextPropagator.Current = DistributedContextPropagator.CreateNoOutputPropagator();
+
+            var headers = new Dictionary<string, string> { ["Authorization"] = "Bearer t" };
+            TraceContextUtil.InjectTraceContext(headers);
+
+            Assert.False(headers.ContainsKey("traceparent"));
+            Assert.Equal("Bearer t", headers["Authorization"]);
+        }
+        finally
+        {
+            DistributedContextPropagator.Current = previous;
+        }
+    }
+
+    [Fact(DisplayName = "no op without tracer")]
+    [Trait("bhv", "tracing007")]
+    public void NoOpWithoutTracer()
+    {
+        Activity.Current = null;
+
+        var headers = new Dictionary<string, string>();
+        TraceContextUtil.InjectTraceContext(headers);
+
+        Assert.Empty(headers);
+    }
+
+    [Fact(DisplayName = "injects traceparent when a span is active")]
+    [Trait("bhv", "tracing006")]
+    public void InjectsTraceparentWhenASpanIsActive()
+    {
+        using var listener = new ActivityListener
+        {
+            ShouldListenTo = _ => true,
+            Sample = (ref ActivityCreationOptions<ActivityContext> _) =>
+                ActivitySamplingResult.AllDataAndRecorded,
+        };
+        ActivitySource.AddActivityListener(listener);
+
+        using var source = new ActivitySource("test.trace");
+        using var activity = source.StartActivity("TestOperation");
+        Assert.NotNull(activity);
+
+        var headers = new Dictionary<string, string>();
+        TraceContextUtil.InjectTraceContext(headers);
+
+        Assert.True(headers.ContainsKey("traceparent"));
+        string traceparent = headers["traceparent"];
+        string[] parts = traceparent.Split('-');
+        Assert.Equal(4, parts.Length);
+        Assert.Equal("00", parts[0]);
+        Assert.Equal(32, parts[1].Length);
+        Assert.Equal(16, parts[2].Length);
+        Assert.Equal(2, parts[3].Length);
+    }
+
+    [Fact(DisplayName = "includes tracestate when present on the active span")]
+    [Trait("bhv", "tracing005")]
+    public void IncludesTracestateWhenPresentOnTheActiveSpan()
+    {
+        using var listener = new ActivityListener
+        {
+            ShouldListenTo = _ => true,
+            Sample = (ref ActivityCreationOptions<ActivityContext> _) =>
+                ActivitySamplingResult.AllDataAndRecorded,
+        };
+        ActivitySource.AddActivityListener(listener);
+
+        using var source = new ActivitySource("test.tracestate");
+        using var activity = source.StartActivity("TestOperation");
+        Assert.NotNull(activity);
+        activity.TraceStateString = "congo=t61rcWkgMzE";
+
+        var headers = new Dictionary<string, string>();
+        TraceContextUtil.InjectTraceContext(headers);
+
+        Assert.True(headers.ContainsKey("tracestate"));
+        Assert.Equal("congo=t61rcWkgMzE", headers["tracestate"]);
+    }
+
+    [Fact(DisplayName = "omits tracestate when empty on the active span")]
+    [Trait("bhv", "tracing008")]
+    public void OmitsTracestateWhenEmptyOnTheActiveSpan()
+    {
+        using var listener = new ActivityListener
+        {
+            ShouldListenTo = _ => true,
+            Sample = (ref ActivityCreationOptions<ActivityContext> _) =>
+                ActivitySamplingResult.AllDataAndRecorded,
+        };
+        ActivitySource.AddActivityListener(listener);
+
+        using var source = new ActivitySource("test.notracestate");
+        using var activity = source.StartActivity("TestOperation");
+        Assert.NotNull(activity);
+
+        var headers = new Dictionary<string, string>();
+        TraceContextUtil.InjectTraceContext(headers);
+
+        Assert.True(headers.ContainsKey("traceparent"));
+        Assert.False(headers.ContainsKey("tracestate"));
+    }
+
+    [Fact(DisplayName = "formats trace flags correctly on the active span")]
+    [Trait("bhv", "tracing004")]
+    public void FormatsTraceFlagsCorrectlyOnTheActiveSpan()
+    {
+        using var listener = new ActivityListener
+        {
+            ShouldListenTo = _ => true,
+            Sample = (ref ActivityCreationOptions<ActivityContext> _) =>
+                ActivitySamplingResult.AllDataAndRecorded,
+        };
+        ActivitySource.AddActivityListener(listener);
+
+        using var source = new ActivitySource("test.flags");
+        using var activity = source.StartActivity("TestOperation");
+        Assert.NotNull(activity);
+
+        var headers = new Dictionary<string, string>();
+        TraceContextUtil.InjectTraceContext(headers);
+
+        string traceparent = headers["traceparent"];
+        string flags = traceparent.Split('-')[3];
+        // Recorded flag should be "01"
+        Assert.Equal("01", flags);
+    }
+
+    // Universal "no active trace" scenarios — verify existing headers pass through unmodified
+
+    [Fact(DisplayName = "empty headers do not cause exception")]
+    [Trait("bhv", "tracing003")]
+    public void EmptyHeadersDoNotCauseException()
+    {
+        Activity.Current = null;
+
+        var headers = new Dictionary<string, string>();
+        var exception = Record.Exception(() => TraceContextUtil.InjectTraceContext(headers));
+
+        Assert.Null(exception);
+        Assert.Empty(headers);
+    }
+
+    [Fact(DisplayName = "does not inject traceparent without o tel")]
+    [Trait("bhv", "tracing001")]
+    public void DoesNotInjectTraceparentWithoutOTel()
+    {
+        Activity.Current = null;
+
+        var headers = new Dictionary<string, string>();
+        TraceContextUtil.InjectTraceContext(headers);
+
+        Assert.False(headers.ContainsKey("traceparent"));
+    }
+
+    [Fact(DisplayName = "does not inject tracestate without o tel")]
+    [Trait("bhv", "tracing002")]
+    public void DoesNotInjectTracestateWithoutOTel()
+    {
+        Activity.Current = null;
+
+        var headers = new Dictionary<string, string>();
+        TraceContextUtil.InjectTraceContext(headers);
+
+        Assert.False(headers.ContainsKey("tracestate"));
+    }
+
+    [Fact(DisplayName = "preserves authorization header")]
+    [Trait("bhv", "tracing010")]
+    public void PreservesAuthorizationHeader()
+    {
+        Activity.Current = null;
+
+        var headers = new Dictionary<string, string>
+        {
+            ["Authorization"] = "Bearer token123"
+        };
+        TraceContextUtil.InjectTraceContext(headers);
+
+        Assert.Equal("Bearer token123", headers["Authorization"]);
+    }
+
+    [Fact(DisplayName = "preserves content type header")]
+    [Trait("bhv", "tracing011")]
+    public void PreservesContentTypeHeader()
+    {
+        Activity.Current = null;
+
+        var headers = new Dictionary<string, string>
+        {
+            ["Content-Type"] = "application/json"
+        };
+        TraceContextUtil.InjectTraceContext(headers);
+
+        Assert.Equal("application/json", headers["Content-Type"]);
+    }
+
+    [Fact(DisplayName = "preserves x request ID header")]
+    [Trait("bhv", "tracing012")]
+    public void PreservesXRequestIDHeader()
+    {
+        Activity.Current = null;
+
+        var headers = new Dictionary<string, string>
+        {
+            ["X-Request-ID"] = "req-12345"
+        };
+        TraceContextUtil.InjectTraceContext(headers);
+
+        Assert.Equal("req-12345", headers["X-Request-ID"]);
+    }
+
+    [Fact(DisplayName = "preserves all existing headers")]
+    [Trait("bhv", "tracing009")]
+    public void PreservesAllExistingHeaders()
+    {
+        Activity.Current = null;
+
+        var headers = new Dictionary<string, string>
+        {
+            ["Authorization"] = "Bearer token",
+            ["Content-Type"] = "application/json",
+            ["X-Request-ID"] = "abc-123"
+        };
+        TraceContextUtil.InjectTraceContext(headers);
+
+        Assert.Equal(3, headers.Count);
+        Assert.Equal("Bearer token", headers["Authorization"]);
+        Assert.Equal("application/json", headers["Content-Type"]);
+        Assert.Equal("abc-123", headers["X-Request-ID"]);
+    }
+}

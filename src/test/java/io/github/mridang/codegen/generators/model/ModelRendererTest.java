@@ -1,0 +1,505 @@
+package io.github.mridang.codegen.generators.model;
+
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.go;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.java;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.swagger.v3.oas.models.media.Schema;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeSet;
+import org.junit.jupiter.api.Test;
+
+@SuppressWarnings("NullAway")
+class ModelRendererTest {
+
+    private static final TypeNode STRING = TypeNode.Scalar.of(TypeNode.ScalarKind.STRING, TypeNode.Wire.JSON_STRING);
+
+    private static Model.Field field(String wire, TypeNode type, Presence presence, Literal def) {
+        return new Model.Field(wire, type, presence, def, false, false, null);
+    }
+
+    private static DecidedModel render(ModelGraph g, io.github.mridang.codegen.generators.model.ModelDescriptor d,
+            ModelId id) {
+        ModelDecisions decisions = ModelDecisions.decide(g, d);
+        ModelInvariants.check(g, decisions, d);
+        return ModelRenderer.render(g, decisions, d).get(id);
+    }
+
+    private static ModelGraph graph(Model... models) {
+        return ModelGraph.of(Arrays.asList(models), Collections.<String>emptyList());
+    }
+
+    @Test
+    void javaFieldsPrintTheirDecidedTypes() {
+        ObjectModel pet = new ObjectModel(ModelId.of("Pet"), "A pet.", Arrays.asList(
+                field("name", STRING, Presence.REQUIRED, null),
+                field("tags", new TypeNode.ListOf(STRING, false), Presence.OPTIONAL, null),
+                field("nick", STRING, Presence.REQUIRED_NULLABLE, null),
+                field("born", TypeNode.Scalar.of(TypeNode.ScalarKind.DATE, TypeNode.Wire.JSON_STRING),
+                        Presence.OPTIONAL, null)), null, null, null);
+        DecidedModel d = render(graph(pet), java(), ModelId.of("Pet"));
+        assertEquals("String", d.fields().get(0).typeText());
+        assertEquals("List<String>", d.fields().get(1).typeText());
+        assertEquals("@Nullable String", d.fields().get(2).typeText());
+        assertEquals("LocalDate", d.fields().get(3).typeText());
+    }
+
+    @Test
+    void javaImportsAreTheIdentifiersThePrintedTypesUse() {
+        ObjectModel pet = new ObjectModel(ModelId.of("Pet"), null, Arrays.asList(
+                field("tags", new TypeNode.ListOf(STRING, false), Presence.REQUIRED, null),
+                field("born", TypeNode.Scalar.of(TypeNode.ScalarKind.DATE, TypeNode.Wire.JSON_STRING),
+                        Presence.REQUIRED, null)), null, null, null);
+        DecidedModel d = render(graph(pet), java(), ModelId.of("Pet"));
+        assertEquals(new TreeSet<>(Arrays.asList("java.time.LocalDate", "java.util.List")), d.imports());
+    }
+
+    @Test
+    void javaPathIsTheLayoutOfTheDescriptor() {
+        ObjectModel pet = new ObjectModel(ModelId.of("Pet"), null, Collections.<Model.Field>emptyList(), null,
+                null, null);
+        assertEquals("src/main/java/models/Pet.java", render(graph(pet), java(), ModelId.of("Pet")).path());
+    }
+
+    @Test
+    void javaDefaultsPrintThroughTheLiteralPatterns() {
+        ObjectModel pet = new ObjectModel(ModelId.of("Pet"), null, Arrays.asList(
+                field("count", TypeNode.Scalar.of(TypeNode.ScalarKind.INT64, TypeNode.Wire.JSON_NUMBER),
+                        Presence.OPTIONAL, Literal.of(Literal.Kind.INT64, "5")),
+                field("label", STRING, Presence.OPTIONAL, Literal.of(Literal.Kind.STRING, "say \"hi\""))),
+                null, null, null);
+        DecidedModel d = render(graph(pet), java(), ModelId.of("Pet"));
+        assertEquals("5L", d.fields().get(0).defaultText());
+        assertEquals("\"say \\\"hi\\\"\"", d.fields().get(1).defaultText());
+    }
+
+    @Test
+    void aDefaultOfAStringBackedValueTypeIsWrittenInTheFormTheDescriptorDeclaresForIt() {
+        ModelDescriptor forms = io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder()
+                .scalar(TypeNode.ScalarKind.UUID, "UUID")
+                .scalar(TypeNode.ScalarKind.TIME, "LocalTime")
+                .scalar(TypeNode.ScalarKind.DURATION, "Duration")
+                .scalar(TypeNode.ScalarKind.BYTES, "byte[]")
+                .scalar(TypeNode.ScalarKind.BINARY, "InputStream")
+                .defaultForm(ModelDescriptor.DefaultForm.UUID, "UUID.fromString(\"{0}\")")
+                .defaultForm(ModelDescriptor.DefaultForm.TIME, "LocalTime.parse(\"{0}\")")
+                .defaultForm(ModelDescriptor.DefaultForm.DURATION, "Duration.parse(\"{0}\")")
+                .defaultForm(ModelDescriptor.DefaultForm.BYTES, "Base64.decode(\"{0}\")")
+                .defaultForm(ModelDescriptor.DefaultForm.BINARY, "stream(\"{0}\")")
+                .build();
+        TypeNode.ScalarKind[] kinds = {TypeNode.ScalarKind.UUID, TypeNode.ScalarKind.TIME,
+            TypeNode.ScalarKind.DURATION, TypeNode.ScalarKind.BYTES, TypeNode.ScalarKind.BINARY};
+        String[] values = {"3f2504e0-4f89-11d3-9a0c-0305e82c3301", "03:04:05", "P1D", "eA==", "x"};
+        java.util.List<Model.Field> fields = new java.util.ArrayList<>();
+        for (int i = 0; i < kinds.length; i++) {
+            fields.add(field("f" + i, TypeNode.Scalar.of(kinds[i], TypeNode.Wire.JSON_STRING), Presence.OPTIONAL,
+                    Literal.of(Literal.Kind.STRING, values[i])));
+        }
+        DecidedModel d = render(graph(new ObjectModel(ModelId.of("Pet"), null, fields, null, null, null)), forms,
+                ModelId.of("Pet"));
+        assertEquals("UUID.fromString(\"3f2504e0-4f89-11d3-9a0c-0305e82c3301\")", d.fields().get(0).defaultText());
+        assertEquals("LocalTime.parse(\"03:04:05\")", d.fields().get(1).defaultText());
+        assertEquals("Duration.parse(\"P1D\")", d.fields().get(2).defaultText());
+        assertEquals("Base64.decode(\"eA==\")", d.fields().get(3).defaultText());
+        assertEquals("stream(\"x\")", d.fields().get(4).defaultText());
+    }
+
+    @Test
+    void javaEnumPrintsItsMembersAndDefault() {
+        EnumModel status = new EnumModel(ModelId.of("Status"), null, Arrays.asList(new Model.Member("active"),
+                new Model.Member("closed")), Literal.of(Literal.Kind.STRING, "active"));
+        DecidedModel d = render(graph(status), java(), ModelId.of("Status"));
+        assertEquals(DecidedModel.Kind.ENUM, d.kind());
+        assertEquals("ACTIVE", d.members().get(0).name());
+        assertEquals("\"closed\"", d.members().get(1).literal());
+        assertEquals("\"active\"", d.defaultText());
+    }
+
+    @Test
+    void memberLiteralEscapesTheBackslashControlCharactersAndItsQuote() {
+        EnumModel clock = new EnumModel(ModelId.of("Clock"), null, Arrays.asList(new Model.Member("o\"clock"),
+                new Model.Member("a\\b\n")), null);
+        ModelDescriptor escaping = io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder()
+                .stringEscape(ModelDescriptor.StringEscape.CONTROL_CHARACTERS).build();
+        DecidedModel d = render(graph(clock), escaping, ModelId.of("Clock"));
+        assertEquals("\"o\\\"clock\"", d.members().get(0).literal());
+        assertEquals("\"a\\\\b\\n\"", d.members().get(1).literal());
+        ModelDescriptor raw = io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder().build();
+        assertEquals("\"a\\\\b\n\"", render(graph(clock), raw, ModelId.of("Clock")).members().get(1).literal());
+    }
+
+    @Test
+    void javaUnionPrintsVariantsWithTheirDiscriminatorValues() {
+        ObjectModel dog = new ObjectModel(ModelId.of("Dog"), null, Collections.<Model.Field>emptyList(), null, null, null);
+        ObjectModel cat = new ObjectModel(ModelId.of("Cat"), null, Collections.<Model.Field>emptyList(), null, null, null);
+        UnionModel pet = new UnionModel(ModelId.of("Pet"), null, Arrays.asList(
+                new Model.Variant("Dog", "woof", new TypeNode.Ref(ModelId.of("Dog"))),
+                new Model.Variant("Cat", "meow", new TypeNode.Ref(ModelId.of("Cat")))), "kind");
+        DecidedModel d = render(graph(dog, cat, pet), java(), ModelId.of("Pet"));
+        assertEquals("Dog", d.variants().get(0).typeText());
+        assertEquals("woof", d.variants().get(0).discriminatorValue());
+        assertEquals("kind", d.discriminator());
+    }
+
+    @Test
+    void aVariantAlreadyClaimedByAnEarlierUnionIsNotExtendedByASecondOne() {
+        ObjectModel dog = new ObjectModel(ModelId.of("Dog"), null, Collections.<Model.Field>emptyList(), null, null, null);
+        ObjectModel cat = new ObjectModel(ModelId.of("Cat"), null, Collections.<Model.Field>emptyList(), null, null, null);
+        UnionModel first = new UnionModel(ModelId.of("Pet"), null, Arrays.asList(
+                new Model.Variant("Dog", "woof", new TypeNode.Ref(ModelId.of("Dog"))),
+                new Model.Variant("Cat", "meow", new TypeNode.Ref(ModelId.of("Cat")))), "kind");
+        UnionModel second = new UnionModel(ModelId.of("Titled"), null, Arrays.asList(
+                new Model.Variant("Dog", "Dog", new TypeNode.Ref(ModelId.of("Dog")))), "kind");
+        ModelGraph g = graph(dog, cat, second, first);
+        ModelDescriptor extending = io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder()
+                .unionOwnsVariants(true).build();
+        assertEquals(java.util.List.of(true, false),
+                java.util.List.of(render(g, extending, ModelId.of("Pet")).variantsExtendIt(),
+                        render(g, extending, ModelId.of("Titled")).variantsExtendIt()));
+        assertFalse(render(g, java(), ModelId.of("Pet")).variantsExtendIt());
+    }
+
+    @Test
+    void goBoxesARecursiveOptionalFieldAsAPointer() {
+        ObjectModel node = new ObjectModel(ModelId.of("Node"), null, Collections.singletonList(
+                field("child", new TypeNode.Ref(ModelId.of("Node")), Presence.OPTIONAL, null)), null, null, null);
+        DecidedModel d = render(graph(node), go(), ModelId.of("Node"));
+        assertEquals("*Node", d.fields().get(0).typeText());
+        assertTrue(d.fields().get(0).boxed());
+        assertEquals("models/node.go", d.path());
+    }
+
+    @Test
+    void goRequiredRecursiveFieldIsAPointerOnce() {
+        ObjectModel node = new ObjectModel(ModelId.of("Node"), null, Collections.singletonList(
+                field("parent", new TypeNode.Ref(ModelId.of("Node")), Presence.REQUIRED, null)), null, null, null);
+        assertEquals("*Node", render(graph(node), go(), ModelId.of("Node")).fields().get(0).typeText());
+    }
+
+    @Test
+    void goNilableContainerIsASliceNotAPointer() {
+        ObjectModel node = new ObjectModel(ModelId.of("Node"), null, Collections.singletonList(
+                field("children", new TypeNode.ListOf(new TypeNode.Ref(ModelId.of("Node")), false),
+                        Presence.OPTIONAL, null)), null, null, null);
+        DecidedModel d = render(graph(node), go(), ModelId.of("Node"));
+        assertEquals("[]Node", d.fields().get(0).typeText());
+        assertFalse(d.fields().get(0).boxed());
+    }
+
+    @Test
+    void goDateAndMapUseTheirPatternsAndTheTimeImport() {
+        ObjectModel holder = new ObjectModel(ModelId.of("Holder"), null, Arrays.asList(
+                field("when", TypeNode.Scalar.of(TypeNode.ScalarKind.DATE, TypeNode.Wire.JSON_STRING),
+                        Presence.OPTIONAL, null),
+                field("meta", new TypeNode.MapOf(STRING), Presence.REQUIRED, null)), null, null, null);
+        DecidedModel d = render(graph(holder), go(), ModelId.of("Holder"));
+        assertEquals("*time.Time", d.fields().get(0).typeText());
+        assertEquals("map[string]string", d.fields().get(1).typeText());
+        assertEquals(new TreeSet<>(Collections.singletonList("time")), d.imports());
+    }
+
+    @Test
+    void stringLiteralsEscapeQuotesAndBackslashes() {
+        assertEquals("a\\\"b\\\\c", ModelRenderer.escape("a\"b\\c"));
+    }
+
+    @Test
+    void theRenderedMapOfEveryModelIsKeyedInCanonicalOrder() {
+        ObjectModel b = new ObjectModel(ModelId.of("b"), null, Collections.<Model.Field>emptyList(), null, null, null);
+        ObjectModel a = new ObjectModel(ModelId.of("a"), null, Collections.<Model.Field>emptyList(), null, null, null);
+        Map<ModelId, DecidedModel> out = ModelRenderer.render(graph(b, a), ModelDecisions.decide(graph(b, a), java()), java());
+        assertEquals(Arrays.asList(ModelId.of("a"), ModelId.of("b")), Arrays.asList(out.keySet().toArray()));
+    }
+
+    @Test
+    void aFloat32FieldTakesTheFloat32LiteralAndAnIntegralFloatGainsADecimalPoint() {
+        io.github.mridang.codegen.generators.model.ModelDescriptor d = io.github.mridang.codegen.generators
+                .helpers.ModelFixtures.javaBuilder()
+                .literal(Literal.Kind.FLOAT32, "{0}f")
+                .decimalPoint(Literal.Kind.FLOAT32)
+                .build();
+        ObjectModel sizes = new ObjectModel(ModelId.of("Sizes"), null, Arrays.asList(
+                field("ratio", TypeNode.Scalar.of(TypeNode.ScalarKind.FLOAT32, TypeNode.Wire.JSON_NUMBER),
+                        Presence.OPTIONAL, Literal.of(Literal.Kind.FLOAT64, "2")),
+                field("scale", TypeNode.Scalar.of(TypeNode.ScalarKind.FLOAT64, TypeNode.Wire.JSON_NUMBER),
+                        Presence.OPTIONAL, Literal.of(Literal.Kind.FLOAT64, "2"))), null, null, null);
+        DecidedModel out = render(graph(sizes), d, ModelId.of("Sizes"));
+        assertEquals("2.0f", out.fields().get(0).defaultText());
+        assertEquals("2d", out.fields().get(1).defaultText());
+    }
+
+    @Test
+    void aLanguageWithoutContentEqualityKeepsTheDerivedComparison() {
+        ObjectModel blob = new ObjectModel(ModelId.of("Blob"), null, Arrays.asList(
+                field("data", TypeNode.Scalar.of(TypeNode.ScalarKind.BYTES, TypeNode.Wire.JSON_STRING),
+                        Presence.REQUIRED, null)), null, null, null);
+        DecidedModel out = render(graph(blob), java(), ModelId.of("Blob"));
+        assertEquals(DecidedModel.Equality.Mode.DEFAULT, out.fields().get(0).equality().mode());
+        assertFalse(out.fields().get(0).equality().custom());
+    }
+
+    @Test
+    void aBooleanDefaultIsSpelledWithTheDescriptorKeywords() {
+        ObjectModel flags = new ObjectModel(ModelId.of("Flags"), null, Arrays.asList(
+                field("on", TypeNode.Scalar.of(TypeNode.ScalarKind.BOOL, TypeNode.Wire.JSON_NUMBER), Presence.OPTIONAL,
+                        Literal.of(Literal.Kind.BOOL, "true")),
+                field("off", TypeNode.Scalar.of(TypeNode.ScalarKind.BOOL, TypeNode.Wire.JSON_NUMBER),
+                        Presence.OPTIONAL, Literal.of(Literal.Kind.BOOL, "false"))), null, null, null);
+        DecidedModel d = render(graph(flags),
+                io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder()
+                        .keywords("None", "True", "False").build(), ModelId.of("Flags"));
+        assertEquals(Arrays.asList("True", "False"),
+                Arrays.asList(d.fields().get(0).defaultText(), d.fields().get(1).defaultText()));
+    }
+
+    @Test
+    void aUniqueItemsFieldTakesTheDescriptorsSetTypeAndExposesTheTypeWithoutItsPresenceWrapper() {
+        io.github.mridang.codegen.generators.model.ModelDescriptor d = io.github.mridang.codegen.generators
+                .helpers.ModelFixtures.javaBuilder().uniqueItemsField("Set<{0}>").build();
+        ObjectModel pet = new ObjectModel(ModelId.of("Pet"), null, Arrays.asList(
+                field("tags", new TypeNode.ListOf(STRING, true), Presence.REQUIRED, null),
+                field("labels", new TypeNode.ListOf(STRING, false), Presence.REQUIRED, null)), null, null, null);
+        DecidedModel out = render(graph(pet), d, ModelId.of("Pet"));
+        assertEquals("Set<String>", out.fields().get(0).typeText());
+        assertEquals("Set<String>", out.fields().get(0).valueTypeText());
+        assertEquals("List<String>", out.fields().get(1).typeText());
+    }
+
+    @Test
+    void anUnformattedNumberTakesTheNumberTextWhereTheLanguageDeclaresOne() {
+        io.github.mridang.codegen.generators.model.ModelDescriptor d = io.github.mridang.codegen.generators
+                .helpers.ModelFixtures.javaBuilder().scalar(TypeNode.ScalarKind.NUMBER, "Double").build();
+        TypeNode bare = TypeNode.Scalar.of(TypeNode.ScalarKind.DECIMAL, TypeNode.Origin.UNFORMATTED_NUMBER,
+                TypeNode.Wire.JSON_NUMBER);
+        TypeNode decimal = TypeNode.Scalar.of(TypeNode.ScalarKind.DECIMAL, TypeNode.Wire.JSON_NUMBER);
+        ObjectModel pet = new ObjectModel(ModelId.of("Pet"), null, Arrays.asList(
+                field("ratio", bare, Presence.REQUIRED, null),
+                field("fee", decimal, Presence.REQUIRED, null)), null, null, null);
+        DecidedModel out = render(graph(pet), d, ModelId.of("Pet"));
+        assertEquals("Double", out.fields().get(0).typeText());
+        assertEquals(d.scalarText(TypeNode.ScalarKind.DECIMAL), out.fields().get(1).typeText());
+    }
+
+    @Test
+    void aFreeFormMapTakesTheDescriptorsFreeFormTypeAndAnOpenMapKeepsTheMapPattern() {
+        io.github.mridang.codegen.generators.model.ModelDescriptor d = io.github.mridang.codegen.generators
+                .helpers.ModelFixtures.javaBuilder().freeFormObject("AnyCodable").build();
+        ObjectModel pet = new ObjectModel(ModelId.of("Pet"), null, Arrays.asList(
+                field("meta", new TypeNode.MapOf(STRING, true), Presence.REQUIRED, null),
+                field("extra", new TypeNode.MapOf(STRING, false), Presence.REQUIRED, null)), null, null, null);
+        DecidedModel out = render(graph(pet), d, ModelId.of("Pet"));
+        assertEquals("AnyCodable", out.fields().get(0).typeText());
+        assertEquals("Map<String, String>", out.fields().get(1).typeText());
+    }
+
+    @Test
+    void aFreeFormMapHeldInAContainerIsTheMapPatternNotTheDeclaredFreeFormType() {
+        io.github.mridang.codegen.generators.model.ModelDescriptor d = io.github.mridang.codegen.generators
+                .helpers.ModelFixtures.javaBuilder().freeFormObject("object").build();
+        TypeNode bag = new TypeNode.MapOf(STRING, true);
+        ObjectModel pet = new ObjectModel(ModelId.of("Pet"), null, Arrays.asList(
+                field("bags", new TypeNode.ListOf(bag, false), Presence.REQUIRED, null),
+                field("bagsByName", new TypeNode.MapOf(bag, false), Presence.REQUIRED, null),
+                field("bag", bag, Presence.REQUIRED, null)), null, null, null);
+        DecidedModel out = render(graph(pet), d, ModelId.of("Pet"));
+        assertEquals("List<Map<String, String>>", out.fields().get(0).typeText());
+        assertEquals("Map<String, Map<String, String>>", out.fields().get(1).typeText());
+        assertEquals("object", out.fields().get(2).typeText());
+    }
+
+    private static io.github.mridang.codegen.generators.model.ModelDescriptor aliasing() {
+        return io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder()
+                .aliasesUnionsOfValues(true).build();
+    }
+
+    private static ObjectModel object(String name, Model.Field... fields) {
+        return new ObjectModel(ModelId.of(name), null, Arrays.asList(fields), null, null, null);
+    }
+
+    private static Model.Variant to(String name) {
+        return new Model.Variant(name, null, new TypeNode.Ref(ModelId.of(name)));
+    }
+
+    @Test
+    void aUnionOfClassesIsAClassAndAUnionWithAValueIsAnAliasWhereTheLanguageAliasesThem() {
+        UnionModel classes = new UnionModel(ModelId.of("Pet"), null, Arrays.asList(to("Cat")), null);
+        UnionModel mixed = new UnionModel(ModelId.of("Mixed"), null,
+                Arrays.asList(to("Cat"), new Model.Variant("text", null, STRING)), null);
+        ModelGraph g = graph(object("Cat"), classes, mixed);
+
+        assertFalse(render(g, aliasing(), ModelId.of("Pet")).aliasUnion());
+        assertTrue(render(g, aliasing(), ModelId.of("Mixed")).aliasUnion());
+        assertEquals(Arrays.asList("Cat", "String"), render(g, aliasing(), ModelId.of("Mixed")).aliasTypes());
+        assertEquals(true, render(g, aliasing(), ModelId.of("Pet")).variants().get(0).hasClass());
+        assertFalse(render(g, java(), ModelId.of("Mixed")).aliasUnion());
+    }
+
+    @Test
+    void anAliasLeavesOutAMemberThatOnlyLeadsBackToItThroughAliases() {
+        UnionModel first = new UnionModel(ModelId.of("First"), null,
+                Arrays.asList(to("Second"), new Model.Variant("text", null, STRING)), null);
+        UnionModel second = new UnionModel(ModelId.of("Second"), null,
+                Arrays.asList(to("First"), new Model.Variant("text", null, STRING)), null);
+
+        assertEquals(Arrays.asList("String"),
+                render(graph(first, second), aliasing(), ModelId.of("First")).aliasTypes());
+    }
+
+    @Test
+    void aDiscriminatedUnionListsEveryMappedValueAndTheOwnValueOfAnUnmappedVariant() {
+        java.util.Map<String, ModelId> explicit = new java.util.LinkedHashMap<>();
+        explicit.put("puppy", ModelId.of("Dog"));
+        explicit.put("hound", ModelId.of("Dog"));
+        UnionModel pet = new UnionModel(ModelId.of("Pet"), null, Arrays.asList(
+                new Model.Variant("Dog", "hound", new TypeNode.Ref(ModelId.of("Dog"))),
+                new Model.Variant("Cat", "Cat", new TypeNode.Ref(ModelId.of("Cat")))), "kind", false, explicit);
+
+        java.util.List<String> entries = new java.util.ArrayList<>();
+        for (DecidedModel.Mapping m
+                : render(graph(object("Dog"), object("Cat"), pet), java(), ModelId.of("Pet")).discriminatorMapping()) {
+            entries.add(m.value() + "=" + m.typeName() + (m.last() ? "." : ""));
+        }
+        assertEquals(Arrays.asList("Cat=Cat", "hound=Dog", "puppy=Dog."), entries);
+    }
+
+    @Test
+    void aFieldCarriesTheShapeOfItsValueDownToTheItemsAndTheirNullability() {
+        ObjectModel box = object("Box",
+                field("rows", new TypeNode.ListOf(new TypeNode.ListOf(new TypeNode.Ref(ModelId.of("Cat")), false),
+                        false, true), Presence.OPTIONAL, null),
+                field("by_name", new TypeNode.MapOf(STRING, false, true), Presence.OPTIONAL, null));
+        DecidedModel d = render(graph(object("Cat"), box), java(), ModelId.of("Box"));
+
+        Shape rows = d.fields().get(0).shape();
+        assertTrue(rows.list());
+        assertTrue(rows.item().nullable());
+        assertTrue(rows.element().object());
+        assertEquals("Cat", rows.element().refName());
+        assertTrue(d.fields().get(1).shape().map());
+        assertTrue(d.fields().get(1).shape().item().nullable());
+        assertTrue(d.fields().get(1).renamed());
+        assertTrue(d.renamesAny());
+    }
+
+    @Test
+    void aPasswordFieldIsReportedByTheModel() {
+        TypeNode secret = TypeNode.Scalar.ofFormat(TypeNode.ScalarKind.STRING, TypeNode.Origin.DECLARED,
+                TypeNode.Wire.JSON_STRING, "password");
+        assertTrue(render(graph(object("Login", field("secret", secret, Presence.OPTIONAL, null))), java(),
+                ModelId.of("Login")).hasPassword());
+        assertFalse(render(graph(object("Open", field("name", STRING, Presence.OPTIONAL, null))), java(),
+                ModelId.of("Open")).hasPassword());
+    }
+
+    @Test
+    void typedAdditionalPropertiesCarryTheShapeOfTheirValues() {
+        ObjectModel bag = new ObjectModel(ModelId.of("Bag"), null, Collections.<Model.Field>emptyList(), STRING,
+                null, null);
+        assertTrue(render(graph(bag), java(), ModelId.of("Bag")).additionalShape().text());
+        assertEquals(null, render(graph(object("Cat")), java(), ModelId.of("Cat")).additionalShape());
+    }
+
+    @Test
+    void anInheritedFieldIsDeclaredAgainOnlyToTakeADefault() {
+        DecidedModel.Field plain = render(graph(object("Cat", field("name", STRING, Presence.OPTIONAL, null))),
+                java(), ModelId.of("Cat")).fields().get(0);
+
+        assertTrue(plain.redeclared());
+        assertFalse(plain.withInherited().redeclared());
+        assertTrue(plain.withInherited().withDefault("\"x\"").redeclared());
+    }
+
+    @Test
+    void aFreeFormUnionVariantIsListedToADecoderAsTheAnyType() {
+        UnionModel choice = new UnionModel(ModelId.of("Choice"), null, Arrays.asList(
+                new Model.Variant("free", null, new TypeNode.MapOf(
+                        TypeNode.Scalar.of(TypeNode.ScalarKind.ANY, TypeNode.Wire.JSON_STRING), true)),
+                new Model.Variant("text", null, STRING)), null);
+        java.util.List<DecidedModel.Variant> variants =
+                render(graph(choice), java(), ModelId.of("Choice")).variants();
+
+        assertEquals(java().scalarText(TypeNode.ScalarKind.ANY), variants.get(0).schemaText());
+        assertEquals("String", variants.get(1).schemaText());
+    }
+
+    @Test
+    void aNumberEnumIsShapedAsAnEnumAndNotAsADecimal() {
+        EnumModel ratio = new EnumModel(ModelId.of("Ratio"), null,
+                Collections.singletonList(new Model.Member("1.5")), null, Literal.Kind.FLOAT64, true);
+        Shape shape = render(graph(ratio, object("Flags",
+                        field("ratio", new TypeNode.Ref(ModelId.of("Ratio")), Presence.OPTIONAL, null))),
+                java(), ModelId.of("Flags")).fields().get(0).shape();
+
+        assertTrue(shape.enumeration());
+        assertFalse(shape.decimal());
+    }
+
+    @Test
+    void aReferenceToATupleModelIsShapedAsATupleAndNotAsAnObject() {
+        ObjectModel point = new ObjectModel(ModelId.of("Point"), null, Collections.<Model.Field>emptyList(), null,
+                null, null, Collections.<String>emptyList(), Collections.<String>emptySet(),
+                Collections.<String, ModelId>emptyMap(), false, true);
+        Shape shape = render(graph(point, object("Pin",
+                        field("at", new TypeNode.Ref(ModelId.of("Point")), Presence.OPTIONAL, null))),
+                java(), ModelId.of("Pin")).fields().get(0).shape();
+
+        assertTrue(shape.tuple());
+        assertFalse(shape.object());
+        assertTrue(render(graph(point), java(), ModelId.of("Point")).positional());
+    }
+
+    @Test
+    void aUnionWhoseDiscriminatorMapsNoValueListsNone() {
+        UnionModel pet = new UnionModel(ModelId.of("Pet"), null, Arrays.asList(
+                new Model.Variant("Dog", "Dog", new TypeNode.Ref(ModelId.of("Dog")))), "kind");
+
+        assertTrue(render(graph(object("Dog"), pet), java(), ModelId.of("Pet")).discriminatorMapping().isEmpty());
+    }
+
+    private static Map<String, Schema<?>> discriminated(Map<String, String> mapping) {
+        Map<String, Schema<?>> tag = new java.util.LinkedHashMap<>();
+        tag.put("kind", io.github.mridang.codegen.generators.helpers.ModelFixtures.string(null));
+        Map<String, Schema<?>> components = new java.util.LinkedHashMap<>();
+        components.put("Cat", io.github.mridang.codegen.generators.helpers.ModelFixtures.object(tag));
+        components.put("Dog", io.github.mridang.codegen.generators.helpers.ModelFixtures.object(tag));
+        Schema<?> pet = io.github.mridang.codegen.generators.helpers.ModelFixtures.oneOf("kind",
+                io.github.mridang.codegen.generators.helpers.ModelFixtures.ref("Cat"),
+                io.github.mridang.codegen.generators.helpers.ModelFixtures.ref("Dog"));
+        if (!mapping.isEmpty()) {
+            pet.getDiscriminator().setMapping(mapping);
+        }
+        components.put("Pet", pet);
+        return components;
+    }
+
+    @Test
+    void aDiscriminatorThatMapsNoVariantPicksNoneByMapping() {
+        DecidedModel pet = SharedModelGenerator.generate(discriminated(Map.of()), java()).models().get(ModelId.of("Pet"));
+        assertFalse(pet.discriminatedByMapping());
+        assertFalse(pet.mapped());
+    }
+
+    @Test
+    void aDiscriminatorWithAMappingPicksTheVariantByIt() {
+        DecidedModel pet = SharedModelGenerator.generate(
+                discriminated(Map.of("cat", "#/components/schemas/Cat")), java()).models().get(ModelId.of("Pet"));
+        assertTrue(pet.discriminatedByMapping());
+        assertTrue(pet.mapped());
+        assertEquals(null, pet.discriminatorDefault());
+    }
+
+    @Test
+    void aDefaultMappingIsTheVariantAnUnlistedValueFallsBackTo() {
+        PipelineInput input = new PipelineInput(w -> w, Map.of(), java.util.Set.of(), Map.of(),
+                java.util.function.UnaryOperator.identity(), Map.of("Pet", "Dog"));
+        DecidedModel pet = SharedModelGenerator.generate(discriminated(Map.of()), java(), input).models().get(ModelId.of("Pet"));
+        assertTrue(pet.discriminatedByMapping());
+        assertFalse(pet.mapped());
+        assertEquals("Dog", pet.discriminatorDefault());
+    }
+}

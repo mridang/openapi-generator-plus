@@ -1,0 +1,278 @@
+package io.github.mridang.codegen.generators.model;
+
+import javax.annotation.Nullable;
+
+/**
+ * What a value is, as a template that encodes, decodes or checks it needs to know: a scalar of one
+ * kind, a list or a map of another shape, or a reference to a model of one kind. The shared
+ * generator decides it; a template only branches on the flags and prints the names.
+ */
+public final class Shape {
+
+    /** The structural kind of a value. */
+    public enum Kind {
+        SCALAR,
+        LIST,
+        MAP,
+        TUPLE,
+        OBJECT,
+        ENUM,
+        UNION
+    }
+
+    private final Kind kind;
+    @Nullable
+    private final TypeNode.Scalar scalar;
+    @Nullable
+    private final Shape item;
+    @Nullable
+    private final String refName;
+    private final String typeText;
+    private final boolean nullable;
+    private final boolean unique;
+    private final boolean freeForm;
+    private final boolean classBacked;
+    private final java.util.List<String> variantTypes;
+
+    private Shape(Kind kind, @Nullable TypeNode.Scalar scalar, @Nullable Shape item, @Nullable String refName,
+            String typeText, boolean nullable, boolean unique, boolean freeForm, boolean classBacked,
+            java.util.List<String> variantTypes) {
+        this.kind = kind;
+        this.scalar = scalar;
+        this.item = item;
+        this.refName = refName;
+        this.typeText = typeText;
+        this.nullable = nullable;
+        this.unique = unique;
+        this.freeForm = freeForm;
+        this.classBacked = classBacked;
+        this.variantTypes = java.util.Collections.unmodifiableList(variantTypes);
+    }
+
+    static Shape scalar(TypeNode.Scalar scalar, String typeText, boolean nullable) {
+        return new Shape(Kind.SCALAR, scalar, null, null, typeText, nullable, false, false, false,
+                java.util.Collections.<String>emptyList());
+    }
+
+    static Shape list(Shape item, boolean unique, String typeText, boolean nullable) {
+        return new Shape(Kind.LIST, null, item, null, typeText, nullable, unique, false, false,
+                java.util.Collections.<String>emptyList());
+    }
+
+    static Shape map(Shape value, boolean freeForm, String typeText, boolean nullable) {
+        return new Shape(Kind.MAP, null, value, null, typeText, nullable, false, freeForm, false,
+                java.util.Collections.<String>emptyList());
+    }
+
+    static Shape tuple(String typeText, boolean nullable) {
+        return new Shape(Kind.TUPLE, null, null, null, typeText, nullable, false, false, false,
+                java.util.Collections.<String>emptyList());
+    }
+
+    static Shape reference(Kind kind, String refName, boolean nullable, boolean classBacked,
+            java.util.List<String> variantTypes) {
+        return new Shape(kind, null, null, refName, refName, nullable, false, false, classBacked, variantTypes);
+    }
+
+    public Kind kind() {
+        return kind;
+    }
+
+    /** The item of a list or the value of a map, or null. */
+    @Nullable
+    public Shape item() {
+        return item;
+    }
+
+    /** The type name of the referenced model, or null for anything but a reference. */
+    @Nullable
+    public String refName() {
+        return refName;
+    }
+
+    /** The printed type, without a presence or null wrapper. */
+    public String typeText() {
+        return typeText;
+    }
+
+    /** True when an item of a list, or a value of a map, may be null. Always false for a field itself. */
+    public boolean nullable() {
+        return nullable;
+    }
+
+    /** True for a list whose items are unique. */
+    public boolean unique() {
+        return unique;
+    }
+
+    /** True for a map that is a free-form object. */
+    public boolean freeForm() {
+        return freeForm;
+    }
+
+    /** The variant types of a referenced union, in declared order. */
+    public java.util.List<String> variantTypes() {
+        return variantTypes;
+    }
+
+    /** What a list, or a list of lists, holds at the bottom; this shape itself when it is no list. */
+    public Shape element() {
+        return kind == Kind.LIST && item != null ? item.element() : this;
+    }
+
+    public boolean list() {
+        return kind == Kind.LIST;
+    }
+
+    public boolean map() {
+        return kind == Kind.MAP;
+    }
+
+    public boolean tuple() {
+        return kind == Kind.TUPLE;
+    }
+
+    public boolean object() {
+        return kind == Kind.OBJECT;
+    }
+
+    public boolean enumeration() {
+        return kind == Kind.ENUM;
+    }
+
+    public boolean union() {
+        return kind == Kind.UNION;
+    }
+
+    /** True for a union that has no class of its own, so it is decoded from its variants. */
+    public boolean unionAlias() {
+        return kind == Kind.UNION && !classBacked;
+    }
+
+    private boolean is(TypeNode.ScalarKind... kinds) {
+        if (scalar != null) {
+            for (TypeNode.ScalarKind k : kinds) {
+                if (scalar.kind() == k) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private boolean hasFormat(String format) {
+        return scalar != null && format.equals(scalar.format());
+    }
+
+    public boolean int32() {
+        return is(TypeNode.ScalarKind.INT32, TypeNode.ScalarKind.INT16);
+    }
+
+    /** An integer the author declared {@code format: int64}. */
+    public boolean int64() {
+        return is(TypeNode.ScalarKind.INT64) && scalar != null
+                && scalar.origin() != TypeNode.Origin.UNFORMATTED_INTEGER;
+    }
+
+    /** An integer with no format. */
+    public boolean unformattedInteger() {
+        return is(TypeNode.ScalarKind.INT64) && scalar != null
+                && scalar.origin() == TypeNode.Origin.UNFORMATTED_INTEGER;
+    }
+
+    /** A binary floating point number. */
+    public boolean floating() {
+        return is(TypeNode.ScalarKind.FLOAT32, TypeNode.ScalarKind.FLOAT64, TypeNode.ScalarKind.NUMBER);
+    }
+
+    public boolean decimal() {
+        return is(TypeNode.ScalarKind.DECIMAL);
+    }
+
+    /** A decimal written as a JSON number. */
+    public boolean decimalNumber() {
+        return decimal() && scalar != null && scalar.wire() == TypeNode.Wire.JSON_NUMBER;
+    }
+
+    /** A decimal written as a JSON string. */
+    public boolean decimalString() {
+        return decimal() && scalar != null && scalar.wire() == TypeNode.Wire.JSON_STRING;
+    }
+
+    public boolean bool() {
+        return is(TypeNode.ScalarKind.BOOL);
+    }
+
+    /** A value held as its text: a string, a URI, an IP address or a password. */
+    public boolean text() {
+        return is(TypeNode.ScalarKind.STRING, TypeNode.ScalarKind.URI, TypeNode.ScalarKind.IPV4,
+                TypeNode.ScalarKind.IPV6, TypeNode.ScalarKind.PASSWORD);
+    }
+
+    public boolean uri() {
+        return is(TypeNode.ScalarKind.URI);
+    }
+
+    public boolean ipv4() {
+        return is(TypeNode.ScalarKind.IPV4);
+    }
+
+    public boolean ipv6() {
+        return is(TypeNode.ScalarKind.IPV6);
+    }
+
+    public boolean password() {
+        return is(TypeNode.ScalarKind.PASSWORD) || hasFormat("password");
+    }
+
+    public boolean uuid() {
+        return is(TypeNode.ScalarKind.UUID);
+    }
+
+    public boolean date() {
+        return is(TypeNode.ScalarKind.DATE);
+    }
+
+    public boolean dateTime() {
+        return is(TypeNode.ScalarKind.DATE_TIME);
+    }
+
+    public boolean time() {
+        return is(TypeNode.ScalarKind.TIME);
+    }
+
+    public boolean duration() {
+        return is(TypeNode.ScalarKind.DURATION);
+    }
+
+    /** A value of any type: the language's free-form value. */
+    public boolean any() {
+        return is(TypeNode.ScalarKind.ANY);
+    }
+
+    /** Bytes that travel as base64 text ({@code format: byte}). */
+    public boolean bytes() {
+        return is(TypeNode.ScalarKind.BYTES);
+    }
+
+    /** A string that declares no format of its own. */
+    public boolean plainText() {
+        return is(TypeNode.ScalarKind.STRING) && scalar != null && scalar.format() == null;
+    }
+
+    /** A value a decoder takes as it is: no check of its own applies to it. */
+    public boolean asIs() {
+        return kind == Kind.TUPLE || (kind == Kind.SCALAR && !decimal() && !bytes() && !dateTime() && !date()
+                && !int32() && !int64() && !unformattedInteger() && !bool() && !floating() && !text());
+    }
+
+    /** True when the value is, or a list or map in it holds, a declared 64-bit integer. */
+    public boolean holdsInt64() {
+        return int64() || (item != null && item.holdsInt64());
+    }
+
+    @Override
+    public String toString() {
+        return "Shape(" + kind + "," + typeText + ")";
+    }
+}

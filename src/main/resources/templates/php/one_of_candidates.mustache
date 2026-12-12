@@ -1,0 +1,29 @@
+    /** @return array<callable> */
+    private static function oneOfCandidates(): array
+    {
+        return [
+{{! The candidates keep the declaration order of the variants (so a scalar variant is
+    tried before a container variant, never mis-parsing a base64 string as a list). A scalar
+    format:byte branch routes through the base64 wire-form helper so a base64 string
+    round-trips as raw bytes instead of passing through as a plain string; an array-of-byte
+    branch validates a list of base64 strings the same way. }}
+{{#vendorExtensions.decided.variants}}
+{{#shape.bytes}}
+            fn(mixed $d): string => \{{invokerPackage}}\ObjectSerializer::decodeByteOneOfScalar($d),
+{{/shape.bytes}}
+{{^shape.bytes}}
+{{#shape.list}}
+{{#shape.item.bytes}}
+            fn(mixed $d): \Ds\Vector => \{{invokerPackage}}\ObjectSerializer::decodeByteOneOfArray($d),
+{{/shape.item.bytes}}
+{{^shape.item.bytes}}
+            fn(mixed $d): mixed => is_array($d) && !array_is_list($d) ? throw new \UnexpectedValueException('A JSON object is not a list') : \{{invokerPackage}}\ObjectSerializer::deserialize($d, \{{invokerPackage}}\ObjectSerializer::qualifySchemaName('{{{declaredText}}}')),
+{{/shape.item.bytes}}
+{{/shape.list}}
+{{^shape.list}}
+            fn(mixed $d): mixed => \{{invokerPackage}}\ObjectSerializer::deserialize(is_string($d) ? json_encode($d, JSON_THROW_ON_ERROR) : $d, \{{invokerPackage}}\ObjectSerializer::qualifySchemaName('{{{declaredText}}}')),
+{{/shape.list}}
+{{/shape.bytes}}
+{{/vendorExtensions.decided.variants}}
+        ];
+    }

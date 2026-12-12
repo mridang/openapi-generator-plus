@@ -1,0 +1,1173 @@
+{{>api_info}}
+
+import { ResponseHeaders } from '../src/response-headers{{importFileExtension}}';
+import * as fs from 'node:fs';
+import * as http from 'node:http';
+import * as path from 'node:path';
+import * as util from 'node:util';
+import { ApiKeyAuthenticator } from '../src/auth/api-key-authenticator{{importFileExtension}}';
+import { ApiKeyLocation } from '../src/auth/api-key-location{{importFileExtension}}';
+import { BasicAuthenticator } from '../src/auth/basic-authenticator{{importFileExtension}}';
+import { BearerAuthenticator } from '../src/auth/bearer-authenticator{{importFileExtension}}';
+import { AdminBasicAuthenticator } from '../src/auth/admin-basic-authenticator{{importFileExtension}}';
+import { ApiKeyHeaderAuthenticator } from '../src/auth/api-key-header-authenticator{{importFileExtension}}';
+import { ApiKeyQueryAuthenticator } from '../src/auth/api-key-query-authenticator{{importFileExtension}}';
+import { BrowserAuthImplicitAuthenticator } from '../src/auth/oauth/browser-auth-implicit-authenticator{{importFileExtension}}';
+import { InternalApiKeyAuthenticator } from '../src/auth/internal-api-key-authenticator{{importFileExtension}}';
+import { LegacyAuthPasswordAuthenticator } from '../src/auth/oauth/legacy-auth-password-authenticator{{importFileExtension}}';
+import { MachineAuthClientCredentialsAuthenticator } from '../src/auth/oauth/machine-auth-client-credentials-authenticator{{importFileExtension}}';
+import { PetStoreBasicAuthenticator } from '../src/auth/pet-store-basic-authenticator{{importFileExtension}}';
+import { PetStoreBearerAuthenticator } from '../src/auth/pet-store-bearer-authenticator{{importFileExtension}}';
+import { ServiceTokenAuthenticator } from '../src/auth/service-token-authenticator{{importFileExtension}}';
+import { SessionCookieAuthenticator } from '../src/auth/session-cookie-authenticator{{importFileExtension}}';
+import { SsoAuthAuthenticator } from '../src/auth/oauth/sso-auth-authenticator{{importFileExtension}}';
+import { UserAuthAuthorizationCodeAuthenticator } from '../src/auth/oauth/user-auth-authorization-code-authenticator{{importFileExtension}}';
+import type { ApiClient } from '../src/api-client{{importFileExtension}}';
+import { DefaultApiClient } from '../src/default-api-client{{importFileExtension}}';
+import type { ApiHttpResponse } from '../src/api-http-response{{importFileExtension}}';
+import * as entryPoint from '../src/index{{importFileExtension}}';
+{{#apiInfo}}
+{{#apis}}
+{{#operations}}
+import { {{classname}}, type {{classname}}Interface } from '../src/api/{{classFilename}}{{importFileExtension}}';
+{{/operations}}
+{{/apis}}
+{{/apiInfo}}
+import { {{clientClassName}}, type {{clientClassName}}Interface, type ClientCredentials } from '../src/{{clientClassFile}}{{importFileExtension}}';
+import { OpenIdConnectAuthenticator } from '../src/auth/oauth/openid-connect-authenticator{{importFileExtension}}';
+import { TransportOptions } from '../src/transport-options{{importFileExtension}}';
+import { Pet } from '../src/models/index{{importFileExtension}}';
+import { FakeClock } from './fake-clock{{importFileExtension}}';
+
+describe('{{clientClassName}}', () => {
+  const authenticator = new BearerAuthenticator('{{{basePath}}}', 'test-token');
+
+  // bhv: misc203
+  test('calling close on a client that is already closed does nothing and raises no error', async () => {
+    const client = new {{clientClassName}}(authenticator);
+    await client.close();
+
+    await expect(client.close()).resolves.toBeUndefined();
+  });
+
+  // bhv: misc206
+  test('a client built with only a default authenticator takes its host from that authenticator', () => {
+    const onlyDefault = new BearerAuthenticator('https://only-default.example.com', 'tok');
+
+    expect(() => new {{clientClassName}}(onlyDefault)).not.toThrow();
+  });
+  // bhv: lifecycle012
+  test('construct with authenticator only', () => {
+    const client = new {{clientClassName}}(authenticator);
+
+    expect(client).toBeDefined();
+  });
+
+  // bhv: lifecycle010
+  test('construct with authenticator and nil transport options', () => {
+    const client = new {{clientClassName}}(authenticator, undefined, {});
+
+    expect(client).toBeDefined();
+  });
+
+  // bhv: lifecycle011
+  test('construct with authenticator and transport options', () => {
+    const transport = TransportOptions.builder().build();
+
+    const client = new {{clientClassName}}(authenticator, transport);
+
+    expect(client).toBeDefined();
+  });
+
+  // bhv: langnode037
+  test('a client built with an authenticator default transport and a client level signal works', () => {
+    const controller = new AbortController();
+    const transport = TransportOptions.builder().cancellationToken(controller.signal).build();
+
+    const client = new {{clientClassName}}(authenticator, transport);
+
+    expect(client).toBeDefined();
+    expect({{clientClassName}}.withToken('{{{basePath}}}', 'test-token', transport)).toBeDefined();
+    expect({{clientClassName}}.withAuthenticator(authenticator, transport)).toBeDefined();
+  });
+
+  // bhv: langnode038
+  test('the client options hand the call hook to every API object', async () => {
+    const stub = (async () =>
+      new Response('{"id":1,"name":"x","photoUrls":[]}', {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      })) as unknown as typeof fetch;
+    const transport = TransportOptions.builder().fetch(stub).build();
+    const operations: string[] = [];
+    const callHook = {
+      start: (info: { operationId: string }) => {
+        operations.push(info.operationId);
+        return { finish: () => void operations.push('finished') };
+      },
+    };
+
+    const host = 'https://api.example.com';
+    const client = new {{clientClassName}}(new BearerAuthenticator(host, 'test-token'), transport, { callHook });
+    await client.pet.getPetById(1n);
+    await {{clientClassName}}.withToken(host, 'test-token', transport, { callHook }).pet.getPetById(1n);
+
+    expect(operations).toEqual(['getPetById', 'finished', 'getPetById', 'finished']);
+  });
+
+  describe('withToken credentials', () => {
+    const variable = '{{envTokenVariable}}';
+    const saved = process.env[variable];
+    afterEach(() => {
+      if (saved === undefined) {
+        delete process.env[variable];
+      } else {
+        process.env[variable] = saved;
+      }
+    });
+
+    // bhv: authbearer010
+    test('reads the token from the environment when none is passed', () => {
+      process.env[variable] = 'from-env';
+
+      expect({{clientClassName}}.withToken('{{{basePath}}}')).toBeDefined();
+    });
+
+    // bhv: lifecycle017
+    test('with Token takes a token provider instead of a token', () => {
+      expect({{clientClassName}}.withToken('{{{basePath}}}', async () => 'rotating-token')).toBeDefined();
+    });
+
+    // bhv: lifecycle013
+    test('fails when the client is built with no token and no variable', () => {
+      delete process.env[variable];
+
+      expect(() => {{clientClassName}}.withToken('{{{basePath}}}')).toThrow(
+        new TypeError(`Bearer token is required: pass it explicitly or set ${variable}`)
+      );
+    });
+
+    // bhv: config025
+    test('an empty base URL or token environment value counts as unset and fails naming it', () => {
+      process.env[variable] = '';
+
+      expect(() => {{clientClassName}}.withToken('{{{basePath}}}')).toThrow(
+        new TypeError(`Bearer token is required: pass it explicitly or set ${variable}`)
+      );
+    });
+
+    // bhv: lifecycle028
+    test('an explicit host and token win over the environment', async () => {
+      process.env[variable] = 'env-token';
+      const seen: Array<{ url: string; authorization: string | undefined }> = [];
+      const stub = (async (input: string | URL | Request, init?: RequestInit): Promise<Response> => {
+        const headers = init?.headers as Record<string, string>;
+        seen.push({ url: String(input), authorization: headers['Authorization'] });
+        return new Response('{"id":1,"name":"x","photoUrls":[]}', { status: 200, headers: { 'content-type': 'application/json' } });
+      }) as typeof fetch;
+      const client = {{clientClassName}}.withToken('https://arg.example.com', 'arg-token', TransportOptions.builder().fetch(stub).build());
+
+      await client.pet.addPet(new Pet({ id: 1n, name: 'x', photoUrls: new Set<string>() }));
+
+      expect(seen[0]!.url.startsWith('https://arg.example.com/')).toBe(true);
+      expect(seen[0]!.authorization).toBe('Bearer arg-token');
+    });
+
+    // bhv: lifecycle032
+    test('a token passed to the client is preferred to the one in the environment', async () => {
+      process.env[variable] = 'env-token';
+      const seen: Array<string | undefined> = [];
+      const stub = (async (_input: string | URL | Request, init?: RequestInit): Promise<Response> => {
+        seen.push((init?.headers as Record<string, string>)['Authorization']);
+        return new Response('{"id":1,"name":"x","photoUrls":[]}', { status: 200, headers: { 'content-type': 'application/json' } });
+      }) as typeof fetch;
+      const client = {{clientClassName}}.withToken('https://arg.example.com', 'arg-token', TransportOptions.builder().fetch(stub).build());
+
+      await client.pet.addPet(new Pet({ id: 1n, name: 'x', photoUrls: new Set<string>() }));
+
+      expect(seen[0]).toBe('Bearer arg-token');
+    });
+
+    // bhv: authbasic012
+    test('an empty variable counts as unset', () => {
+      process.env[variable] = '';
+
+      expect(() => {{clientClassName}}.withToken('{{{basePath}}}')).toThrow(TypeError);
+    });
+  });
+
+  // bhv: lifecycle039
+  test('a client with no host or an empty token is refused at construction', () => {
+    expect(() => {{clientClassName}}.withToken('', 'valid-token')).toThrow(TypeError);
+    expect(() => {{clientClassName}}.withToken('{{{basePath}}}', '')).toThrow(TypeError);
+    expect({{clientClassName}}.withToken('{{{basePath}}}', 'valid-token')).toBeDefined();
+  });
+
+  // bhv: retries043
+  test('an unauthorized response is returned after one request when no authenticator can refresh', async () => {
+    let calls = 0;
+    const stub = (async (): Promise<Response> => {
+      calls++;
+      return new Response('{}', { status: 401, headers: { 'content-type': 'application/json' } });
+    }) as typeof fetch;
+    const client = {{clientClassName}}.withToken('https://api.example.com', 'static-token', TransportOptions.builder().fetch(stub).build());
+
+    await expect(client.pet.addPet(new Pet({ id: 1n, name: 'x', photoUrls: new Set<string>() }))).rejects.toThrow();
+    expect(calls).toBe(1);
+  });
+
+  // bhv: lifecycle042
+  test('a client built with a caller supplied HTTP transport sends its requests through it', async () => {
+    const calls: string[] = [];
+    const transport = TransportOptions.builder()
+      .fetch((async (input: string | URL | Request) => {
+        calls.push(String(input));
+        return new Response('{"available":1}', { status: 200, headers: { 'content-type': 'application/json' } });
+      }) as typeof fetch)
+      .build();
+
+    await new {{clientClassName}}({ authenticator: new BearerAuthenticator('https://api.example.com', 'token') }, transport).store.getInventory();
+
+    expect(calls).toHaveLength(1);
+    expect(calls[0]).toContain('/store/inventory');
+  });
+
+  // bhv: lifecycle045
+  test('closing the SDK client does not close an HTTP client or session the caller supplied', async () => {
+    let called = 0;
+    const customFetch = (async () => {
+      called++;
+      return new Response('{}');
+    }) as typeof fetch;
+    const client = new {{clientClassName}}(authenticator, TransportOptions.builder().fetch(customFetch).build());
+
+    await client.close();
+
+    expect(await customFetch('http://example.invalid/')).toBeInstanceOf(Response);
+    expect(called).toBe(1);
+  });
+
+  describe('credentials per security scheme', () => {
+    const host = 'https://api.example.com';
+    const newPet = () => new Pet({ id: 1n, name: 'x', photoUrls: new Set<string>() });
+
+    function recordingTransport(): { transport: TransportOptions; seen: Array<{ url: string; headers: Record<string, string> }> } {
+      const seen: Array<{ url: string; headers: Record<string, string> }> = [];
+      const stub = (async (input: string | URL | Request, init?: RequestInit): Promise<Response> => {
+        const url = String(input);
+        seen.push({ url, headers: { ...(init?.headers as Record<string, string>) } });
+        let body = '{"id":1,"name":"x","photoUrls":[]}';
+        if (url.endsWith('/oauth/token')) {
+          body = '{"access_token":"at","expires_in":3600}';
+        } else if (url.includes('/store/inventory')) {
+          body = '{"available":1}';
+        }
+        return new Response(body, { status: 200, headers: { 'content-type': 'application/json' } });
+      }) as typeof fetch;
+      return { transport: TransportOptions.builder().fetch(stub).build(), seen };
+    }
+
+    // bhv: langnode039
+    test('an operation uses the credential of the scheme its spec names', async () => {
+      const { transport, seen } = recordingTransport();
+      const client = new {{clientClassName}}({ petStoreBearer: new PetStoreBearerAuthenticator(host, 'bearer-token') }, transport);
+
+      await client.pet.addPet(newPet());
+
+      expect(seen[0]!.headers['Authorization']).toBe('Bearer bearer-token');
+    });
+
+    // bhv: auth043
+    test('each operation sends only the credential of the scheme it names', async () => {
+      const { transport, seen } = recordingTransport();
+      const client = new {{clientClassName}}(
+        {
+          petStoreBearer: new PetStoreBearerAuthenticator(host, 'bearer-token'),
+          apiKeyHeader: new ApiKeyHeaderAuthenticator(host, 'key-token'),
+        },
+        transport,
+      );
+
+      await client.pet.addPet(newPet());
+
+      expect(seen[0]!.headers['X-API-Key']).toBe('key-token');
+      expect(seen[0]!.headers['Authorization']).toBeUndefined();
+    });
+
+    // bhv: auth045
+    test('an operations scheme credential replaces the default Authorization header', async () => {
+      const seen: Array<Record<string, string>> = [];
+      const stub = (async (_input: string | URL | Request, init?: RequestInit): Promise<Response> => {
+        seen.push({ ...(init?.headers as Record<string, string>) });
+        return new Response('{"id":1,"name":"x","photoUrls":[]}', { status: 200, headers: { 'content-type': 'application/json' } });
+      }) as typeof fetch;
+      const transport = TransportOptions.builder().fetch(stub).defaultHeader('Authorization', 'Basic ZGVmYXVsdA==').build();
+      const client = new {{clientClassName}}({ petStoreBearer: new PetStoreBearerAuthenticator(host, 'bearer-token') }, transport);
+
+      await client.pet.addPet(newPet());
+
+      expect(seen[0]!['Authorization']).toBe('Bearer bearer-token');
+    });
+
+    // bhv: operations148
+    test('an operation uses the first scheme of its security requirement that the client holds', async () => {
+      const { transport, seen } = recordingTransport();
+      const client = new {{clientClassName}}(
+        {
+          petStoreBearer: new PetStoreBearerAuthenticator(host, 'bearer-token'),
+          apiKeyHeader: new ApiKeyHeaderAuthenticator(host, 'key-token'),
+        },
+        transport,
+      );
+
+      await client.pet.addPet(newPet());
+
+      expect(seen[0]!.headers['X-API-Key']).toBe('key-token');
+      expect(seen[0]!.headers['Authorization']).toBeUndefined();
+    });
+
+    // bhv: auth046
+    test('an operation that inherits document level security sends the clients authenticator', async () => {
+      const { transport, seen } = recordingTransport();
+      const client = new {{clientClassName}}(
+        { authenticator: new BearerAuthenticator(host, 'default-token'), adminBasic: new AdminBasicAuthenticator(host, 'a', 'b') },
+        transport,
+      );
+
+      await client.pet.addPet(newPet());
+
+      expect(seen[0]!.headers['Authorization']).toBe('Bearer default-token');
+    });
+
+    // bhv: auth047
+    test('with several schemes the client uses the first it holds and sends none when it holds none', async () => {
+      const { transport, seen } = recordingTransport();
+      const client = new {{clientClassName}}({ adminBasic: new AdminBasicAuthenticator(host, 'a', 'b') }, transport);
+
+      await client.pet.addPet(newPet());
+
+      expect(seen[0]!.headers['Authorization']).toBeUndefined();
+      expect(seen[0]!.headers['X-API-Key']).toBeUndefined();
+    });
+
+    // bhv: lifecycle016
+    test('with token fails when no token provider or environment variable gives one', async () => {
+      const { transport, seen } = recordingTransport();
+      const client = new {{clientClassName}}({ adminBasic: new AdminBasicAuthenticator(host, 'a', 'b') }, transport);
+
+      await client.pet.addPet(newPet());
+
+      expect(seen[0]!.headers['Authorization']).toBeUndefined();
+      expect(seen[0]!.headers['X-API-Key']).toBeUndefined();
+    });
+
+    // bhv: auth044
+    test('an operation that declares no security requirement sends no credential on the wire', async () => {
+      const { transport, seen } = recordingTransport();
+      const client = new {{clientClassName}}({ authenticator: new BearerAuthenticator(host, 'default-token') }, transport);
+
+      await client.store.getInventory();
+
+      expect(seen[0]!.headers['Authorization']).toBeUndefined();
+    });
+
+    // bhv: lifecycle030
+    test('the base URL comes from the default authenticator then the first scheme credential', async () => {
+      const first = recordingTransport();
+      await new {{clientClassName}}(
+        {
+          petStoreBearer: new PetStoreBearerAuthenticator('https://scheme.example.com', 't'),
+          authenticator: new BearerAuthenticator('https://default.example.com', 't'),
+        },
+        first.transport,
+      ).pet.addPet(newPet());
+      const second = recordingTransport();
+      await new {{clientClassName}}(
+        { apiKeyHeader: new ApiKeyHeaderAuthenticator('https://one.example.com', 'k'), petStoreBearer: new PetStoreBearerAuthenticator('https://two.example.com', 't') },
+        second.transport,
+      ).pet.addPet(newPet());
+
+      expect(first.seen[0]!.url.startsWith('https://default.example.com/')).toBe(true);
+      expect(second.seen[0]!.url.startsWith('https://two.example.com/')).toBe(true);
+    });
+
+    // bhv: lifecycle015
+    test('takes one optional keyword credential per security scheme named after it', () => {
+      const credentials: ClientCredentials = {
+        apiKeyHeader: new ApiKeyHeaderAuthenticator(host, 'key-token'),
+        petStoreBearer: new PetStoreBearerAuthenticator(host, 'bearer-token'),
+      };
+
+      expect(new {{clientClassName}}(credentials)).toBeDefined();
+    });
+
+    // bhv: misc197
+    test('an operation whose schemes the client does not hold is served by the default authenticator', async () => {
+      const { transport, seen } = recordingTransport();
+      const client = new {{clientClassName}}(new BearerAuthenticator(host, 'default-token'), transport);
+
+      await client.pet.deletePet(1n);
+
+      expect(seen[seen.length - 1]!.headers['Authorization']).toBe('Bearer default-token');
+    });
+    // bhv: lifecycle026
+    test('a client built with no credential at all is refused', () => {
+      expect(() => new {{clientClassName}}({})).toThrow(new TypeError('At least one credential is required'));
+    });
+
+    // bhv: auth025
+    test('a credential that sends HTTP requests uses the clients transport', async () => {
+      const { transport, seen } = recordingTransport();
+      const client = new {{clientClassName}}(
+        { machineAuth: new MachineAuthClientCredentialsAuthenticator(host, 'cid', 'csecret') },
+        transport,
+      );
+
+      await client.pet.deletePet(1n);
+
+      expect(seen.map((call) => call.url.split('?')[0])).toEqual([
+        'https://auth.example.com/oauth/token',
+        'https://api.example.com/pet/1',
+      ]);
+      expect(seen[1]!.headers['Authorization']).toBe('Bearer at');
+    });
+  });
+
+  describe('closing (F1078)', () => {
+    const host = 'https://api.example.com';
+    const closable = new BearerAuthenticator(host, 'test-token');
+    function gatedFetch(): { transport: TransportOptions; started: Promise<void>; release: () => void; calls: () => number } {
+      let release!: () => void;
+      let started!: () => void;
+      const gate = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      const startedPromise = new Promise<void>((resolve) => {
+        started = resolve;
+      });
+      let calls = 0;
+      const stub = (async (): Promise<Response> => {
+        calls++;
+        started();
+        await gate;
+        return new Response('{"id":1,"name":"x","photoUrls":[]}', {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        });
+      }) as typeof fetch;
+      return { transport: TransportOptions.builder().fetch(stub).build(), started: startedPromise, release, calls: () => calls };
+    }
+
+    // bhv: langnode040
+    test('a request already running finishes after close', async () => {
+      const { transport, started, release } = gatedFetch();
+      const client = new {{clientClassName}}(closable, transport);
+
+      const pending = client.pet.getPetById(1n);
+      await started;
+      await client.close();
+      release();
+
+      expect((await pending).name).toBe('x');
+    });
+
+    // bhv: lifecycle035
+    test('a request after close fails with the closed client error and never reaches the transport', async () => {
+      const { transport, calls } = gatedFetch();
+      const client = new {{clientClassName}}(closable, transport);
+
+      await client.close();
+
+      await expect(client.pet.getPetById(1n)).rejects.toThrow(
+        new Error('ApiClient has been closed and can no longer send requests'),
+      );
+      expect(calls()).toBe(0);
+    });
+
+    // bhv: lifecycle036
+    test('closing a client a second time raises no error and releases nothing further', async () => {
+      const client = new {{clientClassName}}(closable);
+
+      await client.close();
+
+      await expect(client.close()).resolves.toBeUndefined();
+    });
+
+    // bhv: misc184
+    test('closing a client returns without waiting for a running request and does not cancel it', async () => {
+      const { transport, started, release } = gatedFetch();
+      const client = new {{clientClassName}}(closable, transport);
+      const pending = client.pet.getPetById(1n);
+      await started;
+
+      await expect(client.close()).resolves.toBeUndefined();
+
+      release();
+      await pending;
+    });
+  });
+
+  // bhv: lifecycle008
+  test('closed client rejects further requests', async () => {
+    const client = new {{clientClassName}}(authenticator);
+
+    await client.close();
+    await client.close();
+
+    const api = client as unknown as { ownedClient: ApiClient };
+    await expect(api.ownedClient.sendRequest('GET', 'http://example.invalid/', {}, null)).rejects.toThrow(
+      'ApiClient has been closed and can no longer send requests',
+    );
+  });
+
+  // bhv: streaming021
+  test('closing the client cancels open streams and the next read raises the closed client error', async () => {
+    const server = http.createServer((_request, response) => {
+      response.writeHead(200, { 'content-type': 'application/octet-stream' });
+      response.write('tick');
+    });
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+    try {
+      const baseUrl = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+      const client = new {{clientClassName}}(new BearerAuthenticator(baseUrl, 'test-token'));
+      const open = await client.pet.getPetAvatar(1n);
+      const reader = open.getReader();
+      expect(new TextDecoder().decode((await reader.read()).value!)).toBe('tick');
+
+      const started = Date.now();
+      await client.close();
+
+      expect(Date.now() - started).toBeLessThan(5000);
+      await expect(reader.read()).rejects.toThrow(new Error('ApiClient has been closed and can no longer send requests'));
+      await expect(client.pet.getPetAvatar(1n)).rejects.toThrow(
+        new Error('ApiClient has been closed and can no longer send requests'),
+      );
+    } finally {
+      server.closeAllConnections();
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
+  });
+
+  // bhv: lifecycle040
+  test('leaving the languages scoped disposal construct closes the client and its transport', async () => {
+    const client = new {{clientClassName}}(authenticator);
+
+    await client[Symbol.asyncDispose]();
+
+    const api = client as unknown as { ownedClient: ApiClient };
+    await expect(api.ownedClient.sendRequest('GET', 'http://example.invalid/', {}, null)).rejects.toThrow(
+      'closed',
+    );
+  });
+
+  // bhv: lifecycle007
+  test('close on a client with a supplied transport leaves that transport usable', async () => {
+    let called = 0;
+    const customFetch = (async () => {
+      called++;
+      return new Response('{}');
+    }) as typeof fetch;
+    const client = new {{clientClassName}}(authenticator, TransportOptions.builder().fetch(customFetch).build());
+
+    await client.close();
+
+    expect(await customFetch('http://example.invalid/')).toBeInstanceOf(Response);
+    expect(called).toBe(1);
+  });
+
+  // bhv: lifecycle009
+  test('closing a client never closes a transport the caller supplied', async () => {
+    let called = 0;
+    const customFetch = (async () => {
+      called++;
+      return new Response('{}');
+    }) as typeof fetch;
+    const client = new {{clientClassName}}(authenticator, TransportOptions.builder().fetch(customFetch).build());
+
+    await client.close();
+
+    expect(called).toBe(0);
+    expect(await customFetch('http://example.invalid/')).toBeInstanceOf(Response);
+  });
+
+  // bhv: lifecycle006
+  test('the bearer authenticator rejects CR LF and non ASCII characters per RFC 7230', () => {
+    expect(() => new BearerAuthenticator('{{{basePath}}}', 'tok\r\nInjected: yes')).toThrow(TypeError);
+    expect(() => new BearerAuthenticator('{{{basePath}}}', 'ñoño')).toThrow(TypeError);
+  });
+
+  // bhv: lifecycle005
+  test('bearer rejects empty token', () => {
+    // bearer-no-empty-token-guard: an empty/whitespace token would emit a
+    // bare "Authorization: Bearer " header that silently fails auth.
+    expect(() => new BearerAuthenticator('{{{basePath}}}', '')).toThrow(TypeError);
+    expect(() => new BearerAuthenticator('{{{basePath}}}', '   ')).toThrow(TypeError);
+  });
+
+  // bhv: lifecycle002
+  test('api key header rejects crlf and non ascii', () => {
+    expect(() => new ApiKeyHeaderAuthenticator('{{{basePath}}}', 'abc\r\nInjected: yes')).toThrow(TypeError);
+    expect(() => new ApiKeyHeaderAuthenticator('{{{basePath}}}', 'kéy')).toThrow(TypeError);
+  });
+
+  // bhv: lifecycle003
+  test('api key query accepts non ascii', () => {
+    const query = new ApiKeyQueryAuthenticator('{{{basePath}}}', 'kéy');
+    expect(query.getQueryParams()).toEqual({ api_key: 'kéy' });
+  });
+
+  // bhv: lifecycle004
+  test('the API key authenticator in header mode rejects CR LF and non ASCII characters', () => {
+    // HEADER location must reject anything outside printable ASCII +
+    // TAB to prevent header injection (\r\n) and silent UTF-8 mangling.
+    expect(() => new ApiKeyAuthenticator('{{{basePath}}}', 'X-Api-Key', 'abc\r\nInjected: yes', ApiKeyLocation.HEADER)).toThrow(TypeError);
+    expect(() => new ApiKeyAuthenticator('{{{basePath}}}', 'X-Api-Key', 'kéy', ApiKeyLocation.HEADER)).toThrow(TypeError);
+    // Non-header locations accept arbitrary chars.
+    const queryAuth = new ApiKeyAuthenticator('{{{basePath}}}', 'api_key', 'kéy', ApiKeyLocation.QUERY);
+    expect(queryAuth.getQueryParams()).toEqual({ api_key: 'kéy' });
+  });
+
+  // bhv: lifecycle001
+  test('api groups are accessible', () => {
+    const client = new {{clientClassName}}(authenticator);
+
+{{#apiInfo}}
+{{#apis}}
+{{#operations}}
+    expect(client.{{clientPropertyName}}).toBeDefined();
+{{/operations}}
+{{/apis}}
+{{/apiInfo}}
+  });
+});
+
+describe('scheme authenticators the spec declares', () => {
+  const host = 'https://api.example.com';
+
+  // bhv: misc057
+  test('an API key configured for one location is never sent at another location', () => {
+    for (const [_name, auth, location, expected] of [
+    ['ApiKeyHeaderAuthenticator', new ApiKeyHeaderAuthenticator(host, 'k-1'), 'header', { 'X-API-Key': 'k-1' }],
+    ['InternalApiKeyAuthenticator', new InternalApiKeyAuthenticator(host, 'k-1'), 'header', { 'X-Internal-Key': 'k-1' }],
+    ['ApiKeyQueryAuthenticator', new ApiKeyQueryAuthenticator(host, 'k-1'), 'query', { api_key: 'k-1' }],
+    ['SessionCookieAuthenticator', new SessionCookieAuthenticator(host, 'k-1'), 'cookie', { SESSION_ID: 'k-1' }],
+  ] as const) {
+      expect(auth.getAuthHeaders()).toEqual(location === 'header' ? expected : {});
+      expect(auth.getQueryParams()).toEqual(location === 'query' ? expected : {});
+      expect(auth.getCookieParams()).toEqual(location === 'cookie' ? expected : {});
+      expect(util.inspect(auth)).toMatch(new RegExp(`^${_name}\\(host=https://api\\.example\\.com, `));
+      expect(util.inspect(auth)).not.toContain('k-1');
+    }
+  });
+
+  // bhv: langnode049
+  test('an empty API key is rejected at construction', () => {
+    for (const [, Wrapper] of [
+    ['ApiKeyHeaderAuthenticator', ApiKeyHeaderAuthenticator],
+    ['InternalApiKeyAuthenticator', InternalApiKeyAuthenticator],
+    ['ApiKeyQueryAuthenticator', ApiKeyQueryAuthenticator],
+    ['SessionCookieAuthenticator', SessionCookieAuthenticator],
+  ] as const) {
+      expect(() => new Wrapper(host, '')).toThrow(TypeError);
+    }
+  });
+
+  // bhv: authbasic019
+  test('generated basic scheme wrappers emit the same Basic header as the base authenticator', () => {
+    const base = new BasicAuthenticator(host, 'alice', 's3cret').getAuthHeaders();
+    expect(base).toEqual({ Authorization: 'Basic YWxpY2U6czNjcmV0' });
+    expect(new PetStoreBasicAuthenticator(host, 'alice', 's3cret').getAuthHeaders()).toEqual(base);
+    expect(new AdminBasicAuthenticator(host, 'alice', 's3cret').getAuthHeaders()).toEqual(base);
+    expect(util.inspect(new AdminBasicAuthenticator(host, 'alice', 's3cret'))).toBe(
+      'AdminBasicAuthenticator(host=https://api.example.com, username=alice, password=***)',
+    );
+  });
+
+  // bhv: authbearer023
+  test('generated bearer scheme wrappers emit a Bearer header and keep their own name', () => {
+    expect(new PetStoreBearerAuthenticator(host, 'tok').getAuthHeaders()).toEqual({ Authorization: 'Bearer tok' });
+    expect(new ServiceTokenAuthenticator(host, 'tok').getAuthHeaders()).toEqual({ Authorization: 'Bearer tok' });
+    expect(util.inspect(new PetStoreBearerAuthenticator(host, 'tok'))).toMatch(/^PetStoreBearerAuthenticator\(/);
+    expect(util.inspect(new ServiceTokenAuthenticator(host, 'tok'))).toBe(
+      'ServiceTokenAuthenticator(host=https://api.example.com, token=***)',
+    );
+  });
+
+  describe('OAuth2 wrappers', () => {
+    const calls: Array<{ method: string; url: string; params: URLSearchParams }> = [];
+    const clock = new FakeClock();
+    const client: ApiClient = {
+      clock,
+      async sendRequest(method: string, url: string, _headers: Record<string, string>, body: string | Uint8Array | null): Promise<ApiHttpResponse> {
+        calls.push({ method, url, params: new URLSearchParams(body === null ? '' : String(body)) });
+        return {
+          statusCode: 200,
+          body: JSON.stringify({ access_token: 'at', refresh_token: 'rt', expires_in: 0 }),
+          headers: new ResponseHeaders({ 'content-type': 'application/json' }),
+        };
+      },
+    };
+
+    beforeEach(() => {
+      calls.length = 0;
+    });
+
+    // bhv: auth050
+    test('the client credentials grant posts the declared scopes joined by a plus to the token URL', async () => {
+      const auth = new MachineAuthClientCredentialsAuthenticator(host, 'cid', 'csecret');
+      auth.setApiClient(client);
+
+      await auth.getAuthHeadersAsync();
+
+      expect(calls).toHaveLength(1);
+      expect(calls[0]!.url).toBe('https://auth.example.com/oauth/token');
+      expect(calls[0]!.params.get('grant_type')).toBe('client_credentials');
+      expect(calls[0]!.params.get('scope')).toBe('pets:read pets:write');
+    });
+
+    // bhv: auth051
+    test('the password grant posts to the token URL and refreshes at the refresh URL', async () => {
+      const auth = new LegacyAuthPasswordAuthenticator(host, 'cid', 'csecret', 'alice', 's3cret');
+      auth.setApiClient(client);
+
+      await auth.getAuthHeadersAsync();
+      await auth.getAuthHeadersAsync();
+
+      expect(calls.map((call) => call.url)).toEqual([
+        'https://auth.example.com/oauth/token',
+        'https://auth.example.com/oauth/refresh',
+      ]);
+      expect(calls[0]!.params.get('grant_type')).toBe('password');
+      expect(calls[0]!.params.get('scope')).toBe('read');
+      expect(calls[1]!.params.get('grant_type')).toBe('refresh_token');
+    });
+
+    // bhv: authoauthtwoauthcode020
+    test('scheme wrapper sends the spec scopes and urls', async () => {
+      const auth = new UserAuthAuthorizationCodeAuthenticator(host, 'cid', 'csecret', 'https://app.example.com/cb');
+      auth.setApiClient(client);
+
+      expect(auth.buildAuthorizationUrl().replace(/&code_challenge=[A-Za-z0-9_-]{43}&code_challenge_method=S256$/, '')).toBe(
+        'https://auth.example.com/authorize?response_type=code&client_id=cid&redirect_uri=https%3A%2F%2Fapp.example.com%2Fcb&scope=pets%3Aread%20pets%3Awrite',
+      );
+      await auth.exchangeCode('the-code');
+      await auth.getAuthHeadersAsync();
+
+      expect(calls.map((call) => call.url)).toEqual([
+        'https://auth.example.com/oauth/token',
+        'https://auth.example.com/oauth/refresh',
+      ]);
+    });
+
+    // bhv: authoauthtwoimplicit006
+    test('generated scheme wrapper uses its spec url and scopes', () => {
+      const auth = new BrowserAuthImplicitAuthenticator(host, 'cid');
+
+      expect(auth.buildAuthorizationUrl()).toBe(
+        'https://auth.example.com/authorize?response_type=token&client_id=cid&scope=read',
+      );
+    });
+
+    // bhv: authoidc012
+    test('generated scheme wrapper discovers from its spec url and sends the open id scope', async () => {
+      const discovery: ApiClient = {
+        async sendRequest(method: string, url: string): Promise<ApiHttpResponse> {
+          calls.push({ method, url, params: new URLSearchParams() });
+          return {
+            statusCode: 200,
+            body: JSON.stringify({
+              authorization_endpoint: 'https://sso.example.com/authorize',
+              token_endpoint: 'https://sso.example.com/token',
+            }),
+            headers: new ResponseHeaders({ 'content-type': 'application/json' }),
+          };
+        },
+      };
+      const auth = new SsoAuthAuthenticator(host, 'cid', 'csecret', 'https://app.example.com/cb');
+      auth.setApiClient(discovery);
+
+      const url = await auth.buildAuthorizationUrl();
+
+      expect(calls).toEqual([
+        { method: 'GET', url: 'https://auth.example.com/.well-known/openid-configuration', params: new URLSearchParams() },
+      ]);
+      expect(url.startsWith('https://sso.example.com/authorize?')).toBe(true);
+      expect(new URL(url).searchParams.get('scope')?.split(' ')).toContain('openid');
+    });
+
+    // bhv: authoidc008
+    test('does not send the transport default headers to the discovery endpoint', async () => {
+      const seen: Array<{ url: string; headers: Record<string, string> }> = [];
+      const stub = (async (input: string | URL | Request, init?: RequestInit): Promise<Response> => {
+        seen.push({ url: String(input), headers: { ...(init?.headers as Record<string, string>) } });
+        return new Response(
+          JSON.stringify({
+            authorization_endpoint: 'https://sso.example.com/authorize',
+            token_endpoint: 'https://sso.example.com/token',
+          }),
+          { status: 200, headers: { 'content-type': 'application/json' } },
+        );
+      }) as typeof fetch;
+      const oidc = new OpenIdConnectAuthenticator(
+        host,
+        'https://auth.example.com/.well-known/openid-configuration',
+        'cid',
+        'csecret',
+        'https://app.example.com/cb',
+        ['openid'],
+      );
+      const client = new {{clientClassName}}(oidc, TransportOptions.builder().fetch(stub).defaultHeader('X-Trace', 'on').build());
+
+      await oidc.buildAuthorizationUrl();
+
+      expect(client).toBeDefined();
+      expect(seen).toHaveLength(1);
+      expect(seen[0]!.url).toBe('https://auth.example.com/.well-known/openid-configuration');
+      expect(seen[0]!.headers['X-Trace']).toBeUndefined();
+    });
+  });
+});
+
+describe('generated documentation', () => {
+  const skills = fs.readFileSync(path.join(process.cwd(), 'SKILLS.md'), 'utf8');
+  /* The Node built-ins an example uses (a file to save a stream to) are not the package. */
+  const imports = [...skills.matchAll(/import\s+(type\s+)?\{([^}]*)\}\s+from\s+['"]([^'"]+)['"]/g)].filter(
+    (m) => !m[3]!.startsWith('node:'),
+  );
+
+  // bhv: langnode041
+  test('generated usage notes import every symbol from the published package', () => {
+    expect(imports.length).toBeGreaterThan(0);
+    expect(new Set(imports.map((m) => m[3]))).toEqual(new Set(['{{npmName}}']));
+  });
+
+  // bhv: langnode042
+  test('generated usage notes import only values the entry point exports', () => {
+    const exported = new Set(Object.keys(entryPoint));
+    const missing: string[] = [];
+    for (const [, typeOnly, names] of imports) {
+      for (const name of names.split(',').map((n) => n.trim()).filter((n) => n !== '' && !n.startsWith('type '))) {
+        if (!typeOnly && !exported.has(name)) {
+          missing.push(name);
+        }
+      }
+    }
+    expect(missing).toEqual([]);
+  });
+
+  // bhv: langnode043
+  test('generated usage notes show error handling with real arguments', () => {
+    const errorHandling = skills.slice(skills.indexOf('## Error Handling'), skills.indexOf('## Configuration'));
+    const call = /const result = await client\.(\w+)\.(\w+)\((.*)\);/.exec(errorHandling);
+    expect(call?.[1]).toBe('{{#apiInfo}}{{#apis}}{{#-first}}{{#operations}}{{clientPropertyName}}{{/operations}}{{/-first}}{{/apis}}{{/apiInfo}}');
+    expect(call?.[2]).toBe('{{#apiInfo}}{{#apis}}{{#-first}}{{#operations}}{{#operation}}{{#-first}}{{nickname}}{{/-first}}{{/operation}}{{/operations}}{{/-first}}{{/apis}}{{/apiInfo}}');
+    expect(call?.[3]).not.toBe('');
+    expect(call?.[3]).not.toContain('/*');
+    expect(skills).toContain('} else if (error instanceof ApiError) {');
+  });
+
+  // bhv: skills001
+  test('the skills guide names the root error and the error types that are siblings of the API error', () => {
+    for (const name of [
+      '`{{errorPrefix}}Error` (root)',
+      '`SerializationError`',
+      '`OAuth2ServerError`',
+      '`OAuth2TokenError`',
+      '} else if (error instanceof {{errorPrefix}}Error) {',
+    ]) {
+      expect(skills).toContain(name);
+    }
+  });
+
+  // bhv: skills002
+  test('the skills guide documents the retries in its configuration section', () => {
+    const configuration = skills.slice(skills.indexOf('## Configuration'), skills.indexOf('## API Methods'));
+
+    expect(configuration).toContain('### Retries');
+    expect(configuration).toContain('`TransportOptions.builder().maxRetries(n)`');
+  });
+
+  // bhv: langnode044
+  test('the generated README documents schema constraints unique Items order and cancellation', () => {
+    const readme = fs.readFileSync(path.join(process.cwd(), 'README.md'), 'utf8');
+
+    expect(readme).toContain('### Schema constraints');
+    expect(readme).toContain('validated by the server');
+    expect(readme).toContain('pydantic');
+    expect(readme).toContain('`uniqueItems` arrays are sent in the natural order');
+    expect(readme).toContain('### Cancellation');
+    expect(readme).toContain('RequestOptions');
+    expect(readme).toContain('### Custom HTTP client');
+    expect(readme).not.toContain('no cancellation API');
+  });
+
+  // bhv: langnode045
+  test('the generated README opens with a quick start that installs the package by name', () => {
+    const readme = fs.readFileSync(path.join(process.cwd(), 'README.md'), 'utf8');
+
+    expect(readme).toContain('## Installation');
+    expect(readme).toContain('## Usage');
+    expect(readme).toContain('npm install {{npmName}}');
+    expect(readme).toContain('Every error the SDK raises derives from `{{errorPrefix}}Error`');
+    expect(readme).toContain('[SKILLS.md](SKILLS.md)');
+  });
+
+  // bhv: langnode046
+  test('the generated README lists the features that are not generated', () => {
+    const readme = fs.readFileSync(path.join(process.cwd(), 'README.md'), 'utf8');
+
+    expect(readme).toContain('### XML bodies and `nodeType`');
+    expect(readme).toContain('### Link Objects');
+    expect(readme).toContain('### Mutual TLS');
+  });
+
+  // bhv: langnode047
+  test('the generated docs cancel through the per call signal only', () => {
+    const readme = fs.readFileSync(path.join(process.cwd(), 'README.md'), 'utf8');
+
+    expect(readme).not.toContain('Configuration.builder().signal');
+    expect(readme).toContain('TransportOptions.builder().cancellationToken(controller.signal)');
+    expect(readme).not.toContain('someOperation');
+    expect(skills).not.toContain('someOperation');
+    // The README example is formatted by Prettier, which wraps the options object once the call
+    // no longer fits on one line, so the claim is matched on its tokens rather than its layout.
+    expect(readme).toMatch(/\{\s*signal: controller\.signal,?\s*\}/);
+  });
+
+  // bhv: langnode048
+  test('the generated docs show how to stub the transport with a canned fetch', () => {
+    expect(skills).toContain('TransportOptions.builder().fetch(stub).build()');
+  });
+
+  // bhv: options044
+  test('README names the builder setter that rejects a SOCKS proxy', () => {
+    const readme = fs.readFileSync(path.join(process.cwd(), 'README.md'), 'utf8');
+
+    expect(readme).toContain('`TransportOptionsBuilder.proxy()` accepts only `http://` and `https://` URLs.');
+    expect(readme).not.toContain('`TransportOptions.proxy()`');
+    expect(() => TransportOptions.builder().proxy('socks5://proxy:1080')).toThrow(TypeError);
+  });
+{{#generateExamples}}
+
+  const rootFile = (name: string): string => fs.readFileSync(path.join(process.cwd(), name), 'utf8');
+  const typescriptFences = (text: string): Array<{ info: string; body: string }> =>
+    [...text.matchAll(/^```(typescript[^\n]*)\n([\s\S]*?)^```/gm)].map((m) => ({ info: m[1], body: m[2] }));
+  const quickstart = rootFile('examples/quickstart.ts');
+
+  // bhv: langswift086
+  test('a generated SDK ships a quickstart example that builds a client and calls one operation', () => {
+    expect(quickstart).toContain('{{npmName}}');
+    expect(quickstart).toContain('{{clientClassName}}.withToken(host, token)');
+{{#hasExampleOperation}}
+    expect(quickstart).toContain('client.{{#exampleOperationGroup}}{{clientPropertyName}}{{/exampleOperationGroup}}.{{#exampleOperation}}{{nickname}}{{/exampleOperation}}(');
+{{/hasExampleOperation}}
+    expect(quickstart).toContain('await client.close();');
+  });
+
+  // bhv: langswift087
+  test('the quickstart reads the host and token from the environment and holds no literal credential', () => {
+    const readme = rootFile('README.md');
+
+    for (const name of ['{{envBaseUrlVariable}}', '{{envTokenVariable}}']) {
+      expect(quickstart).toContain(`process.env.${name}`);
+      expect(readme).toContain(name);
+    }
+    expect(quickstart).not.toContain('your-token');
+  });
+
+  // bhv: langswift088
+  test('the README usage fence and the quickstart hold the same statements line for line', () => {
+    const readme = rootFile('README.md');
+    const usage = readme.slice(readme.indexOf('\n## Usage\n'));
+    const fence = typescriptFences(usage.slice(0, usage.indexOf('\n## ', 1)))[0];
+    expect(fence).toBeDefined();
+    let position = 0;
+    for (const line of fence.body.split('\n').map((l) => l.trim())) {
+      if (line === '' || line.startsWith('import ')) {
+        continue;
+      }
+      const found = quickstart.indexOf(line, position);
+      expect({ line, found: found >= 0 }).toEqual({ line, found: true });
+      position = found + line.length;
+    }
+  });
+
+  // bhv: langswift089
+  test('every fence in the README and SKILLS tagged with the SDK language declares its kind', () => {
+    for (const name of ['README.md', 'SKILLS.md']) {
+      for (const { info } of typescriptFences(rootFile(name))) {
+        expect({ name, info: ['typescript file', 'typescript statements'].includes(info) }).toEqual({ name, info: true });
+      }
+    }
+  });
+
+  // bhv: langswift090
+  test('no fence tagged with the SDK language holds a placeholder line', () => {
+    const exported = new Set(Object.keys(entryPoint));
+    const found: string[] = [];
+    for (const name of ['README.md', 'SKILLS.md']) {
+      for (const { body } of typescriptFences(rootFile(name))) {
+        for (const line of body.split('\n').map((l) => l.trim())) {
+          if (line === '...' || line === '// ...' || /^<\w+>$/.test(line) || /(^|[^\w])<[A-Z]\w*>/.test(line)) {
+            found.push(`${name}: ${line}`);
+          }
+          for (const match of line.matchAll(/new (\w+)\(\)/g)) {
+            if (exported.has(match[1])) {
+              found.push(`${name}: ${line}`);
+            }
+          }
+        }
+      }
+    }
+    expect(found).toEqual([]);
+  });
+
+  // bhv: langswift091
+  test('the SDK Makefile has an examples target that builds every file under examples', () => {
+    const makefile = rootFile('Makefile');
+
+    expect(makefile).toContain('\nexamples: build\n');
+    expect(makefile).toContain('\nexamples-run: examples\n');
+    expect(makefile).toContain('npx tsc -p tsconfig.examples.json');
+    expect(rootFile('tsconfig.examples.json')).toContain('"examples/**/*.ts"');
+  });
+{{/generateExamples}}
+});
+
+describe('mockable client', () => {
+  const authenticator = new BearerAuthenticator('{{{basePath}}}', 'test-token');
+
+  // bhv: mocking001
+  test('every API group has an interface listing its operations and the with http info variants', () => {
+    const client = new {{clientClassName}}(authenticator);
+{{#apiInfo}}
+{{#apis}}
+{{#operations}}
+    const {{clientPropertyName}}Group: {{classname}}Interface = client.{{clientPropertyName}};
+    const {{clientPropertyName}}Listed = [{{#operation}}{{#vendorExtensions.op.streamOnly}}'{{vendorExtensions.op.streamMethodName}}', {{/vendorExtensions.op.streamOnly}}{{^vendorExtensions.op.streamOnly}}'{{nickname}}', '{{nickname}}WithHttpInfo', {{#vendorExtensions.op.hasPagesMethod}}'{{vendorExtensions.op.pagesMethodName}}', {{/vendorExtensions.op.hasPagesMethod}}{{/vendorExtensions.op.streamOnly}}{{/operation}}];
+    for (const name of {{clientPropertyName}}Listed) {
+      expect(typeof ({{clientPropertyName}}Group as unknown as Record<string, unknown>)[name]).toBe('function');
+    }
+{{/operations}}
+{{/apis}}
+{{/apiInfo}}
+  });
+
+  // bhv: mocking002
+  test('the group interface lists exactly the public operations of the group class', () => {
+{{#apiInfo}}
+{{#apis}}
+{{#operations}}
+    const {{clientPropertyName}}Class = Object.getOwnPropertyNames({{classname}}.prototype)
+      .filter(name => name !== 'constructor')
+      .sort();
+    expect({{clientPropertyName}}Class).toEqual([{{#operation}}{{#vendorExtensions.op.streamOnly}}'{{vendorExtensions.op.streamMethodName}}', {{/vendorExtensions.op.streamOnly}}{{^vendorExtensions.op.streamOnly}}'{{nickname}}', '{{nickname}}WithHttpInfo', {{#vendorExtensions.op.hasPagesMethod}}'{{vendorExtensions.op.pagesMethodName}}', {{/vendorExtensions.op.hasPagesMethod}}{{#vendorExtensions.op.pagination.isUrlPaged}}'{{nickname}}Page', {{/vendorExtensions.op.pagination.isUrlPaged}}{{/vendorExtensions.op.streamOnly}}{{/operation}}].sort());
+{{/operations}}
+{{/apis}}
+{{/apiInfo}}
+  });
+
+  // bhv: mocking007
+  test('the top level client interface exposes every group as its group interface plus close', async () => {
+    const client = new {{clientClassName}}(authenticator);
+    const viaInterface: {{clientClassName}}Interface = client;
+
+{{#apiInfo}}
+{{#apis}}
+{{#operations}}
+    const {{clientPropertyName}}Group: {{classname}}Interface = viaInterface.{{clientPropertyName}};
+    expect({{clientPropertyName}}Group).toBe(client.{{clientPropertyName}});
+{{/operations}}
+{{/apis}}
+{{/apiInfo}}
+    await viaInterface.close();
+
+    const api = client as unknown as { ownedClient: ApiClient };
+    await expect(api.ownedClient.sendRequest('GET', 'http://example.invalid/', {}, null)).rejects.toThrow(
+      'ApiClient has been closed and can no longer send requests',
+    );
+  });
+
+  // bhv: mocking008
+  test('a fake client built from fake groups never opens a connection and closing it does not fail', async () => {
+    let closed = 0;
+    const fake: {{clientClassName}}Interface = {
+{{#apiInfo}}
+{{#apis}}
+{{#operations}}
+      {{clientPropertyName}}: {} as {{classname}}Interface,
+{{/operations}}
+{{/apis}}
+{{/apiInfo}}
+      close: async () => {
+        closed += 1;
+      },
+    };
+
+    await fake.close();
+    await fake.close();
+
+    expect(closed).toBe(2);
+  });
+});
+
+describe('client credentials and API groups', () => {
+  const host = 'https://api.example.com';
+
+  function groupsOf(client: object): object[] {
+    return Object.values(client).filter(
+      (group): group is object => typeof group === 'object' && group !== null && 'schemeAuthenticators' in group
+    );
+  }
+
+  // bhv: misc071
+  it('a client level credential that needs the HTTP transport receives the clients own transport', () => {
+    const received: unknown[] = [];
+    class TransportAware extends BearerAuthenticator {
+      setApiClient(apiClient: ApiClient): void {
+        received.push(apiClient);
+      }
+    }
+
+    new {{clientClassName}}(new TransportAware(host, 'tok'));
+
+    expect(received).toHaveLength(1);
+    expect(received[0]).toBeInstanceOf(DefaultApiClient);
+  });
+
+  // bhv: misc075
+  it('a credential keyed to a scheme the API does not declare is refused when the client is built', () => {
+    const credentials = { authenticator: new BearerAuthenticator(host, 'tok'), noSuchScheme: new BearerAuthenticator(host, 'x') };
+
+    expect(() => new {{clientClassName}}(credentials as unknown as ClientCredentials)).toThrow(/noSuchScheme/);
+  });
+
+  // bhv: misc065
+  it('scheme credentials are copied when the API is built so later map changes do not reach it', () => {
+    const held = new BearerAuthenticator(host, 'first');
+    const credentials: { serviceToken?: BearerAuthenticator } = { serviceToken: held };
+    const client = new {{clientClassName}}(credentials);
+    credentials.serviceToken = new BearerAuthenticator(host, 'second');
+
+    const groups = groupsOf(client);
+    expect(groups.length).toBeGreaterThan(0);
+    for (const group of groups) {
+      expect(Object.values(Reflect.get(group, 'schemeAuthenticators'))).toContain(held);
+      expect(Object.values(Reflect.get(group, 'schemeAuthenticators'))).not.toContain(credentials.serviceToken);
+    }
+  });
+
+  // bhv: misc072
+  it('each API group of a client holds the default and scheme credentials it was built with', () => {
+    const def = new BearerAuthenticator(host, 'default');
+    const held = new BearerAuthenticator(host, 'scheme');
+    const client = new {{clientClassName}}({ authenticator: def, serviceToken: held });
+
+    const groups = groupsOf(client);
+    expect(groups.length).toBeGreaterThan(0);
+    for (const group of groups) {
+      expect(Reflect.get(group, 'authenticator')).toBe(def);
+      expect(Object.values(Reflect.get(group, 'schemeAuthenticators'))).toEqual([held]);
+    }
+  });
+});

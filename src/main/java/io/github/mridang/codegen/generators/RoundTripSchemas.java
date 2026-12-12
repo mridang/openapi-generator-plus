@@ -1,0 +1,689 @@
+package io.github.mridang.codegen.generators;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.media.Schema;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Base64;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.regex.Pattern;
+import java.util.regex.PatternSyntaxException;
+import javax.annotation.Nullable;
+import org.openapitools.codegen.CodegenDiscriminator;
+import org.openapitools.codegen.CodegenModel;
+import org.openapitools.codegen.model.ModelMap;
+import org.openapitools.codegen.model.ModelsMap;
+
+/**
+ * Describes every generated model as a small schema for the round-trip test (D220).
+ *
+ * <p>The generated test of each SDK fills every model with random values drawn from a seeded
+ * faker library, encodes it to JSON, decodes it and compares the two with the model's own
+ * equality. The faker needs to know what a valid value of each model looks like: which properties
+ * it has and which are required, the enum members, the formats, the bounds, the variants of a
+ * oneOf or anyOf and the value schema of the additional properties. This class reads that from
+ * the normalised document once, in the same way for all twelve languages, and hands the templates
+ * one JSON document, base64-encoded so that no language has to escape it, split into short
+ * chunks so that no line breaks a linter.
+ *
+ * <p>The descriptor of a model or property is a JSON object whose {@code t} names its kind:
+ * {@code str} (with {@code fmt}, {@code minLen}, {@code maxLen} and {@code choices} when a pattern
+ * is set), {@code int} (with {@code min}, {@code max} and {@code mult}) and {@code num} (whose
+ * {@code min} and {@code max} count quarters: a number is drawn as {@code n / 4}), {@code
+ * bool}, {@code enum} ({@code values}), {@code array} ({@code items}, {@code minItems}, {@code
+ * maxItems}, {@code unique}), {@code map} ({@code values}, {@code minProps}, {@code maxProps}),
+ * {@code ref} ({@code name}, the class name of a model), {@code any}, {@code null}, {@code object}
+ * ({@code props}, each with {@code name}, {@code schema} and {@code required}, and {@code extra},
+ * the schema of the additional properties) and {@code union} ({@code variants}). {@code nullable}
+ * marks a schema that also takes null. A model whose required property is a file ({@code format:
+ * binary}) is a multipart body, not JSON, and is left out.
+ */
+public final class RoundTripSchemas {
+
+    /** The number of characters of base64 per chunk. */
+    static final int CHUNK = 76;
+
+    private static final BigDecimal INT_SPAN = BigDecimal.valueOf(100_000L);
+    private static final BigDecimal NUM_SPAN = BigDecimal.valueOf(1_000L);
+    private static final List<String> SAMPLE_WORDS =
+            List.of("lorem", "ipsum", "dolor", "sit", "amet", "quis", "vel");
+    private static final List<String> PATTERN_CANDIDATES =
+            List.of("abc", "abcd", "ab", "a", "123", "1/abc", "abc123", "a1", "A1", "Abc");
+
+    @Nullable private final OpenAPI openAPI;
+    private final Map<String, String> classBySchema = new HashMap<>();
+    private final Map<String, Map<String, String>> fixedValues = new HashMap<>();
+
+    private RoundTripSchemas(@Nullable final OpenAPI openAPI) {
+        this.openAPI = openAPI;
+    }
+
+    /**
+     * Builds the template context of the round-trip test.
+     *
+     * @param openAPI the normalised document
+     * @param models the {@code models} list handed to the supporting files
+     * @return {@code roundTripModels} (one entry per model that has a JSON form, with {@code
+     *     classname}, {@code isEnum}, {@code isUnion}, {@code isObject}, {@code isOneOf}, {@code
+     *     hasDiscriminator}, the generator's model object under the key "model" and {@code isLast}) and
+     *     {@code roundTripSchemaChunks} (the base64 chunks of the descriptor document, each with
+     *     {@code chunk} and {@code isLast})
+     */
+    public static Map<String, Object> describe(
+            @Nullable final OpenAPI openAPI, final List<ModelMap> models) {
+        final RoundTripSchemas schemas = new RoundTripSchemas(openAPI);
+        return schemas.build(models);
+    }
+
+    private Map<String, Object> build(final List<ModelMap> models) {
+        final Map<String, Schema<?>> components =
+                openAPI == null || openAPI.getComponents() == null
+                                || openAPI.getComponents().getSchemas() == null
+                        ? Map.of()
+                        : castSchemas(openAPI.getComponents().getSchemas());
+        final List<CodegenModel> present = new ArrayList<>();
+        for (final ModelMap entry : models) {
+            final CodegenModel model = entry.getModel();
+            if (model != null && components.containsKey(model.name)
+                    && !isTuple(components.get(model.name))) {
+                classBySchema.put(model.name, model.classname);
+                present.add(model);
+            }
+        }
+        for (final CodegenModel model : present) {
+            final CodegenDiscriminator discriminator = model.discriminator;
+            if (discriminator == null || discriminator.getMappedModels() == null) {
+                continue;
+            }
+            for (final CodegenDiscriminator.MappedModel mapped : discriminator.getMappedModels()) {
+                fixedValues
+                        .computeIfAbsent(mapped.getModelName(), k -> new LinkedHashMap<>())
+                        .putIfAbsent(discriminator.getPropertyBaseName(), mapped.getMappingName());
+            }
+        }
+        final Map<String, Object> document = new LinkedHashMap<>();
+        final List<Map<String, Object>> entries = new ArrayList<>();
+        for (final CodegenModel model : present) {
+            final Schema<?> schema = components.get(model.name);
+            if (schema == null || hasRequiredFile(schema, 0)) {
+                continue;
+            }
+            document.put(model.classname, describeModel(model, schema));
+            final Map<String, Object> entry = new LinkedHashMap<>();
+            final boolean isUnion = isUnion(model);
+            entry.put("classname", model.classname);
+            entry.put("isEnum", model.isEnum);
+            entry.put("isUnion", isUnion && !model.isEnum);
+            entry.put("isObject", !isUnion && !model.isEnum);
+            entry.put("isOneOf", model.oneOf != null && !model.oneOf.isEmpty() && !model.isEnum);
+            entry.put("hasDiscriminator", model.discriminator != null);
+            entry.put("model", model);
+            entry.put("isLast", false);
+            entries.add(entry);
+        }
+        if (!entries.isEmpty()) {
+            entries.get(entries.size() - 1).put("isLast", true);
+        }
+        final Map<String, Object> result = new LinkedHashMap<>();
+        result.put("roundTripModels", entries);
+        result.put("hasRoundTripModels", !entries.isEmpty());
+        result.put("roundTripSchemaChunks", chunks(encode(document)));
+        return result;
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static Map<String, Schema<?>> castSchemas(final Map<String, Schema> schemas) {
+        return (Map<String, Schema<?>>) (Map) schemas;
+    }
+
+    private static boolean isUnion(final CodegenModel model) {
+        return (model.oneOf != null && !model.oneOf.isEmpty())
+                || (model.anyOf != null && !model.anyOf.isEmpty());
+    }
+
+    static String encode(final Map<String, Object> document) {
+        try {
+            final String json = new ObjectMapper().writeValueAsString(document);
+            return Base64.getEncoder().encodeToString(json.getBytes(StandardCharsets.UTF_8));
+        } catch (final JsonProcessingException e) {
+            throw new IllegalStateException("The round-trip descriptor could not be written", e);
+        }
+    }
+
+    static List<Map<String, Object>> chunks(final String encoded) {
+        final List<Map<String, Object>> chunks = new ArrayList<>();
+        for (int start = 0; start < encoded.length(); start += CHUNK) {
+            final Map<String, Object> chunk = new LinkedHashMap<>();
+            chunk.put("chunk", encoded.substring(start, Math.min(encoded.length(), start + CHUNK)));
+            chunk.put("isLast", start + CHUNK >= encoded.length());
+            chunks.add(chunk);
+        }
+        return chunks;
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private Map<String, Object> describeModel(final CodegenModel model, final Schema<?> schema) {
+        final CodegenDiscriminator discriminator = model.discriminator;
+        if (discriminator != null
+                && discriminator.getMappedModels() != null
+                && !discriminator.getMappedModels().isEmpty()) {
+            final List<Object> variants = new ArrayList<>();
+            for (final CodegenDiscriminator.MappedModel mapped : discriminator.getMappedModels()) {
+                if (mapped.getModelName().equals(model.classname)) {
+                    variants.add(describeObject(model.classname, schema));
+                } else if (classBySchema.containsValue(mapped.getModelName())) {
+                    variants.add(ref(mapped.getModelName()));
+                }
+            }
+            if (!variants.isEmpty()) {
+                return union(variants);
+            }
+        }
+        if (schema.getEnum() != null && !schema.getEnum().isEmpty()) {
+            return describe(schema, 0);
+        }
+        final List<Schema> variants = schema.getOneOf() != null && !schema.getOneOf().isEmpty()
+                ? schema.getOneOf()
+                : schema.getAnyOf();
+        if (variants != null && !variants.isEmpty() && !hasProperties(schema)) {
+            return describe(schema, 0);
+        }
+        return describeObject(model.classname, schema);
+    }
+
+    private static boolean hasProperties(final Schema<?> schema) {
+        return schema.getProperties() != null && !schema.getProperties().isEmpty();
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private Map<String, Object> describeObject(final String classname, final Schema<?> schema) {
+        final Map<String, Schema> properties = new LinkedHashMap<>();
+        final List<String> required = new ArrayList<>();
+        collect(schema, properties, required, 0);
+        final Map<String, String> fixed = fixedValues.getOrDefault(classname, Map.of());
+        final List<Object> props = new ArrayList<>();
+        for (final Map.Entry<String, Schema> property : properties.entrySet()) {
+            final String name = property.getKey();
+            final boolean isRequired = required.contains(name);
+            final Schema<?> value = resolveAlias(property.getValue());
+            if (isFile(value) || isTuple(property.getValue())) {
+                // A tuple is not drawn: it has no JSON object form, so an optional one is left
+                // out and a required one leaves its model out (see hasRequiredFile).
+                continue;
+            }
+            final Map<String, Object> described;
+            if (fixed.containsKey(name)) {
+                described = new LinkedHashMap<>();
+                described.put("t", "enum");
+                described.put("values", List.of(fixed.get(name)));
+            } else {
+                described = describe(property.getValue(), 1);
+            }
+            final Map<String, Object> prop = new LinkedHashMap<>();
+            prop.put("name", name);
+            prop.put("schema", described);
+            prop.put("required", isRequired);
+            props.add(prop);
+        }
+        final Map<String, Object> node = new LinkedHashMap<>();
+        node.put("t", "object");
+        node.put("props", props);
+        final Object extra = extraSchema(schema);
+        if (extra != null) {
+            node.put("extra", extra);
+        }
+        return node;
+    }
+
+    @Nullable
+    @SuppressWarnings("rawtypes")
+    private Object extraSchema(final Schema<?> schema) {
+        final Object additional = schema.getAdditionalProperties();
+        if (additional instanceof Schema) {
+            return describe((Schema<?>) additional, 1);
+        }
+        if (Boolean.TRUE.equals(additional)) {
+            return any();
+        }
+        if (additional == null && schema.getPatternProperties() != null) {
+            for (final Schema pattern : schema.getPatternProperties().values()) {
+                return describe(pattern, 1);
+            }
+        }
+        if (additional == null && schema.getAllOf() != null) {
+            for (final Schema member : schema.getAllOf()) {
+                final Object found = extraSchema(resolveAlias(member));
+                if (found != null) {
+                    return found;
+                }
+            }
+        }
+        return null;
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private void collect(
+            final Schema<?> schema,
+            final Map<String, Schema> properties,
+            final List<String> required,
+            final int depth) {
+        if (schema == null || depth > 16) {
+            return;
+        }
+        final Schema<?> resolved = resolveRef(schema);
+        if (resolved.getAllOf() != null) {
+            for (final Schema member : resolved.getAllOf()) {
+                collect(member, properties, required, depth + 1);
+            }
+        }
+        if (resolved.getProperties() != null) {
+            properties.putAll(resolved.getProperties());
+        }
+        if (resolved.getRequired() != null) {
+            for (final String name : resolved.getRequired()) {
+                if (!required.contains(name)) {
+                    required.add(name);
+                }
+            }
+        }
+    }
+
+    private Schema<?> resolveRef(final Schema<?> schema) {
+        Schema<?> current = schema;
+        int guard = 0;
+        while (current != null && current.get$ref() != null && guard++ < 16) {
+            final Schema<?> target = component(current.get$ref());
+            if (target == null) {
+                break;
+            }
+            current = target;
+        }
+        return current;
+    }
+
+    /** Follows a reference to a schema that is not a generated model (an alias). */
+    private Schema<?> resolveAlias(final Schema<?> schema) {
+        Schema<?> current = schema;
+        int guard = 0;
+        while (current != null && current.get$ref() != null && guard++ < 16) {
+            final String name = simpleRef(current.get$ref());
+            if (classBySchema.containsKey(name)) {
+                return current;
+            }
+            final Schema<?> target = component(current.get$ref());
+            if (target == null) {
+                break;
+            }
+            current = target;
+        }
+        return current;
+    }
+
+    @Nullable
+    @SuppressWarnings("rawtypes")
+    private Schema<?> component(final String ref) {
+        if (openAPI == null || openAPI.getComponents() == null
+                || openAPI.getComponents().getSchemas() == null) {
+            return null;
+        }
+        final Schema found = openAPI.getComponents().getSchemas().get(simpleRef(ref));
+        return found;
+    }
+
+    private static String simpleRef(final String ref) {
+        final int slash = ref.lastIndexOf('/');
+        return slash < 0 ? ref : ref.substring(slash + 1);
+    }
+
+    /**
+     * Whether the schema, or the component it references, is a prefixItems tuple (D188, #85). The
+     * generator's normaliser marks the rewritten schema with {@code x-generator-tuple}.
+     */
+    private boolean isTuple(@Nullable final Schema<?> schema) {
+        if (schema == null) {
+            return false;
+        }
+        final Schema<?> target = schema.get$ref() == null ? schema : component(schema.get$ref());
+        final Map<String, Object> extensions = target == null ? null : target.getExtensions();
+        return extensions != null && Boolean.TRUE.equals(extensions.get("x-generator-tuple"));
+    }
+
+    private static boolean isFile(final Schema<?> schema) {
+        return schema != null && "binary".equals(schema.getFormat()) && hasType(schema, "string");
+    }
+
+    @SuppressWarnings("rawtypes")
+    private boolean hasRequiredFile(final Schema<?> schema, final int depth) {
+        if (schema == null || depth > 16) {
+            return false;
+        }
+        final Map<String, Schema> properties = new LinkedHashMap<>();
+        final List<String> required = new ArrayList<>();
+        collect(schema, properties, required, 0);
+        for (final String name : required) {
+            final Schema property = properties.get(name);
+            if (property != null && (isFile(resolveAlias(property)) || isTuple(property))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean hasType(final Schema<?> schema, final String type) {
+        if (type.equals(schema.getType())) {
+            return true;
+        }
+        final Set<String> types = schema.getTypes();
+        return types != null && types.contains(type);
+    }
+
+    @Nullable
+    private static String primaryType(final Schema<?> schema) {
+        if (schema.getType() != null && !"null".equals(schema.getType())) {
+            return schema.getType();
+        }
+        final Set<String> types = schema.getTypes();
+        if (types != null) {
+            for (final String type : types) {
+                if (!"null".equals(type)) {
+                    return type;
+                }
+            }
+        }
+        return null;
+    }
+
+    private static boolean isNullable(final Schema<?> schema) {
+        if (Boolean.TRUE.equals(schema.getNullable())) {
+            return true;
+        }
+        final Set<String> types = schema.getTypes();
+        return types != null && types.contains("null");
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    Map<String, Object> describe(final Schema<?> raw, final int depth) {
+        if (raw == null) {
+            return any();
+        }
+        if (raw.get$ref() != null) {
+            final String name = simpleRef(raw.get$ref());
+            if (classBySchema.containsKey(name)) {
+                return ref(classBySchema.get(name));
+            }
+            final Schema<?> target = component(raw.get$ref());
+            return target == null || depth > 16 ? any() : describe(target, depth + 1);
+        }
+        final Schema<?> schema = raw;
+        final Map<String, Object> node;
+        final List<Schema> variants = schema.getOneOf() != null && !schema.getOneOf().isEmpty()
+                ? schema.getOneOf()
+                : schema.getAnyOf();
+        final String type = primaryType(schema);
+        if (schema.getEnum() != null && !schema.getEnum().isEmpty()) {
+            node = new LinkedHashMap<>();
+            node.put("t", "enum");
+            final List<Object> values = new ArrayList<>();
+            for (final Object value : schema.getEnum()) {
+                values.add(enumValue(value));
+            }
+            node.put("values", values);
+        } else if (variants != null && !variants.isEmpty()) {
+            final List<Object> described = new ArrayList<>();
+            for (final Schema variant : variants) {
+                if (!"null".equals(variant.getType())) {
+                    described.add(describe(variant, depth + 1));
+                }
+            }
+            node = union(described);
+        } else if (schema.getAllOf() != null && schema.getAllOf().size() == 1
+                && !hasProperties(schema)) {
+            return describe(schema.getAllOf().get(0), depth + 1);
+        } else if ("string".equals(type)) {
+            node = describeString(schema);
+        } else if ("integer".equals(type)) {
+            node = describeNumber(schema, "int");
+        } else if ("number".equals(type)) {
+            node = describeNumber(schema, "num");
+        } else if ("boolean".equals(type)) {
+            node = new LinkedHashMap<>();
+            node.put("t", "bool");
+        } else if ("array".equals(type)) {
+            node = new LinkedHashMap<>();
+            node.put("t", "array");
+            final Schema<?> items = schema.getItems();
+            final Map<String, Object> item = describe(items, depth + 1);
+            node.put("items", item);
+            final boolean freeItems = "any".equals(item.get("t"))
+                    || (items != null && items.get$ref() == null && isFreeForm(items));
+            if (freeItems || schema.getContains() != null) {
+                node.put("minItems", 0);
+                node.put("maxItems", 0);
+            } else {
+                final int minItems = schema.getMinItems() == null ? 0 : schema.getMinItems();
+                node.put("minItems", minItems);
+                node.put("maxItems", schema.getMaxItems() == null
+                        ? minItems + 3
+                        : Math.min(schema.getMaxItems(), minItems + 3));
+            }
+            if (Boolean.TRUE.equals(schema.getUniqueItems())) {
+                node.put("unique", true);
+            }
+        } else if (hasProperties(schema)) {
+            node = describeObject("", schema);
+        } else if ("object".equals(type)
+                && (schema.getAdditionalProperties() instanceof Schema
+                        || schema.getPatternProperties() != null)) {
+            node = new LinkedHashMap<>();
+            node.put("t", "map");
+            node.put("values", extraSchema(schema));
+            final int minProps = schema.getMinProperties() == null ? 0 : schema.getMinProperties();
+            node.put("minProps", minProps);
+            node.put("maxProps", schema.getMaxProperties() == null
+                    ? 2
+                    : Math.min(schema.getMaxProperties(), 2));
+        } else if ("object".equals(type)) {
+            /* A free-form object holds any keys with any values, but it is still an object: a
+             * scalar in its place is refused by every typed SDK. */
+            node = new LinkedHashMap<>();
+            node.put("t", "map");
+            node.put("values", any());
+            node.put("minProps", 0);
+            node.put("maxProps", 2);
+        } else if (type == null && isNullable(schema)) {
+            node = new LinkedHashMap<>();
+            node.put("t", "null");
+            return node;
+        } else {
+            node = any();
+        }
+        if (isNullable(schema)) {
+            node.put("nullable", true);
+        }
+        return node;
+    }
+
+    private static Object enumValue(final Object value) {
+        if (value instanceof BigDecimal) {
+            final BigDecimal number = (BigDecimal) value;
+            return number.stripTrailingZeros().scale() <= 0 ? (Object) number.longValueExact() : number;
+        }
+        return value;
+    }
+
+    private static boolean isFreeForm(final Schema<?> schema) {
+        return (schema.getProperties() == null || schema.getProperties().isEmpty())
+                && !(schema.getAdditionalProperties() instanceof Schema)
+                && schema.getEnum() == null
+                && schema.getOneOf() == null
+                && schema.getAnyOf() == null
+                && schema.getAllOf() == null
+                && (primaryType(schema) == null || "object".equals(primaryType(schema)));
+    }
+
+    private static Map<String, Object> describeString(final Schema<?> schema) {
+        final Map<String, Object> node = new LinkedHashMap<>();
+        node.put("t", "str");
+        if (schema.getFormat() != null) {
+            node.put("fmt", schema.getFormat());
+        } else if ("base64".equals(schema.getContentEncoding())) {
+            node.put("fmt", "byte");
+        }
+        final int minLength = schema.getMinLength() == null ? 0 : schema.getMinLength();
+        final Integer maxLength = schema.getMaxLength();
+        if (schema.getMinLength() != null) {
+            node.put("minLen", minLength);
+        }
+        if (maxLength != null) {
+            node.put("maxLen", maxLength);
+        }
+        if (schema.getPattern() != null) {
+            final List<String> choices = patternChoices(schema, minLength, maxLength);
+            if (choices != null) {
+                node.put("choices", choices);
+            }
+        }
+        return node;
+    }
+
+    /**
+     * Picks the strings that satisfy a pattern. A lowercase word of the right length is what the
+     * faker writes, so a pattern every such word matches needs no list; otherwise the example and
+     * a few short candidates are tried against the pattern and the length bounds.
+     */
+    @Nullable
+    static List<String> patternChoices(
+            final Schema<?> schema, final int minLength, final Integer maxLength) {
+        final Pattern pattern;
+        try {
+            pattern = Pattern.compile(schema.getPattern());
+        } catch (final PatternSyntaxException e) {
+            return schema.getExample() instanceof String
+                    ? List.of((String) schema.getExample())
+                    : List.of();
+        }
+        boolean words = true;
+        for (final String word : SAMPLE_WORDS) {
+            if (!pattern.matcher(fit(word, minLength, maxLength)).find()) {
+                words = false;
+                break;
+            }
+        }
+        if (words) {
+            return null;
+        }
+        final List<String> choices = new ArrayList<>();
+        final List<Object> candidates = new ArrayList<>();
+        candidates.add(schema.getExample());
+        candidates.addAll(PATTERN_CANDIDATES);
+        for (final Object candidate : candidates) {
+            if (candidate instanceof String) {
+                final String text = (String) candidate;
+                final boolean fits = text.length() >= minLength
+                        && (maxLength == null || text.length() <= maxLength);
+                if (fits && pattern.matcher(text).find() && !choices.contains(text)) {
+                    choices.add(text);
+                }
+            }
+        }
+        return choices;
+    }
+
+    private static String fit(final String word, final int minLength, final Integer maxLength) {
+        final StringBuilder fitted = new StringBuilder(word);
+        while (fitted.length() < minLength) {
+            fitted.append('a');
+        }
+        if (maxLength != null && fitted.length() > maxLength) {
+            fitted.setLength(maxLength);
+        }
+        return fitted.toString();
+    }
+
+    private static Map<String, Object> describeNumber(final Schema<?> schema, final String kind) {
+        final Map<String, Object> node = new LinkedHashMap<>();
+        node.put("t", kind);
+        if (schema.getFormat() != null) {
+            node.put("fmt", schema.getFormat());
+        }
+        final boolean integer = "int".equals(kind);
+        final BigDecimal span = integer ? INT_SPAN : NUM_SPAN;
+        BigDecimal min = schema.getMinimum();
+        BigDecimal max = schema.getMaximum();
+        boolean exclusiveMin = Boolean.TRUE.equals(schema.getExclusiveMinimum());
+        boolean exclusiveMax = Boolean.TRUE.equals(schema.getExclusiveMaximum());
+        if (schema.getExclusiveMinimumValue() != null) {
+            min = schema.getExclusiveMinimumValue();
+            exclusiveMin = true;
+        }
+        if (schema.getExclusiveMaximumValue() != null) {
+            max = schema.getExclusiveMaximumValue();
+            exclusiveMax = true;
+        }
+        if (min == null && max == null) {
+            min = BigDecimal.ZERO;
+            max = span;
+        } else if (min == null) {
+            min = max.subtract(span).max(BigDecimal.ZERO.min(max));
+        } else if (max == null) {
+            max = min.add(span);
+        }
+        if (integer) {
+            BigDecimal low = min.setScale(0, RoundingMode.CEILING);
+            BigDecimal high = max.setScale(0, RoundingMode.FLOOR);
+            if (exclusiveMin && low.compareTo(min) == 0) {
+                low = low.add(BigDecimal.ONE);
+            }
+            if (exclusiveMax && high.compareTo(max) == 0) {
+                high = high.subtract(BigDecimal.ONE);
+            }
+            node.put("min", low.longValueExact());
+            node.put("max", high.longValueExact());
+            if (schema.getMultipleOf() != null) {
+                node.put("mult", schema.getMultipleOf().longValue());
+            }
+        } else {
+            /* Numbers are drawn as quarters (n / 4), which every float type holds exactly. */
+            final BigDecimal four = BigDecimal.valueOf(4);
+            BigDecimal low = min.multiply(four).setScale(0, RoundingMode.CEILING);
+            BigDecimal high = max.multiply(four).setScale(0, RoundingMode.FLOOR);
+            if (exclusiveMin && low.compareTo(min.multiply(four)) == 0) {
+                low = low.add(BigDecimal.ONE);
+            }
+            if (exclusiveMax && high.compareTo(max.multiply(four)) == 0) {
+                high = high.subtract(BigDecimal.ONE);
+            }
+            node.put("min", low.longValueExact());
+            node.put("max", high.longValueExact());
+        }
+        return node;
+    }
+
+    private static Map<String, Object> ref(final String classname) {
+        final Map<String, Object> node = new LinkedHashMap<>();
+        node.put("t", "ref");
+        node.put("name", classname);
+        return node;
+    }
+
+    private static Map<String, Object> union(final List<Object> variants) {
+        final Map<String, Object> node = new LinkedHashMap<>();
+        node.put("t", "union");
+        node.put("variants", variants);
+        return node;
+    }
+
+    private static Map<String, Object> any() {
+        final Map<String, Object> node = new LinkedHashMap<>();
+        node.put("t", "any");
+        return node;
+    }
+}

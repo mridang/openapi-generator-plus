@@ -1,0 +1,18 @@
+var host =
+    Environment.GetEnvironmentVariable("{{envBaseUrlVariable}}")
+    ?? throw new InvalidOperationException("{{envBaseUrlVariable}} is not set");
+var token =
+    Environment.GetEnvironmentVariable("{{envTokenVariable}}")
+    ?? throw new InvalidOperationException("{{envTokenVariable}} is not set");
+using var client = {{clientClassName}}.WithToken(host, token);
+{{#hasExampleOperation}}
+{{#exampleOperation}}
+{{#returnType}}
+var result = await client.{{#exampleOperationGroup}}{{clientPropertyName}}{{/exampleOperationGroup}}.{{operationId}}Async();
+Console.WriteLine(result);
+{{/returnType}}
+{{^returnType}}
+await client.{{#exampleOperationGroup}}{{clientPropertyName}}{{/exampleOperationGroup}}.{{operationId}}Async();
+{{/returnType}}
+{{/exampleOperation}}
+{{/hasExampleOperation}}

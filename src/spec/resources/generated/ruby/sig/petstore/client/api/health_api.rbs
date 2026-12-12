@@ -1,0 +1,13 @@
+module Petstore::Client
+  module Api
+    interface _HealthApiInterface
+      def ping_health: (?Options::PingHealthOptions? options) -> String
+      def ping_health_with_http_info: (?Options::PingHealthOptions? options) -> ::Petstore::Client::ApiResult[String]
+    end
+    class HealthApi < BaseApi
+      def initialize: (?::Petstore::Client::ApiClient? api_client, ?::Petstore::Client::Configuration config, ?::Petstore::Client::Auth::Authenticator? authenticator, ?Hash[String, ::Petstore::Client::Auth::Authenticator] scheme_authenticators) -> void
+      def ping_health: (?Options::PingHealthOptions? options) -> String
+      def ping_health_with_http_info: (?Options::PingHealthOptions? options) -> ::Petstore::Client::ApiResult[String]
+    end
+  end
+end

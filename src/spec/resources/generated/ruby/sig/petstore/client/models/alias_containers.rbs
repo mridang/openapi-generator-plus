@@ -1,0 +1,20 @@
+module Petstore::Client::Models
+  class AliasContainers < Dry::Struct
+    ATTRIBUTE_MAP: Hash[Symbol, String]
+    JSON_KEY_MAP: Hash[String, Symbol]
+    OPENAPI_TYPES: Hash[Symbol, String]
+    OPENAPI_FORMATS: Hash[Symbol, String]
+    REQUIRED_NULLABLE: Hash[Symbol, bool]
+    PASSWORD_ATTRIBUTES: Hash[Symbol, bool]
+    def inspect: () -> String
+    def to_s: () -> String
+    def with: (**untyped) -> AliasContainers
+    attr_reader ids: Array[String]?
+    attr_reader unique_ids: Set[String]?
+    attr_reader ids_by_name: Hash[String, String]?
+    attr_reader sessions: Array[String]?
+    attr_reader bags: Array[untyped]?
+    attr_reader bags_by_name: Hash[String, untyped]?
+    attr_reader bags_or_none: Array[untyped]
+  end
+end

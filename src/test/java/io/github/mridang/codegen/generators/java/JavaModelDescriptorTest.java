@@ -1,0 +1,252 @@
+package io.github.mridang.codegen.generators.java;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.array;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.map;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.object;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.primitive;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.string;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.github.mridang.codegen.generators.model.ModelDescriptor;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
+import io.github.mridang.codegen.generators.model.NamePipeline;
+import io.github.mridang.codegen.generators.model.DecidedModel;
+import io.github.mridang.codegen.generators.model.ModelId;
+import io.github.mridang.codegen.generators.model.SharedModelGenerator;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+import io.swagger.v3.oas.models.media.Schema;
+
+@SuppressWarnings("NullAway")
+class JavaModelDescriptorTest {
+
+    private static final ModelDescriptor JAVA = JavaModelDescriptor.DESCRIPTOR;
+
+    @Test
+    void anEnumValueIsComparedByIdentityOnlyWhenIntegralOrBoolean() {
+        assertEquals(java.util.List.of(true, true, false, false),
+                java.util.List.of(JAVA.comparedByIdentity().contains("int"), JAVA.comparedByIdentity().contains("boolean"),
+                        JAVA.comparedByIdentity().contains("double"), JAVA.comparedByIdentity().contains("float")));
+    }
+
+    @Test
+    void aReservedFieldTakesTheValueSuffix() {
+        assertEquals("defaultValue", NamePipeline.apply("default", CasingKind.FIELD, JAVA, "Pet.default"));
+    }
+
+    @Test
+    void aReservedUpperCaseNameTakesTheUpperCaseSuffix() {
+        assertEquals("TRY_VALUE", NamePipeline.escapeReserved("TRY", JAVA));
+    }
+
+    @Test
+    void aBareUnderscoreIsNamedUnderscoreValue() {
+        assertEquals("underscoreValue", NamePipeline.escapeReserved("_", JAVA));
+    }
+
+    @Test
+    void theLiteralsAreReserved() {
+        assertTrue(JAVA.reserved().containsAll(java.util.Set.of("null", "true", "false", "_", "yield")));
+    }
+
+    @Test
+    void aConstantStyleFieldNameIsKept() {
+        assertEquals("MAX_RETRIES", NamePipeline.caseField("MAX_RETRIES", JAVA));
+    }
+
+    @Test
+    void aSnakeCaseFieldIsCamelCased() {
+        assertEquals("petName", NamePipeline.caseField("pet_name", JAVA));
+    }
+
+    @Test
+    void aModelNamedLikeAJavaLangTypeTakesTheModelPrefix() {
+        assertEquals("ModelError", NamePipeline.apply("Error", CasingKind.TYPE, JAVA, "Error"));
+    }
+
+    @Test
+    void everyJavaLangClashIsShadowed() {
+        for (String clash : JavaModelDescriptor.JAVA_LANG_CLASHES) {
+            assertEquals("Model" + clash, JAVA.shadowedBuiltins().get(clash));
+        }
+    }
+
+    @Test
+    void resultIsNotShadowed() {
+        assertEquals("Result", NamePipeline.apply("Result", CasingKind.TYPE, JAVA, "Result"));
+    }
+
+    @Test
+    void enumMembersAreUpperSnakeCase() {
+        assertEquals("PENDING_REVIEW", NamePipeline.apply("pendingReview", CasingKind.ENUM_MEMBER, JAVA,
+                "Status.pendingReview"));
+    }
+
+    @Test
+    void aNumberWithNoFormatIsBigDecimal() {
+        assertEquals("BigDecimal", JAVA.scalarText(io.github.mridang.codegen.generators.model.TypeNode.ScalarKind.NUMBER));
+    }
+
+    @Test
+    void aBinaryBodyIsAnInputStreamAndBase64IsAByteArray() {
+        assertEquals("InputStream", JAVA.scalarText(io.github.mridang.codegen.generators.model.TypeNode.ScalarKind.BINARY));
+        assertEquals("byte[]", JAVA.scalarText(io.github.mridang.codegen.generators.model.TypeNode.ScalarKind.BYTES));
+    }
+
+    @Test
+    void theContainersAreTheJavaUtilCollections() {
+        assertEquals("List", JAVA.containerName(ModelDescriptor.Container.LIST));
+        assertEquals("ArrayList", JAVA.instantiation(ModelDescriptor.Container.LIST));
+        assertEquals("LinkedHashSet", JAVA.instantiation(ModelDescriptor.Container.SET));
+        assertEquals("HashMap", JAVA.instantiation(ModelDescriptor.Container.MAP));
+    }
+
+    @Test
+    void everyPropertyImportsTheJacksonPropertyAnnotations() {
+        assertEquals(java.util.List.of("JsonProperty", "JsonInclude", "JsonTypeName"),
+                JAVA.imports(ModelDescriptor.ImportRole.PROPERTY));
+    }
+
+    @Test
+    void aDiscriminatedModelImportsTheJacksonSubtypeAnnotations() {
+        assertEquals(java.util.List.of("JsonTypeInfo", "JsonSubTypes"),
+                JAVA.imports(ModelDescriptor.ImportRole.DISCRIMINATED_MODEL));
+    }
+
+    @Test
+    void everyRoleImportHasAnImportMapping() {
+        for (ModelDescriptor.ImportRole role : ModelDescriptor.ImportRole.values()) {
+            for (String name : JAVA.imports(role)) {
+                assertTrue(JAVA.importFor().containsKey(name), role + " " + name);
+            }
+        }
+    }
+
+    @Test
+    void aReferenceNamesTheModel() {
+        assertTrue(JAVA.referencesNameTheModel());
+    }
+
+    @Test
+    void aModelDefaultIsBuiltWithItsBuilder() {
+        assertEquals("{0}.builder(){1}.build()", JAVA.defaultForm(ModelDescriptor.DefaultForm.MODEL));
+        assertEquals(".{0}({1})", JAVA.defaultForm(ModelDescriptor.DefaultForm.MODEL_FIELD));
+    }
+
+    @Test
+    void containerDefaultsAreTheJavaUtilFactories() {
+        assertEquals("new java.util.ArrayList<>(java.util.List.of({0}))",
+                JAVA.defaultForm(ModelDescriptor.DefaultForm.LIST));
+        assertEquals("new java.util.HashMap<>(java.util.Map.ofEntries({0}))",
+                JAVA.defaultForm(ModelDescriptor.DefaultForm.MAP));
+        assertEquals("java.util.Map.entry({0}, {1})", JAVA.defaultForm(ModelDescriptor.DefaultForm.MAP_ENTRY));
+    }
+
+    @Test
+    void numericLiteralsCarryTheirJavaSuffix() {
+        assertEquals("{0}L", JAVA.literal(io.github.mridang.codegen.generators.model.Literal.Kind.INT64));
+        assertEquals("{0}F", JAVA.literal(io.github.mridang.codegen.generators.model.Literal.Kind.FLOAT32));
+        assertEquals("{0}D", JAVA.literal(io.github.mridang.codegen.generators.model.Literal.Kind.FLOAT64));
+    }
+
+    @Test
+    void aStringDefaultEscapesControlCharacters() {
+        assertEquals("tab\\there", JAVA.escapeString("tab\there"));
+    }
+
+    @Test
+    void anEnumDefaultStaysTheMemberReference() {
+        assertTrue(JAVA.enumDefaultIsMember());
+        assertTrue(JAVA.inlineEnumDefaults());
+    }
+
+    @Test
+    void aUnionVariantIsNamedFromItsJavaTypeText() {
+        assertEquals(ModelDescriptor.VariantNaming.TYPE_TEXT, JAVA.variantNaming());
+        assertEquals("String", JAVA.variantBaseName("String"));
+        assertEquals("ListOfString", JAVA.variantBaseName("List<String>"));
+        assertEquals("ByteArray", JAVA.variantBaseName("byte[]"));
+        assertEquals("MapOfStringObject", JAVA.variantBaseName("Map<String, Object>"));
+        assertEquals("JavaUtilUUID", JAVA.variantBaseName("java.util.UUID"));
+    }
+
+    @Test
+    void onlyABareNamedTypeCanBeTestedByItsTypeAndObjectByANullCheck() {
+        assertTrue(JAVA.isPlainVariantType("Reservation"));
+        assertTrue(JAVA.isPlainVariantType("Object"));
+        assertTrue(JAVA.isAnyVariantType("Object"));
+        assertEquals(false, JAVA.isPlainVariantType("List<String>"));
+        assertEquals(false, JAVA.isPlainVariantType("byte[]"));
+        assertEquals(false, JAVA.isAnyVariantType("Reservation"));
+    }
+
+    @Test
+    void aCollectionFieldIsCopiedIntoItsMutableClassAndAScalarIsNot() {
+        Map<String, Schema<?>> props = new LinkedHashMap<>();
+        props.put("tags", array(string(null)));
+        props.put("counts", map(primitive("integer", "int32")));
+        props.put("name", string(null));
+        Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Holder", object(props));
+        DecidedModel holder = java.util.Objects.requireNonNull(
+                SharedModelGenerator.generate(components, JAVA).models().get(ModelId.of("Holder")));
+        DecidedModel.Field tags = holder.fields().get(0);
+        DecidedModel.Field counts = holder.fields().get(1);
+        DecidedModel.Field name = holder.fields().get(2);
+        assertEquals("List", tags.copyKind());
+        assertEquals("ArrayList", tags.copyImpl());
+        assertEquals("Map", counts.copyKind());
+        assertEquals("LinkedHashMap", counts.copyImpl());
+        assertNull(name.copyKind());
+    }
+
+    @Test
+    void aFieldCarriesItsJacksonAnnotationsAndANullableMark() {
+        Map<String, Schema<?>> props = new LinkedHashMap<>();
+        props.put("name", string(null));
+        Schema<?> maybe = string(null);
+        maybe.setNullable(true);
+        props.put("nick", maybe);
+        Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Holder", object(props, "name"));
+        DecidedModel holder = java.util.Objects.requireNonNull(
+                SharedModelGenerator.generate(components, JAVA).models().get(ModelId.of("Holder")));
+        assertEquals("@JsonProperty(\"name\")", holder.fields().get(0).annotations().get("wireName"));
+        assertNull(holder.fields().get(0).annotations().get("nullable"));
+        assertEquals("@Nullable", holder.fields().get(1).annotations().get("nullable"));
+        assertNull(holder.fields().get(1).annotations().get("writesNull"));
+    }
+
+    @Test
+    void aDecimalIsComparedByValueAndAnArrayByContent() {
+        Map<String, Schema<?>> props = new LinkedHashMap<>();
+        props.put("amount", primitive("string", "decimal"));
+        props.put("blob", primitive("string", "byte"));
+        props.put("label", string(null));
+        Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Holder", object(props));
+        DecidedModel holder = java.util.Objects.requireNonNull(
+                SharedModelGenerator.generate(components, JAVA).models().get(ModelId.of("Holder")));
+        assertTrue(holder.fields().get(0).equality().equalsText()
+                .endsWith("ObjectSerializer.structuralEquals(this.amount, other.amount)"));
+        assertEquals("java.util.Arrays.equals(this.blob, other.blob)", holder.fields().get(1).equality().equalsText());
+        assertEquals("java.util.Objects.equals(this.label, other.label)", holder.fields().get(2).equality().equalsText());
+    }
+
+    @Test
+    void aUniqueListIsCopiedIntoALinkedHashSet() {
+        Map<String, Schema<?>> props = new LinkedHashMap<>();
+        Schema<?> unique = array(string(null));
+        unique.setUniqueItems(true);
+        props.put("tags", unique);
+        Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Holder", object(props));
+        DecidedModel.Field tags = java.util.Objects.requireNonNull(
+                SharedModelGenerator.generate(components, JAVA).models().get(ModelId.of("Holder"))).fields().get(0);
+        assertEquals("Set", tags.copyKind());
+        assertEquals("LinkedHashSet", tags.copyImpl());
+    }
+}

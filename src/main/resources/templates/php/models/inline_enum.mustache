@@ -1,0 +1,45 @@
+{{>api_info}}
+
+namespace {{modelPackage}};
+
+/**
+ * Allowed values of the {{baseName}} property of {{modelClassname}}.
+ */
+enum {{inlineEnum.typeName}}{{#inlineEnum.backedEnum}}: {{{inlineEnum.rawType}}}{{/inlineEnum.backedEnum}}
+{
+{{#inlineEnum.members}}
+{{#doc}}
+    /** {{#lambda.phpdocDescription}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.phpdocDescription}} */
+{{/doc}}
+    case {{{name}}}{{#inlineEnum.backedEnum}} = {{{literal}}}{{/inlineEnum.backedEnum}};
+{{/inlineEnum.members}}
+{{^inlineEnum.backedEnum}}
+
+    /** Returns the wire value of this case, as the enum's JSON number or boolean. */
+    public function value(): {{{inlineEnum.rawType}}}
+    {
+        return match ($this) {
+{{#inlineEnum.members}}
+            self::{{{name}}} => {{{literal}}},
+{{/inlineEnum.members}}
+        };
+    }
+
+    /** Returns the case whose wire value is $value, or throws a ValueError when no case has it. */
+    public static function from({{{inlineEnum.rawType}}} $value): self
+    {
+        return self::tryFrom($value) ?? throw new \ValueError(json_encode($value) . ' is not a valid value for ' . self::class);
+    }
+
+    /** Returns the case whose wire value is $value, or null when no case has it. */
+    public static function tryFrom({{{inlineEnum.rawType}}} $value): ?self
+    {
+        foreach (self::cases() as $case) {
+            if ($case->value() === $value) {
+                return $case;
+            }
+        }
+        return null;
+    }
+{{/inlineEnum.backedEnum}}
+}

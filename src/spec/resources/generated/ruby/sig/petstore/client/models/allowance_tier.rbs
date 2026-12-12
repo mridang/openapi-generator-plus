@@ -1,0 +1,20 @@
+module Petstore::Client::Models
+  class AllowanceTier < Dry::Struct
+    ATTRIBUTE_MAP: Hash[Symbol, String]
+    JSON_KEY_MAP: Hash[String, Symbol]
+    OPENAPI_TYPES: Hash[Symbol, String]
+    OPENAPI_FORMATS: Hash[Symbol, String]
+    REQUIRED_NULLABLE: Hash[Symbol, bool]
+    PASSWORD_ATTRIBUTES: Hash[Symbol, bool]
+    def inspect: () -> String
+    def to_s: () -> String
+    def with: (**untyped) -> AllowanceTier
+    attr_reader level: Integer?
+    attr_reader name: String?
+    attr_reader meta: untyped?
+    attr_reader serial: Integer?
+    attr_reader note: String?
+    attr_reader tags: Array[String]?
+    attr_reader extras: Hash[String, String]?
+  end
+end

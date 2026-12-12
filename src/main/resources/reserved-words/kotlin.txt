@@ -1,0 +1,51 @@
+# Kotlin reserved words and keywords
+# Source: https://kotlinlang.org/docs/keyword-reference.html
+# Hard keywords
+as
+break
+class
+continue
+do
+else
+false
+for
+fun
+if
+in
+interface
+is
+null
+object
+package
+return
+super
+this
+throw
+true
+try
+typealias
+typeof
+val
+var
+when
+while
+# Soft keywords (reserved in certain contexts)
+by
+catch
+constructor
+delegate
+dynamic
+field
+file
+finally
+get
+import
+init
+param
+property
+receiver
+set
+setparam
+where
+# Modifier keywords (abstract, data, enum, open, value, ...) are legal identifiers everywhere
+# except before a declaration, so they are not reserved: a property called data stays data.

@@ -1,0 +1,63 @@
+{{>api_info}}
+package {{packageName}}_test
+
+import (
+	"strings"
+	"testing"
+)
+
+// bhv: langgo096
+func TestSkills_SkillsUploadParametersAreDocumentedAsBodySource(t *testing.T) {
+	t.Parallel()
+	skills := readSourceFile(t, "../SKILLS.md")
+	if !strings.Contains(skills, "Multipart file parameters are typed as `*BodySource` (`[]*BodySource` for a multi-file field)") {
+		t.Errorf("expected SKILLS.md to document file upload parameters as *BodySource")
+	}
+	if strings.Contains(skills, "Multipart file parameters are typed as `io.Reader`") {
+		t.Errorf("expected SKILLS.md not to document file upload parameters as io.Reader")
+	}
+}
+
+// bhv: langgo097
+func TestSkills_SkillsErrorHandlingExampleEndsWithTheBaseErrorArm(t *testing.T) {
+	t.Parallel()
+	skills := readSourceFile(t, "../SKILLS.md")
+	for _, want := range []string{
+		"var apiErr *{{packageName}}.ApiError",
+		"} else if errors.As(err, &apiErr) {",
+		"fmt.Printf(\"API error %d: %s\\n\", apiErr.StatusCode(), apiErr.Error())",
+	} {
+		if !strings.Contains(skills, want) {
+			t.Errorf("expected the SKILLS.md error handling example to contain %q", want)
+		}
+	}
+}
+
+// bhv: skills001
+func TestSkills_TheSkillsGuideNamesTheRootErrorAndTheErrorTypesThatAreSiblingsOfTheAPIError(t *testing.T) {
+	t.Parallel()
+	skills := readSourceFile(t, "../SKILLS.md")
+	for _, want := range []string{
+		"`{{errorPrefix}}Error` (root interface)",
+		"  - `SerializationError`",
+		"  - `OAuth2ServerError`",
+		"  - `OAuth2TokenError`",
+		"var root {{packageName}}.{{errorPrefix}}Error",
+		"} else if errors.As(err, &root) {",
+	} {
+		if !strings.Contains(skills, want) {
+			t.Errorf("expected the SKILLS.md error handling section to contain %q", want)
+		}
+	}
+}
+
+// bhv: skills002
+func TestSkills_TheSkillsGuideDocumentsTheRetriesInItsConfigurationSection(t *testing.T) {
+	t.Parallel()
+	skills := readSourceFile(t, "../SKILLS.md")
+	for _, want := range []string{"### Retries", "`MaxRetries(0)` disables retries", "NewTransportOptionsBuilder().\n\t\tMaxRetries(0)", "`Retry-After`", "`InvalidateAccessToken`"} {
+		if !strings.Contains(skills, want) {
+			t.Errorf("expected SKILLS.md to contain %q", want)
+		}
+	}
+}

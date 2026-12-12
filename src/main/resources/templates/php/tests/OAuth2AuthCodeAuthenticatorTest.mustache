@@ -1,0 +1,1001 @@
+{{>api_info}}
+
+namespace {{invokerPackage}}\Test;
+
+use {{invokerPackage}}\ResponseHeaders;
+use {{invokerPackage}}\ApiHttpResponse;
+use {{invokerPackage}}\Auth\OAuth\OAuth2AuthorizationCodeAuthenticator;
+{{#oauthAuthCodeScheme}}
+use {{invokerPackage}}\Auth\OAuth\{{className}};
+{{/oauthAuthCodeScheme}}
+use {{invokerPackage}}\Errors\OAuth2ServerException;
+
+function makeOAuth2AuthCodeMockClient(
+    string $accessToken = 'test-token',
+    ?string $refreshToken = null
+): MockTokenApiClient {
+    $client = new MockTokenApiClient();
+    $body = ['access_token' => $accessToken, 'expires_in' => 3600];
+    if ($refreshToken !== null) {
+        $body['refresh_token'] = $refreshToken;
+    }
+    $client->enqueueResponse(new ApiHttpResponse(
+        200,
+        (string) json_encode($body),
+        new ResponseHeaders(['Content-Type' => 'application/json'])
+    ));
+    return $client;
+}
+
+test('builds authorization url with required params', function (): void {
+    $authenticator = new OAuth2AuthorizationCodeAuthenticator(
+        'https://api.example.com',
+        'my-client-id',
+        'my-client-secret',
+        'https://auth.example.com/authorize',
+        'https://auth.example.com/token',
+        'https://app.example.com/callback',
+        ['read', 'write']
+    );
+
+    $url = $authenticator->buildAuthorizationUrl('csrf-state');
+
+    expect($url)->toContain('https://auth.example.com/authorize?');
+    expect($url)->toContain('response_type=code');
+    expect($url)->toContain('client_id=my-client-id');
+    expect($url)->toContain('redirect_uri=' . urlencode('https://app.example.com/callback'));
+    expect($url)->toContain('scope=read%20write');
+    expect($url)->toContain('state=csrf-state');
+})->group('authoauthtwoauthcode006');
+
+test('exchanges code with correct grant type', function (): void {
+    $client = makeOAuth2AuthCodeMockClient();
+    $authenticator = new OAuth2AuthorizationCodeAuthenticator(
+        'https://api.example.com',
+        'my-client-id',
+        'my-client-secret',
+        'https://auth.example.com/authorize',
+        'https://auth.example.com/token',
+        'https://app.example.com/callback',
+        []
+    );
+    $authenticator->setApiClient($client);
+
+    $authenticator->exchangeCode('auth-code-123');
+
+    expect($client->capturedRequests)->toHaveCount(1);
+    $request = $client->capturedRequests[0];
+    expect($request['method'])->toBe('POST');
+    expect($request['url'])->toBe('https://auth.example.com/token');
+    expect($request['body'] ?? '')->toContain('grant_type=authorization_code');
+    expect($request['body'] ?? '')->toContain('code=auth-code-123');
+    expect($request['body'] ?? '')->toContain('client_id=my-client-id');
+    expect($request['body'] ?? '')->toContain('client_secret=my-client-secret');
+})->group('authoauthtwoauthcode012');
+
+test('exchange code rejects empty code', function (): void {
+    /* exchangeCode must reject an empty / whitespace-only authorization
+     * code before issuing the token POST, surfacing the caller bug as a
+     * catchable InvalidArgumentException rather than a server-side
+     * invalid_grant. */
+    $client = makeOAuth2AuthCodeMockClient();
+    $authenticator = new OAuth2AuthorizationCodeAuthenticator(
+        'https://api.example.com',
+        'my-client-id',
+        'my-client-secret',
+        'https://auth.example.com/authorize',
+        'https://auth.example.com/token',
+        'https://app.example.com/callback',
+        []
+    );
+    $authenticator->setApiClient($client);
+
+    expect(function () use ($authenticator): void {
+        $authenticator->exchangeCode('');
+    })
+        ->toThrow(\InvalidArgumentException::class, 'Authorization code must not be empty');
+    expect(function () use ($authenticator): void {
+        $authenticator->exchangeCode('   ');
+    })
+        ->toThrow(\InvalidArgumentException::class);
+    expect($client->capturedRequests)->toHaveCount(0);
+})->group('authoauthtwoauthcode010');
+
+test('exchange code rejects whitespace only code', function (): void {
+    /* oauth-exchangecode-no-empty-code-guard: a whitespace-only code is
+     * distinct from the empty-string case and must also be rejected before
+     * issuing the token POST (trim($code) === '' guard). */
+    $client = makeOAuth2AuthCodeMockClient();
+    $authenticator = new OAuth2AuthorizationCodeAuthenticator(
+        'https://api.example.com',
+        'my-client-id',
+        'my-client-secret',
+        'https://auth.example.com/authorize',
+        'https://auth.example.com/token',
+        'https://app.example.com/callback',
+        []
+    );
+    $authenticator->setApiClient($client);
+
+    expect(function () use ($authenticator): void {
+        $authenticator->exchangeCode('   ');
+    })
+        ->toThrow(\InvalidArgumentException::class);
+    expect($client->capturedRequests)->toHaveCount(0);
+})->group('authoauthtwoauthcode011');
+
+test('includes refresh token on refresh', function (): void {
+    $client = new MockTokenApiClient();
+    // First call (exchangeCode) returns a refresh token with an expired access token
+    $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
+        'access_token' => 'access1',
+        'refresh_token' => 'refresh1',
+        'expires_in' => 0,
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
+    // Second call (getAuthHeaders refresh) returns new token
+    $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
+        'access_token' => 'access2',
+        'expires_in' => 3600,
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
+
+    $authenticator = new OAuth2AuthorizationCodeAuthenticator(
+        'https://api.example.com',
+        'my-client-id',
+        'my-client-secret',
+        'https://auth.example.com/authorize',
+        'https://auth.example.com/token',
+        'https://app.example.com/callback',
+        []
+    );
+    $authenticator->setApiClient($client);
+    $authenticator->exchangeCode('auth-code-123');
+
+    // GetAuthHeaders triggers a refresh since token is expired (expires_in=0)
+    $headers = $authenticator->getAuthHeaders();
+
+    $refreshRequest = $client->capturedRequests[1];
+    expect($refreshRequest['body'] ?? '')->toContain('refresh_token=refresh1');
+    expect($refreshRequest['body'] ?? '')->toContain('grant_type=refresh_token');
+    expect($headers['Authorization'])->toBe('Bearer access2');
+})->group('authoauthtwoauthcode015');
+
+test('auth headers before the code exchange fail naming the exchange call to make first', function (): void {
+    $authenticator = new OAuth2AuthorizationCodeAuthenticator(
+        'https://api.example.com',
+        'my-client-id',
+        'my-client-secret',
+        'https://auth.example.com/authorize',
+        'https://auth.example.com/token',
+        'https://app.example.com/callback',
+        []
+    );
+    $authenticator->setApiClient(makeOAuth2AuthCodeMockClient());
+
+    expect(fn () => $authenticator->getAuthHeaders())
+        ->toThrow(\LogicException::class, 'Must call exchangeCode() before making API requests');
+})->group('authoauthtwoauthcode030');
+
+test('the authorization code exchange body uses a fixed parameter order', function (): void {
+    $client = makeOAuth2AuthCodeMockClient();
+    $authenticator = new OAuth2AuthorizationCodeAuthenticator(
+        'https://api.example.com',
+        'my-client-id',
+        'my-client-secret',
+        'https://auth.example.com/authorize',
+        'https://auth.example.com/token',
+        'https://app.example.com/callback',
+        []
+    );
+    $authenticator->setApiClient($client);
+
+    $authenticator->exchangeCode('C');
+
+    expect($client->capturedRequests[0]['body'] ?? '')->toBe(
+        'grant_type=authorization_code&code=C&client_id=my-client-id&client_secret=my-client-secret&redirect_uri=https%3A%2F%2Fapp.example.com%2Fcallback'
+    );
+})->group('authoauthtwoauthcode032');
+
+test('throws before exchange code called', function (): void {
+    $client = makeOAuth2AuthCodeMockClient();
+    $authenticator = new OAuth2AuthorizationCodeAuthenticator(
+        'https://api.example.com',
+        'my-client-id',
+        'my-client-secret',
+        'https://auth.example.com/authorize',
+        'https://auth.example.com/token',
+        'https://app.example.com/callback',
+        []
+    );
+    $authenticator->setApiClient($client);
+
+    // Asking for a token before the code was exchanged is a wrong call
+    // order: exactly the built-in \LogicException.
+    expect(fn () => $authenticator->getAuthHeaders())
+        ->toThrow(function (\Exception $e): void {
+            expect($e::class)->toBe(\LogicException::class);
+        });
+})->group('authoauthtwoauthcode027');
+
+test('get host returns configured host', function (): void {
+    $authenticator = new OAuth2AuthorizationCodeAuthenticator(
+        'https://api.example.com',
+        'my-client-id',
+        'my-client-secret',
+        'https://auth.example.com/authorize',
+        'https://auth.example.com/token',
+        'https://app.example.com/callback',
+        []
+    );
+
+    expect($authenticator->getHost())->toBe('https://api.example.com');
+})->group('authoauthtwoauthcode014');
+
+test('builds authorization url with state', function (): void {
+    $authenticator = new OAuth2AuthorizationCodeAuthenticator(
+        'https://api.example.com',
+        'my-client-id',
+        'my-client-secret',
+        'https://auth.example.com/authorize',
+        'https://auth.example.com/token',
+        'https://app.example.com/callback',
+        ['read', 'write']
+    );
+
+    $url = $authenticator->buildAuthorizationUrl('csrf-state-123');
+
+    expect($url)->toContain('state=csrf-state-123');
+})->group('authoauthtwoauthcode007');
+
+test('omits an empty state from the authorization url', function (): void {
+    $authenticator = new OAuth2AuthorizationCodeAuthenticator(
+        'https://api.example.com',
+        'my-client-id',
+        'my-client-secret',
+        'https://auth.example.com/authorize',
+        'https://auth.example.com/token',
+        'https://app.example.com/callback',
+        ['read', 'write']
+    );
+
+    $url = $authenticator->buildAuthorizationUrl('');
+
+    expect($url)->not->toContain('state');
+    // Each URL carries its own PKCE challenge, so everything else must match.
+    $withoutChallenge = static fn (string $u): string => (string) preg_replace('/code_challenge=[^&]*/', '', $u);
+    expect($withoutChallenge($url))->toBe($withoutChallenge($authenticator->buildAuthorizationUrl()));
+})->group('authoauthtwoauthcode018');
+
+test('auth headers before exchange returns recoverable error', function (): void {
+    $authenticator = new OAuth2AuthorizationCodeAuthenticator(
+        'https://api.example.com',
+        'my-client-id',
+        'my-client-secret',
+        'https://auth.example.com/authorize',
+        'https://auth.example.com/token',
+        'https://app.example.com/callback',
+        []
+    );
+
+    // Calling getAuthHeaders before exchangeCode is a precondition
+    // violation. It must surface as a catchable exception so callers
+    // can recover -- not as a fatal process crash.
+    $caught = null;
+    try {
+        $authenticator->getAuthHeaders();
+    } catch (\LogicException $e) {
+        $caught = $e;
+    }
+    expect($caught)->not->toBeNull();
+
+    // Caller continues normally after catching -- no process crash.
+    expect($authenticator->getHost())->toBe('https://api.example.com');
+})->group('authoauthtwoauthcode003');
+
+test('authorize url with existing query string uses amp separator', function (): void {
+    $authenticator = new OAuth2AuthorizationCodeAuthenticator(
+        'https://api.example.com',
+        'my-client-id',
+        'my-client-secret',
+        'https://x.auth0.com/authorize?audience=api',
+        'https://x.auth0.com/oauth/token',
+        'https://app.example.com/callback',
+        ['read']
+    );
+
+    $url = $authenticator->buildAuthorizationUrl();
+
+    expect($url)->toContain('audience=api');
+    expect($url)->toContain('response_type=code');
+    expect(substr_count($url, '?'))->toBe(1);
+})->group('authoauthtwoauthcode005');
+
+/**
+ * Asserts that the client secret never leaks through print_r()'s use of
+ * __debugInfo(): the literal secret is absent and the masked '***'
+ * placeholder is present.
+ */
+test('redacts secret', function (): void {
+    $authenticator = new OAuth2AuthorizationCodeAuthenticator(
+        'https://api.example.com',
+        'my-client-id',
+        'my-client-secret',
+        'https://auth.example.com/authorize',
+        'https://auth.example.com/token',
+        'https://app.example.com/callback',
+        []
+    );
+
+    $printR = print_r($authenticator, true);
+
+    expect($printR)->not->toContain('my-client-secret');
+    expect($printR)->toContain('***');
+})->group('authbasic006');
+
+test('the code exchange goes to token Url and the refresh grant to refresh Url', function (?string $refreshUrl, string $expectedRefreshTarget): void {
+    $client = new MockTokenApiClient();
+    $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
+        'access_token' => 'access1',
+        'refresh_token' => 'refresh1',
+        'expires_in' => 0,
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
+    $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
+        'access_token' => 'access2',
+        'expires_in' => 3600,
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
+
+    $authenticator = new OAuth2AuthorizationCodeAuthenticator(
+        'https://api.example.com',
+        'my-client-id',
+        'my-client-secret',
+        'https://auth.example.com/authorize',
+        'https://auth.example.com/token',
+        'https://app.example.com/callback',
+        [],
+        $refreshUrl
+    );
+    $authenticator->setApiClient($client);
+    $authenticator->exchangeCode('auth-code-123');
+    $authenticator->getAuthHeaders();
+
+    expect($client->capturedRequests)->toHaveCount(2);
+    expect($client->capturedRequests[0]['url'])->toBe('https://auth.example.com/token');
+    expect($client->capturedRequests[0]['body'] ?? '')->toContain('grant_type=authorization_code');
+    expect($client->capturedRequests[1]['url'])->toBe($expectedRefreshTarget);
+    expect($client->capturedRequests[1]['body'] ?? '')->toContain('grant_type=refresh_token');
+})->group('authoauthtwoauthcode024')->with([
+    'distinct refresh url' => ['https://auth.example.com/refresh', 'https://auth.example.com/refresh'],
+    'no refresh url' => [null, 'https://auth.example.com/token'],
+]);
+
+test('the authorization URL percent encodes reserved punctuation and keeps tilde literal', function (): void {
+    /* R8-10: exactly '-._~' stay literal; '*', '!', the quote and the
+     * parentheses are percent-encoded in the authorize URL. */
+    $authenticator = new OAuth2AuthorizationCodeAuthenticator(
+        'https://api.example.com',
+        "id-._~*!'()",
+        'my-client-secret',
+        'https://auth.example.com/authorize',
+        'https://auth.example.com/token',
+        "https://app.example.com/cb?x=~*!'()",
+        ['a*b', 'c~d']
+    );
+
+    $withoutPkce = (string) preg_replace(
+        '/&code_challenge=[A-Za-z0-9_-]+&code_challenge_method=S256\z/',
+        '',
+        $authenticator->buildAuthorizationUrl("s-._~*!'()")
+    );
+    expect($withoutPkce)->toBe(
+        'https://auth.example.com/authorize?response_type=code'
+        . '&client_id=id-._~%2A%21%27%28%29'
+        . '&redirect_uri=https%3A%2F%2Fapp.example.com%2Fcb%3Fx%3D~%2A%21%27%28%29'
+        . '&scope=a%2Ab%20c~d'
+        . '&state=s-._~%2A%21%27%28%29'
+    );
+})->group('authoauthtwoauthcode004');
+
+test('the authorization url carries a PKCE S256 challenge that the code exchange proves', function (): void {
+    $client = makeOAuth2AuthCodeMockClient();
+    $authenticator = new OAuth2AuthorizationCodeAuthenticator(
+        'https://api.example.com',
+        'my-client-id',
+        'my-client-secret',
+        'https://auth.example.com/authorize',
+        'https://auth.example.com/token',
+        'https://app.example.com/callback',
+        ['read']
+    );
+    $authenticator->setApiClient($client);
+
+    $query = parse_url($authenticator->buildAuthorizationUrl('s'), PHP_URL_QUERY);
+    parse_str((string) $query, $params);
+    expect($params['code_challenge_method'])->toBe('S256');
+    $challenge = $params['code_challenge'];
+
+    $authenticator->exchangeCode('the-code');
+
+    $body = $client->capturedRequests[0]['body'] ?? '';
+    parse_str((string) $body, $form);
+    $verifier = $form['code_verifier'];
+    expect($verifier)->toBeString();
+    assert(is_string($verifier));
+    expect(strlen($verifier))->toBeGreaterThanOrEqual(43);
+    $expected = rtrim(strtr(base64_encode(hash('sha256', $verifier, true)), '+/', '-_'), '=');
+    expect($challenge)->toBe($expected);
+})->group('authoauthtwoauthcode023');
+
+test('a code exchange without a built authorization url sends no code verifier', function (): void {
+    $client = makeOAuth2AuthCodeMockClient();
+    $authenticator = new OAuth2AuthorizationCodeAuthenticator(
+        'https://api.example.com',
+        'my-client-id',
+        'my-client-secret',
+        'https://auth.example.com/authorize',
+        'https://auth.example.com/token',
+        'https://app.example.com/callback',
+        ['read']
+    );
+    $authenticator->setApiClient($client);
+    $authenticator->exchangeCode('the-code');
+
+    expect($client->capturedRequests[0]['body'] ?? '')->not->toContain('code_verifier');
+})->group('authoauthtwoauthcode001');
+
+test('the code exchange body keeps tilde literal and percent encodes reserved punctuation', function (): void {
+    $client = makeOAuth2AuthCodeMockClient();
+    $authenticator = new OAuth2AuthorizationCodeAuthenticator(
+        'https://api.example.com',
+        "id-._~*!'()",
+        "sec-._~*!'()",
+        'https://auth.example.com/authorize',
+        'https://auth.example.com/token',
+        'https://app.example.com/callback',
+        []
+    );
+    $authenticator->setApiClient($client);
+
+    $authenticator->exchangeCode("code-._~*!'()");
+
+    $body = $client->capturedRequests[0]['body'] ?? '';
+    expect($body)->toContain('code=code-._~%2A%21%27%28%29');
+    expect($body)->toContain('client_id=id-._~%2A%21%27%28%29');
+    expect($body)->toContain('client_secret=sec-._~%2A%21%27%28%29');
+})->group('authoauthtwoauthcode017');
+
+test('the redacted repr shows the non secret fields', function (): void {
+    $authenticator = new OAuth2AuthorizationCodeAuthenticator(
+        'https://api.example.com',
+        'my-client-id',
+        'my-client-secret',
+        'https://auth.example.com/authorize',
+        'https://auth.example.com/token',
+        'https://app.example.com/callback',
+        ['read'],
+        'https://auth.example.com/refresh'
+    );
+
+    $printR = print_r($authenticator, true);
+
+    expect($printR)->toContain('[host] => https://api.example.com');
+    expect($printR)->toContain('[clientId] => my-client-id');
+    expect($printR)->toContain('[clientSecret] => ***');
+    expect($printR)->toContain('[authorizationUrl] => https://auth.example.com/authorize');
+    expect($printR)->toContain('[tokenUrl] => https://auth.example.com/token');
+    expect($printR)->toContain('[refreshUrl] => https://auth.example.com/refresh');
+    expect($printR)->toContain('[redirectUri] => https://app.example.com/callback');
+})->group('authoauthtwoauthcode025');
+
+test('the refresh grant carries the client credentials', function (): void {
+    $client = new MockTokenApiClient();
+    $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
+        'access_token' => 'access1',
+        'refresh_token' => 'refresh1',
+        'expires_in' => 0,
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
+    $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
+        'access_token' => 'access2',
+        'expires_in' => 3600,
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
+
+    $authenticator = new OAuth2AuthorizationCodeAuthenticator(
+        'https://api.example.com',
+        'my-client-id',
+        'my-client-secret',
+        'https://auth.example.com/authorize',
+        'https://auth.example.com/token',
+        'https://app.example.com/callback',
+        [],
+        'https://auth.example.com/refresh'
+    );
+    $authenticator->setApiClient($client);
+    $authenticator->exchangeCode('auth-code-123');
+    $headers = $authenticator->getAuthHeaders();
+
+    expect($headers['Authorization'])->toBe('Bearer access2');
+    expect($client->capturedRequests[1]['url'])->toBe('https://auth.example.com/refresh');
+    expect($client->capturedRequests[1]['body'])->toBe(
+        'grant_type=refresh_token&refresh_token=refresh1&client_id=my-client-id&client_secret=my-client-secret'
+    );
+})->group('authoauthtwoauthcode026');
+
+test('a rejected refresh surfaces OAuth2 Server Exception after one POST', function (): void {
+    $client = new MockTokenApiClient();
+    $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
+        'access_token' => 'access1',
+        'refresh_token' => 'refresh1',
+        'expires_in' => 0,
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
+    $client->enqueueResponse(new ApiHttpResponse(
+        400,
+        (string) json_encode(['error' => 'invalid_grant']),
+        new ResponseHeaders(['Content-Type' => 'application/json'])
+    ));
+
+    $authenticator = new OAuth2AuthorizationCodeAuthenticator(
+        'https://api.example.com',
+        'my-client-id',
+        'my-client-secret',
+        'https://auth.example.com/authorize',
+        'https://auth.example.com/token',
+        'https://app.example.com/callback',
+        []
+    );
+    $authenticator->setApiClient($client);
+    $authenticator->exchangeCode('auth-code-123');
+
+    expect(fn () => $authenticator->getAuthHeaders())
+        ->toThrow(OAuth2ServerException::class, 'Token request failed with status 400: invalid_grant');
+    expect($client->capturedRequests)->toHaveCount(2);
+})->group('authoauthtwoauthcode002');
+
+test('second exchange code sends the new code', function (): void {
+    $client = new MockTokenApiClient();
+    $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
+        'access_token' => 'token1',
+        'refresh_token' => 'refresh1',
+        'expires_in' => 3600,
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
+    $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
+        'access_token' => 'token2',
+        'refresh_token' => 'refresh2',
+        'expires_in' => 3600,
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
+
+    $authenticator = new OAuth2AuthorizationCodeAuthenticator(
+        'https://api.example.com',
+        'my-client-id',
+        'my-client-secret',
+        'https://auth.example.com/authorize',
+        'https://auth.example.com/token',
+        'https://app.example.com/callback',
+        []
+    );
+    $authenticator->setApiClient($client);
+    $authenticator->exchangeCode('a');
+    $authenticator->exchangeCode('b');
+
+    expect($client->capturedRequests)->toHaveCount(2);
+    expect($client->capturedRequests[1]['body'] ?? '')->toContain('grant_type=authorization_code');
+    expect($client->capturedRequests[1]['body'] ?? '')->toContain('code=b');
+    expect($authenticator->getAuthHeaders())->toBe(['Authorization' => 'Bearer token2']);
+})->group('authoauthtwoauthcode021');
+
+test('second exchange without refresh token drops the old refresh token', function (): void {
+    $client = new MockTokenApiClient();
+    $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
+        'access_token' => 'token1',
+        'refresh_token' => 'refresh1',
+        'expires_in' => 3600,
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
+    $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
+        'access_token' => 'token2',
+        'expires_in' => 0,
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
+    $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
+        'access_token' => 'token3',
+        'expires_in' => 3600,
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
+
+    $authenticator = new OAuth2AuthorizationCodeAuthenticator(
+        'https://api.example.com',
+        'my-client-id',
+        'my-client-secret',
+        'https://auth.example.com/authorize',
+        'https://auth.example.com/token',
+        'https://app.example.com/callback',
+        []
+    );
+    $authenticator->setApiClient($client);
+    $authenticator->exchangeCode('a');
+    $authenticator->exchangeCode('b');
+    $authenticator->getAuthHeaders();
+
+    expect($client->capturedRequests)->toHaveCount(3);
+    expect($client->capturedRequests[2]['body'] ?? '')->toContain('grant_type=refresh_token');
+    expect($client->capturedRequests[2]['body'] ?? '')->not->toContain('refresh1');
+})->group('authoauthtwoauthcode022');
+
+test('failed exchange keeps the previous session', function (): void {
+    $client = new MockTokenApiClient();
+    $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
+        'access_token' => 'token1',
+        'refresh_token' => 'refresh1',
+        'expires_in' => 3600,
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
+    $client->enqueueResponse(new ApiHttpResponse(
+        400,
+        (string) json_encode(['error' => 'invalid_grant']),
+        new ResponseHeaders(['Content-Type' => 'application/json'])
+    ));
+
+    $authenticator = new OAuth2AuthorizationCodeAuthenticator(
+        'https://api.example.com',
+        'my-client-id',
+        'my-client-secret',
+        'https://auth.example.com/authorize',
+        'https://auth.example.com/token',
+        'https://app.example.com/callback',
+        []
+    );
+    $authenticator->setApiClient($client);
+    $authenticator->exchangeCode('a');
+
+    expect(fn () => $authenticator->exchangeCode('bad'))->toThrow(OAuth2ServerException::class);
+    expect($authenticator->getAuthHeaders())->toBe(['Authorization' => 'Bearer token1']);
+    expect($client->capturedRequests)->toHaveCount(2);
+})->group('authoauthtwoauthcode013');
+
+test('code exchange proves the challenge of the authorization url', function (): void {
+    $client = makeOAuth2AuthCodeMockClient();
+    $authenticator = new OAuth2AuthorizationCodeAuthenticator(
+        'https://api.example.com',
+        'my-client-id',
+        'my-client-secret',
+        'https://auth.example.com/authorize',
+        'https://auth.example.com/token',
+        'https://app.example.com/callback',
+        ['read']
+    );
+    $authenticator->setApiClient($client);
+
+    parse_str((string) parse_url($authenticator->buildAuthorizationUrl('s'), PHP_URL_QUERY), $params);
+    $authenticator->exchangeCode('the-code');
+
+    parse_str((string) ($client->capturedRequests[0]['body'] ?? ''), $form);
+    $verifier = is_string($form['code_verifier'] ?? null) ? $form['code_verifier'] : '';
+    expect(preg_match('/^[A-Za-z0-9._~-]{43,128}$/', $verifier))->toBe(1);
+    expect($params['code_challenge'])->toBe(rtrim(strtr(base64_encode(hash('sha256', $verifier, true)), '+/', '-_'), '='));
+})->group('authoauthtwoauthcode008');
+
+test('every authorization URL starts a new verifier', function (): void {
+    $client = makeOAuth2AuthCodeMockClient();
+    $authenticator = new OAuth2AuthorizationCodeAuthenticator(
+        'https://api.example.com',
+        'my-client-id',
+        'my-client-secret',
+        'https://auth.example.com/authorize',
+        'https://auth.example.com/token',
+        'https://app.example.com/callback',
+        ['read']
+    );
+    $authenticator->setApiClient($client);
+    $challenge = static function (string $url): string {
+        parse_str((string) parse_url($url, PHP_URL_QUERY), $params);
+        $value = $params['code_challenge'] ?? '';
+        return is_string($value) ? $value : '';
+    };
+
+    $first = $challenge($authenticator->buildAuthorizationUrl('a'));
+    $second = $challenge($authenticator->buildAuthorizationUrl('b'));
+    expect($second)->not->toBe($first);
+
+    $authenticator->exchangeCode('the-code');
+    parse_str((string) ($client->capturedRequests[0]['body'] ?? ''), $form);
+    $verifier = is_string($form['code_verifier'] ?? null) ? $form['code_verifier'] : '';
+    expect(rtrim(strtr(base64_encode(hash('sha256', $verifier, true)), '+/', '-_'), '='))->toBe($second);
+})->group('authoauthtwoauthcode009');
+
+test('invalidate Access Token drops the access token and keeps the refresh token', function (): void {
+    $client = new MockTokenApiClient();
+    $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
+        'access_token' => 'access1',
+        'refresh_token' => 'refresh1',
+        'expires_in' => 3600,
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
+    $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
+        'access_token' => 'access2',
+        'expires_in' => 3600,
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
+
+    $authenticator = new OAuth2AuthorizationCodeAuthenticator(
+        'https://api.example.com',
+        'my-client-id',
+        'my-client-secret',
+        'https://auth.example.com/authorize',
+        'https://auth.example.com/token',
+        'https://app.example.com/callback',
+        []
+    );
+    $authenticator->setApiClient($client);
+    $authenticator->exchangeCode('auth-code-123');
+    $authenticator->invalidateAccessToken();
+
+    $headers = $authenticator->getAuthHeaders();
+
+    $refreshRequest = $client->capturedRequests[1];
+    expect($refreshRequest['body'] ?? '')->toContain('grant_type=refresh_token');
+    expect($refreshRequest['body'] ?? '')->toContain('refresh_token=refresh1');
+    expect($headers['Authorization'])->toBe('Bearer access2');
+})->group('authoauthtwoauthcode016');
+
+{{#oauthAuthCodeScheme}}
+
+test('the authorization code scheme wrapper sends the spec scopes and urls', function (): void {
+    $authenticator = new {{className}}('https://api.example.com', 'my-client-id', 'my-client-secret', 'https://app.example.com/callback');
+
+    $url = $authenticator->buildAuthorizationUrl();
+
+    expect($url)->toStartWith({{{authorizationUrlLiteral}}} . '?');
+{{#hasScopes}}
+    expect($url)->toContain('scope=' . rawurlencode(implode(' ', {{{scopesLiteral}}})));
+{{/hasScopes}}
+})->group('authoauthtwoauthcode020');
+
+test('an empty authorization code environment variable counts as unset and fails naming it', function (): void {
+    $wrappers = 0;
+    foreach (glob(dirname(__DIR__) . '/lib/Auth/OAuth/*.php') ?: [] as $file) {
+        $class = '{{invokerPackage}}\\Auth\\OAuth\\' . basename($file, '.php');
+        if (!is_subclass_of($class, OAuth2AuthorizationCodeAuthenticator::class)) {
+            continue;
+        }
+        $wrappers++;
+        $constants = (new \ReflectionClass($class))->getConstant('ENV_VARS');
+        \assert(is_array($constants));
+        $variables = array_values(array_map(static function (mixed $name): string {
+            \assert(is_string($name));
+
+            return $name;
+        }, $constants));
+        foreach ($variables as $empty) {
+            $saved = [];
+            foreach ($variables as $variable) {
+                $saved[$variable] = getenv($variable);
+                putenv($variable === $empty ? $variable . '=' : $variable . '=set-value');
+            }
+            try {
+                expect(fn () => (new \ReflectionClass($class))->newInstance('https://api.example.com'))
+                    ->toThrow(\InvalidArgumentException::class, $empty);
+            } finally {
+                foreach ($saved as $variable => $value) {
+                    putenv($value === false ? $variable : $variable . '=' . $value);
+                }
+            }
+        }
+    }
+    expect($wrappers)->toBeGreaterThan(0);
+})->group('authscheme015');
+{{/oauthAuthCodeScheme}}
+
+/**
+ * Builds the authenticator of the PKCE tests, with a known verifier in place of the random one.
+ */
+function makePkceAuthenticator(string $verifier): OAuth2AuthorizationCodeAuthenticator
+{
+    $authenticator = new OAuth2AuthorizationCodeAuthenticator(
+        'https://api.example.com',
+        'my-client-id',
+        'my-client-secret',
+        'https://auth.example.com/authorize',
+        'https://auth.example.com/token',
+        'https://app.example.com/callback',
+        ['read', 'write']
+    );
+    (new \ReflectionProperty(OAuth2AuthorizationCodeAuthenticator::class, 'pkceVerifier'))
+        ->setValue($authenticator, $verifier);
+
+    return $authenticator;
+}
+
+/**
+ * The code challenge the authenticator sent for its current verifier (S256, RFC 7636 section 4.2).
+ */
+function pkceChallengeOf(OAuth2AuthorizationCodeAuthenticator $authenticator): string
+{
+    $verifier = (new \ReflectionProperty(OAuth2AuthorizationCodeAuthenticator::class, 'pkceVerifier'))
+        ->getValue($authenticator);
+    \assert(is_string($verifier));
+
+    return rtrim(strtr(base64_encode(hash('sha256', $verifier, true)), '+/', '-_'), '=');
+}
+
+test('the PKCE S256 challenge matches the RFC 7636 appendix B value', function (): void {
+    $authenticator = makePkceAuthenticator('dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk');
+
+    $url = $authenticator->buildAuthorizationUrl('s');
+
+    expect($url)->toContain('code_challenge=' . pkceChallengeOf($authenticator));
+    expect(rtrim(strtr(base64_encode(hash('sha256', 'dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk', true)), '+/', '-_'), '='))
+        ->toBe('E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM');
+})->group('auth008');
+
+test('the authorization URL encodes spaces between scopes as 20 never as a plus sign', function (): void {
+    $url = makePkceAuthenticator('v')->buildAuthorizationUrl('s');
+
+    expect($url)->toContain('scope=read%20write');
+    expect($url)->not->toContain('+');
+})->group('auth014');
+
+test('the authorization URL and token request bodies keep one fixed parameter order and encoding', function (): void {
+    $authenticator = makePkceAuthenticator('dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk');
+
+    $url = $authenticator->buildAuthorizationUrl('s');
+
+    expect($url)->toBe(
+        'https://auth.example.com/authorize?response_type=code&client_id=my-client-id'
+        . '&redirect_uri=https%3A%2F%2Fapp.example.com%2Fcallback&scope=read%20write&state=s'
+        . '&code_challenge=' . pkceChallengeOf($authenticator) . '&code_challenge_method=S256'
+    );
+})->group('auth019');
+
+test('a PKCE code verifier is sent only with the first code exchange never with a refresh', function (): void {
+    $client = new MockTokenApiClient();
+    $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
+        'access_token' => 'access1',
+        'refresh_token' => 'refresh1',
+        'expires_in' => 0,
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
+    $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
+        'access_token' => 'access2',
+        'refresh_token' => 'refresh2',
+        'expires_in' => 0,
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
+    $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
+        'access_token' => 'access3',
+        'expires_in' => 3600,
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
+
+    $authenticator = makePkceAuthenticator('verifier-value');
+    $authenticator->setApiClient($client);
+    $authenticator->exchangeCode('first-code');
+    $authenticator->getAuthHeaders();
+    $authenticator->exchangeCode('second-code');
+
+    expect($client->capturedRequests[0]['body'] ?? '')->toContain('&code_verifier=verifier-value');
+    expect($client->capturedRequests[1]['body'] ?? '')->not->toContain('code_verifier');
+    expect($client->capturedRequests[2]['body'] ?? '')->not->toContain('code_verifier');
+})->group('auth020');
+
+test('the authorization code flow builds the exact authorize URL with the declared scopes', function (): void {
+    $authenticator = new OAuth2AuthorizationCodeAuthenticator(
+        'https://api.example.com',
+        'my-client-id',
+        'my-client-secret',
+        'https://auth.example.com/authorize',
+        'https://auth.example.com/token',
+        'https://app.example.com/callback',
+        ['read', 'write']
+    );
+
+    $url = $authenticator->buildAuthorizationUrl('csrf-state');
+    // The PKCE challenge is random per call, so it is removed before the exact comparison.
+    $withoutChallenge = preg_replace('/&code_challenge(_method)?=[^&]*/', '', $url);
+
+    expect($withoutChallenge)->toBe(
+        'https://auth.example.com/authorize?response_type=code&client_id=my-client-id'
+        . '&redirect_uri=' . rawurlencode('https://app.example.com/callback')
+        . '&scope=read%20write&state=csrf-state'
+    );
+})->group('auth048');
+
+test('exchanging a code discards any refresh token previously held', function (): void {
+    $client = new MockTokenApiClient();
+    $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
+        'access_token' => 'first',
+        'refresh_token' => 'first-refresh',
+        'expires_in' => 3600,
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
+    $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
+        'access_token' => 'second',
+        'expires_in' => 3600,
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
+
+    $authenticator = new OAuth2AuthorizationCodeAuthenticator(
+        'https://api.example.com',
+        'my-client-id',
+        'my-client-secret',
+        'https://auth.example.com/authorize',
+        'https://auth.example.com/token',
+        'https://app.example.com/callback',
+        []
+    );
+    $authenticator->setApiClient($client);
+
+    $authenticator->exchangeCode('code-1');
+    expect($authenticator->getTokenManager()->getRefreshToken())->toBe('first-refresh');
+
+    $authenticator->exchangeCode('code-2');
+    expect($authenticator->getTokenManager()->getRefreshToken())->toBeNull();
+})->group('auth053');
+
+test('a transport failure during the code exchange reaches the caller as the same error', function (): void {
+    $cause = new \RuntimeException('connection reset');
+    $client = new MockTokenApiClient();
+    $client->enqueueFailure($cause);
+    $authenticator = new OAuth2AuthorizationCodeAuthenticator(
+        'https://api.example.com',
+        'my-client-id',
+        'my-client-secret',
+        'https://auth.example.com/authorize',
+        'https://auth.example.com/token',
+        'https://app.example.com/callback',
+        []
+    );
+    $authenticator->setApiClient($client);
+
+    expect(fn () => $authenticator->exchangeCode('the-code'))
+        ->toThrow(function (\Exception $e) use ($cause): void {
+            expect($e)->toBe($cause);
+        });
+})->group('misc028');
+
+test('the configured authorization endpoint and redirect URI reach the URL exactly as configured', function (): void {
+    $authenticator = new OAuth2AuthorizationCodeAuthenticator(
+        'https://api.example.com',
+        'my-client-id',
+        'my-client-secret',
+        'https://auth.example.com:443/authorize',
+        'https://auth.example.com/token',
+        'https://App.Example.com/callback/',
+        ['read', 'write']
+    );
+
+    $url = $authenticator->buildAuthorizationUrl('csrf-state');
+
+    expect($url)->toContain('https://auth.example.com:443/authorize?');
+    expect($url)->toContain('redirect_uri=' . urlencode('https://App.Example.com/callback/'));
+})->group('misc058');
+
+test('the authorization URL from a per scheme wrapper carries that schemes declared scopes', function (): void {
+    $authenticator = new OAuth2AuthorizationCodeAuthenticator(
+        'https://api.example.com',
+        'my-client-id',
+        'my-client-secret',
+        'https://auth.example.com/authorize',
+        'https://auth.example.com/token',
+        'https://app.example.com/callback',
+        ['read', 'write']
+    );
+
+    expect($authenticator->buildAuthorizationUrl('csrf-state'))->toContain('scope=read%20write');
+})->group('misc062');
+
+test('a generated PKCE verifier is 43 unreserved characters and differs on every call', function (): void {
+    $first = new OAuth2AuthorizationCodeAuthenticator(
+        'https://api.example.com',
+        'my-client-id',
+        'my-client-secret',
+        'https://auth.example.com/authorize',
+        'https://auth.example.com/token',
+        'https://app.example.com/callback',
+        ['read', 'write']
+    );
+    $second = new OAuth2AuthorizationCodeAuthenticator(
+        'https://api.example.com',
+        'my-client-id',
+        'my-client-secret',
+        'https://auth.example.com/authorize',
+        'https://auth.example.com/token',
+        'https://app.example.com/callback',
+        ['read', 'write']
+    );
+    $first->buildAuthorizationUrl();
+    $second->buildAuthorizationUrl();
+    $verifier = new \ReflectionProperty(OAuth2AuthorizationCodeAuthenticator::class, 'pkceVerifier');
+    $firstVerifier = $verifier->getValue($first);
+    assert(is_string($firstVerifier));
+    $secondVerifier = $verifier->getValue($second);
+    assert(is_string($secondVerifier));
+
+    expect(preg_match('/^[A-Za-z0-9._~-]{43}$/', $firstVerifier))->toBe(1);
+    expect($firstVerifier)->not->toBe($secondVerifier);
+})->group('misc077');

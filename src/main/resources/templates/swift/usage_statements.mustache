@@ -1,0 +1,23 @@
+let environment = ProcessInfo.processInfo.environment
+guard let host = environment["{{envBaseUrlVariable}}"] else {
+    throw ConfigurationError.invalidArgument("{{envBaseUrlVariable}} is not set")
+}
+guard let token = environment["{{envTokenVariable}}"] else {
+    throw ConfigurationError.invalidArgument("{{envTokenVariable}} is not set")
+}
+let client = try {{clientClassName}}.withToken(host: host, accessToken: token)
+{{#hasExampleOperation}}
+defer { client.close() }
+{{#exampleOperation}}
+{{#returnType}}
+let result = try await client.{{#exampleOperationGroup}}{{clientPropertyName}}{{/exampleOperationGroup}}.{{operationId}}()
+print(result)
+{{/returnType}}
+{{^returnType}}
+try await client.{{#exampleOperationGroup}}{{clientPropertyName}}{{/exampleOperationGroup}}.{{operationId}}()
+{{/returnType}}
+{{/exampleOperation}}
+{{/hasExampleOperation}}
+{{^hasExampleOperation}}
+client.close()
+{{/hasExampleOperation}}

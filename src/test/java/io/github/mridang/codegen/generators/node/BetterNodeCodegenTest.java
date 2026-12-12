@@ -1,20 +1,1300 @@
 package io.github.mridang.codegen.generators.node;
 
-import io.github.mridang.codegen.generators.AbstractBetterCodegenTest;
-import org.junit.jupiter.api.Test;
-import org.openapitools.codegen.CodegenConstants;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.mridang.codegen.generators.ImportDeriver;
+import io.github.mridang.codegen.generators.ProbeGenerator;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import javax.annotation.Nullable;
+import java.util.SortedSet;
+import java.util.TreeSet;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.openapitools.codegen.CodegenOperation;
+import org.openapitools.codegen.CodegenParameter;
+import org.openapitools.codegen.CodegenProperty;
+import org.openapitools.codegen.CodegenServer;
 
-class BetterNodeCodegenTest extends AbstractBetterCodegenTest {
+/**
+ * Validates {@link BetterNodeCodegen#quoteSingle(String)}, which turns an
+ * apiKey scheme name into a TypeScript string literal. A legal header name
+ * may contain a single quote or a backslash, which must not break the
+ * generated source.
+ */
+class BetterNodeCodegenTest {
 
     @Test
-    public void testGeneratedAuthClassesJersey() {
-        super.doGenerate("node-plus",
-            newTempFolder(),
-            Map.of(
-                CodegenConstants.MODEL_PACKAGE, "xyz.abcdef.models",
-                CodegenConstants.API_PACKAGE, "xyz.abcdef.api"
-            ));
+    void quotesAPlainName() {
+        assertEquals("'X-Api-Key'", BetterNodeCodegen.quoteSingle("X-Api-Key"));
+    }
+
+    @Test
+    void escapesQuoteAndBackslash() {
+        assertEquals("'X-Api\\'Key\\\\'", BetterNodeCodegen.quoteSingle("X-Api'Key\\"));
+    }
+
+    @Test
+    void leavesDollarLiteral() {
+        assertEquals("'$apiKey'", BetterNodeCodegen.quoteSingle("$apiKey"));
+    }
+
+    @Test
+    void uploadParametersAreBodySources() {
+        final CodegenParameter file = new CodegenParameter();
+        file.isFile = true;
+        file.dataType = "Array<Uint8Array>";
+        assertEquals("Array<BodySource>", BetterNodeCodegen.uploadType(file));
+        file.dataType = "Uint8Array";
+        assertEquals("BodySource", BetterNodeCodegen.uploadType(file));
+    }
+
+    @Test
+    void nonUploadParametersKeepTheirType() {
+        final CodegenParameter plain = new CodegenParameter();
+        plain.dataType = "string";
+        assertEquals("string", BetterNodeCodegen.uploadType(plain));
+    }
+
+    @Test
+    void modelsNamedLikeTheGlobalErrorOrResultGetThePrefix() {
+        final BetterNodeCodegen codegen = new BetterNodeCodegen();
+        assertEquals("ModelError", codegen.toModelName("Error"));
+        assertEquals("ModelResult", codegen.toModelName("Result"));
+        assertEquals("Category", codegen.toModelName("Category"));
+    }
+
+    @Test
+    void parametersNamedLikeInjectedArgumentsGetASuffix() {
+        final BetterNodeCodegen codegen = new BetterNodeCodegen();
+        assertEquals("optionsParam", codegen.toParamName("options"));
+        assertEquals("requestOptionsParam", codegen.toParamName("requestOptions"));
+        assertEquals("serverParam", codegen.toParamName("server"));
+        assertEquals("petId", codegen.toParamName("petId"));
+    }
+
+    private static CodegenOperation operation(
+            final boolean withServer, final boolean withQuery, final boolean optionsRequired) {
+        final CodegenOperation op = new CodegenOperation();
+        op.operationId = "getThing";
+        final CodegenParameter pathParam = new CodegenParameter();
+        pathParam.paramName = "thingId";
+        pathParam.dataType = "number";
+        op.pathParams.add(pathParam);
+        if (withQuery) {
+            final CodegenParameter query = new CodegenParameter();
+            query.paramName = "filter";
+            query.dataType = "string";
+            op.queryParams.add(query);
+        }
+        if (withServer) {
+            op.servers = new ArrayList<>(List.of(new CodegenServer()));
+        }
+        final Map<String, Object> decorator = new HashMap<>();
+        decorator.put("optionsParamRequired", optionsRequired);
+        op.vendorExtensions.put("op", decorator);
+        return op;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static List<Map<String, Object>> wrapperFields(final CodegenOperation op) {
+        final Map<String, Object> decorator =
+                java.util.Objects.requireNonNull((Map<String, Object>) op.vendorExtensions.get("op"));
+        return java.util.Objects.requireNonNull(
+                (List<Map<String, Object>>) decorator.get("requestWrapperFields"));
+    }
+
+    private static List<String> names(final List<Map<String, Object>> fields) {
+        final List<String> names = new ArrayList<>();
+        for (final Map<String, Object> field : fields) {
+            names.add((String) field.get("name"));
+        }
+        return names;
+    }
+
+    @Test
+    void theServerComesAfterTheRequiredParametersAndBeforeTheOptionsObject() {
+        final CodegenOperation op = operation(true, true, false);
+        new BetterNodeCodegen().populateRequestWrapper(op);
+        assertEquals(
+                List.of("thingId", "server", "options", "requestOptions"), names(wrapperFields(op)));
+    }
+
+    @Test
+    void aServerOnlySignatureEndsWithTheRequestOptions() {
+        final CodegenOperation op = operation(true, false, false);
+        new BetterNodeCodegen().populateRequestWrapper(op);
+        assertEquals(List.of("thingId", "server", "requestOptions"), names(wrapperFields(op)));
+    }
+
+    @Test
+    void securityAddsNoArgumentToTheSignature() {
+        final CodegenOperation op = operation(false, false, false);
+        op.hasAuthMethods = true;
+        new BetterNodeCodegen().populateRequestWrapper(op);
+        assertEquals(List.of("thingId", "requestOptions"), names(wrapperFields(op)));
+    }
+
+    @Test
+    void anOptionsObjectNeverCarriesAPerCallAuthenticator() {
+        final CodegenOperation op = operation(false, true, false);
+        op.hasAuthMethods = true;
+        final Map<String, Object> context = new HashMap<>();
+        final BetterNodeCodegen codegen = new BetterNodeCodegen();
+        codegen.injectAuthFieldContext(op, context);
+        assertEquals(false, context.get("hasAuthField"));
+    }
+
+    @Test
+    void anOperationWithNoParametersOfItsOwnHasNoOptionsFile() {
+        final CodegenOperation op = operation(false, false, false);
+        op.hasAuthMethods = true;
+        assertEquals(null, new BetterNodeCodegen().generateOptionsFileContent(op, List.of(), "GetThingOptions"));
+    }
+
+    @Test
+    void aRequiredOptionsObjectComesBeforeTheOptionalServer() {
+        final CodegenOperation op = operation(true, true, true);
+        new BetterNodeCodegen().populateRequestWrapper(op);
+        assertEquals(
+                List.of("thingId", "options", "server", "requestOptions"), names(wrapperFields(op)));
+        final Map<String, Object> server = wrapperFields(op).get(2);
+        assertEquals("GetThingServer", server.get("type"));
+        assertEquals(true, server.get("optional"));
+    }
+
+    @Test
+    void anOptionalBodyComesAfterARequiredOptionsObject() {
+        final CodegenOperation op = operation(false, true, true);
+        final CodegenParameter body = new CodegenParameter();
+        body.paramName = "thingBody";
+        body.dataType = "ThingBody";
+        body.required = false;
+        op.bodyParam = body;
+        new BetterNodeCodegen().populateRequestWrapper(op);
+        assertEquals(
+                List.of("thingId", "options", "thingBody", "requestOptions"),
+                names(wrapperFields(op)));
+    }
+
+    @Test
+    void aServerBeforeAnOptionalOptionsObjectIsOptional() {
+        final CodegenOperation op = operation(true, true, false);
+        new BetterNodeCodegen().populateRequestWrapper(op);
+        final Map<String, Object> server = wrapperFields(op).get(1);
+        assertEquals("GetThingServer", server.get("type"));
+        assertEquals(true, server.get("optional"));
+    }
+
+    @Test
+    void anOperationWithoutAServerHasNoServerArgument() {
+        final CodegenOperation op = operation(false, true, false);
+        new BetterNodeCodegen().populateRequestWrapper(op);
+        assertEquals(List.of("thingId", "options", "requestOptions"), names(wrapperFields(op)));
+    }
+
+    @Test
+    void anIntegerEnumMemberTakesTheMemberCasingOfTheStringMembers() {
+        final BetterNodeCodegen codegen = new BetterNodeCodegen();
+        assertEquals("Number1", codegen.toEnumVarName("1", "number"));
+        assertEquals("NumberMinus1", codegen.toEnumVarName("-1", "number"));
+        assertEquals("Red", codegen.toEnumVarName("red", "String"));
+        assertEquals("OnHold", codegen.toEnumVarName("on-hold", "String"));
+    }
+
+    @Test
+    void aDateParameterAlsoAcceptsADate() {
+        final CodegenParameter date = new CodegenParameter();
+        date.isDate = true;
+        date.dataType = "string";
+        assertEquals("string | Date", BetterNodeCodegen.uploadType(date));
+        assertEquals("string | Date", BetterNodeCodegen.dateInputType(date, "string"));
+    }
+
+    @Test
+    void anArrayOfDatesAcceptsDates() {
+        final CodegenParameter dates = new CodegenParameter();
+        dates.isArray = true;
+        dates.items = new org.openapitools.codegen.CodegenProperty();
+        dates.items.isDate = true;
+        dates.dataType = "Array<string>";
+        assertEquals("Array<string | Date>", BetterNodeCodegen.uploadType(dates));
+        dates.dataType = "Set<string>";
+        assertEquals("Set<string | Date>", BetterNodeCodegen.uploadType(dates));
+    }
+
+    @Test
+    void aPlainStringParameterIsNotWidenedToADate() {
+        final CodegenParameter text = new CodegenParameter();
+        text.dataType = "string";
+        assertEquals("string", BetterNodeCodegen.uploadType(text));
+    }
+
+    private static BetterNodeCodegen configured(Map<String, Object> options) {
+        final BetterNodeCodegen codegen = new BetterNodeCodegen();
+        codegen.additionalProperties().putAll(options);
+        codegen.processOpts();
+        return codegen;
+    }
+
+    @Test
+    void thePackageMetadataOptionsReachTheTemplates() {
+        final Map<String, Object> props = configured(Map.of(
+                "repositoryUrl", "https://example.com/acme/client.git",
+                "homepageUrl", "https://example.com/client",
+                "authors", "Acme \"Platform\" Team",
+                "issueTrackerUrl", "https://example.com/client/issues",
+                "documentationUrl", "https://docs.example.com/client",
+                "license", "Apache-2.0")).additionalProperties();
+        assertEquals("https://example.com/acme/client.git", props.get("repositoryUrl"));
+        assertEquals("Acme \\\"Platform\\\" Team", props.get("authorsJson"));
+        assertEquals("https://example.com/client", props.get("homepageUrlJson"));
+        assertEquals("https://example.com/client/issues", props.get("issueTrackerUrlJson"));
+        assertEquals("https://docs.example.com/client", props.get("documentationUrl"));
+        assertEquals("Apache-2.0", props.get("licenseId"));
+    }
+
+    @Test
+    void licenseIdWinsOverLicense() {
+        final Map<String, Object> props = configured(Map.of("license", "Apache-2.0", "licenseId", "MIT"))
+                .additionalProperties();
+        assertEquals("MIT", props.get("licenseId"));
+    }
+
+    @Test
+    void theLicenseDefaultsToMit() {
+        assertEquals("MIT", configured(Map.of()).additionalProperties().get("licenseId"));
+    }
+
+    @Test
+    void anUnsetOrBlankMetadataOptionLeavesNoSectionBehind() {
+        final Map<String, Object> props = configured(Map.of("repositoryUrl", "  ", "homepageUrl", "")).additionalProperties();
+        for (final String key : List.of("repositoryUrl", "repositoryUrlJson", "homepageUrl", "homepageUrlJson",
+                "authors", "authorsJson", "issueTrackerUrl", "issueTrackerUrlJson", "documentationUrl")) {
+            assertFalse(props.containsKey(key), key);
+        }
+    }
+
+    @Test
+    void jsonEscapingKeepsAManifestValueValid() {
+        assertEquals("a\\\"b\\\\c\\nd", BetterNodeCodegen.jsonEscape("a\"b\\c\nd"));
+        assertEquals("\\u0001", BetterNodeCodegen.jsonEscape("\u0001"));
+    }
+
+    private static final String DATE_SPEC = String.join("\n",
+            "openapi: 3.0.3",
+            "info: {title: Dates, version: 1.0.0}",
+            "paths:",
+            "  /bookings:",
+            "    post:",
+            "      operationId: createBooking",
+            "      parameters:",
+            "        - {name: since, in: query, schema: {type: string, format: date}}",
+            "        - name: days",
+            "          in: query",
+            "          schema: {type: array, items: {type: string, format: date}}",
+            "      requestBody:",
+            "        content:",
+            "          application/json:",
+            "            schema: {$ref: '#/components/schemas/Booking'}",
+            "      responses:",
+            "        '200':",
+            "          description: ok",
+            "          content:",
+            "            application/json:",
+            "              schema: {$ref: '#/components/schemas/Booking'}",
+            "components:",
+            "  schemas:",
+            "    Booking:",
+            "      type: object",
+            "      required: [checkIn]",
+            "      properties:",
+            "        checkIn: {type: string, format: date}",
+            "        holidays: {type: array, items: {type: string, format: date}}",
+            "        ratio: {type: number, format: double}",
+            "        stamp: {type: string, format: date-time}",
+            "");
+
+    private static String generatedFile(Path out, String relative) throws IOException {
+        return Files.readString(out.resolve(relative), StandardCharsets.UTF_8);
+    }
+
+    private static Path generateDateSpec(String name) throws IOException {
+        final Path out = Path.of("target", "node-date-spec", name).toAbsolutePath();
+        final Path spec = Files.createTempFile("node-dates", ".yaml");
+        Files.writeString(spec, DATE_SPEC, StandardCharsets.UTF_8);
+        ProbeGenerator.generate(
+                "node-plus", Map.of("skipFormatter", "true", "npmName", "dates-client"), out, spec.toString());
+        return out;
+    }
+
+    @Test
+    void aDateFieldIsAPlainStringTheDecodeCheckValidates() throws IOException {
+        final String model = generatedFile(generateDateSpec("model"), "src/models/booking.ts");
+        assertTrue(model.contains("readonly checkIn!: string;"), model);
+        assertTrue(
+                model.contains("Object.assign(this, { checkIn: plainDate(this.checkIn, 'checkIn') });"),
+                model);
+        assertTrue(model.contains("readonly holidays?: Array<string>;"), model);
+        assertTrue(model.contains("plainDate(__e, 'holidays element')"), model);
+        assertTrue(model.contains("plainDate"), model);
+        assertTrue(model.matches("(?s).*import \\{[^}]*\\bplainDate\\b[^}]*} from '../object-serializer.js';.*"), model);
+        assertTrue(model.contains("readonly stamp?: Date;"), model);
+    }
+
+    @Test
+    void theConstructorValidatesNothingAndTheDecodeCheckDoes() throws IOException {
+        final String model = generatedFile(generateDateSpec("construct"), "src/models/booking.ts");
+        final int constructor = model.indexOf("constructor(data?: Partial<Booking>) {");
+        final int validate = model.indexOf("__validate(): void {");
+        final int copy = model.indexOf("with(patch: Partial<Booking>)");
+        assertTrue(constructor > 0 && constructor < validate && validate < copy, model);
+        final String constructorBody = model.substring(constructor, validate);
+        assertFalse(constructorBody.contains("throw "), constructorBody);
+        assertFalse(constructorBody.contains("plainDate"), constructorBody);
+        final String validateBody = model.substring(validate, copy);
+        assertTrue(validateBody.contains("throw new TypeError('checkIn is required');"), validateBody);
+        assertTrue(validateBody.contains("ratio must be a finite number"), validateBody);
+    }
+
+    @Test
+    void aDateTimeFieldKeepsItsDecorators() throws IOException {
+        final String model = generatedFile(generateDateSpec("datetime"), "src/models/booking.ts");
+        final String stamp = model.substring(model.indexOf("@Expose({ name: 'stamp' })"));
+        assertTrue(stamp.startsWith("@Expose({ name: 'stamp' })\n  @Type(() => Date)"), stamp);
+        final String checkIn = model.substring(model.indexOf("@Expose({ name: 'checkIn' })"));
+        assertTrue(checkIn.startsWith("@Expose({ name: 'checkIn' })\n  readonly checkIn!: string;"), checkIn);
+    }
+
+    @Test
+    void aDoubleFieldMustBeFinite() throws IOException {
+        final String model = generatedFile(generateDateSpec("double"), "src/models/booking.ts");
+        assertTrue(model.contains("!Number.isFinite(this.ratio)"), model);
+        assertTrue(model.contains("ratio must be a finite number"), model);
+    }
+
+    @Test
+    void everyModelHasAWithCopyMethod() throws IOException {
+        final String model = generatedFile(generateDateSpec("with"), "src/models/booking.ts");
+        assertTrue(model.contains("with(patch: Partial<Booking>): Booking {"), model);
+        assertTrue(model.contains("new Booking({ ...this, ...patch })"), model);
+    }
+
+    private static final String BYTE_SPEC = String.join(
+            "\n",
+            "openapi: 3.0.3",
+            "info: {title: Bytes, version: 1.0.0}",
+            "servers:",
+            "  - url: https://example.test",
+            "paths:",
+            "  /scans:",
+            "    post:",
+            "      operationId: uploadScan",
+            "      requestBody:",
+            "        content:",
+            "          application/octet-stream:",
+            "            schema: {type: string, format: binary}",
+            "      responses:",
+            "        '200':",
+            "          description: ok",
+            "          content:",
+            "            application/octet-stream:",
+            "              schema: {type: string, format: binary}",
+            "components:",
+            "  schemas:",
+            "    Scan:",
+            "      type: object",
+            "      properties:",
+            "        thumbnail: {type: string, format: byte}",
+            "");
+
+    @Test
+    void aBinaryValueIsAUint8ArrayAndNoGeneratedSourceNamesBuffer() throws IOException {
+        final Path out = Path.of("target", "node-byte-spec", "bytes").toAbsolutePath();
+        final Path spec = Files.createTempFile("node-bytes", ".yaml");
+        Files.writeString(spec, BYTE_SPEC, StandardCharsets.UTF_8);
+        ProbeGenerator.generate(
+                "node-plus", Map.of("skipFormatter", "true", "npmName", "bytes-client"), out, spec.toString());
+        final String scan = generatedFile(out, "src/models/scan.ts");
+        assertTrue(scan.contains("Uint8Array"), scan);
+        final String api = generatedFile(out, "src/api/default-api.ts");
+        assertTrue(api.contains("ByteStream"), api);
+        final Pattern buffer = Pattern.compile("\\bBuffer\\b");
+        /* The only Buffer allowed is the TLS certificate authority in default-api-client.ts: the
+         * typed local and the comment that explains it. Anything else named Buffer is a regression. */
+        final Pattern caOption =
+                Pattern.compile("caCert: Buffer \\| undefined;|TLS options take a Buffer for `ca`");
+        final List<Path> sources;
+        try (Stream<Path> files = Files.walk(out.resolve("src"))) {
+            sources = files.filter(Files::isRegularFile).sorted().collect(Collectors.toList());
+        }
+        final List<String> offenders = new ArrayList<>();
+        int exceptions = 0;
+        for (final Path source : sources) {
+            final String relative = out.relativize(source).toString().replace('\\', '/');
+            final List<String> lines = Files.readAllLines(source, StandardCharsets.UTF_8);
+            for (int i = 0; i < lines.size(); i++) {
+                final String line = lines.get(i);
+                if (!buffer.matcher(line).find()) {
+                    continue;
+                }
+                if (relative.equals("src/default-api-client.ts") && caOption.matcher(line).find()) {
+                    exceptions++;
+                } else {
+                    offenders.add(relative + ":" + (i + 1) + ": " + line.strip());
+                }
+            }
+        }
+        assertEquals(List.of(), offenders, "Buffer outside the TLS certificate authority");
+        assertEquals(2, exceptions, "the CA option and its comment in src/default-api-client.ts");
+    }
+
+    @Test
+    void aDateParameterAcceptsADateInTheOptionsAndIsFormattedAsADate() throws IOException {
+        final Path out = generateDateSpec("options");
+        final String options = generatedFile(out, "src/api/options/create-booking-options.ts");
+        assertTrue(options.contains("readonly since?: string | Date;"), options);
+        assertTrue(options.contains("readonly days?: Array<string | Date>;"), options);
+        final String api = generatedFile(out, "src/api/default-api.ts");
+        assertTrue(api.contains("ValueSerializer.stringifyDate(options.since)"), api);
+        assertTrue(api.contains("ValueSerializer.stringifyDates("), api);
+    }
+
+    private static final String SCHEME_SPEC = String.join("\n",
+            "openapi: 3.1.0",
+            "info: {title: Acme Billing SDK, version: 1.0.0}",
+            "paths:",
+            "  /invoices:",
+            "    get:",
+            "      operationId: listInvoices",
+            "      security:",
+            "        - partnerToken: []",
+            "      responses:",
+            "        '200': {description: ok}",
+            "components:",
+            "  securitySchemes:",
+            "    partnerToken: {type: http, scheme: bearer}",
+            "    serviceToken: {type: http, scheme: bearer}",
+            "    ledgerKey: {type: apiKey, in: header, name: X-Ledger-Key}",
+            "    adminLogin: {type: http, scheme: basic}",
+            "  schemas:",
+            "    Colour:",
+            "      type: string",
+            "      enum: [red, dark-green]",
+            "    Paint:",
+            "      type: object",
+            "      properties:",
+            "        colour:",
+            "          $ref: '#/components/schemas/Colour'",
+            "          default: dark-green",
+            "");
+
+    private static Path generateSchemeSpec(String name, Map<String, Object> extra) throws IOException {
+        final Path out = Path.of("target", "node-scheme-spec", name).toAbsolutePath();
+        final Path spec = Files.createTempFile("node-schemes", ".yaml");
+        Files.writeString(spec, SCHEME_SPEC, StandardCharsets.UTF_8);
+        final Map<String, Object> options = new HashMap<>(Map.of("skipFormatter", "true"));
+        options.putAll(extra);
+        ProbeGenerator.generate("node-plus", options, out, spec.toString());
+        return out;
+    }
+
+    @Test
+    void aSchemeAuthenticatorReadsTheVariableTheSharedGeneratorNamedForIt() throws IOException {
+        final Path out = generateSchemeSpec("env", Map.of("envVarPrefix", "acme"));
+        final String partner = generatedFile(out, "src/auth/partner-token-authenticator.ts");
+        assertTrue(partner.contains("resolveCredential(token, 'ACME_PARTNER_TOKEN_TOKEN', 'Bearer token')"), partner);
+        final String service = generatedFile(out, "src/auth/service-token-authenticator.ts");
+        assertTrue(service.contains("'ACME_SERVICE_TOKEN_TOKEN'"), service);
+        final String ledger = generatedFile(out, "src/auth/ledger-key-authenticator.ts");
+        assertTrue(ledger.contains("resolveCredential(apiKey, 'ACME_API_KEY', 'API key for \\'X-Ledger-Key\\'')"), ledger);
+        final String admin = generatedFile(out, "src/auth/admin-login-authenticator.ts");
+        assertTrue(admin.contains("resolveCredential(username, 'ACME_USERNAME', 'Basic auth username')"), admin);
+        assertTrue(admin.contains("resolveCredential(password, 'ACME_PASSWORD', 'Basic auth password')"), admin);
+    }
+
+    @Test
+    void theBaseAuthenticatorsDefaultToTheSharedPrefix() throws IOException {
+        final Path out = generateSchemeSpec("prefix", Map.of());
+        final String bearer = generatedFile(out, "src/auth/bearer-authenticator.ts");
+        assertTrue(bearer.contains("const TOKEN_VARIABLE = 'ACME_BILLING_TOKEN';"), bearer);
+        final String credentials = generatedFile(out, "src/auth/credentials.ts");
+        assertFalse(credentials.contains("ENV_PREFIX"), credentials);
+    }
+
+    @Test
+    void aReferencedEnumWithASiblingDefaultStartsAtThatDefault() throws IOException {
+        final String paint = generatedFile(generateSchemeSpec("sibling", Map.of()), "src/models/paint.ts");
+        assertTrue(paint.contains("readonly colour?: Colour = Colour.DarkGreen;"), paint);
+        assertTrue(paint.contains("this.colour = Colour.DarkGreen;"), paint);
+    }
+
+    @Test
+    void theClientTakesOneOptionalCredentialPerSchemeNamedAfterTheScheme() throws IOException {
+        final String client = generatedFile(generateSchemeSpec("client", Map.of()), "src/client.ts");
+        for (final String scheme : List.of("partnerToken", "serviceToken", "ledgerKey", "adminLogin")) {
+            assertTrue(client.contains("readonly " + scheme + "?: Authenticator;"), client);
+            assertTrue(client.contains("['" + scheme + "', '" + scheme + "'],"), client);
+        }
+        assertTrue(client.contains("readonly authenticator?: Authenticator;"), client);
+        assertTrue(client.contains("throw new TypeError('At least one credential is required');"), client);
+    }
+
+    @Test
+    void anOperationResolvesTheCredentialOfTheSchemeItsSpecNames() throws IOException {
+        final Path out = generateSchemeSpec("operation", Map.of());
+        final String api = generatedFile(out, "src/api/default-api.ts");
+        assertTrue(api.contains("this.resolveSchemeAuth(['partnerToken'])"), api);
+        assertTrue(api.contains("async listInvoices(requestOptions?: RequestOptions)"), api);
+        assertFalse(api.contains("options?.auth"), api);
+        assertFalse(
+                Files.exists(out.resolve("src/api/options/list-invoices-options.ts")),
+                "an operation with no parameters of its own has no Options file");
+    }
+
+    private static CodegenProperty leaf(String openApiType, String format) {
+        CodegenProperty leaf = new CodegenProperty();
+        leaf.openApiType = openApiType;
+        leaf.dataFormat = format;
+        leaf.isNumber = "number".equals(openApiType);
+        leaf.dataType = "number".equals(openApiType) ? "number" : "string";
+        return leaf;
+    }
+
+    /* A decimal response body is typed Decimal and its leaf is read from the exact text (#187). */
+    @Test
+    void aBareDecimalResponseIsTypedDecimal() {
+        CodegenOperation op = new CodegenOperation();
+        op.returnProperty = leaf("number", "decimal");
+        op.returnType = "number";
+        op.returnBaseType = "number";
+        BetterNodeCodegen.markDecimalReturn(op);
+        assertEquals("Decimal", op.returnType);
+        assertEquals("Decimal", op.returnBaseType);
+        assertEquals(true, op.returnProperty.vendorExtensions.get("isDecimalLeaf"));
+        assertEquals(false, op.returnProperty.vendorExtensions.get("isStringDecimalLeaf"));
+    }
+
+    @Test
+    void anArrayOfDecimalsIsAnArrayOfDecimal() {
+        CodegenProperty array = new CodegenProperty();
+        array.isArray = true;
+        array.isContainer = true;
+        array.items = leaf("string", "decimal");
+        CodegenOperation op = new CodegenOperation();
+        op.returnProperty = array;
+        op.returnType = "Array<string>";
+        op.returnBaseType = "string";
+        BetterNodeCodegen.markDecimalReturn(op);
+        assertEquals("Array<Decimal>", op.returnType);
+        assertEquals(true, array.items.vendorExtensions.get("isStringDecimalLeaf"));
+    }
+
+    @Test
+    void anArrayOfDoublesKeepsItsType() {
+        CodegenProperty array = new CodegenProperty();
+        array.isArray = true;
+        array.isContainer = true;
+        array.items = leaf("number", "double");
+        CodegenOperation op = new CodegenOperation();
+        op.returnProperty = array;
+        op.returnType = "Array<number>";
+        BetterNodeCodegen.markDecimalReturn(op);
+        assertEquals("Array<number>", op.returnType);
+        assertEquals(null, array.items.vendorExtensions.get("isDecimalLeaf"));
+    }
+
+    /** Exposes the protected reserved-word lookup of BetterNodeCodegen to this test. */
+    private static final class ReservedWordProbe extends BetterNodeCodegen {
+      boolean isReserved(String word) {
+        return isReservedWord(word);
+      }
+    }
+
+    @Test
+    void reservesEvalAsAStrictModeRestrictedIdentifier() {
+        assertTrue(new ReservedWordProbe().isReserved("eval"));
+    }
+
+  @Test
+  void aMultipartOperationWithAFilePartUsesABodySource() {
+    final CodegenOperation op = new CodegenOperation();
+    op.isMultipart = true;
+    final CodegenParameter file = new CodegenParameter();
+    file.isFile = true;
+    file.dataType = "Buffer";
+    op.formParams = new java.util.ArrayList<>(java.util.List.of(file));
+    assertTrue(BetterNodeCodegen.hasMultipartFileUpload(op));
+    op.isMultipart = false;
+    assertFalse(BetterNodeCodegen.hasMultipartFileUpload(op));
+  }
+
+  @Test
+  void anArrayOfAnInlineEnumIsTypedAsAnArrayOfTheModelsEnum() {
+    final io.swagger.v3.oas.models.media.StringSchema mode =
+        new io.swagger.v3.oas.models.media.StringSchema();
+    mode.setEnum(java.util.List.of("low", "high"));
+    final io.swagger.v3.oas.models.media.ArraySchema modes =
+        new io.swagger.v3.oas.models.media.ArraySchema();
+    modes.setItems(mode);
+    modes.setDefault(java.util.List.of("low", "high"));
+    final io.swagger.v3.oas.models.media.ObjectSchema defaults =
+        new io.swagger.v3.oas.models.media.ObjectSchema();
+    defaults.addProperty("modes", modes);
+    final BetterNodeCodegen codegen = new BetterNodeCodegen();
+    codegen.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI()
+        .components(new io.swagger.v3.oas.models.Components()));
+    final org.openapitools.codegen.CodegenModel model = codegen.fromModel("Defaults", defaults);
+    final org.openapitools.codegen.CodegenProperty property = model.vars.get(0);
+
+    codegen.postProcessModelProperty(model, property);
+
+    org.junit.jupiter.api.Assertions.assertFalse(property.isEnum);
+    org.junit.jupiter.api.Assertions.assertEquals("Array<DefaultsModesEnum>", property.dataType);
+    org.junit.jupiter.api.Assertions.assertEquals(
+        "[DefaultsModesEnum.Low, DefaultsModesEnum.High]", property.defaultValue);
+    org.junit.jupiter.api.Assertions.assertEquals(
+        true, property.vendorExtensions.get("enumClass"));
+  }
+
+  @Test
+  void anArrayOfAUnionIsMarkedSoItsElementsDecodeThroughTheUnionRules() {
+    final io.swagger.v3.oas.models.media.StringSchema text = new io.swagger.v3.oas.models.media.StringSchema();
+    final io.swagger.v3.oas.models.media.Schema<Object> level = new io.swagger.v3.oas.models.media.Schema<>();
+    level.setAnyOf(new java.util.ArrayList<>(java.util.List.of(text)));
+    final io.swagger.v3.oas.models.media.ArraySchema levels = new io.swagger.v3.oas.models.media.ArraySchema();
+    levels.setItems(new io.swagger.v3.oas.models.media.Schema<>().$ref("#/components/schemas/Level"));
+    final io.swagger.v3.oas.models.OpenAPI api = new io.swagger.v3.oas.models.OpenAPI()
+        .components(new io.swagger.v3.oas.models.Components());
+    api.getComponents().addSchemas("Level", level);
+    final BetterNodeCodegen codegen = new BetterNodeCodegen();
+    codegen.setOpenAPI(api);
+
+    final org.openapitools.codegen.CodegenProperty property =
+        codegen.fromProperty("readings", levels, false, false);
+
+    org.junit.jupiter.api.Assertions.assertEquals(true, property.vendorExtensions.get("unionItems"));
+    org.junit.jupiter.api.Assertions.assertEquals(true, property.items.vendorExtensions.get("isUnionItem"));
+  }
+
+    private static final String HEALTH_PING_SPEC = String.join(
+            "\n",
+            "openapi: 3.0.3",
+            "info:",
+            "  title: Probe",
+            "  version: 1.0.0",
+            "paths:",
+            "  /ping:",
+            "    get:",
+            "      operationId: ping",
+            "      tags: [Health]",
+            "      responses:",
+            "        '200':",
+            "          description: ok",
+            "          content:",
+            "            text/plain:",
+            "              schema:",
+            "                type: string",
+            "");
+
+    private static final String HEALTH_MODEL_SPEC = String.join(
+            "\n",
+            "openapi: 3.0.3",
+            "info:",
+            "  title: Probe",
+            "  version: 1.0.0",
+            "paths:",
+            "  /pet:",
+            "    get:",
+            "      operationId: getPet",
+            "      tags: [Health]",
+            "      responses:",
+            "        '200':",
+            "          description: ok",
+            "          content:",
+            "            application/json:",
+            "              schema:",
+            "                $ref: '#/components/schemas/Pet'",
+            "components:",
+            "  schemas:",
+            "    Pet:",
+            "      type: object",
+            "      properties:",
+            "        name:",
+            "          type: string",
+            "");
+
+    @Test
+    void anApiImportsObjectSerializerOnlyWhenAnOperationUsesIt() throws IOException {
+        assertFalse(healthApi("ping-only", HEALTH_PING_SPEC).contains("import { ObjectSerializer }"));
+        assertTrue(healthApi("with-model", HEALTH_MODEL_SPEC).contains("import { ObjectSerializer }"));
+    }
+
+    private static String healthApi(String name, String spec) throws IOException {
+        final Path out = Path.of("target", "node-object-serializer-import", name).toAbsolutePath();
+        final Path file = Files.createTempFile("node-import", ".yaml");
+        Files.writeString(file, spec, StandardCharsets.UTF_8);
+        ProbeGenerator.generate("node-plus", Map.of("skipFormatter", "true"), out, file.toString());
+        return generatedFile(out, "src/api/health-api.ts");
+    }
+
+    private static final String HYPHENATED_MAPPING_SPEC = String.join("\n",
+            "openapi: 3.0.3",
+            "info: {title: t, version: '1'}",
+            "paths: {}",
+            "components:",
+            "  schemas:",
+            "    Sink:",
+            "      oneOf:",
+            "        - $ref: '#/components/schemas/AppPortalSink'",
+            "        - $ref: '#/components/schemas/EventCatalogSink'",
+            "      discriminator:",
+            "        propertyName: type",
+            "        mapping:",
+            "          app-portal: AppPortalSink",
+            "          event-catalog: EventCatalogSink",
+            "    AppPortalSink:",
+            "      type: object",
+            "      required: [type]",
+            "      properties:",
+            "        type:",
+            "          type: string",
+            "    EventCatalogSink:",
+            "      type: object",
+            "      required: [type]",
+            "      properties:",
+            "        type:",
+            "          type: string",
+            "");
+
+    /** A mapping key with a hyphen is quoted, so the emitted object literal stays valid TypeScript. */
+    @Test
+    void aDiscriminatorMappingKeyWithAHyphenIsQuoted() throws IOException {
+        final Path out = Path.of("target", "node-mapping-key-quoted").toAbsolutePath();
+        final Path file = Files.createTempFile("node-mapping", ".yaml");
+        Files.writeString(file, HYPHENATED_MAPPING_SPEC, StandardCharsets.UTF_8);
+        ProbeGenerator.generate("node-plus", Map.of("skipFormatter", "true"), out, file.toString());
+        assertTrue(generatedFile(out, "src/models/sink.ts").contains("'app-portal': 'AppPortalSink'"));
+    }
+
+    /** A null default on a nullable uri property is the null literal, not the string "null". */
+    @Test
+    void aNullDefaultOnANullableUriIsTheNullLiteral() throws IOException {
+        final String spec = String.join(
+                "\n",
+                "openapi: 3.1.0",
+                "info: {title: t, version: '1'}",
+                "paths: {}",
+                "components:",
+                "  schemas:",
+                "    Settings:",
+                "      type: object",
+                "      properties:",
+                "        logo:",
+                "          type: [string, \"null\"]",
+                "          format: uri",
+                "          default: null",
+                "");
+        final Path out = Files.createTempDirectory("node-null-uri-default").toAbsolutePath();
+        final Path file = Files.createTempFile("node-null-uri-default", ".yaml");
+        Files.writeString(file, spec, StandardCharsets.UTF_8);
+        ProbeGenerator.generate("node-plus", Map.of("skipFormatter", "true"), out, file.toString());
+        final String model = generatedFile(out, "src/models/settings.ts");
+        assertTrue(model.contains("URI | null = null;"));
+        assertFalse(model.contains("= \"null\";"));
+    }
+
+    /** A decimal, a single-precision float and a union default are each written once, from the descriptor. */
+    @Test
+    void numericAndUnionDefaultsAreWrittenOnceFromTheDescriptor() throws IOException {
+        final String spec = String.join(
+                "\n",
+                "openapi: 3.1.0",
+                "info: {title: t, version: '1'}",
+                "paths: {}",
+                "components:",
+                "  schemas:",
+                "    Settings:",
+                "      type: object",
+                "      properties:",
+                "        ratio: {type: number, default: 1.5}",
+                "        scale: {type: number, format: float, default: 0.25}",
+                "        measure:",
+                "          anyOf: [{type: string}, {type: integer}]",
+                "          default: 7",
+                "        object:",
+                "          type: string",
+                "          const: response.deleted",
+                "          default: response.deleted",
+                "");
+        final Path out = Files.createTempDirectory("node-numeric-defaults").toAbsolutePath();
+        final Path file = Files.createTempFile("node-numeric-defaults", ".yaml");
+        Files.writeString(file, spec, StandardCharsets.UTF_8);
+        ProbeGenerator.generate("node-plus", Map.of("skipFormatter", "true"), out, file.toString());
+        final String model = generatedFile(out, "src/models/settings.ts");
+        assertTrue(model.contains("Decimal = new Decimal('1.5');"));
+        assertFalse(model.contains("new Decimal(new Decimal"));
+        assertTrue(model.contains("scale?: number = 0.25;"));
+        assertTrue(model.contains("= new SettingsMeasure(7);"));
+        assertTrue(model.contains("SettingsObjectEnum.ResponseDeleted;"));
+    }
+
+    /** Reaches the protected multi-flow scheme specs and rendering of the generator. */
+    private static final class MultiFlowRenderer extends BetterNodeCodegen {
+        java.util.List<String> renderEachFlow(String schemeId, io.swagger.v3.oas.models.security.SecurityScheme scheme) {
+            return buildSchemeAuthSpecs(schemeId, scheme).stream()
+                    .map(this::renderSchemeAuthenticator)
+                    .collect(java.util.stream.Collectors.toList());
+        }
+    }
+
+    /* D190 - a flow after the first gets its own class, which renders the metadata URL too. */
+    @Test
+    void everyFlowAuthenticatorOfAMetadataSchemeRendersTheMetadataUrl(
+            @TempDir final java.nio.file.Path dir) throws java.io.IOException {
+        final String metadataUrl = "https://id.example.com/.well-known/oauth-authorization-server";
+        final java.nio.file.Path spec = dir.resolve("openapi.yaml");
+        java.nio.file.Files.writeString(
+                spec,
+                "openapi: 3.2.0\n"
+                        + "components:\n"
+                        + "  securitySchemes:\n"
+                        + "    machine:\n"
+                        + "      type: oauth2\n"
+                        + "      oauth2MetadataUrl: " + metadataUrl + "\n"
+                        + "      flows:\n"
+                        + "        clientCredentials:\n"
+                        + "          tokenUrl: https://id.example.com/token\n"
+                        + "          scopes:\n"
+                        + "            read: Read\n"
+                        + "        password:\n"
+                        + "          tokenUrl: https://id.example.com/token\n"
+                        + "          scopes:\n"
+                        + "            read: Read\n");
+        final MultiFlowRenderer codegen = new MultiFlowRenderer();
+        codegen.setInputSpec(spec.toString());
+        codegen.setOutputDir(dir.resolve("out").toString());
+        codegen.additionalProperties().put("envVarPrefix", "acme");
+        codegen.processOpts();
+        final io.swagger.v3.oas.models.security.SecurityScheme machine =
+                new io.swagger.v3.oas.models.security.SecurityScheme()
+                        .type(io.swagger.v3.oas.models.security.SecurityScheme.Type.OAUTH2)
+                        .flows(
+                                new io.swagger.v3.oas.models.security.OAuthFlows()
+                                        .clientCredentials(metadataFlow())
+                                        .password(metadataFlow()));
+        codegen.processOpenAPI(
+                new io.swagger.v3.oas.models.OpenAPI()
+                        .info(new io.swagger.v3.oas.models.info.Info().title("Acme").version("1"))
+                        .components(
+                                new io.swagger.v3.oas.models.Components()
+                                        .addSecuritySchemes("machine", machine)));
+        final java.util.List<String> sources = codegen.renderEachFlow("machine", machine);
+        assertEquals(2, sources.size());
+        for (final String source : sources) {
+            assertTrue(source.contains(metadataUrl), source);
+        }
+    }
+
+    private static io.swagger.v3.oas.models.security.OAuthFlow metadataFlow() {
+        return new io.swagger.v3.oas.models.security.OAuthFlow()
+                .tokenUrl("https://id.example.com/token")
+                .scopes(new io.swagger.v3.oas.models.security.Scopes().addString("read", "Read"));
+    }
+
+    private static final ImportDeriver.Delimiters TS_DELIMITERS =
+            new ImportDeriver.Delimiters("//", "/*", "*/", "'\"`", List.of(), true);
+
+    private static final String PET_MODEL =
+            "// Generated by: https://openapi-generator.tech\n"
+                    + "\n"
+                    + "import { Expose } from 'class-transformer';\n"
+                    + "import { UUID } from '../brand.js';\n"
+                    + "\n"
+                    + "/**\n"
+                    + " * A pet\n"
+                    + " */\n"
+                    + "export class Pet {\n"
+                    + "  @Expose()\n"
+                    + "  coverage!: Coverage;\n"
+                    + "}\n";
+
+    @Test
+    void derivesImportsOnlyForModelAndEnumSourceFiles() {
+        final BetterNodeCodegen codegen = new BetterNodeCodegen();
+        assertEquals(TS_DELIMITERS, codegen.importDelimiters("src/models/pet.ts"));
+        assertNull(codegen.importDelimiters("src/models/index.ts"));
+        assertNull(codegen.importDelimiters("src/models/nested/pet.ts"));
+        assertNull(codegen.importDelimiters("src/apis/pet-api.ts"));
+        assertNull(codegen.importDelimiters("README.md"));
+    }
+
+    @Test
+    void aLibrarySymbolIsTakenFromItsModule() {
+        assertEquals("class-transformer#Expose", new BetterNodeCodegen().libraryTypeImports().get("Expose"));
+        assertEquals("../brand.js#UUID", new BetterNodeCodegen().libraryTypeImports().get("UUID"));
+    }
+
+    @Test
+    void importsAModelFromItsFileAndALibrarySymbolFromItsModule() {
+        final BetterNodeCodegen codegen = new BetterNodeCodegen();
+        assertEquals("import { Coverage } from './coverage.js';", codegen.formatImportLine("Coverage"));
+        assertEquals("import { UUID } from '../brand.js';", codegen.formatImportLine("../brand.js#UUID"));
+    }
+
+    @Test
+    void readsEveryNameOfEachBracedImportInTheFile() {
+        final String text =
+                "import { Coverage } from './coverage.js';\n"
+                        + "import { Expose, Type } from 'class-transformer';\n"
+                        + "import { UUID } from '../brand.js';\n";
+        assertEquals(
+                Set.of("Coverage", "class-transformer#Expose", "class-transformer#Type", "../brand.js#UUID"),
+                new BetterNodeCodegen().presentImports("src/models/pet.ts", text));
+    }
+
+    @Test
+    void keepsEveryByteWhenTheDerivedImportsMatchTheBlock() {
+        final SortedSet<String> imports =
+                new TreeSet<>(Set.of("class-transformer#Expose", "../brand.js#UUID"));
+        assertEquals(
+                PET_MODEL,
+                new BetterNodeCodegen().rewriteImportBlock("src/models/pet.ts", PET_MODEL, imports));
+    }
+
+    @Test
+    void dropsAnUnusedImportAndAddsAMissingOneInTheirPlaces() {
+        final SortedSet<String> imports = new TreeSet<>(Set.of("class-transformer#Expose", "Coverage"));
+        assertEquals(
+                "// Generated by: https://openapi-generator.tech\n"
+                        + "\n"
+                        + "import { Coverage } from './coverage.js';\n"
+                        + "import { Expose } from 'class-transformer';\n"
+                        + "\n"
+                        + "/**\n"
+                        + " * A pet\n"
+                        + " */\n"
+                        + "export class Pet {\n"
+                        + "  @Expose()\n"
+                        + "  coverage!: Coverage;\n"
+                        + "}\n",
+                new BetterNodeCodegen().rewriteImportBlock("src/models/pet.ts", PET_MODEL, imports));
+    }
+
+    /* The names of one module stay in one statement, in the order the file wrote them; a new name comes last. */
+    @Test
+    void namesFromOneModuleShareOneStatementInTheirWrittenOrder() {
+        final String text =
+                "import { Expose, Type, Transform } from 'class-transformer';\n"
+                        + "\n"
+                        + "export class Pet {}\n";
+        final SortedSet<String> imports =
+                new TreeSet<>(
+                        Set.of(
+                                "class-transformer#Expose",
+                                "class-transformer#Transform",
+                                "class-transformer#Type",
+                                "class-transformer#Decorate"));
+        assertEquals(
+                "import { Expose, Type, Transform, Decorate } from 'class-transformer';\n"
+                        + "\n"
+                        + "export class Pet {}\n",
+                new BetterNodeCodegen().rewriteImportBlock("src/models/pet.ts", text, imports));
+    }
+
+    /* A module the file already imports keeps its place; a name the module did not have is appended to it. */
+    @Test
+    void aModuleKeepsItsPlaceAndANewNameJoinsItsStatement() {
+        final String text =
+                "import { Expose } from 'class-transformer';\n"
+                        + "import { decodeInt64Field } from '../object-serializer.js';\n"
+                        + "import { UUID } from '../brand.js';\n"
+                        + "\n"
+                        + "export class Pet {}\n";
+        final SortedSet<String> imports =
+                new TreeSet<>(
+                        Set.of(
+                                "class-transformer#Expose",
+                                "../object-serializer.js#decodeInt64Field",
+                                "../brand.js#UUID",
+                                "../brand.js#Email"));
+        assertEquals(
+                "import { Expose } from 'class-transformer';\n"
+                        + "import { decodeInt64Field } from '../object-serializer.js';\n"
+                        + "import { UUID, Email } from '../brand.js';\n"
+                        + "\n"
+                        + "export class Pet {}\n",
+                new BetterNodeCodegen().rewriteImportBlock("src/models/pet.ts", text, imports));
+    }
+
+    @Test
+    void insertsAnImportAboveTheFirstCodeLineWhenTheFileHasNone() {
+        final String text =
+                "// Generated by: https://openapi-generator.tech\n\n"
+                        + "/**\n * A pet\n */\nexport class Pet {}\n";
+        final SortedSet<String> imports = new TreeSet<>(Set.of("Coverage"));
+        assertEquals(
+                "// Generated by: https://openapi-generator.tech\n\n"
+                        + "import { Coverage } from './coverage.js';\n\n"
+                        + "/**\n * A pet\n */\nexport class Pet {}\n",
+                new BetterNodeCodegen().rewriteImportBlock("src/models/pet.ts", text, imports));
+    }
+
+    @Test
+    void neverImportsATypeTheFileDeclaresItself() {
+        final SortedSet<String> imports = new TreeSet<>(Set.of("Pet", "Coverage"));
+        final String rewritten =
+                new BetterNodeCodegen().rewriteImportBlock("src/models/pet.ts", PET_MODEL, imports);
+        assertFalse(rewritten.contains("import { Pet }"));
+        assertTrue(rewritten.contains("import { Coverage } from './coverage.js';"));
+    }
+
+    @Test
+    void removesTheImportBlockWhenNothingIsDerived() {
+        final String rewritten =
+                new BetterNodeCodegen().rewriteImportBlock("src/models/pet.ts", PET_MODEL, new TreeSet<>());
+        assertFalse(rewritten.contains("import "));
+        assertTrue(rewritten.contains("export class Pet {"));
+    }
+
+  @Test
+  void aReferenceToAPrimitiveNamedSchemaNamesTheModelNotTheBrand() {
+    final BetterNodeCodegen codegen = new BetterNodeCodegen();
+    final io.swagger.v3.oas.models.media.Schema<?> reference =
+        new io.swagger.v3.oas.models.media.Schema<>().$ref("#/components/schemas/Email");
+
+    assertEquals("ModelEmail", codegen.getSchemaType(reference));
+  }
+
+  @Test
+  void anInlineEnumIsDeclaredByOnlyOneApiFileWhenAnOperationSitsUnderTwoTags() {
+    final BetterNodeCodegen codegen = new BetterNodeCodegen();
+    codegen.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI());
+    final CodegenOperation users = enumOperation();
+    final CodegenOperation library = enumOperation();
+
+    codegen.postProcessOperationsWithModels(apiFile("UsersApi", users), new ArrayList<>());
+    codegen.postProcessOperationsWithModels(apiFile("LibraryApi", library), new ArrayList<>());
+
+    assertEquals(true, declaresEnums(users));
+    assertEquals(false, declaresEnums(library));
+  }
+
+    private static @Nullable Object declaresEnums(final CodegenOperation op) {
+        final Map<?, ?> decorator = (Map<?, ?>) Objects.requireNonNull(op.vendorExtensions).get("op");
+        return Objects.requireNonNull(decorator).get("declaresEnums");
+    }
+
+  /** An operation with one inline enum parameter, as the same operation carries it under each of its tags. */
+  private static CodegenOperation enumOperation() {
+    final CodegenParameter type = new CodegenParameter();
+    type.isEnum = true;
+    type.enumName = "TypeEnum";
+    type.allowableValues = new HashMap<>(Map.of("values", new ArrayList<>(List.of("artist", "user"))));
+    final CodegenOperation op = new CodegenOperation();
+    op.operationId = "check-current-user-follows";
+    op.allParams = new ArrayList<>(List.of(type));
+    op.vendorExtensions = new HashMap<>();
+    return op;
+  }
+
+  private static org.openapitools.codegen.model.OperationsMap apiFile(
+      String classname, CodegenOperation op) {
+    final org.openapitools.codegen.model.OperationMap group =
+        new org.openapitools.codegen.model.OperationMap();
+    group.setClassname(classname);
+    group.setOperation(new ArrayList<>(List.of(op)));
+    final org.openapitools.codegen.model.OperationsMap objs =
+        new org.openapitools.codegen.model.OperationsMap();
+    objs.put("operations", group);
+    return objs;
+  }
+
+  @Test
+  void aWrappedBrandInAParameterTypeIsImported() {
+    final CodegenParameter list = new CodegenParameter();
+    list.dataType = "Array<UUID>";
+    final CodegenParameter plain = new CodegenParameter();
+    plain.dataType = "string";
+
+    assertEquals(Set.of("UUID"), BetterNodeCodegen.brandsNamedBy(list));
+    assertTrue(BetterNodeCodegen.brandsNamedBy(plain).isEmpty());
+  }
+
+  @Test
+  @DisplayName("a property named constructor takes a suffix, because a class cannot declare it")
+  void aPropertyNamedConstructorGetsASuffix() {
+    final io.swagger.v3.oas.models.media.ObjectSchema schema =
+        new io.swagger.v3.oas.models.media.ObjectSchema();
+    schema.addProperty("constructor", new io.swagger.v3.oas.models.media.StringSchema());
+    final org.openapitools.codegen.CodegenModel model =
+        new BetterNodeCodegen().fromModel("CaseFields", schema);
+    assertEquals("constructor2", model.vars.get(0).name);
+    assertEquals("constructor", model.vars.get(0).baseName);
+  }
+
+  @Test
+  @DisplayName("a property named like an Object.prototype method takes a suffix, so the class stays an Object")
+  void aPropertyNamedLikeAnObjectPrototypeMethodGetsASuffix() {
+    final io.swagger.v3.oas.models.media.ObjectSchema schema =
+        new io.swagger.v3.oas.models.media.ObjectSchema();
+    schema.addProperty("toString", new io.swagger.v3.oas.models.media.BooleanSchema());
+    final org.openapitools.codegen.CodegenModel model =
+        new BetterNodeCodegen().fromModel("CaseFields", schema);
+    assertEquals("toString2", model.vars.get(0).name);
+    assertEquals("toString", model.vars.get(0).baseName);
+  }
+
+  @Test
+  @DisplayName("a property named like a method every model declares takes a suffix")
+  void aPropertyNamedLikeAGeneratedModelMethodGetsASuffix() {
+    final io.swagger.v3.oas.models.media.ObjectSchema schema =
+        new io.swagger.v3.oas.models.media.ObjectSchema();
+    schema.addProperty("with", new io.swagger.v3.oas.models.media.IntegerSchema());
+    final org.openapitools.codegen.CodegenModel model =
+        new BetterNodeCodegen().fromModel("CaseFields", schema);
+    assertEquals("with2", model.vars.get(0).name);
+    assertEquals("with", model.vars.get(0).baseName);
+  }
+
+  @Test
+  @DisplayName("a model named Date or Map takes the model prefix, so the global Date and Map keep their meaning")
+  void aModelNamedLikeAGlobalDateOrMapGetsThePrefix() {
+    final BetterNodeCodegen codegen = new BetterNodeCodegen();
+    assertEquals("ModelDate", codegen.toModelName("Date"));
+    assertEquals("ModelMap", codegen.toModelName("Map"));
+  }
+
+  @Test
+  @DisplayName("a reference to a model named Date names the prefixed class")
+  void aReferenceToAModelNamedDateNamesThePrefixedClass() {
+    final BetterNodeCodegen codegen = new BetterNodeCodegen();
+    assertEquals(
+        "ModelDate",
+        codegen.getSchemaType(
+            new io.swagger.v3.oas.models.media.Schema<Object>().$ref("#/components/schemas/Date")));
+  }
+
+  @Test
+  @DisplayName("a date-time property stays the global Date when a model is named Date")
+  void aDateTimePropertyStaysTheGlobalDate() {
+    final io.swagger.v3.oas.models.media.ObjectSchema schema =
+        new io.swagger.v3.oas.models.media.ObjectSchema();
+    schema.addProperty("stamp", new io.swagger.v3.oas.models.media.DateTimeSchema());
+    final org.openapitools.codegen.CodegenModel model =
+        new BetterNodeCodegen().fromModel("Booking", schema);
+    assertEquals("Date", model.vars.get(0).dataType);
+  }
+
+  @Test
+  @DisplayName("a model named Object takes the model prefix, so the global Object stays usable")
+  void aModelNamedLikeTheGlobalObjectGetsThePrefix() {
+    final BetterNodeCodegen codegen = new BetterNodeCodegen();
+    assertEquals("ModelObject", codegen.toModelName("Object"));
+    assertEquals("Widget", codegen.toModelName("Widget"));
+  }
+
+    /** An alias of a union has no constructor, so its default is the value itself. */
+    @Test
+    void aDefaultOfAnAliasUnionIsTheBareValue() throws IOException {
+        final String spec = String.join(
+                "\n",
+                "openapi: 3.1.0",
+                "info: {title: t, version: '1'}",
+                "paths: {}",
+                "components:",
+                "  schemas:",
+                "    Mixed:",
+                "      oneOf:",
+                "        - type: string",
+                "        - type: integer",
+                "    Settings:",
+                "      type: object",
+                "      properties:",
+                "        value:",
+                "          allOf: [{$ref: '#/components/schemas/Mixed'}]",
+                "          default: plain",
+                "");
+        final Path out = Path.of("target", "node-alias-union-default").toAbsolutePath();
+        final Path file = Files.createTempFile("node-alias-default", ".yaml");
+        Files.writeString(file, spec, StandardCharsets.UTF_8);
+        ProbeGenerator.generate("node-plus", Map.of("skipFormatter", "true"), out, file.toString());
+        assertFalse(generatedFile(out, "src/models/settings.ts").contains("new Mixed("));
+    }
+
+    private static final String PARCEL_SPEC = String.join(
+            "\n",
+            "openapi: 3.0.3",
+            "info: {title: t, version: '1'}",
+            "paths:",
+            "  /parcel:",
+            "    get:",
+            "      operationId: getParcel",
+            "      responses:",
+            "        '200':",
+            "          description: ok",
+            "          content: {application/json: {schema: {$ref: '#/components/schemas/Letter'}}}",
+            "        '201':",
+            "          description: made",
+            "          content: {application/json: {schema: {$ref: '#/components/schemas/Packet'}}}",
+            "components:",
+            "  schemas:",
+            "    Parcel:",
+            "      oneOf:",
+            "        - $ref: '#/components/schemas/Letter'",
+            "        - $ref: '#/components/schemas/Packet'",
+            "    Letter:",
+            "      type: object",
+            "      required: [route]",
+            "      properties:",
+            "        route: {$ref: '#/components/schemas/Route'}",
+            "    Packet:",
+            "      type: object",
+            "      required: [weight]",
+            "      properties:",
+            "        weight: {type: integer}",
+            "    Route:",
+            "      type: object",
+            "      properties:",
+            "        stop: {type: string}",
+            "");
+
+    private static Path generateParcel(final String name) throws IOException {
+        final Path out = Path.of("target", name).toAbsolutePath();
+        final Path file = Files.createTempFile("node-parcel", ".yaml");
+        Files.writeString(file, PARCEL_SPEC, StandardCharsets.UTF_8);
+        ProbeGenerator.generate("node-plus", Map.of("skipFormatter", "true"), out, file.toString());
+        return out;
+    }
+
+    @Test
+    void aOneOfUnionImportsItsVariantsAndNotTheirPropertyTypes() throws IOException {
+        final String union = generatedFile(generateParcel("node-union-imports"), "src/models/parcel.ts");
+
+        assertTrue(union.contains("import { Letter }") && union.contains("import { Packet }"));
+        assertFalse(union.contains("import { Route }"));
+    }
+
+    @Test
+    void aSuccessResponseOfAUnionClassIsBuiltThroughTheClass() throws IOException {
+        final Path out = generateParcel("node-union-response");
+        final String api = Files.readString(out.resolve("src/api/default-api.ts"), StandardCharsets.UTF_8);
+
+        assertTrue(api.contains("new GetParcelResponse(ObjectSerializer.deserialize(json, Letter)!)"));
     }
 }

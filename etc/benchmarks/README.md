@@ -1,0 +1,46 @@
+This directory benchmarks the generator on real-world OpenAPI documents: each spec is generated into all twelve SDKs and every generated SDK is compiled, so a spec that breaks the generator or one language shows up without anyone redoing the setup by hand.
+
+Run one spec with `etc/benchmarks/run.sh <name>`, or `etc/benchmarks/run.sh <name> generate` to stop after generation.
+The script needs Docker and a JDK 25 (`etc/ci-local.sh` finds it the same way the specs do).
+It prints a table with, per language, whether generation and compilation succeeded, how long each took, and the first error line; it exits non-zero when a generator crashed.
+The spec and every generated SDK stay in a fresh temporary directory whose path it prints, with the logs and any warnings under `logs/`; nothing is committed.
+
+To add a spec, create a directory named with one lowercase word, such as `stripe`, and put the raw URL of the document on the first line of `spec.url`.
+Add a `README.md` of five lines or fewer saying what the spec is, its licence and what it stresses.
+Specs are downloaded at run time and never committed, because most are licensed and all of them change.
+The two shape matrices, `matrix` (OpenAPI 3.1) and `matrix32` (OpenAPI 3.2), have no spec.url: run.sh generates each one locally with ShapeMatrixGenerator, from the grammar catalogues it derives its rows from.
+`etc/benchmarks/run.sh <name> models` generates only the models and the supporting files, with the formatter skipped, and compiles them with commands that run every check to the end, so the log in `logs/<language>.models.log` holds every compiler error rather than the first. Each language's models are checked with the compiler's error limit lifted where it has one (javac `-Xmaxerrs 100000`, `go build -gcflags=-e`, `cargo build --keep-going`, `gradle --continue`), PHP runs phpstan unfiltered and `php -l` on every file, Ruby runs steep and `ruby -c` on every file, and Python runs mypy and compileall. The mode makes one attempt per language, and it runs one language per invocation (`LANGUAGES=<language>`), so several invocations can run side by side under the shared build lock.
+A generator failure on a spec is recorded in that directory's `FINDINGS.md` (language, symptom, first error lines), not fixed in the generator from the benchmark.
+
+Planned next specs, each to be added as its own directory when it is run:
+
+| Name | Raw URL |
+|---|---|
+| stripe | https://raw.githubusercontent.com/stripe/openapi/master/openapi/spec3.json |
+| twilio | https://raw.githubusercontent.com/twilio/twilio-oai/main/spec/json/twilio_api_v2010.json |
+| openai | https://raw.githubusercontent.com/openai/openai-openapi/master/openapi.yaml |
+| discord | https://raw.githubusercontent.com/discord/discord-api-spec/main/specs/openapi.json |
+| github | https://raw.githubusercontent.com/github/rest-api-description/main/descriptions/api.github.com/api.github.com.json |
+| cloudflare | https://raw.githubusercontent.com/cloudflare/api-schemas/main/openapi.json |
+
+## Snapshots for refactors
+
+`SNAPSHOT_DIR=<root> etc/benchmarks/run.sh <name> snapshot` runs only the generator for every language in `etc/benchmarks/languages` (or `LANGUAGES`), with the formatter container skipped (`-Dbenchmark.skipFormatter=true`), and writes `<root>/<name>/<lang>/`. It needs no Docker and no compile. `<name>` is any entry here or `petstore`, the repository fixture. Pass `LANGUAGES` to snapshot one language.
+
+A snapshot is never written over an earlier one. If `<root>/<name>/<lang>` or its crash marker already exists, the run stops before generating anything, so a baseline cannot be overwritten or compared with itself. Use a new `SNAPSHOT_DIR` for each run.
+
+The snapshot proves that the raw generator output is byte-identical. It does not compare formatter-written files (lockfiles, `go mod tidy` output, `cargo` or `gradle` output), because the formatter is skipped; a periodic full run without `snapshot` covers those.
+
+Each spec is downloaded once into `SPEC_CACHE_DIR` (default `${TMPDIR:-/tmp}/openapi-spec-cache`), keyed by a hash of its URL, and read from there on later runs; the snapshot works offline once the cache is filled. Maven still runs without `-o` on every invocation, so a cold local repository or a missing artifact still needs the network. Each spec directory also records `SPEC.sha256`, the hash of the spec the snapshot came from. A directory that holds snapshots of another spec is refused. A spec that was refetched with the same content gives the same hash and compares; a refetched spec with changed content is reported as a difference, because the spec itself differs, which is the correct result.
+
+A generator crash leaves no language directory; it writes `<lang>.crashed` beside it with the first error line. Languages are never silently skipped: a language that neither tree generated is reported.
+
+`etc/benchmarks/snapshot-diff.sh <baseline-root> <new-root> [lang...]` compares two snapshot roots. The languages are the arguments; without them it uses `LANGUAGES` and then the file, so after a `LANGUAGES` snapshot pass the languages explicitly. For each spec and language it prints identical, the number of entries that differ (with the first hunks), empty tree, crashed in both with the same error, or not generated. An empty tree (no regular file on one side) is a difference, so a generator that writes nothing cannot pass. The two roots must be different directories: the same directory, a symbolic link to it, or one nested in the other is refused with exit 2. The diff also compares the executable bits and symbolic link targets, which the content diff does not see. It exits 1 on any difference and 2 for a usage error, a missing directory, a refused pair, or when nothing was compared.
+
+Required first step for a baseline: the oracle is only trustworthy if the same tree produces the same bytes twice. Generate the baseline root, then generate it again into a second root, and diff the two with `snapshot-diff.sh`. The diff must be empty before the baseline is used. The two roots must differ, or the diff refuses.
+
+`etc/benchmarks/snapshot-diff.test.sh` tests the diff script on fixture trees. It runs in `etc/ci-local.sh check`, so a regression in the oracle fails the same gate as the rest. Run it by hand after changing `snapshot-diff.sh`.
+
+Generated output is deterministic and path-free only if the self-check says so: grep the baseline for the spec cache path and the snapshot root before trusting a diff, because a path that is written into the output would differ between two roots.
+
+The petstore fixture is read from the repository, so its snapshot needs no download. Every other spec needs its cache file or the network on the first run.

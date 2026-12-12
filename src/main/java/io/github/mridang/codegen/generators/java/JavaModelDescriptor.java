@@ -1,0 +1,271 @@
+package io.github.mridang.codegen.generators.java;
+
+import io.github.mridang.codegen.generators.AbstractBetterCodegen;
+import io.github.mridang.codegen.generators.NamingConvention;
+import io.github.mridang.codegen.generators.model.Literal;
+import io.github.mridang.codegen.generators.model.ModelDescriptor;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.AnnotationRole;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.Container;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.ContentEquality;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.EqualityRole;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.DefaultForm;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.StringEscape;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.ImportRole;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.EnumForm;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.Equality;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.EscapeRule;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.FieldCell;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.Hashing;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.IfIndirect;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.ObjectForm;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.ParentForm;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.UnionForm;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.UppercaseNames;
+import io.github.mridang.codegen.generators.model.Presence;
+import io.github.mridang.codegen.generators.model.TypeNode.ScalarKind;
+import io.github.mridang.codegen.generators.model.TypeNode.Wire;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * How Java models look, as data for the shared model generator. It holds no code path: every
+ * value is a string, an enum constant, a number, a boolean or a collection of those.
+ */
+public final class JavaModelDescriptor {
+
+    /**
+     * The {@code java.lang} types a model may not be named like: {@code Error} would shadow
+     * {@code java.lang.Error} (error-prone JavaLangClash), and {@code String} or {@code Object}
+     * would break every model that uses them. Such a model takes the {@code Model} prefix.
+     * {@code Result} has no {@code java.lang} counterpart and keeps its own name.
+     */
+    static final List<String> JAVA_LANG_CLASHES = List.of(
+            "Error", "Exception", "Throwable", "String", "Object", "Integer", "Long",
+            "Short", "Byte", "Double", "Float", "Boolean", "Character", "Number", "Void",
+            "Class", "Enum", "Record", "Override", "Deprecated", "Thread", "System");
+
+    /** The Java descriptor. */
+    public static final ModelDescriptor DESCRIPTOR = build();
+
+    private JavaModelDescriptor() {
+    }
+
+    private static ModelDescriptor build() {
+        final ModelDescriptor.Builder b = ModelDescriptor.builder("java")
+                .casing(CasingKind.TYPE, NamingConvention.PASCAL_CASE)
+                .casing(CasingKind.FIELD, NamingConvention.CAMEL_CASE)
+                .casing(CasingKind.ENUM_MEMBER, NamingConvention.UPPER_SNAKE_CASE)
+                .casing(CasingKind.FILE, NamingConvention.PASCAL_CASE)
+                .reserved(reservedWords())
+                // goTo is escaped like goto: the escape is by the word, not by its spelling.
+                .reservedIgnoresCase(true)
+                // Checkstyle's ParameterName and MemberName need a leading lower-case letter, so the
+                // shared _ prefix is not usable: default becomes defaultValue and TRY becomes TRY_VALUE.
+                .escape(EscapeRule.CASED_SUFFIX, "Value")
+                // A wire name such as MAX_RETRIES is an intentional constant name and is kept.
+                .uppercaseNames(UppercaseNames.PRESERVE)
+                .digitPrefix("_")
+                .scalar(ScalarKind.STRING, "String")
+                .scalar(ScalarKind.BOOL, "Boolean")
+                .scalar(ScalarKind.INT32, "Integer")
+                .scalar(ScalarKind.INT64, "Long")
+                .scalar(ScalarKind.FLOAT32, "Float")
+                .scalar(ScalarKind.FLOAT64, "Double")
+                .scalar(ScalarKind.DECIMAL, "BigDecimal")
+                .scalar(ScalarKind.DATE, "LocalDate")
+                .scalar(ScalarKind.DATE_TIME, "OffsetDateTime")
+                .scalar(ScalarKind.UUID, "UUID")
+                .scalar(ScalarKind.URI, "URI")
+                .scalar(ScalarKind.BYTES, "byte[]")
+                .scalar(ScalarKind.ANY, "Object")
+                .scalar(ScalarKind.NULL, "Void")
+                .scalar(ScalarKind.INT16, "Short")
+                // A number with no format is exact: BigDecimal, like the decimal format.
+                .scalar(ScalarKind.NUMBER, "BigDecimal")
+                .scalar(ScalarKind.TIME, "LocalTime")
+                .scalar(ScalarKind.DURATION, "Duration")
+                .scalar(ScalarKind.BINARY, "InputStream")
+                .container(Container.LIST, "List", "ArrayList")
+                .container(Container.SET, "Set", "LinkedHashSet")
+                .container(Container.MAP, "Map", "HashMap")
+                .primitives(Set.of(
+                        "int", "long", "float", "double", "boolean", "byte", "short",
+                        "char", "Integer", "Long", "Float", "Double", "Boolean", "String",
+                        "Object", "byte[]", "void", "BodySource"))
+                // An enum's wire value of an integral or boolean type is compared with ==, anything else
+                // with equals; a floating point value is never compared with == (SpotBugs FE_FLOATING_POINT_EQUALITY).
+                .comparedByIdentity(Set.of("int", "long", "boolean", "short", "byte", "char"))
+                // A reference is resolved to its component model before the type mapping (#300): a
+                // model named File is referenced as File, not as the InputStream a binary maps to.
+                .referencesNameTheModel(true)
+                // An allOf child of a discriminated base extends the base class (S4).
+                .parentForm(ParentForm.EXTENDS)
+                // A variant's discriminator defaults to its own value and is not a builder requirement.
+                .discriminator(true, true)
+                .imports(ImportRole.PROPERTY, List.of("JsonProperty", "JsonInclude", "JsonTypeName"))
+                .imports(ImportRole.ENUM_PROPERTY, List.of("JsonValue", "JsonCreator"))
+                .imports(ImportRole.LIST_PROPERTY, List.of("ArrayList", "Arrays"))
+                .imports(ImportRole.SET_PROPERTY, List.of("LinkedHashSet"))
+                .imports(ImportRole.MAP_PROPERTY, List.of("HashMap"))
+                .imports(ImportRole.ENUM_MODEL, List.of("JsonValue", "JsonCreator"))
+                .imports(ImportRole.UNION_MODEL, List.of("JsonValue", "JsonCreator"))
+                .imports(ImportRole.DISCRIMINATED_MODEL, List.of("JsonTypeInfo", "JsonSubTypes"))
+                .list("List<{0}>")
+                .set("Set<{0}>")
+                .map("Map<String, {0}>")
+                .generatorContainers("%1$s<%2$s>", "%1$s<%2$s, %3$s>", null, null)
+                // A model copies a map into a LinkedHashMap so the copy keeps the caller's order.
+                .copyClass(Container.MAP, "LinkedHashMap")
+                .annotation(AnnotationRole.WIRE_NAME, "@JsonProperty(\"{0}\")")
+                .annotation(AnnotationRole.NULLABLE, "@Nullable")
+                .annotation(AnnotationRole.WRITES_NULL,
+                        "@com.fasterxml.jackson.annotation.JsonInclude("
+                                + "com.fasterxml.jackson.annotation.JsonInclude.Include.ALWAYS)")
+                // A decimal sent as a JSON string is written and read through the SDK's string codec.
+                .fieldAnnotation(ScalarKind.DECIMAL, Wire.JSON_STRING,
+                        "@com.fasterxml.jackson.databind.annotation.JsonSerialize("
+                                + "using = {invokerPackage}.ObjectSerializer.StringDecimalSerializer.class)")
+                .builderAnnotation(ScalarKind.DECIMAL, Wire.JSON_STRING,
+                        "@com.fasterxml.jackson.databind.annotation.JsonDeserialize("
+                                + "using = {invokerPackage}.ObjectSerializer.StringDecimalDeserializer.class)")
+                // An address stays a String but decodes strictly.
+                .builderAnnotation(ScalarKind.IPV4, Wire.JSON_STRING,
+                        "@com.fasterxml.jackson.databind.annotation.JsonDeserialize("
+                                + "using = {invokerPackage}.ObjectSerializer.Ipv4StringDeserializer.class)")
+                .builderAnnotation(ScalarKind.IPV6, Wire.JSON_STRING,
+                        "@com.fasterxml.jackson.databind.annotation.JsonDeserialize("
+                                + "using = {invokerPackage}.ObjectSerializer.Ipv6StringDeserializer.class)")
+                .itemAnnotation(ScalarKind.IPV4, Wire.JSON_STRING,
+                        "@com.fasterxml.jackson.databind.annotation.JsonDeserialize("
+                                + "contentUsing = {invokerPackage}.ObjectSerializer.Ipv4StringDeserializer.class)")
+                .itemAnnotation(ScalarKind.IPV6, Wire.JSON_STRING,
+                        "@com.fasterxml.jackson.databind.annotation.JsonDeserialize("
+                                + "contentUsing = {invokerPackage}.ObjectSerializer.Ipv6StringDeserializer.class)")
+                .fieldCell(Presence.REQUIRED, new FieldCell("{0}", "", IfIndirect.SKIP))
+                .fieldCell(Presence.REQUIRED_NULLABLE, new FieldCell("@Nullable {0}", "", IfIndirect.SKIP))
+                .fieldCell(Presence.OPTIONAL, new FieldCell("@Nullable {0}", "", IfIndirect.SKIP))
+                .fieldCell(Presence.OPTIONAL_NULLABLE, new FieldCell("@Nullable {0}", "", IfIndirect.SKIP))
+                .literal(Literal.Kind.STRING, "\"{0}\"")
+                .literal(Literal.Kind.BOOL, "{0}")
+                .literal(Literal.Kind.INT32, "{0}")
+                .literal(Literal.Kind.INT64, "{0}L")
+                // A 64-bit enum member is written as a long literal, like any other long.
+                .typedEnumLiterals(true)
+                .literal(Literal.Kind.FLOAT32, "{0}F")
+                // The D suffix makes an integral default such as 2 a double literal (a bare int does
+                // not box to Double).
+                .literal(Literal.Kind.FLOAT64, "{0}D")
+                // BigDecimal has no numeric literal; the string constructor keeps the exact value.
+                .literal(Literal.Kind.DECIMAL, "new java.math.BigDecimal(\"{0}\")")
+                .stringEscape(StringEscape.CONTROL_CHARACTERS)
+                // A JSON null default is kept: Jackson overwrites the initializer only when the key
+                // is present, so an explicit null and an absent key stay apart.
+                .defaultForm(DefaultForm.NULL, "null")
+                .defaultForm(DefaultForm.ENUM_MEMBER, "{0}.{1}")
+                .defaultForm(DefaultForm.DATE, "java.time.LocalDate.parse(\"{0}\")")
+                .defaultForm(DefaultForm.DATE_TIME, "java.time.OffsetDateTime.parse(\"{0}\")")
+                .defaultForm(DefaultForm.URI, "java.net.URI.create(\"{0}\")")
+                .defaultForm(DefaultForm.UUID, "java.util.UUID.fromString(\"{0}\")")
+                .defaultForm(DefaultForm.TIME, "java.time.LocalTime.parse(\"{0}\")")
+                .defaultForm(DefaultForm.DURATION, "java.time.Duration.parse(\"{0}\")")
+                .defaultForm(DefaultForm.BYTES, "java.util.Base64.getDecoder().decode(\"{0}\")")
+                .defaultForm(DefaultForm.BINARY,
+                        "new java.io.ByteArrayInputStream(\"{0}\".getBytes(java.nio.charset.StandardCharsets.UTF_8))")
+                .defaultForm(DefaultForm.EMPTY_CONTAINER, "new {0}<>()")
+                .defaultForm(DefaultForm.LIST, "new java.util.ArrayList<>(java.util.List.of({0}))")
+                .defaultForm(DefaultForm.SET, "new java.util.LinkedHashSet<>(java.util.List.of({0}))")
+                .defaultForm(DefaultForm.MAP, "new java.util.HashMap<>(java.util.Map.ofEntries({0}))")
+                .defaultForm(DefaultForm.MAP_ENTRY, "java.util.Map.entry({0}, {1})")
+                // A model default is built with its builder, one setter per property the default sets.
+                .defaultForm(DefaultForm.MODEL, "{0}.builder(){1}.build()")
+                .defaultForm(DefaultForm.MODEL_FIELD, ".{0}({1})")
+                .defaultSeparator(", ")
+                // A union is built through its of<Variant> factory, for a branch named by one bare word.
+                .defaultForm(DefaultForm.UNION, "{0}.of{2}({1})")
+                .unionDefaultBareNames(true)
+                .enumRawType(Literal.Kind.STRING, "String")
+                .enumRawType(Literal.Kind.INT32, "int")
+                .enumRawType(Literal.Kind.INT64, "long")
+                .enumRawType(Literal.Kind.FLOAT64, "double")
+                .enumRawType(Literal.Kind.BOOL, "boolean")
+                .inlineEnumDefaults(true)
+                // An inline enum is declared inside its model and named by its field: Pet.StatusEnum.
+                .nestsInlineEnums(true)
+                .nestedEnumsBareInOwner(true)
+                .inlineEnumName("{0}Enum")
+                // A discriminated union is the base class of the variants it claims, as Jackson subtypes need.
+                .unionOwnsVariants(true)
+                // StatusEnum.PLACED is the Java form of an enum default.
+                .enumDefaultIsMember(true)
+                // A default written beside a $ref to an enum is that enum's member.
+                .refSiblingEnumDefaultIsMember(true)
+                // An optional container with no declared default is null, so an absent key stays apart from an empty list.
+                .skipsImplicitContainerDefaults(true)
+                // A password is kept out of the string form.
+                .redactsSecrets(true)
+                .layout("src/main/java/{package}", "{Name}.java")
+                .importFor("List", "java.util.List")
+                .importFor("Set", "java.util.Set")
+                .importFor("Map", "java.util.Map")
+                .importFor("ArrayList", "java.util.ArrayList")
+                .importFor("Arrays", "java.util.Arrays")
+                .importFor("LinkedHashSet", "java.util.LinkedHashSet")
+                .importFor("HashMap", "java.util.HashMap")
+                .importFor("LocalDate", "java.time.LocalDate")
+                .importFor("OffsetDateTime", "java.time.OffsetDateTime")
+                .importFor("LocalTime", "java.time.LocalTime")
+                .importFor("Duration", "java.time.Duration")
+                .importFor("BigDecimal", "java.math.BigDecimal")
+                .importFor("UUID", "java.util.UUID")
+                .importFor("URI", "java.net.URI")
+                .importFor("InputStream", "java.io.InputStream")
+                .importFor("JsonProperty", "com.fasterxml.jackson.annotation.JsonProperty")
+                .importFor("JsonValue", "com.fasterxml.jackson.annotation.JsonValue")
+                .importFor("JsonCreator", "com.fasterxml.jackson.annotation.JsonCreator")
+                .importFor("JsonInclude", "com.fasterxml.jackson.annotation.JsonInclude")
+                .importFor("JsonTypeName", "com.fasterxml.jackson.annotation.JsonTypeName")
+                .importFor("JsonTypeInfo", "com.fasterxml.jackson.annotation.JsonTypeInfo")
+                .importFor("JsonSubTypes", "com.fasterxml.jackson.annotation.JsonSubTypes")
+                // An array is compared by content and a decimal by value, so a model's equals cannot
+                // use Objects.equals for them; a stream is compared as the object it is.
+                .contentEquality(ScalarKind.BYTES, ContentEquality.IDENTITY)
+                .contentEquality(ScalarKind.BINARY, ContentEquality.NONE)
+                .contentEquality(ScalarKind.DECIMAL, ContentEquality.NUMERIC)
+                .contentEquality(ScalarKind.NUMBER, ContentEquality.NUMERIC)
+                .equalityPattern(EqualityRole.FIELD_EQUALS, "java.util.Objects.equals(this.{a}, {b})")
+                .equalityPattern(EqualityRole.FIELD_HASH, "{a}")
+                .equalityPattern(EqualityRole.STRUCTURAL_EQUALS,
+                        "{invokerPackage}.ObjectSerializer.structuralEquals(this.{a}, {b})")
+                .equalityPattern(EqualityRole.STRUCTURAL_HASH,
+                        "{invokerPackage}.ObjectSerializer.structuralHashCode({a})")
+                .equalityPattern(EqualityRole.CONTENT_EQUALS, "java.util.Arrays.equals(this.{a}, {b})")
+                .equalityPattern(EqualityRole.CONTENT_HASH, "java.util.Arrays.hashCode({a})")
+                .equalityPattern(EqualityRole.OTHER_FIELD, "other.{a}")
+                .capabilities(Equality.EQUALS_METHOD, Hashing.HASH_METHOD)
+                .variantNaming(ModelDescriptor.VariantNaming.TYPE_TEXT, "Of", false)
+                .variantArrayWord("Array")
+                .anyVariantTestable(true)
+                // A free-form object keeps whatever JSON it holds, so it is an Object, not a Map.
+                .freeFormObjectIsAny(true)
+                // A union variant that is an inline enum holds the enum's wire type: String, not a type of its own.
+                .inlineEnumVariantsAsScalars(true)
+                .forms(ObjectForm.CLASS, EnumForm.NATIVE_ENUM, UnionForm.SEALED_INTERFACE);
+        for (final String clash : JAVA_LANG_CLASHES) {
+            b.shadowedBuiltin(clash, "Model" + clash);
+        }
+        return b.build();
+    }
+
+    /**
+     * The keywords of {@code javax.lang.model.SourceVersion}, and the literals {@code null},
+     * {@code true} and {@code false} and the bare {@code _}, which are not keywords but are just
+     * as illegal as an identifier.
+     */
+    private static Set<String> reservedWords() {
+        final Set<String> words = new HashSet<>(AbstractBetterCodegen.loadReservedWords("/reserved-words/java.txt"));
+        words.addAll(Set.of("null", "true", "false", "_"));
+        return words;
+    }
+}

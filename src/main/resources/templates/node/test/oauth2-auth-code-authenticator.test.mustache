@@ -1,0 +1,630 @@
+{{>api_info}}
+
+import { ResponseHeaders } from '../src/response-headers{{importFileExtension}}';
+import { createHash } from 'node:crypto';
+import * as util from 'node:util';
+import { OAuth2AuthorizationCodeAuthenticator, pkceChallenge } from '../src/auth/oauth/oauth2-authorization-code-authenticator{{importFileExtension}}';
+import type { ApiClient } from '../src/api-client{{importFileExtension}}';
+import { {{errorPrefix}}Error } from '../src/errors/index{{importFileExtension}}';
+import type { ApiHttpResponse } from '../src/api-http-response{{importFileExtension}}';
+import { OAuth2ServerError } from '../src/errors/oauth2-server-error{{importFileExtension}}';
+import { FakeClock } from './fake-clock{{importFileExtension}}';
+
+const testClock = new FakeClock();
+
+class MockApiClient implements ApiClient {
+  readonly clock = testClock;
+  lastMethod = '';
+  lastUrl = '';
+  lastHeaders: Record<string, string> = {};
+  lastBody: string | Uint8Array | null = null;
+  responseBody = '';
+  responseStatus = 200;
+  queued: Array<{ status: number; body: unknown }> = [];
+  calls: Array<{ url: string; headers: Record<string, string>; params: URLSearchParams }> = [];
+
+  async sendRequest(
+    method: string,
+    url: string,
+    headers: Record<string, string>,
+    body: string | Uint8Array | null
+  ): Promise<ApiHttpResponse> {
+    this.lastMethod = method;
+    this.lastUrl = url;
+    this.lastHeaders = headers;
+    this.lastBody = body;
+    this.calls.push({ url, headers, params: new URLSearchParams(String(body)) });
+    const next = this.queued.shift();
+    return {
+      statusCode: next?.status ?? this.responseStatus,
+      body: next === undefined ? this.responseBody : JSON.stringify(next.body),
+      headers: new ResponseHeaders({ 'content-type': 'application/json' })
+    };
+  }
+}
+
+describe('OAuth2AuthorizationCodeAuthenticator', () => {
+  let authenticator: OAuth2AuthorizationCodeAuthenticator;
+  let mockClient: MockApiClient;
+
+  beforeEach(() => {
+    authenticator = new OAuth2AuthorizationCodeAuthenticator(
+      'https://api.example.com',
+      'my-client-id',
+      'my-client-secret',
+      'https://auth.example.com/authorize',
+      'https://auth.example.com/token',
+      'https://myapp.example.com/callback',
+      ['read', 'write']
+    );
+    mockClient = new MockApiClient();
+    authenticator.setApiClient(mockClient);
+  });
+
+  // bhv: auth052
+  test('an OAuth authenticator with no token refuses to produce headers', async () => {
+    expect(() => authenticator.getAuthHeaders()).toThrow(
+      'OAuth2 authenticators require async token exchange; use getAuthHeadersAsync() instead.'
+    );
+    await expect(authenticator.getAuthHeadersAsync()).rejects.toThrow('Must call exchangeCode() before making API requests');
+  });
+
+  // bhv: authbasic006
+  it('redacts secret', () => {
+    expect(util.inspect(authenticator)).not.toContain('my-client-secret');
+    expect(JSON.stringify(authenticator)).not.toContain('my-client-secret');
+    expect(util.inspect(authenticator)).toContain('***');
+    expect(JSON.stringify(authenticator)).toContain('***');
+  });
+
+  // bhv: authoauthtwoauthcode006
+  test('builds authorization url with required params', () => {
+    const url = authenticator.buildAuthorizationUrl();
+    expect(url).toContain('https://auth.example.com/authorize?');
+    expect(url).toContain('client_id=my-client-id');
+    expect(url).toContain('redirect_uri=' + encodeURIComponent('https://myapp.example.com/callback'));
+    expect(url).toContain('scope=read%20write');
+    expect(url).toContain('response_type=code');
+  });
+
+  // bhv: authoauthtwoauthcode007
+  test('builds authorization url with state', () => {
+    const url = authenticator.buildAuthorizationUrl('csrf-state-123');
+    expect(url).toContain('state=csrf-state-123');
+  });
+
+  // bhv: authoauthtwoauthcode018
+  test('omits an empty state from the authorization url', () => {
+    expect(authenticator.buildAuthorizationUrl('')).not.toContain('state=');
+  });
+
+  // bhv: authoauthtwoauthcode017
+  test('the code exchange body keeps tilde literal and percent encodes reserved punctuation', async () => {
+    const auth = new OAuth2AuthorizationCodeAuthenticator(
+      'https://api.example.com',
+      "a~b*c!d'e(f)",
+      'my-client-secret',
+      'https://auth.example.com/authorize',
+      'https://auth.example.com/token',
+      'https://myapp.example.com/callback',
+      []
+    );
+    mockClient.responseBody = JSON.stringify({ access_token: 'access-token-123', expires_in: 3600 });
+    auth.setApiClient(mockClient);
+
+    await auth.exchangeCode('my-auth-code');
+
+    expect(String(mockClient.lastBody)).toContain('client_id=a~b%2Ac%21d%27e%28f%29');
+  });
+
+  describe('PKCE (RFC 7636)', () => {
+    // bhv: misc077
+    test('a generated PKCE verifier is 43 unreserved characters and differs on every call', async () => {
+      const verifiers: string[] = [];
+      for (let i = 0; i < 2; i++) {
+        authenticator.buildAuthorizationUrl();
+        mockClient.responseBody = JSON.stringify({ access_token: 'access-token', expires_in: 3600 });
+        await authenticator.exchangeCode('my-auth-code');
+        verifiers.push(new URLSearchParams(mockClient.lastBody as string).get('code_verifier')!);
+      }
+      expect(verifiers[0]).toMatch(/^[A-Za-z0-9_-]{43}$/);
+      expect(verifiers[1]).toMatch(/^[A-Za-z0-9_-]{43}$/);
+      expect(verifiers[0]).not.toBe(verifiers[1]);
+    });
+
+    const s256 = (verifier: string): string => createHash('sha256').update(verifier).digest('base64url');
+    const tokenBody = JSON.stringify({ access_token: 'access-token-123', refresh_token: 'refresh-token-456', expires_in: 3600 });
+
+    // bhv: authoauthtwoauthcode023
+    test('the authorization url carries a PKCE S256 challenge that the code exchange proves', () => {
+      const query = new URL(authenticator.buildAuthorizationUrl('csrf')).searchParams;
+
+      expect(query.get('code_challenge')).toMatch(/^[A-Za-z0-9_-]{43}$/);
+      expect(query.get('code_challenge_method')).toBe('S256');
+      expect(query.has('nonce')).toBe(false);
+    });
+
+    // bhv: authoauthtwoauthcode008
+    test('code exchange proves the challenge of the authorization url', async () => {
+      mockClient.responseBody = tokenBody;
+      const challenge = new URL(authenticator.buildAuthorizationUrl()).searchParams.get('code_challenge');
+
+      await authenticator.exchangeCode('my-auth-code');
+
+      const verifier = new URLSearchParams(mockClient.lastBody as string).get('code_verifier');
+      expect(verifier).toMatch(/^[A-Za-z0-9_-]{43}$/);
+      expect(s256(verifier!)).toBe(challenge);
+    });
+
+    // bhv: authoauthtwoauthcode009
+    test('every authorization URL starts a new verifier', async () => {
+      mockClient.responseBody = tokenBody;
+      const first = new URL(authenticator.buildAuthorizationUrl()).searchParams.get('code_challenge');
+      const second = new URL(authenticator.buildAuthorizationUrl()).searchParams.get('code_challenge');
+
+      await authenticator.exchangeCode('my-auth-code');
+
+      expect(first).not.toBe(second);
+      const verifier = new URLSearchParams(mockClient.lastBody as string).get('code_verifier');
+      expect(s256(verifier!)).toBe(second);
+    });
+
+    // bhv: auth008
+    test('the PKCE S256 challenge matches the RFC 7636 appendix B value', () => {
+      expect(pkceChallenge('dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk')).toBe('E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM');
+    });
+
+    // bhv: auth020
+    test('a PKCE code verifier is sent only with the first code exchange never with a refresh', async () => {
+      mockClient.queued = [
+        { status: 200, body: { access_token: 'tok1', refresh_token: 'ref1', expires_in: 0 } },
+        { status: 200, body: { access_token: 'tok2', expires_in: 3600 } }
+      ];
+      authenticator.buildAuthorizationUrl();
+      await authenticator.exchangeCode('first-code');
+
+      await authenticator.getAuthHeadersAsync();
+
+      expect(mockClient.calls[0]!.params.has('code_verifier')).toBe(true);
+      expect(mockClient.calls[1]!.params.get('grant_type')).toBe('refresh_token');
+      expect(mockClient.calls[1]!.params.has('code_verifier')).toBe(false);
+    });
+
+    // bhv: authoauthtwoauthcode001
+    test('a code exchange without a built authorization url sends no code verifier', async () => {
+      mockClient.responseBody = tokenBody;
+      authenticator.buildAuthorizationUrl();
+      await authenticator.exchangeCode('first-code');
+
+      await authenticator.exchangeCode('second-code');
+
+      expect(new URLSearchParams(mockClient.lastBody as string).has('code_verifier')).toBe(false);
+    });
+  });
+
+  // bhv: authoauthtwoauthcode012
+  test('exchanges code with correct grant type', async () => {
+    mockClient.responseBody = JSON.stringify({
+      access_token: 'access-token-123',
+      refresh_token: 'refresh-token-456',
+      expires_in: 3600
+    });
+
+    await authenticator.exchangeCode('my-auth-code');
+
+    expect(mockClient.lastMethod).toBe('POST');
+    expect(mockClient.lastUrl).toBe('https://auth.example.com/token');
+    const body = mockClient.lastBody as string;
+    const params = new URLSearchParams(body);
+    expect(params.get('grant_type')).toBe('authorization_code');
+    expect(params.get('code')).toBe('my-auth-code');
+    expect(params.get('client_id')).toBe('my-client-id');
+    expect(params.get('client_secret')).toBe('my-client-secret');
+  });
+
+  // bhv: authoauthtwoauthcode015
+  test('includes refresh token on refresh', async () => {
+    mockClient.responseBody = JSON.stringify({
+      access_token: 'access-token-123',
+      refresh_token: 'refresh-token-456',
+      expires_in: 0
+    });
+
+    await authenticator.exchangeCode('my-auth-code');
+
+    // Force token expiry
+    testClock.advance(120_000);
+
+    mockClient.responseBody = JSON.stringify({
+      access_token: 'access-token-789',
+      expires_in: 3600
+    });
+
+    const headers = await authenticator.getAuthHeadersAsync();
+
+    const body = mockClient.lastBody as string;
+    const params = new URLSearchParams(body);
+    expect(params.get('grant_type')).toBe('refresh_token');
+    expect(params.get('refresh_token')).toBe('refresh-token-456');
+    expect(headers['Authorization']).toBe('Bearer access-token-789');
+  });
+
+  // bhv: authoauthtwoauthcode027
+  test('throws before exchange code called', async () => {
+    // Requesting a token before the code exchange is a wrong call order: the
+    // invalid-state built-in Error, not an SDK error.
+    const error = await authenticator.getAuthHeadersAsync().catch((e: unknown) => e);
+    expect((error as Error).constructor).toBe(Error);
+    expect(error).not.toBeInstanceOf({{errorPrefix}}Error);
+  });
+
+  // bhv: authoauthtwoauthcode030
+  test('auth headers before the code exchange fail naming the exchange call to make first', async () => {
+    await expect(authenticator.getAuthHeadersAsync()).rejects.toThrow(
+      'Must call exchangeCode() before making API requests'
+    );
+  });
+
+  // bhv: auth048
+  test('the authorization code flow builds the exact authorize URL with the declared scopes', async () => {
+    expect(authenticator.buildAuthorizationUrl()).toMatch(
+      /^https:\/\/auth\.example\.com\/authorize\?response_type=code&client_id=my-client-id&redirect_uri=https%3A%2F%2Fmyapp\.example\.com%2Fcallback&scope=read%20write&code_challenge=[A-Za-z0-9_-]{43}&code_challenge_method=S256$/
+    );
+    mockClient.responseBody = JSON.stringify({ access_token: 'access-token-123', expires_in: 3600 });
+
+    await authenticator.exchangeCode('auth-code-1');
+
+    expect(mockClient.lastUrl).toBe('https://auth.example.com/token');
+    expect(mockClient.lastBody).toContain('grant_type=authorization_code');
+  });
+
+  // bhv: auth053
+  test('exchanging a code discards any refresh token previously held', async () => {
+    mockClient.queued = [
+      { status: 200, body: { access_token: 'tok1', refresh_token: 'ref1', expires_in: 0 } },
+      { status: 200, body: { access_token: 'tok2', expires_in: 0 } },
+      { status: 200, body: { access_token: 'tok3', expires_in: 3600 } }
+    ];
+
+    await authenticator.exchangeCode('code-a');
+    await authenticator.exchangeCode('code-b');
+    testClock.advance(120_000);
+    await authenticator.getAuthHeadersAsync();
+
+    expect(mockClient.calls[2]!.params.get('refresh_token')).toBe('');
+  });
+
+  // bhv: authoauthtwoauthcode032
+  test('the authorization code exchange body uses a fixed parameter order', async () => {
+    mockClient.responseBody = JSON.stringify({ access_token: 'access-token-123', expires_in: 3600 });
+    authenticator.buildAuthorizationUrl();
+    await authenticator.exchangeCode('C');
+    expect(mockClient.lastBody).toMatch(
+      /^grant_type=authorization_code&code=C&client_id=my-client-id&client_secret=my-client-secret&redirect_uri=https%3A%2F%2Fmyapp\.example\.com%2Fcallback&code_verifier=[A-Za-z0-9_-]{43}$/
+    );
+  });
+
+  // bhv: authoauthtwoauthcode010
+  test('exchange code rejects empty code', async () => {
+    // oauth-exchangecode-no-empty-code-guard: an empty code can only fail
+    // at the token endpoint, so reject it up front.
+    await expect(authenticator.exchangeCode('')).rejects.toThrow(
+      new TypeError('Authorization code must not be empty')
+    );
+    // No token request should have been issued for the invalid code.
+    expect(mockClient.lastMethod).toBe('');
+  });
+
+  // bhv: authoauthtwoauthcode011
+  test('exchange code rejects whitespace only code', async () => {
+    // oauth-exchangecode-no-empty-code-guard: a whitespace-only code is
+    // distinct from the empty-string case and must also be rejected before
+    // any token POST is issued (code.trim().length === 0 guard).
+    await expect(authenticator.exchangeCode('   ')).rejects.toThrow(
+      new TypeError('Authorization code must not be empty')
+    );
+    // No token request should have been issued for the invalid code.
+    expect(mockClient.lastMethod).toBe('');
+  });
+
+  // bhv: authoauthtwoauthcode014
+  test('get host returns configured host', () => {
+    expect(authenticator.getHost()).toBe('https://api.example.com');
+  });
+
+  // bhv: authoauthtwoauthcode003
+  test('auth headers before exchange returns recoverable error', async () => {
+    // Fresh authenticator without exchangeCode -- the test must demonstrate
+    // the precondition violation surfaces as a catchable rejection so
+    // callers can recover, not as a process crash.
+    const fresh = new OAuth2AuthorizationCodeAuthenticator(
+      'https://api.example.com',
+      'my-client-id',
+      'my-client-secret',
+      'https://auth.example.com/authorize',
+      'https://auth.example.com/token',
+      'https://myapp.example.com/callback',
+      ['read', 'write']
+    );
+
+    let caught: unknown = null;
+    try {
+      await fresh.getAuthHeadersAsync();
+    } catch (e) {
+      caught = e;
+    }
+    expect(caught).toBeInstanceOf(Error);
+
+    // Caller continues normally after catching -- no process crash.
+    expect(fresh.getHost()).toBe('https://api.example.com');
+  });
+
+  // bhv: authoauthtwoauthcode004
+  test('the authorization URL percent encodes reserved punctuation and keeps tilde literal', () => {
+    const auth = new OAuth2AuthorizationCodeAuthenticator(
+      'https://api.example.com',
+      "a~b*c!d'e(f)",
+      'my-client-secret',
+      'https://auth.example.com/authorize',
+      'https://auth.example.com/token',
+      'https://myapp.example.com/callback',
+      []
+    );
+
+    expect(auth.buildAuthorizationUrl()).toContain('client_id=a~b%2Ac%21d%27e%28f%29');
+  });
+
+  // bhv: authoauthtwoauthcode024
+  test('the code exchange goes to token Url and the refresh grant to refresh Url', async () => {
+    const refreshing = new OAuth2AuthorizationCodeAuthenticator(
+      'https://api.example.com',
+      'my-client-id',
+      'my-client-secret',
+      'https://auth.example.com/authorize',
+      'https://auth.example.com/token',
+      'https://myapp.example.com/callback',
+      ['read'],
+      'https://auth.example.com/oauth/refresh'
+    );
+    mockClient.responseBody = JSON.stringify({
+      access_token: 'tok1',
+      refresh_token: 'ref1',
+      expires_in: 0
+    });
+    refreshing.setApiClient(mockClient);
+
+    await refreshing.exchangeCode('my-auth-code');
+    testClock.advance(120_000);
+    await refreshing.getAuthHeadersAsync();
+
+    expect(mockClient.calls.map((call) => call.url)).toEqual([
+      'https://auth.example.com/token',
+      'https://auth.example.com/oauth/refresh'
+    ]);
+  });
+
+  // bhv: authoauthtwoauthcode026
+  test('the refresh grant carries the client credentials', async () => {
+    mockClient.queued = [
+      { status: 200, body: { access_token: 'tok1', refresh_token: 'ref1', expires_in: 0 } },
+      { status: 200, body: { access_token: 'tok2', expires_in: 3600 } }
+    ];
+
+    await authenticator.exchangeCode('first-code');
+    testClock.advance(120_000);
+    await authenticator.getAuthHeadersAsync();
+
+    expect(Object.fromEntries(mockClient.calls[1]!.params)).toEqual({
+      grant_type: 'refresh_token',
+      refresh_token: 'ref1',
+      client_id: 'my-client-id',
+      client_secret: 'my-client-secret'
+    });
+  });
+
+  // bhv: authoauthtwoauthcode002
+  test('a rejected refresh surfaces OAuth2 Server Exception after one POST', async () => {
+    mockClient.queued = [
+      { status: 200, body: { access_token: 'tok1', refresh_token: 'ref1', expires_in: 0 } },
+      { status: 400, body: { error: 'invalid_grant' } },
+      { status: 200, body: { access_token: 'unexpected', expires_in: 3600 } }
+    ];
+
+    await authenticator.exchangeCode('first-code');
+    testClock.advance(120_000);
+    const error = await authenticator.getAuthHeadersAsync().catch((e: unknown) => e);
+
+    expect((error as Error).constructor).toBe(OAuth2ServerError);
+    expect((error as OAuth2ServerError).code).toBe('invalid_grant');
+    expect(mockClient.calls).toHaveLength(2);
+  });
+
+  // bhv: authoauthtwoauthcode021
+  test('second exchange code sends the new code', async () => {
+    mockClient.queued = [
+      { status: 200, body: { access_token: 'tok1', refresh_token: 'ref1', expires_in: 3600 } },
+      { status: 200, body: { access_token: 'tok2', refresh_token: 'ref2', expires_in: 3600 } }
+    ];
+
+    await authenticator.exchangeCode('code-a');
+    await authenticator.exchangeCode('code-b');
+    const headers = await authenticator.getAuthHeadersAsync();
+
+    expect(mockClient.calls).toHaveLength(2);
+    expect(mockClient.calls[1]!.params.get('grant_type')).toBe('authorization_code');
+    expect(mockClient.calls[1]!.params.get('code')).toBe('code-b');
+    expect(headers['Authorization']).toBe('Bearer tok2');
+  });
+
+  // bhv: authoauthtwoauthcode022
+  test('second exchange without refresh token drops the old refresh token', async () => {
+    mockClient.queued = [
+      { status: 200, body: { access_token: 'tok1', refresh_token: 'ref1', expires_in: 0 } },
+      { status: 200, body: { access_token: 'tok2', expires_in: 0 } },
+      { status: 200, body: { access_token: 'tok3', expires_in: 3600 } }
+    ];
+
+    await authenticator.exchangeCode('code-a');
+    await authenticator.exchangeCode('code-b');
+    testClock.advance(120_000);
+    await authenticator.getAuthHeadersAsync();
+
+    expect(mockClient.calls[2]!.params.get('refresh_token')).toBe('');
+  });
+
+  // bhv: authoauthtwoauthcode013
+  test('failed exchange keeps the previous session', async () => {
+    mockClient.queued = [
+      { status: 200, body: { access_token: 'tok1', refresh_token: 'ref1', expires_in: 3600 } },
+      { status: 400, body: { error: 'invalid_grant' } }
+    ];
+
+    await authenticator.exchangeCode('code-a');
+    const error = await authenticator.exchangeCode('bad').catch((e: unknown) => e);
+    const headers = await authenticator.getAuthHeadersAsync();
+
+    expect((error as Error).constructor).toBe(OAuth2ServerError);
+    expect(headers['Authorization']).toBe('Bearer tok1');
+    expect(mockClient.calls).toHaveLength(2);
+  });
+
+  // bhv: authoauthtwoauthcode005
+  test('authorize url with existing query string uses amp separator', () => {
+    const auth = new OAuth2AuthorizationCodeAuthenticator(
+      'https://api.example.com',
+      'my-client-id',
+      'my-client-secret',
+      'https://x.auth0.com/authorize?audience=api',
+      'https://x.auth0.com/oauth/token',
+      'https://myapp.example.com/callback',
+      ['read']
+    );
+
+    const url = auth.buildAuthorizationUrl();
+
+    expect(url).toContain('audience=api');
+    expect(url).toContain('response_type=code');
+    expect((url.match(/\?/g) ?? []).length).toBe(1);
+  });
+
+  // bhv: authoauthtwoauthcode016
+  test('invalidate Access Token drops the access token and keeps the refresh token', async () => {
+    mockClient.queued = [
+      { status: 200, body: { access_token: 'tok1', refresh_token: 'ref1', expires_in: 3600 } },
+      { status: 200, body: { access_token: 'tok2', expires_in: 3600 } }
+    ];
+    await authenticator.exchangeCode('first-code');
+    await authenticator.getAuthHeadersAsync();
+    expect(mockClient.calls).toHaveLength(1);
+
+    authenticator.invalidateAccessToken();
+    const headers = await authenticator.getAuthHeadersAsync();
+
+    expect(headers['Authorization']).toBe('Bearer tok2');
+    expect(mockClient.calls).toHaveLength(2);
+    expect(mockClient.calls[1]!.params.get('grant_type')).toBe('refresh_token');
+    expect(mockClient.calls[1]!.params.get('refresh_token')).toBe('ref1');
+  });
+
+  // bhv: authoauthtwoauthcode025
+  test('the redacted repr shows the non secret fields', () => {
+    expect(util.inspect(authenticator)).toBe(
+      'OAuth2AuthorizationCodeAuthenticator(host=https://api.example.com, clientId=my-client-id, clientSecret=***)'
+    );
+    expect(JSON.parse(JSON.stringify(authenticator))).toEqual(
+      { host: 'https://api.example.com', clientId: 'my-client-id', clientSecret: '***' }
+    );
+  });
+  // bhv: auth014
+  test('the authorization URL encodes spaces between scopes as 20 never as a plus sign', () => {
+    const scoped = new OAuth2AuthorizationCodeAuthenticator(
+      'https://api.example.com',
+      'my-client-id',
+      'my-client-secret',
+      'https://auth.example.com/authorize',
+      'https://auth.example.com/token',
+      'https://myapp.example.com/callback',
+      ['read all', 'write']
+    );
+    const url = scoped.buildAuthorizationUrl();
+    expect(url).toContain('scope=read%20all%20write&');
+    expect(url).not.toContain('+');
+  });
+
+  // bhv: auth019
+  test('the authorization URL and token request bodies keep one fixed parameter order and encoding', () => {
+    const keys = [...new URL(authenticator.buildAuthorizationUrl('csrf')).searchParams.keys()];
+    expect(keys).toEqual([
+      'response_type',
+      'client_id',
+      'redirect_uri',
+      'scope',
+      'state',
+      'code_challenge',
+      'code_challenge_method'
+    ]);
+  });
+
+  // bhv: auth028
+  test('when the first code exchange fails no session is recorded', async () => {
+    mockClient.queued = [{ status: 400, body: { error: 'invalid_grant' } }];
+
+    const error = await authenticator.exchangeCode('bad-code').catch((e: unknown) => e);
+
+    expect(error).toBeInstanceOf(OAuth2ServerError);
+    await expect(authenticator.getAuthHeadersAsync()).rejects.toThrow('Must call exchangeCode() before making API requests');
+  });
+});
+
+describe('OAuth2AuthorizationCodeAuthenticator misc behaviours', () => {
+  // bhv: misc028
+  test('a transport failure during the code exchange reaches the caller as the same error', async () => {
+    const failure = new Error('connection reset');
+    const auth = new OAuth2AuthorizationCodeAuthenticator(
+      'https://api.example.com',
+      'client-id',
+      'client-secret',
+      'https://auth.example.com/authorize',
+      'https://auth.example.com/token',
+      'https://myapp.example.com/callback',
+      []
+    );
+    auth.setApiClient({ sendRequest: () => Promise.reject(failure) } as never);
+    await expect(auth.exchangeCode('my-auth-code')).rejects.toBe(failure);
+  });
+});
+
+describe('OAuth2AuthorizationCodeAuthenticator configured urls', () => {
+  // bhv: misc058
+  it('the configured authorization endpoint and redirect URI reach the URL exactly as configured', () => {
+    const auth = new OAuth2AuthorizationCodeAuthenticator(
+      'https://api.example.com',
+      'my-client-id',
+      'my-client-secret',
+      'https://Auth.Example.com:443/authorize',
+      'https://auth.example.com/token',
+      'https://MyApp.example.com:443/callback',
+      ['read']
+    );
+
+    const url = auth.buildAuthorizationUrl();
+
+    expect(url.startsWith('https://Auth.Example.com:443/authorize?')).toBe(true);
+    expect(new URLSearchParams(url.slice(url.indexOf('?') + 1)).get('redirect_uri')).toBe('https://MyApp.example.com:443/callback');
+  });
+
+  // bhv: misc062
+  it('the authorization URL from a per scheme wrapper carries that schemes declared scopes', () => {
+    const auth = new OAuth2AuthorizationCodeAuthenticator(
+      'https://api.example.com',
+      'cid',
+      'sec',
+      'https://auth.example.com/authorize',
+      'https://auth.example.com/token',
+      'https://app.example.com/cb',
+      ['pets:read', 'pets:write']
+    );
+
+    expect(auth.buildAuthorizationUrl()).toContain('scope=pets%3Aread%20pets%3Awrite');
+  });
+});

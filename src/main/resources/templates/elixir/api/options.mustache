@@ -1,0 +1,51 @@
+{{>api_info}}
+
+defmodule {{moduleName}}.Api.Options.{{className}} do
+  @moduledoc """
+  Options for the `{{operationId}}` operation.
+{{#callSettingsOnly}}
+
+  This operation has no query, header, form or cookie parameter, so the options carry
+  only the per-call settings `timeout`, `headers`, `max_retries` and `raw_query`.
+{{/callSettingsOnly}}
+{{#params}}
+{{#examples}}
+
+  ### `{{name}}` example — {{{summary}}}
+
+      {{{value}}}
+{{/examples}}
+{{/params}}
+  """
+
+  @type t :: %__MODULE__{
+{{#params}}
+{{#deprecated}}
+          # @deprecated This parameter is deprecated.
+{{/deprecated}}
+          {{name}}: {{{typespec}}},
+{{/params}}
+          timeout: pos_integer() | nil,
+          headers: %{optional(String.t()) => String.t()} | nil,
+          max_retries: non_neg_integer() | nil,
+          raw_query: String.t() | nil
+        }
+
+  defstruct [
+{{#params}}
+    {{name}}: nil,
+{{/params}}
+    # Per-call settings: milliseconds for this call (replacing the transport's
+    # timeout), headers added to this call, and how many times it is retried
+    # (0 for none, replacing the transport's `max_retries`). nil keeps the
+    # client's own setting. The `opts` keyword list of the operation takes the
+    # same four keys and wins over these.
+    timeout: nil,
+    headers: nil,
+    max_retries: nil,
+    # Query text appended after the encoded query parameters exactly as written,
+    # for a parameter the specification does not declare. It may hold only URL
+    # query characters and complete percent-encodings.
+    raw_query: nil
+  ]
+end

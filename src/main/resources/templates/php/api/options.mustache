@@ -1,0 +1,101 @@
+{{>api_info}}
+
+namespace {{namespace}};
+{{#hasModelImports}}
+
+{{#modelImports}}
+use {{invokerPackage}}\Models\{{{.}}};
+{{/modelImports}}
+{{/hasModelImports}}
+{{#hasAuthField}}
+
+use {{authImport}};
+{{/hasAuthField}}
+
+/**
+ * Options for the {{operationId}} operation.
+ */
+class {{className}}
+{
+    /**
+{{#params}}
+{{#hasDocType}}
+     * @param {{phpDocType}}{{^required}}|null{{/required}}{{#requiredNullable}}|null{{/requiredNullable}} ${{paramName}}{{#description}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{/description}}
+{{#exampleLines}}
+     * @example {{#lambda.docTagValue}}{{{.}}}{{/lambda.docTagValue}}
+{{/exampleLines}}
+{{/hasDocType}}
+{{/params}}
+     * @param int|null $timeout Request timeout in milliseconds for this call; replaces the transport timeout
+     * @param array<string, string>|null $headers Request headers for this call; they win over a header of the same name
+     * @param int|null $maxRetries Retries after a transient failure for this call; replaces the transport retry count
+     * @param string|null $rawQuery Query text appended after the encoded query parameters exactly as written, for a
+     *                              parameter the specification does not declare. It may hold only URL query characters
+     *                              and complete percent-encodings.
+     * @param \{{invokerPackage}}\CancellationToken|null $cancellationToken Cancels this call; the transport's token cancels it too
+     */
+    public function __construct(
+{{#requiredParams}}
+{{#deprecated}}
+        /** @deprecated This parameter is deprecated. */
+{{/deprecated}}
+        public readonly {{^untypedMixed}}{{#requiredNullable}}?{{/requiredNullable}}{{/untypedMixed}}{{phpType}} ${{paramName}},
+{{/requiredParams}}
+{{#optionalParams}}
+{{#deprecated}}
+        /** @deprecated This parameter is deprecated. */
+{{/deprecated}}
+        public readonly {{^untypedMixed}}?{{/untypedMixed}}{{phpType}} ${{paramName}} = null,
+{{/optionalParams}}
+{{#hasAuthField}}
+        public readonly ?{{authFieldType}} $auth = null,
+{{/hasAuthField}}
+        public readonly ?int $timeout = null,
+        public readonly ?array $headers = null,
+        public readonly ?int $maxRetries = null,
+        public readonly ?string $rawQuery = null,
+        public readonly ?\{{invokerPackage}}\CancellationToken $cancellationToken = null,
+    ) {
+        if ($timeout !== null && $timeout <= 0) {
+            throw new \InvalidArgumentException(
+                "Invalid timeout: must be a positive number of milliseconds (got $timeout)"
+            );
+        }
+        if ($maxRetries !== null && $maxRetries < 0) {
+            throw new \InvalidArgumentException(
+                "Invalid maxRetries: must not be negative (got $maxRetries)"
+            );
+        }
+        if ($rawQuery !== null && preg_match('/\A(?:[A-Za-z0-9\-._~!$&\'()*+,;=:@\/?]|%[0-9A-Fa-f]{2})*\z/', $rawQuery) !== 1) {
+            throw new \InvalidArgumentException(
+                'Invalid raw query: must hold only URL query characters and complete percent-encodings'
+            );
+        }
+    }
+{{#hasPageCursor}}
+
+    /**
+     * Returns a copy of these options with another value for the cursor parameter: the same value for
+     * every other parameter, the same timeout, retry count, headers, raw query and cancellation. A paged list uses it to
+     * send each page with its own cursor.
+     *
+     * @param {{pageCursorType}}|null $cursor the cursor of the page to request, or null for the first
+     */
+    public function withPageCursor(?{{pageCursorType}} $cursor): self
+    {
+        return new self(
+{{#params}}
+            {{paramName}}: {{#isPageCursor}}$cursor{{/isPageCursor}}{{^isPageCursor}}$this->{{paramName}}{{/isPageCursor}},
+{{/params}}
+{{#hasAuthField}}
+            auth: $this->auth,
+{{/hasAuthField}}
+            timeout: $this->timeout,
+            headers: $this->headers,
+            maxRetries: $this->maxRetries,
+            rawQuery: $this->rawQuery,
+            cancellationToken: $this->cancellationToken,
+        );
+    }
+{{/hasPageCursor}}
+}

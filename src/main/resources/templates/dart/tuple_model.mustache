@@ -1,0 +1,39 @@
+{{! A tuple schema (D188, #85) is a Dart 3 record with one field per item, in order. The record has no fromJson factory, so its codec is two top-level functions named after the class: the decoder reads a JSON array of exactly the item count, and the encoder writes the items in index order. A null encodes to null, so an optional property needs no extra check. }}
+import '../object_serializer.dart';
+{{#hasDartImports}}
+{{#dartImports}}
+import '{{filename}}.dart';
+{{/dartImports}}
+{{/hasDartImports}}
+
+{{#description}}
+/// {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
+{{/description}}
+{{^description}}
+/// A tuple of {{vendorExtensions.tupleArity}} items, sent and received as a JSON array of exactly that length.
+{{/description}}
+typedef {{classname}} = ({{#vars}}{{{dataType}}}{{^-last}}, {{/-last}}{{/vars}}{{#vendorExtensions.dartTupleOne}},{{/vendorExtensions.dartTupleOne}});
+
+/// Reads [json], a JSON array of exactly {{vendorExtensions.tupleArity}} items, as a [{{classname}}].
+///
+/// Any other length raises a [SerializationException].
+{{classname}} {{vendorExtensions.dartTupleCodec}}FromJson(Object? json) {
+  final items = readTupleItems(json, {{vendorExtensions.tupleArity}}, '{{classname}}');
+  return (
+{{#vars}}
+    ({{>deserialize_arg}})(items[{{vendorExtensions.tupleIndex}}]),
+{{/vars}}
+  );
+}
+
+/// Writes [value] as a JSON array of its items in index order, or `null` for `null`.
+Object? {{vendorExtensions.dartTupleCodec}}ToJson({{classname}}? value) {
+  if (value == null) {
+    return null;
+  }
+  return [
+{{#vars}}
+    {{{vendorExtensions.dartTupleEncode}}},
+{{/vars}}
+  ];
+}
