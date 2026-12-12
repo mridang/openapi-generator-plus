@@ -16,24 +16,20 @@ import com.example.petstore.Base64ByteArraySerializer
 import kotlinx.serialization.Contextual
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.UseSerializers
+import kotlinx.serialization.serializer
 
 /*
- * Discriminated oneOf wrapper. The previous shape was an empty
- * `abstract class TitledDiscriminatedMembers` annotated with @JsonClassDiscriminator, but the
- * variant schemas () are emitted as
- * independent data classes that neither extend this type nor register a
- * @SerialName subtype. kotlinx-serialization would build a PolymorphicSerializer
- * with ZERO registered subclasses, so every encode/decode of TitledDiscriminatedMembers threw
- * "not registered for polymorphic serialization" at runtime.
+ * Non-discriminated oneOf wrapper. The default generated object serializer
+ * would expect a `{"actualInstance": ...}` envelope, but the wire payload is a
+ * bare variant — so deserialization silently dropped every key and left
+ * [actualInstance] null. The hand-written serializer below tries each declared
+ * variant in turn (first match wins) and emits the bare variant on serialize,
+ * matching the resolveOneOf contract used by the other SDKs.
  *
- * Instead this is a wrapper holding the resolved variant in [actualInstance],
- * with a hand-written serializer that dispatches on the
- * `foodType` discriminator property — mirroring the
- * other SDKs (e.g. the Swift generator's discriminated-union enum, which
- * switches on the discriminator and decodes the matching concrete type).
- * [ObjectSerializer.serialize] unwraps
- * [actualInstance] via reflection, so serialization of the bare variant works
- * the same way it does for non-discriminated unions.
+ * Variant serializers are resolved via the reified `serializer<T>()` so the
+ * union works for class variants AND primitive/collection variants (e.g.
+ * `ByteArray`, `List<ByteArray>`), which cannot use a `Type.serializer()`
+ * companion call or an `is Type` check on an erased generic.
  */
 
 @Serializable(with = TitledDiscriminatedMembers.Serializer::class)
@@ -93,6 +89,7 @@ class TitledDiscriminatedMembers(
         override val descriptor =
             kotlinx.serialization.descriptors.buildClassSerialDescriptor("TitledDiscriminatedMembers")
 
+        @Suppress("UNCHECKED_CAST")
         override fun serialize(
             encoder: kotlinx.serialization.encoding.Encoder,
             value: TitledDiscriminatedMembers,
@@ -107,15 +104,54 @@ class TitledDiscriminatedMembers(
                     ?: throw kotlinx.serialization.SerializationException(
                         "TitledDiscriminatedMembers has no actualInstance to serialize",
                     )
-            // Dispatch on the concrete variant type and encode it as its own bare
-            // object; the discriminator property lives on the variant itself.
-            // encodeSerializableValue is an Encoder member, so no extra import is
-            // needed and the variant's own (possibly contextual) serializer is used.
+            // format:byte variants travel on the wire as base64 strings, NOT as JSON
+            // int-arrays. The reified serializer<ByteArray>() / serializer<List<ByteArray>>()
+            // used by the generic loop below resolve kotlinx's built-in ByteArraySerializer,
+            // which emits an int-array and never consults the @file Base64ByteArraySerializer
+            // (an @file:UseSerializers directive only rewrites lexically-typed properties at
+            // compile time, not a runtime reified lookup). Route ByteArray / List<ByteArray>
+            // instances through Base64ByteArraySerializer explicitly, ahead of the generic
+            // variant loop, so the byte variant is base64-encoded on the wire.
             when (instance) {
-                else -> throw kotlinx.serialization.SerializationException(
-                    "Unsupported TitledDiscriminatedMembers variant: ${instance::class.simpleName}",
-                )
+                is ByteArray -> {
+                    jsonEncoder.encodeSerializableValue(Base64ByteArraySerializer, instance)
+                    return
+                }
+                is List<*> -> {
+                    if (instance.isNotEmpty() && instance.all { it is ByteArray }) {
+                        jsonEncoder.encodeSerializableValue(
+                            kotlinx.serialization.builtins.ListSerializer(Base64ByteArraySerializer),
+                            instance as List<ByteArray>,
+                        )
+                        return
+                    }
+                }
+                else -> { /* not a byte variant; fall through to the generic loop */ }
             }
+            // Encode the wrapped value with the first variant serializer that accepts
+            // it; a value matching no variant fails loud. encodeSerializableValue is
+            // an Encoder member, so no extra import is needed.
+            try {
+                jsonEncoder.encodeSerializableValue(
+                    kotlinx.serialization.serializer<DryFood>(),
+                    instance as DryFood,
+                )
+                return
+            } catch (_: Exception) {
+                // wrapped value is not this variant; try the next
+            }
+            try {
+                jsonEncoder.encodeSerializableValue(
+                    kotlinx.serialization.serializer<WetFood>(),
+                    instance as WetFood,
+                )
+                return
+            } catch (_: Exception) {
+                // wrapped value is not this variant; try the next
+            }
+            throw kotlinx.serialization.SerializationException(
+                "Unsupported TitledDiscriminatedMembers variant: ${instance::class.simpleName}",
+            )
         }
 
         override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): TitledDiscriminatedMembers {
@@ -125,29 +161,71 @@ class TitledDiscriminatedMembers(
                         "TitledDiscriminatedMembers can only be deserialized from JSON",
                     )
             val element = jsonDecoder.decodeJsonElement()
-            val obj =
-                element as? kotlinx.serialization.json.JsonObject
-                    ?: throw kotlinx.serialization.SerializationException(
-                        "Expected a JSON object for TitledDiscriminatedMembers but found ${element::class.simpleName}",
-                    )
-            val discriminator =
-                (
-                    obj["foodType"]
-                        as? kotlinx.serialization.json.JsonPrimitive
-                )?.content
-                    ?: throw kotlinx.serialization.SerializationException(
-                        "TitledDiscriminatedMembers is missing the 'foodType' discriminator property",
-                    )
-            // Resolve the variant from the discriminator value, then decode the
-            // matching concrete type. An unknown value fails loud rather than
-            // silently yielding an empty wrapper.
-            val instance: Any =
-                when (discriminator) {
-                    else -> throw kotlinx.serialization.SerializationException(
-                        "Unknown TitledDiscriminatedMembers discriminator value: '$discriminator'",
-                    )
+            // Decode variants with a STRICT Json (ignoreUnknownKeys = false) rather
+            // than the SDK's lenient decoder. Two variants that differ ONLY by an
+            // optional field would otherwise both decode against the first variant —
+            // the lenient decoder silently drops the discriminating extra key — so the
+            // union mis-resolves to whichever variant is declared first. Strict
+            // decoding rejects a payload carrying keys the candidate variant does not
+            // declare, so each variant only matches a payload shaped exactly like it.
+            // The contextual module is copied so @Contextual variant fields still
+            // resolve their serializers.
+            val strictJson =
+                kotlinx.serialization.json.Json(jsonDecoder.json) {
+                    ignoreUnknownKeys = false
                 }
-            return TitledDiscriminatedMembers(instance)
+            // Try each declared variant against the raw payload; the first that
+            // decodes without error wins. A payload matching no variant is spec
+            // drift and fails loud rather than yielding an empty wrapper.
+            try {
+                return TitledDiscriminatedMembers(
+                    strictJson.decodeFromJsonElement(
+                        kotlinx.serialization.serializer<DryFood>(),
+                        element,
+                    ),
+                )
+            } catch (_: Exception) {
+                // variant did not match; fall through to the next
+            }
+            try {
+                return TitledDiscriminatedMembers(
+                    strictJson.decodeFromJsonElement(
+                        kotlinx.serialization.serializer<WetFood>(),
+                        element,
+                    ),
+                )
+            } catch (_: Exception) {
+                // variant did not match; fall through to the next
+            }
+            // Base64 fallback for format:byte variants. A base64 scalar arrives as a
+            // JSON STRING and an array of base64 values as a JSON array of strings —
+            // neither of which the generic loop above can decode, because the reified
+            // serializer<ByteArray>() expects a JSON int-array (its built-in wire form)
+            // rather than a base64 string. The scalar branch is tried FIRST so a lone
+            // base64 string deserializes to the scalar ByteArray variant and is never
+            // mis-parsed element-by-element into a List<ByteArray>. These attempts only
+            // succeed for genuine base64 payloads, so unions without a byte variant are
+            // unaffected (they have already failed loud above).
+            try {
+                return TitledDiscriminatedMembers(
+                    strictJson.decodeFromJsonElement(Base64ByteArraySerializer, element),
+                )
+            } catch (_: Exception) {
+                // not a base64 scalar; try the array-of-base64 form
+            }
+            try {
+                return TitledDiscriminatedMembers(
+                    strictJson.decodeFromJsonElement(
+                        kotlinx.serialization.builtins.ListSerializer(Base64ByteArraySerializer),
+                        element,
+                    ),
+                )
+            } catch (_: Exception) {
+                // not an array of base64 values either; fall through to fail loud
+            }
+            throw kotlinx.serialization.SerializationException(
+                "No oneOf variant of TitledDiscriminatedMembers matched the response body",
+            )
         }
     }
 }

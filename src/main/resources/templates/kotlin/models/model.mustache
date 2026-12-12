@@ -89,7 +89,7 @@ enum class {{classname}}(val value: {{{vendorExtensions.enumRawType}}}) {
 {{^isEnum}}
 {{#oneOf}}
 {{#-first}}
-{{^discriminator}}
+{{^vendorExtensions.decided.discriminatedByMapping}}
 {{! ktlint's no-consecutive-comments rejects a block comment that follows
     a KDoc, so this implementation note goes above the class doc with a
     blank line between the two. }}
@@ -107,8 +107,8 @@ enum class {{classname}}(val value: {{{vendorExtensions.enumRawType}}}) {
  * companion call or an `is Type` check on an erased generic.
  */
 
-{{/discriminator}}
-{{#discriminator}}
+{{/vendorExtensions.decided.discriminatedByMapping}}
+{{#vendorExtensions.decided.discriminatedByMapping}}
 {{! ktlint's no-consecutive-comments rejects a block comment that follows
     a KDoc, so this implementation note goes above the class doc with a
     blank line between the two. }}
@@ -131,7 +131,7 @@ enum class {{classname}}(val value: {{{vendorExtensions.enumRawType}}}) {
  * the same way it does for non-discriminated unions.
  */
 
-{{/discriminator}}
+{{/vendorExtensions.decided.discriminatedByMapping}}
 {{#isDeprecated}}
 /**
 {{#description}}
@@ -168,7 +168,7 @@ enum class {{classname}}(val value: {{{vendorExtensions.enumRawType}}}) {
 {{/externalDocumentation}}
 {{/description}}
 {{/isDeprecated}}
-{{#discriminator}}
+{{#vendorExtensions.decided.discriminatedByMapping}}
 @Serializable(with = {{classname}}.Serializer::class)
 class {{classname}}(
   @Contextual
@@ -297,8 +297,8 @@ class {{classname}}(
     }
   }
 }
-{{/discriminator}}
-{{^discriminator}}
+{{/vendorExtensions.decided.discriminatedByMapping}}
+{{^vendorExtensions.decided.discriminatedByMapping}}
 @Serializable(with = {{classname}}.Serializer::class)
 class {{classname}}(
   @Contextual
@@ -493,7 +493,7 @@ class {{classname}}(
     }
   }
 }
-{{/discriminator}}
+{{/vendorExtensions.decided.discriminatedByMapping}}
 {{/-first}}
 {{/oneOf}}
 {{^oneOf}}
