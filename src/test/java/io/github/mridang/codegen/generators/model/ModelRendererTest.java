@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.swagger.v3.oas.models.media.Schema;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeSet;
@@ -588,4 +589,18 @@ class ModelRendererTest {
                 null, null, null);
         assertEquals("0.5d", render(graph(pet), d, ModelId.of("Pet")).fields().get(0).defaultText());
     }
+    @Test
+    void aModelDeclaresItsOwnInlineEnumsWithoutNestingThem() {
+        Map<String, Schema<?>> c = new LinkedHashMap<>();
+        c.put("Pet", io.github.mridang.codegen.generators.helpers.ModelFixtures.object(
+                Map.of("status", io.github.mridang.codegen.generators.helpers.ModelFixtures.enumOf("on", "off"))));
+        ModelDescriptor owning = io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder()
+                .inlineEnumTypeSuffix("Enum").declaresInlineEnumsInOwner(true).build();
+        ModelGraph g = ModelResolver.resolve(c);
+        DecidedModel view = ModelRenderer.render(g, ModelDecisions.decide(g, owning), owning, Map.of())
+                .get(ModelId.of("Pet"));
+        assertEquals(List.of("PetStatusEnum"),
+                view.nestedEnums().stream().map(DecidedModel::typeName).collect(java.util.stream.Collectors.toList()));
+    }
+
 }

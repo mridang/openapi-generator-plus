@@ -15,7 +15,8 @@
 
 | Path | What lives there | Edit this to change |
 |---|---|---|
-| `BetterRustCodegen.java` | type mappings, naming, default literals, recursive-property boxing, scheme-authenticator rendering, options structs, `mod.rs` emission, formatter image | a type mapping, an identifier rule, a default-value literal, the file list |
+| `BetterRustCodegen.java` | type mappings, operation naming, scheme-authenticator rendering, options structs, `mod.rs` emission, formatter image | an operation type mapping, the file list |
+| `RustModelDescriptor.java` | the model decisions | a model type, an identifier rule, a model default, boxing |
 | `templates/rust/errors/*.mustache` | `ApiError` and the status-specific errors, `ConfigurationError`, `OAuth2*Error`, `SerializationError`, `Network*Error` | error classes and their `Display` text |
 | `templates/rust/auth/` and `auth/oauth/` | `Authenticator` trait, API key, basic, bearer, per-scheme wrappers, OAuth2 token manager and flows, OpenID Connect | authentication |
 | `byte_stream.mustache`, `api_stream_response.mustache`, `errors/stream_error.mustache`, `test/raw_server.mustache` | `ByteStream` (the binary response carrier), `ApiStreamResponse` (the transport result with an unread body), `StreamError`, and the in-process raw-socket server the streaming tests use | streaming types |
@@ -25,6 +26,29 @@
 | `configuration.mustache`, `client.mustache`, `servers.mustache`, `server_configuration.mustache` | `Configuration` and builder, `Client` facade, server tables | client construction |
 | `readme.mustache`, `skills.mustache`, `cargo_toml.mustache`, `makefile.mustache`, `clippy_toml`, `deny_toml`, `nextest_toml`, `rustfmt_toml` | README, SKILLS.md, manifest and lint config (the one home for lint exclusions) | README sections, dependencies, lints |
 | `templates/rust/test/` and `test/api/` | generated tests (integration under `tests/`; unit tests are also in-crate `#[cfg(test)]` in the serializers) | generated tests |
+
+## Model descriptor
+
+`RustModelDescriptor` holds every model decision as data: names, reserved words, type text, `Option` and `Box` cells, defaults, unions, enums, `Hash` and `Default` derives. The templates under `templates/rust/models/` (and `model_enum.mustache`, `model_field_serde.mustache`, `integer_enum.mustache`, `raw_enum.mustache`) read `vendorExtensions.decided`. They read names, documentation text and property order from the codegen model. Do not decide anything about a model in `BetterRustCodegen`.
+
+The class keeps these facts, each for a reason outside the model generator:
+
+- The `typeMapping` entries and reserved words of the constructor: the operation side (parameters, return types) reads them before any model exists.
+- `renamePreludeModels` in `fromOperation`: a return type or error body still carries the raw schema name, so it is pointed at the renamed model.
+- `formatEnumStringLiteral` and `getNullLiteral`: the literals of parameter enums and defaults.
+- The casing hooks and `modelFileFolder`: file placement and operation names.
+
+## Differences from before the shared generator
+
+Each is an intended difference:
+
+- A `oneOf` with a discriminator and no mapping is matched by the shape of its variants. It was an enum with no variant, so it did not decode at all. Bug fixed.
+- A schema that only refers to a union (`AliasOfUnion`) is that union, not a struct with one `text` field. Bug fixed.
+- More models derive `Eq` and `Hash`: a `uuid`, date or raw-enum field no longer blocks them. A `uniqueItems` list of such a model is a `HashSet`, not a `Vec`.
+- A boolean enum variant is written `True`, not `r#True` (the same identifier to the compiler).
+- A map that is reached through a reference is written with sorted keys, like every other map.
+- Each inline enum has a `Display` implementation, including the item enum of a list.
+- Inline enums are declared before the default functions of the struct. Ordering.
 
 ## Idioms (deliberate differences from the other eleven)
 
@@ -202,7 +226,7 @@ Test: `test/base_api_test.mustache`, pet API tests for `setPetPreferences`.
 ### String literals and doc prose (D40, D41)
 Rule: every spec string written into a code literal (defaults, server URLs and variables, OAuth URLs and scopes) goes through one value-preserving escaper (`toRustStringLiteral`; control characters as `\u{..}`; the API key name and the OAuth and OpenID Connect URLs of the scheme wrappers use it since batch 6), and descriptions use triple braces in `api.mustache` and `servers.mustache`; the manifest description goes through `lambda.jsonString`.
 Why: stripping or double-escaping changed values.
-Where: `BetterRustCodegen.toDefaultValue`, `formatRustScopes`, `servers.mustache`, `api/api.mustache`, `cargo_toml.mustache`.
+Where: `RustModelDescriptor`, `formatRustScopes`, `servers.mustache`, `api/api.mustache`, `cargo_toml.mustache`.
 Test: the golden, the escape rows in the shared specs and `BetterRustCodegenTest`.
 
 ### Per-operation server types (D42)
@@ -212,9 +236,9 @@ Where: `BetterRustCodegen.java`, `api/api.mustache`.
 Test: `getMultiServerPetInfo` rows in `test/api/pet_api_test.mustache`.
 
 ### Identifier fallbacks and reserved words (D43, D44, D45)
-Rule: a digit-leading or empty sanitised name gets a deterministic letter `n` before casing and never goes through `escapeReservedWord`; `r#` is used only for real keywords, and `crate`, `self`, `super`, `Self` use an underscore; model names colliding with the prelude set get the `Model` prefix (landed for `Result` as `ModelResult`).
+Rule: a digit-leading or empty sanitised name gets a deterministic letter `n` before casing and never takes the reserved-word escape; `r#` is used only for real keywords, and `crate`, `self`, `super`, `Self` use an underscore; model names colliding with the prelude set get the `Model` prefix (landed for `Result` as `ModelResult`).
 Why: the escape prefix made digit names illegal.
-Where: `BetterRustCodegen.escapeReservedWord`, `toModelName`, `RUST_PRELUDE_TYPES`.
+Where: `RustModelDescriptor` (`escape`, `escapeFallback`, `shadowedBuiltin`), `BetterRustCodegen.RUST_PRELUDE_TYPES`.
 Test: `RustReservedWordsSpec`.
 
 ### String enum literals (D46)
@@ -256,7 +280,7 @@ Test: `Account.id`/`password` in the golden; `test/api/pet_api_test.mustache`.
 ### Defaults (D59, D60, D61)
 Rule: floating-point defaults always carry a decimal point (`Some(2.0)`, landed); a required property with a default (including the synthetic discriminator) gets `#[serde(default = "default_<field>")]`, and a default on a `$ref` enum becomes the typed member (`Some(Availability::OnHold)`) consistent with the hand-written `Default` (both intended).
 Why: `Some(2)` on an `f64` is E0308.
-Where: `BetterRustCodegen.toDefaultValue`, `models/model.mustache`.
+Where: `RustModelDescriptor` (`literal`, `decimalPoint`, `defaultForm`), `models/model.mustache`.
 Test: the default-value assertions in the golden and `test/composed_schema_test.mustache`.
 
 ### format: uri and format: time (D62, D81)
@@ -400,7 +424,7 @@ The audit's own proposal was used as the default where no owner decision existed
 - **The cross-origin strip covers every credential-named header.** `is_credential_header` strips `SENSITIVE_HEADER_NAMES` plus any header the redaction rule (`is_sensitive_header`: `Authorization`, `Proxy-Authorization`, `Cookie`, or a name containing `key`, `token` or `secret`) calls a credential. A header with another name set by a custom authenticator (for example `X-Custom-Auth`) still follows the redirect; a per-origin tracking of SDK-attached headers is not done. Test: `test_is_credential_header_covers_the_redaction_rule` and `test_token_named_header_stripped_on_cross_origin_redirect`.
 - **Error text is bounded and masked.** `render_error` caps the body at 1024 bytes with a `... (N more bytes)` suffix, escapes control characters (`\n`, `\r`, `\t`, `\u00XX`) and masks the value of `Set-Cookie`, `WWW-Authenticate`, `Proxy-Authenticate` and every header `is_sensitive_header` flags as `***`; the full body and headers stay on the error's accessors. Test: `test_api_error_display_caps_the_body_and_escapes_control_characters` and `test_api_error_display_masks_credential_bearing_response_headers`.
 - **Additional properties are written in ascending key order.** `serialize_extras` sorts the extras so the body bytes do not depend on the per-process `HashMap` order. Map-typed properties (`HashMap<String, T>` fields) still iterate in hash order; changing them needs `BTreeMap` in the type mapping (a public API change) or a per-field `serialize_with`. Test: `test_serialize_extras_writes_the_keys_in_ascending_order`.
-- **A default beside a `$ref` is the typed member or the literal of its type (D60).** The shared `captureRefSiblingDefault` puts the sibling default on the property (`vendorExtensions.siblingDefault`, `siblingDefaultIsEnum`, `siblingDefaultEnumType`, `siblingDefaultEnumVar`) and `BetterRustCodegen.seedSiblingDefault` (called from the `fromProperty` override, so the `new()` copies carry it) turns it into `defaultValue`: `Availability::OnHold` for a referenced string enum, `String::from("..")`, an integer, a boolean or a number with a decimal point otherwise. `toDefaultValue` still names the member for the component's own default. Test: `BetterRustCodegenTest` (`aSiblingDefaultOn...`, `aComponentDefaultOnAReferencedEnumNamesTheTypedMember`) and `test/composed_schema_test.mustache` (`test_referenced_enum_with_sibling_default_...`, `StockItem.availability`).
+- **A default beside a `$ref` is the typed member or the literal of its type (D60).** The shared generator writes `Availability::OnHold` for a referenced string enum, `String::from("..")`, an integer, a boolean or a number with a decimal point otherwise. Test: `BetterRustCodegenTest.aDefaultIsWrittenAsAValueOfTheFieldsType` and `test/composed_schema_test.mustache` (`test_referenced_enum_with_sibling_default_...`, `StockItem.availability`).
 - **Per-call authenticators get the transport.** `Authenticator::inject_api_client(&self, client)` (default: nothing) is called by `BaseApi` before it asks the effective authenticator for headers; the OAuth2 and OpenID Connect authenticators store the client only when they have none (`OAuth2TokenManager::ensure_api_client`). Public API addition. Test: `test_a_per_call_authenticator_is_given_the_transport`.
 - **A 401 renews the token and replays once.** `Authenticator::invalidate_access_token(&self)` (default: `false`, so API-key, basic and bearer authenticators never replay) drops the cached access token and keeps the refresh token, so the next token call is a refresh grant first; the OAuth2 and OIDC authenticators return `true`. `BaseApi` replays the request once with the new headers when the first answer is 401; a multipart body is not replayed and a failed re-authentication leaves the original 401. Public API addition. Test: `test_a_401_renews_the_token_and_replays_the_request_once`, `test_a_second_401_is_reported_after_one_replay`, `test_invalidate_then_get_uses_the_refresh_grant_first`.
 - **PKCE S256 on the authorization-code flow.** `build_authorization_url` adds `code_challenge` and `code_challenge_method=S256`; the verifier (43 characters from 32 random bytes) lives in the token manager, so OIDC rediscovery keeps it, and `exchange_code` sends it as `code_verifier` and clears it on success. New dependency: `sha2`. Test: `test_authorization_code_flow_uses_pkce_s256`.
@@ -428,7 +452,7 @@ The audit's own proposal was used as the default where no owner decision existed
 - **Server URLs expand in one pass.** `ServerConfiguration::url` and the per-operation server structs call `server_configuration::expand_placeholders`, so a value that carries `{name}` is never expanded again; the old sequential `replace` made the result depend on `HashMap` order. Test: `test_url_never_re_expands_a_placeholder_a_value_introduces` and the in-crate tests of `server_configuration.mustache`.
 - **Lists in messages.** The allowed server-variable values and the declared request content types print as `[a, b, c]`, not as the `{:?}` of a `Vec`. Test: `test_url_rejection_message_names_the_value_the_variable_and_the_allowed_values`, `test_pet_api_set_pet_avatar_rejects_unknown_content_type`.
 - **Deterministic bytes.** Authenticator cookies are written sorted by name (`base_api.mustache`); a map of byte arrays is written in key order (`base64_serde::map`); a deepObject parameter lists a model's properties in declaration order and a map's keys sorted (`object_serializer::deep_object_pairs`, which `api.mustache` calls; `to_deep_object_map` and `serialize_deep_object` stay as they were but are no longer used by generated code). Test: `test_base_api_writes_auth_cookies_sorted_by_name`, the `base64_serde` in-crate tests, `test_typed_map_properties_are_written_in_ascending_key_order` and `test_deep_object_pairs_keep_model_declaration_order_and_sort_map_keys`.
-- **format: password in Debug.** A model with a `format: password` property drops the `Debug` derive and gets a hand-written `Debug` that prints the property as `***` (`hasPasswordVars`, set in `postProcessModels`). The wire form is unchanged. Test: `test_password_property_is_masked_in_debug_output` in `test/object_serializer_test.mustache`.
+- **format: password in Debug.** A model with a `format: password` property drops the `Debug` derive and gets a hand-written `Debug` that prints the property as `***` (`hasSecrets`, from the descriptor's `redactsSecrets`). The wire form is unchanged. Test: `test_password_property_is_masked_in_debug_output` in `test/object_serializer_test.mustache`.
 - **Injected names.** A parameter named like an injected argument or a local of the operation body (`options`, `server`, `request_content_type`, `path`, `headers`, `params`, `result`, `items` and the other locals of `api.mustache`) is renamed with the suffix `_param` through `getInjectedArgumentNames`. Test: `BetterRustCodegenTest.renamesAParameterNamedLikeAnInjectedArgumentOrALocal`.
 - **make lint.** `make lint` runs `cargo fmt -- --check` before clippy.
 - **Docs layout.** The README opens with Requirements (tooling table), Installation and Usage, then Raw responses, Timeouts, Automatic retries, Expired tokens, Request id, Cancellation and Custom HTTP client; Custom HTTP client and Cancellation are no longer under "Not supported". SKILLS gains Expired tokens, Custom HTTP client and "Raw responses, timeouts and the request id" beside Retries and Cancellation.
@@ -450,7 +474,7 @@ Owner decisions of 2026-11-17 realised in rust, with the triage of every item on
 - **F1087 (runtime floor).** Rust declares `rust-version = "1.89"`, the highest `rust-version` in the dependency tree a fresh resolve gives (uuid 1.29 needs 1.89; darling 0.24, encoding_rs, icu and home need 1.88), because the edition 2021 resolver is not MSRV-aware and a lower floor fails to build (the toolchain is 1.96; rust has no EOL policy of its own). Raise it when a dependency raises its own; check with `cargo metadata` over the normal dependencies.
 - **F860 (OIDC discovery and default headers).** The discovery GET is sent with `RequestOptions::new().no_redirect(true)`, which also leaves the transport's default headers out, so an API key or `Authorization` default header never reaches the identity provider; a 307 or 308 from the discovery URL is an error. This supersedes the F1181 note that discovery carries the default headers. Test: `test_discovery_is_sent_without_following_redirects` in `test/openid_connect_authenticator_test.mustache`.
 - **F129 (absent required discriminator).** A subtype's discriminator field gets `#[serde(default = "default_<field>")]` and a function returning the mapping value, so `{"weightKg":2.5}` decodes as a `DryFood` with `food_type == "dry"`. Test: `test_pet_food_subtype_without_its_discriminator_takes_the_mapping_value`.
-- **F308 (integer enum casing).** Integer members are `Number1`, `NumberMinus1`, `Number1Dot5` (`toEnumVarName`), and the `non_camel_case_types = "allow"` lint exception is removed from `Cargo.toml`. Test: `BetterRustCodegenTest.anIntegerEnumMemberIsCamelCased` and the `Priority::Number<n>` rows.
+- **F308 (integer enum casing).** Integer members are `Number1`, `NumberMinus1`, `Number1Dot5` (`casesNumericMembers` in the descriptor), and the `non_camel_case_types = "allow"` lint exception is removed from `Cargo.toml`. Test: `BetterRustCodegenTest.anIntegerEnumMemberIsCamelCased` and the `Priority::Number<n>` rows.
 - **F933 (serializer messages).** `test_serialize_failure_messages_start_with_the_canonical_prefix` and `test_deserialize_failure_messages_start_with_the_canonical_prefix` in `object_serializer.mustache` pin both prefixes.
 - **F1154 (S8 test).** `BetterRustCodegenTest.theServerComesBeforeTheOptionsInEverySignature` reads the golden.
 - **F889, F828, F834, F835, F836, F837 (README notes).** The README sections "Credentials", "Per-call options", "Errors", "Operations with several success responses", "Models", "Behaviours to know" (optional versus nullable, unknown enum and discriminator values fail loudly, joined repeated headers, a binary response is a stream (see Streaming), `Configuration` versus `TransportOptions`), "Compression", "Logging and tracing" and "Versioning and supported Rust", with short matching entries in SKILLS.

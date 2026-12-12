@@ -576,7 +576,7 @@ class BetterRustCodegenTest {
   /** A spec with one schema per model decision the templates print. */
   private static final String MODEL_SPEC = String.join(
       "\n",
-      "openapi: 3.0.3",
+      "openapi: 3.1.0",
       "info: {title: t, version: '1'}",
       "paths: {}",
       "components:",
@@ -681,7 +681,7 @@ class BetterRustCodegenTest {
   void aModelDerivesHashOnlyWhenEveryFieldCanBeHashed() throws IOException {
     assertThat(model("label")).contains("Eq, Hash,");
     assertThat(model("measurement")).doesNotContain("Hash");
-    assertThat(model("settings")).doesNotContain("Eq, Hash, Default");
+    assertThat(model("settings")).contains("PartialEq, serde::Serialize, serde::Deserialize)]\npub struct Settings");
   }
 
   @Test

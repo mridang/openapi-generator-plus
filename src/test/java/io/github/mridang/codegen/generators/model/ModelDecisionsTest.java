@@ -3,6 +3,7 @@ package io.github.mridang.codegen.generators.model;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.array;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.enumOf;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.go;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.goBuilder;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.java;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.javaWithoutCapabilities;
@@ -277,4 +278,28 @@ class ModelDecisionsTest {
                 List.of(d.nestedOwner(ModelId.of("Pet#status")), d.typeName(ModelId.of("Pet#status")),
                         d.nestedOwner(ModelId.of("Order#status")), d.typeName(ModelId.of("Order#status"))));
     }
+    @Test
+    void aNumberWithNoFormatIsHashedAsTheNumberTypeItIsDeclaredAs() {
+        Map<String, Schema<?>> c = new LinkedHashMap<>();
+        c.put("Pet", object(props("weight", primitive("number", null))));
+        ModelDescriptor d = goBuilder()
+                .scalar(TypeNode.ScalarKind.NUMBER, "float64")
+                .unhashable(Set.of(TypeNode.ScalarKind.NUMBER), Set.of())
+                .build();
+        assertFalse(ModelDecisions.decide(resolved(c), d).hashable(ModelId.of("Pet")));
+    }
+
+    @Test
+    void anObjectThatRequiresAScalarWithoutAZeroValueHasNoDefault() {
+        Map<String, Schema<?>> c = new LinkedHashMap<>();
+        Schema<?> required = object(props("ip", string("ipv4")));
+        required.setRequired(List.of("ip"));
+        c.put("Address", required);
+        c.put("Loose", object(props("ip", string("ipv4"))));
+        ModelDecisions d = ModelDecisions.decide(resolved(c), goBuilder()
+                .scalarsWithoutZeroValue(Set.of(TypeNode.ScalarKind.IPV4)).build());
+        assertFalse(d.defaultable(ModelId.of("Address")));
+        assertTrue(d.defaultable(ModelId.of("Loose")));
+    }
+
 }

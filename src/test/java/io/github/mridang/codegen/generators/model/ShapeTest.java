@@ -59,4 +59,16 @@ class ShapeTest {
         assertFalse(wrapper.unionAlias());
         assertEquals("Mixed", alias.refName());
     }
+    @Test
+    void aNumberWithNoFormatIsNoDecimalTheSchemaDeclared() {
+        Shape declared = scalar(TypeNode.ScalarKind.DECIMAL, TypeNode.Wire.JSON_NUMBER);
+        Shape plain = Shape.scalar(TypeNode.Scalar.of(TypeNode.ScalarKind.DECIMAL,
+                TypeNode.Origin.UNFORMATTED_NUMBER, TypeNode.Wire.JSON_NUMBER), "x", false);
+
+        assertTrue(declared.declaredDecimal());
+        assertTrue(declared.declaredDecimalNumber());
+        assertFalse(plain.declaredDecimal());
+        assertFalse(plain.declaredDecimalNumber());
+    }
+
 }

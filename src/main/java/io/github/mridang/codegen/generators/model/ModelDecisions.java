@@ -303,6 +303,25 @@ public final class ModelDecisions {
         return set;
     }
 
+    /**
+     * The subtypes of a discriminated base the language declares as their union, or an empty list for
+     * any other object. Such a base holds its subtypes, not its own fields.
+     */
+    private static List<ModelId> unionFamily(ModelGraph graph, ObjectModel base, ModelDescriptor descriptor) {
+        List<ModelId> family = new ArrayList<>();
+        if (descriptor.parentForm() != ModelDescriptor.ParentForm.UNION || base.parent() != null
+                || base.discriminator() == null) {
+            return family;
+        }
+        for (Model m : graph.models().values()) {
+            ModelId parent = m instanceof ObjectModel ? ((ObjectModel) m).parent() : null;
+            if (parent != null && base.id().equals(parent)) {
+                family.add(m.id());
+            }
+        }
+        return family;
+    }
+
     /** Removes from {@code set} every model that holds a type the language cannot hash. */
     private static void removeUnhashable(ModelGraph graph, ModelDescriptor descriptor, Set<ModelId> set) {
         if (descriptor.unhashableScalars().isEmpty() && descriptor.unhashableContainers().isEmpty()) {
@@ -312,7 +331,7 @@ public final class ModelDecisions {
         while (changed) {
             changed = false;
             for (Map.Entry<ModelId, Model> e : graph.models().entrySet()) {
-                if (set.contains(e.getKey()) && !hashes(e.getValue(), descriptor, set)) {
+                if (set.contains(e.getKey()) && !hashes(graph, e.getValue(), descriptor, set)) {
                     set.remove(e.getKey());
                     changed = true;
                 }
@@ -320,9 +339,13 @@ public final class ModelDecisions {
         }
     }
 
-    private static boolean hashes(Model m, ModelDescriptor descriptor, Set<ModelId> set) {
+    private static boolean hashes(ModelGraph graph, Model m, ModelDescriptor descriptor, Set<ModelId> set) {
         if (m instanceof ObjectModel) {
             ObjectModel o = (ObjectModel) m;
+            List<ModelId> family = unionFamily(graph, o, descriptor);
+            if (!family.isEmpty()) {
+                return set.containsAll(family);
+            }
             // Additional properties are a map.
             return (o.additionalProperties() == null
                     || !descriptor.unhashableContainers().contains(ModelDescriptor.Container.MAP))
@@ -369,7 +392,7 @@ public final class ModelDecisions {
         while (changed) {
             changed = false;
             for (Map.Entry<ModelId, Model> e : graph.models().entrySet()) {
-                if (set.contains(e.getKey()) && !hasZeroValue(e.getValue(), descriptor, set)) {
+                if (set.contains(e.getKey()) && !hasZeroValue(graph, e.getValue(), descriptor, set)) {
                     set.remove(e.getKey());
                     changed = true;
                 }
@@ -378,8 +401,9 @@ public final class ModelDecisions {
         return set;
     }
 
-    private static boolean hasZeroValue(Model m, ModelDescriptor descriptor, Set<ModelId> set) {
-        if (m instanceof UnionModel) {
+    private static boolean hasZeroValue(ModelGraph graph, Model m, ModelDescriptor descriptor, Set<ModelId> set) {
+        if (m instanceof UnionModel
+                || (m instanceof ObjectModel && !unionFamily(graph, (ObjectModel) m, descriptor).isEmpty())) {
             return false;
         }
         if (!(m instanceof ObjectModel)) {

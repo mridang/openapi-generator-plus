@@ -154,6 +154,8 @@ A cookie parameter value is sent exactly as given when every character is a lega
 
 Constructors and `Default` never validate. A wrong value or an unknown enum string fails only when a response or a payload is decoded; an enum decodes through its own `Deserialize` impl, so the error names the enum and the value (`unknown value "xl" for enum Tier`).
 
+A `oneOf` that declares a discriminator and lists a `mapping` picks the variant from the mapping value. Without a `mapping`, the SDK picks the first variant that the payload decodes into.
+
 ## Recipes
 
 These are answers to questions that come up often, each built from what the generated SDK already has. None of them adds API.

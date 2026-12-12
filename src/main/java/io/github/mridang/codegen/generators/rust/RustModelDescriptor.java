@@ -126,7 +126,10 @@ public final class RustModelDescriptor {
                 .declaresInlineEnumsInOwner(true)
                 // An enum default is the variant, and a discriminator keeps its wire text.
                 .enumDefaultIsMember(true)
+                .refSiblingEnumDefaultIsMember(true)
                 .discriminatorDefaultIsLiteral(true)
+                // A discriminated allOf base is the union of its subtypes: structs cannot be subclassed.
+                .parentForm(ModelDescriptor.ParentForm.UNION)
                 .discriminator(true, true)
                 .decidedDefaults(true)
                 // A property that references a component with a default takes it, such as a Swatch.

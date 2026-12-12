@@ -314,4 +314,14 @@ class NamePipelineTest {
                 new Model.Member("x", "Given")), false, lower, INPUT);
         assertEquals(java.util.Arrays.asList("on_hold", "given"), names);
     }
+    @Test
+    void aReservedWordTheEscapeCannotSpellTakesTheFallbackPrefix() {
+        ModelDescriptor raw = ModelFixtures.javaBuilder()
+                .escape(ModelDescriptor.EscapeRule.PREFIX, "r#")
+                .escapeFallback(java.util.Set.of("class"), "_")
+                .build();
+        assertEquals("_class", NamePipeline.fieldName("class", raw, INPUT));
+        assertEquals("r#int", NamePipeline.fieldName("int", raw, INPUT));
+    }
+
 }

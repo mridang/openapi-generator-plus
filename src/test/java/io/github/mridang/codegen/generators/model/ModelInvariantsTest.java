@@ -268,4 +268,14 @@ class ModelInvariantsTest {
         assertTrue(ModelInvariants.violations(g, d, ownFieldWords).isEmpty());
         assertViolation(ModelInvariants.violations(g, d, java()), "I2");
     }
+    @Test
+    void aRawIdentifierPrefixIsNotPartOfTheNameThatIsChecked() {
+        java.util.Map<String, io.swagger.v3.oas.models.media.Schema<?>> c = new java.util.LinkedHashMap<>();
+        c.put("Pet", io.github.mridang.codegen.generators.helpers.ModelFixtures.object(
+                java.util.Map.of("class", io.github.mridang.codegen.generators.helpers.ModelFixtures.string(null))));
+        ModelDescriptor raw = io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder()
+                .escape(ModelDescriptor.EscapeRule.PREFIX, "r#").build();
+        assertEquals(Collections.emptyList(), violations(ModelResolver.resolve(c), raw));
+    }
+
 }
