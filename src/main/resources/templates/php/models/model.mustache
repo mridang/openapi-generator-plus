@@ -797,7 +797,7 @@ class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{vendorExtensi
 {{#vendorExtensions.decided.fields}}
 {{#collection}}
 {{#defaultText}}
-        /** @var {{{varDoc}}} ${{argName}}Default */
+        /** @var {{{valueTypeText}}} ${{argName}}Default */
         ${{argName}}Default = {{{defaultText}}};
         $this->{{name}} = ${{argName}} ?? ${{argName}}Default;
 {{/defaultText}}

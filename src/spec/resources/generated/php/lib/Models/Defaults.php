@@ -74,7 +74,7 @@ class Defaults implements \Ds\Hashable, \Stringable
     public readonly string $greeting;
 
     #[SerializedName('swatch')]
-    public readonly \PetstoreClient\Models\Swatch $swatch;
+    public readonly ?\PetstoreClient\Models\Swatch $swatch;
 
     #[SerializedName('ratio')]
     public readonly float $ratio;
@@ -127,7 +127,7 @@ class Defaults implements \Ds\Hashable, \Stringable
     public readonly ?\Ds\Vector $amounts;
 
     #[SerializedName('measure')]
-    public readonly \PetstoreClient\Models\DefaultsMeasure $measure;
+    public readonly ?\PetstoreClient\Models\DefaultsMeasure $measure;
 
     /** @var \Ds\Vector<\PetstoreClient\Models\ReadingLevel> */
     #[SerializedName('readings')]
@@ -149,7 +149,7 @@ class Defaults implements \Ds\Hashable, \Stringable
         DefaultsModeEnum $mode = DefaultsModeEnum::MEDIUM,
         ?string $label = 'untitled',
         string $greeting = "it's \"quoted\" \\ back\tslash\nnext \$USD #{x} a*/b",
-        \PetstoreClient\Models\Swatch $swatch = \PetstoreClient\Models\Swatch::GREEN,
+        ?\PetstoreClient\Models\Swatch $swatch = \PetstoreClient\Models\Swatch::GREEN,
         float $ratio = 1.5,
         float $scale = 0.25,
         float $weight = 2,
@@ -164,7 +164,7 @@ class Defaults implements \Ds\Hashable, \Stringable
         ?\Ds\Vector $categories = null,
         ?\Ds\Vector $modes = null,
         ?\Ds\Vector $amounts = null,
-        \PetstoreClient\Models\DefaultsMeasure $measure = new \PetstoreClient\Models\DefaultsMeasure([7]),
+        ?\PetstoreClient\Models\DefaultsMeasure $measure = new \PetstoreClient\Models\DefaultsMeasure([7]),
         ?\Ds\Vector $readings = null,
     ) {
         $this->retries = $retries;
@@ -331,7 +331,7 @@ class Defaults implements \Ds\Hashable, \Stringable
     /**
      * Returns a copy of this model with swatch replaced. This model is not changed.
      */
-    public function withSwatch(\PetstoreClient\Models\Swatch $swatch): self
+    public function withSwatch(?\PetstoreClient\Models\Swatch $swatch): self
     {
         return new self(
             retries: $this->retries,
@@ -797,7 +797,7 @@ class Defaults implements \Ds\Hashable, \Stringable
     /**
      * Returns a copy of this model with measure replaced. This model is not changed.
      */
-    public function withMeasure(\PetstoreClient\Models\DefaultsMeasure $measure): self
+    public function withMeasure(?\PetstoreClient\Models\DefaultsMeasure $measure): self
     {
         return new self(
             retries: $this->retries,

@@ -278,10 +278,10 @@ class PhpModelDescriptorTest {
     }
 
     @Test
-    void anOptionalDefaultedEnumReferenceTakesTheRequiredCellAndTheQualifiedMember() {
+    void anOptionalDefaultedEnumReferenceStaysNullableAndTakesTheQualifiedMember() {
         DecidedModel.Field f = only(withDefault(ref("Availability"), "on-hold"), false,
                 "Availability", enumOf("in-stock", "on-hold"));
-        assertEquals("\\Acme\\Models\\Availability", f.propertyType());
+        assertEquals("?\\Acme\\Models\\Availability", f.propertyType());
         assertEquals("\\Acme\\Models\\Availability::ON_HOLD", f.defaultText());
     }
 

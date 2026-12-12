@@ -1738,7 +1738,8 @@ public final class ModelDescriptor {
 
     /**
      * True when an optional field that is not nullable and has a default is declared with the cell of a
-     * required field: its default fills it in, so it is never null (PHP: {@code OrderStatus $s = Placed}).
+     * required field: its default fills it in, so it is never null (PHP: {@code int $retries = 3}). A
+     * reference to a component schema keeps its optional cell, so a caller can still pass null.
      */
     public boolean defaultedTakeRequiredCell() {
         return defaultedTakeRequiredCell;

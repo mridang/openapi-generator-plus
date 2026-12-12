@@ -533,7 +533,7 @@ public final class ModelRenderer {
                 parameter = hasDefault ? descriptor.fieldCell(Presence.OPTIONAL).type().replace(HOLE, bare) : property;
             } else {
                 Presence cell = f.presence();
-                if (!required && !nullable && hasDefault && descriptor.defaultedTakeRequiredCell()) {
+                if (!required && !nullable && hasDefault && descriptor.defaultedTakeRequiredCell() && !namedReference(t)) {
                     cell = Presence.REQUIRED;
                 }
                 property = descriptor.fieldCell(cell).type().replace(HOLE, bare);
@@ -545,6 +545,14 @@ public final class ModelRenderer {
                     valueType + ((required ? nullable || hasDefault : true) ? suffix : ""), !property.equals(bare),
                     container);
         };
+    }
+
+    /**
+     * True for a reference to a component schema (not an inline enum): the property keeps its optional
+     * cell and its default, because an explicit null is the way a caller asks for the default's absence.
+     */
+    private static boolean namedReference(TypeNode t) {
+        return t instanceof TypeNode.Ref && ((TypeNode.Ref) t).target().key().indexOf('#') < 0;
     }
 
     /** The type of a container without its items, for a language whose declaration has no generics. */

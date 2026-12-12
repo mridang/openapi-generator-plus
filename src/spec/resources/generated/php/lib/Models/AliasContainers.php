@@ -82,7 +82,7 @@ class AliasContainers implements \Ds\Hashable, \Stringable
         $this->sessions = $sessions;
         $this->bags = $bags;
         $this->bagsByName = $bagsByName;
-        /** @var \Ds\Vector<object>|null $bagsOrNoneDefault */
+        /** @var \Ds\Vector<object> $bagsOrNoneDefault */
         $bagsOrNoneDefault = new \Ds\Vector([]);
         $this->bagsOrNone = $bagsOrNone ?? $bagsOrNoneDefault;
     }
