@@ -10,7 +10,7 @@
  */
 
 /// IdOrCode is a union type (oneOf).
-#[derive(Debug, Clone, PartialEq, serde::Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, serde::Serialize)]
 #[serde(untagged)]
 pub enum IdOrCode {
     String(String),

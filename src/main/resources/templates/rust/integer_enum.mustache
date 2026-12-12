@@ -11,46 +11,40 @@
 /// an undeclared number fails with an error naming the enum and the value.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, serde_repr::Serialize_repr)]
 #[repr(i64)]
-pub enum {{vendorExtensions.enumTypeName}} {
-{{#allowableValues}}
-{{#enumVars}}
-{{#enumDescription}}
-    /// {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
-{{/enumDescription}}
-{{^enumDescription}}
-    /// Represents the value {{{value}}}.
-{{/enumDescription}}
+pub enum {{typeName}} {
+{{#members}}
+{{#doc}}
+    /// {{#lambda.docCommentLine}}{{{.}}}{{/lambda.docCommentLine}}
+{{/doc}}
+{{^doc}}
+    /// Represents the value {{{literal}}}.
+{{/doc}}
     {{#-first}}#[default]
-    {{/-first}}{{name}} = {{{value}}},
-{{/enumVars}}
-{{/allowableValues}}
+    {{/-first}}{{name}} = {{{literal}}},
+{{/members}}
 }
 
-impl<'de> serde::Deserialize<'de> for {{vendorExtensions.enumTypeName}} {
+impl<'de> serde::Deserialize<'de> for {{typeName}} {
     /// Reads a declared number; any other value fails the decode with an
     /// error that names the enum and the value.
     fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
         let value = <i64 as serde::Deserialize>::deserialize(deserializer)?;
         match value {
-{{#allowableValues}}
-{{#enumVars}}
-            {{{value}}} => Ok({{vendorExtensions.enumTypeName}}::{{name}}),
-{{/enumVars}}
-{{/allowableValues}}
-            _ => Err(serde::de::Error::custom(format!("unknown value {value} for enum {{vendorExtensions.enumTypeName}}"))),
+{{#members}}
+            {{{literal}}} => Ok({{typeName}}::{{name}}),
+{{/members}}
+            _ => Err(serde::de::Error::custom(format!("unknown value {value} for enum {{typeName}}"))),
         }
     }
 }
 
-impl {{vendorExtensions.enumTypeName}} {
+impl {{typeName}} {
     /// Returns all allowed values of {{classname}}.
-    pub fn all_values() -> Vec<{{vendorExtensions.enumTypeName}}> {
+    pub fn all_values() -> Vec<{{typeName}}> {
         vec![
-{{#allowableValues}}
-{{#enumVars}}
-            {{vendorExtensions.enumTypeName}}::{{name}},
-{{/enumVars}}
-{{/allowableValues}}
+{{#members}}
+            {{typeName}}::{{name}},
+{{/members}}
         ]
     }
 }

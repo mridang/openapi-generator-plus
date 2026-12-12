@@ -3108,9 +3108,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             }
             final String quoted = descriptor.literal(Literal.Kind.STRING);
             // A language with no control pattern escapes the controls through its own string escape.
-            return quoted != null && !descriptor.hasControlStringPattern()
+            final String literal = quoted != null && !descriptor.hasControlStringPattern()
                     ? quoted.replace("{0}", escaped)
                     : descriptor.stringLiteral(String.valueOf(value));
+            final String wrapped = defaultForm(ModelDescriptor.DefaultForm.STRING, literal);
+            return wrapped != null ? wrapped : literal;
         }
         if (ModelUtils.isLongSchema(unaliased)) {
             // An unformatted integer keeps the 32-bit literal when the language types it apart (#270).
@@ -3757,22 +3759,41 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             final String branchType,
             final String literal,
             final boolean anyOf) {
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (anyOf && descriptor != null && descriptor.defaultForm(ModelDescriptor.DefaultForm.INCLUSIVE_UNION) != null) {
+            return unionForm(ModelDescriptor.DefaultForm.INCLUSIVE_UNION, unionType, branchType, literal);
+        }
         return formatUnionDefault(unionType, branch, branchType, literal);
     }
 
-    /** The union default of a language whose {@code oneOf} and {@code anyOf} share one shape. */
+    /**
+     * A union default in the descriptor's form: {@code {0}} the union's type, {@code {1}} the branch
+     * literal, {@code {2}} the branch's type, {@code {3}} that type with a lower-case first letter,
+     * {@code {4}} the name of the branch's variant and {@code {5}} that name in snake case.
+     */
     @Nullable
-    protected String formatUnionDefault(
-            final String unionType, final int branch, final String branchType, final String literal) {
-        final String pattern = defaultForm(ModelDescriptor.DefaultForm.UNION);
-        if (pattern == null || !DescriptorTypes.wrapsUnionDefault(requireModelDescriptor("union default"), branchType)) {
+    private String unionForm(final ModelDescriptor.DefaultForm form, final String unionType,
+            final String branchType, final String literal) {
+        final ModelDescriptor descriptor = requireModelDescriptor("union default");
+        final String pattern = defaultForm(form);
+        if (pattern == null || !DescriptorTypes.wrapsUnionDefault(descriptor, branchType)) {
             return null;
         }
         /* {2} is the raw type of the branch (Swift's fromString); {3} is the same name in field casing,
          * which Dart's named constructor takes (string, int). */
         final String fieldCased = branchType.isEmpty()
                 ? branchType : Character.toLowerCase(branchType.charAt(0)) + branchType.substring(1);
-        return ModelDescriptor.fill(pattern, unionType, literal, branchType, fieldCased);
+        final String variant = descriptor.variantBaseName(branchType);
+        return ModelDescriptor.fill(pattern, unionType, literal, branchType, fieldCased, variant,
+                NamingConvention.SNAKE_CASE.apply(variant));
+    }
+
+    /** The union default of a language whose {@code oneOf} and {@code anyOf} share one shape. */
+    @Nullable
+    protected String formatUnionDefault(
+            final String unionType, final int branch, final String branchType, final String literal) {
+        return modelDescriptor() == null ? null
+                : unionForm(ModelDescriptor.DefaultForm.UNION, unionType, branchType, literal);
     }
 
     /**
@@ -4000,20 +4021,30 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             return defaultForm(ModelDescriptor.DefaultForm.MODEL_EMPTY, modelType);
         }
         final List<String> setters = new ArrayList<>();
+        final StringBuilder chained = new StringBuilder();
         final List<ModelDefaultField> ordered = new ArrayList<>(fields);
         if (descriptor != null && descriptor.requiredArgumentsFirst()) {
             // A stable sort: the required fields in declared order, then the optional ones.
             ordered.sort((a, b) -> Boolean.compare(!a.required, !b.required));
         }
+        final boolean chains = descriptor != null
+                && descriptor.defaultForm(ModelDescriptor.DefaultForm.MODEL_CHAINED_FIELD) != null;
         for (final ModelDefaultField field : ordered) {
+            if (chains && descriptor != null && !field.required) {
+                final String bare = field.varName.startsWith(descriptor.escapeText())
+                        ? field.varName.substring(descriptor.escapeText().length()) : field.varName;
+                chained.append(defaultForm(ModelDescriptor.DefaultForm.MODEL_CHAINED_FIELD, bare, field.literal));
+                continue;
+            }
             final String setter = defaultForm(ModelDescriptor.DefaultForm.MODEL_FIELD, field.varName, field.literal);
             if (setter == null) {
                 return null;
             }
             setters.add(setter);
         }
-        return defaultForm(ModelDescriptor.DefaultForm.MODEL, defaultTypeReference(modelType),
+        final String model = defaultForm(ModelDescriptor.DefaultForm.MODEL, defaultTypeReference(modelType),
                 String.join(descriptor == null ? "" : descriptor.modelFieldSeparator(), setters));
+        return model == null ? null : model + chained;
     }
 
     /** One property of a model written inside a container default (D225). */

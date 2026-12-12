@@ -132,7 +132,16 @@ public final class ModelDescriptor {
         /** A map default with no entry, printed as it is; when absent the {@code MAP} form is filled with nothing. */
         EMPTY_MAP,
         /** A referenced enum's default built from its raw value: {@code {0}} is the type, {@code {1}} the literal. */
-        ENUM_RAW_VALUE
+        ENUM_RAW_VALUE,
+        /** A string default: {@code {0}} the quoted literal (a language whose string type is not its literal type). */
+        STRING,
+        /** As {@code UNION} for an {@code anyOf}, when its default is built differently from a {@code oneOf}'s. */
+        INCLUSIVE_UNION,
+        /**
+         * An optional property of a model default, appended after the {@code MODEL} text instead of being
+         * one of its arguments: {@code {0}} the property name without its escape, {@code {1}} its literal.
+         */
+        MODEL_CHAINED_FIELD
     }
 
     /** How a string literal escapes its text. */
@@ -574,6 +583,11 @@ public final class ModelDescriptor {
     private final String variantListSuffix;
     private final String variantMapSuffix;
     private final boolean boxesUnionVariants;
+    private final Set<String> escapeFallbackWords;
+    private final String escapeFallbackPrefix;
+    private final Set<TypeNode.ScalarKind> unhashableScalars;
+    private final Set<Container> unhashableContainers;
+    private final Set<TypeNode.ScalarKind> scalarsWithoutZeroValue;
     private final boolean aliasesUnionsOfValues;
     @Nullable
     private final String inlineEnumTypeSuffix;
@@ -777,6 +791,11 @@ public final class ModelDescriptor {
         this.variantListSuffix = b.variantListSuffix;
         this.variantMapSuffix = b.variantMapSuffix;
         this.boxesUnionVariants = b.boxesUnionVariants;
+        this.escapeFallbackWords = Collections.unmodifiableSet(new java.util.HashSet<>(b.escapeFallbackWords));
+        this.escapeFallbackPrefix = b.escapeFallbackPrefix;
+        this.unhashableScalars = Collections.unmodifiableSet(new java.util.HashSet<>(b.unhashableScalars));
+        this.unhashableContainers = Collections.unmodifiableSet(new java.util.HashSet<>(b.unhashableContainers));
+        this.scalarsWithoutZeroValue = Collections.unmodifiableSet(new java.util.HashSet<>(b.scalarsWithoutZeroValue));
         this.aliasesUnionsOfValues = b.aliasesUnionsOfValues;
         this.inlineEnumTypeSuffix = b.inlineEnumTypeSuffix;
         this.decimalElementDefaults = b.decimalElementDefaults;
@@ -1841,6 +1860,13 @@ public final class ModelDescriptor {
         return false;
     }
 
+    /** A control character with no short escape, written by {@link Builder#controlCharacterForm}. */
+    private String controlEscape(char c) {
+        return controlCharacterForm
+                .replace("%02X", String.format(java.util.Locale.ROOT, "%02X", (int) c))
+                .replace("%04X", String.format(java.util.Locale.ROOT, "%04X", (int) c));
+    }
+
     private String escapeControl(String text, char quote) {
         StringBuilder out = new StringBuilder(text.length() + 8);
         for (int i = 0; i < text.length(); i++) {
@@ -1856,9 +1882,7 @@ public final class ModelDescriptor {
             } else if (c == '\t') {
                 out.append("\\t");
             } else if (c < 0x20 || c == 0x7F) {
-                out.append(controlCharacterForm
-                        .replace("%02X", String.format(java.util.Locale.ROOT, "%02X", (int) c))
-                        .replace("%04X", String.format(java.util.Locale.ROOT, "%04X", (int) c)));
+                out.append(controlEscape(c));
             } else if (c == '$' && controlEscapesDollar) {
                 out.append("\\$");
             } else if (c == '#' && quote == '"' && !controlEscapesDollar && i + 1 < text.length() && "{$@".indexOf(text.charAt(i + 1)) >= 0) {
@@ -1915,7 +1939,7 @@ public final class ModelDescriptor {
             } else if (script && (c == 0x2028 || c == 0x2029)) {
                 out.append(c == 0x2028 ? "\\u2028" : "\\u2029");
             } else if (control && (c < 0x20 || c == 0x7F)) {
-                out.append(String.format(java.util.Locale.ROOT, "\\u%04X", (int) c));
+                out.append(controlEscape(c));
             } else {
                 out.append(c);
             }
@@ -2169,6 +2193,30 @@ public final class ModelDescriptor {
      */
     public boolean boxesUnionVariants() {
         return boxesUnionVariants;
+    }
+
+    /**
+     * The spelling of a reserved word: the escape rule, except a word the rule cannot spell (a Rust
+     * {@code r#self}), which takes the fallback prefix. Null when the word takes the ordinary rule.
+     */
+    @Nullable
+    public String escapeFallback(String name) {
+        return escapeFallbackWords.contains(name) ? escapeFallbackPrefix + name : null;
+    }
+
+    /** The scalar kinds whose type cannot be hashed; a model holding one cannot either. */
+    public Set<TypeNode.ScalarKind> unhashableScalars() {
+        return unhashableScalars;
+    }
+
+    /** The containers that cannot be hashed. A {@code uniqueItems} set of an unhashable item is printed as a list. */
+    public Set<Container> unhashableContainers() {
+        return unhashableContainers;
+    }
+
+    /** The scalar kinds with no default value, so a model that requires one has no default value either. */
+    public Set<TypeNode.ScalarKind> scalarsWithoutZeroValue() {
+        return scalarsWithoutZeroValue;
     }
 
     /**
@@ -2431,6 +2479,11 @@ public final class ModelDescriptor {
         private String variantListSuffix = "";
         private String variantMapSuffix = "";
         private boolean boxesUnionVariants;
+        private final Set<String> escapeFallbackWords = new java.util.HashSet<>();
+        private String escapeFallbackPrefix = "";
+        private final Set<TypeNode.ScalarKind> unhashableScalars = new java.util.HashSet<>();
+        private final Set<Container> unhashableContainers = new java.util.HashSet<>();
+        private final Set<TypeNode.ScalarKind> scalarsWithoutZeroValue = new java.util.HashSet<>();
         private boolean aliasesUnionsOfValues;
         @Nullable
         private String inlineEnumTypeSuffix;
@@ -3427,6 +3480,26 @@ public final class ModelDescriptor {
          */
         public Builder aliasesUnionsOfValues(boolean value) {
             this.aliasesUnionsOfValues = value;
+            return this;
+        }
+
+        /** Declares the words the escape rule cannot spell, and the prefix they take instead. */
+        public Builder escapeFallback(Set<String> words, String prefix) {
+            escapeFallbackWords.addAll(words);
+            this.escapeFallbackPrefix = Objects.requireNonNull(prefix, "prefix");
+            return this;
+        }
+
+        /** Declares the scalar kinds and containers whose types cannot be hashed. */
+        public Builder unhashable(Set<TypeNode.ScalarKind> kinds, Set<Container> containers) {
+            unhashableScalars.addAll(kinds);
+            unhashableContainers.addAll(containers);
+            return this;
+        }
+
+        /** Declares the scalar kinds that have no default value. */
+        public Builder scalarsWithoutZeroValue(Set<TypeNode.ScalarKind> kinds) {
+            scalarsWithoutZeroValue.addAll(kinds);
             return this;
         }
 

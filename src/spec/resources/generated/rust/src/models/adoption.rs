@@ -11,96 +11,17 @@
 
 use super::Coverage;
 
-/// Typed enum for Adoption.status.
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Default, serde::Serialize)]
-pub enum AdoptionStatusEnum {
-    /// Represents the value "pending".
-    #[default]
-    #[serde(rename = "pending")]
-    Pending,
-    /// Represents the value "approved".
-    #[serde(rename = "approved")]
-    Approved,
-    /// Represents the value "rejected".
-    #[serde(rename = "rejected")]
-    Rejected,
-}
-
-impl std::fmt::Display for AdoptionStatusEnum {
-    /// Writes the wire value, not the variant name.
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str(match self {
-            AdoptionStatusEnum::Pending => "pending",
-            AdoptionStatusEnum::Approved => "approved",
-            AdoptionStatusEnum::Rejected => "rejected",
-        })
-    }
-}
-
-impl<'de> serde::Deserialize<'de> for AdoptionStatusEnum {
-    /// Reads a declared wire value; any other value fails the decode with an
-    /// error that names the enum and the value.
-    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        let value = <String as serde::Deserialize>::deserialize(deserializer)?;
-        match value.as_str() {
-            "pending" => Ok(AdoptionStatusEnum::Pending),
-            "approved" => Ok(AdoptionStatusEnum::Approved),
-            "rejected" => Ok(AdoptionStatusEnum::Rejected),
-            _ => Err(serde::de::Error::custom(format!(
-                "unknown value {value:?} for enum AdoptionStatusEnum"
-            ))),
-        }
-    }
-}
-
 /// Serde default for the optional `fee_usd` field: when the property is
 /// ABSENT from the wire payload the schema's `default` applies, so an
-/// omitted `feeUsd` deserializes to `Some(0.5)` rather
-/// than `None`. An explicit `null` still maps to `None`, and a present value
-/// is taken as-is.
+/// omitted `feeUsd` deserializes to the declared default rather than
+/// `None`. An explicit `null` still maps to `None`, and a present value is
+/// taken as-is.
 fn default_fee_usd() -> Option<f64> {
     Some(0.5)
 }
 
-/// Typed enum for Adoption.class.
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Default, serde::Serialize)]
-pub enum AdoptionClassEnum {
-    /// Represents the value "economy".
-    #[default]
-    #[serde(rename = "economy")]
-    Economy,
-    /// Represents the value "business".
-    #[serde(rename = "business")]
-    Business,
-}
-
-impl std::fmt::Display for AdoptionClassEnum {
-    /// Writes the wire value, not the variant name.
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str(match self {
-            AdoptionClassEnum::Economy => "economy",
-            AdoptionClassEnum::Business => "business",
-        })
-    }
-}
-
-impl<'de> serde::Deserialize<'de> for AdoptionClassEnum {
-    /// Reads a declared wire value; any other value fails the decode with an
-    /// error that names the enum and the value.
-    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        let value = <String as serde::Deserialize>::deserialize(deserializer)?;
-        match value.as_str() {
-            "economy" => Ok(AdoptionClassEnum::Economy),
-            "business" => Ok(AdoptionClassEnum::Business),
-            _ => Err(serde::de::Error::custom(format!(
-                "unknown value {value:?} for enum AdoptionClassEnum"
-            ))),
-        }
-    }
-}
-
 /// Adoption An adoption request for a pet
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub struct Adoption {
     #[serde(
         rename = "id",
@@ -118,7 +39,8 @@ pub struct Adoption {
     #[serde(
         rename = "feeUsd",
         default = "default_fee_usd",
-        skip_serializing_if = "Option::is_none"
+        skip_serializing_if = "Option::is_none",
+        with = "crate::object_serializer::decimal_number::option"
     )]
     pub fee_usd: Option<f64>,
     #[serde(rename = "coverage", skip_serializing_if = "Option::is_none")]

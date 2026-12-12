@@ -4575,7 +4575,7 @@ class AbstractBetterCodegenTest {
     /** A language that declares no descriptor keeps the shared defaults of every naming hook. */
     @Test
     void aLanguageWithoutADescriptorKeepsTheSharedNaming() {
-        final BetterRustCodegen rust = new BetterRustCodegen();
+        final DescriptorlessCodegen rust = new DescriptorlessCodegen();
         assertAll(
                 () -> assertNull(rust.modelDescriptor()),
                 () -> assertEquals(Set.of(), rust.getReservedEnumMemberNames()),
@@ -5102,5 +5102,13 @@ class AbstractBetterCodegenTest {
         models.setImports(new ArrayList<>());
         python.postProcessModels(models);
         assertEquals(List.of("Zebra", "Ant"), new ArrayList<>(animal.oneOf));
+    }
+    /** A language with no model descriptor: every language the generator ships has one. */
+    private static final class DescriptorlessCodegen extends BetterRustCodegen {
+        @Override
+        @SuppressWarnings("NullAway")
+        protected io.github.mridang.codegen.generators.model.ModelDescriptor modelDescriptor() {
+            return null;
+        }
     }
 }

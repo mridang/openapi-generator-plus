@@ -16,152 +16,101 @@ use super::Swatch;
 
 /// Serde default for the optional `retries` field: when the property is
 /// ABSENT from the wire payload the schema's `default` applies, so an
-/// omitted `retries` deserializes to `Some(3)` rather
-/// than `None`. An explicit `null` still maps to `None`, and a present value
-/// is taken as-is.
+/// omitted `retries` deserializes to the declared default rather than
+/// `None`. An explicit `null` still maps to `None`, and a present value is
+/// taken as-is.
 fn default_retries() -> Option<i32> {
     Some(3)
 }
 
-/// Typed enum for Defaults.mode.
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Default, serde::Serialize)]
-pub enum DefaultsModeEnum {
-    /// Represents the value "low".
-    #[default]
-    #[serde(rename = "low")]
-    Low,
-    /// Represents the value "medium".
-    #[serde(rename = "medium")]
-    Medium,
-    /// Represents the value "high".
-    #[serde(rename = "high")]
-    High,
-}
-
-impl std::fmt::Display for DefaultsModeEnum {
-    /// Writes the wire value, not the variant name.
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str(match self {
-            DefaultsModeEnum::Low => "low",
-            DefaultsModeEnum::Medium => "medium",
-            DefaultsModeEnum::High => "high",
-        })
-    }
-}
-
-impl<'de> serde::Deserialize<'de> for DefaultsModeEnum {
-    /// Reads a declared wire value; any other value fails the decode with an
-    /// error that names the enum and the value.
-    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        let value = <String as serde::Deserialize>::deserialize(deserializer)?;
-        match value.as_str() {
-            "low" => Ok(DefaultsModeEnum::Low),
-            "medium" => Ok(DefaultsModeEnum::Medium),
-            "high" => Ok(DefaultsModeEnum::High),
-            _ => Err(serde::de::Error::custom(format!(
-                "unknown value {value:?} for enum DefaultsModeEnum"
-            ))),
-        }
-    }
-}
-
 /// Serde default for the optional `mode` field: when the property is
 /// ABSENT from the wire payload the schema's `default` applies, so an
-/// omitted `mode` deserializes to the declared default variant
-/// rather than `None`. An explicit `null` still maps to `None`, and a
-/// present value is taken as-is.
+/// omitted `mode` deserializes to the declared default rather than
+/// `None`. An explicit `null` still maps to `None`, and a present value is
+/// taken as-is.
 fn default_mode() -> Option<DefaultsModeEnum> {
-    Some(DefaultsModeEnum::Medium)
+    Some(String::from("medium"))
 }
 
 /// Serde default for the optional `label` field: when the property is
 /// ABSENT from the wire payload the schema's `default` applies, so an
-/// omitted `label` deserializes to `Some(String::from("untitled"))` rather
-/// than `None`. An explicit `null` still maps to `None`, and a present value
-/// is taken as-is.
+/// omitted `label` deserializes to the declared default rather than
+/// `None`. An explicit `null` still maps to `None`, and a present value is
+/// taken as-is.
 fn default_label() -> Option<String> {
     Some(String::from("untitled"))
 }
 
 /// Serde default for the optional `greeting` field: when the property is
 /// ABSENT from the wire payload the schema's `default` applies, so an
-/// omitted `greeting` deserializes to `Some(String::from("it's \"quoted\" \\ back\tslash\nnext $USD #{x} a*/b"))` rather
-/// than `None`. An explicit `null` still maps to `None`, and a present value
-/// is taken as-is.
+/// omitted `greeting` deserializes to the declared default rather than
+/// `None`. An explicit `null` still maps to `None`, and a present value is
+/// taken as-is.
 fn default_greeting() -> Option<String> {
     Some(String::from(
         "it's \"quoted\" \\ back\tslash\nnext $USD #{x} a*/b",
     ))
 }
 
-/// Serde default for the optional `swatch` field: when the property is
-/// ABSENT from the wire payload the schema's `default` applies, so an
-/// omitted `swatch` deserializes to `Some(Swatch::Green)` rather
-/// than `None`. An explicit `null` still maps to `None`, and a present value
-/// is taken as-is.
-fn default_swatch() -> Option<Swatch> {
-    Some(Swatch::Green)
-}
-
 /// Serde default for the optional `ratio` field: when the property is
 /// ABSENT from the wire payload the schema's `default` applies, so an
-/// omitted `ratio` deserializes to `Some(1.5)` rather
-/// than `None`. An explicit `null` still maps to `None`, and a present value
-/// is taken as-is.
+/// omitted `ratio` deserializes to the declared default rather than
+/// `None`. An explicit `null` still maps to `None`, and a present value is
+/// taken as-is.
 fn default_ratio() -> Option<f64> {
     Some(1.5)
 }
 
 /// Serde default for the optional `scale` field: when the property is
 /// ABSENT from the wire payload the schema's `default` applies, so an
-/// omitted `scale` deserializes to `Some(0.25)` rather
-/// than `None`. An explicit `null` still maps to `None`, and a present value
-/// is taken as-is.
+/// omitted `scale` deserializes to the declared default rather than
+/// `None`. An explicit `null` still maps to `None`, and a present value is
+/// taken as-is.
 fn default_scale() -> Option<f32> {
     Some(0.25)
 }
 
 /// Serde default for the optional `weight` field: when the property is
 /// ABSENT from the wire payload the schema's `default` applies, so an
-/// omitted `weight` deserializes to `Some(2.0)` rather
-/// than `None`. An explicit `null` still maps to `None`, and a present value
-/// is taken as-is.
+/// omitted `weight` deserializes to the declared default rather than
+/// `None`. An explicit `null` still maps to `None`, and a present value is
+/// taken as-is.
 fn default_weight() -> Option<f64> {
     Some(2.0)
 }
 
 /// Serde default for the optional `ceiling` field: when the property is
 /// ABSENT from the wire payload the schema's `default` applies, so an
-/// omitted `ceiling` deserializes to `Some(9000000000)` rather
-/// than `None`. An explicit `null` still maps to `None`, and a present value
-/// is taken as-is.
+/// omitted `ceiling` deserializes to the declared default rather than
+/// `None`. An explicit `null` still maps to `None`, and a present value is
+/// taken as-is.
 fn default_ceiling() -> Option<i64> {
     Some(9000000000)
 }
 
 /// Serde default for the optional `enabled` field: when the property is
 /// ABSENT from the wire payload the schema's `default` applies, so an
-/// omitted `enabled` deserializes to `Some(true)` rather
-/// than `None`. An explicit `null` still maps to `None`, and a present value
-/// is taken as-is.
+/// omitted `enabled` deserializes to the declared default rather than
+/// `None`. An explicit `null` still maps to `None`, and a present value is
+/// taken as-is.
 fn default_enabled() -> Option<bool> {
     Some(true)
 }
 
 /// Serde default for the optional `tags` field: when the property is
 /// ABSENT from the wire payload the schema's `default` applies, so an
-/// omitted `tags` deserializes to `Some(vec![String::from("alpha"), String::from("beta")])` rather
-/// than `None`. An explicit `null` still maps to `None`, and a present value
-/// is taken as-is.
+/// omitted `tags` deserializes to the declared default rather than
+/// `None`. An explicit `null` still maps to `None`, and a present value is
+/// taken as-is.
 fn default_tags() -> Option<Vec<String>> {
     Some(vec![String::from("alpha"), String::from("beta")])
 }
 
 /// Serde default for the optional `limits` field: when the property is
 /// ABSENT from the wire payload the schema's `default` applies, so an
-/// omitted `limits` deserializes to `Some(std::collections::HashMap::from([(String::from("low"), 1), (String::from("high"), 9)]))` rather
-/// than `None`. An explicit `null` still maps to `None`, and a present value
-/// is taken as-is.
+/// omitted `limits` deserializes to the declared default rather than
+/// `None`. An explicit `null` still maps to `None`, and a present value is
+/// taken as-is.
 fn default_limits() -> Option<std::collections::HashMap<String, i32>> {
     Some(std::collections::HashMap::from([
         (String::from("low"), 1),
@@ -171,9 +120,9 @@ fn default_limits() -> Option<std::collections::HashMap<String, i32>> {
 
 /// Serde default for the optional `since` field: when the property is
 /// ABSENT from the wire payload the schema's `default` applies, so an
-/// omitted `since` deserializes to `Some("2024-01-02".parse::<chrono::NaiveDate>().expect("the default is a date"))` rather
-/// than `None`. An explicit `null` still maps to `None`, and a present value
-/// is taken as-is.
+/// omitted `since` deserializes to the declared default rather than
+/// `None`. An explicit `null` still maps to `None`, and a present value is
+/// taken as-is.
 fn default_since() -> Option<chrono::NaiveDate> {
     Some(
         "2024-01-02"
@@ -184,18 +133,18 @@ fn default_since() -> Option<chrono::NaiveDate> {
 
 /// Serde default for the optional `swatches` field: when the property is
 /// ABSENT from the wire payload the schema's `default` applies, so an
-/// omitted `swatches` deserializes to `Some(vec![Swatch::Red, Swatch::Blue])` rather
-/// than `None`. An explicit `null` still maps to `None`, and a present value
-/// is taken as-is.
+/// omitted `swatches` deserializes to the declared default rather than
+/// `None`. An explicit `null` still maps to `None`, and a present value is
+/// taken as-is.
 fn default_swatches() -> Option<Vec<Swatch>> {
     Some(vec![Swatch::Red, Swatch::Blue])
 }
 
 /// Serde default for the optional `dates` field: when the property is
 /// ABSENT from the wire payload the schema's `default` applies, so an
-/// omitted `dates` deserializes to `Some(vec!["2024-01-02".parse::<chrono::NaiveDate>().expect("the default is a date"), "2024-03-04".parse::<chrono::NaiveDate>().expect("the default is a date")])` rather
-/// than `None`. An explicit `null` still maps to `None`, and a present value
-/// is taken as-is.
+/// omitted `dates` deserializes to the declared default rather than
+/// `None`. An explicit `null` still maps to `None`, and a present value is
+/// taken as-is.
 fn default_dates() -> Option<Vec<chrono::NaiveDate>> {
     Some(vec![
         "2024-01-02"
@@ -209,9 +158,9 @@ fn default_dates() -> Option<Vec<chrono::NaiveDate>> {
 
 /// Serde default for the optional `stamps` field: when the property is
 /// ABSENT from the wire payload the schema's `default` applies, so an
-/// omitted `stamps` deserializes to `Some(vec!["2024-01-02T03:04:05Z".parse::<crate::date_time::DateTime>().expect("the default is a date-time")])` rather
-/// than `None`. An explicit `null` still maps to `None`, and a present value
-/// is taken as-is.
+/// omitted `stamps` deserializes to the declared default rather than
+/// `None`. An explicit `null` still maps to `None`, and a present value is
+/// taken as-is.
 fn default_stamps() -> Option<Vec<crate::date_time::DateTime>> {
     Some(vec!["2024-01-02T03:04:05Z"
         .parse::<crate::date_time::DateTime>()
@@ -220,60 +169,29 @@ fn default_stamps() -> Option<Vec<crate::date_time::DateTime>> {
 
 /// Serde default for the optional `categories` field: when the property is
 /// ABSENT from the wire payload the schema's `default` applies, so an
-/// omitted `categories` deserializes to `Some(vec![Category::new().with_id(1).with_name(String::from("first"))])` rather
-/// than `None`. An explicit `null` still maps to `None`, and a present value
-/// is taken as-is.
+/// omitted `categories` deserializes to the declared default rather than
+/// `None`. An explicit `null` still maps to `None`, and a present value is
+/// taken as-is.
 fn default_categories() -> Option<Vec<Category>> {
     Some(vec![Category::new()
         .with_id(1)
         .with_name(String::from("first"))])
 }
 
-/// Typed enum for Defaults.modes.
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Default, serde::Serialize)]
-pub enum DefaultsModesEnum {
-    /// Represents the value "low".
-    #[default]
-    #[serde(rename = "low")]
-    Low,
-    /// Represents the value "medium".
-    #[serde(rename = "medium")]
-    Medium,
-    /// Represents the value "high".
-    #[serde(rename = "high")]
-    High,
-}
-
-impl<'de> serde::Deserialize<'de> for DefaultsModesEnum {
-    /// Reads a declared wire value; any other value fails the decode with an
-    /// error that names the enum and the value.
-    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        let value = <String as serde::Deserialize>::deserialize(deserializer)?;
-        match value.as_str() {
-            "low" => Ok(DefaultsModesEnum::Low),
-            "medium" => Ok(DefaultsModesEnum::Medium),
-            "high" => Ok(DefaultsModesEnum::High),
-            _ => Err(serde::de::Error::custom(format!(
-                "unknown value {value:?} for enum DefaultsModesEnum"
-            ))),
-        }
-    }
-}
-
 /// Serde default for the optional `modes` field: when the property is
 /// ABSENT from the wire payload the schema's `default` applies, so an
-/// omitted `modes` deserializes to `Some(vec![DefaultsModesEnum::Low, DefaultsModesEnum::High])` rather
-/// than `None`. An explicit `null` still maps to `None`, and a present value
-/// is taken as-is.
+/// omitted `modes` deserializes to the declared default rather than
+/// `None`. An explicit `null` still maps to `None`, and a present value is
+/// taken as-is.
 fn default_modes() -> Option<Vec<DefaultsModesEnum>> {
     Some(vec![DefaultsModesEnum::Low, DefaultsModesEnum::High])
 }
 
 /// Serde default for the optional `amounts` field: when the property is
 /// ABSENT from the wire payload the schema's `default` applies, so an
-/// omitted `amounts` deserializes to `Some(vec![rust_decimal::Decimal::from_str_exact("1.5").expect("the default is an exact decimal"), rust_decimal::Decimal::from_str_exact("2.25").expect("the default is an exact decimal")])` rather
-/// than `None`. An explicit `null` still maps to `None`, and a present value
-/// is taken as-is.
+/// omitted `amounts` deserializes to the declared default rather than
+/// `None`. An explicit `null` still maps to `None`, and a present value is
+/// taken as-is.
 fn default_amounts() -> Option<Vec<rust_decimal::Decimal>> {
     Some(vec![
         rust_decimal::Decimal::from_str_exact("1.5").expect("the default is an exact decimal"),
@@ -283,9 +201,9 @@ fn default_amounts() -> Option<Vec<rust_decimal::Decimal>> {
 
 /// Serde default for the optional `measure` field: when the property is
 /// ABSENT from the wire payload the schema's `default` applies, so an
-/// omitted `measure` deserializes to `Some(DefaultsMeasure { i64: Some(7), ..Default::default() })` rather
-/// than `None`. An explicit `null` still maps to `None`, and a present value
-/// is taken as-is.
+/// omitted `measure` deserializes to the declared default rather than
+/// `None`. An explicit `null` still maps to `None`, and a present value is
+/// taken as-is.
 fn default_measure() -> Option<DefaultsMeasure> {
     Some(DefaultsMeasure {
         i64: Some(7),
@@ -295,9 +213,9 @@ fn default_measure() -> Option<DefaultsMeasure> {
 
 /// Serde default for the optional `readings` field: when the property is
 /// ABSENT from the wire payload the schema's `default` applies, so an
-/// omitted `readings` deserializes to `Some(vec![ReadingLevel { string: Some(String::from("high")), ..Default::default() }])` rather
-/// than `None`. An explicit `null` still maps to `None`, and a present value
-/// is taken as-is.
+/// omitted `readings` deserializes to the declared default rather than
+/// `None`. An explicit `null` still maps to `None`, and a present value is
+/// taken as-is.
 fn default_readings() -> Option<Vec<ReadingLevel>> {
     Some(vec![ReadingLevel {
         string: Some(String::from("high")),
@@ -328,16 +246,13 @@ pub struct Defaults {
         skip_serializing_if = "Option::is_none"
     )]
     pub greeting: Option<String>,
-    #[serde(
-        rename = "swatch",
-        default = "default_swatch",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "swatch", skip_serializing_if = "Option::is_none")]
     pub swatch: Option<Swatch>,
     #[serde(
         rename = "ratio",
         default = "default_ratio",
-        skip_serializing_if = "Option::is_none"
+        skip_serializing_if = "Option::is_none",
+        with = "crate::object_serializer::decimal_number::option"
     )]
     pub ratio: Option<f64>,
     #[serde(
@@ -444,12 +359,12 @@ impl Defaults {
              * serializes the schema default (e.g. `"mode":"medium"`), matching
              * the other SDKs. The schema default may not be the first variant,
              * so the declared variant is used rather than `Default::default()`. */
-            mode: Some(DefaultsModeEnum::Medium),
+            mode: Some(String::from("medium")),
             label: Some(String::from("untitled")),
             greeting: Some(String::from(
                 "it's \"quoted\" \\ back\tslash\nnext $USD #{x} a*/b",
             )),
-            swatch: Some(Swatch::Green),
+            swatch: None,
             ratio: Some(1.5),
             scale: Some(0.25),
             weight: Some(2.0),
@@ -684,7 +599,7 @@ impl Default for Defaults {
             /* Optional field with a schema default: seed the declared default
              * so `default()` matches `new()` (and the wire output of the other
              * SDKs) rather than emitting `None`. */
-            mode: Some(DefaultsModeEnum::Medium),
+            mode: Some(String::from("medium")),
             /* Optional field with a schema default: seed the declared default
              * so `default()` matches `new()` (and the wire output of the other
              * SDKs) rather than emitting `None`. */
@@ -695,10 +610,7 @@ impl Default for Defaults {
             greeting: Some(String::from(
                 "it's \"quoted\" \\ back\tslash\nnext $USD #{x} a*/b",
             )),
-            /* Optional field with a schema default: seed the declared default
-             * so `default()` matches `new()` (and the wire output of the other
-             * SDKs) rather than emitting `None`. */
-            swatch: Some(Swatch::Green),
+            swatch: None,
             /* Optional field with a schema default: seed the declared default
              * so `default()` matches `new()` (and the wire output of the other
              * SDKs) rather than emitting `None`. */

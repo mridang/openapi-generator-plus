@@ -18,7 +18,7 @@ pub enum Coverage {
     Basic,
     /// Represents the value "try".
     #[serde(rename = "try")]
-    r#Try,
+    Try,
     /// Represents the value "class".
     #[serde(rename = "class")]
     Class,
@@ -32,7 +32,7 @@ impl std::fmt::Display for Coverage {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str(match self {
             Coverage::Basic => "basic",
-            Coverage::r#Try => "try",
+            Coverage::Try => "try",
             Coverage::Class => "class",
             Coverage::Gold => "gold﻿",
         })
@@ -46,7 +46,7 @@ impl<'de> serde::Deserialize<'de> for Coverage {
         let value = <String as serde::Deserialize>::deserialize(deserializer)?;
         match value.as_str() {
             "basic" => Ok(Coverage::Basic),
-            "try" => Ok(Coverage::r#Try),
+            "try" => Ok(Coverage::Try),
             "class" => Ok(Coverage::Class),
             "gold﻿" => Ok(Coverage::Gold),
             _ => Err(serde::de::Error::custom(format!(
@@ -61,7 +61,7 @@ impl Coverage {
     pub fn all_values() -> Vec<Coverage> {
         vec![
             Coverage::Basic,
-            Coverage::r#Try,
+            Coverage::Try,
             Coverage::Class,
             Coverage::Gold,
         ]

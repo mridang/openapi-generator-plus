@@ -29,8 +29,8 @@ use super::ConstChildB;
 #[derive(Debug, Clone, PartialEq, Eq, Hash, serde::Serialize)]
 #[serde(untagged)]
 pub enum ConstUnion {
-    ConstChildB(ConstChildB),
     ConstChildA(ConstChildA),
+    ConstChildB(ConstChildB),
 }
 
 impl<'de> serde::Deserialize<'de> for ConstUnion {

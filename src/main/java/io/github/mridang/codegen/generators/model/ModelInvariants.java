@@ -95,7 +95,11 @@ public final class ModelInvariants {
         }
         final boolean kebabFile = "file".equals(kind)
                 && d.casing(ModelDescriptor.CasingKind.FILE) == io.github.mridang.codegen.generators.NamingConvention.KEBAB_CASE;
-        if (!(kebabFile ? KEBAB_FILE_NAME : NAME).matcher(name).matches()) {
+        // A raw-identifier prefix such as Rust's r# is part of the spelling, not of the name.
+        final String prefix = d.escapeText(casingOf(kind));
+        final boolean raw = !prefix.isEmpty() && !NAME.matcher(prefix + "a").matches() && name.startsWith(prefix);
+        final String spelled = raw ? name.substring(prefix.length()) : name;
+        if (!(kebabFile ? KEBAB_FILE_NAME : NAME).matcher(spelled).matches()) {
             out.add("I2 " + id + " has an invalid " + kind + " name " + name);
         }
         if (Character.isDigit(name.charAt(0))) {

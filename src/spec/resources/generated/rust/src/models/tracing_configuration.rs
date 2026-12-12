@@ -12,7 +12,7 @@
 use super::TracingConfiguration2;
 
 /// TracingConfiguration is a union type (oneOf).
-#[derive(Debug, Clone, PartialEq, serde::Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, serde::Serialize)]
 #[serde(untagged)]
 pub enum TracingConfiguration {
     String(String),

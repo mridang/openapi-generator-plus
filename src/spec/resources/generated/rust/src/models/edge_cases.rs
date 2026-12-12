@@ -14,48 +14,6 @@ use super::Error;
 use super::ModelResult;
 use super::Separator;
 
-/// Typed enum for EdgeCases.phase.
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Default, serde::Serialize)]
-pub enum EdgeCasesPhaseEnum {
-    /// Represents the value "In-Stock".
-    #[default]
-    #[serde(rename = "In-Stock")]
-    InStock,
-    /// Represents the value "on-hold".
-    #[serde(rename = "on-hold")]
-    OnHold,
-    /// Represents the value "OUT_OF_STOCK".
-    #[serde(rename = "OUT_OF_STOCK")]
-    OUTOFSTOCK,
-}
-
-impl std::fmt::Display for EdgeCasesPhaseEnum {
-    /// Writes the wire value, not the variant name.
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str(match self {
-            EdgeCasesPhaseEnum::InStock => "In-Stock",
-            EdgeCasesPhaseEnum::OnHold => "on-hold",
-            EdgeCasesPhaseEnum::OUTOFSTOCK => "OUT_OF_STOCK",
-        })
-    }
-}
-
-impl<'de> serde::Deserialize<'de> for EdgeCasesPhaseEnum {
-    /// Reads a declared wire value; any other value fails the decode with an
-    /// error that names the enum and the value.
-    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        let value = <String as serde::Deserialize>::deserialize(deserializer)?;
-        match value.as_str() {
-            "In-Stock" => Ok(EdgeCasesPhaseEnum::InStock),
-            "on-hold" => Ok(EdgeCasesPhaseEnum::OnHold),
-            "OUT_OF_STOCK" => Ok(EdgeCasesPhaseEnum::OUTOFSTOCK),
-            _ => Err(serde::de::Error::custom(format!(
-                "unknown value {value:?} for enum EdgeCasesPhaseEnum"
-            ))),
-        }
-    }
-}
-
 /// EdgeCases Edge-case property shapes mirrored from real protobuf-derived specs.
 #[derive(Debug, Clone, PartialEq, Default, serde::Serialize, serde::Deserialize)]
 pub struct EdgeCases {
@@ -88,7 +46,7 @@ pub struct EdgeCases {
     #[serde(rename = "expiresAt", skip_serializing_if = "Option::is_none")]
     pub expires_at: Option<crate::date_time::DateTime>,
     #[serde(rename = "2fa", skip_serializing_if = "Option::is_none")]
-    pub n2fa: Option<bool>,
+    pub _2fa: Option<bool>,
     #[serde(rename = "separator", skip_serializing_if = "Option::is_none")]
     pub separator: Option<Separator>,
     #[serde(rename = "null", skip_serializing_if = "Option::is_none")]
@@ -128,7 +86,7 @@ impl EdgeCases {
             r#return: None,
             retry_after: None,
             expires_at: None,
-            n2fa: None,
+            _2fa: None,
             separator: None,
             null: None,
             r#true: None,
@@ -221,11 +179,11 @@ impl EdgeCases {
         self
     }
 
-    /// Returns this value with `n2fa` replaced, every other field kept.
+    /// Returns this value with `_2fa` replaced, every other field kept.
     /// A model is not changed in place: bind the result, or call it on a
     /// clone to keep the original.
-    pub fn with_n2fa(mut self, n2fa: bool) -> Self {
-        self.n2fa = Some(n2fa);
+    pub fn with__2fa(mut self, _2fa: bool) -> Self {
+        self._2fa = Some(_2fa);
         self
     }
 

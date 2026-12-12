@@ -29,6 +29,7 @@ public final class ModelDecisions {
     private final Map<ModelId, List<String>> variantNames;
     private final Set<ModelId> equatable;
     private final Set<ModelId> hashable;
+    private Set<ModelId> defaultable = Collections.emptySet();
     private final Set<String> boxedEdges;
     private final Set<ModelId> nested;
     private java.util.function.UnaryOperator<String> layout = java.util.function.UnaryOperator.identity();
@@ -181,12 +182,14 @@ public final class ModelDecisions {
 
         Set<ModelId> equatable = closure(graph, descriptor.equality() != ModelDescriptor.Equality.NONE);
         Set<ModelId> hashable = closure(graph, descriptor.hashing() != ModelDescriptor.Hashing.NONE);
+        removeUnhashable(graph, descriptor, hashable);
         Set<String> boxed = descriptor.boxing() == ModelDescriptor.Boxing.INDIRECTION
                 ? recursiveEdges(graph) : Collections.<String>emptySet();
         ModelDecisions decided = new ModelDecisions(typeNames, fileNames, fieldNames, memberNames, variantNames,
                 Collections.unmodifiableSet(equatable), Collections.unmodifiableSet(hashable),
                 Collections.unmodifiableSet(boxed), Collections.unmodifiableSet(nested));
         decided.layout = input::layout;
+        decided.defaultable = defaultable(graph, descriptor);
         return decided;
     }
 
@@ -298,6 +301,99 @@ public final class ModelDecisions {
             }
         }
         return set;
+    }
+
+    /** Removes from {@code set} every model that holds a type the language cannot hash. */
+    private static void removeUnhashable(ModelGraph graph, ModelDescriptor descriptor, Set<ModelId> set) {
+        if (descriptor.unhashableScalars().isEmpty() && descriptor.unhashableContainers().isEmpty()) {
+            return;
+        }
+        boolean changed = true;
+        while (changed) {
+            changed = false;
+            for (Map.Entry<ModelId, Model> e : graph.models().entrySet()) {
+                if (set.contains(e.getKey()) && !hashes(e.getValue(), descriptor, set)) {
+                    set.remove(e.getKey());
+                    changed = true;
+                }
+            }
+        }
+    }
+
+    private static boolean hashes(Model m, ModelDescriptor descriptor, Set<ModelId> set) {
+        if (m instanceof ObjectModel) {
+            ObjectModel o = (ObjectModel) m;
+            // Additional properties are a map.
+            return (o.additionalProperties() == null
+                    || !descriptor.unhashableContainers().contains(ModelDescriptor.Container.MAP))
+                    && o.fields().stream().allMatch(f -> hashable(f.type(), descriptor, set));
+        }
+        return !(m instanceof UnionModel)
+                || ((UnionModel) m).variants().stream().allMatch(v -> hashable(v.type(), descriptor, set));
+    }
+
+    /** True when a value of the type can be hashed, given the models {@code set} holds. */
+    static boolean hashable(TypeNode t, ModelDescriptor descriptor, Set<ModelId> set) {
+        if (t instanceof TypeNode.Scalar) {
+            return !descriptor.unhashableScalars().contains(((TypeNode.Scalar) t).kind());
+        }
+        if (t instanceof TypeNode.Ref) {
+            return set.contains(((TypeNode.Ref) t).target());
+        }
+        if (t instanceof TypeNode.ListOf) {
+            TypeNode.ListOf list = (TypeNode.ListOf) t;
+            boolean item = hashable(list.item(), descriptor, set);
+            // A set of an unhashable item is printed as a list, so only its item decides then.
+            return item && !(list.unique() && descriptor.unhashableContainers().contains(ModelDescriptor.Container.SET));
+        }
+        if (t instanceof TypeNode.MapOf) {
+            return !descriptor.unhashableContainers().contains(ModelDescriptor.Container.MAP)
+                    && hashable(((TypeNode.MapOf) t).value(), descriptor, set);
+        }
+        return !(t instanceof TypeNode.Tuple)
+                || ((TypeNode.Tuple) t).items().stream().allMatch(item -> hashable(item, descriptor, set));
+    }
+
+    /**
+     * The models that have a default value. A union has none, nor does an object that requires a value
+     * without one (a scalar of {@link ModelDescriptor#scalarsWithoutZeroValue()} or such a model).
+     */
+    private static Set<ModelId> defaultable(ModelGraph graph, ModelDescriptor descriptor) {
+        Set<ModelId> set = new HashSet<>(graph.models().keySet());
+        boolean changed = true;
+        while (changed) {
+            changed = false;
+            for (Map.Entry<ModelId, Model> e : graph.models().entrySet()) {
+                if (set.contains(e.getKey()) && !hasZeroValue(e.getValue(), descriptor, set)) {
+                    set.remove(e.getKey());
+                    changed = true;
+                }
+            }
+        }
+        return set;
+    }
+
+    private static boolean hasZeroValue(Model m, ModelDescriptor descriptor, Set<ModelId> set) {
+        if (m instanceof UnionModel) {
+            return false;
+        }
+        if (!(m instanceof ObjectModel)) {
+            return true;
+        }
+        for (Model.Field f : ((ObjectModel) m).fields()) {
+            if (f.presence() != Presence.REQUIRED) {
+                continue;
+            }
+            TypeNode t = f.type();
+            if (t instanceof TypeNode.Scalar
+                    && descriptor.scalarsWithoutZeroValue().contains(((TypeNode.Scalar) t).kind())) {
+                return false;
+            }
+            if (t instanceof TypeNode.Ref && !set.contains(((TypeNode.Ref) t).target())) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static boolean supported(Model m, Set<ModelId> set) {
@@ -451,6 +547,16 @@ public final class ModelDecisions {
     /** True when the model may derive equality. */
     public boolean equatable(ModelId id) {
         return equatable.contains(id);
+    }
+
+    /** True when the model has a default value. */
+    public boolean defaultable(ModelId id) {
+        return defaultable.contains(id);
+    }
+
+    /** True when a value of the type can be hashed. */
+    boolean hashable(TypeNode type, ModelDescriptor descriptor) {
+        return hashable(type, descriptor, hashable);
     }
 
     /** True when the model may derive hashing. */

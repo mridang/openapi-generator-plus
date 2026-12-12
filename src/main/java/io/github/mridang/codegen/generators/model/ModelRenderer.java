@@ -186,8 +186,8 @@ public final class ModelRenderer {
 
     private String containerPattern(TypeNode t) {
         if (t instanceof TypeNode.ListOf) {
-            return ((TypeNode.ListOf) t).unique() && descriptor.setPattern() != null
-                    ? descriptor.setPattern() : descriptor.listPattern();
+            return printsAsSet((TypeNode.ListOf) t)
+                    ? Objects.requireNonNull(descriptor.setPattern()) : descriptor.listPattern();
         }
         return descriptor.mapPattern();
     }
@@ -360,7 +360,8 @@ public final class ModelRenderer {
                 .parentDiscriminator(parentDiscriminator(m))
                 .additionalValueType(additionalValue)
                 .extras(backed, defaultVariant, m instanceof ObjectModel && ((ObjectModel) m).closed(),
-                        descriptor.copyKept(), descriptor.copyReplaced());
+                        descriptor.copyKept(), descriptor.copyReplaced())
+                .facts(decisions.defaultable(id), namesModels(m));
     }
 
     /**
@@ -379,6 +380,41 @@ public final class ModelRenderer {
             value = typeText(o.additionalProperties()) + descriptor.docNullSuffix();
         }
         return descriptor.mapPattern().replace(HOLE, value);
+    }
+
+    /**
+     * True when a declaration of the model names another model that is declared in a file of its own: a
+     * field, a variant or the value of an additional property refers to one, directly or in containers.
+     */
+    private boolean namesModels(Model m) {
+        List<TypeNode> types = new ArrayList<>();
+        if (m instanceof ObjectModel) {
+            ObjectModel o = (ObjectModel) m;
+            o.fields().forEach(f -> types.add(f.type()));
+            if (o.additionalProperties() != null) {
+                types.add(o.additionalProperties());
+            }
+            // A discriminated base is declared as the union of its subtypes.
+            if (o.parent() == null && o.discriminator() != null && !subtypes(o).isEmpty()) {
+                return true;
+            }
+        } else if (m instanceof UnionModel) {
+            ((UnionModel) m).variants().forEach(v -> types.add(v.type()));
+        }
+        return types.stream().anyMatch(this::namesModel);
+    }
+
+    private boolean namesModel(TypeNode t) {
+        if (t instanceof TypeNode.Ref) {
+            return ((TypeNode.Ref) t).target().key().indexOf('#') < 0;
+        }
+        if (t instanceof TypeNode.ListOf) {
+            return namesModel(((TypeNode.ListOf) t).item());
+        }
+        if (t instanceof TypeNode.MapOf) {
+            return namesModel(((TypeNode.MapOf) t).value());
+        }
+        return t instanceof TypeNode.Tuple && ((TypeNode.Tuple) t).items().stream().anyMatch(this::namesModel);
     }
 
     /** The discriminator of the object the model composes with allOf, or null when it has none. */
@@ -781,7 +817,14 @@ public final class ModelRenderer {
                 return form;
             }
         }
-        return literal(typed);
+        String text = literal(typed);
+        if (typed.kind() == Literal.Kind.STRING) {
+            String form = fillOneValue(ModelDescriptor.DefaultForm.STRING, text);
+            if (form != null) {
+                return form;
+            }
+        }
+        return text;
     }
 
     /** The default of an enum field as the descriptor's enum-member form, or null when it declares none. */
@@ -936,6 +979,17 @@ public final class ModelRenderer {
                 declarer(f, fieldValueType(owner, index, f)));
     }
 
+    /** True for a unique list printed with the set pattern. */
+    private boolean printsAsSet(TypeNode.ListOf list) {
+        return list.unique() && descriptor.setPattern() != null && !setFallsBack(list);
+    }
+
+    /** True for a unique list whose item cannot be hashed, in a language whose set needs it to be. */
+    private boolean setFallsBack(TypeNode.ListOf list) {
+        return list.unique() && descriptor.unhashableContainers().contains(ModelDescriptor.Container.SET)
+                && !decisions.hashable(list.item(), descriptor);
+    }
+
     /** The shape of a value of a type, as a codec branches on it. */
     private Shape shape(TypeNode t, boolean nullable) {
         if (t instanceof TypeNode.Scalar) {
@@ -943,7 +997,8 @@ public final class ModelRenderer {
         }
         if (t instanceof TypeNode.ListOf) {
             TypeNode.ListOf list = (TypeNode.ListOf) t;
-            return Shape.list(shape(list.item(), list.nullableItem()), list.unique(), typeText(t), nullable);
+            return Shape.list(shape(list.item(), list.nullableItem()), list.unique() && !setFallsBack(list), typeText(t),
+                    nullable);
         }
         if (t instanceof TypeNode.MapOf) {
             TypeNode.MapOf map = (TypeNode.MapOf) t;
@@ -1065,15 +1120,31 @@ public final class ModelRenderer {
             }
         }
         for (DecidedModel.Variant v : variants) {
-            if (v.reference() && v.discriminatorValue() != null && !mapped.contains(v.typeText())) {
+            if (v.reference() && v.discriminatorValue() != null
+                    && mapped.stream().noneMatch(type -> variantOfType(variants, type) == v)) {
                 byValue.putIfAbsent(v.discriminatorValue(), v.typeText());
             }
         }
         List<DecidedModel.Mapping> out = new ArrayList<>();
         for (Map.Entry<String, String> e : byValue.entrySet()) {
-            out.add(new DecidedModel.Mapping(e.getKey(), e.getValue(), out.size() == byValue.size() - 1));
+            DecidedModel.Variant selected = variantOfType(variants, e.getValue());
+            out.add(new DecidedModel.Mapping(e.getKey(), e.getValue(), out.size() == byValue.size() - 1,
+                    selected == null ? e.getValue() : selected.name(),
+                    selected == null ? e.getValue() : selected.typeText()));
         }
         return out;
+    }
+
+    /** The variant that holds the model named {@code type}, boxed or not; null when the union has none. */
+    @Nullable
+    private DecidedModel.Variant variantOfType(List<DecidedModel.Variant> variants, String type) {
+        String boxing = descriptor.boxingPattern();
+        for (DecidedModel.Variant v : variants) {
+            if (v.typeText().equals(type) || (boxing != null && v.typeText().equals(boxing.replace(HOLE, type)))) {
+                return v;
+            }
+        }
+        return null;
     }
 
     /** Replaces the {@code {name}} tokens of an annotation text with their generation values. */
@@ -1313,8 +1384,8 @@ public final class ModelRenderer {
             }
         } else if (t instanceof TypeNode.ListOf) {
             TypeNode.ListOf list = (TypeNode.ListOf) t;
-            String pattern = list.unique() && descriptor.setPattern() != null
-                    ? descriptor.setPattern() : descriptor.listPattern();
+            String pattern = printsAsSet(list)
+                    ? Objects.requireNonNull(descriptor.setPattern()) : descriptor.listPattern();
             return pattern.replace(HOLE, variantTypeText(list.item()));
         } else if (t instanceof TypeNode.MapOf
                 && (!((TypeNode.MapOf) t).freeForm() || descriptor.freeFormVariantsAreMaps())) {
@@ -1362,8 +1433,8 @@ public final class ModelRenderer {
         }
         if (t instanceof TypeNode.ListOf) {
             TypeNode.ListOf list = (TypeNode.ListOf) t;
-            String pattern = list.unique() && descriptor.setPattern() != null
-                    ? descriptor.setPattern() : descriptor.listPattern();
+            String pattern = printsAsSet(list)
+                    ? Objects.requireNonNull(descriptor.setPattern()) : descriptor.listPattern();
             return pattern.replace(HOLE, nestedTypeText(list.item()));
         }
         if (t instanceof TypeNode.MapOf) {

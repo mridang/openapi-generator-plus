@@ -445,7 +445,8 @@ public final class NamePipeline {
      * {@code name} is reserved; this only spells the escape.
      */
     public static String escapeReserved(String name, ModelDescriptor descriptor) {
-        return spell(name, descriptor.escape(), descriptor.escapeText());
+        String fallback = descriptor.escapeFallback(name);
+        return fallback != null ? fallback : spell(name, descriptor.escape(), descriptor.escapeText());
     }
 
     /**
@@ -453,8 +454,11 @@ public final class NamePipeline {
      * the kind's reserved words, and unchanged otherwise.
      */
     public static String escapeReserved(String name, CasingKind kind, ModelDescriptor descriptor) {
-        return descriptor.escapes(kind) && descriptor.isReserved(descriptor.reserved(kind), name)
-                ? spell(name, descriptor.escape(kind), descriptor.escapeText(kind)) : name;
+        if (!descriptor.escapes(kind) || !descriptor.isReserved(descriptor.reserved(kind), name)) {
+            return name;
+        }
+        String fallback = descriptor.escapeFallback(name);
+        return fallback != null ? fallback : spell(name, descriptor.escape(kind), descriptor.escapeText(kind));
     }
 
     private static String spell(String name, ModelDescriptor.EscapeRule rule, String text) {

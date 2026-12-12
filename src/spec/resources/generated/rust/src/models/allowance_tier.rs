@@ -16,7 +16,11 @@ pub struct AllowanceTier {
     pub level: Option<i32>,
     #[serde(rename = "name", skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
-    #[serde(rename = "meta", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "meta",
+        skip_serializing_if = "Option::is_none",
+        serialize_with = "crate::object_serializer::sorted_map::option"
+    )]
     pub meta: Option<crate::json_value::JsonValue>,
     #[serde(rename = "serial", skip_serializing_if = "Option::is_none")]
     pub serial: Option<i64>,

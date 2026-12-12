@@ -2,64 +2,56 @@
 /// {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
 {{/description}}
 {{^description}}
-/// {{classname}}{{enumName}} is an enumeration of allowed values.
+/// {{typeName}} is an enumeration of allowed values.
 {{/description}}
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Default)]
-pub enum {{classname}}{{enumName}} {
-{{#allowableValues}}
-{{#enumVars}}
-{{#enumDescription}}
-    /// {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
-{{/enumDescription}}
-{{^enumDescription}}
-    /// Represents the value {{{value}}}.
-{{/enumDescription}}
+pub enum {{typeName}} {
+{{#members}}
+{{#doc}}
+    /// {{#lambda.docCommentLine}}{{{.}}}{{/lambda.docCommentLine}}
+{{/doc}}
+{{^doc}}
+    /// Represents the value {{{literal}}}.
+{{/doc}}
     {{#-first}}#[default]
     {{/-first}}{{name}},
-{{/enumVars}}
-{{/allowableValues}}
+{{/members}}
 }
 
-impl serde::Serialize for {{classname}}{{enumName}} {
+impl serde::Serialize for {{typeName}} {
     /// Writes the declared wire value, typed as the enum's JSON number or boolean.
     fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let value: {{{vendorExtensions.enumRawType}}} = match self {
-{{#allowableValues}}
-{{#enumVars}}
-            {{classname}}{{enumName}}::{{name}} => {{{value}}},
-{{/enumVars}}
-{{/allowableValues}}
+        let value: {{{rawType}}} = match self {
+{{#members}}
+            {{typeName}}::{{name}} => {{{literal}}},
+{{/members}}
         };
-        <{{{vendorExtensions.enumRawType}}} as serde::Serialize>::serialize(&value, serializer)
+        <{{{rawType}}} as serde::Serialize>::serialize(&value, serializer)
     }
 }
 
-impl<'de> serde::Deserialize<'de> for {{classname}}{{enumName}} {
+impl<'de> serde::Deserialize<'de> for {{typeName}} {
     /// Reads a declared wire value; any other value fails the decode with an
     /// error that names the enum and the value.
     #[allow(clippy::float_cmp, clippy::bool_comparison)]
     fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        let value = <{{{vendorExtensions.enumRawType}}} as serde::Deserialize>::deserialize(deserializer)?;
-{{#allowableValues}}
-{{#enumVars}}
-        if value == {{{value}}} {
-            return Ok({{classname}}{{enumName}}::{{name}});
+        let value = <{{{rawType}}} as serde::Deserialize>::deserialize(deserializer)?;
+{{#members}}
+        if value == {{{literal}}} {
+            return Ok({{typeName}}::{{name}});
         }
-{{/enumVars}}
-{{/allowableValues}}
-        Err(serde::de::Error::custom(format!("unknown value {value:?} for enum {{classname}}{{enumName}}")))
+{{/members}}
+        Err(serde::de::Error::custom(format!("unknown value {value:?} for enum {{typeName}}")))
     }
 }
 
-impl {{classname}}{{enumName}} {
-    /// Returns all allowed values of {{classname}}{{enumName}}.
-    pub fn all_values() -> Vec<{{classname}}{{enumName}}> {
+impl {{typeName}} {
+    /// Returns all allowed values of {{typeName}}.
+    pub fn all_values() -> Vec<{{typeName}}> {
         vec![
-{{#allowableValues}}
-{{#enumVars}}
-            {{classname}}{{enumName}}::{{name}},
-{{/enumVars}}
-{{/allowableValues}}
+{{#members}}
+            {{typeName}}::{{name}},
+{{/members}}
         ]
     }
 }

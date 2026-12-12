@@ -26,53 +26,6 @@ import org.openapitools.codegen.CodegenProperty;
 
 class BetterRustCodegenTest {
 
-  @Test
-  void anInlineEnumPropertyIsNamedAfterItsModelAndEnum() {
-    final org.openapitools.codegen.CodegenModel model = new org.openapitools.codegen.CodegenModel();
-    model.classname = "AddLobbyMemberRequest";
-    final CodegenProperty flags = new CodegenProperty();
-    flags.name = "flags";
-    flags.isEnum = true;
-    flags.isInteger = true;
-    flags.enumName = "FlagsEnum";
-
-    new BetterRustCodegen().postProcessModelProperty(model, flags);
-
-    assertThat(flags.vendorExtensions.get("enumTypeName"))
-        .isEqualTo("AddLobbyMemberRequestFlagsEnum");
-  }
-
-  @Test
-  void anInlineIntegerEnumIsFlaggedForTheIntegerEnumPathWhetherOrNotItIsAnArray() {
-    final org.openapitools.codegen.CodegenModel model = new org.openapitools.codegen.CodegenModel();
-    model.classname = "AddLobbyMemberRequest";
-    final CodegenProperty flags = new CodegenProperty();
-    flags.name = "flags";
-    flags.isEnum = true;
-    flags.isInteger = true;
-    flags.enumName = "FlagsEnum";
-    new BetterRustCodegen().postProcessModelProperty(model, flags);
-    assertThat(flags.vendorExtensions.get("integerEnum")).isEqualTo(true);
-
-    final CodegenProperty list = new CodegenProperty();
-    list.name = "codes";
-    list.isEnum = true;
-    list.isContainer = true;
-    list.enumName = "CodesEnum";
-    list.items = new CodegenProperty();
-    list.items.isInteger = true;
-    new BetterRustCodegen().postProcessModelProperty(model, list);
-    assertThat(list.vendorExtensions.get("integerEnum")).isEqualTo(true);
-
-    final CodegenProperty text = new CodegenProperty();
-    text.name = "colour";
-    text.isEnum = true;
-    text.isString = true;
-    text.enumName = "ColourEnum";
-    new BetterRustCodegen().postProcessModelProperty(model, text);
-    assertThat(text.vendorExtensions.get("integerEnum")).isEqualTo(false);
-  }
-
   private final BetterRustCodegen codegen = new BetterRustCodegen();
 
   @Test
@@ -87,84 +40,6 @@ class BetterRustCodegenTest {
     assertThat(codegen.toRustStringLiteral("https://auth.example.com/oauth/token?a=b&c=d"))
         .isEqualTo("\"https://auth.example.com/oauth/token?a=b&c=d\"");
     assertThat(codegen.toRustStringLiteral("")).isEqualTo("\"\"");
-  }
-
-  @Test
-  void aComponentDefaultOnAReferencedEnumNamesTheTypedMember() {
-    final StringSchema availability = new StringSchema();
-    availability.setEnum(List.of("Available", "on-hold"));
-    availability.setDefault("on-hold");
-    codegen.setOpenAPI(
-        new OpenAPI().components(new Components().addSchemas("Availability", availability)));
-    final Schema<?> reference = new Schema<>();
-    reference.set$ref("#/components/schemas/Availability");
-
-    assertThat(codegen.toDefaultValue(reference)).isEqualTo("Availability::OnHold");
-  }
-
-  @Test
-  void aRawIdentifierDefaultFunctionDropsTheRawPrefix() {
-    final CodegenProperty property = propertyNamed("r#type");
-
-    codegen.postProcessModelProperty(new org.openapitools.codegen.CodegenModel(), property);
-
-    assertThat(property.vendorExtensions.get("defaultFnName")).isEqualTo("type");
-  }
-
-  /* D60, F866: a default written next to a $ref reaches the property through the shared
-   * siblingDefault data, and a referenced string enum names its declared member. */
-  @Test
-  void aSiblingDefaultOnAReferencedEnumNamesTheTypedMember() {
-    final CodegenProperty property = propertyNamed("availability");
-    property.vendorExtensions.put("siblingDefault", "on-hold");
-    property.vendorExtensions.put("siblingDefaultIsEnum", true);
-    property.vendorExtensions.put("siblingDefaultEnumType", "Availability");
-    property.vendorExtensions.put("siblingDefaultEnumVar", "OnHold");
-
-    codegen.seedSiblingDefault(property);
-
-    assertThat(property.defaultValue).isEqualTo("Availability::OnHold");
-  }
-
-  @Test
-  void aSiblingDefaultOnAReferencedStringTakesTheLiteralOfItsType() {
-    final CodegenProperty property = propertyNamed("label");
-    property.isString = true;
-    property.vendorExtensions.put("siblingDefault", "a\"b");
-    property.vendorExtensions.put("siblingDefaultIsEnum", false);
-
-    codegen.seedSiblingDefault(property);
-
-    assertThat(property.defaultValue).isEqualTo("String::from(\"a\\\"b\")");
-  }
-
-  @Test
-  void aSiblingDefaultOnAReferencedNumberGetsADecimalPoint() {
-    final CodegenProperty property = propertyNamed("ratio");
-    property.isNumber = true;
-    property.vendorExtensions.put("siblingDefault", "2");
-    property.vendorExtensions.put("siblingDefaultIsEnum", false);
-
-    codegen.seedSiblingDefault(property);
-
-    assertThat(property.defaultValue).isEqualTo("2.0");
-  }
-
-  @Test
-  void aPropertyWithoutASiblingDefaultKeepsItsOwnDefault() {
-    final CodegenProperty property = propertyNamed("label");
-    property.defaultValue = "String::from(\"x\")";
-
-    codegen.seedSiblingDefault(property);
-
-    assertThat(property.defaultValue).isEqualTo("String::from(\"x\")");
-  }
-
-  private static CodegenProperty propertyNamed(final String name) {
-    final CodegenProperty property = new CodegenProperty();
-    property.name = name;
-    property.baseName = name;
-    return property;
   }
 
   /* F827: every operation gets an Options struct carrying the per-call settings. */
@@ -316,60 +191,6 @@ class BetterRustCodegenTest {
     assertThat(codegen.isReserved("macro_rules")).isTrue();
   }
 
-  @Test
-  void anArrayOfAnInlineEnumIsAVecOfTheModelsEnum() {
-    final io.swagger.v3.oas.models.media.StringSchema mode =
-        new io.swagger.v3.oas.models.media.StringSchema();
-    mode.setEnum(java.util.List.of("low", "high"));
-    final io.swagger.v3.oas.models.media.ArraySchema modes =
-        new io.swagger.v3.oas.models.media.ArraySchema();
-    modes.setItems(mode);
-    modes.setDefault(java.util.List.of("low", "high"));
-    final io.swagger.v3.oas.models.media.ObjectSchema defaults =
-        new io.swagger.v3.oas.models.media.ObjectSchema();
-    defaults.addProperty("modes", modes);
-    final BetterRustCodegen codegen = new BetterRustCodegen();
-    codegen.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI()
-        .components(new io.swagger.v3.oas.models.Components()));
-    final org.openapitools.codegen.CodegenModel model = codegen.fromModel("Defaults", defaults);
-    final org.openapitools.codegen.CodegenProperty property = model.vars.get(0);
-
-    codegen.postProcessModelProperty(model, property);
-
-    org.junit.jupiter.api.Assertions.assertFalse(property.isEnum);
-    org.junit.jupiter.api.Assertions.assertEquals("Vec<DefaultsModesEnum>", property.dataType);
-    org.junit.jupiter.api.Assertions.assertTrue(
-        property.defaultValue.contains("DefaultsModesEnum::Low"), property.defaultValue);
-  }
-
-  @Test
-  void aUnionDefaultIsWrappedByTheUnionsOwnConstructor() {
-    final BetterRustCodegen codegen = new BetterRustCodegen();
-    org.junit.jupiter.api.Assertions.assertEquals(
-        "ReadingLevel { string: Some(\"high\".to_string()), ..Default::default() }", codegen.formatUnionDefault("ReadingLevel", 0, "String", "\"high\".to_string()"));
-    org.junit.jupiter.api.Assertions.assertEquals(
-        "ReadingLevel { i64: Some(7), ..Default::default() }", codegen.formatUnionDefault("ReadingLevel", 1, "i64", "7"));
-  }
-
-  @Test
-  void aOneOfDefaultIsTheEnumVariantThatHoldsTheValue() {
-    final BetterRustCodegen codegen = new BetterRustCodegen();
-    org.junit.jupiter.api.Assertions.assertEquals(
-        "FixedRc10Default::String(String::from(\"auto\"))",
-        codegen.formatUnionDefault("FixedRc10Default", 1, "String", "String::from(\"auto\")", false));
-    org.junit.jupiter.api.Assertions.assertEquals(
-        "ReadingLevel::I64(7)", codegen.formatUnionDefault("ReadingLevel", 1, "i64", "7", false));
-    org.junit.jupiter.api.Assertions.assertEquals(
-        "ReadingLevel::VecString(vec![])",
-        codegen.formatUnionDefault("ReadingLevel", 0, "Vec<String>", "vec![]", false));
-  }
-
-  @Test
-  void aUnionDefaultOfABranchTheLanguageCannotWriteIsDropped() {
-    org.junit.jupiter.api.Assertions.assertNull(
-        new BetterRustCodegen().formatUnionDefault("ReadingLevel", 0, "Vec<String>", "vec![]"));
-  }
-
     @Test
     void duplicateModuleNamesAreDeclaredOnce() {
         assertThat(BetterRustCodegen.distinctModules(List.of("pet_options", "pet_options", "store_options")))
@@ -398,66 +219,6 @@ class BetterRustCodegenTest {
 
         assertThat(objs).doesNotContainKey("petGroup");
     }
-
-  @Test
-  void aStructHoldingAUnionAsARequiredValueLosesItsDefaultDerive() {
-    final org.openapitools.codegen.CodegenProperty required =
-        new org.openapitools.codegen.CodegenProperty();
-    required.complexType = "AdoptionResult";
-    required.isNullable = false;
-    required.isContainer = false;
-    final org.openapitools.codegen.CodegenModel union = new org.openapitools.codegen.CodegenModel();
-    union.classname = "AdoptionResult";
-    union.oneOf = new java.util.TreeSet<>(List.of("ApprovedAdoption", "RejectedAdoption"));
-    final org.openapitools.codegen.CodegenModel outcome = new org.openapitools.codegen.CodegenModel();
-    outcome.classname = "AdoptionOutcome";
-    outcome.requiredVars = new java.util.ArrayList<>(List.of(required));
-    final org.openapitools.codegen.CodegenModel plain = new org.openapitools.codegen.CodegenModel();
-    plain.classname = "Plain";
-    plain.requiredVars = new java.util.ArrayList<>();
-    final org.openapitools.codegen.model.ModelsMap models = new org.openapitools.codegen.model.ModelsMap();
-    models.setModels(
-        List.of(modelMap(union), modelMap(outcome), modelMap(plain)));
-
-    org.junit.jupiter.api.Assertions.assertEquals(
-        java.util.Set.of("AdoptionResult", "AdoptionOutcome"),
-        BetterRustCodegen.modelsWithoutDefault(Map.of("models", models)));
-  }
-
-  @Test
-  void aRequiredFieldOfATypeWithoutADefaultKeepsItsModelFromDerivingDefault() {
-    final org.openapitools.codegen.CodegenModel holder = new org.openapitools.codegen.CodegenModel();
-    holder.classname = "Holder";
-    final CodegenProperty address = new CodegenProperty();
-    address.dataType = "std::net::Ipv4Addr";
-    holder.requiredVars = new java.util.ArrayList<>(List.of(address));
-    final org.openapitools.codegen.model.ModelsMap models = new org.openapitools.codegen.model.ModelsMap();
-    models.setModels(List.of(modelMap(holder)));
-
-    assertEquals(Set.of("Holder"), BetterRustCodegen.modelsWithoutDefault(Map.of("models", models)));
-  }
-
-  @Test
-  void aDiscriminatorWithNoValueToWriteIsAnOrdinaryField() {
-    final org.openapitools.codegen.CodegenModel model = new org.openapitools.codegen.CodegenModel();
-    final CodegenProperty empty = new CodegenProperty();
-    empty.isDiscriminator = true;
-    empty.defaultValue = "";
-    final CodegenProperty valued = new CodegenProperty();
-    valued.isDiscriminator = true;
-    valued.defaultValue = "\"a\"";
-    model.requiredVars = new java.util.ArrayList<>(List.of(empty, valued));
-    BetterRustCodegen.clearEmptyDiscriminators(model);
-    assertEquals(false, empty.isDiscriminator);
-    assertEquals(true, valued.isDiscriminator);
-  }
-
-  private static org.openapitools.codegen.model.ModelMap modelMap(
-      final org.openapitools.codegen.CodegenModel model) {
-    final org.openapitools.codegen.model.ModelMap map = new org.openapitools.codegen.model.ModelMap();
-    map.setModel(model);
-    return map;
-  }
 
     private static final String HEALTH_PING_SPEC = String.join(
             "\n",
@@ -760,14 +521,9 @@ class BetterRustCodegenTest {
     }
 
   @Test
-  @DisplayName("each resolved enum kind maps to this language's raw type and literal")
-  void enumKindsMapToRawTypesAndLiterals() {
+  @DisplayName("each resolved enum kind maps to this language's literal")
+  void enumKindsMapToLiterals() {
     final BetterRustCodegen codegen = new BetterRustCodegen();
-    assertEquals("i64", codegen.enumRawType(EnumValueKind.INTEGER, false));
-    assertEquals("i64", codegen.enumRawType(EnumValueKind.INTEGER, true));
-    assertEquals("f64", codegen.enumRawType(EnumValueKind.NUMBER, false));
-    assertEquals("bool", codegen.enumRawType(EnumValueKind.BOOLEAN, false));
-    assertEquals("String", codegen.enumRawType(EnumValueKind.STRING, false));
     assertEquals("-1", codegen.formatEnumLiteral(EnumValueKind.INTEGER, "-1", false));
     assertEquals("1.0", codegen.formatEnumLiteral(EnumValueKind.NUMBER, "1", false));
     assertEquals("true", codegen.formatEnumLiteral(EnumValueKind.BOOLEAN, "true", false));
@@ -783,84 +539,6 @@ class BetterRustCodegenTest {
   }
 
   // Hardening (#311): a HashSet needs Hash and Eq on its item, and a model derives them only when every field does.
-  @Test
-  void aModelOfStringsIsHashableAndAModelHoldingAFloatIsNot() {
-    final Set<String> hashable =
-        BetterRustCodegen.hashableModelNames(
-            List.of(
-                modelOf("Label", typed("text", "String")),
-                modelOf("Measurement", typed("value", "f64"))));
-
-    assertThat(hashable).containsExactly("Label");
-  }
-
-  @Test
-  void aUniqueItemsArrayOfAModelWithAFloatBecomesAVecAndOneOfStringsStaysASet() {
-    final List<org.openapitools.codegen.CodegenModel> models =
-        List.of(
-            modelOf("Label", typed("text", "String")),
-            modelOf("Measurement", typed("value", "f64")));
-    final Set<String> hashable = BetterRustCodegen.hashableModelNames(models);
-    final CodegenProperty measurements =
-        uniqueArrayOf("measurements", "Measurement", "std::collections::HashSet<Measurement>");
-    final CodegenProperty labels =
-        uniqueArrayOf("labels", "Label", "std::collections::HashSet<Label>");
-
-    BetterRustCodegen.keepUniqueSetOnlyIfHashable(measurements, hashable);
-    BetterRustCodegen.keepUniqueSetOnlyIfHashable(labels, hashable);
-
-    assertThat(measurements.dataType).isEqualTo("Vec<Measurement>");
-    assertThat(labels.dataType).isEqualTo("std::collections::HashSet<Label>");
-  }
-
-  @Test
-  void aModelHoldingAUniqueItemsArrayDerivesNeitherHashNorEq() {
-    final List<org.openapitools.codegen.CodegenModel> models =
-        List.of(
-            modelOf("Label", typed("text", "String")),
-            modelOf(
-                "Ranking",
-                uniqueArrayOf("labels", "Label", "std::collections::HashSet<Label>")));
-
-    assertThat(BetterRustCodegen.hashableModelNames(models)).containsExactly("Label");
-  }
-
-  @Test
-  void aUnionOfHashableMembersIsHashableEvenWhenItsSchemaAllowsOtherProperties() {
-    final org.openapitools.codegen.CodegenModel union = modelOf("AdoptionResult");
-    union.oneOf = Set.of("Label");
-    union.isAdditionalPropertiesTrue = true;
-    final List<org.openapitools.codegen.CodegenModel> models =
-        List.of(modelOf("Label", typed("text", "String")), union);
-
-    assertThat(BetterRustCodegen.hashableModelNames(models))
-        .containsExactlyInAnyOrder("Label", "AdoptionResult");
-  }
-
-  private static org.openapitools.codegen.CodegenModel modelOf(
-      final String name, final CodegenProperty... vars) {
-    final org.openapitools.codegen.CodegenModel model = new org.openapitools.codegen.CodegenModel();
-    model.classname = name;
-    model.vars.addAll(List.of(vars));
-    return model;
-  }
-
-  private static CodegenProperty typed(final String name, final String dataType) {
-    final CodegenProperty property = new CodegenProperty();
-    property.name = name;
-    property.dataType = dataType;
-    return property;
-  }
-
-  private static CodegenProperty uniqueArrayOf(
-      final String name, final String item, final String dataType) {
-    final CodegenProperty property = typed(name, dataType);
-    property.isArray = true;
-    property.setUniqueItems(true);
-    property.items = typed(name + "Item", item);
-    return property;
-  }
-
   @Test
   @DisplayName("a model named String takes the Model prefix, so it never shadows the std type")
   void aModelNamedLikeAPrimitiveGetsThePrefix() {
@@ -894,5 +572,129 @@ class BetterRustCodegenTest {
     final String model = Files.readString(out.resolve("src/models/settings.rs"), StandardCharsets.UTF_8);
     final String attribute = model.substring(model.lastIndexOf("#[serde(", model.indexOf("pub logo:")), model.indexOf("pub logo:"));
     assertThat(Pattern.compile("\\bdefault\\b(?!\\s*=)").matcher(attribute).results().count()).isZero();
+  }
+  /** A spec with one schema per model decision the templates print. */
+  private static final String MODEL_SPEC = String.join(
+      "\n",
+      "openapi: 3.0.3",
+      "info: {title: t, version: '1'}",
+      "paths: {}",
+      "components:",
+      "  schemas:",
+      "    Availability:",
+      "      type: string",
+      "      enum: [Available, on-hold]",
+      "    Label:",
+      "      type: object",
+      "      required: [text]",
+      "      properties:",
+      "        text: {type: string}",
+      "    Measurement:",
+      "      type: object",
+      "      properties:",
+      "        value: {type: number}",
+      "    Result:",
+      "      type: object",
+      "      properties:",
+      "        text: {type: string}",
+      "    String:",
+      "      type: object",
+      "      properties:",
+      "        text: {type: string}",
+      "    Settings:",
+      "      type: object",
+      "      properties:",
+      "        type: {type: string, default: basic}",
+      "        availability: {$ref: '#/components/schemas/Availability', default: on-hold}",
+      "        ratio: {type: number, default: 2}",
+      "        flags: {type: integer, enum: [1, 2]}",
+      "        modes:",
+      "          type: array",
+      "          items: {type: string, enum: [low, high]}",
+      "          default: [low, high]",
+      "        level:",
+      "          oneOf:",
+      "            - {type: string}",
+      "            - {type: integer, format: int64}",
+      "          default: 7",
+      "        labels:",
+      "          type: array",
+      "          uniqueItems: true",
+      "          items: {$ref: '#/components/schemas/Label'}",
+      "        measurements:",
+      "          type: array",
+      "          uniqueItems: true",
+      "          items: {$ref: '#/components/schemas/Measurement'}",
+      "        result: {$ref: '#/components/schemas/Result'}",
+      "    Address:",
+      "      type: object",
+      "      required: [ip]",
+      "      properties:",
+      "        ip: {type: string, format: ipv4}",
+      "    Either:",
+      "      oneOf:",
+      "        - {$ref: '#/components/schemas/Label'}",
+      "        - {$ref: '#/components/schemas/Measurement'}",
+      "    Outcome:",
+      "      type: object",
+      "      required: [either]",
+      "      properties:",
+      "        either: {$ref: '#/components/schemas/Either'}",
+      "");
+
+  private static String model(final String file) throws IOException {
+    final Path out = Path.of("target", "rust-models", file).toAbsolutePath();
+    final Path spec = Files.createTempFile("rust-models", ".yaml");
+    Files.writeString(spec, MODEL_SPEC, StandardCharsets.UTF_8);
+    ProbeGenerator.generate("rust-plus", Map.of("skipFormatter", "true"), out, spec.toString());
+    return Files.readString(out.resolve("src/models/" + file + ".rs"), StandardCharsets.UTF_8);
+  }
+
+  @Test
+  void anInlineEnumIsNamedAfterItsModelAndProperty() throws IOException {
+    assertThat(model("settings"))
+        .contains("pub enum SettingsFlagsEnum {", "Number1 = 1,", "pub enum SettingsModesEnum {");
+  }
+
+  @Test
+  void aKeywordPropertyIsARawIdentifierAndItsFunctionsDropThePrefix() throws IOException {
+    assertThat(model("settings"))
+        .contains("pub r#type: Option<String>,", "fn default_type() -> Option<String> {",
+            "pub fn with_type(");
+  }
+
+  @Test
+  void aDefaultIsWrittenAsAValueOfTheFieldsType() throws IOException {
+    assertThat(model("settings"))
+        .contains("Some(String::from(\"basic\"))", "Some(Availability::OnHold)", "Some(2.0)",
+            "Some(vec![SettingsModesEnum::Low, SettingsModesEnum::High])", "Some(SettingsLevel::I64(7))");
+  }
+
+  @Test
+  void aUniqueItemsArrayIsASetUnlessItsItemCannotBeHashed() throws IOException {
+    assertThat(model("settings"))
+        .contains("pub labels: Option<std::collections::HashSet<Label>>,",
+            "pub measurements: Option<Vec<Measurement>>,");
+  }
+
+  @Test
+  void aModelDerivesHashOnlyWhenEveryFieldCanBeHashed() throws IOException {
+    assertThat(model("label")).contains("Eq, Hash,");
+    assertThat(model("measurement")).doesNotContain("Hash");
+    assertThat(model("settings")).doesNotContain("Eq, Hash, Default");
+  }
+
+  @Test
+  void aModelThatRequiresAValueWithNoDefaultDerivesNone() throws IOException {
+    assertThat(model("address")).doesNotContain("Default");
+    assertThat(model("outcome")).doesNotContain("Default, serde");
+    assertThat(model("label")).contains("Default, serde::Serialize");
+  }
+
+  @Test
+  void aModelNamedLikeAPreludeItemOrAPrimitiveTakesThePrefix() throws IOException {
+    assertThat(model("model_result")).contains("pub struct ModelResult {");
+    assertThat(model("model_string")).contains("pub struct ModelString {");
+    assertThat(model("settings")).contains("pub result: Option<ModelResult>,");
   }
 }

@@ -10,9 +10,14 @@
  */
 
 /// Measurement is a model class generated from the OpenAPI schema.
-#[derive(Debug, Clone, PartialEq, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Default, serde::Serialize, serde::Deserialize)]
 pub struct Measurement {
-    #[serde(rename = "value", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "value",
+        skip_serializing_if = "Option::is_none",
+        default,
+        with = "crate::object_serializer::decimal_number::option"
+    )]
     pub value: Option<f64>,
 }
 

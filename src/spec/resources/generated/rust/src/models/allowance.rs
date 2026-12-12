@@ -12,208 +12,22 @@
 use super::AllowanceTier;
 use super::Reference;
 
-/// Allowance is an enumeration of allowed integer values.
-///
-/// Integer-backed enums serialize as JSON numbers, which serde's string-only
-/// `rename` cannot express; `serde_repr` derives the numeric representation
-/// from the explicit discriminants instead. Decoding is written out so that
-/// an undeclared number fails with an error naming the enum and the value.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, serde_repr::Serialize_repr)]
-#[repr(i64)]
-pub enum AllowanceGradeEnum {
-    /// Represents the value 1.
-    #[default]
-    Number1 = 1,
-    /// Represents the value 2.
-    Number2 = 2,
-    /// Represents the value 3.
-    Number3 = 3,
-}
-
-impl<'de> serde::Deserialize<'de> for AllowanceGradeEnum {
-    /// Reads a declared number; any other value fails the decode with an
-    /// error that names the enum and the value.
-    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        let value = <i64 as serde::Deserialize>::deserialize(deserializer)?;
-        match value {
-            1 => Ok(AllowanceGradeEnum::Number1),
-            2 => Ok(AllowanceGradeEnum::Number2),
-            3 => Ok(AllowanceGradeEnum::Number3),
-            _ => Err(serde::de::Error::custom(format!(
-                "unknown value {value} for enum AllowanceGradeEnum"
-            ))),
-        }
-    }
-}
-
-impl AllowanceGradeEnum {
-    /// Returns all allowed values of Allowance.
-    pub fn all_values() -> Vec<AllowanceGradeEnum> {
-        vec![
-            AllowanceGradeEnum::Number1,
-            AllowanceGradeEnum::Number2,
-            AllowanceGradeEnum::Number3,
-        ]
-    }
-}
-
-/// Allowance is an enumeration of allowed integer values.
-///
-/// Integer-backed enums serialize as JSON numbers, which serde's string-only
-/// `rename` cannot express; `serde_repr` derives the numeric representation
-/// from the explicit discriminants instead. Decoding is written out so that
-/// an undeclared number fails with an error naming the enum and the value.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, serde_repr::Serialize_repr)]
-#[repr(i64)]
-pub enum AllowanceOffsetEnum {
-    /// Represents the value -1.
-    #[default]
-    NumberMinus1 = -1,
-    /// Represents the value 0.
-    Number0 = 0,
-    /// Represents the value 1.
-    Number1 = 1,
-}
-
-impl<'de> serde::Deserialize<'de> for AllowanceOffsetEnum {
-    /// Reads a declared number; any other value fails the decode with an
-    /// error that names the enum and the value.
-    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        let value = <i64 as serde::Deserialize>::deserialize(deserializer)?;
-        match value {
-            -1 => Ok(AllowanceOffsetEnum::NumberMinus1),
-            0 => Ok(AllowanceOffsetEnum::Number0),
-            1 => Ok(AllowanceOffsetEnum::Number1),
-            _ => Err(serde::de::Error::custom(format!(
-                "unknown value {value} for enum AllowanceOffsetEnum"
-            ))),
-        }
-    }
-}
-
-impl AllowanceOffsetEnum {
-    /// Returns all allowed values of Allowance.
-    pub fn all_values() -> Vec<AllowanceOffsetEnum> {
-        vec![
-            AllowanceOffsetEnum::NumberMinus1,
-            AllowanceOffsetEnum::Number0,
-            AllowanceOffsetEnum::Number1,
-        ]
-    }
-}
-
-/// AllowanceWeightEnum is an enumeration of allowed values.
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Default)]
-pub enum AllowanceWeightEnum {
-    /// Represents the value 0.5.
-    #[default]
-    Number0Dot5,
-    /// Represents the value 1.0.
-    Number1Dot0,
-    /// Represents the value 2.5.
-    Number2Dot5,
-}
-
-impl serde::Serialize for AllowanceWeightEnum {
-    /// Writes the declared wire value, typed as the enum's JSON number or boolean.
-    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let value: f64 = match self {
-            AllowanceWeightEnum::Number0Dot5 => 0.5,
-            AllowanceWeightEnum::Number1Dot0 => 1.0,
-            AllowanceWeightEnum::Number2Dot5 => 2.5,
-        };
-        <f64 as serde::Serialize>::serialize(&value, serializer)
-    }
-}
-
-impl<'de> serde::Deserialize<'de> for AllowanceWeightEnum {
-    /// Reads a declared wire value; any other value fails the decode with an
-    /// error that names the enum and the value.
-    #[allow(clippy::float_cmp, clippy::bool_comparison)]
-    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        let value = <f64 as serde::Deserialize>::deserialize(deserializer)?;
-        if value == 0.5 {
-            return Ok(AllowanceWeightEnum::Number0Dot5);
-        }
-        if value == 1.0 {
-            return Ok(AllowanceWeightEnum::Number1Dot0);
-        }
-        if value == 2.5 {
-            return Ok(AllowanceWeightEnum::Number2Dot5);
-        }
-        Err(serde::de::Error::custom(format!(
-            "unknown value {value:?} for enum AllowanceWeightEnum"
-        )))
-    }
-}
-
-impl AllowanceWeightEnum {
-    /// Returns all allowed values of AllowanceWeightEnum.
-    pub fn all_values() -> Vec<AllowanceWeightEnum> {
-        vec![
-            AllowanceWeightEnum::Number0Dot5,
-            AllowanceWeightEnum::Number1Dot0,
-            AllowanceWeightEnum::Number2Dot5,
-        ]
-    }
-}
-
 /// Serde default for the optional `weight` field: when the property is
 /// ABSENT from the wire payload the schema's `default` applies, so an
-/// omitted `weight` deserializes to the declared default variant
-/// rather than `None`. An explicit `null` still maps to `None`, and a
-/// present value is taken as-is.
+/// omitted `weight` deserializes to the declared default rather than
+/// `None`. An explicit `null` still maps to `None`, and a present value is
+/// taken as-is.
 fn default_weight() -> Option<AllowanceWeightEnum> {
-    Some(AllowanceWeightEnum::Number1Dot0)
-}
-
-/// AllowanceConfirmedEnum is an enumeration of allowed values.
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Default)]
-pub enum AllowanceConfirmedEnum {
-    /// Represents the value true.
-    #[default]
-    r#True,
-}
-
-impl serde::Serialize for AllowanceConfirmedEnum {
-    /// Writes the declared wire value, typed as the enum's JSON number or boolean.
-    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let value: bool = match self {
-            AllowanceConfirmedEnum::r#True => true,
-        };
-        <bool as serde::Serialize>::serialize(&value, serializer)
-    }
-}
-
-impl<'de> serde::Deserialize<'de> for AllowanceConfirmedEnum {
-    /// Reads a declared wire value; any other value fails the decode with an
-    /// error that names the enum and the value.
-    #[allow(clippy::float_cmp, clippy::bool_comparison)]
-    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        let value = <bool as serde::Deserialize>::deserialize(deserializer)?;
-        if value == true {
-            return Ok(AllowanceConfirmedEnum::r#True);
-        }
-        Err(serde::de::Error::custom(format!(
-            "unknown value {value:?} for enum AllowanceConfirmedEnum"
-        )))
-    }
-}
-
-impl AllowanceConfirmedEnum {
-    /// Returns all allowed values of AllowanceConfirmedEnum.
-    pub fn all_values() -> Vec<AllowanceConfirmedEnum> {
-        vec![AllowanceConfirmedEnum::r#True]
-    }
+    Some(1.0)
 }
 
 /// Serde default for the optional `confirmed` field: when the property is
 /// ABSENT from the wire payload the schema's `default` applies, so an
-/// omitted `confirmed` deserializes to the declared default variant
-/// rather than `None`. An explicit `null` still maps to `None`, and a
-/// present value is taken as-is.
+/// omitted `confirmed` deserializes to the declared default rather than
+/// `None`. An explicit `null` still maps to `None`, and a present value is
+/// taken as-is.
 fn default_confirmed() -> Option<AllowanceConfirmedEnum> {
-    Some(AllowanceConfirmedEnum::r#True)
+    Some(true)
 }
 
 /// Allowance is a model class generated from the OpenAPI schema.
@@ -287,13 +101,13 @@ impl Allowance {
              * serializes the schema default (e.g. `"mode":"medium"`), matching
              * the other SDKs. The schema default may not be the first variant,
              * so the declared variant is used rather than `Default::default()`. */
-            weight: Some(AllowanceWeightEnum::Number1Dot0),
+            weight: Some(1.0),
             /* Optional enum field with a schema default: seed it with the
              * DECLARED default variant so a default-constructed value
              * serializes the schema default (e.g. `"mode":"medium"`), matching
              * the other SDKs. The schema default may not be the first variant,
              * so the declared variant is used rather than `Default::default()`. */
-            confirmed: Some(AllowanceConfirmedEnum::r#True),
+            confirmed: Some(true),
             step: None,
             codes: None,
             limits: None,
@@ -459,11 +273,11 @@ impl Default for Allowance {
             /* Optional field with a schema default: seed the declared default
              * so `default()` matches `new()` (and the wire output of the other
              * SDKs) rather than emitting `None`. */
-            weight: Some(AllowanceWeightEnum::Number1Dot0),
+            weight: Some(1.0),
             /* Optional field with a schema default: seed the declared default
              * so `default()` matches `new()` (and the wire output of the other
              * SDKs) rather than emitting `None`. */
-            confirmed: Some(AllowanceConfirmedEnum::r#True),
+            confirmed: Some(true),
             step: None,
             codes: None,
             limits: None,

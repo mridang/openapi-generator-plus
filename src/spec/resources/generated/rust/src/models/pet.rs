@@ -13,48 +13,6 @@ use super::Category;
 use super::GeoPoint;
 use super::Tag;
 
-/// Typed enum for Pet.status.
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Default, serde::Serialize)]
-pub enum PetStatusEnum {
-    /// Represents the value "available".
-    #[default]
-    #[serde(rename = "available")]
-    Available,
-    /// Represents the value "pending".
-    #[serde(rename = "pending")]
-    Pending,
-    /// Represents the value "sold".
-    #[serde(rename = "sold")]
-    Sold,
-}
-
-impl std::fmt::Display for PetStatusEnum {
-    /// Writes the wire value, not the variant name.
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str(match self {
-            PetStatusEnum::Available => "available",
-            PetStatusEnum::Pending => "pending",
-            PetStatusEnum::Sold => "sold",
-        })
-    }
-}
-
-impl<'de> serde::Deserialize<'de> for PetStatusEnum {
-    /// Reads a declared wire value; any other value fails the decode with an
-    /// error that names the enum and the value.
-    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        let value = <String as serde::Deserialize>::deserialize(deserializer)?;
-        match value.as_str() {
-            "available" => Ok(PetStatusEnum::Available),
-            "pending" => Ok(PetStatusEnum::Pending),
-            "sold" => Ok(PetStatusEnum::Sold),
-            _ => Err(serde::de::Error::custom(format!(
-                "unknown value {value:?} for enum PetStatusEnum"
-            ))),
-        }
-    }
-}
-
 /// Pet A pet in the store. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
 /// See <https://example.com/docs/pet> Learn more about the Pet model
 #[derive(Debug, Clone, PartialEq, Default, serde::Serialize, serde::Deserialize)]
@@ -108,7 +66,12 @@ pub struct Pet {
     pub owner_email: Option<String>,
     /// Pet weight in kilograms (decimal precision)
     /// Example: `12.345`
-    #[serde(rename = "weightKg", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "weightKg",
+        skip_serializing_if = "Option::is_none",
+        default,
+        with = "crate::object_serializer::decimal_number::option"
+    )]
     pub weight_kg: Option<f64>,
     /// Example: `rex`
     #[serde(rename = "nickname", skip_serializing_if = "Option::is_none")]

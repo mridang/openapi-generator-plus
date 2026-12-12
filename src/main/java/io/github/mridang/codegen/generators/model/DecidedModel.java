@@ -395,6 +395,21 @@ public final class DecidedModel {
             return shape.map() && itemIs(shape, Shape::bytes) ? "map" : null;
         }
 
+        /** True when the field holds raw bytes itself. */
+        public boolean bytesScalar() {
+            return "scalar".equals(bytesKind());
+        }
+
+        /** True when the field holds a list of raw bytes. */
+        public boolean bytesList() {
+            return "list".equals(bytesKind());
+        }
+
+        /** True when the field holds a map of raw bytes. */
+        public boolean bytesMap() {
+            return "map".equals(bytesKind());
+        }
+
         /** True for a scalar 32-bit integer that is neither a container nor an enum. */
         boolean int32Scalar() {
             Shape shape = marks.shape;
@@ -527,6 +542,11 @@ public final class DecidedModel {
         /** True when the field is a secret and the language prints it as stars in its string form. */
         public boolean redacted() {
             return redacted;
+        }
+
+        /** True when the field holds the discriminator value of its model and has that value as its default. */
+        public boolean holdsDiscriminator() {
+            return discriminator && defaultText != null;
         }
 
         /** True when the key must be present on the wire. */
@@ -810,6 +830,16 @@ public final class DecidedModel {
             return itemIs(shape, Shape::bytes) && shape.list() ? "list" : null;
         }
 
+        /** True when the variant holds raw bytes itself. */
+        public boolean bytesScalar() {
+            return "scalar".equals(bytesKind());
+        }
+
+        /** True when the variant holds a list of raw bytes. */
+        public boolean bytesList() {
+            return "list".equals(bytesKind());
+        }
+
         Variant freeForm(@Nullable String any) {
             this.anyText = any;
             return this;
@@ -897,11 +927,25 @@ public final class DecidedModel {
         private final String value;
         private final String typeName;
         private final boolean last;
+        private final String variantName;
+        private final String variantType;
 
-        Mapping(String value, String typeName, boolean last) {
+        Mapping(String value, String typeName, boolean last, String variantName, String variantType) {
             this.value = value;
             this.typeName = typeName;
             this.last = last;
+            this.variantName = variantName;
+            this.variantType = variantType;
+        }
+
+        /** The name of the union variant that holds the selected type. */
+        public String variantName() {
+            return variantName;
+        }
+
+        /** The type the variant holds: the selected type, boxed where the variant is. */
+        public String variantType() {
+            return variantType;
         }
 
         public String value() {
@@ -989,6 +1033,31 @@ public final class DecidedModel {
         this.copyReplaced = replaced;
         copiesOfFields();
         return this;
+    }
+
+    private boolean defaultable = true;
+    private boolean namesModels;
+
+    /** Records facts about the whole model; called once, before the view is published. */
+    DecidedModel facts(boolean hasDefault, boolean names) {
+        this.defaultable = hasDefault;
+        this.namesModels = names;
+        return this;
+    }
+
+    /** True when the model has a default value: it is not a union and requires no value that lacks one. */
+    public boolean defaultable() {
+        return defaultable;
+    }
+
+    /** True when a declaration of the model names a model declared in a file of its own. */
+    public boolean namesModels() {
+        return namesModels;
+    }
+
+    /** True when a new value starts some field from a value of its own: a default or a discriminator. */
+    public boolean seedsDefaults() {
+        return fields.stream().anyMatch(f -> f.holdsDiscriminator() || (!f.required() && f.defaultText() != null));
     }
 
     /** True when the enum's raw type is one the language backs its cases with: it writes {@code case X = 'x'}. */
@@ -1385,6 +1454,8 @@ public final class DecidedModel {
         this.aliasTypes = from.aliasTypes;
         this.backedEnum = from.backedEnum;
         this.discriminatorDefault = from.discriminatorDefault;
+        this.defaultable = from.defaultable;
+        this.namesModels = from.namesModels;
         this.closed = from.closed;
         this.copyKept = from.copyKept;
         this.copyReplaced = from.copyReplaced;

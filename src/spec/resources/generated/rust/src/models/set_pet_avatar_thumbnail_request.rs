@@ -10,7 +10,7 @@
  */
 
 /// SetPetAvatarThumbnailRequest is a union type (oneOf).
-#[derive(Debug, Clone, PartialEq, serde::Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, serde::Serialize)]
 #[serde(untagged)]
 pub enum SetPetAvatarThumbnailRequest {
     #[serde(with = "super::base64_serde")]

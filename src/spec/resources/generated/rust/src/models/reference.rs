@@ -10,7 +10,7 @@
  */
 
 /// Reference A numeric or textual reference, with no discriminator
-#[derive(Debug, Clone, PartialEq, serde::Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, serde::Serialize)]
 #[serde(untagged)]
 pub enum Reference {
     I64(i64),

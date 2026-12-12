@@ -1,0 +1,74 @@
+{{! A decided enum: a model of its own, or one a model's property declares. }}
+{{#integerEnum}}
+{{>integer_enum}}
+{{/integerEnum}}
+{{^integerEnum}}
+{{^stringValued}}
+{{>raw_enum}}
+{{/stringValued}}
+{{#stringValued}}
+{{#declaringField}}
+/// Typed enum for {{classname}}.{{declaringField}}.
+{{/declaringField}}
+{{^declaringField}}
+{{#description}}
+/// {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
+{{/description}}
+{{^description}}
+/// {{typeName}} is an enumeration of allowed values.
+{{/description}}
+{{/declaringField}}
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Default, serde::Serialize)]
+pub enum {{typeName}} {
+{{#members}}
+{{#doc}}
+    /// {{#lambda.docCommentLine}}{{{.}}}{{/lambda.docCommentLine}}
+{{/doc}}
+{{^doc}}
+    /// Represents the value {{{literal}}}.
+{{/doc}}
+    {{#-first}}#[default]
+    {{/-first}}#[serde(rename = {{{literal}}})]
+    {{name}},
+{{/members}}
+}
+
+impl std::fmt::Display for {{typeName}} {
+    /// Writes the wire value, not the variant name.
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(match self {
+{{#members}}
+            {{typeName}}::{{name}} => {{{literal}}},
+{{/members}}
+        })
+    }
+}
+
+impl<'de> serde::Deserialize<'de> for {{typeName}} {
+    /// Reads a declared wire value; any other value fails the decode with an
+    /// error that names the enum and the value.
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let value = <String as serde::Deserialize>::deserialize(deserializer)?;
+        match value.as_str() {
+{{#members}}
+            {{{literal}}} => Ok({{typeName}}::{{name}}),
+{{/members}}
+            _ => Err(serde::de::Error::custom(format!("unknown value {value:?} for enum {{typeName}}"))),
+        }
+    }
+}
+{{^declaringField}}
+
+impl {{typeName}} {
+    /// Returns all allowed values of {{typeName}}.
+    pub fn all_values() -> Vec<{{typeName}}> {
+        vec![
+{{#members}}
+            {{typeName}}::{{name}},
+{{/members}}
+        ]
+    }
+}
+{{/declaringField}}
+{{/stringValued}}
+{{/integerEnum}}
