@@ -117,6 +117,7 @@ public final class KotlinModelDescriptor {
                 // A string literal escapes the dollar sign, which would start a string template.
                 .stringEscape(ModelDescriptor.StringEscape.CONTROL_CHARACTERS)
                 .stringEscapesDollar(true)
+                .stringEscapesInvisible(true)
                 .layout("src/main/kotlin/{package}", "{Name}.kt")
                 .importFor("List", "kotlin.collections.List")
                 .importFor("Set", "kotlin.collections.Set")

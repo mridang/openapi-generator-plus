@@ -334,6 +334,21 @@ Kept in `BetterKotlinCodegen`, with the reason. Each needs the shared tree to ca
 - `postProcessModels` (`markEquality`, `markPasswordRedaction`, `wrapType`), `deepByteArrayEquals`, `deepByteArrayHash`: a data class compares a `ByteArray` by identity, so equality and hashing are decided from the field types; this is `capabilities.equality` and `hashing` once the tree reaches the template.
 - `postProcessModelProperty` and `postProcessAllModels` (`@Contextual` on `Any`, `Duration` and `LocalTime`, the uri subformats): serializer annotations, the `vocabulary.annotations` row of the descriptor schema, which is not in `ModelDescriptor` yet.
 
+### Where the migration to the shared generator stands
+
+`models/model.mustache` prints the top-level enums from `vendorExtensions.decided` (members, raw type and its width through `stringValued`, `int32Valued`, `int64Valued`). A discriminated oneOf is a mapped dispatch wrapper only when `decided.discriminatedByMapping` is true; any other oneOf matches its variants by shape. The data class fields, the nested inline enums, the other union wrappers, tuples, `additionalProperties`, the equality block and the sealed discriminated base still read the legacy variables written by `BetterKotlinCodegen`, so the methods listed above stay until their sections move. The exact blockers found when the field block was tried (work saved on branch `refactor/done-kotlin-wip2`):
+
+- A narrowed discriminator enum in a child (`kind` of `FixedRc4Single` holds only `b`) is a single-member nested enum in the old output; the shared tree lists the parent's members and defaults to the first, so the nested enum and the discriminator default need a shared rule first.
+- An inline enum field is typed with the owner's nested enum name (`StatusEnum`); `nestsInlineEnums`, `nestedEnumsBareInOwner` and `inlineEnumName("{0}Enum")` are set in the wip descriptor and must move with the field block.
+- `decided.defaultText` of an optional container resolves to `mutableListOf()` in the wip run where the old output wrote `null`; find out which layer supplies it before the field block moves.
+- The `wrapType` and `accessorWraps` marks (a declaration over 140 columns) have no shared decision.
+
+### Differences from before the shared generator
+
+- A discriminated oneOf with no discriminator mapping (`TitledDiscriminatedMembers` and fifty matrix models) dispatched on an empty mapping and rejected every payload; it now matches its variants by shape, as Node, C# and PHP do. Bug fixed. Three matrix models (`AnchorDiscriminated2`, `ItemR1184`, `ItemR1364`) had a legacy mapping the shared tree does not carry; they now match by shape. Behaviour for valid payloads is the same.
+- An integer enum whose values fit an `Int` has `val value: Int` and `fromValue(value: Int)`, where it had `Long`. The width follows the values, as in the other shared languages. Source-breaking for a caller that passed a `Long`.
+- The API surface snapshot gained 278 additive lines (generated `component` accessors and `Companion.serializer`); no line was removed or changed.
+
 ## Known limitations and out of scope
 
 - **Ambient proxy (D74) is a forced divergence on the JVM.** Ktor's CIO engine falls back to `ProxySelector.getDefault()` (the `http.proxyHost` and `https.proxyHost` JVM properties, and the OS proxy) whenever `TransportOptions.proxy` is null, and `HttpClientEngineConfig` has no way to switch that off per client (a `DIRECT` proxy is rejected by `CIOEngine`). The SDK therefore cannot ignore ambient proxy settings; a test that sets the properties and expects a direct connection fails, so none is generated.

@@ -515,6 +515,7 @@ public final class ModelDescriptor {
     private final String variantModelTest;
     private final boolean controlEscapesDollar;
     private final boolean stringEscapesDollar;
+    private final boolean stringEscapesInvisible;
     private final int groupMinDigits;
     private final String groupSeparator;
     private final Map<Literal.Kind, String> enumRawTypes;
@@ -713,6 +714,7 @@ public final class ModelDescriptor {
         this.variantModelTest = b.variantModelTest;
         this.controlEscapesDollar = b.controlEscapesDollar;
         this.stringEscapesDollar = b.stringEscapesDollar;
+        this.stringEscapesInvisible = b.stringEscapesInvisible;
         this.groupMinDigits = b.groupMinDigits;
         this.groupSeparator = b.groupSeparator;
         this.enumRawTypes = Collections.unmodifiableMap(new EnumMap<>(b.enumRawTypes));
@@ -1887,6 +1889,8 @@ public final class ModelDescriptor {
                 out.append("\\\\");
             } else if (c == quote) {
                 out.append('\\').append(quote);
+            } else if (stringEscapesInvisible && Character.getType(c) == Character.FORMAT) {
+                out.append(String.format(java.util.Locale.ROOT, "\\u%04X", (int) c));
             } else if (c == '$' && stringEscapesDollar) {
                 out.append("\\$");
             } else if (stringEscape != StringEscape.QUOTE_AND_BACKSLASH && c == '\n') {
@@ -2300,6 +2304,7 @@ public final class ModelDescriptor {
         private boolean unionOwnsVariants;
         private boolean anyIsNullable;
         private boolean stringEscapesDollar;
+        private boolean stringEscapesInvisible;
         @Nullable
         private String inlineEnumName;
         @Nullable
@@ -3004,6 +3009,12 @@ public final class ModelDescriptor {
         public Builder digitGrouping(int minDigits, String separator) {
             this.groupMinDigits = minDigits;
             this.groupSeparator = Objects.requireNonNull(separator, "separator");
+            return this;
+        }
+
+        /** Declares that a string literal escapes an invisible format character (a byte order mark) as a unicode escape. */
+        public Builder stringEscapesInvisible(boolean value) {
+            this.stringEscapesInvisible = value;
             return this;
         }
 

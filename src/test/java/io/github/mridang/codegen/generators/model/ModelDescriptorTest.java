@@ -628,4 +628,10 @@ class ModelDescriptorTest {
         assertEquals("a$b", javaBuilder().build().escapeString("a$b"));
         assertEquals("a\\$b", javaBuilder().stringEscapesDollar(true).build().escapeString("a$b"));
     }
+
+    @Test
+    void aLiteralEscapesAnInvisibleFormatCharacterOnlyWhenTheLanguageAsksForIt() {
+        assertEquals("a\uFEFFb", javaBuilder().build().escapeString("a\uFEFFb"));
+        assertEquals("a\\uFEFFb", javaBuilder().stringEscapesInvisible(true).build().escapeString("a\uFEFFb"));
+    }
 }
