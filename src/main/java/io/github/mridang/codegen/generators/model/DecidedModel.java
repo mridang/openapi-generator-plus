@@ -299,7 +299,7 @@ public final class DecidedModel {
             return new Field(name, argName, camelName, wireName, typeText, valueTypeText, marker, text, boxed, readOnly, writeOnly, doc, equality,
                     annotationLines, required, nullable, true, deprecated, false, deprecated, redacted, enumModel)
                     .inheritedIf(inherited).marked(marks).copying(copyArguments).wireLiteral(wireLiteral).index(index)
-                    .annotated(annotation).discriminating(discriminator);
+                    .annotated(annotation).discriminating(discriminator).constantly(constant);
         }
 
         /** This field marked as one the model takes from its parent. */
@@ -307,7 +307,7 @@ public final class DecidedModel {
             return new Field(name, argName, camelName, wireName, typeText, valueTypeText, marker, defaultText, boxed, readOnly, writeOnly, doc,
                     equality, annotationLines, required, nullable, absentable, obsolete, guarded, deprecated,
                     redacted, enumModel).inheritedIf(true).marked(marks).copying(copyArguments).wireLiteral(wireLiteral).index(index)
-                    .annotated(annotation).discriminating(discriminator);
+                    .annotated(annotation).discriminating(discriminator).constantly(constant);
         }
 
         private Field inheritedIf(boolean value) {
@@ -439,11 +439,19 @@ public final class DecidedModel {
             return new Field(name, argName, camelName, wireName, typeText, valueTypeText, marker, defaultText,
                     boxed, readOnly, writeOnly, doc, equality, annotationLines, required, nullable, absentable,
                     obsolete, guarded, deprecated, redacted, enumModel)
-                    .inheritedIf(inherited).marked(marks).wireLiteral(wireLiteral).index(index).annotated(annotation).discriminating(discriminator);
+                    .inheritedIf(inherited).marked(marks).wireLiteral(wireLiteral).index(index).annotated(annotation).discriminating(discriminator).constantly(constant);
         }
 
         private Field discriminating(boolean value) {
             this.discriminator = value;
+            return this;
+        }
+
+        private boolean constant;
+
+        /** Records that the default is the one legal value of the field; called before the view is published. */
+        Field constantly(boolean value) {
+            this.constant = value;
             return this;
         }
 
@@ -1499,12 +1507,12 @@ public final class DecidedModel {
     }
 
     /**
-     * The fields a constructor must be given: required with no default, and the required discriminator,
-     * whose default only names the variant.
+     * The fields a constructor must be given: required with no default, plus the required discriminator
+     * and the required constant, whose default only names the one value they accept.
      */
     public List<Field> enforcedFields() {
         return select(fields, f -> f.required()
-                && (f.defaultText() == null || f.discriminator));
+                && (f.defaultText() == null || f.discriminator || f.constant));
     }
 
     /** The fields held back from the string form of the model. */

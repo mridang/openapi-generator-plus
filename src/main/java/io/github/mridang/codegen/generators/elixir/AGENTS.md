@@ -42,6 +42,8 @@ These runtime facts stay in `BetterElixirCodegen` because they compute a value a
 - `toModuleTypespec` writes the typespecs of operation parameters and return types with the same module name.
 - `getEnumStringEscapes` escapes the `#{` interpolation opener in an operation's enum string literals; the descriptor's `stringReplacement` does the same in model files.
 
+One printing lambda stays in `models/model.mustache`: `elixirEnumWire` percent-encodes the wire value of an inline enum member inside the `Enum<name=wire>` text of `openapi_types/0`, so a quote, a separator or `#{` in a value cannot break the descriptor that `ObjectSerializer` parses. It is the format of this SDK's runtime and decides nothing about the model.
+
 Derives, boxing and the union shape do not apply. Elixir is dynamic: a struct has no derive list, a recursive field needs no box, and a oneOf is a typespec union that `models/model.mustache` writes.
 
 ## Idioms (deliberate differences from the other eleven)
@@ -575,12 +577,12 @@ Rule: a tuple schema is the language's native tuple as the public type. The `Mod
 
 Each is an intended difference, classified as naming, ordering or a bug fixed:
 
-- `openapi_types/0` marks an absent-able property as `"T | nil"`, as the typespec does. Naming of the runtime type only; `ObjectSerializer` strips the marker.
 - `openapi_types/0`, `json_key_order/0`, `attribute_map/0` and the typespec list properties in schema declaration order, inherited properties first; `defstruct` puts the defaulted ones last. Ordering.
 - A model inside a list, map or set is named in full in a typespec (`[MyApi.Models.Pet.t()]`, not `[Pet]`), and a `uniqueItems` query parameter is typed `MapSet.t(T)`, not `list()`. Bug fixed: a bare alias names no module.
 - An enum default is the member's atom, also in a list and for a value written `1` for the member `1.0`. Bug fixed: the wire string was quoted as an atom that the decoder never builds when the member name differs.
-- A required `const` property has its value as the default, so it is no longer in `required_fields/0` or `@enforce_keys` unless it is the discriminator. A change of behaviour: a payload without it now decodes.
-- A union variant is named from its schema name (`from_tracing_configuration/1`), not from the class the schema was renamed to. Naming; a source-breaking rename where two names collide.
+- A required `const` or one-value `enum` stays in `@enforce_keys` and `required_fields/0` and has its value as the `defstruct` default. A required boolean `enum: [true]` is now enforced too, and a variant's one-value discriminator property now shows its default. An optional one-value enum starts at its value. Consistency across constants.
+- A required property with a `default` written beside its `$ref` is no longer in `@enforce_keys`, like any other required property with a default. A change of behaviour.
 - An inline enum is named from the wire name (`WIDGETEnum`), and an integer enum declared `format: int32` is range checked like any int32. Naming and bug fixed.
-- A schema that only refers to a union (`AliasOfUnion`) is that union, not a struct with one `text` field, and a `oneOf` with a discriminator and no mapping is matched by the schema name (a mapping entry to a type outside the union is no longer written). Bug fixed.
+- A schema that only refers to a union (`AliasOfUnion`) is that union, not a struct with one `text` field. A `oneOf` with a discriminator and no mapping is matched by the schema name, and a mapping entry to a type outside the union is no longer written. Bug fixed.
+- A map member of an `anyOf` is typed `%{String.t() => T}`, not `AnyType`, so a payload that matches no variant now raises. Bug fixed.
 - A `deprecated` property written as a `$ref` or as a union with `null` is documented as deprecated. Bug fixed.

@@ -679,4 +679,16 @@ class ModelResolverTest {
         ObjectModel pet = objectAt(ModelResolver.resolve(c), "Pet");
         assertEquals("1.0", field(pet, "weight").defaultValue().value());
     }
+
+    @Test
+    void aDefaultThatIsTheOneLegalValueIsMarkedConstant() {
+        Schema<?> kind = new Schema<Object>().type("string");
+        kind.setConst("cat");
+        Schema<?> age = withDefault(primitive("integer", "int32"), 4);
+        Map<String, Schema<?>> c = components();
+        c.put("Pet", object(props("kind", kind, "age", age), "kind", "age"));
+        ObjectModel pet = objectAt(ModelResolver.resolve(c), "Pet");
+        assertTrue(field(pet, "kind").constant());
+        assertFalse(field(pet, "age").constant());
+    }
 }

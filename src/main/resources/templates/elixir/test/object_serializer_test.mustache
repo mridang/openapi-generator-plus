@@ -4074,6 +4074,13 @@ defmodule {{moduleName}}.ObjectSerializerTest do
     item = round_trip_generator(schemas, schema["items"], depth + 1)
 
     if schema["unique"] == true do
+      # A set of an item with a fixed list of choices cannot be larger than that list.
+      {low, high} =
+        case schema["items"] do
+          %{"choices" => [_ | _] = choices} -> {min(low, length(choices)), min(high, length(choices))}
+          _ -> {low, high}
+        end
+
       StreamData.uniq_list_of(item, min_length: low, max_length: high)
     else
       StreamData.list_of(item, min_length: low, max_length: high)

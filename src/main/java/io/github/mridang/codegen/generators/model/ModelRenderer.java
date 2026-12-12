@@ -625,7 +625,8 @@ public final class ModelRenderer {
                 cell.marker(), def, decisions.boxed(owner, index), f.readOnly(), f.writeOnly(), f.doc(),
                 equality(name, f), annotationLines(f.type()), required, nullable, absentable, obsolete,
                 guarded, f.deprecated(), f.secret() && descriptor.redactsSecrets(), enumModel)
-                .marked(marks(owner, index, f)).wireLiteral(descriptor.escapeString(f.wireName())).index(index);
+                .marked(marks(owner, index, f)).wireLiteral(descriptor.escapeString(f.wireName())).index(index)
+                .constantly(f.constant());
     }
 
     /**
@@ -862,8 +863,9 @@ public final class ModelRenderer {
             return f;
         }
         boolean required = f.presence() == Presence.REQUIRED || f.presence() == Presence.REQUIRED_NULLABLE;
-        return new Model.Field(f.wireName(), f.type(), Presence.of(required, true), f.defaultValue(),
+        Model.Field nullable = new Model.Field(f.wireName(), f.type(), Presence.of(required, true), f.defaultValue(),
                 f.readOnly(), f.writeOnly(), f.deprecated(), f.doc(), f.secret());
+        return f.constant() ? nullable.asConstant() : nullable;
     }
 
     /**

@@ -62,6 +62,8 @@ public final class ElixirModelDescriptor {
                 .runtimeScalar(ScalarKind.DECIMAL, "DecimalString")
                 // A password field is held back from inspect/1.
                 .redactsSecrets(true)
+                // A union variant is named from its type, so a renamed class keeps its own accessors.
+                .variantNaming(ModelDescriptor.VariantNaming.TYPE_TEXT, "Of", false)
                 // A property is deprecated by its own schema or the one it refers to.
                 .deprecatedByReference(true)
                 // A date-time default is the sigil or struct the generator spells; a Decimal is built from its exact

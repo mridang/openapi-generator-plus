@@ -38,6 +38,7 @@ public abstract class Model {
         private final boolean deprecated;
         private final String doc;
         private final boolean secret;
+        private boolean constant;
 
         public Field(String wireName, TypeNode type, Presence presence, @Nullable Literal defaultValue,
                 boolean readOnly, boolean writeOnly, @Nullable String doc) {
@@ -96,6 +97,18 @@ public abstract class Model {
 
         public String doc() {
             return doc;
+        }
+
+        /** This field marked as one whose default is its one legal value, not a declared {@code default}. */
+        Field asConstant() {
+            Field copy = new Field(wireName, type, presence, defaultValue, readOnly, writeOnly, deprecated, doc, secret);
+            copy.constant = true;
+            return copy;
+        }
+
+        /** True when the default comes from {@code const}, or an inline enum of one value. */
+        public boolean constant() {
+            return constant;
         }
 
         /** True when the schema's format is {@code password}: the value is a secret. */

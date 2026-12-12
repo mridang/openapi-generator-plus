@@ -631,9 +631,10 @@ public final class ModelResolver {
         TypeNode type = resolveType(owner, name, ps, 0);
         boolean nullable = allowsNull(ps, 0) || acceptsNull(ps, new HashSet<String>()) || mayBeNull(ps);
         Literal def = defaultOf(owner, name, ps);
-        return new Model.Field(name, type, Presence.of(required, nullable), def,
+        Model.Field field = new Model.Field(name, type, Presence.of(required, nullable), def,
                 Boolean.TRUE.equals(ps.getReadOnly()), Boolean.TRUE.equals(ps.getWriteOnly()),
                 fieldDeprecated(ps), ps.getDescription(), "password".equals(ps.getFormat()));
+        return def != null && ps.getDefault() == null ? field.asConstant() : field;
     }
 
     /** Whether a property is deprecated: by its own schema, and through a reference when the language reads it so. */
