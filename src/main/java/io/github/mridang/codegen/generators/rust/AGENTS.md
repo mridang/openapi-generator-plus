@@ -29,7 +29,7 @@
 
 ## Model descriptor
 
-`RustModelDescriptor` holds every model decision as data: names, reserved words, type text, `Option` and `Box` cells, defaults, unions, enums, `Hash` and `Default` derives. The templates under `templates/rust/models/` (and `model_enum.mustache`, `model_field_serde.mustache`, `integer_enum.mustache`, `raw_enum.mustache`) read `vendorExtensions.decided`. They read names, documentation text and property order from the codegen model. Do not decide anything about a model in `BetterRustCodegen`.
+`RustModelDescriptor` holds every model decision as data: names, reserved words, type text, `Option` and `Box` cells, defaults, unions, enums, `Hash` and `Default` derives. The templates under `templates/rust/models/` (and `model_enum.mustache`, `model_field_serde.mustache`, `integer_enum.mustache`, `raw_enum.mustache`) read `vendorExtensions.decided`. They read names, documentation text, deprecation marks and property order from the codegen model. Do not decide anything about a model in `BetterRustCodegen`.
 
 The class keeps these facts, each for a reason outside the model generator:
 
