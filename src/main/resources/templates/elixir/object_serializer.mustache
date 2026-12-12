@@ -1245,6 +1245,9 @@ defmodule {{moduleName}}.ObjectSerializer do
   # preventing a catch-all empty struct from winning over a better candidate.
   # Uses the attribute_map (JSON key names) when available so that camelCase
   # JSON keys are compared against camelCase attribute names, not snake_case field atoms.
+  # An empty object has no key to compare: it is valid for any variant that could be built from it.
+  defp fields_overlap?(%{} = data, _result) when map_size(data) == 0, do: true
+
   defp fields_overlap?(%{} = data, struct_instance) when is_struct(struct_instance) do
     module = struct_instance.__struct__
 

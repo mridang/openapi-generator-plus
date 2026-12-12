@@ -83,7 +83,9 @@ defmodule PetstoreClient.Models.EnumFlags do
           flag: FlagEnum.t()
         }
 
-  @enforce_keys []
+  @enforce_keys [
+    :flag
+  ]
   defstruct [
     :ratio,
     :name,

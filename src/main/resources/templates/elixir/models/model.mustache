@@ -276,22 +276,20 @@ defmodule {{moduleName}}.Models.{{classname}} do
     {{/-first}}
     {{/discriminatorMapping}}
     {{^discriminatorMapping}}
-    # Gap 4.7: with no explicit mapping the discriminator value is
-    # used as the type name directly. Refuse the build if that name
-    # is not one of the `oneOf` `$ref` entries.
+    # With no explicit mapping a variant's schema name is a discriminator value. A value that names
+    # no variant leaves the discriminator unable to pick one, so the variants are matched by shape.
     candidate = to_string(discriminator_value)
 
-    listed? =
-      Enum.any?(openapi_one_of(), fn ref -> Atom.to_string(ref) == candidate end)
-
-    unless listed? do
-      raise {{moduleName}}.Errors.SerializationError,
-            message:
-              "Discriminator value '#{discriminator_value}' for {{classname}} is not " <>
-                "listed in oneOf"
+    if Enum.any?(openapi_one_of(), fn ref -> Atom.to_string(ref) == candidate end) do
+      {{moduleName}}.ObjectSerializer.convert_to_type(data, candidate)
+    else
+      {{moduleName}}.ObjectSerializer.resolve_one_of(
+        data,
+        Enum.map(openapi_one_of(), fn ref ->
+          fn d -> {{moduleName}}.ObjectSerializer.convert_to_type(d, to_string(ref)) end
+        end)
+      )
     end
-
-    {{moduleName}}.ObjectSerializer.convert_to_type(data, candidate)
     {{/discriminatorMapping}}
   end
   {{/discriminator}}

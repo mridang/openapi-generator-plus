@@ -503,6 +503,21 @@ defmodule {{moduleName}}.ObjectSerializerTest do
   # enum-unknown-value-silent-vs-throw: an out-of-spec enum wire value must
   # raise on deserialize, not be silently retained. The TestEnumStatus
   # helper module is defined at the top of this file (see note there).
+  describe "an empty object in a union" do
+    test "matches a variant that can be built from it, in anyOf and oneOf" do
+      candidates = [fn _ -> %URI{} end]
+
+      assert {{moduleName}}.ObjectSerializer.resolve_any_of(%{}, candidates) == %URI{}
+      assert {{moduleName}}.ObjectSerializer.resolve_one_of(%{}, candidates) == %URI{}
+    end
+
+    test "still refuses an object none of whose keys a variant knows" do
+      assert_raise {{moduleName}}.Errors.SerializationError, fn ->
+        {{moduleName}}.ObjectSerializer.resolve_any_of(%{"zzz" => 1}, [fn _ -> %URI{} end])
+      end
+    end
+  end
+
   describe "enum unknown value" do
     @tag bhv: "serializationobject069"
     test "deserializes an inline model enum with a known value" do

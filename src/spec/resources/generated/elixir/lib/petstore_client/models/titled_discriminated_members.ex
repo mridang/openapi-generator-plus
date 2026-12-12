@@ -101,21 +101,19 @@ defmodule PetstoreClient.Models.TitledDiscriminatedMembers do
   end
 
   defp do_build_discriminated(data, discriminator_value) do
-    # Gap 4.7: with no explicit mapping the discriminator value is
-    # used as the type name directly. Refuse the build if that name
-    # is not one of the `oneOf` `$ref` entries.
+    # With no explicit mapping a variant's schema name is a discriminator value. A value that names
+    # no variant leaves the discriminator unable to pick one, so the variants are matched by shape.
     candidate = to_string(discriminator_value)
 
-    listed? =
-      Enum.any?(openapi_one_of(), fn ref -> Atom.to_string(ref) == candidate end)
-
-    unless listed? do
-      raise PetstoreClient.Errors.SerializationError,
-        message:
-          "Discriminator value '#{discriminator_value}' for TitledDiscriminatedMembers is not " <>
-            "listed in oneOf"
+    if Enum.any?(openapi_one_of(), fn ref -> Atom.to_string(ref) == candidate end) do
+      PetstoreClient.ObjectSerializer.convert_to_type(data, candidate)
+    else
+      PetstoreClient.ObjectSerializer.resolve_one_of(
+        data,
+        Enum.map(openapi_one_of(), fn ref ->
+          fn d -> PetstoreClient.ObjectSerializer.convert_to_type(d, to_string(ref)) end
+        end)
+      )
     end
-
-    PetstoreClient.ObjectSerializer.convert_to_type(data, candidate)
   end
 end

@@ -583,6 +583,7 @@ Each is an intended difference, classified as naming, ordering or a bug fixed:
 - A required `const` or one-value `enum` stays in `@enforce_keys` and `required_fields/0` and has its value as the `defstruct` default. A required boolean `enum: [true]` is now enforced too, and a variant's one-value discriminator property now shows its default. An optional one-value enum starts at its value. Consistency across constants.
 - A required property with a `default` written beside its `$ref` is no longer in `@enforce_keys`, like any other required property with a default. A change of behaviour.
 - An inline enum is named from the wire name (`WIDGETEnum`), and an integer enum declared `format: int32` is range checked like any int32. Naming and bug fixed.
-- A schema that only refers to a union (`AliasOfUnion`) is that union, not a struct with one `text` field. A `oneOf` with a discriminator and no mapping is matched by the schema name, and a mapping entry to a type outside the union is no longer written. Bug fixed.
+- A schema that only refers to a union (`AliasOfUnion`) is that union, not a struct with one `text` field. A `oneOf` with a discriminator and no mapping is matched by the schema name, and by shape when the value names no variant. Also, a mapping entry to a type outside the union is no longer written. Bug fixed.
 - A map member of an `anyOf` is typed `%{String.t() => T}`, not `AnyType`, so a payload that matches no variant now raises. Bug fixed.
 - A `deprecated` property written as a `$ref` or as a union with `null` is documented as deprecated. Bug fixed.
+- An empty JSON object matches a union variant that can be built from it, instead of failing as no variant. Bug fixed.

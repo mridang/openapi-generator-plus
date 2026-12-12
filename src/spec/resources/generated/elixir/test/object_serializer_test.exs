@@ -575,6 +575,21 @@ defmodule PetstoreClient.ObjectSerializerTest do
   # enum-unknown-value-silent-vs-throw: an out-of-spec enum wire value must
   # raise on deserialize, not be silently retained. The TestEnumStatus
   # helper module is defined at the top of this file (see note there).
+  describe "an empty object in a union" do
+    test "matches a variant that can be built from it, in anyOf and oneOf" do
+      candidates = [fn _ -> %URI{} end]
+
+      assert PetstoreClient.ObjectSerializer.resolve_any_of(%{}, candidates) == %URI{}
+      assert PetstoreClient.ObjectSerializer.resolve_one_of(%{}, candidates) == %URI{}
+    end
+
+    test "still refuses an object none of whose keys a variant knows" do
+      assert_raise PetstoreClient.Errors.SerializationError, fn ->
+        PetstoreClient.ObjectSerializer.resolve_any_of(%{"zzz" => 1}, [fn _ -> %URI{} end])
+      end
+    end
+  end
+
   describe "enum unknown value" do
     @tag bhv: "serializationobject069"
     test "deserializes an inline model enum with a known value" do
@@ -5256,6 +5271,16 @@ defmodule PetstoreClient.ObjectSerializerTest do
     item = round_trip_generator(schemas, schema["items"], depth + 1)
 
     if schema["unique"] == true do
+      # A set of an item with a fixed list of choices cannot be larger than that list.
+      {low, high} =
+        case schema["items"] do
+          %{"choices" => [_ | _] = choices} ->
+            {min(low, length(choices)), min(high, length(choices))}
+
+          _ ->
+            {low, high}
+        end
+
       StreamData.uniq_list_of(item, min_length: low, max_length: high)
     else
       StreamData.list_of(item, min_length: low, max_length: high)

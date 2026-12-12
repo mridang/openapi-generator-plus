@@ -229,6 +229,13 @@ defmodule PetstoreClient.ComposedSchemaTest do
       end
     end
 
+    test "a union whose discriminator maps no value matches its variants by shape" do
+      json = ~s({"foodType":"dry","weightKg":2.5})
+
+      assert %PetstoreClient.Models.DryFood{} =
+               PetstoreClient.ObjectSerializer.deserialize(json, "TitledDiscriminatedMembers")
+    end
+
     @tag bhv: "unions037"
     test "a union wrapper built from a variant holds that exact value and cannot replace it" do
       dry = %PetstoreClient.Models.DryFood{weight_kg: 2.5, food_type: "dry"}

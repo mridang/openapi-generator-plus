@@ -564,6 +564,16 @@ class ModelRendererTest {
     }
 
     @Test
+    void aRequiredConstantIsEnforcedAlthoughItHasADefault() {
+        ObjectModel pet = new ObjectModel(ModelId.of("Pet"), null, Arrays.asList(
+                field("kind", STRING, Presence.REQUIRED, Literal.of(Literal.Kind.STRING, "cat")).asConstant(),
+                field("size", STRING, Presence.REQUIRED, Literal.of(Literal.Kind.STRING, "big"))), null, null, null);
+        DecidedModel d = render(graph(pet), java(), ModelId.of("Pet"));
+        assertEquals(Arrays.asList("kind"),
+                d.enforcedFields().stream().map(DecidedModel.Field::name).collect(java.util.stream.Collectors.toList()));
+    }
+
+    @Test
     void aNumberWithNoFormatDefaultsToAFloatLiteralWhereTheNumberTypeIsTheDouble() {
         ModelDescriptor d = io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder()
                 .scalar(TypeNode.ScalarKind.NUMBER, "Double")
