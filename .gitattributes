@@ -1,1 +1,5 @@
 src/spec/resources/testprojects/**/* linguist-generated=true
+.env clean=keep
+.claude clean=keep
+.idea clean=keep
+.wrangler clean=keep
