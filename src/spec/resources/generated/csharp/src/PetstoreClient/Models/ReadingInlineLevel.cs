@@ -14,10 +14,10 @@ using System.Text.Json.Serialization;
 namespace PetstoreClient.Models;
 
 [JsonConverter(typeof(ReadingInlineLevelConverter))]
-public class ReadingInlineLevel : IEquatable<ReadingInlineLevel>
+public record ReadingInlineLevel
 {
-    /// <summary>Value equality on the retained variants, in order.</summary>
-    public bool Equals(ReadingInlineLevel? other)
+    /// <summary>Value equality on the retained variants, in order. Records synthesize Equals(object) over this.</summary>
+    public virtual bool Equals(ReadingInlineLevel? other)
     {
         return other is not null
             && (
@@ -27,11 +27,6 @@ public class ReadingInlineLevel : IEquatable<ReadingInlineLevel>
                     other.MatchedInstances
                 )
             );
-    }
-
-    public override bool Equals(object? obj)
-    {
-        return Equals(obj as ReadingInlineLevel);
     }
 
     public override int GetHashCode()

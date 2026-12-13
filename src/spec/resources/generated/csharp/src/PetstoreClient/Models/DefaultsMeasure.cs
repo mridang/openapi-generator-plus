@@ -14,10 +14,10 @@ using System.Text.Json.Serialization;
 namespace PetstoreClient.Models;
 
 [JsonConverter(typeof(DefaultsMeasureConverter))]
-public class DefaultsMeasure : IEquatable<DefaultsMeasure>
+public record DefaultsMeasure
 {
-    /// <summary>Value equality on the retained variants, in order.</summary>
-    public bool Equals(DefaultsMeasure? other)
+    /// <summary>Value equality on the retained variants, in order. Records synthesize Equals(object) over this.</summary>
+    public virtual bool Equals(DefaultsMeasure? other)
     {
         return other is not null
             && (
@@ -27,11 +27,6 @@ public class DefaultsMeasure : IEquatable<DefaultsMeasure>
                     other.MatchedInstances
                 )
             );
-    }
-
-    public override bool Equals(object? obj)
-    {
-        return Equals(obj as DefaultsMeasure);
     }
 
     public override int GetHashCode()

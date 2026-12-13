@@ -658,6 +658,7 @@ public class ComposedSchemaTest
         var right = _serializer.Deserialize<PetTreatment>(json)!;
         var other = _serializer.Deserialize<PetTreatment>("{\"drugName\":\"Other\"}")!;
         Assert.Equal(left, right);
+        Assert.True(left.Equals((object)right));
         Assert.Equal(left.GetHashCode(), right.GetHashCode());
         Assert.NotEqual(left, other);
     }

@@ -14,10 +14,10 @@ using System.Text.Json.Serialization;
 namespace PetstoreClient.Models;
 
 [JsonConverter(typeof(ReadingShapeConverter))]
-public class ReadingShape : IEquatable<ReadingShape>
+public record ReadingShape
 {
-    /// <summary>Value equality on the retained variants, in order.</summary>
-    public bool Equals(ReadingShape? other)
+    /// <summary>Value equality on the retained variants, in order. Records synthesize Equals(object) over this.</summary>
+    public virtual bool Equals(ReadingShape? other)
     {
         return other is not null
             && (
@@ -27,11 +27,6 @@ public class ReadingShape : IEquatable<ReadingShape>
                     other.MatchedInstances
                 )
             );
-    }
-
-    public override bool Equals(object? obj)
-    {
-        return Equals(obj as ReadingShape);
     }
 
     public override int GetHashCode()

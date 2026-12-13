@@ -65,4 +65,21 @@ class GenerateCSharpClientTest {
         .contains("/// <remarks>This parameter is deprecated.</remarks>")
         .contains("public string? Status { get; init; }");
   }
+
+  /**
+   * An anyOf union is the base of its variants, and a record can inherit only from a record
+   * (CS8864), so the union must be emitted as a record. The golden for TreatmentRecord, an anyOf
+   * of two object schemas, must therefore be a record, not a class.
+   */
+  @Test
+  @ResourceLock(value = "generated-csharp", mode = ResourceAccessMode.READ)
+  void anyOfUnionIsARecordSoItsVariantsCanInheritIt() throws IOException {
+    final String union =
+        Files.readString(OUTPUT_DIR.resolve("src/PetstoreClient/Models/TreatmentRecord.cs"));
+
+    assertThat(union)
+        .as("an anyOf union must be a record so a record variant can inherit it")
+        .contains("public record TreatmentRecord")
+        .doesNotContain("public class TreatmentRecord");
+  }
 }

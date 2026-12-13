@@ -17,10 +17,10 @@ namespace PetstoreClient.Models;
 /// Same members as PetTreatment declared in non-alphabetical order
 /// </summary>
 [JsonConverter(typeof(TreatmentRecordConverter))]
-public class TreatmentRecord : IEquatable<TreatmentRecord>
+public record TreatmentRecord
 {
-    /// <summary>Value equality on the retained variants, in order.</summary>
-    public bool Equals(TreatmentRecord? other)
+    /// <summary>Value equality on the retained variants, in order. Records synthesize Equals(object) over this.</summary>
+    public virtual bool Equals(TreatmentRecord? other)
     {
         return other is not null
             && (
@@ -30,11 +30,6 @@ public class TreatmentRecord : IEquatable<TreatmentRecord>
                     other.MatchedInstances
                 )
             );
-    }
-
-    public override bool Equals(object? obj)
-    {
-        return Equals(obj as TreatmentRecord);
     }
 
     public override int GetHashCode()

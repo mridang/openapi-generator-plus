@@ -272,19 +272,14 @@ namespace {{packageName}}.Models;
 {{/externalDocumentation}}
 {{/vendorExtensions.decided.notedDeprecated}}
 [JsonConverter(typeof({{classname}}Converter))]
-public class {{classname}} : IEquatable<{{classname}}>
+public record {{classname}}
 {
-    /// <summary>Value equality on the retained variants, in order.</summary>
-    public bool Equals({{classname}}? other)
+    /// <summary>Value equality on the retained variants, in order. Records synthesize Equals(object) over this.</summary>
+    public virtual bool Equals({{classname}}? other)
     {
         return other is not null
             && (ReferenceEquals(this, other)
                 || global::{{packageName}}.ObjectSerializer.StructuralEquals(MatchedInstances, other.MatchedInstances));
-    }
-
-    public override bool Equals(object? obj)
-    {
-        return Equals(obj as {{classname}});
     }
 
     public override int GetHashCode()
