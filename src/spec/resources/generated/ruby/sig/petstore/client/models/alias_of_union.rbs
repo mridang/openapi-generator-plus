@@ -1,14 +1,10 @@
 module Petstore::Client::Models
-  class AliasOfUnion < Dry::Struct
-    ATTRIBUTE_MAP: Hash[Symbol, String]
-    JSON_KEY_MAP: Hash[String, Symbol]
-    OPENAPI_TYPES: Hash[Symbol, String]
-    OPENAPI_FORMATS: Hash[Symbol, String]
-    REQUIRED_NULLABLE: Hash[Symbol, bool]
-    PASSWORD_ATTRIBUTES: Hash[Symbol, bool]
-    def inspect: () -> String
-    def to_s: () -> String
-    def with: (**untyped) -> AliasOfUnion
-    attr_reader text: String?
+  module AliasOfUnion
+    def self.openapi_one_of: () -> Array[Symbol]
+    def self.serialize_oneof: (untyped) -> untyped
+    def self.as_note: (untyped) -> Note?
+    def self.note_variant?: (untyped) -> bool
+    def self.from_note: (Note) -> Note
+    def self.build: (untyped) -> untyped
   end
 end

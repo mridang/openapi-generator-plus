@@ -14937,6 +14937,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     if (bare != null) {
                         next = next.withDefault(bare);
                     }
+                    next.emptyDefault(isEmptyCollectionDefault(next.defaultText()));
                     if (discriminators.contains(next.wireName())) {
                         next = next.asDiscriminator();
                     }
@@ -14958,6 +14959,21 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 }
             }
         }
+    }
+
+    /** Whether a spelled default is the descriptor's literal for an empty list or map. */
+    private boolean isEmptyCollectionDefault(@Nullable final String text) {
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (text == null || descriptor == null) {
+            return false;
+        }
+        for (final ModelDescriptor.DefaultForm form : Arrays.asList(
+                ModelDescriptor.DefaultForm.LIST, ModelDescriptor.DefaultForm.EMPTY_MAP)) {
+            if (descriptor.defaultForm(form) != null && text.equals(defaultForm(form, "", ""))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

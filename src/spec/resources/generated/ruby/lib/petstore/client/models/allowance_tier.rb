@@ -41,7 +41,7 @@ module Petstore::Client
       OPENAPI_TYPES = {
         level: 'Integer',
         name: 'String',
-        meta: 'Object',
+        meta: 'Hash<String, Object>',
         serial: 'Integer',
         note: 'String',
         tags: 'Array<String>',
@@ -65,7 +65,6 @@ module Petstore::Client
       # @type var openapi_formats: Hash[Symbol, String]
       openapi_formats = {
         level: 'int32'
-
       }
       OPENAPI_FORMATS = openapi_formats.freeze
 

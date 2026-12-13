@@ -57,7 +57,6 @@ module Petstore::Client
       # @type var openapi_formats: Hash[Symbol, String]
       openapi_formats = {
         code: 'int32'
-
       }
       OPENAPI_FORMATS = openapi_formats.freeze
 

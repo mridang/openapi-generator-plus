@@ -54,9 +54,7 @@ module Petstore::Client
       # key instead of the real map/array attribute.
       # @type var openapi_formats: Hash[Symbol, String]
       openapi_formats = {
-
         quantity: 'int32'
-
       }
       OPENAPI_FORMATS = openapi_formats.freeze
 

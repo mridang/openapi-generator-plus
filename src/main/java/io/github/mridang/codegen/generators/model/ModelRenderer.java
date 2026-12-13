@@ -849,7 +849,7 @@ public final class ModelRenderer {
                 }
                 if (owner >= 0 && descriptor.nestsInlineEnums()) {
                     // A nested enum is in scope of its owner, so its member is named from the enum alone.
-                    return type + "." + decisions.memberName(target, i);
+                    return type + descriptor.nestingSeparator() + decisions.memberName(target, i);
                 }
                 String text = descriptor.defaultLiteral(ModelDescriptor.DefaultForm.ENUM_MEMBER,
                         owner >= 0 ? type : qualify(type), decisions.memberName(target, i));
@@ -1488,7 +1488,7 @@ public final class ModelRenderer {
         }
         ModelId target = ((TypeNode.Ref) t).target();
         ModelId owner = decisions.nestedOwner(target);
-        if (owner != null && !java.util.Objects.equals(owner, current)) {
+        if (owner != null && (descriptor.qualifiesOwnNestedTypes() || !java.util.Objects.equals(owner, current))) {
             return decisions.typeName(owner) + descriptor.nestingSeparator() + decisions.typeName(target);
         }
         // An inline enum is declared in its owner's namespace, so its name is never qualified.

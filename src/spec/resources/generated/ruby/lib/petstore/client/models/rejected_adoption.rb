@@ -56,9 +56,7 @@ module Petstore::Client
       # key instead of the real map/array attribute.
       # @type var openapi_formats: Hash[Symbol, String]
       openapi_formats = {
-
         adoption_id: 'uuid'
-
       }
       OPENAPI_FORMATS = openapi_formats.freeze
 

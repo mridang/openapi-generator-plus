@@ -518,6 +518,7 @@ public final class ModelDescriptor {
     private final boolean anyIsNullable;
     @Nullable
     private final String inlineEnumName;
+    private final boolean qualifiesOwnNestedTypes;
     @Nullable
     private final String controlStringPattern;
     private final String controlCharacterForm;
@@ -735,6 +736,7 @@ public final class ModelDescriptor {
         this.unionOwnsVariants = b.unionOwnsVariants;
         this.anyIsNullable = b.anyIsNullable;
         this.inlineEnumName = b.inlineEnumName;
+        this.qualifiesOwnNestedTypes = b.qualifiesOwnNestedTypes;
         this.controlStringPattern = b.controlStringPattern;
         this.controlCharacterForm = b.controlCharacterForm;
         this.defaultedTakeRequiredCell = b.defaultedTakeRequiredCell;
@@ -1419,6 +1421,10 @@ public final class ModelDescriptor {
     @Nullable
     public String inlineEnumName() {
         return inlineEnumName;
+    }
+
+    public boolean qualifiesOwnNestedTypes() {
+        return qualifiesOwnNestedTypes;
     }
 
     /**
@@ -2450,6 +2456,7 @@ public final class ModelDescriptor {
         private boolean stringEscapesInvisible;
         @Nullable
         private String inlineEnumName;
+        private boolean qualifiesOwnNestedTypes;
         @Nullable
         private String controlStringPattern;
         private boolean freeFormObjectInContainers;
@@ -3273,6 +3280,15 @@ public final class ModelDescriptor {
 
         public Builder anyIsNullable(boolean value) {
             this.anyIsNullable = value;
+            return this;
+        }
+
+        /**
+         * A nested type is written with its owner's name even inside the owner, for a language that reads type names
+         * at run time from outside the class (Ruby's {@code 'Pet::StatusEnum'}).
+         */
+        public Builder qualifiesOwnNestedTypes(boolean value) {
+            this.qualifiesOwnNestedTypes = value;
             return this;
         }
 

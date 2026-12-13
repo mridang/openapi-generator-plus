@@ -105,9 +105,7 @@ module Petstore::Client
       # key instead of the real map/array attribute.
       # @type var openapi_formats: Hash[Symbol, String]
       openapi_formats = {
-
         homepage_url: 'uri'
-
       }
       OPENAPI_FORMATS = openapi_formats.freeze
 

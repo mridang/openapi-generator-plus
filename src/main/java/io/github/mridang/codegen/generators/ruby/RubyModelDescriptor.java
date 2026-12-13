@@ -127,6 +127,12 @@ public final class RubyModelDescriptor {
                 .set("Set<{0}>")
                 .extraType("ipv4", "IPAddr")
                 .extraType("ipv6", "IPAddr")
+                .scalar(ScalarKind.IPV4, "IPAddr")
+                .scalar(ScalarKind.IPV6, "IPAddr")
+                .modelFormatScalar("string", "ipv4", ScalarKind.IPV4)
+                .modelFormatScalar("string", "ipv6", ScalarKind.IPV6)
+                // A variant accessor is named from its type, so a numbered class keeps its number.
+                .variantNaming(ModelDescriptor.VariantNaming.TYPE_TEXT, "Of", false)
                 .extraType("array", "Array")
                 .extraType("set", "Set")
                 .extraType("List", "Array")
@@ -172,8 +178,14 @@ public final class RubyModelDescriptor {
                 // defaults its discriminator, and an enum-typed discriminator keeps the string.
                 // An inline enum is a class nested in its model, reached with ::.
                 .nestsInlineEnums(true)
+                // A field's default is the decided one; a $ref enum with a sibling default takes the member.
+                .decidedDefaults(true)
+                .refSiblingEnumDefaultIsMember(true)
+                // An inline enum is named from its field: StatusEnum.
+                .inlineEnumName("{0}Enum")
+                .qualifiesOwnNestedTypes(true)
                 .nestingSeparator("::")
-                .defaultRules(true, true, false)
+                .defaultRules(true, true, true)
                 .layout("lib/{module}/models", "{Name}.rb")
                 .importFor("BigDecimal", "bigdecimal")
                 .importFor("IPAddr", "ipaddr")

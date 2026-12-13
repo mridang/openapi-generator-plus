@@ -26,7 +26,7 @@ module Petstore::Client::Models
     def to_s: () -> String
     def with: (**untyped) -> Defaults
     attr_reader retries: Integer?
-    attr_reader mode: String?
+    attr_reader mode: Defaults::ModeEnum?
     attr_reader label: String?
     attr_reader greeting: String?
     attr_reader swatch: Swatch?

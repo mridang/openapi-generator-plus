@@ -35,7 +35,7 @@ module Petstore::Client::Models
     attr_reader last_error: Error?
     attr_reader outcome: Result?
     attr_reader cutoff: Tod::TimeOfDay?
-    attr_reader phase: String?
+    attr_reader phase: EdgeCases::PhaseEnum?
     attr_reader slug: String?
   end
 end

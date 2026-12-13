@@ -687,39 +687,6 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     }
 
     /**
-     * D188 (#85): a property whose type is a tuple model is typed as that Data value, not as
-     * {@code Types::Any}. Marks each such property with {@code rubyTupleClass} (the tuple's class
-     * name), which the model template reads, so the attribute is an instance check on the tuple.
-     */
-    private static void markTupleReferences(final Map<String, ModelsMap> models) {
-        final Set<String> tuples = new HashSet<>();
-        for (final ModelsMap modelsMap : models.values()) {
-            for (final ModelMap modelMap : modelsMap.getModels()) {
-                final CodegenModel model = modelMap.getModel();
-                if (model != null && Boolean.TRUE.equals(model.vendorExtensions.get("isTuple"))) {
-                    tuples.add(model.classname);
-                }
-            }
-        }
-        if (tuples.isEmpty()) {
-            return;
-        }
-        for (final ModelsMap modelsMap : models.values()) {
-            for (final ModelMap modelMap : modelsMap.getModels()) {
-                final CodegenModel model = modelMap.getModel();
-                if (model == null || model.vars == null) {
-                    continue;
-                }
-                for (final CodegenProperty property : model.vars) {
-                    if (property.complexType != null && tuples.contains(property.complexType)) {
-                        property.vendorExtensions.put("rubyTupleClass", property.complexType);
-                    }
-                }
-            }
-        }
-    }
-
-    /**
      * Records the wire name of the README's {@code format: byte} example
      * property, so the example can build the JSON it deserializes instead
      * of reading an undefined variable.
@@ -727,16 +694,11 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     @Override
     public Map<String, ModelsMap> postProcessAllModels(Map<String, ModelsMap> objs) {
         final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
-        dropUnionParents(result);
-        markTupleReferences(result);
         final Object classname = additionalProperties.get("byteExampleClassname");
         final Object propertyName = additionalProperties.get("byteExamplePropertyName");
         for (final ModelsMap modelsMap : result.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 final CodegenModel model = modelMap.getModel();
-                if (model != null && model.vars != null) {
-                    requireDefaultElementTypes(model);
-                }
                 if (model == null || model.vars == null || !model.classname.equals(classname)) {
                     continue;
                 }
@@ -748,64 +710,6 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             }
         }
         return result;
-    }
-
-    /**
-     * A union is a module in Ruby, and a class cannot inherit from a module, so a model whose
-     * parent is a union (an allOf of a oneOf) is a plain struct that names no superclass.
-     */
-    private static void dropUnionParents(final Map<String, ModelsMap> all) {
-        final Set<String> unions = new HashSet<>();
-        for (final ModelsMap modelsMap : all.values()) {
-            for (final ModelMap modelMap : modelsMap.getModels()) {
-                final CodegenModel model = modelMap.getModel();
-                if (model != null && (!model.oneOf.isEmpty() || !model.anyOf.isEmpty())) {
-                    unions.add(model.classname);
-                    unions.add(model.name);
-                }
-            }
-        }
-        for (final ModelsMap modelsMap : all.values()) {
-            for (final ModelMap modelMap : modelsMap.getModels()) {
-                final CodegenModel model = modelMap.getModel();
-                if (model != null && model.parent != null && unions.contains(model.parent)) {
-                    model.parent = null;
-                    model.parentModel = null;
-                }
-            }
-        }
-    }
-
-    /**
-     * Lists in {@code vendorExtensions.defaultRequires} the files of the enums and models that
-     * a container default builds (D225): the default is evaluated when the class body loads,
-     * so those constants must be loaded first. A file the sibling-default path already
-     * requires is left out, so no file is required twice.
-     */
-    private void requireDefaultElementTypes(final CodegenModel model) {
-        final Set<String> sibling = new HashSet<>();
-        for (final CodegenProperty prop : model.vars) {
-            if (Boolean.TRUE.equals(prop.vendorExtensions.get("siblingDefaultIsEnum"))
-                    && prop.vendorExtensions.get("siblingDefaultEnumFile") != null) {
-                sibling.add(String.valueOf(prop.vendorExtensions.get("siblingDefaultEnumFile")));
-            }
-        }
-        final Set<String> files = new java.util.TreeSet<>();
-        for (final CodegenProperty prop : model.vars) {
-            final CodegenProperty inner = prop.mostInnerItems;
-            if (!Boolean.TRUE.equals(prop.vendorExtensions.get("containerDefault"))
-                    || inner == null || inner.complexType == null
-                    || inner.complexType.equals(model.classname)) {
-                continue;
-            }
-            final String file = toModelFilename(inner.complexType);
-            if (!sibling.contains(file)) {
-                files.add(file);
-            }
-        }
-        if (!files.isEmpty()) {
-            model.vendorExtensions.put("defaultRequires", new ArrayList<>(files));
-        }
     }
 
     /** Sentinel return type for a top-level {@code format: byte} response. */
@@ -1232,32 +1136,6 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         return enumClass != null ? String.valueOf(enumClass) : toRbsType(dataType);
     }
 
-    /** The empty container defaults (D225), which Steep cannot type without an annotation. */
-    private static final Set<String> EMPTY_CONTAINER_DEFAULTS = Set.of("[].freeze", "{}.freeze");
-
-    /**
-     * Binds an empty array or map default to a local annotated with its RBS type, then
-     * defaults to that local. Steep reports an empty literal with no annotation
-     * (UnannotatedEmptyCollection), so the literal carries its type on the line it is bound
-     * on, the same form the models use for {@code additional_properties_default}.
-     */
-    @Override
-    @SuppressWarnings("rawtypes")
-    public CodegenProperty fromProperty(
-            String name, Schema p, boolean required, boolean schemaIsFromAdditionalProperties) {
-        final CodegenProperty property =
-                super.fromProperty(name, p, required, schemaIsFromAdditionalProperties);
-        if (Boolean.TRUE.equals(property.vendorExtensions.get("containerDefault"))
-                && EMPTY_CONTAINER_DEFAULTS.contains(property.defaultValue)) {
-            final String local = property.name + "_default";
-            final String literal = property.defaultValue.replace(".freeze", "");
-            property.vendorExtensions.put(
-                    "defaultPrelude", local + " = " + literal + " #: " + toRbsType(property.dataType));
-            property.defaultValue = local + ".freeze";
-        }
-        return property;
-    }
-
     /**
      * Overrides the base class to use Zeitwerk autoloading
      * conventions for API filenames. Cannot be standardized
@@ -1352,6 +1230,9 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                 .put(
                         "rubyNumber",
                         (fragment, writer) -> writer.write(rubyNumberLiteral(fragment.execute())))
+                .put(
+                        "unfrozen",
+                        (fragment, writer) -> writer.write(fragment.execute().replace(".freeze", "")))
                 .put(
                         "stripGenerics",
                         (fragment, writer) -> {

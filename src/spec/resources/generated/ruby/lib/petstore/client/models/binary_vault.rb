@@ -57,11 +57,8 @@ module Petstore::Client
       # @type var openapi_formats: Hash[Symbol, String]
       openapi_formats = {
         seal: 'byte',
-
         shards: 'byte[]',
-
         labels: 'byte{}'
-
       }
       OPENAPI_FORMATS = openapi_formats.freeze
 

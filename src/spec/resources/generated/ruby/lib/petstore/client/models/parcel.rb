@@ -24,10 +24,10 @@ module Petstore::Client
       class << self
         # List of class defined in oneOf (OpenAPI v3)
         #
-        # Rendered from +composedSchemas.oneOf+ rather than the +oneOf+ type
+        # Rendered from the declared oneOf variants rather than the +oneOf+ type
         # name set: that set is hash-ordered and collapses every
         # +format: byte+ variant to a bare +String+ / +Array<String>+, losing
-        # the base64 wire form. The +composedSchemas+ list preserves the
+        # the base64 wire form. The variant list preserves the
         # declared variant order (so a scalar candidate is trialled before an
         # array candidate and a base64 string is never mis-parsed element by
         # element into a list) and exposes the per-variant +byte+ format, which

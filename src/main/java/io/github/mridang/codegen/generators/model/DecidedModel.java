@@ -540,6 +540,18 @@ public final class DecidedModel {
         }
 
         /** True when the field is a secret and the language prints it as stars in its string form. */
+        private boolean emptyDefault;
+
+        /** Records whether the default is an empty collection literal, which some type checkers must be told the type of. */
+        public Field emptyDefault(boolean value) {
+            this.emptyDefault = value;
+            return this;
+        }
+
+        public boolean emptyDefault() {
+            return emptyDefault;
+        }
+
         public boolean redacted() {
             return redacted;
         }
@@ -1156,6 +1168,29 @@ public final class DecidedModel {
             }
         }
         return optional;
+    }
+
+    /**
+     * The other models a field default names, sorted: a language that evaluates defaults when the class loads must load
+     * them first. Nested types ({@code Model::Enum}) are part of this model and are not listed.
+     */
+    public List<String> defaultedTypes() {
+        final java.util.SortedSet<String> names = new java.util.TreeSet<>();
+        for (final Field field : fields) {
+            Shape shape = field.shape();
+            while (shape != null && (shape.list() || shape.map())) {
+                shape = shape.item();
+            }
+            final String text = field.defaultText();
+            if (shape == null || text == null) {
+                continue;
+            }
+            final String name = shape.refName();
+            if (name != null && !name.equals(typeName) && name.indexOf(':') < 0 && text.contains(name)) {
+                names.add(name);
+            }
+        }
+        return new java.util.ArrayList<>(names);
     }
 
     /** True when a field holds raw bytes, or a list or map of them. */

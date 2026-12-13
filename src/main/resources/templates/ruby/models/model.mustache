@@ -9,17 +9,14 @@ require 'dry-struct'
 require_relative '../types'
 {{#models}}
 {{#model}}
-{{#vars}}
-{{#vendorExtensions.siblingDefaultIsEnum}}
-require_relative '{{vendorExtensions.siblingDefaultEnumFile}}'
-{{/vendorExtensions.siblingDefaultIsEnum}}
-{{/vars}}
-{{#vendorExtensions.defaultRequires}}
-require_relative '{{.}}'
-{{/vendorExtensions.defaultRequires}}
-{{#vendorExtensions.x-allof-child}}
-require '{{modulePath}}/models/{{vendorExtensions.x-allof-base-filename}}'
-{{/vendorExtensions.x-allof-child}}
+{{#vendorExtensions.decided}}
+{{#defaultedTypes}}
+require_relative '{{#lambda.rubySnake}}{{{.}}}{{/lambda.rubySnake}}'
+{{/defaultedTypes}}
+{{#parent}}
+require '{{modulePath}}/models/{{#lambda.rubySnake}}{{{.}}}{{/lambda.rubySnake}}'
+{{/parent}}
+{{/vendorExtensions.decided}}
 {{/model}}
 {{/models}}
 
@@ -29,9 +26,9 @@ module {{moduleName}}
   module Models
 {{#models}}
 {{#model}}
-{{#isEnum}}
-    # {{#description}}{{#lambda.rubyDocComment}}{{{description}}}{{/lambda.rubyDocComment}}{{/description}}{{^description}}Enumeration of allowed values for {{classname}}.{{/description}}
 {{#vendorExtensions.decided}}
+{{#enumeration}}
+    # {{#description}}{{#lambda.rubyDocComment}}{{{description}}}{{/lambda.rubyDocComment}}{{/description}}{{^description}}Enumeration of allowed values for {{classname}}.{{/description}}
     class {{typeName}}{{#members}}
 {{#doc}}
       # {{#lambda.rubyDocComment}}{{{.}}}{{/lambda.rubyDocComment}}
@@ -40,7 +37,6 @@ module {{moduleName}}
 
       # Frozen set of all allowed values, used for validation.
       VALUES = [{{#members}}{{{name}}}{{^-last}}, {{/-last}}{{/members}}].freeze
-{{/vendorExtensions.decided}}
 
       def self.all_vars
         VALUES
@@ -54,13 +50,11 @@ module {{moduleName}}
       def self.validate!(value)
         return value if value.nil? || VALUES.include?(value)
 
-        raise ArgumentError, "Unknown enum value for {{vendorExtensions.decided.typeName}}: #{value.inspect} (allowed: #{VALUES.inspect})"
+        raise ArgumentError, "Unknown enum value for {{typeName}}: #{value.inspect} (allowed: #{VALUES.inspect})"
       end
     end
-{{/isEnum}}
-{{^isEnum}}
-{{#oneOf}}
-{{#-first}}
+{{/enumeration}}
+{{#exclusiveUnion}}
 {{#description}}
     # {{#lambda.rubyDocComment}}{{{.}}}{{/lambda.rubyDocComment}}
 {{/description}}
@@ -75,14 +69,12 @@ module {{moduleName}}
 {{/externalDocumentation}}
     module {{classname}}
       class << self
-        {{#oneOf}}
-        {{#-first}}
         # List of class defined in oneOf (OpenAPI v3)
         #
-        # Rendered from +composedSchemas.oneOf+ rather than the +oneOf+ type
+        # Rendered from the declared oneOf variants rather than the +oneOf+ type
         # name set: that set is hash-ordered and collapses every
         # +format: byte+ variant to a bare +String+ / +Array<String>+, losing
-        # the base64 wire form. The +composedSchemas+ list preserves the
+        # the base64 wire form. The variant list preserves the
         # declared variant order (so a scalar candidate is trialled before an
         # array candidate and a base64 string is never mis-parsed element by
         # element into a list) and exposes the per-variant +byte+ format, which
@@ -91,24 +83,17 @@ module {{moduleName}}
         # exactly like the bare scalar +format: byte+ field path.
         def openapi_one_of
           %i[
-        {{#composedSchemas.oneOf}}
-        {{#isByteArray}}
+        {{#variants}}
+        {{#bytesScalar}}
             ByteArray
-        {{/isByteArray}}
-        {{^isByteArray}}
-        {{#items.isByteArray}}
+        {{/bytesScalar}}
+        {{#bytesList}}
             Array<ByteArray>
-        {{/items.isByteArray}}
-        {{^items.isByteArray}}
-            {{#lambda.noSpaces}}{{{dataType}}}{{/lambda.noSpaces}}
-        {{/items.isByteArray}}
-        {{/isByteArray}}
-        {{/composedSchemas.oneOf}}
-        {{^composedSchemas.oneOf}}
-        {{#oneOf}}
-            {{{.}}}
-        {{/oneOf}}
-        {{/composedSchemas.oneOf}}
+        {{/bytesList}}
+        {{^bytesKind}}
+            {{#anyType}}AnyType{{/anyType}}{{^anyType}}{{#lambda.noSpaces}}{{{typeText}}}{{/lambda.noSpaces}}{{/anyType}}
+        {{/bytesKind}}
+        {{/variants}}
           ]
         end
 
@@ -129,92 +114,90 @@ module {{moduleName}}
         # object rather than a bare byte String.
         def serialize_oneof(value)
           return value if value.nil?
-{{#composedSchemas.oneOf}}
-{{#isByteArray}}
+{{#variants}}
+{{#bytesScalar}}
 
           # +format: byte+ scalar variant — base64-encode a bare byte String.
           if value.is_a?(String)
             return ::{{moduleName}}::ObjectSerializer.apply_format_on_serialize(value, 'byte')
           end
-{{/isByteArray}}
-{{#items.isByteArray}}
+{{/bytesScalar}}
+{{#bytesList}}
 
           # +format: byte+ array variant — base64-encode every byte String.
           if value.is_a?(Array)
             return value.map { |item| ::{{moduleName}}::ObjectSerializer.apply_format_on_serialize(item, 'byte') }
           end
-{{/items.isByteArray}}
-{{/composedSchemas.oneOf}}
+{{/bytesList}}
+{{/variants}}
 
           value
         end
-        {{/-first}}
-        {{/oneOf}}
         {{#discriminator}}
         # Discriminator's property name (OpenAPI v3)
         def openapi_discriminator_name
-          :{{propertyBaseName}}
+          :{{{.}}}
         end
 
 
-        {{#mappedModels}}
+        {{/discriminator}}
+        {{#discriminatorMapping}}
         {{#-first}}
         # Discriminator's mapping (OpenAPI v3)
         def openapi_discriminator_mapping
           {
         {{/-first}}
-            '{{{mappingName}}}' => :{{{modelName}}}{{^-last}},{{/-last}}
+            '{{{value}}}' => :{{{typeName}}}{{^-last}},{{/-last}}
         {{#-last}}
           }
         end
 
         {{/-last}}
-        {{/mappedModels}}
-        {{/discriminator}}
-{{#composedSchemas.oneOf}}
-{{#isModel}}
-        # The +{{{dataType}}}+ variant of a built {{classname}} value.
+        {{/discriminatorMapping}}
+{{#variants}}
+{{#hasClass}}
+        # The +{{{typeText}}}+ variant of a built {{classname}} value.
         #
         # @param value [Object] the result of build
-        # @return [{{{dataType}}}, nil] +value+ when it is a {{{dataType}}}, else nil
-        def as_{{#lambda.rubySnake}}{{vendorExtensions.variantName}}{{/lambda.rubySnake}}(value)
-          value if value.is_a?(::{{moduleName}}::Models::{{{dataType}}})
+        # @return [{{{typeText}}}, nil] +value+ when it is a {{{typeText}}}, else nil
+        def as_{{#lambda.rubySnake}}{{name}}{{/lambda.rubySnake}}(value)
+          value if value.is_a?(::{{moduleName}}::Models::{{{typeText}}})
         end
 
-        # Whether a built {{classname}} value is a +{{{dataType}}}+.
+        # Whether a built {{classname}} value is a +{{{typeText}}}+.
         #
         # @param value [Object] the result of build
         # @return [Boolean]
-        def {{#lambda.rubySnake}}{{vendorExtensions.variantName}}{{/lambda.rubySnake}}_variant?(value)
-          value.is_a?(::{{moduleName}}::Models::{{{dataType}}})
+        def {{#lambda.rubySnake}}{{name}}{{/lambda.rubySnake}}_variant?(value)
+          value.is_a?(::{{moduleName}}::Models::{{{typeText}}})
         end
 
-        # Wraps a +{{{dataType}}}+ as a {{classname}}: the union value is the
+        # Wraps a +{{{typeText}}}+ as a {{classname}}: the union value is the
         # variant itself, so this checks the type and returns it.
         #
-        # @param variant [{{{dataType}}}] the variant
-        # @return [{{{dataType}}}] +variant+
-        # @raise [ArgumentError] if +variant+ is not a {{{dataType}}}
-        def from_{{#lambda.rubySnake}}{{vendorExtensions.variantName}}{{/lambda.rubySnake}}(variant)
-          return variant if variant.is_a?(::{{moduleName}}::Models::{{{dataType}}})
+        # @param variant [{{{typeText}}}] the variant
+        # @return [{{{typeText}}}] +variant+
+        # @raise [ArgumentError] if +variant+ is not a {{{typeText}}}
+        def from_{{#lambda.rubySnake}}{{name}}{{/lambda.rubySnake}}(variant)
+          return variant if variant.is_a?(::{{moduleName}}::Models::{{{typeText}}})
 
-          raise ArgumentError, "Expected a {{{dataType}}} for {{classname}}, got #{variant.class}"
+          raise ArgumentError, "Expected a {{{typeText}}} for {{classname}}, got #{variant.class}"
         end
 
-{{/isModel}}
-{{/composedSchemas.oneOf}}
+{{/hasClass}}
+{{/variants}}
         # Builds the object
         # @param data [Object] data to be matched against the list of oneOf items
         # @return [Object] Returns the model or the data itself
         def build(data)
-        {{#discriminator}}
-        {{#vendorExtensions.discriminatorDefault}}
+        {{#discriminatedByMapping}}
+        {{#discriminatorDefault}}
           # defaultMapping (D187): a missing or unlisted value is the default variant.
           discriminator_value = data.is_a?(Hash) ? data[openapi_discriminator_name] : nil
-          klass_name = openapi_discriminator_mapping[discriminator_value.to_s] || '{{vendorExtensions.discriminatorDefault}}'
+          klass_name = openapi_discriminator_mapping[discriminator_value.to_s] || '{{{discriminatorDefault}}}'
           ::{{moduleName}}::ObjectSerializer.convert_to_type(data, klass_name.to_s)
-        {{/vendorExtensions.discriminatorDefault}}
-        {{^vendorExtensions.discriminatorDefault}}
+        {{/discriminatorDefault}}
+        {{^discriminatorDefault}}
           discriminator_value = data[openapi_discriminator_name]
           # Raise on missing/unknown discriminator instead of silently
           # falling through to the base type. Aligns with Swift / Dart /
@@ -224,8 +207,6 @@ module {{moduleName}}
             raise ::{{moduleName}}::Errors::SerializationError,
                   "Missing discriminator '#{openapi_discriminator_name}' for {{classname}}"
           end
-        {{#mappedModels}}
-        {{#-first}}
 
           klass_name = openapi_discriminator_mapping[discriminator_value.to_s]
           unless klass_name
@@ -234,14 +215,9 @@ module {{moduleName}}
           end
 
           ::{{moduleName}}::ObjectSerializer.convert_to_type(data, klass_name.to_s)
-        {{/-first}}
-        {{/mappedModels}}
-        {{^mappedModels}}
-          ::{{moduleName}}::ObjectSerializer.convert_to_type(data, discriminator_value.to_s)
-        {{/mappedModels}}
-        {{/vendorExtensions.discriminatorDefault}}
-        {{/discriminator}}
-        {{^discriminator}}
+        {{/discriminatorDefault}}
+        {{/discriminatedByMapping}}
+        {{^discriminatedByMapping}}
           openapi_one_of.each do |klass_name|
             next if klass_name == :AnyType
 
@@ -256,15 +232,12 @@ module {{moduleName}}
           # Raise on union no-match (see comment above for cross-lang
           # rationale). Avoids silent nil that masks data-shape bugs.
           raise ::{{moduleName}}::Errors::SerializationError, 'JSON did not match any schema in the {{classname}} oneOf union'
-        {{/discriminator}}
+        {{/discriminatedByMapping}}
         end
       end
     end
-{{/-first}}
-{{/oneOf}}
-{{^oneOf}}
-{{#anyOf}}
-{{#-first}}
+{{/exclusiveUnion}}
+{{#inclusiveUnion}}
 {{#description}}
     # {{#lambda.rubyDocComment}}{{{.}}}{{/lambda.rubyDocComment}}
 {{/description}}
@@ -339,29 +312,20 @@ module {{moduleName}}
       end
 
       class << self
-        {{#anyOf}}
-        {{#-first}}
         # List of class defined in anyOf (OpenAPI v3)
         #
-        # Rendered from +composedSchemas.anyOf+ rather than the +anyOf+ type
+        # Rendered from the declared anyOf variants rather than the +anyOf+ type
         # name set: that set is sorted alphabetically, and the variants are
         # tried in declaration order (D64), so the first declared variant is
         # the first one retained. Duplicate type names collapse to one.
         def openapi_any_of
           %i[
-        {{#composedSchemas.anyOf}}
-            {{#isAnyType}}AnyType{{/isAnyType}}{{^isAnyType}}{{#lambda.noSpaces}}{{{dataType}}}{{/lambda.noSpaces}}{{/isAnyType}}
-        {{/composedSchemas.anyOf}}
-        {{^composedSchemas.anyOf}}
-        {{#anyOf}}
-            {{{.}}}
-        {{/anyOf}}
-        {{/composedSchemas.anyOf}}
+        {{#variants}}
+            {{#anyType}}AnyType{{/anyType}}{{^anyType}}{{#lambda.noSpaces}}{{{typeText}}}{{/lambda.noSpaces}}{{/anyType}}
+        {{/variants}}
           ].uniq
         end
 
-        {{/-first}}
-        {{/anyOf}}
         # The first retained variant of a built anyOf value.
         #
         # @param value [Object] the result of build
@@ -381,38 +345,38 @@ module {{moduleName}}
           [value]
         end
 
-{{#composedSchemas.anyOf}}
-{{#isModel}}
-        # The +{{{dataType}}}+ variant of a built {{classname}} value.
+{{#variants}}
+{{#hasClass}}
+        # The +{{{typeText}}}+ variant of a built {{classname}} value.
         #
         # @param value [Object] the result of build
-        # @return [{{{dataType}}}, nil] the retained {{{dataType}}}, or nil
-        def as_{{#lambda.rubySnake}}{{vendorExtensions.variantName}}{{/lambda.rubySnake}}(value)
-          matched_instances(value).find { |instance| instance.is_a?(::{{moduleName}}::Models::{{{dataType}}}) }
+        # @return [{{{typeText}}}, nil] the retained {{{typeText}}}, or nil
+        def as_{{#lambda.rubySnake}}{{name}}{{/lambda.rubySnake}}(value)
+          matched_instances(value).find { |instance| instance.is_a?(::{{moduleName}}::Models::{{{typeText}}}) }
         end
 
-        # Whether a built {{classname}} value retains a +{{{dataType}}}+.
+        # Whether a built {{classname}} value retains a +{{{typeText}}}+.
         #
         # @param value [Object] the result of build
         # @return [Boolean]
-        def {{#lambda.rubySnake}}{{vendorExtensions.variantName}}{{/lambda.rubySnake}}_variant?(value)
-          matched_instances(value).any?(::{{moduleName}}::Models::{{{dataType}}})
+        def {{#lambda.rubySnake}}{{name}}{{/lambda.rubySnake}}_variant?(value)
+          matched_instances(value).any?(::{{moduleName}}::Models::{{{typeText}}})
         end
 
-        # Wraps a +{{{dataType}}}+ as a {{classname}}: the union value is the
+        # Wraps a +{{{typeText}}}+ as a {{classname}}: the union value is the
         # variant itself, so this checks the type and returns it.
         #
-        # @param variant [{{{dataType}}}] the variant
-        # @return [{{{dataType}}}] +variant+
-        # @raise [ArgumentError] if +variant+ is not a {{{dataType}}}
-        def from_{{#lambda.rubySnake}}{{vendorExtensions.variantName}}{{/lambda.rubySnake}}(variant)
-          return variant if variant.is_a?(::{{moduleName}}::Models::{{{dataType}}})
+        # @param variant [{{{typeText}}}] the variant
+        # @return [{{{typeText}}}] +variant+
+        # @raise [ArgumentError] if +variant+ is not a {{{typeText}}}
+        def from_{{#lambda.rubySnake}}{{name}}{{/lambda.rubySnake}}(variant)
+          return variant if variant.is_a?(::{{moduleName}}::Models::{{{typeText}}})
 
-          raise ArgumentError, "Expected a {{{dataType}}} for {{classname}}, got #{variant.class}"
+          raise ArgumentError, "Expected a {{{typeText}}} for {{classname}}, got #{variant.class}"
         end
 
-{{/isModel}}
-{{/composedSchemas.anyOf}}
+{{/hasClass}}
+{{/variants}}
         # Builds the object
         # @param data [Object] data to be matched against the list of anyOf items
         # @return [Object] Returns a single variant when exactly one matches, a
@@ -453,37 +417,38 @@ module {{moduleName}}
         end
       end
     end
-{{/-first}}
-{{/anyOf}}
-{{^anyOf}}
+{{/inclusiveUnion}}
+{{#object}}
 {{#hasVars}}
-{{#vendorExtensions.isTuple}}
-    # Tuple model for {{classname}}: a JSON array of exactly {{vendorExtensions.tupleArity}} elements, read and written in index order.
+{{#positional}}
+    # Tuple model for {{classname}}: a JSON array of exactly {{arity}} elements, read and written in index order.
     # A value is immutable and is built positionally or by name. Decoding a shorter or longer array raises
     # Errors::SerializationError.
-    {{classname}} = Data.define({{#vars}}:{{{name}}}{{^-last}}, {{/-last}}{{/vars}})
+    {{classname}} = Data.define({{#fields}}:{{{name}}}{{^-last}}, {{/-last}}{{/fields}})
 
     # Element types and formats of {{classname}}, in index order (read by ObjectSerializer#deserialize_tuple).
     class {{classname}}
       # The wire type of each element, in index order.
-      TUPLE_TYPES = [{{#vars}}'{{#isEnum}}{{classname}}::{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}}'{{^-last}}, {{/-last}}{{/vars}}].freeze
+      TUPLE_TYPES = [{{#fields}}'{{{typeText}}}'{{^-last}}, {{/-last}}{{/fields}}].freeze
 
       # Per-element OpenAPI format, keyed by element name, as on a model.
       # @type var openapi_formats: Hash[Symbol, String]
       openapi_formats = {
-        {{#vars}}
-        {{#isByteArray}}
+        {{#fields}}
+        {{#shape}}
+        {{#bytes}}
         {{{name}}}: 'byte',
-        {{/isByteArray}}
-        {{#isUuid}}
+        {{/bytes}}
+        {{#uuid}}
         {{{name}}}: 'uuid',
-        {{/isUuid}}
-        {{/vars}}
+        {{/uuid}}
+        {{/shape}}
+        {{/fields}}
       }
       OPENAPI_FORMATS = openapi_formats.freeze
     end
-{{/vendorExtensions.isTuple}}
-{{^vendorExtensions.isTuple}}
+{{/positional}}
+{{^positional}}
     {{#description}}
     # {{#lambda.rubyDocComment}}{{{.}}}{{/lambda.rubyDocComment}}
     {{/description}}
@@ -496,19 +461,19 @@ module {{moduleName}}
     {{#externalDocumentation}}
     # @see {{{url}}} {{#lambda.rubyComment}}{{{description}}}{{/lambda.rubyComment}}
     {{/externalDocumentation}}
-    class {{classname}} < {{#parent}}{{#lambda.stripGenerics}}{{{.}}}{{/lambda.stripGenerics}}{{/parent}}{{^parent}}Dry::Struct{{/parent}}
+    class {{classname}} < {{#parent}}{{{.}}}{{/parent}}{{^parent}}Dry::Struct{{/parent}}
 {{#vars}}
-{{#vendorExtensions.enumClass}}
-{{#allowableValues}}
+{{#vendorExtensions.decided}}
+{{#vendorExtensions.decidedEnum}}
       # Allowed values of the {{name}} property.
-      class {{enumName}}{{#enumVars}}
-{{#enumDescription}}
+      class {{typeName}}{{#members}}
+{{#doc}}
         # {{#lambda.rubyDocComment}}{{{.}}}{{/lambda.rubyDocComment}}
-{{/enumDescription}}
-        {{{name}}} = {{{value}}}{{/enumVars}}
+{{/doc}}
+        {{{name}}} = {{{literal}}}{{/members}}
 
         # Frozen set of all allowed values, used for validation.
-        VALUES = [{{#enumVars}}{{{name}}}{{^-last}}, {{/-last}}{{/enumVars}}].freeze
+        VALUES = [{{#members}}{{{name}}}{{^-last}}, {{/-last}}{{/members}}].freeze
 
         def self.all_vars
           VALUES
@@ -522,17 +487,19 @@ module {{moduleName}}
         def self.validate!(value)
           return value if value.nil? || VALUES.include?(value)
 
-          raise ArgumentError, "Unknown enum value for {{classname}}::{{enumName}}: #{value.inspect} (allowed: #{VALUES.inspect})"
+          raise ArgumentError, "Unknown enum value for {{classname}}::{{typeName}}: #{value.inspect} (allowed: #{VALUES.inspect})"
         end
       end
 
-{{/allowableValues}}
-{{/vendorExtensions.enumClass}}
+{{/vendorExtensions.decidedEnum}}
+{{/vendorExtensions.decided}}
 {{/vars}}
       # Attribute mapping from ruby-style variable name to JSON key.
       ATTRIBUTE_MAP = {
         {{#vars}}
-        {{name}}: '{{{vendorExtensions.wireLiteral}}}'{{^-last}},{{/-last}}
+        {{#vendorExtensions.decided}}
+        {{name}}: '{{{wireLiteral}}}'{{^-last}},{{/-last}}
+        {{/vendorExtensions.decided}}
         {{/vars}}
       }.freeze
 
@@ -544,7 +511,9 @@ module {{moduleName}}
       # unknown one; a model never checks it when it is built.
       OPENAPI_TYPES = {
         {{#vars}}
-        {{{name}}}: '{{#isEnum}}{{classname}}::{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}}'{{^-last}},{{/-last}}
+        {{#vendorExtensions.decided}}
+        {{{name}}}: '{{{typeText}}}'{{^-last}},{{/-last}}
+        {{/vendorExtensions.decided}}
         {{/vars}}
       }.freeze
 
@@ -565,51 +534,53 @@ module {{moduleName}}
       # @type var openapi_formats: Hash[Symbol, String]
       openapi_formats = {
         {{#vars}}
-        {{#isByteArray}}
+        {{#vendorExtensions.decided}}
+        {{#shape}}
+        {{#bytes}}
         {{{name}}}: 'byte',
-        {{/isByteArray}}
-        {{#isUuid}}
+        {{/bytes}}
+        {{#uuid}}
         {{{name}}}: 'uuid',
-        {{/isUuid}}
-        {{#isUri}}
+        {{/uuid}}
+        {{#uri}}
         {{{name}}}: 'uri',
-        {{/isUri}}
-        {{#vendorExtensions.isIpv4}}
+        {{/uri}}
+        {{#ipv4}}
         {{{name}}}: 'ipv4',
-        {{/vendorExtensions.isIpv4}}
-        {{#vendorExtensions.isIpv6}}
+        {{/ipv4}}
+        {{#ipv6}}
         {{{name}}}: 'ipv6',
-        {{/vendorExtensions.isIpv6}}
-        {{#vendorExtensions.isDecimalString}}
+        {{/ipv6}}
+        {{#decimalString}}
         {{{name}}}: 'decimal',
-        {{/vendorExtensions.isDecimalString}}
-        {{#isInteger}}
-        {{^isContainer}}
-        {{^isEnum}}
-        {{^isEnumRef}}
+        {{/decimalString}}
+        {{#int32}}
+        {{^enumModel}}
         {{{name}}}: 'int32',
-        {{/isEnumRef}}
-        {{/isEnum}}
-        {{/isContainer}}
-        {{/isInteger}}
-        {{^isByteArray}}{{^isUuid}}
-        {{#isArray}}
-        {{#items.isByteArray}}
+        {{/enumModel}}
+        {{/int32}}
+        {{#list}}
+        {{#item}}
+        {{#bytes}}
         {{{name}}}: 'byte[]',
-        {{/items.isByteArray}}
-        {{#items.isUuid}}
+        {{/bytes}}
+        {{#uuid}}
         {{{name}}}: 'uuid[]',
-        {{/items.isUuid}}
-        {{/isArray}}
-        {{#isMap}}
-        {{#items.isByteArray}}
+        {{/uuid}}
+        {{/item}}
+        {{/list}}
+        {{#map}}
+        {{#item}}
+        {{#bytes}}
         {{{name}}}: 'byte{}',
-        {{/items.isByteArray}}
-        {{#items.isUuid}}
+        {{/bytes}}
+        {{#uuid}}
         {{{name}}}: 'uuid{}',
-        {{/items.isUuid}}
-        {{/isMap}}
-        {{/isUuid}}{{/isByteArray}}
+        {{/uuid}}
+        {{/item}}
+        {{/map}}
+        {{/shape}}
+        {{/vendorExtensions.decided}}
         {{/vars}}
       }
       OPENAPI_FORMATS = openapi_formats.freeze
@@ -621,9 +592,11 @@ module {{moduleName}}
       # @type var required_nullable: Hash[Symbol, bool]
       required_nullable = {
         {{#vars}}
-        {{#vendorExtensions.writesNull}}
+        {{#vendorExtensions.decided}}
+        {{#writesNull}}
         {{{name}}}: true,
-        {{/vendorExtensions.writesNull}}
+        {{/writesNull}}
+        {{/vendorExtensions.decided}}
         {{/vars}}
       }
       REQUIRED_NULLABLE = required_nullable.freeze
@@ -634,9 +607,11 @@ module {{moduleName}}
       # @type var password_attributes: Hash[Symbol, bool]
       password_attributes = {
         {{#vars}}
-        {{#isPassword}}
+        {{#vendorExtensions.decided}}
+        {{#shape.password}}
         {{{name}}}: true,
-        {{/isPassword}}
+        {{/shape.password}}
+        {{/vendorExtensions.decided}}
         {{/vars}}
       }
       PASSWORD_ATTRIBUTES = password_attributes.freeze
@@ -665,24 +640,22 @@ module {{moduleName}}
       # @return [{{classname}}] the copy
       # @raise [ArgumentError] if a key is not an attribute of this model
       def with(**changes)
-        known = self.class::ATTRIBUTE_MAP.keys{{#isAdditionalPropertiesTrue}} + [:additional_properties]{{/isAdditionalPropertiesTrue}}
+        known = self.class::ATTRIBUTE_MAP.keys{{#additionalPropertiesType}} + [:additional_properties]{{/additionalPropertiesType}}
         unknown = changes.keys - known
         raise ArgumentError, "Unknown attribute for {{classname}}: #{unknown.join(', ')}" unless unknown.empty?
 
         self.class.new(**attributes, **changes)
       end
 
-{{#vendorExtensions.x-allof-base}}
+{{#discriminatedBase}}
       # The discriminator of this allOf base type and the subtype each of its
       # values names. Subtypes inherit this class but not these constants, so
       # ObjectSerializer decodes a subtype as itself and only the base routes.
-      OPENAPI_DISCRIMINATOR_NAME = '{{discriminator.propertyBaseName}}'
+      OPENAPI_DISCRIMINATOR_NAME = '{{{discriminator}}}'
       OPENAPI_DISCRIMINATOR_MAPPING = {
-        {{#discriminator}}
-        {{#mappedModels}}
-        '{{{mappingName}}}' => '{{{modelName}}}'{{^-last}},{{/-last}}
-        {{/mappedModels}}
-        {{/discriminator}}
+        {{#discriminatorMapping}}
+        '{{{value}}}' => '{{{typeName}}}'{{^-last}},{{/-last}}
+        {{/discriminatorMapping}}
       }.freeze
 
       # Decodes a payload into the subtype its discriminator value names.
@@ -698,12 +671,12 @@ module {{moduleName}}
         end
 
         discriminator_value = data.transform_keys(&:to_s)[OPENAPI_DISCRIMINATOR_NAME]
-{{#vendorExtensions.discriminatorDefault}}
+{{#discriminatorDefault}}
         # defaultMapping (D187): a missing or unlisted value is the default variant.
-        klass_name = OPENAPI_DISCRIMINATOR_MAPPING[discriminator_value.to_s] || '{{vendorExtensions.discriminatorDefault}}'
+        klass_name = OPENAPI_DISCRIMINATOR_MAPPING[discriminator_value.to_s] || '{{{.}}}'
         ::{{moduleName}}::ObjectSerializer.convert_to_type(data, klass_name)
-{{/vendorExtensions.discriminatorDefault}}
-{{^vendorExtensions.discriminatorDefault}}
+{{/discriminatorDefault}}
+{{^discriminatorDefault}}
         if discriminator_value.nil?
           raise ::{{moduleName}}::Errors::SerializationError,
                 "Missing discriminator '#{OPENAPI_DISCRIMINATOR_NAME}' for {{classname}}"
@@ -716,42 +689,40 @@ module {{moduleName}}
         end
 
         ::{{moduleName}}::ObjectSerializer.convert_to_type(data, klass_name)
-{{/vendorExtensions.discriminatorDefault}}
+{{/discriminatorDefault}}
       end
-{{/vendorExtensions.x-allof-base}}
+{{/discriminatedBase}}
 
       # Transform incoming hash keys from JSON format to Ruby attribute names.
       transform_keys do |key|
         JSON_KEY_MAP[key.to_s] || key.to_sym
       end
 
-{{#isAdditionalPropertiesTrue}}
+{{#additionalPropertiesType}}
       # Whether this model accepts additional properties not defined in the schema.
       ADDITIONAL_PROPERTIES = true
-{{#additionalPropertiesType}}
 
       # The type of additional property values.
       ADDITIONAL_PROPERTIES_TYPE = '{{{additionalPropertiesType}}}'
-{{#vendorExtensions.additionalPropertiesValue}}
-{{#isByteArray}}
+{{#additionalShape}}
+{{#bytes}}
 
       # The wire format of additional property values, applied like the
       # format of a map property's elements.
       ADDITIONAL_PROPERTIES_FORMAT = 'byte'
-{{/isByteArray}}
-{{#isUuid}}
+{{/bytes}}
+{{#uuid}}
 
       # The wire format of additional property values, applied like the
       # format of a map property's elements.
       ADDITIONAL_PROPERTIES_FORMAT = 'uuid'
-{{/isUuid}}
-{{#isNullable}}
+{{/uuid}}
+{{#nullable}}
 
       # The value schema is nullable, so a null extra is kept.
       ADDITIONAL_PROPERTIES_NULLABLE = true
-{{/isNullable}}
-{{/vendorExtensions.additionalPropertiesValue}}
-{{/additionalPropertiesType}}
+{{/nullable}}
+{{/additionalShape}}
 
       # Undeclared JSON keys captured on deserialization and re-emitted
       # verbatim on serialization, so a round-trip preserves additional
@@ -762,8 +733,8 @@ module {{moduleName}}
       attribute :additional_properties,
                 Types::Hash.optional.constructor { |value| value&.dup&.freeze }.meta(omittable: true)
                 .default(additional_properties_default.freeze)
-{{/isAdditionalPropertiesTrue}}
-{{#isUnevaluatedPropertiesFalse}}
+{{/additionalPropertiesType}}
+{{#closed}}
       # Gap AX.1 — OAS 3.1 / JSON Schema 2020-12 unevaluatedProperties:false.
       # Marker constant read by ObjectSerializer#deserialize_model, which
       # rejects any undeclared JSON key against the full raw payload before
@@ -773,7 +744,7 @@ module {{moduleName}}
       # the extras (it would silently drop them — the original bug).
       UNEVALUATED_PROPERTIES_FALSE = true
       private_constant :UNEVALUATED_PROPERTIES_FALSE
-{{/isUnevaluatedPropertiesFalse}}
+{{/closed}}
       {{#vars}}
       {{#description}}
       # {{#lambda.rubyDocComment}}{{{.}}}{{/lambda.rubyDocComment}}
@@ -786,27 +757,29 @@ module {{moduleName}}
       # {{#lambda.rubyComment}}{{{description}}}{{/lambda.rubyComment}}
       # Example: {{#lambda.rubyComment}}{{{value}}}{{/lambda.rubyComment}}
       {{/vendorExtensions.pluralExamples}}
+      {{#vendorExtensions.decided}}
       {{#deprecated}}
       # @deprecated This property is deprecated.
       {{/deprecated}}
-      {{#isReadOnly}}
+      {{#readOnly}}
       # @return [Object] Read-only property.
-      {{/isReadOnly}}
-      {{#isWriteOnly}}
+      {{/readOnly}}
+      {{#writeOnly}}
       # @return [Object] Write-only property.
-      {{/isWriteOnly}}
-      {{#vendorExtensions.defaultPrelude}}
-      {{{.}}}
-      {{/vendorExtensions.defaultPrelude}}
+      {{/writeOnly}}
+      {{#emptyDefault}}
+      {{name}}_default = {{#lambda.unfrozen}}{{{defaultText}}}{{/lambda.unfrozen}} #: {{#lambda.rbsType}}{{{typeText}}}{{/lambda.rbsType}}
+      {{/emptyDefault}}
       {{#required}}
-      attribute :{{name}}, {{#vendorExtensions.rubyTupleClass}}Types::Instance(::{{moduleName}}::Models::{{vendorExtensions.rubyTupleClass}}){{#isNullable}}.optional{{/isNullable}}{{/vendorExtensions.rubyTupleClass}}{{^vendorExtensions.rubyTupleClass}}{{#isNullable}}Types::Any{{/isNullable}}{{^isNullable}}Types::Required{{/isNullable}}{{/vendorExtensions.rubyTupleClass}}{{#defaultValue}}.default({{{.}}}){{/defaultValue}}{{^defaultValue}}{{#vendorExtensions.siblingDefaultIsEnum}}.default({{vendorExtensions.siblingDefaultEnumType}}::{{vendorExtensions.siblingDefaultEnumVar}}){{/vendorExtensions.siblingDefaultIsEnum}}{{/defaultValue}}
+      attribute :{{name}}, {{#shape.tuple}}Types::Instance(::{{moduleName}}::Models::{{{typeText}}}){{#nullable}}.optional{{/nullable}}{{/shape.tuple}}{{^shape.tuple}}{{#nullable}}Types::Any{{/nullable}}{{^nullable}}Types::Required{{/nullable}}{{/shape.tuple}}{{#defaultText}}.default({{#emptyDefault}}{{name}}_default.freeze{{/emptyDefault}}{{^emptyDefault}}{{{.}}}{{/emptyDefault}}){{/defaultText}}
       {{/required}}
       {{^required}}
-      attribute :{{name}}, {{#vendorExtensions.rubyTupleClass}}Types::Instance(::{{moduleName}}::Models::{{vendorExtensions.rubyTupleClass}}).optional.meta(omittable: true){{/vendorExtensions.rubyTupleClass}}{{^vendorExtensions.rubyTupleClass}}Types::Any.optional.meta(omittable: true){{/vendorExtensions.rubyTupleClass}}{{#defaultValue}}.default({{{.}}}){{/defaultValue}}{{^defaultValue}}{{#vendorExtensions.siblingDefaultIsEnum}}.default({{vendorExtensions.siblingDefaultEnumType}}::{{vendorExtensions.siblingDefaultEnumVar}}){{/vendorExtensions.siblingDefaultIsEnum}}{{/defaultValue}}
+      attribute :{{name}}, {{#shape.tuple}}Types::Instance(::{{moduleName}}::Models::{{{typeText}}}).optional.meta(omittable: true){{/shape.tuple}}{{^shape.tuple}}Types::Any.optional.meta(omittable: true){{/shape.tuple}}{{#defaultText}}.default({{#emptyDefault}}{{name}}_default.freeze{{/emptyDefault}}{{^emptyDefault}}{{{.}}}{{/emptyDefault}}){{/defaultText}}
       {{/required}}
+      {{/vendorExtensions.decided}}
       {{/vars}}
     end
-{{/vendorExtensions.isTuple}}
+{{/positional}}
 {{/hasVars}}
 {{^hasVars}}
     {{#description}}
@@ -821,15 +794,14 @@ module {{moduleName}}
     {{#externalDocumentation}}
     # @see {{{url}}} {{#lambda.rubyComment}}{{{description}}}{{/lambda.rubyComment}}
     {{/externalDocumentation}}
-    class {{classname}} < {{#parent}}{{#lambda.stripGenerics}}{{{.}}}{{/lambda.stripGenerics}}{{/parent}}{{^parent}}Dry::Struct{{/parent}}
+    class {{classname}} < {{#parent}}{{{.}}}{{/parent}}{{^parent}}Dry::Struct{{/parent}}
       ATTRIBUTE_MAP = {}.freeze
       JSON_KEY_MAP = ATTRIBUTE_MAP.invert.freeze
       OPENAPI_TYPES = {}.freeze
     end
 {{/hasVars}}
-{{/anyOf}}
-{{/oneOf}}
-{{/isEnum}}
+{{/object}}
+{{/vendorExtensions.decided}}
 {{/model}}
 {{/models}}
   end

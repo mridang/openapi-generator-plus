@@ -19,93 +19,97 @@ require_relative '../types'
 module Petstore::Client
   # Model classes generated from OpenAPI schemas.
   module Models
-    # Model class for AliasOfUnion.
-    class AliasOfUnion < Dry::Struct
-      # Attribute mapping from ruby-style variable name to JSON key.
-      ATTRIBUTE_MAP = {
-        text: 'text'
-      }.freeze
-
-      # Inverse mapping from JSON key to ruby attribute name.
-      JSON_KEY_MAP = ATTRIBUTE_MAP.invert.freeze
-
-      # Attribute type mapping. An inline enum property names its enum class,
-      # so decoding checks the value against the allowed ones and fails on an
-      # unknown one; a model never checks it when it is built.
-      OPENAPI_TYPES = {
-        text: 'String'
-      }.freeze
-
-      # Per-attribute OpenAPI `format` for properties whose wire form
-      # differs from their Ruby surface (`byte` → base64-decoded binary
-      # String, `uuid` → RFC 4122 validated String, `int32` → an Integer
-      # refused outside the 32-bit range on decode, D210). The `byte[]` /
-      # `uuid[]` variants apply the same transform to every item of an
-      # array-typed property, and the `byte{}` / `uuid{}` variants to every
-      # value of a string-keyed map property. Consumed by
-      # ::Petstore::Client::ObjectSerializer on the (de)serialize path.
-      #
-      # The property name is read at the +vars+ scope (via +items.isByteArray+
-      # etc.) and never from inside an +items+ section: entering +items+
-      # shadows +name+ with the additionalProperties/element schema's own name,
-      # which openapi-generator calls "inner", registering a phantom +inner:+
-      # key instead of the real map/array attribute.
-      # @type var openapi_formats: Hash[Symbol, String]
-      openapi_formats = {}
-      OPENAPI_FORMATS = openapi_formats.freeze
-
-      # Nullable properties whose nil ::Petstore::Client::ObjectSerializer writes
-      # as an explicit null instead of omitting the key: the required ones,
-      # whose key must be present, and the optional ones with a schema default
-      # (D222), whose nil was set by the caller.
-      # @type var required_nullable: Hash[Symbol, bool]
-      required_nullable = {}
-      REQUIRED_NULLABLE = required_nullable.freeze
-
-      # Properties declared +format: password+. #inspect prints them as +***+
-      # so a logged model never carries the secret; the value itself is
-      # unchanged and still sent and decoded like any other string.
-      # @type var password_attributes: Hash[Symbol, bool]
-      password_attributes = {}
-      PASSWORD_ATTRIBUTES = password_attributes.freeze
-      private_constant :PASSWORD_ATTRIBUTES
-
-      # @return [String] a readable form with every +format: password+ value masked
-      def inspect
-        return super if PASSWORD_ATTRIBUTES.empty?
-
-        fields = self.class::ATTRIBUTE_MAP.keys.map do |name|
-          value = send(name)
-          "#{name}=#{PASSWORD_ATTRIBUTES.key?(name) && !value.nil? ? '***' : value.inspect}"
+    # Union type for AliasOfUnion.
+    module AliasOfUnion
+      class << self
+        # List of class defined in oneOf (OpenAPI v3)
+        #
+        # Rendered from the declared oneOf variants rather than the +oneOf+ type
+        # name set: that set is hash-ordered and collapses every
+        # +format: byte+ variant to a bare +String+ / +Array<String>+, losing
+        # the base64 wire form. The variant list preserves the
+        # declared variant order (so a scalar candidate is trialled before an
+        # array candidate and a base64 string is never mis-parsed element by
+        # element into a list) and exposes the per-variant +byte+ format, which
+        # we map to the +ByteArray+ / +Array<ByteArray>+ sentinels so
+        # ObjectSerializer.convert_to_type base64-decodes each byte variant
+        # exactly like the bare scalar +format: byte+ field path.
+        def openapi_one_of
+          %i[
+            String
+            Note
+          ]
         end
-        "#<#{self.class.name} #{fields.join(' ')}>"
+
+        # Base64-encode each +format: byte+ variant before JSON serialization.
+        #
+        # The union resolves to a bare Ruby String (scalar) or Array of byte
+        # Strings (array variant); ObjectSerializer#sanitize_for_serialization
+        # cannot tell such a String apart from a plain text String, so the
+        # base64 encode that the bare scalar +format: byte+ field gets via
+        # OPENAPI_FORMATS would otherwise be skipped on this path. The API
+        # layer routes oneOf request bodies through here so a byte variant
+        # travels as the canonical base64 STRING (scalar) / array of base64
+        # strings (array) on both encode and decode.
+        #
+        # Unions with no +format: byte+ variant pass the value straight
+        # through to the normal serialization path, so this hook is a no-op for
+        # discriminated / model-ref unions whose resolved value is a model
+        # object rather than a bare byte String.
+        def serialize_oneof(value)
+          return value if value.nil?
+
+          value
+        end
+
+        # The +Note+ variant of a built AliasOfUnion value.
+        #
+        # @param value [Object] the result of build
+        # @return [Note, nil] +value+ when it is a Note, else nil
+        def as_note(value)
+          value if value.is_a?(::Petstore::Client::Models::Note)
+        end
+
+        # Whether a built AliasOfUnion value is a +Note+.
+        #
+        # @param value [Object] the result of build
+        # @return [Boolean]
+        def note_variant?(value)
+          value.is_a?(::Petstore::Client::Models::Note)
+        end
+
+        # Wraps a +Note+ as a AliasOfUnion: the union value is the
+        # variant itself, so this checks the type and returns it.
+        #
+        # @param variant [Note] the variant
+        # @return [Note] +variant+
+        # @raise [ArgumentError] if +variant+ is not a Note
+        def from_note(variant)
+          return variant if variant.is_a?(::Petstore::Client::Models::Note)
+
+          raise ArgumentError, "Expected a Note for AliasOfUnion, got #{variant.class}"
+        end
+
+        # Builds the object
+        # @param data [Object] data to be matched against the list of oneOf items
+        # @return [Object] Returns the model or the data itself
+        def build(data)
+          openapi_one_of.each do |klass_name|
+            next if klass_name == :AnyType
+
+            result = ::Petstore::Client::ObjectSerializer.convert_to_type(data, klass_name.to_s)
+            return result unless result.nil?
+          rescue StandardError
+            next
+          end
+
+          return data if openapi_one_of.include?(:AnyType)
+
+          # Raise on union no-match (see comment above for cross-lang
+          # rationale). Avoids silent nil that masks data-shape bugs.
+          raise ::Petstore::Client::Errors::SerializationError, 'JSON did not match any schema in the AliasOfUnion oneOf union'
+        end
       end
-
-      # The string form is the inspect form, so a list, map or byte field shows its contents.
-      def to_s
-        inspect
-      end
-
-      # A copy of this model with +changes+ applied. A model has no writers, so
-      # this is how a value is modified: the receiver stays as it was.
-      #
-      # @param changes [Hash{Symbol => Object}] the attributes to replace, by name
-      # @return [AliasOfUnion] the copy
-      # @raise [ArgumentError] if a key is not an attribute of this model
-      def with(**changes)
-        known = self.class::ATTRIBUTE_MAP.keys
-        unknown = changes.keys - known
-        raise ArgumentError, "Unknown attribute for AliasOfUnion: #{unknown.join(', ')}" unless unknown.empty?
-
-        self.class.new(**attributes, **changes)
-      end
-
-      # Transform incoming hash keys from JSON format to Ruby attribute names.
-      transform_keys do |key|
-        JSON_KEY_MAP[key.to_s] || key.to_sym
-      end
-
-      attribute :text, Types::Any.optional.meta(omittable: true)
     end
   end
 end

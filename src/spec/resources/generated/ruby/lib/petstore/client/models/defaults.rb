@@ -14,9 +14,8 @@ require 'time'
 require 'tod'
 require 'dry-struct'
 require_relative '../types'
-require_relative 'swatch'
 require_relative 'category'
-require_relative 'reading_level'
+require_relative 'swatch'
 
 # :nodoc:
 module Petstore::Client
@@ -146,7 +145,6 @@ module Petstore::Client
       # @type var openapi_formats: Hash[Symbol, String]
       openapi_formats = {
         retries: 'int32'
-
       }
       OPENAPI_FORMATS = openapi_formats.freeze
 
@@ -204,12 +202,12 @@ module Petstore::Client
       end
 
       attribute :retries, Types::Any.optional.meta(omittable: true).default(3)
-      attribute :mode, Types::Any.optional.meta(omittable: true).default(DefaultsModeEnum::MEDIUM)
+      attribute :mode, Types::Any.optional.meta(omittable: true).default(ModeEnum::MEDIUM)
       attribute :label, Types::Any.optional.meta(omittable: true).default('untitled')
       attribute :greeting, Types::Any.optional.meta(omittable: true).default("it's \"quoted\" \\ back\tslash\nnext $USD \#{x} a*/b")
       attribute :swatch, Types::Any.optional.meta(omittable: true).default(Swatch::GREEN)
       attribute :ratio, Types::Any.optional.meta(omittable: true).default(1.5)
-      attribute :scale, Types::Any.optional.meta(omittable: true)
+      attribute :scale, Types::Any.optional.meta(omittable: true).default(0.25)
       attribute :weight, Types::Any.optional.meta(omittable: true).default(2)
       attribute :ceiling, Types::Any.optional.meta(omittable: true).default(9_000_000_000)
       attribute :enabled, Types::Any.optional.meta(omittable: true).default(true)

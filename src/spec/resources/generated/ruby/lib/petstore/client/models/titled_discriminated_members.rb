@@ -24,10 +24,10 @@ module Petstore::Client
       class << self
         # List of class defined in oneOf (OpenAPI v3)
         #
-        # Rendered from +composedSchemas.oneOf+ rather than the +oneOf+ type
+        # Rendered from the declared oneOf variants rather than the +oneOf+ type
         # name set: that set is hash-ordered and collapses every
         # +format: byte+ variant to a bare +String+ / +Array<String>+, losing
-        # the base64 wire form. The +composedSchemas+ list preserves the
+        # the base64 wire form. The variant list preserves the
         # declared variant order (so a scalar candidate is trialled before an
         # array candidate and a base64 string is never mis-parsed element by
         # element into a list) and exposes the per-variant +byte+ format, which
@@ -127,16 +127,20 @@ module Petstore::Client
         # @param data [Object] data to be matched against the list of oneOf items
         # @return [Object] Returns the model or the data itself
         def build(data)
-          discriminator_value = data[openapi_discriminator_name]
-          # Raise on missing/unknown discriminator instead of silently
-          # falling through to the base type. Aligns with Swift / Dart /
-          # Go / Rust / Python which throw on union no-match (5 of 12
-          # SDKs already strict; we promote the other 7 here).
-          if discriminator_value.nil?
-            raise ::Petstore::Client::Errors::SerializationError,
-                  "Missing discriminator '#{openapi_discriminator_name}' for TitledDiscriminatedMembers"
+          openapi_one_of.each do |klass_name|
+            next if klass_name == :AnyType
+
+            result = ::Petstore::Client::ObjectSerializer.convert_to_type(data, klass_name.to_s)
+            return result unless result.nil?
+          rescue StandardError
+            next
           end
-          ::Petstore::Client::ObjectSerializer.convert_to_type(data, discriminator_value.to_s)
+
+          return data if openapi_one_of.include?(:AnyType)
+
+          # Raise on union no-match (see comment above for cross-lang
+          # rationale). Avoids silent nil that masks data-shape bugs.
+          raise ::Petstore::Client::Errors::SerializationError, 'JSON did not match any schema in the TitledDiscriminatedMembers oneOf union'
         end
       end
     end

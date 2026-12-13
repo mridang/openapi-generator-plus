@@ -73,13 +73,9 @@ module Petstore::Client
       # @type var openapi_formats: Hash[Symbol, String]
       openapi_formats = {
         address4: 'ipv4',
-
         address6: 'ipv6',
-
         homepage: 'uri',
-
         ledger: 'decimal'
-
       }
       OPENAPI_FORMATS = openapi_formats.freeze
 

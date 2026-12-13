@@ -120,7 +120,6 @@ module Petstore::Client
       # @type var openapi_formats: Hash[Symbol, String]
       openapi_formats = {
         id: 'uuid'
-
       }
       OPENAPI_FORMATS = openapi_formats.freeze
 

@@ -89,11 +89,8 @@ module Petstore::Client
       # key instead of the real map/array attribute.
       # @type var openapi_formats: Hash[Symbol, String]
       openapi_formats = {
-
         quantity: 'int32',
-
         tracking_id: 'uuid'
-
       }
       OPENAPI_FORMATS = openapi_formats.freeze
 
@@ -158,7 +155,7 @@ module Petstore::Client
       attribute :ship_date, Types::Any.optional.meta(omittable: true)
       # Order Status
       # @example approved
-      attribute :status, Types::Any.optional.meta(omittable: true).default(OrderStatusEnum::PLACED)
+      attribute :status, Types::Any.optional.meta(omittable: true).default(StatusEnum::PLACED)
       attribute :complete, Types::Any.optional.meta(omittable: true)
     end
   end
