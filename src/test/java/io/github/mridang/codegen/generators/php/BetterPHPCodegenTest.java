@@ -452,6 +452,92 @@ class BetterPHPCodegenTest {
         assertFalse(api.contains("Models\\Thing',"), "no quoted model class name");
     }
 
+    /* mixed already includes null, so an optional untyped body is written as mixed, never as a mixed|null union. */
+    @Test
+    void anOptionalUntypedBodyIsWrittenAsBareMixed() throws IOException {
+        final String api = generatedDefaultApi("php-untyped-body", "openapi: 3.0.3\n"
+            + "info:\n  title: Probe\n  version: '1'\n"
+            + "paths:\n  /thing:\n    post:\n      operationId: postThing\n"
+            + "      requestBody:\n        content:\n          application/json:\n"
+            + "            schema: {}\n"
+            + "      responses:\n        '200':\n          description: ok\n");
+        assertTrue(api.contains("mixed $body = null"), "the body is bare mixed with a null default");
+        assertFalse(api.contains("mixed|null"), "no union with mixed");
+    }
+
+    /* A required parameter typed as an object (decimal, time, duration) is no string, so it has no empty-string guard. */
+    @Test
+    void aRequiredDecimalQueryParameterHasNoEmptyStringGuard() throws IOException {
+        final String api = generatedDefaultApi("php-decimal-query", "openapi: 3.0.3\n"
+            + "info:\n  title: Probe\n  version: '1'\n"
+            + "paths:\n  /amount:\n    get:\n      operationId: getAmount\n"
+            + "      parameters:\n"
+            + "        - name: amount\n          in: query\n          required: true\n"
+            + "          schema:\n            type: string\n            format: decimal\n"
+            + "        - name: label\n          in: query\n          required: true\n"
+            + "          schema:\n            type: string\n"
+            + "      responses:\n        '200':\n          description: ok\n");
+        assertFalse(api.contains("$options->amount === ''"), "no empty-string guard on a BigDecimal parameter");
+        assertTrue(api.contains("$options->label === ''"), "a plain string parameter keeps its guard");
+    }
+
+    /* A container path parameter with no description of its own is still documented, with its generic types. */
+    @Test
+    void aMapPathParameterIsDocumentedWithItsGenerics() throws IOException {
+        final String api = generatedDefaultApi("php-map-path", "openapi: 3.0.3\n"
+            + "info:\n  title: Probe\n  version: '1'\n"
+            + "paths:\n  /rows/{item}:\n    get:\n      operationId: getRow\n"
+            + "      parameters:\n"
+            + "        - name: item\n          in: path\n          required: true\n"
+            + "          schema:\n            type: object\n            additionalProperties: true\n"
+            + "      responses:\n        '200':\n          description: ok\n");
+        assertTrue(api.contains("@param \\Ds\\Map<string, mixed> $item"), "the path parameter has generic types");
+    }
+
+    /* The zstd decoder is used only when both of its entry points exist, so PHPStan never sees an unguarded call. */
+    @Test
+    void theZstdDecoderGuardsEveryFunctionItCalls() throws IOException {
+        final String client = generatedFile("php-zstd-guard", "AbstractApiClient.php", "openapi: 3.0.3\n"
+            + "info:\n  title: Probe\n  version: '1'\n"
+            + "paths: {}\n");
+        assertTrue(client.contains("function_exists('zstd_uncompress_init') && function_exists('zstd_uncompress_add')"),
+            "the decoder is guarded by both zstd functions it calls");
+    }
+
+    /* Rector runs each parallel chunk under this timeout; the default of 120 seconds killed a 48-file chunk on a large spec. */
+    @Test
+    void theRectorConfigGivesEachParallelChunkEnoughTime() throws IOException {
+        final String config = generatedFile("php-rector-timeout", "rector.php", "openapi: 3.0.3\n"
+            + "info:\n  title: Probe\n  version: '1'\n"
+            + "paths: {}\n");
+        final java.util.regex.Matcher parallel = java.util.regex.Pattern
+            .compile("->withParallel\\(timeoutSeconds: (\\d+), jobSize: (\\d+)\\)")
+            .matcher(config);
+        assertTrue(parallel.find(), "the parallel job timeout is set in the rector config");
+        assertTrue(Integer.parseInt(parallel.group(1)) > 120, "the timeout is longer than the 120 second default");
+        assertTrue(Integer.parseInt(parallel.group(2)) < 48, "a chunk is smaller than the 48 file default");
+    }
+
+    private static String generatedDefaultApi(String dir, String spec) throws IOException {
+        return generatedFile(dir, "DefaultApi.php", spec);
+    }
+
+    private static String generatedFile(String dir, String name, String spec) throws IOException {
+        final Path work = Path.of("target", "probe-" + dir).toAbsolutePath();
+        Files.createDirectories(work);
+        final Path specFile = work.resolve("openapi.yaml");
+        Files.writeString(specFile, spec);
+        final Path out = work.resolve("php-plus");
+        ProbeGenerator.generate(
+            "php-plus", Map.of("packageName", "probe", "skipFormatter", "true"), out, specFile.toString());
+        try (var files = Files.walk(out)) {
+            final Path file = files
+                .filter(f -> f.getFileName().toString().equals(name))
+                .findFirst().orElseThrow();
+            return Files.readString(file);
+        }
+    }
+
 
 
 

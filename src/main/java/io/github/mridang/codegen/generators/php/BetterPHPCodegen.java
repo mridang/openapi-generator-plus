@@ -1838,6 +1838,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             for (final CodegenParameter p : documented) {
                 p.vendorExtensions.put("phpDocType", p.vendorExtensions.get("docType"));
             }
+            markStringTypedParams(op);
         }
         // Lift hasServerTypeDefs to the template root so the api template can
         // emit a file-level phpcs:ignoreFile directive before the namespace
@@ -1878,6 +1879,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                     if (deco instanceof Map) {
                         final Map<String, Object> decoMap = (Map<String, Object>) deco;
                         writeResponseHeadersFile(op, decoMap);
+                        markUntypedMixedBodies(decoMap);
                         hasPagedOperation |= markPaged(op, decoMap);
                         final Object sigArgs = decoMap.get("signatureArgs");
                         if (sigArgs instanceof List) {
@@ -2116,6 +2118,46 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             }
         }
         return super.postProcessSupportingFileData(objs);
+    }
+
+    /**
+     * Marks every body argument of each signature list of an operation whose PHP type is bare
+     * {@code mixed}. {@code mixed} already includes null, so the templates write such a body as
+     * {@code mixed $body = null}, never {@code mixed|null}, which PHP rejects as a union.
+     *
+     * @param decoMap the operation decorator map holding the signature lists
+     */
+    @SuppressWarnings("unchecked")
+    static void markUntypedMixedBodies(final Map<String, Object> decoMap) {
+        for (final Map.Entry<String, Object> entry : decoMap.entrySet()) {
+            if (!entry.getKey().startsWith("signatureArgs") || !(entry.getValue() instanceof List)) {
+                continue;
+            }
+            for (final Object arg : (List<Object>) entry.getValue()) {
+                if (arg instanceof Map && Boolean.TRUE.equals(((Map<String, Object>) arg).get("isBody"))) {
+                    final Map<String, Object> body = (Map<String, Object>) arg;
+                    body.put("untypedMixed", "mixed".equals(body.get("dataType")));
+                }
+            }
+        }
+    }
+
+    /**
+     * Flags the parameters that are a PHP {@code string}. A {@code type: string} with a format the
+     * PHP type maps to an object (a decimal is a BigDecimal, a time a DateTimeImmutable, a duration a
+     * DateInterval) is still {@code isString} to the shared model, so the empty-string guard of a
+     * required parameter is written only for a parameter whose declared PHP type is {@code string}.
+     *
+     * @param op the operation whose parameters are flagged in every list they appear in
+     */
+    static void markStringTypedParams(final CodegenOperation op) {
+        final List<List<CodegenParameter>> lists = List.of(
+            op.allParams, op.pathParams, op.queryParams, op.headerParams, op.formParams, op.cookieParams);
+        for (final List<CodegenParameter> list : lists) {
+            for (final CodegenParameter p : list) {
+                p.vendorExtensions.put("phpStringTyped", "string".equals(p.dataType));
+            }
+        }
     }
 
     /**

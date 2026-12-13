@@ -6,49 +6,49 @@
     presence. The harmonised message matches the cross-SDK canonical. }}
 {{#pathParams}}
 {{#required}}
-{{#isString}}
+{{#vendorExtensions.phpStringTyped}}
 {{^isUuid}}
         if (${{paramName}} === '') {
             throw new \InvalidArgumentException("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}");
         }
 {{/isUuid}}
-{{/isString}}
+{{/vendorExtensions.phpStringTyped}}
 {{/required}}
 {{/pathParams}}
 {{#queryParams}}
 {{#required}}
-{{#isString}}{{^isUuid}}
+{{#vendorExtensions.phpStringTyped}}{{^isUuid}}
         if ($options->{{paramName}} === '') {
             throw new \InvalidArgumentException("Missing the required parameter '{{{vendorExtensions.wireLiteralDouble}}}' when calling {{classname}}.{{operationId}}");
         }
-{{/isUuid}}{{/isString}}
+{{/isUuid}}{{/vendorExtensions.phpStringTyped}}
 {{/required}}
 {{/queryParams}}
 {{#headerParams}}
 {{#required}}
-{{#isString}}{{^isUuid}}
+{{#vendorExtensions.phpStringTyped}}{{^isUuid}}
         if ($options->{{paramName}} === '') {
             throw new \InvalidArgumentException("Missing the required parameter '{{{vendorExtensions.wireLiteralDouble}}}' when calling {{classname}}.{{operationId}}");
         }
-{{/isUuid}}{{/isString}}
+{{/isUuid}}{{/vendorExtensions.phpStringTyped}}
 {{/required}}
 {{/headerParams}}
 {{#formParams}}
 {{#required}}
-{{#isString}}{{^isUuid}}
+{{#vendorExtensions.phpStringTyped}}{{^isUuid}}
         if ($options->{{paramName}} === '') {
             throw new \InvalidArgumentException("Missing the required parameter '{{{vendorExtensions.wireLiteralDouble}}}' when calling {{classname}}.{{operationId}}");
         }
-{{/isUuid}}{{/isString}}
+{{/isUuid}}{{/vendorExtensions.phpStringTyped}}
 {{/required}}
 {{/formParams}}
 {{#cookieParams}}
 {{#required}}
-{{#isString}}{{^isUuid}}
+{{#vendorExtensions.phpStringTyped}}{{^isUuid}}
         if ($options->{{paramName}} === '') {
             throw new \InvalidArgumentException("Missing the required parameter '{{{vendorExtensions.wireLiteralDouble}}}' when calling {{classname}}.{{operationId}}");
         }
-{{/isUuid}}{{/isString}}
+{{/isUuid}}{{/vendorExtensions.phpStringTyped}}
 {{/required}}
 {{/cookieParams}}
         $path = '{{{path}}}';

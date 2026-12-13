@@ -7,6 +7,10 @@ use Rector\Set\ValueObject\LevelSetList;
 use Rector\Set\ValueObject\SetList;
 
 return RectorConfig::configure()
+    /* Each parallel job is one request of jobSize files, and rector's default of 120 seconds per job
+     * cut a 48-file job on a large spec (its files were then skipped). The timeout is raised and the job
+     * made smaller, so one slow file cannot time out a whole chunk. */
+    ->withParallel(timeoutSeconds: 1800, jobSize: 8)
     ->withPaths([__DIR__])
     ->withSets([
         LevelSetList::UP_TO_PHP_83,

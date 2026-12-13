@@ -285,7 +285,7 @@ use {{invokerPackage}}\Api\Options\{{{dataType}}};
 {{/isOptions}}
 {{/vendorExtensions.op.signatureArgsNoServer}}
 
-function saveTo({{clientClassName}} $client{{#vendorExtensions.op.signatureArgsNoServer}}, {{#isPath}}{{{dataType}}} ${{paramName}}{{/isPath}}{{#isBody}}{{{dataType}}}{{#nullable}}|null{{/nullable}} ${{paramName}}{{/isBody}}{{#isOptions}}{{#nullable}}?{{/nullable}}{{{dataType}}} $options{{/isOptions}}{{/vendorExtensions.op.signatureArgsNoServer}}, string $target): void
+function saveTo({{clientClassName}} $client{{#vendorExtensions.op.signatureArgsNoServer}}, {{#isPath}}{{{dataType}}} ${{paramName}}{{/isPath}}{{#isBody}}{{{dataType}}}{{#nullable}}{{^untypedMixed}}|null{{/untypedMixed}}{{/nullable}} ${{paramName}}{{/isBody}}{{#isOptions}}{{#nullable}}?{{/nullable}}{{{dataType}}} $options{{/isOptions}}{{/vendorExtensions.op.signatureArgsNoServer}}, string $target): void
 {
     $stream = $client->{{#binaryStreamGroup}}{{clientPropertyName}}{{/binaryStreamGroup}}->{{operationId}}({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}${{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}});
     try {
@@ -318,7 +318,7 @@ use {{invokerPackage}}\Api\Options\{{{dataType}}};
 {{/isOptions}}
 {{/vendorExtensions.op.signatureArgsNoServer}}
 
-function readFeed({{clientClassName}} $client{{#vendorExtensions.op.signatureArgsNoServer}}, {{#isPath}}{{{dataType}}} ${{paramName}}{{/isPath}}{{#isBody}}{{{dataType}}}{{#nullable}}|null{{/nullable}} ${{paramName}}{{/isBody}}{{#isOptions}}{{#nullable}}?{{/nullable}}{{{dataType}}} $options{{/isOptions}}{{/vendorExtensions.op.signatureArgsNoServer}}): void
+function readFeed({{clientClassName}} $client{{#vendorExtensions.op.signatureArgsNoServer}}, {{#isPath}}{{{dataType}}} ${{paramName}}{{/isPath}}{{#isBody}}{{{dataType}}}{{#nullable}}{{^untypedMixed}}|null{{/untypedMixed}}{{/nullable}} ${{paramName}}{{/isBody}}{{#isOptions}}{{#nullable}}?{{/nullable}}{{{dataType}}} $options{{/isOptions}}{{/vendorExtensions.op.signatureArgsNoServer}}): void
 {
     foreach ($client->{{#jsonLinesStreamGroup}}{{clientPropertyName}}{{/jsonLinesStreamGroup}}->{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}${{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}}) as $item) {
         print_r($item);
@@ -338,7 +338,7 @@ use {{invokerPackage}}\Api\Options\{{{dataType}}};
 {{/isOptions}}
 {{/vendorExtensions.op.signatureArgsNoServer}}
 
-function followEvents({{clientClassName}} $client{{#vendorExtensions.op.signatureArgsNoServer}}, {{#isPath}}{{{dataType}}} ${{paramName}}{{/isPath}}{{#isBody}}{{{dataType}}}{{#nullable}}|null{{/nullable}} ${{paramName}}{{/isBody}}{{#isOptions}}{{#nullable}}?{{/nullable}}{{{dataType}}} $options{{/isOptions}}{{/vendorExtensions.op.signatureArgsNoServer}}): void
+function followEvents({{clientClassName}} $client{{#vendorExtensions.op.signatureArgsNoServer}}, {{#isPath}}{{{dataType}}} ${{paramName}}{{/isPath}}{{#isBody}}{{{dataType}}}{{#nullable}}{{^untypedMixed}}|null{{/untypedMixed}}{{/nullable}} ${{paramName}}{{/isBody}}{{#isOptions}}{{#nullable}}?{{/nullable}}{{{dataType}}} $options{{/isOptions}}{{/vendorExtensions.op.signatureArgsNoServer}}): void
 {
     $feed = $client->{{#sseStreamGroup}}{{clientPropertyName}}{{/sseStreamGroup}}->{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}${{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}});
     try {
@@ -369,7 +369,7 @@ use {{invokerPackage}}\Api\Options\{{{dataType}}};
 {{/isOptions}}
 {{/vendorExtensions.op.signatureArgsNoServer}}
 
-function listEverything({{clientClassName}} $client{{#vendorExtensions.op.signatureArgsNoServer}}, {{#isPath}}{{{dataType}}} ${{paramName}}{{/isPath}}{{#isBody}}{{{dataType}}}{{#nullable}}|null{{/nullable}} ${{paramName}}{{/isBody}}{{#isOptions}}{{#nullable}}?{{/nullable}}{{{dataType}}} $options{{/isOptions}}{{/vendorExtensions.op.signatureArgsNoServer}}): void
+function listEverything({{clientClassName}} $client{{#vendorExtensions.op.signatureArgsNoServer}}, {{#isPath}}{{{dataType}}} ${{paramName}}{{/isPath}}{{#isBody}}{{{dataType}}}{{#nullable}}{{^untypedMixed}}|null{{/untypedMixed}}{{/nullable}} ${{paramName}}{{/isBody}}{{#isOptions}}{{#nullable}}?{{/nullable}}{{{dataType}}} $options{{/isOptions}}{{/vendorExtensions.op.signatureArgsNoServer}}): void
 {
     $list = $client->{{#pagedGroup}}{{clientPropertyName}}{{/pagedGroup}}->{{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}${{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}});
     foreach ($list as $item) {
