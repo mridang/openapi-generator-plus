@@ -6146,6 +6146,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     private String casedVarName(String name) {
         String result = digitLeadingFallback(sanitizeName(name));
         result = applyVarNameCasing(result);
+        if (result.isEmpty() && isReservedWord(name)) {
+            // Sanitising strips a name made only of symbols, so a reserved "_" casts to nothing; it is escaped as
+            // the raw word so the identifier is never empty.
+            return escapeReservedWord(name);
+        }
         if (shouldEscapeReservedVarName(result)) {
             result = escapeReservedWord(result);
         }
