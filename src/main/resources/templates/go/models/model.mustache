@@ -524,8 +524,8 @@ func New{{classname}}(actualInstance any) {{classname}} {
 }
 
 {{#variants}}
-// New{{name}}{{classname}} builds the union from a {{#lambda.docComment}}{{{typeText}}}{{/lambda.docComment}} variant.
-func New{{name}}{{classname}}(value {{{typeText}}}) {{classname}} {
+// New{{classname}}From{{name}} builds the union from a {{#lambda.docComment}}{{{typeText}}}{{/lambda.docComment}} variant.
+func New{{classname}}From{{name}}(value {{{typeText}}}) {{classname}} {
 	return {{classname}}{value: value}
 }
 
@@ -658,8 +658,8 @@ func New{{classname}}(actualInstance any) {{classname}} {
 }
 
 {{#variants}}
-// New{{name}}{{classname}} builds the union from a {{#lambda.docComment}}{{{typeText}}}{{/lambda.docComment}} variant.
-func New{{name}}{{classname}}(value {{{typeText}}}) {{classname}} {
+// New{{classname}}From{{name}} builds the union from a {{#lambda.docComment}}{{{typeText}}}{{/lambda.docComment}} variant.
+func New{{classname}}From{{name}}(value {{{typeText}}}) {{classname}} {
 	return {{classname}}{value: value}
 }
 
@@ -789,8 +789,8 @@ func New{{classname}}(matchedInstances ...any) {{classname}} {
 }
 
 {{#variants}}
-// New{{name}}{{classname}} builds the union from a {{#lambda.docComment}}{{{typeText}}}{{/lambda.docComment}} variant.
-func New{{name}}{{classname}}(value {{{typeText}}}) {{classname}} {
+// New{{classname}}From{{name}} builds the union from a {{#lambda.docComment}}{{{typeText}}}{{/lambda.docComment}} variant.
+func New{{classname}}From{{name}}(value {{{typeText}}}) {{classname}} {
 	return {{classname}}{matchedInstances: []any{value}}
 }
 

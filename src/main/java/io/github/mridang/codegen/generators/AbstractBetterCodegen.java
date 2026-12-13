@@ -64,6 +64,7 @@ import java.util.stream.Stream;
 import org.apache.commons.text.StringEscapeUtils;
 import org.openapitools.codegen.CliOption;
 import org.openapitools.codegen.CodegenConstants;
+import org.openapitools.codegen.config.GlobalSettings;
 import org.openapitools.codegen.CodegenDiscriminator;
 import org.openapitools.codegen.CodegenModel;
 import org.openapitools.codegen.CodegenOperation;
@@ -1096,6 +1097,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Override
     public void processOpts() {
         sdkOwnNameCache = null;
+        // A schema used only by a multipart or form request body is a model the shared graph declares and
+        // other models extend (a oneOf parent of a variant). The generator's default drops it from the
+        // model list, leaving the subtypes with no parent to compile against, so every model is kept.
+        if (GlobalSettings.getProperty(CodegenConstants.SKIP_FORM_MODEL) == null) {
+            GlobalSettings.setProperty(CodegenConstants.SKIP_FORM_MODEL, "false");
+        }
         final List<String> mappings = unsupportedMappings();
         if (!mappings.isEmpty()) {
             LOGGER.warn(UNSUPPORTED_MAPPINGS_WARNING, String.join(", ", mappings));
@@ -7851,8 +7858,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     private Set<String> filterNonPrimitiveTypeNames(Set<String> typeNames) {
         final Set<String> result = new LinkedHashSet<>();
         for (final String typeName : typeNames) {
+            // A model the SDK declares keeps its name even when a mapping uses that name (a model File beside a
+            // mapped File type): the mapping is for the spec's own types, not for the model.
             if (!languageSpecificPrimitives.contains(typeName)
-                    && !typeMapping.containsValue(typeName)
+                    && (!typeMapping.containsValue(typeName) || allSdkOwnTypeNames().contains(typeName))
                     && !typeName.startsWith("List<")
                     && !typeName.startsWith("Map<")
                     && !typeName.startsWith("Set<")) {
@@ -11943,7 +11952,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                                     ? importName.substring(importName.lastIndexOf('.') + 1)
                                     : importName;
                     return languageSpecificPrimitives.contains(className)
-                            || typeMapping.containsValue(className)
+                            || (typeMapping.containsValue(className)
+                                    && !allSdkOwnTypeNames().contains(className))
                             || className.startsWith("List<")
                             || className.equals("List")
                             || className.startsWith("Map<")
@@ -14603,18 +14613,25 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
         additionalProperties.put("tupleTypes", new ArrayList<>(generated.tuples().values()));
         final Map<ModelId, DecidedModel> decided = generated.models();
+        // A schema whose key the language escapes (a schema named default is ModelDefault) carries a name
+        // that is not its key, so the decided model is found by its type name too.
+        final Map<String, ModelId> idByTypeName = new HashMap<>();
+        for (final Map.Entry<ModelId, DecidedModel> entry : decided.entrySet()) {
+            idByTypeName.putIfAbsent(entry.getValue().typeName(), entry.getKey());
+        }
         for (final ModelsMap modelsMap : models.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 final CodegenModel model = modelMap.getModel();
                 if (model.name == null || model.name.trim().isEmpty()) {
                     continue;
                 }
-                final DecidedModel view = decided.get(ModelId.of(model.name));
+                final ModelId owner = decided.containsKey(ModelId.of(model.name)) ? ModelId.of(model.name)
+                        : idByTypeName.getOrDefault(model.classname, ModelId.of(model.name));
+                final DecidedModel view = decided.get(owner);
                 if (view == null) {
                     continue;
                 }
                 model.vendorExtensions.put("decided", view);
-                final ModelId owner = ModelId.of(model.name);
                 final Map<String, DecidedModel.Field> byWire = new HashMap<>();
                 for (final DecidedModel.Field field : view.fields()) {
                     byWire.putIfAbsent(field.wireName(), field);
@@ -14622,7 +14639,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 // A model that merges the properties of its composed variants (an allOf that wraps an
                 // anyOf) declares none of its own: each property takes the decided field of the variant
                 // that declares it.
-                final Schema<?> source = components.get(model.name);
+                final Schema<?> source = components.get(owner.key());
                 if (source != null) {
                     final Set<String> variants = new LinkedHashSet<>();
                     composedVariantNames(components, source, variants, 0);

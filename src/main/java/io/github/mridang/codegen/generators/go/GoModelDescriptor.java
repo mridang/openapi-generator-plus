@@ -126,7 +126,7 @@ public final class GoModelDescriptor {
                 .defaultForm(DefaultForm.MODEL, "New{0}({1})")
                 .defaultForm(DefaultForm.MODEL_ZERO, "{0}{}")
                 .defaultForm(DefaultForm.MODEL_CHAINED_FIELD, ".With{0}({1})")
-                .defaultForm(DefaultForm.UNION, "New{4}{0}({1})")
+                .defaultForm(DefaultForm.UNION, "New{0}From{4}({1})")
                 // A discriminated allOf base is the union of its subtypes: structs cannot be subclassed.
                 .parentForm(ModelDescriptor.ParentForm.UNION)
                 .discriminator(true, true)

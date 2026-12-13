@@ -1625,6 +1625,11 @@ public final class ModelRenderer {
         return typeText(t);
     }
 
+    /** A list item or map value printed as the language writes a value that may be null. */
+    private String nullableItem(String text, boolean nullable) {
+        return nullable ? descriptor.nullableItemPattern().replace(HOLE, text) : text;
+    }
+
     /**
      * The printed type of a field itself: the type the language prints, with the annotation the
      * descriptor puts in the type of a scalar field ({@code @Contextual Any}) when it declares one.
@@ -1659,13 +1664,14 @@ public final class ModelRenderer {
             TypeNode.ListOf list = (TypeNode.ListOf) t;
             String pattern = printsAsSet(list)
                     ? Objects.requireNonNull(descriptor.setPattern()) : descriptor.listPattern();
-            return pattern.replace(HOLE, nestedTypeText(list.item()));
+            return pattern.replace(HOLE, nullableItem(nestedTypeText(list.item()), list.nullableItem()));
         }
         if (t instanceof TypeNode.MapOf) {
             if (((TypeNode.MapOf) t).freeForm() && descriptor.declaredFreeFormObject() != null) {
                 return descriptor.declaredFreeFormObject();
             }
-            return descriptor.mapPattern().replace(HOLE, nestedTypeText(((TypeNode.MapOf) t).value()));
+            TypeNode.MapOf map = (TypeNode.MapOf) t;
+            return descriptor.mapPattern().replace(HOLE, nullableItem(nestedTypeText(map.value()), map.nullableValue()));
         }
         if (t instanceof TypeNode.Tuple) {
             List<TypeNode> items = ((TypeNode.Tuple) t).items();

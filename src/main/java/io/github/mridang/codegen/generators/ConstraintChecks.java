@@ -61,7 +61,9 @@ public final class ConstraintChecks {
         for (final CodegenModel model : byClass.values()) {
             final Map<String, Schema<?>> raw = rawProperties(openAPI, model.schemaName);
             final List<Entry> entries = new ArrayList<>();
-            for (final CodegenProperty prop : model.allVars) {
+            // Only the properties the model declares: a property it inherits through allOf is read by the
+            // validator of the model that declares it, and the base of a discriminator may not have it.
+            for (final CodegenProperty prop : model.vars) {
                 entries.add(new Entry(prop, checksFor(prop, raw.get(prop.baseName))));
             }
             own.put(model.classname, entries);
@@ -142,7 +144,7 @@ public final class ConstraintChecks {
         view.put("admitsNull", field != null && field.admitsNull());
         view.put("strict", field != null && field.strict());
         final Shape shape = field != null ? field.shape() : null;
-        view.put("decimalNumber", shape != null && shape.decimalNumber());
+        view.put("decimalNumber", shape != null && shape.declaredDecimalNumber());
     }
 
     /**

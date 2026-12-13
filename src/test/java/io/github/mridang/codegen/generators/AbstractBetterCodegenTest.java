@@ -5215,4 +5215,100 @@ class AbstractBetterCodegenTest {
         assertEquals("  ", AbstractBetterCodegen.endWithPeriod("  "));
         assertNull(AbstractBetterCodegen.endWithPeriod(null));
     }
+
+  /** Generates the Java SDK of a small spec with the formatter skipped and returns its output root. */
+  private static Path generateJava(Path dir, String name, String spec) throws IOException {
+    Path specFile = dir.resolve(name + ".yaml");
+    Files.writeString(specFile, spec, StandardCharsets.UTF_8);
+    Path out = dir.resolve(name);
+    Map<String, Object> props = new HashMap<>(
+        BenchmarkRunner.properties("java", BenchmarkRunner.title(specFile.toString())));
+    props.put("skipFormatter", "true");
+    ClientGenerator.generateClient("java-plus", props, out, specFile.toString());
+    return out;
+  }
+
+  /** The text of the generated file with this name, found anywhere under the output root. */
+  private static String generatedFile(Path out, String fileName) throws IOException {
+    try (Stream<Path> files = Files.walk(out)) {
+      Path found = files.filter(p -> p.getFileName().toString().equals(fileName)).findFirst()
+          .orElseThrow(() -> new AssertionError(fileName + " was not generated"));
+      return Files.readString(found, StandardCharsets.UTF_8);
+    }
+  }
+
+  @Test
+  @DisplayName("a schema named after a reserved word is written with its body, not as an empty file")
+  void aSchemaNamedAfterAReservedWordIsWrittenWithItsBody(@TempDir final Path dir) throws IOException {
+    Path out = generateJava(dir, "escaped-name", String.join("\n",
+        "openapi: 3.0.3",
+        "info:",
+        "  title: Escaped Name",
+        "  version: 1.0.0",
+        "paths: {}",
+        "components:",
+        "  schemas:",
+        "    Holder:",
+        "      type: object",
+        "      properties:",
+        "        option:",
+        "          $ref: '#/components/schemas/default'",
+        "    default:",
+        "      type: object",
+        "      required: [type]",
+        "      properties:",
+        "        type:",
+        "          type: string",
+        "          enum: [standard]",
+        ""));
+    assertTrue(generatedFile(out, "ModelDefault.java").contains("public class ModelDefault"));
+  }
+
+  @Test
+  @DisplayName("a oneOf model used only by a form body is still written, so its subtypes can extend it")
+  void aOneOfParentUsedOnlyByAFormBodyIsStillWritten(@TempDir final Path dir) throws IOException {
+    Path out = generateJava(dir, "form-parent", String.join("\n",
+        "openapi: 3.0.3",
+        "info:",
+        "  title: Form Parent",
+        "  version: 1.0.0",
+        "paths:",
+        "  /voices:",
+        "    post:",
+        "      requestBody:",
+        "        content:",
+        "          multipart/form-data:",
+        "            schema:",
+        "              $ref: '#/components/schemas/CreateVoice'",
+        "      responses:",
+        "        '200':",
+        "          description: ok",
+        "components:",
+        "  schemas:",
+        "    CreateVoice:",
+        "      oneOf:",
+        "        - $ref: '#/components/schemas/Prompt'",
+        "        - $ref: '#/components/schemas/Consent'",
+        "      discriminator:",
+        "        propertyName: type",
+        "        mapping:",
+        "          prompt: '#/components/schemas/Prompt'",
+        "          audio_sample: '#/components/schemas/Consent'",
+        "    Prompt:",
+        "      type: object",
+        "      required: [type]",
+        "      properties:",
+        "        type:",
+        "          type: string",
+        "          enum: [prompt]",
+        "    Consent:",
+        "      type: object",
+        "      required: [type]",
+        "      properties:",
+        "        type:",
+        "          type: string",
+        "          enum: [audio_sample]",
+        ""));
+    assertTrue(generatedFile(out, "CreateVoice.java").contains("public abstract class CreateVoice"));
+  }
 }
