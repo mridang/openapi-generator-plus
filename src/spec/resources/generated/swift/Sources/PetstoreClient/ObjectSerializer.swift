@@ -702,8 +702,8 @@ internal enum ObjectSerializer {
   }
 
   /// Re-emits a parsed document, keeping only the last occurrence of each
-  /// object key. With `probe`, every number carrying a fraction or an
-  /// exponent is written as 0.5.
+  /// object key. With `probe`, every whole value written with a fraction or
+  /// an exponent is written as 0.5.
   private static func render(_ shape: JsonShape, from bytes: [UInt8], probe: Bool) -> [UInt8] {
     var out: [UInt8] = []
     out.reserveCapacity(bytes.count)
@@ -718,7 +718,12 @@ internal enum ObjectSerializer {
     case .scalar(let range):
       out.append(contentsOf: bytes[range])
     case .number(let range, let integral):
-      if probe && !integral {
+      /* Only a whole value written as a float (7.0, 1e2) can have slipped into an integer
+         slot; a real fraction was refused there by the first pass, and is a legal member of a
+         double-valued enum, so it is kept. */
+      if probe && !integral,
+        Double(String(decoding: bytes[range], as: UTF8.self)).map({ $0 == $0.rounded() }) ?? true
+      {
         out.append(contentsOf: Array("0.5".utf8))
       } else {
         out.append(contentsOf: bytes[range])

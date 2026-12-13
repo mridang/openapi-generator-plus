@@ -1022,7 +1022,7 @@ PetstoreClient.Defaults: conforms to Swift.SendableMetatype
 PetstoreClient.Defaults: func copy(retries: Int?? = .none, mode: DefaultsModeEnum?? = .none, label: String?? = .none, greeting: String?? = .none, swatch: Swatch?? = .none, ratio: Double?? = .none, scale: Float?? = .none, weight: Double?? = .none, ceiling: Int64?? = .none, enabled: Bool?? = .none, tags: [String]?? = .none, limits: [String: Int]?? = .none, since: DateComponents?? = .none, swatches: [Swatch]?? = .none, dates: [DateComponents]?? = .none, stamps: [Date]?? = .none, categories: [Category]?? = .none, modes: [DefaultsModesEnum]?? = .none, amounts: [ExactDecimal]?? = .none, measure: DefaultsMeasure?? = .none, readings: [ReadingLevel]?? = .none) -> Defaults
 PetstoreClient.Defaults: func encode(to: any Encoder) throws
 PetstoreClient.Defaults: init(from: any Decoder) throws
-PetstoreClient.Defaults: init(retries: Int? = 3, mode: DefaultsModeEnum? = DefaultsModeEnum.medium, label: String? = "untitled", greeting: String? = "it's \"quoted\" \\ back\tslash\nnext $USD #{x} a*/b", swatch: Swatch? = Swatch.green, ratio: Double? = 1.5, scale: Float? = 0.25, weight: Double? = 2, ceiling: Int64? = 9_000_000_000, enabled: Bool? = true, tags: [String]? = ["alpha", "beta"], limits: [String: Int]? = ["low": 1, "high": 9], since: DateComponents? = DateComponents(year: 2024, month: 1, day: 2), swatches: [Swatch]? = [Swatch.red, Swatch.blue], dates: [DateComponents]? = [ DateComponents(year: 2024, month: 1, day: 2), DateComponents(year: 2024, month: 3, day: 4), ], stamps: [Date]? = [Date(timeIntervalSince1970: 1_704_164_645)], categories: [Category]? = [Category(id: 1, name: "first")], modes: [DefaultsModesEnum]? = [DefaultsModesEnum.low, DefaultsModesEnum.high], amounts: [ExactDecimal]? = nil, measure: DefaultsMeasure? = nil, readings: [ReadingLevel]? = [ReadingLevel.fromString("high")])
+PetstoreClient.Defaults: init(retries: Int? = 3, mode: DefaultsModeEnum? = DefaultsModeEnum.medium, label: String? = "untitled", greeting: String? = "it's \"quoted\" \\ back\tslash\nnext $USD #{x} a*/b", swatch: Swatch? = Swatch.green, ratio: Double? = 1.5, scale: Float? = 0.25, weight: Double? = 2, ceiling: Int64? = 9_000_000_000, enabled: Bool? = true, tags: [String]? = ["alpha", "beta"], limits: [String: Int]? = ["low": 1, "high": 9], since: DateComponents? = DateComponents(year: 2024, month: 1, day: 2), swatches: [Swatch]? = [Swatch.red, Swatch.blue], dates: [DateComponents]? = [ DateComponents(year: 2024, month: 1, day: 2), DateComponents(year: 2024, month: 3, day: 4), ], stamps: [Date]? = [Date(timeIntervalSince1970: 1_704_164_645)], categories: [Category]? = [Category(id: 1, name: "first")], modes: [DefaultsModesEnum]? = [DefaultsModesEnum.low, DefaultsModesEnum.high], amounts: [ExactDecimal]? = nil, measure: DefaultsMeasure? = DefaultsMeasure.fromInt64(7), readings: [ReadingLevel]? = [ReadingLevel.fromString("high")])
 PetstoreClient.Defaults: let amounts: [ExactDecimal]?
 PetstoreClient.Defaults: let categories: [Category]?
 PetstoreClient.Defaults: let ceiling: Int64?
@@ -1058,11 +1058,11 @@ PetstoreClient.DefaultsMeasure: func matchedInstances() -> [Any]
 PetstoreClient.DefaultsMeasure: init(from: any Decoder) throws
 PetstoreClient.DefaultsMeasure: init?(_: [Any])
 PetstoreClient.DefaultsMeasure: static func == (: DefaultsMeasure,: DefaultsMeasure) -> Bool
-PetstoreClient.DefaultsMeasure: static func fromInt(_: Int) -> DefaultsMeasure
+PetstoreClient.DefaultsMeasure: static func fromInt64(_: Int64) -> DefaultsMeasure
 PetstoreClient.DefaultsMeasure: static func fromString(_: String) -> DefaultsMeasure
-PetstoreClient.DefaultsMeasure: var asInt: Int? { get }
+PetstoreClient.DefaultsMeasure: var asInt64: Int64? { get }
 PetstoreClient.DefaultsMeasure: var asString: String? { get }
-PetstoreClient.DefaultsMeasure: var isInt: Bool { get }
+PetstoreClient.DefaultsMeasure: var isInt64: Bool { get }
 PetstoreClient.DefaultsMeasure: var isString: Bool { get }
 PetstoreClient.DefaultsModeEnum: case high
 PetstoreClient.DefaultsModeEnum: case low
@@ -1379,11 +1379,11 @@ PetstoreClient.File: conforms to Swift.Equatable
 PetstoreClient.File: conforms to Swift.Hashable
 PetstoreClient.File: conforms to Swift.Sendable
 PetstoreClient.File: conforms to Swift.SendableMetatype
-PetstoreClient.File: func copy(size: Int?? = .none) -> File
+PetstoreClient.File: func copy(size: Int64?? = .none) -> File
 PetstoreClient.File: func encode(to: any Encoder) throws
 PetstoreClient.File: init(from: any Decoder) throws
-PetstoreClient.File: init(size: Int? = nil)
-PetstoreClient.File: let size: Int?
+PetstoreClient.File: init(size: Int64? = nil)
+PetstoreClient.File: let size: Int64?
 PetstoreClient.FindPetsBornOnOptions: conforms to Swift.Sendable
 PetstoreClient.FindPetsBornOnOptions: conforms to Swift.SendableMetatype
 PetstoreClient.FindPetsBornOnOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
@@ -1663,11 +1663,11 @@ PetstoreClient.GetPetByNameOptions: let timeout: Int?
 PetstoreClient.GetPetByNameOptions: let xCorrelationId: String
 PetstoreClient.GetPetByNoteOptions: conforms to Swift.Sendable
 PetstoreClient.GetPetByNoteOptions: conforms to Swift.SendableMetatype
-PetstoreClient.GetPetByNoteOptions: init(note: String?, rank: Int?, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
+PetstoreClient.GetPetByNoteOptions: init(note: String?, rank: Int64?, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.GetPetByNoteOptions: let headers: [String: String]?
 PetstoreClient.GetPetByNoteOptions: let maxRetries: Int?
 PetstoreClient.GetPetByNoteOptions: let note: String?
-PetstoreClient.GetPetByNoteOptions: let rank: Int?
+PetstoreClient.GetPetByNoteOptions: let rank: Int64?
 PetstoreClient.GetPetByNoteOptions: let rawQuery: String?
 PetstoreClient.GetPetByNoteOptions: let timeout: Int?
 PetstoreClient.GetPetPassportOptions: conforms to Swift.Sendable
@@ -1972,12 +1972,12 @@ PetstoreClient.Ledger: conforms to Swift.Equatable
 PetstoreClient.Ledger: conforms to Swift.Hashable
 PetstoreClient.Ledger: conforms to Swift.Sendable
 PetstoreClient.Ledger: conforms to Swift.SendableMetatype
-PetstoreClient.Ledger: func copy(entryId: Int? = nil, entryIds: [Int]?? = .none) -> Ledger
+PetstoreClient.Ledger: func copy(entryId: Int64? = nil, entryIds: [Int64]?? = .none) -> Ledger
 PetstoreClient.Ledger: func encode(to: any Encoder) throws
-PetstoreClient.Ledger: init(entryId: Int, entryIds: [Int]? = nil)
+PetstoreClient.Ledger: init(entryId: Int64, entryIds: [Int64]? = nil)
 PetstoreClient.Ledger: init(from: any Decoder) throws
-PetstoreClient.Ledger: let entryId: Int
-PetstoreClient.Ledger: let entryIds: [Int]?
+PetstoreClient.Ledger: let entryId: Int64
+PetstoreClient.Ledger: let entryIds: [Int64]?
 PetstoreClient.LegacyAuthPasswordAuthenticator: conforms to PetstoreClient.AccessTokenInvalidating
 PetstoreClient.LegacyAuthPasswordAuthenticator: conforms to PetstoreClient.Authenticator
 PetstoreClient.LegacyAuthPasswordAuthenticator: conforms to PetstoreClient.HttpAwareAuthenticator
@@ -2329,12 +2329,12 @@ PetstoreClient.NullableContainers: conforms to Swift.Equatable
 PetstoreClient.NullableContainers: conforms to Swift.Hashable
 PetstoreClient.NullableContainers: conforms to Swift.Sendable
 PetstoreClient.NullableContainers: conforms to Swift.SendableMetatype
-PetstoreClient.NullableContainers: func copy(labels: [String: String]?? = nil, counters: [String: Int]? = nil, tags: [String]?? = .none, aliases: [String: String]?? = .none) -> NullableContainers
+PetstoreClient.NullableContainers: func copy(labels: [String: String]?? = nil, counters: [String: Int64]? = nil, tags: [String]?? = .none, aliases: [String: String]?? = .none) -> NullableContainers
 PetstoreClient.NullableContainers: func encode(to: any Encoder) throws
 PetstoreClient.NullableContainers: init(from: any Decoder) throws
-PetstoreClient.NullableContainers: init(labels: [String: String]?, counters: [String: Int] = [:], tags: [String]? = nil, aliases: [String: String]? = nil)
+PetstoreClient.NullableContainers: init(labels: [String: String]?, counters: [String: Int64] = [:], tags: [String]? = nil, aliases: [String: String]? = nil)
 PetstoreClient.NullableContainers: let aliases: [String: String]?
-PetstoreClient.NullableContainers: let counters: [String: Int]
+PetstoreClient.NullableContainers: let counters: [String: Int64]
 PetstoreClient.NullableContainers: let labels: [String: String]?
 PetstoreClient.NullableContainers: let tags: [String]?
 PetstoreClient.NumberChoice: conforms to Swift.Decodable
@@ -2343,11 +2343,11 @@ PetstoreClient.NumberChoice: conforms to Swift.Equatable
 PetstoreClient.NumberChoice: conforms to Swift.Hashable
 PetstoreClient.NumberChoice: conforms to Swift.Sendable
 PetstoreClient.NumberChoice: conforms to Swift.SendableMetatype
-PetstoreClient.NumberChoice: func copy(number: Int?? = .none) -> NumberChoice
+PetstoreClient.NumberChoice: func copy(number: Int64?? = .none) -> NumberChoice
 PetstoreClient.NumberChoice: func encode(to: any Encoder) throws
 PetstoreClient.NumberChoice: init(from: any Decoder) throws
-PetstoreClient.NumberChoice: init(number: Int? = nil)
-PetstoreClient.NumberChoice: let number: Int?
+PetstoreClient.NumberChoice: init(number: Int64? = nil)
+PetstoreClient.NumberChoice: let number: Int64?
 PetstoreClient.OAuth2AuthorizationCodeAuthenticator: conforms to PetstoreClient.AccessTokenInvalidating
 PetstoreClient.OAuth2AuthorizationCodeAuthenticator: conforms to PetstoreClient.Authenticator
 PetstoreClient.OAuth2AuthorizationCodeAuthenticator: conforms to PetstoreClient.HttpAwareAuthenticator
@@ -3542,11 +3542,11 @@ PetstoreClient.ReadingInlineLevel: func matchedInstances() -> [Any]
 PetstoreClient.ReadingInlineLevel: init(from: any Decoder) throws
 PetstoreClient.ReadingInlineLevel: init?(_: [Any])
 PetstoreClient.ReadingInlineLevel: static func == (: ReadingInlineLevel,: ReadingInlineLevel) -> Bool
-PetstoreClient.ReadingInlineLevel: static func fromInt(_: Int) -> ReadingInlineLevel
+PetstoreClient.ReadingInlineLevel: static func fromInt64(_: Int64) -> ReadingInlineLevel
 PetstoreClient.ReadingInlineLevel: static func fromString(_: String) -> ReadingInlineLevel
-PetstoreClient.ReadingInlineLevel: var asInt: Int? { get }
+PetstoreClient.ReadingInlineLevel: var asInt64: Int64? { get }
 PetstoreClient.ReadingInlineLevel: var asString: String? { get }
-PetstoreClient.ReadingInlineLevel: var isInt: Bool { get }
+PetstoreClient.ReadingInlineLevel: var isInt64: Bool { get }
 PetstoreClient.ReadingInlineLevel: var isString: Bool { get }
 PetstoreClient.ReadingLevel: conforms to Swift.Copyable
 PetstoreClient.ReadingLevel: conforms to Swift.Decodable
@@ -3562,11 +3562,11 @@ PetstoreClient.ReadingLevel: func matchedInstances() -> [Any]
 PetstoreClient.ReadingLevel: init(from: any Decoder) throws
 PetstoreClient.ReadingLevel: init?(_: [Any])
 PetstoreClient.ReadingLevel: static func == (: ReadingLevel,: ReadingLevel) -> Bool
-PetstoreClient.ReadingLevel: static func fromInt(_: Int) -> ReadingLevel
+PetstoreClient.ReadingLevel: static func fromInt64(_: Int64) -> ReadingLevel
 PetstoreClient.ReadingLevel: static func fromString(_: String) -> ReadingLevel
-PetstoreClient.ReadingLevel: var asInt: Int? { get }
+PetstoreClient.ReadingLevel: var asInt64: Int64? { get }
 PetstoreClient.ReadingLevel: var asString: String? { get }
-PetstoreClient.ReadingLevel: var isInt: Bool { get }
+PetstoreClient.ReadingLevel: var isInt64: Bool { get }
 PetstoreClient.ReadingLevel: var isString: Bool { get }
 PetstoreClient.ReadingShape: conforms to Swift.Copyable
 PetstoreClient.ReadingShape: conforms to Swift.Decodable
@@ -3812,12 +3812,12 @@ PetstoreClient.SDKClock: func uptime() -> Duration
 PetstoreClient.SDKClock: static var system: SystemClock { get }
 PetstoreClient.SchedulePetReminderOptions: conforms to Swift.Sendable
 PetstoreClient.SchedulePetReminderOptions: conforms to Swift.SendableMetatype
-PetstoreClient.SchedulePetReminderOptions: init(channel: String, snoozeMinutes: Int? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
+PetstoreClient.SchedulePetReminderOptions: init(channel: String, snoozeMinutes: Int64? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.SchedulePetReminderOptions: let channel: String
 PetstoreClient.SchedulePetReminderOptions: let headers: [String: String]?
 PetstoreClient.SchedulePetReminderOptions: let maxRetries: Int?
 PetstoreClient.SchedulePetReminderOptions: let rawQuery: String?
-PetstoreClient.SchedulePetReminderOptions: let snoozeMinutes: Int?
+PetstoreClient.SchedulePetReminderOptions: let snoozeMinutes: Int64?
 PetstoreClient.SchedulePetReminderOptions: let timeout: Int?
 PetstoreClient.SearchDocumentsOptions: conforms to Swift.Sendable
 PetstoreClient.SearchDocumentsOptions: conforms to Swift.SendableMetatype
