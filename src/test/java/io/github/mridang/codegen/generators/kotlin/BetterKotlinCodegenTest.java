@@ -247,52 +247,12 @@ class BetterKotlinCodegenTest {
         assertTrue(new BetterKotlinCodegen().mintsOptionsForEveryOperation());
     }
 
-    private static CodegenModel unionOf(String... types) {
-        CodegenModel model = new CodegenModel();
-        List<CodegenProperty> variants = new ArrayList<>();
-        for (String type : types) {
-            CodegenProperty variant = new CodegenProperty();
-            variant.dataType = type;
-            variants.add(variant);
-        }
-        model.setComposedSchemas(new CodegenComposedSchemas(List.of(), variants, List.of(), null));
-        return model;
-    }
-
     /* An Any response or parameter is a plain type; only a model property carries @Contextual. */
     @Test
     void anyOutsideAModelPropertyIsNotContextual() {
         CodegenProperty response = new BetterKotlinCodegen().fromProperty("response", new Schema<>(), false, false);
 
         assertEquals("Any", response.dataType);
-    }
-
-    /* F878: a union names its variants for the typed factories and accessors. */
-    @Test
-    void namesTheVariantsOfAUnion() {
-        CodegenModel model = unionOf("Reservation", "List<String>", "ByteArray", "Map<String, Any>");
-
-        nameUnionVariants(model);
-
-        List<CodegenProperty> variants = model.getComposedSchemas().getOneOf();
-        assertEquals("Reservation", variants.get(0).vendorExtensions.get("variantName"));
-        assertEquals("ListOfString", variants.get(1).vendorExtensions.get("variantName"));
-        assertEquals("ByteArray", variants.get(2).vendorExtensions.get("variantName"));
-        assertEquals("MapOfStringAny", variants.get(3).vendorExtensions.get("variantName"));
-    }
-
-    /* An erased generic type cannot be tested with `is`, and `is Any` is always true. */
-    @Test
-    void onlyABareClassNameVariantGetsAnIsAndAsAccessor() {
-        CodegenModel model = unionOf("Reservation", "ByteArray", "List<String>", "Any");
-
-        nameUnionVariants(model);
-
-        List<CodegenProperty> variants = model.getComposedSchemas().getOneOf();
-        assertEquals(true, variants.get(0).vendorExtensions.get("isPlainVariant"));
-        assertEquals(true, variants.get(1).vendorExtensions.get("isPlainVariant"));
-        assertEquals(false, variants.get(2).vendorExtensions.get("isPlainVariant"));
-        assertEquals(false, variants.get(3).vendorExtensions.get("isPlainVariant"));
     }
 
     /* ktlint cannot wrap a declaration, so a model property past 140 columns gets its type on its own line. */
@@ -337,42 +297,6 @@ class BetterKotlinCodegenTest {
     private static String modelFile(BetterKotlinCodegen codegen) {
         codegen.setModelPackage("com.example.models");
         return "src/main/kotlin/com/example/models/A.kt";
-    }
-
-    @Test
-    void variantsThatWouldShareANameAreNumbered() {
-        CodegenModel model = unionOf("String", "kotlin.String", "Int");
-
-        nameUnionVariants(model);
-
-        List<CodegenProperty> variants = model.getComposedSchemas().getOneOf();
-        assertEquals("String", variants.get(0).vendorExtensions.get("variantName"));
-        assertEquals("String2", variants.get(1).vendorExtensions.get("variantName"));
-        assertEquals("Int", variants.get(2).vendorExtensions.get("variantName"));
-    }
-
-    /* F878: an anyOf wrapper has the same typed accessors as a oneOf wrapper. */
-    @Test
-    void namesTheVariantsOfAnAnyOfUnion() {
-        CodegenModel model = new CodegenModel();
-        CodegenProperty first = new CodegenProperty();
-        first.dataType = "Medication";
-        CodegenProperty second = new CodegenProperty();
-        second.dataType = "List<String>";
-        model.setComposedSchemas(
-                new CodegenComposedSchemas(List.of(), List.of(), List.of(first, second), null));
-
-        nameUnionVariants(model);
-
-        assertEquals("Medication", first.vendorExtensions.get("variantName"));
-        assertEquals(true, first.vendorExtensions.get("isPlainVariant"));
-        assertEquals("ListOfString", second.vendorExtensions.get("variantName"));
-        assertEquals(false, second.vendorExtensions.get("isPlainVariant"));
-    }
-
-    @Test
-    void aModelWithoutAUnionIsLeftAlone() {
-        nameUnionVariants(new CodegenModel());
     }
 
     /* F862: an authenticator reads the variable the shared generator named for each credential. */
@@ -909,17 +833,6 @@ class BetterKotlinCodegenTest {
     assertEquals("1.0", codegen.formatEnumLiteral(EnumValueKind.NUMBER, "1", false));
     assertEquals("true", codegen.formatEnumLiteral(EnumValueKind.BOOLEAN, "true", false));
   }
-
-    /** Runs the model through the shared post-processing, which names its union variants (#299). */
-    private static void nameUnionVariants(final CodegenModel model) {
-        model.name = "Union";
-        model.classname = "Union";
-        final org.openapitools.codegen.model.ModelMap modelMap = new org.openapitools.codegen.model.ModelMap();
-        modelMap.setModel(model);
-        final org.openapitools.codegen.model.ModelsMap modelsMap = new org.openapitools.codegen.model.ModelsMap();
-        modelsMap.setModels(List.of(modelMap));
-        new BetterKotlinCodegen().postProcessAllModels(Map.of("Union", modelsMap));
-    }
 
   /** A scheme whose name keeps an acronym gets a file named after its class, which ktlint requires. */
   @Test

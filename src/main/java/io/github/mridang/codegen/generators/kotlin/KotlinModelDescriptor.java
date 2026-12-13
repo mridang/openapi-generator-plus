@@ -135,6 +135,8 @@ public final class KotlinModelDescriptor {
                 // An optional container with no default of its own is null, not an empty container.
                 .skipsImplicitContainerDefaults(true)
                 .redactsSecrets(true)
+                // A union's variants are named for their types: ListOfString, ByteArray.
+                .variantNaming(ModelDescriptor.VariantNaming.TYPE_TEXT, "Of", true)
                 // An optional property of an enum component starts from the component's default.
                 .followsReferencedDefaults(true)
                 .annotation(ModelDescriptor.AnnotationRole.WRITES_NULL, "@{invokerPackage}.WritesNull")

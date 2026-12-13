@@ -82,8 +82,7 @@ enum class {{classname}}(val value: {{{rawType}}}) {
 {{/vendorExtensions.decided}}
 {{/vendorExtensions.decided.enumeration}}
 {{^vendorExtensions.decided.enumeration}}
-{{#oneOf}}
-{{#-first}}
+{{#vendorExtensions.decided.exclusiveUnion}}
 {{^vendorExtensions.decided.discriminatedByMapping}}
 {{! ktlint's no-consecutive-comments rejects a block comment that follows
     a KDoc, so this implementation note goes above the class doc with a
@@ -110,7 +109,7 @@ enum class {{classname}}(val value: {{{rawType}}}) {
 /*
  * Discriminated oneOf wrapper. The previous shape was an empty
  * `abstract class {{classname}}` annotated with @JsonClassDiscriminator, but the
- * variant schemas ({{#discriminator.mappedModels}}{{modelName}}{{^-last}}, {{/-last}}{{/discriminator.mappedModels}}) are emitted as
+ * variant schemas ({{#vendorExtensions.decided.discriminatorMapping}}{{typeName}}{{^last}}, {{/last}}{{/vendorExtensions.decided.discriminatorMapping}}) are emitted as
  * independent data classes that neither extend this type nor register a
  * @SerialName subtype. kotlinx-serialization would build a PolymorphicSerializer
  * with ZERO registered subclasses, so every encode/decode of {{classname}} threw
@@ -118,7 +117,7 @@ enum class {{classname}}(val value: {{{rawType}}}) {
  *
  * Instead this is a wrapper holding the resolved variant in [actualInstance],
  * with a hand-written serializer that dispatches on the
- * `{{discriminator.propertyBaseName}}` discriminator property — mirroring the
+ * `{{vendorExtensions.decided.discriminator}}` discriminator property — mirroring the
  * other SDKs (e.g. the Swift generator's discriminated-union enum, which
  * switches on the discriminator and decodes the matching concrete type).
  * [ObjectSerializer.serialize] unwraps
@@ -192,25 +191,18 @@ class {{classname}}(
       else -> a.hashCode()
     }
 
-{{#composedSchemas.oneOf}}
-{{#vendorExtensions.isPlainVariant}}
+{{#vendorExtensions.decided.variants}}
+{{#testable}}
 
-  /** Tells whether this union holds a [{{{dataType}}}]. */
-  val is{{vendorExtensions.variantName}}: Boolean
-    get() = actualInstance is {{{dataType}}}
+  /** Tells whether this union holds a [{{{typeText}}}]. */
+  val is{{name}}: Boolean
+    get() = actualInstance is {{{typeText}}}
 
-  /** The held variant as a [{{{dataType}}}], or null when this union holds another variant. */
-{{#vendorExtensions.accessorWraps}}
-  fun as{{vendorExtensions.variantName}}():
-    {{{dataType}}}? =
-    actualInstance as? {{{dataType}}}
-{{/vendorExtensions.accessorWraps}}
-{{^vendorExtensions.accessorWraps}}
-  fun as{{vendorExtensions.variantName}}(): {{{dataType}}}? = actualInstance as? {{{dataType}}}
-{{/vendorExtensions.accessorWraps}}
-{{/vendorExtensions.isPlainVariant}}
-{{/composedSchemas.oneOf}}
-{{#composedSchemas.oneOf}}
+  /** The held variant as a [{{{typeText}}}], or null when this union holds another variant. */
+  fun as{{name}}(): {{{typeText}}}? = actualInstance as? {{{typeText}}}
+{{/testable}}
+{{/vendorExtensions.decided.variants}}
+{{#vendorExtensions.decided.variants}}
 {{#-first}}
 
   companion object {
@@ -218,12 +210,12 @@ class {{classname}}(
 {{^-first}}
 
 {{/-first}}
-    /** Wraps a [{{{dataType}}}] as this union. */
-    fun from{{vendorExtensions.variantName}}(value: {{{dataType}}}): {{classname}} = {{classname}}(value)
+    /** Wraps a [{{{typeText}}}] as this union. */
+    fun from{{name}}(value: {{{typeText}}}): {{classname}} = {{classname}}(value)
 {{#-last}}
   }
 {{/-last}}
-{{/composedSchemas.oneOf}}
+{{/vendorExtensions.decided.variants}}
 
   internal object Serializer : kotlinx.serialization.KSerializer<{{classname}}> {
     override val descriptor =
@@ -244,10 +236,10 @@ class {{classname}}(
       // encodeSerializableValue is an Encoder member, so no extra import is
       // needed and the variant's own (possibly contextual) serializer is used.
       when (instance) {
-        {{#discriminator.mappedModels}}
-        is {{modelName}} ->
-          jsonEncoder.encodeSerializableValue({{modelName}}.serializer(), instance)
-        {{/discriminator.mappedModels}}
+        {{#vendorExtensions.decided.discriminatorMapping}}
+        is {{typeName}} ->
+          jsonEncoder.encodeSerializableValue({{typeName}}.serializer(), instance)
+        {{/vendorExtensions.decided.discriminatorMapping}}
         else -> throw kotlinx.serialization.SerializationException(
           "Unsupported {{classname}} variant: ${instance::class.simpleName}")
       }
@@ -262,31 +254,31 @@ class {{classname}}(
         ?: throw kotlinx.serialization.SerializationException(
           "Expected a JSON object for {{classname}} but found ${element::class.simpleName}")
       val discriminator =
-        (obj["{{discriminator.propertyBaseName}}"]
+        (obj["{{vendorExtensions.decided.discriminator}}"]
           as? kotlinx.serialization.json.JsonPrimitive)?.content
-{{#vendorExtensions.discriminatorDefault}}
+{{#vendorExtensions.decided.discriminatorDefault}}
           ?: ""
-{{/vendorExtensions.discriminatorDefault}}
-{{^vendorExtensions.discriminatorDefault}}
+{{/vendorExtensions.decided.discriminatorDefault}}
+{{^vendorExtensions.decided.discriminatorDefault}}
           ?: throw kotlinx.serialization.SerializationException(
-            "{{classname}} is missing the '{{discriminator.propertyBaseName}}' discriminator property")
-{{/vendorExtensions.discriminatorDefault}}
+            "{{classname}} is missing the '{{vendorExtensions.decided.discriminator}}' discriminator property")
+{{/vendorExtensions.decided.discriminatorDefault}}
       // Resolve the variant from the discriminator value, then decode the
       // matching concrete type. An unknown value fails loud rather than
       // silently yielding an empty wrapper.
       val instance: Any = when (discriminator) {
-        {{#discriminator.mappedModels}}
-        "{{mappingName}}" ->
-          jsonDecoder.json.decodeFromJsonElement({{modelName}}.serializer(), obj)
-        {{/discriminator.mappedModels}}
-{{#vendorExtensions.discriminatorDefault}}
+        {{#vendorExtensions.decided.discriminatorMapping}}
+        "{{value}}" ->
+          jsonDecoder.json.decodeFromJsonElement({{typeName}}.serializer(), obj)
+        {{/vendorExtensions.decided.discriminatorMapping}}
+{{#vendorExtensions.decided.discriminatorDefault}}
         // defaultMapping (D187): a missing or unlisted value is the default variant.
-        else -> jsonDecoder.json.decodeFromJsonElement({{vendorExtensions.discriminatorDefault}}.serializer(), obj)
-{{/vendorExtensions.discriminatorDefault}}
-{{^vendorExtensions.discriminatorDefault}}
+        else -> jsonDecoder.json.decodeFromJsonElement({{vendorExtensions.decided.discriminatorDefault}}.serializer(), obj)
+{{/vendorExtensions.decided.discriminatorDefault}}
+{{^vendorExtensions.decided.discriminatorDefault}}
         else -> throw kotlinx.serialization.SerializationException(
           "Unknown {{classname}} discriminator value: '$discriminator'")
-{{/vendorExtensions.discriminatorDefault}}
+{{/vendorExtensions.decided.discriminatorDefault}}
       }
       return {{classname}}(instance)
     }
@@ -322,25 +314,18 @@ class {{classname}}(
       else -> a.hashCode()
     }
 
-{{#composedSchemas.oneOf}}
-{{#vendorExtensions.isPlainVariant}}
+{{#vendorExtensions.decided.variants}}
+{{#testable}}
 
-  /** Tells whether this union holds a [{{{dataType}}}]. */
-  val is{{vendorExtensions.variantName}}: Boolean
-    get() = actualInstance is {{{dataType}}}
+  /** Tells whether this union holds a [{{{typeText}}}]. */
+  val is{{name}}: Boolean
+    get() = actualInstance is {{{typeText}}}
 
-  /** The held variant as a [{{{dataType}}}], or null when this union holds another variant. */
-{{#vendorExtensions.accessorWraps}}
-  fun as{{vendorExtensions.variantName}}():
-    {{{dataType}}}? =
-    actualInstance as? {{{dataType}}}
-{{/vendorExtensions.accessorWraps}}
-{{^vendorExtensions.accessorWraps}}
-  fun as{{vendorExtensions.variantName}}(): {{{dataType}}}? = actualInstance as? {{{dataType}}}
-{{/vendorExtensions.accessorWraps}}
-{{/vendorExtensions.isPlainVariant}}
-{{/composedSchemas.oneOf}}
-{{#composedSchemas.oneOf}}
+  /** The held variant as a [{{{typeText}}}], or null when this union holds another variant. */
+  fun as{{name}}(): {{{typeText}}}? = actualInstance as? {{{typeText}}}
+{{/testable}}
+{{/vendorExtensions.decided.variants}}
+{{#vendorExtensions.decided.variants}}
 {{#-first}}
 
   companion object {
@@ -348,12 +333,12 @@ class {{classname}}(
 {{^-first}}
 
 {{/-first}}
-    /** Wraps a [{{{dataType}}}] as this union. */
-    fun from{{vendorExtensions.variantName}}(value: {{{dataType}}}): {{classname}} = {{classname}}(value)
+    /** Wraps a [{{{typeText}}}] as this union. */
+    fun from{{name}}(value: {{{typeText}}}): {{classname}} = {{classname}}(value)
 {{#-last}}
   }
 {{/-last}}
-{{/composedSchemas.oneOf}}
+{{/vendorExtensions.decided.variants}}
 
   internal object Serializer : kotlinx.serialization.KSerializer<{{classname}}> {
     override val descriptor =
@@ -396,8 +381,8 @@ class {{classname}}(
       // Encode the wrapped value with the first variant serializer that accepts
       // it; a value matching no variant fails loud. encodeSerializableValue is
       // an Encoder member, so no extra import is needed.
-      {{#composedSchemas.oneOf}}
-      {{#vendorExtensions.isFreeFormVariant}}
+      {{#vendorExtensions.decided.variants}}
+      {{#untyped}}
       if (instance is kotlinx.serialization.json.JsonElement) {
         jsonEncoder.encodeJsonElement(instance)
         return
@@ -410,17 +395,17 @@ class {{classname}}(
           // wrapped value is not a JSON value; try the next
         }
       }
-      {{/vendorExtensions.isFreeFormVariant}}
-      {{^vendorExtensions.isFreeFormVariant}}
+      {{/untyped}}
+      {{^untyped}}
       try {
         jsonEncoder.encodeSerializableValue(
-          kotlinx.serialization.serializer<{{{dataType}}}>(), instance as {{{dataType}}})
+          kotlinx.serialization.serializer<{{{typeText}}}>(), instance as {{{typeText}}})
         return
       } catch (_: Exception) {
         // wrapped value is not this variant; try the next
       }
-      {{/vendorExtensions.isFreeFormVariant}}
-      {{/composedSchemas.oneOf}}
+      {{/untyped}}
+      {{/vendorExtensions.decided.variants}}
       throw kotlinx.serialization.SerializationException(
         "Unsupported {{classname}} variant: ${instance::class.simpleName}")
     }
@@ -445,22 +430,22 @@ class {{classname}}(
       // Try each declared variant against the raw payload; the first that
       // decodes without error wins. A payload matching no variant is spec
       // drift and fails loud rather than yielding an empty wrapper.
-      {{#composedSchemas.oneOf}}
-      {{^isByteArray}}
-      {{#vendorExtensions.isFreeFormVariant}}
+      {{#vendorExtensions.decided.variants}}
+      {{^rawBytes}}
+      {{#untyped}}
       return {{classname}}(element)
-      {{/vendorExtensions.isFreeFormVariant}}
-      {{^vendorExtensions.isFreeFormVariant}}
+      {{/untyped}}
+      {{^untyped}}
       try {
         return {{classname}}(
           strictJson.decodeFromJsonElement(
-            kotlinx.serialization.serializer<{{{dataType}}}>(), element))
+            kotlinx.serialization.serializer<{{{typeText}}}>(), element))
       } catch (_: Exception) {
         // variant did not match; fall through to the next
       }
-      {{/vendorExtensions.isFreeFormVariant}}
-      {{/isByteArray}}
-      {{/composedSchemas.oneOf}}
+      {{/untyped}}
+      {{/rawBytes}}
+      {{/vendorExtensions.decided.variants}}
       // Base64 fallback for format:byte variants. A base64 scalar arrives as a
       // JSON STRING and an array of base64 values as a JSON array of strings —
       // neither of which the generic loop above can decode, because the reified
@@ -489,11 +474,9 @@ class {{classname}}(
   }
 }
 {{/vendorExtensions.decided.discriminatedByMapping}}
-{{/-first}}
-{{/oneOf}}
-{{^oneOf}}
-{{#anyOf}}
-{{#-first}}
+{{/vendorExtensions.decided.exclusiveUnion}}
+{{^vendorExtensions.decided.exclusiveUnion}}
+{{#vendorExtensions.decided.inclusiveUnion}}
 {{! ktlint's no-consecutive-comments rejects a block comment that follows
     a KDoc, so this implementation note goes above the class doc with a
     blank line between the two. }}
@@ -588,18 +571,18 @@ class {{classname}}(
       is List<*> -> a.fold(1) { acc, e -> 31 * acc + deepHash(e) }
       else -> a.hashCode()
     }
-{{#composedSchemas.anyOf}}
-{{#vendorExtensions.isPlainVariant}}
+{{#vendorExtensions.decided.variants}}
+{{#testable}}
 
-  /** Tells whether this union retained a [{{{dataType}}}]. */
-  val is{{vendorExtensions.variantName}}: Boolean
-    get() = matchedInstances.any { it is {{{dataType}}} }
+  /** Tells whether this union retained a [{{{typeText}}}]. */
+  val is{{name}}: Boolean
+    get() = matchedInstances.any { it is {{{typeText}}} }
 
-  /** The first retained [{{{dataType}}}], or null when this union retained none. */
-  fun as{{vendorExtensions.variantName}}(): {{{dataType}}}? = matchedInstances.firstOrNull { it is {{{dataType}}} } as? {{{dataType}}}
-{{/vendorExtensions.isPlainVariant}}
-{{/composedSchemas.anyOf}}
-{{#composedSchemas.anyOf}}
+  /** The first retained [{{{typeText}}}], or null when this union retained none. */
+  fun as{{name}}(): {{{typeText}}}? = matchedInstances.firstOrNull { it is {{{typeText}}} } as? {{{typeText}}}
+{{/testable}}
+{{/vendorExtensions.decided.variants}}
+{{#vendorExtensions.decided.variants}}
 {{#-first}}
 
   companion object {
@@ -607,12 +590,12 @@ class {{classname}}(
 {{^-first}}
 
 {{/-first}}
-    /** Wraps a [{{{dataType}}}] as this union. */
-    fun from{{vendorExtensions.variantName}}(value: {{{dataType}}}): {{classname}} = {{classname}}(value)
+    /** Wraps a [{{{typeText}}}] as this union. */
+    fun from{{name}}(value: {{{typeText}}}): {{classname}} = {{classname}}(value)
 {{#-last}}
   }
 {{/-last}}
-{{/composedSchemas.anyOf}}
+{{/vendorExtensions.decided.variants}}
 
   internal object Serializer : kotlinx.serialization.KSerializer<{{classname}}> {
     override val descriptor =
@@ -675,8 +658,8 @@ class {{classname}}(
         }
       for (instance in value.matchedInstances) {
         var element: kotlinx.serialization.json.JsonElement? = null
-        {{#composedSchemas.anyOf}}
-        {{#vendorExtensions.isFreeFormVariant}}
+        {{#vendorExtensions.decided.variants}}
+        {{#untyped}}
         if (element == null) {
           // A free-form variant decoded from JSON holds its JsonElement, which encodes as it is. Any
           // other value goes through the contextual Any serializer (the one a @Contextual Any field uses).
@@ -693,18 +676,18 @@ class {{classname}}(
             }
           }
         }
-        {{/vendorExtensions.isFreeFormVariant}}
-        {{^vendorExtensions.isFreeFormVariant}}
+        {{/untyped}}
+        {{^untyped}}
         if (element == null) {
           try {
             element = typedJson.encodeToJsonElement(
-              kotlinx.serialization.serializer<{{{dataType}}}>(), instance as {{{dataType}}})
+              kotlinx.serialization.serializer<{{{typeText}}}>(), instance as {{{typeText}}})
           } catch (_: Exception) {
             // wrapped value is not this variant; try the next
           }
         }
-        {{/vendorExtensions.isFreeFormVariant}}
-        {{/composedSchemas.anyOf}}
+        {{/untyped}}
+        {{/vendorExtensions.decided.variants}}
         val obj = element as? kotlinx.serialization.json.JsonObject
         if (obj != null) {
           merged.putAll(obj)
@@ -745,22 +728,22 @@ class {{classname}}(
       }
       // Retain EVERY declared variant that decodes against the raw payload.
       val retained = mutableListOf<Any?>()
-      {{#composedSchemas.anyOf}}
-      {{#vendorExtensions.isFreeFormVariant}}
+      {{#vendorExtensions.decided.variants}}
+      {{#untyped}}
       // A free-form variant takes any JSON value as its JsonElement: equal JSON compares equal, whatever
       // the decoder would have made of it, and no serializer is looked up by the variant's type name.
       retained.add(element)
-      {{/vendorExtensions.isFreeFormVariant}}
-      {{^vendorExtensions.isFreeFormVariant}}
+      {{/untyped}}
+      {{^untyped}}
       try {
         retained.add(
           lenientJson.decodeFromJsonElement(
-            kotlinx.serialization.serializer<{{{dataType}}}>(), element))
+            kotlinx.serialization.serializer<{{{typeText}}}>(), element))
       } catch (_: Exception) {
         // variant did not match; try the next
       }
-      {{/vendorExtensions.isFreeFormVariant}}
-      {{/composedSchemas.anyOf}}
+      {{/untyped}}
+      {{/vendorExtensions.decided.variants}}
       if (retained.isNotEmpty()) {
         return {{classname}}(matchedInstances = retained)
       }
@@ -789,13 +772,12 @@ class {{classname}}(
     }
   }
 }
-{{/-first}}
-{{/anyOf}}
-{{^anyOf}}
+{{/vendorExtensions.decided.inclusiveUnion}}
+{{^vendorExtensions.decided.inclusiveUnion}}
 {{#vendorExtensions.decided.discriminatedBase}}
 /**
- * Base of the `{{discriminator.propertyBaseName}}`-discriminated family
- * ({{#discriminator.mappedModels}}{{modelName}}{{^-last}}, {{/-last}}{{/discriminator.mappedModels}}). Each subtype is a data class that
+ * Base of the `{{vendorExtensions.decided.discriminator}}`-discriminated family
+ * ({{#vendorExtensions.decided.discriminatorMapping}}{{typeName}}{{^last}}, {{/last}}{{/vendorExtensions.decided.discriminatorMapping}}). Each subtype is a data class that
  * implements this interface and carries the base fields itself; the serializer
  * picks the subtype by the discriminator value.
  */
@@ -823,10 +805,10 @@ sealed interface {{classname}} {
         ?: throw kotlinx.serialization.SerializationException(
           "{{classname}} can only be serialized to JSON")
       when (value) {
-        {{#discriminator.mappedModels}}
-        is {{modelName}} ->
-          jsonEncoder.encodeSerializableValue({{modelName}}.serializer(), value)
-        {{/discriminator.mappedModels}}
+        {{#vendorExtensions.decided.discriminatorMapping}}
+        is {{typeName}} ->
+          jsonEncoder.encodeSerializableValue({{typeName}}.serializer(), value)
+        {{/vendorExtensions.decided.discriminatorMapping}}
       }
     }
 
@@ -839,28 +821,28 @@ sealed interface {{classname}} {
         ?: throw kotlinx.serialization.SerializationException(
           "Expected a JSON object for {{classname}} but found ${element::class.simpleName}")
       val discriminator =
-        (obj["{{discriminator.propertyBaseName}}"]
+        (obj["{{vendorExtensions.decided.discriminator}}"]
           as? kotlinx.serialization.json.JsonPrimitive)?.content
-{{#vendorExtensions.discriminatorDefault}}
+{{#vendorExtensions.decided.discriminatorDefault}}
           ?: ""
-{{/vendorExtensions.discriminatorDefault}}
-{{^vendorExtensions.discriminatorDefault}}
+{{/vendorExtensions.decided.discriminatorDefault}}
+{{^vendorExtensions.decided.discriminatorDefault}}
           ?: throw kotlinx.serialization.SerializationException(
-            "{{classname}} is missing the '{{discriminator.propertyBaseName}}' discriminator property")
-{{/vendorExtensions.discriminatorDefault}}
+            "{{classname}} is missing the '{{vendorExtensions.decided.discriminator}}' discriminator property")
+{{/vendorExtensions.decided.discriminatorDefault}}
       return when (discriminator) {
-        {{#discriminator.mappedModels}}
-        "{{mappingName}}" ->
-          jsonDecoder.json.decodeFromJsonElement({{modelName}}.serializer(), obj)
-        {{/discriminator.mappedModels}}
-{{#vendorExtensions.discriminatorDefault}}
+        {{#vendorExtensions.decided.discriminatorMapping}}
+        "{{value}}" ->
+          jsonDecoder.json.decodeFromJsonElement({{typeName}}.serializer(), obj)
+        {{/vendorExtensions.decided.discriminatorMapping}}
+{{#vendorExtensions.decided.discriminatorDefault}}
         // defaultMapping (D187): a missing or unlisted value is the default variant.
-        else -> jsonDecoder.json.decodeFromJsonElement({{vendorExtensions.discriminatorDefault}}.serializer(), obj)
-{{/vendorExtensions.discriminatorDefault}}
-{{^vendorExtensions.discriminatorDefault}}
+        else -> jsonDecoder.json.decodeFromJsonElement({{vendorExtensions.decided.discriminatorDefault}}.serializer(), obj)
+{{/vendorExtensions.decided.discriminatorDefault}}
+{{^vendorExtensions.decided.discriminatorDefault}}
         else -> throw kotlinx.serialization.SerializationException(
           "Unknown {{classname}} discriminator value: '$discriminator'")
-{{/vendorExtensions.discriminatorDefault}}
+{{/vendorExtensions.decided.discriminatorDefault}}
       }
     }
   }
@@ -1492,8 +1474,8 @@ data class {{classname}}(
 {{/vendorExtensions.decided.positional}}
 }
 {{/vendorExtensions.decided.discriminatedBase}}
-{{/anyOf}}
-{{/oneOf}}
+{{/vendorExtensions.decided.inclusiveUnion}}
+{{/vendorExtensions.decided.exclusiveUnion}}
 {{/vendorExtensions.decided.enumeration}}
 {{/model}}
 {{/models}}

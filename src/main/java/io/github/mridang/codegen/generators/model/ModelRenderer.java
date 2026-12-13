@@ -312,6 +312,9 @@ public final class ModelRenderer {
                         descriptor.isPlainVariantType(type), descriptor.isAnyVariantType(type))
                         .classBacked(v.type() instanceof TypeNode.Ref
                                 && classBacked().contains(((TypeNode.Ref) v.type()).target()))
+                        .holdingAnyValue(holdsAnyValue(v.type()))
+                        .holdingRawBytes(v.type() instanceof TypeNode.Scalar
+                                && ((TypeNode.Scalar) v.type()).kind() == TypeNode.ScalarKind.BYTES)
                         .freeForm(v.type() instanceof TypeNode.MapOf && ((TypeNode.MapOf) v.type()).freeForm()
                                 ? descriptor.scalarText(TypeNode.ScalarKind.ANY) : null));
             }
@@ -916,6 +919,11 @@ public final class ModelRenderer {
         Model.Field nullable = new Model.Field(f.wireName(), f.type(), Presence.of(required, true), f.defaultValue(),
                 f.readOnly(), f.writeOnly(), f.deprecated(), f.doc(), f.secret());
         return f.constant() ? nullable.asConstant() : nullable;
+    }
+
+    private static boolean holdsAnyValue(TypeNode t) {
+        TypeNode value = t instanceof TypeNode.MapOf ? ((TypeNode.MapOf) t).value() : t;
+        return value instanceof TypeNode.Scalar && ((TypeNode.Scalar) value).kind() == TypeNode.ScalarKind.ANY;
     }
 
     /**

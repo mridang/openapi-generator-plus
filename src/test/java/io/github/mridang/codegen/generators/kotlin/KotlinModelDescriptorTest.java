@@ -213,4 +213,26 @@ class KotlinModelDescriptorTest {
         assertTrue(fields.get(4).annotationLines().isEmpty());
         assertTrue(fields.get(5).annotationLines().isEmpty());
     }
+
+    /* A union names its variants for the typed factories and accessors; only a bare class name has
+     * an `is` test, since a generic type is erased and every value is Any. */
+    @Test
+    void namesTheVariantsOfAUnionAndTestsOnlyBareClassNames() {
+        Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Note", object(new LinkedHashMap<>(Map.of("text", string(null)))));
+        components.put("Choice", new io.swagger.v3.oas.models.media.ComposedSchema()
+                .addOneOfItem(new Schema<>().$ref("#/components/schemas/Note"))
+                .addOneOfItem(array(string(null)))
+                .addOneOfItem(string("byte")));
+
+        java.util.List<DecidedModel.Variant> variants = SharedModelGenerator.generate(components, KOTLIN).models()
+                .get(ModelId.of("Choice")).variants();
+
+        assertEquals(java.util.List.of("Note", "ListOfString", "ByteArray"),
+                variants.stream().map(DecidedModel.Variant::name).collect(java.util.stream.Collectors.toList()));
+        assertEquals(java.util.List.of(true, false, true),
+                variants.stream().map(DecidedModel.Variant::testable).collect(java.util.stream.Collectors.toList()));
+        assertEquals(java.util.List.of(false, false, true),
+                variants.stream().map(DecidedModel.Variant::rawBytes).collect(java.util.stream.Collectors.toList()));
+    }
 }

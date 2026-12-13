@@ -768,6 +768,8 @@ public final class DecidedModel {
         private final boolean testable;
         private final boolean anyType;
         private boolean classBacked;
+        private boolean rawBytes;
+        private boolean untyped;
         @Nullable
         private String anyText;
 
@@ -843,6 +845,31 @@ public final class DecidedModel {
         /** True when the variant holds a list of raw bytes. */
         public boolean bytesList() {
             return "list".equals(bytesKind());
+        }
+
+        /** True when the variant is a free-form object, which takes any JSON value. */
+        public boolean freeForm() {
+            return anyText != null;
+        }
+
+        /** True when the variant is any value, or a map of any value: nothing to decode into. */
+        public boolean untyped() {
+            return untyped;
+        }
+
+        Variant holdingAnyValue(boolean value) {
+            this.untyped = value;
+            return this;
+        }
+
+        /** True when the variant is raw bytes, which travel as base64 text. */
+        public boolean rawBytes() {
+            return rawBytes;
+        }
+
+        Variant holdingRawBytes(boolean value) {
+            this.rawBytes = value;
+            return this;
         }
 
         Variant freeForm(@Nullable String any) {
