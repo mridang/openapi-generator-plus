@@ -127,3 +127,7 @@ fn petstore::models::AliasContainers::with_sessions(self, Vec<uuid::Uuid>) -> Se
 fn petstore::models::DecimalContainers::with_amounts(self, Vec<rust_decimal::Decimal>) -> Self | format: decimal maps to rust_decimal::Decimal
 fn petstore::models::DecimalContainers::with_amounts_by_name(self, HashMap<String, rust_decimal::Decimal>) -> Self | format: decimal maps to rust_decimal::Decimal
 fn petstore::models::DecimalContainers::with_unique_amounts(self, HashSet<rust_decimal::Decimal>) -> Self | format: decimal maps to rust_decimal::Decimal
+field petstore::models::SetPetPreferencesRequest::renewal_date: Option<chrono::NaiveDate> | format: date, time, date-time and duration map to chrono types
+field petstore::models::SetPetPreferencesRequest::snooze: Option<chrono::TimeDelta> | format: date, time, date-time and duration map to chrono types
+fn petstore::models::SetPetPreferencesRequest::with_renewal_date(self, chrono::NaiveDate) -> Self | format: date, time, date-time and duration map to chrono types
+fn petstore::models::SetPetPreferencesRequest::with_snooze(self, chrono::TimeDelta) -> Self | format: date, time, date-time and duration map to chrono types

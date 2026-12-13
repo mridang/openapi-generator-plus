@@ -171,6 +171,7 @@ class petstore_client.errors.unsupported_media_type_exception.UnsupportedMediaTy
 class petstore_client.errors.upstream_failure_exception.UpstreamFailureException(petstore_client.errors.server_exception.ServerException)
 class petstore_client.json_lines_stream.JsonLinesStream(typing.Generic)
 class petstore_client.models.account.Account(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.add_pet_photos_request.AddPetPhotosRequest(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.adoption.Adoption(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.adoption_outcome.AdoptionOutcome(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.adoption_result.AdoptionResult(petstore_client._types.ApiModel(pydantic.main.BaseModel))
@@ -179,6 +180,7 @@ class petstore_client.models.alias_of_union.AliasOfUnion(petstore_client._types.
 class petstore_client.models.allowance.Allowance(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.allowance_tier.AllowanceTier(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.api_response.ApiResponse(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.append_pet_note_request.AppendPetNoteRequest(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.approved_adoption.ApprovedAdoption(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.attach_pet_files_request.AttachPetFilesRequest(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.audit.Audit(petstore_client._types.ApiModel(pydantic.main.BaseModel))
@@ -267,6 +269,7 @@ class petstore_client.models.reading_inline_level.ReadingInlineLevel(petstore_cl
 class petstore_client.models.reading_level.ReadingLevel(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.reading_shape.ReadingShape(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.reference.Reference(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.register_pet_webhook_request.RegisterPetWebhookRequest(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.rejected_adoption.RejectedAdoption(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.rejected_request.RejectedRequest(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.required_nullable.RequiredNullable(petstore_client._types.ApiModel(pydantic.main.BaseModel))
@@ -282,6 +285,7 @@ class petstore_client.models.sensors.Sensors(petstore_client._types.ApiModel(pyd
 class petstore_client.models.separator.Separator(str, enum.Enum)
 class petstore_client.models.set_pet_avatar_request.SetPetAvatarRequest(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.set_pet_avatar_thumbnail_request.SetPetAvatarThumbnailRequest(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.set_pet_preferences_request.SetPetPreferencesRequest(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.shape.Shape(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.shipment.Shipment(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.slot.Slot(petstore_client._types.ApiModel(pydantic.main.BaseModel))
@@ -313,6 +317,8 @@ class petstore_client.models.tree_node.TreeNode(petstore_client._types.ApiModel(
 class petstore_client.models.truck.Truck(petstore_client.models.vehicle.Vehicle)
 class petstore_client.models.unexpected_failure.UnexpectedFailure(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.unique_ranking.UniqueRanking(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.upload_pet_certificate_request.UploadPetCertificateRequest(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.upload_pet_document_request.UploadPetDocumentRequest(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.upstream_failure.UpstreamFailure(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.vehicle.Vehicle(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.wet_food.WetFood(petstore_client._types.ApiModel(pydantic.main.BaseModel))
@@ -330,6 +336,7 @@ class petstore_client.stream_options.StreamOptions
 class petstore_client.transport_options.TransportOptions
 def petstore_client.call_hook.chain(*hooks: petstore_client.call_hook.CallHook) -> petstore_client.call_hook.CallHook
 export petstore_client.Account = petstore_client.models.account.Account
+export petstore_client.AddPetPhotosRequest = petstore_client.models.add_pet_photos_request.AddPetPhotosRequest
 export petstore_client.Adoption = petstore_client.models.adoption.Adoption
 export petstore_client.AdoptionOutcome = petstore_client.models.adoption_outcome.AdoptionOutcome
 export petstore_client.AdoptionResult = petstore_client.models.adoption_result.AdoptionResult
@@ -342,6 +349,7 @@ export petstore_client.AllowanceTier = petstore_client.models.allowance_tier.All
 export petstore_client.ApiClient = petstore_client.api_client.ApiClient
 export petstore_client.ApiException = petstore_client.errors.ApiException
 export petstore_client.ApiResponse = petstore_client.models.api_response.ApiResponse
+export petstore_client.AppendPetNoteRequest = petstore_client.models.append_pet_note_request.AppendPetNoteRequest
 export petstore_client.ApprovedAdoption = petstore_client.models.approved_adoption.ApprovedAdoption
 export petstore_client.AttachPetFilesRequest = petstore_client.models.attach_pet_files_request.AttachPetFilesRequest
 export petstore_client.Audit = petstore_client.models.audit.Audit
@@ -473,6 +481,7 @@ export petstore_client.ReadingInlineLevel = petstore_client.models.reading_inlin
 export petstore_client.ReadingLevel = petstore_client.models.reading_level.ReadingLevel
 export petstore_client.ReadingShape = petstore_client.models.reading_shape.ReadingShape
 export petstore_client.Reference = petstore_client.models.reference.Reference
+export petstore_client.RegisterPetWebhookRequest = petstore_client.models.register_pet_webhook_request.RegisterPetWebhookRequest
 export petstore_client.RejectedAdoption = petstore_client.models.rejected_adoption.RejectedAdoption
 export petstore_client.RejectedRequest = petstore_client.models.rejected_request.RejectedRequest
 export petstore_client.RequestTimeoutException = petstore_client.errors.request_timeout_exception.RequestTimeoutException
@@ -496,6 +505,7 @@ export petstore_client.ServerVariable = petstore_client.server_configuration.Ser
 export petstore_client.ServiceUnavailableException = petstore_client.errors.service_unavailable_exception.ServiceUnavailableException
 export petstore_client.SetPetAvatarRequest = petstore_client.models.set_pet_avatar_request.SetPetAvatarRequest
 export petstore_client.SetPetAvatarThumbnailRequest = petstore_client.models.set_pet_avatar_thumbnail_request.SetPetAvatarThumbnailRequest
+export petstore_client.SetPetPreferencesRequest = petstore_client.models.set_pet_preferences_request.SetPetPreferencesRequest
 export petstore_client.Shape = petstore_client.models.shape.Shape
 export petstore_client.Shipment = petstore_client.models.shipment.Shipment
 export petstore_client.Slot = petstore_client.models.slot.Slot
@@ -539,6 +549,8 @@ export petstore_client.UnexpectedFailure = petstore_client.models.unexpected_fai
 export petstore_client.UniqueRanking = petstore_client.models.unique_ranking.UniqueRanking
 export petstore_client.UnprocessableEntityException = petstore_client.errors.unprocessable_entity_exception.UnprocessableEntityException
 export petstore_client.UnsupportedMediaTypeException = petstore_client.errors.unsupported_media_type_exception.UnsupportedMediaTypeException
+export petstore_client.UploadPetCertificateRequest = petstore_client.models.upload_pet_certificate_request.UploadPetCertificateRequest
+export petstore_client.UploadPetDocumentRequest = petstore_client.models.upload_pet_document_request.UploadPetDocumentRequest
 export petstore_client.UpstreamFailure = petstore_client.models.upstream_failure.UpstreamFailure
 export petstore_client.Vehicle = petstore_client.models.vehicle.Vehicle
 export petstore_client.WetFood = petstore_client.models.wet_food.WetFood
@@ -710,6 +722,7 @@ export petstore_client.errors.UnprocessableEntityException = petstore_client.err
 export petstore_client.errors.UnsupportedMediaTypeException = petstore_client.errors.unsupported_media_type_exception.UnsupportedMediaTypeException
 export petstore_client.errors.UpstreamFailureException = petstore_client.errors.upstream_failure_exception.UpstreamFailureException
 export petstore_client.models.Account = petstore_client.models.account.Account
+export petstore_client.models.AddPetPhotosRequest = petstore_client.models.add_pet_photos_request.AddPetPhotosRequest
 export petstore_client.models.Adoption = petstore_client.models.adoption.Adoption
 export petstore_client.models.AdoptionOutcome = petstore_client.models.adoption_outcome.AdoptionOutcome
 export petstore_client.models.AdoptionResult = petstore_client.models.adoption_result.AdoptionResult
@@ -718,6 +731,7 @@ export petstore_client.models.AliasOfUnion = petstore_client.models.alias_of_uni
 export petstore_client.models.Allowance = petstore_client.models.allowance.Allowance
 export petstore_client.models.AllowanceTier = petstore_client.models.allowance_tier.AllowanceTier
 export petstore_client.models.ApiResponse = petstore_client.models.api_response.ApiResponse
+export petstore_client.models.AppendPetNoteRequest = petstore_client.models.append_pet_note_request.AppendPetNoteRequest
 export petstore_client.models.ApprovedAdoption = petstore_client.models.approved_adoption.ApprovedAdoption
 export petstore_client.models.AttachPetFilesRequest = petstore_client.models.attach_pet_files_request.AttachPetFilesRequest
 export petstore_client.models.Audit = petstore_client.models.audit.Audit
@@ -806,6 +820,7 @@ export petstore_client.models.ReadingInlineLevel = petstore_client.models.readin
 export petstore_client.models.ReadingLevel = petstore_client.models.reading_level.ReadingLevel
 export petstore_client.models.ReadingShape = petstore_client.models.reading_shape.ReadingShape
 export petstore_client.models.Reference = petstore_client.models.reference.Reference
+export petstore_client.models.RegisterPetWebhookRequest = petstore_client.models.register_pet_webhook_request.RegisterPetWebhookRequest
 export petstore_client.models.RejectedAdoption = petstore_client.models.rejected_adoption.RejectedAdoption
 export petstore_client.models.RejectedRequest = petstore_client.models.rejected_request.RejectedRequest
 export petstore_client.models.RequiredNullable = petstore_client.models.required_nullable.RequiredNullable
@@ -821,6 +836,7 @@ export petstore_client.models.Sensors = petstore_client.models.sensors.Sensors
 export petstore_client.models.Separator = petstore_client.models.separator.Separator
 export petstore_client.models.SetPetAvatarRequest = petstore_client.models.set_pet_avatar_request.SetPetAvatarRequest
 export petstore_client.models.SetPetAvatarThumbnailRequest = petstore_client.models.set_pet_avatar_thumbnail_request.SetPetAvatarThumbnailRequest
+export petstore_client.models.SetPetPreferencesRequest = petstore_client.models.set_pet_preferences_request.SetPetPreferencesRequest
 export petstore_client.models.Shape = petstore_client.models.shape.Shape
 export petstore_client.models.Shipment = petstore_client.models.shipment.Shipment
 export petstore_client.models.Slot = petstore_client.models.slot.Slot
@@ -852,6 +868,8 @@ export petstore_client.models.TreeNode = petstore_client.models.tree_node.TreeNo
 export petstore_client.models.Truck = petstore_client.models.truck.Truck
 export petstore_client.models.UnexpectedFailure = petstore_client.models.unexpected_failure.UnexpectedFailure
 export petstore_client.models.UniqueRanking = petstore_client.models.unique_ranking.UniqueRanking
+export petstore_client.models.UploadPetCertificateRequest = petstore_client.models.upload_pet_certificate_request.UploadPetCertificateRequest
+export petstore_client.models.UploadPetDocumentRequest = petstore_client.models.upload_pet_document_request.UploadPetDocumentRequest
 export petstore_client.models.UpstreamFailure = petstore_client.models.upstream_failure.UpstreamFailure
 export petstore_client.models.Vehicle = petstore_client.models.vehicle.Vehicle
 export petstore_client.models.WetFood = petstore_client.models.wet_food.WetFood
@@ -2667,6 +2685,11 @@ petstore_client.models.account.Account.id: int | None
 petstore_client.models.account.Account.model_config: dict
 petstore_client.models.account.Account.password: pydantic.types.SecretStr | None
 petstore_client.models.account.Account.username: str
+petstore_client.models.add_pet_photos_request.AddPetPhotosRequest.__init__(self, /, **data: Any) -> None
+petstore_client.models.add_pet_photos_request.AddPetPhotosRequest.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.add_pet_photos_request.AddPetPhotosRequest.files: list[bytes]
+petstore_client.models.add_pet_photos_request.AddPetPhotosRequest.metadata: petstore_client.models.photo_metadata.PhotoMetadata
+petstore_client.models.add_pet_photos_request.AddPetPhotosRequest.model_config: dict
 petstore_client.models.adoption.Adoption.__init__(self, /, **data: Any) -> None
 petstore_client.models.adoption.Adoption.adopted_at: pydantic.types.AwareDatetime (alias 'adoptedAt')
 petstore_client.models.adoption.Adoption.class_: petstore_client.models.adoption.AdoptionClassEnum | None (alias 'class')
@@ -2746,6 +2769,11 @@ petstore_client.models.api_response.ApiResponse.copy_with(self: ~_ModelT, /, **c
 petstore_client.models.api_response.ApiResponse.message: str | None
 petstore_client.models.api_response.ApiResponse.model_config: dict
 petstore_client.models.api_response.ApiResponse.type: str | None
+petstore_client.models.append_pet_note_request.AppendPetNoteRequest.__init__(self, /, **data: Any) -> None
+petstore_client.models.append_pet_note_request.AppendPetNoteRequest.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.append_pet_note_request.AppendPetNoteRequest.model_config: dict
+petstore_client.models.append_pet_note_request.AppendPetNoteRequest.note: str | None
+petstore_client.models.append_pet_note_request.AppendPetNoteRequest.pinned: bool | None
 petstore_client.models.approved_adoption.ApprovedAdoption.__init__(self, /, **data: Any) -> None
 petstore_client.models.approved_adoption.ApprovedAdoption.adoption_id: uuid.UUID (alias 'adoptionId')
 petstore_client.models.approved_adoption.ApprovedAdoption.approved_at: pydantic.types.AwareDatetime (alias 'approvedAt')
@@ -3347,6 +3375,10 @@ petstore_client.models.reference.Reference.classmethod decode_wire_value(cls, da
 petstore_client.models.reference.Reference.classvar one_of_schemas: tuple[str, ...]
 petstore_client.models.reference.Reference.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.reference.Reference.model_config: dict
+petstore_client.models.register_pet_webhook_request.RegisterPetWebhookRequest.__init__(self, /, **data: Any) -> None
+petstore_client.models.register_pet_webhook_request.RegisterPetWebhookRequest.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.register_pet_webhook_request.RegisterPetWebhookRequest.model_config: dict
+petstore_client.models.register_pet_webhook_request.RegisterPetWebhookRequest.url: str (alias 'Url')
 petstore_client.models.rejected_adoption.RejectedAdoption.__init__(self, /, **data: Any) -> None
 petstore_client.models.rejected_adoption.RejectedAdoption.adoption_id: uuid.UUID (alias 'adoptionId')
 petstore_client.models.rejected_adoption.RejectedAdoption.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
@@ -3433,6 +3465,20 @@ petstore_client.models.set_pet_avatar_thumbnail_request.SetPetAvatarThumbnailReq
 petstore_client.models.set_pet_avatar_thumbnail_request.SetPetAvatarThumbnailRequest.classvar one_of_schemas: tuple[str, ...]
 petstore_client.models.set_pet_avatar_thumbnail_request.SetPetAvatarThumbnailRequest.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.set_pet_avatar_thumbnail_request.SetPetAvatarThumbnailRequest.model_config: dict
+petstore_client.models.set_pet_preferences_request.SetPetPreferencesRequest.__init__(self, /, **data: Any) -> None
+petstore_client.models.set_pet_preferences_request.SetPetPreferencesRequest.aliases: list[str] | None
+petstore_client.models.set_pet_preferences_request.SetPetPreferencesRequest.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.set_pet_preferences_request.SetPetPreferencesRequest.interval_days: int | None (alias 'intervalDays')
+petstore_client.models.set_pet_preferences_request.SetPetPreferencesRequest.model_config: dict
+petstore_client.models.set_pet_preferences_request.SetPetPreferencesRequest.nickname: str
+petstore_client.models.set_pet_preferences_request.SetPetPreferencesRequest.note: str | None
+petstore_client.models.set_pet_preferences_request.SetPetPreferencesRequest.ratio: float | None
+petstore_client.models.set_pet_preferences_request.SetPetPreferencesRequest.reminder: pydantic.types.AwareDatetime | None
+petstore_client.models.set_pet_preferences_request.SetPetPreferencesRequest.renewal_date: datetime.date | None (alias 'renewalDate')
+petstore_client.models.set_pet_preferences_request.SetPetPreferencesRequest.route: str | None
+petstore_client.models.set_pet_preferences_request.SetPetPreferencesRequest.snooze: datetime.timedelta | None
+petstore_client.models.set_pet_preferences_request.SetPetPreferencesRequest.tags: list[str] | None
+petstore_client.models.set_pet_preferences_request.SetPetPreferencesRequest.urgent: bool | None
 petstore_client.models.shape.Shape.__init__(self, /, **data: Any) -> None
 petstore_client.models.shape.Shape.classmethod get_discriminator_value(cls, obj: dict[str, Any]) -> str
 petstore_client.models.shape.Shape.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
@@ -3626,6 +3672,20 @@ petstore_client.models.unique_ranking.UniqueRanking.copy_with(self: ~_ModelT, /,
 petstore_client.models.unique_ranking.UniqueRanking.labels: set[petstore_client.models.label.Label] | None
 petstore_client.models.unique_ranking.UniqueRanking.measurements: set[petstore_client.models.measurement.Measurement] | None
 petstore_client.models.unique_ranking.UniqueRanking.model_config: dict
+petstore_client.models.upload_pet_certificate_request.UploadPetCertificateRequest.__init__(self, /, **data: Any) -> None
+petstore_client.models.upload_pet_certificate_request.UploadPetCertificateRequest.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.upload_pet_certificate_request.UploadPetCertificateRequest.file: bytes
+petstore_client.models.upload_pet_certificate_request.UploadPetCertificateRequest.model_config: dict
+petstore_client.models.upload_pet_document_request.UploadPetDocumentRequest.__init__(self, /, **data: Any) -> None
+petstore_client.models.upload_pet_document_request.UploadPetDocumentRequest.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.upload_pet_document_request.UploadPetDocumentRequest.document_type: petstore_client.models.upload_pet_document_request.UploadPetDocumentRequestDocumentTypeEnum | None (alias 'documentType')
+petstore_client.models.upload_pet_document_request.UploadPetDocumentRequest.file: bytes
+petstore_client.models.upload_pet_document_request.UploadPetDocumentRequest.is_primary: bool | None (alias 'isPrimary')
+petstore_client.models.upload_pet_document_request.UploadPetDocumentRequest.model_config: dict
+petstore_client.models.upload_pet_document_request.UploadPetDocumentRequest.notes: str | None
+petstore_client.models.upload_pet_document_request.UploadPetDocumentRequest.page_count: int | None (alias 'pageCount')
+petstore_client.models.upload_pet_document_request.UploadPetDocumentRequest.swatch: petstore_client.models.swatch.Swatch | None
+petstore_client.models.upload_pet_document_request.UploadPetDocumentRequest.taken_at: pydantic.types.AwareDatetime | None (alias 'takenAt')
 petstore_client.models.upstream_failure.UpstreamFailure.__init__(self, /, **data: Any) -> None
 petstore_client.models.upstream_failure.UpstreamFailure.code: int | None
 petstore_client.models.upstream_failure.UpstreamFailure.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT

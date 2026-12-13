@@ -62,6 +62,15 @@ AddPetPhotosOptions::final PhotoMetadata metadata
 AddPetPhotosOptions::final String? rawQuery
 AddPetPhotosOptions::final int? maxRetries
 AddPetPhotosOptions::final int? timeout
+AddPetPhotosRequest::AddPetPhotosRequest copyWith({List<Uint8List>? files, PhotoMetadata? metadata})
+AddPetPhotosRequest::AddPetPhotosRequest({required List<Uint8List> files, required PhotoMetadata metadata})
+AddPetPhotosRequest::AddPetPhotosRequest.fromJson(Map<String, dynamic> json)
+AddPetPhotosRequest::Map<String, dynamic> toJson()
+AddPetPhotosRequest::String toString()
+AddPetPhotosRequest::bool ==(Object other)
+AddPetPhotosRequest::final List<Uint8List> files
+AddPetPhotosRequest::final PhotoMetadata metadata
+AddPetPhotosRequest::int get hashCode
 AddPetTreatmentOptions::AddPetTreatmentOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 AddPetTreatmentOptions::final CancellationToken? cancellationToken
 AddPetTreatmentOptions::final Map<String, String>? headers
@@ -303,6 +312,15 @@ AppendPetNoteOptions::final String? rawQuery
 AppendPetNoteOptions::final bool? pinned
 AppendPetNoteOptions::final int? maxRetries
 AppendPetNoteOptions::final int? timeout
+AppendPetNoteRequest::AppendPetNoteRequest copyWith({Object? note = copyUnset, Object? pinned = copyUnset})
+AppendPetNoteRequest::AppendPetNoteRequest({String? note, bool? pinned})
+AppendPetNoteRequest::AppendPetNoteRequest.fromJson(Map<String, dynamic> json)
+AppendPetNoteRequest::Map<String, dynamic> toJson()
+AppendPetNoteRequest::String toString()
+AppendPetNoteRequest::bool ==(Object other)
+AppendPetNoteRequest::final String? note
+AppendPetNoteRequest::final bool? pinned
+AppendPetNoteRequest::int get hashCode
 ApprovedAdoption::ApprovedAdoption copyWith({String? outcome, UuidValue? adoptionId, DateTime? approvedAt})
 ApprovedAdoption::ApprovedAdoption({String outcome = 'approved', required UuidValue adoptionId, required DateTime approvedAt})
 ApprovedAdoption::ApprovedAdoption.fromJson(Map<String, dynamic> json)
@@ -2395,6 +2413,14 @@ RegisterPetWebhookOptions::final String url
 RegisterPetWebhookOptions::final String? rawQuery
 RegisterPetWebhookOptions::final int? maxRetries
 RegisterPetWebhookOptions::final int? timeout
+RegisterPetWebhookRequest::Map<String, dynamic> toJson()
+RegisterPetWebhookRequest::RegisterPetWebhookRequest copyWith({String? url})
+RegisterPetWebhookRequest::RegisterPetWebhookRequest({required String url})
+RegisterPetWebhookRequest::RegisterPetWebhookRequest.fromJson(Map<String, dynamic> json)
+RegisterPetWebhookRequest::String toString()
+RegisterPetWebhookRequest::bool ==(Object other)
+RegisterPetWebhookRequest::final String url
+RegisterPetWebhookRequest::int get hashCode
 RejectedAdoption::Map<String, dynamic> toJson()
 RejectedAdoption::RejectedAdoption copyWith({String? outcome, UuidValue? adoptionId, String? reason})
 RejectedAdoption::RejectedAdoption({String outcome = 'rejected', required UuidValue adoptionId, required String reason})
@@ -2669,6 +2695,24 @@ SetPetPreferencesOptions::final double? ratio
 SetPetPreferencesOptions::final int? intervalDays
 SetPetPreferencesOptions::final int? maxRetries
 SetPetPreferencesOptions::final int? timeout
+SetPetPreferencesRequest::Map<String, dynamic> toJson()
+SetPetPreferencesRequest::SetPetPreferencesRequest copyWith({String? nickname, Object? tags = copyUnset, Object? note = copyUnset, Object? renewalDate = copyUnset, Object? reminder = copyUnset, Object? intervalDays = copyUnset, Object? ratio = copyUnset, Object? urgent = copyUnset, Object? snooze = copyUnset, Object? route = copyUnset, Object? aliases = copyUnset})
+SetPetPreferencesRequest::SetPetPreferencesRequest({required String nickname, List<String>? tags, String? note, DateTime? renewalDate, DateTime? reminder, int? intervalDays, double? ratio, bool? urgent, Duration? snooze, String? route, List<String>? aliases})
+SetPetPreferencesRequest::SetPetPreferencesRequest.fromJson(Map<String, dynamic> json)
+SetPetPreferencesRequest::String toString()
+SetPetPreferencesRequest::bool ==(Object other)
+SetPetPreferencesRequest::final DateTime? reminder
+SetPetPreferencesRequest::final DateTime? renewalDate
+SetPetPreferencesRequest::final Duration? snooze
+SetPetPreferencesRequest::final List<String>? aliases
+SetPetPreferencesRequest::final List<String>? tags
+SetPetPreferencesRequest::final String nickname
+SetPetPreferencesRequest::final String? note
+SetPetPreferencesRequest::final String? route
+SetPetPreferencesRequest::final bool? urgent
+SetPetPreferencesRequest::final double? ratio
+SetPetPreferencesRequest::final int? intervalDays
+SetPetPreferencesRequest::int get hashCode
 Shape::Map<String, dynamic> toJson()
 Shape::Shape({required String shapeType, String? label})
 Shape::Shape.fromJson(Map<String, dynamic> json)
@@ -3238,6 +3282,14 @@ UploadPetCertificateOptions::final Map<String, String>? headers
 UploadPetCertificateOptions::final String? rawQuery
 UploadPetCertificateOptions::final int? maxRetries
 UploadPetCertificateOptions::final int? timeout
+UploadPetCertificateRequest::Map<String, dynamic> toJson()
+UploadPetCertificateRequest::String toString()
+UploadPetCertificateRequest::UploadPetCertificateRequest copyWith({Uint8List? file})
+UploadPetCertificateRequest::UploadPetCertificateRequest({required Uint8List file})
+UploadPetCertificateRequest::UploadPetCertificateRequest.fromJson(Map<String, dynamic> json)
+UploadPetCertificateRequest::bool ==(Object other)
+UploadPetCertificateRequest::final Uint8List file
+UploadPetCertificateRequest::int get hashCode
 UploadPetDocumentOctetOptions::UploadPetDocumentOctetOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 UploadPetDocumentOctetOptions::final CancellationToken? cancellationToken
 UploadPetDocumentOctetOptions::final Map<String, String>? headers
@@ -3257,6 +3309,28 @@ UploadPetDocumentOptions::final bool? isPrimary
 UploadPetDocumentOptions::final int? maxRetries
 UploadPetDocumentOptions::final int? pageCount
 UploadPetDocumentOptions::final int? timeout
+UploadPetDocumentRequest::Map<String, dynamic> toJson()
+UploadPetDocumentRequest::String toString()
+UploadPetDocumentRequest::UploadPetDocumentRequest copyWith({Uint8List? file, Object? documentType = copyUnset, Object? notes = copyUnset, Object? isPrimary = copyUnset, Object? pageCount = copyUnset, Object? takenAt = copyUnset, Object? swatch = copyUnset})
+UploadPetDocumentRequest::UploadPetDocumentRequest({required Uint8List file, UploadPetDocumentRequestDocumentTypeEnum? documentType, String? notes, bool? isPrimary, int? pageCount, DateTime? takenAt, Swatch? swatch = Swatch.green})
+UploadPetDocumentRequest::UploadPetDocumentRequest.fromJson(Map<String, dynamic> json)
+UploadPetDocumentRequest::bool ==(Object other)
+UploadPetDocumentRequest::final DateTime? takenAt
+UploadPetDocumentRequest::final String? notes
+UploadPetDocumentRequest::final Swatch? swatch
+UploadPetDocumentRequest::final Uint8List file
+UploadPetDocumentRequest::final UploadPetDocumentRequestDocumentTypeEnum? documentType
+UploadPetDocumentRequest::final bool? isPrimary
+UploadPetDocumentRequest::final int? pageCount
+UploadPetDocumentRequest::int get hashCode
+UploadPetDocumentRequestDocumentTypeEnum::String toJson()
+UploadPetDocumentRequestDocumentTypeEnum::String toString()
+UploadPetDocumentRequestDocumentTypeEnum::UploadPetDocumentRequestDocumentTypeEnum(String value)
+UploadPetDocumentRequestDocumentTypeEnum::enum value healthCertificate
+UploadPetDocumentRequestDocumentTypeEnum::enum value microchipRecord
+UploadPetDocumentRequestDocumentTypeEnum::enum value vaccinationRecord
+UploadPetDocumentRequestDocumentTypeEnum::final String value
+UploadPetDocumentRequestDocumentTypeEnum::static UploadPetDocumentRequestDocumentTypeEnum fromJson(String value)
 UploadPetScanOptions::UploadPetScanOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 UploadPetScanOptions::final CancellationToken? cancellationToken
 UploadPetScanOptions::final Map<String, String>? headers
@@ -3387,6 +3461,7 @@ class AddPetLabelFormOptions
 class AddPetLabelOptions
 class AddPetOptions
 class AddPetPhotosOptions
+class AddPetPhotosRequest
 class AddPetTreatmentOptions
 class AdminBasicAuthenticator extends BasicAuthenticator
 class Adoption
@@ -3409,6 +3484,7 @@ class ApiResponse
 class ApiResult<T>
 class ApiStreamResponse
 class AppendPetNoteOptions
+class AppendPetNoteRequest
 class ApprovedAdoption
 class ArchiveDigestAuthenticator extends DigestAuthenticator
 class AttachPetFilesOptions
@@ -3621,6 +3697,7 @@ class ReadingShape
 class RecordPetCatalogEntryOptions
 class Reference
 class RegisterPetWebhookOptions
+class RegisterPetWebhookRequest
 class RejectedAdoption
 class RejectedRequest
 class RejectedRequestException extends ClientException
@@ -3656,6 +3733,7 @@ class SetPetAvatarRequest
 class SetPetAvatarThumbnailOptions
 class SetPetAvatarThumbnailRequest
 class SetPetPreferencesOptions
+class SetPetPreferencesRequest
 class Shipment
 class Slot
 class SlotChoice
@@ -3704,8 +3782,10 @@ class UnsupportedMediaTypeException extends ClientException
 class UpdatePetOptions
 class UploadAdoptionContractOptions
 class UploadPetCertificateOptions
+class UploadPetCertificateRequest
 class UploadPetDocumentOctetOptions
 class UploadPetDocumentOptions
+class UploadPetDocumentRequest
 class UploadPetScanOptions
 class UpstreamFailure
 class UpstreamFailureException extends ServerException
@@ -3762,6 +3842,7 @@ enum SubscriptionIntervalEnum
 enum Swatch
 enum TaggedModesEnum
 enum Tier
+enum UploadPetDocumentRequestDocumentTypeEnum
 enum WrapperInnerModesEnum
 export Decimal from package:decimal/decimal.dart
 final class BodySource

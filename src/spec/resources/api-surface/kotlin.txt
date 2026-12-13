@@ -1825,6 +1825,17 @@ com/example/petstore/models/Account: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/Account: public fun hashCode ()I
 com/example/petstore/models/Account: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/Account: public static final field Companion Lcom/example/petstore/models/Account$Companion;
+com/example/petstore/models/AddPetPhotosRequest$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
+com/example/petstore/models/AddPetPhotosRequest: public final fun component1 ()Ljava/util/List;
+com/example/petstore/models/AddPetPhotosRequest: public final fun component2 ()Lcom/example/petstore/models/PhotoMetadata;
+com/example/petstore/models/AddPetPhotosRequest: public final fun copy (Ljava/util/List;Lcom/example/petstore/models/PhotoMetadata;)Lcom/example/petstore/models/AddPetPhotosRequest;
+com/example/petstore/models/AddPetPhotosRequest: public final fun getFiles ()Ljava/util/List;
+com/example/petstore/models/AddPetPhotosRequest: public final fun getMetadata ()Lcom/example/petstore/models/PhotoMetadata;
+com/example/petstore/models/AddPetPhotosRequest: public fun <init> (Ljava/util/List;Lcom/example/petstore/models/PhotoMetadata;)V
+com/example/petstore/models/AddPetPhotosRequest: public fun equals (Ljava/lang/Object;)Z
+com/example/petstore/models/AddPetPhotosRequest: public fun hashCode ()I
+com/example/petstore/models/AddPetPhotosRequest: public fun toString ()Ljava/lang/String;
+com/example/petstore/models/AddPetPhotosRequest: public static final field Companion Lcom/example/petstore/models/AddPetPhotosRequest$Companion;
 com/example/petstore/models/Adoption$ClassEnum$Companion: public final fun fromValue (Ljava/lang/String;)Lcom/example/petstore/models/Adoption$ClassEnum;
 com/example/petstore/models/Adoption$ClassEnum$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/Adoption$ClassEnum: public final fun getValue ()Ljava/lang/String;
@@ -2048,6 +2059,18 @@ com/example/petstore/models/ApiResponse: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/ApiResponse: public fun hashCode ()I
 com/example/petstore/models/ApiResponse: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/ApiResponse: public static final field Companion Lcom/example/petstore/models/ApiResponse$Companion;
+com/example/petstore/models/AppendPetNoteRequest$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
+com/example/petstore/models/AppendPetNoteRequest: public final fun component1 ()Ljava/lang/String;
+com/example/petstore/models/AppendPetNoteRequest: public final fun component2 ()Ljava/lang/Boolean;
+com/example/petstore/models/AppendPetNoteRequest: public final fun copy (Ljava/lang/String;Ljava/lang/Boolean;)Lcom/example/petstore/models/AppendPetNoteRequest;
+com/example/petstore/models/AppendPetNoteRequest: public final fun getNote ()Ljava/lang/String;
+com/example/petstore/models/AppendPetNoteRequest: public final fun getPinned ()Ljava/lang/Boolean;
+com/example/petstore/models/AppendPetNoteRequest: public fun <init> ()V
+com/example/petstore/models/AppendPetNoteRequest: public fun <init> (Ljava/lang/String;Ljava/lang/Boolean;)V
+com/example/petstore/models/AppendPetNoteRequest: public fun equals (Ljava/lang/Object;)Z
+com/example/petstore/models/AppendPetNoteRequest: public fun hashCode ()I
+com/example/petstore/models/AppendPetNoteRequest: public fun toString ()Ljava/lang/String;
+com/example/petstore/models/AppendPetNoteRequest: public static final field Companion Lcom/example/petstore/models/AppendPetNoteRequest$Companion;
 com/example/petstore/models/ApprovedAdoption$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/ApprovedAdoption: public final fun component1 ()Ljava/lang/String;
 com/example/petstore/models/ApprovedAdoption: public final fun component2 ()Lkotlin/uuid/Uuid;
@@ -3442,6 +3465,15 @@ com/example/petstore/models/Reference: public fun <init> (Ljava/lang/Object;)V
 com/example/petstore/models/Reference: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/Reference: public fun hashCode ()I
 com/example/petstore/models/Reference: public static final field Companion Lcom/example/petstore/models/Reference$Companion;
+com/example/petstore/models/RegisterPetWebhookRequest$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
+com/example/petstore/models/RegisterPetWebhookRequest: public final fun component1 ()Ljava/net/URI;
+com/example/petstore/models/RegisterPetWebhookRequest: public final fun copy (Ljava/net/URI;)Lcom/example/petstore/models/RegisterPetWebhookRequest;
+com/example/petstore/models/RegisterPetWebhookRequest: public final fun getUrl ()Ljava/net/URI;
+com/example/petstore/models/RegisterPetWebhookRequest: public fun <init> (Ljava/net/URI;)V
+com/example/petstore/models/RegisterPetWebhookRequest: public fun equals (Ljava/lang/Object;)Z
+com/example/petstore/models/RegisterPetWebhookRequest: public fun hashCode ()I
+com/example/petstore/models/RegisterPetWebhookRequest: public fun toString ()Ljava/lang/String;
+com/example/petstore/models/RegisterPetWebhookRequest: public static final field Companion Lcom/example/petstore/models/RegisterPetWebhookRequest$Companion;
 com/example/petstore/models/RejectedAdoption$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/RejectedAdoption: public final fun component1 ()Ljava/lang/String;
 com/example/petstore/models/RejectedAdoption: public final fun component2 ()Lkotlin/uuid/Uuid;
@@ -3604,6 +3636,35 @@ com/example/petstore/models/SetPetAvatarThumbnailRequest: public fun <init> (Lja
 com/example/petstore/models/SetPetAvatarThumbnailRequest: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/SetPetAvatarThumbnailRequest: public fun hashCode ()I
 com/example/petstore/models/SetPetAvatarThumbnailRequest: public static final field Companion Lcom/example/petstore/models/SetPetAvatarThumbnailRequest$Companion;
+com/example/petstore/models/SetPetPreferencesRequest$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
+com/example/petstore/models/SetPetPreferencesRequest: public final fun component1 ()Ljava/lang/String;
+com/example/petstore/models/SetPetPreferencesRequest: public final fun component10 ()Ljava/lang/String;
+com/example/petstore/models/SetPetPreferencesRequest: public final fun component11 ()Ljava/util/List;
+com/example/petstore/models/SetPetPreferencesRequest: public final fun component2 ()Ljava/util/List;
+com/example/petstore/models/SetPetPreferencesRequest: public final fun component3 ()Ljava/lang/String;
+com/example/petstore/models/SetPetPreferencesRequest: public final fun component4 ()Ljava/time/LocalDate;
+com/example/petstore/models/SetPetPreferencesRequest: public final fun component5 ()Ljava/time/OffsetDateTime;
+com/example/petstore/models/SetPetPreferencesRequest: public final fun component6 ()Ljava/lang/Integer;
+com/example/petstore/models/SetPetPreferencesRequest: public final fun component7 ()Ljava/lang/Double;
+com/example/petstore/models/SetPetPreferencesRequest: public final fun component8 ()Ljava/lang/Boolean;
+com/example/petstore/models/SetPetPreferencesRequest: public final fun component9 ()Ljava/time/Duration;
+com/example/petstore/models/SetPetPreferencesRequest: public final fun copy (Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/time/LocalDate;Ljava/time/OffsetDateTime;Ljava/lang/Integer;Ljava/lang/Double;Ljava/lang/Boolean;Ljava/time/Duration;Ljava/lang/String;Ljava/util/List;)Lcom/example/petstore/models/SetPetPreferencesRequest;
+com/example/petstore/models/SetPetPreferencesRequest: public final fun getAliases ()Ljava/util/List;
+com/example/petstore/models/SetPetPreferencesRequest: public final fun getIntervalDays ()Ljava/lang/Integer;
+com/example/petstore/models/SetPetPreferencesRequest: public final fun getNickname ()Ljava/lang/String;
+com/example/petstore/models/SetPetPreferencesRequest: public final fun getNote ()Ljava/lang/String;
+com/example/petstore/models/SetPetPreferencesRequest: public final fun getRatio ()Ljava/lang/Double;
+com/example/petstore/models/SetPetPreferencesRequest: public final fun getReminder ()Ljava/time/OffsetDateTime;
+com/example/petstore/models/SetPetPreferencesRequest: public final fun getRenewalDate ()Ljava/time/LocalDate;
+com/example/petstore/models/SetPetPreferencesRequest: public final fun getRoute ()Ljava/lang/String;
+com/example/petstore/models/SetPetPreferencesRequest: public final fun getSnooze ()Ljava/time/Duration;
+com/example/petstore/models/SetPetPreferencesRequest: public final fun getTags ()Ljava/util/List;
+com/example/petstore/models/SetPetPreferencesRequest: public final fun getUrgent ()Ljava/lang/Boolean;
+com/example/petstore/models/SetPetPreferencesRequest: public fun <init> (Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/time/LocalDate;Ljava/time/OffsetDateTime;Ljava/lang/Integer;Ljava/lang/Double;Ljava/lang/Boolean;Ljava/time/Duration;Ljava/lang/String;Ljava/util/List;)V
+com/example/petstore/models/SetPetPreferencesRequest: public fun equals (Ljava/lang/Object;)Z
+com/example/petstore/models/SetPetPreferencesRequest: public fun hashCode ()I
+com/example/petstore/models/SetPetPreferencesRequest: public fun toString ()Ljava/lang/String;
+com/example/petstore/models/SetPetPreferencesRequest: public static final field Companion Lcom/example/petstore/models/SetPetPreferencesRequest$Companion;
 com/example/petstore/models/Shape$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/Shape$Serializer: public fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/example/petstore/models/Shape;
 com/example/petstore/models/Shape$Serializer: public fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
@@ -3997,6 +4058,47 @@ com/example/petstore/models/UniqueRanking: public fun equals (Ljava/lang/Object;
 com/example/petstore/models/UniqueRanking: public fun hashCode ()I
 com/example/petstore/models/UniqueRanking: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/UniqueRanking: public static final field Companion Lcom/example/petstore/models/UniqueRanking$Companion;
+com/example/petstore/models/UploadPetCertificateRequest$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
+com/example/petstore/models/UploadPetCertificateRequest: public final fun component1 ()[B
+com/example/petstore/models/UploadPetCertificateRequest: public final fun copy ([B)Lcom/example/petstore/models/UploadPetCertificateRequest;
+com/example/petstore/models/UploadPetCertificateRequest: public final fun get_file ()[B
+com/example/petstore/models/UploadPetCertificateRequest: public fun <init> ([B)V
+com/example/petstore/models/UploadPetCertificateRequest: public fun equals (Ljava/lang/Object;)Z
+com/example/petstore/models/UploadPetCertificateRequest: public fun hashCode ()I
+com/example/petstore/models/UploadPetCertificateRequest: public fun toString ()Ljava/lang/String;
+com/example/petstore/models/UploadPetCertificateRequest: public static final field Companion Lcom/example/petstore/models/UploadPetCertificateRequest$Companion;
+com/example/petstore/models/UploadPetDocumentRequest$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
+com/example/petstore/models/UploadPetDocumentRequest$DocumentTypeEnum$Companion: public final fun fromValue (Ljava/lang/String;)Lcom/example/petstore/models/UploadPetDocumentRequest$DocumentTypeEnum;
+com/example/petstore/models/UploadPetDocumentRequest$DocumentTypeEnum$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
+com/example/petstore/models/UploadPetDocumentRequest$DocumentTypeEnum: public final fun getValue ()Ljava/lang/String;
+com/example/petstore/models/UploadPetDocumentRequest$DocumentTypeEnum: public fun toString ()Ljava/lang/String;
+com/example/petstore/models/UploadPetDocumentRequest$DocumentTypeEnum: public static final field Companion Lcom/example/petstore/models/UploadPetDocumentRequest$DocumentTypeEnum$Companion;
+com/example/petstore/models/UploadPetDocumentRequest$DocumentTypeEnum: public static final field HEALTH_CERTIFICATE Lcom/example/petstore/models/UploadPetDocumentRequest$DocumentTypeEnum;
+com/example/petstore/models/UploadPetDocumentRequest$DocumentTypeEnum: public static final field MICROCHIP_RECORD Lcom/example/petstore/models/UploadPetDocumentRequest$DocumentTypeEnum;
+com/example/petstore/models/UploadPetDocumentRequest$DocumentTypeEnum: public static final field VACCINATION_RECORD Lcom/example/petstore/models/UploadPetDocumentRequest$DocumentTypeEnum;
+com/example/petstore/models/UploadPetDocumentRequest$DocumentTypeEnum: public static fun getEntries ()Lkotlin/enums/EnumEntries;
+com/example/petstore/models/UploadPetDocumentRequest$DocumentTypeEnum: public static fun valueOf (Ljava/lang/String;)Lcom/example/petstore/models/UploadPetDocumentRequest$DocumentTypeEnum;
+com/example/petstore/models/UploadPetDocumentRequest$DocumentTypeEnum: public static fun values ()[Lcom/example/petstore/models/UploadPetDocumentRequest$DocumentTypeEnum;
+com/example/petstore/models/UploadPetDocumentRequest: public final fun component1 ()[B
+com/example/petstore/models/UploadPetDocumentRequest: public final fun component2 ()Lcom/example/petstore/models/UploadPetDocumentRequest$DocumentTypeEnum;
+com/example/petstore/models/UploadPetDocumentRequest: public final fun component3 ()Ljava/lang/String;
+com/example/petstore/models/UploadPetDocumentRequest: public final fun component4 ()Ljava/lang/Boolean;
+com/example/petstore/models/UploadPetDocumentRequest: public final fun component5 ()Ljava/lang/Long;
+com/example/petstore/models/UploadPetDocumentRequest: public final fun component6 ()Ljava/time/OffsetDateTime;
+com/example/petstore/models/UploadPetDocumentRequest: public final fun component7 ()Lcom/example/petstore/models/Swatch;
+com/example/petstore/models/UploadPetDocumentRequest: public final fun copy ([BLcom/example/petstore/models/UploadPetDocumentRequest$DocumentTypeEnum;Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/Long;Ljava/time/OffsetDateTime;Lcom/example/petstore/models/Swatch;)Lcom/example/petstore/models/UploadPetDocumentRequest;
+com/example/petstore/models/UploadPetDocumentRequest: public final fun getDocumentType ()Lcom/example/petstore/models/UploadPetDocumentRequest$DocumentTypeEnum;
+com/example/petstore/models/UploadPetDocumentRequest: public final fun getNotes ()Ljava/lang/String;
+com/example/petstore/models/UploadPetDocumentRequest: public final fun getPageCount ()Ljava/lang/Long;
+com/example/petstore/models/UploadPetDocumentRequest: public final fun getSwatch ()Lcom/example/petstore/models/Swatch;
+com/example/petstore/models/UploadPetDocumentRequest: public final fun getTakenAt ()Ljava/time/OffsetDateTime;
+com/example/petstore/models/UploadPetDocumentRequest: public final fun get_file ()[B
+com/example/petstore/models/UploadPetDocumentRequest: public final fun isPrimary ()Ljava/lang/Boolean;
+com/example/petstore/models/UploadPetDocumentRequest: public fun <init> ([BLcom/example/petstore/models/UploadPetDocumentRequest$DocumentTypeEnum;Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/Long;Ljava/time/OffsetDateTime;Lcom/example/petstore/models/Swatch;)V
+com/example/petstore/models/UploadPetDocumentRequest: public fun equals (Ljava/lang/Object;)Z
+com/example/petstore/models/UploadPetDocumentRequest: public fun hashCode ()I
+com/example/petstore/models/UploadPetDocumentRequest: public fun toString ()Ljava/lang/String;
+com/example/petstore/models/UploadPetDocumentRequest: public static final field Companion Lcom/example/petstore/models/UploadPetDocumentRequest$Companion;
 com/example/petstore/models/UpstreamFailure$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/UpstreamFailure: public final fun component1 ()Ljava/lang/Integer;
 com/example/petstore/models/UpstreamFailure: public final fun component2 ()Ljava/lang/String;
@@ -4356,6 +4458,8 @@ public final class com/example/petstore/errors/UnexpectedFailureException$Compan
 public final class com/example/petstore/errors/UpstreamFailureException$Companion
 public final class com/example/petstore/models/Account
 public final class com/example/petstore/models/Account$Companion
+public final class com/example/petstore/models/AddPetPhotosRequest
+public final class com/example/petstore/models/AddPetPhotosRequest$Companion
 public final class com/example/petstore/models/Adoption
 public final class com/example/petstore/models/Adoption$ClassEnum : java/lang/Enum
 public final class com/example/petstore/models/Adoption$ClassEnum$Companion
@@ -4384,6 +4488,8 @@ public final class com/example/petstore/models/AllowanceTier
 public final class com/example/petstore/models/AllowanceTier$Companion
 public final class com/example/petstore/models/ApiResponse
 public final class com/example/petstore/models/ApiResponse$Companion
+public final class com/example/petstore/models/AppendPetNoteRequest
+public final class com/example/petstore/models/AppendPetNoteRequest$Companion
 public final class com/example/petstore/models/ApprovedAdoption
 public final class com/example/petstore/models/ApprovedAdoption$Companion
 public final class com/example/petstore/models/AttachPetFilesRequest
@@ -4592,6 +4698,8 @@ public final class com/example/petstore/models/ReadingShape
 public final class com/example/petstore/models/ReadingShape$Companion
 public final class com/example/petstore/models/Reference
 public final class com/example/petstore/models/Reference$Companion
+public final class com/example/petstore/models/RegisterPetWebhookRequest
+public final class com/example/petstore/models/RegisterPetWebhookRequest$Companion
 public final class com/example/petstore/models/RejectedAdoption
 public final class com/example/petstore/models/RejectedAdoption$Companion
 public final class com/example/petstore/models/RejectedRequest
@@ -4620,6 +4728,8 @@ public final class com/example/petstore/models/SetPetAvatarRequest
 public final class com/example/petstore/models/SetPetAvatarRequest$Companion
 public final class com/example/petstore/models/SetPetAvatarThumbnailRequest
 public final class com/example/petstore/models/SetPetAvatarThumbnailRequest$Companion
+public final class com/example/petstore/models/SetPetPreferencesRequest
+public final class com/example/petstore/models/SetPetPreferencesRequest$Companion
 public final class com/example/petstore/models/Shape$Companion
 public final class com/example/petstore/models/Shape$Serializer : kotlinx/serialization/KSerializer
 public final class com/example/petstore/models/Shipment
@@ -4686,6 +4796,12 @@ public final class com/example/petstore/models/UnexpectedFailure
 public final class com/example/petstore/models/UnexpectedFailure$Companion
 public final class com/example/petstore/models/UniqueRanking
 public final class com/example/petstore/models/UniqueRanking$Companion
+public final class com/example/petstore/models/UploadPetCertificateRequest
+public final class com/example/petstore/models/UploadPetCertificateRequest$Companion
+public final class com/example/petstore/models/UploadPetDocumentRequest
+public final class com/example/petstore/models/UploadPetDocumentRequest$Companion
+public final class com/example/petstore/models/UploadPetDocumentRequest$DocumentTypeEnum : java/lang/Enum
+public final class com/example/petstore/models/UploadPetDocumentRequest$DocumentTypeEnum$Companion
 public final class com/example/petstore/models/UpstreamFailure
 public final class com/example/petstore/models/UpstreamFailure$Companion
 public final class com/example/petstore/models/Vehicle$Companion

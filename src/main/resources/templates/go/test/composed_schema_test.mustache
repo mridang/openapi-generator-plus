@@ -13,7 +13,7 @@ import (
 // bhv: misc049
 func TestComposedSchema_ABinaryValueOrAListOfBinaryValuesIsWrittenAsAListOfBase64TextItems(t *testing.T) {
 	t.Parallel()
-	request := models.NewByteSliceSliceSetPetAvatarThumbnailRequest([][]byte{{0x01, 0x02, 0x03, 0x04}, {0x04}})
+	request := models.NewSetPetAvatarThumbnailRequestFromByteSliceSlice([][]byte{{0x01, 0x02, 0x03, 0x04}, {0x04}})
 	data, err := json.Marshal(request)
 	if err != nil {
 		t.Fatalf("a list of binary values must serialize: %v", err)
@@ -814,7 +814,7 @@ func TestComposedSchema_OneOfWrappersHaveValueEquality(t *testing.T) {
 func TestComposedSchema_AOneOfWrappersTypedAccessorReturnsTheHeldVariantAndNothingForTheOther(t *testing.T) {
 	t.Parallel()
 	payload := []byte{0x01, 0x02}
-	union := models.NewByteSliceSetPetAvatarThumbnailRequest(payload)
+	union := models.NewSetPetAvatarThumbnailRequestFromByteSlice(payload)
 
 	if got, ok := union.AsByteSlice(); !ok || !reflect.DeepEqual(got, payload) {
 		t.Errorf("expected the held byte slice back, got %v (ok=%v)", got, ok)
@@ -865,7 +865,7 @@ func TestComposedSchema_ComposedSchemaDryFoodNullDiscriminatorPropertyIsStillRej
 // bhv: unions001
 func TestComposedSchema_AFactoryWrapsItsVariantAndOnlyItsIsAccessorAnswersTrue(t *testing.T) {
 	t.Parallel()
-	food := models.NewDryFoodPetFood(*models.NewDryFood(2.5))
+	food := models.NewPetFoodFromDryFood(*models.NewDryFood(2.5))
 
 	if !food.IsDryFood() || food.IsWetFood() {
 		t.Fatal("expected the union to hold a DryFood and not a WetFood")
@@ -903,7 +903,7 @@ func TestComposedSchema_SerializingAUnionHoldingAValueOutsideItsVariantsFailsWit
 func TestComposedSchema_EachUnionVariantHasATypedConstructorOrFactoryAndATypedAccessorThatIdentifyIt(t *testing.T) {
 	t.Parallel()
 	drug := "Amoxicillin"
-	treatment := models.NewMedicationPetTreatment(models.Medication{DrugName: drug})
+	treatment := models.NewPetTreatmentFromMedication(models.Medication{DrugName: drug})
 
 	if !treatment.IsMedication() || treatment.IsSurgery() {
 		t.Fatal("expected the union to hold a Medication and not a Surgery")
@@ -929,11 +929,11 @@ func TestComposedSchema_ComposedSchemaTreatmentMarshalRejectsAvalueThatIsNotAvar
 // bhv: langgo028
 func TestComposedSchema_ComposedSchemaSetAvatarThumbnailRequestTypedConstructorsNameTheirVariants(t *testing.T) {
 	t.Parallel()
-	scalar := models.NewByteSliceSetPetAvatarThumbnailRequest([]byte{0x01, 0x02})
+	scalar := models.NewSetPetAvatarThumbnailRequestFromByteSlice([]byte{0x01, 0x02})
 	if !scalar.IsByteSlice() || scalar.IsByteSliceSlice() {
 		t.Fatal("expected the scalar variant")
 	}
-	rows := models.NewByteSliceSliceSetPetAvatarThumbnailRequest([][]byte{ {0x01} })
+	rows := models.NewSetPetAvatarThumbnailRequestFromByteSliceSlice([][]byte{ {0x01} })
 	if got, ok := rows.AsByteSliceSlice(); !ok || len(got) != 1 {
 		t.Errorf("expected the array variant back, got %v (ok=%v)", got, ok)
 	}
@@ -976,7 +976,7 @@ func TestComposedSchema_ACopyCanSetOrClearAnOptionalFieldAndTheOriginalModelKeep
 func TestComposedSchema_AUnionWrapperBuiltFromAVariantHoldsThatExactValueAndCannotReplaceIt(t *testing.T) {
 	t.Parallel()
 	dry := models.NewDryFood(2.5)
-	union := models.NewDryFoodPetFood(*dry)
+	union := models.NewPetFoodFromDryFood(*dry)
 	got, ok := union.AsDryFood()
 	if !ok || !reflect.DeepEqual(got, *dry) {
 		t.Errorf("expected the held variant back unchanged, got %+v (found %v)", got, ok)
@@ -1054,7 +1054,7 @@ func TestComposedSchema_AUnionWrapperBuiltWithNoVariantHoldsNoInstanceSoEveryIsA
 // bhv: unions045
 func TestComposedSchema_TwoUnionValuesBuiltFromTheSameDataCompareEqualDecodedOrBuiltByAFactory(t *testing.T) {
 	t.Parallel()
-	a := models.NewMedicationPetTreatment(models.Medication{})
+	a := models.NewPetTreatmentFromMedication(models.Medication{})
 	b := models.NewPetTreatment(models.Medication{})
 	if !a.Equal(&b) {
 		t.Errorf("expected the same data to compare equal, got %+v and %+v", a, b)
@@ -1100,9 +1100,9 @@ func TestComposedSchema_APayloadThatBreaksAVariantsSchemaIsNotAcceptedAsThatVari
 // bhv: misc046
 func TestComposedSchema_UnionsWithEqualContentCompareAndHashEquallyAndUnequalContentComparesUnequal(t *testing.T) {
 	t.Parallel()
-	a := models.NewMedicationPetTreatment(models.Medication{})
-	b := models.NewMedicationPetTreatment(models.Medication{})
-	c := models.NewSurgeryPetTreatment(models.Surgery{})
+	a := models.NewPetTreatmentFromMedication(models.Medication{})
+	b := models.NewPetTreatmentFromMedication(models.Medication{})
+	c := models.NewPetTreatmentFromSurgery(models.Surgery{})
 	if !a.Equal(&b) {
 		t.Error("expected equal content to compare equal")
 	}

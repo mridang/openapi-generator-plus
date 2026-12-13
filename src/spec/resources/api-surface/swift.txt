@@ -49,6 +49,18 @@ PetstoreClient.AddPetPhotosOptions: let maxRetries: Int?
 PetstoreClient.AddPetPhotosOptions: let metadata: PhotoMetadata
 PetstoreClient.AddPetPhotosOptions: let rawQuery: String?
 PetstoreClient.AddPetPhotosOptions: let timeout: Int?
+PetstoreClient.AddPetPhotosRequest: conforms to Swift.Decodable
+PetstoreClient.AddPetPhotosRequest: conforms to Swift.Encodable
+PetstoreClient.AddPetPhotosRequest: conforms to Swift.Equatable
+PetstoreClient.AddPetPhotosRequest: conforms to Swift.Hashable
+PetstoreClient.AddPetPhotosRequest: conforms to Swift.Sendable
+PetstoreClient.AddPetPhotosRequest: conforms to Swift.SendableMetatype
+PetstoreClient.AddPetPhotosRequest: func copy(files: [Data]? = nil, metadata: PhotoMetadata? = nil) -> AddPetPhotosRequest
+PetstoreClient.AddPetPhotosRequest: func encode(to: any Encoder) throws
+PetstoreClient.AddPetPhotosRequest: init(files: [Data], metadata: PhotoMetadata)
+PetstoreClient.AddPetPhotosRequest: init(from: any Decoder) throws
+PetstoreClient.AddPetPhotosRequest: let files: [Data]
+PetstoreClient.AddPetPhotosRequest: let metadata: PhotoMetadata
 PetstoreClient.AddPetTreatmentOptions: conforms to Swift.Sendable
 PetstoreClient.AddPetTreatmentOptions: conforms to Swift.SendableMetatype
 PetstoreClient.AddPetTreatmentOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
@@ -459,6 +471,18 @@ PetstoreClient.AppendPetNoteOptions: let note: String?
 PetstoreClient.AppendPetNoteOptions: let pinned: Bool?
 PetstoreClient.AppendPetNoteOptions: let rawQuery: String?
 PetstoreClient.AppendPetNoteOptions: let timeout: Int?
+PetstoreClient.AppendPetNoteRequest: conforms to Swift.Decodable
+PetstoreClient.AppendPetNoteRequest: conforms to Swift.Encodable
+PetstoreClient.AppendPetNoteRequest: conforms to Swift.Equatable
+PetstoreClient.AppendPetNoteRequest: conforms to Swift.Hashable
+PetstoreClient.AppendPetNoteRequest: conforms to Swift.Sendable
+PetstoreClient.AppendPetNoteRequest: conforms to Swift.SendableMetatype
+PetstoreClient.AppendPetNoteRequest: func copy(note: String?? = .none, pinned: Bool?? = .none) -> AppendPetNoteRequest
+PetstoreClient.AppendPetNoteRequest: func encode(to: any Encoder) throws
+PetstoreClient.AppendPetNoteRequest: init(from: any Decoder) throws
+PetstoreClient.AppendPetNoteRequest: init(note: String? = nil, pinned: Bool? = nil)
+PetstoreClient.AppendPetNoteRequest: let note: String?
+PetstoreClient.AppendPetNoteRequest: let pinned: Bool?
 PetstoreClient.ApprovedAdoption: conforms to Swift.Decodable
 PetstoreClient.ApprovedAdoption: conforms to Swift.Encodable
 PetstoreClient.ApprovedAdoption: conforms to Swift.Equatable
@@ -3626,6 +3650,17 @@ PetstoreClient.RegisterPetWebhookOptions: let maxRetries: Int?
 PetstoreClient.RegisterPetWebhookOptions: let rawQuery: String?
 PetstoreClient.RegisterPetWebhookOptions: let timeout: Int?
 PetstoreClient.RegisterPetWebhookOptions: let url: String
+PetstoreClient.RegisterPetWebhookRequest: conforms to Swift.Decodable
+PetstoreClient.RegisterPetWebhookRequest: conforms to Swift.Encodable
+PetstoreClient.RegisterPetWebhookRequest: conforms to Swift.Equatable
+PetstoreClient.RegisterPetWebhookRequest: conforms to Swift.Hashable
+PetstoreClient.RegisterPetWebhookRequest: conforms to Swift.Sendable
+PetstoreClient.RegisterPetWebhookRequest: conforms to Swift.SendableMetatype
+PetstoreClient.RegisterPetWebhookRequest: func copy(url: String? = nil) -> RegisterPetWebhookRequest
+PetstoreClient.RegisterPetWebhookRequest: func encode(to: any Encoder) throws
+PetstoreClient.RegisterPetWebhookRequest: init(from: any Decoder) throws
+PetstoreClient.RegisterPetWebhookRequest: init(url: String)
+PetstoreClient.RegisterPetWebhookRequest: let url: String
 PetstoreClient.RejectedAdoption: conforms to Swift.Decodable
 PetstoreClient.RejectedAdoption: conforms to Swift.Encodable
 PetstoreClient.RejectedAdoption: conforms to Swift.Equatable
@@ -4035,6 +4070,27 @@ PetstoreClient.SetPetPreferencesOptions: let snooze: Duration?
 PetstoreClient.SetPetPreferencesOptions: let tags: [String]?
 PetstoreClient.SetPetPreferencesOptions: let timeout: Int?
 PetstoreClient.SetPetPreferencesOptions: let urgent: Bool?
+PetstoreClient.SetPetPreferencesRequest: conforms to Swift.Decodable
+PetstoreClient.SetPetPreferencesRequest: conforms to Swift.Encodable
+PetstoreClient.SetPetPreferencesRequest: conforms to Swift.Equatable
+PetstoreClient.SetPetPreferencesRequest: conforms to Swift.Hashable
+PetstoreClient.SetPetPreferencesRequest: conforms to Swift.Sendable
+PetstoreClient.SetPetPreferencesRequest: conforms to Swift.SendableMetatype
+PetstoreClient.SetPetPreferencesRequest: func copy(nickname: String? = nil, tags: [String]?? = .none, note: String?? = .none, renewalDate: DateComponents?? = .none, reminder: Date?? = .none, intervalDays: Int?? = .none, ratio: Double?? = .none, urgent: Bool?? = .none, snooze: Duration?? = .none, route: String?? = .none, aliases: [String]?? = .none) -> SetPetPreferencesRequest
+PetstoreClient.SetPetPreferencesRequest: func encode(to: any Encoder) throws
+PetstoreClient.SetPetPreferencesRequest: init(from: any Decoder) throws
+PetstoreClient.SetPetPreferencesRequest: init(nickname: String, tags: [String]? = nil, note: String? = nil, renewalDate: DateComponents? = nil, reminder: Date? = nil, intervalDays: Int? = nil, ratio: Double? = nil, urgent: Bool? = nil, snooze: Duration? = nil, route: String? = nil, aliases: [String]? = nil)
+PetstoreClient.SetPetPreferencesRequest: let aliases: [String]?
+PetstoreClient.SetPetPreferencesRequest: let intervalDays: Int?
+PetstoreClient.SetPetPreferencesRequest: let nickname: String
+PetstoreClient.SetPetPreferencesRequest: let note: String?
+PetstoreClient.SetPetPreferencesRequest: let ratio: Double?
+PetstoreClient.SetPetPreferencesRequest: let reminder: Date?
+PetstoreClient.SetPetPreferencesRequest: let renewalDate: DateComponents?
+PetstoreClient.SetPetPreferencesRequest: let route: String?
+PetstoreClient.SetPetPreferencesRequest: let snooze: Duration?
+PetstoreClient.SetPetPreferencesRequest: let tags: [String]?
+PetstoreClient.SetPetPreferencesRequest: let urgent: Bool?
 PetstoreClient.Shape: conforms to Swift.Copyable
 PetstoreClient.Shape: conforms to Swift.Decodable
 PetstoreClient.Shape: conforms to Swift.Encodable
@@ -4916,6 +4972,17 @@ PetstoreClient.UploadPetCertificateOptions: let headers: [String: String]?
 PetstoreClient.UploadPetCertificateOptions: let maxRetries: Int?
 PetstoreClient.UploadPetCertificateOptions: let rawQuery: String?
 PetstoreClient.UploadPetCertificateOptions: let timeout: Int?
+PetstoreClient.UploadPetCertificateRequest: conforms to Swift.Decodable
+PetstoreClient.UploadPetCertificateRequest: conforms to Swift.Encodable
+PetstoreClient.UploadPetCertificateRequest: conforms to Swift.Equatable
+PetstoreClient.UploadPetCertificateRequest: conforms to Swift.Hashable
+PetstoreClient.UploadPetCertificateRequest: conforms to Swift.Sendable
+PetstoreClient.UploadPetCertificateRequest: conforms to Swift.SendableMetatype
+PetstoreClient.UploadPetCertificateRequest: func copy(file: Data? = nil) -> UploadPetCertificateRequest
+PetstoreClient.UploadPetCertificateRequest: func encode(to: any Encoder) throws
+PetstoreClient.UploadPetCertificateRequest: init(file: Data)
+PetstoreClient.UploadPetCertificateRequest: init(from: any Decoder) throws
+PetstoreClient.UploadPetCertificateRequest: let file: Data
 PetstoreClient.UploadPetDocumentOctetOptions: conforms to Swift.Sendable
 PetstoreClient.UploadPetDocumentOctetOptions: conforms to Swift.SendableMetatype
 PetstoreClient.UploadPetDocumentOctetOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
@@ -4937,6 +5004,37 @@ PetstoreClient.UploadPetDocumentOptions: let rawQuery: String?
 PetstoreClient.UploadPetDocumentOptions: let swatch: Swatch?
 PetstoreClient.UploadPetDocumentOptions: let takenAt: Date?
 PetstoreClient.UploadPetDocumentOptions: let timeout: Int?
+PetstoreClient.UploadPetDocumentRequest: conforms to Swift.Decodable
+PetstoreClient.UploadPetDocumentRequest: conforms to Swift.Encodable
+PetstoreClient.UploadPetDocumentRequest: conforms to Swift.Equatable
+PetstoreClient.UploadPetDocumentRequest: conforms to Swift.Hashable
+PetstoreClient.UploadPetDocumentRequest: conforms to Swift.Sendable
+PetstoreClient.UploadPetDocumentRequest: conforms to Swift.SendableMetatype
+PetstoreClient.UploadPetDocumentRequest: func copy(file: Data? = nil, documentType: UploadPetDocumentRequestDocumentTypeEnum?? = .none, notes: String?? = .none, isPrimary: Bool?? = .none, pageCount: Int64?? = .none, takenAt: Date?? = .none, swatch: Swatch?? = .none) -> UploadPetDocumentRequest
+PetstoreClient.UploadPetDocumentRequest: func encode(to: any Encoder) throws
+PetstoreClient.UploadPetDocumentRequest: init(file: Data, documentType: UploadPetDocumentRequestDocumentTypeEnum? = nil, notes: String? = nil, isPrimary: Bool? = nil, pageCount: Int64? = nil, takenAt: Date? = nil, swatch: Swatch? = Swatch.green)
+PetstoreClient.UploadPetDocumentRequest: init(from: any Decoder) throws
+PetstoreClient.UploadPetDocumentRequest: let documentType: UploadPetDocumentRequestDocumentTypeEnum?
+PetstoreClient.UploadPetDocumentRequest: let file: Data
+PetstoreClient.UploadPetDocumentRequest: let isPrimary: Bool?
+PetstoreClient.UploadPetDocumentRequest: let notes: String?
+PetstoreClient.UploadPetDocumentRequest: let pageCount: Int64?
+PetstoreClient.UploadPetDocumentRequest: let swatch: Swatch?
+PetstoreClient.UploadPetDocumentRequest: let takenAt: Date?
+PetstoreClient.UploadPetDocumentRequestDocumentTypeEnum: case healthCertificate
+PetstoreClient.UploadPetDocumentRequestDocumentTypeEnum: case microchipRecord
+PetstoreClient.UploadPetDocumentRequestDocumentTypeEnum: case vaccinationRecord
+PetstoreClient.UploadPetDocumentRequestDocumentTypeEnum: conforms to Swift.CaseIterable
+PetstoreClient.UploadPetDocumentRequestDocumentTypeEnum: conforms to Swift.CustomStringConvertible
+PetstoreClient.UploadPetDocumentRequestDocumentTypeEnum: conforms to Swift.Decodable
+PetstoreClient.UploadPetDocumentRequestDocumentTypeEnum: conforms to Swift.Encodable
+PetstoreClient.UploadPetDocumentRequestDocumentTypeEnum: conforms to Swift.Equatable
+PetstoreClient.UploadPetDocumentRequestDocumentTypeEnum: conforms to Swift.Hashable
+PetstoreClient.UploadPetDocumentRequestDocumentTypeEnum: conforms to Swift.RawRepresentable
+PetstoreClient.UploadPetDocumentRequestDocumentTypeEnum: conforms to Swift.Sendable
+PetstoreClient.UploadPetDocumentRequestDocumentTypeEnum: conforms to Swift.SendableMetatype
+PetstoreClient.UploadPetDocumentRequestDocumentTypeEnum: init?(rawValue: String)
+PetstoreClient.UploadPetDocumentRequestDocumentTypeEnum: var description: String { get }
 PetstoreClient.UploadPetScanOptions: conforms to Swift.Sendable
 PetstoreClient.UploadPetScanOptions: conforms to Swift.SendableMetatype
 PetstoreClient.UploadPetScanOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
@@ -5171,6 +5269,7 @@ PetstoreClient: enum Swatch
 PetstoreClient: enum TaggedModesEnum
 PetstoreClient: enum Tier
 PetstoreClient: enum TraceContextUtil
+PetstoreClient: enum UploadPetDocumentRequestDocumentTypeEnum
 PetstoreClient: enum WrapperInnerModesEnum
 PetstoreClient: final class AdminBasicAuthenticator
 PetstoreClient: final class AdoptionAuthAuthorizationCodeAuthenticator
@@ -5240,6 +5339,7 @@ PetstoreClient: struct AddPetLabelFormOptions
 PetstoreClient: struct AddPetLabelOptions
 PetstoreClient: struct AddPetOptions
 PetstoreClient: struct AddPetPhotosOptions
+PetstoreClient: struct AddPetPhotosRequest
 PetstoreClient: struct AddPetTreatmentOptions
 PetstoreClient: struct Adoption
 PetstoreClient: struct AdoptionOutcome
@@ -5253,6 +5353,7 @@ PetstoreClient: struct ApiHttpResponse
 PetstoreClient: struct ApiResponse
 PetstoreClient: struct ApiResult<T> where T: Sendable
 PetstoreClient: struct AppendPetNoteOptions
+PetstoreClient: struct AppendPetNoteRequest
 PetstoreClient: struct ApprovedAdoption
 PetstoreClient: struct AttachPetFilesOptions
 PetstoreClient: struct AttachPetFilesRequest
@@ -5422,6 +5523,7 @@ PetstoreClient: struct ReadingShape
 PetstoreClient: struct RecordPetCatalogEntryOptions
 PetstoreClient: struct Reference
 PetstoreClient: struct RegisterPetWebhookOptions
+PetstoreClient: struct RegisterPetWebhookRequest
 PetstoreClient: struct RejectedAdoption
 PetstoreClient: struct RejectedRequest
 PetstoreClient: struct RequiredNullable
@@ -5450,6 +5552,7 @@ PetstoreClient: struct SetPetAvatarRequest
 PetstoreClient: struct SetPetAvatarThumbnailOptions
 PetstoreClient: struct SetPetAvatarThumbnailRequest
 PetstoreClient: struct SetPetPreferencesOptions
+PetstoreClient: struct SetPetPreferencesRequest
 PetstoreClient: struct Shape
 PetstoreClient: struct Shipment
 PetstoreClient: struct Slot
@@ -5486,8 +5589,10 @@ PetstoreClient: struct UniqueRanking
 PetstoreClient: struct UpdatePetOptions
 PetstoreClient: struct UploadAdoptionContractOptions
 PetstoreClient: struct UploadPetCertificateOptions
+PetstoreClient: struct UploadPetCertificateRequest
 PetstoreClient: struct UploadPetDocumentOctetOptions
 PetstoreClient: struct UploadPetDocumentOptions
+PetstoreClient: struct UploadPetDocumentRequest
 PetstoreClient: struct UploadPetScanOptions
 PetstoreClient: struct UpstreamFailure
 PetstoreClient: struct Vehicle

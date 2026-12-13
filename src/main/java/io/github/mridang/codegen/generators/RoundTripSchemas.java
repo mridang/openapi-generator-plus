@@ -44,7 +44,7 @@ import org.openapitools.codegen.model.ModelsMap;
  * ({@code props}, each with {@code name}, {@code schema} and {@code required}, and {@code extra},
  * the schema of the additional properties) and {@code union} ({@code variants}). {@code nullable}
  * marks a schema that also takes null. A model whose required property is a file ({@code format:
- * binary}) is a multipart body, not JSON, and is left out.
+ * binary}, or a list of files) is a multipart body, not JSON, and is left out.
  */
 public final class RoundTripSchemas {
 
@@ -213,8 +213,7 @@ public final class RoundTripSchemas {
         for (final Map.Entry<String, Schema> property : properties.entrySet()) {
             final String name = property.getKey();
             final boolean isRequired = required.contains(name);
-            final Schema<?> value = resolveAlias(property.getValue());
-            if (isFile(value) || isTuple(property.getValue())) {
+            if (isFileOrFiles(property.getValue()) || isTuple(property.getValue())) {
                 // A tuple is not drawn: it has no JSON object form, so an optional one is left
                 // out and a required one leaves its model out (see hasRequiredFile).
                 continue;
@@ -360,6 +359,18 @@ public final class RoundTripSchemas {
         return schema != null && "binary".equals(schema.getFormat()) && hasType(schema, "string");
     }
 
+    /** A file, or a list of files: both are multipart parts that have no JSON form. */
+    private boolean isFileOrFiles(@Nullable final Schema<?> schema) {
+        if (schema == null) {
+            return false;
+        }
+        final Schema<?> value = resolveAlias(schema);
+        if (hasType(value, "array") && value.getItems() != null) {
+            return isFile(resolveAlias(value.getItems()));
+        }
+        return isFile(value);
+    }
+
     @SuppressWarnings("rawtypes")
     private boolean hasRequiredFile(final Schema<?> schema, final int depth) {
         if (schema == null || depth > 16) {
@@ -370,7 +381,7 @@ public final class RoundTripSchemas {
         collect(schema, properties, required, 0);
         for (final String name : required) {
             final Schema property = properties.get(name);
-            if (property != null && (isFile(resolveAlias(property)) || isTuple(property))) {
+            if (property != null && (isFileOrFiles(property) || isTuple(property))) {
                 return true;
             }
         }

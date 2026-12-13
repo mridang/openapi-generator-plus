@@ -14,6 +14,18 @@ Account.with(patch: Partial<Account>): Account
 AddPetLabelFormOptions.readonly label: string
 AddPetPhotosOptions.readonly files: BodySource[]
 AddPetPhotosOptions.readonly metadata: PhotoMetadata
+AddPetPhotosRequest.__validate(): void
+AddPetPhotosRequest.constructor(data?: Partial<AddPetPhotosRequest>)
+AddPetPhotosRequest.equals(other: unknown): boolean
+AddPetPhotosRequest.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+AddPetPhotosRequest.readonly files: Uint8Array<ArrayBufferLike>[]
+AddPetPhotosRequest.readonly metadata: PhotoMetadata
+AddPetPhotosRequest.static readonly __decimalFields: ReadonlySet<string>
+AddPetPhotosRequest.static readonly __propertyNames: ReadonlySet<string>
+AddPetPhotosRequest.static readonly __requiredNullableFields: ReadonlySet<string>
+AddPetPhotosRequest.static readonly __stringDecimalFields: ReadonlySet<string>
+AddPetPhotosRequest.static readonly __uuidFields: ReadonlySet<string>
+AddPetPhotosRequest.with(patch: Partial<AddPetPhotosRequest>): AddPetPhotosRequest
 AdminBasicAuthenticator.constructor(host: string, username?: string, password?: string)
 Adoption.__validate(): void
 Adoption.constructor(data?: Partial<Adoption>)
@@ -201,6 +213,18 @@ ApiStreamResponse.toJSON(): Record<string, unknown>
 ApiStreamResponse.toString(): string
 AppendPetNoteOptions.readonly note?: string | undefined
 AppendPetNoteOptions.readonly pinned?: boolean | undefined
+AppendPetNoteRequest.__validate(): void
+AppendPetNoteRequest.constructor(data?: Partial<AppendPetNoteRequest>)
+AppendPetNoteRequest.equals(other: unknown): boolean
+AppendPetNoteRequest.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+AppendPetNoteRequest.readonly note?: string | undefined
+AppendPetNoteRequest.readonly pinned?: boolean | undefined
+AppendPetNoteRequest.static readonly __decimalFields: ReadonlySet<string>
+AppendPetNoteRequest.static readonly __propertyNames: ReadonlySet<string>
+AppendPetNoteRequest.static readonly __requiredNullableFields: ReadonlySet<string>
+AppendPetNoteRequest.static readonly __stringDecimalFields: ReadonlySet<string>
+AppendPetNoteRequest.static readonly __uuidFields: ReadonlySet<string>
+AppendPetNoteRequest.with(patch: Partial<AppendPetNoteRequest>): AppendPetNoteRequest
 ApprovedAdoption.__validate(): void
 ApprovedAdoption.constructor(data?: Partial<ApprovedAdoption>)
 ApprovedAdoption.equals(other: unknown): boolean
@@ -1214,12 +1238,12 @@ PaginationError.constructor(message: string, options?: { requestPath?: string | 
 PaginationError.readonly requestPath: string | null
 Paginator.items(): AsyncGenerator<T, void, undefined>
 Paginator.pages(): AsyncGenerator<Page<T, C>, void, undefined>
-Paginator.static ofCursor<T, C extends string | number, B>(start: C | undefined, fetch: (cursor: C | undefined) => Promise<ApiResult<B>>, items: (page: B) => readonly T[] | null | undefined, next: (page: B) => C | null | undefined, requestPath: string): Paginator<T, C>
-Paginator.static ofId<T, C extends string | number, B>(start: C | undefined, fetch: (cursor: C | undefined) => Promise<ApiResult<B>>, items: (page: B) => readonly T[] | null | undefined, next: (page: B) => C | null | undefined, hasMore: ((page: B) => boolean | null | undefined) | undefined, requestPath: string): Paginator<T, C>
+Paginator.static ofCursor<T, C extends string | number, B>(start: C | null | undefined, fetch: (cursor: C | undefined) => Promise<ApiResult<B>>, items: (page: B) => readonly T[] | null | undefined, next: (page: B) => C | null | undefined, requestPath: string): Paginator<T, C>
+Paginator.static ofId<T, C extends string | number, B>(start: C | null | undefined, fetch: (cursor: C | undefined) => Promise<ApiResult<B>>, items: (page: B) => readonly T[] | null | undefined, next: (page: B) => C | null | undefined, hasMore: ((page: B) => boolean | null | undefined) | undefined, requestPath: string): Paginator<T, C>
 Paginator.static ofLink<T, B>(baseUrl: string, fetch: (url: string | undefined) => Promise<ApiResult<B>>, items: (page: B) => readonly T[] | null | undefined, requestPath: string): Paginator<T, never>
 Paginator.static ofNextUrl<T, B>(baseUrl: string, fetch: (url: string | undefined) => Promise<ApiResult<B>>, items: (page: B) => readonly T[] | null | undefined, next: (page: B) => string | null | undefined, requestPath: string): Paginator<T, never>
-Paginator.static ofOffset<T, B>(start: number | undefined, fetch: (offset: number | undefined) => Promise<ApiResult<B>>, items: (page: B) => readonly T[] | null | undefined, hasMore: ((page: B) => boolean | null | undefined) | undefined, requestPath: string): Paginator<T, number>
-Paginator.static ofPage<T, B>(start: number | undefined, fetch: (page: number | undefined) => Promise<ApiResult<B>>, items: (page: B) => readonly T[] | null | undefined, hasMore: ((page: B) => boolean | null | undefined) | undefined, requestPath: string): Paginator<T, number>
+Paginator.static ofOffset<T, B>(start: number | null | undefined, fetch: (offset: number | undefined) => Promise<ApiResult<B>>, items: (page: B) => readonly T[] | null | undefined, hasMore: ((page: B) => boolean | null | undefined) | undefined, requestPath: string): Paginator<T, number>
+Paginator.static ofPage<T, B>(start: number | null | undefined, fetch: (page: number | undefined) => Promise<ApiResult<B>>, items: (page: B) => readonly T[] | null | undefined, hasMore: ((page: B) => boolean | null | undefined) | undefined, requestPath: string): Paginator<T, number>
 Parcel.asLetter(): Letter | null
 Parcel.asPacket(): Packet | null
 Parcel.constructor(instance: ParcelType)
@@ -1879,6 +1903,17 @@ ReadingShape.toJSON(): unknown
 RegisterPetWebhookOptions.readonly callbackUri: URI
 RegisterPetWebhookOptions.readonly filter?: unknown
 RegisterPetWebhookOptions.readonly url: URI
+RegisterPetWebhookRequest.__validate(): void
+RegisterPetWebhookRequest.constructor(data?: Partial<RegisterPetWebhookRequest>)
+RegisterPetWebhookRequest.equals(other: unknown): boolean
+RegisterPetWebhookRequest.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+RegisterPetWebhookRequest.readonly Url: URI
+RegisterPetWebhookRequest.static readonly __decimalFields: ReadonlySet<string>
+RegisterPetWebhookRequest.static readonly __propertyNames: ReadonlySet<string>
+RegisterPetWebhookRequest.static readonly __requiredNullableFields: ReadonlySet<string>
+RegisterPetWebhookRequest.static readonly __stringDecimalFields: ReadonlySet<string>
+RegisterPetWebhookRequest.static readonly __uuidFields: ReadonlySet<string>
+RegisterPetWebhookRequest.with(patch: Partial<RegisterPetWebhookRequest>): RegisterPetWebhookRequest
 RejectedAdoption.__validate(): void
 RejectedAdoption.constructor(data?: Partial<RejectedAdoption>)
 RejectedAdoption.equals(other: unknown): boolean
@@ -2101,6 +2136,27 @@ SetPetPreferencesOptions.readonly route?: string | undefined
 SetPetPreferencesOptions.readonly snooze?: Temporal.Duration | undefined [uses temporal-spec:Temporal.Duration]
 SetPetPreferencesOptions.readonly tags?: string[] | undefined
 SetPetPreferencesOptions.readonly urgent?: boolean | undefined
+SetPetPreferencesRequest.__validate(): void
+SetPetPreferencesRequest.constructor(data?: Partial<SetPetPreferencesRequest>)
+SetPetPreferencesRequest.equals(other: unknown): boolean
+SetPetPreferencesRequest.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+SetPetPreferencesRequest.readonly aliases?: string[] | undefined
+SetPetPreferencesRequest.readonly intervalDays?: number | undefined
+SetPetPreferencesRequest.readonly nickname: string
+SetPetPreferencesRequest.readonly note?: string | undefined
+SetPetPreferencesRequest.readonly ratio?: number | undefined
+SetPetPreferencesRequest.readonly reminder?: Date | undefined
+SetPetPreferencesRequest.readonly renewalDate?: string | undefined
+SetPetPreferencesRequest.readonly route?: string | undefined
+SetPetPreferencesRequest.readonly snooze?: Temporal.Duration | undefined [uses temporal-spec:Temporal.Duration]
+SetPetPreferencesRequest.readonly tags?: string[] | undefined
+SetPetPreferencesRequest.readonly urgent?: boolean | undefined
+SetPetPreferencesRequest.static readonly __decimalFields: ReadonlySet<string>
+SetPetPreferencesRequest.static readonly __propertyNames: ReadonlySet<string>
+SetPetPreferencesRequest.static readonly __requiredNullableFields: ReadonlySet<string>
+SetPetPreferencesRequest.static readonly __stringDecimalFields: ReadonlySet<string>
+SetPetPreferencesRequest.static readonly __uuidFields: ReadonlySet<string>
+SetPetPreferencesRequest.with(patch: Partial<SetPetPreferencesRequest>): SetPetPreferencesRequest
 Shape.__validate(): void
 Shape.constructor(data?: Partial<Shape>)
 Shape.equals(other: unknown): boolean
@@ -2623,6 +2679,17 @@ UniqueRanking.with(patch: Partial<UniqueRanking>): UniqueRanking
 UnprocessableEntityError.constructor<T = unknown>(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
 UnsupportedMediaTypeError.constructor<T = unknown>(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
 UploadPetCertificateOptions.readonly file: BodySource
+UploadPetCertificateRequest.__validate(): void
+UploadPetCertificateRequest.constructor(data?: Partial<UploadPetCertificateRequest>)
+UploadPetCertificateRequest.equals(other: unknown): boolean
+UploadPetCertificateRequest.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+UploadPetCertificateRequest.readonly file: Uint8Array<ArrayBufferLike>
+UploadPetCertificateRequest.static readonly __decimalFields: ReadonlySet<string>
+UploadPetCertificateRequest.static readonly __propertyNames: ReadonlySet<string>
+UploadPetCertificateRequest.static readonly __requiredNullableFields: ReadonlySet<string>
+UploadPetCertificateRequest.static readonly __stringDecimalFields: ReadonlySet<string>
+UploadPetCertificateRequest.static readonly __uuidFields: ReadonlySet<string>
+UploadPetCertificateRequest.with(patch: Partial<UploadPetCertificateRequest>): UploadPetCertificateRequest
 UploadPetDocumentOptions.readonly documentType?: string | undefined
 UploadPetDocumentOptions.readonly file: BodySource
 UploadPetDocumentOptions.readonly isPrimary?: boolean | undefined
@@ -2630,6 +2697,23 @@ UploadPetDocumentOptions.readonly notes?: string | undefined
 UploadPetDocumentOptions.readonly pageCount?: bigint | undefined
 UploadPetDocumentOptions.readonly swatch?: Swatch | undefined
 UploadPetDocumentOptions.readonly takenAt?: Date | undefined
+UploadPetDocumentRequest.__validate(): void
+UploadPetDocumentRequest.constructor(data?: Partial<UploadPetDocumentRequest>)
+UploadPetDocumentRequest.equals(other: unknown): boolean
+UploadPetDocumentRequest.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+UploadPetDocumentRequest.readonly documentType?: UploadPetDocumentRequestDocumentTypeEnum | undefined
+UploadPetDocumentRequest.readonly file: Uint8Array<ArrayBufferLike>
+UploadPetDocumentRequest.readonly isPrimary?: boolean | undefined
+UploadPetDocumentRequest.readonly notes?: string | undefined
+UploadPetDocumentRequest.readonly pageCount?: bigint | undefined
+UploadPetDocumentRequest.readonly swatch?: Swatch | undefined
+UploadPetDocumentRequest.readonly takenAt?: Date | undefined
+UploadPetDocumentRequest.static readonly __decimalFields: ReadonlySet<string>
+UploadPetDocumentRequest.static readonly __propertyNames: ReadonlySet<string>
+UploadPetDocumentRequest.static readonly __requiredNullableFields: ReadonlySet<string>
+UploadPetDocumentRequest.static readonly __stringDecimalFields: ReadonlySet<string>
+UploadPetDocumentRequest.static readonly __uuidFields: ReadonlySet<string>
+UploadPetDocumentRequest.with(patch: Partial<UploadPetDocumentRequest>): UploadPetDocumentRequest
 UpstreamFailure.__validate(): void
 UpstreamFailure.constructor(data?: Partial<UpstreamFailure>)
 UpstreamFailure.equals(other: unknown): boolean
@@ -2716,6 +2800,7 @@ abstract class GetMultiServerPetInfoServer
 abstract class GetPetByIdServer
 abstract class GetStagingPetInfoServer
 class Account
+class AddPetPhotosRequest
 class AdminBasicAuthenticator extends BasicAuthenticator
 class Adoption
 class AdoptionAuthAuthorizationCodeAuthenticator extends OAuth2AuthorizationCodeAuthenticator
@@ -2733,6 +2818,7 @@ class ApiKeyQueryAuthenticator extends ApiKeyAuthenticator
 class ApiKeySchemeAuthenticator extends ApiKeyAuthenticator
 class ApiResponse
 class ApiStreamResponse
+class AppendPetNoteRequest
 class ApprovedAdoption
 class ArchiveDigestAuthenticator extends DigestAuthenticator
 class AttachPetFilesRequest
@@ -2875,6 +2961,7 @@ class Reading
 class ReadingInlineLevel
 class ReadingLevel
 class ReadingShape
+class RegisterPetWebhookRequest
 class RejectedAdoption
 class RejectedRequest
 class RejectedRequestError extends ClientError<RejectedRequest>
@@ -2898,6 +2985,7 @@ class ServiceTokenAuthenticator extends BearerAuthenticator
 class ServiceUnavailableError<T = unknown> extends ServerError<T>
 class SessionCookieAuthenticator extends ApiKeyAuthenticator
 class SetPetAvatarRequest
+class SetPetPreferencesRequest
 class Shape
 class Shipment
 class Slot
@@ -2937,6 +3025,8 @@ class UnexpectedFailureError extends ApiError<UnexpectedFailure>
 class UniqueRanking
 class UnprocessableEntityError<T = unknown> extends ClientError<T>
 class UnsupportedMediaTypeError<T = unknown> extends ClientError<T>
+class UploadPetCertificateRequest
+class UploadPetDocumentRequest
 class UpstreamFailure
 class UpstreamFailureError extends ServerError<UpstreamFailure>
 class UserAuthAuthorizationCodeAuthenticator extends OAuth2AuthorizationCodeAuthenticator
@@ -2994,6 +3084,7 @@ const TallyVariants: readonly string[]
 const Tier: { readonly Small: "s"; readonly Medium: "m"; readonly Large: "l"; }
 const TracingConfigurationVariants: readonly string[]
 const UploadPetDocumentDocumentTypeEnum: { readonly HealthCertificate: "health_certificate"; readonly VaccinationRecord: "vaccination_record"; readonly MicrochipRecord: "microchip_record"; }
+const UploadPetDocumentRequestDocumentTypeEnum: { readonly HealthCertificate: "health_certificate"; readonly VaccinationRecord: "vaccination_record"; readonly MicrochipRecord: "microchip_record"; }
 const WrapperInnerModesEnum: { readonly Low: "low"; readonly High: "high"; }
 const systemClock: Clock
 enum ApiKeyLocation
@@ -3150,4 +3241,5 @@ type TreatmentRecordType = Surgery | Medication
 type URI = string & { readonly __brand: "URI" }
 type UUID = string & { readonly __brand: "UUID" }
 type UploadPetDocumentDocumentTypeEnum = (typeof UploadPetDocumentDocumentTypeEnum)[keyof typeof UploadPetDocumentDocumentTypeEnum]
+type UploadPetDocumentRequestDocumentTypeEnum = (typeof UploadPetDocumentRequestDocumentTypeEnum)[keyof typeof UploadPetDocumentRequestDocumentTypeEnum]
 type WrapperInnerModesEnum = (typeof WrapperInnerModesEnum)[keyof typeof WrapperInnerModesEnum]

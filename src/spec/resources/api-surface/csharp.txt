@@ -1542,6 +1542,19 @@ PetstoreClient.Models.Account: public static bool op_Equality(PetstoreClient.Mod
 PetstoreClient.Models.Account: public static bool op_Inequality(PetstoreClient.Models.Account? left, PetstoreClient.Models.Account? right)
 PetstoreClient.Models.Account: public string? Password { get; init; }
 PetstoreClient.Models.Account: public virtual bool Equals(PetstoreClient.Models.Account? other)
+PetstoreClient.Models.AddPetPhotosRequest: protected .ctor(PetstoreClient.Models.AddPetPhotosRequest original)
+PetstoreClient.Models.AddPetPhotosRequest: protected virtual System.Type EqualityContract { get; }
+PetstoreClient.Models.AddPetPhotosRequest: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
+PetstoreClient.Models.AddPetPhotosRequest: public .ctor()
+PetstoreClient.Models.AddPetPhotosRequest: public .ctor(System.Collections.Generic.List<System.IO.Stream> files, PetstoreClient.Models.PhotoMetadata metadata)
+PetstoreClient.Models.AddPetPhotosRequest: public override bool Equals(object? obj)
+PetstoreClient.Models.AddPetPhotosRequest: public override int GetHashCode()
+PetstoreClient.Models.AddPetPhotosRequest: public override string ToString()
+PetstoreClient.Models.AddPetPhotosRequest: public required PetstoreClient.Models.PhotoMetadata Metadata { get; init; }
+PetstoreClient.Models.AddPetPhotosRequest: public required System.Collections.Generic.List<System.IO.Stream> Files { get; init; }
+PetstoreClient.Models.AddPetPhotosRequest: public static bool op_Equality(PetstoreClient.Models.AddPetPhotosRequest? left, PetstoreClient.Models.AddPetPhotosRequest? right)
+PetstoreClient.Models.AddPetPhotosRequest: public static bool op_Inequality(PetstoreClient.Models.AddPetPhotosRequest? left, PetstoreClient.Models.AddPetPhotosRequest? right)
+PetstoreClient.Models.AddPetPhotosRequest: public virtual bool Equals(PetstoreClient.Models.AddPetPhotosRequest? other)
 PetstoreClient.Models.Adoption.ClassEnum: Business = 1
 PetstoreClient.Models.Adoption.ClassEnum: Economy = 0
 PetstoreClient.Models.Adoption.StatusEnum: Approved = 1
@@ -1685,6 +1698,18 @@ PetstoreClient.Models.ApiResponse: public static bool op_Inequality(PetstoreClie
 PetstoreClient.Models.ApiResponse: public string? Message { get; init; }
 PetstoreClient.Models.ApiResponse: public string? Type { get; init; }
 PetstoreClient.Models.ApiResponse: public virtual bool Equals(PetstoreClient.Models.ApiResponse? other)
+PetstoreClient.Models.AppendPetNoteRequest: protected .ctor(PetstoreClient.Models.AppendPetNoteRequest original)
+PetstoreClient.Models.AppendPetNoteRequest: protected virtual System.Type EqualityContract { get; }
+PetstoreClient.Models.AppendPetNoteRequest: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
+PetstoreClient.Models.AppendPetNoteRequest: public .ctor()
+PetstoreClient.Models.AppendPetNoteRequest: public bool? Pinned { get; init; }
+PetstoreClient.Models.AppendPetNoteRequest: public override bool Equals(object? obj)
+PetstoreClient.Models.AppendPetNoteRequest: public override int GetHashCode()
+PetstoreClient.Models.AppendPetNoteRequest: public override string ToString()
+PetstoreClient.Models.AppendPetNoteRequest: public static bool op_Equality(PetstoreClient.Models.AppendPetNoteRequest? left, PetstoreClient.Models.AppendPetNoteRequest? right)
+PetstoreClient.Models.AppendPetNoteRequest: public static bool op_Inequality(PetstoreClient.Models.AppendPetNoteRequest? left, PetstoreClient.Models.AppendPetNoteRequest? right)
+PetstoreClient.Models.AppendPetNoteRequest: public string? Note { get; init; }
+PetstoreClient.Models.AppendPetNoteRequest: public virtual bool Equals(PetstoreClient.Models.AppendPetNoteRequest? other)
 PetstoreClient.Models.ApprovedAdoption: protected .ctor(PetstoreClient.Models.ApprovedAdoption original)
 PetstoreClient.Models.ApprovedAdoption: protected override System.Type EqualityContract { get; }
 PetstoreClient.Models.ApprovedAdoption: protected override bool PrintMembers(System.Text.StringBuilder builder)
@@ -2802,6 +2827,18 @@ PetstoreClient.Models.Reference: public override int GetHashCode()
 PetstoreClient.Models.Reference: public static PetstoreClient.Models.Reference FromLong(long value)
 PetstoreClient.Models.Reference: public static PetstoreClient.Models.Reference FromString(string value)
 PetstoreClient.Models.Reference: public string? AsString()
+PetstoreClient.Models.RegisterPetWebhookRequest: protected .ctor(PetstoreClient.Models.RegisterPetWebhookRequest original)
+PetstoreClient.Models.RegisterPetWebhookRequest: protected virtual System.Type EqualityContract { get; }
+PetstoreClient.Models.RegisterPetWebhookRequest: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
+PetstoreClient.Models.RegisterPetWebhookRequest: public .ctor()
+PetstoreClient.Models.RegisterPetWebhookRequest: public .ctor(System.Uri url)
+PetstoreClient.Models.RegisterPetWebhookRequest: public override bool Equals(object? obj)
+PetstoreClient.Models.RegisterPetWebhookRequest: public override int GetHashCode()
+PetstoreClient.Models.RegisterPetWebhookRequest: public override string ToString()
+PetstoreClient.Models.RegisterPetWebhookRequest: public required System.Uri Url { get; init; }
+PetstoreClient.Models.RegisterPetWebhookRequest: public static bool op_Equality(PetstoreClient.Models.RegisterPetWebhookRequest? left, PetstoreClient.Models.RegisterPetWebhookRequest? right)
+PetstoreClient.Models.RegisterPetWebhookRequest: public static bool op_Inequality(PetstoreClient.Models.RegisterPetWebhookRequest? left, PetstoreClient.Models.RegisterPetWebhookRequest? right)
+PetstoreClient.Models.RegisterPetWebhookRequest: public virtual bool Equals(PetstoreClient.Models.RegisterPetWebhookRequest? other)
 PetstoreClient.Models.RejectedAdoption: protected .ctor(PetstoreClient.Models.RejectedAdoption original)
 PetstoreClient.Models.RejectedAdoption: protected override System.Type EqualityContract { get; }
 PetstoreClient.Models.RejectedAdoption: protected override bool PrintMembers(System.Text.StringBuilder builder)
@@ -2980,6 +3017,28 @@ PetstoreClient.Models.SetPetAvatarThumbnailRequest: public override bool Equals(
 PetstoreClient.Models.SetPetAvatarThumbnailRequest: public override int GetHashCode()
 PetstoreClient.Models.SetPetAvatarThumbnailRequest: public static PetstoreClient.Models.SetPetAvatarThumbnailRequest FromByte(byte[] value)
 PetstoreClient.Models.SetPetAvatarThumbnailRequest: public static PetstoreClient.Models.SetPetAvatarThumbnailRequest FromListByte(System.Collections.Generic.List<byte[]> value)
+PetstoreClient.Models.SetPetPreferencesRequest: protected .ctor(PetstoreClient.Models.SetPetPreferencesRequest original)
+PetstoreClient.Models.SetPetPreferencesRequest: protected virtual System.Type EqualityContract { get; }
+PetstoreClient.Models.SetPetPreferencesRequest: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
+PetstoreClient.Models.SetPetPreferencesRequest: public .ctor()
+PetstoreClient.Models.SetPetPreferencesRequest: public .ctor(string nickname)
+PetstoreClient.Models.SetPetPreferencesRequest: public System.Collections.Generic.List<string>? Aliases { get; init; }
+PetstoreClient.Models.SetPetPreferencesRequest: public System.Collections.Generic.List<string>? Tags { get; init; }
+PetstoreClient.Models.SetPetPreferencesRequest: public System.DateOnly? RenewalDate { get; init; }
+PetstoreClient.Models.SetPetPreferencesRequest: public System.DateTimeOffset? Reminder { get; init; }
+PetstoreClient.Models.SetPetPreferencesRequest: public System.TimeSpan? Snooze { get; init; }
+PetstoreClient.Models.SetPetPreferencesRequest: public bool? Urgent { get; init; }
+PetstoreClient.Models.SetPetPreferencesRequest: public double? Ratio { get; init; }
+PetstoreClient.Models.SetPetPreferencesRequest: public int? IntervalDays { get; init; }
+PetstoreClient.Models.SetPetPreferencesRequest: public override bool Equals(object? obj)
+PetstoreClient.Models.SetPetPreferencesRequest: public override int GetHashCode()
+PetstoreClient.Models.SetPetPreferencesRequest: public override string ToString()
+PetstoreClient.Models.SetPetPreferencesRequest: public required string Nickname { get; init; }
+PetstoreClient.Models.SetPetPreferencesRequest: public static bool op_Equality(PetstoreClient.Models.SetPetPreferencesRequest? left, PetstoreClient.Models.SetPetPreferencesRequest? right)
+PetstoreClient.Models.SetPetPreferencesRequest: public static bool op_Inequality(PetstoreClient.Models.SetPetPreferencesRequest? left, PetstoreClient.Models.SetPetPreferencesRequest? right)
+PetstoreClient.Models.SetPetPreferencesRequest: public string? Note { get; init; }
+PetstoreClient.Models.SetPetPreferencesRequest: public string? Route { get; init; }
+PetstoreClient.Models.SetPetPreferencesRequest: public virtual bool Equals(PetstoreClient.Models.SetPetPreferencesRequest? other)
 PetstoreClient.Models.Shape: protected .ctor()
 PetstoreClient.Models.Shape: protected .ctor(PetstoreClient.Models.Shape original)
 PetstoreClient.Models.Shape: protected .ctor(string shapeType)
@@ -3332,6 +3391,39 @@ PetstoreClient.Models.UniqueRanking: public override string ToString()
 PetstoreClient.Models.UniqueRanking: public static bool op_Equality(PetstoreClient.Models.UniqueRanking? left, PetstoreClient.Models.UniqueRanking? right)
 PetstoreClient.Models.UniqueRanking: public static bool op_Inequality(PetstoreClient.Models.UniqueRanking? left, PetstoreClient.Models.UniqueRanking? right)
 PetstoreClient.Models.UniqueRanking: public virtual bool Equals(PetstoreClient.Models.UniqueRanking? other)
+PetstoreClient.Models.UploadPetCertificateRequest: protected .ctor(PetstoreClient.Models.UploadPetCertificateRequest original)
+PetstoreClient.Models.UploadPetCertificateRequest: protected virtual System.Type EqualityContract { get; }
+PetstoreClient.Models.UploadPetCertificateRequest: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
+PetstoreClient.Models.UploadPetCertificateRequest: public .ctor()
+PetstoreClient.Models.UploadPetCertificateRequest: public .ctor(System.IO.Stream file)
+PetstoreClient.Models.UploadPetCertificateRequest: public override bool Equals(object? obj)
+PetstoreClient.Models.UploadPetCertificateRequest: public override int GetHashCode()
+PetstoreClient.Models.UploadPetCertificateRequest: public override string ToString()
+PetstoreClient.Models.UploadPetCertificateRequest: public required System.IO.Stream File { get; init; }
+PetstoreClient.Models.UploadPetCertificateRequest: public static bool op_Equality(PetstoreClient.Models.UploadPetCertificateRequest? left, PetstoreClient.Models.UploadPetCertificateRequest? right)
+PetstoreClient.Models.UploadPetCertificateRequest: public static bool op_Inequality(PetstoreClient.Models.UploadPetCertificateRequest? left, PetstoreClient.Models.UploadPetCertificateRequest? right)
+PetstoreClient.Models.UploadPetCertificateRequest: public virtual bool Equals(PetstoreClient.Models.UploadPetCertificateRequest? other)
+PetstoreClient.Models.UploadPetDocumentRequest.DocumentTypeEnum: HealthCertificate = 0
+PetstoreClient.Models.UploadPetDocumentRequest.DocumentTypeEnum: MicrochipRecord = 2
+PetstoreClient.Models.UploadPetDocumentRequest.DocumentTypeEnum: VaccinationRecord = 1
+PetstoreClient.Models.UploadPetDocumentRequest: protected .ctor(PetstoreClient.Models.UploadPetDocumentRequest original)
+PetstoreClient.Models.UploadPetDocumentRequest: protected virtual System.Type EqualityContract { get; }
+PetstoreClient.Models.UploadPetDocumentRequest: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
+PetstoreClient.Models.UploadPetDocumentRequest: public .ctor()
+PetstoreClient.Models.UploadPetDocumentRequest: public .ctor(System.IO.Stream file)
+PetstoreClient.Models.UploadPetDocumentRequest: public PetstoreClient.Models.Swatch? Swatch { get; init; }
+PetstoreClient.Models.UploadPetDocumentRequest: public PetstoreClient.Models.UploadPetDocumentRequest.DocumentTypeEnum? DocumentType { get; init; }
+PetstoreClient.Models.UploadPetDocumentRequest: public System.DateTimeOffset? TakenAt { get; init; }
+PetstoreClient.Models.UploadPetDocumentRequest: public bool? IsPrimary { get; init; }
+PetstoreClient.Models.UploadPetDocumentRequest: public long? PageCount { get; init; }
+PetstoreClient.Models.UploadPetDocumentRequest: public override bool Equals(object? obj)
+PetstoreClient.Models.UploadPetDocumentRequest: public override int GetHashCode()
+PetstoreClient.Models.UploadPetDocumentRequest: public override string ToString()
+PetstoreClient.Models.UploadPetDocumentRequest: public required System.IO.Stream File { get; init; }
+PetstoreClient.Models.UploadPetDocumentRequest: public static bool op_Equality(PetstoreClient.Models.UploadPetDocumentRequest? left, PetstoreClient.Models.UploadPetDocumentRequest? right)
+PetstoreClient.Models.UploadPetDocumentRequest: public static bool op_Inequality(PetstoreClient.Models.UploadPetDocumentRequest? left, PetstoreClient.Models.UploadPetDocumentRequest? right)
+PetstoreClient.Models.UploadPetDocumentRequest: public string? Notes { get; init; }
+PetstoreClient.Models.UploadPetDocumentRequest: public virtual bool Equals(PetstoreClient.Models.UploadPetDocumentRequest? other)
 PetstoreClient.Models.UpstreamFailure: protected .ctor(PetstoreClient.Models.UpstreamFailure original)
 PetstoreClient.Models.UpstreamFailure: protected virtual System.Type EqualityContract { get; }
 PetstoreClient.Models.UpstreamFailure: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
@@ -3647,6 +3739,7 @@ public enum PetstoreClient.Models.Subscription.IntervalEnum : int
 public enum PetstoreClient.Models.Swatch : int
 public enum PetstoreClient.Models.Tagged.ModesEnum : int
 public enum PetstoreClient.Models.Tier : int
+public enum PetstoreClient.Models.UploadPetDocumentRequest.DocumentTypeEnum : int
 public enum PetstoreClient.Models.WrapperInner.ModesEnum : int
 public interface PetstoreClient.Api.IAdoptionsApi
 public interface PetstoreClient.Api.IDocumentsApi
@@ -3664,12 +3757,14 @@ public interface PetstoreClient.ICallHook
 public interface PetstoreClient.ICallObserver
 public interface PetstoreClient.IClient : System.IDisposable
 public record PetstoreClient.Models.Account : System.IEquatable<PetstoreClient.Models.Account>, System.Text.Json.Serialization.IJsonOnDeserialized
+public record PetstoreClient.Models.AddPetPhotosRequest : System.IEquatable<PetstoreClient.Models.AddPetPhotosRequest>, System.Text.Json.Serialization.IJsonOnDeserialized
 public record PetstoreClient.Models.Adoption : System.IEquatable<PetstoreClient.Models.Adoption>
 public record PetstoreClient.Models.AdoptionOutcome : System.IEquatable<PetstoreClient.Models.AdoptionOutcome>, System.Text.Json.Serialization.IJsonOnDeserialized
 public record PetstoreClient.Models.AliasContainers : System.IEquatable<PetstoreClient.Models.AliasContainers>
 public record PetstoreClient.Models.Allowance : System.IEquatable<PetstoreClient.Models.Allowance>
 public record PetstoreClient.Models.AllowanceTier : System.IEquatable<PetstoreClient.Models.AllowanceTier>
 public record PetstoreClient.Models.ApiResponse : System.IEquatable<PetstoreClient.Models.ApiResponse>
+public record PetstoreClient.Models.AppendPetNoteRequest : System.IEquatable<PetstoreClient.Models.AppendPetNoteRequest>
 public record PetstoreClient.Models.ApprovedAdoption : PetstoreClient.Models.AdoptionResult, System.IEquatable<PetstoreClient.Models.ApprovedAdoption>
 public record PetstoreClient.Models.AttachPetFilesRequest : System.IEquatable<PetstoreClient.Models.AttachPetFilesRequest>, System.Text.Json.Serialization.IJsonOnDeserialized
 public record PetstoreClient.Models.Audit : System.IEquatable<PetstoreClient.Models.Audit>
@@ -3737,6 +3832,7 @@ public record PetstoreClient.Models.PostNoteRequest : System.IEquatable<Petstore
 public record PetstoreClient.Models.PriceBounds : System.IEquatable<PetstoreClient.Models.PriceBounds>
 public record PetstoreClient.Models.ProjectNotFound : System.IEquatable<PetstoreClient.Models.ProjectNotFound>
 public record PetstoreClient.Models.Reading : System.IEquatable<PetstoreClient.Models.Reading>, System.Text.Json.Serialization.IJsonOnDeserialized
+public record PetstoreClient.Models.RegisterPetWebhookRequest : System.IEquatable<PetstoreClient.Models.RegisterPetWebhookRequest>, System.Text.Json.Serialization.IJsonOnDeserialized
 public record PetstoreClient.Models.RejectedAdoption : PetstoreClient.Models.AdoptionResult, System.IEquatable<PetstoreClient.Models.RejectedAdoption>, System.Text.Json.Serialization.IJsonOnDeserialized
 public record PetstoreClient.Models.RejectedRequest : System.IEquatable<PetstoreClient.Models.RejectedRequest>
 public record PetstoreClient.Models.RequiredNullable : System.IEquatable<PetstoreClient.Models.RequiredNullable>
@@ -3748,6 +3844,7 @@ public record PetstoreClient.Models.Result : System.IEquatable<PetstoreClient.Mo
 public record PetstoreClient.Models.Roster : System.IEquatable<PetstoreClient.Models.Roster>
 public record PetstoreClient.Models.Sensors : System.IEquatable<PetstoreClient.Models.Sensors>
 public record PetstoreClient.Models.SetPetAvatarRequest : System.IEquatable<PetstoreClient.Models.SetPetAvatarRequest>, System.Text.Json.Serialization.IJsonOnDeserialized
+public record PetstoreClient.Models.SetPetPreferencesRequest : System.IEquatable<PetstoreClient.Models.SetPetPreferencesRequest>, System.Text.Json.Serialization.IJsonOnDeserialized
 public record PetstoreClient.Models.Shipment : System.IEquatable<PetstoreClient.Models.Shipment>, System.Text.Json.Serialization.IJsonOnDeserialized
 public record PetstoreClient.Models.Slot : System.IEquatable<PetstoreClient.Models.Slot>
 public record PetstoreClient.Models.Sparse : System.IEquatable<PetstoreClient.Models.Sparse>
@@ -3767,6 +3864,8 @@ public record PetstoreClient.Models.TreeNode : System.IEquatable<PetstoreClient.
 public record PetstoreClient.Models.Truck : PetstoreClient.Models.Vehicle, System.IEquatable<PetstoreClient.Models.Truck>
 public record PetstoreClient.Models.UnexpectedFailure : System.IEquatable<PetstoreClient.Models.UnexpectedFailure>
 public record PetstoreClient.Models.UniqueRanking : System.IEquatable<PetstoreClient.Models.UniqueRanking>
+public record PetstoreClient.Models.UploadPetCertificateRequest : System.IEquatable<PetstoreClient.Models.UploadPetCertificateRequest>, System.Text.Json.Serialization.IJsonOnDeserialized
+public record PetstoreClient.Models.UploadPetDocumentRequest : System.IEquatable<PetstoreClient.Models.UploadPetDocumentRequest>, System.Text.Json.Serialization.IJsonOnDeserialized
 public record PetstoreClient.Models.UpstreamFailure : System.IEquatable<PetstoreClient.Models.UpstreamFailure>
 public record PetstoreClient.Models.WetFood : PetstoreClient.Models.PetFood, System.IEquatable<PetstoreClient.Models.WetFood>
 public record PetstoreClient.Models.WireNameShapes : System.IEquatable<PetstoreClient.Models.WireNameShapes>

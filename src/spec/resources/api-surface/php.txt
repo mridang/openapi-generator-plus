@@ -1546,6 +1546,14 @@ PetstoreClient\Models\Account::public function withUsername(string $username): P
 PetstoreClient\Models\Account::public readonly ?int $id
 PetstoreClient\Models\Account::public readonly ?string $password
 PetstoreClient\Models\Account::public readonly string $username
+PetstoreClient\Models\AddPetPhotosRequest::public function __construct(Ds\Vector $files, PetstoreClient\Models\PhotoMetadata $metadata) [doc $files: Ds\Vector<SplFileObject>]
+PetstoreClient\Models\AddPetPhotosRequest::public function __toString(): string
+PetstoreClient\Models\AddPetPhotosRequest::public function equals(mixed $other): bool
+PetstoreClient\Models\AddPetPhotosRequest::public function hash(): mixed
+PetstoreClient\Models\AddPetPhotosRequest::public function withFiles(Ds\Vector $files): PetstoreClient\Models\AddPetPhotosRequest [doc $files: Ds\Vector<SplFileObject>]
+PetstoreClient\Models\AddPetPhotosRequest::public function withMetadata(PetstoreClient\Models\PhotoMetadata $metadata): PetstoreClient\Models\AddPetPhotosRequest
+PetstoreClient\Models\AddPetPhotosRequest::public readonly Ds\Vector $files [doc Ds\Vector<SplFileObject>]
+PetstoreClient\Models\AddPetPhotosRequest::public readonly PetstoreClient\Models\PhotoMetadata $metadata
 PetstoreClient\Models\Adoption::public function __construct(Symfony\Component\Uid\Uuid $id, int $petId, DateTime $adoptedAt, bool $homeVisit, PetstoreClient\Models\AdoptionStatusEnum $status, float $feeUsd = 0.5, ?PetstoreClient\Models\Coverage $coverage = NULL, ?string $object = NULL, ?string $type = NULL, ?PetstoreClient\Models\AdoptionClassEnum $class = NULL)
 PetstoreClient\Models\Adoption::public function __toString(): string
 PetstoreClient\Models\Adoption::public function equals(mixed $other): bool
@@ -1729,6 +1737,14 @@ PetstoreClient\Models\ApiResponse::public function withType(?string $type): Pets
 PetstoreClient\Models\ApiResponse::public readonly ?int $code
 PetstoreClient\Models\ApiResponse::public readonly ?string $message
 PetstoreClient\Models\ApiResponse::public readonly ?string $type
+PetstoreClient\Models\AppendPetNoteRequest::public function __construct(?string $note = NULL, ?bool $pinned = NULL)
+PetstoreClient\Models\AppendPetNoteRequest::public function __toString(): string
+PetstoreClient\Models\AppendPetNoteRequest::public function equals(mixed $other): bool
+PetstoreClient\Models\AppendPetNoteRequest::public function hash(): mixed
+PetstoreClient\Models\AppendPetNoteRequest::public function withNote(?string $note): PetstoreClient\Models\AppendPetNoteRequest
+PetstoreClient\Models\AppendPetNoteRequest::public function withPinned(?bool $pinned): PetstoreClient\Models\AppendPetNoteRequest
+PetstoreClient\Models\AppendPetNoteRequest::public readonly ?bool $pinned
+PetstoreClient\Models\AppendPetNoteRequest::public readonly ?string $note
 PetstoreClient\Models\ApprovedAdoption::public function __construct(Symfony\Component\Uid\Uuid $adoptionId, DateTime $approvedAt, string $outcome = 'approved')
 PetstoreClient\Models\ApprovedAdoption::public function __toString(): string
 PetstoreClient\Models\ApprovedAdoption::public function equals(mixed $other): bool
@@ -2778,6 +2794,12 @@ PetstoreClient\Models\Reference::public function isString(): bool
 PetstoreClient\Models\Reference::public static function build(mixed $data): PetstoreClient\Models\Reference
 PetstoreClient\Models\Reference::public static function fromInt(int $value): PetstoreClient\Models\Reference
 PetstoreClient\Models\Reference::public static function fromString(string $value): PetstoreClient\Models\Reference
+PetstoreClient\Models\RegisterPetWebhookRequest::public function __construct(string $url)
+PetstoreClient\Models\RegisterPetWebhookRequest::public function __toString(): string
+PetstoreClient\Models\RegisterPetWebhookRequest::public function equals(mixed $other): bool
+PetstoreClient\Models\RegisterPetWebhookRequest::public function hash(): mixed
+PetstoreClient\Models\RegisterPetWebhookRequest::public function withUrl(string $url): PetstoreClient\Models\RegisterPetWebhookRequest
+PetstoreClient\Models\RegisterPetWebhookRequest::public readonly string $url
 PetstoreClient\Models\RejectedAdoption::public function __construct(Symfony\Component\Uid\Uuid $adoptionId, string $reason, string $outcome = 'rejected')
 PetstoreClient\Models\RejectedAdoption::public function __toString(): string
 PetstoreClient\Models\RejectedAdoption::public function equals(mixed $other): bool
@@ -2908,6 +2930,34 @@ PetstoreClient\Models\SetPetAvatarThumbnailRequest::public function hash(): mixe
 PetstoreClient\Models\SetPetAvatarThumbnailRequest::public function isString(): bool
 PetstoreClient\Models\SetPetAvatarThumbnailRequest::public static function build(mixed $data): PetstoreClient\Models\SetPetAvatarThumbnailRequest
 PetstoreClient\Models\SetPetAvatarThumbnailRequest::public static function fromString(string $value): PetstoreClient\Models\SetPetAvatarThumbnailRequest
+PetstoreClient\Models\SetPetPreferencesRequest::protected const DATE_PROPERTIES = [ 0 => 'renewalDate']
+PetstoreClient\Models\SetPetPreferencesRequest::protected const INT32_PROPERTIES = [ 0 => 'intervalDays']
+PetstoreClient\Models\SetPetPreferencesRequest::public function __construct(string $nickname, ?Ds\Vector $tags = NULL, ?string $note = NULL, ?DateTime $renewalDate = NULL, ?DateTime $reminder = NULL, ?int $intervalDays = NULL, ?float $ratio = NULL, ?bool $urgent = NULL, ?DateInterval $snooze = NULL, ?string $route = NULL, ?Ds\Vector $aliases = NULL) [doc $tags: Ds\Vector<string>|null; $aliases: Ds\Vector<string>|null]
+PetstoreClient\Models\SetPetPreferencesRequest::public function __toString(): string
+PetstoreClient\Models\SetPetPreferencesRequest::public function equals(mixed $other): bool
+PetstoreClient\Models\SetPetPreferencesRequest::public function hash(): mixed
+PetstoreClient\Models\SetPetPreferencesRequest::public function withAliases(?Ds\Vector $aliases): PetstoreClient\Models\SetPetPreferencesRequest [doc $aliases: Ds\Vector<string>|null]
+PetstoreClient\Models\SetPetPreferencesRequest::public function withIntervalDays(?int $intervalDays): PetstoreClient\Models\SetPetPreferencesRequest
+PetstoreClient\Models\SetPetPreferencesRequest::public function withNickname(string $nickname): PetstoreClient\Models\SetPetPreferencesRequest
+PetstoreClient\Models\SetPetPreferencesRequest::public function withNote(?string $note): PetstoreClient\Models\SetPetPreferencesRequest
+PetstoreClient\Models\SetPetPreferencesRequest::public function withRatio(?float $ratio): PetstoreClient\Models\SetPetPreferencesRequest
+PetstoreClient\Models\SetPetPreferencesRequest::public function withReminder(?DateTime $reminder): PetstoreClient\Models\SetPetPreferencesRequest
+PetstoreClient\Models\SetPetPreferencesRequest::public function withRenewalDate(?DateTime $renewalDate): PetstoreClient\Models\SetPetPreferencesRequest
+PetstoreClient\Models\SetPetPreferencesRequest::public function withRoute(?string $route): PetstoreClient\Models\SetPetPreferencesRequest
+PetstoreClient\Models\SetPetPreferencesRequest::public function withSnooze(?DateInterval $snooze): PetstoreClient\Models\SetPetPreferencesRequest
+PetstoreClient\Models\SetPetPreferencesRequest::public function withTags(?Ds\Vector $tags): PetstoreClient\Models\SetPetPreferencesRequest [doc $tags: Ds\Vector<string>|null]
+PetstoreClient\Models\SetPetPreferencesRequest::public function withUrgent(?bool $urgent): PetstoreClient\Models\SetPetPreferencesRequest
+PetstoreClient\Models\SetPetPreferencesRequest::public readonly ?DateInterval $snooze
+PetstoreClient\Models\SetPetPreferencesRequest::public readonly ?DateTime $reminder
+PetstoreClient\Models\SetPetPreferencesRequest::public readonly ?DateTime $renewalDate
+PetstoreClient\Models\SetPetPreferencesRequest::public readonly ?Ds\Vector $aliases [doc Ds\Vector<string>|null]
+PetstoreClient\Models\SetPetPreferencesRequest::public readonly ?Ds\Vector $tags [doc Ds\Vector<string>|null]
+PetstoreClient\Models\SetPetPreferencesRequest::public readonly ?bool $urgent
+PetstoreClient\Models\SetPetPreferencesRequest::public readonly ?float $ratio
+PetstoreClient\Models\SetPetPreferencesRequest::public readonly ?int $intervalDays
+PetstoreClient\Models\SetPetPreferencesRequest::public readonly ?string $note
+PetstoreClient\Models\SetPetPreferencesRequest::public readonly ?string $route
+PetstoreClient\Models\SetPetPreferencesRequest::public readonly string $nickname
 PetstoreClient\Models\Shape::public function __construct(string $shapeType, ?string $label = NULL)
 PetstoreClient\Models\Shape::public function __toString(): string
 PetstoreClient\Models\Shape::public function equals(mixed $other): bool
@@ -3204,6 +3254,38 @@ PetstoreClient\Models\UniqueRanking::public function withLabels(?Ds\Set $labels)
 PetstoreClient\Models\UniqueRanking::public function withMeasurements(?Ds\Set $measurements): PetstoreClient\Models\UniqueRanking [doc $measurements: Ds\Set<PetstoreClient\Models\Measurement>|null]
 PetstoreClient\Models\UniqueRanking::public readonly ?Ds\Set $labels [doc Ds\Set<PetstoreClient\Models\Label>|null]
 PetstoreClient\Models\UniqueRanking::public readonly ?Ds\Set $measurements [doc Ds\Set<PetstoreClient\Models\Measurement>|null]
+PetstoreClient\Models\UploadPetCertificateRequest::public function __construct(SplFileObject $file)
+PetstoreClient\Models\UploadPetCertificateRequest::public function __toString(): string
+PetstoreClient\Models\UploadPetCertificateRequest::public function equals(mixed $other): bool
+PetstoreClient\Models\UploadPetCertificateRequest::public function hash(): mixed
+PetstoreClient\Models\UploadPetCertificateRequest::public function withFile(SplFileObject $file): PetstoreClient\Models\UploadPetCertificateRequest
+PetstoreClient\Models\UploadPetCertificateRequest::public readonly SplFileObject $file
+PetstoreClient\Models\UploadPetDocumentRequest::public function __construct(SplFileObject $file, ?PetstoreClient\Models\UploadPetDocumentRequestDocumentTypeEnum $documentType = NULL, ?string $notes = NULL, ?bool $isPrimary = NULL, ?int $pageCount = NULL, ?DateTime $takenAt = NULL, ?PetstoreClient\Models\Swatch $swatch = PetstoreClient\Models\Swatch::GREEN)
+PetstoreClient\Models\UploadPetDocumentRequest::public function __toString(): string
+PetstoreClient\Models\UploadPetDocumentRequest::public function equals(mixed $other): bool
+PetstoreClient\Models\UploadPetDocumentRequest::public function hash(): mixed
+PetstoreClient\Models\UploadPetDocumentRequest::public function withDocumentType(?PetstoreClient\Models\UploadPetDocumentRequestDocumentTypeEnum $documentType): PetstoreClient\Models\UploadPetDocumentRequest
+PetstoreClient\Models\UploadPetDocumentRequest::public function withFile(SplFileObject $file): PetstoreClient\Models\UploadPetDocumentRequest
+PetstoreClient\Models\UploadPetDocumentRequest::public function withIsPrimary(?bool $isPrimary): PetstoreClient\Models\UploadPetDocumentRequest
+PetstoreClient\Models\UploadPetDocumentRequest::public function withNotes(?string $notes): PetstoreClient\Models\UploadPetDocumentRequest
+PetstoreClient\Models\UploadPetDocumentRequest::public function withPageCount(?int $pageCount): PetstoreClient\Models\UploadPetDocumentRequest
+PetstoreClient\Models\UploadPetDocumentRequest::public function withSwatch(?PetstoreClient\Models\Swatch $swatch): PetstoreClient\Models\UploadPetDocumentRequest
+PetstoreClient\Models\UploadPetDocumentRequest::public function withTakenAt(?DateTime $takenAt): PetstoreClient\Models\UploadPetDocumentRequest
+PetstoreClient\Models\UploadPetDocumentRequest::public readonly ?DateTime $takenAt
+PetstoreClient\Models\UploadPetDocumentRequest::public readonly ?PetstoreClient\Models\Swatch $swatch
+PetstoreClient\Models\UploadPetDocumentRequest::public readonly ?PetstoreClient\Models\UploadPetDocumentRequestDocumentTypeEnum $documentType
+PetstoreClient\Models\UploadPetDocumentRequest::public readonly ?bool $isPrimary
+PetstoreClient\Models\UploadPetDocumentRequest::public readonly ?int $pageCount
+PetstoreClient\Models\UploadPetDocumentRequest::public readonly ?string $notes
+PetstoreClient\Models\UploadPetDocumentRequest::public readonly SplFileObject $file
+PetstoreClient\Models\UploadPetDocumentRequestDocumentTypeEnum::case HEALTH_CERTIFICATE = 'health_certificate'
+PetstoreClient\Models\UploadPetDocumentRequestDocumentTypeEnum::case MICROCHIP_RECORD = 'microchip_record'
+PetstoreClient\Models\UploadPetDocumentRequestDocumentTypeEnum::case VACCINATION_RECORD = 'vaccination_record'
+PetstoreClient\Models\UploadPetDocumentRequestDocumentTypeEnum::public readonly string $name
+PetstoreClient\Models\UploadPetDocumentRequestDocumentTypeEnum::public readonly string $value
+PetstoreClient\Models\UploadPetDocumentRequestDocumentTypeEnum::public static function cases(): array
+PetstoreClient\Models\UploadPetDocumentRequestDocumentTypeEnum::public static function from(string|int $value): static
+PetstoreClient\Models\UploadPetDocumentRequestDocumentTypeEnum::public static function tryFrom(string|int $value): ?static
 PetstoreClient\Models\UpstreamFailure::protected const INT32_PROPERTIES = [ 0 => 'code']
 PetstoreClient\Models\UpstreamFailure::public function __construct(?int $code = NULL, ?string $message = NULL)
 PetstoreClient\Models\UpstreamFailure::public function __toString(): string
@@ -3529,6 +3611,7 @@ class PetstoreClient\Errors\UnprocessableEntityException extends PetstoreClient\
 class PetstoreClient\Errors\UnsupportedMediaTypeException extends PetstoreClient\Errors\ClientException implements Stringable, Throwable
 class PetstoreClient\Errors\UpstreamFailureException extends PetstoreClient\Errors\ServerException implements Stringable, Throwable
 class PetstoreClient\Models\Account implements Ds\Hashable, Stringable
+class PetstoreClient\Models\AddPetPhotosRequest implements Ds\Hashable, Stringable
 class PetstoreClient\Models\Adoption implements Ds\Hashable, Stringable
 class PetstoreClient\Models\AdoptionOutcome implements Ds\Hashable, Stringable
 class PetstoreClient\Models\AdoptionResult implements Ds\Hashable
@@ -3537,6 +3620,7 @@ class PetstoreClient\Models\AliasOfUnion implements Ds\Hashable
 class PetstoreClient\Models\Allowance implements Ds\Hashable, Stringable
 class PetstoreClient\Models\AllowanceTier implements Ds\Hashable, Stringable
 class PetstoreClient\Models\ApiResponse implements Ds\Hashable, Stringable
+class PetstoreClient\Models\AppendPetNoteRequest implements Ds\Hashable, Stringable
 class PetstoreClient\Models\ApprovedAdoption implements Ds\Hashable, Stringable
 class PetstoreClient\Models\AttachPetFilesRequest implements Ds\Hashable, Stringable
 class PetstoreClient\Models\Audit implements Ds\Hashable, Stringable
@@ -3617,6 +3701,7 @@ class PetstoreClient\Models\ReadingInlineLevel implements Ds\Hashable
 class PetstoreClient\Models\ReadingLevel implements Ds\Hashable
 class PetstoreClient\Models\ReadingShape implements Ds\Hashable
 class PetstoreClient\Models\Reference implements Ds\Hashable
+class PetstoreClient\Models\RegisterPetWebhookRequest implements Ds\Hashable, Stringable
 class PetstoreClient\Models\RejectedAdoption implements Ds\Hashable, Stringable
 class PetstoreClient\Models\RejectedRequest implements Ds\Hashable, Stringable
 class PetstoreClient\Models\RequiredNullable implements Ds\Hashable, Stringable
@@ -3631,6 +3716,7 @@ class PetstoreClient\Models\Roster implements Ds\Hashable, Stringable
 class PetstoreClient\Models\Sensors implements Ds\Hashable, Stringable
 class PetstoreClient\Models\SetPetAvatarRequest implements Ds\Hashable, Stringable
 class PetstoreClient\Models\SetPetAvatarThumbnailRequest implements Ds\Hashable
+class PetstoreClient\Models\SetPetPreferencesRequest implements Ds\Hashable, Stringable
 class PetstoreClient\Models\Shape implements Ds\Hashable, Stringable
 class PetstoreClient\Models\Shipment implements Ds\Hashable, Stringable
 class PetstoreClient\Models\Slot implements Ds\Hashable, Stringable
@@ -3659,6 +3745,8 @@ class PetstoreClient\Models\TreeNode implements Ds\Hashable, Stringable
 class PetstoreClient\Models\Truck extends PetstoreClient\Models\Vehicle implements Ds\Hashable, Stringable
 class PetstoreClient\Models\UnexpectedFailure implements Ds\Hashable, Stringable
 class PetstoreClient\Models\UniqueRanking implements Ds\Hashable, Stringable
+class PetstoreClient\Models\UploadPetCertificateRequest implements Ds\Hashable, Stringable
+class PetstoreClient\Models\UploadPetDocumentRequest implements Ds\Hashable, Stringable
 class PetstoreClient\Models\UpstreamFailure implements Ds\Hashable, Stringable
 class PetstoreClient\Models\Vehicle implements Ds\Hashable, Stringable
 class PetstoreClient\Models\WetFood implements Ds\Hashable, Stringable
@@ -3706,6 +3794,7 @@ enum PetstoreClient\Models\SubscriptionIntervalEnum: string
 enum PetstoreClient\Models\Swatch: string
 enum PetstoreClient\Models\TaggedModesEnum: string
 enum PetstoreClient\Models\Tier: string
+enum PetstoreClient\Models\UploadPetDocumentRequestDocumentTypeEnum: string
 enum PetstoreClient\Models\WrapperInnerModesEnum: string
 final class PetstoreClient\Api\GetExternalPetInfoServerServer0 extends PetstoreClient\Api\GetExternalPetInfoServer
 final class PetstoreClient\Api\GetMemoServerMemos extends PetstoreClient\Api\GetMemoServer

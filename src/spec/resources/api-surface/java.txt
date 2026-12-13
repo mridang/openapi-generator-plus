@@ -2666,6 +2666,17 @@ com.example.petstore.models.Account: public final java.lang.String username
 com.example.petstore.models.Account: public int hashCode()
 com.example.petstore.models.Account: public java.lang.String toString()
 com.example.petstore.models.Account: public static com.example.petstore.models.Account$Builder builder()
+com.example.petstore.models.AddPetPhotosRequest$Builder: public com.example.petstore.models.AddPetPhotosRequest build()
+com.example.petstore.models.AddPetPhotosRequest$Builder: public com.example.petstore.models.AddPetPhotosRequest$Builder files(java.util.List<java.io.InputStream>)
+com.example.petstore.models.AddPetPhotosRequest$Builder: public com.example.petstore.models.AddPetPhotosRequest$Builder metadata(com.example.petstore.models.PhotoMetadata)
+com.example.petstore.models.AddPetPhotosRequest: public boolean equals(java.lang.Object)
+com.example.petstore.models.AddPetPhotosRequest: public com.example.petstore.models.AddPetPhotosRequest$Builder toBuilder()
+com.example.petstore.models.AddPetPhotosRequest: public com.example.petstore.models.AddPetPhotosRequest(java.util.List<java.io.InputStream>, com.example.petstore.models.PhotoMetadata)
+com.example.petstore.models.AddPetPhotosRequest: public final com.example.petstore.models.PhotoMetadata metadata
+com.example.petstore.models.AddPetPhotosRequest: public final java.util.List<java.io.InputStream> files
+com.example.petstore.models.AddPetPhotosRequest: public int hashCode()
+com.example.petstore.models.AddPetPhotosRequest: public java.lang.String toString()
+com.example.petstore.models.AddPetPhotosRequest: public static com.example.petstore.models.AddPetPhotosRequest$Builder builder()
 com.example.petstore.models.Adoption$Builder: public com.example.petstore.models.Adoption build()
 com.example.petstore.models.Adoption$Builder: public com.example.petstore.models.Adoption$Builder adoptedAt(java.time.OffsetDateTime)
 com.example.petstore.models.Adoption$Builder: public com.example.petstore.models.Adoption$Builder classValue(com.example.petstore.models.Adoption$ClassEnum)
@@ -2852,6 +2863,17 @@ com.example.petstore.models.ApiResponse: public final java.lang.String type
 com.example.petstore.models.ApiResponse: public int hashCode()
 com.example.petstore.models.ApiResponse: public java.lang.String toString()
 com.example.petstore.models.ApiResponse: public static com.example.petstore.models.ApiResponse$Builder builder()
+com.example.petstore.models.AppendPetNoteRequest$Builder: public com.example.petstore.models.AppendPetNoteRequest build()
+com.example.petstore.models.AppendPetNoteRequest$Builder: public com.example.petstore.models.AppendPetNoteRequest$Builder note(java.lang.String)
+com.example.petstore.models.AppendPetNoteRequest$Builder: public com.example.petstore.models.AppendPetNoteRequest$Builder pinned(java.lang.Boolean)
+com.example.petstore.models.AppendPetNoteRequest: public boolean equals(java.lang.Object)
+com.example.petstore.models.AppendPetNoteRequest: public com.example.petstore.models.AppendPetNoteRequest$Builder toBuilder()
+com.example.petstore.models.AppendPetNoteRequest: public com.example.petstore.models.AppendPetNoteRequest()
+com.example.petstore.models.AppendPetNoteRequest: public final java.lang.Boolean pinned
+com.example.petstore.models.AppendPetNoteRequest: public final java.lang.String note
+com.example.petstore.models.AppendPetNoteRequest: public int hashCode()
+com.example.petstore.models.AppendPetNoteRequest: public java.lang.String toString()
+com.example.petstore.models.AppendPetNoteRequest: public static com.example.petstore.models.AppendPetNoteRequest$Builder builder()
 com.example.petstore.models.ApprovedAdoption$Builder: public com.example.petstore.models.ApprovedAdoption build()
 com.example.petstore.models.ApprovedAdoption$Builder: public com.example.petstore.models.ApprovedAdoption$Builder adoptionId(java.util.UUID)
 com.example.petstore.models.ApprovedAdoption$Builder: public com.example.petstore.models.ApprovedAdoption$Builder approvedAt(java.time.OffsetDateTime)
@@ -4066,6 +4088,15 @@ com.example.petstore.models.Reference: public java.util.Optional<java.lang.Long>
 com.example.petstore.models.Reference: public java.util.Optional<java.lang.String> asString()
 com.example.petstore.models.Reference: public static com.example.petstore.models.Reference ofLong(java.lang.Long)
 com.example.petstore.models.Reference: public static com.example.petstore.models.Reference ofString(java.lang.String)
+com.example.petstore.models.RegisterPetWebhookRequest$Builder: public com.example.petstore.models.RegisterPetWebhookRequest build()
+com.example.petstore.models.RegisterPetWebhookRequest$Builder: public com.example.petstore.models.RegisterPetWebhookRequest$Builder url(java.net.URI)
+com.example.petstore.models.RegisterPetWebhookRequest: public boolean equals(java.lang.Object)
+com.example.petstore.models.RegisterPetWebhookRequest: public com.example.petstore.models.RegisterPetWebhookRequest$Builder toBuilder()
+com.example.petstore.models.RegisterPetWebhookRequest: public com.example.petstore.models.RegisterPetWebhookRequest(java.net.URI)
+com.example.petstore.models.RegisterPetWebhookRequest: public final java.net.URI url
+com.example.petstore.models.RegisterPetWebhookRequest: public int hashCode()
+com.example.petstore.models.RegisterPetWebhookRequest: public java.lang.String toString()
+com.example.petstore.models.RegisterPetWebhookRequest: public static com.example.petstore.models.RegisterPetWebhookRequest$Builder builder()
 com.example.petstore.models.RejectedAdoption$Builder: public com.example.petstore.models.RejectedAdoption build()
 com.example.petstore.models.RejectedAdoption$Builder: public com.example.petstore.models.RejectedAdoption$Builder adoptionId(java.util.UUID)
 com.example.petstore.models.RejectedAdoption$Builder: public com.example.petstore.models.RejectedAdoption$Builder outcome(java.lang.String)
@@ -4226,6 +4257,35 @@ com.example.petstore.models.SetPetAvatarThumbnailRequest: public int hashCode()
 com.example.petstore.models.SetPetAvatarThumbnailRequest: public java.lang.Object getActualInstance()
 com.example.petstore.models.SetPetAvatarThumbnailRequest: public static com.example.petstore.models.SetPetAvatarThumbnailRequest ofByteArray(byte[])
 com.example.petstore.models.SetPetAvatarThumbnailRequest: public static com.example.petstore.models.SetPetAvatarThumbnailRequest ofListOfByteArray(java.util.List<byte[]>)
+com.example.petstore.models.SetPetPreferencesRequest$Builder: public com.example.petstore.models.SetPetPreferencesRequest build()
+com.example.petstore.models.SetPetPreferencesRequest$Builder: public com.example.petstore.models.SetPetPreferencesRequest$Builder aliases(java.util.List<java.lang.String>)
+com.example.petstore.models.SetPetPreferencesRequest$Builder: public com.example.petstore.models.SetPetPreferencesRequest$Builder intervalDays(java.lang.Integer)
+com.example.petstore.models.SetPetPreferencesRequest$Builder: public com.example.petstore.models.SetPetPreferencesRequest$Builder nickname(java.lang.String)
+com.example.petstore.models.SetPetPreferencesRequest$Builder: public com.example.petstore.models.SetPetPreferencesRequest$Builder note(java.lang.String)
+com.example.petstore.models.SetPetPreferencesRequest$Builder: public com.example.petstore.models.SetPetPreferencesRequest$Builder ratio(java.lang.Double)
+com.example.petstore.models.SetPetPreferencesRequest$Builder: public com.example.petstore.models.SetPetPreferencesRequest$Builder reminder(java.time.OffsetDateTime)
+com.example.petstore.models.SetPetPreferencesRequest$Builder: public com.example.petstore.models.SetPetPreferencesRequest$Builder renewalDate(java.time.LocalDate)
+com.example.petstore.models.SetPetPreferencesRequest$Builder: public com.example.petstore.models.SetPetPreferencesRequest$Builder route(java.lang.String)
+com.example.petstore.models.SetPetPreferencesRequest$Builder: public com.example.petstore.models.SetPetPreferencesRequest$Builder snooze(java.time.Duration)
+com.example.petstore.models.SetPetPreferencesRequest$Builder: public com.example.petstore.models.SetPetPreferencesRequest$Builder tags(java.util.List<java.lang.String>)
+com.example.petstore.models.SetPetPreferencesRequest$Builder: public com.example.petstore.models.SetPetPreferencesRequest$Builder urgent(java.lang.Boolean)
+com.example.petstore.models.SetPetPreferencesRequest: public boolean equals(java.lang.Object)
+com.example.petstore.models.SetPetPreferencesRequest: public com.example.petstore.models.SetPetPreferencesRequest$Builder toBuilder()
+com.example.petstore.models.SetPetPreferencesRequest: public com.example.petstore.models.SetPetPreferencesRequest(java.lang.String)
+com.example.petstore.models.SetPetPreferencesRequest: public final java.lang.Boolean urgent
+com.example.petstore.models.SetPetPreferencesRequest: public final java.lang.Double ratio
+com.example.petstore.models.SetPetPreferencesRequest: public final java.lang.Integer intervalDays
+com.example.petstore.models.SetPetPreferencesRequest: public final java.lang.String nickname
+com.example.petstore.models.SetPetPreferencesRequest: public final java.lang.String note
+com.example.petstore.models.SetPetPreferencesRequest: public final java.lang.String route
+com.example.petstore.models.SetPetPreferencesRequest: public final java.time.Duration snooze
+com.example.petstore.models.SetPetPreferencesRequest: public final java.time.LocalDate renewalDate
+com.example.petstore.models.SetPetPreferencesRequest: public final java.time.OffsetDateTime reminder
+com.example.petstore.models.SetPetPreferencesRequest: public final java.util.List<java.lang.String> aliases
+com.example.petstore.models.SetPetPreferencesRequest: public final java.util.List<java.lang.String> tags
+com.example.petstore.models.SetPetPreferencesRequest: public int hashCode()
+com.example.petstore.models.SetPetPreferencesRequest: public java.lang.String toString()
+com.example.petstore.models.SetPetPreferencesRequest: public static com.example.petstore.models.SetPetPreferencesRequest$Builder builder()
 com.example.petstore.models.Shape: protected com.example.petstore.models.Shape(java.lang.String, java.lang.String)
 com.example.petstore.models.Shape: public final java.lang.String label
 com.example.petstore.models.Shape: public final java.lang.String shapeType
@@ -4570,6 +4630,44 @@ com.example.petstore.models.UniqueRanking: public final java.util.Set<com.exampl
 com.example.petstore.models.UniqueRanking: public int hashCode()
 com.example.petstore.models.UniqueRanking: public java.lang.String toString()
 com.example.petstore.models.UniqueRanking: public static com.example.petstore.models.UniqueRanking$Builder builder()
+com.example.petstore.models.UploadPetCertificateRequest$Builder: public com.example.petstore.models.UploadPetCertificateRequest build()
+com.example.petstore.models.UploadPetCertificateRequest$Builder: public com.example.petstore.models.UploadPetCertificateRequest$Builder file(java.io.InputStream)
+com.example.petstore.models.UploadPetCertificateRequest: public boolean equals(java.lang.Object)
+com.example.petstore.models.UploadPetCertificateRequest: public com.example.petstore.models.UploadPetCertificateRequest$Builder toBuilder()
+com.example.petstore.models.UploadPetCertificateRequest: public com.example.petstore.models.UploadPetCertificateRequest(java.io.InputStream)
+com.example.petstore.models.UploadPetCertificateRequest: public final java.io.InputStream file
+com.example.petstore.models.UploadPetCertificateRequest: public int hashCode()
+com.example.petstore.models.UploadPetCertificateRequest: public java.lang.String toString()
+com.example.petstore.models.UploadPetCertificateRequest: public static com.example.petstore.models.UploadPetCertificateRequest$Builder builder()
+com.example.petstore.models.UploadPetDocumentRequest$Builder: public com.example.petstore.models.UploadPetDocumentRequest build()
+com.example.petstore.models.UploadPetDocumentRequest$Builder: public com.example.petstore.models.UploadPetDocumentRequest$Builder documentType(com.example.petstore.models.UploadPetDocumentRequest$DocumentTypeEnum)
+com.example.petstore.models.UploadPetDocumentRequest$Builder: public com.example.petstore.models.UploadPetDocumentRequest$Builder file(java.io.InputStream)
+com.example.petstore.models.UploadPetDocumentRequest$Builder: public com.example.petstore.models.UploadPetDocumentRequest$Builder isPrimary(java.lang.Boolean)
+com.example.petstore.models.UploadPetDocumentRequest$Builder: public com.example.petstore.models.UploadPetDocumentRequest$Builder notes(java.lang.String)
+com.example.petstore.models.UploadPetDocumentRequest$Builder: public com.example.petstore.models.UploadPetDocumentRequest$Builder pageCount(java.lang.Long)
+com.example.petstore.models.UploadPetDocumentRequest$Builder: public com.example.petstore.models.UploadPetDocumentRequest$Builder swatch(com.example.petstore.models.Swatch)
+com.example.petstore.models.UploadPetDocumentRequest$Builder: public com.example.petstore.models.UploadPetDocumentRequest$Builder takenAt(java.time.OffsetDateTime)
+com.example.petstore.models.UploadPetDocumentRequest$DocumentTypeEnum: public java.lang.String getValue()
+com.example.petstore.models.UploadPetDocumentRequest$DocumentTypeEnum: public java.lang.String toString()
+com.example.petstore.models.UploadPetDocumentRequest$DocumentTypeEnum: public static com.example.petstore.models.UploadPetDocumentRequest$DocumentTypeEnum fromValue(java.lang.String)
+com.example.petstore.models.UploadPetDocumentRequest$DocumentTypeEnum: public static com.example.petstore.models.UploadPetDocumentRequest$DocumentTypeEnum valueOf(java.lang.String)
+com.example.petstore.models.UploadPetDocumentRequest$DocumentTypeEnum: public static com.example.petstore.models.UploadPetDocumentRequest$DocumentTypeEnum[] values()
+com.example.petstore.models.UploadPetDocumentRequest$DocumentTypeEnum: public static final com.example.petstore.models.UploadPetDocumentRequest$DocumentTypeEnum HEALTH_CERTIFICATE
+com.example.petstore.models.UploadPetDocumentRequest$DocumentTypeEnum: public static final com.example.petstore.models.UploadPetDocumentRequest$DocumentTypeEnum MICROCHIP_RECORD
+com.example.petstore.models.UploadPetDocumentRequest$DocumentTypeEnum: public static final com.example.petstore.models.UploadPetDocumentRequest$DocumentTypeEnum VACCINATION_RECORD
+com.example.petstore.models.UploadPetDocumentRequest: public boolean equals(java.lang.Object)
+com.example.petstore.models.UploadPetDocumentRequest: public com.example.petstore.models.UploadPetDocumentRequest$Builder toBuilder()
+com.example.petstore.models.UploadPetDocumentRequest: public com.example.petstore.models.UploadPetDocumentRequest(java.io.InputStream)
+com.example.petstore.models.UploadPetDocumentRequest: public final com.example.petstore.models.Swatch swatch
+com.example.petstore.models.UploadPetDocumentRequest: public final com.example.petstore.models.UploadPetDocumentRequest$DocumentTypeEnum documentType
+com.example.petstore.models.UploadPetDocumentRequest: public final java.io.InputStream file
+com.example.petstore.models.UploadPetDocumentRequest: public final java.lang.Boolean isPrimary
+com.example.petstore.models.UploadPetDocumentRequest: public final java.lang.Long pageCount
+com.example.petstore.models.UploadPetDocumentRequest: public final java.lang.String notes
+com.example.petstore.models.UploadPetDocumentRequest: public final java.time.OffsetDateTime takenAt
+com.example.petstore.models.UploadPetDocumentRequest: public int hashCode()
+com.example.petstore.models.UploadPetDocumentRequest: public java.lang.String toString()
+com.example.petstore.models.UploadPetDocumentRequest: public static com.example.petstore.models.UploadPetDocumentRequest$Builder builder()
 com.example.petstore.models.UpstreamFailure$Builder: public com.example.petstore.models.UpstreamFailure build()
 com.example.petstore.models.UpstreamFailure$Builder: public com.example.petstore.models.UpstreamFailure$Builder code(java.lang.Integer)
 com.example.petstore.models.UpstreamFailure$Builder: public com.example.petstore.models.UpstreamFailure$Builder message(java.lang.String)
@@ -4697,6 +4795,7 @@ public class com.example.petstore.errors.UnprocessableEntityException extends co
 public class com.example.petstore.errors.UnsupportedMediaTypeException extends com.example.petstore.errors.ClientException
 public class com.example.petstore.errors.UpstreamFailureException extends com.example.petstore.errors.ServerException
 public class com.example.petstore.models.Account
+public class com.example.petstore.models.AddPetPhotosRequest
 public class com.example.petstore.models.Adoption
 public class com.example.petstore.models.AdoptionOutcome
 public class com.example.petstore.models.AliasContainers
@@ -4704,6 +4803,7 @@ public class com.example.petstore.models.AliasOfUnion
 public class com.example.petstore.models.Allowance
 public class com.example.petstore.models.AllowanceTier
 public class com.example.petstore.models.ApiResponse
+public class com.example.petstore.models.AppendPetNoteRequest
 public class com.example.petstore.models.ApprovedAdoption extends com.example.petstore.models.AdoptionResult
 public class com.example.petstore.models.AttachPetFilesRequest
 public class com.example.petstore.models.Audit
@@ -4781,6 +4881,7 @@ public class com.example.petstore.models.ReadingInlineLevel
 public class com.example.petstore.models.ReadingLevel
 public class com.example.petstore.models.ReadingShape
 public class com.example.petstore.models.Reference
+public class com.example.petstore.models.RegisterPetWebhookRequest
 public class com.example.petstore.models.RejectedAdoption extends com.example.petstore.models.AdoptionResult
 public class com.example.petstore.models.RejectedRequest
 public class com.example.petstore.models.RequiredNullable
@@ -4795,6 +4896,7 @@ public class com.example.petstore.models.Roster
 public class com.example.petstore.models.Sensors
 public class com.example.petstore.models.SetPetAvatarRequest
 public class com.example.petstore.models.SetPetAvatarThumbnailRequest
+public class com.example.petstore.models.SetPetPreferencesRequest
 public class com.example.petstore.models.Shipment
 public class com.example.petstore.models.Slot
 public class com.example.petstore.models.SlotChoice
@@ -4822,6 +4924,8 @@ public class com.example.petstore.models.TreeNode
 public class com.example.petstore.models.Truck extends com.example.petstore.models.Vehicle
 public class com.example.petstore.models.UnexpectedFailure
 public class com.example.petstore.models.UniqueRanking
+public class com.example.petstore.models.UploadPetCertificateRequest
+public class com.example.petstore.models.UploadPetDocumentRequest
 public class com.example.petstore.models.UpstreamFailure
 public class com.example.petstore.models.WetFood extends com.example.petstore.models.PetFood
 public class com.example.petstore.models.WireNameShapes
@@ -5002,6 +5106,7 @@ public final class com.example.petstore.auth.oauth.PkceAuthImplicitAuthenticator
 public final class com.example.petstore.auth.oauth.SsoAuthAuthenticator extends com.example.petstore.auth.oauth.OpenIdConnectAuthenticator
 public final class com.example.petstore.auth.oauth.UserAuthAuthorizationCodeAuthenticator extends com.example.petstore.auth.oauth.OAuth2AuthorizationCodeAuthenticator
 public final class com.example.petstore.models.Account$Builder
+public final class com.example.petstore.models.AddPetPhotosRequest$Builder
 public final class com.example.petstore.models.Adoption$Builder
 public final class com.example.petstore.models.Adoption$ClassEnum extends java.lang.Enum<com.example.petstore.models.Adoption$ClassEnum>
 public final class com.example.petstore.models.Adoption$StatusEnum extends java.lang.Enum<com.example.petstore.models.Adoption$StatusEnum>
@@ -5014,6 +5119,7 @@ public final class com.example.petstore.models.Allowance$OffsetEnum extends java
 public final class com.example.petstore.models.Allowance$WeightEnum extends java.lang.Enum<com.example.petstore.models.Allowance$WeightEnum>
 public final class com.example.petstore.models.AllowanceTier$Builder
 public final class com.example.petstore.models.ApiResponse$Builder
+public final class com.example.petstore.models.AppendPetNoteRequest$Builder
 public final class com.example.petstore.models.ApprovedAdoption$Builder
 public final class com.example.petstore.models.AttachPetFilesRequest$Builder
 public final class com.example.petstore.models.Audit$Builder
@@ -5105,6 +5211,7 @@ public final class com.example.petstore.models.Priority extends java.lang.Enum<c
 public final class com.example.petstore.models.ProjectNotFound$Builder
 public final class com.example.petstore.models.Rank extends java.lang.Enum<com.example.petstore.models.Rank>
 public final class com.example.petstore.models.Reading$Builder
+public final class com.example.petstore.models.RegisterPetWebhookRequest$Builder
 public final class com.example.petstore.models.RejectedAdoption$Builder
 public final class com.example.petstore.models.RejectedRequest$Builder
 public final class com.example.petstore.models.RequiredNullable$Builder
@@ -5117,6 +5224,7 @@ public final class com.example.petstore.models.Roster$Builder
 public final class com.example.petstore.models.Sensors$Builder
 public final class com.example.petstore.models.Separator extends java.lang.Enum<com.example.petstore.models.Separator>
 public final class com.example.petstore.models.SetPetAvatarRequest$Builder
+public final class com.example.petstore.models.SetPetPreferencesRequest$Builder
 public final class com.example.petstore.models.Shipment$Builder
 public final class com.example.petstore.models.Slot$Builder
 public final class com.example.petstore.models.Sparse$Builder
@@ -5142,6 +5250,9 @@ public final class com.example.petstore.models.TreeNode$Builder
 public final class com.example.petstore.models.Truck$Builder
 public final class com.example.petstore.models.UnexpectedFailure$Builder
 public final class com.example.petstore.models.UniqueRanking$Builder
+public final class com.example.petstore.models.UploadPetCertificateRequest$Builder
+public final class com.example.petstore.models.UploadPetDocumentRequest$Builder
+public final class com.example.petstore.models.UploadPetDocumentRequest$DocumentTypeEnum extends java.lang.Enum<com.example.petstore.models.UploadPetDocumentRequest$DocumentTypeEnum>
 public final class com.example.petstore.models.UpstreamFailure$Builder
 public final class com.example.petstore.models.WetFood$Builder
 public final class com.example.petstore.models.WireNameShapes$Builder

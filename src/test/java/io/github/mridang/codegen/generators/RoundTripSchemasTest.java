@@ -69,7 +69,12 @@ class RoundTripSchemasTest {
             "      type: object",
             "      required: [file]",
             "      properties:",
-            "        file: {type: string, format: binary}");
+            "        file: {type: string, format: binary}",
+            "    Gallery:",
+            "      type: object",
+            "      required: [files]",
+            "      properties:",
+            "        files: {type: array, items: {type: string, format: binary}}");
 
     private static CodegenModel model(String name, boolean isEnum) {
         final CodegenModel model = new CodegenModel();
@@ -94,7 +99,8 @@ class RoundTripSchemasTest {
         either.oneOf = new java.util.TreeSet<>(Set.of("String", "ModelColour"));
         final List<ModelMap> models = new ArrayList<>();
         for (final CodegenModel each :
-                List.of(base, model("First", false), model("Colour", true), either, model("Upload", false))) {
+                List.of(base, model("First", false), model("Colour", true), either, model("Upload", false),
+                        model("Gallery", false))) {
             final ModelMap entry = new ModelMap();
             entry.setModel(each);
             models.add(entry);
@@ -193,6 +199,16 @@ class RoundTripSchemasTest {
                         document.get("ModelEither").get("variants").get(1).get("name").asText()),
                 () -> assertFalse(document.has("ModelUpload")),
                 () -> assertEquals(List.of("ModelBase", "ModelFirst", "ModelColour", "ModelEither"), names));
+    }
+
+    @Test
+    @DisplayName("a model whose required property is a list of files is a multipart body and is left out")
+    void aRequiredListOfFilesIsAMultipartBody() throws Exception {
+        final Map<String, Object> described = describe();
+        assertAll(
+                () -> assertFalse(document(described).has("ModelGallery")),
+                () -> assertFalse(list(described, "roundTripModels").stream()
+                        .anyMatch(entry -> "ModelGallery".equals(entry.get("classname")))));
     }
 
     @Test

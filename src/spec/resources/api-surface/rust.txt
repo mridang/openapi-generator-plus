@@ -269,6 +269,7 @@ enum petstore::models::TitledDiscriminatedMembers
 enum petstore::models::TitledMembers
 enum petstore::models::TracingConfiguration
 enum petstore::models::TreatmentChoice
+enum petstore::models::UploadPetDocumentRequestDocumentTypeEnum
 enum petstore::models::Vehicle
 enum petstore::models::WrapperInnerModesEnum
 field petstore::CallInfo::clock: Arc<dyn petstore::Clock>
@@ -787,6 +788,8 @@ field petstore::auth::oauth::DeviceAuthorization::verification_uri_complete: Opt
 field petstore::models::Account::id: Option<i64>
 field petstore::models::Account::password: Option<String>
 field petstore::models::Account::username: String
+field petstore::models::AddPetPhotosRequest::files: Vec<Vec<u8>>
+field petstore::models::AddPetPhotosRequest::metadata: petstore::models::PhotoMetadata
 field petstore::models::Adoption::adopted_at: petstore::date_time::DateTime
 field petstore::models::Adoption::class: Option<petstore::models::AdoptionClassEnum>
 field petstore::models::Adoption::coverage: Option<petstore::models::Coverage>
@@ -831,6 +834,8 @@ field petstore::models::AllowanceTier::tags: Option<Vec<String>>
 field petstore::models::ApiResponse::code: Option<i32>
 field petstore::models::ApiResponse::message: Option<String>
 field petstore::models::ApiResponse::type: Option<String>
+field petstore::models::AppendPetNoteRequest::note: Option<String>
+field petstore::models::AppendPetNoteRequest::pinned: Option<bool>
 field petstore::models::ApprovedAdoption::adoption_id: uuid::Uuid
 field petstore::models::ApprovedAdoption::approved_at: petstore::date_time::DateTime
 field petstore::models::ApprovedAdoption::outcome: String
@@ -1063,6 +1068,7 @@ field petstore::models::ReadingLevel::i64: Option<i64>
 field petstore::models::ReadingLevel::string: Option<String>
 field petstore::models::ReadingShape::std_collections_hash_map_string_string: Option<HashMap<String, String>>
 field petstore::models::ReadingShape::vec_string: Option<Vec<String>>
+field petstore::models::RegisterPetWebhookRequest::url: String
 field petstore::models::RejectedAdoption::adoption_id: uuid::Uuid
 field petstore::models::RejectedAdoption::outcome: String
 field petstore::models::RejectedAdoption::reason: String
@@ -1083,6 +1089,17 @@ field petstore::models::Sensors::additional_properties: HashMap<String, i32>
 field petstore::models::Sensors::site: Option<String>
 field petstore::models::SetPetAvatarRequest::data: Vec<u8>
 field petstore::models::SetPetAvatarRequest::mime_type: String
+field petstore::models::SetPetPreferencesRequest::aliases: Option<Vec<String>>
+field petstore::models::SetPetPreferencesRequest::interval_days: Option<i32>
+field petstore::models::SetPetPreferencesRequest::nickname: String
+field petstore::models::SetPetPreferencesRequest::note: Option<String>
+field petstore::models::SetPetPreferencesRequest::ratio: Option<f64>
+field petstore::models::SetPetPreferencesRequest::reminder: Option<petstore::date_time::DateTime>
+field petstore::models::SetPetPreferencesRequest::renewal_date: Option<chrono::NaiveDate>
+field petstore::models::SetPetPreferencesRequest::route: Option<String>
+field petstore::models::SetPetPreferencesRequest::snooze: Option<chrono::TimeDelta>
+field petstore::models::SetPetPreferencesRequest::tags: Option<Vec<String>>
+field petstore::models::SetPetPreferencesRequest::urgent: Option<bool>
 field petstore::models::Shipment::customs_code: Option<String>
 field petstore::models::Shipment::kind: String
 field petstore::models::Shipment::postcode: Option<String>
@@ -1128,6 +1145,14 @@ field petstore::models::UnexpectedFailure::code: Option<i32>
 field petstore::models::UnexpectedFailure::message: Option<String>
 field petstore::models::UniqueRanking::labels: Option<HashSet<petstore::models::Label>>
 field petstore::models::UniqueRanking::measurements: Option<Vec<petstore::models::Measurement>>
+field petstore::models::UploadPetCertificateRequest::file: Vec<u8>
+field petstore::models::UploadPetDocumentRequest::document_type: Option<petstore::models::UploadPetDocumentRequestDocumentTypeEnum>
+field petstore::models::UploadPetDocumentRequest::file: Vec<u8>
+field petstore::models::UploadPetDocumentRequest::is_primary: Option<bool>
+field petstore::models::UploadPetDocumentRequest::notes: Option<String>
+field petstore::models::UploadPetDocumentRequest::page_count: Option<i64>
+field petstore::models::UploadPetDocumentRequest::swatch: Option<petstore::models::Swatch>
+field petstore::models::UploadPetDocumentRequest::taken_at: Option<petstore::date_time::DateTime>
 field petstore::models::UpstreamFailure::code: Option<i32>
 field petstore::models::UpstreamFailure::message: Option<String>
 field petstore::models::WetFood::food_type: String
@@ -2296,6 +2321,9 @@ fn petstore::models::Account::new(String) -> Self
 fn petstore::models::Account::with_id(self, i64) -> Self
 fn petstore::models::Account::with_password(self, String) -> Self
 fn petstore::models::Account::with_username(self, String) -> Self
+fn petstore::models::AddPetPhotosRequest::new(Vec<Vec<u8>>, petstore::models::PhotoMetadata) -> Self
+fn petstore::models::AddPetPhotosRequest::with_files(self, Vec<Vec<u8>>) -> Self
+fn petstore::models::AddPetPhotosRequest::with_metadata(self, petstore::models::PhotoMetadata) -> Self
 fn petstore::models::Adoption::new(uuid::Uuid, i64, petstore::date_time::DateTime, bool, petstore::models::AdoptionStatusEnum) -> Self
 fn petstore::models::Adoption::with_adopted_at(self, petstore::date_time::DateTime) -> Self
 fn petstore::models::Adoption::with_class(self, petstore::models::AdoptionClassEnum) -> Self
@@ -2350,6 +2378,9 @@ fn petstore::models::ApiResponse::new() -> Self
 fn petstore::models::ApiResponse::with_code(self, i32) -> Self
 fn petstore::models::ApiResponse::with_message(self, String) -> Self
 fn petstore::models::ApiResponse::with_type(self, String) -> Self
+fn petstore::models::AppendPetNoteRequest::new() -> Self
+fn petstore::models::AppendPetNoteRequest::with_note(self, String) -> Self
+fn petstore::models::AppendPetNoteRequest::with_pinned(self, bool) -> Self
 fn petstore::models::ApprovedAdoption::new(uuid::Uuid, petstore::date_time::DateTime) -> Self
 fn petstore::models::ApprovedAdoption::with_adoption_id(self, uuid::Uuid) -> Self
 fn petstore::models::ApprovedAdoption::with_approved_at(self, petstore::date_time::DateTime) -> Self
@@ -2646,6 +2677,8 @@ fn petstore::models::Reading::with_shape(self, petstore::models::ReadingShape) -
 fn petstore::models::ReadingInlineLevel::matches_any(&self) -> bool
 fn petstore::models::ReadingLevel::matches_any(&self) -> bool
 fn petstore::models::ReadingShape::matches_any(&self) -> bool
+fn petstore::models::RegisterPetWebhookRequest::new(String) -> Self
+fn petstore::models::RegisterPetWebhookRequest::with_url(self, String) -> Self
 fn petstore::models::RejectedAdoption::new(uuid::Uuid, String) -> Self
 fn petstore::models::RejectedAdoption::with_adoption_id(self, uuid::Uuid) -> Self
 fn petstore::models::RejectedAdoption::with_reason(self, String) -> Self
@@ -2676,6 +2709,18 @@ fn petstore::models::Separator::all_values() -> Vec<petstore::models::Separator>
 fn petstore::models::SetPetAvatarRequest::new(Vec<u8>, String) -> Self
 fn petstore::models::SetPetAvatarRequest::with_data(self, Vec<u8>) -> Self
 fn petstore::models::SetPetAvatarRequest::with_mime_type(self, String) -> Self
+fn petstore::models::SetPetPreferencesRequest::new(String) -> Self
+fn petstore::models::SetPetPreferencesRequest::with_aliases(self, Vec<String>) -> Self
+fn petstore::models::SetPetPreferencesRequest::with_interval_days(self, i32) -> Self
+fn petstore::models::SetPetPreferencesRequest::with_nickname(self, String) -> Self
+fn petstore::models::SetPetPreferencesRequest::with_note(self, String) -> Self
+fn petstore::models::SetPetPreferencesRequest::with_ratio(self, f64) -> Self
+fn petstore::models::SetPetPreferencesRequest::with_reminder(self, petstore::date_time::DateTime) -> Self
+fn petstore::models::SetPetPreferencesRequest::with_renewal_date(self, chrono::NaiveDate) -> Self
+fn petstore::models::SetPetPreferencesRequest::with_route(self, String) -> Self
+fn petstore::models::SetPetPreferencesRequest::with_snooze(self, chrono::TimeDelta) -> Self
+fn petstore::models::SetPetPreferencesRequest::with_tags(self, Vec<String>) -> Self
+fn petstore::models::SetPetPreferencesRequest::with_urgent(self, bool) -> Self
 fn petstore::models::Shipment::new(String) -> Self
 fn petstore::models::Shipment::with_customs_code(self, String) -> Self
 fn petstore::models::Shipment::with_kind(self, String) -> Self
@@ -2739,6 +2784,16 @@ fn petstore::models::UnexpectedFailure::with_message(self, String) -> Self
 fn petstore::models::UniqueRanking::new() -> Self
 fn petstore::models::UniqueRanking::with_labels(self, HashSet<petstore::models::Label>) -> Self
 fn petstore::models::UniqueRanking::with_measurements(self, Vec<petstore::models::Measurement>) -> Self
+fn petstore::models::UploadPetCertificateRequest::new(Vec<u8>) -> Self
+fn petstore::models::UploadPetCertificateRequest::with_file(self, Vec<u8>) -> Self
+fn petstore::models::UploadPetDocumentRequest::new(Vec<u8>) -> Self
+fn petstore::models::UploadPetDocumentRequest::with_document_type(self, petstore::models::UploadPetDocumentRequestDocumentTypeEnum) -> Self
+fn petstore::models::UploadPetDocumentRequest::with_file(self, Vec<u8>) -> Self
+fn petstore::models::UploadPetDocumentRequest::with_is_primary(self, bool) -> Self
+fn petstore::models::UploadPetDocumentRequest::with_notes(self, String) -> Self
+fn petstore::models::UploadPetDocumentRequest::with_page_count(self, i64) -> Self
+fn petstore::models::UploadPetDocumentRequest::with_swatch(self, petstore::models::Swatch) -> Self
+fn petstore::models::UploadPetDocumentRequest::with_taken_at(self, petstore::date_time::DateTime) -> Self
 fn petstore::models::UpstreamFailure::new() -> Self
 fn petstore::models::UpstreamFailure::with_code(self, i32) -> Self
 fn petstore::models::UpstreamFailure::with_message(self, String) -> Self
@@ -2962,6 +3017,7 @@ impl Clone for petstore::errors::UnprocessableEntityError
 impl Clone for petstore::errors::UnsupportedMediaTypeError
 impl Clone for petstore::errors::UpstreamFailureError
 impl Clone for petstore::models::Account
+impl Clone for petstore::models::AddPetPhotosRequest
 impl Clone for petstore::models::Adoption
 impl Clone for petstore::models::AdoptionClassEnum
 impl Clone for petstore::models::AdoptionOutcome
@@ -2976,6 +3032,7 @@ impl Clone for petstore::models::AllowanceOffsetEnum
 impl Clone for petstore::models::AllowanceTier
 impl Clone for petstore::models::AllowanceWeightEnum
 impl Clone for petstore::models::ApiResponse
+impl Clone for petstore::models::AppendPetNoteRequest
 impl Clone for petstore::models::ApprovedAdoption
 impl Clone for petstore::models::AttachPetFilesRequest
 impl Clone for petstore::models::Audit
@@ -3078,6 +3135,7 @@ impl Clone for petstore::models::ReadingInlineLevel
 impl Clone for petstore::models::ReadingLevel
 impl Clone for petstore::models::ReadingShape
 impl Clone for petstore::models::Reference
+impl Clone for petstore::models::RegisterPetWebhookRequest
 impl Clone for petstore::models::RejectedAdoption
 impl Clone for petstore::models::RejectedRequest
 impl Clone for petstore::models::RequiredNullable
@@ -3092,6 +3150,7 @@ impl Clone for petstore::models::Sensors
 impl Clone for petstore::models::Separator
 impl Clone for petstore::models::SetPetAvatarRequest
 impl Clone for petstore::models::SetPetAvatarThumbnailRequest
+impl Clone for petstore::models::SetPetPreferencesRequest
 impl Clone for petstore::models::Shape
 impl Clone for petstore::models::Shipment
 impl Clone for petstore::models::Slot
@@ -3125,6 +3184,9 @@ impl Clone for petstore::models::TreeNode
 impl Clone for petstore::models::Truck
 impl Clone for petstore::models::UnexpectedFailure
 impl Clone for petstore::models::UniqueRanking
+impl Clone for petstore::models::UploadPetCertificateRequest
+impl Clone for petstore::models::UploadPetDocumentRequest
+impl Clone for petstore::models::UploadPetDocumentRequestDocumentTypeEnum
 impl Clone for petstore::models::UpstreamFailure
 impl Clone for petstore::models::Vehicle
 impl Clone for petstore::models::WetFood
@@ -3350,6 +3412,7 @@ impl Debug for petstore::errors::UnprocessableEntityError
 impl Debug for petstore::errors::UnsupportedMediaTypeError
 impl Debug for petstore::errors::UpstreamFailureError
 impl Debug for petstore::models::Account
+impl Debug for petstore::models::AddPetPhotosRequest
 impl Debug for petstore::models::Adoption
 impl Debug for petstore::models::AdoptionClassEnum
 impl Debug for petstore::models::AdoptionOutcome
@@ -3364,6 +3427,7 @@ impl Debug for petstore::models::AllowanceOffsetEnum
 impl Debug for petstore::models::AllowanceTier
 impl Debug for petstore::models::AllowanceWeightEnum
 impl Debug for petstore::models::ApiResponse
+impl Debug for petstore::models::AppendPetNoteRequest
 impl Debug for petstore::models::ApprovedAdoption
 impl Debug for petstore::models::AttachPetFilesRequest
 impl Debug for petstore::models::Audit
@@ -3466,6 +3530,7 @@ impl Debug for petstore::models::ReadingInlineLevel
 impl Debug for petstore::models::ReadingLevel
 impl Debug for petstore::models::ReadingShape
 impl Debug for petstore::models::Reference
+impl Debug for petstore::models::RegisterPetWebhookRequest
 impl Debug for petstore::models::RejectedAdoption
 impl Debug for petstore::models::RejectedRequest
 impl Debug for petstore::models::RequiredNullable
@@ -3480,6 +3545,7 @@ impl Debug for petstore::models::Sensors
 impl Debug for petstore::models::Separator
 impl Debug for petstore::models::SetPetAvatarRequest
 impl Debug for petstore::models::SetPetAvatarThumbnailRequest
+impl Debug for petstore::models::SetPetPreferencesRequest
 impl Debug for petstore::models::Shape
 impl Debug for petstore::models::Shipment
 impl Debug for petstore::models::Slot
@@ -3513,6 +3579,9 @@ impl Debug for petstore::models::TreeNode
 impl Debug for petstore::models::Truck
 impl Debug for petstore::models::UnexpectedFailure
 impl Debug for petstore::models::UniqueRanking
+impl Debug for petstore::models::UploadPetCertificateRequest
+impl Debug for petstore::models::UploadPetDocumentRequest
+impl Debug for petstore::models::UploadPetDocumentRequestDocumentTypeEnum
 impl Debug for petstore::models::UpstreamFailure
 impl Debug for petstore::models::Vehicle
 impl Debug for petstore::models::WetFood
@@ -3632,6 +3701,7 @@ impl Default for petstore::auth::oauth::OAuth2TokenManager
 impl Default for petstore::date_time::DateTime
 impl Default for petstore::errors::CancelledError
 impl Default for petstore::models::Account
+impl Default for petstore::models::AddPetPhotosRequest
 impl Default for petstore::models::Adoption
 impl Default for petstore::models::AdoptionClassEnum
 impl Default for petstore::models::AdoptionStatusEnum
@@ -3643,6 +3713,7 @@ impl Default for petstore::models::AllowanceOffsetEnum
 impl Default for petstore::models::AllowanceTier
 impl Default for petstore::models::AllowanceWeightEnum
 impl Default for petstore::models::ApiResponse
+impl Default for petstore::models::AppendPetNoteRequest
 impl Default for petstore::models::ApprovedAdoption
 impl Default for petstore::models::AttachPetFilesRequest
 impl Default for petstore::models::Audit
@@ -3736,6 +3807,7 @@ impl Default for petstore::models::Rank
 impl Default for petstore::models::ReadingInlineLevel
 impl Default for petstore::models::ReadingLevel
 impl Default for petstore::models::ReadingShape
+impl Default for petstore::models::RegisterPetWebhookRequest
 impl Default for petstore::models::RejectedAdoption
 impl Default for petstore::models::RejectedRequest
 impl Default for petstore::models::RequiredNullable
@@ -3747,6 +3819,7 @@ impl Default for petstore::models::Roster
 impl Default for petstore::models::Sensors
 impl Default for petstore::models::Separator
 impl Default for petstore::models::SetPetAvatarRequest
+impl Default for petstore::models::SetPetPreferencesRequest
 impl Default for petstore::models::Shipment
 impl Default for petstore::models::Slot
 impl Default for petstore::models::SlotChoice2
@@ -3773,6 +3846,9 @@ impl Default for petstore::models::TreeNode
 impl Default for petstore::models::Truck
 impl Default for petstore::models::UnexpectedFailure
 impl Default for petstore::models::UniqueRanking
+impl Default for petstore::models::UploadPetCertificateRequest
+impl Default for petstore::models::UploadPetDocumentRequest
+impl Default for petstore::models::UploadPetDocumentRequestDocumentTypeEnum
 impl Default for petstore::models::UpstreamFailure
 impl Default for petstore::models::WetFood
 impl Default for petstore::models::WireNameShapes
@@ -3868,6 +3944,7 @@ impl Display for petstore::models::SubscriptionIntervalEnum
 impl Display for petstore::models::Swatch
 impl Display for petstore::models::TaggedModesEnum
 impl Display for petstore::models::Tier
+impl Display for petstore::models::UploadPetDocumentRequestDocumentTypeEnum
 impl Display for petstore::models::WrapperInnerModesEnum
 impl Drop for petstore::DefaultApiClient
 impl Eq for petstore::CallCancelled
@@ -3893,6 +3970,7 @@ impl Eq for petstore::models::AllowanceGradeEnum
 impl Eq for petstore::models::AllowanceOffsetEnum
 impl Eq for petstore::models::AllowanceWeightEnum
 impl Eq for petstore::models::ApiResponse
+impl Eq for petstore::models::AppendPetNoteRequest
 impl Eq for petstore::models::ApprovedAdoption
 impl Eq for petstore::models::AttachPetFilesRequest
 impl Eq for petstore::models::Audit
@@ -3963,6 +4041,7 @@ impl Eq for petstore::models::Rank
 impl Eq for petstore::models::ReadingInlineLevel
 impl Eq for petstore::models::ReadingLevel
 impl Eq for petstore::models::Reference
+impl Eq for petstore::models::RegisterPetWebhookRequest
 impl Eq for petstore::models::RejectedAdoption
 impl Eq for petstore::models::RejectedRequest
 impl Eq for petstore::models::RequiredNullable
@@ -4000,6 +4079,9 @@ impl Eq for petstore::models::TreatmentRecord
 impl Eq for petstore::models::TreeNode
 impl Eq for petstore::models::Truck
 impl Eq for petstore::models::UnexpectedFailure
+impl Eq for petstore::models::UploadPetCertificateRequest
+impl Eq for petstore::models::UploadPetDocumentRequest
+impl Eq for petstore::models::UploadPetDocumentRequestDocumentTypeEnum
 impl Eq for petstore::models::UpstreamFailure
 impl Eq for petstore::models::Vehicle
 impl Eq for petstore::models::WetFood
@@ -4114,6 +4196,7 @@ impl Hash for petstore::models::AllowanceGradeEnum
 impl Hash for petstore::models::AllowanceOffsetEnum
 impl Hash for petstore::models::AllowanceWeightEnum
 impl Hash for petstore::models::ApiResponse
+impl Hash for petstore::models::AppendPetNoteRequest
 impl Hash for petstore::models::ApprovedAdoption
 impl Hash for petstore::models::AttachPetFilesRequest
 impl Hash for petstore::models::Audit
@@ -4184,6 +4267,7 @@ impl Hash for petstore::models::Rank
 impl Hash for petstore::models::ReadingInlineLevel
 impl Hash for petstore::models::ReadingLevel
 impl Hash for petstore::models::Reference
+impl Hash for petstore::models::RegisterPetWebhookRequest
 impl Hash for petstore::models::RejectedAdoption
 impl Hash for petstore::models::RejectedRequest
 impl Hash for petstore::models::RequiredNullable
@@ -4221,6 +4305,9 @@ impl Hash for petstore::models::TreatmentRecord
 impl Hash for petstore::models::TreeNode
 impl Hash for petstore::models::Truck
 impl Hash for petstore::models::UnexpectedFailure
+impl Hash for petstore::models::UploadPetCertificateRequest
+impl Hash for petstore::models::UploadPetDocumentRequest
+impl Hash for petstore::models::UploadPetDocumentRequestDocumentTypeEnum
 impl Hash for petstore::models::UpstreamFailure
 impl Hash for petstore::models::Vehicle
 impl Hash for petstore::models::WetFood
@@ -4249,6 +4336,7 @@ impl PartialEq for petstore::errors::ConfigurationError
 impl PartialEq for petstore::errors::OAuth2AuthorizationCodeError
 impl PartialEq for petstore::errors::PaginationError
 impl PartialEq for petstore::models::Account
+impl PartialEq for petstore::models::AddPetPhotosRequest
 impl PartialEq for petstore::models::Adoption
 impl PartialEq for petstore::models::AdoptionClassEnum
 impl PartialEq for petstore::models::AdoptionOutcome
@@ -4263,6 +4351,7 @@ impl PartialEq for petstore::models::AllowanceOffsetEnum
 impl PartialEq for petstore::models::AllowanceTier
 impl PartialEq for petstore::models::AllowanceWeightEnum
 impl PartialEq for petstore::models::ApiResponse
+impl PartialEq for petstore::models::AppendPetNoteRequest
 impl PartialEq for petstore::models::ApprovedAdoption
 impl PartialEq for petstore::models::AttachPetFilesRequest
 impl PartialEq for petstore::models::Audit
@@ -4365,6 +4454,7 @@ impl PartialEq for petstore::models::ReadingInlineLevel
 impl PartialEq for petstore::models::ReadingLevel
 impl PartialEq for petstore::models::ReadingShape
 impl PartialEq for petstore::models::Reference
+impl PartialEq for petstore::models::RegisterPetWebhookRequest
 impl PartialEq for petstore::models::RejectedAdoption
 impl PartialEq for petstore::models::RejectedRequest
 impl PartialEq for petstore::models::RequiredNullable
@@ -4379,6 +4469,7 @@ impl PartialEq for petstore::models::Sensors
 impl PartialEq for petstore::models::Separator
 impl PartialEq for petstore::models::SetPetAvatarRequest
 impl PartialEq for petstore::models::SetPetAvatarThumbnailRequest
+impl PartialEq for petstore::models::SetPetPreferencesRequest
 impl PartialEq for petstore::models::Shape
 impl PartialEq for petstore::models::Shipment
 impl PartialEq for petstore::models::Slot
@@ -4412,6 +4503,9 @@ impl PartialEq for petstore::models::TreeNode
 impl PartialEq for petstore::models::Truck
 impl PartialEq for petstore::models::UnexpectedFailure
 impl PartialEq for petstore::models::UniqueRanking
+impl PartialEq for petstore::models::UploadPetCertificateRequest
+impl PartialEq for petstore::models::UploadPetDocumentRequest
+impl PartialEq for petstore::models::UploadPetDocumentRequestDocumentTypeEnum
 impl PartialEq for petstore::models::UpstreamFailure
 impl PartialEq for petstore::models::Vehicle
 impl PartialEq for petstore::models::WetFood
@@ -4439,6 +4533,7 @@ impl StructuralPartialEq for petstore::errors::ConfigurationError
 impl StructuralPartialEq for petstore::errors::OAuth2AuthorizationCodeError
 impl StructuralPartialEq for petstore::errors::PaginationError
 impl StructuralPartialEq for petstore::models::Account
+impl StructuralPartialEq for petstore::models::AddPetPhotosRequest
 impl StructuralPartialEq for petstore::models::Adoption
 impl StructuralPartialEq for petstore::models::AdoptionClassEnum
 impl StructuralPartialEq for petstore::models::AdoptionOutcome
@@ -4453,6 +4548,7 @@ impl StructuralPartialEq for petstore::models::AllowanceOffsetEnum
 impl StructuralPartialEq for petstore::models::AllowanceTier
 impl StructuralPartialEq for petstore::models::AllowanceWeightEnum
 impl StructuralPartialEq for petstore::models::ApiResponse
+impl StructuralPartialEq for petstore::models::AppendPetNoteRequest
 impl StructuralPartialEq for petstore::models::ApprovedAdoption
 impl StructuralPartialEq for petstore::models::AttachPetFilesRequest
 impl StructuralPartialEq for petstore::models::Audit
@@ -4555,6 +4651,7 @@ impl StructuralPartialEq for petstore::models::ReadingInlineLevel
 impl StructuralPartialEq for petstore::models::ReadingLevel
 impl StructuralPartialEq for petstore::models::ReadingShape
 impl StructuralPartialEq for petstore::models::Reference
+impl StructuralPartialEq for petstore::models::RegisterPetWebhookRequest
 impl StructuralPartialEq for petstore::models::RejectedAdoption
 impl StructuralPartialEq for petstore::models::RejectedRequest
 impl StructuralPartialEq for petstore::models::RequiredNullable
@@ -4569,6 +4666,7 @@ impl StructuralPartialEq for petstore::models::Sensors
 impl StructuralPartialEq for petstore::models::Separator
 impl StructuralPartialEq for petstore::models::SetPetAvatarRequest
 impl StructuralPartialEq for petstore::models::SetPetAvatarThumbnailRequest
+impl StructuralPartialEq for petstore::models::SetPetPreferencesRequest
 impl StructuralPartialEq for petstore::models::Shape
 impl StructuralPartialEq for petstore::models::Shipment
 impl StructuralPartialEq for petstore::models::Slot
@@ -4602,6 +4700,9 @@ impl StructuralPartialEq for petstore::models::TreeNode
 impl StructuralPartialEq for petstore::models::Truck
 impl StructuralPartialEq for petstore::models::UnexpectedFailure
 impl StructuralPartialEq for petstore::models::UniqueRanking
+impl StructuralPartialEq for petstore::models::UploadPetCertificateRequest
+impl StructuralPartialEq for petstore::models::UploadPetDocumentRequest
+impl StructuralPartialEq for petstore::models::UploadPetDocumentRequestDocumentTypeEnum
 impl StructuralPartialEq for petstore::models::UpstreamFailure
 impl StructuralPartialEq for petstore::models::Vehicle
 impl StructuralPartialEq for petstore::models::WetFood
@@ -4788,6 +4889,7 @@ impl petstore::errors::OpenAPIError for petstore::errors::UpstreamFailureError
 impl serde::Serialize for petstore::JsonValue
 impl serde::Serialize for petstore::date_time::DateTime
 impl serde::Serialize for petstore::models::Account
+impl serde::Serialize for petstore::models::AddPetPhotosRequest
 impl serde::Serialize for petstore::models::Adoption
 impl serde::Serialize for petstore::models::AdoptionClassEnum
 impl serde::Serialize for petstore::models::AdoptionOutcome
@@ -4802,6 +4904,7 @@ impl serde::Serialize for petstore::models::AllowanceOffsetEnum
 impl serde::Serialize for petstore::models::AllowanceTier
 impl serde::Serialize for petstore::models::AllowanceWeightEnum
 impl serde::Serialize for petstore::models::ApiResponse
+impl serde::Serialize for petstore::models::AppendPetNoteRequest
 impl serde::Serialize for petstore::models::ApprovedAdoption
 impl serde::Serialize for petstore::models::AttachPetFilesRequest
 impl serde::Serialize for petstore::models::Audit
@@ -4904,6 +5007,7 @@ impl serde::Serialize for petstore::models::ReadingInlineLevel
 impl serde::Serialize for petstore::models::ReadingLevel
 impl serde::Serialize for petstore::models::ReadingShape
 impl serde::Serialize for petstore::models::Reference
+impl serde::Serialize for petstore::models::RegisterPetWebhookRequest
 impl serde::Serialize for petstore::models::RejectedAdoption
 impl serde::Serialize for petstore::models::RejectedRequest
 impl serde::Serialize for petstore::models::RequiredNullable
@@ -4918,6 +5022,7 @@ impl serde::Serialize for petstore::models::Sensors
 impl serde::Serialize for petstore::models::Separator
 impl serde::Serialize for petstore::models::SetPetAvatarRequest
 impl serde::Serialize for petstore::models::SetPetAvatarThumbnailRequest
+impl serde::Serialize for petstore::models::SetPetPreferencesRequest
 impl serde::Serialize for petstore::models::Shape
 impl serde::Serialize for petstore::models::Shipment
 impl serde::Serialize for petstore::models::Slot
@@ -4951,6 +5056,9 @@ impl serde::Serialize for petstore::models::TreeNode
 impl serde::Serialize for petstore::models::Truck
 impl serde::Serialize for petstore::models::UnexpectedFailure
 impl serde::Serialize for petstore::models::UniqueRanking
+impl serde::Serialize for petstore::models::UploadPetCertificateRequest
+impl serde::Serialize for petstore::models::UploadPetDocumentRequest
+impl serde::Serialize for petstore::models::UploadPetDocumentRequestDocumentTypeEnum
 impl serde::Serialize for petstore::models::UpstreamFailure
 impl serde::Serialize for petstore::models::Vehicle
 impl serde::Serialize for petstore::models::WetFood
@@ -4965,6 +5073,7 @@ impl<'a> TrivialClone for petstore::CallOutcome<'a>
 impl<'de> serde::Deserialize<'de> for petstore::JsonValue
 impl<'de> serde::Deserialize<'de> for petstore::date_time::DateTime
 impl<'de> serde::Deserialize<'de> for petstore::models::Account
+impl<'de> serde::Deserialize<'de> for petstore::models::AddPetPhotosRequest
 impl<'de> serde::Deserialize<'de> for petstore::models::Adoption
 impl<'de> serde::Deserialize<'de> for petstore::models::AdoptionClassEnum
 impl<'de> serde::Deserialize<'de> for petstore::models::AdoptionOutcome
@@ -4979,6 +5088,7 @@ impl<'de> serde::Deserialize<'de> for petstore::models::AllowanceOffsetEnum
 impl<'de> serde::Deserialize<'de> for petstore::models::AllowanceTier
 impl<'de> serde::Deserialize<'de> for petstore::models::AllowanceWeightEnum
 impl<'de> serde::Deserialize<'de> for petstore::models::ApiResponse
+impl<'de> serde::Deserialize<'de> for petstore::models::AppendPetNoteRequest
 impl<'de> serde::Deserialize<'de> for petstore::models::ApprovedAdoption
 impl<'de> serde::Deserialize<'de> for petstore::models::AttachPetFilesRequest
 impl<'de> serde::Deserialize<'de> for petstore::models::Audit
@@ -5081,6 +5191,7 @@ impl<'de> serde::Deserialize<'de> for petstore::models::ReadingInlineLevel
 impl<'de> serde::Deserialize<'de> for petstore::models::ReadingLevel
 impl<'de> serde::Deserialize<'de> for petstore::models::ReadingShape
 impl<'de> serde::Deserialize<'de> for petstore::models::Reference
+impl<'de> serde::Deserialize<'de> for petstore::models::RegisterPetWebhookRequest
 impl<'de> serde::Deserialize<'de> for petstore::models::RejectedAdoption
 impl<'de> serde::Deserialize<'de> for petstore::models::RejectedRequest
 impl<'de> serde::Deserialize<'de> for petstore::models::RequiredNullable
@@ -5095,6 +5206,7 @@ impl<'de> serde::Deserialize<'de> for petstore::models::Sensors
 impl<'de> serde::Deserialize<'de> for petstore::models::Separator
 impl<'de> serde::Deserialize<'de> for petstore::models::SetPetAvatarRequest
 impl<'de> serde::Deserialize<'de> for petstore::models::SetPetAvatarThumbnailRequest
+impl<'de> serde::Deserialize<'de> for petstore::models::SetPetPreferencesRequest
 impl<'de> serde::Deserialize<'de> for petstore::models::Shape
 impl<'de> serde::Deserialize<'de> for petstore::models::Shipment
 impl<'de> serde::Deserialize<'de> for petstore::models::Slot
@@ -5128,6 +5240,9 @@ impl<'de> serde::Deserialize<'de> for petstore::models::TreeNode
 impl<'de> serde::Deserialize<'de> for petstore::models::Truck
 impl<'de> serde::Deserialize<'de> for petstore::models::UnexpectedFailure
 impl<'de> serde::Deserialize<'de> for petstore::models::UniqueRanking
+impl<'de> serde::Deserialize<'de> for petstore::models::UploadPetCertificateRequest
+impl<'de> serde::Deserialize<'de> for petstore::models::UploadPetDocumentRequest
+impl<'de> serde::Deserialize<'de> for petstore::models::UploadPetDocumentRequestDocumentTypeEnum
 impl<'de> serde::Deserialize<'de> for petstore::models::UpstreamFailure
 impl<'de> serde::Deserialize<'de> for petstore::models::Vehicle
 impl<'de> serde::Deserialize<'de> for petstore::models::WetFood
@@ -5464,12 +5579,14 @@ struct petstore::errors::UnprocessableEntityError
 struct petstore::errors::UnsupportedMediaTypeError
 struct petstore::errors::UpstreamFailureError
 struct petstore::models::Account
+struct petstore::models::AddPetPhotosRequest
 struct petstore::models::Adoption
 struct petstore::models::AdoptionOutcome
 struct petstore::models::AliasContainers
 struct petstore::models::Allowance
 struct petstore::models::AllowanceTier
 struct petstore::models::ApiResponse
+struct petstore::models::AppendPetNoteRequest
 struct petstore::models::ApprovedAdoption
 struct petstore::models::AttachPetFilesRequest
 struct petstore::models::Audit
@@ -5544,6 +5661,7 @@ struct petstore::models::Reading
 struct petstore::models::ReadingInlineLevel
 struct petstore::models::ReadingLevel
 struct petstore::models::ReadingShape
+struct petstore::models::RegisterPetWebhookRequest
 struct petstore::models::RejectedAdoption
 struct petstore::models::RejectedRequest
 struct petstore::models::RequiredNullable
@@ -5554,6 +5672,7 @@ struct petstore::models::ReservedWordRequired
 struct petstore::models::Roster
 struct petstore::models::Sensors
 struct petstore::models::SetPetAvatarRequest
+struct petstore::models::SetPetPreferencesRequest
 struct petstore::models::Shipment
 struct petstore::models::Slot
 struct petstore::models::SlotChoice2
@@ -5575,6 +5694,8 @@ struct petstore::models::TreeNode
 struct petstore::models::Truck
 struct petstore::models::UnexpectedFailure
 struct petstore::models::UniqueRanking
+struct petstore::models::UploadPetCertificateRequest
+struct petstore::models::UploadPetDocumentRequest
 struct petstore::models::UpstreamFailure
 struct petstore::models::WetFood
 struct petstore::models::WireNameShapes
@@ -5853,6 +5974,9 @@ variant petstore::models::TracingConfiguration::String(String)
 variant petstore::models::TracingConfiguration::TracingConfiguration2(petstore::models::TracingConfiguration2)
 variant petstore::models::TreatmentChoice::Medication(petstore::models::Medication)
 variant petstore::models::TreatmentChoice::Surgery(petstore::models::Surgery)
+variant petstore::models::UploadPetDocumentRequestDocumentTypeEnum::HealthCertificate
+variant petstore::models::UploadPetDocumentRequestDocumentTypeEnum::MicrochipRecord
+variant petstore::models::UploadPetDocumentRequestDocumentTypeEnum::VaccinationRecord
 variant petstore::models::Vehicle::Car(petstore::models::Car)
 variant petstore::models::Vehicle::Truck(petstore::models::Truck)
 variant petstore::models::WrapperInnerModesEnum::High

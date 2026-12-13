@@ -3524,14 +3524,14 @@ func (a *StoreApi) ReserveStockWithHTTPInfo(ctx context.Context, callOptions ...
 			if err := deserialize(body, &variant); err != nil {
 				return err
 			}
-			*target = NewReservationReserveStockResponse(variant)
+			*target = NewReserveStockResponseFromReservation(variant)
 			return nil
 		case 201:
 			var variant ReservationReceipt
 			if err := deserialize(body, &variant); err != nil {
 				return err
 			}
-			*target = NewReservationReceiptReserveStockResponse(variant)
+			*target = NewReserveStockResponseFromReservationReceipt(variant)
 			return nil
 		}
 		return deserialize(body, target)

@@ -35,3 +35,4 @@ Measurement.readonly value?: Decimal | undefined [uses decimal.js:Decimal] | for
 DecimalContainers.readonly amounts?: Decimal[] | undefined [uses decimal.js:Decimal] | a bare type: number is decimal.js's Decimal (D83, D135), which the barrel re-exports so callers need no direct dependency
 DecimalContainers.readonly amountsByName?: { [key: string]: Decimal; } | undefined [uses decimal.js:Decimal] | a bare type: number is decimal.js's Decimal (D83, D135), which the barrel re-exports so callers need no direct dependency
 DecimalContainers.readonly uniqueAmounts?: Decimal[] | undefined [uses decimal.js:Decimal] | a bare type: number is decimal.js's Decimal (D83, D135), which the barrel re-exports so callers need no direct dependency
+SetPetPreferencesRequest.readonly snooze?: Temporal.Duration | undefined [uses temporal-spec:Temporal.Duration] | format: time and duration map to the Temporal types of temporal-polyfill; JavaScript has no built-in Temporal yet
