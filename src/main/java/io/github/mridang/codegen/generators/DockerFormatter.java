@@ -54,8 +54,12 @@ final class DockerFormatter {
     /** Number of trailing log lines included in a failure message. */
     private static final int TAIL_LINES = 40;
 
-    /** A line the formatter printed about a failure, such as prettier's {@code [error] file: SyntaxError}. */
-    private static final Pattern ERROR_LINE = Pattern.compile("(?i)error");
+    /**
+     * A line the formatter printed about a failure, such as prettier's {@code [error] file: SyntaxError}.
+     * The word must not run on into more letters, so {@code errors} (an import of a generated package,
+     * or the source line ruff quotes) is not taken for an error.
+     */
+    private static final Pattern ERROR_LINE = Pattern.compile("(?i)error(?![a-z])");
 
     /**
      * How many times a formatter container is attempted before giving up. The
