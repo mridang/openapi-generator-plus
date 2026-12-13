@@ -1425,6 +1425,33 @@ class AbstractBetterCodegenTest {
     assertFalse(AbstractBetterCodegen.isClassicDiscriminatorBase(unionOf("PetFood", "DryFood")));
   }
 
+  @Test
+  @DisplayName("a mapped discriminator value wins over the schema name another union implies")
+  void aMappedDiscriminatorValueWinsOverAnImplicitOne() {
+    final CodegenProperty kind = new CodegenProperty();
+    kind.baseName = "kind";
+    kind.dataType = "StrictStr";
+    final CodegenModel child = new CodegenModel();
+    child.name = "Dog";
+    child.classname = "Dog";
+    child.vars = new ArrayList<>(List.of(kind));
+    final CodegenModel mapped = unionOf("Apet", "Dog");
+    mapped.discriminator.setPropertyBaseName("kind");
+    mapped.discriminator.setMapping(Map.of("woof", "#/components/schemas/Dog"));
+    mapped.discriminator.setMappedModels(
+        new java.util.LinkedHashSet<>(List.of(new CodegenDiscriminator.MappedModel("woof", "Dog"))));
+    final CodegenModel implicit = unionOf("Zpet", "Dog");
+    implicit.discriminator.setPropertyBaseName("kind");
+    final Map<String, ModelsMap> all = new java.util.TreeMap<>();
+    all.put("Apet", modelsMapOf(mapped));
+    all.put("Dog", modelsMapOf(child));
+    all.put("Zpet", modelsMapOf(implicit));
+
+    codegen("python").applyDiscriminatorDefaults(all);
+
+    assertEquals("\"woof\"", kind.defaultValue);
+  }
+
   private static Schema<Object> objectSchema() {
     final Schema<Object> object = new Schema<>();
     object.setType("object");

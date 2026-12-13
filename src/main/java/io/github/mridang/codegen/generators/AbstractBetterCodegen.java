@@ -14831,34 +14831,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                                 result, mapped.getModelName(), discPropName);
                     }
                 }
-
-                // Gap K: Auto-inject discriminator value on serialization by
-                // defaulting the child model's discriminator property.
-                if (setsDiscriminatorDefaultOnChildren()
-                        && model.discriminator != null
-                        && (!model.oneOf.isEmpty() || isClassicDiscriminatorBase(model))) {
-                    final String discPropName = model.discriminator.getPropertyBaseName();
-                    final boolean demote = demotesDiscriminatorFromRequiredVars();
-                    final boolean resort = sortVarsByDefaultValue();
-                    for (final CodegenDiscriminator.MappedModel mapped :
-                            model.discriminator.getMappedModels()) {
-                        /* A schema that composes a discriminated oneOf through allOf is a descendant in
-                         * the generator's mapping, but it is not one of the union's variants, so the
-                         * union's discriminator values are not its own. */
-                        if (!model.oneOf.isEmpty() && !model.oneOf.contains(mapped.getModelName())) {
-                            continue;
-                        }
-                        setDiscriminatorDefaultOnChild(
-                                result,
-                                mapped.getModelName(),
-                                discPropName,
-                                formatDiscriminatorDefaultValue(mapped.getMappingName()),
-                                demote,
-                                resort);
-                    }
-                }
             }
         }
+        applyDiscriminatorDefaults(result);
 
         // Heap-indirect properties that participate in a model reference cycle
         // (direct self-reference or mutual recursion) so value-type languages
@@ -15715,6 +15690,43 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             child.optionalVars.removeIf(p -> discPropName.equals(p.baseName));
             child.allVars.removeIf(p -> discPropName.equals(p.baseName));
             child.readWriteVars.removeIf(p -> discPropName.equals(p.baseName));
+        }
+    }
+
+    /**
+     * Gap K: defaults each variant's discriminator property to its mapping value, so serialization
+     * writes it. A value the document maps wins over the schema name another union implies for the
+     * same variant, so the unions with a mapping are applied last.
+     */
+    void applyDiscriminatorDefaults(final Map<String, ModelsMap> result) {
+        if (!setsDiscriminatorDefaultOnChildren()) {
+            return;
+        }
+        final List<CodegenModel> unions = new ArrayList<>();
+        for (final ModelsMap modelsMap : result.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                final CodegenModel model = modelMap.getModel();
+                if (model.discriminator != null && (!model.oneOf.isEmpty() || isClassicDiscriminatorBase(model))) {
+                    unions.add(model);
+                }
+            }
+        }
+        unions.sort(Comparator.comparing(model -> model.discriminator.getMapping() != null
+                && !model.discriminator.getMapping().isEmpty()));
+        for (final CodegenModel model : unions) {
+            final String discPropName = model.discriminator.getPropertyBaseName();
+            final boolean demote = demotesDiscriminatorFromRequiredVars();
+            final boolean resort = sortVarsByDefaultValue();
+            for (final CodegenDiscriminator.MappedModel mapped : model.discriminator.getMappedModels()) {
+                /* A schema that composes a discriminated oneOf through allOf is a descendant in
+                 * the generator's mapping, but it is not one of the union's variants, so the
+                 * union's discriminator values are not its own. */
+                if (!model.oneOf.isEmpty() && !model.oneOf.contains(mapped.getModelName())) {
+                    continue;
+                }
+                setDiscriminatorDefaultOnChild(result, mapped.getModelName(), discPropName,
+                        formatDiscriminatorDefaultValue(mapped.getMappingName()), demote, resort);
+            }
         }
     }
 
