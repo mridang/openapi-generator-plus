@@ -3870,6 +3870,19 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             }
             fields.add(new ModelDefaultField(toVarName(key), isRequired, literal));
         }
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (!required.isEmpty() && descriptor != null
+                && descriptor.defaultForm(ModelDescriptor.DefaultForm.MODEL_ZERO) != null) {
+            /* The constructor takes the required values in the form the field holds, so the default
+             * starts from the zero value and sets every field through its setter. */
+            final StringBuilder literal = new StringBuilder(defaultForm(
+                    ModelDescriptor.DefaultForm.MODEL_ZERO, defaultTypeReference(toModelName(name))));
+            for (final ModelDefaultField field : fields) {
+                literal.append(defaultForm(
+                        ModelDescriptor.DefaultForm.MODEL_CHAINED_FIELD, field.varName, field.literal));
+            }
+            return literal.toString();
+        }
         return formatModelDefault(toModelName(name), fields);
     }
 
@@ -4000,7 +4013,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final java.math.BigDecimal seconds = java.math.BigDecimal.valueOf(dateTime.toEpochSecond())
                 .add(java.math.BigDecimal.valueOf(dateTime.getNano(), 9))
                 .stripTrailingZeros();
-        return defaultForm(ModelDescriptor.DefaultForm.DATE_TIME, dateTime.toString(), seconds.toPlainString());
+        final Object[] parts = {dateTime.toString(), seconds.toPlainString(), dateTime.getYear(),
+            dateTime.getMonthValue(), dateTime.getDayOfMonth(), dateTime.getHour(), dateTime.getMinute(),
+            dateTime.getSecond(), dateTime.getNano(), dateTime.getOffset().getTotalSeconds()};
+        final String[] args = Arrays.stream(parts).map(String::valueOf).toArray(String[]::new);
+        final String offset = dateTime.getOffset().getTotalSeconds() == 0
+                ? null : defaultForm(ModelDescriptor.DefaultForm.DATE_TIME_OFFSET, args);
+        return offset != null ? offset : defaultForm(ModelDescriptor.DefaultForm.DATE_TIME, args);
     }
 
     /**

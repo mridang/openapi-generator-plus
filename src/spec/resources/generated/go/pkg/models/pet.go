@@ -14,6 +14,8 @@ package models
 import (
 	"encoding/json"
 	"fmt"
+
+	"petstore/pkg/internal/exactdecimal"
 )
 
 // Pet A pet in the store. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
@@ -311,7 +313,15 @@ func NewPet(name string, photoUrls Set[string]) *Pet {
 // MarshalJSON implements the json.Marshaler interface.
 func (o Pet) MarshalJSON() ([]byte, error) {
 	type Alias Pet
-	return marshalJSON((Alias)(o))
+	b, err := marshalJSON((Alias)(o))
+	if err != nil {
+		return nil, err
+	}
+	/* shopspring writes a decimal as a quoted string without its trailing zeros; the wire form keeps every digit. */
+	if b, err = exactdecimal.EncodeFields(b, exactdecimal.Field{Key: "weightKg", Value: o.WeightKg}); err != nil {
+		return nil, err
+	}
+	return b, nil
 }
 
 // UnmarshalJSON implements the json.Unmarshaler interface. encoding/json reads
@@ -394,7 +404,7 @@ func (o *Pet) UnmarshalJSON(data []byte) error {
 		}
 	}
 	if value, ok := members["weightKg"]; ok {
-		if err := unmarshalValue(value, &out.WeightKg); err != nil {
+		if err := decodeChecked(value, &out.WeightKg, "weightKg", checkDecimalNumber); err != nil {
 			return err
 		}
 	}

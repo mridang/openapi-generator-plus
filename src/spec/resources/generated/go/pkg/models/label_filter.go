@@ -31,7 +31,7 @@ func NewLabelFilter(actualInstance any) LabelFilter {
 		if v != nil {
 			actualInstance = *v
 		}
-	case *LabelNot:
+	case **LabelNot:
 		if v != nil {
 			actualInstance = *v
 		}
@@ -56,20 +56,20 @@ func (o LabelFilter) IsLabelMatch() bool {
 	return ok
 }
 
-// NewLabelNotLabelFilter builds the union from a LabelNot variant.
-func NewLabelNotLabelFilter(value LabelNot) LabelFilter {
+// NewLabelNotLabelFilter builds the union from a *LabelNot variant.
+func NewLabelNotLabelFilter(value *LabelNot) LabelFilter {
 	return LabelFilter{value: value}
 }
 
-// AsLabelNot returns the LabelNot variant, and false when the union holds another one.
-func (o LabelFilter) AsLabelNot() (LabelNot, bool) {
-	value, ok := o.value.(LabelNot)
+// AsLabelNot returns the *LabelNot variant, and false when the union holds another one.
+func (o LabelFilter) AsLabelNot() (*LabelNot, bool) {
+	value, ok := o.value.(*LabelNot)
 	return value, ok
 }
 
-// IsLabelNot reports whether the union holds a LabelNot variant.
+// IsLabelNot reports whether the union holds a *LabelNot variant.
 func (o LabelFilter) IsLabelNot() bool {
-	_, ok := o.value.(LabelNot)
+	_, ok := o.value.(*LabelNot)
 	return ok
 }
 
@@ -77,7 +77,7 @@ func (o LabelFilter) IsLabelNot() bool {
 // of the declared variants is rejected rather than sent.
 func (o LabelFilter) MarshalJSON() ([]byte, error) {
 	switch o.value.(type) {
-	case LabelMatch, LabelNot:
+	case LabelMatch, *LabelNot:
 		return marshalJSON(o.value)
 	}
 	return nil, fmt.Errorf("%T is not a variant of LabelFilter", o.value)
@@ -92,7 +92,7 @@ func (o *LabelFilter) UnmarshalJSON(data []byte) error {
 		o.value = labelMatch
 		return nil
 	}
-	var labelNot LabelNot
+	var labelNot *LabelNot
 	if err := unmarshalValue(data, &labelNot); err == nil {
 		o.value = labelNot
 		return nil

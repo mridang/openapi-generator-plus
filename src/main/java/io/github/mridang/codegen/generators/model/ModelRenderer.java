@@ -366,6 +366,9 @@ public final class ModelRenderer {
                 .rawKind(m instanceof EnumModel ? ((EnumModel) m).rawKind() : null)
                 .positional(m instanceof ObjectModel && ((ObjectModel) m).positional())
                 .parentDiscriminator(parentDiscriminator(m))
+                .genericArity(m instanceof ObjectModel && ((ObjectModel) m).positional()
+                        && descriptor.hasGenericTuple(((ObjectModel) m).fields().size())
+                        ? ((ObjectModel) m).fields().size() : null)
                 .additionalValueType(additionalValue)
                 .extras(backed, defaultVariant, m instanceof ObjectModel && ((ObjectModel) m).closed(),
                         descriptor.copyKept(), descriptor.copyReplaced())
@@ -1496,7 +1499,7 @@ public final class ModelRenderer {
             return descriptor.ifNilableContainer(f.presence()).replace(HOLE, base);
         }
         FieldCell cell = descriptor.fieldCell(f.presence());
-        if (boxed && cell.ifIndirect() == IfIndirect.SKIP) {
+        if (boxed && cell.ifIndirect() == IfIndirect.SKIP && cell.type().equals(HOLE)) {
             return base;
         }
         return cell.type().replace(HOLE, base);
@@ -1510,7 +1513,10 @@ public final class ModelRenderer {
             printed = descriptor.uniqueItemsField()
                     .replace(HOLE, typeText(((TypeNode.ListOf) f.type()).item()));
         }
-        return boxedText(printed, decisions.boxed(owner, index), owner + " field " + index);
+        FieldCell cell = descriptor.fieldCell(f.presence());
+        // A cell that skips the boxing because it is itself an indirection holds the unboxed value.
+        boolean indirect = cell.ifIndirect() == IfIndirect.SKIP && !cell.type().equals(HOLE);
+        return boxedText(printed, decisions.boxed(owner, index) && !indirect, owner + " field " + index);
     }
 
     /**

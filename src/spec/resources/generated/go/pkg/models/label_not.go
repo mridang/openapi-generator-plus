@@ -18,7 +18,7 @@ import (
 
 // LabelNot is a model class generated from the OpenAPI schema.
 type LabelNot struct {
-	Not LabelFilter `json:"not"`
+	Not *LabelFilter `json:"not"`
 }
 
 // Equal reports whether this LabelNot is value-equal to other.
@@ -50,13 +50,13 @@ func (o LabelNot) String() string {
 }
 
 // WithNot returns a copy of the model with Not replaced; the receiver is unchanged.
-func (o LabelNot) WithNot(value LabelFilter) LabelNot {
+func (o LabelNot) WithNot(value *LabelFilter) LabelNot {
 	o.Not = value
 	return o
 }
 
 // NewLabelNot creates a new LabelNot instance.
-func NewLabelNot(not LabelFilter) *LabelNot {
+func NewLabelNot(not *LabelFilter) *LabelNot {
 	return &LabelNot{
 		Not: not,
 	}

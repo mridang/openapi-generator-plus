@@ -21,13 +21,13 @@ import (
 type EnumFlagsFlagEnum bool
 
 const (
-	EnumFlagsFlagEnum_True EnumFlagsFlagEnum = true
+	EnumFlagsFlagEnumTrue EnumFlagsFlagEnum = true
 )
 
 // AllEnumFlagsFlagEnumValues returns all allowed values.
 func AllEnumFlagsFlagEnumValues() []EnumFlagsFlagEnum {
 	return []EnumFlagsFlagEnum{
-		EnumFlagsFlagEnum_True,
+		EnumFlagsFlagEnumTrue,
 	}
 }
 
@@ -246,7 +246,7 @@ func (o *EnumFlags) UnmarshalJSON(data []byte) error {
 	if _, ok := members["flag"]; !ok {
 		/* A required property that carries a default (the synthetic discriminator
 		 * default, or a schema default) is satisfied by that default when absent. */
-		var defaultFlag EnumFlagsFlagEnum = EnumFlagsFlagEnum_True
+		var defaultFlag EnumFlagsFlagEnum = true
 		out.Flag = defaultFlag
 	}
 	*o = out

@@ -129,6 +129,11 @@ public final class Shape {
         return item;
     }
 
+    /** The innermost value of nested lists and maps: the shape itself when it holds none. */
+    public Shape leaf() {
+        return item == null ? this : item.leaf();
+    }
+
     /** The type name of the referenced model, or null for anything but a reference. */
     @Nullable
     public String refName() {

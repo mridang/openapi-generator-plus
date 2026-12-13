@@ -149,7 +149,17 @@ public final class ModelDescriptor {
          * An optional property of a model default, appended after the {@code MODEL} text instead of being
          * one of its arguments: {@code {0}} the property name without its escape, {@code {1}} its literal.
          */
-        MODEL_CHAINED_FIELD
+        MODEL_CHAINED_FIELD,
+        /**
+         * The value a default of a model with a required property starts from, {@code {0}} its type:
+         * every field of the default is then appended as a {@code MODEL_CHAINED_FIELD}.
+         */
+        MODEL_ZERO,
+        /**
+         * A {@code DATE_TIME} default whose offset is not zero, with the same arguments; absent, the
+         * {@code DATE_TIME} form is used.
+         */
+        DATE_TIME_OFFSET
     }
 
     /** How a string literal escapes its text. */
@@ -510,6 +520,8 @@ public final class ModelDescriptor {
     private final boolean guardsRequiredReferences;
     private final boolean obsoleteSkipsRequired;
     private final boolean redactsSecrets;
+    private final int smallestGenericTuple;
+    private final int largestGenericTuple;
     private final String constantPrefix;
     private final Set<String> runtimeCalls;
     private final Map<TypeNode.ScalarKind, String> sampleLiterals;
@@ -595,6 +607,7 @@ public final class ModelDescriptor {
     private final boolean inlineEnumsInModel;
     private final Set<String> suffixedTypeNames;
     private final String variantListSuffix;
+    private final boolean variantContainersSuffixed;
     private final String variantMapSuffix;
     private final boolean boxesUnionVariants;
     private final Set<String> escapeFallbackWords;
@@ -732,6 +745,8 @@ public final class ModelDescriptor {
         this.guardsRequiredReferences = b.guardsRequiredReferences;
         this.obsoleteSkipsRequired = b.obsoleteSkipsRequired;
         this.redactsSecrets = b.redactsSecrets;
+        this.smallestGenericTuple = b.smallestGenericTuple;
+        this.largestGenericTuple = b.largestGenericTuple;
         this.constantPrefix = b.constantPrefix;
         this.runtimeCalls = Collections.unmodifiableSet(new LinkedHashSet<>(b.runtimeCalls));
         this.sampleLiterals = Collections.unmodifiableMap(new java.util.EnumMap<>(b.sampleLiterals));
@@ -809,6 +824,7 @@ public final class ModelDescriptor {
         this.inlineEnumsInModel = b.inlineEnumsInModel;
         this.suffixedTypeNames = Collections.unmodifiableSet(new HashSet<>(b.suffixedTypeNames));
         this.variantListSuffix = b.variantListSuffix;
+        this.variantContainersSuffixed = b.variantContainersSuffixed;
         this.variantMapSuffix = b.variantMapSuffix;
         this.boxesUnionVariants = b.boxesUnionVariants;
         this.escapeFallbackWords = Collections.unmodifiableSet(new java.util.HashSet<>(b.escapeFallbackWords));
@@ -967,6 +983,14 @@ public final class ModelDescriptor {
      * @return the base name, possibly empty
      */
     public String variantBaseName(String typeText) {
+        if (variantContainersSuffixed) {
+            if (typeText.startsWith("[]")) {
+                return variantBaseName(typeText.substring(2)) + variantListSuffix;
+            }
+            if (typeText.startsWith("map[")) {
+                return variantBaseName(typeText.substring(typeText.indexOf(']') + 1)) + variantMapSuffix;
+            }
+        }
         String simple = variantSimpleName && typeText.indexOf('<') < 0 && typeText.indexOf('.') > 0
                 ? typeText.substring(typeText.lastIndexOf('.') + 1) : typeText;
         String spaced = variantArrayWord.isEmpty() ? simple : simple.replace("[]", " " + variantArrayWord + " ");
@@ -1415,6 +1439,11 @@ public final class ModelDescriptor {
     /** The calls that make a default a run-time value, which a constant declaration cannot hold. */
     public Set<String> runtimeCalls() {
         return runtimeCalls;
+    }
+
+    /** True when the language has a generic type for a tuple of that many elements. */
+    public boolean hasGenericTuple(int arity) {
+        return arity >= smallestGenericTuple && arity <= largestGenericTuple;
     }
 
     /** True when the string form of a model prints a secret field ({@code format: password}) as stars. */
@@ -2458,6 +2487,8 @@ public final class ModelDescriptor {
         private boolean guardsRequiredReferences;
         private boolean obsoleteSkipsRequired;
         private boolean redactsSecrets;
+        private int smallestGenericTuple = 1;
+        private int largestGenericTuple;
         private String constantPrefix = "";
         private Set<String> runtimeCalls = Collections.emptySet();
         private final Map<TypeNode.ScalarKind, String> sampleLiterals = new EnumMap<>(TypeNode.ScalarKind.class);
@@ -2544,6 +2575,7 @@ public final class ModelDescriptor {
         private boolean inlineEnumsInModel;
         private final Set<String> suffixedTypeNames = new HashSet<>();
         private String variantListSuffix = "";
+        private boolean variantContainersSuffixed;
         private String variantMapSuffix = "";
         private boolean boxesUnionVariants;
         private final Set<String> escapeFallbackWords = new java.util.HashSet<>();
@@ -3297,6 +3329,13 @@ public final class ModelDescriptor {
             return this;
         }
 
+        /** The numbers of elements the language's generic tuple types cover; none unless declared. */
+        public Builder genericTuples(int smallest, int largest) {
+            this.smallestGenericTuple = smallest;
+            this.largestGenericTuple = largest;
+            return this;
+        }
+
         /** Declares that the string form of a model hides its secret fields. */
         public Builder redactsSecrets(boolean redacts) {
             this.redactsSecrets = redacts;
@@ -3549,6 +3588,15 @@ public final class ModelDescriptor {
 
         public Builder suffixedTypeNames(Set<String> names) {
             suffixedTypeNames.addAll(names);
+            return this;
+        }
+
+        /**
+         * A list type ({@code []T}) or a map type ({@code map[K]V}) is named for its item or value
+         * with the list or map suffix after it.
+         */
+        public Builder variantContainersSuffixed() {
+            this.variantContainersSuffixed = true;
             return this;
         }
 

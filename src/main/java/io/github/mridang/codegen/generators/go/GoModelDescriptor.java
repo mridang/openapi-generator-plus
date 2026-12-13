@@ -108,6 +108,33 @@ public final class GoModelDescriptor {
                 .declaresTypes(false, "{0}")
                 // A scalar enum default is the typed constant: the enum's type name then the member.
                 .defaultForm(DefaultForm.ENUM_MEMBER, "{0}{1}")
+                // A date is built field by field, which one literal pattern cannot spell: the code generator
+                // spells it, in the forms below.
+                .defaultlessKinds(ScalarKind.DATE, ScalarKind.DATE_TIME)
+                .defaultForm(DefaultForm.DATE, "civil.Date{Year: {1}, Month: {2}, Day: {3}}")
+                .defaultForm(DefaultForm.DATE_TIME,
+                        "DateTime(time.Date({2}, {3}, {4}, {5}, {6}, {7}, {8}, time.UTC))")
+                .defaultForm(DefaultForm.DATE_TIME_OFFSET,
+                        "DateTime(time.Date({2}, {3}, {4}, {5}, {6}, {7}, {8}, time.FixedZone(\"\", {9})))")
+                .defaultForm(DefaultForm.LIST, "[]{1}{{0}}")
+                .defaultForm(DefaultForm.SET, "[]{1}{{0}}")
+                .defaultForm(DefaultForm.MAP, "map[string]{1}{{0}}")
+                .defaultForm(DefaultForm.MAP_ENTRY, "{0}: {1}")
+                .defaultForm(DefaultForm.MODEL, "New{0}({1})")
+                .defaultForm(DefaultForm.MODEL_ZERO, "{0}{}")
+                .defaultForm(DefaultForm.MODEL_CHAINED_FIELD, ".With{0}({1})")
+                .defaultForm(DefaultForm.UNION, "New{4}{0}({1})")
+                // A discriminated allOf base is the union of its subtypes: structs cannot be subclassed.
+                .parentForm(ModelDescriptor.ParentForm.UNION)
+                .discriminator(true, true)
+                .redactsSecrets(true)
+                .genericTuples(2, 8)
+                // A union variant is named for its type: String, Int64, ByteSlice, Int32Map, UUID.
+                .variantNaming(ModelDescriptor.VariantNaming.TYPE_TEXT, "", true)
+                .variantContainerSuffixes("Slice", "Map")
+                .variantContainersSuffixed()
+                .unionDefaultScalars(Set.of(ScalarKind.STRING, ScalarKind.BOOL, ScalarKind.INT32, ScalarKind.INT64,
+                        ScalarKind.FLOAT32, ScalarKind.FLOAT64))
                 .inlineEnumsNamedByOwner(true)
                 .inlineEnumDefaults(true)
                 // The legacy type builder's templates, the map key type, the value type of a map that
@@ -127,6 +154,11 @@ public final class GoModelDescriptor {
                 // An optional slice or map is a pointer like any optional field, so an absent key and an empty
                 // container stay distinct (the cells above apply to a container too).
                 .literal(Literal.Kind.STRING, "\"{0}\"")
+                // A Go string literal holds no raw newline or control character, and a byte order mark
+                // inside a source file is a compile error.
+                .stringEscape(ModelDescriptor.StringEscape.CONTROL_CHARACTERS)
+                .controlCharacterForm("\\x%02X")
+                .stringReplacement("\uFEFF", "\\ufeff")
                 .literal(Literal.Kind.BOOL, "{0}")
                 .literal(Literal.Kind.INT32, "{0}")
                 .literal(Literal.Kind.INT64, "{0}")

@@ -115,7 +115,7 @@ func (o ConstChildA) WithObject(value ConstChildAObjectEnum) ConstChildA {
 
 // NewConstChildA creates a new ConstChildA instance.
 func NewConstChildA() *ConstChildA {
-	var defaultObject ConstChildAObjectEnum = ConstChildAObjectEnumThreadItem
+	var defaultObject ConstChildAObjectEnum = "thread_item"
 	return &ConstChildA{
 		Object: defaultObject,
 	}
@@ -151,7 +151,7 @@ func (o *ConstChildA) UnmarshalJSON(data []byte) error {
 	if _, ok := members["object"]; !ok {
 		/* A required property that carries a default (the synthetic discriminator
 		 * default, or a schema default) is satisfied by that default when absent. */
-		var defaultObject ConstChildAObjectEnum = ConstChildAObjectEnumThreadItem
+		var defaultObject ConstChildAObjectEnum = "thread_item"
 		out.Object = defaultObject
 	}
 	*o = out

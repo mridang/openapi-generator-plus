@@ -13,19 +13,101 @@ package models
 
 import (
 	"encoding/json"
+	"fmt"
 )
 
-// AliasOfUnion is a model class generated from the OpenAPI schema.
+// AliasOfUnion is a union type (oneOf).
 type AliasOfUnion struct {
-	Text *string `json:"text,omitempty"`
+	value any
 }
 
-// Equal reports whether this AliasOfUnion is value-equal to other.
-//
-// Models may carry map / slice fields (e.g. additionalProperties), so the
-// built-in `==` operator panics at runtime on such values. Comparing the
-// canonical JSON encodings gives a value-equality contract that works for every
-// field shape, matching the equality semantics of the other SDKs.
+// NewAliasOfUnion wraps an already-decoded variant so a request body can be built without decoding JSON text.
+func NewAliasOfUnion(actualInstance any) AliasOfUnion {
+	/* Decoding stores a variant by value, so a pointer to a variant is stored by value
+	 * too: a type switch on ActualInstance then sees the same type however the union
+	 * was built. */
+	switch v := actualInstance.(type) {
+	case *string:
+		if v != nil {
+			actualInstance = *v
+		}
+	case *Note:
+		if v != nil {
+			actualInstance = *v
+		}
+	}
+	return AliasOfUnion{value: actualInstance}
+}
+
+// NewStringAliasOfUnion builds the union from a string variant.
+func NewStringAliasOfUnion(value string) AliasOfUnion {
+	return AliasOfUnion{value: value}
+}
+
+// AsString returns the string variant, and false when the union holds another one.
+func (o AliasOfUnion) AsString() (string, bool) {
+	value, ok := o.value.(string)
+	return value, ok
+}
+
+// IsString reports whether the union holds a string variant.
+func (o AliasOfUnion) IsString() bool {
+	_, ok := o.value.(string)
+	return ok
+}
+
+// NewNoteAliasOfUnion builds the union from a Note variant.
+func NewNoteAliasOfUnion(value Note) AliasOfUnion {
+	return AliasOfUnion{value: value}
+}
+
+// AsNote returns the Note variant, and false when the union holds another one.
+func (o AliasOfUnion) AsNote() (Note, bool) {
+	value, ok := o.value.(Note)
+	return value, ok
+}
+
+// IsNote reports whether the union holds a Note variant.
+func (o AliasOfUnion) IsNote() bool {
+	_, ok := o.value.(Note)
+	return ok
+}
+
+// MarshalJSON implements the json.Marshaler interface. A value that is not one
+// of the declared variants is rejected rather than sent.
+func (o AliasOfUnion) MarshalJSON() ([]byte, error) {
+	switch o.value.(type) {
+	case string, Note:
+		return marshalJSON(o.value)
+	}
+	return nil, fmt.Errorf("%T is not a variant of AliasOfUnion", o.value)
+}
+
+// UnmarshalJSON implements the json.Unmarshaler interface.
+func (o *AliasOfUnion) UnmarshalJSON(data []byte) error {
+	/* Try each oneOf type in schema declaration order: composedSchemas.oneOf keeps it,
+	 * whereas the bare oneOf set is alphabetical. */
+	var stringValue string
+	if err := unmarshalValue(data, &stringValue); err == nil {
+		o.value = stringValue
+		return nil
+	}
+	var note Note
+	if err := unmarshalValue(data, &note); err == nil {
+		o.value = note
+		return nil
+	}
+	return fmt.Errorf("data does not match any oneOf schemas for AliasOfUnion")
+}
+
+// ActualInstance returns the matched variant of the union type.
+func (o AliasOfUnion) ActualInstance() any {
+	return o.value
+}
+
+// Equal reports whether this AliasOfUnion is value-equal to other, comparing
+// the canonical JSON encodings so a union holding a slice variant compares
+// without the panic the built-in `==` raises on such values.
 func (o *AliasOfUnion) Equal(other *AliasOfUnion) bool {
 	if o == nil || other == nil {
 		return o == other
@@ -36,59 +118,4 @@ func (o *AliasOfUnion) Equal(other *AliasOfUnion) bool {
 		return false
 	}
 	return string(a) == string(b)
-}
-
-// String returns the model as JSON, so a list, map or byte field shows its contents
-// rather than the address fmt prints for a pointer.
-func (o AliasOfUnion) String() string {
-	data, err := json.Marshal(o)
-	if err != nil {
-		return "AliasOfUnion{<unprintable>}"
-	}
-	return string(data)
-}
-
-// WithText returns a copy of the model with Text replaced; the receiver is unchanged.
-func (o AliasOfUnion) WithText(value string) AliasOfUnion {
-	o.Text = &value
-	return o
-}
-
-// WithoutText returns a copy of the model with Text left unset; the receiver is unchanged.
-func (o AliasOfUnion) WithoutText() AliasOfUnion {
-	o.Text = nil
-	return o
-}
-
-// NewAliasOfUnion creates a new AliasOfUnion instance.
-func NewAliasOfUnion() *AliasOfUnion {
-	return &AliasOfUnion{}
-}
-
-// MarshalJSON implements the json.Marshaler interface.
-func (o AliasOfUnion) MarshalJSON() ([]byte, error) {
-	type Alias AliasOfUnion
-	return marshalJSON((Alias)(o))
-}
-
-// UnmarshalJSON implements the json.Unmarshaler interface. encoding/json reads
-// the object and decodes each declared property; keys match the declared wire
-// names exactly, so a key that differs only in letter case is an undeclared
-// key.
-// An undeclared key is skipped.
-// A required key that is missing, or null where null is not allowed, is an
-// error; an absent key that declares a default takes that default.
-func (o *AliasOfUnion) UnmarshalJSON(data []byte) error {
-	members, err := readObject(data, "AliasOfUnion")
-	if err != nil {
-		return err
-	}
-	var out AliasOfUnion
-	if value, ok := members["text"]; ok {
-		if err := unmarshalValue(value, &out.Text); err != nil {
-			return err
-		}
-	}
-	*o = out
-	return nil
 }

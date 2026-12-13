@@ -15,6 +15,8 @@ import (
 	"encoding/json"
 	"fmt"
 
+	"petstore/pkg/internal/exactdecimal"
+
 	"github.com/google/uuid"
 )
 
@@ -288,7 +290,15 @@ func NewAdoption(id uuid.UUID, petId int64, adoptedAt DateTime, homeVisit bool, 
 // MarshalJSON implements the json.Marshaler interface.
 func (o Adoption) MarshalJSON() ([]byte, error) {
 	type Alias Adoption
-	return marshalJSON((Alias)(o))
+	b, err := marshalJSON((Alias)(o))
+	if err != nil {
+		return nil, err
+	}
+	/* shopspring writes a decimal as a quoted string without its trailing zeros; the wire form keeps every digit. */
+	if b, err = exactdecimal.EncodeFields(b, exactdecimal.Field{Key: "feeUsd", Value: o.FeeUsd}); err != nil {
+		return nil, err
+	}
+	return b, nil
 }
 
 // UnmarshalJSON implements the json.Unmarshaler interface. encoding/json reads
@@ -345,7 +355,7 @@ func (o *Adoption) UnmarshalJSON(data []byte) error {
 		}
 	}
 	if value, ok := members["feeUsd"]; ok {
-		if err := unmarshalValue(value, &out.FeeUsd); err != nil {
+		if err := decodeChecked(value, &out.FeeUsd, "feeUsd", checkDecimalNumber); err != nil {
 			return err
 		}
 	}

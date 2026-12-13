@@ -710,6 +710,53 @@ public final class DecidedModel {
             return marks.shape;
         }
 
+        /** The field holds a duration, alone or in lists and maps. */
+        public boolean holdsDuration() {
+            Shape shape = shape();
+            return shape != null && shape.leaf().duration();
+        }
+
+        /** The field holds a decimal, alone or in lists and maps. */
+        public boolean holdsDecimal() {
+            Shape shape = shape();
+            return shape != null && shape.leaf().decimal();
+        }
+
+        /** The field holds a decimal written as a JSON string, alone or in lists and maps. */
+        public boolean holdsDecimalString() {
+            Shape shape = shape();
+            return shape != null && shape.leaf().decimalString();
+        }
+
+        /**
+         * The check a strict decoder runs on the wire value before it reads it, or null when the
+         * value needs none: {@code DecimalString}, {@code DecimalNumber} and {@code Base64} apply
+         * through lists and maps, the others to the value itself.
+         */
+        @Nullable
+        public String wireCheck() {
+            Shape shape = shape();
+            if (shape == null) {
+                return null;
+            }
+            if (holdsDecimal()) {
+                return holdsDecimalString() ? "DecimalString" : "DecimalNumber";
+            }
+            if (shape.uri()) {
+                return "AbsoluteURI";
+            }
+            if (shape.ipv4()) {
+                return "IPv4";
+            }
+            if (shape.ipv6()) {
+                return "IPv6";
+            }
+            if (shape.uuid()) {
+                return "Uuid";
+            }
+            return shape.leaf().bytes() ? "Base64" : null;
+        }
+
         /**
          * True unless the parent's declaration of the field is enough: an inherited field is declared
          * again only to take a default of its own.
@@ -1475,6 +1522,8 @@ public final class DecidedModel {
     @Nullable
     private String parentDiscriminator;
     @Nullable
+    private Integer genericArity;
+    @Nullable
     private String additionalValueType;
 
     DecidedModel additionalValueType(@Nullable String text) {
@@ -1593,6 +1642,7 @@ public final class DecidedModel {
         this.aliasUnion = from.aliasUnion;
         this.positional = from.positional;
         this.parentDiscriminator = from.parentDiscriminator;
+        this.genericArity = from.genericArity;
         this.additionalValueType = from.additionalValueType;
         this.aliasTypes = from.aliasTypes;
         this.backedEnum = from.backedEnum;
@@ -1818,6 +1868,59 @@ public final class DecidedModel {
 
     public boolean hasFields() {
         return !fields.isEmpty();
+    }
+
+    public boolean hasDurations() {
+        return fields.stream().anyMatch(Field::holdsDuration);
+    }
+
+    public boolean hasDecimals() {
+        return fields.stream().anyMatch(Field::holdsDecimal);
+    }
+
+    /** True when an encoder must rewrite what the standard one writes for a duration or a decimal. */
+    public boolean rewritesFields() {
+        return hasDurations() || hasDecimals();
+    }
+
+    /** True when a field that may be absent takes its default while the model is read. */
+    public boolean defaultsOptionalFields() {
+        return !openProperties() && !closed
+                && fields.stream().anyMatch(f -> !f.required() && f.defaultText() != null);
+    }
+
+    /** The number of elements of a tuple the language has a generic type for, or null. */
+    @Nullable
+    public Integer genericArity() {
+        return genericArity;
+    }
+
+    DecidedModel genericArity(@Nullable Integer arity) {
+        this.genericArity = arity;
+        return this;
+    }
+
+    /**
+     * The fields a constructor takes, in declared order: every required field, apart from a
+     * discriminator that has its default.
+     */
+    public List<Field> constructorFields() {
+        return fields.stream()
+                .filter(f -> f.required() && !(f.holdsDiscriminator() && f.defaultText() != null))
+                .collect(java.util.stream.Collectors.toList());
+    }
+
+    /** The fields a constructor sets from their default, in declared order. */
+    public List<Field> presetFields() {
+        List<Field> taken = constructorFields();
+        return fields.stream()
+                .filter(f -> f.defaultText() != null && !taken.contains(f))
+                .collect(java.util.stream.Collectors.toList());
+    }
+
+    /** The printed types of the variants, each once, in declared order. */
+    public List<String> distinctVariantTypes() {
+        return variants.stream().map(Variant::typeText).distinct().collect(java.util.stream.Collectors.toList());
     }
 
     public boolean hasSecrets() {

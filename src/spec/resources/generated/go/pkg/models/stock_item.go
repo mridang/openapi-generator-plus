@@ -84,7 +84,7 @@ func (o StockItem) WithoutMatrix() StockItem {
 
 // NewStockItem creates a new StockItem instance.
 func NewStockItem(priority Priority) *StockItem {
-	var defaultAvailability Availability = AvailabilityOnHold
+	var defaultAvailability Availability = "on-hold"
 	return &StockItem{
 		Priority:     priority,
 		Availability: &defaultAvailability,
@@ -136,7 +136,7 @@ func (o *StockItem) UnmarshalJSON(data []byte) error {
 		return fmt.Errorf("required field 'priority' is missing in StockItem")
 	}
 	if _, ok := members["availability"]; !ok {
-		var defaultAvailability Availability = AvailabilityOnHold
+		var defaultAvailability Availability = "on-hold"
 		out.Availability = &defaultAvailability
 	}
 	*o = out

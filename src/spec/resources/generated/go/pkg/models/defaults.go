@@ -455,10 +455,9 @@ func (o Defaults) WithoutReadings() Defaults {
 // NewDefaults creates a new Defaults instance.
 func NewDefaults() *Defaults {
 	var defaultRetries int32 = 3
-	var defaultMode DefaultsModeEnum = DefaultsModeEnumMedium
+	var defaultMode DefaultsModeEnum = "medium"
 	var defaultLabel string = "untitled"
 	var defaultGreeting string = "it's \"quoted\" \\ back\tslash\nnext $USD #{x} a*/b"
-	var defaultSwatch Swatch = SwatchGreen
 	var defaultRatio float64 = 1.5
 	var defaultScale float32 = 0.25
 	var defaultWeight float64 = 2
@@ -468,7 +467,7 @@ func NewDefaults() *Defaults {
 	var defaultLimits map[string]int32 = map[string]int32{"low": 1, "high": 9}
 	var defaultSince civil.Date = civil.Date{Year: 2024, Month: 1, Day: 2}
 	var defaultSwatches []Swatch = []Swatch{SwatchRed, SwatchBlue}
-	var defaultDates []civil.Date = []civil.Date{{Year: 2024, Month: 1, Day: 2}, {Year: 2024, Month: 3, Day: 4}}
+	var defaultDates []civil.Date = []civil.Date{civil.Date{Year: 2024, Month: 1, Day: 2}, civil.Date{Year: 2024, Month: 3, Day: 4}}
 	var defaultStamps []DateTime = []DateTime{DateTime(time.Date(2024, 1, 2, 3, 4, 5, 0, time.UTC))}
 	var defaultCategories []Category = []Category{NewCategory().WithId(1).WithName("first")}
 	var defaultModes []DefaultsModesEnum = []DefaultsModesEnum{DefaultsModesEnumLow, DefaultsModesEnumHigh}
@@ -480,7 +479,6 @@ func NewDefaults() *Defaults {
 		Mode:       &defaultMode,
 		Label:      &defaultLabel,
 		Greeting:   &defaultGreeting,
-		Swatch:     &defaultSwatch,
 		Ratio:      &defaultRatio,
 		Scale:      &defaultScale,
 		Weight:     &defaultWeight,
@@ -508,7 +506,7 @@ func (o Defaults) MarshalJSON() ([]byte, error) {
 		return nil, err
 	}
 	/* shopspring writes a decimal as a quoted string without its trailing zeros; the wire form keeps every digit. */
-	if b, err = exactdecimal.EncodeFields(b, exactdecimal.Field{Key: "amounts", Value: o.Amounts}); err != nil {
+	if b, err = exactdecimal.EncodeFields(b, exactdecimal.Field{Key: "ratio", Value: o.Ratio}, exactdecimal.Field{Key: "amounts", Value: o.Amounts}); err != nil {
 		return nil, err
 	}
 	return b, nil
@@ -553,7 +551,7 @@ func (o *Defaults) UnmarshalJSON(data []byte) error {
 		}
 	}
 	if value, ok := members["ratio"]; ok {
-		if err := unmarshalValue(value, &out.Ratio); err != nil {
+		if err := decodeChecked(value, &out.Ratio, "ratio", checkDecimalNumber); err != nil {
 			return err
 		}
 	}
@@ -641,7 +639,7 @@ func (o *Defaults) UnmarshalJSON(data []byte) error {
 		out.Retries = &defaultRetries
 	}
 	if _, ok := members["mode"]; !ok {
-		var defaultMode DefaultsModeEnum = DefaultsModeEnumMedium
+		var defaultMode DefaultsModeEnum = "medium"
 		out.Mode = &defaultMode
 	}
 	if _, ok := members["label"]; !ok {
@@ -651,10 +649,6 @@ func (o *Defaults) UnmarshalJSON(data []byte) error {
 	if _, ok := members["greeting"]; !ok {
 		var defaultGreeting string = "it's \"quoted\" \\ back\tslash\nnext $USD #{x} a*/b"
 		out.Greeting = &defaultGreeting
-	}
-	if _, ok := members["swatch"]; !ok {
-		var defaultSwatch Swatch = SwatchGreen
-		out.Swatch = &defaultSwatch
 	}
 	if _, ok := members["ratio"]; !ok {
 		var defaultRatio float64 = 1.5
@@ -693,7 +687,7 @@ func (o *Defaults) UnmarshalJSON(data []byte) error {
 		out.Swatches = &defaultSwatches
 	}
 	if _, ok := members["dates"]; !ok {
-		var defaultDates []civil.Date = []civil.Date{{Year: 2024, Month: 1, Day: 2}, {Year: 2024, Month: 3, Day: 4}}
+		var defaultDates []civil.Date = []civil.Date{civil.Date{Year: 2024, Month: 1, Day: 2}, civil.Date{Year: 2024, Month: 3, Day: 4}}
 		out.Dates = &defaultDates
 	}
 	if _, ok := members["stamps"]; !ok {

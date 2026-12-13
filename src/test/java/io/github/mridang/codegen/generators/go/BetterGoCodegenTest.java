@@ -158,22 +158,41 @@ class BetterGoCodegenTest {
   @Test
   void aSiblingEnumDefaultBecomesThePropertyDefault() {
     final CodegenProperty prop = refProperty(null, true);
-    new BetterGoCodegen().fixEnumDefaultValue(prop, new CodegenModel());
+    new DefaultProbe().fixSibling(prop);
     assertThat(prop.defaultValue).isEqualTo("AvailabilityOnHold");
   }
 
   @Test
   void aSiblingDefaultNeverReplacesTheSchemasOwnDefault() {
     final CodegenProperty prop = refProperty("\"x\"", true);
-    new BetterGoCodegen().fixEnumDefaultValue(prop, new CodegenModel());
+    new DefaultProbe().fixSibling(prop);
     assertThat(prop.defaultValue).isEqualTo("\"x\"");
   }
 
   @Test
   void aSiblingDefaultOnANonEnumReferenceLeavesTheDefaultUnset() {
     final CodegenProperty prop = refProperty(null, false);
-    new BetterGoCodegen().fixEnumDefaultValue(prop, new CodegenModel());
+    new DefaultProbe().fixSibling(prop);
     assertThat(prop.defaultValue).isNull();
+  }
+
+  private static io.swagger.v3.oas.models.media.ArraySchema listOf(String model, Object value) {
+    final io.swagger.v3.oas.models.media.ArraySchema list =
+        new io.swagger.v3.oas.models.media.ArraySchema();
+    list.setItems(new io.swagger.v3.oas.models.media.Schema<>().$ref("#/components/schemas/" + model));
+    list.setDefault(java.util.List.of(value));
+    return list;
+  }
+
+  /** Exposes the protected default formatting the descriptor drives to this test. */
+  private static final class DefaultProbe extends BetterGoCodegen {
+    void fixSibling(CodegenProperty prop) {
+      fixEnumDefaultValue(prop, new CodegenModel());
+    }
+
+    @javax.annotation.Nullable String unionDefault(String union, int branch, String type, String literal) {
+      return formatUnionDefault(union, branch, type, literal);
+    }
   }
 
   /** Exposes the protected reserved-word lookup of BetterGoCodegen to this test. */
@@ -254,17 +273,17 @@ class BetterGoCodegenTest {
 
   @Test
   void aUnionDefaultIsWrappedByTheUnionsOwnConstructor() {
-    final BetterGoCodegen codegen = new BetterGoCodegen();
+    final DefaultProbe codegen = new DefaultProbe();
     org.junit.jupiter.api.Assertions.assertEquals(
-        "NewStringReadingLevel(\"high\")", codegen.formatUnionDefault("ReadingLevel", 0, "string", "\"high\""));
+        "NewStringReadingLevel(\"high\")", codegen.unionDefault("ReadingLevel", 0, "string", "\"high\""));
     org.junit.jupiter.api.Assertions.assertEquals(
-        "NewInt64ReadingLevel(7)", codegen.formatUnionDefault("ReadingLevel", 1, "int64", "7"));
+        "NewInt64ReadingLevel(7)", codegen.unionDefault("ReadingLevel", 1, "int64", "7"));
   }
 
   @Test
   void aUnionDefaultOfABranchTheLanguageCannotWriteIsDropped() {
     org.junit.jupiter.api.Assertions.assertNull(
-        new BetterGoCodegen().formatUnionDefault("ReadingLevel", 0, "[]string", "nil"));
+        new DefaultProbe().unionDefault("ReadingLevel", 0, "[]string", "nil"));
   }
 
   @Test
@@ -281,8 +300,10 @@ class BetterGoCodegenTest {
         .components(new io.swagger.v3.oas.models.Components()
             .addSchemas("Category", category)
             .addSchemas("Pet", pet)));
-    assertThat(codegen.formatModelDefault("Category", List.of())).isEqualTo("NewCategory()");
-    assertThat(codegen.formatModelDefault("Pet", List.of())).isEqualTo("Pet{}");
+    assertThat(codegen.toDefaultValue(listOf("Category", java.util.Map.of())))
+        .isEqualTo("[]Category{NewCategory()}");
+    assertThat(codegen.toDefaultValue(listOf("Pet", java.util.Map.of("name", "rex"))))
+        .isEqualTo("[]Pet{Pet{}.WithName(\"rex\")}");
   }
 
     /* An API file imports the models package only when an operation names a spec model; a per-operation server type is a bare name too. */

@@ -6002,7 +6002,7 @@ func TestObjectSerializer_EveryModelRoundTripsRandomSchemaValidValuesThroughJSON
 	}{
 {{#roundTripModels}}
 		{"{{classname}}", func(data []byte) (bool, error) {
-			return roundTripMatches(data, func(first, second *models.{{classname}}) bool { return {{#isEnum}}*first == *second{{/isEnum}}{{^isEnum}}{{#model.vendorExtensions.goTupleAlias}}*first == *second{{/model.vendorExtensions.goTupleAlias}}{{^model.vendorExtensions.goTupleAlias}}first.Equal(second){{/model.vendorExtensions.goTupleAlias}}{{/isEnum}} })
+			return roundTripMatches(data, func(first, second *models.{{classname}}) bool { return {{#isEnum}}*first == *second{{/isEnum}}{{^isEnum}}{{#model.vendorExtensions.decided.genericArity}}*first == *second{{/model.vendorExtensions.decided.genericArity}}{{^model.vendorExtensions.decided.genericArity}}first.Equal(second){{/model.vendorExtensions.decided.genericArity}}{{/isEnum}} })
 		}},
 {{/roundTripModels}}
 	}

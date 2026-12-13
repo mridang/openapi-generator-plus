@@ -19,13 +19,13 @@ import (
 
 // AliasContainers is a model class generated from the OpenAPI schema.
 type AliasContainers struct {
-	Ids        *[]string                `json:"ids,omitempty"`
-	UniqueIds  *Set[string]             `json:"uniqueIds,omitempty"`
-	IdsByName  *map[string]string       `json:"idsByName,omitempty"`
-	Sessions   *[]uuid.UUID             `json:"sessions,omitempty"`
-	Bags       *[]MapStringany          `json:"bags,omitempty"`
-	BagsByName *map[string]MapStringany `json:"bagsByName,omitempty"`
-	BagsOrNone *[]MapStringany          `json:"bagsOrNone"`
+	Ids        *[]string                  `json:"ids,omitempty"`
+	UniqueIds  *Set[string]               `json:"uniqueIds,omitempty"`
+	IdsByName  *map[string]string         `json:"idsByName,omitempty"`
+	Sessions   *[]uuid.UUID               `json:"sessions,omitempty"`
+	Bags       *[]map[string]any          `json:"bags,omitempty"`
+	BagsByName *map[string]map[string]any `json:"bagsByName,omitempty"`
+	BagsOrNone *[]map[string]any          `json:"bagsOrNone"`
 }
 
 // Equal reports whether this AliasContainers is value-equal to other.
@@ -105,7 +105,7 @@ func (o AliasContainers) WithoutSessions() AliasContainers {
 }
 
 // WithBags returns a copy of the model with Bags replaced; the receiver is unchanged.
-func (o AliasContainers) WithBags(value []MapStringany) AliasContainers {
+func (o AliasContainers) WithBags(value []map[string]any) AliasContainers {
 	o.Bags = &value
 	return o
 }
@@ -117,7 +117,7 @@ func (o AliasContainers) WithoutBags() AliasContainers {
 }
 
 // WithBagsByName returns a copy of the model with BagsByName replaced; the receiver is unchanged.
-func (o AliasContainers) WithBagsByName(value map[string]MapStringany) AliasContainers {
+func (o AliasContainers) WithBagsByName(value map[string]map[string]any) AliasContainers {
 	o.BagsByName = &value
 	return o
 }
@@ -129,7 +129,7 @@ func (o AliasContainers) WithoutBagsByName() AliasContainers {
 }
 
 // WithBagsOrNone returns a copy of the model with BagsOrNone replaced; the receiver is unchanged.
-func (o AliasContainers) WithBagsOrNone(value []MapStringany) AliasContainers {
+func (o AliasContainers) WithBagsOrNone(value []map[string]any) AliasContainers {
 	o.BagsOrNone = &value
 	return o
 }
@@ -141,7 +141,7 @@ func (o AliasContainers) WithoutBagsOrNone() AliasContainers {
 }
 
 // NewAliasContainers creates a new AliasContainers instance.
-func NewAliasContainers(bagsOrNone *[]MapStringany) *AliasContainers {
+func NewAliasContainers(bagsOrNone *[]map[string]any) *AliasContainers {
 	return &AliasContainers{
 		BagsOrNone: bagsOrNone,
 	}

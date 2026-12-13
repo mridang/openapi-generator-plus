@@ -207,13 +207,13 @@ func (v AllowanceWeightEnum) MarshalJSON() ([]byte, error) {
 type AllowanceConfirmedEnum bool
 
 const (
-	AllowanceConfirmedEnum_True AllowanceConfirmedEnum = true
+	AllowanceConfirmedEnumTrue AllowanceConfirmedEnum = true
 )
 
 // AllAllowanceConfirmedEnumValues returns all allowed values.
 func AllAllowanceConfirmedEnumValues() []AllowanceConfirmedEnum {
 	return []AllowanceConfirmedEnum{
-		AllowanceConfirmedEnum_True,
+		AllowanceConfirmedEnumTrue,
 	}
 }
 
@@ -502,8 +502,8 @@ func (o Allowance) WithoutReferencesByName() Allowance {
 
 // NewAllowance creates a new Allowance instance.
 func NewAllowance() *Allowance {
-	var defaultWeight AllowanceWeightEnum = AllowanceWeightEnumNumber1Dot0
-	var defaultConfirmed AllowanceConfirmedEnum = AllowanceConfirmedEnum_True
+	var defaultWeight AllowanceWeightEnum = 1.0
+	var defaultConfirmed AllowanceConfirmedEnum = true
 	return &Allowance{
 		Weight:    &defaultWeight,
 		Confirmed: &defaultConfirmed,
@@ -614,11 +614,11 @@ func (o *Allowance) UnmarshalJSON(data []byte) error {
 	 * absent one its default here; a key that is present, null included,
 	 * keeps what it decoded to, matching the other SDKs. */
 	if _, ok := members["weight"]; !ok {
-		var defaultWeight AllowanceWeightEnum = AllowanceWeightEnumNumber1Dot0
+		var defaultWeight AllowanceWeightEnum = 1.0
 		out.Weight = &defaultWeight
 	}
 	if _, ok := members["confirmed"]; !ok {
-		var defaultConfirmed AllowanceConfirmedEnum = AllowanceConfirmedEnum_True
+		var defaultConfirmed AllowanceConfirmedEnum = true
 		out.Confirmed = &defaultConfirmed
 	}
 	*o = out

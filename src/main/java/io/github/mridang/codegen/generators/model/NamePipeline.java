@@ -251,7 +251,7 @@ public final class NamePipeline {
      */
     public static String typeName(String raw, ModelDescriptor descriptor, PipelineInput input) {
         String name = input.sanitize(raw);
-        if (descriptor.reserved().contains(name.toLowerCase(Locale.ROOT))) {
+        if (descriptor.reserved(ModelDescriptor.CasingKind.TYPE).contains(name.toLowerCase(Locale.ROOT))) {
             name = descriptor.typeEscapeWord() + name;
         }
         if (!name.isEmpty() && Character.isDigit(name.charAt(0))) {
