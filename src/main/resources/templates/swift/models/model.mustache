@@ -65,10 +65,10 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
 {{#isWriteOnly}}
     /// - Note: This property is write-only; it is still sent and received.
 {{/isWriteOnly}}
+{{#vendorExtensions.decided}}
 {{#deprecated}}
     @available(*, deprecated, message: "This property is deprecated.")
 {{/deprecated}}
-{{#vendorExtensions.decided}}
     {{#boxed}}@Indirect public private(set) var{{/boxed}}{{^boxed}}public let{{/boxed}} {{name}}: {{{typeText}}}
 {{/vendorExtensions.decided}}
 {{/vars}}

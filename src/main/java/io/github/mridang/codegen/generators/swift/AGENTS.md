@@ -503,6 +503,8 @@ These runtime and configuration facts stay in `BetterSwiftCodegen`, and no model
 
 `models/model.mustache` and its partials (`one_of`, `enum_body`, `decode_field`, `encode_field`, the `*_temporal_container` pair and the recursive `text_wire`, `text_decode`, `text_encode` and `codec_name`) read every model decision from `vendorExtensions.decided`: the kind of model, field names and type text, defaults, presence, union variants and discriminator, enum members and raw type, tuples, checked numbers, text codecs and password redaction. Only names and documentation text (`classname`, `description`, `example`, `externalDocumentation`, `deprecated`) come from the codegen model. A discriminated allOf base is the decided object's `discriminatedBase` and is written as the oneOf union.
 
+The model-level `@available(*, deprecated)` and the read-only and write-only notes are documentation marks, and the templates read them from the codegen model. A property's deprecation is read from the decided field.
+
 ### Differences from before the shared generator
 
 | Group | Why it is intended |
@@ -518,3 +520,4 @@ These runtime and configuration facts stay in `BetterSwiftCodegen`, and no model
 | the strict integer probe replaces only whole values written as floats (`7.0`, `1e2`) | it replaced `2.5` too, so a double-valued enum never decoded |
 | additional-property models apply optional and required defaults as plain models do, and `CodingKeys` synthesises `CaseIterable` | one code path for both |
 | `willSet` and `didSet` are reserved words, so a property of that name is escaped like any other reserved word | the keyword list the reserved words spec reads from Swift holds them |
+| a schema default of `null` is no default: the property is `nil` on an absent key and never the text `"null"` | carried over from the earlier table of this section |
