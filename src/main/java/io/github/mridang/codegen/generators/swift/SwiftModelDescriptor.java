@@ -181,6 +181,8 @@ public final class SwiftModelDescriptor {
                 .parentForm(ModelDescriptor.ParentForm.UNION)
                 // A container variant is named for its kind: [Data] is DataList (#299, F878).
                 .variantContainerSuffixes("List", "Map")
+                .variantNaming(ModelDescriptor.VariantNaming.TYPE_TEXT, "", false)
+                .variantContainersSuffixed()
                 // A format: password property is shown as *** by reflection, print and dump.
                 .redactsSecrets(true)
                 .capabilities(Equality.DERIVE, Hashing.DERIVE)

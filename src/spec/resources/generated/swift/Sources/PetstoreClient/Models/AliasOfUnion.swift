@@ -26,17 +26,17 @@ public struct AliasOfUnion: Codable, @unchecked Sendable {
   }
 
   /// Wraps a `String` as this union's value; the named form of `init(_:)`.
-  public static func fromVariant0(_ value: String) -> AliasOfUnion {
+  public static func fromString(_ value: String) -> AliasOfUnion {
     return AliasOfUnion(value)
   }
 
   /// Whether this union holds a `String`.
-  public var isVariant0: Bool {
+  public var isString: Bool {
     return _value is String
   }
 
   /// The held value as a `String`, or nil when this union holds another variant.
-  public var asVariant0: String? {
+  public var asString: String? {
     return _value as? String
   }
 

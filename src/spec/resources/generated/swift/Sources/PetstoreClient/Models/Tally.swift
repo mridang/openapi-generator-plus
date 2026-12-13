@@ -26,17 +26,17 @@ public struct Tally: Codable, @unchecked Sendable {
   }
 
   /// Wraps a `[String: Int]` as this union's value; the named form of `init(_:)`.
-  public static func fromVariant0(_ value: [String: Int]) -> Tally {
+  public static func fromStringIntMap(_ value: [String: Int]) -> Tally {
     return Tally(value)
   }
 
   /// Whether this union holds a `[String: Int]`.
-  public var isVariant0: Bool {
+  public var isStringIntMap: Bool {
     return _value is [String: Int]
   }
 
   /// The held value as a `[String: Int]`, or nil when this union holds another variant.
-  public var asVariant0: [String: Int]? {
+  public var asStringIntMap: [String: Int]? {
     return _value as? [String: Int]
   }
 

@@ -1001,6 +1001,15 @@ public final class ModelDescriptor {
                 name.append(Character.toUpperCase(word.charAt(0))).append(word.substring(1));
             }
         }
+        // Containers written around their element type (Swift's [T] and [String: T]) name their kind
+        // too: a type that holds a map anywhere takes the map suffix, else a list takes the list one.
+        if (variantContainersSuffixed) {
+            if (typeText.contains(mapPattern.substring(0, mapPattern.indexOf("{0}")))) {
+                name.append(variantMapSuffix);
+            } else if (typeText.startsWith(listPattern.substring(0, listPattern.indexOf("{0}")))) {
+                name.append(variantListSuffix);
+            }
+        }
         return name.toString();
     }
 

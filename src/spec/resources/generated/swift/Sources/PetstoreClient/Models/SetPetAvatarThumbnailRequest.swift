@@ -26,32 +26,32 @@ public struct SetPetAvatarThumbnailRequest: Codable, @unchecked Sendable {
   }
 
   /// Wraps a `Data` as this union's value; the named form of `init(_:)`.
-  public static func fromVariant0(_ value: Data) -> SetPetAvatarThumbnailRequest {
+  public static func fromData(_ value: Data) -> SetPetAvatarThumbnailRequest {
     return SetPetAvatarThumbnailRequest(value)
   }
 
   /// Whether this union holds a `Data`.
-  public var isVariant0: Bool {
+  public var isData: Bool {
     return _value is Data
   }
 
   /// The held value as a `Data`, or nil when this union holds another variant.
-  public var asVariant0: Data? {
+  public var asData: Data? {
     return _value as? Data
   }
 
   /// Wraps a `[Data]` as this union's value; the named form of `init(_:)`.
-  public static func fromVariant1(_ value: [Data]) -> SetPetAvatarThumbnailRequest {
+  public static func fromDataList(_ value: [Data]) -> SetPetAvatarThumbnailRequest {
     return SetPetAvatarThumbnailRequest(value)
   }
 
   /// Whether this union holds a `[Data]`.
-  public var isVariant1: Bool {
+  public var isDataList: Bool {
     return _value is [Data]
   }
 
   /// The held value as a `[Data]`, or nil when this union holds another variant.
-  public var asVariant1: [Data]? {
+  public var asDataList: [Data]? {
     return _value as? [Data]
   }
 

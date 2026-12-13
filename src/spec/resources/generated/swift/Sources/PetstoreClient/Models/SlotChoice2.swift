@@ -50,17 +50,17 @@ public struct SlotChoice2: Codable, @unchecked Sendable {
   }
 
   /// Wraps a `AnyCodable` as this anyOf, without the failable initialiser: a single variant is never empty.
-  public static func fromVariant1(_ value: AnyCodable) -> SlotChoice2 {
+  public static func fromAnyCodable(_ value: AnyCodable) -> SlotChoice2 {
     return SlotChoice2(unchecked: [value])
   }
 
   /// Whether any retained variant is a `AnyCodable`.
-  public var isVariant1: Bool {
+  public var isAnyCodable: Bool {
     return _values.contains { $0 is AnyCodable }
   }
 
   /// The first retained variant that is a `AnyCodable`, or nil when none is.
-  public var asVariant1: AnyCodable? {
+  public var asAnyCodable: AnyCodable? {
     return _values.lazy.compactMap { $0 as? AnyCodable }.first
   }
 

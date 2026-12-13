@@ -35,32 +35,32 @@ public struct ReadingLevel: Codable, @unchecked Sendable {
   }
 
   /// Wraps a `String` as this anyOf, without the failable initialiser: a single variant is never empty.
-  public static func fromVariant0(_ value: String) -> ReadingLevel {
+  public static func fromString(_ value: String) -> ReadingLevel {
     return ReadingLevel(unchecked: [value])
   }
 
   /// Whether any retained variant is a `String`.
-  public var isVariant0: Bool {
+  public var isString: Bool {
     return _values.contains { $0 is String }
   }
 
   /// The first retained variant that is a `String`, or nil when none is.
-  public var asVariant0: String? {
+  public var asString: String? {
     return _values.lazy.compactMap { $0 as? String }.first
   }
 
   /// Wraps a `Int` as this anyOf, without the failable initialiser: a single variant is never empty.
-  public static func fromVariant1(_ value: Int) -> ReadingLevel {
+  public static func fromInt(_ value: Int) -> ReadingLevel {
     return ReadingLevel(unchecked: [value])
   }
 
   /// Whether any retained variant is a `Int`.
-  public var isVariant1: Bool {
+  public var isInt: Bool {
     return _values.contains { $0 is Int }
   }
 
   /// The first retained variant that is a `Int`, or nil when none is.
-  public var asVariant1: Int? {
+  public var asInt: Int? {
     return _values.lazy.compactMap { $0 as? Int }.first
   }
 
