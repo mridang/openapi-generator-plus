@@ -540,7 +540,7 @@ class {{classname}} {
       throw SerializationException('Data does not match any oneOf schemas for {{classname}}');
     }
 {{#mapsDiscriminator}}
-    final disc = json['{{.}}'];
+    final disc = json['{{discriminator}}'];
 {{^discriminatorDefault}}
     if (disc == null) {
       throw SerializationException(

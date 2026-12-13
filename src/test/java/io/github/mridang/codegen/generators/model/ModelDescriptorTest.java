@@ -671,4 +671,11 @@ class ModelDescriptorTest {
         assertEquals("", java().constantPrefix());
         assertTrue(java().runtimeCalls().isEmpty());
     }
+
+    @Test
+    void anUnreservedFieldIsMatchedWhateverItsCase() {
+        ModelDescriptor d = javaBuilder().unreservedFields(Set.of("type")).build();
+        assertTrue(d.isUnreservedField("Type"));
+        assertFalse(d.isUnreservedField("class"));
+    }
 }

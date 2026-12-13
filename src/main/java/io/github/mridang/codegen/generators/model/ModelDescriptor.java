@@ -1298,6 +1298,11 @@ public final class ModelDescriptor {
         return words.contains(name) || (reservedIgnoresCase && words.contains(name.toLowerCase(Locale.ROOT)));
     }
 
+    /** True when {@code name} is a word a field keeps although the language reserves it. */
+    public boolean isUnreservedField(String name) {
+        return unreservedFields.contains(name.toLowerCase(Locale.ROOT));
+    }
+
     /** True when an inline enum is nested in its model, so a default names it through the model. */
     public boolean nestsInlineEnums() {
         return nestsInlineEnums;

@@ -238,7 +238,7 @@ public final class NamePipeline {
         }
         String cased = caseField(name, descriptor);
         boolean escapes = descriptor.escapes(ModelDescriptor.CasingKind.FIELD)
-                && !descriptor.unreservedFields().contains(cased.toLowerCase(Locale.ROOT));
+                && !descriptor.isUnreservedField(cased);
         return escapes ? escapeReserved(cased, ModelDescriptor.CasingKind.FIELD, descriptor) : cased;
     }
 

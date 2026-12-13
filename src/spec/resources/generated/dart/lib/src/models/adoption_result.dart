@@ -76,8 +76,7 @@ class AdoptionResult {
         'Data does not match any oneOf schemas for AdoptionResult',
       );
     }
-    final disc =
-        json['io.github.mridang.codegen.generators.model.DecidedModel@5109a056'];
+    final disc = json['outcome'];
     if (disc == null) {
       throw SerializationException(
         "Missing discriminator property 'outcome' in payload for AdoptionResult",

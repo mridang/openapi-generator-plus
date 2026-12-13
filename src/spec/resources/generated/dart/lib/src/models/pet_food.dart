@@ -74,8 +74,7 @@ class PetFood {
         'Data does not match any oneOf schemas for PetFood',
       );
     }
-    final disc =
-        json['io.github.mridang.codegen.generators.model.DecidedModel@397b19c2'];
+    final disc = json['foodType'];
     if (disc == null) {
       throw SerializationException(
         "Missing discriminator property 'foodType' in payload for PetFood",
