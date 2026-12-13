@@ -45,7 +45,7 @@ Each is an intended difference:
 
 - A `oneOf` with a discriminator and no mapping is matched by the shape of its variants. It was an enum with no variant, so it did not decode at all. Bug fixed.
 - A schema that only refers to a union (`AliasOfUnion`) is that union, not a struct with one `text` field. This changes the public API. Bug fixed.
-- More models derive `Eq` and `Hash`: a UUID, date or tuple field no longer blocks them.
+- More models derive `Eq` and `Hash`: a union whose variants can all be hashed, and a model with enum, union, decimal, date, duration, IP address or tuple fields.
 - A boolean enum variant is written `True`, not `r#True`, and `Try` is not written `r#Try`. The compiler reads each pair as the same identifier.
 - A constant discriminator value is written as its enum member (`ConstChildAObjectEnum::ThreadItem.to_string()`), not as a string literal.
 - Each inline enum has a `Display` implementation, which includes the item enum of a list.
