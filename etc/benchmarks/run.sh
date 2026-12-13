@@ -26,6 +26,8 @@ set -euo pipefail
 MOCK_IMAGE="stoplight/prism:5.8.2"
 
 root="$(cd "$(dirname "$0")/../.." && pwd)"
+# shellcheck source=spec-title.sh
+. "$root/etc/benchmarks/spec-title.sh"
 # The one list of languages: snapshot-diff.sh reads the same file, so the two cannot disagree.
 LANGUAGES="${LANGUAGES:-$(tr '\n' ' ' < "$root/etc/benchmarks/languages")}"
 sha256() {
@@ -208,13 +210,10 @@ fi
 # The names the generator derives from the document title (see BenchmarkRunner): the package and
 # module names of each language are these words in its own convention, so the build and smoke
 # commands below never name the fixture. Only the build and smoke modes use them, so the snapshot
-# mode above never reads the title. The first line that starts with the title key is read; a
-# minified JSON document has no such line, so the first "title" pair in the file is read instead.
-# A document with neither leaves the names empty, and the message says so.
-title="$( (grep -m1 -E '^[[:space:]]*"?title"?[[:space:]]*:' "$spec" || true) | sed -E 's/^[^:]*:[[:space:]]*//; s/^"//; s/",?[[:space:]]*$//; s/,?[[:space:]]*$//')"
-if [ -z "$title" ]; then
-  title="$( (grep -oE '"title"[[:space:]]*:[[:space:]]*"[^"]*"' "$spec" || true) | head -n 1 | sed -E 's/^[^:]*:[[:space:]]*"//; s/"$//')"
-fi
+# mode above never reads the title. spec_title reads info.title only, so a schema title nested
+# earlier in the document (a minified JSON document has them all on one line) is never taken.
+# A document with no info.title leaves the names empty, and the message says so.
+title="$(spec_title "$spec")"
 if [ -z "$title" ]; then
   echo "warning: no info.title on its own line in $spec; the package names are empty" >&2
 fi
