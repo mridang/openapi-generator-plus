@@ -1911,20 +1911,24 @@ com/example/petstore/models/AliasContainers: public final fun getIds ()Ljava/uti
 com/example/petstore/models/AliasContainers: public final fun getIdsByName ()Ljava/util/Map;
 com/example/petstore/models/AliasContainers: public final fun getSessions ()Ljava/util/List;
 com/example/petstore/models/AliasContainers: public final fun getUniqueIds ()Ljava/util/Set;
+com/example/petstore/models/AliasContainers: public fun <init> ()V
 com/example/petstore/models/AliasContainers: public fun <init> (Ljava/util/List;Ljava/util/Set;Ljava/util/Map;Ljava/util/List;Ljava/util/List;Ljava/util/Map;Ljava/util/List;)V
 com/example/petstore/models/AliasContainers: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/AliasContainers: public fun hashCode ()I
 com/example/petstore/models/AliasContainers: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/AliasContainers: public static final field Companion Lcom/example/petstore/models/AliasContainers$Companion;
+com/example/petstore/models/AliasOfUnion$Companion: public final fun fromNote (Lcom/example/petstore/models/Note;)Lcom/example/petstore/models/AliasOfUnion;
+com/example/petstore/models/AliasOfUnion$Companion: public final fun fromString (Ljava/lang/String;)Lcom/example/petstore/models/AliasOfUnion;
 com/example/petstore/models/AliasOfUnion$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
-com/example/petstore/models/AliasOfUnion: public final fun component1 ()Ljava/lang/String;
-com/example/petstore/models/AliasOfUnion: public final fun copy (Ljava/lang/String;)Lcom/example/petstore/models/AliasOfUnion;
-com/example/petstore/models/AliasOfUnion: public final fun getText ()Ljava/lang/String;
+com/example/petstore/models/AliasOfUnion: public final fun asNote ()Lcom/example/petstore/models/Note;
+com/example/petstore/models/AliasOfUnion: public final fun asString ()Ljava/lang/String;
+com/example/petstore/models/AliasOfUnion: public final fun getActualInstance ()Ljava/lang/Object;
+com/example/petstore/models/AliasOfUnion: public final fun isNote ()Z
+com/example/petstore/models/AliasOfUnion: public final fun isString ()Z
 com/example/petstore/models/AliasOfUnion: public fun <init> ()V
-com/example/petstore/models/AliasOfUnion: public fun <init> (Ljava/lang/String;)V
+com/example/petstore/models/AliasOfUnion: public fun <init> (Ljava/lang/Object;)V
 com/example/petstore/models/AliasOfUnion: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/AliasOfUnion: public fun hashCode ()I
-com/example/petstore/models/AliasOfUnion: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/AliasOfUnion: public static final field Companion Lcom/example/petstore/models/AliasOfUnion$Companion;
 com/example/petstore/models/Allowance$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/Allowance$ConfirmedEnum$Companion: public final fun fromValue (Z)Lcom/example/petstore/models/Allowance$ConfirmedEnum;
@@ -2011,21 +2015,21 @@ com/example/petstore/models/Allowance: public static final field Companion Lcom/
 com/example/petstore/models/AllowanceTier$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/AllowanceTier: public final fun component1 ()Ljava/lang/Integer;
 com/example/petstore/models/AllowanceTier: public final fun component2 ()Ljava/lang/String;
-com/example/petstore/models/AllowanceTier: public final fun component3 ()Ljava/lang/Object;
+com/example/petstore/models/AllowanceTier: public final fun component3 ()Ljava/util/Map;
 com/example/petstore/models/AllowanceTier: public final fun component4 ()Ljava/lang/Long;
 com/example/petstore/models/AllowanceTier: public final fun component5 ()Ljava/lang/String;
 com/example/petstore/models/AllowanceTier: public final fun component6 ()Ljava/util/List;
 com/example/petstore/models/AllowanceTier: public final fun component7 ()Ljava/util/Map;
-com/example/petstore/models/AllowanceTier: public final fun copy (Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Long;Ljava/lang/String;Ljava/util/List;Ljava/util/Map;)Lcom/example/petstore/models/AllowanceTier;
+com/example/petstore/models/AllowanceTier: public final fun copy (Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;Ljava/lang/Long;Ljava/lang/String;Ljava/util/List;Ljava/util/Map;)Lcom/example/petstore/models/AllowanceTier;
 com/example/petstore/models/AllowanceTier: public final fun getExtras ()Ljava/util/Map;
 com/example/petstore/models/AllowanceTier: public final fun getLevel ()Ljava/lang/Integer;
-com/example/petstore/models/AllowanceTier: public final fun getMeta ()Ljava/lang/Object;
+com/example/petstore/models/AllowanceTier: public final fun getMeta ()Ljava/util/Map;
 com/example/petstore/models/AllowanceTier: public final fun getName ()Ljava/lang/String;
 com/example/petstore/models/AllowanceTier: public final fun getNote ()Ljava/lang/String;
 com/example/petstore/models/AllowanceTier: public final fun getSerial ()Ljava/lang/Long;
 com/example/petstore/models/AllowanceTier: public final fun getTags ()Ljava/util/List;
 com/example/petstore/models/AllowanceTier: public fun <init> ()V
-com/example/petstore/models/AllowanceTier: public fun <init> (Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Long;Ljava/lang/String;Ljava/util/List;Ljava/util/Map;)V
+com/example/petstore/models/AllowanceTier: public fun <init> (Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;Ljava/lang/Long;Ljava/lang/String;Ljava/util/List;Ljava/util/Map;)V
 com/example/petstore/models/AllowanceTier: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/AllowanceTier: public fun hashCode ()I
 com/example/petstore/models/AllowanceTier: public fun toString ()Ljava/lang/String;
@@ -3634,7 +3638,7 @@ com/example/petstore/models/Slot: public static final field Companion Lcom/examp
 com/example/petstore/models/SlotChoice$Companion: public final fun fromNumberChoice (Lcom/example/petstore/models/NumberChoice;)Lcom/example/petstore/models/SlotChoice;
 com/example/petstore/models/SlotChoice$Companion: public final fun fromTextChoice (Lcom/example/petstore/models/TextChoice;)Lcom/example/petstore/models/SlotChoice;
 com/example/petstore/models/SlotChoice$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
-com/example/petstore/models/SlotChoice2$Companion: public final fun fromAny (Ljava/lang/Object;)Lcom/example/petstore/models/SlotChoice2;
+com/example/petstore/models/SlotChoice2$Companion: public final fun fromMapOfStringAny (Ljava/util/Map;)Lcom/example/petstore/models/SlotChoice2;
 com/example/petstore/models/SlotChoice2$Companion: public final fun fromSlotChoice (Lcom/example/petstore/models/SlotChoice;)Lcom/example/petstore/models/SlotChoice2;
 com/example/petstore/models/SlotChoice2$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/SlotChoice2: public final fun asSlotChoice ()Lcom/example/petstore/models/SlotChoice;

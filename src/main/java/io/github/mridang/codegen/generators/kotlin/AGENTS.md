@@ -341,7 +341,7 @@ What stays in the codegen class is runtime or configuration and not a model deci
 - A default that is a string for a type Kotlin has no literal for (`Uuid`, `URI`, `Duration`, `ByteArray`, streams, times) is dropped, as before.
 - A `type: object` property with no declared properties is `Map<String, @Contextual Any>`, where it was `Any`. A union variant of that shape has the factory `fromMapOfStringAny`, where it had `fromAny`. Both are source-breaking for callers.
 - A tuple element or enum without a `format` follows the shared integer width: a plain `integer` is `Long` (tuples now match fields), and an integer enum whose values fit an `Int` has `val value: Int`.
-- The API surface snapshot gained 278 additive lines (generated `component` accessors and `Companion.serializer`); no line was removed or changed.
+- The API surface snapshot changes where the types above do: `AliasOfUnion` is a union wrapper, `AllowanceTier.meta` is a `Map`, `SlotChoice2.fromAny` is `fromMapOfStringAny`, and `AliasContainers` has a no-argument constructor.
 
 ## Known limitations and out of scope
 
