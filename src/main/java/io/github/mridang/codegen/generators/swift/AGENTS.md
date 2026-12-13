@@ -512,8 +512,9 @@ These runtime and configuration facts stay in `BetterSwiftCodegen`, and no model
 | a discriminated union whose variants are all titled or unmapped tries its variants by shape | the old decoder had no `case` and rejected every payload |
 | a schema that only refers to a union is that union, not an object with a `text` field | public API change, bug fixed |
 | a map of dates, times or durations uses `mapValues` | `map` on a dictionary yields an array and did not compile |
+| an integer with no format is `Int64` in models and parameters, not an `Int` read as 32 bits | D113: the old type refused identifiers above 2^31 |
+| a `uuid`, `byte`, `duration` or `time` schema default is not written | the wire text is no value of the Swift type, and the old templates wrote none |
 | additional-property models apply optional and required defaults as plain models do, and `CodingKeys` synthesises `CaseIterable` | one code path for both |
-| a field named `didSet` keeps its name | a contextual keyword is legal as a property name |
 
 ### allOf with a discriminator (S4, 2026-11-16)
 Rule: a protocol for the common surface plus an enum with associated values and a hand-written decoder that reads the discriminator; no re-parenting of a model reused in two unions.

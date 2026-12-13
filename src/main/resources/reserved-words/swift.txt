@@ -101,3 +101,5 @@ weak
 where
 while
 yield
+willSet
+didSet

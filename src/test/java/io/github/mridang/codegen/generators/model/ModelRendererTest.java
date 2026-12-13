@@ -840,12 +840,12 @@ class ModelRendererTest {
                         Literal.of(Literal.Kind.STRING, "2024-01-02")),
                 field("seen", scalar(TypeNode.ScalarKind.DATE_TIME), Presence.OPTIONAL,
                         Literal.of(Literal.Kind.STRING, "2024-01-02T03:04:05Z")),
-                field("never", scalar(TypeNode.ScalarKind.DATE), Presence.OPTIONAL,
-                        Literal.of(Literal.Kind.STRING, "soon")));
+                field("id", scalar(TypeNode.ScalarKind.UUID), Presence.OPTIONAL,
+                        Literal.of(Literal.Kind.STRING, "00000000-0000-0000-0000-000000000000")));
         DecidedModel d = render(graph(pet), SWIFT, ModelId.of("Pet"));
         assertEquals("DateComponents(year: 2024, month: 1, day: 2)", d.fields().get(0).defaultText());
         assertEquals("Date(timeIntervalSince1970: 1704164645)", d.fields().get(1).defaultText());
-        assertEquals("\"soon\"", d.fields().get(2).defaultText());
+        assertEquals(null, d.fields().get(2).defaultText());
     }
 
     @Test
@@ -876,6 +876,15 @@ class ModelRendererTest {
         assertEquals("Int32", d.fields().get(0).checkedNumber());
         assertEquals("DecimalNumber", d.fields().get(1).checkedNumber());
         assertEquals(null, d.fields().get(2).checkedNumber());
+    }
+
+    @Test
+    void aSwiftIntegerWithNoFormatIsInt64AndIsNotReadAs32Bits() {
+        ObjectModel pet = object("Pet", field("id", TypeNode.Scalar.of(TypeNode.ScalarKind.INT64,
+                TypeNode.Origin.UNFORMATTED_INTEGER, TypeNode.Wire.JSON_NUMBER), Presence.REQUIRED, null));
+        DecidedModel.Field id = render(graph(pet), SWIFT, ModelId.of("Pet")).fields().get(0);
+        assertEquals("Int64", id.typeText());
+        assertEquals(null, id.checkedNumber());
     }
 
     @Test

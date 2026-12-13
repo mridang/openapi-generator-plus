@@ -98,7 +98,7 @@ public struct Defaults: Codable, Sendable, Equatable, Hashable {
     ], stamps: [Date]? = [Date(timeIntervalSince1970: 1_704_164_645)],
     categories: [Category]? = [Category(id: 1, name: "first")],
     modes: [DefaultsModesEnum]? = [DefaultsModesEnum.low, DefaultsModesEnum.high],
-    amounts: [ExactDecimal]? = nil, measure: DefaultsMeasure? = nil,
+    amounts: [ExactDecimal]? = nil, measure: DefaultsMeasure? = DefaultsMeasure.fromInt64(7),
     readings: [ReadingLevel]? = [ReadingLevel.fromString("high")]
   ) {
     self.retries = retries
@@ -258,7 +258,11 @@ public struct Defaults: Codable, Sendable, Equatable, Hashable {
       ? try container.decodeIfPresent([DefaultsModesEnum].self, forKey: .modes)
       : [DefaultsModesEnum.low, DefaultsModesEnum.high]
     self.amounts = try container.decodeIfPresent([ExactDecimal].self, forKey: .amounts)
-    self.measure = try container.decodeIfPresent(DefaultsMeasure.self, forKey: .measure)
+    /* An absent key takes the schema default; an explicit null stays nil. */
+    self.measure =
+      container.contains(.measure)
+      ? try container.decodeIfPresent(DefaultsMeasure.self, forKey: .measure)
+      : DefaultsMeasure.fromInt64(7)
     /* An absent key takes the schema default; an explicit null stays nil. */
     self.readings =
       container.contains(.readings)

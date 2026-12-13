@@ -765,7 +765,7 @@ public final class DecidedModel {
 
         /**
          * The reader of a number that is stored wider than the wire allows: {@code Int32} for an integer
-         * of no more than 32 bits or of no declared width, {@code DecimalNumber} for a decimal written
+         * of no more than 32 bits, {@code DecimalNumber} for a decimal written
          * as a JSON number; null for any other field.
          */
         @Nullable
@@ -777,7 +777,7 @@ public final class DecidedModel {
             if (shape.declaredDecimalNumber()) {
                 return "DecimalNumber";
             }
-            return shape.int32() || shape.unformattedInteger() ? "Int32" : null;
+            return shape.int32() ? "Int32" : null;
         }
 
         /** The field holds a decimal, alone or in lists and maps. */

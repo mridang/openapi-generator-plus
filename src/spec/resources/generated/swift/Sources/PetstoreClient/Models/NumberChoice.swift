@@ -11,21 +11,21 @@ import Foundation
 
 /// NumberChoice is a model class generated from the OpenAPI schema.
 public struct NumberChoice: Codable, Sendable, Equatable, Hashable {
-  public let number: Int?
+  public let number: Int64?
 
   enum CodingKeys: String, CodingKey, CaseIterable {
     case number = "number"
   }
 
   /// Creates a new NumberChoice instance.
-  public init(number: Int? = nil) {
+  public init(number: Int64? = nil) {
     self.number = number
   }
 
   /// Returns a copy of this instance with the given properties replaced. A
   /// property left out keeps its value; to clear an optional property pass
   /// `.some(nil)`, since a bare `nil` also means "keep".
-  public func copy(number: Int?? = .none) -> NumberChoice {
+  public func copy(number: Int64?? = .none) -> NumberChoice {
     return NumberChoice(number: number ?? self.number)
   }
 
@@ -41,8 +41,7 @@ public struct NumberChoice: Codable, Sendable, Equatable, Hashable {
   /// "discard extras on deserialise" expectation.
   public init(from decoder: Decoder) throws {
     let container = try decoder.container(keyedBy: CodingKeys.self)
-    /* An integer property is an Int, but it is read as 32 bits, so a value past the 32-bit range or a fraction is refused. */
-    self.number = try container.decodeInt32IfPresent(forKey: .number)
+    self.number = try container.decodeIfPresent(Int64.self, forKey: .number)
   }
 
   /// Encodes this instance, omitting nil optional fields from the JSON output.

@@ -42,9 +42,9 @@ public final class SwiftModelDescriptor {
     /** The Swift reserved words. */
     private static final Set<String> RESERVED = AbstractBetterCodegen.loadReservedWords("/reserved-words/swift.txt");
 
-    /** The reserved words of a field: a property named {@code type} is legal Swift. */
+    /** The reserved words of a field: a property named {@code type}, {@code willSet} or {@code didSet} is legal Swift. */
     private static final Set<String> FIELD_RESERVED = RESERVED.stream()
-            .filter(word -> !word.equals("type"))
+            .filter(word -> !Set.of("type", "willset", "didset").contains(word.toLowerCase(java.util.Locale.ROOT)))
             .collect(java.util.stream.Collectors.toUnmodifiableSet());
 
     /** The Swift descriptor. */
@@ -89,8 +89,6 @@ public final class SwiftModelDescriptor {
                 .scalar(ScalarKind.INT32, "Int")
                 .scalar(ScalarKind.INT64, "Int64")
                 .scalar(ScalarKind.INT16, "Int")
-                // An integer that declares no width is an Int; only a declared int64 is Int64.
-                .unformattedInteger("Int")
                 .scalar(ScalarKind.FLOAT32, "Float")
                 .scalar(ScalarKind.FLOAT64, "Double")
                 // A bare number is a double; only the decimal format is exact.
@@ -168,6 +166,8 @@ public final class SwiftModelDescriptor {
                 .followsReferencedDefaults(true)
                 .defaultRules(true, true, true)
                 .layout("Sources/{package}/Models", "{Name}.swift")
+                // These defaults are not written: their wire text is no value of the Swift type.
+                .defaultlessKinds(ScalarKind.UUID, ScalarKind.BYTES, ScalarKind.DURATION, ScalarKind.TIME)
                 // A struct is a value type, so a recursive stored property is declared @Indirect
                 // (Indirect.swift) and keeps its own type; a union holds its variants by value, so
                 // a cycle through one is boxed too. An array or dictionary of the type is already

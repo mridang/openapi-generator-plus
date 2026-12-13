@@ -11,21 +11,21 @@ import Foundation
 
 /// File is a model class generated from the OpenAPI schema.
 public struct File: Codable, Sendable, Equatable, Hashable {
-  public let size: Int?
+  public let size: Int64?
 
   enum CodingKeys: String, CodingKey, CaseIterable {
     case size = "size"
   }
 
   /// Creates a new File instance.
-  public init(size: Int? = nil) {
+  public init(size: Int64? = nil) {
     self.size = size
   }
 
   /// Returns a copy of this instance with the given properties replaced. A
   /// property left out keeps its value; to clear an optional property pass
   /// `.some(nil)`, since a bare `nil` also means "keep".
-  public func copy(size: Int?? = .none) -> File {
+  public func copy(size: Int64?? = .none) -> File {
     return File(size: size ?? self.size)
   }
 
@@ -41,8 +41,7 @@ public struct File: Codable, Sendable, Equatable, Hashable {
   /// "discard extras on deserialise" expectation.
   public init(from decoder: Decoder) throws {
     let container = try decoder.container(keyedBy: CodingKeys.self)
-    /* An integer property is an Int, but it is read as 32 bits, so a value past the 32-bit range or a fraction is refused. */
-    self.size = try container.decodeInt32IfPresent(forKey: .size)
+    self.size = try container.decodeIfPresent(Int64.self, forKey: .size)
   }
 
   /// Encodes this instance, omitting nil optional fields from the JSON output.
