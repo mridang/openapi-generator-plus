@@ -948,6 +948,52 @@ class AbstractBetterCodegenTest {
   }
 
   /**
+   * A tagged operation with two success responses has its union named after the operation id. The
+   * return type in every API file must name the same class the model file declares, so a path-like
+   * operation id never leaves a bare name behind.
+   */
+  @Test
+  @DisplayName("an operation return type names the union its model file declares, tagged or not")
+  void aTaggedOperationReturnTypeNamesTheDeclaredUnion() throws IOException {
+    final Path work = Path.of("target", "probe-tagged-op").toAbsolutePath();
+    Files.createDirectories(work);
+    final Path spec = work.resolve("openapi.yaml");
+    Files.writeString(
+        spec,
+        "openapi: 3.1.0\n"
+            + "info:\n  title: Tagged\n  version: '1'\n"
+            + "paths:\n  /repos/contributors-stats:\n    get:\n"
+            + "      tags: [repos]\n      operationId: repos/get-contributors-stats\n"
+            + "      responses:\n        '200':\n          description: ok\n"
+            + "          content:\n            application/json:\n              schema:\n"
+            + "                type: object\n                properties:\n"
+            + "                  total:\n                    type: integer\n"
+            + "        '202':\n          description: queued\n"
+            + "          content:\n            application/json:\n              schema:\n"
+            + "                type: object\n                properties:\n"
+            + "                  queued:\n                    type: boolean\n");
+    final Pattern bare = Pattern.compile("(?<![A-Za-z])GetContributorsStatsResponse\\b");
+    for (final String generator : List.of("rust-plus", "python-plus", "ruby-plus")) {
+      final Path out = work.resolve(generator);
+      ProbeGenerator.generate(
+          generator,
+          Map.of("packageName", "tagged", "skipFormatter", "true"),
+          out,
+          spec.toString());
+      try (Stream<Path> files = Files.walk(out)) {
+        final List<Path> apis =
+            files.filter(Files::isRegularFile)
+                .filter(f -> f.getFileName().toString().matches("repos_api\\.(rs|py|rb)"))
+                .collect(Collectors.toList());
+        assertEquals(1, apis.size(), generator + " must emit one repos API file");
+        final String api = Files.readString(apis.get(0));
+        assertTrue(api.contains("ReposGetContributorsStatsResponse"), generator);
+        assertFalse(bare.matcher(api).find(), generator + " names the bare union: " + api);
+      }
+    }
+  }
+
+  /**
    * OpenAPI 3.1 makes {@code paths} optional, so a document may hold only
    * components. Every SDK must still generate its models from one.
    */

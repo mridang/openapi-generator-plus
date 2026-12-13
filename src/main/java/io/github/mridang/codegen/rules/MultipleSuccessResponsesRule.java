@@ -97,8 +97,7 @@ public class MultipleSuccessResponsesRule implements CustomNormalizationRule {
             openAPI.setComponents(new Components());
         }
         final Components components = openAPI.getComponents();
-        final String base = Character.toUpperCase(operation.getOperationId().charAt(0))
-                + operation.getOperationId().substring(1);
+        final String base = pascalOperationId(operation.getOperationId());
 
         final List<String> refs = new ArrayList<>(java.util.Collections.nCopies(distinct.size(), (String) null));
         final List<Map<String, String>> mapping = new ArrayList<>();
@@ -178,6 +177,28 @@ public class MultipleSuccessResponsesRule implements CustomNormalizationRule {
             name = wanted + n++;
         }
         return name;
+    }
+
+    /**
+     * The union's base name: the operation id with each {@code /} dropped and the letter after it
+     * capitalised, so {@code repos/get-contributors-stats} becomes
+     * {@code ReposGet-contributors-stats}. A {@code /} left in the component name makes every
+     * reference read as a path, so the generator keeps only the segment after it
+     * ({@code GetContributorsStatsResponse}) while the model file takes the whole name.
+     */
+    private static String pascalOperationId(String operationId) {
+        final StringBuilder base = new StringBuilder();
+        boolean startOfSegment = true;
+        for (int i = 0; i < operationId.length(); i++) {
+            final char c = operationId.charAt(i);
+            if (c == '/') {
+                startOfSegment = true;
+            } else {
+                base.append(startOfSegment ? Character.toUpperCase(c) : c);
+                startOfSegment = false;
+            }
+        }
+        return base.toString();
     }
 
     private static String identifierKey(String name) {

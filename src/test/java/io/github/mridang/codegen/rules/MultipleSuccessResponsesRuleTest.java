@@ -12,6 +12,8 @@ import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.PathItem;
 import io.swagger.v3.oas.models.media.Content;
 import io.swagger.v3.oas.models.media.MediaType;
+import io.swagger.v3.oas.models.media.BooleanSchema;
+import io.swagger.v3.oas.models.media.IntegerSchema;
 import io.swagger.v3.oas.models.media.ObjectSchema;
 import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.media.StringSchema;
@@ -130,6 +132,22 @@ class MultipleSuccessResponsesRuleTest extends BaseRuleTest<MultipleSuccessRespo
                 responseRef(api, "201"));
         assertEquals("#/components/schemas/ReserveStockResponse",
                 responseRef(api, "200"));
+    }
+
+    @Test
+    @DisplayName("Should name the union after a path-like operation id without its separators")
+    void pathLikeOperationIdNamesTheUnionWithoutSlashes() {
+        final ApiResponses responses = new ApiResponses()
+                .addApiResponse("200", json(new ObjectSchema().addProperty("total", new IntegerSchema())))
+                .addApiResponse("202", json(new ObjectSchema().addProperty("queued", new BooleanSchema())));
+        final Operation op = new Operation().operationId("repos/get-contributors-stats").responses(responses);
+        final OpenAPI api = new OpenAPI().path("/r", new PathItem().post(op)).components(new Components());
+
+        rule.apply(api, Map.of(), logger);
+
+        final String name = "ReposGet-contributors-statsResponse";
+        assertEquals("#/components/schemas/" + name, responseRef(api, "200"));
+        assertEquals(2, unionRefs(schema(api, name)).size());
     }
 
     @Test
