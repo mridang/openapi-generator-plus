@@ -1783,7 +1783,8 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
                 $last ? BROTLI_FINISH : BROTLI_PROCESS
             ));
         }
-        if ($body !== '' && $coding === 'zstd' && function_exists('zstd_uncompress_init')) {
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        if ($body !== '' && $coding === 'zstd' && function_exists('zstd_uncompress_init') && function_exists('zstd_uncompress_add')) {
             $zstd = @zstd_uncompress_init();
             if ($zstd === false) {
                 throw new \RuntimeException('the zstd decoder could not be started');
