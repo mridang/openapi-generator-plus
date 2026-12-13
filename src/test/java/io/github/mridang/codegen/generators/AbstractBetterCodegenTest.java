@@ -418,6 +418,20 @@ class AbstractBetterCodegenTest {
     }
 
     @Test
+    @DisplayName("a union variant's type is imported with the model, as a property's type is")
+    void unionVariantTypeIsImported() {
+        final AbstractBetterCodegen codegen = codegen("python");
+        codegen.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI().components(new io.swagger.v3.oas.models.Components()));
+        final CodegenModel union = codegen.fromModel("Stamp", new io.swagger.v3.oas.models.media.ObjectSchema());
+        union.oneOf = new java.util.TreeSet<>(List.of("AwareDatetime", "date"));
+
+        codegen.postProcessAllModels(Map.of("Stamp", modelsMapOf(union)));
+
+        assertTrue(union.imports.contains("from pydantic import AwareDatetime"), union.imports.toString());
+        assertTrue(union.imports.contains("from datetime import date"), union.imports.toString());
+    }
+
+    @Test
     @DisplayName("a model import names the file of its own class when a schema key with the same name holds another class")
     void modelImportNamesTheFileOfItsClassWhenAKeyCollides() {
         final AbstractBetterCodegen codegen = codegen("python");

@@ -14974,6 +14974,18 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                             }
                         }
                     }
+                    // A union prints its variants' types too, so a variant such as AwareDatetime or date needs its import.
+                    final Set<String> variants = new LinkedHashSet<>(model.oneOf);
+                    variants.addAll(model.anyOf);
+                    for (final String variant : variants) {
+                        final java.util.regex.Matcher token = IDENTIFIER_TOKEN.matcher(variant);
+                        while (token.find()) {
+                            final String imp = typeImportMap.get(token.group());
+                            if (imp != null) {
+                                fullImports.add(imp);
+                            }
+                        }
+                    }
                     for (final String imp : model.imports) {
                         fullImports.add("from " + modelPackage + "."
                                 + modelFileOfClass(imp) + " import " + imp);
