@@ -329,4 +329,15 @@ class ModelDecisionsTest {
                 .get(ModelId.of("Box")));
         assertEquals("Value", view.fields().get(0).typeText());
     }
+
+    @Test
+    void aWriterNameIsTheFileNameOfEveryModel() {
+        ObjectModel phase = new ObjectModel(ModelId.of("Phase2"), null, java.util.Collections.<Model.Field>emptyList(),
+                null, null, null);
+        ModelGraph g = ModelGraph.of(java.util.Collections.<Model>singletonList(phase), java.util.Collections.<String>emptyList());
+        PipelineInput input = new PipelineInput(s -> s.replaceAll("[^A-Za-z0-9_]", "_"), Map.of(), Set.of(),
+                Map.of(), s -> "phase" + s.substring(5).toLowerCase(java.util.Locale.ROOT));
+        ModelDecisions decisions = ModelDecisions.decide(g, io.github.mridang.codegen.generators.dart.DartModelDescriptor.DESCRIPTOR, input);
+        assertEquals("phase2", decisions.fileName(ModelId.of("Phase2")));
+    }
 }
