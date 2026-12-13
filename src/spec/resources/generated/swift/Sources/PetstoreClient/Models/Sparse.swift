@@ -55,7 +55,7 @@ public struct Sparse: Codable, Sendable, Equatable, Hashable {
     var additionalProperties = [String: String?]()
     for key in dynamicContainer.allKeys {
       if !knownKeys.contains(key.stringValue) {
-        let value = try dynamicContainer.decode((String?).self, forKey: key)
+        let value = try dynamicContainer.decode(String?.self, forKey: key)
         additionalProperties[key.stringValue] = value
       }
     }

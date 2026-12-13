@@ -53,7 +53,7 @@ public struct Blobs: Codable, Sendable, Equatable, Hashable {
     var additionalProperties = [String: Data]()
     for key in dynamicContainer.allKeys {
       if !knownKeys.contains(key.stringValue) {
-        let value = try dynamicContainer.decode((Data).self, forKey: key)
+        let value = try dynamicContainer.decode(Data.self, forKey: key)
         additionalProperties[key.stringValue] = value
       }
     }

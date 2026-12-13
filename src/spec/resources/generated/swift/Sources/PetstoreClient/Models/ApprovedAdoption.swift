@@ -22,21 +22,21 @@ public struct ApprovedAdoption: Codable, Sendable, Equatable, Hashable {
   }
 
   /// Creates a new ApprovedAdoption instance.
-  public init(adoptionId: UUID, approvedAt: Date, outcome: String = "approved") {
+  public init(outcome: String = "approved", adoptionId: UUID, approvedAt: Date) {
+    self.outcome = outcome
     self.adoptionId = adoptionId
     self.approvedAt = approvedAt
-    self.outcome = outcome
   }
 
   /// Returns a copy of this instance with the given properties replaced. A
   /// property left out keeps its value; to clear an optional property pass
   /// `.some(nil)`, since a bare `nil` also means "keep".
-  public func copy(adoptionId: UUID? = nil, approvedAt: Date? = nil, outcome: String? = nil)
+  public func copy(outcome: String? = nil, adoptionId: UUID? = nil, approvedAt: Date? = nil)
     -> ApprovedAdoption
   {
     return ApprovedAdoption(
-      adoptionId: adoptionId ?? self.adoptionId, approvedAt: approvedAt ?? self.approvedAt,
-      outcome: outcome ?? self.outcome)
+      outcome: outcome ?? self.outcome, adoptionId: adoptionId ?? self.adoptionId,
+      approvedAt: approvedAt ?? self.approvedAt)
   }
 
   /// Decodes this instance from the given decoder.

@@ -55,7 +55,7 @@ public struct Roster: Codable, Sendable, Equatable, Hashable {
     var additionalProperties = [String: Category]()
     for key in dynamicContainer.allKeys {
       if !knownKeys.contains(key.stringValue) {
-        let value = try dynamicContainer.decode((Category).self, forKey: key)
+        let value = try dynamicContainer.decode(Category.self, forKey: key)
         additionalProperties[key.stringValue] = value
       }
     }

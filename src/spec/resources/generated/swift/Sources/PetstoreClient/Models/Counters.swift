@@ -54,7 +54,7 @@ public struct Counters: Codable, Sendable, Equatable, Hashable {
     var additionalProperties = [String: Int]()
     for key in dynamicContainer.allKeys {
       if !knownKeys.contains(key.stringValue) {
-        let value = try dynamicContainer.decode((Int).self, forKey: key)
+        let value = try dynamicContainer.decode(Int.self, forKey: key)
         additionalProperties[key.stringValue] = value
       }
     }

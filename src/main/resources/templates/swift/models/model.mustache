@@ -108,13 +108,10 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
 
 {{#coded}}
     /// Creates a new {{classname}} instance.
-    public init({{#requiredFields}}{{name}}: {{{typeText}}}{{#defaultText}} = {{{.}}}{{/defaultText}}{{^-last}}, {{/-last}}{{/requiredFields}}{{#hasRequired}}{{#optionalFields}}{{#-first}}, {{/-first}}{{/optionalFields}}{{/hasRequired}}{{#optionalFields}}{{name}}: {{{typeText}}}{{#defaultText}} = {{{.}}}{{/defaultText}}{{^defaultText}} = nil{{/defaultText}}{{^-last}}, {{/-last}}{{/optionalFields}}{{#openProperties}}{{#hasFields}}, {{/hasFields}}additionalProperties: [String: {{#additionalShape}}{{{typeText}}}{{#additionalNullable}}?{{/additionalNullable}}{{/additionalShape}}{{^additionalShape}}AnyCodable{{/additionalShape}}] = [:]{{/openProperties}}) {
-{{#requiredFields}}
+    public init({{#requiredThenOptional}}{{name}}: {{{typeText}}}{{#defaultText}} = {{{.}}}{{/defaultText}}{{^defaultText}}{{^required}} = nil{{/required}}{{/defaultText}}{{^-last}}, {{/-last}}{{/requiredThenOptional}}{{#openProperties}}{{#hasFields}}, {{/hasFields}}additionalProperties: [String: {{#additionalShape}}{{{typeText}}}{{#additionalNullable}}?{{/additionalNullable}}{{/additionalShape}}{{^additionalShape}}AnyCodable{{/additionalShape}}] = [:]{{/openProperties}}) {
+{{#requiredThenOptional}}
         self.{{name}} = {{name}}
-{{/requiredFields}}
-{{#optionalFields}}
-        self.{{name}} = {{name}}
-{{/optionalFields}}
+{{/requiredThenOptional}}
 {{#openProperties}}
         self.additionalProperties = additionalProperties
 {{/openProperties}}
@@ -123,8 +120,8 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
     /// Returns a copy of this instance with the given properties replaced. A
     /// property left out keeps its value; to clear an optional property pass
     /// `.some(nil)`, since a bare `nil` also means "keep".
-    public func copy({{#requiredFields}}{{name}}: {{{typeText}}}? = nil{{^-last}}, {{/-last}}{{/requiredFields}}{{#hasRequired}}{{#optionalFields}}{{#-first}}, {{/-first}}{{/optionalFields}}{{/hasRequired}}{{#optionalFields}}{{name}}: {{{valueTypeText}}}?? = .none{{^-last}}, {{/-last}}{{/optionalFields}}{{#openProperties}}{{#hasFields}}, {{/hasFields}}additionalProperties: [String: {{#additionalShape}}{{{typeText}}}{{#additionalNullable}}?{{/additionalNullable}}{{/additionalShape}}{{^additionalShape}}AnyCodable{{/additionalShape}}]? = nil{{/openProperties}}) -> {{classname}} {
-        return {{classname}}({{#requiredFields}}{{name}}: {{name}} ?? self.{{name}}{{^-last}}, {{/-last}}{{/requiredFields}}{{#hasRequired}}{{#optionalFields}}{{#-first}}, {{/-first}}{{/optionalFields}}{{/hasRequired}}{{#optionalFields}}{{name}}: {{name}} ?? self.{{name}}{{^-last}}, {{/-last}}{{/optionalFields}}{{#openProperties}}{{#hasFields}}, {{/hasFields}}additionalProperties: additionalProperties ?? self.additionalProperties{{/openProperties}})
+    public func copy({{#requiredThenOptional}}{{name}}: {{#required}}{{{typeText}}}? = nil{{/required}}{{^required}}{{{valueTypeText}}}?? = .none{{/required}}{{^-last}}, {{/-last}}{{/requiredThenOptional}}{{#openProperties}}{{#hasFields}}, {{/hasFields}}additionalProperties: [String: {{#additionalShape}}{{{typeText}}}{{#additionalNullable}}?{{/additionalNullable}}{{/additionalShape}}{{^additionalShape}}AnyCodable{{/additionalShape}}]? = nil{{/openProperties}}) -> {{classname}} {
+        return {{classname}}({{#requiredThenOptional}}{{name}}: {{name}} ?? self.{{name}}{{^-last}}, {{/-last}}{{/requiredThenOptional}}{{#openProperties}}{{#hasFields}}, {{/hasFields}}additionalProperties: additionalProperties ?? self.additionalProperties{{/openProperties}})
     }
 
     /// Decodes this instance from the given decoder.
@@ -166,7 +163,7 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
         var additionalProperties = [String: {{#additionalShape}}{{{typeText}}}{{#additionalNullable}}?{{/additionalNullable}}{{/additionalShape}}{{^additionalShape}}AnyCodable{{/additionalShape}}]()
         for key in dynamicContainer.allKeys {
             if !knownKeys.contains(key.stringValue) {
-                let value = try dynamicContainer.decode(({{#additionalShape}}{{{typeText}}}{{#additionalNullable}}?{{/additionalNullable}}{{/additionalShape}}{{^additionalShape}}AnyCodable{{/additionalShape}}).self, forKey: key)
+                let value = try dynamicContainer.decode({{#additionalShape}}{{{typeText}}}{{#additionalNullable}}?{{/additionalNullable}}{{/additionalShape}}{{^additionalShape}}AnyCodable{{/additionalShape}}.self, forKey: key)
                 additionalProperties[key.stringValue] = value
             }
         }

@@ -22,19 +22,19 @@ public struct Square: Codable, Sendable, Equatable, Hashable {
   }
 
   /// Creates a new Square instance.
-  public init(side: Double, shapeType: String = "Square", label: String? = nil) {
-    self.side = side
+  public init(shapeType: String = "Square", side: Double, label: String? = nil) {
     self.shapeType = shapeType
+    self.side = side
     self.label = label
   }
 
   /// Returns a copy of this instance with the given properties replaced. A
   /// property left out keeps its value; to clear an optional property pass
   /// `.some(nil)`, since a bare `nil` also means "keep".
-  public func copy(side: Double? = nil, shapeType: String? = nil, label: String?? = .none) -> Square
+  public func copy(shapeType: String? = nil, side: Double? = nil, label: String?? = .none) -> Square
   {
     return Square(
-      side: side ?? self.side, shapeType: shapeType ?? self.shapeType, label: label ?? self.label)
+      shapeType: shapeType ?? self.shapeType, side: side ?? self.side, label: label ?? self.label)
   }
 
   /// Decodes this instance from the given decoder.

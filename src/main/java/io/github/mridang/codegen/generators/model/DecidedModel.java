@@ -1457,6 +1457,14 @@ public final class DecidedModel {
         return !fields.isEmpty() || openProperties();
     }
 
+    /** The required fields and then the others, each in declared order: a required field with a default keeps its place. */
+    public List<Field> requiredThenOptional() {
+        List<Field> ordered = new java.util.ArrayList<>();
+        fields.stream().filter(Field::required).forEach(ordered::add);
+        fields.stream().filter(f -> !f.required()).forEach(ordered::add);
+        return ordered;
+    }
+
     /** True when a field is a tuple {@link Field#tupleArity()} counts. */
     public boolean hasTupleField() {
         return fields.stream().anyMatch(f -> f.tupleArity() != null);

@@ -55,7 +55,7 @@ public struct Freeform: Codable, Sendable, Equatable, Hashable {
     var additionalProperties = [String: AnyCodable]()
     for key in dynamicContainer.allKeys {
       if !knownKeys.contains(key.stringValue) {
-        let value = try dynamicContainer.decode((AnyCodable).self, forKey: key)
+        let value = try dynamicContainer.decode(AnyCodable.self, forKey: key)
         additionalProperties[key.stringValue] = value
       }
     }

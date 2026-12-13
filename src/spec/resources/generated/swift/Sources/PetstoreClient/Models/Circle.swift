@@ -22,20 +22,20 @@ public struct Circle: Codable, Sendable, Equatable, Hashable {
   }
 
   /// Creates a new Circle instance.
-  public init(radius: Double, shapeType: String = "Circle", label: String? = nil) {
-    self.radius = radius
+  public init(shapeType: String = "Circle", radius: Double, label: String? = nil) {
     self.shapeType = shapeType
+    self.radius = radius
     self.label = label
   }
 
   /// Returns a copy of this instance with the given properties replaced. A
   /// property left out keeps its value; to clear an optional property pass
   /// `.some(nil)`, since a bare `nil` also means "keep".
-  public func copy(radius: Double? = nil, shapeType: String? = nil, label: String?? = .none)
+  public func copy(shapeType: String? = nil, radius: Double? = nil, label: String?? = .none)
     -> Circle
   {
     return Circle(
-      radius: radius ?? self.radius, shapeType: shapeType ?? self.shapeType,
+      shapeType: shapeType ?? self.shapeType, radius: radius ?? self.radius,
       label: label ?? self.label)
   }
 

@@ -54,7 +54,7 @@ public struct Moments: Codable, Sendable, Equatable, Hashable {
     var additionalProperties = [String: Date]()
     for key in dynamicContainer.allKeys {
       if !knownKeys.contains(key.stringValue) {
-        let value = try dynamicContainer.decode((Date).self, forKey: key)
+        let value = try dynamicContainer.decode(Date.self, forKey: key)
         additionalProperties[key.stringValue] = value
       }
     }

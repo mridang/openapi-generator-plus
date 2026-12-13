@@ -1012,8 +1012,16 @@ public final class ModelRenderer {
     private String scalarDefaultForm(TypeNode.ScalarKind kind, String value) {
         switch (kind) {
             case DATE:
+                String dateParts = descriptor.defaultForm(ModelDescriptor.DefaultForm.DATE);
+                if (dateParts != null && dateParts.contains("{1}")) {
+                    return datePartsDefault(dateParts, value);
+                }
                 return fillOneValue(ModelDescriptor.DefaultForm.DATE, value);
             case DATE_TIME:
+                String instantParts = descriptor.defaultForm(ModelDescriptor.DefaultForm.DATE_TIME);
+                if (instantParts != null && instantParts.contains("{1}")) {
+                    return instantPartsDefault(instantParts, value);
+                }
                 String instant;
                 try {
                     instant = java.time.OffsetDateTime.parse(value).toString();
@@ -1035,6 +1043,34 @@ public final class ModelRenderer {
                 return fillOneValue(ModelDescriptor.DefaultForm.BINARY, descriptor.escapeString(value));
             default:
                 return null;
+        }
+    }
+
+    /** A date in a form that takes its year, month and day ({@code {1}} to {@code {3}}), or null for a value that is no date. */
+    @Nullable
+    private String datePartsDefault(String pattern, String value) {
+        try {
+            java.time.LocalDate date = java.time.LocalDate.parse(value);
+            return decisions.layout(ModelDescriptor.fill(pattern, date.toString(), Integer.toString(date.getYear()),
+                    Integer.toString(date.getMonthValue()), Integer.toString(date.getDayOfMonth())));
+        } catch (java.time.format.DateTimeParseException e) {
+            return null;
+        }
+    }
+
+    /** A date-time in a form that takes the seconds since the Unix epoch as {@code {1}}, or null for a value that is no date-time. */
+    @Nullable
+    private String instantPartsDefault(String pattern, String value) {
+        try {
+            java.time.OffsetDateTime at = java.time.OffsetDateTime.parse(value);
+            String seconds = java.math.BigDecimal.valueOf(at.toEpochSecond())
+                    .add(java.math.BigDecimal.valueOf(at.getNano(), 9)).stripTrailingZeros().toPlainString();
+            return decisions.layout(ModelDescriptor.fill(pattern, at.toString(), seconds, Integer.toString(at.getYear()),
+                    Integer.toString(at.getMonthValue()), Integer.toString(at.getDayOfMonth()),
+                    Integer.toString(at.getHour()), Integer.toString(at.getMinute()), Integer.toString(at.getSecond()),
+                    Integer.toString(at.getNano()), Integer.toString(at.getOffset().getTotalSeconds())));
+        } catch (java.time.format.DateTimeParseException e) {
+            return null;
         }
     }
 

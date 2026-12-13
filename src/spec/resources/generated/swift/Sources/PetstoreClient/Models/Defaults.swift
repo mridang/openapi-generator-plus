@@ -90,7 +90,8 @@ public struct Defaults: Codable, Sendable, Equatable, Hashable {
     greeting: String? = "it's \"quoted\" \\ back\tslash\nnext $USD #{x} a*/b",
     swatch: Swatch? = Swatch.green, ratio: Double? = 1.5, scale: Float? = 0.25, weight: Double? = 2,
     ceiling: Int64? = 9_000_000_000, enabled: Bool? = true, tags: [String]? = ["alpha", "beta"],
-    limits: [String: Int]? = ["low": 1, "high": 9], since: DateComponents? = "2024-01-02",
+    limits: [String: Int]? = ["low": 1, "high": 9],
+    since: DateComponents? = DateComponents(year: 2024, month: 1, day: 2),
     swatches: [Swatch]? = [Swatch.red, Swatch.blue],
     dates: [DateComponents]? = [
       DateComponents(year: 2024, month: 1, day: 2), DateComponents(year: 2024, month: 3, day: 4),
@@ -226,7 +227,7 @@ public struct Defaults: Codable, Sendable, Equatable, Hashable {
       ? try container.decodeIfPresent(String.self, forKey: .since).map {
         try ObjectSerializer.decodeDate($0)
       }
-      : "2024-01-02"
+      : DateComponents(year: 2024, month: 1, day: 2)
     /* An absent key takes the schema default; an explicit null stays nil. */
     self.swatches =
       container.contains(.swatches)
