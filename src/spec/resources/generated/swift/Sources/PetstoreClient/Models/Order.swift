@@ -50,9 +50,7 @@ public struct Order: Codable, Sendable, Equatable, Hashable {
   /// Creates a new Order instance.
   public init(
     id: Int64? = nil, petId: Int64? = nil, quantity: Int? = nil, trackingId: UUID? = nil,
-    shipDate: Date? = nil,
-    status: OrderStatusEnum? = OrderStatusEnum(rawValue: OrderStatusEnum.placed),
-    complete: Bool? = nil
+    shipDate: Date? = nil, status: OrderStatusEnum? = OrderStatusEnum.placed, complete: Bool? = nil
   ) {
     self.id = id
     self.petId = petId
@@ -95,10 +93,11 @@ public struct Order: Codable, Sendable, Equatable, Hashable {
     self.quantity = try container.decodeInt32IfPresent(forKey: .quantity)
     self.trackingId = try container.decodeIfPresent(UUID.self, forKey: .trackingId)
     self.shipDate = try container.decodeIfPresent(Date.self, forKey: .shipDate)
+    /* An absent key takes the schema default; an explicit null stays nil. */
     self.status =
       container.contains(.status)
       ? try container.decodeIfPresent(OrderStatusEnum.self, forKey: .status)
-      : OrderStatusEnum(rawValue: OrderStatusEnum.placed)
+      : OrderStatusEnum.placed
     self.complete = try container.decodeIfPresent(Bool.self, forKey: .complete)
   }
 

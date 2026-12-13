@@ -732,6 +732,54 @@ public final class DecidedModel {
             return shape != null && shape.leaf().duration();
         }
 
+        /** The field holds a calendar date, a time of day or a duration, alone or in lists and maps (not in sets). */
+        public boolean holdsTemporal() {
+            Shape shape = shape();
+            if (shape == null || shape.unique()) {
+                return false;
+            }
+            Shape leaf = shape.leaf();
+            return leaf.date() || leaf.time() || leaf.duration();
+        }
+
+        /**
+         * The number of elements of a field that is a tuple of 2 to 8 elements, the arities a tuple has
+         * codec helpers for, or null.
+         */
+        @Nullable
+        public Integer tupleArity() {
+            Shape shape = shape();
+            int arity = shape == null ? 0 : shape.arity();
+            return arity >= 2 && arity <= 8 ? arity : null;
+        }
+
+        /** The element indexes of a field {@link #tupleArity()} counts; empty for any other field. */
+        public List<String> tupleSlots() {
+            Integer arity = tupleArity();
+            List<String> slots = new java.util.ArrayList<>();
+            for (int i = 0; arity != null && i < arity; i++) {
+                slots.add(Integer.toString(i));
+            }
+            return slots;
+        }
+
+        /**
+         * The reader of a number that is stored wider than the wire allows: {@code Int32} for an integer
+         * of no more than 32 bits or of no declared width, {@code DecimalNumber} for a decimal written
+         * as a JSON number; null for any other field.
+         */
+        @Nullable
+        public String checkedNumber() {
+            Shape shape = shape();
+            if (shape == null || declaresEnum()) {
+                return null;
+            }
+            if (shape.declaredDecimalNumber()) {
+                return "DecimalNumber";
+            }
+            return shape.int32() || shape.unformattedInteger() ? "Int32" : null;
+        }
+
         /** The field holds a decimal, alone or in lists and maps. */
         public boolean holdsDecimal() {
             Shape shape = shape();
@@ -1399,6 +1447,19 @@ public final class DecidedModel {
 
     public boolean renamesAny() {
         return fields.stream().anyMatch(Field::renamed);
+    }
+
+    /**
+     * True when a struct writes its own initializer and coding: it declares a field or takes
+     * additional properties.
+     */
+    public boolean coded() {
+        return !fields.isEmpty() || openProperties();
+    }
+
+    /** True when a field is a tuple {@link Field#tupleArity()} counts. */
+    public boolean hasTupleField() {
+        return fields.stream().anyMatch(f -> f.tupleArity() != null);
     }
 
     /** True when a field holds a password. */

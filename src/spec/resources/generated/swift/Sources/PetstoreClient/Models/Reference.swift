@@ -26,32 +26,32 @@ public struct Reference: Codable, @unchecked Sendable {
   }
 
   /// Wraps a `Int64` as this union's value; the named form of `init(_:)`.
-  public static func fromInt64(_ value: Int64) -> Reference {
+  public static func fromVariant0(_ value: Int64) -> Reference {
     return Reference(value)
   }
 
   /// Whether this union holds a `Int64`.
-  public var isInt64: Bool {
+  public var isVariant0: Bool {
     return _value is Int64
   }
 
   /// The held value as a `Int64`, or nil when this union holds another variant.
-  public var asInt64: Int64? {
+  public var asVariant0: Int64? {
     return _value as? Int64
   }
 
   /// Wraps a `String` as this union's value; the named form of `init(_:)`.
-  public static func fromString(_ value: String) -> Reference {
+  public static func fromVariant1(_ value: String) -> Reference {
     return Reference(value)
   }
 
   /// Whether this union holds a `String`.
-  public var isString: Bool {
+  public var isVariant1: Bool {
     return _value is String
   }
 
   /// The held value as a `String`, or nil when this union holds another variant.
-  public var asString: String? {
+  public var asVariant1: String? {
     return _value as? String
   }
 

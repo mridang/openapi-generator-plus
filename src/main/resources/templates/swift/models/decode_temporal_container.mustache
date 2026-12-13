@@ -1,0 +1,19 @@
+{{^required}}
+{{#defaultText}}
+        /* An absent key takes the schema default (D225); an explicit null stays nil. */
+        self.{{name}} = container.contains(.{{name}})
+            ? try container.decodeIfPresent({{#shape}}{{>models/text_wire}}{{/shape}}.self, forKey: .{{name}}).map { {{#shape}}{{>models/text_decode}}{{/shape}} }
+            : {{{.}}}
+{{/defaultText}}
+{{^defaultText}}
+        self.{{name}} = try container.decodeIfPresent({{#shape}}{{>models/text_wire}}{{/shape}}.self, forKey: .{{name}}).map { {{#shape}}{{>models/text_decode}}{{/shape}} }
+{{/defaultText}}
+{{/required}}
+{{#required}}
+{{#nullable}}
+        self.{{name}} = try container.decode({{#shape}}{{>models/text_wire}}{{/shape}}?.self, forKey: .{{name}}).map { {{#shape}}{{>models/text_decode}}{{/shape}} }
+{{/nullable}}
+{{^nullable}}
+        self.{{name}} = try container.decode({{#shape}}{{>models/text_wire}}{{/shape}}.self, forKey: .{{name}}).{{#shape.map}}mapValues{{/shape.map}}{{^shape.map}}map{{/shape.map}} { {{#shape.item}}{{>models/text_decode}}{{/shape.item}} }
+{{/nullable}}
+{{/required}}

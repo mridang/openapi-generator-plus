@@ -1174,7 +1174,7 @@ public final class ModelRenderer {
         ModelId target = ((TypeNode.Ref) t).target();
         Model model = graph.models().get(target);
         if (model instanceof ObjectModel && ((ObjectModel) model).positional()) {
-            return Shape.tuple(typeText(t), nullable);
+            return Shape.tuple(typeText(t), nullable, ((ObjectModel) model).fields().size());
         }
         List<String> variantTypes = new ArrayList<>();
         Shape.Kind kind = Shape.Kind.OBJECT;

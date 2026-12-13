@@ -26,34 +26,34 @@ public struct TracingConfiguration: Codable, @unchecked Sendable {
   }
 
   /// Wraps a `String` as this union's value; the named form of `init(_:)`.
-  public static func fromString(_ value: String) -> TracingConfiguration {
+  public static func fromVariant0(_ value: String) -> TracingConfiguration {
     return TracingConfiguration(value)
   }
 
   /// Whether this union holds a `String`.
-  public var isString: Bool {
+  public var isVariant0: Bool {
     return _value is String
   }
 
   /// The held value as a `String`, or nil when this union holds another variant.
-  public var asString: String? {
+  public var asVariant0: String? {
     return _value as? String
   }
 
   /// Wraps a `TracingConfiguration2` as this union's value; the named form of `init(_:)`.
-  public static func fromTracingConfiguration2(_ value: TracingConfiguration2)
+  public static func fromTracingConfiguration(_ value: TracingConfiguration2)
     -> TracingConfiguration
   {
     return TracingConfiguration(value)
   }
 
   /// Whether this union holds a `TracingConfiguration2`.
-  public var isTracingConfiguration2: Bool {
+  public var isTracingConfiguration: Bool {
     return _value is TracingConfiguration2
   }
 
   /// The held value as a `TracingConfiguration2`, or nil when this union holds another variant.
-  public var asTracingConfiguration2: TracingConfiguration2? {
+  public var asTracingConfiguration: TracingConfiguration2? {
     return _value as? TracingConfiguration2
   }
 

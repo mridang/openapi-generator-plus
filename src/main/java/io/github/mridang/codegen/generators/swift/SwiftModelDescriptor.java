@@ -140,7 +140,6 @@ public final class SwiftModelDescriptor {
                 .stringEscape(ModelDescriptor.StringEscape.NEWLINES_AND_TABS)
                 .defaultForm(DefaultForm.NULL, "nil")
                 .defaultForm(DefaultForm.ENUM_MEMBER, "{0}.{1}")
-                .defaultForm(DefaultForm.ENUM_RAW_VALUE, "{0}(rawValue: {1})")
                 // A date is the year, month and day, and a date-time the instant in seconds since
                 // the Unix epoch, as the SDK decodes them.
                 .defaultForm(DefaultForm.DATE, "DateComponents(year: {1}, month: {2}, day: {3})")
@@ -160,12 +159,13 @@ public final class SwiftModelDescriptor {
                 .defaultForm(DefaultForm.UNION, "{0}.from{2}({1})")
                 .unionDefaultScalars(Set.of(ScalarKind.STRING, ScalarKind.INT64, ScalarKind.FLOAT64, ScalarKind.BOOL))
                 // An inline enum element of a container default is the case of the enum its model
-                // declares; a number or integer enum field takes its raw value, a boolean one its
-                // case; each child of a discriminated parent defaults its discriminator.
+                // declares, as an enum field's default is; each child of a discriminated parent
+                // defaults its discriminator.
                 .inlineEnumsInModel(true)
-                .rawEnumDefaults(true)
+                // An enum a model declares inline is declared in the model's own file.
+                .declaresInlineEnumsInOwner(true)
                 .followsReferencedDefaults(true)
-                .defaultRules(true, true, false)
+                .defaultRules(true, true, true)
                 .layout("Sources/{package}/Models", "{Name}.swift")
                 // A struct is a value type, so a recursive stored property is declared @Indirect
                 // (Indirect.swift) and keeps its own type; a union holds its variants by value, so
@@ -181,6 +181,8 @@ public final class SwiftModelDescriptor {
                 .parentForm(ModelDescriptor.ParentForm.UNION)
                 // A container variant is named for its kind: [Data] is DataList (#299, F878).
                 .variantContainerSuffixes("List", "Map")
+                // A format: password property is shown as *** by reflection, print and dump.
+                .redactsSecrets(true)
                 .capabilities(Equality.DERIVE, Hashing.DERIVE)
                 .forms(ModelDescriptor.ObjectForm.STRUCT, ModelDescriptor.EnumForm.NATIVE_ENUM,
                         ModelDescriptor.UnionForm.ENUM_WITH_PAYLOAD)

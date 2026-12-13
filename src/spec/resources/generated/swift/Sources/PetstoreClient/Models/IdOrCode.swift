@@ -20,32 +20,32 @@ public struct IdOrCode: Codable, @unchecked Sendable {
   }
 
   /// Wraps a `String` as this union's value; the named form of `init(_:)`.
-  public static func fromString(_ value: String) -> IdOrCode {
+  public static func fromSnowflakeId(_ value: String) -> IdOrCode {
     return IdOrCode(value)
   }
 
   /// Whether this union holds a `String`.
-  public var isString: Bool {
+  public var isSnowflakeId: Bool {
     return _value is String
   }
 
   /// The held value as a `String`, or nil when this union holds another variant.
-  public var asString: String? {
+  public var asSnowflakeId: String? {
     return _value as? String
   }
 
   /// Wraps a `String` as this union's value; the named form of `init(_:)`.
-  public static func fromString2(_ value: String) -> IdOrCode {
+  public static func fromShortCode(_ value: String) -> IdOrCode {
     return IdOrCode(value)
   }
 
   /// Whether this union holds a `String`.
-  public var isString2: Bool {
+  public var isShortCode: Bool {
     return _value is String
   }
 
   /// The held value as a `String`, or nil when this union holds another variant.
-  public var asString2: String? {
+  public var asShortCode: String? {
     return _value as? String
   }
 

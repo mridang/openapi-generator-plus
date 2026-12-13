@@ -16,7 +16,7 @@ public struct Freeform: Codable, Sendable, Equatable, Hashable {
   /// Additional properties not defined in the schema.
   public let additionalProperties: [String: AnyCodable]
 
-  enum CodingKeys: String, CodingKey {
+  enum CodingKeys: String, CodingKey, CaseIterable {
     case label = "label"
   }
 
@@ -37,6 +37,14 @@ public struct Freeform: Codable, Sendable, Equatable, Hashable {
       additionalProperties: additionalProperties ?? self.additionalProperties)
   }
 
+  /// Decodes this instance from the given decoder.
+  ///
+  /// Required fields use `decode(_:forKey:)`; optional fields use
+  /// `decodeIfPresent(_:forKey:)`. When an optional field is ABSENT from the
+  /// payload but the schema declares a `default`, that default is applied —
+  /// matching the cross-language "apply schema default on deserialise"
+  /// expectation. An explicit JSON `null` is a provided value and is
+  /// preserved as `nil` rather than replaced by the default.
   public init(from decoder: Decoder) throws {
     let container = try decoder.container(keyedBy: CodingKeys.self)
     self.label = try container.decodeIfPresent(String.self, forKey: .label)
@@ -47,13 +55,19 @@ public struct Freeform: Codable, Sendable, Equatable, Hashable {
     var additionalProperties = [String: AnyCodable]()
     for key in dynamicContainer.allKeys {
       if !knownKeys.contains(key.stringValue) {
-        let value = try dynamicContainer.decode(AnyCodable.self, forKey: key)
+        let value = try dynamicContainer.decode((AnyCodable).self, forKey: key)
         additionalProperties[key.stringValue] = value
       }
     }
     self.additionalProperties = additionalProperties
   }
 
+  /// Encodes this instance, omitting nil optional fields from the JSON output.
+  ///
+  /// Uses `encodeIfPresent` for every optional property so that unset values
+  /// are dropped from the wire payload rather than emitted as `null` — matching
+  /// the cross-language "discard nulls on serialise" expectation. A nullable
+  /// property with a schema default writes its nil as `null` (D222).
   public func encode(to encoder: Encoder) throws {
     var container = encoder.container(keyedBy: CodingKeys.self)
     try container.encodeIfPresent(ObjectSerializer.ordered(self.label), forKey: .label)
@@ -65,14 +79,6 @@ public struct Freeform: Codable, Sendable, Equatable, Hashable {
       let codingKey = DynamicCodingKey(stringValue: key)
       try dynamicContainer.encode(value, forKey: codingKey)
     }
-  }
-}
-
-extension Freeform.CodingKeys: CaseIterable {
-  static var allCases: [Freeform.CodingKeys] {
-    return [
-      .label
-    ]
   }
 }
 

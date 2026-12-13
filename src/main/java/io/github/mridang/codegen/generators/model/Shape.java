@@ -74,6 +74,20 @@ public final class Shape {
                 java.util.Collections.<String>emptyList());
     }
 
+    /** A reference to a tuple model of {@code arity} elements. */
+    static Shape tuple(String typeText, boolean nullable, int arity) {
+        Shape shape = tuple(typeText, nullable);
+        shape.arity = arity;
+        return shape;
+    }
+
+    private int arity;
+
+    /** The number of elements of a tuple, or 0 for any other shape. */
+    public int arity() {
+        return arity;
+    }
+
     static Shape tuple(String typeText, boolean nullable) {
         return new Shape(Kind.TUPLE, null, null, null, typeText, nullable, false, false, false,
                 java.util.Collections.<String>emptyList());

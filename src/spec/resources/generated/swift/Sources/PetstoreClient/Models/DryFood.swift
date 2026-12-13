@@ -22,9 +22,9 @@ public struct DryFood: Codable, Sendable, Equatable, Hashable {
   }
 
   /// Creates a new DryFood instance.
-  public init(foodType: String = "dry", weightKg: Double, pricePerKg: ExactDecimal? = nil) {
-    self.foodType = foodType
+  public init(weightKg: Double, foodType: String = "dry", pricePerKg: ExactDecimal? = nil) {
     self.weightKg = weightKg
+    self.foodType = foodType
     self.pricePerKg = pricePerKg
   }
 
@@ -32,10 +32,10 @@ public struct DryFood: Codable, Sendable, Equatable, Hashable {
   /// property left out keeps its value; to clear an optional property pass
   /// `.some(nil)`, since a bare `nil` also means "keep".
   public func copy(
-    foodType: String? = nil, weightKg: Double? = nil, pricePerKg: ExactDecimal?? = .none
+    weightKg: Double? = nil, foodType: String? = nil, pricePerKg: ExactDecimal?? = .none
   ) -> DryFood {
     return DryFood(
-      foodType: foodType ?? self.foodType, weightKg: weightKg ?? self.weightKg,
+      weightKg: weightKg ?? self.weightKg, foodType: foodType ?? self.foodType,
       pricePerKg: pricePerKg ?? self.pricePerKg)
   }
 

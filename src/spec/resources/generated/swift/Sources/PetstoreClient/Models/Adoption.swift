@@ -110,6 +110,7 @@ public struct Adoption: Codable, Sendable, Equatable, Hashable {
     self.adoptedAt = try container.decode(Date.self, forKey: .adoptedAt)
     self.homeVisit = try container.decode(Bool.self, forKey: .homeVisit)
     self.status = try container.decode(AdoptionStatusEnum.self, forKey: .status)
+    /* An absent key takes the schema default; an explicit null stays nil. */
     self.feeUsd =
       container.contains(.feeUsd)
       ? try container.decodeIfPresent(Double.self, forKey: .feeUsd)

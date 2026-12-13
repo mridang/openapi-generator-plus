@@ -55,8 +55,7 @@ public struct StockItem: Codable, Sendable, Equatable, Hashable {
   public init(from decoder: Decoder) throws {
     let container = try decoder.container(keyedBy: CodingKeys.self)
     self.priority = try container.decode(Priority.self, forKey: .priority)
-    /* A default written next to the $ref of an enum applies when the key is
-       absent; an explicit null stays nil. */
+    /* An absent key takes the schema default; an explicit null stays nil. */
     self.availability =
       container.contains(.availability)
       ? try container.decodeIfPresent(Availability.self, forKey: .availability)

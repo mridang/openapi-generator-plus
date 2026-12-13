@@ -76,7 +76,10 @@ public struct EnumFlags: Codable, Sendable, Equatable, Hashable {
   }
 
   /// Creates a new EnumFlags instance.
-  public init(flag: EnumFlagsFlagEnum, ratio: EnumFlagsRatioEnum? = nil, name: String? = nil) {
+  public init(
+    flag: EnumFlagsFlagEnum = EnumFlagsFlagEnum._true, ratio: EnumFlagsRatioEnum? = nil,
+    name: String? = nil
+  ) {
     self.flag = flag
     self.ratio = ratio
     self.name = name
@@ -103,7 +106,12 @@ public struct EnumFlags: Codable, Sendable, Equatable, Hashable {
   /// "discard extras on deserialise" expectation.
   public init(from decoder: Decoder) throws {
     let container = try decoder.container(keyedBy: CodingKeys.self)
-    self.flag = try container.decode(EnumFlagsFlagEnum.self, forKey: .flag)
+    /* A required property that carries a default (a discriminator value, for
+       one) is filled with that default when the key is absent. */
+    self.flag =
+      container.contains(.flag)
+      ? try container.decode(EnumFlagsFlagEnum.self, forKey: .flag)
+      : EnumFlagsFlagEnum._true
     self.ratio = try container.decodeIfPresent(EnumFlagsRatioEnum.self, forKey: .ratio)
     self.name = try container.decodeIfPresent(String.self, forKey: .name)
   }

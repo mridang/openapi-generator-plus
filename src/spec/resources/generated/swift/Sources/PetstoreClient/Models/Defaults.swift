@@ -85,14 +85,12 @@ public struct Defaults: Codable, Sendable, Equatable, Hashable {
 
   /// Creates a new Defaults instance.
   public init(
-    retries: Int? = 3,
-    mode: DefaultsModeEnum? = DefaultsModeEnum(rawValue: DefaultsModeEnum.medium),
+    retries: Int? = 3, mode: DefaultsModeEnum? = DefaultsModeEnum.medium,
     label: String? = "untitled",
     greeting: String? = "it's \"quoted\" \\ back\tslash\nnext $USD #{x} a*/b",
-    swatch: Swatch? = Swatch(rawValue: "green"), ratio: Double? = 1.5, scale: Float? = 0.25,
-    weight: Double? = 2, ceiling: Int64? = 9_000_000_000, enabled: Bool? = true,
-    tags: [String]? = ["alpha", "beta"], limits: [String: Int]? = ["low": 1, "high": 9],
-    since: DateComponents? = DateComponents(year: 2024, month: 1, day: 2),
+    swatch: Swatch? = Swatch.green, ratio: Double? = 1.5, scale: Float? = 0.25, weight: Double? = 2,
+    ceiling: Int64? = 9_000_000_000, enabled: Bool? = true, tags: [String]? = ["alpha", "beta"],
+    limits: [String: Int]? = ["low": 1, "high": 9], since: DateComponents? = "2024-01-02",
     swatches: [Swatch]? = [Swatch.red, Swatch.blue],
     dates: [DateComponents]? = [
       DateComponents(year: 2024, month: 1, day: 2), DateComponents(year: 2024, month: 3, day: 4),
@@ -167,56 +165,69 @@ public struct Defaults: Codable, Sendable, Equatable, Hashable {
       container.contains(.retries)
       ? try container.decodeInt32IfPresent(forKey: .retries)
       : 3
+    /* An absent key takes the schema default; an explicit null stays nil. */
     self.mode =
       container.contains(.mode)
       ? try container.decodeIfPresent(DefaultsModeEnum.self, forKey: .mode)
-      : DefaultsModeEnum(rawValue: DefaultsModeEnum.medium)
+      : DefaultsModeEnum.medium
+    /* An absent key takes the schema default; an explicit null stays nil. */
     self.label =
       container.contains(.label)
       ? try container.decodeIfPresent(String.self, forKey: .label)
       : "untitled"
+    /* An absent key takes the schema default; an explicit null stays nil. */
     self.greeting =
       container.contains(.greeting)
       ? try container.decodeIfPresent(String.self, forKey: .greeting)
       : "it's \"quoted\" \\ back\tslash\nnext $USD #{x} a*/b"
+    /* An absent key takes the schema default; an explicit null stays nil. */
     self.swatch =
       container.contains(.swatch)
       ? try container.decodeIfPresent(Swatch.self, forKey: .swatch)
-      : Swatch(rawValue: "green")
+      : Swatch.green
+    /* An absent key takes the schema default; an explicit null stays nil. */
     self.ratio =
       container.contains(.ratio)
       ? try container.decodeIfPresent(Double.self, forKey: .ratio)
       : 1.5
+    /* An absent key takes the schema default; an explicit null stays nil. */
     self.scale =
       container.contains(.scale)
       ? try container.decodeIfPresent(Float.self, forKey: .scale)
       : 0.25
+    /* An absent key takes the schema default; an explicit null stays nil. */
     self.weight =
       container.contains(.weight)
       ? try container.decodeIfPresent(Double.self, forKey: .weight)
       : 2
+    /* An absent key takes the schema default; an explicit null stays nil. */
     self.ceiling =
       container.contains(.ceiling)
       ? try container.decodeIfPresent(Int64.self, forKey: .ceiling)
       : 9_000_000_000
+    /* An absent key takes the schema default; an explicit null stays nil. */
     self.enabled =
       container.contains(.enabled)
       ? try container.decodeIfPresent(Bool.self, forKey: .enabled)
       : true
+    /* An absent key takes the schema default; an explicit null stays nil. */
     self.tags =
       container.contains(.tags)
       ? try container.decodeIfPresent([String].self, forKey: .tags)
       : ["alpha", "beta"]
+    /* An absent key takes the schema default; an explicit null stays nil. */
     self.limits =
       container.contains(.limits)
       ? try container.decodeIfPresent([String: Int].self, forKey: .limits)
       : ["low": 1, "high": 9]
+    /* A date default is already the native value; any other one is the wire text. */
     self.since =
       container.contains(.since)
       ? try container.decodeIfPresent(String.self, forKey: .since).map {
         try ObjectSerializer.decodeDate($0)
       }
-      : DateComponents(year: 2024, month: 1, day: 2)
+      : "2024-01-02"
+    /* An absent key takes the schema default; an explicit null stays nil. */
     self.swatches =
       container.contains(.swatches)
       ? try container.decodeIfPresent([Swatch].self, forKey: .swatches)
@@ -230,20 +241,24 @@ public struct Defaults: Codable, Sendable, Equatable, Hashable {
       : [
         DateComponents(year: 2024, month: 1, day: 2), DateComponents(year: 2024, month: 3, day: 4),
       ]
+    /* An absent key takes the schema default; an explicit null stays nil. */
     self.stamps =
       container.contains(.stamps)
       ? try container.decodeIfPresent([Date].self, forKey: .stamps)
       : [Date(timeIntervalSince1970: 1_704_164_645)]
+    /* An absent key takes the schema default; an explicit null stays nil. */
     self.categories =
       container.contains(.categories)
       ? try container.decodeIfPresent([Category].self, forKey: .categories)
       : [Category(id: 1, name: "first")]
+    /* An absent key takes the schema default; an explicit null stays nil. */
     self.modes =
       container.contains(.modes)
       ? try container.decodeIfPresent([DefaultsModesEnum].self, forKey: .modes)
       : [DefaultsModesEnum.low, DefaultsModesEnum.high]
     self.amounts = try container.decodeIfPresent([ExactDecimal].self, forKey: .amounts)
     self.measure = try container.decodeIfPresent(DefaultsMeasure.self, forKey: .measure)
+    /* An absent key takes the schema default; an explicit null stays nil. */
     self.readings =
       container.contains(.readings)
       ? try container.decodeIfPresent([ReadingLevel].self, forKey: .readings)

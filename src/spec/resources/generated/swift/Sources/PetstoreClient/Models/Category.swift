@@ -73,6 +73,7 @@ public struct Category: Codable, Sendable, Equatable, Hashable {
     self.id = try container.decodeIfPresent(Int64.self, forKey: .id)
     self.name = try container.decodeIfPresent(String.self, forKey: .name)
     self.annotation = try container.decodeIfPresent(AnyCodable.self, forKey: .annotation)
+    /* An absent key takes the schema default; an explicit null stays nil. */
     self.type =
       container.contains(.type)
       ? try container.decodeIfPresent(String.self, forKey: .type)

@@ -26,17 +26,17 @@ public struct LabelOrNote: Codable, @unchecked Sendable {
   }
 
   /// Wraps a `String` as this union's value; the named form of `init(_:)`.
-  public static func fromString(_ value: String) -> LabelOrNote {
+  public static func fromVariant0(_ value: String) -> LabelOrNote {
     return LabelOrNote(value)
   }
 
   /// Whether this union holds a `String`.
-  public var isString: Bool {
+  public var isVariant0: Bool {
     return _value is String
   }
 
   /// The held value as a `String`, or nil when this union holds another variant.
-  public var asString: String? {
+  public var asVariant0: String? {
     return _value as? String
   }
 

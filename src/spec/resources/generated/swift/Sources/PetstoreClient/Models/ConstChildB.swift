@@ -30,7 +30,7 @@ public struct ConstChildB: Codable, Sendable, Equatable, Hashable {
   }
 
   /// Creates a new ConstChildB instance.
-  public init(object: ConstChildBObjectEnum) {
+  public init(object: ConstChildBObjectEnum = ConstChildBObjectEnum.otherItem) {
     self.object = object
   }
 
@@ -53,7 +53,12 @@ public struct ConstChildB: Codable, Sendable, Equatable, Hashable {
   /// "discard extras on deserialise" expectation.
   public init(from decoder: Decoder) throws {
     let container = try decoder.container(keyedBy: CodingKeys.self)
-    self.object = try container.decode(ConstChildBObjectEnum.self, forKey: .object)
+    /* A required property that carries a default (a discriminator value, for
+       one) is filled with that default when the key is absent. */
+    self.object =
+      container.contains(.object)
+      ? try container.decode(ConstChildBObjectEnum.self, forKey: .object)
+      : ConstChildBObjectEnum.otherItem
   }
 
   /// Encodes this instance, omitting nil optional fields from the JSON output.

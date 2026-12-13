@@ -35,32 +35,32 @@ public struct ReadingShape: Codable, @unchecked Sendable {
   }
 
   /// Wraps a `[String]` as this anyOf, without the failable initialiser: a single variant is never empty.
-  public static func fromStringList(_ value: [String]) -> ReadingShape {
+  public static func fromVariant0(_ value: [String]) -> ReadingShape {
     return ReadingShape(unchecked: [value])
   }
 
   /// Whether any retained variant is a `[String]`.
-  public var isStringList: Bool {
+  public var isVariant0: Bool {
     return _values.contains { $0 is [String] }
   }
 
   /// The first retained variant that is a `[String]`, or nil when none is.
-  public var asStringList: [String]? {
+  public var asVariant0: [String]? {
     return _values.lazy.compactMap { $0 as? [String] }.first
   }
 
   /// Wraps a `[String: String]` as this anyOf, without the failable initialiser: a single variant is never empty.
-  public static func fromStringStringMap(_ value: [String: String]) -> ReadingShape {
+  public static func fromVariant1(_ value: [String: String]) -> ReadingShape {
     return ReadingShape(unchecked: [value])
   }
 
   /// Whether any retained variant is a `[String: String]`.
-  public var isStringStringMap: Bool {
+  public var isVariant1: Bool {
     return _values.contains { $0 is [String: String] }
   }
 
   /// The first retained variant that is a `[String: String]`, or nil when none is.
-  public var asStringStringMap: [String: String]? {
+  public var asVariant1: [String: String]? {
     return _values.lazy.compactMap { $0 as? [String: String] }.first
   }
 

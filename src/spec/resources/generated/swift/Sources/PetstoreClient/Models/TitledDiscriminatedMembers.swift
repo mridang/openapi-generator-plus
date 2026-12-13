@@ -56,25 +56,25 @@ public struct TitledDiscriminatedMembers: Codable, @unchecked Sendable {
   }
 
   public init(from decoder: Decoder) throws {
-    /* Use discriminator to determine type */
     let container = try decoder.singleValueContainer()
     let data = try container.decode(AnyCodable.self)
-
-    struct DiscriminatorHelper: Decodable {
-      let foodType: String
-    }
     let rawData = try ObjectSerializer.encodeToData(data)
-    let disc = try ObjectSerializer.decodeFromData(rawData, as: DiscriminatorHelper.self)
 
-    switch disc.foodType {
-    default:
-      throw DecodingError.dataCorrupted(
-        DecodingError.Context(
-          codingPath: decoder.codingPath,
-          debugDescription: "Unknown discriminator value: \(disc.foodType)"
-        )
-      )
+    /* Try each oneOf type in declaration order */
+    if let v = try? ObjectSerializer.decodeFromData(rawData, as: DryFood.self) {
+      self._value = v
+      return
     }
+    if let v = try? ObjectSerializer.decodeFromData(rawData, as: WetFood.self) {
+      self._value = v
+      return
+    }
+    throw DecodingError.dataCorrupted(
+      DecodingError.Context(
+        codingPath: decoder.codingPath,
+        debugDescription: "Data does not match any oneOf schemas for TitledDiscriminatedMembers"
+      )
+    )
   }
 
   public func encode(to encoder: Encoder) throws {

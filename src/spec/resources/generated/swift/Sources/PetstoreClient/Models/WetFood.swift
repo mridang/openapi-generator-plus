@@ -20,16 +20,16 @@ public struct WetFood: Codable, Sendable, Equatable, Hashable {
   }
 
   /// Creates a new WetFood instance.
-  public init(foodType: String = "wet", volumeMl: Int) {
-    self.foodType = foodType
+  public init(volumeMl: Int, foodType: String = "wet") {
     self.volumeMl = volumeMl
+    self.foodType = foodType
   }
 
   /// Returns a copy of this instance with the given properties replaced. A
   /// property left out keeps its value; to clear an optional property pass
   /// `.some(nil)`, since a bare `nil` also means "keep".
-  public func copy(foodType: String? = nil, volumeMl: Int? = nil) -> WetFood {
-    return WetFood(foodType: foodType ?? self.foodType, volumeMl: volumeMl ?? self.volumeMl)
+  public func copy(volumeMl: Int? = nil, foodType: String? = nil) -> WetFood {
+    return WetFood(volumeMl: volumeMl ?? self.volumeMl, foodType: foodType ?? self.foodType)
   }
 
   /// Decodes this instance from the given decoder.

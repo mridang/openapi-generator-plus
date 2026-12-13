@@ -22,20 +22,20 @@ public struct Truck: Codable, Sendable, Equatable, Hashable {
   }
 
   /// Creates a new Truck instance.
-  public init(vehicleType: String = "truck", plate: String, payloadKg: Int? = nil) {
-    self.vehicleType = vehicleType
+  public init(plate: String, vehicleType: String = "truck", payloadKg: Int? = nil) {
     self.plate = plate
+    self.vehicleType = vehicleType
     self.payloadKg = payloadKg
   }
 
   /// Returns a copy of this instance with the given properties replaced. A
   /// property left out keeps its value; to clear an optional property pass
   /// `.some(nil)`, since a bare `nil` also means "keep".
-  public func copy(vehicleType: String? = nil, plate: String? = nil, payloadKg: Int?? = .none)
+  public func copy(plate: String? = nil, vehicleType: String? = nil, payloadKg: Int?? = .none)
     -> Truck
   {
     return Truck(
-      vehicleType: vehicleType ?? self.vehicleType, plate: plate ?? self.plate,
+      plate: plate ?? self.plate, vehicleType: vehicleType ?? self.vehicleType,
       payloadKg: payloadKg ?? self.payloadKg)
   }
 
