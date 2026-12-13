@@ -27,6 +27,7 @@ import io.swagger.v3.parser.OpenAPIV3Parser;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.slf4j.LoggerFactory;
 
@@ -231,6 +232,15 @@ class ModelResolverTest {
     void fittingDefaultIsKeptWithItsKind() {
         Map<String, Schema<?>> c = components();
         c.put("Pet", object(props("age", withDefault(primitive("integer", "int32"), 4))));
+        Literal def = field(objectAt(ModelResolver.resolve(c), "Pet"), "age").defaultValue();
+        assertEquals(Literal.of(Literal.Kind.INT32, "4"), def);
+    }
+
+    @Test
+    @DisplayName("an unformatted integer keeps its 64-bit type, and a default that fits 32 bits is written as one")
+    void unformattedIntegerDefaultThatFitsIsAnInt32Literal() {
+        Map<String, Schema<?>> c = components();
+        c.put("Pet", object(props("age", withDefault(primitive("integer", null), 4))));
         Literal def = field(objectAt(ModelResolver.resolve(c), "Pet"), "age").defaultValue();
         assertEquals(Literal.of(Literal.Kind.INT32, "4"), def);
     }
