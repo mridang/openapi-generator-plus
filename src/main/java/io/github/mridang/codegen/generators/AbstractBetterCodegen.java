@@ -14526,6 +14526,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
     private Set<String> sharedComponents = java.util.Collections.emptySet();
 
+    /** The components map the shared result was built from, and its size then, for the cheap cache check. */
+    @SuppressWarnings("rawtypes")
+    @Nullable
+    private Map<String, Schema> sharedSchemas;
+
+    private int sharedSchemaCount;
+
     /**
      * The shared pipeline's result for the document, built on first use and again when the components change: the decided models and
      * the tuple components. Null without a descriptor or a document, and while it is being built (a
@@ -14539,19 +14546,27 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 || openAPI.getComponents() == null || openAPI.getComponents().getSchemas() == null) {
             return sharedResult;
         }
-        // A rule may add a component after the first ask, so the result is kept only for the same components.
-        final Set<String> declared = new LinkedHashSet<>(openAPI.getComponents().getSchemas().keySet());
-        if (sharedResult != null && declared.equals(sharedComponents)) {
+        // Asked once per enum property and tuple reference, so the common case is answered without touching the component names.
+        final Map<String, Schema> schemas = openAPI.getComponents().getSchemas();
+        if (sharedResult != null && schemas == sharedSchemas && schemas.size() == sharedSchemaCount) {
             return sharedResult;
         }
-        sharedComponents = declared;
+        // A rule may add a component after the first ask, so the result is kept only for the same components.
+        if (sharedResult != null && schemas.keySet().equals(sharedComponents)) {
+            sharedSchemas = schemas;
+            sharedSchemaCount = schemas.size();
+            return sharedResult;
+        }
+        sharedComponents = new LinkedHashSet<>(schemas.keySet());
         final Map<String, Schema<?>> components = new LinkedHashMap<>();
-        for (final Map.Entry<String, Schema> e : openAPI.getComponents().getSchemas().entrySet()) {
+        for (final Map.Entry<String, Schema> e : schemas.entrySet()) {
             components.put(e.getKey(), e.getValue());
         }
         sharedBuilding = true;
         try {
             sharedResult = SharedModelGenerator.generate(components, descriptor, pipelineInput());
+            sharedSchemas = schemas;
+            sharedSchemaCount = schemas.size();
         } finally {
             sharedBuilding = false;
         }

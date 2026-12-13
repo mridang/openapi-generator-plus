@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -436,6 +437,18 @@ class AbstractBetterCodegenTest {
         codegen.postProcessModels(modelsMapOf(model));
 
         assertEquals("String", model.vars.get(0).vendorExtensions.get("enumRawType"));
+    }
+
+    @Test
+    @DisplayName("the shared model result is reused on every ask while the components do not change")
+    void sharedModelResultIsReusedWhileTheComponentsDoNotChange() {
+        final AbstractBetterCodegen codegen = codegen("csharp");
+        codegen.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI().components(
+                new io.swagger.v3.oas.models.Components().addSchemas("Phase", new io.swagger.v3.oas.models.media.StringSchema())));
+
+        final Object first = codegen.sharedModels();
+
+        assertSame(first, codegen.sharedModels());
     }
 
     @Test
