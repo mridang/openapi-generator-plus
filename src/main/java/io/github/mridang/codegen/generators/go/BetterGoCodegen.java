@@ -694,8 +694,20 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
      */
     String goVarName(final String variant) {
         final String name = Character.toLowerCase(variant.charAt(0)) + variant.substring(1);
-        return reservedWords.contains(name) ? name + "Value" : name;
+        return reservedWords.contains(name) || IMPORTED_PACKAGE_NAMES.contains(name) ? name + "Value" : name;
     }
+
+    /**
+     * The package names the generated Go files import. A local named one of these would shadow the
+     * package in its function (a union variant {@code Decimal} unmarshalled into {@code decimal} hid the
+     * decimal package, and the file then failed to compile), so such a local takes the {@code Value}
+     * suffix like a predeclared identifier does.
+     */
+    private static final Set<String> IMPORTED_PACKAGE_NAMES = Set.of(
+            "bytes", "civil", "context", "decimal", "errors", "fmt", "io", "iter", "json", "maps", "math",
+            "netip", "slices", "strconv", "strings", "time", "tuple", "url", "uuid", "base64", "sort", "sync",
+            "atomic", "reflect", "os", "net", "http", "log", "regexp", "filepath", "multipart", "mime",
+            "rand", "sha256", "tls", "x509", "gzip", "iso8601", "protoduration", "exactdecimal");
 
     /** {@inheritDoc} */
     @Override

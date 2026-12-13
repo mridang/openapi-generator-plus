@@ -21,6 +21,15 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	var out {{classname}}
+{{^fields}}
+{{^openProperties}}
+{{^closed}}
+	/* A model with no declared property and no open or closed rule reads no member; the map is named
+	 * here so that the variable is used and the file compiles. */
+	_ = members
+{{/closed}}
+{{/openProperties}}
+{{/fields}}
 {{#fields}}
 	if value, ok := members["{{{wireLiteral}}}"]; ok {
 {{#required}}

@@ -45,10 +45,32 @@ public final class GoModelDescriptor {
      */
     static final Set<String> RESERVED_TYPE_NAMES = typeNames();
 
+    /**
+     * The methods a generated model declares on its struct. A property with one of these names would
+     * be a field and a method of the same name, which Go refuses (a model's {@code String} method
+     * clashes with a property {@code String}), so such a field takes the suffix described at {@link #FIELD_RESERVED}.
+     */
+    static final Set<String> MODEL_METHODS = Set.of(
+            "String", "Equal", "MarshalJSON", "UnmarshalJSON", "GetAdditionalProperties",
+            "WithAdditionalProperties", "ActualInstance", "MatchedInstances");
+
+    /**
+     * The words a struct field may not take: the Go keywords and predeclared identifiers, and the
+     * model methods above. A field keeps its PascalCase name and takes a trailing underscore, which
+     * stays exported, so callers still read and write it.
+     */
+    static final Set<String> FIELD_RESERVED = union(RESERVED, MODEL_METHODS);
+
     /** The Go descriptor. */
     public static final ModelDescriptor DESCRIPTOR = build();
 
     private GoModelDescriptor() {
+    }
+
+    private static Set<String> union(Set<String> first, Set<String> second) {
+        final Set<String> words = new HashSet<>(first);
+        words.addAll(second);
+        return words;
     }
 
     private static Set<String> typeNames() {
@@ -66,6 +88,7 @@ public final class GoModelDescriptor {
                 .casing(CasingKind.FILE, NamingConvention.SNAKE_CASE)
                 .reserved(RESERVED)
                 .reservedFor(CasingKind.TYPE, RESERVED_TYPE_NAMES)
+                .reservedFor(CasingKind.FIELD, FIELD_RESERVED, ModelDescriptor.EscapeRule.SUFFIX, "_")
                 .escape(EscapeRule.PREFIX, "_")
                 // Upper-case abbreviations such as HTTP, URL and ID are kept as written.
                 .uppercaseNames(UppercaseNames.PRESERVE)

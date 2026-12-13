@@ -36,6 +36,17 @@ class GoModelDescriptorTest {
     }
 
     @Test
+    void aFieldNamedLikeAModelMethodTakesAUnderscoreSuffix() {
+        assertEquals("String_", NamePipeline.apply("string", CasingKind.FIELD, GO, "Pet.string"));
+        assertEquals("Equal_", NamePipeline.apply("equal", CasingKind.FIELD, GO, "Pet.equal"));
+    }
+
+    @Test
+    void aFieldNamedLikeAnOrdinaryPropertyIsNotSuffixed() {
+        assertEquals("Name", NamePipeline.apply("name", CasingKind.FIELD, GO, "Pet.name"));
+    }
+
+    @Test
     void anUpperCaseAbbreviationFieldIsKept() {
         assertEquals("HTTP_METHOD", NamePipeline.caseField("HTTP_METHOD", GO));
     }
