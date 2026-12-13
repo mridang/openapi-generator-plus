@@ -929,8 +929,8 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
     null untouched. A present value is also untouched. }}
 {{#vars}}
 {{#vendorExtensions.decided.defaultText}}
-    if (this.{{name}} === undefined) {
-      this.{{name}} = {{{.}}};
+    if (this.{{vendorExtensions.decided.name}} === undefined) {
+      this.{{vendorExtensions.decided.name}} = {{{.}}};
     }
 {{/vendorExtensions.decided.defaultText}}
 {{/vars}}
@@ -939,13 +939,13 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
     cannot be changed through the model. }}
 {{#vars}}
 {{#vendorExtensions.decided.shape.list}}
-    if (Array.isArray(this.{{name}})) {
-      this.{{name}} = Object.freeze([...this.{{name}}]) as typeof this.{{name}};
+    if (Array.isArray(this.{{vendorExtensions.decided.name}})) {
+      this.{{vendorExtensions.decided.name}} = Object.freeze([...this.{{vendorExtensions.decided.name}}]) as typeof this.{{vendorExtensions.decided.name}};
     }
 {{/vendorExtensions.decided.shape.list}}
 {{#vendorExtensions.decided.shape.map}}
-    if (this.{{name}} != null && typeof this.{{name}} === 'object') {
-      this.{{name}} = Object.freeze({ ...this.{{name}} }) as typeof this.{{name}};
+    if (this.{{vendorExtensions.decided.name}} != null && typeof this.{{vendorExtensions.decided.name}} === 'object') {
+      this.{{vendorExtensions.decided.name}} = Object.freeze({ ...this.{{vendorExtensions.decided.name}} }) as typeof this.{{vendorExtensions.decided.name}};
     }
 {{/vendorExtensions.decided.shape.map}}
 {{/vars}}
@@ -1403,8 +1403,8 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
     const masked: Record<string, unknown> = { ...(this as unknown as Record<string, unknown>) };
 {{#vars}}
 {{#vendorExtensions.decided.shape.password}}
-    if (masked['{{name}}'] != null) {
-      masked['{{name}}'] = '***';
+    if (masked['{{#vendorExtensions.decided}}{{name}}{{/vendorExtensions.decided}}{{^vendorExtensions.decided}}{{name}}{{/vendorExtensions.decided}}'] != null) {
+      masked['{{#vendorExtensions.decided}}{{name}}{{/vendorExtensions.decided}}{{^vendorExtensions.decided}}{{name}}{{/vendorExtensions.decided}}'] = '***';
     }
 {{/vendorExtensions.decided.shape.password}}
 {{/vars}}
@@ -1434,13 +1434,13 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
     }
 {{/vendorExtensions.decided.parent}}
 {{#vars}}
-    if (!{{classname}}.__deepEquals(this.{{name}}, (other as {{classname}}).{{name}}{{#vendorExtensions.decided.shape.decimal}}, true{{/vendorExtensions.decided.shape.decimal}}{{#vendorExtensions.decided.shape.list}}{{#vendorExtensions.decided.shape.item.decimalNumber}}, true{{/vendorExtensions.decided.shape.item.decimalNumber}}{{/vendorExtensions.decided.shape.list}})) {
+    if (!{{classname}}.__deepEquals(this.{{#vendorExtensions.decided}}{{name}}{{/vendorExtensions.decided}}{{^vendorExtensions.decided}}{{name}}{{/vendorExtensions.decided}}, (other as {{classname}}).{{#vendorExtensions.decided}}{{name}}{{/vendorExtensions.decided}}{{^vendorExtensions.decided}}{{name}}{{/vendorExtensions.decided}}{{#vendorExtensions.decided.shape.decimal}}, true{{/vendorExtensions.decided.shape.decimal}}{{#vendorExtensions.decided.shape.list}}{{#vendorExtensions.decided.shape.item.decimalNumber}}, true{{/vendorExtensions.decided.shape.item.decimalNumber}}{{/vendorExtensions.decided.shape.list}})) {
       return false;
     }
 {{/vars}}
 {{#vendorExtensions.decided.openProperties}}
     {
-      const declared = new Set<string>([{{#vars}}'{{name}}'{{^-last}}, {{/-last}}{{/vars}}]);
+      const declared = new Set<string>([{{#vars}}'{{#vendorExtensions.decided}}{{name}}{{/vendorExtensions.decided}}{{^vendorExtensions.decided}}{{name}}{{/vendorExtensions.decided}}'{{^-last}}, {{/-last}}{{/vars}}]);
       const selfRec = this as unknown as Record<string, unknown>;
       const otherRec = other as unknown as Record<string, unknown>;
       const selfKeys = Object.keys(selfRec).filter((k) => !declared.has(k));
