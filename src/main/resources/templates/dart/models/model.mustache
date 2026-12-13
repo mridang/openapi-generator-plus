@@ -36,9 +36,9 @@ import '{{{.}}}.dart';
 {{#externalDocumentation}}
 /// See <{{{url}}}> {{#lambda.dartDocLines}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.dartDocLines}}
 {{/externalDocumentation}}
-{{#isDeprecated}}
+{{#notedDeprecated}}
 @Deprecated('This schema is deprecated.')
-{{/isDeprecated}}
+{{/notedDeprecated}}
 {{#nestedEnums}}
 /// Typed enum for {{classname}}.{{declaringField}}.
 {{>models/enum_body}}
@@ -399,9 +399,9 @@ import '{{{.}}}.dart';
 {{^description}}
 /// {{classname}} is a union type (oneOf) of primitive/array variants.
 {{/description}}
-{{#isDeprecated}}
+{{#notedDeprecated}}
 @Deprecated('This schema is deprecated.')
-{{/isDeprecated}}
+{{/notedDeprecated}}
 class {{classname}} {
   /// The decoded payload. For a `string`/`byte` variant this is a
   /// [Uint8List]; for an array variant a [List]; for an object variant the
@@ -484,9 +484,9 @@ class {{classname}} {
 {{^description}}
 /// {{classname}} is a union type (oneOf).
 {{/description}}
-{{#isDeprecated}}
+{{#notedDeprecated}}
 @Deprecated('This schema is deprecated.')
-{{/isDeprecated}}
+{{/notedDeprecated}}
 class {{classname}} {
   final Object? _value;
 
@@ -622,9 +622,9 @@ class {{classname}} {
 {{^description}}
 /// {{classname}} is a union type (anyOf) of primitive/array variants.
 {{/description}}
-{{#isDeprecated}}
+{{#notedDeprecated}}
 @Deprecated('This schema is deprecated.')
-{{/isDeprecated}}
+{{/notedDeprecated}}
 class {{classname}} {
   /// The decoded payload. For a `string`/`byte` variant this is a
   /// [Uint8List]; for an array variant a [List]; for an object variant the
@@ -707,9 +707,9 @@ class {{classname}} {
 {{^description}}
 /// {{classname}} is a union type (anyOf).
 {{/description}}
-{{#isDeprecated}}
+{{#notedDeprecated}}
 @Deprecated('This schema is deprecated.')
-{{/isDeprecated}}
+{{/notedDeprecated}}
 class {{classname}} {
   /* anyOf is NOT exclusive: a wire payload may satisfy several variants at
      once (e.g. a body carrying both Medication and Surgery fields). Retaining

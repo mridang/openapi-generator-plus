@@ -24,9 +24,9 @@ import Foundation
 {{^description}}
 /// {{classname}} is a model class generated from the OpenAPI schema.
 {{/description}}
-{{#isDeprecated}}
+{{#notedDeprecated}}
 @available(*, deprecated, message: "This schema is deprecated.")
-{{/isDeprecated}}
+{{/notedDeprecated}}
 {{#externalDocumentation}}
 /// See {{{url}}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
 {{/externalDocumentation}}
@@ -59,12 +59,12 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
     /// {{{value}}}
     /// ```
 {{/vendorExtensions.pluralExamples}}
-{{#isReadOnly}}
+{{#vendorExtensions.decided.notedReadOnly}}
     /// - Note: This property is read-only; it is still sent and received.
-{{/isReadOnly}}
-{{#isWriteOnly}}
+{{/vendorExtensions.decided.notedReadOnly}}
+{{#vendorExtensions.decided.notedWriteOnly}}
     /// - Note: This property is write-only; it is still sent and received.
-{{/isWriteOnly}}
+{{/vendorExtensions.decided.notedWriteOnly}}
 {{#vendorExtensions.decided}}
 {{#deprecated}}
     @available(*, deprecated, message: "This property is deprecated.")
@@ -293,9 +293,9 @@ private struct DynamicCodingKey: CodingKey {
 {{^description}}
 /// {{classname}} is a union type (anyOf).
 {{/description}}
-{{#isDeprecated}}
+{{#notedDeprecated}}
 @available(*, deprecated, message: "This schema is deprecated.")
-{{/isDeprecated}}
+{{/notedDeprecated}}
 public struct {{classname}}: Codable, @unchecked Sendable {
     /* anyOf is lossless: EVERY variant that successfully validates is retained,
        not just the first match. A payload co-satisfying several variants keeps

@@ -14542,6 +14542,41 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * Hands each decided view the deprecation and read or write restriction its documentation states,
+     * once the models are final, so that a template reads them from the view like every other flag.
+     */
+    private static void noteDocumentationFlags(final Map<String, ModelsMap> models) {
+        for (final ModelsMap modelsMap : models.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                final CodegenModel model = modelMap.getModel();
+                if (model == null) {
+                    continue;
+                }
+                final Object view = model.vendorExtensions.get("decided");
+                if (view instanceof DecidedModel) {
+                    final List<DecidedModel.Field> required = new ArrayList<>();
+                    for (final CodegenProperty prop : model.requiredVars) {
+                        final Object field = prop.vendorExtensions.get("decided");
+                        if (field instanceof DecidedModel.Field) {
+                            required.add((DecidedModel.Field) field);
+                        }
+                    }
+                    ((DecidedModel) view).note(model.isDeprecated, required);
+                }
+                for (final List<CodegenProperty> properties : Arrays.asList(model.allVars, model.vars)) {
+                    for (final CodegenProperty prop : properties) {
+                        final Object field = prop.vendorExtensions.get("decided");
+                        if (field instanceof DecidedModel.Field) {
+                            ((DecidedModel.Field) field)
+                                    .note(prop.deprecated, prop.isReadOnly, prop.isWriteOnly);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /**
      * Runs the shared model pipeline ({@link SharedModelGenerator}) over the document's component
      * schemas when the language declares a {@link #modelDescriptor()}, and attaches each decided view
      * to the template context: {@code vendorExtensions.decided} on the model (a {@link DecidedModel})
@@ -14915,6 +14950,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 }
             }
         }
+        noteDocumentationFlags(result);
         return result;
     }
 

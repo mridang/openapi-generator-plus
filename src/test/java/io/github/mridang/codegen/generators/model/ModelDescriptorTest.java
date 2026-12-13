@@ -1,5 +1,17 @@
 package io.github.mridang.codegen.generators.model;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.io.TempDir;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.go;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.goBuilder;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.java;
@@ -10,6 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.mridang.codegen.generators.java.JavaModelDescriptor;
 import io.github.mridang.codegen.generators.node.NodeModelDescriptor;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.Boxing;
 import java.lang.reflect.Field;
@@ -141,8 +154,8 @@ class ModelDescriptorTest {
 
     @Test
     void onlyJavaEndsAModelSummaryWithAPeriodAndOnlyNodeFlattensComposition() {
-        assertTrue(java().summaryEndsWithPeriod());
-        assertFalse(java().flattensComposition());
+        assertTrue(JavaModelDescriptor.DESCRIPTOR.summaryEndsWithPeriod());
+        assertFalse(JavaModelDescriptor.DESCRIPTOR.flattensComposition());
         assertTrue(NodeModelDescriptor.DESCRIPTOR.flattensComposition());
         assertFalse(go().summaryEndsWithPeriod());
     }
@@ -717,4 +730,146 @@ class ModelDescriptorTest {
         assertFalse(go.hasGenericTuple(9));
         assertFalse(java().hasGenericTuple(2));
     }
+
+    /**
+     * Names of the openapi-generator model and property members that carry a model decision: a kind
+     * flag, a type text, a presence, a default or a raw schema list.
+     */
+    private static final Set<String> LEGACY_DECISION_FIELDS = Set.of(
+            "allOf", "allowableValues", "anyOf", "additionalProperties", "baseType", "complexType",
+            "dataType", "datatype", "datatypeWithEnum", "defaultValue", "deprecated", "discriminator", "enumVars",
+            "hasChildren", "hasRequired", "hasVars", "interfaces", "isAdditionalPropertiesTrue", "isAlias",
+            "isAnyType", "isArray", "isBinary", "isBoolean", "isByteArray", "isContainer", "isDate",
+            "isDateTime", "isDecimal", "isDeprecated", "isEnum", "isEnumRef", "isFreeFormObject",
+            "isInteger", "isLong", "isMap", "isModel", "isNullable", "isNumber", "isPrimitiveType",
+            "isReadOnly", "isString", "isUnevaluatedPropertiesFalse", "isUuid", "isWriteOnly", "items",
+            "oneOf", "optionalVars", "parent", "parentModel", "required", "requiredVars");
+
+    /** Sections that put a raw openapi-generator object on the context stack. */
+    private static final Set<String> RAW_CONTEXTS = Set.of("models", "model", "vars", "allVars", "requiredVars");
+
+    private static final Pattern TAG = Pattern.compile("\\{\\{\\{?\\s*([#^/&>]?)\\s*([^{}]*?)\\s*\\}?\\}\\}");
+
+    private static final Pattern COMMENT = Pattern.compile("(?s)\\{\\{!.*?\\}\\}");
+
+    @Test
+    void noModelTemplateReadsALegacyDecisionField() throws IOException {
+        List<String> found = new ArrayList<>();
+        for (String language : List.of("java", "kotlin", "csharp", "php", "python", "ruby",
+                "node", "dart", "go", "rust", "swift", "elixir")) {
+            Path root = Path.of("src/main/resources/templates", language);
+            List<String> reads = new ArrayList<>();
+            List<Path> templates;
+            try (Stream<Path> files = Files.list(root.resolve("models"))) {
+                templates = files.collect(Collectors.toList());
+            }
+            StringBuilder text = new StringBuilder();
+            for (Path file : templates) {
+                text.append(Files.readString(file));
+            }
+            for (Path file : templates) {
+                String name = String.valueOf(file.getFileName()).replace(".mustache", "");
+                /* A partial is read where it is included, in that context. */
+                if (!Pattern.compile("\\{\\{>\\s*(models/)?" + name + "\\s*}}").matcher(text).find()) {
+                    legacyReads(root, file, false, new ArrayDeque<>(), reads);
+                }
+            }
+            reads.forEach(read -> found.add(language + "/" + read));
+        }
+        assertEquals(List.of(), found.stream().distinct().sorted().collect(Collectors.toList()));
+    }
+
+    @Test
+    void aLegacyFlagIsFoundOutsideAndInsideTheDecidedViewButNotAsOneOfItsComponents(@TempDir Path dir)
+            throws IOException {
+        Path template = dir.resolve("model.mustache");
+        Files.writeString(template, "{{! {{isEnum}} }}{{#isEnum}}{{/isEnum}}"
+                + "{{#vendorExtensions.decided}}{{required}}{{dataType}}"
+                + "{{#vars}}{{required}}{{/vars}}{{/vendorExtensions.decided}}"
+                + "{{#vars}}{{^vendorExtensions.decided.inherited}}{{deprecated}}{{/vendorExtensions.decided.inherited}}{{/vars}}"
+                + "{{vendorExtensions.decided.required}}{{> part}}");
+        Files.writeString(dir.resolve("part.mustache"), "{{#vendorExtensions.x.isMap}}{{/vendorExtensions.x.isMap}}");
+        List<String> found = new ArrayList<>();
+        legacyReads(dir, template, false, new ArrayDeque<>(), found);
+        assertEquals(
+                List.of("model.mustache: isEnum", "model.mustache: dataType", "model.mustache: required",
+                        "model.mustache: deprecated", "part.mustache: vendorExtensions.x.isMap"),
+                found);
+    }
+
+    private static void legacyReads(
+            Path root, Path file, boolean decidedContext, Deque<Path> including, List<String> found)
+            throws IOException {
+        if (including.contains(file)) {
+            return;
+        }
+        including.push(file);
+        Set<String> components = decidedComponents(false);
+        Set<String> objects = decidedComponents(true);
+        Deque<Boolean> context = new ArrayDeque<>();
+        context.push(decidedContext);
+        Matcher tag = TAG.matcher(COMMENT.matcher(Files.readString(file)).replaceAll(""));
+        while (tag.find()) {
+            String kind = tag.group(1);
+            String name = tag.group(2);
+            boolean inside = context.getFirst();
+            if (kind.equals("/")) {
+                context.pop();
+                continue;
+            }
+            if (kind.equals(">")) {
+                Path partial = root.resolve(name + ".mustache");
+                if (!Files.exists(partial)) {
+                    partial = root.resolve("models").resolve(name + ".mustache");
+                }
+                if (Files.exists(partial)) {
+                    legacyReads(root, partial, inside, including, found);
+                }
+                continue;
+            }
+            boolean decidedPath = name.startsWith("vendorExtensions.decided");
+            String last = name.substring(name.lastIndexOf('.') + 1);
+            if (!decidedPath && LEGACY_DECISION_FIELDS.contains(last)
+                    && !(inside && components.contains(last))) {
+                found.add(file.getFileName() + ": " + name);
+            }
+            if (kind.equals("#") || kind.equals("^")) {
+                /* Only a section over an object or a list changes what a bare name resolves against; a
+                 * flag, a text and an inverted section leave the context as it is. */
+                boolean state = inside;
+                if (kind.equals("#") && RAW_CONTEXTS.contains(name)) {
+                    state = false;
+                } else if (kind.equals("#") && (name.equals("vendorExtensions.decided")
+                        || (objects.contains(last) && (decidedPath || inside)))) {
+                    state = true;
+                }
+                context.push(state);
+            }
+        }
+        including.pop();
+    }
+
+    /**
+     * The names a template can read off the decided view; with {@code objectsOnly}, only those whose
+     * value is an object or a list, over which a section moves the context.
+     */
+    private static Set<String> decidedComponents(boolean objectsOnly) {
+        Set<String> names = new HashSet<>();
+        Deque<Class<?>> types = new ArrayDeque<>(List.of(DecidedModel.class, DecidedTuple.class, Shape.class));
+        while (!types.isEmpty()) {
+            Class<?> type = types.pop();
+            types.addAll(List.of(type.getDeclaredClasses()));
+            for (java.lang.reflect.Method method : type.getMethods()) {
+                boolean leaf = method.getReturnType().isPrimitive()
+                        || method.getReturnType() == String.class
+                        || method.getReturnType() == Integer.class;
+                if (method.getParameterCount() == 0 && method.getDeclaringClass() != Object.class
+                        && !(objectsOnly && leaf)) {
+                    names.add(method.getName());
+                }
+            }
+        }
+        return names;
+    }
 }
+

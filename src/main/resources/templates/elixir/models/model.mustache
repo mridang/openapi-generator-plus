@@ -5,9 +5,9 @@
 {{#vendorExtensions.decided}}
 {{#enumeration}}
 defmodule {{moduleName}}.Models.{{classname}} do
-  {{#isDeprecated}}
+  {{#notedDeprecated}}
   @moduledoc deprecated: "This schema is deprecated."
-  {{/isDeprecated}}
+  {{/notedDeprecated}}
   @moduledoc """
   {{#description}}{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{/description}}{{^description}}Enumeration of allowed values for {{classname}}.{{/description}}
 
@@ -60,9 +60,9 @@ end
 {{^enumeration}}
 {{#exclusiveUnion}}
 defmodule {{moduleName}}.Models.{{classname}} do
-  {{#isDeprecated}}
+  {{#notedDeprecated}}
   @moduledoc deprecated: "This schema is deprecated."
-  {{/isDeprecated}}
+  {{/notedDeprecated}}
   {{#description}}
   @moduledoc "{{{.}}}"
   {{/description}}
@@ -298,9 +298,9 @@ end
 {{^exclusiveUnion}}
 {{#inclusiveUnion}}
 defmodule {{moduleName}}.Models.{{classname}} do
-  {{#isDeprecated}}
+  {{#notedDeprecated}}
   @moduledoc deprecated: "This schema is deprecated."
-  {{/isDeprecated}}
+  {{/notedDeprecated}}
   {{#description}}
   @moduledoc "{{{.}}}"
   {{/description}}
@@ -394,9 +394,9 @@ end
 {{^inclusiveUnion}}
 {{#positional}}
 defmodule {{moduleName}}.Models.{{classname}} do
-  {{#isDeprecated}}
+  {{#notedDeprecated}}
   @moduledoc deprecated: "This schema is deprecated."
-  {{/isDeprecated}}
+  {{/notedDeprecated}}
   @moduledoc """
   {{#description}}{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{/description}}{{^description}}Tuple model for {{classname}}: a JSON array of exactly {{arity}} elements, held as an Elixir tuple of the same arity.{{/description}}
   """
@@ -464,9 +464,9 @@ end
 {{^positional}}
 {{#hasFields}}
 defmodule {{moduleName}}.Models.{{classname}} do
-  {{#isDeprecated}}
+  {{#notedDeprecated}}
   @moduledoc deprecated: "This schema is deprecated."
-  {{/isDeprecated}}
+  {{/notedDeprecated}}
   {{#description}}
   @moduledoc """
   {{{.}}}

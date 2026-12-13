@@ -256,6 +256,9 @@ public final class DecidedModel {
         private final boolean obsolete;
         private final boolean guarded;
         private final boolean deprecated;
+        private boolean notedDeprecated;
+        private boolean notedReadOnly;
+        private boolean notedWriteOnly;
         private boolean inherited;
         private final boolean redacted;
         @Nullable
@@ -661,6 +664,31 @@ public final class DecidedModel {
          */
         public boolean absentable() {
             return absentable;
+        }
+
+        /**
+         * Records what the documentation of the property states, as openapi-generator read it: it
+         * counts the flags of a referenced schema, which the decisions about code do not.
+         */
+        public void note(boolean deprecated, boolean readOnly, boolean writeOnly) {
+            this.notedDeprecated = deprecated;
+            this.notedReadOnly = readOnly;
+            this.notedWriteOnly = writeOnly;
+        }
+
+        /** True when the property's documentation says it is deprecated. */
+        public boolean notedDeprecated() {
+            return notedDeprecated;
+        }
+
+        /** True when the property's documentation says it is read-only. */
+        public boolean notedReadOnly() {
+            return notedReadOnly;
+        }
+
+        /** True when the property's documentation says it is write-only. */
+        public boolean notedWriteOnly() {
+            return notedWriteOnly;
         }
 
         /** True when the schema marks the field {@code deprecated}. */
@@ -1258,6 +1286,8 @@ public final class DecidedModel {
     @Nullable
     private String discriminatorDefault;
     private boolean closed;
+    private boolean notedDeprecated;
+    private List<Field> notedRequired = List.of();
     private String copyKept = "";
     private String copyReplaced = "";
 
@@ -1317,6 +1347,31 @@ public final class DecidedModel {
     /** True when at least one discriminator value maps to a model. */
     public boolean mapped() {
         return !discriminatorMapping.isEmpty();
+    }
+
+    /**
+     * Records what the model takes from openapi-generator once the models are processed: the
+     * deprecation its documentation states, and the fields of the all-required-values constructor.
+     * Called once.
+     */
+    public void note(boolean deprecated, List<Field> required) {
+        this.notedDeprecated = deprecated;
+        this.notedRequired = List.copyOf(required);
+    }
+
+    /** True when the model's documentation says the schema is deprecated. */
+    public boolean notedDeprecated() {
+        return notedDeprecated;
+    }
+
+    /** The fields of the constructor that takes every required value, in its argument order. */
+    public List<Field> notedRequired() {
+        return notedRequired;
+    }
+
+    /** True when there is such a constructor to write. */
+    public boolean hasNotedRequired() {
+        return !notedRequired.isEmpty();
     }
 
     /** True when the schema rejects a property it does not declare ({@code unevaluatedProperties: false}). */

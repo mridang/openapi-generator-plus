@@ -8,6 +8,7 @@ import static io.github.mridang.codegen.generators.helpers.ModelFixtures.object;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.string;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.swagger.v3.oas.models.media.IntegerSchema;
@@ -315,5 +316,29 @@ class DecidedModelTest {
         assertEquals("Name", view.constructorFields().get(0).name());
         assertEquals("Kind", view.presetFields().get(0).name());
         assertTrue(view.defaultsOptionalFields());
+    }
+
+    @Test
+    void aModelKeepsTheDeprecationAndRequiredFieldsItIsToldAbout() {
+        DecidedModel level = enumModel(enumOf("open", "closed"));
+        assertFalse(level.notedDeprecated());
+        assertFalse(level.hasNotedRequired());
+        DecidedModel.Field tags = tags();
+        level.note(true, java.util.Collections.singletonList(tags));
+        assertTrue(level.notedDeprecated());
+        assertTrue(level.hasNotedRequired());
+        assertSame(tags, level.notedRequired().get(0));
+    }
+
+    @Test
+    void aFieldKeepsTheDocumentationFlagsItIsToldAbout() {
+        DecidedModel.Field field = tags();
+        assertFalse(field.notedDeprecated());
+        assertFalse(field.notedReadOnly());
+        assertFalse(field.notedWriteOnly());
+        field.note(true, false, true);
+        assertTrue(field.notedDeprecated());
+        assertFalse(field.notedReadOnly());
+        assertTrue(field.notedWriteOnly());
     }
 }

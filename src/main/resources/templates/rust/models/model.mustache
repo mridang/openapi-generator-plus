@@ -84,9 +84,9 @@ fn default_{{#lambda.unraw}}{{name}}{{/lambda.unraw}}() -> {{{typeText}}} {
 {{#externalDocumentation}}
 /// See <{{url}}> {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
 {{/externalDocumentation}}
-{{#isDeprecated}}
+{{#notedDeprecated}}
 #[deprecated(note = "This schema is deprecated.")]
-{{/isDeprecated}}
+{{/notedDeprecated}}
 {{! When any optional field carries a schema `default` (or a discriminator), the
     derived `Default` impl would leave that field empty, diverging from `new()`,
     so the derive is dropped and a matching `Default` is written below. }}
@@ -327,9 +327,9 @@ impl Default for {{classname}} {
 {{^description}}
 /// {{classname}} is a union type (oneOf).
 {{/description}}
-{{#isDeprecated}}
+{{#notedDeprecated}}
 #[deprecated(note = "This schema is deprecated.")]
-{{/isDeprecated}}
+{{/notedDeprecated}}
 {{#discriminatedByMapping}}
 /* Discriminated oneOf — variant structs carry the discriminator
  * field themselves (initialised by their `new()`), so we use
@@ -479,9 +479,9 @@ impl<'de> serde::Deserialize<'de> for {{classname}} {
 {{^description}}
 /// {{classname}} is a union type (oneOf).
 {{/description}}
-{{#isDeprecated}}
+{{#notedDeprecated}}
 #[deprecated(note = "This schema is deprecated.")]
-{{/isDeprecated}}
+{{/notedDeprecated}}
 /* Discriminated oneOf — variant structs carry the discriminator
  * field themselves (initialised by their `new()`), so we use
  * `untagged` for `Serialize` and let each variant's own rename'd
@@ -556,9 +556,9 @@ impl<'de> serde::Deserialize<'de> for {{classname}} {
 {{^description}}
 /// {{classname}} is a union type (anyOf).
 {{/description}}
-{{#isDeprecated}}
+{{#notedDeprecated}}
 #[deprecated(note = "This schema is deprecated.")]
-{{/isDeprecated}}
+{{/notedDeprecated}}
 {{! Non-discriminated anyOf is RETAIN-ALL (lossless), unlike oneOf which is
     exactly-one. An anyOf payload may satisfy SEVERAL member schemas at once
     (e.g. an object carrying both Medication and Surgery fields). Modelling it

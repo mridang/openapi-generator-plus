@@ -70,7 +70,7 @@ using System.Text.Json.Serialization;
 
 namespace {{packageName}}.Models;
 
-{{#isDeprecated}}
+{{#vendorExtensions.decided.notedDeprecated}}
 {{#description}}
 /// <summary>
 /// {{#lambda.escapeXml}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.escapeXml}}
@@ -81,8 +81,8 @@ namespace {{packageName}}.Models;
 /// <seealso href="{{url}}">{{#lambda.escapeXml}}{{{description}}}{{/lambda.escapeXml}}</seealso>
 {{/externalDocumentation}}
 [Obsolete("This schema is deprecated.")]
-{{/isDeprecated}}
-{{^isDeprecated}}
+{{/vendorExtensions.decided.notedDeprecated}}
+{{^vendorExtensions.decided.notedDeprecated}}
 {{#description}}
 /// <summary>
 /// {{#lambda.escapeXml}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.escapeXml}}
@@ -91,7 +91,7 @@ namespace {{packageName}}.Models;
 {{#externalDocumentation}}
 /// <seealso href="{{url}}">{{#lambda.escapeXml}}{{{description}}}{{/lambda.escapeXml}}</seealso>
 {{/externalDocumentation}}
-{{/isDeprecated}}
+{{/vendorExtensions.decided.notedDeprecated}}
 {{#vendorExtensions.decided.discriminator}}
 [JsonConverter(typeof({{classname}}Converter))]
 public abstract record {{classname}}
@@ -249,7 +249,7 @@ using System.Text.Json.Serialization;
 
 namespace {{packageName}}.Models;
 
-{{#isDeprecated}}
+{{#vendorExtensions.decided.notedDeprecated}}
 {{#description}}
 /// <summary>
 /// {{#lambda.escapeXml}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.escapeXml}}
@@ -260,8 +260,8 @@ namespace {{packageName}}.Models;
 /// <seealso href="{{url}}">{{#lambda.escapeXml}}{{{description}}}{{/lambda.escapeXml}}</seealso>
 {{/externalDocumentation}}
 [Obsolete("This schema is deprecated.")]
-{{/isDeprecated}}
-{{^isDeprecated}}
+{{/vendorExtensions.decided.notedDeprecated}}
+{{^vendorExtensions.decided.notedDeprecated}}
 {{#description}}
 /// <summary>
 /// {{#lambda.escapeXml}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.escapeXml}}
@@ -270,7 +270,7 @@ namespace {{packageName}}.Models;
 {{#externalDocumentation}}
 /// <seealso href="{{url}}">{{#lambda.escapeXml}}{{{description}}}{{/lambda.escapeXml}}</seealso>
 {{/externalDocumentation}}
-{{/isDeprecated}}
+{{/vendorExtensions.decided.notedDeprecated}}
 [JsonConverter(typeof({{classname}}Converter))]
 public class {{classname}} : IEquatable<{{classname}}>
 {
@@ -421,17 +421,17 @@ namespace {{packageName}}.Models;
 /// {{#lambda.escapeXml}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.escapeXml}}
 /// </summary>
 {{/description}}
-{{#hasRequired}}
-{{#isDeprecated}}
+{{#vendorExtensions.decided.hasNotedRequired}}
+{{#vendorExtensions.decided.notedDeprecated}}
 /// <remarks>Deprecated.</remarks>
 [Obsolete("This schema is deprecated.")]
-{{/isDeprecated}}
+{{/vendorExtensions.decided.notedDeprecated}}
 {{#externalDocumentation}}
 /// <seealso href="{{url}}">{{#lambda.escapeXml}}{{{description}}}{{/lambda.escapeXml}}</seealso>
 {{/externalDocumentation}}
-{{#isUnevaluatedPropertiesFalse}}
+{{#vendorExtensions.decided.closed}}
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
-{{/isUnevaluatedPropertiesFalse}}
+{{/vendorExtensions.decided.closed}}
 {{#vendorExtensions.decided.discriminatedBase}}
 [JsonConverter(typeof({{classname}}Converter))]
 {{/vendorExtensions.decided.discriminatedBase}}
@@ -463,11 +463,11 @@ public {{#vendorExtensions.decided.discriminatedBase}}abstract {{/vendorExtensio
     /// serializer, so they are safe to trim.
     /// </summary>
     [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
-    {{#vendorExtensions.decided.discriminatedBase}}protected {{/vendorExtensions.decided.discriminatedBase}}{{^vendorExtensions.decided.discriminatedBase}}public {{/vendorExtensions.decided.discriminatedBase}}{{classname}}({{#requiredVars}}{{#vendorExtensions.decided}}{{{typeText}}} {{argName}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided}}{{/requiredVars}})
+    {{#vendorExtensions.decided.discriminatedBase}}protected {{/vendorExtensions.decided.discriminatedBase}}{{^vendorExtensions.decided.discriminatedBase}}public {{/vendorExtensions.decided.discriminatedBase}}{{classname}}({{#vendorExtensions.decided.notedRequired}}{{{typeText}}} {{argName}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.notedRequired}})
     {
-        {{#requiredVars}}
-        {{#vendorExtensions.decided}}this.{{name}} = {{argName}};{{/vendorExtensions.decided}}
-        {{/requiredVars}}
+        {{#vendorExtensions.decided.notedRequired}}
+        this.{{name}} = {{argName}};
+        {{/vendorExtensions.decided.notedRequired}}
 {{#vendorExtensions.decided.composesBase}}{{#vendorExtensions.decided.fields}}{{#inherited}}{{#defaultText}}
         this.{{name}} = {{{.}}};
 {{/defaultText}}{{/inherited}}{{/vendorExtensions.decided.fields}}{{/vendorExtensions.decided.composesBase}}
@@ -475,7 +475,7 @@ public {{#vendorExtensions.decided.discriminatedBase}}abstract {{/vendorExtensio
 
 {{>nested_enums}}
 {{>model_properties}}
-{{#isAdditionalPropertiesTrue}}
+{{#vendorExtensions.decided.openProperties}}
 
 {{#vendorExtensions.decided.typedAdditionalProperties}}
     /// <summary>
@@ -499,7 +499,7 @@ public {{#vendorExtensions.decided.discriminatedBase}}abstract {{/vendorExtensio
     [JsonExtensionData]
     public {{{vendorExtensions.decided.additionalPropertiesMapType}}} AdditionalProperties { get; init; } = new();
 {{/vendorExtensions.decided.typedAdditionalProperties}}
-{{/isAdditionalPropertiesTrue}}
+{{/vendorExtensions.decided.openProperties}}
 
 {{#vendorExtensions.decided.discriminatedBase}}
     /// <summary>
@@ -554,8 +554,8 @@ public {{#vendorExtensions.decided.discriminatedBase}}abstract {{/vendorExtensio
 {{/vendorExtensions.decided.composesBase}}
 {{/vendorExtensions.decided.guardsAny}}
 {{/vendorExtensions.decided.discriminatedBase}}
-    /// <summary>Value-equality based on all declared fields{{#isAdditionalPropertiesTrue}}
-    /// (including the AdditionalProperties dictionary){{/isAdditionalPropertiesTrue}}. Generated so
+    /// <summary>Value-equality based on all declared fields{{#vendorExtensions.decided.openProperties}}
+    /// (including the AdditionalProperties dictionary){{/vendorExtensions.decided.openProperties}}. Generated so
     /// model instances work correctly as HashSet/Dictionary keys and in
     /// test assertions.</summary>
     public virtual bool Equals({{classname}}? other)
@@ -563,8 +563,8 @@ public {{#vendorExtensions.decided.discriminatedBase}}abstract {{/vendorExtensio
         return other is not null
             && (ReferenceEquals(this, other)
                 || {{^vars}}true{{/vars}}{{#vars}}{{#vendorExtensions.decided}}{{#equality.content}}global::{{packageName}}.ObjectSerializer.StructuralEquals(this.{{name}}, other.{{name}}){{/equality.content}}{{^equality.content}}EqualityComparer<{{{typeText}}}>.Default.Equals(this.{{name}}, other.{{name}}){{/equality.content}}{{/vendorExtensions.decided}}{{^-last}}
-                    && {{/-last}}{{/vars}}{{#isAdditionalPropertiesTrue}}
-                    && global::{{packageName}}.ObjectSerializer.StructuralEquals(this.AdditionalProperties, other.AdditionalProperties){{/isAdditionalPropertiesTrue}});
+                    && {{/-last}}{{/vars}}{{#vendorExtensions.decided.openProperties}}
+                    && global::{{packageName}}.ObjectSerializer.StructuralEquals(this.AdditionalProperties, other.AdditionalProperties){{/vendorExtensions.decided.openProperties}});
     }
 
     public override int GetHashCode()
@@ -573,9 +573,9 @@ public {{#vendorExtensions.decided.discriminatedBase}}abstract {{/vendorExtensio
         {{#vars}}
         {{#vendorExtensions.decided}}{{#equality.content}}hash.Add(global::{{packageName}}.ObjectSerializer.StructuralHashCode(this.{{name}}));{{/equality.content}}{{^equality.content}}hash.Add(this.{{name}});{{/equality.content}}{{/vendorExtensions.decided}}
         {{/vars}}
-        {{#isAdditionalPropertiesTrue}}
+        {{#vendorExtensions.decided.openProperties}}
         hash.Add(global::{{packageName}}.ObjectSerializer.StructuralHashCode(this.AdditionalProperties));
-        {{/isAdditionalPropertiesTrue}}
+        {{/vendorExtensions.decided.openProperties}}
         return hash.ToHashCode();
     }
 
@@ -592,25 +592,25 @@ public {{#vendorExtensions.decided.discriminatedBase}}abstract {{/vendorExtensio
         sb.Append("{{^-first}}, {{/-first}}{{name}}=").Append(global::{{packageName}}.ObjectSerializer.Describe(this.{{name}}));
         {{/vendorExtensions.decided.redacted}}
         {{/vars}}
-        {{#isAdditionalPropertiesTrue}}
-        sb.Append("{{#hasVars}}, {{/hasVars}}AdditionalProperties=").Append(global::{{packageName}}.ObjectSerializer.Describe(this.AdditionalProperties));
-        {{/isAdditionalPropertiesTrue}}
+        {{#vendorExtensions.decided.openProperties}}
+        sb.Append("{{#vendorExtensions.decided.hasFields}}, {{/vendorExtensions.decided.hasFields}}AdditionalProperties=").Append(global::{{packageName}}.ObjectSerializer.Describe(this.AdditionalProperties));
+        {{/vendorExtensions.decided.openProperties}}
         sb.Append('}');
         return sb.ToString();
     }
 }
-{{/hasRequired}}
-{{^hasRequired}}
-{{#isDeprecated}}
+{{/vendorExtensions.decided.hasNotedRequired}}
+{{^vendorExtensions.decided.hasNotedRequired}}
+{{#vendorExtensions.decided.notedDeprecated}}
 /// <remarks>Deprecated.</remarks>
 [Obsolete("This schema is deprecated.")]
-{{/isDeprecated}}
+{{/vendorExtensions.decided.notedDeprecated}}
 {{#externalDocumentation}}
 /// <seealso href="{{url}}">{{#lambda.escapeXml}}{{{description}}}{{/lambda.escapeXml}}</seealso>
 {{/externalDocumentation}}
-{{#isUnevaluatedPropertiesFalse}}
+{{#vendorExtensions.decided.closed}}
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
-{{/isUnevaluatedPropertiesFalse}}
+{{/vendorExtensions.decided.closed}}
 {{#vendorExtensions.decided.discriminatedBase}}
 [JsonConverter(typeof({{classname}}Converter))]
 {{/vendorExtensions.decided.discriminatedBase}}
@@ -630,7 +630,7 @@ public {{#vendorExtensions.decided.discriminatedBase}}abstract {{/vendorExtensio
 {{/vendorExtensions.decided.composesBase}}
 {{>nested_enums}}
 {{>model_properties}}
-{{#isAdditionalPropertiesTrue}}
+{{#vendorExtensions.decided.openProperties}}
 
 {{#vendorExtensions.decided.typedAdditionalProperties}}
     /// <summary>
@@ -654,7 +654,7 @@ public {{#vendorExtensions.decided.discriminatedBase}}abstract {{/vendorExtensio
     [JsonExtensionData]
     public {{{vendorExtensions.decided.additionalPropertiesMapType}}} AdditionalProperties { get; init; } = new();
 {{/vendorExtensions.decided.typedAdditionalProperties}}
-{{/isAdditionalPropertiesTrue}}
+{{/vendorExtensions.decided.openProperties}}
 
 {{#vendorExtensions.decided.discriminatedBase}}
     /// <summary>
@@ -672,15 +672,15 @@ public {{#vendorExtensions.decided.discriminatedBase}}abstract {{/vendorExtensio
 {{/guarded}}{{/inherited}}{{/vendorExtensions.decided}}{{/vars}}    }
 
 {{/vendorExtensions.decided.discriminatedBase}}
-    /// <summary>Value-equality based on all declared fields{{#isAdditionalPropertiesTrue}}
-    /// (including the AdditionalProperties dictionary){{/isAdditionalPropertiesTrue}}.</summary>
+    /// <summary>Value-equality based on all declared fields{{#vendorExtensions.decided.openProperties}}
+    /// (including the AdditionalProperties dictionary){{/vendorExtensions.decided.openProperties}}.</summary>
     public virtual bool Equals({{classname}}? other)
     {
         return other is not null
             && (ReferenceEquals(this, other)
                 || {{^vars}}true{{/vars}}{{#vars}}{{#vendorExtensions.decided}}{{#equality.content}}global::{{packageName}}.ObjectSerializer.StructuralEquals(this.{{name}}, other.{{name}}){{/equality.content}}{{^equality.content}}EqualityComparer<{{{typeText}}}>.Default.Equals(this.{{name}}, other.{{name}}){{/equality.content}}{{/vendorExtensions.decided}}{{^-last}}
-                    && {{/-last}}{{/vars}}{{#isAdditionalPropertiesTrue}}
-                    && global::{{packageName}}.ObjectSerializer.StructuralEquals(this.AdditionalProperties, other.AdditionalProperties){{/isAdditionalPropertiesTrue}});
+                    && {{/-last}}{{/vars}}{{#vendorExtensions.decided.openProperties}}
+                    && global::{{packageName}}.ObjectSerializer.StructuralEquals(this.AdditionalProperties, other.AdditionalProperties){{/vendorExtensions.decided.openProperties}});
     }
 
     public override int GetHashCode()
@@ -689,9 +689,9 @@ public {{#vendorExtensions.decided.discriminatedBase}}abstract {{/vendorExtensio
         {{#vars}}
         {{#vendorExtensions.decided}}{{#equality.content}}hash.Add(global::{{packageName}}.ObjectSerializer.StructuralHashCode(this.{{name}}));{{/equality.content}}{{^equality.content}}hash.Add(this.{{name}});{{/equality.content}}{{/vendorExtensions.decided}}
         {{/vars}}
-        {{#isAdditionalPropertiesTrue}}
+        {{#vendorExtensions.decided.openProperties}}
         hash.Add(global::{{packageName}}.ObjectSerializer.StructuralHashCode(this.AdditionalProperties));
-        {{/isAdditionalPropertiesTrue}}
+        {{/vendorExtensions.decided.openProperties}}
         return hash.ToHashCode();
     }
 
@@ -708,14 +708,14 @@ public {{#vendorExtensions.decided.discriminatedBase}}abstract {{/vendorExtensio
         sb.Append("{{^-first}}, {{/-first}}{{name}}=").Append(global::{{packageName}}.ObjectSerializer.Describe(this.{{name}}));
         {{/vendorExtensions.decided.redacted}}
         {{/vars}}
-        {{#isAdditionalPropertiesTrue}}
-        sb.Append("{{#hasVars}}, {{/hasVars}}AdditionalProperties=").Append(global::{{packageName}}.ObjectSerializer.Describe(this.AdditionalProperties));
-        {{/isAdditionalPropertiesTrue}}
+        {{#vendorExtensions.decided.openProperties}}
+        sb.Append("{{#vendorExtensions.decided.hasFields}}, {{/vendorExtensions.decided.hasFields}}AdditionalProperties=").Append(global::{{packageName}}.ObjectSerializer.Describe(this.AdditionalProperties));
+        {{/vendorExtensions.decided.openProperties}}
         sb.Append('}');
         return sb.ToString();
     }
 }
-{{/hasRequired}}
+{{/vendorExtensions.decided.hasNotedRequired}}
 {{/vendorExtensions.decided.object}}
 {{/model}}
 {{/models}}

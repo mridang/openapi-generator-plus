@@ -51,11 +51,11 @@ from typing import Annotated, Any, ClassVar, Dict, List, Optional, Set, Tuple, U
 class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}}):
     """
     {{#lambda.pyDocstring}}{{{description}}}{{/lambda.pyDocstring}}{{^description}}{{{classname}}}{{/description}}
-{{#isDeprecated}}
+{{#notedDeprecated}}
 
     .. deprecated::
         This schema is deprecated.
-{{/isDeprecated}}
+{{/notedDeprecated}}
 {{#externalDocumentation}}
 
     .. seealso::
@@ -233,11 +233,11 @@ from {{packageName}}._types import ApiModel, hash_model, lenient_init
 class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}}):
     """
     {{#lambda.pyDocstring}}{{{description}}}{{/lambda.pyDocstring}}{{^description}}{{{classname}}}{{/description}}
-{{#isDeprecated}}
+{{#notedDeprecated}}
 
     .. deprecated::
         This schema is deprecated.
-{{/isDeprecated}}
+{{/notedDeprecated}}
 {{#externalDocumentation}}
 
     .. seealso::
@@ -436,11 +436,11 @@ class {{typeName}}({{{enumClause}}}):
 class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}}):
     """
     {{#description}}{{#lambda.pyDocstring}}{{{description}}}{{/lambda.pyDocstring}}{{/description}}{{^description}}{{{classname}}}{{/description}}
-{{#isDeprecated}}
+{{#notedDeprecated}}
 
     .. deprecated::
         This schema is deprecated.
-{{/isDeprecated}}
+{{/notedDeprecated}}
 {{#externalDocumentation}}
 
     .. seealso::

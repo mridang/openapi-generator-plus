@@ -126,7 +126,7 @@ enum class {{classname}}(val value: {{{rawType}}}) {
  */
 
 {{/vendorExtensions.decided.discriminatedByMapping}}
-{{#isDeprecated}}
+{{#vendorExtensions.decided.notedDeprecated}}
 /**
 {{#description}}
  * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
@@ -138,8 +138,8 @@ enum class {{classname}}(val value: {{{rawType}}}) {
 {{/externalDocumentation}}
  */
 @Deprecated("This schema is deprecated.")
-{{/isDeprecated}}
-{{^isDeprecated}}
+{{/vendorExtensions.decided.notedDeprecated}}
+{{^vendorExtensions.decided.notedDeprecated}}
 {{#description}}
 {{#externalDocumentation}}
 /**
@@ -161,7 +161,7 @@ enum class {{classname}}(val value: {{{rawType}}}) {
  */
 {{/externalDocumentation}}
 {{/description}}
-{{/isDeprecated}}
+{{/vendorExtensions.decided.notedDeprecated}}
 {{#vendorExtensions.decided.discriminatedByMapping}}
 @Serializable(with = {{classname}}.Serializer::class)
 class {{classname}}(
@@ -498,7 +498,7 @@ class {{classname}}(
  * exclusive scalar/array shapes that cannot be merged).
  */
 
-{{#isDeprecated}}
+{{#vendorExtensions.decided.notedDeprecated}}
 /**
 {{#description}}
  * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
@@ -510,8 +510,8 @@ class {{classname}}(
 {{/externalDocumentation}}
  */
 @Deprecated("This schema is deprecated.")
-{{/isDeprecated}}
-{{^isDeprecated}}
+{{/vendorExtensions.decided.notedDeprecated}}
+{{^vendorExtensions.decided.notedDeprecated}}
 {{#description}}
 {{#externalDocumentation}}
 /**
@@ -533,7 +533,7 @@ class {{classname}}(
  */
 {{/externalDocumentation}}
 {{/description}}
-{{/isDeprecated}}
+{{/vendorExtensions.decided.notedDeprecated}}
 @Serializable(with = {{classname}}.Serializer::class)
 class {{classname}}(
   @Contextual
@@ -849,7 +849,7 @@ sealed interface {{classname}} {
 }
 {{/vendorExtensions.decided.discriminatedBase}}
 {{^vendorExtensions.decided.discriminatedBase}}
-{{#isDeprecated}}
+{{#vendorExtensions.decided.notedDeprecated}}
 {{#description}}
 /**
  * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
@@ -869,8 +869,8 @@ sealed interface {{classname}} {
  */
 {{/description}}
 @Deprecated("This schema is deprecated.")
-{{/isDeprecated}}
-{{^isDeprecated}}
+{{/vendorExtensions.decided.notedDeprecated}}
+{{^vendorExtensions.decided.notedDeprecated}}
 {{#description}}
 {{#externalDocumentation}}
 /**
@@ -892,7 +892,7 @@ sealed interface {{classname}} {
  */
 {{/externalDocumentation}}
 {{/description}}
-{{/isDeprecated}}
+{{/vendorExtensions.decided.notedDeprecated}}
 {{#vendorExtensions.decided.closed}}
 @{{invokerPackage}}.UnevaluatedPropertiesFalse
 {{/vendorExtensions.decided.closed}}
@@ -920,26 +920,26 @@ data class {{classname}}(
    *
    * Example: `{{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}`
   {{/example}}
-  {{#isReadOnly}}
+  {{#vendorExtensions.decided.notedReadOnly}}
    *
    * This property is read-only.
-  {{/isReadOnly}}
-  {{#isWriteOnly}}
+  {{/vendorExtensions.decided.notedReadOnly}}
+  {{#vendorExtensions.decided.notedWriteOnly}}
    *
    * This property is write-only.
-  {{/isWriteOnly}}
+  {{/vendorExtensions.decided.notedWriteOnly}}
   {{#vendorExtensions.pluralExamples}}
    *
    * Example "{{{summary}}}" — {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}; value: {{{value}}}
   {{/vendorExtensions.pluralExamples}}
-  {{#deprecated}}
+  {{#vendorExtensions.decided.notedDeprecated}}
    *
    * @deprecated This property is deprecated.
-  {{/deprecated}}
+  {{/vendorExtensions.decided.notedDeprecated}}
    */
-  {{#deprecated}}
+  {{#vendorExtensions.decided.notedDeprecated}}
   @Deprecated("This property is deprecated.")
-  {{/deprecated}}
+  {{/vendorExtensions.decided.notedDeprecated}}
 {{#vendorExtensions.decided}}
   @SerialName("{{{wireLiteral}}}")
 {{#annotationLines}}

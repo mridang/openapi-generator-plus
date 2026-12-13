@@ -142,10 +142,10 @@ func (v {{classname}}) MarshalJSON() ([]byte, error) {
 {{^description}}
 // {{classname}} is a model class generated from the OpenAPI schema.
 {{/description}}
-{{#isDeprecated}}
+{{#notedDeprecated}}
 //
 // Deprecated: This schema is deprecated.
-{{/isDeprecated}}
+{{/notedDeprecated}}
 {{#externalDocumentation}}
 // See {{url}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
 {{/externalDocumentation}}
@@ -499,10 +499,10 @@ func (o {{classname}}) MarshalJSON() ([]byte, error) {
 {{^description}}
 // {{classname}} is a union type (oneOf).
 {{/description}}
-{{#isDeprecated}}
+{{#notedDeprecated}}
 //
 // Deprecated: This schema is deprecated.
-{{/isDeprecated}}
+{{/notedDeprecated}}
 type {{classname}} struct {
 	value any
 }
@@ -633,10 +633,10 @@ func (o *{{classname}}) Equal(other *{{classname}}) bool {
 {{^description}}
 // {{classname}} is a union type (oneOf).
 {{/description}}
-{{#isDeprecated}}
+{{#notedDeprecated}}
 //
 // Deprecated: This schema is deprecated.
-{{/isDeprecated}}
+{{/notedDeprecated}}
 type {{classname}} struct {
 	value any
 }
@@ -767,10 +767,10 @@ func (o *{{classname}}) Equal(other *{{classname}}) bool {
 {{^description}}
 // {{classname}} is a union type (anyOf).
 {{/description}}
-{{#isDeprecated}}
+{{#notedDeprecated}}
 //
 // Deprecated: This schema is deprecated.
-{{/isDeprecated}}
+{{/notedDeprecated}}
 //
 // A non-discriminated anyOf is documented as matching ANY
 // subset of its variants, including SEVERAL at once. A first-match union

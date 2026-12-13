@@ -132,7 +132,7 @@ public record {{classname}}(
 {{/vendorExtensions.decided.positional}}
 {{^vendorExtensions.decided.positional}}
 {{#vendorExtensions.decided.exclusiveUnion}}
-{{#isDeprecated}}
+{{#vendorExtensions.decided.notedDeprecated}}
 /**
 {{#description}}
  * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
@@ -144,8 +144,8 @@ public record {{classname}}(
 {{/externalDocumentation}}
  */
 @Deprecated
-{{/isDeprecated}}
-{{^isDeprecated}}
+{{/vendorExtensions.decided.notedDeprecated}}
+{{^vendorExtensions.decided.notedDeprecated}}
 {{#description}}
 {{#externalDocumentation}}
 /**
@@ -170,7 +170,7 @@ public record {{classname}}(
 /** {{classname}}. */
 {{/externalDocumentation}}
 {{/description}}
-{{/isDeprecated}}
+{{/vendorExtensions.decided.notedDeprecated}}
 {{#vendorExtensions.decided.variantsExtendIt}}
 @JsonTypeInfo(
     use = JsonTypeInfo.Id.NAME,
@@ -321,7 +321,7 @@ public class {{classname}} {
 {{/vendorExtensions.decided.variantsExtendIt}}
 {{/vendorExtensions.decided.exclusiveUnion}}
 {{#vendorExtensions.decided.inclusiveUnion}}
-{{#isDeprecated}}
+{{#vendorExtensions.decided.notedDeprecated}}
 /**
 {{#description}}
  * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
@@ -333,8 +333,8 @@ public class {{classname}} {
 {{/externalDocumentation}}
  */
 @Deprecated
-{{/isDeprecated}}
-{{^isDeprecated}}
+{{/vendorExtensions.decided.notedDeprecated}}
+{{^vendorExtensions.decided.notedDeprecated}}
 {{#description}}
 {{#externalDocumentation}}
 /**
@@ -359,7 +359,7 @@ public class {{classname}} {
 /** {{classname}}. */
 {{/externalDocumentation}}
 {{/description}}
-{{/isDeprecated}}
+{{/vendorExtensions.decided.notedDeprecated}}
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
     using = {{classname}}.{{classname}}Deserializer.class)
 public class {{classname}} {
@@ -619,7 +619,7 @@ public class {{classname}} {
 }
 {{/vendorExtensions.decided.inclusiveUnion}}
 {{#vendorExtensions.decided.object}}
-{{#isDeprecated}}
+{{#vendorExtensions.decided.notedDeprecated}}
 {{#description}}
 /**
  * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
@@ -639,8 +639,8 @@ public class {{classname}} {
  */
 {{/description}}
 @Deprecated
-{{/isDeprecated}}
-{{^isDeprecated}}
+{{/vendorExtensions.decided.notedDeprecated}}
+{{^vendorExtensions.decided.notedDeprecated}}
 {{#description}}
 {{#externalDocumentation}}
 /**
@@ -665,7 +665,7 @@ public class {{classname}} {
 /** {{classname}}. */
 {{/externalDocumentation}}
 {{/description}}
-{{/isDeprecated}}
+{{/vendorExtensions.decided.notedDeprecated}}
 {{#vendorExtensions.decided.discriminatedBase}}
 @com.fasterxml.jackson.annotation.JsonTypeInfo(
     use = com.fasterxml.jackson.annotation.JsonTypeInfo.Id.NAME,
@@ -729,24 +729,24 @@ public class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
    *
    * <p>{{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}: {@code {{{value}}}}
   {{/vendorExtensions.pluralExamples}}
-  {{#isReadOnly}}
+  {{#vendorExtensions.decided.notedReadOnly}}
    *
    * <p>Read-only: the server sets this value. It is still sent and
    * received like any other property.
-  {{/isReadOnly}}
-  {{#isWriteOnly}}
+  {{/vendorExtensions.decided.notedReadOnly}}
+  {{#vendorExtensions.decided.notedWriteOnly}}
    *
    * <p>Write-only: the server accepts this value but does not return it.
    * It is still sent and received like any other property.
-  {{/isWriteOnly}}
-  {{#deprecated}}
+  {{/vendorExtensions.decided.notedWriteOnly}}
+  {{#vendorExtensions.decided.notedDeprecated}}
    *
    * @deprecated This property is deprecated.
-  {{/deprecated}}
+  {{/vendorExtensions.decided.notedDeprecated}}
    */
-  {{#deprecated}}
+  {{#vendorExtensions.decided.notedDeprecated}}
   @Deprecated
-  {{/deprecated}}
+  {{/vendorExtensions.decided.notedDeprecated}}
   {{{vendorExtensions.decided.annotations.wireName}}}
 {{#vendorExtensions.decided.annotationLines}}
   {{{.}}}
@@ -827,26 +827,26 @@ public class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
     return java.util.Collections.unmodifiableMap(extras);
   }
 {{/vendorExtensions.decided.additionalValueType}}
-{{#hasRequired}}
+{{#vendorExtensions.decided.hasNotedRequired}}
 
   /**
    * Creates an instance with all required properties.
    *
-{{#requiredVars}}
+{{#vendorExtensions.decided.notedRequired}}
    * @param {{name}} the {@code {{name}}} property
-{{/requiredVars}}
+{{/vendorExtensions.decided.notedRequired}}
    */
-  public {{classname}}({{#requiredVars}}{{#vendorExtensions.decided.annotations.nullable}}{{{.}}} {{/vendorExtensions.decided.annotations.nullable}}{{{vendorExtensions.decided.bareType}}} {{name}}{{^-last}}, {{/-last}}{{/requiredVars}}) {
-    this(new Builder(){{#requiredVars}}.{{name}}({{name}}){{/requiredVars}});
+  public {{classname}}({{#vendorExtensions.decided.notedRequired}}{{#annotations.nullable}}{{{.}}} {{/annotations.nullable}}{{{bareType}}} {{name}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.notedRequired}}) {
+    this(new Builder(){{#vendorExtensions.decided.notedRequired}}.{{name}}({{name}}){{/vendorExtensions.decided.notedRequired}});
   }
-{{/hasRequired}}
-{{^hasRequired}}
+{{/vendorExtensions.decided.hasNotedRequired}}
+{{^vendorExtensions.decided.hasNotedRequired}}
 
   /** Creates an instance with every property at its default. */
   public {{classname}}() {
     this(new Builder());
   }
-{{/hasRequired}}
+{{/vendorExtensions.decided.hasNotedRequired}}
 
   /* The one place an instance is made, so the required properties are checked for the
    * constructor, the builder and deserialization alike. A collection is copied into an
@@ -947,13 +947,13 @@ public class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
      *
      * @param {{name}} the new value
      * @return this builder
-{{#deprecated}}
+{{#vendorExtensions.decided.notedDeprecated}}
      * @deprecated This property is deprecated.
-{{/deprecated}}
+{{/vendorExtensions.decided.notedDeprecated}}
      */
-{{#deprecated}}
+{{#vendorExtensions.decided.notedDeprecated}}
     @Deprecated
-{{/deprecated}}
+{{/vendorExtensions.decided.notedDeprecated}}
     {{{vendorExtensions.decided.annotations.wireName}}}
 {{#vendorExtensions.decided.annotations.deserializer}}
     {{{.}}}

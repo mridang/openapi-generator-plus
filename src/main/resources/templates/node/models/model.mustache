@@ -4,7 +4,7 @@
 {{#model}}
 {{#vendorExtensions.decided.enumeration}}
 
-{{#isDeprecated}}
+{{#vendorExtensions.decided.notedDeprecated}}
 /**
 {{#description}}
  * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
@@ -12,14 +12,14 @@
 {{/description}}
  * @deprecated This schema is deprecated.
  */
-{{/isDeprecated}}
-{{^isDeprecated}}
+{{/vendorExtensions.decided.notedDeprecated}}
+{{^vendorExtensions.decided.notedDeprecated}}
 {{#description}}
 /**
  * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
  */
 {{/description}}
-{{/isDeprecated}}
+{{/vendorExtensions.decided.notedDeprecated}}
 export const {{classname}} = {
 {{#vendorExtensions.decided.members}}
   {{#doc}}
@@ -33,7 +33,7 @@ export type {{classname}} = (typeof {{classname}})[keyof typeof {{classname}}];
 {{/vendorExtensions.decided.enumeration}}
 {{^vendorExtensions.decided.enumeration}}
 {{#vendorExtensions.decided.exclusiveUnion}}
-{{#isDeprecated}}
+{{#vendorExtensions.decided.notedDeprecated}}
 /**
 {{#description}}
  * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
@@ -44,8 +44,8 @@ export type {{classname}} = (typeof {{classname}})[keyof typeof {{classname}}];
  * @see {@link {{url}}} {{#lambda.tsComment}}{{{description}}}{{/lambda.tsComment}}
 {{/externalDocumentation}}
  */
-{{/isDeprecated}}
-{{^isDeprecated}}
+{{/vendorExtensions.decided.notedDeprecated}}
+{{^vendorExtensions.decided.notedDeprecated}}
 {{#description}}
 {{#externalDocumentation}}
 /**
@@ -67,7 +67,7 @@ export type {{classname}} = (typeof {{classname}})[keyof typeof {{classname}}];
  */
 {{/externalDocumentation}}
 {{/description}}
-{{/isDeprecated}}
+{{/vendorExtensions.decided.notedDeprecated}}
 {{#vendorExtensions.decided.aliasUnion}}
 export type {{classname}} = {{#vendorExtensions.decided.aliasTypes}}{{{.}}}{{^-last}} | {{/-last}}{{/vendorExtensions.decided.aliasTypes}};
 /* The variants of this union, read by the serializer when another variant names this alias (a
@@ -178,7 +178,7 @@ export class {{classname}} {
 {{/vendorExtensions.decided.exclusiveUnion}}
 {{^vendorExtensions.decided.exclusiveUnion}}
 {{#vendorExtensions.decided.inclusiveUnion}}
-{{#isDeprecated}}
+{{#vendorExtensions.decided.notedDeprecated}}
 /**
 {{#description}}
  * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
@@ -189,8 +189,8 @@ export class {{classname}} {
  * @see {@link {{url}}} {{#lambda.tsComment}}{{{description}}}{{/lambda.tsComment}}
 {{/externalDocumentation}}
  */
-{{/isDeprecated}}
-{{^isDeprecated}}
+{{/vendorExtensions.decided.notedDeprecated}}
+{{^vendorExtensions.decided.notedDeprecated}}
 {{#description}}
 {{#externalDocumentation}}
 /**
@@ -212,7 +212,7 @@ export class {{classname}} {
  */
 {{/externalDocumentation}}
 {{/description}}
-{{/isDeprecated}}
+{{/vendorExtensions.decided.notedDeprecated}}
 export type {{classname}}Type = {{#vendorExtensions.decided.variants}}{{{typeText}}}{{^-last}} | {{/-last}}{{/vendorExtensions.decided.variants}};
 
 /**
@@ -396,7 +396,7 @@ export type {{classname}} = [{{#vars}}{{{vendorExtensions.decided.typeText}}}{{^
 {{/vendorExtensions.decided.positional}}
 {{^vendorExtensions.decided.positional}}
 
-{{#isDeprecated}}
+{{#vendorExtensions.decided.notedDeprecated}}
 /**
 {{#description}}
  * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
@@ -407,8 +407,8 @@ export type {{classname}} = [{{#vars}}{{{vendorExtensions.decided.typeText}}}{{^
  * @see {@link {{url}}} {{#lambda.tsComment}}{{{description}}}{{/lambda.tsComment}}
 {{/externalDocumentation}}
  */
-{{/isDeprecated}}
-{{^isDeprecated}}
+{{/vendorExtensions.decided.notedDeprecated}}
+{{^vendorExtensions.decided.notedDeprecated}}
 {{#description}}
 {{#externalDocumentation}}
 /**
@@ -430,7 +430,7 @@ export type {{classname}} = [{{#vars}}{{{vendorExtensions.decided.typeText}}}{{^
  */
 {{/externalDocumentation}}
 {{/description}}
-{{/isDeprecated}}
+{{/vendorExtensions.decided.notedDeprecated}}
 export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{/vendorExtensions.decided.parent}} {
   /**
    * 2.5 — Wire-serialization registry for the number-shaped Decimal fields
@@ -566,22 +566,22 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
 {{#maxItems}}
    * @maxItems {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/maxItems}}
-{{#isReadOnly}}
+{{#vendorExtensions.decided.notedReadOnly}}
    * @readonly
-{{/isReadOnly}}
-{{#isWriteOnly}}
+{{/vendorExtensions.decided.notedReadOnly}}
+{{#vendorExtensions.decided.notedWriteOnly}}
    * @writeOnly
-{{/isWriteOnly}}
-{{#deprecated}}
+{{/vendorExtensions.decided.notedWriteOnly}}
+{{#vendorExtensions.decided.notedDeprecated}}
    * @deprecated This property is deprecated.
-{{/deprecated}}
+{{/vendorExtensions.decided.notedDeprecated}}
    */
 {{/description}}
 {{^description}}
-{{#deprecated}}
+{{#vendorExtensions.decided.notedDeprecated}}
   /** @deprecated This property is deprecated. */
-{{/deprecated}}
-{{^deprecated}}
+{{/vendorExtensions.decided.notedDeprecated}}
+{{^vendorExtensions.decided.notedDeprecated}}
 {{#pattern}}
   /** @pattern {{#lambda.tsComment}}{{{.}}}{{/lambda.tsComment}} */
 {{/pattern}}
@@ -612,13 +612,13 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
 {{#vendorExtensions.pluralExamples}}
   /** @example {{#lambda.tsComment}}{{{summary}}} - {{{value}}}{{/lambda.tsComment}} */
 {{/vendorExtensions.pluralExamples}}
-{{#isReadOnly}}
+{{#vendorExtensions.decided.notedReadOnly}}
   /** @readonly */
-{{/isReadOnly}}
-{{#isWriteOnly}}
+{{/vendorExtensions.decided.notedReadOnly}}
+{{#vendorExtensions.decided.notedWriteOnly}}
   /** @writeOnly */
-{{/isWriteOnly}}
-{{/deprecated}}
+{{/vendorExtensions.decided.notedWriteOnly}}
+{{/vendorExtensions.decided.notedDeprecated}}
 {{/description}}
   @Expose({ name: '{{{vendorExtensions.wireLiteral}}}' })
 {{#vendorExtensions.decided}}
@@ -809,7 +809,7 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
 {{/-last}}
 {{/vendorExtensions.decided.redeclared}}
 {{/vars}}
-{{#isAdditionalPropertiesTrue}}
+{{#vendorExtensions.decided.openProperties}}
 
   /**
    * The schema-declared wire-key names. Its PRESENCE marks this model as
@@ -876,8 +876,8 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
   static __holdAdditionalPropertiesKey(instance: object, value: unknown): void {
     (instance as {{classname}}).#additionalPropertiesKey = { value };
   }
-{{/isAdditionalPropertiesTrue}}
-{{#isUnevaluatedPropertiesFalse}}
+{{/vendorExtensions.decided.openProperties}}
+{{#vendorExtensions.decided.closed}}
 
   /**
    * Gap L11 — OAS 3.1 / JSON Schema 2020-12 unevaluatedProperties:false.
@@ -889,13 +889,13 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
    */
   static readonly __strictDeclaredKeys: ReadonlySet<string> =
     new Set([{{#vars}}'{{{vendorExtensions.wireLiteral}}}'{{^-last}}, {{/-last}}{{/vars}}]);
-{{/isUnevaluatedPropertiesFalse}}
+{{/vendorExtensions.decided.closed}}
 
   constructor(data?: Partial<{{classname}}>) {
 {{#vendorExtensions.decided.parent}}
     super(data);
 {{/vendorExtensions.decided.parent}}
-{{#isAdditionalPropertiesTrue}}
+{{#vendorExtensions.decided.openProperties}}
     if (data) {
       this.#additionalPropertiesKey = Object.prototype.hasOwnProperty.call(data, 'additionalProperties')
         ? { value: data['additionalProperties'] as unknown }
@@ -909,13 +909,13 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
         )
       ),
     );
-{{/isAdditionalPropertiesTrue}}
-{{^isAdditionalPropertiesTrue}}
+{{/vendorExtensions.decided.openProperties}}
+{{^vendorExtensions.decided.openProperties}}
     Object.assign(
       this,
       Object.fromEntries(Object.entries(data ?? {}).filter(([key]) => key !== '__proto__')),
     );
-{{/isAdditionalPropertiesTrue}}
+{{/vendorExtensions.decided.openProperties}}
 {{! default-on-deserialize: a field whose schema declares a default falls
     back to that default ONLY when the wire payload OMITS the key. An
     explicit JSON null is a provided value and is PRESERVED, not replaced
@@ -975,22 +975,22 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
     thrown error that deserialize wraps in a SerializationError.
     Required-but-nullable fields are excluded so an explicit null is
     accepted for them; optional fields are never checked. }}
-{{#hasRequired}}
+{{#vendorExtensions.decided.hasNotedRequired}}
     {
-{{#requiredVars}}
-{{^vendorExtensions.decided.nullable}}
+{{#vendorExtensions.decided.notedRequired}}
+{{^nullable}}
       if (this.{{name}} == null) {
         throw new TypeError('{{name}} is required');
       }
-{{/vendorExtensions.decided.nullable}}
-{{#vendorExtensions.decided.nullable}}
+{{/nullable}}
+{{#nullable}}
       if (this.{{name}} === undefined) {
         throw new TypeError('{{name}} is required');
       }
-{{/vendorExtensions.decided.nullable}}
-{{/requiredVars}}
+{{/nullable}}
+{{/vendorExtensions.decided.notedRequired}}
     }
-{{/hasRequired}}
+{{/vendorExtensions.decided.hasNotedRequired}}
 {{! Gap S: strict primitive type checks. class-transformer is
     lenient and silently passes string-for-int / number-for-bool
     through. ObjectSerializer runs this method on the plainToInstance
@@ -1380,12 +1380,12 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
    */
   with(patch: Partial<{{classname}}>): {{classname}} {
     const copy = new {{classname}}({ ...this, ...patch });
-{{#isAdditionalPropertiesTrue}}
+{{#vendorExtensions.decided.openProperties}}
     const held = {{classname}}.__additionalPropertiesKeyOf(this);
     if (held !== undefined && !Object.prototype.hasOwnProperty.call(patch, 'additionalProperties')) {
       {{classname}}.__holdAdditionalPropertiesKey(copy, held.value);
     }
-{{/isAdditionalPropertiesTrue}}
+{{/vendorExtensions.decided.openProperties}}
     return copy;
   }
 
@@ -1413,8 +1413,8 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
 
 {{/vendorExtensions.decided.hasPassword}}
   /**
-   * Value-equality across all declared fields{{#isAdditionalPropertiesTrue}} (including the
-   * additionalProperties index keys){{/isAdditionalPropertiesTrue}}. Two instances are equal when
+   * Value-equality across all declared fields{{#vendorExtensions.decided.openProperties}} (including the
+   * additionalProperties index keys){{/vendorExtensions.decided.openProperties}}. Two instances are equal when
    * every field deep-equals the other's. Arrays, plain objects, Sets, Maps,
    * Uint8Arrays and Date values are compared structurally; nested model fields
    * fall through to their own {@link equals} when present, otherwise to a
@@ -1438,7 +1438,7 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
       return false;
     }
 {{/vars}}
-{{#isAdditionalPropertiesTrue}}
+{{#vendorExtensions.decided.openProperties}}
     {
       const declared = new Set<string>([{{#vars}}'{{name}}'{{^-last}}, {{/-last}}{{/vars}}]);
       const selfRec = this as unknown as Record<string, unknown>;
@@ -1465,7 +1465,7 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
         return false;
       }
     }
-{{/isAdditionalPropertiesTrue}}
+{{/vendorExtensions.decided.openProperties}}
     return true;
   }
 
