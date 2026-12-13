@@ -1938,9 +1938,11 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         // excluded.
         final Set<String> modelTypes = new LinkedHashSet<>();
         for (final CodegenParameter p : optionsParams) {
+            // For an array, baseType is the element type, the model the Options field names
+            // (`Array<CreditNoteLineItemParams>`), so it is imported too.
             if (!p.isPrimitiveType
-                    && !p.isArray
                     && !p.isMap
+                    && !"Date".equals(p.baseType)
                     && p.baseType != null
                     && !languageSpecificPrimitives.contains(p.baseType)
                     && p.baseType.matches("^[A-Z]\\w*$")) {

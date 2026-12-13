@@ -475,6 +475,91 @@ class BetterNodeCodegenTest {
         assertTrue(api.contains("ValueSerializer.stringifyDates("), api);
     }
 
+    private static final String MODEL_ARRAY_SPEC = String.join("\n",
+            "openapi: 3.0.3",
+            "info: {title: Credit notes, version: 1.0.0}",
+            "paths:",
+            "  /credit-notes/preview/lines:",
+            "    get:",
+            "      operationId: previewLines",
+            "      parameters:",
+            "        - {name: amount, in: query, schema: {type: integer}}",
+            "        - name: lines",
+            "          in: query",
+            "          explode: true",
+            "          schema:",
+            "            type: array",
+            "            items: {$ref: '#/components/schemas/LineItemParams'}",
+            "      responses:",
+            "        '200': {description: ok}",
+            "components:",
+            "  schemas:",
+            "    LineItemParams:",
+            "      type: object",
+            "      properties:",
+            "        amount: {type: integer}",
+            "");
+
+    @Test
+    void aModelArrayParameterImportsItsElementModelIntoTheOptionsFile() throws IOException {
+        final Path out = Path.of("target", "node-model-array-spec", "options").toAbsolutePath();
+        final Path spec = Files.createTempFile("node-model-array", ".yaml");
+        Files.writeString(spec, MODEL_ARRAY_SPEC, StandardCharsets.UTF_8);
+        ProbeGenerator.generate(
+                "node-plus", Map.of("skipFormatter", "true", "npmName", "credit-notes-client"), out, spec.toString());
+        final String options = generatedFile(out, "src/api/options/preview-lines-options.ts");
+        assertTrue(options.contains("import type { LineItemParams } from '../../models/index.js';"), options);
+        assertTrue(options.contains("readonly lines?: Array<LineItemParams>;"), options);
+    }
+
+    @Test
+    void aNullStartCursorOfAPagedOperationIsReadAsNoCursor() throws IOException {
+        final Path out = Path.of("target", "node-paginator-spec", "null-cursor").toAbsolutePath();
+        final Path spec = Files.createTempFile("node-paginator", ".yaml");
+        Files.writeString(spec, MODEL_ARRAY_SPEC, StandardCharsets.UTF_8);
+        ProbeGenerator.generate(
+                "node-plus", Map.of("skipFormatter", "true", "npmName", "credit-notes-client"), out, spec.toString());
+        final String paginator = generatedFile(out, "src/paginator.ts");
+        assertTrue(paginator.contains("    start: C | null | undefined,"), paginator);
+        assertTrue(paginator.contains("let sent: C | undefined = start ?? undefined;"), paginator);
+    }
+
+    private static final String RENAMED_FIELD_SPEC = String.join("\n",
+            "openapi: 3.0.3",
+            "info: {title: Renamed, version: 1.0.0}",
+            "paths:",
+            "  /things:",
+            "    get:",
+            "      operationId: getThing",
+            "      responses:",
+            "        '200':",
+            "          description: ok",
+            "          content:",
+            "            application/json:",
+            "              schema: {$ref: '#/components/schemas/Thing'}",
+            "components:",
+            "  schemas:",
+            "    Thing:",
+            "      type: object",
+            "      properties:",
+            "        equals: {type: string, enum: [a, b], default: a}",
+            "");
+
+    @Test
+    void aFieldRenamedForItsNameReadsTheRenamedFieldInItsDefaultAndInEquals() throws IOException {
+        final Path out = Path.of("target", "node-renamed-field-spec", "renamed").toAbsolutePath();
+        final Path spec = Files.createTempFile("node-renamed-field", ".yaml");
+        Files.writeString(spec, RENAMED_FIELD_SPEC, StandardCharsets.UTF_8);
+        ProbeGenerator.generate("node-plus", Map.of("skipFormatter", "true", "npmName", "renamed-client"), out,
+                spec.toString());
+        final String thing = generatedFile(out, "src/models/thing.ts");
+        assertTrue(thing.contains("readonly equals2?: ThingEqualsEnum = ThingEqualsEnum.A;"), thing);
+        assertTrue(thing.contains("if (this.equals2 === undefined) {"), thing);
+        assertTrue(thing.contains("Thing.__deepEquals(this.equals2, (other as Thing).equals2)"), thing);
+        assertFalse(thing.contains("this.equals,"), thing);
+        assertFalse(thing.contains("this.equals ==="), thing);
+    }
+
     private static final String SCHEME_SPEC = String.join("\n",
             "openapi: 3.1.0",
             "info: {title: Acme Billing SDK, version: 1.0.0}",
