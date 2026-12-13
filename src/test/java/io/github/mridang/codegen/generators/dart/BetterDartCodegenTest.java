@@ -367,10 +367,11 @@ class BetterDartCodegenTest {
   @Test
   void marksARequiredNonNullableConstraintPropertyAndReportsTheHelpersItsChecksUse() {
     final CodegenProperty strict = new CodegenProperty();
-    strict.required = true;
+    strict.vendorExtensions.put("decided", requiredField(new StringSchema()));
     final CodegenProperty requiredNullable = new CodegenProperty();
-    requiredNullable.required = true;
-    requiredNullable.isNullable = true;
+    final StringSchema nullable = new StringSchema();
+    nullable.setNullable(true);
+    requiredNullable.vendorExtensions.put("decided", requiredField(nullable));
     final Map<String, Object> strictView = new HashMap<>();
     strictView.put("prop", strict);
     strictView.put("checks", List.of(new HashMap<>(Map.of("isPattern", true))));
@@ -392,8 +393,7 @@ class BetterDartCodegenTest {
   @Test
   void aDecimalBoundIsComparedWithADecimalAndNeedsTheDecimalImport() {
     final CodegenProperty amount = new CodegenProperty();
-    amount.required = true;
-    amount.vendorExtensions.put("decided", decimalField());
+    amount.vendorExtensions.put("decided", requiredField(new NumberSchema().format("decimal")));
     final Map<String, Object> bound = new HashMap<>();
     bound.put("isExclusiveMinimum", true);
     bound.put("limit", "0");
@@ -954,9 +954,10 @@ class BetterDartCodegenTest {
     assertEquals("create", codegen.toEnumVarName("create", "string"));
   }
 
-  private static DecidedModel.Field decimalField() {
+  private static DecidedModel.Field requiredField(Schema<?> schema) {
     final ObjectSchema holder = new ObjectSchema();
-    holder.addProperty("amount", new NumberSchema().format("decimal"));
+    holder.addProperty("amount", schema);
+    holder.setRequired(List.of("amount"));
     return SharedModelGenerator.generate(Map.of("Holder", holder), DartModelDescriptor.DESCRIPTOR)
         .models().values().iterator().next().fields().get(0);
   }

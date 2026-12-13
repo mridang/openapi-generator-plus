@@ -571,11 +571,12 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             for (final Object entry : (List<Object>) props) {
                 final Map<String, Object> view = (Map<String, Object>) entry;
                 final Object prop = view.get("prop");
-                view.put("dartNonNull", prop instanceof CodegenProperty
-                        && ((CodegenProperty) prop).required && !((CodegenProperty) prop).isNullable);
                 final Object decided = prop instanceof CodegenProperty
                         ? ((CodegenProperty) prop).vendorExtensions.get("decided") : null;
-                final Shape shape = decided instanceof DecidedModel.Field ? ((DecidedModel.Field) decided).shape() : null;
+                final DecidedModel.Field field =
+                        decided instanceof DecidedModel.Field ? (DecidedModel.Field) decided : null;
+                view.put("dartNonNull", field != null && field.strict());
+                final Shape shape = field != null ? field.shape() : null;
                 final boolean decimal = shape != null && shape.decimalNumber();
                 final Object checks = view.get("checks");
                 if (!(checks instanceof List)) {

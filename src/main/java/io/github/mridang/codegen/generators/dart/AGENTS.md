@@ -434,13 +434,13 @@ Dart's model data lives in `DartModelDescriptor` (design: shared `AGENTS.md`, se
 
 Moved to the descriptor (the Dart override is deleted): field, enum member and file casing; the reserved words (`dart.txt`) and the `_` suffix escape, with `type` and `function` left unescaped for a field; the members a model body declares (`int`, `double`, `num`, `bool`, `dynamic`, `override`); no member named like its class (#308); `File` written `io.File` always (#300); the `Model` prefix of a model named like a core type, on the model and on a `$ref` to it (D45); the enum members inherited from `Enum` (`index2`) and the template's `value`; `numberN` for a numeric member; the model folder `lib/src/models`; the type mapping, the import of `Uint8List`, the primitives, the numeric types, the list, set and map syntax and the untyped map value; `Decimal` for a number with `format: decimal` (#157); the enum raw types; the enum, date, date-time, decimal, list, set, map, model, discriminator and scalar-union default forms; the discriminator default on a child; inline enum defaults and inline enums named by their model (#309); primitive union members left out of the model list; the untyped map variant as free-form. `clearsEnumOnPrimitives` was deleted because it returned the shared default.
 
-The model templates (`models/*.mustache`, `tuple_model.mustache` and the `union_variant*.mustache` tests) read model decisions only from `vendorExtensions.decided` (`DecidedModel` and `Shape`). Documentation text still comes from the codegen model. `BetterDartCodegen` overrides no model hook, and names come from `NamePipeline` through the shared view.
+The model templates (`models/*.mustache`, `tuple_model.mustache` and the `union_variant*.mustache` tests) read model decisions only from `vendorExtensions.decided` (`DecidedModel` and `Shape`). Documentation text and the class deprecation annotation still come from the codegen model. `BetterDartCodegen` overrides no model hook. Field names, enum members, type references and imports come from `NamePipeline` through the shared view. Class declarations (`classname`) and file paths still come from the openapi-generator hooks, which go through `sanitizeName`, a `model_` prefix before casing and document-order numbering, so the two can differ for a spec that needs them; they agree on the specs here.
 
 Kept in `BetterDartCodegen`, with the reason (runtime and configuration facts, not model decisions):
 
 - `registerModelFile`, called from `processOpenAPI` for every component schema, with `isModelSourceFile`, `enumsLiveInOwningModel` and `importTarget`: the import deriver maps each model file to its path, and a Dart enum of a property is declared in the file of its model.
 - `isComponentModelName`: it decides which types an operation file imports.
-- `tagConstraintNullability`: it prepares the constraint validator's views (`constraints.dart`), not a model. It reads the decided `decimalNumber` shape to compare a decimal bound with a `Decimal`.
+- `tagConstraintNullability`: it prepares the constraint validator's views (`constraints.dart`), not a model. It reads the decided field: `strict` for a value typed non-nullable, and `decimalNumber` to compare a decimal bound with a `Decimal`.
 - `tagDecimal`: it marks an operation's return type, so `api.mustache` decodes a decimal body.
 - `getQuoteChar`, `shouldEscapeQuotationMark` and `getEnumStringEscapes`: Dart string literal escaping, shared with operations.
 
@@ -453,7 +453,9 @@ Each is an intended difference:
 - A `oneOf` with a discriminator and no mapping (`TitledDiscriminatedMembers`) is matched by the shape of its variants. Before, it refused every payload. Bug fixed.
 - `DecimalContainers` adds a `Decimal` public surface, recorded in `api-surface/dart.leaks.txt`.
 - A field with a `const` value takes it as its default (`ConstChildA.object`, `EnumFlags.flag`), so the constructor no longer requires it.
-- A decode of a required field casts inside parentheses and the comments of default handling are shorter. These do not change behaviour.
+- A typed map is decoded entry by entry (`deserializeMap` with `readInt32`), not with `.cast<String, int>()`. This is stricter: a bad value fails at decode and not at first read.
+- An integer variant of a value union is read with `readInt64`, not `json as int`. It accepts the same values, and a wrong one raises a `SerializationException`, not a `TypeError`.
+- A schema that is only in the API surface snapshot now (about 230 added rows in `api-surface/dart.txt`) is a model the stale snapshot did not hold yet, not a new class of this change.
 
 ## Known limitations and out of scope
 
