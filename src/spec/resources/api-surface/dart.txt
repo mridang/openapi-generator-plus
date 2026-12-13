@@ -171,7 +171,7 @@ AliasOfUnion::bool get isNote
 AliasOfUnion::bool get isString
 AliasOfUnion::int get hashCode
 Allowance::Allowance copyWith({Object? label = copyUnset, Object? count = copyUnset, Object? ratio = copyUnset, Object? grade = copyUnset, Object? offset = copyUnset, Object? weight = copyUnset, Object? confirmed = copyUnset, Object? step = copyUnset, Object? codes = copyUnset, Object? limits = copyUnset, Object? tier = copyUnset, Object? parts = copyUnset, Object? rows = copyUnset, Object? byGroup = copyUnset, Object? reference = copyUnset, Object? referencesByName = copyUnset})
-Allowance::Allowance({String? label, int? count, double? ratio, AllowanceGradeEnum? grade, AllowanceOffsetEnum? offset, AllowanceWeightEnum? weight = AllowanceWeightEnum.number1Dot0, AllowanceConfirmedEnum? confirmed = AllowanceConfirmedEnum.true_, int? step, List<String>? codes, Map<String, int>? limits, AllowanceTier? tier, List<AllowanceTier>? parts, List<List<AllowanceTier>>? rows, Map<String, List<AllowanceTier>>? byGroup, Reference? reference, Map<String, Reference>? referencesByName})
+Allowance::Allowance({String? label, int? count, double? ratio, AllowanceGradeEnum? grade, AllowanceOffsetEnum? offset, AllowanceWeightEnum? weight = AllowanceWeightEnum.number1_dot_0, AllowanceConfirmedEnum? confirmed = AllowanceConfirmedEnum.true_, int? step, List<String>? codes, Map<String, int>? limits, AllowanceTier? tier, List<AllowanceTier>? parts, List<List<AllowanceTier>>? rows, Map<String, List<AllowanceTier>>? byGroup, Reference? reference, Map<String, Reference>? referencesByName})
 Allowance::Allowance.fromJson(Map<String, dynamic> json)
 Allowance::Map<String, dynamic> toJson()
 Allowance::String toString()
@@ -211,7 +211,7 @@ AllowanceOffsetEnum::AllowanceOffsetEnum(int value)
 AllowanceOffsetEnum::String toString()
 AllowanceOffsetEnum::enum value number0
 AllowanceOffsetEnum::enum value number1
-AllowanceOffsetEnum::enum value numberminus1
+AllowanceOffsetEnum::enum value numberminus_1
 AllowanceOffsetEnum::final int value
 AllowanceOffsetEnum::int toJson()
 AllowanceOffsetEnum::static AllowanceOffsetEnum fromJson(int value)
@@ -232,9 +232,9 @@ AllowanceTier::int get hashCode
 AllowanceWeightEnum::AllowanceWeightEnum(double value)
 AllowanceWeightEnum::String toString()
 AllowanceWeightEnum::double toJson()
-AllowanceWeightEnum::enum value number0Dot5
-AllowanceWeightEnum::enum value number1Dot0
-AllowanceWeightEnum::enum value number2Dot5
+AllowanceWeightEnum::enum value number0_dot_5
+AllowanceWeightEnum::enum value number1_dot_0
+AllowanceWeightEnum::enum value number2_dot_5
 AllowanceWeightEnum::final double value
 AllowanceWeightEnum::static AllowanceWeightEnum fromJson(double value)
 ApiClient::ApiClient()
@@ -864,8 +864,8 @@ EnumFlagsFlagEnum::static EnumFlagsFlagEnum fromJson(bool value)
 EnumFlagsRatioEnum::EnumFlagsRatioEnum(double value)
 EnumFlagsRatioEnum::String toString()
 EnumFlagsRatioEnum::double toJson()
-EnumFlagsRatioEnum::enum value number1Dot5
-EnumFlagsRatioEnum::enum value number2Dot5
+EnumFlagsRatioEnum::enum value number1_dot_5
+EnumFlagsRatioEnum::enum value number2_dot_5
 EnumFlagsRatioEnum::final double value
 EnumFlagsRatioEnum::static EnumFlagsRatioEnum fromJson(double value)
 ExportOrderLinesOptions::ExportOrderLinesOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})

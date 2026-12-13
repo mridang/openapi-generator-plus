@@ -49,6 +49,8 @@ public final class DartModelDescriptor {
             .casing(CasingKind.FILE, NamingConvention.SNAKE_CASE)
             // A leading underscore makes a Dart name library-private, so a reserved word takes a suffix.
             .reserved(AbstractBetterCodegen.loadReservedWords("/reserved-words/dart.txt"))
+            // The list is lower case and a word is reserved whatever its case (toString, hashCode).
+            .reservedIgnoresCase(true)
             .escape(EscapeRule.SUFFIX, "_")
             .digitPrefix("n")
             // Neither is a reserved word for a variable: type is contextual only after extension, and
@@ -71,8 +73,6 @@ public final class DartModelDescriptor {
             // A numeric member is lowerCamelCase like every Dart enum member; NUMBER_1 fails the
             // analyzer's constant_identifier_names.
             .numericMemberPrefix("number")
-            .numberMemberPrefix("number")
-            .casesNumericMembers(true)
             // format: decimal is the exact Decimal of package:decimal (#157). format: date is a DateTime
             // serialized date-only: Dart has no civil-date type. UUIDs are UuidValue from package:uuid,
             // which validates on construction. Binary is Uint8List, which IS-A List<int>.

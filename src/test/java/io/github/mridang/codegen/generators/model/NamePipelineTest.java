@@ -331,4 +331,13 @@ class NamePipelineTest {
                 .build();
         assertEquals("class", NamePipeline.fieldName("class", unreserved, INPUT));
     }
+
+    @Test
+    void aNumericMemberPrefixNamesANumberInLowerCase() {
+        ModelDescriptor prefixed = io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder()
+                .numericMemberPrefix("number")
+                .build();
+        assertEquals("number1_dot_5", NamePipeline.enumMember("1.5", true, prefixed, INPUT));
+        assertEquals("numberminus_1", NamePipeline.enumMember("-1", true, prefixed, INPUT));
+    }
 }

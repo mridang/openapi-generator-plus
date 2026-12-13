@@ -36,10 +36,10 @@ enum EnumFlagsFlagEnum {
 /// Typed enum for EnumFlags.ratio.
 enum EnumFlagsRatioEnum {
   /// Represents the value 1.5.
-  number1Dot5(1.5),
+  number1_dot_5(1.5),
 
   /// Represents the value 2.5.
-  number2Dot5(2.5);
+  number2_dot_5(2.5);
 
   final double value;
   const EnumFlagsRatioEnum(this.value);

@@ -47,7 +47,7 @@ enum AllowanceGradeEnum {
 /// Typed enum for Allowance.offset.
 enum AllowanceOffsetEnum {
   /// Represents the value -1.
-  numberminus1(-1),
+  numberminus_1(-1),
 
   /// Represents the value 0.
   number0(0),
@@ -76,13 +76,13 @@ enum AllowanceOffsetEnum {
 /// Typed enum for Allowance.weight.
 enum AllowanceWeightEnum {
   /// Represents the value 0.5.
-  number0Dot5(0.5),
+  number0_dot_5(0.5),
 
   /// Represents the value 1.0.
-  number1Dot0(1.0),
+  number1_dot_0(1.0),
 
   /// Represents the value 2.5.
-  number2Dot5(2.5);
+  number2_dot_5(2.5);
 
   final double value;
   const AllowanceWeightEnum(this.value);
@@ -164,7 +164,7 @@ class Allowance {
     this.ratio,
     this.grade,
     this.offset,
-    this.weight = AllowanceWeightEnum.number1Dot0,
+    this.weight = AllowanceWeightEnum.number1_dot_0,
     this.confirmed = AllowanceConfirmedEnum.true_,
     this.step,
     this.codes,
@@ -196,7 +196,7 @@ class Allowance {
             ? (json['weight'] != null
                   ? AllowanceWeightEnum.fromJson(json['weight'] as double)
                   : null)
-            : AllowanceWeightEnum.number1Dot0,
+            : AllowanceWeightEnum.number1_dot_0,
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
         confirmed: json.containsKey('confirmed')

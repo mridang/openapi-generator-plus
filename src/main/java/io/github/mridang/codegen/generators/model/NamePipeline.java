@@ -351,6 +351,12 @@ public final class NamePipeline {
         if (value.isEmpty()) {
             return descriptor.emptyEnumMember();
         }
+        String prefix = descriptor.numericMemberPrefix();
+        if (numeric && prefix != null) {
+            // The same spelling as the enum names outside the models: number1_dot_5, numberminus_1.
+            return prefix + value.replace("-", "MINUS_").replace("+", "PLUS_").replace(".", "_DOT_")
+                    .toLowerCase(Locale.ROOT);
+        }
         if (numeric) {
             String number = descriptor.numberMemberPrefix()
                     + value.replace("-", "MINUS_").replace("+", "PLUS_").replace(".", "_DOT_");

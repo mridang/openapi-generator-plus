@@ -449,7 +449,7 @@ Kept in `BetterDartCodegen`, with the reason (runtime and configuration facts, n
 Each is an intended difference:
 
 - A schema that only refers to a union (`AliasOfUnion`) is that union class, not a class with one `text` field. This changes the public API. Bug fixed.
-- Enum member names follow the camel case of the value: `onHold`, `inStock`, `number1Dot0` and `numberminus1`, not `onhold`, `instock`, `number1_dot_0` and `numberminus_1`. This changes the public API.
+- A string enum member follows the camel case of its value: `onHold` and `inStock`, not `onhold` and `instock`. This changes the public API.
 - A `oneOf` with a discriminator and no mapping (`TitledDiscriminatedMembers`) is matched by the shape of its variants. Before, it refused every payload. Bug fixed.
 - `DecimalContainers` adds a `Decimal` public surface, recorded in `api-surface/dart.leaks.txt`.
 - A field with a `const` value takes it as its default (`ConstChildA.object`, `EnumFlags.flag`), so the constructor no longer requires it.
