@@ -229,6 +229,7 @@ defmodule PetstoreClient.ComposedSchemaTest do
       end
     end
 
+    @tag bhv: "unions048"
     test "a union whose discriminator maps no value matches its variants by shape" do
       json = ~s({"foodType":"dry","weightKg":2.5})
 

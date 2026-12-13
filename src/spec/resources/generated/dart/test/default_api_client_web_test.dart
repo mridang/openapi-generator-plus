@@ -25,6 +25,7 @@ void main() {
   group('DefaultApiClient on the web', () {
     test(
       'the web client sends a configured default header to the mock server',
+      tags: ['transport010'],
       () async {
         final transport = TransportOptionsBuilder()
             .defaultHeader('X-Custom', 'custom-value')

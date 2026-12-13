@@ -166,6 +166,29 @@ void main() {
     );
 
     test(
+      'a union whose discriminator maps no value matches its variants by shape',
+      tags: ['unions048'],
+      () {
+        final members = TitledDiscriminatedMembers.fromJson(<String, dynamic>{
+          'foodType': 'dry',
+          'weightKg': 2.5,
+        });
+
+        expect(members.isDryFood, isTrue);
+      },
+    );
+
+    test(
+      'an empty object sent to a union decodes as the variant built from it',
+      tags: ['unions049'],
+      () {
+        final tracing = TracingConfiguration.fromJson(<String, dynamic>{});
+
+        expect(tracing.isTracingConfiguration2, isTrue);
+      },
+    );
+
+    test(
       'a discriminator value not listed in the mapping fails to deserialize',
       tags: ['unions035'],
       () {

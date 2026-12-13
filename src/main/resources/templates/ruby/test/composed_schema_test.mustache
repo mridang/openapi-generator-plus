@@ -201,6 +201,20 @@ describe 'Composed Schema' do
         .must_raise {{moduleName}}::Errors::SerializationError
     end
 
+    # bhv: unions048
+    it 'a union whose discriminator maps no value matches its variants by shape' do
+      members = {{moduleName}}::ObjectSerializer.deserialize('{"foodType":"dry","weightKg":2.5}', 'TitledDiscriminatedMembers')
+
+      _(members).must_be_instance_of({{moduleName}}::Models::DryFood)
+    end
+
+    # bhv: unions049
+    it 'an empty object sent to a union decodes as the variant built from it' do
+      tracing = {{moduleName}}::ObjectSerializer.deserialize('{}', 'TracingConfiguration')
+
+      _(tracing).must_be_instance_of({{moduleName}}::Models::TracingConfiguration2)
+    end
+
     # bhv: unions035
     it 'a discriminator value not listed in the mapping fails to deserialize' do
       _ { {{moduleName}}::ObjectSerializer.deserialize('{"foodType":"frozen","weightKg":3.0}', 'PetFood') }

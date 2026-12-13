@@ -1690,6 +1690,18 @@ class ObjectSerializerTest {
     }
 
     @Test
+    @Tag("serializationobject851")
+    @DisplayName("a number valued enum decodes its fractional member")
+    void numberValuedEnumDecodesItsFractionalMember() {
+      com.example.petstore.models.EnumFlags flags =
+          serializer.deserialize(
+              "{\"flag\":true,\"ratio\":2.5}",
+              new com.fasterxml.jackson.core.type.TypeReference<
+                  com.example.petstore.models.EnumFlags>() {}.getType());
+      assertTrue(serializer.serialize(flags).contains("\"ratio\":2.5"));
+    }
+
+    @Test
     @Tag("serializationobject850")
     @DisplayName("a boolean array or object default applies to an absent property")
     void booleanArrayOrObjectDefaultAppliesToAnAbsentProperty() {

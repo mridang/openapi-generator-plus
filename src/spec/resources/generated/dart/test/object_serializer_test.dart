@@ -743,6 +743,19 @@ void main() {
     );
 
     test(
+      'a number valued enum decodes its fractional member',
+      tags: ['serializationobject851'],
+      () {
+        final flags = deserialize<EnumFlags>(
+          '{"flag":true,"ratio":2.5}',
+          EnumFlags.fromJson,
+        );
+
+        expect(serialize(flags), contains('"ratio":2.5'));
+      },
+    );
+
+    test(
       'a boolean array or object default applies to an absent property',
       tags: ['serializationobject850'],
       () {

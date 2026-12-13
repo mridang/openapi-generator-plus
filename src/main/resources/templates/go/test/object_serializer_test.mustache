@@ -574,6 +574,22 @@ func TestObjectSerializer_AppliesDefaultsOnlyForAbsentFieldsPreservingExplicitNu
 	}
 }
 
+// bhv: serializationobject851
+func TestObjectSerializer_ANumberValuedEnumDecodesItsFractionalMember(t *testing.T) {
+	t.Parallel()
+	var flags models.EnumFlags
+	if err := deserialize([]byte(`{"flag":true,"ratio":2.5}`), &flags); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	data, err := serialize(flags)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if !strings.Contains(string(data), `"ratio":2.5`) {
+		t.Errorf("expected ratio 2.5, got %s", data)
+	}
+}
+
 // A boolean, array or object property with a schema default that is absent
 // from the payload decodes to that default, as a scalar one does (D225).
 // bhv: serializationobject850

@@ -143,6 +143,30 @@ func TestComposedSchema_PetFoodDeserializeWetFood(t *testing.T) {
 	}
 }
 
+// bhv: unions048
+func TestComposedSchema_AUnionWhoseDiscriminatorMapsNoValueMatchesItsVariantsByShape(t *testing.T) {
+	t.Parallel()
+	var members models.TitledDiscriminatedMembers
+	if err := json.Unmarshal([]byte(`{"foodType":"dry","weightKg":2.5}`), &members); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if !members.IsDryFood() {
+		t.Errorf("expected DryFood, got %+v", members)
+	}
+}
+
+// bhv: unions049
+func TestComposedSchema_AnEmptyObjectSentToAUnionDecodesAsTheVariantBuiltFromIt(t *testing.T) {
+	t.Parallel()
+	var tracing models.TracingConfiguration
+	if err := json.Unmarshal([]byte(`{}`), &tracing); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if !tracing.IsTracingConfiguration2() {
+		t.Errorf("expected TracingConfiguration2, got %+v", tracing)
+	}
+}
+
 // bhv: unions035
 func TestComposedSchema_ADiscriminatorValueNotListedInTheMappingFailsToDeserialize(t *testing.T) {
 	t.Parallel()

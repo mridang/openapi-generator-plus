@@ -500,17 +500,19 @@ defmodule {{moduleName}}.ObjectSerializerTest do
     end
   end
 
-  # enum-unknown-value-silent-vs-throw: an out-of-spec enum wire value must
-  # raise on deserialize, not be silently retained. The TestEnumStatus
-  # helper module is defined at the top of this file (see note there).
   describe "an empty object in a union" do
+    @tag bhv: "unions049"
     test "matches a variant that can be built from it, in anyOf and oneOf" do
+      assert %{{moduleName}}.Models.TracingConfiguration2{} =
+               {{moduleName}}.ObjectSerializer.deserialize("{}", "TracingConfiguration")
+
       candidates = [fn _ -> %URI{} end]
 
       assert {{moduleName}}.ObjectSerializer.resolve_any_of(%{}, candidates) == %URI{}
       assert {{moduleName}}.ObjectSerializer.resolve_one_of(%{}, candidates) == %URI{}
     end
 
+    @tag bhv: "langelixir094"
     test "still refuses an object none of whose keys a variant knows" do
       assert_raise {{moduleName}}.Errors.SerializationError, fn ->
         {{moduleName}}.ObjectSerializer.resolve_any_of(%{"zzz" => 1}, [fn _ -> %URI{} end])
@@ -518,6 +520,9 @@ defmodule {{moduleName}}.ObjectSerializerTest do
     end
   end
 
+  # enum-unknown-value-silent-vs-throw: an out-of-spec enum wire value must
+  # raise on deserialize, not be silently retained. The TestEnumStatus
+  # helper module is defined at the top of this file (see note there).
   describe "enum unknown value" do
     @tag bhv: "serializationobject069"
     test "deserializes an inline model enum with a known value" do
@@ -1275,6 +1280,13 @@ defmodule {{moduleName}}.ObjectSerializerTest do
       assert defaults.mode == :medium
       assert defaults.label == "untitled"
       assert defaults.greeting == "it's \"quoted\" \\ back\tslash\nnext $USD \#{x} a*/b"
+    end
+
+    @tag bhv: "serializationobject851"
+    test "a number valued enum decodes its fractional member" do
+      flags = {{moduleName}}.ObjectSerializer.deserialize(~s({"flag":true,"ratio":2.5}), "EnumFlags")
+
+      assert {{moduleName}}.ObjectSerializer.serialize(flags) =~ ~s("ratio":2.5)
     end
 
     @tag bhv: "serializationobject850"

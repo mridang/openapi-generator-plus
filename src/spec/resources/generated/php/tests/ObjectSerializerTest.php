@@ -796,6 +796,11 @@ test('applies defaults only for absent fields preserving explicit null', functio
     expect($defaults->label)->toBe('untitled');
 })->group('serializationobject025');
 
+test('a number valued enum decodes its fractional member', function (): void {
+    $flags = ObjectSerializer::deserialize('{"flag":true,"ratio":2.5}', \PetstoreClient\Models\EnumFlags::class);
+    expect(ObjectSerializer::serialize($flags))->toContain('"ratio":2.5');
+})->group('serializationobject851');
+
 test('a boolean array or object default applies to an absent property', function (): void {
     $filled = ObjectSerializer::deserialize('{}', Defaults::class);
     \assert($filled instanceof Defaults);
@@ -2386,6 +2391,17 @@ test('a model container leaf given as an object deserializes into the model', fu
 // so a deprecated *property* can only carry the `@deprecated` PHPDoc tag —
 // which PHPStan honours. This matches the Ruby/Elixir language-bound half of
 // the finding. No runtime attribute assertion is possible here.
+
+test('a union whose discriminator maps no value matches its variants by shape', function (): void {
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    $members = ObjectSerializer::deserialize('{"foodType":"dry","weightKg":2.5}', \PetstoreClient\Models\TitledDiscriminatedMembers::class);
+    expect($members->isDryFood())->toBeTrue();
+})->group('unions048');
+
+test('an empty object sent to a union decodes as the variant built from it', function (): void {
+    $tracing = ObjectSerializer::deserialize('{}', \PetstoreClient\Models\TracingConfiguration::class);
+    expect($tracing->isTracingConfiguration2())->toBeTrue();
+})->group('unions049');
 
 test('a discriminator value not listed in the mapping fails to deserialize', function (string $json): void {
     /* The public entry point owns the error contract: the native

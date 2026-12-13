@@ -1705,6 +1705,18 @@ public static class ObjectSerializerTest
             Assert.Equal(Defaults.ModeEnum.Medium, fromNull.Mode);
         }
 
+        [Fact(DisplayName = "a number valued enum decodes its fractional member")]
+        [Trait("bhv", "serializationobject851")]
+        public void ANumberValuedEnumDecodesItsFractionalMember()
+        {
+            var flags = _serializer.Deserialize<EnumFlags>("{\"flag\":true,\"ratio\":2.5}");
+            Assert.Contains(
+                "\"ratio\":2.5",
+                _serializer.Serialize(flags!),
+                StringComparison.Ordinal
+            );
+        }
+
         [Fact(DisplayName = "a boolean array or object default applies to an absent property")]
         [Trait("bhv", "serializationobject850")]
         public void ABooleanArrayOrObjectDefaultAppliesToAnAbsentProperty()

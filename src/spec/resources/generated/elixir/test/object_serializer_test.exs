@@ -572,17 +572,19 @@ defmodule PetstoreClient.ObjectSerializerTest do
     end
   end
 
-  # enum-unknown-value-silent-vs-throw: an out-of-spec enum wire value must
-  # raise on deserialize, not be silently retained. The TestEnumStatus
-  # helper module is defined at the top of this file (see note there).
   describe "an empty object in a union" do
+    @tag bhv: "unions049"
     test "matches a variant that can be built from it, in anyOf and oneOf" do
+      assert %PetstoreClient.Models.TracingConfiguration2{} =
+               PetstoreClient.ObjectSerializer.deserialize("{}", "TracingConfiguration")
+
       candidates = [fn _ -> %URI{} end]
 
       assert PetstoreClient.ObjectSerializer.resolve_any_of(%{}, candidates) == %URI{}
       assert PetstoreClient.ObjectSerializer.resolve_one_of(%{}, candidates) == %URI{}
     end
 
+    @tag bhv: "langelixir094"
     test "still refuses an object none of whose keys a variant knows" do
       assert_raise PetstoreClient.Errors.SerializationError, fn ->
         PetstoreClient.ObjectSerializer.resolve_any_of(%{"zzz" => 1}, [fn _ -> %URI{} end])
@@ -590,6 +592,9 @@ defmodule PetstoreClient.ObjectSerializerTest do
     end
   end
 
+  # enum-unknown-value-silent-vs-throw: an out-of-spec enum wire value must
+  # raise on deserialize, not be silently retained. The TestEnumStatus
+  # helper module is defined at the top of this file (see note there).
   describe "enum unknown value" do
     @tag bhv: "serializationobject069"
     test "deserializes an inline model enum with a known value" do
@@ -1380,6 +1385,14 @@ defmodule PetstoreClient.ObjectSerializerTest do
       assert defaults.mode == :medium
       assert defaults.label == "untitled"
       assert defaults.greeting == "it's \"quoted\" \\ back\tslash\nnext $USD \#{x} a*/b"
+    end
+
+    @tag bhv: "serializationobject851"
+    test "a number valued enum decodes its fractional member" do
+      flags =
+        PetstoreClient.ObjectSerializer.deserialize(~s({"flag":true,"ratio":2.5}), "EnumFlags")
+
+      assert PetstoreClient.ObjectSerializer.serialize(flags) =~ ~s("ratio":2.5)
     end
 
     @tag bhv: "serializationobject850"

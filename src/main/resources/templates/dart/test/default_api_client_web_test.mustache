@@ -16,7 +16,7 @@ const String mockUrl = String.fromEnvironment('CHASM_HTTP_URL');
 
 void main() {
   group('DefaultApiClient on the web', () {
-    test('the web client sends a configured default header to the mock server', () async {
+    test('the web client sends a configured default header to the mock server', tags: ['transport010'], () async {
       final transport = TransportOptionsBuilder().defaultHeader('X-Custom', 'custom-value').build();
       final client = DefaultApiClient(transportOptions: transport);
       try {

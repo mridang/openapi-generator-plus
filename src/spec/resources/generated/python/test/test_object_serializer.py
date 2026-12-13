@@ -2231,6 +2231,11 @@ class TestDeserialize:
         assert preserved.label is None
         assert preserved.retries == 7
 
+    @pytest.mark.bhv("serializationobject851")
+    def test_a_number_valued_enum_decodes_its_fractional_member(self) -> None:
+        flags = ObjectSerializer().deserialize('{"flag":true,"ratio":2.5}', "EnumFlags")
+        assert json.loads(ObjectSerializer().serialize(flags))["ratio"] == 2.5
+
     @pytest.mark.bhv("serializationobject850")
     def test_a_boolean_array_or_object_default_applies_to_an_absent_property(
         self,

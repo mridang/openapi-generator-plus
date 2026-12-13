@@ -1415,6 +1415,7 @@ serializationobject411 | A type: string field with format decimal decodes a quot
 serializationobject412 | A type: number value the native decimal cannot hold fails with the SDK serialization error and is never rounded
 serializationobject413 | A format: decimal field, number- or string-shaped, is the language's exact decimal type and never a binary float
 serializationobject850 | A boolean, array or object property with a schema default that is absent from the payload decodes to that default, as a scalar one does
+serializationobject851 | A number-valued enum decodes its fractional member
 operations157 | A null required nullable query parameter is sent as the key with an empty value / A binary request body is sent as its exact raw bytes with no multipart encoding, whatever the binary input type. / A null required nullable query parameter is sent as the key with an empty value
 operations158 | Every null required nullable query parameter is sent as an empty value in declaration order / A header supplied on an individual call is sent with that call. / Every null required nullable query parameter is sent as an empty value in declaration order
 operations159 | A non-null required nullable query parameter is sent with its value / A call that returns a value raises a typed API error when a success response arrives with an empty body. / A non-null required nullable query parameter is sent with its value
@@ -1933,6 +1934,8 @@ unions044 | Each variant of a union has a typed constructor or factory and a typ
 unions045 | Two union values built from the same data compare equal, whether decoded from identical JSON or built by a factory versus a constructor.
 unions046 | When a payload matches several variants of an anyOf composite, each matching variant reports itself as matched and keeps its value, while non-matching variants report false or null.
 unions047 | A discriminator value that is not one of the listed mapping names, including an empty value, raises an error with a clear message instead of falling through to another variant.
+unions048 | A union whose discriminator has no mapping matches its variants by shape when the value names none of them
+unions049 | An empty object sent to a union decodes as the variant that can be built from it
 unions700 | A discriminated union with a defaultMapping decodes a payload whose discriminator is missing or not in the mapping as the default variant, and a listed value still picks its own variant
 langswift001 | An API error conforms to the platform error protocol and reports a non-empty description
 langswift002 | An OAuth2 token error's localized description is exactly its message
@@ -3151,6 +3154,7 @@ langelixir090 | A credential held by a scheme is used in preference to the clien
 langelixir091 | A mis-cased enum value raises rather than matching case-insensitively.
 langelixir092 | A byte value survives a round trip through base64 encoding and decoding.
 langelixir093 | A UUID whose segments have the wrong lengths is rejected on decode.
+langelixir094 | An object none of whose keys a variant of a union knows is refused
 langcsharp070 | Null server variable overrides are refused when the url is built
 langcsharp071 | A oneOf without a discriminator throws when no member matches
 langcsharp072 | A token provider also serves the synchronous header getter

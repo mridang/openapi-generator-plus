@@ -959,6 +959,13 @@ describe {{moduleName}}::ObjectSerializer do
       _(from_null.retries).must_equal(7)
     end
 
+    # bhv: serializationobject851
+    it 'a number valued enum decodes its fractional member' do
+      flags = {{moduleName}}::ObjectSerializer.deserialize('{"flag":true,"ratio":2.5}', 'EnumFlags')
+
+      _({{moduleName}}::ObjectSerializer.serialize(flags)).must_include('"ratio":2.5')
+    end
+
     # bhv: serializationobject850
     it 'a boolean array or object default applies to an absent property' do
       filled = {{moduleName}}::ObjectSerializer.deserialize('{}', 'Defaults')

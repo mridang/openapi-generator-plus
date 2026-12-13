@@ -204,6 +204,24 @@ fn a_subtypes_default_discriminator_value_is_its_mapped_value() {
 }
 
 #[test]
+/* bhv: unions048 */
+fn a_union_whose_discriminator_maps_no_value_matches_its_variants_by_shape() {
+    let members: TitledDiscriminatedMembers =
+        serde_json::from_str(r#"{"foodType":"dry","weightKg":2.5}"#).expect("failed to deserialize the union");
+
+    assert!(matches!(members, TitledDiscriminatedMembers::DryFood(_)));
+}
+
+#[test]
+/* bhv: unions049 */
+fn an_empty_object_sent_to_a_union_decodes_as_the_variant_built_from_it() {
+    let tracing: TracingConfiguration =
+        serde_json::from_str("{}").expect("failed to deserialize the union");
+
+    assert!(matches!(tracing, TracingConfiguration::TracingConfiguration2(_)));
+}
+
+#[test]
 /* bhv: unions035 */
 fn a_discriminator_value_not_listed_in_the_mapping_fails_to_deserialize() {
     let json_data = r#"{"foodType":"raw","calories":300}"#;
@@ -1375,6 +1393,16 @@ fn applies_defaults_only_for_absent_fields_preserving_explicit_null() {
     let explicit_null: Defaults =
         serde_json::from_str(r#"{"label":null}"#).expect("failed to deserialize Defaults");
     assert!(explicit_null.label.is_none(), "an explicit null must not take the default");
+}
+
+#[test]
+/* bhv: serializationobject851 */
+fn a_number_valued_enum_decodes_its_fractional_member() {
+    let flags: EnumFlags =
+        serde_json::from_str(r#"{"flag":true,"ratio":2.5}"#).expect("failed to deserialize EnumFlags");
+
+    let written = serde_json::to_string(&flags).expect("failed to serialize EnumFlags");
+    assert!(written.contains(r#""ratio":2.5"#), "got: {written}");
 }
 
 #[test]

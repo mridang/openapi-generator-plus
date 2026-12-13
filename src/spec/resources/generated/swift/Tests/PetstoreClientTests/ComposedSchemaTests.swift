@@ -36,6 +36,24 @@ import Testing
     #expect(val is WetFood)
   }
 
+  // bhv: unions048
+  @Test("a union whose discriminator maps no value matches its variants by shape")
+  func testAUnionWhoseDiscriminatorMapsNoValueMatchesItsVariantsByShape() throws {
+    let jsonData = Data("{\"foodType\":\"dry\",\"weightKg\":2.5}".utf8)
+
+    let members = try JSONDecoder().decode(TitledDiscriminatedMembers.self, from: jsonData)
+
+    #expect(members.actualInstance() is DryFood)
+  }
+
+  // bhv: unions049
+  @Test("an empty object sent to a union decodes as the variant built from it")
+  func testAnEmptyObjectSentToAUnionDecodesAsTheVariantBuiltFromIt() throws {
+    let tracing = try JSONDecoder().decode(TracingConfiguration.self, from: Data("{}".utf8))
+
+    #expect(tracing.isTracingConfiguration2)
+  }
+
   // bhv: unions035
   @Test("a discriminator value not listed in the mapping fails to deserialize")
   func testADiscriminatorValueNotListedInTheMappingFailsToDeserialize() throws {

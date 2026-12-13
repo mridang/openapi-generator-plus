@@ -145,6 +145,24 @@ class ComposedSchemaTest {
         }
 
         @Test
+        @Tag("unions048")
+        @DisplayName("a union whose discriminator maps no value matches its variants by shape")
+        fun testUnmappedDiscriminatorMatchesByShape() {
+            val members = json.decodeFromString<TitledDiscriminatedMembers>("""{"foodType":"dry","weightKg":2.5}""")
+
+            assertNotNull(members.asDryFood())
+        }
+
+        @Test
+        @Tag("unions049")
+        @DisplayName("an empty object sent to a union decodes as the variant built from it")
+        fun testEmptyObjectDecodesAsTheVariantBuiltFromIt() {
+            val tracing = json.decodeFromString<TracingConfiguration>("{}")
+
+            assertNotNull(tracing.asTracingConfiguration2())
+        }
+
+        @Test
         @Tag("unions035")
         @DisplayName("a discriminator value not listed in the mapping fails to deserialize")
         fun testUnlistedDiscriminatorFailsToDeserialize() {

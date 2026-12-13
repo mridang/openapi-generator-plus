@@ -1169,6 +1169,14 @@ class ObjectSerializerTest {
         }
 
         @Test
+        @Tag("serializationobject851")
+        @DisplayName("a number valued enum decodes its fractional member")
+        fun numberValuedEnumDecodesItsFractionalMember() {
+            val flags = serializer.deserialize<com.example.petstore.models.EnumFlags>("""{"flag":true,"ratio":2.5}""")
+            assertTrue(serializer.serialize(flags!!).contains("\"ratio\":2.5"))
+        }
+
+        @Test
         @Tag("serializationobject850")
         @DisplayName("a boolean array or object default applies to an absent property")
         fun booleanArrayAndObjectDefaultsApplyWhenAbsent() {

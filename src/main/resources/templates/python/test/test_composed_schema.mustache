@@ -134,6 +134,18 @@ class TestOneOfPetFood:
         assert isinstance(wet.actual_instance, WetFood)
         assert not isinstance(wet.actual_instance, DryFood)
 
+    @pytest.mark.bhv("unions048")
+    def test_a_union_whose_discriminator_maps_no_value_matches_its_variants_by_shape(self) -> None:
+        members = ObjectSerializer().deserialize('{"foodType":"dry","weightKg":2.5}', 'TitledDiscriminatedMembers')
+        assert isinstance(members.actual_instance, DryFood)
+
+    @pytest.mark.bhv("unions049")
+    def test_an_empty_object_sent_to_a_union_decodes_as_the_variant_built_from_it(self) -> None:
+        from {{packageName}}.models.tracing_configuration2 import TracingConfiguration2
+
+        tracing = ObjectSerializer().deserialize('{}', 'TracingConfiguration')
+        assert isinstance(tracing.actual_instance, TracingConfiguration2)
+
     @pytest.mark.parametrize(
         'json_str',
         [

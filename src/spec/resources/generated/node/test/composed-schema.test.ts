@@ -23,6 +23,8 @@ import {
   Truck,
   Shape,
   Circle,
+  TitledDiscriminatedMembers,
+  TracingConfiguration,
 } from "../src/models/index.js";
 
 describe("Composed Schema", () => {
@@ -188,6 +190,21 @@ describe("Composed Schema", () => {
         SerializationError,
       );
     }
+  });
+
+  // bhv: unions048
+  test("a union whose discriminator maps no value matches its variants by shape", () => {
+    const members = ObjectSerializer.deserialize(
+      { foodType: "dry", weightKg: 2.5 },
+      TitledDiscriminatedMembers,
+    );
+    expect(members!.isDryFood()).toBe(true);
+  });
+
+  // bhv: unions049
+  test("an empty object sent to a union decodes as the variant built from it", () => {
+    const tracing = ObjectSerializer.deserialize({}, TracingConfiguration);
+    expect(tracing!.isTracingConfiguration2()).toBe(true);
   });
 
   // bhv: unions035

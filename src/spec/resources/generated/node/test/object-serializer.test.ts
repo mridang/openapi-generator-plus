@@ -1051,6 +1051,15 @@ describe("ObjectSerializer", () => {
     expect(fromNull!.retries).toBe(7);
   });
 
+  // bhv: serializationobject851
+  test("a number valued enum decodes its fractional member", () => {
+    const flags = ObjectSerializer.deserialize(
+      { flag: true, ratio: 2.5 },
+      EnumFlags,
+    );
+    expect(ObjectSerializer.serialize(flags)).toContain('"ratio":2.5');
+  });
+
   // bhv: serializationobject850
   test("a boolean array or object default applies to an absent property", () => {
     const filled = ObjectSerializer.deserialize({}, Defaults);

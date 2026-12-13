@@ -959,6 +959,13 @@ describe Petstore::Client::ObjectSerializer do
       _(from_null.retries).must_equal(7)
     end
 
+    # bhv: serializationobject851
+    it 'a number valued enum decodes its fractional member' do
+      flags = Petstore::Client::ObjectSerializer.deserialize('{"flag":true,"ratio":2.5}', 'EnumFlags')
+
+      _(Petstore::Client::ObjectSerializer.serialize(flags)).must_include('"ratio":2.5')
+    end
+
     # bhv: serializationobject850
     it 'a boolean array or object default applies to an absent property' do
       filled = Petstore::Client::ObjectSerializer.deserialize('{}', 'Defaults')

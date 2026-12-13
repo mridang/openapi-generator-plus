@@ -515,6 +515,7 @@ import Testing
   }
 
   /* The integer probe must leave a real fraction alone: it is a legal member of a double-valued enum. */
+  // bhv: serializationobject851
   @Test("a double valued enum decodes its fractional member")
   func testADoubleValuedEnumDecodesItsFractionalMember() throws {
     let flags = try ObjectSerializer.deserialize(
