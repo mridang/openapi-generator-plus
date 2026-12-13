@@ -6,6 +6,10 @@ target :lib do
   check 'lib'
   signature 'sig'
   library 'base64', 'bigdecimal', 'date', 'digest', 'ipaddr', 'json', 'securerandom', 'time', 'cgi', 'uri', 'zlib', 'stringio', 'strscan', 'openssl', 'timeout'
+  # RBS marks DateTime deprecated, but a caller may still pass one, so the serializers and their tests name it.
+  configure_code_diagnostics(D::Ruby.default) do |hash|
+    hash[D::Ruby::DeprecatedReference] = nil
+  end
 end
 {{#generateExamples}}
 
@@ -34,6 +38,8 @@ target :test do
     hash[D::Ruby::UnknownConstant] = nil
     hash[D::Ruby::UndeclaredMethodDefinition] = nil
     hash[D::Ruby::UnannotatedEmptyCollection] = nil
+    # As in the lib target: the DateTime values the serializers accept are tested.
+    hash[D::Ruby::DeprecatedReference] = nil
   end
 end
 {{/emitUnitTests}}

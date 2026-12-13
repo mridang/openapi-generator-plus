@@ -701,10 +701,11 @@ module {{moduleName}}
 {{#additionalPropertiesType}}
       # Whether this model accepts additional properties not defined in the schema.
       ADDITIONAL_PROPERTIES = true
+{{#additionalShape}}
+{{^any}}
 
       # The type of additional property values.
       ADDITIONAL_PROPERTIES_TYPE = '{{{additionalPropertiesType}}}'
-{{#additionalShape}}
 {{#bytes}}
 
       # The wire format of additional property values, applied like the
@@ -722,6 +723,7 @@ module {{moduleName}}
       # The value schema is nullable, so a null extra is kept.
       ADDITIONAL_PROPERTIES_NULLABLE = true
 {{/nullable}}
+{{/any}}
 {{/additionalShape}}
 
       # Undeclared JSON keys captured on deserialization and re-emitted

@@ -517,10 +517,10 @@ describe Petstore::Client::DefaultApiClient do
       client = Petstore::Client::DefaultApiClient.new
       cancelled = Class.new(StandardError)
       main = Thread.current
-      Thread.handle_interrupt(cancelled => :never) do # steep:ignore UnexpectedBlockGiven
+      Thread.handle_interrupt(cancelled => :never) do
         Thread.new { main.raise(cancelled.new('already cancelled')) }.join
         error = assert_raises(cancelled) do
-          Thread.handle_interrupt(cancelled => :immediate) { client.send_request(:GET, url, {}, nil) } # steep:ignore UnexpectedBlockGiven
+          Thread.handle_interrupt(cancelled => :immediate) { client.send_request(:GET, url, {}, nil) }
         end
         _(error.message).must_equal 'already cancelled'
       end
@@ -719,8 +719,7 @@ describe Petstore::Client::DefaultApiClient do
       leaf.sign(ca_key, OpenSSL::Digest.new('SHA256')) # steep:ignore ArgumentTypeMismatch
 
       context = OpenSSL::SSL::SSLContext.new
-      context.cert = leaf
-      context.key = leaf_key
+      context.add_certificate(leaf, leaf_key)
       tcp = TCPServer.new('127.0.0.1', 0) # steep:ignore UnexpectedPositionalArgument
       ssl = OpenSSL::SSL::SSLServer.new(tcp, context)
       thread = Thread.new do

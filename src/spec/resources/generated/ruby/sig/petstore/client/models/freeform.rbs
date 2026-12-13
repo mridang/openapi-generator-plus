@@ -10,7 +10,6 @@ module Petstore::Client::Models
     def to_s: () -> String
     def with: (**untyped) -> Freeform
     ADDITIONAL_PROPERTIES: bool
-    ADDITIONAL_PROPERTIES_TYPE: String
     attr_reader additional_properties: Hash[String, untyped]?
     attr_reader label: String?
   end

@@ -1180,6 +1180,27 @@ Petstore::Client::Models::AdoptionResult.openapi_discriminator_name()
 Petstore::Client::Models::AdoptionResult.openapi_one_of()
 Petstore::Client::Models::AdoptionResult.rejected_adoption_variant?(value) [doc param value: Object; return: Boolean]
 Petstore::Client::Models::AdoptionResult.serialize_oneof(value)
+Petstore::Client::Models::AliasContainers#attribute bags?: Array<Hash<String, Object>>
+Petstore::Client::Models::AliasContainers#attribute bags_by_name?: Hash<String, Hash<String, Object>>
+Petstore::Client::Models::AliasContainers#attribute bags_or_none: Array<Hash<String, Object>>
+Petstore::Client::Models::AliasContainers#attribute ids?: Array<String>
+Petstore::Client::Models::AliasContainers#attribute ids_by_name?: Hash<String, String>
+Petstore::Client::Models::AliasContainers#attribute sessions?: Array<String>
+Petstore::Client::Models::AliasContainers#attribute unique_ids?: Set<String>
+Petstore::Client::Models::AliasContainers#inspect() [doc return: String]
+Petstore::Client::Models::AliasContainers#to_s()
+Petstore::Client::Models::AliasContainers#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: AliasContainers]
+Petstore::Client::Models::AliasContainers::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::AliasContainers::JSON_KEY_MAP = Hash
+Petstore::Client::Models::AliasContainers::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::AliasContainers::OPENAPI_TYPES = Hash
+Petstore::Client::Models::AliasContainers::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::AliasOfUnion.as_note(value) [doc param value: Object; return: Note, nil]
+Petstore::Client::Models::AliasOfUnion.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationError; return: Object]
+Petstore::Client::Models::AliasOfUnion.from_note(variant) [doc param variant: Note; raise: ArgumentError; return: Note]
+Petstore::Client::Models::AliasOfUnion.note_variant?(value) [doc param value: Object; return: Boolean]
+Petstore::Client::Models::AliasOfUnion.openapi_one_of()
+Petstore::Client::Models::AliasOfUnion.serialize_oneof(value)
 Petstore::Client::Models::Allowance#attribute by_group?: Hash<String, Array<AllowanceTier>>
 Petstore::Client::Models::Allowance#attribute codes?: Array<String>
 Petstore::Client::Models::Allowance#attribute confirmed?: Allowance::ConfirmedEnum
@@ -1228,7 +1249,7 @@ Petstore::Client::Models::Allowance::WeightEnum::NUMBER_2_DOT_5 = 2.5
 Petstore::Client::Models::Allowance::WeightEnum::VALUES = [0.5, 1.0, 2.5]
 Petstore::Client::Models::AllowanceTier#attribute extras?: Hash<String, String>
 Petstore::Client::Models::AllowanceTier#attribute level?: Integer
-Petstore::Client::Models::AllowanceTier#attribute meta?: Object
+Petstore::Client::Models::AllowanceTier#attribute meta?: Hash<String, Object>
 Petstore::Client::Models::AllowanceTier#attribute name?: String
 Petstore::Client::Models::AllowanceTier#attribute note?: String
 Petstore::Client::Models::AllowanceTier#attribute serial?: Integer
@@ -1385,6 +1406,43 @@ Petstore::Client::Models::ConflictErrorModel::JSON_KEY_MAP = Hash
 Petstore::Client::Models::ConflictErrorModel::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::ConflictErrorModel::OPENAPI_TYPES = Hash
 Petstore::Client::Models::ConflictErrorModel::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::ConstChildA#attribute object: ConstChildA::ObjectEnum
+Petstore::Client::Models::ConstChildA#inspect() [doc return: String]
+Petstore::Client::Models::ConstChildA#to_s()
+Petstore::Client::Models::ConstChildA#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: ConstChildA]
+Petstore::Client::Models::ConstChildA::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::ConstChildA::JSON_KEY_MAP = Hash
+Petstore::Client::Models::ConstChildA::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::ConstChildA::OPENAPI_TYPES = Hash
+Petstore::Client::Models::ConstChildA::ObjectEnum.all_vars()
+Petstore::Client::Models::ConstChildA::ObjectEnum.validate!(value) [doc param value: Object; raise: ArgumentError; return: Object]
+Petstore::Client::Models::ConstChildA::ObjectEnum::THREAD_ITEM = "thread_item"
+Petstore::Client::Models::ConstChildA::ObjectEnum::VALUES = ["thread_item"]
+Petstore::Client::Models::ConstChildA::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::ConstChildB#attribute object: ConstChildB::ObjectEnum
+Petstore::Client::Models::ConstChildB#inspect() [doc return: String]
+Petstore::Client::Models::ConstChildB#to_s()
+Petstore::Client::Models::ConstChildB#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: ConstChildB]
+Petstore::Client::Models::ConstChildB::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::ConstChildB::JSON_KEY_MAP = Hash
+Petstore::Client::Models::ConstChildB::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::ConstChildB::OPENAPI_TYPES = Hash
+Petstore::Client::Models::ConstChildB::ObjectEnum.all_vars()
+Petstore::Client::Models::ConstChildB::ObjectEnum.validate!(value) [doc param value: Object; raise: ArgumentError; return: Object]
+Petstore::Client::Models::ConstChildB::ObjectEnum::OTHER_ITEM = "other_item"
+Petstore::Client::Models::ConstChildB::ObjectEnum::VALUES = ["other_item"]
+Petstore::Client::Models::ConstChildB::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::ConstUnion.as_const_child_a(value) [doc param value: Object; return: ConstChildA, nil]
+Petstore::Client::Models::ConstUnion.as_const_child_b(value) [doc param value: Object; return: ConstChildB, nil]
+Petstore::Client::Models::ConstUnion.build(data) [doc param data: Object; return: Object]
+Petstore::Client::Models::ConstUnion.const_child_a_variant?(value) [doc param value: Object; return: Boolean]
+Petstore::Client::Models::ConstUnion.const_child_b_variant?(value) [doc param value: Object; return: Boolean]
+Petstore::Client::Models::ConstUnion.from_const_child_a(variant) [doc param variant: ConstChildA; raise: ArgumentError; return: ConstChildA]
+Petstore::Client::Models::ConstUnion.from_const_child_b(variant) [doc param variant: ConstChildB; raise: ArgumentError; return: ConstChildB]
+Petstore::Client::Models::ConstUnion.openapi_discriminator_mapping()
+Petstore::Client::Models::ConstUnion.openapi_discriminator_name()
+Petstore::Client::Models::ConstUnion.openapi_one_of()
+Petstore::Client::Models::ConstUnion.serialize_oneof(value)
 Petstore::Client::Models::Counters#attribute additional_properties?: untyped
 Petstore::Client::Models::Counters#attribute label?: String
 Petstore::Client::Models::Counters#inspect() [doc return: String]
@@ -1404,6 +1462,26 @@ Petstore::Client::Models::Coverage::CLASS = "class"
 Petstore::Client::Models::Coverage::GOLD = "gold﻿"
 Petstore::Client::Models::Coverage::TRY = "try"
 Petstore::Client::Models::Coverage::VALUES = ["basic", "try", "class", "gold﻿"]
+Petstore::Client::Models::DecimalContainers#attribute amounts?: Array<BigDecimal>
+Petstore::Client::Models::DecimalContainers#attribute amounts_by_name?: Hash<String, BigDecimal>
+Petstore::Client::Models::DecimalContainers#attribute unique_amounts?: Set<BigDecimal>
+Petstore::Client::Models::DecimalContainers#inspect() [doc return: String]
+Petstore::Client::Models::DecimalContainers#to_s()
+Petstore::Client::Models::DecimalContainers#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: DecimalContainers]
+Petstore::Client::Models::DecimalContainers::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::DecimalContainers::JSON_KEY_MAP = Hash
+Petstore::Client::Models::DecimalContainers::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::DecimalContainers::OPENAPI_TYPES = Hash
+Petstore::Client::Models::DecimalContainers::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::DefaultedUnionHolder#attribute mode?: IdOrCode
+Petstore::Client::Models::DefaultedUnionHolder#inspect() [doc return: String]
+Petstore::Client::Models::DefaultedUnionHolder#to_s()
+Petstore::Client::Models::DefaultedUnionHolder#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: DefaultedUnionHolder]
+Petstore::Client::Models::DefaultedUnionHolder::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::DefaultedUnionHolder::JSON_KEY_MAP = Hash
+Petstore::Client::Models::DefaultedUnionHolder::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::DefaultedUnionHolder::OPENAPI_TYPES = Hash
+Petstore::Client::Models::DefaultedUnionHolder::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::Defaults#attribute amounts?: Array<BigDecimal>
 Petstore::Client::Models::Defaults#attribute categories?: Array<Category>
 Petstore::Client::Models::Defaults#attribute ceiling?: Integer
@@ -1548,6 +1626,26 @@ Petstore::Client::Models::Employee::JSON_KEY_MAP = Hash
 Petstore::Client::Models::Employee::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::Employee::OPENAPI_TYPES = Hash
 Petstore::Client::Models::Employee::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::EnumFlags#attribute flag: EnumFlags::FlagEnum
+Petstore::Client::Models::EnumFlags#attribute name?: String
+Petstore::Client::Models::EnumFlags#attribute ratio?: EnumFlags::RatioEnum
+Petstore::Client::Models::EnumFlags#inspect() [doc return: String]
+Petstore::Client::Models::EnumFlags#to_s()
+Petstore::Client::Models::EnumFlags#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: EnumFlags]
+Petstore::Client::Models::EnumFlags::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::EnumFlags::FlagEnum.all_vars()
+Petstore::Client::Models::EnumFlags::FlagEnum.validate!(value) [doc param value: Object; raise: ArgumentError; return: Object]
+Petstore::Client::Models::EnumFlags::FlagEnum::TRUE_ = true
+Petstore::Client::Models::EnumFlags::FlagEnum::VALUES = [true]
+Petstore::Client::Models::EnumFlags::JSON_KEY_MAP = Hash
+Petstore::Client::Models::EnumFlags::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::EnumFlags::OPENAPI_TYPES = Hash
+Petstore::Client::Models::EnumFlags::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::EnumFlags::RatioEnum.all_vars()
+Petstore::Client::Models::EnumFlags::RatioEnum.validate!(value) [doc param value: Object; raise: ArgumentError; return: Object]
+Petstore::Client::Models::EnumFlags::RatioEnum::NUMBER_1_DOT_5 = 1.5
+Petstore::Client::Models::EnumFlags::RatioEnum::NUMBER_2_DOT_5 = 2.5
+Petstore::Client::Models::EnumFlags::RatioEnum::VALUES = [1.5, 2.5]
 Petstore::Client::Models::Error#attribute code?: Integer
 Petstore::Client::Models::Error#attribute message?: String
 Petstore::Client::Models::Error#inspect() [doc return: String]
@@ -1592,6 +1690,9 @@ Petstore::Client::Models::GeoPoint.members()
 Petstore::Client::Models::GeoPoint.new(*)
 Petstore::Client::Models::GeoPoint::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::GeoPoint::TUPLE_TYPES = ["Float", "Float", "String"]
+Petstore::Client::Models::IdOrCode.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationError; return: Object]
+Petstore::Client::Models::IdOrCode.openapi_one_of()
+Petstore::Client::Models::IdOrCode.serialize_oneof(value)
 Petstore::Client::Models::Label#attribute text?: String
 Petstore::Client::Models::Label#inspect() [doc return: String]
 Petstore::Client::Models::Label#to_s()
@@ -1715,6 +1816,22 @@ Petstore::Client::Models::Metadata::JSON_KEY_MAP = Hash
 Petstore::Client::Models::Metadata::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::Metadata::OPENAPI_TYPES = Hash
 Petstore::Client::Models::Metadata::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::Model2faSettingsValueValue.actual_instance(value) [doc param value: Object; return: Object, nil]
+Petstore::Client::Models::Model2faSettingsValueValue.as_note(value) [doc param value: Object; return: Note, nil]
+Petstore::Client::Models::Model2faSettingsValueValue.as_tagged(value) [doc param value: Object; return: Tagged, nil]
+Petstore::Client::Models::Model2faSettingsValueValue.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationError; return: Object]
+Petstore::Client::Models::Model2faSettingsValueValue.from_note(variant) [doc param variant: Note; raise: ArgumentError; return: Note]
+Petstore::Client::Models::Model2faSettingsValueValue.from_tagged(variant) [doc param variant: Tagged; raise: ArgumentError; return: Tagged]
+Petstore::Client::Models::Model2faSettingsValueValue.matched_instances(value) [doc param value: Object; return: Array<Object>]
+Petstore::Client::Models::Model2faSettingsValueValue.note_variant?(value) [doc param value: Object; return: Boolean]
+Petstore::Client::Models::Model2faSettingsValueValue.openapi_any_of()
+Petstore::Client::Models::Model2faSettingsValueValue.tagged_variant?(value) [doc param value: Object; return: Boolean]
+Petstore::Client::Models::Model2faSettingsValueValue::Composite#==(other)
+Petstore::Client::Models::Model2faSettingsValueValue::Composite#anyof_matched_instances()
+Petstore::Client::Models::Model2faSettingsValueValue::Composite#eql?(other)
+Petstore::Client::Models::Model2faSettingsValueValue::Composite#hash()
+Petstore::Client::Models::Model2faSettingsValueValue::Composite#method_missing(name, *args, &&)
+Petstore::Client::Models::Model2faSettingsValueValue::Composite.new(instances) [doc param instances: Array<Object>; return: Composite]
 Petstore::Client::Models::Moments#attribute additional_properties?: untyped
 Petstore::Client::Models::Moments#attribute label?: String
 Petstore::Client::Models::Moments#inspect() [doc return: String]
@@ -2054,6 +2171,20 @@ Petstore::Client::Models::PetWithOwner::StatusEnum::AVAILABLE = "available"
 Petstore::Client::Models::PetWithOwner::StatusEnum::PENDING = "pending"
 Petstore::Client::Models::PetWithOwner::StatusEnum::SOLD = "sold"
 Petstore::Client::Models::PetWithOwner::StatusEnum::VALUES = ["available", "pending", "sold"]
+Petstore::Client::Models::Phase2.all_vars()
+Petstore::Client::Models::Phase2.validate!(value) [doc param value: Object; raise: ArgumentError; return: Object]
+Petstore::Client::Models::Phase2::STEADY = "steady"
+Petstore::Client::Models::Phase2::VALUES = ["warmup", "steady"]
+Petstore::Client::Models::Phase2::WARMUP = "warmup"
+Petstore::Client::Models::PhaseHolder#attribute phase?: Phase2
+Petstore::Client::Models::PhaseHolder#inspect() [doc return: String]
+Petstore::Client::Models::PhaseHolder#to_s()
+Petstore::Client::Models::PhaseHolder#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: PhaseHolder]
+Petstore::Client::Models::PhaseHolder::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::PhaseHolder::JSON_KEY_MAP = Hash
+Petstore::Client::Models::PhaseHolder::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::PhaseHolder::OPENAPI_TYPES = Hash
+Petstore::Client::Models::PhaseHolder::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::Photo#attribute caption?: String
 Petstore::Client::Models::Photo#attribute id?: Integer
 Petstore::Client::Models::Photo#attribute is_primary?: Boolean
@@ -2513,6 +2644,25 @@ Petstore::Client::Models::Tier::LARGE = "l"
 Petstore::Client::Models::Tier::MEDIUM = "m"
 Petstore::Client::Models::Tier::SMALL = "s"
 Petstore::Client::Models::Tier::VALUES = ["s", "m", "l"]
+Petstore::Client::Models::TitledDiscriminatedMembers.as_dry_food(value) [doc param value: Object; return: DryFood, nil]
+Petstore::Client::Models::TitledDiscriminatedMembers.as_wet_food(value) [doc param value: Object; return: WetFood, nil]
+Petstore::Client::Models::TitledDiscriminatedMembers.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationError; return: Object]
+Petstore::Client::Models::TitledDiscriminatedMembers.dry_food_variant?(value) [doc param value: Object; return: Boolean]
+Petstore::Client::Models::TitledDiscriminatedMembers.from_dry_food(variant) [doc param variant: DryFood; raise: ArgumentError; return: DryFood]
+Petstore::Client::Models::TitledDiscriminatedMembers.from_wet_food(variant) [doc param variant: WetFood; raise: ArgumentError; return: WetFood]
+Petstore::Client::Models::TitledDiscriminatedMembers.openapi_discriminator_name()
+Petstore::Client::Models::TitledDiscriminatedMembers.openapi_one_of()
+Petstore::Client::Models::TitledDiscriminatedMembers.serialize_oneof(value)
+Petstore::Client::Models::TitledDiscriminatedMembers.wet_food_variant?(value) [doc param value: Object; return: Boolean]
+Petstore::Client::Models::TitledMembers.as_note(value) [doc param value: Object; return: Note, nil]
+Petstore::Client::Models::TitledMembers.as_tagged(value) [doc param value: Object; return: Tagged, nil]
+Petstore::Client::Models::TitledMembers.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationError; return: Object]
+Petstore::Client::Models::TitledMembers.from_note(variant) [doc param variant: Note; raise: ArgumentError; return: Note]
+Petstore::Client::Models::TitledMembers.from_tagged(variant) [doc param variant: Tagged; raise: ArgumentError; return: Tagged]
+Petstore::Client::Models::TitledMembers.note_variant?(value) [doc param value: Object; return: Boolean]
+Petstore::Client::Models::TitledMembers.openapi_one_of()
+Petstore::Client::Models::TitledMembers.serialize_oneof(value)
+Petstore::Client::Models::TitledMembers.tagged_variant?(value) [doc param value: Object; return: Boolean]
 Petstore::Client::Models::Token#attribute token?: String
 Petstore::Client::Models::Token#inspect() [doc return: String]
 Petstore::Client::Models::Token#to_s()
@@ -2522,6 +2672,22 @@ Petstore::Client::Models::Token::JSON_KEY_MAP = Hash
 Petstore::Client::Models::Token::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::Token::OPENAPI_TYPES = Hash
 Petstore::Client::Models::Token::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::TracingConfiguration.as_tracing_configuration2(value) [doc param value: Object; return: TracingConfiguration2, nil]
+Petstore::Client::Models::TracingConfiguration.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationError; return: Object]
+Petstore::Client::Models::TracingConfiguration.from_tracing_configuration2(variant) [doc param variant: TracingConfiguration2; raise: ArgumentError; return: TracingConfiguration2]
+Petstore::Client::Models::TracingConfiguration.openapi_one_of()
+Petstore::Client::Models::TracingConfiguration.serialize_oneof(value)
+Petstore::Client::Models::TracingConfiguration.tracing_configuration2_variant?(value) [doc param value: Object; return: Boolean]
+Petstore::Client::Models::TracingConfiguration2#attribute team_key?: String
+Petstore::Client::Models::TracingConfiguration2#attribute workflow_name?: String
+Petstore::Client::Models::TracingConfiguration2#inspect() [doc return: String]
+Petstore::Client::Models::TracingConfiguration2#to_s()
+Petstore::Client::Models::TracingConfiguration2#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: TracingConfiguration2]
+Petstore::Client::Models::TracingConfiguration2::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::TracingConfiguration2::JSON_KEY_MAP = Hash
+Petstore::Client::Models::TracingConfiguration2::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::TracingConfiguration2::OPENAPI_TYPES = Hash
+Petstore::Client::Models::TracingConfiguration2::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::TreatmentChoice.as_medication(value) [doc param value: Object; return: Medication, nil]
 Petstore::Client::Models::TreatmentChoice.as_surgery(value) [doc param value: Object; return: Surgery, nil]
 Petstore::Client::Models::TreatmentChoice.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationError; return: Object]
@@ -2973,6 +3139,7 @@ class Petstore::Client::Models::Adoption < Dry::Struct
 class Petstore::Client::Models::Adoption::ClassEnum
 class Petstore::Client::Models::Adoption::StatusEnum
 class Petstore::Client::Models::AdoptionOutcome < Dry::Struct
+class Petstore::Client::Models::AliasContainers < Dry::Struct
 class Petstore::Client::Models::Allowance < Dry::Struct
 class Petstore::Client::Models::Allowance::ConfirmedEnum
 class Petstore::Client::Models::Allowance::GradeEnum
@@ -2993,8 +3160,14 @@ class Petstore::Client::Models::Circle < Petstore::Client::Models::Shape
 class Petstore::Client::Models::ClientErrorModel < Dry::Struct
 class Petstore::Client::Models::Color
 class Petstore::Client::Models::ConflictErrorModel < Dry::Struct
+class Petstore::Client::Models::ConstChildA < Dry::Struct
+class Petstore::Client::Models::ConstChildA::ObjectEnum
+class Petstore::Client::Models::ConstChildB < Dry::Struct
+class Petstore::Client::Models::ConstChildB::ObjectEnum
 class Petstore::Client::Models::Counters < Dry::Struct
 class Petstore::Client::Models::Coverage
+class Petstore::Client::Models::DecimalContainers < Dry::Struct
+class Petstore::Client::Models::DefaultedUnionHolder < Dry::Struct
 class Petstore::Client::Models::Defaults < Dry::Struct
 class Petstore::Client::Models::Defaults::ModeEnum
 class Petstore::Client::Models::Defaults::ModesEnum
@@ -3008,6 +3181,9 @@ class Petstore::Client::Models::DryFood < Dry::Struct
 class Petstore::Client::Models::EdgeCases < Dry::Struct
 class Petstore::Client::Models::EdgeCases::PhaseEnum
 class Petstore::Client::Models::Employee < Dry::Struct
+class Petstore::Client::Models::EnumFlags < Dry::Struct
+class Petstore::Client::Models::EnumFlags::FlagEnum
+class Petstore::Client::Models::EnumFlags::RatioEnum
 class Petstore::Client::Models::Error < Dry::Struct
 class Petstore::Client::Models::File < Dry::Struct
 class Petstore::Client::Models::Freeform < Dry::Struct
@@ -3024,6 +3200,7 @@ class Petstore::Client::Models::Medication < Dry::Struct
 class Petstore::Client::Models::MemberNotFound < Dry::Struct
 class Petstore::Client::Models::Memo < Dry::Struct
 class Petstore::Client::Models::Metadata < Dry::Struct
+class Petstore::Client::Models::Model2faSettingsValueValue::Composite
 class Petstore::Client::Models::Moments < Dry::Struct
 class Petstore::Client::Models::NativeValues < Dry::Struct
 class Petstore::Client::Models::NestedMapHolder < Dry::Struct
@@ -3052,6 +3229,8 @@ class Petstore::Client::Models::PetStoreCatalogEntryRevisionHistorySnapshotAudit
 class Petstore::Client::Models::PetTreatment::Composite
 class Petstore::Client::Models::PetWithOwner < Dry::Struct
 class Petstore::Client::Models::PetWithOwner::StatusEnum
+class Petstore::Client::Models::Phase2
+class Petstore::Client::Models::PhaseHolder < Dry::Struct
 class Petstore::Client::Models::Photo < Dry::Struct
 class Petstore::Client::Models::PhotoMetadata < Dry::Struct
 class Petstore::Client::Models::PhotoMetadataLocation < Dry::Struct
@@ -3097,6 +3276,7 @@ class Petstore::Client::Models::Task < Dry::Struct
 class Petstore::Client::Models::TextChoice < Dry::Struct
 class Petstore::Client::Models::Tier
 class Petstore::Client::Models::Token < Dry::Struct
+class Petstore::Client::Models::TracingConfiguration2 < Dry::Struct
 class Petstore::Client::Models::TreatmentRecord::Composite
 class Petstore::Client::Models::TreeNode < Dry::Struct
 class Petstore::Client::Models::Truck < Petstore::Client::Models::Vehicle
@@ -3140,9 +3320,13 @@ module Petstore::Client::DefaultApiClient::QueryParamsEncoder
 module Petstore::Client::Errors
 module Petstore::Client::Models
 module Petstore::Client::Models::AdoptionResult
+module Petstore::Client::Models::AliasOfUnion
+module Petstore::Client::Models::ConstUnion
 module Petstore::Client::Models::DefaultsMeasure
+module Petstore::Client::Models::IdOrCode
 module Petstore::Client::Models::LabelFilter
 module Petstore::Client::Models::LabelOrNote
+module Petstore::Client::Models::Model2faSettingsValueValue
 module Petstore::Client::Models::Parcel
 module Petstore::Client::Models::PetFood
 module Petstore::Client::Models::PetTreatment
@@ -3156,6 +3340,9 @@ module Petstore::Client::Models::SetPetAvatarThumbnailRequest
 module Petstore::Client::Models::SlotChoice
 module Petstore::Client::Models::SlotChoice2
 module Petstore::Client::Models::Tally
+module Petstore::Client::Models::TitledDiscriminatedMembers
+module Petstore::Client::Models::TitledMembers
+module Petstore::Client::Models::TracingConfiguration
 module Petstore::Client::Models::TreatmentChoice
 module Petstore::Client::Models::TreatmentRecord
 module Petstore::Client::Servers

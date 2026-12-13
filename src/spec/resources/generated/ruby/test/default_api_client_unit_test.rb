@@ -2102,9 +2102,7 @@ describe 'DefaultApiClientUnit' do
     tcp = TCPServer.new('127.0.0.1', 0) # steep:ignore UnexpectedPositionalArgument
     port = tcp.addr[1]
     context = OpenSSL::SSL::SSLContext.new
-    context.cert = leaf
-    context.key = leaf_key
-    context.extra_chain_cert = [intermediate]
+    context.add_certificate(leaf, leaf_key, [intermediate])
     tls = OpenSSL::SSL::SSLServer.new(tcp, context)
     thread = Thread.new do
       conn = tls.accept

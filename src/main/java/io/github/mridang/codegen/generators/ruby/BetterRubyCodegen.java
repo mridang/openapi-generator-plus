@@ -1057,21 +1057,6 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     }
 
     /**
-     * Builds the output directory for model source files. The
-     * path follows the Zeitwerk layout: {@code lib/<module>/<modelPackage>}.
-     */
-    @Override
-    public String modelFileFolder() {
-        final String path = moduleName.replaceAll("::", "/");
-        return Path.of(
-                        getOutputDir(),
-                        LIB_FOLDER,
-                        NamingConvention.SNAKE_CASE.apply(path),
-                        modelPackage().replace(".", File.separator))
-                .toString();
-    }
-
-    /**
      * Builds the output directory for API source files. The
      * path follows the Zeitwerk layout: {@code lib/<module>/<apiPackage>}.
      */
@@ -1084,32 +1069,6 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                         NamingConvention.SNAKE_CASE.apply(path),
                         apiPackage().replace(".", File.separator))
                 .toString();
-    }
-
-    /**
-     * An array of an inline enum is typed as an array of the enum class the model declares
-     * ({@code Array<Model::ModelEnum>}), and the enum class is emitted inside the model.
-     */
-    @Override
-    public void postProcessModelProperty(CodegenModel model, CodegenProperty property) {
-        super.postProcessModelProperty(model, property);
-        if (markInlineEnumArray(model, property) != null) {
-            /* The enum is the innermost item, so an array of arrays of the enum names it at that
-             * depth. Its members keep the scalar type; the property is the nested array. */
-            CodegenProperty leaf = property.items;
-            while (leaf.items != null && (leaf.isArray || leaf.isMap)) {
-                leaf = leaf.items;
-            }
-            final String enumClass = model.classname + "::" + property.enumName;
-            property.vendorExtensions.put("enumMemberType", leaf.dataType);
-            leaf.vendorExtensions.put("docEnumClass", enumClass);
-            final boolean unique = property.dataType != null && property.dataType.startsWith("Set<");
-            property.dataType = inlineEnumArrayType(
-                    property,
-                    enumClass,
-                    t -> (unique ? "Set<" : "Array<") + t + ">",
-                    t -> "Array<" + t + ">");
-        }
     }
 
     /** An RBS generic is written with square brackets: an array is {@code Array[T]}, a set {@code Set[T]}. */
@@ -1129,11 +1088,10 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         return "untyped";
     }
 
-    /** A leaf is its RBS type, or the enum class the model declares for an inline enum array. */
+    /** A leaf of a documentation type is its RBS type. */
     @Override
     protected String docLeafType(@Nullable String dataType, Map<String, Object> vendorExtensions) {
-        final Object enumClass = vendorExtensions.get("docEnumClass");
-        return enumClass != null ? String.valueOf(enumClass) : toRbsType(dataType);
+        return toRbsType(dataType);
     }
 
     /**
@@ -1408,27 +1366,6 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         return escapeSingleQuoted(flattened).replace("=end", "=_end").replace("=begin", "=_begin");
     }
 
-    /**
-     * Rewrites a default that references a component enum constant to Ruby's
-     * {@code ::} constant lookup; everything else goes to the base class.
-     * Cannot be standardized because the other languages use {@code .}.
-     */
-    @Override
-    protected void fixEnumDefaultValue(CodegenProperty prop, CodegenModel model) {
-        if (prop.isEnum && prop.vendorExtensions.get("enumDefaultMember") instanceof String) {
-            // A non-string enum's member is already matched by value; Ruby names it as a constant.
-            prop.defaultValue = formatEnumDefault(
-                    prop.datatypeWithEnum, String.valueOf(prop.vendorExtensions.get("enumDefaultMember")));
-            return;
-        }
-        if (prop.isEnum && prop.defaultValue != null && prop.defaultValue.length() >= 2
-                && prop.defaultValue.startsWith("'") && prop.defaultValue.endsWith("'")) {
-            // A quoted wire value stays whole, whatever dots it holds; the enum accepts the string.
-            return;
-        }
-        fixEnumRefDefault(prop, model);
-    }
-
 
     /**
      * A double-quoted Ruby literal interpolates {@code #{}}, {@code #@} and {@code #$}; the
@@ -1438,18 +1375,6 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     @Override
     protected List<String[]> getAlternateQuoteEscapes() {
         return List.<String[]>of(new String[] {"#(?=[{@$])", "\\\\#"});
-    }
-
-    private void fixEnumRefDefault(CodegenProperty prop, CodegenModel model) {
-        if (prop.defaultValue != null
-                && !prop.isEnum
-                && prop.defaultValue.matches("[A-Z][A-Za-z0-9]*\\.[A-Z_][A-Z0-9_]*")) {
-            // A default that references a component enum ({@code Swatch.GREEN})
-            // is a constant lookup in Ruby, not a method call.
-            prop.defaultValue = prop.defaultValue.replace(".", "::");
-            return;
-        }
-        super.fixEnumDefaultValue(prop, model);
     }
 
     /*
@@ -2138,15 +2063,6 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
 
     /** One require line of a model file, {@code require 'x'} or {@code require_relative 'x'}. */
     private static final Pattern REQUIRE_LINE = Pattern.compile("require(_relative)? '([^']+)'");
-
-    /**
-     * The import path of a model or enum: its file in the models folder, written {@code ./<file>}. The
-     * deriver uses it to tell a sibling require from a library require.
-     */
-    @Override
-    public String toModelImport(String name) {
-        return "./" + toModelFilename(name);
-    }
 
     /**
      * Model and enum files, which are the files the import deriver claims. Ruby's comment and string

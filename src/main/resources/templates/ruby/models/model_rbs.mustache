@@ -98,8 +98,9 @@ module {{moduleName}}::Models
     def with: (**untyped) -> {{classname}}
 {{#additionalPropertiesType}}
     ADDITIONAL_PROPERTIES: bool
-    ADDITIONAL_PROPERTIES_TYPE: String
 {{#additionalShape}}
+{{^any}}
+    ADDITIONAL_PROPERTIES_TYPE: String
 {{#bytes}}
     ADDITIONAL_PROPERTIES_FORMAT: String
 {{/bytes}}
@@ -109,8 +110,9 @@ module {{moduleName}}::Models
 {{#nullable}}
     ADDITIONAL_PROPERTIES_NULLABLE: bool
 {{/nullable}}
+{{/any}}
 {{/additionalShape}}
-    attr_reader additional_properties: Hash[String, {{#lambda.rbsType}}{{{additionalPropertiesType}}}{{/lambda.rbsType}}{{#additionalShape.nullable}}?{{/additionalShape.nullable}}]?
+    attr_reader additional_properties: Hash[String, {{#additionalShape.any}}untyped{{/additionalShape.any}}{{^additionalShape.any}}{{#lambda.rbsType}}{{{additionalPropertiesType}}}{{/lambda.rbsType}}{{#additionalShape.nullable}}?{{/additionalShape.nullable}}{{/additionalShape.any}}]?
 {{/additionalPropertiesType}}
 {{#closed}}
     UNEVALUATED_PROPERTIES_FALSE: bool
