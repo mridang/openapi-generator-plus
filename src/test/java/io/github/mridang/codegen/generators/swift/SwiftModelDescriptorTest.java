@@ -122,4 +122,11 @@ class SwiftModelDescriptorTest {
     void theModelFileIsTheSwiftSourceOfItsName() {
         assertEquals("Sources/{package}/Models/Pet.swift", generate().get(ModelId.of("Pet")).path());
     }
+
+    @Test
+    void aCamelCaseObserverKeywordIsAReservedFieldName() {
+        assertTrue(SwiftModelDescriptor.DESCRIPTOR
+                .reserved(CasingKind.FIELD)
+                .contains("didSet"));
+    }
 }

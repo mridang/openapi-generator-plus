@@ -517,3 +517,4 @@ These runtime and configuration facts stay in `BetterSwiftCodegen`, and no model
 | a `uuid`, `byte`, `binary`, `duration` or `time` schema default is not written | the wire text is no value of the Swift type, and the old templates wrote none |
 | the strict integer probe replaces only whole values written as floats (`7.0`, `1e2`) | it replaced `2.5` too, so a double-valued enum never decoded |
 | additional-property models apply optional and required defaults as plain models do, and `CodingKeys` synthesises `CaseIterable` | one code path for both |
+| `willSet` and `didSet` are reserved words, so a property of that name is escaped like any other reserved word | the keyword list the reserved words spec reads from Swift holds them |

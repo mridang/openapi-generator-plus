@@ -42,9 +42,13 @@ public final class SwiftModelDescriptor {
     /** The Swift reserved words. */
     private static final Set<String> RESERVED = AbstractBetterCodegen.loadReservedWords("/reserved-words/swift.txt");
 
-    /** The reserved words of a field: a property named {@code type}, {@code willSet} or {@code didSet} is legal Swift. */
-    private static final Set<String> FIELD_RESERVED = RESERVED.stream()
-            .filter(word -> !Set.of("type", "willset", "didset").contains(word.toLowerCase(java.util.Locale.ROOT)))
+    /**
+     * The reserved words of a field: a property named {@code type} is legal Swift. The resource is read
+     * in lower case, so the camel-case observer keywords are added as Swift spells them.
+     */
+    private static final Set<String> FIELD_RESERVED = java.util.stream.Stream
+            .concat(RESERVED.stream(), java.util.stream.Stream.of("willSet", "didSet"))
+            .filter(word -> !word.equals("type"))
             .collect(java.util.stream.Collectors.toUnmodifiableSet());
 
     /** The Swift descriptor. */

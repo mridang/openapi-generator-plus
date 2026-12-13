@@ -880,13 +880,16 @@ class ModelRendererTest {
 
     @Test
     void aSwiftTupleFieldListsItsElementSlots() {
-        ObjectModel pet = object("Pet", field("pair",
-                new TypeNode.Tuple(java.util.List.of(scalar(TypeNode.ScalarKind.STRING),
-                        scalar(TypeNode.ScalarKind.BOOL))),
-                Presence.REQUIRED, null));
-        DecidedModel.Field pair = render(graph(pet), SWIFT, ModelId.of("Pet")).fields().get(0);
-        assertEquals(2, pair.tupleArity());
-        assertEquals(java.util.List.of("0", "1"), pair.tupleSlots());
+        ObjectModel point = new ObjectModel(ModelId.of("Point"), null,
+                java.util.List.of(field("x", scalar(TypeNode.ScalarKind.STRING), Presence.REQUIRED, null),
+                        field("y", scalar(TypeNode.ScalarKind.BOOL), Presence.REQUIRED, null)),
+                null, null, null, Collections.<String>emptyList(), Collections.<String>emptySet(),
+                Collections.<String, ModelId>emptyMap(), false, true);
+        DecidedModel.Field at = render(graph(point, object("Pin",
+                        field("at", new TypeNode.Ref(ModelId.of("Point")), Presence.REQUIRED, null))),
+                SWIFT, ModelId.of("Pin")).fields().get(0);
+        assertEquals(2, at.tupleArity());
+        assertEquals(java.util.List.of("0", "1"), at.tupleSlots());
     }
 
     @Test
