@@ -2451,6 +2451,67 @@ class AbstractBetterCodegenTest {
     }
 
     @Test
+    @DisplayName("an operation whose id starts with a digit or is a keyword gets a legal method name in every language")
+    void operationIdsThatAreNotLegalNamesAreMadeLegal() {
+        final List<List<String>> rows = List.of(
+                List.of("java", "2STATUSR258", "n2STATUSR258"),
+                List.of("java", "else", "elseValue"),
+                List.of("java", "Self", "self"),
+                List.of("kotlin", "2STATUSR258", "n2STATUSR258"),
+                List.of("kotlin", "else", "_else"),
+                List.of("kotlin", "Self", "self"),
+                List.of("csharp", "2STATUSR258", "N2STATUSR258"),
+                List.of("csharp", "else", "_Else"),
+                List.of("csharp", "Self", "Self"),
+                List.of("php", "2STATUSR258", "call2STATUSR258"),
+                List.of("php", "else", "callElse"),
+                List.of("php", "Self", "self"),
+                List.of("python", "2STATUSR258", "n2_statusr258"),
+                List.of("python", "else", "else_"),
+                List.of("python", "Self", "self"),
+                List.of("ruby", "2STATUSR258", "call_2_statusr258"),
+                List.of("ruby", "else", "call_else"),
+                List.of("ruby", "Self", "call_self"),
+                List.of("node", "2STATUSR258", "n2STATUSR258"),
+                List.of("node", "else", "_else"),
+                List.of("node", "Self", "self"),
+                List.of("dart", "2STATUSR258", "n2STATUSR258"),
+                List.of("dart", "else", "else_"),
+                List.of("dart", "Self", "self"),
+                List.of("go", "2STATUSR258", "Call2STATUSR258"),
+                List.of("go", "else", "CallElse"),
+                List.of("go", "Self", "Self"),
+                List.of("rust", "2STATUSR258", "n2_statusr258"),
+                List.of("rust", "else", "r#else"),
+                List.of("rust", "Self", "_self"),
+                List.of("swift", "2STATUSR258", "n2STATUSR258"),
+                List.of("swift", "else", "_else"),
+                List.of("swift", "Self", "_self"),
+                List.of("elixir", "2STATUSR258", "n2_statusr258"),
+                List.of("elixir", "else", "_else"),
+                List.of("elixir", "Self", "_self"));
+        final List<Executable> checks = new ArrayList<>();
+        for (final List<String> row : rows) {
+            final String language = row.get(0);
+            checks.add(() -> assertEquals(row.get(2), codegen(language).toOperationId(row.get(1)), language + " " + row.get(1)));
+        }
+        assertAll(checks);
+    }
+
+    @Test
+    @DisplayName("a type named after an operation drops the raw-identifier marker of a keyword method")
+    void operationTypeStemDropsTheRawIdentifierMarker() {
+        final String method = codegen("rust").toOperationId("else");
+        assertAll(
+                () -> assertEquals("r#else", method),
+                () -> assertEquals("else", AbstractBetterCodegen.operationTypeStem(method)),
+                () -> assertEquals("Else", NamingConvention.PASCAL_CASE.apply(
+                        AbstractBetterCodegen.operationTypeStem(method))),
+                () -> assertEquals("N2STATUSR258", NamingConvention.PASCAL_CASE.apply(
+                        AbstractBetterCodegen.operationTypeStem(codegen("java").toOperationId("2STATUSR258")))));
+    }
+
+    @Test
     @DisplayName("info.version the ecosystem does not accept keeps the default version")
     void unacceptedInfoVersionKeepsTheDefault(@TempDir final Path dir) throws IOException {
         final Path spec = dir.resolve("openapi.yaml");

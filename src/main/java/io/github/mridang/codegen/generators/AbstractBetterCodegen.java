@@ -6369,7 +6369,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * method naming convention using {@link #getOperationIdCasing()}.
      * When {@link #getOperationIdReservedPrefix()} returns a
      * non-null value, reserved words and digit-leading IDs are
-     * prefixed to produce valid method names.
+     * prefixed to produce valid method names. Otherwise a digit-leading
+     * ID takes the letter {@code n} (as {@link #digitLeadingFallback} does
+     * for every other identifier) and a reserved word is escaped with the
+     * language's own rule once cased, so {@code else} or {@code Self}
+     * never reaches the source as a bare keyword.
      */
     protected final String formatOperationId(String sanitizedOperationId) {
         final String prefix = getOperationIdReservedPrefix();
@@ -6379,7 +6383,20 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 return getOperationIdCasing().apply(prefix + sanitizedOperationId);
             }
         }
-        return getOperationIdCasing().apply(sanitizedOperationId);
+        final String cased = getOperationIdCasing().apply(digitLeadingFallback(sanitizedOperationId));
+        return isReservedWord(cased) ? escapeReservedWord(cased) : cased;
+    }
+
+    /**
+     * The name an operation's type names (its Options, Server and Api classes and their files) are built
+     * from: the operation's method name with a raw-identifier marker taken off. Rust escapes a keyword
+     * method as {@code r#else}; a type name cannot carry the marker, so {@code r#else} gives {@code Else}.
+     *
+     * @param operationId the operation's method name as {@link #toOperationId} returned it
+     * @return the name without a leading {@code r#}
+     */
+    protected static String operationTypeStem(final String operationId) {
+        return operationId.startsWith("r#") ? operationId.substring(2) : operationId;
     }
 
     /**
@@ -9683,7 +9700,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
         // O3 / O4 / O5 — Derived class names from operationId
         final String opId = op.operationId == null ? "" : op.operationId;
-        final String pascal = NamingConvention.PASCAL_CASE.apply(opId);
+        final String pascal = NamingConvention.PASCAL_CASE.apply(operationTypeStem(opId));
         final String optionsClassName = pascal + "Options";
         final String serverClassName = pascal + "Server";
         d.put("optionsClassName", optionsClassName);
@@ -12215,7 +12232,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             // drop the trailing {@code ?} / {@code = nil} sigil and force the
             // caller to pass an Options instance (compile-time check).
             final String className =
-                    NamingConvention.PASCAL_CASE.apply(op.operationId) + "Options";
+                    NamingConvention.PASCAL_CASE.apply(operationTypeStem(op.operationId)) + "Options";
             final String content = generateOptionsFileContent(op, optionsParams, className);
             if (content == null) {
                 continue;
@@ -12316,7 +12333,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             }
             final Map<String, Object> typeDef = new HashMap<>();
             typeDef.put("operationId", op.operationId);
-            typeDef.put("serverTypeName", NamingConvention.PASCAL_CASE.apply(op.operationId) + "Server");
+            typeDef.put("serverTypeName", NamingConvention.PASCAL_CASE.apply(operationTypeStem(op.operationId)) + "Server");
 
             final Map<String, Integer> enumVarUses = new HashMap<>();
             final Set<String> plainTypeNames = new HashSet<>();
