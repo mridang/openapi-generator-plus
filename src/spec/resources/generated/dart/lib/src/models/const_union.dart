@@ -74,7 +74,8 @@ class ConstUnion {
         'Data does not match any oneOf schemas for ConstUnion',
       );
     }
-    final disc = json['object'];
+    final disc =
+        json['io.github.mridang.codegen.generators.model.DecidedModel@7b8e1dae'];
     if (disc == null) {
       throw SerializationException(
         "Missing discriminator property 'object' in payload for ConstUnion",

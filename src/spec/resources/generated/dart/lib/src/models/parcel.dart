@@ -74,7 +74,8 @@ class Parcel {
         'Data does not match any oneOf schemas for Parcel',
       );
     }
-    final disc = json['kind'];
+    final disc =
+        json['io.github.mridang.codegen.generators.model.DecidedModel@70cee2d4'];
     switch (disc) {
       case 'letter':
         return Parcel(Letter.fromJson(json));

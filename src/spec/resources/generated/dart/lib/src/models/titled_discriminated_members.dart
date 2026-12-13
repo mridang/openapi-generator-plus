@@ -75,22 +75,19 @@ class TitledDiscriminatedMembers {
         'Data does not match any oneOf schemas for TitledDiscriminatedMembers',
       );
     }
-    final disc = json['foodType'];
-    if (disc == null) {
-      throw SerializationException(
-        "Missing discriminator property 'foodType' in payload for TitledDiscriminatedMembers",
-      );
-    }
-    switch (disc) {
-      default:
-        /* 4.7 — discriminator value not in the listed mappings.
-           Throw a SerializationException instead of falling through, so
-           callers can distinguish wire-shape failures from generic
-           argument errors. */
-        throw SerializationException(
-          'Unknown discriminator value for TitledDiscriminatedMembers: $disc',
-        );
-    }
+    try {
+      return TitledDiscriminatedMembers(DryFood.fromJson(json));
+    } catch (_) {}
+    try {
+      return TitledDiscriminatedMembers(WetFood.fromJson(json));
+    } catch (_) {}
+    /* Cross-cutting `oneof-nondiscriminator-no-match-silent`: no variant
+       matched the wire shape. Throw a SerializationException (the same family
+       as the discriminator no-match above) so the caller sees a wire-shape
+       failure instead of a silently-empty union. */
+    throw SerializationException(
+      'Data does not match any oneOf schemas for TitledDiscriminatedMembers',
+    );
   }
 
   /// Value equality on the held variant, element-wise for lists and bytes, so

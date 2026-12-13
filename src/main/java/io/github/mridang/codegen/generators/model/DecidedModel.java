@@ -1722,6 +1722,11 @@ public final class DecidedModel {
                 .allMatch(v -> v.shape() != null && v.shape().refName() == null);
     }
 
+    /** True when the union maps discriminator values; with none, its variants are told apart by shape. */
+    public boolean mapsDiscriminator() {
+        return discriminator != null && !discriminatorMapping.isEmpty();
+    }
+
     /** True for an enum whose wire values are strings. */
     public boolean stringValued() {
         return rawKind == Literal.Kind.STRING;

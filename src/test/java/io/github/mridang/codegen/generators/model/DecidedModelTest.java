@@ -263,4 +263,16 @@ class DecidedModelTest {
                         .map(f -> f.substring(f.lastIndexOf('/') + 1).replace(".java", ""))
                         .collect(java.util.stream.Collectors.toList()));
     }
+
+    @Test
+    void aDiscriminatorWithNoMappingMapsNothing() {
+        Map<String, Schema<?>> named = new LinkedHashMap<>();
+        named.put("kind", string(null));
+        Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Cat", object(named, "kind"));
+        components.put("Pet", io.github.mridang.codegen.generators.helpers.ModelFixtures.oneOf(
+                "kind", io.github.mridang.codegen.generators.helpers.ModelFixtures.ref("Cat")));
+        DecidedModel pet = SharedModelGenerator.generate(components, java()).models().get(ModelId.of("Pet"));
+        assertFalse(pet.mapsDiscriminator());
+    }
 }

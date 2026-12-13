@@ -18,13 +18,13 @@ import 'reference.dart';
 /// Typed enum for Allowance.grade.
 enum AllowanceGradeEnum {
   /// Represents the value 1.
-  NUMBER_1(1),
+  number1(1),
 
   /// Represents the value 2.
-  NUMBER_2(2),
+  number2(2),
 
   /// Represents the value 3.
-  NUMBER_3(3);
+  number3(3);
 
   final int value;
   const AllowanceGradeEnum(this.value);
@@ -47,13 +47,13 @@ enum AllowanceGradeEnum {
 /// Typed enum for Allowance.offset.
 enum AllowanceOffsetEnum {
   /// Represents the value -1.
-  NUMBER_MINUS_1(-1),
+  numberminus1(-1),
 
   /// Represents the value 0.
-  NUMBER_0(0),
+  number0(0),
 
   /// Represents the value 1.
-  NUMBER_1(1);
+  number1(1);
 
   final int value;
   const AllowanceOffsetEnum(this.value);
@@ -76,13 +76,13 @@ enum AllowanceOffsetEnum {
 /// Typed enum for Allowance.weight.
 enum AllowanceWeightEnum {
   /// Represents the value 0.5.
-  NUMBER_0_DOT_5(0.5),
+  number0Dot5(0.5),
 
   /// Represents the value 1.0.
-  NUMBER_1_DOT_0(1.0),
+  number1Dot0(1.0),
 
   /// Represents the value 2.5.
-  NUMBER_2_DOT_5(2.5);
+  number2Dot5(2.5);
 
   final double value;
   const AllowanceWeightEnum(this.value);
@@ -164,7 +164,7 @@ class Allowance {
     this.ratio,
     this.grade,
     this.offset,
-    this.weight = AllowanceWeightEnum.NUMBER_1_DOT_0,
+    this.weight = AllowanceWeightEnum.number1Dot0,
     this.confirmed = AllowanceConfirmedEnum.true_,
     this.step,
     this.codes,
@@ -196,7 +196,7 @@ class Allowance {
             ? (json['weight'] != null
                   ? AllowanceWeightEnum.fromJson(json['weight'] as double)
                   : null)
-            : AllowanceWeightEnum.NUMBER_1_DOT_0,
+            : AllowanceWeightEnum.number1Dot0,
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
         confirmed: json.containsKey('confirmed')

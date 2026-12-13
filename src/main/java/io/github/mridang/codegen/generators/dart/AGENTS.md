@@ -438,7 +438,8 @@ The model templates (`models/*.mustache`, `tuple_model.mustache` and the `union_
 
 Kept in `BetterDartCodegen`, with the reason (runtime and configuration facts, not model decisions):
 
-- `registerModelFile`, called from `processOpenAPI` for every component schema: the import deriver maps each model file to its path.
+- `registerModelFile`, called from `processOpenAPI` for every component schema, with `isModelSourceFile`, `enumsLiveInOwningModel` and `importTarget`: the import deriver maps each model file to its path, and a Dart enum of a property is declared in the file of its model.
+- `isComponentModelName`: it decides which types an operation file imports.
 - `tagConstraintNullability`: it prepares the constraint validator's views (`constraints.dart`), not a model. It reads the decided `decimalNumber` shape to compare a decimal bound with a `Decimal`.
 - `tagDecimal`: it marks an operation's return type, so `api.mustache` decodes a decimal body.
 - `getQuoteChar`, `shouldEscapeQuotationMark` and `getEnumStringEscapes`: Dart string literal escaping, shared with operations.
@@ -448,10 +449,10 @@ Kept in `BetterDartCodegen`, with the reason (runtime and configuration facts, n
 Each is an intended difference:
 
 - A schema that only refers to a union (`AliasOfUnion`) is that union class, not a class with one `text` field. This changes the public API. Bug fixed.
-- A list or map of free-form objects is `List<Object>` or `Map<String, Object>`, not a list or map of `Map<String, Object>`, and a typed map field the old code printed as `Object?` (`meta`) is `Map<String, Object>?`. Bug fixed: `AliasContainers` did not compile.
-- A union variant of `String` is named `string`, `isString` and `asString`, not `string2`.
+- Enum member names follow the camel case of the value: `onHold`, `inStock`, `number1Dot0` and `numberminus1`, not `onhold`, `instock`, `number1_dot_0` and `numberminus_1`. This changes the public API.
+- A `oneOf` with a discriminator and no mapping (`TitledDiscriminatedMembers`) is matched by the shape of its variants. Before, it refused every payload. Bug fixed.
+- `DecimalContainers` adds a `Decimal` public surface, recorded in `api-surface/dart.leaks.txt`.
 - A field with a `const` value takes it as its default (`ConstChildA.object`, `EnumFlags.flag`), so the constructor no longer requires it.
-- A property's sibling default on an enum reference wins over the default of the component, as OpenAPI 3.1 says.
 - A decode of a required field casts inside parentheses and the comments of default handling are shorter. These do not change behaviour.
 
 ## Known limitations and out of scope

@@ -521,7 +521,7 @@ class {{classname}} {
 
   /// Creates a [{{classname}}] from a JSON value.
   factory {{classname}}.fromJson(Object? json) {
-{{^discriminator}}
+{{^mapsDiscriminator}}
 {{#variants}}
 {{#shape}}
 {{^object}}
@@ -535,11 +535,11 @@ class {{classname}} {
 {{/object}}
 {{/shape}}
 {{/variants}}
-{{/discriminator}}
+{{/mapsDiscriminator}}
     if (json is! Map<String, dynamic>) {
       throw SerializationException('Data does not match any oneOf schemas for {{classname}}');
     }
-{{#discriminator}}
+{{#mapsDiscriminator}}
     final disc = json['{{.}}'];
 {{^discriminatorDefault}}
     if (disc == null) {
@@ -568,8 +568,8 @@ class {{classname}} {
             'Unknown discriminator value for {{classname}}: $disc');
     }
 {{/discriminatorDefault}}
-{{/discriminator}}
-{{^discriminator}}
+{{/mapsDiscriminator}}
+{{^mapsDiscriminator}}
 {{#variants}}
 {{#shape}}
 {{#object}}
@@ -594,7 +594,7 @@ class {{classname}} {
        as the discriminator no-match above) so the caller sees a wire-shape
        failure instead of a silently-empty union. */
     throw SerializationException('Data does not match any oneOf schemas for {{classname}}');
-{{/discriminator}}
+{{/mapsDiscriminator}}
   }
 
   /// Value equality on the held variant, element-wise for lists and bytes, so

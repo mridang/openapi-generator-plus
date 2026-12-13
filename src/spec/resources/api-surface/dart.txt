@@ -143,8 +143,35 @@ AdoptionsApiInterface::Future<ApiResult<Adoption>> createAdoptionWithHttpInfo(Ad
 AdoptionsApiInterface::Future<ApiResult<AdoptionResult>> getAdoptionWithHttpInfo(UuidValue adoptionId, GetAdoptionOptions? options)
 AdoptionsApiInterface::Future<ApiResult<void>> uploadAdoptionContractWithHttpInfo(UuidValue adoptionId, BodySource body, UploadAdoptionContractOptions? options)
 AdoptionsApiInterface::Future<void> uploadAdoptionContract(UuidValue adoptionId, BodySource body, UploadAdoptionContractOptions? options)
+AliasContainers::AliasContainers copyWith({Object? ids = copyUnset, Object? uniqueIds = copyUnset, Object? idsByName = copyUnset, Object? sessions = copyUnset, Object? bags = copyUnset, Object? bagsByName = copyUnset, Object? bagsOrNone = copyUnset})
+AliasContainers::AliasContainers({List<String>? ids, Set<String>? uniqueIds, Map<String, String>? idsByName, List<UuidValue>? sessions, List<Map<String, Object>>? bags, Map<String, Map<String, Object>>? bagsByName, List<Map<String, Object>>? bagsOrNone = const <Map<String, Object>>[]})
+AliasContainers::AliasContainers.fromJson(Map<String, dynamic> json)
+AliasContainers::Map<String, dynamic> toJson()
+AliasContainers::String toString()
+AliasContainers::bool ==(Object other)
+AliasContainers::final List<Map<String, Object>>? bags
+AliasContainers::final List<Map<String, Object>>? bagsOrNone
+AliasContainers::final List<String>? ids
+AliasContainers::final List<UuidValue>? sessions
+AliasContainers::final Map<String, Map<String, Object>>? bagsByName
+AliasContainers::final Map<String, String>? idsByName
+AliasContainers::final Set<String>? uniqueIds
+AliasContainers::int get hashCode
+AliasOfUnion::AliasOfUnion(Object? actualInstance)
+AliasOfUnion::AliasOfUnion.fromJson(Object? json)
+AliasOfUnion::AliasOfUnion.note(Note value)
+AliasOfUnion::AliasOfUnion.string(String value)
+AliasOfUnion::Note? get asNote
+AliasOfUnion::Object? get actualInstance
+AliasOfUnion::Object? toJson()
+AliasOfUnion::String toString()
+AliasOfUnion::String? get asString
+AliasOfUnion::bool ==(Object other)
+AliasOfUnion::bool get isNote
+AliasOfUnion::bool get isString
+AliasOfUnion::int get hashCode
 Allowance::Allowance copyWith({Object? label = copyUnset, Object? count = copyUnset, Object? ratio = copyUnset, Object? grade = copyUnset, Object? offset = copyUnset, Object? weight = copyUnset, Object? confirmed = copyUnset, Object? step = copyUnset, Object? codes = copyUnset, Object? limits = copyUnset, Object? tier = copyUnset, Object? parts = copyUnset, Object? rows = copyUnset, Object? byGroup = copyUnset, Object? reference = copyUnset, Object? referencesByName = copyUnset})
-Allowance::Allowance({String? label, int? count, double? ratio, AllowanceGradeEnum? grade, AllowanceOffsetEnum? offset, AllowanceWeightEnum? weight = AllowanceWeightEnum.number1_dot_0, AllowanceConfirmedEnum? confirmed = AllowanceConfirmedEnum.true_, int? step, List<String>? codes, Map<String, int>? limits, AllowanceTier? tier, List<AllowanceTier>? parts, List<List<AllowanceTier>>? rows, Map<String, List<AllowanceTier>>? byGroup, Reference? reference, Map<String, Reference>? referencesByName})
+Allowance::Allowance({String? label, int? count, double? ratio, AllowanceGradeEnum? grade, AllowanceOffsetEnum? offset, AllowanceWeightEnum? weight = AllowanceWeightEnum.number1Dot0, AllowanceConfirmedEnum? confirmed = AllowanceConfirmedEnum.true_, int? step, List<String>? codes, Map<String, int>? limits, AllowanceTier? tier, List<AllowanceTier>? parts, List<List<AllowanceTier>>? rows, Map<String, List<AllowanceTier>>? byGroup, Reference? reference, Map<String, Reference>? referencesByName})
 Allowance::Allowance.fromJson(Map<String, dynamic> json)
 Allowance::Map<String, dynamic> toJson()
 Allowance::String toString()
@@ -184,7 +211,7 @@ AllowanceOffsetEnum::AllowanceOffsetEnum(int value)
 AllowanceOffsetEnum::String toString()
 AllowanceOffsetEnum::enum value number0
 AllowanceOffsetEnum::enum value number1
-AllowanceOffsetEnum::enum value numberminus_1
+AllowanceOffsetEnum::enum value numberminus1
 AllowanceOffsetEnum::final int value
 AllowanceOffsetEnum::int toJson()
 AllowanceOffsetEnum::static AllowanceOffsetEnum fromJson(int value)
@@ -205,9 +232,9 @@ AllowanceTier::int get hashCode
 AllowanceWeightEnum::AllowanceWeightEnum(double value)
 AllowanceWeightEnum::String toString()
 AllowanceWeightEnum::double toJson()
-AllowanceWeightEnum::enum value number0_dot_5
-AllowanceWeightEnum::enum value number1_dot_0
-AllowanceWeightEnum::enum value number2_dot_5
+AllowanceWeightEnum::enum value number0Dot5
+AllowanceWeightEnum::enum value number1Dot0
+AllowanceWeightEnum::enum value number2Dot5
 AllowanceWeightEnum::final double value
 AllowanceWeightEnum::static AllowanceWeightEnum fromJson(double value)
 ApiClient::ApiClient()
@@ -525,6 +552,47 @@ ConflictErrorModel::bool ==(Object other)
 ConflictErrorModel::final String? reason
 ConflictErrorModel::int get hashCode
 ConflictException::ConflictException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
+ConstChildA::ConstChildA copyWith({ConstChildAObjectEnum? object})
+ConstChildA::ConstChildA({ConstChildAObjectEnum object = ConstChildAObjectEnum.threadItem})
+ConstChildA::ConstChildA.fromJson(Map<String, dynamic> json)
+ConstChildA::Map<String, dynamic> toJson()
+ConstChildA::String toString()
+ConstChildA::bool ==(Object other)
+ConstChildA::final ConstChildAObjectEnum object
+ConstChildA::int get hashCode
+ConstChildAObjectEnum::ConstChildAObjectEnum(String value)
+ConstChildAObjectEnum::String toJson()
+ConstChildAObjectEnum::String toString()
+ConstChildAObjectEnum::enum value threadItem
+ConstChildAObjectEnum::final String value
+ConstChildAObjectEnum::static ConstChildAObjectEnum fromJson(String value)
+ConstChildB::ConstChildB copyWith({ConstChildBObjectEnum? object})
+ConstChildB::ConstChildB({ConstChildBObjectEnum object = ConstChildBObjectEnum.otherItem})
+ConstChildB::ConstChildB.fromJson(Map<String, dynamic> json)
+ConstChildB::Map<String, dynamic> toJson()
+ConstChildB::String toString()
+ConstChildB::bool ==(Object other)
+ConstChildB::final ConstChildBObjectEnum object
+ConstChildB::int get hashCode
+ConstChildBObjectEnum::ConstChildBObjectEnum(String value)
+ConstChildBObjectEnum::String toJson()
+ConstChildBObjectEnum::String toString()
+ConstChildBObjectEnum::enum value otherItem
+ConstChildBObjectEnum::final String value
+ConstChildBObjectEnum::static ConstChildBObjectEnum fromJson(String value)
+ConstUnion::ConstChildA? get asConstChildA
+ConstUnion::ConstChildB? get asConstChildB
+ConstUnion::ConstUnion(Object? actualInstance)
+ConstUnion::ConstUnion.constChildA(ConstChildA value)
+ConstUnion::ConstUnion.constChildB(ConstChildB value)
+ConstUnion::ConstUnion.fromJson(Object? json)
+ConstUnion::Object? get actualInstance
+ConstUnion::Object? toJson()
+ConstUnion::String toString()
+ConstUnion::bool ==(Object other)
+ConstUnion::bool get isConstChildA
+ConstUnion::bool get isConstChildB
+ConstUnion::int get hashCode
 Counters::Counters copyWith({Object? label = copyUnset, Map<String, int>? additionalProperties})
 Counters::Counters({String? label, Map<String, int> additionalProperties = const {}})
 Counters::Counters.fromJson(Map<String, dynamic> json)
@@ -555,11 +623,29 @@ CreateAdoptionOptions::final Map<String, String>? headers
 CreateAdoptionOptions::final String? rawQuery
 CreateAdoptionOptions::final int? maxRetries
 CreateAdoptionOptions::final int? timeout
+DecimalContainers::DecimalContainers copyWith({Object? amounts = copyUnset, Object? uniqueAmounts = copyUnset, Object? amountsByName = copyUnset})
+DecimalContainers::DecimalContainers({List<Decimal>? amounts, Set<Decimal>? uniqueAmounts, Map<String, Decimal>? amountsByName}) [uses decimal:Decimal]
+DecimalContainers::DecimalContainers.fromJson(Map<String, dynamic> json)
+DecimalContainers::Map<String, dynamic> toJson()
+DecimalContainers::String toString()
+DecimalContainers::bool ==(Object other)
+DecimalContainers::final List<Decimal>? amounts [uses decimal:Decimal]
+DecimalContainers::final Map<String, Decimal>? amountsByName [uses decimal:Decimal]
+DecimalContainers::final Set<Decimal>? uniqueAmounts [uses decimal:Decimal]
+DecimalContainers::int get hashCode
 DefaultApiClient::DefaultApiClient({TransportOptions? transportOptions, Clock clock = const SystemClock()})
 DefaultApiClient::Stream<List<int>> decompressStream(Stream<List<int>> body, String contentEncoding)
 DefaultApiClient::Uint8List decompressBytes(Uint8List bytes, String contentEncoding)
 DefaultApiClient::Uint8List decompressBytesWithin(Uint8List bytes, String contentEncoding, int maxBytes)
 DefaultApiClient::bool isNetworkError(Object error)
+DefaultedUnionHolder::DefaultedUnionHolder copyWith({Object? mode = copyUnset})
+DefaultedUnionHolder::DefaultedUnionHolder({IdOrCode? mode})
+DefaultedUnionHolder::DefaultedUnionHolder.fromJson(Map<String, dynamic> json)
+DefaultedUnionHolder::Map<String, dynamic> toJson()
+DefaultedUnionHolder::String toString()
+DefaultedUnionHolder::bool ==(Object other)
+DefaultedUnionHolder::final IdOrCode? mode
+DefaultedUnionHolder::int get hashCode
 Defaults::Defaults copyWith({Object? retries = copyUnset, Object? mode = copyUnset, Object? label = copyUnset, Object? greeting = copyUnset, Object? swatch = copyUnset, Object? ratio = copyUnset, Object? scale = copyUnset, Object? weight = copyUnset, Object? ceiling = copyUnset, Object? enabled = copyUnset, Object? tags = copyUnset, Object? limits = copyUnset, Object? since = copyUnset, Object? swatches = copyUnset, Object? dates = copyUnset, Object? stamps = copyUnset, Object? categories = copyUnset, Object? modes = copyUnset, Object? amounts = copyUnset, Object? measure = copyUnset, Object? readings = copyUnset})
 Defaults::Defaults({int? retries = 3, DefaultsModeEnum? mode = DefaultsModeEnum.medium, String? label = 'untitled', String? greeting = 'it\'s "quoted" \\ back\tslash\nnext \$USD #{x} a*/b', Swatch? swatch = Swatch.green, double? ratio = 1.5, double? scale = 0.25, double? weight = 2, int? ceiling = 9000000000, bool? enabled = true, List<String>? tags = const <String>['alpha', 'beta'], Map<String, int>? limits = const <String, int>{'low' : 1, 'high' : 9}, DateTime? since, List<Swatch>? swatches = const <Swatch>[Swatch.red, Swatch.blue], List<DateTime>? dates, List<DateTime>? stamps, List<Category>? categories = const <Category>[Category(id: 1, name: 'first')], List<DefaultsModesEnum>? modes = const <DefaultsModesEnum>[DefaultsModesEnum.low, DefaultsModesEnum.high], List<Decimal>? amounts, DefaultsMeasure? measure = const DefaultsMeasure.int(7), List<ReadingLevel>? readings = const <ReadingLevel>[ReadingLevel.string('high')]}) [uses decimal:Decimal]
 Defaults::Defaults.fromJson(Map<String, dynamic> json)
@@ -745,8 +831,8 @@ EdgeCases::int get hashCode
 EdgeCasesPhaseEnum::EdgeCasesPhaseEnum(String value)
 EdgeCasesPhaseEnum::String toJson()
 EdgeCasesPhaseEnum::String toString()
-EdgeCasesPhaseEnum::enum value instock
-EdgeCasesPhaseEnum::enum value onhold
+EdgeCasesPhaseEnum::enum value inStock
+EdgeCasesPhaseEnum::enum value onHold
 EdgeCasesPhaseEnum::enum value outofstock
 EdgeCasesPhaseEnum::final String value
 EdgeCasesPhaseEnum::static EdgeCasesPhaseEnum fromJson(String value)
@@ -759,6 +845,29 @@ Employee::bool ==(Object other)
 Employee::final Department? department
 Employee::final String name
 Employee::int get hashCode
+EnumFlags::EnumFlags copyWith({EnumFlagsFlagEnum? flag, Object? ratio = copyUnset, Object? name = copyUnset})
+EnumFlags::EnumFlags({EnumFlagsFlagEnum flag = EnumFlagsFlagEnum.true_, EnumFlagsRatioEnum? ratio, String? name})
+EnumFlags::EnumFlags.fromJson(Map<String, dynamic> json)
+EnumFlags::Map<String, dynamic> toJson()
+EnumFlags::String toString()
+EnumFlags::bool ==(Object other)
+EnumFlags::final EnumFlagsFlagEnum flag
+EnumFlags::final EnumFlagsRatioEnum? ratio
+EnumFlags::final String? name
+EnumFlags::int get hashCode
+EnumFlagsFlagEnum::EnumFlagsFlagEnum(bool value)
+EnumFlagsFlagEnum::String toString()
+EnumFlagsFlagEnum::bool toJson()
+EnumFlagsFlagEnum::enum value true_
+EnumFlagsFlagEnum::final bool value
+EnumFlagsFlagEnum::static EnumFlagsFlagEnum fromJson(bool value)
+EnumFlagsRatioEnum::EnumFlagsRatioEnum(double value)
+EnumFlagsRatioEnum::String toString()
+EnumFlagsRatioEnum::double toJson()
+EnumFlagsRatioEnum::enum value number1Dot5
+EnumFlagsRatioEnum::enum value number2Dot5
+EnumFlagsRatioEnum::final double value
+EnumFlagsRatioEnum::static EnumFlagsRatioEnum fromJson(double value)
 ExportOrderLinesOptions::ExportOrderLinesOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 ExportOrderLinesOptions::final CancellationToken? cancellationToken
 ExportOrderLinesOptions::final Map<String, String>? headers
@@ -1139,6 +1248,19 @@ HealthApiInterface::Future<String> pingHealth(PingHealthOptions? options)
 HealthApiInterface::HealthApiInterface()
 HttpAwareAuthenticator::HttpAwareAuthenticator()
 HttpAwareAuthenticator::void setApiClient(ApiClient client)
+IdOrCode::IdOrCode(Object? actualInstance)
+IdOrCode::IdOrCode.fromJson(Object? json)
+IdOrCode::IdOrCode.string(String value)
+IdOrCode::IdOrCode.string2(String value)
+IdOrCode::Object? get actualInstance
+IdOrCode::Object? toJson()
+IdOrCode::String toString()
+IdOrCode::String? get asString
+IdOrCode::String? get asString2
+IdOrCode::bool ==(Object other)
+IdOrCode::bool get isString
+IdOrCode::bool get isString2
+IdOrCode::int get hashCode
 InternalApiKeyAuthenticator::InternalApiKeyAuthenticator({required String host, String? apiKey, String Function()? apiKeyProvider, Map<String, String>? environment})
 InternalServerErrorException::InternalServerErrorException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
 JsonLinesStream::Future<void> close()
@@ -1359,6 +1481,21 @@ Metadata::bool ==(Object other)
 Metadata::final DateTime? createdAt
 Metadata::int get hashCode
 MethodNotAllowedException::MethodNotAllowedException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
+Model2faSettingsValueValue::List<Object?> get matchedInstances
+Model2faSettingsValueValue::Model2faSettingsValueValue.fromJson(Object? json)
+Model2faSettingsValueValue::Model2faSettingsValueValue.note(Note value)
+Model2faSettingsValueValue::Model2faSettingsValueValue.ofValues(List<Object?> values)
+Model2faSettingsValueValue::Model2faSettingsValueValue.tagged(Tagged value)
+Model2faSettingsValueValue::Note? get asNote
+Model2faSettingsValueValue::Object? get actualInstance
+Model2faSettingsValueValue::Object? toJson()
+Model2faSettingsValueValue::String toString()
+Model2faSettingsValueValue::T? valueOf<T>()
+Model2faSettingsValueValue::Tagged? get asTagged
+Model2faSettingsValueValue::bool ==(Object other)
+Model2faSettingsValueValue::bool get isNote
+Model2faSettingsValueValue::bool get isTagged
+Model2faSettingsValueValue::int get hashCode
 ModelError::Map<String, dynamic> toJson()
 ModelError::ModelError copyWith({Object? code = copyUnset, Object? message = copyUnset})
 ModelError::ModelError({int? code, String? message})
@@ -2038,6 +2175,21 @@ PetWithOwnerStatusEnum::enum value pending
 PetWithOwnerStatusEnum::enum value sold
 PetWithOwnerStatusEnum::final String value
 PetWithOwnerStatusEnum::static PetWithOwnerStatusEnum fromJson(String value)
+Phase2::Phase2(String value)
+Phase2::String toJson()
+Phase2::String toString()
+Phase2::enum value steady
+Phase2::enum value warmup
+Phase2::final String value
+Phase2::static Phase2 fromJson(String value)
+PhaseHolder::Map<String, dynamic> toJson()
+PhaseHolder::PhaseHolder copyWith({Object? phase = copyUnset})
+PhaseHolder::PhaseHolder({Phase2? phase})
+PhaseHolder::PhaseHolder.fromJson(Map<String, dynamic> json)
+PhaseHolder::String toString()
+PhaseHolder::bool ==(Object other)
+PhaseHolder::final Phase2? phase
+PhaseHolder::int get hashCode
 Photo::Map<String, dynamic> toJson()
 Photo::Photo copyWith({Object? id = copyUnset, Object? caption = copyUnset, Object? isPrimary = copyUnset, Object? url = copyUnset})
 Photo::Photo({int? id, String? caption, bool? isPrimary, String? url})
@@ -2895,6 +3047,32 @@ Tier::enum value medium
 Tier::enum value small
 Tier::final String value
 Tier::static Tier fromJson(String value)
+TitledDiscriminatedMembers::DryFood? get asDryFood
+TitledDiscriminatedMembers::Object? get actualInstance
+TitledDiscriminatedMembers::Object? toJson()
+TitledDiscriminatedMembers::String toString()
+TitledDiscriminatedMembers::TitledDiscriminatedMembers(Object? actualInstance)
+TitledDiscriminatedMembers::TitledDiscriminatedMembers.dryFood(DryFood value)
+TitledDiscriminatedMembers::TitledDiscriminatedMembers.fromJson(Object? json)
+TitledDiscriminatedMembers::TitledDiscriminatedMembers.wetFood(WetFood value)
+TitledDiscriminatedMembers::WetFood? get asWetFood
+TitledDiscriminatedMembers::bool ==(Object other)
+TitledDiscriminatedMembers::bool get isDryFood
+TitledDiscriminatedMembers::bool get isWetFood
+TitledDiscriminatedMembers::int get hashCode
+TitledMembers::Note? get asNote
+TitledMembers::Object? get actualInstance
+TitledMembers::Object? toJson()
+TitledMembers::String toString()
+TitledMembers::Tagged? get asTagged
+TitledMembers::TitledMembers(Object? actualInstance)
+TitledMembers::TitledMembers.fromJson(Object? json)
+TitledMembers::TitledMembers.note(Note value)
+TitledMembers::TitledMembers.tagged(Tagged value)
+TitledMembers::bool ==(Object other)
+TitledMembers::bool get isNote
+TitledMembers::bool get isTagged
+TitledMembers::int get hashCode
 Token::Map<String, dynamic> toJson()
 Token::String toString()
 Token::Token copyWith({Object? token = copyUnset})
@@ -2913,6 +3091,28 @@ TraceMemoOptions::final Map<String, String>? headers
 TraceMemoOptions::final String? rawQuery
 TraceMemoOptions::final int? maxRetries
 TraceMemoOptions::final int? timeout
+TracingConfiguration2::Map<String, dynamic> toJson()
+TracingConfiguration2::String toString()
+TracingConfiguration2::TracingConfiguration2 copyWith({Object? workflowName = copyUnset, Object? teamKey = copyUnset})
+TracingConfiguration2::TracingConfiguration2({String? workflowName, String? teamKey})
+TracingConfiguration2::TracingConfiguration2.fromJson(Map<String, dynamic> json)
+TracingConfiguration2::bool ==(Object other)
+TracingConfiguration2::final String? teamKey
+TracingConfiguration2::final String? workflowName
+TracingConfiguration2::int get hashCode
+TracingConfiguration::Object? get actualInstance
+TracingConfiguration::Object? toJson()
+TracingConfiguration::String toString()
+TracingConfiguration::String? get asString
+TracingConfiguration::TracingConfiguration(Object? actualInstance)
+TracingConfiguration::TracingConfiguration.fromJson(Object? json)
+TracingConfiguration::TracingConfiguration.string(String value)
+TracingConfiguration::TracingConfiguration.tracingConfiguration2(TracingConfiguration2 value)
+TracingConfiguration::TracingConfiguration2? get asTracingConfiguration2
+TracingConfiguration::bool ==(Object other)
+TracingConfiguration::bool get isString
+TracingConfiguration::bool get isTracingConfiguration2
+TracingConfiguration::int get hashCode
 TransportOptions::Map<String, String> get defaultHeaders
 TransportOptions::String toString()
 TransportOptions::final CancellationToken? cancellationToken
@@ -3195,6 +3395,8 @@ class AdoptionClientAuthClientCredentialsAuthenticator extends OAuth2ClientCrede
 class AdoptionOutcome
 class AdoptionResult
 class AdoptionsApi extends BaseApi implements AdoptionsApiInterface
+class AliasContainers
+class AliasOfUnion
 class Allowance
 class AllowanceTier
 class ApiException extends OpenAPIException
@@ -3231,10 +3433,15 @@ class Configuration
 class ConfigurationBuilder
 class ConflictErrorModel
 class ConflictException extends ClientException
+class ConstChildA
+class ConstChildB
+class ConstUnion
 class Counters
 class CreateAccountOptions
 class CreateAdoptionOptions
+class DecimalContainers
 class DefaultApiClient extends AbstractApiClient
+class DefaultedUnionHolder
 class Defaults
 class DefaultsMeasure
 class DeleteOrderOptions
@@ -3249,6 +3456,7 @@ class DownloadPetDocumentOptions
 class DryFood
 class EdgeCases
 class Employee
+class EnumFlags
 class ExportOrderLinesOptions
 class ExportOrdersOptions
 class ExportOrdersSequenceOptions
@@ -3306,6 +3514,7 @@ class GoneException extends ClientException
 class HeadMemoOptions
 class HeadMemoResponseHeaders
 class HealthApi extends BaseApi implements HealthApiInterface
+class IdOrCode
 class InternalApiKeyAuthenticator extends ApiKeyAuthenticator
 class InternalServerErrorException extends ServerException
 class Label
@@ -3337,6 +3546,7 @@ class MemberNotFoundException extends NotFoundException
 class Memo
 class Metadata
 class MethodNotAllowedException extends ClientException
+class Model2faSettingsValueValue
 class ModelError
 class Moments
 class NativeValues
@@ -3388,6 +3598,7 @@ class PetStoreCatalogEntryBatchOfRevisionHistoryEntries
 class PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
 class PetTreatment
 class PetWithOwner
+class PhaseHolder
 class Photo
 class PhotoMetadata
 class PhotoMetadataLocation
@@ -3470,10 +3681,14 @@ class Tally
 class Task
 class TasksApi extends BaseApi implements TasksApiInterface
 class TextChoice
+class TitledDiscriminatedMembers
+class TitledMembers
 class Token
 class TooManyRequestsException extends ClientException
 class TraceContextUtil
 class TraceMemoOptions
+class TracingConfiguration
+class TracingConfiguration2
 class TransportOptions
 class TransportOptionsBuilder
 class TreatmentChoice
@@ -3518,6 +3733,8 @@ enum Availability
 enum Bucket
 enum ClientAuthMethod
 enum Color
+enum ConstChildAObjectEnum
+enum ConstChildBObjectEnum
 enum Coverage
 enum DefaultsModeEnum
 enum DefaultsModesEnum
@@ -3525,6 +3742,8 @@ enum DocumentShapesDirectionEnum
 enum DocumentShapesModeEnum
 enum DocumentShapesSignersEnum
 enum EdgeCasesPhaseEnum
+enum EnumFlagsFlagEnum
+enum EnumFlagsRatioEnum
 enum FulfilmentState
 enum GetMultiServerPetInfoServerChannel
 enum GetMultiServerPetInfoServerMirrorRegion
@@ -3534,6 +3753,7 @@ enum GetStagingPetInfoServerVersion
 enum OrderStatusEnum
 enum PetStatusEnum
 enum PetWithOwnerStatusEnum
+enum Phase2
 enum Priority
 enum Rank
 enum Separator

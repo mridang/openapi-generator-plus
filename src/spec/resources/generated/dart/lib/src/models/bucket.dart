@@ -10,22 +10,22 @@
 /// Bucket is an enumeration of allowed values.
 enum Bucket {
   /// Represents the value 0.
-  NUMBER_0(0),
+  number0(0),
 
   /// Represents the value 1.
-  NUMBER_1(1),
+  number1(1),
 
   /// Represents the value 2.
-  NUMBER_2(2),
+  number2(2),
 
   /// Represents the value 4.
-  NUMBER_4(4),
+  number4(4),
 
   /// Represents the value 8.
-  NUMBER_8(8),
+  number8(8),
 
   /// Represents the value 12.
-  NUMBER_12(12);
+  number12(12);
 
   final int value;
   const Bucket(this.value);
