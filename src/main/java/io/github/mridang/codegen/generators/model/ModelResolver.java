@@ -94,7 +94,8 @@ public final class ModelResolver {
             return false;
         }
         return isEnum(s)
-                || nonEmpty(s.getOneOf()) || nonEmpty(s.getAnyOf()) || nonEmpty(s.getAllOf())
+                || nonEmpty(s.getOneOf()) || nonEmpty(s.getAnyOf())
+                || nonEmpty(s.getAllOf())
                 || (s.getProperties() != null && !s.getProperties().isEmpty());
     }
 
@@ -268,7 +269,7 @@ public final class ModelResolver {
     }
 
     private Model buildModel(ModelId id, Schema<?> s) {
-        if (nonEmpty(s.getEnum())) {
+        if (hasEnumValues(s)) {
             return buildEnum(id, s);
         }
         if (nonEmpty(s.getOneOf()) || nonEmpty(s.getAnyOf())) {
@@ -514,6 +515,11 @@ public final class ModelResolver {
         List<Model.Variant> variants = new ArrayList<>();
         for (int i = 0; i < alternatives.size(); i++) {
             Schema<?> alt = alternatives.get(i);
+            // A one-branch union around one reference (a nullable anyOf of a oneOf) is that reference.
+            Schema<?> onlyBranch = singleOneOfReference(alt);
+            if (onlyBranch != null) {
+                alt = onlyBranch;
+            }
             String ref = refName(alt.get$ref());
             String wire;
             TypeNode type;
@@ -523,10 +529,12 @@ public final class ModelResolver {
             } else {
                 // An enum written inline in an alternative is its base scalar: no model carries it.
                 Schema<?> plain = alt;
-                if (nonEmpty(alt.getEnum()) && alt.getType() != null) {
+                if (hasEnumValues(alt) && alt.getType() != null) {
                     plain = new Schema<>();
                     plain.setType(alt.getType());
                     plain.setFormat(alt.getFormat());
+                } else if (enumItemsAreScalars(alt)) {
+                    plain = arrayOfScalars(alt.getItems());
                 }
                 type = descriptor != null && descriptor.inlineEnumVariantsAsScalars() && isEnum(alt)
                         ? scalarOf(alt, descriptor) : resolveType(id, "oneOf" + i, plain, 0);
@@ -1013,9 +1021,61 @@ public final class ModelResolver {
         return Literal.of(kind, String.valueOf(value));
     }
 
+    /**
+     * The one reference a union of one branch wraps ({@code oneOf: [$ref]}), or null when the schema is
+     * not such a wrapper. A union of one model would otherwise be a union whose only variant is another
+     * union, which no language can print.
+     */
+    @Nullable
+    private static Schema<?> singleOneOfReference(Schema<?> s) {
+        if (!nonEmpty(s.getOneOf()) && !nonEmpty(s.getAnyOf())) {
+            return null;
+        }
+        List<Schema> branches = nonNullAlternatives(nonEmpty(s.getOneOf()) ? s.getOneOf() : s.getAnyOf());
+        if (branches.size() != 1 || s.getDiscriminator() != null
+                || (s.getProperties() != null && !s.getProperties().isEmpty())) {
+            return null;
+        }
+        Schema<?> only = branches.get(0);
+        return only.get$ref() != null ? only : singleOneOfReference(only);
+    }
+
+    /**
+     * True when an array alternative whose items are an inline enum takes its items' base scalar: the
+     * language does not nest that enum in the union, and no file of its own is written for it, so it
+     * would be referenced and never declared.
+     */
+    private boolean enumItemsAreScalars(Schema<?> alt) {
+        if (descriptor == null || !"array".equals(typeOf(alt)) || alt.getItems() == null) {
+            return false;
+        }
+        Schema<?> items = alt.getItems();
+        return hasEnumValues(items) && items.getType() != null
+                && (!descriptor.nestsInlineEnums() || descriptor.inlineEnumVariantsAsScalars());
+    }
+
+    /** An array of the base scalar of an inline enum, with no enum of its own. */
+    private static Schema<?> arrayOfScalars(Schema<?> items) {
+        Schema<Object> scalar = new Schema<>();
+        scalar.setType(items.getType());
+        scalar.setFormat(items.getFormat());
+        Schema<Object> array = new Schema<>();
+        array.setType("array");
+        array.setItems(scalar);
+        return array;
+    }
+
     /** True for a schema that is an enum: it lists values and is not an array of them. */
     private static boolean isEnum(Schema<?> s) {
-        return nonEmpty(s.getEnum()) && !"array".equals(typeOf(s));
+        return hasEnumValues(s) && !"array".equals(typeOf(s));
+    }
+
+    /**
+     * True when the schema lists at least one value other than null. An enum of only null (a nullable
+     * object that lists null as its one value) has no member to name, so it is its type, not a model.
+     */
+    private static boolean hasEnumValues(Schema<?> s) {
+        return nonEmpty(s.getEnum()) && !enumValues(s).isEmpty();
     }
 
     @Nullable

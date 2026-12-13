@@ -101,13 +101,24 @@ public final class NamePipeline {
         NamingConvention casing = descriptor.casing(CasingKind.FIELD);
         switch (descriptor.uppercaseNames()) {
             case PRESERVE:
-                return raw.matches("^[A-Z0-9_]*$") ? raw : casing.apply(raw);
+                return raw.matches("^[A-Z0-9_]*$") ? capitalsWithoutEdges(raw, casing) : casing.apply(raw);
             case LOWERCASE_FIRST:
-                return raw.matches("^[A-Z_]*$") ? casing.apply(raw.toLowerCase(Locale.ROOT)) : casing.apply(raw);
+                return raw.matches("^[A-Z_]*$") ? casing.apply(capitalsWithoutEdges(raw, casing).toLowerCase(Locale.ROOT))
+                        : casing.apply(raw);
             case APPLY_CASING:
             default:
                 return casing.apply(raw);
         }
+    }
+
+    /**
+     * An all-capitals name without its leading and trailing underscores ({@code __ENCODING__} is
+     * {@code ENCODING}), so a language that exports by the first letter does not hide it. A name that
+     * is only underscores is cased as any other.
+     */
+    private static String capitalsWithoutEdges(String raw, NamingConvention casing) {
+        String trimmed = raw.replaceAll("^_+|_+$", "");
+        return trimmed.isEmpty() ? casing.apply(raw) : trimmed;
     }
 
     /** Steps 3 to 6 on a cased name. */
@@ -226,17 +237,35 @@ public final class NamePipeline {
     }
 
     /**
+     * A wire name that is one symbol followed by a digit ({@code +1}, {@code -1}) spells the symbol's
+     * word in front ({@code Plus1}, {@code Minus1}), since sanitising would drop the symbol and leave
+     * the digit alone, and two such names would then clash. Any other name is returned as it is.
+     */
+    private static String symbolledDigits(String wire, PipelineInput input) {
+        if (wire.length() < 2 || !Character.isDigit(wire.charAt(1))) {
+            return wire;
+        }
+        String symbol = input.symbolName(wire.substring(0, 1));
+        return symbol == null ? wire : symbol + wire.substring(1);
+    }
+
+    /**
      * Names one field from its wire name, before any clash with another field is settled. The wire
      * name is sanitised, a leading digit gets the digit word, the name is cased under the
      * descriptor's all-capitals rule, and a reserved word, or an inherited member the field must not
      * shadow, is escaped.
      */
     public static String fieldName(String wire, ModelDescriptor descriptor, PipelineInput input) {
-        String name = input.sanitize(wire);
+        String name = input.sanitize(sanitizeFieldName(symbolledDigits(wire, input), descriptor));
         if (!name.isEmpty() && Character.isDigit(name.charAt(0))) {
             name = descriptor.memberDigitWord() + name;
         }
         String cased = caseField(name, descriptor);
+        if (!cased.isEmpty() && Character.isDigit(cased.charAt(0))) {
+            // Casing drops a leading underscore, so a sanitised "_1" can come out of casing as "1". The
+            // digit word goes in front and the name is cased again, as the type and member paths do.
+            cased = caseField(descriptor.memberDigitWord() + cased, descriptor);
+        }
         boolean escapes = descriptor.escapes(ModelDescriptor.CasingKind.FIELD)
                 && !descriptor.isUnreservedField(cased);
         if (escapes && descriptor.inheritedMembers().contains(cased)) {

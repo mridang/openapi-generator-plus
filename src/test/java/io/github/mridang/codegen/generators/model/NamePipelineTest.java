@@ -59,6 +59,16 @@ class NamePipelineTest {
     }
 
     @Test
+    void aFieldDigitLeftByCasingGetsTheDigitWord() {
+        PipelineInput keepsUnderscore =
+                new PipelineInput(s -> s.replaceAll("[^A-Za-z0-9_]", "_"), Map.of("+", "plus", "-", "minus"),
+                        java.util.Set.of());
+        assertEquals("n1", NamePipeline.fieldName("%1", JAVA, keepsUnderscore));
+        assertEquals("plus1", NamePipeline.fieldName("+1", JAVA, keepsUnderscore));
+        assertEquals("minus1", NamePipeline.fieldName("-1", JAVA, keepsUnderscore));
+    }
+
+    @Test
     void appliesTheCasingOfTheKind() {
         assertEquals("PetStore", NamePipeline.apply("pet_store", NamingConvention.PASCAL_CASE, JAVA, "pet_store"));
     }

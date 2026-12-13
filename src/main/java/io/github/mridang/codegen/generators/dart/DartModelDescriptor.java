@@ -110,6 +110,8 @@ public final class DartModelDescriptor {
             // A uniqueItems parameter or response stays a List; only a model property is a Set.
             .setsOnlyInModels(true)
             .map("Map<String, {0}>")
+            // A list item or map value that may be null is nullable in Dart, as a field of that type is.
+            .nullableItem("{0}?")
             .fieldCell(Presence.REQUIRED, new FieldCell("{0}", "", IfIndirect.SKIP))
             .fieldCell(Presence.REQUIRED_NULLABLE, new FieldCell("{0}?", "", IfIndirect.SKIP))
             .fieldCell(Presence.OPTIONAL, new FieldCell("{0}?", "", IfIndirect.SKIP))

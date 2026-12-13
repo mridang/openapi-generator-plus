@@ -18,6 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.mridang.codegen.generators.helpers.ModelFixtures;
 import io.github.mridang.codegen.rules.NormalizeIntegerWidthRule;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.media.Discriminator;
@@ -242,6 +243,54 @@ class ModelResolverTest {
         c.put("Status", status);
         EnumModel en = assertInstanceOf(EnumModel.class, ModelResolver.resolve(c).models().get(ModelId.of("Status")));
         assertEquals(Literal.of(Literal.Kind.STRING, "active"), en.defaultValue());
+    }
+
+    @Test
+    void anEnumOfOnlyNullIsItsTypeNotAnEnumModel() {
+        Schema<Object> result = new Schema<>();
+        result.setType("object");
+        result.setNullable(true);
+        result.setEnum(Arrays.<Object>asList((Object) null));
+        Map<String, Schema<?>> c = components();
+        c.put("Failure", object(props("result", result), "result"));
+        ModelGraph g = ModelResolver.resolve(c);
+        assertTrue(g.models().values().stream().noneMatch(EnumModel.class::isInstance));
+        assertFalse(field(objectAt(g, "Failure"), "result").type() instanceof TypeNode.Ref);
+    }
+
+    @Test
+    @SuppressWarnings("rawtypes")
+    void aOneBranchWrapperOfAReferenceInAUnionIsFlattenedToThatReference() {
+        Schema<Object> wrapper = new Schema<>();
+        wrapper.setOneOf(Arrays.<Schema>asList(ref("EffortEnum")));
+        Schema<Object> nothing = new Schema<>();
+        nothing.setType("null");
+        Schema<Object> effort = new Schema<>();
+        effort.setAnyOf(Arrays.<Schema>asList(wrapper, nothing));
+        Map<String, Schema<?>> c = components();
+        c.put("EffortEnum", enumOf("low", "high"));
+        c.put("Effort", effort);
+        ModelGraph g = ModelResolver.resolve(c);
+        UnionModel union = assertInstanceOf(UnionModel.class, g.models().get(ModelId.of("Effort")));
+        assertEquals(1, union.variants().size());
+        assertEquals(ModelId.of("EffortEnum"), assertInstanceOf(TypeNode.Ref.class, union.variants().get(0).type()).target());
+    }
+
+    @Test
+    @SuppressWarnings("rawtypes")
+    void anArrayOfInlineEnumInAUnionIsItsScalarWhereTheLanguageCannotNestAnEnum() {
+        Schema<Object> items = new Schema<>();
+        items.setType("string");
+        items.setEnum(Arrays.<Object>asList("visa", "mastercard"));
+        Schema<Object> array = new Schema<>();
+        array.setType("array");
+        array.setItems(items);
+        Schema<Object> blocked = new Schema<>();
+        blocked.setOneOf(Arrays.<Schema>asList(array, enumOf("all")));
+        Map<String, Schema<?>> c = components();
+        c.put("Params", object(props("blocked", blocked)));
+        ModelGraph g = ModelResolver.resolve(c, ModelFixtures.go());
+        assertTrue(g.models().values().stream().noneMatch(EnumModel.class::isInstance));
     }
 
     @Test

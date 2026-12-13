@@ -478,6 +478,8 @@ public final class ModelDescriptor {
     private final String unformattedInteger;
     private final String listPattern;
     private final String mapPattern;
+    /** The pattern of a list item or map value that may be null, with the hole for the item type. */
+    private final String nullableItemPattern;
     @Nullable
     private final String setPattern;
     private final boolean uniqueDecimalsAreList;
@@ -711,6 +713,7 @@ public final class ModelDescriptor {
         this.unformattedInteger = b.unformattedInteger;
         this.listPattern = b.listPattern;
         this.mapPattern = b.mapPattern;
+        this.nullableItemPattern = b.nullableItemPattern;
         this.setPattern = b.setPattern;
         this.uniqueDecimalsAreList = b.uniqueDecimalsAreList;
         this.freeFormVariantsAreMaps = b.freeFormVariantsAreMaps;
@@ -1565,6 +1568,11 @@ public final class ModelDescriptor {
 
     public String listPattern() {
         return listPattern;
+    }
+
+    /** The pattern of a list item or map value that may be null, as the language writes it. */
+    public String nullableItemPattern() {
+        return nullableItemPattern;
     }
 
     public String mapPattern() {
@@ -2473,6 +2481,7 @@ public final class ModelDescriptor {
         private String unformattedInteger;
         private String listPattern = "";
         private String mapPattern = "";
+        private String nullableItemPattern = "{0}";
         @Nullable
         private String setPattern;
         private boolean uniqueDecimalsAreList;
@@ -2998,6 +3007,12 @@ public final class ModelDescriptor {
 
         public Builder map(String pattern) {
             this.mapPattern = pattern;
+            return this;
+        }
+
+        /** Declares how a list item or map value that may be null is written; the default writes it as is. */
+        public Builder nullableItem(String pattern) {
+            this.nullableItemPattern = pattern;
             return this;
         }
 
@@ -3753,6 +3768,7 @@ public final class ModelDescriptor {
             }
             requireHole(listPattern, "list");
             requireHole(mapPattern, "map");
+            requireHole(nullableItemPattern, "nullable item");
             if (qualifiedReference != null) {
                 requireHole(qualifiedReference, "qualified reference");
             }
