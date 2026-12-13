@@ -4,7 +4,9 @@
 {{#model}}
 {{#vendorExtensions.decided}}
 {{#enumeration}}
-from enum import Enum
+{{#vendorExtensions.decided.imports}}
+{{{.}}}
+{{/vendorExtensions.decided.imports}}
 
 
 {{! An integer-backed enum mixes in `int` (not `str`) so its members compare
@@ -30,7 +32,6 @@ class {{typeName}}({{{enumClause}}}):
 {{#positional}}
 {{! A prefixItems tuple is a native tuple alias, not a class: the JSON array is read and
     written by ObjectSerializer, which checks the arity. Each slot keeps its item type. }}
-from typing import Optional
 {{#vendorExtensions.decided.imports}}
 {{{.}}}
 {{/vendorExtensions.decided.imports}}
@@ -45,10 +46,6 @@ from __future__ import annotations
 {{{.}}}
 {{/vendorExtensions.decided.imports}}
 
-from pydantic import BaseModel, ConfigDict, Field, SerializationInfo, TypeAdapter, ValidationError, field_validator, model_serializer, model_validator
-from pydantic import StrictBool, StrictFloat, StrictInt, StrictStr
-from {{packageName}}._types import ApiModel, hash_model, lenient_init
-from typing import Annotated, Any, ClassVar, Dict, List, Optional, Set, Tuple, Union
 
 
 class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}}):
@@ -226,14 +223,6 @@ from __future__ import annotations
 {{{.}}}
 {{/vendorExtensions.decided.imports}}
 
-from pydantic import BaseModel, ConfigDict, Field, SerializationInfo, TypeAdapter, ValidationError, field_validator, model_serializer, model_validator
-{{! A scalar member (an OAS 3.1 type array such as string or integer) is a strict
-    pydantic alias that the codegen imports set does not record, so the aliases are
-    imported here as the object model does. }}
-from pydantic import StrictBool, StrictFloat, StrictInt, StrictStr
-from typing import Any, ClassVar, Dict, List, Optional, Set, Tuple, Union
-
-from {{packageName}}._types import ApiModel, hash_model, lenient_init
 
 
 class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}}):
@@ -389,32 +378,7 @@ from __future__ import annotations
 {{{.}}}
 {{/vendorExtensions.decided.imports}}
 
-import re
-import warnings
-from pydantic import BaseModel, ConfigDict, Field, SerializationInfo, ValidationInfo, field_validator, model_serializer, model_validator
-{{! The strict scalar aliases are imported unconditionally because the
-    codegen `imports` set (rendered in the footer below) only records strict
-    types referenced directly by a property's dataType. A strict type nested
-    inside a container annotation (e.g. List of List of StrictInt) is missed
-    there, so without this line the forward-ref annotation cannot resolve and
-    model_rebuild leaves the model "not fully defined". Importing the four
-    aliases here is harmless when unused and keeps any nested-strict field
-    resolvable; the footer may re-import a subset, which Python tolerates. }}
-from pydantic import StrictBool, StrictFloat, StrictInt, StrictStr
-from {{packageName}}._types import ApiModel, hash_model
-from typing import Any, Callable, ClassVar, Dict, List, Optional, Set, Union
-{{#composesBase}}
-from {{packageName}}.models.{{parentFile}} import {{{parent}}}
-{{/composesBase}}
-{{! A bare number default is built as a Decimal; ruff prunes it when unused. }}
-from decimal import Decimal
-{{#nestedEnums}}
-{{#-first}}
-from enum import Enum
-{{/-first}}
-{{/nestedEnums}}
 {{#discriminatedBase}}
-from typing import TYPE_CHECKING
 if TYPE_CHECKING:
 {{#discriminatorMapping}}
     from {{packageName}}.models.{{fileName}} import {{typeName}}

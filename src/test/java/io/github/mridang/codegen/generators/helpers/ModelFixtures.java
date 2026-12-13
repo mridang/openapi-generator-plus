@@ -1,5 +1,8 @@
 package io.github.mridang.codegen.generators.helpers;
 
+import io.github.mridang.codegen.generators.go.GoModelDescriptor;
+import io.github.mridang.codegen.generators.java.JavaModelDescriptor;
+
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.Boxing;
@@ -44,7 +47,7 @@ public final class ModelFixtures {
     /** The Java-like builder, for tests that break one part of a valid descriptor. */
     public static ModelDescriptor.Builder javaBuilder() {
         Set<String> reserved = new HashSet<>(Arrays.asList("class", "int", "default", "new", "record"));
-        return ModelDescriptor.builder("java")
+        return importsOf(ModelDescriptor.builder("java"), JavaModelDescriptor.DESCRIPTOR)
                 .casing(CasingKind.TYPE, NamingConvention.PASCAL_CASE)
                 .casing(CasingKind.FIELD, NamingConvention.CAMEL_CASE)
                 .casing(CasingKind.ENUM_MEMBER, NamingConvention.UPPER_SNAKE_CASE)
@@ -102,7 +105,7 @@ public final class ModelFixtures {
 
     /** The Go-like builder, for tests that break one part of a valid descriptor. */
     public static ModelDescriptor.Builder goBuilder() {
-        return ModelDescriptor.builder("go")
+        return importsOf(ModelDescriptor.builder("go"), GoModelDescriptor.DESCRIPTOR)
                 .casing(CasingKind.TYPE, NamingConvention.PASCAL_CASE)
                 .casing(CasingKind.FIELD, NamingConvention.PASCAL_CASE)
                 .casing(CasingKind.ENUM_MEMBER, NamingConvention.PASCAL_CASE)
@@ -234,5 +237,18 @@ public final class ModelFixtures {
     /** Returns the presence of a field from its schema and its required list, for assertions. */
     public static Presence presence(boolean required, boolean nullable) {
         return Presence.of(required, nullable);
+    }
+
+    /** Copies the import table of a production descriptor, so a fixture resolves the names its language prints. */
+    static ModelDescriptor.Builder importsOf(ModelDescriptor.Builder builder, ModelDescriptor source) {
+        builder.builtinTypes(source.builtinTypes()).qualifiedRoots(source.qualifiedRoots())
+                .importLine(source.importLine());
+        if (source.generatedImportLine() != null) {
+            builder.generatedImportLine(source.generatedImportLine());
+        }
+        for (java.util.Map.Entry<String, String> e : source.importFor().entrySet()) {
+            builder.importFor(e.getKey(), e.getValue());
+        }
+        return builder;
     }
 }

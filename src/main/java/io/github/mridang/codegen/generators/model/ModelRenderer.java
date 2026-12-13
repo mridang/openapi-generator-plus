@@ -130,8 +130,9 @@ public final class ModelRenderer {
         }
         if (descriptor.fieldIdentifiers() != null || descriptor.modelIdentifiers() != null) {
             for (Map.Entry<ModelId, Model> e : graph.models().entrySet()) {
-                if (e.getValue() instanceof ObjectModel && out.containsKey(e.getKey())) {
-                    r.helperRefs(e.getKey(), (ObjectModel) e.getValue(), out.get(e.getKey()));
+                if (out.containsKey(e.getKey())) {
+                    r.helperRefs(e.getKey(), e.getValue() instanceof ObjectModel ? (ObjectModel) e.getValue() : null,
+                            out.get(e.getKey()));
                 }
             }
         }
@@ -145,13 +146,10 @@ public final class ModelRenderer {
      * The library identifiers the decorators and helpers a model's fields print need, read from each field's shape by the
      * language's rule. They are references, so the planner imports them like the names a type prints.
      */
-    private void helperRefs(ModelId id, ObjectModel o, DecidedModel view) {
-        if (o.positional()) {
-            // A tuple is printed as one array type; none of its items is decorated or helped.
-            return;
-        }
+    private void helperRefs(ModelId id, @javax.annotation.Nullable ObjectModel o, DecidedModel view) {
         List<TypeRef> refs = refsOf.computeIfAbsent(id, k -> new ArrayList<>());
-        if (descriptor.fieldIdentifiers() != null) {
+        // A tuple is printed as one array type; none of its items is decorated or helped.
+        if (o != null && descriptor.fieldIdentifiers() != null && !o.positional()) {
             java.util.function.Function<Shape, List<String>> rule = descriptor.fieldIdentifiers();
             for (Model.Field f : o.fields()) {
                 refs.add(ref(String.join(" ", rule.apply(shape(f.type(), false))), List.of()));

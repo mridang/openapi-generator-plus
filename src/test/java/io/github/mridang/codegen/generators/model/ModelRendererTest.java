@@ -73,7 +73,7 @@ class ModelRendererTest {
                 field("born", TypeNode.Scalar.of(TypeNode.ScalarKind.DATE, TypeNode.Wire.JSON_STRING),
                         Presence.REQUIRED, null)), null, null, null);
         DecidedModel d = render(graph(pet), java(), ModelId.of("Pet"));
-        assertEquals(new TreeSet<>(Arrays.asList("java.time.LocalDate", "java.util.List")), d.imports());
+        assertEquals(Arrays.asList("import java.time.LocalDate;", "import java.util.List;"), d.imports());
     }
 
     @Test
@@ -217,7 +217,7 @@ class ModelRendererTest {
         DecidedModel d = render(graph(holder), go(), ModelId.of("Holder"));
         assertEquals("*time.Time", d.fields().get(0).typeText());
         assertEquals("map[string]string", d.fields().get(1).typeText());
-        assertEquals(new TreeSet<>(Collections.singletonList("time")), d.imports());
+        assertEquals(Collections.singletonList("\"time\""), d.imports());
     }
 
     @Test
@@ -305,7 +305,7 @@ class ModelRendererTest {
     @Test
     void aFreeFormMapTakesTheDescriptorsFreeFormTypeAndAnOpenMapKeepsTheMapPattern() {
         io.github.mridang.codegen.generators.model.ModelDescriptor d = io.github.mridang.codegen.generators
-                .helpers.ModelFixtures.javaBuilder().freeFormObject("AnyCodable").build();
+                .helpers.ModelFixtures.javaBuilder().importFor("AnyCodable", "com.example.AnyCodable").freeFormObject("AnyCodable").build();
         ObjectModel pet = new ObjectModel(ModelId.of("Pet"), null, Arrays.asList(
                 field("meta", new TypeNode.MapOf(STRING, true), Presence.REQUIRED, null),
                 field("extra", new TypeNode.MapOf(STRING, false), Presence.REQUIRED, null)), null, null, null);
@@ -317,7 +317,7 @@ class ModelRendererTest {
     @Test
     void aFreeFormMapHeldInAContainerIsTheMapPatternNotTheDeclaredFreeFormType() {
         io.github.mridang.codegen.generators.model.ModelDescriptor d = io.github.mridang.codegen.generators
-                .helpers.ModelFixtures.javaBuilder().freeFormObject("object").build();
+                .helpers.ModelFixtures.javaBuilder().builtinTypes(List.of("object")).freeFormObject("object").build();
         TypeNode bag = new TypeNode.MapOf(STRING, true);
         ObjectModel pet = new ObjectModel(ModelId.of("Pet"), null, Arrays.asList(
                 field("bags", new TypeNode.ListOf(bag, false), Presence.REQUIRED, null),
@@ -681,7 +681,7 @@ class ModelRendererTest {
                 new Model.Variant("Branch", "branch", new TypeNode.Ref(ModelId.of("Branch")))), "kind", false,
                 Map.of("b", ModelId.of("Branch")));
         ModelDescriptor d = io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder()
-                .boxing(ModelDescriptor.Boxing.INDIRECTION, "Box<{0}>")
+                .importFor("Box", "com.example.Box").boxing(ModelDescriptor.Boxing.INDIRECTION, "Box<{0}>")
                 .boxesUnionVariants(true)
                 .build();
         DecidedModel view = render(graph(leaf, branch, node), d, ModelId.of("Node"));
@@ -708,7 +708,7 @@ class ModelRendererTest {
                 new Model.Variant("Loop", null, new TypeNode.Ref(ModelId.of("Loop"))),
                 new Model.Variant("String", null, STRING)), null);
         ModelDescriptor d = io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder()
-                .boxing(ModelDescriptor.Boxing.INDIRECTION, "Box<{0}>")
+                .importFor("Box", "com.example.Box").boxing(ModelDescriptor.Boxing.INDIRECTION, "Box<{0}>")
                 .boxesUnionVariants(true)
                 .build();
         DecidedModel view = render(graph(loop), d, ModelId.of("Loop"));
@@ -971,14 +971,14 @@ class ModelRendererTest {
         Matcher m = Pattern.compile("[A-Za-z_][A-Za-z0-9_]*").matcher(text);
         while (m.find()) {
             String name = d.importFor().get(m.group());
-            if (name != null) {
+            if (name != null && !d.builtinTypes().contains(m.group())) {
                 out.add(name);
             }
         }
         Matcher dotted = Pattern.compile("(?<![\\w.:\\\\])[A-Za-z_]\\w*(?:\\.[A-Za-z_]\\w*)+").matcher(text);
         while (dotted.find()) {
             String name = d.importFor().get(dotted.group());
-            if (name != null) {
+            if (name != null && !d.builtinTypes().contains(dotted.group())) {
                 out.add(name);
             }
         }

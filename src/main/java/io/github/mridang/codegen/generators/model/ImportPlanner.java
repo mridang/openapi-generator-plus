@@ -30,9 +30,6 @@ public final class ImportPlanner {
         String file(ModelId id);
     }
 
-    /** Separates a library module from the name it exports, in a grouped library entry: {@code module#name}. */
-    public static final String MODULE_SEPARATOR = "#";
-
     private final ModelDescriptor descriptor;
     private final Map<String, String> libraries;
     private final Map<String, String> lines;
@@ -82,13 +79,13 @@ public final class ImportPlanner {
                 String key = libraries.containsKey(identifier) ? identifier : root(identifier);
                 if (libraries.containsKey(key)) {
                     names.add(libraries.get(key));
-                    if (descriptor.importGroupLine() != null) {
-                        String target = Objects.requireNonNull(lines.get(key));
-                        int sep = target.indexOf(MODULE_SEPARATOR);
-                        grouped.computeIfAbsent(target.substring(0, sep), m -> new TreeSet<>())
-                                .add(target.substring(sep + MODULE_SEPARATOR.length()));
+                    String line = Objects.requireNonNull(lines.get(key));
+                    java.util.regex.Pattern grouping = descriptor.importGroupPattern();
+                    java.util.regex.Matcher read = grouping == null ? null : grouping.matcher(line);
+                    if (read != null && read.matches()) {
+                        grouped.computeIfAbsent(read.group("module"), m -> new TreeSet<>()).add(read.group("name"));
                     } else {
-                        out.add(descriptor.importLine().replace("{0}", lines.get(key)));
+                        out.add(descriptor.importLine().replace("{0}", line));
                     }
                 } else {
                     throw new IllegalStateException(descriptor.language() + " has no import or built-in name for '"

@@ -488,6 +488,9 @@ public final class ModelDescriptor {
      */
     @javax.annotation.Nullable
     private final String importGroupLine;
+    /** Reads a library line into its named groups {@code module} and {@code name}, for a grouped language. */
+    @javax.annotation.Nullable
+    private final java.util.regex.Pattern importGroupPattern;
     /** The library identifiers a field's shape needs, read by the language's rules, or null when the language reads none. */
     @javax.annotation.Nullable
     private final java.util.function.Function<Shape, java.util.List<String>> fieldIdentifiers;
@@ -732,6 +735,7 @@ public final class ModelDescriptor {
         this.importLine = b.importLine;
         this.generatedImportLine = b.generatedImportLine;
         this.importGroupLine = b.importGroupLine;
+        this.importGroupPattern = b.importGroupPattern == null ? null : java.util.regex.Pattern.compile(b.importGroupPattern);
         this.fieldIdentifiers = b.fieldIdentifiers;
         this.modelIdentifiers = b.modelIdentifiers;
         this.builtinTypes = Collections.unmodifiableSet(new HashSet<>(b.builtinTypes));
@@ -1726,6 +1730,12 @@ public final class ModelDescriptor {
         return importGroupLine;
     }
 
+    /** The pattern that reads a library line with the named groups {@code module} and {@code name}, or null. */
+    @javax.annotation.Nullable
+    public java.util.regex.Pattern importGroupPattern() {
+        return importGroupPattern;
+    }
+
     /** The library identifiers a field of the given shape needs, or null when the language reads none from shapes. */
     @javax.annotation.Nullable
     public java.util.function.Function<Shape, java.util.List<String>> fieldIdentifiers() {
@@ -2557,6 +2567,8 @@ public final class ModelDescriptor {
         @javax.annotation.Nullable
         private String importGroupLine;
         @javax.annotation.Nullable
+        private String importGroupPattern;
+        @javax.annotation.Nullable
         private java.util.function.Function<Shape, java.util.List<String>> fieldIdentifiers;
         @javax.annotation.Nullable
         private java.util.function.Function<DecidedModel, java.util.List<String>> modelIdentifiers;
@@ -3163,6 +3175,12 @@ public final class ModelDescriptor {
         /** Declares the form of a grouped import line, with {@code {module}} and {@code {names}}. */
         public Builder importGroupLine(String pattern) {
             this.importGroupLine = pattern;
+            return this;
+        }
+
+        /** Declares the pattern that reads a library line into its {@code module} and {@code name} groups. */
+        public Builder importGroupPattern(String regex) {
+            this.importGroupPattern = regex;
             return this;
         }
 

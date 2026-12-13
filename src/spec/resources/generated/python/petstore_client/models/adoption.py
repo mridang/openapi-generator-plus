@@ -9,17 +9,12 @@
 
 from __future__ import annotations
 from decimal import Decimal
-from petstore_client._types import JsonNumber
-from petstore_client._types import OffsetDateTime
+from enum import Enum
+from petstore_client._types import ApiModel, JsonNumber, OffsetDateTime, hash_model
 from petstore_client.models.coverage import Coverage
-from pydantic import StrictBool
-from pydantic import StrictInt
-from pydantic import StrictStr
-import uuid
-
-from pydantic import ConfigDict, Field
-from petstore_client._types import ApiModel, hash_model
+from pydantic import ConfigDict, Field, StrictBool, StrictInt, StrictStr
 from typing import Optional
+import uuid
 
 
 class AdoptionStatusEnum(str, Enum):

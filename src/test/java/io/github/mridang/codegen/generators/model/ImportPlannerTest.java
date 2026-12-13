@@ -11,8 +11,8 @@ import io.github.mridang.codegen.generators.go.GoModelDescriptor;
 import io.github.mridang.codegen.generators.java.JavaModelDescriptor;
 import io.github.mridang.codegen.generators.kotlin.KotlinModelDescriptor;
 import io.github.mridang.codegen.generators.node.NodeModelDescriptor;
-import io.github.mridang.codegen.generators.php.PhpModelDescriptor;
 import io.github.mridang.codegen.generators.python.PythonModelDescriptor;
+import io.github.mridang.codegen.generators.php.PhpModelDescriptor;
 import io.github.mridang.codegen.generators.ruby.RubyModelDescriptor;
 import io.github.mridang.codegen.generators.rust.RustModelDescriptor;
 import io.github.mridang.codegen.generators.swift.SwiftModelDescriptor;
@@ -63,6 +63,13 @@ class ImportPlannerTest {
         TypeRef pet = TypeRef.of("Pet", List.of(PET), List.of("Pet"));
         assertEquals(Collections.singletonList("import { Pet } from \"./pet.js\";"),
                 lines(NodeModelDescriptor.DESCRIPTOR, pet));
+    }
+
+    @Test
+    void aFromImportLineIsGroupedByModuleAndAStandaloneLineStaysAsItIs() {
+        TypeRef names = TypeRef.of("Field | ConfigDict | re", List.of(), List.of());
+        assertEquals(Arrays.asList("from pydantic import ConfigDict, Field", "import re"),
+                lines(PythonModelDescriptor.DESCRIPTOR, names));
     }
 
     @Test

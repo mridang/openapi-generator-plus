@@ -164,4 +164,26 @@ class PythonModelDescriptorTest {
                 PythonModelDescriptor.DESCRIPTOR.enumClause(io.github.mridang.codegen.generators.model.Literal.Kind.FLOAT64),
                 PythonModelDescriptor.DESCRIPTOR.enumClause(io.github.mridang.codegen.generators.model.Literal.Kind.BOOL)));
     }
+
+    @Test
+    void aModelImportsEnumWhenAFieldHoldsAnEnum() {
+        Map<String, Schema<?>> props = new LinkedHashMap<>();
+        props.put("status", ref("Status"));
+        Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Holder", object(props));
+        components.put("Status", enumOf("active", "closed"));
+        assertEquals(true, render(components, "Holder").imports().contains("from enum import Enum"));
+    }
+
+    @Test
+    void aModelImportsEachPydanticNameOnceOnOneLine() {
+        List<String> pydantic = new ArrayList<>();
+        for (String line : render(Map.of("Tag", named()), "Tag").imports()) {
+            if (line.startsWith("from pydantic import ")) {
+                pydantic.add(line);
+            }
+        }
+        assertEquals(1, pydantic.size(), pydantic.toString());
+        assertEquals(true, pydantic.get(0).contains("BaseModel, ConfigDict, Field"), pydantic.get(0));
+    }
 }

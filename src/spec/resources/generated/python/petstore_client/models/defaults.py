@@ -10,21 +10,29 @@
 from __future__ import annotations
 from datetime import date
 from decimal import Decimal
-from petstore_client._types import JsonNumber
-from petstore_client._types import LaxFloat
-from petstore_client._types import OffsetDateTime
+from enum import Enum
+from petstore_client._types import (
+    ApiModel,
+    JsonNumber,
+    LaxFloat,
+    OffsetDateTime,
+    hash_model,
+)
 from petstore_client.models.category import Category
 from petstore_client.models.defaults_measure import DefaultsMeasure
 from petstore_client.models.reading_level import ReadingLevel
 from petstore_client.models.swatch import Swatch
-from pydantic import StrictBool
-from pydantic import StrictInt
-from pydantic import StrictStr
-import datetime
-
-from pydantic import ConfigDict, Field, SerializationInfo, model_serializer
-from petstore_client._types import ApiModel, hash_model
+from pydantic import (
+    ConfigDict,
+    Field,
+    SerializationInfo,
+    StrictBool,
+    StrictInt,
+    StrictStr,
+    model_serializer,
+)
 from typing import Any, Callable, Dict, List, Optional
+import datetime
 
 
 class DefaultsModeEnum(str, Enum):

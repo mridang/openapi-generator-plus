@@ -2,7 +2,9 @@ package io.github.mridang.codegen.generators.python;
 
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.NamingConvention;
+import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.Literal;
+import io.github.mridang.codegen.generators.model.Shape;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.DefaultForm;
@@ -228,8 +230,41 @@ public final class PythonModelDescriptor {
             .packageDefault("openapi_client")
             .importLine("{0}")
             .generatedImportLine("from {base}.models.{file} import {name}")
-            .builtinTypes(java.util.List.of("object", "None", "str", "bytes", "int", "float", "bool", "List", "Set", "Dict",
-                        "Tuple", "Any", "Optional", "Annotated"))
+            // Names of one module share one from-import line; a plain `import x` line stands alone.
+            .importGroupLine("from {module} import {names}")
+            .importGroupPattern("^from (?<module>\\S+) import (?<name>\\w+)$")
+            .builtinTypes(java.util.List.of("object", "None", "str", "bytes", "int", "float", "bool"))
+            // The names a model's own code prints (the pydantic base, the validators, typing) are declared here and
+            // the planner imports them for each branch of the model template.
+            .modelIdentifiers(PythonModelDescriptor::modelIdentifiers)
+            .fieldIdentifiers(PythonModelDescriptor::fieldIdentifiers)
+            .importFor("BaseModel", "from pydantic import BaseModel")
+            .importFor("ConfigDict", "from pydantic import ConfigDict")
+            .importFor("Field", "from pydantic import Field")
+            .importFor("SerializationInfo", "from pydantic import SerializationInfo")
+            .importFor("TypeAdapter", "from pydantic import TypeAdapter")
+            .importFor("ValidationError", "from pydantic import ValidationError")
+            .importFor("ValidationInfo", "from pydantic import ValidationInfo")
+            .importFor("field_validator", "from pydantic import field_validator")
+            .importFor("model_serializer", "from pydantic import model_serializer")
+            .importFor("model_validator", "from pydantic import model_validator")
+            .importFor("ApiModel", TYPES_MODULE + "ApiModel")
+            .importFor("hash_model", TYPES_MODULE + "hash_model")
+            .importFor("lenient_init", TYPES_MODULE + "lenient_init")
+            .importFor("Annotated", "from typing import Annotated")
+            .importFor("Any", "from typing import Any")
+            .importFor("Callable", "from typing import Callable")
+            .importFor("ClassVar", "from typing import ClassVar")
+            .importFor("Dict", "from typing import Dict")
+            .importFor("List", "from typing import List")
+            .importFor("Optional", "from typing import Optional")
+            .importFor("Set", "from typing import Set")
+            .importFor("Tuple", "from typing import Tuple")
+            .importFor("Union", "from typing import Union")
+            .importFor("TYPE_CHECKING", "from typing import TYPE_CHECKING")
+            .importFor("Enum", "from enum import Enum")
+            .importFor("re", "import re")
+            .importFor("warnings", "import warnings")
             .layout("{packageName}/models", "{Name}.py")
             .modelImport("from {package}.{file} import {Name}")
             // A date or date-time default is parsed through the datetime module.
@@ -265,6 +300,62 @@ public final class PythonModelDescriptor {
             .forms(ModelDescriptor.ObjectForm.CLASS, ModelDescriptor.EnumForm.NATIVE_ENUM,
                     ModelDescriptor.UnionForm.UNION_TYPE)
             .build();
+
+    /**
+     * The names a model's own code prints for its branch of the template: an enum its base; a tuple its optional
+     * type; a union (exclusive or inclusive) and an object their pydantic base and typing names; an inline enum or a
+     * discriminated base the names only those need.
+     */
+    static java.util.List<String> modelIdentifiers(DecidedModel model) {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        if (model.kind() == DecidedModel.Kind.ENUM) {
+            out.add("Enum");
+            return out;
+        }
+        if (model.positional()) {
+            out.add("Optional");
+            return out;
+        }
+        if (model.exclusiveUnion() || model.inclusiveUnion()) {
+            java.util.Collections.addAll(out, PYDANTIC_UNION);
+            java.util.Collections.addAll(out, PYDANTIC_STRICT);
+            java.util.Collections.addAll(out, BASE);
+            if (model.exclusiveUnion()) {
+                out.add("Annotated");
+            }
+            java.util.Collections.addAll(out, "Any", "ClassVar", "Dict", "List", "Optional", "Set", "Tuple", "Union");
+            return out;
+        }
+        java.util.Collections.addAll(out, "BaseModel", "ConfigDict", "Field", "SerializationInfo", "ValidationInfo",
+                "field_validator", "model_serializer", "model_validator");
+        java.util.Collections.addAll(out, PYDANTIC_STRICT);
+        java.util.Collections.addAll(out, "ApiModel", "hash_model");
+        java.util.Collections.addAll(out, "Any", "Callable", "ClassVar", "Dict", "List", "Optional", "Set", "Union");
+        java.util.Collections.addAll(out, "re", "warnings");
+        if (!model.nestedEnums().isEmpty()) {
+            out.add("Enum");
+        }
+        if (model.discriminatedBase()) {
+            out.add("TYPE_CHECKING");
+        }
+        return out;
+    }
+
+    /**
+     * The names a field's own declaration prints: an enum the field holds, inline or by reference, is a class of the
+     * enum base in the model's file, so the file imports Enum.
+     */
+    static java.util.List<String> fieldIdentifiers(Shape shape) {
+        boolean enumerated = shape.enumeration()
+                || (shape.item() != null && shape.item().enumeration())
+                || (shape.element() != null && shape.element().enumeration());
+        return enumerated ? java.util.List.of("Enum") : java.util.List.of();
+    }
+
+    private static final String[] PYDANTIC_UNION = {"BaseModel", "ConfigDict", "Field", "SerializationInfo",
+        "TypeAdapter", "ValidationError", "field_validator", "model_serializer", "model_validator"};
+    private static final String[] PYDANTIC_STRICT = {"StrictBool", "StrictFloat", "StrictInt", "StrictStr"};
+    private static final String[] BASE = {"ApiModel", "hash_model", "lenient_init"};
 
     private PythonModelDescriptor() {
     }
