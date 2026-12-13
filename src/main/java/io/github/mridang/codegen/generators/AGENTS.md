@@ -748,6 +748,8 @@ Vocabulary added by the Java migration (step 3), each additive with a default th
 
 All model generation logic lives in one language-neutral generator in the shared layer, in the package `io.github.mridang.codegen.generators.model`. A language does not write code for models. It declares how its models look as one immutable data object, `ModelDescriptor`, held in `<lang>/<Lang>ModelDescriptor.java` and built from strings, enums, numbers, booleans, lists and maps of those. There must be no per-language model logic: no `getTypeDeclaration`, `getSchemaType`, `toModelName`, `toVarName`, `toEnumVarName`, `toDefaultValue`, `postProcessModelProperty`, `fromModel`, `toModelFilename` or `toModelImport` override in a `Better<Lang>Codegen`, no nullability, default, derive, boxing or import rule written in a language class, no string test on type text in a language class (for example `dataType.startsWith("*")`), and no decision in a model template. A model template only prints values the generator has already decided, and it branches only on the kind of node it prints.
 
+Vocabulary added by the Go migration, each with a unit test: `genericTuples` (the arities with a generic tuple type), `DefaultForm.MODEL_ZERO` and `DefaultForm.DATE_TIME_OFFSET`, `variantContainersSuffixed` and `unionsBreakRecursion` (a union that holds its value behind an interface needs no box). `BetterGoCodegen` decides nothing about a model.
+
 The ratchet that enforces this is in section "Fast CI test". It checks three things for every migrated language: the declared methods named in the forbidden list (section "Decision catalogue"), the source text of the `Better<Lang>Codegen` for type-text string tests and calls to the shared helpers that decide models, and the Mustache tags of the language's `models/` templates against the record components of the decided view (section "How templates consume decided values").
 
 A language that cannot express something with the existing descriptor vocabulary does not get a code path. The vocabulary gains one shared constant (an enum value) with a unit test for every descriptor, and the language declares that constant.
@@ -840,7 +842,7 @@ Each language's four entries are complete, and every entry is present in `ifNila
 
 A recursive required Rust field is `Box<T>`, and the same field optional is `Option<Box<T>>`, because the Rust cell has `WRAP`. A recursive optional Go field is `*T`, not `**T`, because the Go cell has `SKIP`. The Node optional marker and the `| null` are separate pieces, so `?` never reaches a type. A default changes no type text, so it is not a presence key: it changes only whether the default literal is printed (`literals`), and a required field with a default is absent-able (D59). The first draft had eight keys, one per combination with `defaulted`, and Java's `REQUIRED` and `REQUIRED_DEFAULTED` rows were identical, so the eight-key form was not minimal.
 
-Go's container entries, for the Go descriptor when it is migrated: `OPTIONAL: {type: "*{0}", ifIndirect: SKIP, ifNilableContainer: "{0}"}`, `REQUIRED_NULLABLE: {type: "*{0}", ifIndirect: SKIP, ifNilableContainer: "{0}"}`. Java's row is read from `BetterJavaCodegen` and checked against the Java golden at step 3.
+Go's container entries, in the Go descriptor: `OPTIONAL: {type: "*{0}", ifIndirect: SKIP, ifNilableContainer: "{0}"}`, `REQUIRED_NULLABLE: {type: "*{0}", ifIndirect: SKIP, ifNilableContainer: "{0}"}`. Java's row is read from `BetterJavaCodegen` and checked against the Java golden at step 3.
 
 ### Descriptor schema
 

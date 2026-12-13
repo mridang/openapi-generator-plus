@@ -74,7 +74,7 @@ Opt-in validation (D189, #83): `ConfigurationBuilder.ValidateConstraints(bool)` 
 ### allOf with a discriminator (S4)
 Rule (revised in #104): a classic allOf base is realised as a union of its subtypes: the descriptor (`parentForm(UNION)`) makes the shared generator treat the marked base (`x-allof-base`) as a union of its mapped subtypes, so `Vehicle` is a wrapper with `ActualInstance`, `AsCar`, `IsCar` and a discriminator-dispatching `UnmarshalJSON`, and each subtype stays a flat struct with its discriminator defaulted by `NewCar`. The common fields are not exposed on the wrapper (a flat base struct could not hold the subtype, and embedding would promote the embedded `UnmarshalJSON`). A model reused in two unions is never re-parented. The oneOf path: `models/model.mustache` generates an `UnmarshalJSON` that reads the discriminator, dispatches on `mappedModels`, and returns `unknown discriminator value %q for <Class>` for an unmapped value (the other eleven also reject it).
 Why: structs cannot subclass; embedding keeps the shared fields once and the interface gives callers the common surface. Classic allOf with a discriminator is #104.
-Where: `models/model.mustache`, `BetterGoCodegen.java`.
+Where: `models/model.mustache`, `GoModelDescriptor.java`.
 Test: `test/composed_schema_test.mustache` (oneOf cases only).
 
 ### Required and nullable (S5, D66)
@@ -118,7 +118,7 @@ Test: `test/base_api_test.mustache` (hooks), `test/client_test.mustache`, `test/
 ### Exact decimals (D135, #157)
 Rule: `format: decimal` is `decimal.Decimal` from `github.com/shopspring/decimal` in every model field, list, map, parameter and options field; a bare `type: number` stays `float64`. shopspring reads a decimal from its JSON text (never through a `float64`) but accepts a number and a string alike and writes a quoted string without its trailing zeros, so each model checks the JSON shape of each decimal value as it reads it (`checkDecimalNumber`/`checkDecimalString` over `exactdecimal.CheckValue`: a `number` decimal must be a bare JSON number, a `string` decimal a JSON string holding a plain decimal) and rewrites them on encode (`exactdecimal.EncodeFields`) with `exactdecimal.Text`: plain notation, every digit and trailing zero kept. Never set the global `decimal.MarshalJSONWithoutQuotes`, which would change the caller's own decimals. `stringify` writes a decimal parameter with the same `Text`, and `isTemporalScalar` treats a decimal as a scalar. A decimal outside a model (a bare body) is written as shopspring writes it.
 Why: issue #157, owner decision: exact decimals in all twelve SDKs, Go through shopspring.
-Where: `internal/exactdecimal.mustache`, `models/model.mustache`, `object_serializer.mustache`, `go_mod.mustache`, `BetterGoCodegen` (`getSchemaType`, `toDefaultValue`).
+Where: `internal/exactdecimal.mustache`, `models/model.mustache`, `object_serializer.mustache`, `go_mod.mustache`, `GoModelDescriptor` (the decimal type and check).
 Test: `test/object_serializer_test.mustache` (serializationobject410 to 413).
 
 ### Dependencies (S10)
@@ -324,7 +324,6 @@ Each is an intended difference.
 - A schema that only refers to a union (`AliasOfUnion`) is that union struct, not a struct with one `Text` field. This changes the public API. Bug fixed.
 - A list or map of a `$ref` to a free-form object (`AliasContainers.Bags`) is `[]map[string]any`. Before, it named `MapStringany`, a type that does not exist, so the package did not compile. Bug fixed.
 - A boolean inline enum member is `AllowanceConfirmedEnumTrue`, not `AllowanceConfirmedEnum_True`. This changes the public API.
-- A model default with a required property still starts from the zero value and uses the `With` methods; a `date-time` default with a zone offset is built with `time.FixedZone`.
 - The generator runs `gofmt -s` after `goimports`, so a repeated element type in a composite literal is dropped.
 - A `oneOf` with a discriminator that lists no value (no mapping and no subtype that carries one) tries its variants by shape. Before, its `UnmarshalJSON` had an empty switch and rejected every payload. Bug fixed.
 

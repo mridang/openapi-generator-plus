@@ -317,4 +317,16 @@ class ModelDecisionsTest {
         assertFalse(decisions.defaultable(ModelId.of("Shape")));
     }
 
+    @Test
+    void aGoUnionEndsARecursiveEdge() {
+        UnionModel union = new UnionModel(ModelId.of("Value"), null, java.util.Arrays.asList(
+                new Model.Variant("Box", null, new TypeNode.Ref(ModelId.of("Box")))), null);
+        ObjectModel box = new ObjectModel(ModelId.of("Box"), null, java.util.Arrays.asList(
+                new Model.Field("value", new TypeNode.Ref(ModelId.of("Value")), Presence.REQUIRED, null, false, false, null)), null, null, null);
+        ModelGraph g = ModelGraph.of(java.util.Arrays.<Model>asList(union, box), java.util.Collections.<String>emptyList());
+        DecidedModel view = java.util.Objects.requireNonNull(ModelRenderer.render(g,
+                ModelDecisions.decide(g, io.github.mridang.codegen.generators.go.GoModelDescriptor.DESCRIPTOR), io.github.mridang.codegen.generators.go.GoModelDescriptor.DESCRIPTOR)
+                .get(ModelId.of("Box")));
+        assertEquals("Value", view.fields().get(0).typeText());
+    }
 }

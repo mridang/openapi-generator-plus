@@ -275,4 +275,45 @@ class DecidedModelTest {
         DecidedModel pet = SharedModelGenerator.generate(components, java()).models().get(ModelId.of("Pet"));
         assertFalse(pet.mapsDiscriminator());
     }
+
+    private static DecidedModel.Field goField(TypeNode type) {
+        ObjectModel holder = new ObjectModel(ModelId.of("Holder"), null, java.util.Arrays.asList(
+                new Model.Field("value", type, Presence.REQUIRED, null, false, false, null)), null, null, null);
+        ModelGraph g = ModelGraph.of(java.util.Arrays.<Model>asList(holder), java.util.Collections.<String>emptyList());
+        DecidedModel view = java.util.Objects.requireNonNull(ModelRenderer.render(g,
+                ModelDecisions.decide(g, io.github.mridang.codegen.generators.go.GoModelDescriptor.DESCRIPTOR), io.github.mridang.codegen.generators.go.GoModelDescriptor.DESCRIPTOR)
+                .get(ModelId.of("Holder")));
+        return view.fields().get(0);
+    }
+
+    @Test
+    void aFieldTellsWhichWireCheckItNeedsThroughItsContainers() {
+        assertEquals("DecimalString", goField(new TypeNode.ListOf(TypeNode.Scalar.of(TypeNode.ScalarKind.DECIMAL, TypeNode.Wire.JSON_STRING), false)).wireCheck());
+        assertEquals("Base64", goField(new TypeNode.ListOf(TypeNode.Scalar.of(TypeNode.ScalarKind.BYTES, TypeNode.Wire.JSON_STRING), false)).wireCheck());
+        assertEquals("Uuid", goField(TypeNode.Scalar.of(TypeNode.ScalarKind.UUID, TypeNode.Wire.JSON_STRING)).wireCheck());
+        assertEquals(null, goField(new TypeNode.ListOf(TypeNode.Scalar.of(TypeNode.ScalarKind.UUID, TypeNode.Wire.JSON_STRING), false)).wireCheck());
+    }
+
+    @Test
+    void aPlainNumberIsNoDeclaredDecimal() {
+        TypeNode plain = TypeNode.Scalar.of(TypeNode.ScalarKind.DECIMAL, TypeNode.Origin.UNFORMATTED_NUMBER,
+                TypeNode.Wire.JSON_NUMBER);
+        assertFalse(goField(plain).holdsDecimal());
+        assertTrue(goField(TypeNode.Scalar.of(TypeNode.ScalarKind.DECIMAL, TypeNode.Wire.JSON_NUMBER)).holdsDecimal());
+        assertTrue(goField(new TypeNode.ListOf(TypeNode.Scalar.of(TypeNode.ScalarKind.DURATION, TypeNode.Wire.JSON_STRING), false)).holdsDuration());
+    }
+
+    @Test
+    void aConstructorTakesRequiredFieldsAndSetsTheRestFromTheirDefaults() {
+        ObjectModel pet = new ObjectModel(ModelId.of("Pet"), null, java.util.Arrays.asList(
+                new Model.Field("kind", TypeNode.Scalar.of(TypeNode.ScalarKind.STRING, TypeNode.Wire.JSON_STRING), Presence.OPTIONAL, Literal.of(Literal.Kind.STRING, "cat"), false, false, null),
+                new Model.Field("name", TypeNode.Scalar.of(TypeNode.ScalarKind.STRING, TypeNode.Wire.JSON_STRING), Presence.REQUIRED, null, false, false, null)), null, null, null);
+        ModelGraph g = ModelGraph.of(java.util.Arrays.<Model>asList(pet), java.util.Collections.<String>emptyList());
+        DecidedModel view = java.util.Objects.requireNonNull(ModelRenderer.render(g,
+                ModelDecisions.decide(g, io.github.mridang.codegen.generators.go.GoModelDescriptor.DESCRIPTOR), io.github.mridang.codegen.generators.go.GoModelDescriptor.DESCRIPTOR)
+                .get(ModelId.of("Pet")));
+        assertEquals("Name", view.constructorFields().get(0).name());
+        assertEquals("Kind", view.presetFields().get(0).name());
+        assertTrue(view.defaultsOptionalFields());
+    }
 }

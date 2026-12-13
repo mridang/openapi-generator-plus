@@ -678,4 +678,26 @@ class ModelDescriptorTest {
         assertTrue(d.isUnreservedField("Type"));
         assertFalse(d.isUnreservedField("class"));
     }
+
+    @Test
+    void aGoUnionVariantIsNamedFromItsType() {
+        ModelDescriptor go = io.github.mridang.codegen.generators.go.GoModelDescriptor.DESCRIPTOR;
+        assertEquals("DryFood", go.variantBaseName("DryFood"));
+        assertEquals("String", go.variantBaseName("string"));
+        assertEquals("ByteSlice", go.variantBaseName("[]byte"));
+        assertEquals("ByteSliceSlice", go.variantBaseName("[][]byte"));
+        assertEquals("Int32Map", go.variantBaseName("map[string]int32"));
+        assertEquals("UUID", go.variantBaseName("uuid.UUID"));
+        assertEquals("Pet", go.variantBaseName("*Pet"));
+    }
+
+    @Test
+    void aTupleHasAGenericTypeOnlyInTheArityTheLanguageCovers() {
+        ModelDescriptor go = io.github.mridang.codegen.generators.go.GoModelDescriptor.DESCRIPTOR;
+        assertTrue(go.hasGenericTuple(2));
+        assertTrue(go.hasGenericTuple(8));
+        assertFalse(go.hasGenericTuple(1));
+        assertFalse(go.hasGenericTuple(9));
+        assertFalse(java().hasGenericTuple(2));
+    }
 }

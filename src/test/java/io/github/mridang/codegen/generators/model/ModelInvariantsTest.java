@@ -278,4 +278,14 @@ class ModelInvariantsTest {
         assertEquals(Collections.emptyList(), violations(ModelResolver.resolve(c), raw));
     }
 
+    @Test
+    void aRecursionThroughAGoUnionNeedsNoBox() {
+        UnionModel union = new UnionModel(ModelId.of("Value"), null, java.util.Arrays.asList(
+                new Model.Variant("Box", null, new TypeNode.Ref(ModelId.of("Box")))), null);
+        ObjectModel box = new ObjectModel(ModelId.of("Box"), null, java.util.Arrays.asList(
+                new Model.Field("value", new TypeNode.Ref(ModelId.of("Value")), Presence.REQUIRED, null, false, false, null)), null, null, null);
+        ModelGraph g = ModelGraph.of(java.util.Arrays.<Model>asList(union, box),
+                java.util.Collections.<String>emptyList());
+        assertEquals(java.util.Collections.emptyList(), violations(g, io.github.mridang.codegen.generators.go.GoModelDescriptor.DESCRIPTOR));
+    }
 }

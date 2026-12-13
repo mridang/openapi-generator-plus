@@ -340,4 +340,15 @@ class NamePipelineTest {
         assertEquals("number1_dot_5", NamePipeline.enumMember("1.5", true, prefixed, INPUT));
         assertEquals("numberminus_1", NamePipeline.enumMember("-1", true, prefixed, INPUT));
     }
+
+    @Test
+    void aGoSchemaCalledErrorKeepsItsName() {
+        ObjectModel error = new ObjectModel(ModelId.of("Error"), null, java.util.Arrays.asList(
+                new Model.Field("code", TypeNode.Scalar.of(TypeNode.ScalarKind.STRING, TypeNode.Wire.JSON_STRING), Presence.REQUIRED, null, false, false, null)), null, null, null);
+        ModelGraph g = ModelGraph.of(java.util.Arrays.<Model>asList(error), java.util.Collections.<String>emptyList());
+        DecidedModel view = java.util.Objects.requireNonNull(ModelRenderer.render(g,
+                ModelDecisions.decide(g, io.github.mridang.codegen.generators.go.GoModelDescriptor.DESCRIPTOR), io.github.mridang.codegen.generators.go.GoModelDescriptor.DESCRIPTOR)
+                .get(ModelId.of("Error")));
+        assertEquals("Error", view.typeName());
+    }
 }
