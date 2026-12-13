@@ -7,6 +7,10 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.github.mridang.codegen.generators.ImportDeriver;
+import io.github.mridang.codegen.generators.ProbeGenerator;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -18,6 +22,7 @@ import java.util.TreeSet;
 import javax.annotation.Nullable;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.openapitools.codegen.CodegenModel;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
@@ -200,6 +205,14 @@ class BetterGoCodegenTest {
     assertThat(codegen.goVarName("Pet")).isEqualTo("pet");
   }
 
+  /* A oneOf branch named like an imported package is unmarshalled into a local that does not hide the package. */
+  @Test
+  void oneOfBranchVariableNeverShadowsAnImportedPackage() {
+    final BetterGoCodegen codegen = new BetterGoCodegen();
+    assertThat(codegen.goVarName("Decimal")).isEqualTo("decimalValue");
+    assertThat(codegen.goVarName("Time")).isEqualTo("timeValue");
+  }
+
   @Test
   void treatsPredeclaredIdentifiersAddedSinceGo118AsReserved() {
     final ReservedWordProbe codegen = new ReservedWordProbe();
@@ -272,6 +285,31 @@ class BetterGoCodegenTest {
   void aUnionDefaultOfABranchTheLanguageCannotWriteIsDropped() {
     org.junit.jupiter.api.Assertions.assertNull(
         new DefaultProbe().unionDefault("ReadingLevel", 0, "[]string", "nil"));
+  }
+
+  /* A nullable reference to an enum yields a model with no property and no open or closed rule; its file must still compile. */
+  @Test
+  void anEmptyObjectModelReadsItsObjectSoTheFileCompiles(@TempDir Path work) throws IOException {
+    final Path spec = work.resolve("openapi.yaml");
+    Files.writeString(
+        spec,
+        "openapi: 3.1.0\n"
+            + "info:\n  title: Empty\n  version: '1'\n"
+            + "paths: {}\n"
+            + "components:\n  schemas:\n    Mode:\n      type: string\n      enum: [auto, detailed]\n"
+            + "    Blank:\n      anyOf:\n        - $ref: '#/components/schemas/Mode'\n          description: The mode.\n"
+            + "        - type: 'null'\n");
+    final Path out = work.resolve("out");
+    ProbeGenerator.generate(
+        "go-plus", Map.of("packageName", "empty", "skipFormatter", "true"), out, spec.toString());
+    try (java.util.stream.Stream<Path> files = Files.walk(out)) {
+      final Path blank =
+          files
+              .filter(f -> f.getFileName().toString().equals("blank.go"))
+              .findFirst()
+              .orElseThrow();
+      assertThat(Files.readString(blank)).contains("_ = members");
+    }
   }
 
   @Test

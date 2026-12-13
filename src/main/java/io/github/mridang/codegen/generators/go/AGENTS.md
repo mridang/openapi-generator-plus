@@ -47,6 +47,7 @@
 | Numbers | a bare `type: number` is `float64`, documented lossy; `format: decimal` (number or string) is `decimal.Decimal` from `github.com/shopspring/decimal` (D135) | no stdlib decimal |
 | Optional description | `ServerConfiguration`/`ServerVariable` description is an empty string when absent | empty-string sentinel shared with rust, swift and dart; metadata only |
 | Naming | initialisms in upper case (`URL`, `ID`, `HTTP`) | Effective Go |
+| Field and local names | a field named like a model method takes a trailing underscore (`String_`); a union branch local named like an imported package takes `Value` (`decimalValue`) | Go refuses a field and method of one name, and a local hides the package it names |
 
 ## Settled decisions (do not re-open in review)
 
