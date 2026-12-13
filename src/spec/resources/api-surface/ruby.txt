@@ -1249,7 +1249,7 @@ Petstore::Client::Models::Allowance::WeightEnum::NUMBER_2_DOT_5 = 2.5
 Petstore::Client::Models::Allowance::WeightEnum::VALUES = [0.5, 1.0, 2.5]
 Petstore::Client::Models::AllowanceTier#attribute extras?: Hash<String, String>
 Petstore::Client::Models::AllowanceTier#attribute level?: Integer
-Petstore::Client::Models::AllowanceTier#attribute meta?: Hash<String, Object>
+Petstore::Client::Models::AllowanceTier#attribute meta?: Object
 Petstore::Client::Models::AllowanceTier#attribute name?: String
 Petstore::Client::Models::AllowanceTier#attribute note?: String
 Petstore::Client::Models::AllowanceTier#attribute serial?: Integer
