@@ -35,7 +35,7 @@ class DefaultedUnionHolder {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (mode != null) {
-      json['mode'] = mode?.toJson();
+      json['mode'] = mode!.toJson();
     }
     return json;
   }

@@ -510,6 +510,8 @@ public final class ModelDescriptor {
     private final boolean guardsRequiredReferences;
     private final boolean obsoleteSkipsRequired;
     private final boolean redactsSecrets;
+    private final String constantPrefix;
+    private final Set<String> runtimeCalls;
     private final Map<TypeNode.ScalarKind, String> sampleLiterals;
     @Nullable
     private final String sampleDefault;
@@ -730,6 +732,8 @@ public final class ModelDescriptor {
         this.guardsRequiredReferences = b.guardsRequiredReferences;
         this.obsoleteSkipsRequired = b.obsoleteSkipsRequired;
         this.redactsSecrets = b.redactsSecrets;
+        this.constantPrefix = b.constantPrefix;
+        this.runtimeCalls = Collections.unmodifiableSet(new LinkedHashSet<>(b.runtimeCalls));
         this.sampleLiterals = Collections.unmodifiableMap(new java.util.EnumMap<>(b.sampleLiterals));
         this.sampleDefault = b.sampleDefault;
         this.tuplesHaveNoModelFile = b.tuplesHaveNoModelFile;
@@ -1396,6 +1400,16 @@ public final class ModelDescriptor {
     /** True when a tuple component has no model file: every reference to it is the positional type. */
     public boolean tuplesHaveNoModelFile() {
         return tuplesHaveNoModelFile;
+    }
+
+    /** The word a language writes before a default that builds a container or a model in a constant place. */
+    public String constantPrefix() {
+        return constantPrefix;
+    }
+
+    /** The calls that make a default a run-time value, which a constant declaration cannot hold. */
+    public Set<String> runtimeCalls() {
+        return runtimeCalls;
     }
 
     /** True when the string form of a model prints a secret field ({@code format: password}) as stars. */
@@ -2439,6 +2453,8 @@ public final class ModelDescriptor {
         private boolean guardsRequiredReferences;
         private boolean obsoleteSkipsRequired;
         private boolean redactsSecrets;
+        private String constantPrefix = "";
+        private Set<String> runtimeCalls = Collections.emptySet();
         private final Map<TypeNode.ScalarKind, String> sampleLiterals = new EnumMap<>(TypeNode.ScalarKind.class);
         @Nullable
         private String sampleDefault;
@@ -3263,6 +3279,16 @@ public final class ModelDescriptor {
         /** A tuple component has no model file of its own. */
         public Builder tuplesHaveNoModelFile(boolean none) {
             this.tuplesHaveNoModelFile = none;
+            return this;
+        }
+
+        /**
+         * Declares how a default is written as a constant: {@code prefix} goes before a container or
+         * model default, and a default holding one of {@code calls} is not a constant.
+         */
+        public Builder constantDefaults(String prefix, Set<String> calls) {
+            this.constantPrefix = Objects.requireNonNull(prefix, "prefix");
+            this.runtimeCalls = new LinkedHashSet<>(calls);
             return this;
         }
 

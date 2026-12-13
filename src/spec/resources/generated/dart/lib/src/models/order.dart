@@ -65,15 +65,7 @@ class Order {
     this.quantity,
     this.trackingId,
     this.shipDate,
-    /* Cross-cutting `optional-enum-default-omitted`: an OPTIONAL enum field
-     * with a schema `default` is initialised to that default variant so a
-     * default-constructed model serialises the default on the wire (parity
-     * with the SDKs that emit `"status":"placed"`). `defaultEnumVarName` is
-     * the `nameLowercase` of the variant whose wire value equals the schema
-     * default — i.e. the exact identifier the typed enum declares above — so
-     * a non-lowercase wire value (e.g. `IN_STOCK`) still references a real
-     * variant rather than a re-camelcased copy of the literal. */
-    this.status = OrderStatusEnum.placed,
+    this.status = 'placed',
     this.complete,
   });
 
@@ -82,28 +74,21 @@ class Order {
     try {
       return Order(
         id: readInt64OrNull(json['id']),
-
         petId: readInt64OrNull(json['petId']),
-
         quantity: readInt32OrNull(json['quantity']),
-
         trackingId: json['trackingId'] != null
             ? UuidValue.fromString(json['trackingId'] as String)
             : null,
-
         shipDate: json['shipDate'] != null
             ? parseDateTime(json['shipDate'] as String)
             : null,
-
-        /* Cross-cutting `default-applies-only-when-absent`: apply the enum
-         default solely when the key is OMITTED; an explicit `null` is
-         preserved as null per the JSON-Schema contract. */
+        /* A schema `default` fills in only when the key is OMITTED; an explicit
+         `null` is a provided value and is kept. */
         status: json.containsKey('status')
             ? (json['status'] != null
                   ? OrderStatusEnum.fromJson(json['status'] as String)
                   : null)
-            : OrderStatusEnum.placed,
-
+            : 'placed',
         complete: json['complete'] as bool?,
       );
     } on TypeError catch (e) {
@@ -115,25 +100,25 @@ class Order {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (id != null) {
-      json['id'] = id;
+      json['id'] = id!;
     }
     if (petId != null) {
-      json['petId'] = petId;
+      json['petId'] = petId!;
     }
     if (quantity != null) {
-      json['quantity'] = quantity;
+      json['quantity'] = quantity!;
     }
     if (trackingId != null) {
-      json['trackingId'] = trackingId?.toString();
+      json['trackingId'] = trackingId!.toString();
     }
     if (shipDate != null) {
       json['shipDate'] = formatDateTimeOffset(shipDate!);
     }
     if (status != null) {
-      json['status'] = status?.toJson();
+      json['status'] = status!.toJson();
     }
     if (complete != null) {
-      json['complete'] = complete;
+      json['complete'] = complete!;
     }
     return json;
   }

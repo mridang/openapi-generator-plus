@@ -39,9 +39,7 @@ class PetLabel {
   /// Converts this [PetLabel] to a JSON map.
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-
     json['label'] = label;
-
     return json;
   }
 

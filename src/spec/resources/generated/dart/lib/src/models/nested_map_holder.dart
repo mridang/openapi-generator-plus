@@ -42,7 +42,7 @@ class NestedMapHolder {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (scopes != null) {
-      json['scopes'] = scopes;
+      json['scopes'] = wireJson(scopes);
     }
     return json;
   }

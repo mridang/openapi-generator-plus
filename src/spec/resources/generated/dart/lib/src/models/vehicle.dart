@@ -44,11 +44,8 @@ abstract class Vehicle {
   /// Converts this [Vehicle] to a JSON map.
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-
     json['vehicleType'] = vehicleType;
-
     json['plate'] = plate;
-
     return json;
   }
 

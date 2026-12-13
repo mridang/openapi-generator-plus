@@ -37,9 +37,7 @@ class PostNoteRequest {
   /// Converts this [PostNoteRequest] to a JSON map.
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-
     json['text'] = text;
-
     return json;
   }
 

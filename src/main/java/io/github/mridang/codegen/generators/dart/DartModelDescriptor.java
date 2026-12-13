@@ -80,6 +80,8 @@ public final class DartModelDescriptor {
             .scalar(ScalarKind.INT64, "int")
             .scalar(ScalarKind.FLOAT32, "double")
             .scalar(ScalarKind.FLOAT64, "double")
+            // A number with no format is a double, never an exact Decimal.
+            .scalar(ScalarKind.NUMBER, "double")
             .scalar(ScalarKind.DECIMAL, "Decimal")
             .scalar(ScalarKind.DATE, "DateTime")
             .scalar(ScalarKind.DATE_TIME, "DateTime")
@@ -111,6 +113,9 @@ public final class DartModelDescriptor {
             .fieldCell(Presence.OPTIONAL, new FieldCell("{0}?", "", IfIndirect.SKIP))
             .fieldCell(Presence.OPTIONAL_NULLABLE, new FieldCell("{0}?", "", IfIndirect.SKIP))
             .literal(Literal.Kind.STRING, "'{0}'")
+            // A Dart string interpolates $ and a single-quoted one cannot hold a raw line break.
+            .stringEscape(ModelDescriptor.StringEscape.ECMASCRIPT)
+            .stringEscapesDollar(true)
             .literal(Literal.Kind.BOOL, "{0}")
             .literal(Literal.Kind.INT32, "{0}")
             .literal(Literal.Kind.INT64, "{0}")
@@ -130,6 +135,11 @@ public final class DartModelDescriptor {
             .defaultForm(DefaultForm.MODEL, "{0}({1})")
             .defaultForm(DefaultForm.MODEL_FIELD, "{0}: {1}")
             .modelFieldSeparator(", ")
+            // The model constructor is const: a container, model or union default is written const, and
+            // a parsed date or decimal is left to the decoder, which may call a function.
+            .constantDefaults("const ", Set.of("DateTime.parse(", "Decimal.parse("))
+            // A format: password property prints as stars.
+            .redactsSecrets(true)
             // A scalar branch is built with the union's const named constructor: Value.string('x').
             .defaultForm(DefaultForm.UNION, "{0}.{3}({1})")
             .unionDefaultScalars(Set.of(ScalarKind.STRING, ScalarKind.INT32, ScalarKind.INT64,
@@ -137,6 +147,12 @@ public final class DartModelDescriptor {
             .defaultForm(DefaultForm.DISCRIMINATOR, "'{0}'")
             // An inline enum is named after its model as well as its property (#309).
             .inlineEnumsNamedByOwner(true)
+            // The decided name of an inline enum: its model, its property and Enum (AdoptionStatusEnum).
+            .inlineEnumTypeSuffix("Enum")
+            // The enum is declared in the file of the model that owns it, before its class.
+            .declaresInlineEnumsInOwner(true)
+            // A free-form property stays Object; inside a list or map it is a Map<String, Object>.
+            .freeFormObject("Object")
             // A subtype class defaults its discriminator: DryFood({this.foodType = 'dry', ...}).
             .defaultRules(true, true, false)
             // A scalar union variant is decoded from its JSON value (#309), so it is no model member.

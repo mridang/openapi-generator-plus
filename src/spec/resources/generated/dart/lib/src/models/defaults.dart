@@ -120,15 +120,7 @@ class Defaults {
 
   const Defaults({
     this.retries = 3,
-    /* Cross-cutting `optional-enum-default-omitted`: an OPTIONAL enum field
-     * with a schema `default` is initialised to that default variant so a
-     * default-constructed model serialises the default on the wire (parity
-     * with the SDKs that emit `"status":"placed"`). `defaultEnumVarName` is
-     * the `nameLowercase` of the variant whose wire value equals the schema
-     * default — i.e. the exact identifier the typed enum declares above — so
-     * a non-lowercase wire value (e.g. `IN_STOCK`) still references a real
-     * variant rather than a re-camelcased copy of the literal. */
-    this.mode = DefaultsModeEnum.medium,
+    this.mode = 'medium',
     this.label = 'untitled',
     this.greeting = 'it\'s "quoted" \\ back\tslash\nnext \$USD #{x} a*/b',
     this.swatch = Swatch.green,
@@ -157,86 +149,62 @@ class Defaults {
   factory Defaults.fromJson(Map<String, dynamic> json) {
     try {
       return Defaults(
-        /* Cross-cutting `default-applies-only-when-absent`: a schema `default`
-         fills in only when the key is OMITTED from the payload. An explicit
-         JSON `null` is a provided value and is preserved as null (not replaced
-         by the default), matching the JSON-Schema contract. */
+        /* A schema `default` fills in only when the key is OMITTED; an explicit
+         `null` is a provided value and is kept. */
         retries: json.containsKey('retries')
-            ? readInt32OrNull(json['retries'])
+            ? (readInt32OrNull(json['retries']))
             : 3,
-
-        /* Cross-cutting `default-applies-only-when-absent`: apply the enum
-         default solely when the key is OMITTED; an explicit `null` is
-         preserved as null per the JSON-Schema contract. */
+        /* A schema `default` fills in only when the key is OMITTED; an explicit
+         `null` is a provided value and is kept. */
         mode: json.containsKey('mode')
             ? (json['mode'] != null
                   ? DefaultsModeEnum.fromJson(json['mode'] as String)
                   : null)
-            : DefaultsModeEnum.medium,
-
-        /* Cross-cutting `default-applies-only-when-absent`: a schema `default`
-         fills in only when the key is OMITTED from the payload. An explicit
-         JSON `null` is a provided value and is preserved as null (not replaced
-         by the default), matching the JSON-Schema contract. */
+            : 'medium',
+        /* A schema `default` fills in only when the key is OMITTED; an explicit
+         `null` is a provided value and is kept. */
         label: json.containsKey('label')
-            ? json['label'] as String?
+            ? (json['label'] as String?)
             : 'untitled',
-
-        /* Cross-cutting `default-applies-only-when-absent`: a schema `default`
-         fills in only when the key is OMITTED from the payload. An explicit
-         JSON `null` is a provided value and is preserved as null (not replaced
-         by the default), matching the JSON-Schema contract. */
+        /* A schema `default` fills in only when the key is OMITTED; an explicit
+         `null` is a provided value and is kept. */
         greeting: json.containsKey('greeting')
-            ? json['greeting'] as String?
+            ? (json['greeting'] as String?)
             : 'it\'s "quoted" \\ back\tslash\nnext \$USD #{x} a*/b',
-
-        /* Cross-cutting `default-applies-only-when-absent`: apply the default
-         solely when the key is OMITTED; an explicit `null` is preserved as
-         null per the JSON-Schema contract. */
+        /* A schema `default` fills in only when the key is OMITTED; an explicit
+         `null` is a provided value and is kept. */
         swatch: json.containsKey('swatch')
             ? (json['swatch'] != null
                   ? Swatch.fromJson(json['swatch'] as String)
                   : null)
             : Swatch.green,
-
-        /* Cross-cutting `default-applies-only-when-absent`: a schema `default`
-         fills in only when the key is OMITTED from the payload. An explicit
-         JSON `null` is a provided value and is preserved as null (not replaced
-         by the default), matching the JSON-Schema contract. */
+        /* A schema `default` fills in only when the key is OMITTED; an explicit
+         `null` is a provided value and is kept. */
         ratio: json.containsKey('ratio')
-            ? readDoubleOrNull(json['ratio'])
+            ? (readDecimalOrNull(json, 'ratio'))
             : 1.5,
-
-        /* Cross-cutting `default-applies-only-when-absent`: a schema `default`
-         fills in only when the key is OMITTED from the payload. An explicit
-         JSON `null` is a provided value and is preserved as null (not replaced
-         by the default), matching the JSON-Schema contract. */
+        /* A schema `default` fills in only when the key is OMITTED; an explicit
+         `null` is a provided value and is kept. */
         scale: json.containsKey('scale')
-            ? readDoubleOrNull(json['scale'])
+            ? (readDoubleOrNull(json['scale']))
             : 0.25,
-
-        /* Cross-cutting `default-applies-only-when-absent`: a schema `default`
-         fills in only when the key is OMITTED from the payload. An explicit
-         JSON `null` is a provided value and is preserved as null (not replaced
-         by the default), matching the JSON-Schema contract. */
+        /* A schema `default` fills in only when the key is OMITTED; an explicit
+         `null` is a provided value and is kept. */
         weight: json.containsKey('weight')
-            ? readDoubleOrNull(json['weight'])
+            ? (readDoubleOrNull(json['weight']))
             : 2,
-
-        /* Cross-cutting `default-applies-only-when-absent`: a schema `default`
-         fills in only when the key is OMITTED from the payload. An explicit
-         JSON `null` is a provided value and is preserved as null (not replaced
-         by the default), matching the JSON-Schema contract. */
+        /* A schema `default` fills in only when the key is OMITTED; an explicit
+         `null` is a provided value and is kept. */
         ceiling: json.containsKey('ceiling')
-            ? readInt64OrNull(json['ceiling'])
+            ? (readInt64OrNull(json['ceiling']))
             : 9000000000,
-
-        /* Cross-cutting `default-applies-only-when-absent`: a schema `default`
-         fills in only when the key is OMITTED from the payload. An explicit
-         JSON `null` is a provided value and is preserved as null (not replaced
-         by the default), matching the JSON-Schema contract. */
-        enabled: json.containsKey('enabled') ? json['enabled'] as bool? : true,
-
+        /* A schema `default` fills in only when the key is OMITTED; an explicit
+         `null` is a provided value and is kept. */
+        enabled: json.containsKey('enabled')
+            ? (json['enabled'] as bool?)
+            : true,
+        /* A schema `default` fills in only when the key is OMITTED; an explicit
+         `null` is a provided value and is kept. */
         tags: json.containsKey('tags')
             ? (json['tags'] != null
                   ? deserializeArray(
@@ -245,15 +213,25 @@ class Defaults {
                     )
                   : null)
             : const <String>['alpha', 'beta'],
+        /* A schema `default` fills in only when the key is OMITTED; an explicit
+         `null` is a provided value and is kept. */
         limits: json.containsKey('limits')
-            ? ((json['limits'] as Map<String, dynamic>?)?.cast<String, int>())
+            ? (json['limits'] != null
+                  ? deserializeMap(
+                      json['limits'] as Map<String, dynamic>,
+                      (Object? e) => readInt32(e),
+                    )
+                  : null)
             : const <String, int>{'low': 1, 'high': 9},
+        /* A schema `default` fills in only when the key is OMITTED; an explicit
+         `null` is a provided value and is kept. */
         since: json.containsKey('since')
             ? (json['since'] != null
                   ? DateTime.parse(json['since'] as String)
                   : null)
             : DateTime.parse('2024-01-02'),
-
+        /* A schema `default` fills in only when the key is OMITTED; an explicit
+         `null` is a provided value and is kept. */
         swatches: json.containsKey('swatches')
             ? (json['swatches'] != null
                   ? deserializeArray(
@@ -262,25 +240,20 @@ class Defaults {
                     )
                   : null)
             : const <Swatch>[Swatch.red, Swatch.blue],
-        dates: json.containsKey('dates')
-            ? (json['dates'] != null
-                  ? deserializeArray(
-                      json['dates'] as List,
-                      (Object? e) => DateTime.parse(e as String),
-                    )
-                  : null)
-            : <DateTime>[
-                DateTime.parse('2024-01-02'),
-                DateTime.parse('2024-03-04'),
-              ],
-        stamps: json.containsKey('stamps')
-            ? (json['stamps'] != null
-                  ? deserializeArray(
-                      json['stamps'] as List,
-                      (Object? e) => parseDateTime(e as String),
-                    )
-                  : null)
-            : <DateTime>[DateTime.parse('2024-01-02T03:04:05Z')],
+        dates: json['dates'] != null
+            ? deserializeArray(
+                json['dates'] as List,
+                (Object? e) => DateTime.parse(e as String),
+              )
+            : null,
+        stamps: json['stamps'] != null
+            ? deserializeArray(
+                json['stamps'] as List,
+                (Object? e) => parseDateTime(e as String),
+              )
+            : null,
+        /* A schema `default` fills in only when the key is OMITTED; an explicit
+         `null` is a provided value and is kept. */
         categories: json.containsKey('categories')
             ? (json['categories'] != null
                   ? deserializeArray(
@@ -290,6 +263,8 @@ class Defaults {
                     )
                   : null)
             : const <Category>[Category(id: 1, name: 'first')],
+        /* A schema `default` fills in only when the key is OMITTED; an explicit
+         `null` is a provided value and is kept. */
         modes: json.containsKey('modes')
             ? (json['modes'] != null
                   ? deserializeArray(
@@ -301,22 +276,21 @@ class Defaults {
                 DefaultsModesEnum.low,
                 DefaultsModesEnum.high,
               ],
-        amounts: json.containsKey('amounts')
-            ? (json['amounts'] != null
-                  ? deserializeArray(
-                      json['amounts'] as List,
-                      (Object? e) => readDecimalValue(e),
-                    )
-                  : null)
-            : <Decimal>[Decimal.parse('1.5'), Decimal.parse('2.25')],
-        /* Cross-cutting `default-applies-only-when-absent`: apply the default
-         solely when the key is OMITTED; an explicit `null` is preserved as
-         null per the JSON-Schema contract. */
+        amounts: json['amounts'] != null
+            ? deserializeArray(
+                json['amounts'] as List,
+                (Object? e) => readDecimalValue(e),
+              )
+            : null,
+        /* A schema `default` fills in only when the key is OMITTED; an explicit
+         `null` is a provided value and is kept. */
         measure: json.containsKey('measure')
             ? (json['measure'] != null
                   ? DefaultsMeasure.fromJson(json['measure'])
                   : null)
             : const DefaultsMeasure.int(7),
+        /* A schema `default` fills in only when the key is OMITTED; an explicit
+         `null` is a provided value and is kept. */
         readings: json.containsKey('readings')
             ? (json['readings'] != null
                   ? deserializeArray(
@@ -335,37 +309,37 @@ class Defaults {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (retries != null) {
-      json['retries'] = retries;
+      json['retries'] = retries!;
     }
     if (mode != null) {
-      json['mode'] = mode?.toJson();
+      json['mode'] = mode!.toJson();
     }
     if (label == null) {
       json['label'] = null;
     }
     if (label != null) {
-      json['label'] = label;
+      json['label'] = label!;
     }
     if (greeting != null) {
-      json['greeting'] = greeting;
+      json['greeting'] = greeting!;
     }
     if (swatch != null) {
-      json['swatch'] = swatch?.toJson();
+      json['swatch'] = swatch!.toJson();
     }
     if (ratio != null) {
-      json['ratio'] = ratio;
+      json['ratio'] = ratio!;
     }
     if (scale != null) {
-      json['scale'] = scale;
+      json['scale'] = scale!;
     }
     if (weight != null) {
-      json['weight'] = weight;
+      json['weight'] = weight!;
     }
     if (ceiling != null) {
-      json['ceiling'] = ceiling;
+      json['ceiling'] = ceiling!;
     }
     if (enabled != null) {
-      json['enabled'] = enabled;
+      json['enabled'] = enabled!;
     }
     if (tags != null) {
       json['tags'] = wireListOrNull(tags, tags);
@@ -407,7 +381,7 @@ class Defaults {
       json['amounts'] = wireListOrNull(amounts, amounts);
     }
     if (measure != null) {
-      json['measure'] = measure?.toJson();
+      json['measure'] = measure!.toJson();
     }
     if (readings != null) {
       json['readings'] = wireListOrNull(

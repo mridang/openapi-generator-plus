@@ -37,16 +37,16 @@ class ReadingShape {
   /// variant, or a `Map<String, dynamic>` for an object variant.
   factory ReadingShape.fromJson(Object? json) {
     try {
-      return ReadingShape((json as List).map((e) => e as String).toList());
-    } catch (_) {}
-    try {
       return ReadingShape(
-        (json as Map).map((k, v) => MapEntry(k as String, v as String)),
+        ((Object? e) => deserializeArray(e, (Object? e) => e as String))(json),
       );
     } catch (_) {}
+    try {
+      return ReadingShape(deserializeMap(json, (Object? e) => e as String));
+    } catch (_) {}
     /* Cross-cutting `oneof-nondiscriminator-no-match-silent`: no variant
-       matched the wire shape — surface a SerializationException rather than
-       a silently-empty union that drops the payload. */
+       matched the wire shape. Throw a SerializationException rather than
+       returning a silently-empty union that drops the payload. */
     throw SerializationException(
       'Data does not match any anyOf schemas for ReadingShape',
     );

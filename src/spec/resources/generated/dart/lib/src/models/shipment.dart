@@ -34,9 +34,7 @@ class Shipment {
     try {
       return Shipment(
         kind: json['kind'] as String,
-
         customsCode: json['customsCode'] as String?,
-
         postcode: json['postcode'] as String?,
       );
     } on TypeError catch (e) {
@@ -47,14 +45,12 @@ class Shipment {
   /// Converts this [Shipment] to a JSON map.
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-
     json['kind'] = kind;
-
     if (customsCode != null) {
-      json['customsCode'] = customsCode;
+      json['customsCode'] = customsCode!;
     }
     if (postcode != null) {
-      json['postcode'] = postcode;
+      json['postcode'] = postcode!;
     }
     return json;
   }

@@ -41,9 +41,7 @@ class Account {
     try {
       return Account(
         id: readInt64OrNull(json['id']),
-
         username: json['username'] as String,
-
         password: json['password'] as String?,
       );
     } on TypeError catch (e) {
@@ -55,13 +53,11 @@ class Account {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (id != null) {
-      json['id'] = id;
+      json['id'] = id!;
     }
-
     json['username'] = username;
-
     if (password != null) {
-      json['password'] = password;
+      json['password'] = password!;
     }
     return json;
   }

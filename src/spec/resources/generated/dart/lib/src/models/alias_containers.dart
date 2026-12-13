@@ -66,18 +66,23 @@ class AliasContainers {
               )
             : null,
         bags: json['bags'] != null
-            ? deserializeArray(json['bags'] as List, (Object? e) => e as Object)
+            ? deserializeArray(
+                json['bags'] as List,
+                (Object? e) => deserializeMap(e, (Object? e) => e as Object),
+              )
             : null,
-        bagsByName: (json['bagsByName'] as Map<String, dynamic>?)
-            ?.cast<String, Object>(),
-        bagsOrNone: json.containsKey('bagsOrNone')
-            ? (json['bagsOrNone'] != null
-                  ? deserializeArray(
-                      json['bagsOrNone'] as List,
-                      (Object? e) => e as Object,
-                    )
-                  : null)
-            : const <Map<String, Object>>[],
+        bagsByName: json['bagsByName'] != null
+            ? deserializeMap(
+                json['bagsByName'] as Map<String, dynamic>,
+                (Object? e) => deserializeMap(e, (Object? e) => e as Object),
+              )
+            : null,
+        bagsOrNone: json['bagsOrNone'] != null
+            ? deserializeArray(
+                json['bagsOrNone'] as List,
+                (Object? e) => deserializeMap(e, (Object? e) => e as Object),
+              )
+            : null,
       );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for AliasContainers: $e', e);
@@ -103,16 +108,16 @@ class AliasContainers {
       );
     }
     if (bags != null) {
-      json['bags'] = wireListOrNull(bags, bags);
+      json['bags'] = wireJson(bags);
     }
     if (bagsByName != null) {
-      json['bagsByName'] = bagsByName;
+      json['bagsByName'] = wireJson(bagsByName);
     }
     if (bagsOrNone == null) {
       json['bagsOrNone'] = null;
     }
     if (bagsOrNone != null) {
-      json['bagsOrNone'] = wireListOrNull(bagsOrNone, bagsOrNone);
+      json['bagsOrNone'] = wireJson(bagsOrNone);
     }
     return json;
   }

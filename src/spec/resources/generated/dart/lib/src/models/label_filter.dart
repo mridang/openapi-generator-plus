@@ -75,10 +75,10 @@ class LabelFilter {
       );
     }
     try {
-      return LabelFilter(LabelMatch.fromJson(json));
+      return LabelFilter(LabelMatch.fromJson(json as Map<String, dynamic>));
     } catch (_) {}
     try {
-      return LabelFilter(LabelNot.fromJson(json));
+      return LabelFilter(LabelNot.fromJson(json as Map<String, dynamic>));
     } catch (_) {}
     /* Cross-cutting `oneof-nondiscriminator-no-match-silent`: no variant
        matched the wire shape. Throw a SerializationException (the same family

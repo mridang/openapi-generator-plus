@@ -1,13 +1,13 @@
-{{^isArray}}{{^isMap}}{{^isByteArray}}
-  /// Wraps a [{{{dataType}}}] as this union.
-  const {{classname}}.{{#lambda.camelcase}}{{vendorExtensions.variantName}}{{/lambda.camelcase}}({{{dataType}}} value) : _value = value;
+{{#shape}}{{^list}}{{^map}}{{^bytes}}
+  /// Wraps a [{{{typeText}}}] as this union.
+  const {{classname}}.{{#lambda.camelcase}}{{{typeText}}}{{/lambda.camelcase}}({{{typeText}}} value) : _value = value;
 
-  /// Whether this union holds a [{{{dataType}}}].
-  bool get is{{vendorExtensions.variantName}} => _value is {{{dataType}}};
+  /// Whether this union holds a [{{{typeText}}}].
+  bool get is{{#lambda.pascalcase}}{{{typeText}}}{{/lambda.pascalcase}} => _value is {{{typeText}}};
 
-  /// The held [{{{dataType}}}], or null when this union holds another variant.
-  {{{dataType}}}? get as{{vendorExtensions.variantName}} {
+  /// The held [{{{typeText}}}], or null when this union holds another variant.
+  {{{typeText}}}? get as{{#lambda.pascalcase}}{{{typeText}}}{{/lambda.pascalcase}} {
     final v = _value;
-    return v is {{{dataType}}} ? v : null;
+    return v is {{{typeText}}} ? v : null;
   }
-{{/isByteArray}}{{/isMap}}{{/isArray}}
+{{/bytes}}{{/map}}{{/list}}{{/shape}}

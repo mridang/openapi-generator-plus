@@ -31,7 +31,6 @@ class PetArchivePage {
                 (Object? e) => Pet.fromJson(e as Map<String, dynamic>),
               )
             : null,
-
         nextCursor: json['next_cursor'] as String?,
       );
     } on TypeError catch (e) {
@@ -46,7 +45,7 @@ class PetArchivePage {
       json['items'] = wireListOrNull(items, items?.map((e) => e.toJson()));
     }
     if (nextCursor != null) {
-      json['next_cursor'] = nextCursor;
+      json['next_cursor'] = nextCursor!;
     }
     return json;
   }

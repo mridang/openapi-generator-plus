@@ -34,9 +34,7 @@ class Medication {
     try {
       return Medication(
         drugName: json['drugName'] as String,
-
         dosage: json['dosage'] as String?,
-
         notes: json['notes'] as String?,
       );
     } on TypeError catch (e) {
@@ -47,14 +45,12 @@ class Medication {
   /// Converts this [Medication] to a JSON map.
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-
     json['drugName'] = drugName;
-
     if (dosage != null) {
-      json['dosage'] = dosage;
+      json['dosage'] = dosage!;
     }
     if (notes != null) {
-      json['notes'] = notes;
+      json['notes'] = notes!;
     }
     return json;
   }

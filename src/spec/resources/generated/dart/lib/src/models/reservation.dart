@@ -44,7 +44,6 @@ class Reservation {
     try {
       return Reservation(
         reservationId: readInt64(json['reservationId']),
-
         quantity: readInt32(json['quantity']),
       );
     } on TypeError catch (e) {
@@ -55,11 +54,8 @@ class Reservation {
   /// Converts this [Reservation] to a JSON map.
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-
     json['reservationId'] = reservationId;
-
     json['quantity'] = quantity;
-
     return json;
   }
 

@@ -41,16 +41,11 @@ class Category {
     try {
       return Category(
         id: readInt64OrNull(json['id']),
-
         name: json['name'] as String?,
-
         annotation: json['annotation'] as Object?,
-
-        /* Cross-cutting `default-applies-only-when-absent`: a schema `default`
-         fills in only when the key is OMITTED from the payload. An explicit
-         JSON `null` is a provided value and is preserved as null (not replaced
-         by the default), matching the JSON-Schema contract. */
-        type: json.containsKey('type') ? json['type'] as String? : 'standard',
+        /* A schema `default` fills in only when the key is OMITTED; an explicit
+         `null` is a provided value and is kept. */
+        type: json.containsKey('type') ? (json['type'] as String?) : 'standard',
       );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for Category: $e', e);
@@ -61,16 +56,16 @@ class Category {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (id != null) {
-      json['id'] = id;
+      json['id'] = id!;
     }
     if (name != null) {
-      json['name'] = name;
+      json['name'] = name!;
     }
     if (annotation != null) {
-      json['annotation'] = annotation;
+      json['annotation'] = annotation!;
     }
     if (type != null) {
-      json['type'] = type;
+      json['type'] = type!;
     }
     return json;
   }

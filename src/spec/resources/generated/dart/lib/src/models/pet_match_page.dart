@@ -39,7 +39,6 @@ class PetMatchPage {
                 (Object? e) => e as String,
               )
             : null,
-
         nextCursor: json['next_cursor'] as String?,
       );
     } on TypeError catch (e) {
@@ -57,7 +56,7 @@ class PetMatchPage {
       json['owners'] = wireListOrNull(owners, owners);
     }
     if (nextCursor != null) {
-      json['next_cursor'] = nextCursor;
+      json['next_cursor'] = nextCursor!;
     }
     return json;
   }

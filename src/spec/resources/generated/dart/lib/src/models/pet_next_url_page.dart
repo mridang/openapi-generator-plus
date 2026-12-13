@@ -32,7 +32,6 @@ class PetNextUrlPage {
                 (Object? e) => Pet.fromJson(e as Map<String, dynamic>),
               )
             : null,
-
         nextUrl: json['next_url'] != null
             ? parseUri(json['next_url'] as String)
             : null,
@@ -49,7 +48,7 @@ class PetNextUrlPage {
       json['items'] = wireListOrNull(items, items?.map((e) => e.toJson()));
     }
     if (nextUrl != null) {
-      json['next_url'] = nextUrl;
+      json['next_url'] = nextUrl!;
     }
     return json;
   }

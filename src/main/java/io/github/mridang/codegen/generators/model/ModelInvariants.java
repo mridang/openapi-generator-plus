@@ -108,7 +108,9 @@ public final class ModelInvariants {
         ModelDescriptor.CasingKind casing = casingOf(kind);
         // A variant named by its type text is only the tail of of/is/as accessors, never an identifier.
         boolean accessorTail = "variant".equals(kind) && d.variantNaming() == ModelDescriptor.VariantNaming.TYPE_TEXT;
-        if (!accessorTail && d.escapes(casing) && d.isReserved(d.reserved(casing), name)) {
+        boolean plain = casing == ModelDescriptor.CasingKind.FIELD
+                && d.unreservedFields().contains(name.toLowerCase(java.util.Locale.ROOT));
+        if (!accessorTail && !plain && d.escapes(casing) && d.isReserved(d.reserved(casing), name)) {
             out.add("I2 " + id + " has a reserved " + kind + " name " + name);
         }
         if (name.length() > d.maxLength()) {

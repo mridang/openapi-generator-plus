@@ -40,9 +40,7 @@ class ReservedWordFields {
   /// Converts this [ReservedWordFields] to a JSON map.
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-
     json['default'] = default_;
-
     return json;
   }
 

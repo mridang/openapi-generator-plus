@@ -49,7 +49,6 @@ class Blobs {
     try {
       return Blobs(
         label: json['label'] as String?,
-
         additionalProperties: additionalProperties,
       );
     } on TypeError catch (e) {
@@ -61,7 +60,7 @@ class Blobs {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (label != null) {
-      json['label'] = label;
+      json['label'] = label!;
     }
     /* A declared property is authoritative: an additionalProperties entry
      * whose key equals a declared wire name is dropped, so no key is written

@@ -34,7 +34,7 @@ class Wrapper {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (inner != null) {
-      json['inner'] = inner?.toJson();
+      json['inner'] = inner!.toJson();
     }
     return json;
   }

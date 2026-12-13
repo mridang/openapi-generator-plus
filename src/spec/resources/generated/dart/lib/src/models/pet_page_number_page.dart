@@ -32,7 +32,6 @@ class PetPageNumberPage {
                 (Object? e) => Pet.fromJson(e as Map<String, dynamic>),
               )
             : null,
-
         hasMore: json['has_more'] as bool?,
       );
     } on TypeError catch (e) {
@@ -50,7 +49,7 @@ class PetPageNumberPage {
       json['items'] = wireListOrNull(items, items?.map((e) => e.toJson()));
     }
     if (hasMore != null) {
-      json['has_more'] = hasMore;
+      json['has_more'] = hasMore!;
     }
     return json;
   }

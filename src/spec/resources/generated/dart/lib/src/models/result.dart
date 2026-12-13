@@ -28,7 +28,7 @@ class Result {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (ok != null) {
-      json['ok'] = ok;
+      json['ok'] = ok!;
     }
     return json;
   }

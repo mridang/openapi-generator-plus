@@ -33,6 +33,8 @@ public final class Shape {
     private final boolean freeForm;
     private final boolean classBacked;
     private boolean uniqueAsList;
+    @Nullable
+    private String rawText;
     private final java.util.List<String> variantTypes;
 
     private Shape(Kind kind, @Nullable TypeNode.Scalar scalar, @Nullable Shape item, @Nullable String refName,
@@ -80,6 +82,41 @@ public final class Shape {
     static Shape reference(Kind kind, String refName, boolean nullable, boolean classBacked,
             java.util.List<String> variantTypes) {
         return new Shape(kind, null, null, refName, refName, nullable, false, false, classBacked, variantTypes);
+    }
+
+    /** A reference to an enum whose values are written as {@code raw}. */
+    Shape backedBy(@Nullable String raw) {
+        this.rawText = raw;
+        return this;
+    }
+
+    /** The type of the wire values of the enum a reference names, or null for any other shape. */
+    @Nullable
+    public String rawText() {
+        return rawText;
+    }
+
+    /** True for a scalar a decoder takes over by a cast: its JSON value already is the value. */
+    public boolean castable() {
+        return kind == Kind.SCALAR && (bool() || any() || time()
+                || is(TypeNode.ScalarKind.STRING, TypeNode.ScalarKind.URI, TypeNode.ScalarKind.PASSWORD,
+                        TypeNode.ScalarKind.NULL, TypeNode.ScalarKind.BINARY));
+    }
+
+    /** True for a scalar an encoder writes unchanged: the JSON encoder takes the value itself. */
+    public boolean writtenAsIs() {
+        return kind == Kind.SCALAR && !date() && !dateTime() && !uuid() && !duration() && !bytes()
+                && !decimalString();
+    }
+
+    /** True for a value an encoder must convert before the JSON encoder takes it. */
+    public boolean projected() {
+        return kind == Kind.TUPLE || (kind == Kind.SCALAR && !writtenAsIs());
+    }
+
+    /** True for a reference to a model. */
+    public boolean named() {
+        return refName != null;
     }
 
     public Kind kind() {

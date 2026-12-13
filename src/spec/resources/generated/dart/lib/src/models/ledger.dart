@@ -34,7 +34,6 @@ class Ledger {
     try {
       return Ledger(
         entryId: readInt64(json['entryId']),
-
         entryIds: json['entryIds'] != null
             ? deserializeArray(
                 json['entryIds'] as List,
@@ -50,9 +49,7 @@ class Ledger {
   /// Converts this [Ledger] to a JSON map.
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-
     json['entryId'] = entryId;
-
     if (entryIds != null) {
       json['entryIds'] = wireListOrNull(entryIds, entryIds);
     }

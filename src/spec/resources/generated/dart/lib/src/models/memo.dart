@@ -30,7 +30,6 @@ class Memo {
     try {
       return Memo(
         memoId: json['memoId'] as String,
-
         text: json['text'] as String?,
       );
     } on TypeError catch (e) {
@@ -41,11 +40,9 @@ class Memo {
   /// Converts this [Memo] to a JSON map.
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-
     json['memoId'] = memoId;
-
     if (text != null) {
-      json['text'] = text;
+      json['text'] = text!;
     }
     return json;
   }

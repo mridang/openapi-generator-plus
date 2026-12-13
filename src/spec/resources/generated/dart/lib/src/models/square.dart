@@ -47,9 +47,7 @@ class Square extends Shape {
     try {
       return Square(
         shapeType: json['shapeType'] as String,
-
         label: json['label'] as String?,
-
         side: readDouble(json['side']),
       );
     } on TypeError catch (e) {
@@ -61,15 +59,11 @@ class Square extends Shape {
   @override
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-
     json['shapeType'] = shapeType;
-
     if (label != null) {
-      json['label'] = label;
+      json['label'] = label!;
     }
-
     json['side'] = side;
-
     return json;
   }
 

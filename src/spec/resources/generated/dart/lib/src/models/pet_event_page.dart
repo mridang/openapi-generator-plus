@@ -29,7 +29,6 @@ class PetEventPage {
                 (Object? e) => e as String,
               )
             : null,
-
         upto: json['upto'] as String?,
       );
     } on TypeError catch (e) {
@@ -44,7 +43,7 @@ class PetEventPage {
       json['events'] = wireListOrNull(events, events);
     }
     if (upto != null) {
-      json['upto'] = upto;
+      json['upto'] = upto!;
     }
     return json;
   }

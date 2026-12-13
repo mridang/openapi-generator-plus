@@ -49,7 +49,6 @@ class SetPetAvatarRequest {
     try {
       return SetPetAvatarRequest(
         data: decodeBase64(json['data'] as String),
-
         mimeType: json['mimeType'] as String,
       );
     } on TypeError catch (e) {
@@ -64,9 +63,7 @@ class SetPetAvatarRequest {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     json['data'] = base64Encode(data);
-
     json['mimeType'] = mimeType;
-
     return json;
   }
 

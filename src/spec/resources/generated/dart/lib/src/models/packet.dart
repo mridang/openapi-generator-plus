@@ -37,7 +37,6 @@ class Packet {
     try {
       return Packet(
         kind: json['kind'] as String,
-
         weightKg: readDoubleOrNull(json['weightKg']),
       );
     } on TypeError catch (e) {
@@ -48,11 +47,9 @@ class Packet {
   /// Converts this [Packet] to a JSON map.
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-
     json['kind'] = kind;
-
     if (weightKg != null) {
-      json['weightKg'] = weightKg;
+      json['weightKg'] = weightKg!;
     }
     return json;
   }

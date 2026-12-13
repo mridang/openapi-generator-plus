@@ -20,10 +20,10 @@ import 'separator.dart';
 /// Typed enum for EdgeCases.phase.
 enum EdgeCasesPhaseEnum {
   /// Represents the value 'In-Stock'.
-  instock('In-Stock'),
+  inStock('In-Stock'),
 
   /// Represents the value 'on-hold'.
-  onhold('on-hold'),
+  onHold('on-hold'),
 
   /// Represents the value 'OUT_OF_STOCK'.
   outofstock('OUT_OF_STOCK');
@@ -118,56 +118,38 @@ class EdgeCases {
     try {
       return EdgeCases(
         freeFormAny: json['freeFormAny'] as Object?,
-
         favoriteColor: json['favoriteColor'] != null
             ? Color.fromJson(json['favoriteColor'] as String)
             : null,
-
         permissionsNote: json['permissionsNote'] as String?,
-
         and: json['and'] as bool?,
-
         or: json['or'] as bool?,
-
         not: json['not'] as bool?,
-
         class_: json['class'] as String?,
-
         return_: json['return'] as String?,
-
         retryAfter: json['retryAfter'] != null
             ? parseProtobufDuration(json['retryAfter'] as String)
             : null,
-
         expiresAt: json['expiresAt'] != null
             ? parseDateTime(json['expiresAt'] as String)
             : null,
-
         n2fa: json['2fa'] as bool?,
-
         separator: json['separator'] != null
             ? Separator.fromJson(json['separator'] as String)
             : null,
-
         null_: json['null'] as String?,
-
         true_: json['true'] as bool?,
-
         false_: json['false'] as bool?,
-
         lastError: json['lastError'] != null
             ? ModelError.fromJson(json['lastError'] as Map<String, dynamic>)
             : null,
         outcome: json['outcome'] != null
             ? Result.fromJson(json['outcome'] as Map<String, dynamic>)
             : null,
-
         cutoff: json['cutoff'] as String?,
-
         phase: json['phase'] != null
             ? EdgeCasesPhaseEnum.fromJson(json['phase'] as String)
             : null,
-
         slug: json['slug'] as String?,
       );
     } on TypeError catch (e) {
@@ -179,28 +161,28 @@ class EdgeCases {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (freeFormAny != null) {
-      json['freeFormAny'] = freeFormAny;
+      json['freeFormAny'] = freeFormAny!;
     }
     if (favoriteColor != null) {
-      json['favoriteColor'] = favoriteColor?.toJson();
+      json['favoriteColor'] = favoriteColor!.toJson();
     }
     if (permissionsNote != null) {
-      json['permissionsNote'] = permissionsNote;
+      json['permissionsNote'] = permissionsNote!;
     }
     if (and != null) {
-      json['and'] = and;
+      json['and'] = and!;
     }
     if (or != null) {
-      json['or'] = or;
+      json['or'] = or!;
     }
     if (not != null) {
-      json['not'] = not;
+      json['not'] = not!;
     }
     if (class_ != null) {
-      json['class'] = class_;
+      json['class'] = class_!;
     }
     if (return_ != null) {
-      json['return'] = return_;
+      json['return'] = return_!;
     }
     if (retryAfter != null) {
       json['retryAfter'] = formatProtobufDuration(retryAfter!);
@@ -209,34 +191,34 @@ class EdgeCases {
       json['expiresAt'] = formatDateTimeOffset(expiresAt!);
     }
     if (n2fa != null) {
-      json['2fa'] = n2fa;
+      json['2fa'] = n2fa!;
     }
     if (separator != null) {
-      json['separator'] = separator?.toJson();
+      json['separator'] = separator!.toJson();
     }
     if (null_ != null) {
-      json['null'] = null_;
+      json['null'] = null_!;
     }
     if (true_ != null) {
-      json['true'] = true_;
+      json['true'] = true_!;
     }
     if (false_ != null) {
-      json['false'] = false_;
+      json['false'] = false_!;
     }
     if (lastError != null) {
-      json['lastError'] = lastError?.toJson();
+      json['lastError'] = lastError!.toJson();
     }
     if (outcome != null) {
-      json['outcome'] = outcome?.toJson();
+      json['outcome'] = outcome!.toJson();
     }
     if (cutoff != null) {
-      json['cutoff'] = cutoff;
+      json['cutoff'] = cutoff!;
     }
     if (phase != null) {
-      json['phase'] = phase?.toJson();
+      json['phase'] = phase!.toJson();
     }
     if (slug != null) {
-      json['slug'] = slug;
+      json['slug'] = slug!;
     }
     return json;
   }

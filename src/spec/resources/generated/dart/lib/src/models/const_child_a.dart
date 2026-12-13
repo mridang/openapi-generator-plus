@@ -13,7 +13,7 @@ import '../object_serializer.dart';
 /// Typed enum for ConstChildA.object.
 enum ConstChildAObjectEnum {
   /// Represents the value 'thread_item'.
-  threaditem('thread_item');
+  threadItem('thread_item');
 
   final String value;
   const ConstChildAObjectEnum(this.value);
@@ -36,7 +36,7 @@ enum ConstChildAObjectEnum {
 class ConstChildA {
   final ConstChildAObjectEnum object;
 
-  const ConstChildA({required this.object});
+  const ConstChildA({this.object = 'thread_item'});
 
   /// Creates a [ConstChildA] from a JSON map.
   factory ConstChildA.fromJson(Map<String, dynamic> json) {
@@ -52,9 +52,7 @@ class ConstChildA {
     }
     try {
       return ConstChildA(
-        object: json['object'] != null
-            ? ConstChildAObjectEnum.fromJson(json['object'] as String)
-            : throw ArgumentError('Missing required enum field object'),
+        object: ConstChildAObjectEnum.fromJson(json['object'] as String),
       );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for ConstChildA: $e', e);

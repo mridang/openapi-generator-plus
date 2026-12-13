@@ -11,9 +11,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 
 /**
@@ -358,6 +360,8 @@ public final class ModelRenderer {
         }
         boolean backed = rawType == null || descriptor.backedEnumType(rawType);
         return view.codec(mapping, additionalShape, alias, aliasTypes)
+                .referencing(modelFiles(id, m))
+                .composedBy(composed(id, mapping))
                 .rawKind(m instanceof EnumModel ? ((EnumModel) m).rawKind() : null)
                 .positional(m instanceof ObjectModel && ((ObjectModel) m).positional())
                 .parentDiscriminator(parentDiscriminator(m))
@@ -418,6 +422,61 @@ public final class ModelRenderer {
             return namesModel(((TypeNode.MapOf) t).value());
         }
         return t instanceof TypeNode.Tuple && ((TypeNode.Tuple) t).items().stream().anyMatch(this::namesModel);
+    }
+
+    /** The mappings of a base that select a model composing it, so decoding one yields a subtype. */
+    private List<DecidedModel.Mapping> composed(ModelId base, List<DecidedModel.Mapping> mapping) {
+        Set<String> children = new java.util.HashSet<>();
+        for (Model m : graph.models().values()) {
+            ModelId parent = m instanceof ObjectModel ? ((ObjectModel) m).parent() : null;
+            if (parent != null && base.equals(parent)) {
+                children.add(decisions.typeName(m.id()));
+            }
+        }
+        return mapping.stream().filter(e -> children.contains(e.typeName())).collect(Collectors.toList());
+    }
+
+    /** The files of the other declared models that a model names, sorted by the name of the model. */
+    private List<String> modelFiles(ModelId id, Model m) {
+        Map<String, String> files = new TreeMap<>();
+        List<TypeNode> types = new ArrayList<>();
+        if (m instanceof ObjectModel) {
+            ObjectModel o = (ObjectModel) m;
+            o.fields().forEach(f -> types.add(f.type()));
+            if (o.additionalProperties() != null) {
+                types.add(o.additionalProperties());
+            }
+            ModelId parent = parentOf(o);
+            if (parent != null) {
+                types.add(new TypeNode.Ref(parent));
+            }
+            if (o.parent() == null && o.discriminator() != null) {
+                subtypes(o).forEach(v -> addModel(files, id, ModelId.of(v.wireName())));
+            }
+        } else if (m instanceof UnionModel) {
+            ((UnionModel) m).variants().forEach(v -> types.add(v.type()));
+        }
+        types.forEach(t -> addReferences(files, id, t));
+        return new ArrayList<>(files.values());
+    }
+
+    private void addReferences(Map<String, String> files, ModelId owner, TypeNode t) {
+        if (t instanceof TypeNode.ListOf) {
+            addReferences(files, owner, ((TypeNode.ListOf) t).item());
+        } else if (t instanceof TypeNode.MapOf) {
+            addReferences(files, owner, ((TypeNode.MapOf) t).value());
+        } else if (t instanceof TypeNode.Ref) {
+            ModelId target = ((TypeNode.Ref) t).target();
+            if (!isInlineEnum(target)) {
+                addModel(files, owner, target);
+            }
+        }
+    }
+
+    private void addModel(Map<String, String> files, ModelId owner, ModelId target) {
+        if (!target.equals(owner) && graph.models().containsKey(target)) {
+            files.put(decisions.typeName(target), decisions.fileName(target));
+        }
     }
 
     /** The discriminator of the object the model composes with allOf, or null when it has none. */
@@ -655,6 +714,14 @@ public final class ModelRenderer {
                 printed.add(def);
             }
         }
+        boolean runtime = false;
+        if (def != null) {
+            String written = def;
+            runtime = descriptor.runtimeCalls().stream().anyMatch(written::contains);
+            if (!runtime && buildsValue(f.type())) {
+                def = descriptor.constantPrefix() + def;
+            }
+        }
         FieldCell cell = descriptor.fieldCell(f.presence());
         String name = decisions.fieldName(owner, index);
         boolean required = f.presence() == Presence.REQUIRED || f.presence() == Presence.REQUIRED_NULLABLE;
@@ -672,8 +739,17 @@ public final class ModelRenderer {
                 equality(name, f), annotationLines(f.type()), required, nullable, absentable, obsolete,
                 guarded, f.deprecated(), f.secret() && descriptor.redactsSecrets(), enumModel)
                 .marked(marks(owner, index, f)).wireLiteral(descriptor.escapeString(f.wireName())).index(index)
-                .constantly(f.constant())
+                .constantly(f.constant()).runtimeDefault(runtime)
                 .stored(holdsEnum(f.type()) ? storedTypeText(f.type()) : null);
+    }
+
+    /** True when a default of the type constructs a container or a model. */
+    private boolean buildsValue(TypeNode t) {
+        if (t instanceof TypeNode.ListOf || t instanceof TypeNode.MapOf) {
+            return true;
+        }
+        return t instanceof TypeNode.Ref
+                && !(graph.models().get(((TypeNode.Ref) t).target()) instanceof EnumModel);
     }
 
     /** True when a type is an enum, or a list or map that holds one at any depth. */
@@ -1073,7 +1149,9 @@ public final class ModelRenderer {
                 }
             }
         }
-        return Shape.reference(kind, typeText(t), nullable, classBacked().contains(target), variantTypes);
+        String raw = model instanceof EnumModel ? rawTypeText(((EnumModel) model).rawKind()) : null;
+        return Shape.reference(kind, typeText(t), nullable, classBacked().contains(target), variantTypes)
+                .backedBy(raw);
     }
 
     @Nullable

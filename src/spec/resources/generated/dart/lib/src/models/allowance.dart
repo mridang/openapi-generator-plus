@@ -18,13 +18,13 @@ import 'reference.dart';
 /// Typed enum for Allowance.grade.
 enum AllowanceGradeEnum {
   /// Represents the value 1.
-  number1(1),
+  NUMBER_1(1),
 
   /// Represents the value 2.
-  number2(2),
+  NUMBER_2(2),
 
   /// Represents the value 3.
-  number3(3);
+  NUMBER_3(3);
 
   final int value;
   const AllowanceGradeEnum(this.value);
@@ -47,13 +47,13 @@ enum AllowanceGradeEnum {
 /// Typed enum for Allowance.offset.
 enum AllowanceOffsetEnum {
   /// Represents the value -1.
-  numberminus_1(-1),
+  NUMBER_MINUS_1(-1),
 
   /// Represents the value 0.
-  number0(0),
+  NUMBER_0(0),
 
   /// Represents the value 1.
-  number1(1);
+  NUMBER_1(1);
 
   final int value;
   const AllowanceOffsetEnum(this.value);
@@ -76,13 +76,13 @@ enum AllowanceOffsetEnum {
 /// Typed enum for Allowance.weight.
 enum AllowanceWeightEnum {
   /// Represents the value 0.5.
-  number0_dot_5(0.5),
+  NUMBER_0_DOT_5(0.5),
 
   /// Represents the value 1.0.
-  number1_dot_0(1.0),
+  NUMBER_1_DOT_0(1.0),
 
   /// Represents the value 2.5.
-  number2_dot_5(2.5);
+  NUMBER_2_DOT_5(2.5);
 
   final double value;
   const AllowanceWeightEnum(this.value);
@@ -164,24 +164,8 @@ class Allowance {
     this.ratio,
     this.grade,
     this.offset,
-    /* Cross-cutting `optional-enum-default-omitted`: an OPTIONAL enum field
-     * with a schema `default` is initialised to that default variant so a
-     * default-constructed model serialises the default on the wire (parity
-     * with the SDKs that emit `"status":"placed"`). `defaultEnumVarName` is
-     * the `nameLowercase` of the variant whose wire value equals the schema
-     * default — i.e. the exact identifier the typed enum declares above — so
-     * a non-lowercase wire value (e.g. `IN_STOCK`) still references a real
-     * variant rather than a re-camelcased copy of the literal. */
-    this.weight = AllowanceWeightEnum.number1_dot_0,
-    /* Cross-cutting `optional-enum-default-omitted`: an OPTIONAL enum field
-     * with a schema `default` is initialised to that default variant so a
-     * default-constructed model serialises the default on the wire (parity
-     * with the SDKs that emit `"status":"placed"`). `defaultEnumVarName` is
-     * the `nameLowercase` of the variant whose wire value equals the schema
-     * default — i.e. the exact identifier the typed enum declares above — so
-     * a non-lowercase wire value (e.g. `IN_STOCK`) still references a real
-     * variant rather than a re-camelcased copy of the literal. */
-    this.confirmed = AllowanceConfirmedEnum.true_,
+    this.weight = 1.0,
+    this.confirmed = true,
     this.step,
     this.codes,
     this.limits,
@@ -198,43 +182,41 @@ class Allowance {
     try {
       return Allowance(
         label: json['label'] as String?,
-
         count: readInt32OrNull(json['count']),
-
         ratio: readDoubleOrNull(json['ratio']),
-
         grade: json['grade'] != null
             ? AllowanceGradeEnum.fromJson(json['grade'] as int)
             : null,
         offset: json['offset'] != null
             ? AllowanceOffsetEnum.fromJson(json['offset'] as int)
             : null,
-        /* Cross-cutting `default-applies-only-when-absent`: apply the enum
-         default solely when the key is OMITTED; an explicit `null` is
-         preserved as null per the JSON-Schema contract. */
+        /* A schema `default` fills in only when the key is OMITTED; an explicit
+         `null` is a provided value and is kept. */
         weight: json.containsKey('weight')
             ? (json['weight'] != null
                   ? AllowanceWeightEnum.fromJson(json['weight'] as double)
                   : null)
-            : AllowanceWeightEnum.number1_dot_0,
-        /* Cross-cutting `default-applies-only-when-absent`: apply the enum
-         default solely when the key is OMITTED; an explicit `null` is
-         preserved as null per the JSON-Schema contract. */
+            : 1.0,
+        /* A schema `default` fills in only when the key is OMITTED; an explicit
+         `null` is a provided value and is kept. */
         confirmed: json.containsKey('confirmed')
             ? (json['confirmed'] != null
                   ? AllowanceConfirmedEnum.fromJson(json['confirmed'] as bool)
                   : null)
-            : AllowanceConfirmedEnum.true_,
-
+            : true,
         step: readInt32OrNull(json['step']),
-
         codes: json['codes'] != null
             ? deserializeArray(
                 json['codes'] as List,
                 (Object? e) => e as String,
               )
             : null,
-        limits: (json['limits'] as Map<String, dynamic>?)?.cast<String, int>(),
+        limits: json['limits'] != null
+            ? deserializeMap(
+                json['limits'] as Map<String, dynamic>,
+                (Object? e) => readInt32(e),
+              )
+            : null,
         tier: json['tier'] != null
             ? AllowanceTier.fromJson(json['tier'] as Map<String, dynamic>)
             : null,
@@ -284,28 +266,28 @@ class Allowance {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (label != null) {
-      json['label'] = label;
+      json['label'] = label!;
     }
     if (count != null) {
-      json['count'] = count;
+      json['count'] = count!;
     }
     if (ratio != null) {
-      json['ratio'] = ratio;
+      json['ratio'] = ratio!;
     }
     if (grade != null) {
-      json['grade'] = grade?.toJson();
+      json['grade'] = grade!.toJson();
     }
     if (offset != null) {
-      json['offset'] = offset?.toJson();
+      json['offset'] = offset!.toJson();
     }
     if (weight != null) {
-      json['weight'] = weight?.toJson();
+      json['weight'] = weight!.toJson();
     }
     if (confirmed != null) {
-      json['confirmed'] = confirmed?.toJson();
+      json['confirmed'] = confirmed!.toJson();
     }
     if (step != null) {
-      json['step'] = step;
+      json['step'] = step!;
     }
     if (codes != null) {
       json['codes'] = wireListOrNull(codes, codes);
@@ -314,7 +296,7 @@ class Allowance {
       json['limits'] = limits;
     }
     if (tier != null) {
-      json['tier'] = tier?.toJson();
+      json['tier'] = tier!.toJson();
     }
     if (parts != null) {
       json['parts'] = wireListOrNull(parts, parts?.map((e) => e.toJson()));
@@ -323,10 +305,10 @@ class Allowance {
       json['rows'] = wireJson(rows);
     }
     if (byGroup != null) {
-      json['byGroup'] = byGroup;
+      json['byGroup'] = wireJson(byGroup);
     }
     if (reference != null) {
-      json['reference'] = reference?.toJson();
+      json['reference'] = reference!.toJson();
     }
     if (referencesByName != null) {
       json['referencesByName'] = referencesByName;

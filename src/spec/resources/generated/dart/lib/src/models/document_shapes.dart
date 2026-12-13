@@ -133,9 +133,7 @@ class DocumentShapes {
         mode: json['mode'] != null
             ? DocumentShapesModeEnum.fromJson(json['mode'] as String)
             : null,
-
         validation: json['validation'] as String?,
-
         direction: json['direction'] != null
             ? DocumentShapesDirectionEnum.fromJson(json['direction'] as String)
             : null,
@@ -152,13 +150,13 @@ class DocumentShapes {
       json['signers'] = wireJson(signers);
     }
     if (mode != null) {
-      json['mode'] = mode?.toJson();
+      json['mode'] = mode!.toJson();
     }
     if (validation != null) {
-      json['validation'] = validation;
+      json['validation'] = validation!;
     }
     if (direction != null) {
-      json['direction'] = direction?.toJson();
+      json['direction'] = direction!.toJson();
     }
     return json;
   }

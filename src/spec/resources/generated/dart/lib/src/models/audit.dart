@@ -29,9 +29,7 @@ class Audit {
         tags: json['tags'] != null
             ? deserializeArray(json['tags'] as List, (Object? e) => e as String)
             : null,
-
         score: readInt32OrNull(json['score']),
-
         payload: json['payload'] as String?,
       );
     } on TypeError catch (e) {
@@ -46,10 +44,10 @@ class Audit {
       json['tags'] = wireListOrNull(tags, tags);
     }
     if (score != null) {
-      json['score'] = score;
+      json['score'] = score!;
     }
     if (payload != null) {
-      json['payload'] = payload;
+      json['payload'] = payload!;
     }
     return json;
   }

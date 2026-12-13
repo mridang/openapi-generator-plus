@@ -42,7 +42,6 @@ class ReservedWordRequired {
     try {
       return ReservedWordRequired(
         type: json['type'] as String,
-
         event: json['event'] as String,
       );
     } on TypeError catch (e) {
@@ -56,11 +55,8 @@ class ReservedWordRequired {
   /// Converts this [ReservedWordRequired] to a JSON map.
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-
     json['type'] = type;
-
     json['event'] = event;
-
     return json;
   }
 

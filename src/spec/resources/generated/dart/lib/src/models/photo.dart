@@ -26,11 +26,8 @@ class Photo {
     try {
       return Photo(
         id: readInt64OrNull(json['id']),
-
         caption: json['caption'] as String?,
-
         isPrimary: json['isPrimary'] as bool?,
-
         url: json['url'] as String?,
       );
     } on TypeError catch (e) {
@@ -42,16 +39,16 @@ class Photo {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (id != null) {
-      json['id'] = id;
+      json['id'] = id!;
     }
     if (caption != null) {
-      json['caption'] = caption;
+      json['caption'] = caption!;
     }
     if (isPrimary != null) {
-      json['isPrimary'] = isPrimary;
+      json['isPrimary'] = isPrimary!;
     }
     if (url != null) {
-      json['url'] = url;
+      json['url'] = url!;
     }
     return json;
   }

@@ -64,11 +64,11 @@ class ReadingInlineLevel {
       return ReadingInlineLevel(json as String);
     } catch (_) {}
     try {
-      return ReadingInlineLevel(json as int);
+      return ReadingInlineLevel(((Object? e) => readInt64(e))(json));
     } catch (_) {}
     /* Cross-cutting `oneof-nondiscriminator-no-match-silent`: no variant
-       matched the wire shape — surface a SerializationException rather than
-       a silently-empty union that drops the payload. */
+       matched the wire shape. Throw a SerializationException rather than
+       returning a silently-empty union that drops the payload. */
     throw SerializationException(
       'Data does not match any anyOf schemas for ReadingInlineLevel',
     );

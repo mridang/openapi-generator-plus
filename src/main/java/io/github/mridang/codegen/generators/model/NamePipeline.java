@@ -237,8 +237,9 @@ public final class NamePipeline {
             name = descriptor.memberDigitWord() + name;
         }
         String cased = caseField(name, descriptor);
-        return descriptor.escapes(ModelDescriptor.CasingKind.FIELD)
-                ? escapeReserved(cased, ModelDescriptor.CasingKind.FIELD, descriptor) : cased;
+        boolean escapes = descriptor.escapes(ModelDescriptor.CasingKind.FIELD)
+                && !descriptor.unreservedFields().contains(cased.toLowerCase(Locale.ROOT));
+        return escapes ? escapeReserved(cased, ModelDescriptor.CasingKind.FIELD, descriptor) : cased;
     }
 
     /**

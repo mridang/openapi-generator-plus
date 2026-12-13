@@ -34,7 +34,7 @@ class Slot {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (choice != null) {
-      json['choice'] = choice?.toJson();
+      json['choice'] = choice!.toJson();
     }
     return json;
   }

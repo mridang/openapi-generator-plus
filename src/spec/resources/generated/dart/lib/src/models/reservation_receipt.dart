@@ -52,9 +52,7 @@ class ReservationReceipt {
     try {
       return ReservationReceipt(
         receiptCode: json['receiptCode'] as String,
-
         expiresAt: parseDateTime(json['expiresAt'] as String),
-
         treatment: json['treatment'] != null
             ? TreatmentChoice.fromJson(json['treatment'])
             : null,
@@ -70,13 +68,10 @@ class ReservationReceipt {
   /// Converts this [ReservationReceipt] to a JSON map.
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-
     json['receiptCode'] = receiptCode;
-
     json['expiresAt'] = formatDateTimeOffset(expiresAt);
-
     if (treatment != null) {
-      json['treatment'] = treatment?.toJson();
+      json['treatment'] = treatment!.toJson();
     }
     return json;
   }

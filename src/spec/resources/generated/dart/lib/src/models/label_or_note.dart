@@ -69,7 +69,7 @@ class LabelOrNote {
   /// Creates a [LabelOrNote] from a JSON value.
   factory LabelOrNote.fromJson(Object? json) {
     try {
-      return LabelOrNote(((Object? e) => e as String)(json));
+      return LabelOrNote(json as String);
     } catch (_) {}
     if (json is! Map<String, dynamic>) {
       throw SerializationException(
@@ -77,7 +77,7 @@ class LabelOrNote {
       );
     }
     try {
-      return LabelOrNote(Note.fromJson(json));
+      return LabelOrNote(Note.fromJson(json as Map<String, dynamic>));
     } catch (_) {}
     /* Cross-cutting `oneof-nondiscriminator-no-match-silent`: no variant
        matched the wire shape. Throw a SerializationException (the same family

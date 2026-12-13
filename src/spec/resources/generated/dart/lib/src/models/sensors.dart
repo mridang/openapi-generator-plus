@@ -43,7 +43,6 @@ class Sensors {
     try {
       return Sensors(
         site: json['site'] as String?,
-
         additionalProperties: additionalProperties,
       );
     } on TypeError catch (e) {
@@ -55,7 +54,7 @@ class Sensors {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (site != null) {
-      json['site'] = site;
+      json['site'] = site!;
     }
     /* A declared property is authoritative: an additionalProperties entry
      * whose key equals a declared wire name is dropped, so no key is written

@@ -35,9 +35,7 @@ class PetAfterPage {
                 (Object? e) => Pet.fromJson(e as Map<String, dynamic>),
               )
             : null,
-
         hasMore: json['has_more'] as bool?,
-
         lastId: json['last_id'] as String?,
       );
     } on TypeError catch (e) {
@@ -52,10 +50,10 @@ class PetAfterPage {
       json['data'] = wireListOrNull(data, data?.map((e) => e.toJson()));
     }
     if (hasMore != null) {
-      json['has_more'] = hasMore;
+      json['has_more'] = hasMore!;
     }
     if (lastId != null) {
-      json['last_id'] = lastId;
+      json['last_id'] = lastId!;
     }
     return json;
   }

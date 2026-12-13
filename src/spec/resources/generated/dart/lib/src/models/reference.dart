@@ -61,7 +61,7 @@ class Reference {
   /// variant, or a `Map<String, dynamic>` for an object variant.
   factory Reference.fromJson(Object? json) {
     try {
-      return Reference(json as int);
+      return Reference(((Object? e) => readInt64(e))(json));
     } catch (_) {}
     try {
       return Reference(json as String);

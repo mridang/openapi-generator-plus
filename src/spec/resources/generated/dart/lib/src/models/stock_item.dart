@@ -25,7 +25,7 @@ class StockItem {
 
   const StockItem({
     required this.priority,
-    this.availability = Availability.onHold,
+    this.availability = 'on-hold',
     this.matrix,
   });
 
@@ -44,14 +44,13 @@ class StockItem {
     try {
       return StockItem(
         priority: Priority.fromJson(json['priority'] as int),
-        /* Cross-cutting `default-applies-only-when-absent`: apply the default
-         solely when the key is OMITTED; an explicit `null` is preserved as
-         null per the JSON-Schema contract. */
+        /* A schema `default` fills in only when the key is OMITTED; an explicit
+         `null` is a provided value and is kept. */
         availability: json.containsKey('availability')
             ? (json['availability'] != null
                   ? Availability.fromJson(json['availability'] as String)
                   : null)
-            : Availability.onHold,
+            : 'on-hold',
         matrix: json['matrix'] != null
             ? deserializeArray(
                 json['matrix'] as List,
@@ -69,7 +68,7 @@ class StockItem {
     final json = <String, dynamic>{};
     json['priority'] = priority.toJson();
     if (availability != null) {
-      json['availability'] = availability?.toJson();
+      json['availability'] = availability!.toJson();
     }
     if (matrix != null) {
       json['matrix'] = wireJson(matrix);

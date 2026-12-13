@@ -1,0 +1,28 @@
+enum {{typeName}} {
+{{#members}}
+{{#doc}}
+  /// {{#lambda.docCommentLine}}{{{.}}}{{/lambda.docCommentLine}}
+{{/doc}}
+{{^doc}}
+  /// Represents the value {{{literal}}}.
+{{/doc}}
+  {{name}}({{{literal}}}),
+{{/members}}
+  ;
+
+  final {{{rawType}}} value;
+  const {{typeName}}(this.value);
+
+  /// Returns the enum value matching the given [value], or throws.
+  static {{typeName}} fromJson({{{rawType}}} value) {
+    return {{typeName}}.values.firstWhere(
+      (e) => e.value == value,
+      orElse: () => throw ArgumentError('Unknown {{typeName}} value: $value'),
+    );
+  }
+
+  {{{rawType}}} toJson() => value;
+
+  @override
+  String toString() => {{#stringValued}}value{{/stringValued}}{{^stringValued}}value.toString(){{/stringValued}};
+}

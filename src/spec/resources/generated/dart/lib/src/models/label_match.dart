@@ -37,9 +37,7 @@ class LabelMatch {
   /// Converts this [LabelMatch] to a JSON map.
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-
     json['label'] = label;
-
     return json;
   }
 

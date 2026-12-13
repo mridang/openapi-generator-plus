@@ -49,9 +49,7 @@ class Circle extends Shape {
     try {
       return Circle(
         shapeType: json['shapeType'] as String,
-
         label: json['label'] as String?,
-
         radius: readDouble(json['radius']),
       );
     } on TypeError catch (e) {
@@ -63,15 +61,11 @@ class Circle extends Shape {
   @override
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-
     json['shapeType'] = shapeType;
-
     if (label != null) {
-      json['label'] = label;
+      json['label'] = label!;
     }
-
     json['radius'] = radius;
-
     return json;
   }
 

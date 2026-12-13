@@ -75,10 +75,10 @@ class TitledMembers {
       );
     }
     try {
-      return TitledMembers(Note.fromJson(json));
+      return TitledMembers(Note.fromJson(json as Map<String, dynamic>));
     } catch (_) {}
     try {
-      return TitledMembers(Tagged.fromJson(json));
+      return TitledMembers(Tagged.fromJson(json as Map<String, dynamic>));
     } catch (_) {}
     /* Cross-cutting `oneof-nondiscriminator-no-match-silent`: no variant
        matched the wire shape. Throw a SerializationException (the same family

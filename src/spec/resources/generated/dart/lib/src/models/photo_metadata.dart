@@ -33,13 +33,10 @@ class PhotoMetadata {
     try {
       return PhotoMetadata(
         caption: json['caption'] as String?,
-
         isPrimary: json['isPrimary'] as bool?,
-
         takenAt: json['takenAt'] != null
             ? parseDateTime(json['takenAt'] as String)
             : null,
-
         location: json['location'] != null
             ? PhotoMetadataLocation.fromJson(
                 json['location'] as Map<String, dynamic>,
@@ -55,16 +52,16 @@ class PhotoMetadata {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (caption != null) {
-      json['caption'] = caption;
+      json['caption'] = caption!;
     }
     if (isPrimary != null) {
-      json['isPrimary'] = isPrimary;
+      json['isPrimary'] = isPrimary!;
     }
     if (takenAt != null) {
       json['takenAt'] = formatDateTimeOffset(takenAt!);
     }
     if (location != null) {
-      json['location'] = location?.toJson();
+      json['location'] = location!.toJson();
     }
     return json;
   }

@@ -36,10 +36,10 @@ enum EnumFlagsFlagEnum {
 /// Typed enum for EnumFlags.ratio.
 enum EnumFlagsRatioEnum {
   /// Represents the value 1.5.
-  number1_dot_5(1.5),
+  NUMBER_1_DOT_5(1.5),
 
   /// Represents the value 2.5.
-  number2_dot_5(2.5);
+  NUMBER_2_DOT_5(2.5);
 
   final double value;
   const EnumFlagsRatioEnum(this.value);
@@ -66,7 +66,7 @@ class EnumFlags {
 
   final String? name;
 
-  const EnumFlags({required this.flag, this.ratio, this.name});
+  const EnumFlags({this.flag = true, this.ratio, this.name});
 
   /// Creates a [EnumFlags] from a JSON map.
   factory EnumFlags.fromJson(Map<String, dynamic> json) {
@@ -82,13 +82,10 @@ class EnumFlags {
     }
     try {
       return EnumFlags(
-        flag: json['flag'] != null
-            ? EnumFlagsFlagEnum.fromJson(json['flag'] as bool)
-            : throw ArgumentError('Missing required enum field flag'),
+        flag: EnumFlagsFlagEnum.fromJson(json['flag'] as bool),
         ratio: json['ratio'] != null
             ? EnumFlagsRatioEnum.fromJson(json['ratio'] as double)
             : null,
-
         name: json['name'] as String?,
       );
     } on TypeError catch (e) {
@@ -101,10 +98,10 @@ class EnumFlags {
     final json = <String, dynamic>{};
     json['flag'] = flag.toJson();
     if (ratio != null) {
-      json['ratio'] = ratio?.toJson();
+      json['ratio'] = ratio!.toJson();
     }
     if (name != null) {
-      json['name'] = name;
+      json['name'] = name!;
     }
     return json;
   }

@@ -28,7 +28,7 @@ class Task {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (title != null) {
-      json['title'] = title;
+      json['title'] = title!;
     }
     return json;
   }

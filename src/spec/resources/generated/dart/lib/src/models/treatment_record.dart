@@ -108,12 +108,12 @@ class TreatmentRecord {
     final decoded = <Object?>[];
     if (json is Map<String, dynamic>) {
       try {
-        decoded.add(Surgery.fromJson(json));
+        decoded.add(Surgery.fromJson(json as Map<String, dynamic>));
       } catch (_) {}
     }
     if (json is Map<String, dynamic>) {
       try {
-        decoded.add(Medication.fromJson(json));
+        decoded.add(Medication.fromJson(json as Map<String, dynamic>));
       } catch (_) {}
     }
     if (decoded.isEmpty) {

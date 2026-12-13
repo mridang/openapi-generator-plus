@@ -22,7 +22,6 @@ class UnexpectedFailure {
     try {
       return UnexpectedFailure(
         code: readInt32OrNull(json['code']),
-
         message: json['message'] as String?,
       );
     } on TypeError catch (e) {
@@ -37,10 +36,10 @@ class UnexpectedFailure {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (code != null) {
-      json['code'] = code;
+      json['code'] = code!;
     }
     if (message != null) {
-      json['message'] = message;
+      json['message'] = message!;
     }
     return json;
   }

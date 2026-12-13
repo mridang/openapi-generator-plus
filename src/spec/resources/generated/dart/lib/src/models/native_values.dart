@@ -65,24 +65,19 @@ class NativeValues {
         address4: json['address4'] != null
             ? parseIpv4Address(json['address4'] as String)
             : null,
-
         address6: json['address6'] != null
             ? parseIpv6Address(json['address6'] as String)
             : null,
-
         addresses: json['addresses'] != null
             ? deserializeArray(
                 json['addresses'] as List,
-                (e) => parseIpv6Address(e as String),
+                (Object? e) => parseIpv6Address(e as String),
               )
             : null,
-
         homepage: json['homepage'] != null
             ? parseUri(json['homepage'] as String)
             : null,
-
         amount: readDecimalOrNull(json, 'amount'),
-
         amounts: json['amounts'] != null
             ? deserializeArray(
                 json['amounts'] as List,
@@ -90,17 +85,13 @@ class NativeValues {
               )
             : null,
         ledger: parseDecimalStringOrNull(json['ledger']),
-
         wait: json['wait'] != null
             ? parseProtobufDuration(json['wait'] as String)
             : null,
-
         since: json['since'] != null
             ? DateTime.parse(json['since'] as String)
             : null,
-
         host: json['host'] as String?,
-
         contact: json['contact'] as String?,
       );
     } on TypeError catch (e) {
@@ -112,25 +103,25 @@ class NativeValues {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (address4 != null) {
-      json['address4'] = address4;
+      json['address4'] = address4!;
     }
     if (address6 != null) {
-      json['address6'] = address6;
+      json['address6'] = address6!;
     }
     if (addresses != null) {
       json['addresses'] = wireListOrNull(addresses, addresses);
     }
     if (homepage != null) {
-      json['homepage'] = homepage;
+      json['homepage'] = homepage!;
     }
     if (amount != null) {
-      json['amount'] = amount;
+      json['amount'] = amount!;
     }
     if (amounts != null) {
       json['amounts'] = wireListOrNull(amounts, amounts);
     }
     if (ledger != null) {
-      json['ledger'] = ledger == null ? null : decimalText(ledger!);
+      json['ledger'] = decimalText(ledger!);
     }
     if (wait != null) {
       json['wait'] = formatProtobufDuration(wait!);
@@ -139,10 +130,10 @@ class NativeValues {
       json['since'] = since!.toIso8601String().substring(0, 10);
     }
     if (host != null) {
-      json['host'] = host;
+      json['host'] = host!;
     }
     if (contact != null) {
-      json['contact'] = contact;
+      json['contact'] = contact!;
     }
     return json;
   }

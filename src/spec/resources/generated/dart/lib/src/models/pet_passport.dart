@@ -59,7 +59,6 @@ class PetPassport {
         issuedAt: json['issuedAt'] != null
             ? parseDateTime(json['issuedAt'] as String)
             : null,
-
         biometricChip: json['biometricChip'] != null
             ? decodeBase64(json['biometricChip'] as String)
             : null,
@@ -73,13 +72,13 @@ class PetPassport {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (pet != null) {
-      json['pet'] = pet?.toJson();
+      json['pet'] = pet!.toJson();
     }
     if (thumbnail != null) {
       json['thumbnail'] = base64Encode(thumbnail!);
     }
     if (scans != null) {
-      json['scans'] = scans?.map((e) => base64Encode(e)).toList();
+      json['scans'] = wireListOrNull(scans, scans?.map((e) => base64Encode(e)));
     }
     if (issuedAt != null) {
       json['issuedAt'] = formatDateTimeOffset(issuedAt!);

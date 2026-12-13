@@ -299,7 +299,7 @@ public final class DecidedModel {
             return new Field(name, argName, camelName, wireName, typeText, valueTypeText, marker, text, boxed, readOnly, writeOnly, doc, equality,
                     annotationLines, required, nullable, true, deprecated, false, deprecated, redacted, enumModel)
                     .inheritedIf(inherited).marked(marks).copying(copyArguments).wireLiteral(wireLiteral).index(index).stored(storedTypeText)
-                    .annotated(annotation).discriminating(discriminator).constantly(constant);
+                    .annotated(annotation).discriminating(discriminator).constantly(constant).constantAs(this);
         }
 
         /** This field marked as one the model takes from its parent. */
@@ -307,7 +307,7 @@ public final class DecidedModel {
             return new Field(name, argName, camelName, wireName, typeText, valueTypeText, marker, defaultText, boxed, readOnly, writeOnly, doc,
                     equality, annotationLines, required, nullable, absentable, obsolete, guarded, deprecated,
                     redacted, enumModel).inheritedIf(true).marked(marks).copying(copyArguments).wireLiteral(wireLiteral).index(index).stored(storedTypeText)
-                    .annotated(annotation).discriminating(discriminator).constantly(constant);
+                    .annotated(annotation).discriminating(discriminator).constantly(constant).constantAs(this);
         }
 
         private Field inheritedIf(boolean value) {
@@ -537,6 +537,37 @@ public final class DecidedModel {
         Field wireLiteral(String escaped) {
             this.wireLiteral = escaped;
             return this;
+        }
+
+        /** True for a field that always holds a value: required and not nullable. */
+        public boolean strict() {
+            return required && !nullable;
+        }
+
+        /** The place of the field in the model, counted from one, as a positional record names it. */
+        public int position() {
+            return index + 1;
+        }
+
+        private boolean runtimeDefault;
+
+        Field runtimeDefault(boolean value) {
+            this.runtimeDefault = value;
+            return this;
+        }
+
+        private Field constantAs(Field other) {
+            this.runtimeDefault = other.runtimeDefault;
+            return this;
+        }
+
+        /**
+         * The default a constant declaration may write, or null when the field has none or its default
+         * is computed at run time (a parsed date or decimal), which only a decoder can apply.
+         */
+        @Nullable
+        public String constantDefault() {
+            return runtimeDefault ? null : defaultText;
         }
 
         @Nullable
@@ -1531,6 +1562,8 @@ public final class DecidedModel {
         this.declaringField = from.declaringField;
         this.discriminatorMapping = from.discriminatorMapping;
         this.additionalShape = from.additionalShape;
+        this.modelFiles = from.modelFiles;
+        this.composed = from.composed;
         this.aliasUnion = from.aliasUnion;
         this.positional = from.positional;
         this.parentDiscriminator = from.parentDiscriminator;
@@ -1621,6 +1654,46 @@ public final class DecidedModel {
     DecidedModel rawKind(@Nullable Literal.Kind kind) {
         this.rawKind = kind;
         return this;
+    }
+
+    private List<String> modelFiles = Collections.emptyList();
+
+    DecidedModel referencing(List<String> files) {
+        this.modelFiles = Collections.unmodifiableList(files);
+        return this;
+    }
+
+    /** The files of the other models this one names, in the order of the model names. */
+    public List<String> modelFiles() {
+        return modelFiles;
+    }
+
+    private List<Mapping> composed = Collections.emptyList();
+
+    DecidedModel composedBy(List<Mapping> mappings) {
+        this.composed = Collections.unmodifiableList(mappings);
+        return this;
+    }
+
+    /** The discriminator values that select a model composing this one; empty when nothing extends it. */
+    public List<Mapping> composed() {
+        return composed;
+    }
+
+    /** True for a positional model of one item, which a tuple syntax writes with a trailing comma. */
+    public boolean single() {
+        return fields.size() == 1;
+    }
+
+    /** True when another model composes this one, so it is declared abstract. */
+    public boolean extended() {
+        return !composed.isEmpty();
+    }
+
+    /** True for a union none of whose variants is a model, so it is matched by the shape of its values. */
+    public boolean valueUnion() {
+        return kind == Kind.UNION && variants.stream()
+                .allMatch(v -> v.shape() != null && v.shape().refName() == null);
     }
 
     /** True for an enum whose wire values are strings. */

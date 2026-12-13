@@ -22,7 +22,6 @@ class TracingConfiguration2 {
     try {
       return TracingConfiguration2(
         workflowName: json['workflowName'] as String?,
-
         teamKey: json['teamKey'] as String?,
       );
     } on TypeError catch (e) {
@@ -37,10 +36,10 @@ class TracingConfiguration2 {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (workflowName != null) {
-      json['workflowName'] = workflowName;
+      json['workflowName'] = workflowName!;
     }
     if (teamKey != null) {
-      json['teamKey'] = teamKey;
+      json['teamKey'] = teamKey!;
     }
     return json;
   }

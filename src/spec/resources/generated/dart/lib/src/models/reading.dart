@@ -53,7 +53,6 @@ class Reading {
         inlineLevel: json['inlineLevel'] != null
             ? ReadingInlineLevel.fromJson(json['inlineLevel'])
             : null,
-
         nothing: json['nothing'] as Object?,
       );
     } on TypeError catch (e) {
@@ -66,13 +65,13 @@ class Reading {
     final json = <String, dynamic>{};
     json['level'] = level.toJson();
     if (shape != null) {
-      json['shape'] = shape?.toJson();
+      json['shape'] = shape!.toJson();
     }
     if (inlineLevel != null) {
-      json['inlineLevel'] = inlineLevel?.toJson();
+      json['inlineLevel'] = inlineLevel!.toJson();
     }
     if (nothing != null) {
-      json['nothing'] = nothing;
+      json['nothing'] = nothing!;
     }
     return json;
   }

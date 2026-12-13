@@ -70,7 +70,7 @@ class TracingConfiguration {
   /// Creates a [TracingConfiguration] from a JSON value.
   factory TracingConfiguration.fromJson(Object? json) {
     try {
-      return TracingConfiguration(((Object? e) => e as String)(json));
+      return TracingConfiguration(json as String);
     } catch (_) {}
     if (json is! Map<String, dynamic>) {
       throw SerializationException(
@@ -78,7 +78,9 @@ class TracingConfiguration {
       );
     }
     try {
-      return TracingConfiguration(TracingConfiguration2.fromJson(json));
+      return TracingConfiguration(
+        TracingConfiguration2.fromJson(json as Map<String, dynamic>),
+      );
     } catch (_) {}
     /* Cross-cutting `oneof-nondiscriminator-no-match-silent`: no variant
        matched the wire shape. Throw a SerializationException (the same family

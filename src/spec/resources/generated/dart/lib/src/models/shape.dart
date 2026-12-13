@@ -44,11 +44,9 @@ abstract class Shape {
   /// Converts this [Shape] to a JSON map.
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-
     json['shapeType'] = shapeType;
-
     if (label != null) {
-      json['label'] = label;
+      json['label'] = label!;
     }
     return json;
   }

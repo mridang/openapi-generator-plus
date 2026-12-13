@@ -36,7 +36,6 @@ class AttachPetFilesRequest {
     try {
       return AttachPetFilesRequest(
         file: json['file'] as Uint8List,
-
         caption: json['caption'] as String?,
       );
     } on TypeError catch (e) {
@@ -50,11 +49,9 @@ class AttachPetFilesRequest {
   /// Converts this [AttachPetFilesRequest] to a JSON map.
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-
     json['file'] = file;
-
     if (caption != null) {
-      json['caption'] = caption;
+      json['caption'] = caption!;
     }
     return json;
   }

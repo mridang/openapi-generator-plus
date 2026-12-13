@@ -31,11 +31,8 @@ class WireNameShapes {
     try {
       return WireNameShapes(
         parent: json['\$parent'] as String?,
-
         type: json['@type'] as String?,
-
         ab: json['a.b'] as String?,
-
         code: json['code'] as String?,
       );
     } on TypeError catch (e) {
@@ -47,16 +44,16 @@ class WireNameShapes {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (parent != null) {
-      json['\$parent'] = parent;
+      json['\$parent'] = parent!;
     }
     if (type != null) {
-      json['@type'] = type;
+      json['@type'] = type!;
     }
     if (ab != null) {
-      json['a.b'] = ab;
+      json['a.b'] = ab!;
     }
     if (code != null) {
-      json['code'] = code;
+      json['code'] = code!;
     }
     return json;
   }

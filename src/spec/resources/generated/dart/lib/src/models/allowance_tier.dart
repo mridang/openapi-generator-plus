@@ -42,15 +42,10 @@ class AllowanceTier {
     try {
       return AllowanceTier(
         level: readInt32OrNull(json['level']),
-
         name: json['name'] as String?,
-
-        meta: json['meta'] as Object?,
-
+        meta: (json['meta'] as Map<String, dynamic>?)?.cast<String, Object>(),
         serial: readInt64OrNull(json['serial']),
-
         note: json['note'] as String?,
-
         tags: json['tags'] != null
             ? deserializeArray(json['tags'] as List, (Object? e) => e as String)
             : null,
@@ -66,19 +61,19 @@ class AllowanceTier {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (level != null) {
-      json['level'] = level;
+      json['level'] = level!;
     }
     if (name != null) {
-      json['name'] = name;
+      json['name'] = name!;
     }
     if (meta != null) {
       json['meta'] = meta;
     }
     if (serial != null) {
-      json['serial'] = serial;
+      json['serial'] = serial!;
     }
     if (note != null) {
-      json['note'] = note;
+      json['note'] = note!;
     }
     if (tags != null) {
       json['tags'] = wireListOrNull(tags, tags);

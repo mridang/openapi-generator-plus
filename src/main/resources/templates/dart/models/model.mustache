@@ -1,10 +1,10 @@
 {{>api_info}}
 {{#models}}
 {{#model}}
-{{#vendorExtensions.isTuple}}
+{{#vendorExtensions.decided.positional}}
 {{>tuple_model}}
-{{/vendorExtensions.isTuple}}
-{{^vendorExtensions.isTuple}}
+{{/vendorExtensions.decided.positional}}
+{{^vendorExtensions.decided.positional}}
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -12,95 +12,21 @@ import 'package:collection/collection.dart';
 
 import '../object_serializer.dart';
 
-{{#hasDartImports}}
-{{#dartImports}}
-import '{{filename}}.dart';
-{{/dartImports}}
+{{#vendorExtensions.decided}}
+{{#modelFiles}}
+import '{{{.}}}.dart';
+{{/modelFiles}}
 
-{{/hasDartImports}}
-{{#isEnum}}
-{{#vendorExtensions.enumIsString}}
+{{#enumeration}}
 {{#description}}
 /// {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
 {{/description}}
 {{^description}}
 /// {{classname}} is an enumeration of allowed values.
 {{/description}}
-enum {{classname}} {
-{{#allowableValues}}
-{{#enumVars}}
-{{#enumDescription}}
-  /// {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
-{{/enumDescription}}
-{{^enumDescription}}
-  /// Represents the value {{{value}}}.
-{{/enumDescription}}
-  {{name}}({{{value}}}),
-{{/enumVars}}
-{{/allowableValues}}
-  ;
-
-  final String value;
-  const {{classname}}(this.value);
-
-  /// Returns the enum value matching the given [value], or throws.
-  static {{classname}} fromJson(String value) {
-    return {{classname}}.values.firstWhere(
-      (e) => e.value == value,
-      orElse: () => throw ArgumentError('Unknown {{classname}} value: $value'),
-    );
-  }
-
-  String toJson() => value;
-
-  @override
-  String toString() => value;
-}
-{{/vendorExtensions.enumIsString}}
-{{^vendorExtensions.enumIsString}}
-{{#description}}
-/// {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
-{{/description}}
-{{^description}}
-/// {{classname}} is an enumeration of allowed values.
-{{/description}}
-enum {{classname}} {
-{{#allowableValues}}
-{{#enumVars}}
-{{#enumDescription}}
-  /// {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
-{{/enumDescription}}
-{{^enumDescription}}
-  /// Represents the value {{{value}}}.
-{{/enumDescription}}
-  {{name}}({{{value}}}),
-{{/enumVars}}
-{{/allowableValues}}
-  ;
-
-  final {{{vendorExtensions.enumRawType}}} value;
-  const {{classname}}(this.value);
-
-  /// Returns the enum value matching the given [value], or throws.
-  static {{classname}} fromJson({{{vendorExtensions.enumRawType}}} value) {
-    return {{classname}}.values.firstWhere(
-      (e) => e.value == value,
-      orElse: () => throw ArgumentError('Unknown {{classname}} value: $value'),
-    );
-  }
-
-  {{{vendorExtensions.enumRawType}}} toJson() => value;
-
-  @override
-  String toString() => value.toString();
-}
-{{/vendorExtensions.enumIsString}}
-{{/isEnum}}
-{{^isEnum}}
-{{^oneOf}}
-{{^anyOf}}
-{{^isPrimitiveOneOf}}
-{{^isPrimitiveAnyOf}}
+{{>models/enum_body}}
+{{/enumeration}}
+{{#object}}
 {{#description}}
 /// {{classname}} {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/description}}
@@ -113,83 +39,14 @@ enum {{classname}} {
 {{#isDeprecated}}
 @Deprecated('This schema is deprecated.')
 {{/isDeprecated}}
+{{#nestedEnums}}
+/// Typed enum for {{classname}}.{{declaringField}}.
+{{>models/enum_body}}
+
+{{/nestedEnums}}
+{{#extended}}abstract {{/extended}}class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
 {{#vars}}
-{{^vendorExtensions.dartInherited}}
-{{#vendorExtensions.dartEnumClass}}
-{{#vendorExtensions.enumIsString}}
-/// Typed enum for {{classname}}.{{name}}.
-enum {{vendorExtensions.dartOwner}}{{enumName}} {
-{{#allowableValues}}
-{{#enumVars}}
-{{#enumDescription}}
-  /// {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
-{{/enumDescription}}
-{{^enumDescription}}
-  /// Represents the value {{{value}}}.
-{{/enumDescription}}
-  {{nameLowercase}}({{{value}}}),
-{{/enumVars}}
-{{/allowableValues}}
-  ;
-
-  final String value;
-  const {{vendorExtensions.dartOwner}}{{enumName}}(this.value);
-
-  /// Returns the enum value matching the given [value], or throws.
-  static {{vendorExtensions.dartOwner}}{{enumName}} fromJson(String value) {
-    return {{vendorExtensions.dartOwner}}{{enumName}}.values.firstWhere(
-      (e) => e.value == value,
-      orElse: () => throw ArgumentError('Unknown {{vendorExtensions.dartOwner}}{{enumName}} value: $value'),
-    );
-  }
-
-  String toJson() => value;
-
-  @override
-  String toString() => value;
-}
-
-{{/vendorExtensions.enumIsString}}
-{{^vendorExtensions.enumIsString}}
-/// Typed enum for {{classname}}.{{name}}.
-enum {{vendorExtensions.dartOwner}}{{enumName}} {
-{{#allowableValues}}
-{{#enumVars}}
-{{#enumDescription}}
-  /// {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
-{{/enumDescription}}
-{{^enumDescription}}
-  /// Represents the value {{{value}}}.
-{{/enumDescription}}
-  {{nameLowercase}}({{{value}}}),
-{{/enumVars}}
-{{/allowableValues}}
-  ;
-
-  final {{{vendorExtensions.enumRawType}}} value;
-  const {{vendorExtensions.dartOwner}}{{enumName}}(this.value);
-
-  /// Returns the enum value matching the given [value], or throws.
-  static {{vendorExtensions.dartOwner}}{{enumName}} fromJson({{{vendorExtensions.enumRawType}}} value) {
-    return {{vendorExtensions.dartOwner}}{{enumName}}.values.firstWhere(
-      (e) => e.value == value,
-      orElse: () => throw ArgumentError('Unknown {{vendorExtensions.dartOwner}}{{enumName}} value: $value'),
-    );
-  }
-
-  {{{vendorExtensions.enumRawType}}} toJson() => value;
-
-  @override
-  String toString() => value.toString();
-}
-
-{{/vendorExtensions.enumIsString}}
-{{/vendorExtensions.dartEnumClass}}
-{{/vendorExtensions.dartInherited}}
-{{/vars}}
-{{#vendorExtensions.dartAllOfBase}}abstract {{/vendorExtensions.dartAllOfBase}}class {{classname}}{{#vendorExtensions.dartAllOfChild}} extends {{vendorExtensions.dartAllOfParent}}{{/vendorExtensions.dartAllOfChild}} {
-{{#vars}}
-{{^vendorExtensions.dartInherited}}
+{{^vendorExtensions.decided.inherited}}
 {{#description}}
   /// {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/description}}
@@ -203,131 +60,100 @@ enum {{vendorExtensions.dartOwner}}{{enumName}} {
   /// {{#lambda.dartDocLines}}{{{value}}}{{/lambda.dartDocLines}}
   /// ```
 {{/vendorExtensions.pluralExamples}}
-{{#isReadOnly}}
+{{#vendorExtensions.decided.readOnly}}
   ///
   /// This property is read-only; it is still sent and received like any
   /// other property.
-{{/isReadOnly}}
-{{#isWriteOnly}}
+{{/vendorExtensions.decided.readOnly}}
+{{#vendorExtensions.decided.writeOnly}}
   ///
   /// This property is write-only; it is still sent and received like any
   /// other property.
-{{/isWriteOnly}}
-{{#deprecated}}
+{{/vendorExtensions.decided.writeOnly}}
+{{#vendorExtensions.decided.deprecated}}
   @Deprecated('This property is deprecated.')
-{{/deprecated}}
-{{#vendorExtensions.strictRequired}}
-  final {{#isEnum}}{{vendorExtensions.dartOwner}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}} {{name}};
-{{/vendorExtensions.strictRequired}}
-{{^vendorExtensions.strictRequired}}
-  final {{#isEnum}}{{vendorExtensions.dartOwner}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}}? {{name}};
-{{/vendorExtensions.strictRequired}}
+{{/vendorExtensions.decided.deprecated}}
+{{#vendorExtensions.decided}}
+  final {{{typeText}}} {{name}};
+{{/vendorExtensions.decided}}
 
-{{/vendorExtensions.dartInherited}}
+{{/vendorExtensions.decided.inherited}}
 {{/vars}}
-{{#isAdditionalPropertiesTrue}}
+{{#additionalPropertiesType}}
   /// Additional properties not defined in the schema. Reading them returns a
   /// copy, so changing it leaves this model unchanged.
-  Map<String, {{#vendorExtensions.additionalPropertiesValue}}{{{dataType}}}{{#isNullable}}?{{/isNullable}}{{/vendorExtensions.additionalPropertiesValue}}{{^vendorExtensions.additionalPropertiesValue}}dynamic{{/vendorExtensions.additionalPropertiesValue}}> get additionalProperties => Map.of(_additionalProperties);
+  Map<String, {{#typedAdditionalProperties}}{{#additionalShape}}{{{typeText}}}{{#nullable}}?{{/nullable}}{{/additionalShape}}{{/typedAdditionalProperties}}{{^typedAdditionalProperties}}dynamic{{/typedAdditionalProperties}}> get additionalProperties => Map.of(_additionalProperties);
 
-  final Map<String, {{#vendorExtensions.additionalPropertiesValue}}{{{dataType}}}{{#isNullable}}?{{/isNullable}}{{/vendorExtensions.additionalPropertiesValue}}{{^vendorExtensions.additionalPropertiesValue}}dynamic{{/vendorExtensions.additionalPropertiesValue}}> _additionalProperties;
+  final Map<String, {{#typedAdditionalProperties}}{{#additionalShape}}{{{typeText}}}{{#nullable}}?{{/nullable}}{{/additionalShape}}{{/typedAdditionalProperties}}{{^typedAdditionalProperties}}dynamic{{/typedAdditionalProperties}}> _additionalProperties;
 
-{{/isAdditionalPropertiesTrue}}
-{{#hasVars}}
+{{/additionalPropertiesType}}
+{{#hasFields}}
   const {{classname}}({
-{{#vars}}
+{{#fields}}
+{{#constantDefault}}
+    {{#inherited}}super{{/inherited}}{{^inherited}}this{{/inherited}}.{{name}} = {{{.}}},
+{{/constantDefault}}
+{{^constantDefault}}
 {{#required}}
-{{#isEnum}}
-    required {{#vendorExtensions.dartInherited}}super{{/vendorExtensions.dartInherited}}{{^vendorExtensions.dartInherited}}this{{/vendorExtensions.dartInherited}}.{{name}},
-{{/isEnum}}
-{{^isEnum}}
-{{#defaultValue}}
-    {{#vendorExtensions.dartInherited}}super{{/vendorExtensions.dartInherited}}{{^vendorExtensions.dartInherited}}this{{/vendorExtensions.dartInherited}}.{{name}} = {{{defaultValue}}},
-{{/defaultValue}}
-{{^defaultValue}}
-    required {{#vendorExtensions.dartInherited}}super{{/vendorExtensions.dartInherited}}{{^vendorExtensions.dartInherited}}this{{/vendorExtensions.dartInherited}}.{{name}},
-{{/defaultValue}}
-{{/isEnum}}
+    required {{#inherited}}super{{/inherited}}{{^inherited}}this{{/inherited}}.{{name}},
 {{/required}}
 {{^required}}
-{{#isEnum}}
-{{#defaultValue}}
-    /* Cross-cutting `optional-enum-default-omitted`: an OPTIONAL enum field
-     * with a schema `default` is initialised to that default variant so a
-     * default-constructed model serialises the default on the wire (parity
-     * with the SDKs that emit `"status":"placed"`). `defaultEnumVarName` is
-     * the `nameLowercase` of the variant whose wire value equals the schema
-     * default — i.e. the exact identifier the typed enum declares above — so
-     * a non-lowercase wire value (e.g. `IN_STOCK`) still references a real
-     * variant rather than a re-camelcased copy of the literal. */
-    {{#vendorExtensions.dartInherited}}super{{/vendorExtensions.dartInherited}}{{^vendorExtensions.dartInherited}}this{{/vendorExtensions.dartInherited}}.{{name}} = {{vendorExtensions.dartOwner}}{{enumName}}.{{vendorExtensions.defaultEnumVarName}},
-{{/defaultValue}}
-{{^defaultValue}}
-    {{#vendorExtensions.dartInherited}}super{{/vendorExtensions.dartInherited}}{{^vendorExtensions.dartInherited}}this{{/vendorExtensions.dartInherited}}.{{name}},
-{{/defaultValue}}
-{{/isEnum}}
-{{^isEnum}}
-{{#defaultValue}}
-    {{#vendorExtensions.dartInherited}}super{{/vendorExtensions.dartInherited}}{{^vendorExtensions.dartInherited}}this{{/vendorExtensions.dartInherited}}.{{name}} = {{{defaultValue}}},
-{{/defaultValue}}
-{{^defaultValue}}
-    {{#vendorExtensions.dartInherited}}super{{/vendorExtensions.dartInherited}}{{^vendorExtensions.dartInherited}}this{{/vendorExtensions.dartInherited}}.{{name}},
-{{/defaultValue}}
-{{/isEnum}}
+    {{#inherited}}super{{/inherited}}{{^inherited}}this{{/inherited}}.{{name}},
 {{/required}}
-{{/vars}}
-{{#isAdditionalPropertiesTrue}}
-    Map<String, {{#vendorExtensions.additionalPropertiesValue}}{{{dataType}}}{{#isNullable}}?{{/isNullable}}{{/vendorExtensions.additionalPropertiesValue}}{{^vendorExtensions.additionalPropertiesValue}}dynamic{{/vendorExtensions.additionalPropertiesValue}}> additionalProperties = const {},
-{{/isAdditionalPropertiesTrue}}
-  }){{#isAdditionalPropertiesTrue}} : _additionalProperties = additionalProperties{{/isAdditionalPropertiesTrue}};
-{{/hasVars}}
-{{^hasVars}}
-{{#isAdditionalPropertiesTrue}}
+{{/constantDefault}}
+{{/fields}}
+{{#additionalPropertiesType}}
+    Map<String, {{#typedAdditionalProperties}}{{#additionalShape}}{{{typeText}}}{{#nullable}}?{{/nullable}}{{/additionalShape}}{{/typedAdditionalProperties}}{{^typedAdditionalProperties}}dynamic{{/typedAdditionalProperties}}> additionalProperties = const {},
+{{/additionalPropertiesType}}
+  }){{#additionalPropertiesType}} : _additionalProperties = additionalProperties{{/additionalPropertiesType}};
+{{/hasFields}}
+{{^hasFields}}
+{{#additionalPropertiesType}}
   const {{classname}}({
-    Map<String, {{#vendorExtensions.additionalPropertiesValue}}{{{dataType}}}{{#isNullable}}?{{/isNullable}}{{/vendorExtensions.additionalPropertiesValue}}{{^vendorExtensions.additionalPropertiesValue}}dynamic{{/vendorExtensions.additionalPropertiesValue}}> additionalProperties = const {},
+    Map<String, {{#typedAdditionalProperties}}{{#additionalShape}}{{{typeText}}}{{#nullable}}?{{/nullable}}{{/additionalShape}}{{/typedAdditionalProperties}}{{^typedAdditionalProperties}}dynamic{{/typedAdditionalProperties}}> additionalProperties = const {},
   }) : _additionalProperties = additionalProperties;
-{{/isAdditionalPropertiesTrue}}
-{{^isAdditionalPropertiesTrue}}
+{{/additionalPropertiesType}}
+{{^additionalPropertiesType}}
   const {{classname}}();
-{{/isAdditionalPropertiesTrue}}
-{{/hasVars}}
+{{/additionalPropertiesType}}
+{{/hasFields}}
 
-  {{#vendorExtensions.dartAllOfBase}}
+{{#extended}}
   /// Decodes the subtype that the discriminator value names. A payload without the
   /// discriminator, or with a value no mapping lists, is a [SerializationException].
   factory {{classname}}.fromJson(Map<String, dynamic> json) {
-    final disc = json['{{discriminator.propertyBaseName}}'];
-{{^vendorExtensions.discriminatorDefault}}
+    final disc = json['{{discriminator}}'];
+{{^discriminatorDefault}}
     if (disc == null) {
       throw SerializationException(
-          "Missing discriminator property '{{discriminator.propertyBaseName}}' in payload for {{classname}}");
+          "Missing discriminator property '{{discriminator}}' in payload for {{classname}}");
     }
-{{/vendorExtensions.discriminatorDefault}}
+{{/discriminatorDefault}}
     switch (disc) {
-{{#vendorExtensions.dartSubtypes}}
-      case '{{{mappingName}}}':
-        return {{{modelName}}}.fromJson(json);
-{{/vendorExtensions.dartSubtypes}}
+{{#composed}}
+      case '{{{value}}}':
+        return {{{typeName}}}.fromJson(json);
+{{/composed}}
       default:
-{{#vendorExtensions.discriminatorDefault}}
+{{#discriminatorDefault}}
         /* defaultMapping (D187): a missing or unlisted value is the default variant. */
-        return {{vendorExtensions.discriminatorDefault}}.fromJson(json);
-{{/vendorExtensions.discriminatorDefault}}
-{{^vendorExtensions.discriminatorDefault}}
+        return {{{.}}}.fromJson(json);
+{{/discriminatorDefault}}
+{{^discriminatorDefault}}
         throw SerializationException(
-            "Discriminator value '$disc' on '{{discriminator.propertyBaseName}}' is not listed in the schema mapping for {{classname}}");
-{{/vendorExtensions.discriminatorDefault}}
+            "Discriminator value '$disc' on '{{discriminator}}' is not listed in the schema mapping for {{classname}}");
+{{/discriminatorDefault}}
     }
   }
-  {{/vendorExtensions.dartAllOfBase}}
-  {{^vendorExtensions.dartAllOfBase}}
+{{/extended}}
+{{^extended}}
   /// Creates a [{{classname}}] from a JSON map.
   factory {{classname}}.fromJson(Map<String, dynamic> json) {
-{{#isAdditionalPropertiesTrue}}
+{{#additionalPropertiesType}}
     final knownKeys = <String>{
-{{#vars}}
-      '{{{vendorExtensions.wireLiteral}}}',
-{{/vars}}
+{{#fields}}
+      '{{{wireLiteral}}}',
+{{/fields}}
     };
     final additionalPropertyEntries = <String, dynamic>{};
     for (final entry in json.entries) {
@@ -335,23 +161,25 @@ enum {{vendorExtensions.dartOwner}}{{enumName}} {
         additionalPropertyEntries[entry.key] = entry.value;
       }
     }
-{{#vendorExtensions.additionalPropertiesValue}}
+{{#typedAdditionalProperties}}
     /* A typed extra is decoded like an element of a map of the same type, so a
      * wrong JSON type fails with a SerializationException and a null is
      * rejected unless the value schema is nullable. */
-    final additionalProperties = deserializeMap(additionalPropertyEntries, {{#isNullable}}(Object? e) => deserializeNullable(e, {{>deserialize_arg}}){{/isNullable}}{{^isNullable}}{{>deserialize_arg}}{{/isNullable}});
-{{/vendorExtensions.additionalPropertiesValue}}
-{{^vendorExtensions.additionalPropertiesValue}}
+{{#additionalShape}}
+    final additionalProperties = deserializeMap(additionalPropertyEntries, {{#nullable}}(Object? e) => deserializeNullable(e, {{>models/decode}}){{/nullable}}{{^nullable}}{{>models/decode}}{{/nullable}});
+{{/additionalShape}}
+{{/typedAdditionalProperties}}
+{{^typedAdditionalProperties}}
     final additionalProperties = additionalPropertyEntries;
-{{/vendorExtensions.additionalPropertiesValue}}
-{{/isAdditionalPropertiesTrue}}
-{{#isUnevaluatedPropertiesFalse}}
+{{/typedAdditionalProperties}}
+{{/additionalPropertiesType}}
+{{#closed}}
     /* Gap AX.1 — OAS 3.1 / JSON Schema 2020-12 unevaluatedProperties:false.
        Reject any JSON key not declared above. */
     const _declaredKeys = <String>{
-{{#vars}}
-      '{{{vendorExtensions.wireLiteral}}}',
-{{/vars}}
+{{#fields}}
+      '{{{wireLiteral}}}',
+{{/fields}}
     };
     for (final key in json.keys) {
       if (!_declaredKeys.contains(key)) {
@@ -359,688 +187,192 @@ enum {{vendorExtensions.dartOwner}}{{enumName}} {
             "Unknown property '$key' on {{classname}} (unevaluatedProperties:false)");
       }
     }
-{{/isUnevaluatedPropertiesFalse}}
-{{#vars}}
+{{/closed}}
+{{#fields}}
 {{#required}}
-{{^isEnum}}
-{{#defaultValue}}
-{{#isPrimitiveType}}
-{{^isDateTime}}
-{{^isDate}}
-{{^isUuid}}
-{{^isUri}}
-{{^isByteArray}}
-{{^vendorExtensions.isDuration}}
-{{^isArray}}
-{{^isMap}}
+{{#constantDefault}}
+{{#shape.writtenAsIs}}
     /* A required property that carries a default (the synthetic oneOf
        discriminator value, or a schema default) is filled with that default
        when its key is ABSENT; an explicit null is left in place and is still
        rejected by the required guard below. */
-    if (!json.containsKey('{{{vendorExtensions.wireLiteral}}}')) {
-      json = {...json, '{{{vendorExtensions.wireLiteral}}}': {{{defaultValue}}}};
+    if (!json.containsKey('{{{wireLiteral}}}')) {
+      json = {...json, '{{{wireLiteral}}}': {{{defaultText}}}};
     }
-{{/isMap}}
-{{/isArray}}
-{{/vendorExtensions.isDuration}}
-{{/isByteArray}}
-{{/isUri}}
-{{/isUuid}}
-{{/isDate}}
-{{/isDateTime}}
-{{/isPrimitiveType}}
-{{/defaultValue}}
-{{/isEnum}}
+{{/shape.writtenAsIs}}
+{{/constantDefault}}
 {{/required}}
-{{/vars}}
-{{#vars}}
+{{/fields}}
+{{#fields}}
 {{#required}}
-{{#vendorExtensions.requiredNullable}}
+{{#nullable}}
     /* A REQUIRED, nullable field must have its key present on the wire; an
        explicit null is a legal value and is kept. */
-    if (!json.containsKey('{{{vendorExtensions.wireLiteral}}}')) {
+    if (!json.containsKey('{{{wireLiteral}}}')) {
       throw SerializationException(
-          "Missing required field '{{{vendorExtensions.wireLiteralDouble}}}' for {{classname}}");
+          "Missing required field '{{{wireLiteral}}}' for {{classname}}");
     }
-{{/vendorExtensions.requiredNullable}}
-{{^vendorExtensions.requiredNullable}}
+{{/nullable}}
+{{^nullable}}
     /* DIVERGENCE #10 — a REQUIRED, non-nullable field must be present and
        non-null on the wire. An absent key reads as null in Dart, so this
        single guard covers both the missing and explicitly-null cases. We
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
-    if (json['{{{vendorExtensions.wireLiteral}}}'] == null) {
+    if (json['{{{wireLiteral}}}'] == null) {
       throw SerializationException(
-          "Missing required field '{{{vendorExtensions.wireLiteralDouble}}}' for {{classname}}");
+          "Missing required field '{{{wireLiteral}}}' for {{classname}}");
     }
-{{/vendorExtensions.requiredNullable}}
+{{/nullable}}
 {{/required}}
-{{/vars}}
+{{/fields}}
     try {
     return {{classname}}(
-{{#vars}}
-{{#vendorExtensions.strictRequired}}
-{{#isEnum}}
-      {{name}}: json['{{{vendorExtensions.wireLiteral}}}'] != null ? {{vendorExtensions.dartOwner}}{{enumName}}.fromJson(json['{{{vendorExtensions.wireLiteral}}}'] as {{{vendorExtensions.enumRawType}}}) : throw ArgumentError('Missing required enum field {{{vendorExtensions.wireLiteral}}}'),
-{{/isEnum}}
-{{^isEnum}}
-{{#isArray}}
-      {{! recursive-container-deserialize: route each element through the }}
-      {{! deserialize_arg partial so a nested container (List<Map<..>>, }}
-      {{! List<List<..>>) or an enum/date/byte leaf is decoded at the correct }}
-      {{! depth instead of one level deep. A primitive `Map<String, X>` value }}
-      {{! that is itself primitive still casts; deserializeArray returns a }}
-      {{! List which `.toSet()` narrows for uniqueItems. }}
-      {{name}}: deserializeArray(json['{{{vendorExtensions.wireLiteral}}}'] as List, {{#vendorExtensions.isIpv4Items}}(e) => parseIpv4Address(e as String){{/vendorExtensions.isIpv4Items}}{{#vendorExtensions.isIpv6Items}}(e) => parseIpv6Address(e as String){{/vendorExtensions.isIpv6Items}}{{^vendorExtensions.isIpv4Items}}{{^vendorExtensions.isIpv6Items}}{{#items}}{{>deserialize_arg}}{{/items}}{{/vendorExtensions.isIpv6Items}}{{/vendorExtensions.isIpv4Items}}){{#uniqueItems}}.toSet(){{/uniqueItems}},
-{{/isArray}}
-{{^isArray}}
-{{#isMap}}
-{{! See the nullable branch below: name/baseName must stay outside items. }}
-{{#items.isByteArray}}
-      {{! A map whose VALUES are `format:byte` holds base64 STRINGS on the wire;
-          decode each one to native bytes, mirroring the array-of-byte branch. A
-          plain `.cast<String, Uint8List>()` would leave them as undecoded
-          strings. }}
-      {{name}}: (json['{{{vendorExtensions.wireLiteral}}}'] as Map<String, dynamic>).map((k, v) => MapEntry(k, decodeBase64(v as String))),
-{{/items.isByteArray}}
-{{^items.isByteArray}}
-{{#items.vendorExtensions.isDecimal}}
-      {{name}}: deserializeMap(json['{{{vendorExtensions.wireLiteral}}}'] as Map<String, dynamic>, {{#items}}{{>deserialize_arg}}{{/items}}),
-{{/items.vendorExtensions.isDecimal}}
-{{^items.vendorExtensions.isDecimal}}
-{{#items.isPrimitiveType}}
-      {{name}}: (json['{{{vendorExtensions.wireLiteral}}}'] as Map<String, dynamic>).cast<String, {{#items}}{{{dataType}}}{{/items}}>(),
-{{/items.isPrimitiveType}}
-{{^items.isPrimitiveType}}
-      {{name}}: deserializeMap(json['{{{vendorExtensions.wireLiteral}}}'] as Map<String, dynamic>, {{#items}}{{>deserialize_arg}}{{/items}}),
-{{/items.isPrimitiveType}}
-{{/items.vendorExtensions.isDecimal}}
-{{/items.isByteArray}}
-{{/isMap}}
-{{^isMap}}
-{{#isByteArray}}
-      {{name}}: decodeBase64(json['{{{vendorExtensions.wireLiteral}}}'] as String),
-{{/isByteArray}}
-{{^isByteArray}}
-{{#isPrimitiveType}}
-{{#isDateTime}}
-      {{name}}: parseDateTime(json['{{{vendorExtensions.wireLiteral}}}'] as String),
-{{/isDateTime}}
-{{#isDate}}
-      {{name}}: DateTime.parse(json['{{{vendorExtensions.wireLiteral}}}'] as String),
-{{/isDate}}
-{{#isUuid}}
-      {{name}}: UuidValue.fromString(json['{{{vendorExtensions.wireLiteral}}}'] as String),
-{{/isUuid}}
-{{#vendorExtensions.isDuration}}
-      {{name}}: parseProtobufDuration(json['{{{vendorExtensions.wireLiteral}}}'] as String),
-{{/vendorExtensions.isDuration}}
-{{#vendorExtensions.isDecimalNumber}}
-      {{name}}: readDecimal(json, '{{{vendorExtensions.wireLiteral}}}'),
-{{/vendorExtensions.isDecimalNumber}}
-{{#vendorExtensions.isDecimalString}}
-      {{name}}: parseDecimalString(json['{{{vendorExtensions.wireLiteral}}}']),
-{{/vendorExtensions.isDecimalString}}
-{{^isDateTime}}{{^isDate}}{{^isUuid}}{{^vendorExtensions.isDuration}}{{^vendorExtensions.isDecimal}}
-{{! A `double`-typed field (type:number, or format:float / format:double) must
-    accept an integral JSON value (e.g. 5 vs 5.0): `as double` throws on an int,
-    so coerce via num.toDouble(). `number`, `float` and `double` all map to the
-    Dart `double` type but surface as distinct codegen flags, so each must be
-    handled; only a genuinely non-numeric primitive falls through to a plain
-    cast. }}
-{{#isNumber}}
-      {{name}}: readDouble(json['{{{vendorExtensions.wireLiteral}}}']),
-{{/isNumber}}
-{{^isNumber}}
-{{#isFloat}}
-      {{name}}: readDouble(json['{{{vendorExtensions.wireLiteral}}}']),
-{{/isFloat}}
-{{^isFloat}}
-{{#isDouble}}
-      {{name}}: readDouble(json['{{{vendorExtensions.wireLiteral}}}']),
-{{/isDouble}}
-{{^isDouble}}
-{{#isUri}}
-      {{name}}: parseUri(json['{{{vendorExtensions.wireLiteral}}}'] as String),
-{{/isUri}}
-{{^isUri}}
-{{#isInteger}}
-      {{name}}: readInt32(json['{{{vendorExtensions.wireLiteral}}}']),
-{{/isInteger}}
-{{^isInteger}}
-{{#isLong}}
-      {{name}}: readInt64(json['{{{vendorExtensions.wireLiteral}}}']),
-{{/isLong}}
-{{^isLong}}
-      {{name}}: {{#vendorExtensions.isIpv4}}parseIpv4Address({{/vendorExtensions.isIpv4}}{{#vendorExtensions.isIpv6}}parseIpv6Address({{/vendorExtensions.isIpv6}}json['{{{vendorExtensions.wireLiteral}}}'] as {{{dataType}}}{{#vendorExtensions.isIpv4}}){{/vendorExtensions.isIpv4}}{{#vendorExtensions.isIpv6}}){{/vendorExtensions.isIpv6}},
-{{/isLong}}
-{{/isInteger}}
-{{/isUri}}
-{{/isDouble}}
-{{/isFloat}}
-{{/isNumber}}
-{{/vendorExtensions.isDecimal}}{{/vendorExtensions.isDuration}}{{/isUuid}}{{/isDate}}{{/isDateTime}}
-{{/isPrimitiveType}}
-{{^isPrimitiveType}}
-{{#isEnumRef}}
-      {{name}}: {{{dataType}}}.fromJson(json['{{{vendorExtensions.wireLiteral}}}'] as {{{vendorExtensions.enumRawType}}}),
-{{/isEnumRef}}
-{{^isEnumRef}}
-      {{name}}: {{#vendorExtensions.dartTupleCodec}}{{vendorExtensions.dartTupleCodec}}FromJson{{/vendorExtensions.dartTupleCodec}}{{^vendorExtensions.dartTupleCodec}}{{{dataType}}}.fromJson{{/vendorExtensions.dartTupleCodec}}(json['{{{vendorExtensions.wireLiteral}}}']{{^vendorExtensions.dartTupleCodec}}{{^vendorExtensions.prop.complexTypeIsUnion}} as Map<String, dynamic>{{/vendorExtensions.prop.complexTypeIsUnion}}{{/vendorExtensions.dartTupleCodec}}),
-{{/isEnumRef}}
-{{/isPrimitiveType}}
-{{/isByteArray}}
-{{/isMap}}
-{{/isArray}}
-{{/isEnum}}
-{{/vendorExtensions.strictRequired}}
-{{^vendorExtensions.strictRequired}}
-{{#isEnum}}
-{{#defaultValue}}
-      /* Cross-cutting `default-applies-only-when-absent`: apply the enum
-         default solely when the key is OMITTED; an explicit `null` is
-         preserved as null per the JSON-Schema contract. */
-      {{name}}: json.containsKey('{{{vendorExtensions.wireLiteral}}}') ? (json['{{{vendorExtensions.wireLiteral}}}'] != null ? {{vendorExtensions.dartOwner}}{{enumName}}.fromJson(json['{{{vendorExtensions.wireLiteral}}}'] as {{{vendorExtensions.enumRawType}}}) : null) : {{vendorExtensions.dartOwner}}{{enumName}}.{{vendorExtensions.defaultEnumVarName}},
-{{/defaultValue}}
-{{^defaultValue}}
-      {{name}}: json['{{{vendorExtensions.wireLiteral}}}'] != null ? {{vendorExtensions.dartOwner}}{{enumName}}.fromJson(json['{{{vendorExtensions.wireLiteral}}}'] as {{{vendorExtensions.enumRawType}}}) : null,
-{{/defaultValue}}
-{{/isEnum}}
-{{^isEnum}}
-{{#isArray}}
-      {{! recursive-container-deserialize (optional): same recursive descent as }}
-      {{! the required branch, guarded for an absent/null key. }}
-      {{name}}: {{#vendorExtensions.containerDefault}}json.containsKey('{{{vendorExtensions.wireLiteral}}}') ? ({{/vendorExtensions.containerDefault}}json['{{{vendorExtensions.wireLiteral}}}'] != null ? deserializeArray(json['{{{vendorExtensions.wireLiteral}}}'] as List, {{#vendorExtensions.isIpv4Items}}(e) => parseIpv4Address(e as String){{/vendorExtensions.isIpv4Items}}{{#vendorExtensions.isIpv6Items}}(e) => parseIpv6Address(e as String){{/vendorExtensions.isIpv6Items}}{{^vendorExtensions.isIpv4Items}}{{^vendorExtensions.isIpv6Items}}{{#items}}{{>deserialize_arg}}{{/items}}{{/vendorExtensions.isIpv6Items}}{{/vendorExtensions.isIpv4Items}}){{#uniqueItems}}.toSet(){{/uniqueItems}} : null{{#vendorExtensions.containerDefault}}) : {{{vendorExtensions.decodeDefault}}}{{/vendorExtensions.containerDefault}},
-{{/isArray}}
-{{^isArray}}
-{{#isMap}}
-{{! name/baseName belong to the PROPERTY and must be read outside the items }}
-{{! section: entering it shadows them with the inner schema's own name, which }}
-{{! openapi-generator calls "inner", producing a constructor argument that does }}
-{{! not exist. Only dip into items for the value type, as isArray does above. }}
-{{#items.isByteArray}}
-      {{! Optional map-of-byte: each value is a base64 STRING on the wire, decoded
-          to native bytes, mirroring the array-of-byte branch above. }}
-      {{name}}: {{#vendorExtensions.containerDefault}}json.containsKey('{{{vendorExtensions.wireLiteral}}}') ? ({{/vendorExtensions.containerDefault}}(json['{{{vendorExtensions.wireLiteral}}}'] as Map<String, dynamic>?)?.map((k, v) => MapEntry(k, decodeBase64(v as String))){{#vendorExtensions.containerDefault}}) : {{{vendorExtensions.decodeDefault}}}{{/vendorExtensions.containerDefault}},
-{{/items.isByteArray}}
-{{^items.isByteArray}}
-{{#items.vendorExtensions.isDecimal}}
-      {{name}}: {{#vendorExtensions.containerDefault}}json.containsKey('{{{vendorExtensions.wireLiteral}}}') ? ({{/vendorExtensions.containerDefault}}json['{{{vendorExtensions.wireLiteral}}}'] != null ? deserializeMap(json['{{{vendorExtensions.wireLiteral}}}'] as Map<String, dynamic>, {{#items}}{{>deserialize_arg}}{{/items}}) : null{{#vendorExtensions.containerDefault}}) : {{{vendorExtensions.decodeDefault}}}{{/vendorExtensions.containerDefault}},
-{{/items.vendorExtensions.isDecimal}}
-{{^items.vendorExtensions.isDecimal}}
-{{#items.isPrimitiveType}}
-      {{name}}: {{#vendorExtensions.containerDefault}}json.containsKey('{{{vendorExtensions.wireLiteral}}}') ? ({{/vendorExtensions.containerDefault}}(json['{{{vendorExtensions.wireLiteral}}}'] as Map<String, dynamic>?)?.cast<String, {{#items}}{{{dataType}}}{{/items}}>(){{#vendorExtensions.containerDefault}}) : {{{vendorExtensions.decodeDefault}}}{{/vendorExtensions.containerDefault}},
-{{/items.isPrimitiveType}}
-{{^items.isPrimitiveType}}
-      {{name}}: {{#vendorExtensions.containerDefault}}json.containsKey('{{{vendorExtensions.wireLiteral}}}') ? ({{/vendorExtensions.containerDefault}}json['{{{vendorExtensions.wireLiteral}}}'] != null ? deserializeMap(json['{{{vendorExtensions.wireLiteral}}}'] as Map<String, dynamic>, {{#items}}{{>deserialize_arg}}{{/items}}) : null{{#vendorExtensions.containerDefault}}) : {{{vendorExtensions.decodeDefault}}}{{/vendorExtensions.containerDefault}},
-{{/items.isPrimitiveType}}
-{{/items.vendorExtensions.isDecimal}}
-{{/items.isByteArray}}
-{{/isMap}}
-{{^isMap}}
-{{#isByteArray}}
-      {{name}}: json['{{{vendorExtensions.wireLiteral}}}'] != null ? decodeBase64(json['{{{vendorExtensions.wireLiteral}}}'] as String) : null,
-{{/isByteArray}}
-{{^isByteArray}}
-{{#isPrimitiveType}}
-{{#isDateTime}}
-      {{name}}: {{#vendorExtensions.decodeDefault}}json.containsKey('{{{vendorExtensions.wireLiteral}}}') ? ({{/vendorExtensions.decodeDefault}}json['{{{vendorExtensions.wireLiteral}}}'] != null ? parseDateTime(json['{{{vendorExtensions.wireLiteral}}}'] as String) : null{{#vendorExtensions.decodeDefault}}) : {{{.}}}{{/vendorExtensions.decodeDefault}},
-{{/isDateTime}}
-{{#isDate}}
-      {{name}}: {{#vendorExtensions.decodeDefault}}json.containsKey('{{{vendorExtensions.wireLiteral}}}') ? ({{/vendorExtensions.decodeDefault}}json['{{{vendorExtensions.wireLiteral}}}'] != null ? DateTime.parse(json['{{{vendorExtensions.wireLiteral}}}'] as String) : null{{#vendorExtensions.decodeDefault}}) : {{{.}}}{{/vendorExtensions.decodeDefault}},
-{{/isDate}}
-{{#isUuid}}
-      {{name}}: json['{{{vendorExtensions.wireLiteral}}}'] != null ? UuidValue.fromString(json['{{{vendorExtensions.wireLiteral}}}'] as String) : null,
-{{/isUuid}}
-{{#vendorExtensions.isDuration}}
-      {{name}}: json['{{{vendorExtensions.wireLiteral}}}'] != null ? parseProtobufDuration(json['{{{vendorExtensions.wireLiteral}}}'] as String) : null,
-{{/vendorExtensions.isDuration}}
-{{#vendorExtensions.isDecimalNumber}}
-      {{name}}: readDecimalOrNull(json, '{{{vendorExtensions.wireLiteral}}}'),
-{{/vendorExtensions.isDecimalNumber}}
-{{#vendorExtensions.isDecimalString}}
-      {{name}}: parseDecimalStringOrNull(json['{{{vendorExtensions.wireLiteral}}}']),
-{{/vendorExtensions.isDecimalString}}
-{{^isDateTime}}{{^isDate}}{{^isUuid}}{{^vendorExtensions.isDuration}}{{^vendorExtensions.isDecimal}}
-{{#defaultValue}}
-      /* Cross-cutting `default-applies-only-when-absent`: a schema `default`
-         fills in only when the key is OMITTED from the payload. An explicit
-         JSON `null` is a provided value and is preserved as null (not replaced
-         by the default), matching the JSON-Schema contract. */
-      {{name}}: json.containsKey('{{{vendorExtensions.wireLiteral}}}') ? {{#isNumber}}readDoubleOrNull(json['{{{vendorExtensions.wireLiteral}}}']){{/isNumber}}{{^isNumber}}{{#isFloat}}readDoubleOrNull(json['{{{vendorExtensions.wireLiteral}}}']){{/isFloat}}{{^isFloat}}{{#isDouble}}readDoubleOrNull(json['{{{vendorExtensions.wireLiteral}}}']){{/isDouble}}{{^isDouble}}{{#isInteger}}readInt32OrNull(json['{{{vendorExtensions.wireLiteral}}}']){{/isInteger}}{{^isInteger}}{{#isLong}}readInt64OrNull(json['{{{vendorExtensions.wireLiteral}}}']){{/isLong}}{{^isLong}}json['{{{vendorExtensions.wireLiteral}}}'] as {{{dataType}}}?{{/isLong}}{{/isInteger}}{{/isDouble}}{{/isFloat}}{{/isNumber}} : {{{defaultValue}}},
-{{/defaultValue}}
-{{^defaultValue}}
-{{! A `double`-typed field (type:number, or format:float / format:double) must
-    accept an integral JSON value: coerce via num. The three flags are distinct
-    but all map to the Dart `double` type, so each routes through toDouble();
-    only a non-numeric primitive falls through to a plain nullable cast. }}
-{{#isNumber}}
-      {{name}}: readDoubleOrNull(json['{{{vendorExtensions.wireLiteral}}}']),
-{{/isNumber}}
-{{^isNumber}}
-{{#isFloat}}
-      {{name}}: readDoubleOrNull(json['{{{vendorExtensions.wireLiteral}}}']),
-{{/isFloat}}
-{{^isFloat}}
-{{#isDouble}}
-      {{name}}: readDoubleOrNull(json['{{{vendorExtensions.wireLiteral}}}']),
-{{/isDouble}}
-{{^isDouble}}
-{{#isUri}}
-      {{name}}: json['{{{vendorExtensions.wireLiteral}}}'] != null ? parseUri(json['{{{vendorExtensions.wireLiteral}}}'] as String) : null,
-{{/isUri}}
-{{^isUri}}
-{{#isInteger}}
-      {{name}}: readInt32OrNull(json['{{{vendorExtensions.wireLiteral}}}']),
-{{/isInteger}}
-{{^isInteger}}
-{{#isLong}}
-      {{name}}: readInt64OrNull(json['{{{vendorExtensions.wireLiteral}}}']),
-{{/isLong}}
-{{^isLong}}
-{{#vendorExtensions.isIpv4}}
-      {{name}}: json['{{{vendorExtensions.wireLiteral}}}'] != null ? parseIpv4Address(json['{{{vendorExtensions.wireLiteral}}}'] as String) : null,
-{{/vendorExtensions.isIpv4}}
-{{#vendorExtensions.isIpv6}}
-      {{name}}: json['{{{vendorExtensions.wireLiteral}}}'] != null ? parseIpv6Address(json['{{{vendorExtensions.wireLiteral}}}'] as String) : null,
-{{/vendorExtensions.isIpv6}}
-{{^vendorExtensions.isIpv4}}
-{{^vendorExtensions.isIpv6}}
-      {{name}}: json['{{{vendorExtensions.wireLiteral}}}'] as {{{dataType}}}?,
-{{/vendorExtensions.isIpv6}}
-{{/vendorExtensions.isIpv4}}
-{{/isLong}}
-{{/isInteger}}
-{{/isUri}}
-{{/isDouble}}
-{{/isFloat}}
-{{/isNumber}}
-{{/defaultValue}}
-{{/vendorExtensions.isDecimal}}{{/vendorExtensions.isDuration}}{{/isUuid}}{{/isDate}}{{/isDateTime}}
-{{/isPrimitiveType}}
-{{^isPrimitiveType}}
-{{#isEnumRef}}
-{{#defaultValue}}
-      /* Cross-cutting `default-applies-only-when-absent`: apply the default
-         solely when the key is OMITTED; an explicit `null` is preserved as
-         null per the JSON-Schema contract. */
-      {{name}}: json.containsKey('{{{vendorExtensions.wireLiteral}}}') ? (json['{{{vendorExtensions.wireLiteral}}}'] != null ? {{{dataType}}}.fromJson(json['{{{vendorExtensions.wireLiteral}}}'] as {{{vendorExtensions.enumRawType}}}) : null) : {{{defaultValue}}},
-{{/defaultValue}}
-{{^defaultValue}}
-      {{name}}: json['{{{vendorExtensions.wireLiteral}}}'] != null ? {{{dataType}}}.fromJson(json['{{{vendorExtensions.wireLiteral}}}'] as {{{vendorExtensions.enumRawType}}}) : null,
-{{/defaultValue}}
-{{/isEnumRef}}
-{{^isEnumRef}}
-{{#defaultValue}}
-      /* Cross-cutting `default-applies-only-when-absent`: apply the default
-         solely when the key is OMITTED; an explicit `null` is preserved as
-         null per the JSON-Schema contract. */
-      {{name}}: json.containsKey('{{{vendorExtensions.wireLiteral}}}') ? (json['{{{vendorExtensions.wireLiteral}}}'] != null ? {{#vendorExtensions.dartTupleCodec}}{{vendorExtensions.dartTupleCodec}}FromJson{{/vendorExtensions.dartTupleCodec}}{{^vendorExtensions.dartTupleCodec}}{{{dataType}}}.fromJson{{/vendorExtensions.dartTupleCodec}}(json['{{{vendorExtensions.wireLiteral}}}']{{^vendorExtensions.dartTupleCodec}}{{^vendorExtensions.prop.complexTypeIsUnion}} as Map<String, dynamic>{{/vendorExtensions.prop.complexTypeIsUnion}}{{/vendorExtensions.dartTupleCodec}}) : null) : {{{defaultValue}}},
-{{/defaultValue}}
-{{^defaultValue}}
-      {{name}}: json['{{{vendorExtensions.wireLiteral}}}'] != null ? {{#vendorExtensions.dartTupleCodec}}{{vendorExtensions.dartTupleCodec}}FromJson{{/vendorExtensions.dartTupleCodec}}{{^vendorExtensions.dartTupleCodec}}{{{dataType}}}.fromJson{{/vendorExtensions.dartTupleCodec}}(json['{{{vendorExtensions.wireLiteral}}}']{{^vendorExtensions.dartTupleCodec}}{{^vendorExtensions.prop.complexTypeIsUnion}} as Map<String, dynamic>{{/vendorExtensions.prop.complexTypeIsUnion}}{{/vendorExtensions.dartTupleCodec}}) : null,
-{{/defaultValue}}
-{{/isEnumRef}}
-{{/isPrimitiveType}}
-{{/isByteArray}}
-{{/isMap}}
-{{/isArray}}
-{{/isEnum}}
-{{/vendorExtensions.strictRequired}}
-{{/vars}}
-{{#isAdditionalPropertiesTrue}}
+{{#fields}}
+{{#required}}
+{{^nullable}}
+      {{name}}: {{#shape}}{{>models/read}}{{/shape}},
+{{/nullable}}
+{{#nullable}}
+      {{name}}: {{#shape}}{{>models/read_optional}}{{/shape}},
+{{/nullable}}
+{{/required}}
+{{^required}}
+{{#defaultText}}
+      /* A schema `default` fills in only when the key is OMITTED; an explicit
+         `null` is a provided value and is kept. */
+      {{name}}: json.containsKey('{{{wireLiteral}}}') ? ({{#shape}}{{>models/read_optional}}{{/shape}}) : {{{.}}},
+{{/defaultText}}
+{{^defaultText}}
+      {{name}}: {{#shape}}{{>models/read_optional}}{{/shape}},
+{{/defaultText}}
+{{/required}}
+{{/fields}}
+{{#additionalPropertiesType}}
       additionalProperties: additionalProperties,
-{{/isAdditionalPropertiesTrue}}
+{{/additionalPropertiesType}}
     );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for {{classname}}: $e', e);
     }
   }
+{{/extended}}
 
-  {{/vendorExtensions.dartAllOfBase}}
   /// Converts this [{{classname}}] to a JSON map.
-{{#vendorExtensions.dartAllOfChild}}  @override
-{{/vendorExtensions.dartAllOfChild}}  Map<String, dynamic> toJson() {
+{{#parent}}  @override
+{{/parent}}  Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-{{#vars}}
-{{#vendorExtensions.strictRequired}}
-{{#isEnum}}
-    json['{{{vendorExtensions.wireLiteral}}}'] = {{#vendorExtensions.dartTupleCodec}}{{vendorExtensions.dartTupleCodec}}ToJson({{name}}){{/vendorExtensions.dartTupleCodec}}{{^vendorExtensions.dartTupleCodec}}{{name}}.toJson(){{/vendorExtensions.dartTupleCodec}};
-{{/isEnum}}
-{{^isEnum}}
-{{#isArray}}
-{{#items}}
-{{#isByteArray}}
-    json['{{{vendorExtensions.wireLiteral}}}'] = {{name}}.map((e) => base64Encode(e)).toList();
-{{/isByteArray}}
-{{^isByteArray}}
-{{#isPrimitiveType}}
-{{! A container of temporal/uuid/duration leaves holds Dart objects
-    (DateTime/UuidValue/Duration) that jsonEncode cannot serialise, so each
-    leaf must be projected to its wire form here — mirroring the scalar path
-    above and the deserialize_arg leaf branches — instead of dumping the raw
-    list. A `date` (format:date) leaf is a DateTime written as its YYYY-MM-DD text. }}
-{{#isDateTime}}
-    json['{{{vendorExtensions.wireLiteral}}}'] = wireList({{name}}, {{name}}.map((e) => formatDateTimeOffset(e)));
-{{/isDateTime}}
-{{#isDate}}
-    json['{{{vendorExtensions.wireLiteral}}}'] = wireList({{name}}, {{name}}.map((e) => e.toIso8601String().substring(0, 10)));
-{{/isDate}}
-{{#isUuid}}
-    json['{{{vendorExtensions.wireLiteral}}}'] = wireList({{name}}, {{name}}.map((e) => e.toString()));
-{{/isUuid}}
-{{#vendorExtensions.isDuration}}
-    json['{{{vendorExtensions.wireLiteral}}}'] = wireList({{name}}, {{name}}.map((e) => formatProtobufDuration(e)));
-{{/vendorExtensions.isDuration}}
-{{#vendorExtensions.isDecimalString}}
-    json['{{{vendorExtensions.wireLiteral}}}'] = wireList({{name}}, {{name}}.map((e) => decimalText(e)));
-{{/vendorExtensions.isDecimalString}}
-{{^isDateTime}}{{^isDate}}{{^isUuid}}{{^vendorExtensions.isDuration}}{{^vendorExtensions.isDecimalString}}
-    json['{{{vendorExtensions.wireLiteral}}}'] = wireList({{name}}, {{name}});
-{{/vendorExtensions.isDecimalString}}{{/vendorExtensions.isDuration}}{{/isUuid}}{{/isDate}}{{/isDateTime}}
-{{/isPrimitiveType}}
-{{^isPrimitiveType}}
-{{#isArray}}
-{{! A list nested in a list is written at any depth by wireJson, which recurses. }}
-    json['{{{vendorExtensions.wireLiteral}}}'] = wireJson({{name}});
-{{/isArray}}
-{{^isArray}}
-{{#isMap}}
-{{! A map element has no toJson of its own; wireJson writes each of its values. }}
-    json['{{{vendorExtensions.wireLiteral}}}'] = wireJson({{name}});
-{{/isMap}}
-{{^isMap}}
-    json['{{{vendorExtensions.wireLiteral}}}'] = wireList({{name}}, {{name}}.map((e) => {{#vendorExtensions.dartTupleCodec}}{{vendorExtensions.dartTupleCodec}}ToJson(e){{/vendorExtensions.dartTupleCodec}}{{^vendorExtensions.dartTupleCodec}}e.toJson(){{/vendorExtensions.dartTupleCodec}}));
-{{/isMap}}
-{{/isArray}}
-{{/isPrimitiveType}}
-{{/isByteArray}}
-{{/items}}
-{{/isArray}}
-{{^isArray}}
-{{#isByteArray}}
-    json['{{{vendorExtensions.wireLiteral}}}'] = base64Encode({{name}});
-{{/isByteArray}}
-{{^isByteArray}}
-{{#isMap}}
-{{! A map whose VALUES are temporal/uuid/duration/byte leaves holds Dart objects
-    that jsonEncode cannot serialise, so each value is projected to its wire
-    form here — mirroring the scalar/array paths and the deserialize_arg leaf
-    branches. A `date` (format:date) value is written as its YYYY-MM-DD text, and any
-    other leaf passes through, via the plain assignment. }}
-{{#items.isByteArray}}
-    json['{{{vendorExtensions.wireLiteral}}}'] = {{name}}.map((k, v) => MapEntry(k, base64Encode(v)));
-{{/items.isByteArray}}
-{{#items.isDateTime}}
-    json['{{{vendorExtensions.wireLiteral}}}'] = {{name}}.map((k, v) => MapEntry(k, formatDateTimeOffset(v)));
-{{/items.isDateTime}}
-{{#items.isDate}}
-    json['{{{vendorExtensions.wireLiteral}}}'] = {{name}}.map((k, v) => MapEntry(k, v.toIso8601String().substring(0, 10)));
-{{/items.isDate}}
-{{#items.isUuid}}
-    json['{{{vendorExtensions.wireLiteral}}}'] = {{name}}.map((k, v) => MapEntry(k, v.toString()));
-{{/items.isUuid}}
-{{#items.vendorExtensions.isDuration}}
-    json['{{{vendorExtensions.wireLiteral}}}'] = {{name}}.map((k, v) => MapEntry(k, formatProtobufDuration(v)));
-{{/items.vendorExtensions.isDuration}}
-{{#items.vendorExtensions.isDecimalString}}
-    json['{{{vendorExtensions.wireLiteral}}}'] = {{name}}.map((k, v) => MapEntry(k, decimalText(v)));
-{{/items.vendorExtensions.isDecimalString}}
-{{#items.isArray}}
-    json['{{{vendorExtensions.wireLiteral}}}'] = wireJson({{name}});
-{{/items.isArray}}
-{{^items.isArray}}{{^items.isByteArray}}{{^items.isDateTime}}{{^items.isDate}}{{^items.isUuid}}{{^items.vendorExtensions.isDuration}}{{^items.vendorExtensions.isDecimalString}}
-    json['{{{vendorExtensions.wireLiteral}}}'] = {{name}};
-{{/items.vendorExtensions.isDecimalString}}{{/items.vendorExtensions.isDuration}}{{/items.isUuid}}{{/items.isDate}}{{/items.isDateTime}}{{/items.isByteArray}}{{/items.isArray}}
-{{/isMap}}
-{{^isMap}}
-{{#isPrimitiveType}}
-{{#isDateTime}}
-    json['{{{vendorExtensions.wireLiteral}}}'] = formatDateTimeOffset({{name}});
-{{/isDateTime}}
-{{#isDate}}
-    json['{{{vendorExtensions.wireLiteral}}}'] = {{name}}.toIso8601String().substring(0, 10);
-{{/isDate}}
-{{#isUuid}}
-    json['{{{vendorExtensions.wireLiteral}}}'] = {{name}}.toString();
-{{/isUuid}}
-{{#vendorExtensions.isDuration}}
-    json['{{{vendorExtensions.wireLiteral}}}'] = formatProtobufDuration({{name}});
-{{/vendorExtensions.isDuration}}
-{{#vendorExtensions.isDecimalString}}
-    json['{{{vendorExtensions.wireLiteral}}}'] = decimalText({{name}});
-{{/vendorExtensions.isDecimalString}}
-{{^isDateTime}}{{^isDate}}{{^isUuid}}{{^vendorExtensions.isDuration}}{{^vendorExtensions.isDecimalString}}
-    json['{{{vendorExtensions.wireLiteral}}}'] = {{name}};
-{{/vendorExtensions.isDecimalString}}{{/vendorExtensions.isDuration}}{{/isUuid}}{{/isDate}}{{/isDateTime}}
-{{/isPrimitiveType}}
-{{^isPrimitiveType}}
-    json['{{{vendorExtensions.wireLiteral}}}'] = {{#vendorExtensions.dartTupleCodec}}{{vendorExtensions.dartTupleCodec}}ToJson({{name}}){{/vendorExtensions.dartTupleCodec}}{{^vendorExtensions.dartTupleCodec}}{{name}}.toJson(){{/vendorExtensions.dartTupleCodec}};
-{{/isPrimitiveType}}
-{{/isMap}}
-{{/isByteArray}}
-{{/isArray}}
-{{/isEnum}}
-{{/vendorExtensions.strictRequired}}
-{{^vendorExtensions.strictRequired}}
-{{#vendorExtensions.writesNull}}
+{{#fields}}
+{{#strict}}
+    json['{{{wireLiteral}}}'] = {{>models/write}};
+{{/strict}}
+{{^strict}}
+{{#writesNull}}
     if ({{name}} == null) {
-      json['{{{vendorExtensions.wireLiteral}}}'] = null;
+      json['{{{wireLiteral}}}'] = null;
     }
-{{/vendorExtensions.writesNull}}
+{{/writesNull}}
     if ({{name}} != null) {
-{{#isEnum}}
-      json['{{{vendorExtensions.wireLiteral}}}'] = {{#vendorExtensions.dartTupleCodec}}{{vendorExtensions.dartTupleCodec}}ToJson({{name}}){{/vendorExtensions.dartTupleCodec}}{{^vendorExtensions.dartTupleCodec}}{{name}}?.toJson(){{/vendorExtensions.dartTupleCodec}};
-{{/isEnum}}
-{{^isEnum}}
-{{#isArray}}
-{{#items.isArray}}
-{{! A list nested in a list is written at any depth by wireJson, which recurses. }}
-      json['{{{vendorExtensions.wireLiteral}}}'] = wireJson({{name}});
-{{/items.isArray}}
-{{^items.isArray}}
-{{#items}}
-{{#isByteArray}}
-      json['{{{vendorExtensions.wireLiteral}}}'] = {{name}}?.map((e) => base64Encode(e)).toList();
-{{/isByteArray}}
-{{^isByteArray}}
-{{#isPrimitiveType}}
-{{! Optional counterpart of the required array branch: a container of
-    temporal/uuid/duration leaves holds Dart objects jsonEncode cannot encode,
-    so each leaf is projected to its wire form. A `date` leaf is already a
-    String and passes through the plain toList(). }}
-{{#isDateTime}}
-      json['{{{vendorExtensions.wireLiteral}}}'] = wireListOrNull({{name}}, {{name}}?.map((e) => formatDateTimeOffset(e)));
-{{/isDateTime}}
-{{#isDate}}
-      json['{{{vendorExtensions.wireLiteral}}}'] = wireListOrNull({{name}}, {{name}}?.map((e) => e.toIso8601String().substring(0, 10)));
-{{/isDate}}
-{{#isUuid}}
-      json['{{{vendorExtensions.wireLiteral}}}'] = wireListOrNull({{name}}, {{name}}?.map((e) => e.toString()));
-{{/isUuid}}
-{{#vendorExtensions.isDuration}}
-      json['{{{vendorExtensions.wireLiteral}}}'] = wireListOrNull({{name}}, {{name}}?.map((e) => formatProtobufDuration(e)));
-{{/vendorExtensions.isDuration}}
-{{#vendorExtensions.isDecimalString}}
-      json['{{{vendorExtensions.wireLiteral}}}'] = wireListOrNull({{name}}, {{name}}?.map((e) => decimalText(e)));
-{{/vendorExtensions.isDecimalString}}
-{{^isDateTime}}{{^isDate}}{{^isUuid}}{{^vendorExtensions.isDuration}}{{^vendorExtensions.isDecimalString}}
-      json['{{{vendorExtensions.wireLiteral}}}'] = wireListOrNull({{name}}, {{name}});
-{{/vendorExtensions.isDecimalString}}{{/vendorExtensions.isDuration}}{{/isUuid}}{{/isDate}}{{/isDateTime}}
-{{/isPrimitiveType}}
-{{^isPrimitiveType}}
-{{#isMap}}
-      json['{{{vendorExtensions.wireLiteral}}}'] = wireJson({{name}});
-{{/isMap}}
-{{^isMap}}
-      json['{{{vendorExtensions.wireLiteral}}}'] = wireListOrNull({{name}}, {{name}}?.map((e) => {{#vendorExtensions.dartTupleCodec}}{{vendorExtensions.dartTupleCodec}}ToJson(e){{/vendorExtensions.dartTupleCodec}}{{^vendorExtensions.dartTupleCodec}}e.toJson(){{/vendorExtensions.dartTupleCodec}}));
-{{/isMap}}
-{{/isPrimitiveType}}
-{{/isByteArray}}
-{{/items}}
-{{/items.isArray}}
-{{/isArray}}
-{{^isArray}}
-{{#isByteArray}}
-      json['{{{vendorExtensions.wireLiteral}}}'] = base64Encode({{name}}!);
-{{/isByteArray}}
-{{^isByteArray}}
-{{#isMap}}
-{{! Optional counterpart of the required map branch: a map whose VALUES are
-    temporal/uuid/duration/byte leaves holds Dart objects jsonEncode cannot
-    encode, so each value is projected to its wire form. A `date` value is
-    already a String, and any other leaf passes through, via the plain
-    assignment. }}
-{{#items.isByteArray}}
-      json['{{{vendorExtensions.wireLiteral}}}'] = {{name}}?.map((k, v) => MapEntry(k, base64Encode(v)));
-{{/items.isByteArray}}
-{{#items.isDateTime}}
-      json['{{{vendorExtensions.wireLiteral}}}'] = {{name}}?.map((k, v) => MapEntry(k, formatDateTimeOffset(v)));
-{{/items.isDateTime}}
-{{#items.isDate}}
-      json['{{{vendorExtensions.wireLiteral}}}'] = {{name}}?.map((k, v) => MapEntry(k, v.toIso8601String().substring(0, 10)));
-{{/items.isDate}}
-{{#items.isUuid}}
-      json['{{{vendorExtensions.wireLiteral}}}'] = {{name}}?.map((k, v) => MapEntry(k, v.toString()));
-{{/items.isUuid}}
-{{#items.vendorExtensions.isDuration}}
-      json['{{{vendorExtensions.wireLiteral}}}'] = {{name}}?.map((k, v) => MapEntry(k, formatProtobufDuration(v)));
-{{/items.vendorExtensions.isDuration}}
-{{#items.vendorExtensions.isDecimalString}}
-      json['{{{vendorExtensions.wireLiteral}}}'] = {{name}}?.map((k, v) => MapEntry(k, decimalText(v)));
-{{/items.vendorExtensions.isDecimalString}}
-{{^items.isByteArray}}{{^items.isDateTime}}{{^items.isDate}}{{^items.isUuid}}{{^items.vendorExtensions.isDuration}}{{^items.vendorExtensions.isDecimalString}}
-      json['{{{vendorExtensions.wireLiteral}}}'] = {{name}};
-{{/items.vendorExtensions.isDecimalString}}{{/items.vendorExtensions.isDuration}}{{/items.isUuid}}{{/items.isDate}}{{/items.isDateTime}}{{/items.isByteArray}}
-{{/isMap}}
-{{^isMap}}
-{{#isPrimitiveType}}
-{{#isDateTime}}
-      json['{{{vendorExtensions.wireLiteral}}}'] = formatDateTimeOffset({{name}}!);
-{{/isDateTime}}
-{{#isDate}}
-{{! RFC 3339 full-date: the first ten characters, YYYY-MM-DD. }}
-      json['{{{vendorExtensions.wireLiteral}}}'] = {{name}}!.toIso8601String().substring(0, 10);
-{{/isDate}}
-{{#isUuid}}
-      json['{{{vendorExtensions.wireLiteral}}}'] = {{name}}?.toString();
-{{/isUuid}}
-{{#vendorExtensions.isDuration}}
-      json['{{{vendorExtensions.wireLiteral}}}'] = formatProtobufDuration({{name}}!);
-{{/vendorExtensions.isDuration}}
-{{#vendorExtensions.isDecimalString}}
-      json['{{{vendorExtensions.wireLiteral}}}'] = {{name}} == null ? null : decimalText({{name}}!);
-{{/vendorExtensions.isDecimalString}}
-{{^isDateTime}}{{^isDate}}{{^isUuid}}{{^vendorExtensions.isDuration}}{{^vendorExtensions.isDecimalString}}
-      json['{{{vendorExtensions.wireLiteral}}}'] = {{name}};
-{{/vendorExtensions.isDecimalString}}{{/vendorExtensions.isDuration}}{{/isUuid}}{{/isDate}}{{/isDateTime}}
-{{/isPrimitiveType}}
-{{^isPrimitiveType}}
-      json['{{{vendorExtensions.wireLiteral}}}'] = {{#vendorExtensions.dartTupleCodec}}{{vendorExtensions.dartTupleCodec}}ToJson({{name}}){{/vendorExtensions.dartTupleCodec}}{{^vendorExtensions.dartTupleCodec}}{{name}}?.toJson(){{/vendorExtensions.dartTupleCodec}};
-{{/isPrimitiveType}}
-{{/isMap}}
-{{/isByteArray}}
-{{/isArray}}
-{{/isEnum}}
+      json['{{{wireLiteral}}}'] = {{>models/write_optional}};
     }
-{{/vendorExtensions.strictRequired}}
-{{/vars}}
-{{#isAdditionalPropertiesTrue}}
+{{/strict}}
+{{/fields}}
+{{#additionalPropertiesType}}
     /* A declared property is authoritative: an additionalProperties entry
      * whose key equals a declared wire name is dropped, so no key is written
      * twice and the typed value wins. */
     for (final entry in additionalProperties.entries) {
-      json.putIfAbsent(entry.key, () => {{#vendorExtensions.additionalPropertiesValue}}{{#isByteArray}}{{#isNullable}}entry.value == null ? null : {{/isNullable}}base64Encode(entry.value{{#isNullable}}!{{/isNullable}}){{/isByteArray}}{{#isDateTime}}{{#isNullable}}entry.value == null ? null : {{/isNullable}}formatDateTimeOffset(entry.value{{#isNullable}}!{{/isNullable}}){{/isDateTime}}{{#isUuid}}{{#isNullable}}entry.value == null ? null : {{/isNullable}}entry.value{{#isNullable}}!{{/isNullable}}.toString(){{/isUuid}}{{^isByteArray}}{{^isDateTime}}{{^isUuid}}entry.value{{/isUuid}}{{/isDateTime}}{{/isByteArray}}{{/vendorExtensions.additionalPropertiesValue}}{{^vendorExtensions.additionalPropertiesValue}}entry.value{{/vendorExtensions.additionalPropertiesValue}});
+      json.putIfAbsent(entry.key, () => {{#additionalShape}}{{#projected}}{{#nullable}}entry.value == null ? null : {{/nullable}}{{>models/encode_open}}entry.value{{#nullable}}!{{/nullable}}{{>models/encode_close}}{{/projected}}{{^projected}}entry.value{{/projected}}{{/additionalShape}}{{^additionalShape}}entry.value{{/additionalShape}});
     }
-{{/isAdditionalPropertiesTrue}}
+{{/additionalPropertiesType}}
     return json;
   }
 
-{{^vendorExtensions.dartAllOfBase}}
-{{#hasVars}}
+{{^extended}}
+{{#hasFields}}
   /// Returns a copy of this [{{classname}}] with the given fields replaced.
   ///
   /// The model is immutable: a field that is left out keeps its current value
   /// and this instance never changes. A nullable field is set to `null` by
   /// passing `null` explicitly.
   {{classname}} copyWith({
-{{#vars}}
-{{#vendorExtensions.strictRequired}}
-    {{#isEnum}}{{vendorExtensions.dartOwner}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}}? {{name}},
-{{/vendorExtensions.strictRequired}}
-{{^vendorExtensions.strictRequired}}
+{{#fields}}
+{{#strict}}
+    {{{typeText}}}? {{name}},
+{{/strict}}
+{{^strict}}
     Object? {{name}} = copyUnset,
-{{/vendorExtensions.strictRequired}}
-{{/vars}}
-{{#isAdditionalPropertiesTrue}}
-    Map<String, {{#vendorExtensions.additionalPropertiesValue}}{{{dataType}}}{{#isNullable}}?{{/isNullable}}{{/vendorExtensions.additionalPropertiesValue}}{{^vendorExtensions.additionalPropertiesValue}}dynamic{{/vendorExtensions.additionalPropertiesValue}}>? additionalProperties,
-{{/isAdditionalPropertiesTrue}}
+{{/strict}}
+{{/fields}}
+{{#additionalPropertiesType}}
+    Map<String, {{#typedAdditionalProperties}}{{#additionalShape}}{{{typeText}}}{{#nullable}}?{{/nullable}}{{/additionalShape}}{{/typedAdditionalProperties}}{{^typedAdditionalProperties}}dynamic{{/typedAdditionalProperties}}>? additionalProperties,
+{{/additionalPropertiesType}}
   }) {
     return {{classname}}(
-{{#vars}}
-{{#vendorExtensions.strictRequired}}
+{{#fields}}
+{{#strict}}
       {{name}}: {{name}} ?? this.{{name}},
-{{/vendorExtensions.strictRequired}}
-{{^vendorExtensions.strictRequired}}
-      {{name}}: copyField<{{#isEnum}}{{vendorExtensions.dartOwner}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}}>({{name}}, this.{{name}}),
-{{/vendorExtensions.strictRequired}}
-{{/vars}}
-{{#isAdditionalPropertiesTrue}}
+{{/strict}}
+{{^strict}}
+      {{name}}: copyField<{{{bareType}}}>({{name}}, this.{{name}}),
+{{/strict}}
+{{/fields}}
+{{#additionalPropertiesType}}
       additionalProperties: additionalProperties ?? this.additionalProperties,
-{{/isAdditionalPropertiesTrue}}
+{{/additionalPropertiesType}}
     );
   }
 
-{{/hasVars}}
-{{^hasVars}}
-{{#isAdditionalPropertiesTrue}}
+{{/hasFields}}
+{{^hasFields}}
+{{#additionalPropertiesType}}
   /// Returns a copy of this [{{classname}}] with the given fields replaced.
   ///
   /// The model is immutable: a field that is left out keeps its current value
   /// and this instance never changes. A nullable field is set to `null` by
   /// passing `null` explicitly.
   {{classname}} copyWith({
-{{#vars}}
-{{#vendorExtensions.strictRequired}}
-    {{#isEnum}}{{vendorExtensions.dartOwner}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}}? {{name}},
-{{/vendorExtensions.strictRequired}}
-{{^vendorExtensions.strictRequired}}
+{{#fields}}
+{{#strict}}
+    {{{typeText}}}? {{name}},
+{{/strict}}
+{{^strict}}
     Object? {{name}} = copyUnset,
-{{/vendorExtensions.strictRequired}}
-{{/vars}}
-{{#isAdditionalPropertiesTrue}}
-    Map<String, {{#vendorExtensions.additionalPropertiesValue}}{{{dataType}}}{{#isNullable}}?{{/isNullable}}{{/vendorExtensions.additionalPropertiesValue}}{{^vendorExtensions.additionalPropertiesValue}}dynamic{{/vendorExtensions.additionalPropertiesValue}}>? additionalProperties,
-{{/isAdditionalPropertiesTrue}}
+{{/strict}}
+{{/fields}}
+{{#additionalPropertiesType}}
+    Map<String, {{#typedAdditionalProperties}}{{#additionalShape}}{{{typeText}}}{{#nullable}}?{{/nullable}}{{/additionalShape}}{{/typedAdditionalProperties}}{{^typedAdditionalProperties}}dynamic{{/typedAdditionalProperties}}>? additionalProperties,
+{{/additionalPropertiesType}}
   }) {
     return {{classname}}(
-{{#vars}}
-{{#vendorExtensions.strictRequired}}
+{{#fields}}
+{{#strict}}
       {{name}}: {{name}} ?? this.{{name}},
-{{/vendorExtensions.strictRequired}}
-{{^vendorExtensions.strictRequired}}
-      {{name}}: copyField<{{#isEnum}}{{vendorExtensions.dartOwner}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}}>({{name}}, this.{{name}}),
-{{/vendorExtensions.strictRequired}}
-{{/vars}}
-{{#isAdditionalPropertiesTrue}}
+{{/strict}}
+{{^strict}}
+      {{name}}: copyField<{{{bareType}}}>({{name}}, this.{{name}}),
+{{/strict}}
+{{/fields}}
+{{#additionalPropertiesType}}
       additionalProperties: additionalProperties ?? this.additionalProperties,
-{{/isAdditionalPropertiesTrue}}
+{{/additionalPropertiesType}}
     );
   }
 
-{{/isAdditionalPropertiesTrue}}
-{{/hasVars}}
-{{/vendorExtensions.dartAllOfBase}}
-  /// Value-equality based on all declared fields{{#isAdditionalPropertiesTrue}} (including the
-  /// additionalProperties map){{/isAdditionalPropertiesTrue}}. List, Map and Uint8List
+{{/additionalPropertiesType}}
+{{/hasFields}}
+{{/extended}}
+  /// Value-equality based on all declared fields{{#additionalPropertiesType}} (including the
+  /// additionalProperties map){{/additionalPropertiesType}}. List, Map and Uint8List
   /// fields are compared element-wise via `DeepCollectionEquality` (Dart's
   /// built-in `==` on those is identity), so two instances decoded from
   /// identical JSON are equal and usable as Set/Map keys.
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
-    return other is {{classname}}{{#vars}} &&
-        {{#vendorExtensions.decided.equality.content}}const DeepCollectionEquality().equals({{name}}, other.{{name}}){{/vendorExtensions.decided.equality.content}}{{^vendorExtensions.decided.equality.content}}{{name}} == other.{{name}}{{/vendorExtensions.decided.equality.content}}{{/vars}}{{#isAdditionalPropertiesTrue}} &&
-        const DeepCollectionEquality().equals(additionalProperties, other.additionalProperties){{/isAdditionalPropertiesTrue}};
+    return other is {{classname}}{{#fields}} &&
+        {{#equality.content}}const DeepCollectionEquality().equals({{name}}, other.{{name}}){{/equality.content}}{{^equality.content}}{{name}} == other.{{name}}{{/equality.content}}{{/fields}}{{#additionalPropertiesType}} &&
+        const DeepCollectionEquality().equals(additionalProperties, other.additionalProperties){{/additionalPropertiesType}};
   }
 
   /// hashCode emits Object.hashAll which accepts an arbitrary-length
@@ -1049,18 +381,18 @@ enum {{vendorExtensions.dartOwner}}{{enumName}} {
   /// and byte fields are hashed structurally via `DeepCollectionEquality.hash`
   /// so equal instances hash equally.
   @override
-  int get hashCode => Object.hashAll([{{#vars}}{{#vendorExtensions.decided.equality.content}}const DeepCollectionEquality().hash({{name}}){{/vendorExtensions.decided.equality.content}}{{^vendorExtensions.decided.equality.content}}{{name}}{{/vendorExtensions.decided.equality.content}}{{^-last}}, {{/-last}}{{/vars}}{{#isAdditionalPropertiesTrue}}{{#hasVars}}, {{/hasVars}}const DeepCollectionEquality().hash(additionalProperties){{/isAdditionalPropertiesTrue}}]);
+  int get hashCode => Object.hashAll([{{#fields}}{{#equality.content}}const DeepCollectionEquality().hash({{name}}){{/equality.content}}{{^equality.content}}{{name}}{{/equality.content}}{{^-last}}, {{/-last}}{{/fields}}{{#additionalPropertiesType}}{{#hasFields}}, {{/hasFields}}const DeepCollectionEquality().hash(additionalProperties){{/additionalPropertiesType}}]);
 
-  /// Dumps every field{{#isAdditionalPropertiesTrue}} and the additionalProperties map{{/isAdditionalPropertiesTrue}}; lists, maps
+  /// Dumps every field{{#additionalPropertiesType}} and the additionalProperties map{{/additionalPropertiesType}}; lists, maps
   /// and byte data render element-wise through Dart's own container output.
   /// A `format: password` property prints as `***`; the value on the wire is
   /// unchanged.
   @override
-  String toString() => '{{classname}}({{#vars}}{{name}}: {{#isPassword}}***{{/isPassword}}{{^isPassword}}${{{name}}}{{/isPassword}}{{^-last}}, {{/-last}}{{/vars}}{{#isAdditionalPropertiesTrue}}{{#hasVars}}, {{/hasVars}}additionalProperties: $additionalProperties{{/isAdditionalPropertiesTrue}})';
+  String toString() => '{{classname}}({{#fields}}{{name}}: {{#redacted}}***{{/redacted}}{{^redacted}}${{{name}}}{{/redacted}}{{^-last}}, {{/-last}}{{/fields}}{{#additionalPropertiesType}}{{#hasFields}}, {{/hasFields}}additionalProperties: $additionalProperties{{/additionalPropertiesType}})';
 }
-{{/isPrimitiveAnyOf}}
-{{/isPrimitiveOneOf}}
-{{#isPrimitiveOneOf}}
+{{/object}}
+{{#exclusiveUnion}}
+{{#valueUnion}}
 {{#description}}
 /// {{classname}} {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/description}}
@@ -1083,11 +415,9 @@ class {{classname}} {
   /// Returns the resolved variant of the union.
   Object? get actualInstance => _value;
 
-{{#composedSchemas}}
-{{#oneOf}}
+{{#variants}}
 {{>union_variant}}
-{{/oneOf}}
-{{/composedSchemas}}
+{{/variants}}
 
   /// Converts this union type back to its JSON wire value.
   Object? toJson() => _encodeValue(_value);
@@ -1097,54 +427,15 @@ class {{classname}} {
   /// Accepts a base64 [String] for a `byte` variant, a [List] for an array
   /// variant, or a `Map<String, dynamic>` for an object variant.
   factory {{classname}}.fromJson(Object? json) {
-{{#composedSchemas}}
-{{#oneOf}}
+{{#variants}}
     try {
       return {{classname}}(
-{{#isByteArray}}
-        decodeBase64(json as String),
-{{/isByteArray}}
-{{^isByteArray}}
-{{#isArray}}
-{{#items}}
-{{#isByteArray}}
-        (json as List).map((e) => decodeBase64(e as String)).{{#uniqueItems}}toSet(){{/uniqueItems}}{{^uniqueItems}}toList(){{/uniqueItems}},
-{{/isByteArray}}
-{{^isByteArray}}
-{{#isPrimitiveType}}
-        (json as List).map((e) => e as {{{dataType}}}).{{#uniqueItems}}toSet(){{/uniqueItems}}{{^uniqueItems}}toList(){{/uniqueItems}},
-{{/isPrimitiveType}}
-{{^isPrimitiveType}}
-        (json as List).map((e) => {{{dataType}}}.fromJson(e as Map<String, dynamic>)).{{#uniqueItems}}toSet(){{/uniqueItems}}{{^uniqueItems}}toList(){{/uniqueItems}},
-{{/isPrimitiveType}}
-{{/isByteArray}}
-{{/items}}
-{{/isArray}}
-{{^isArray}}
-{{#isMap}}
-{{#items}}
-{{#isPrimitiveType}}
-        (json as Map).map((k, v) => MapEntry(k as String, v as {{{dataType}}})),
-{{/isPrimitiveType}}
-{{^isPrimitiveType}}
-        (json as Map).map((k, v) => MapEntry(k as String, {{{dataType}}}.fromJson(v as Map<String, dynamic>))),
-{{/isPrimitiveType}}
-{{/items}}
-{{/isMap}}
-{{^isMap}}
-{{#isPrimitiveType}}
-        json as {{{dataType}}},
-{{/isPrimitiveType}}
-{{^isPrimitiveType}}
-        {{{dataType}}}.fromJson(json as Map<String, dynamic>),
-{{/isPrimitiveType}}
-{{/isMap}}
-{{/isArray}}
-{{/isByteArray}}
+{{#shape}}
+        {{>models/variant}},
+{{/shape}}
       );
     } catch (_) {}
-{{/oneOf}}
-{{/composedSchemas}}
+{{/variants}}
     /* Cross-cutting `oneof-nondiscriminator-no-match-silent`: no variant
        matched the wire shape. Throw a SerializationException rather than
        returning a silently-empty union that drops the payload. */
@@ -1185,8 +476,146 @@ class {{classname}} {
   @override
   String toString() => '{{classname}}($_value)';
 }
-{{/isPrimitiveOneOf}}
-{{#isPrimitiveAnyOf}}
+{{/valueUnion}}
+{{^valueUnion}}
+{{#description}}
+/// {{classname}} {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
+{{/description}}
+{{^description}}
+/// {{classname}} is a union type (oneOf).
+{{/description}}
+{{#isDeprecated}}
+@Deprecated('This schema is deprecated.')
+{{/isDeprecated}}
+class {{classname}} {
+  final Object? _value;
+
+  /// Wraps a variant value, so a oneOf body can be built in code and not
+  /// only decoded from JSON.
+  const {{classname}}(Object? actualInstance) : _value = actualInstance;
+
+  /// Returns the resolved variant of the union.
+  Object? get actualInstance => _value;
+
+{{#variants}}
+{{>union_variant}}
+{{/variants}}
+
+  /// Converts this union type to a JSON value. A held value that is not one
+  /// of the variants fails with a [SerializationException] naming the union.
+  Object? toJson() {
+    final v = _value;
+    if (v == null) return null;
+    if (v is Map) return v;
+    if (!({{#variants}}v is {{{typeText}}} || {{/variants}}false)) {
+      throw SerializationException(
+        'Cannot serialize {{classname}}: ${v.runtimeType} is not a variant of {{classname}}',
+      );
+    }
+    try {
+      return (v as dynamic).toJson();
+    } catch (_) {
+      return v;
+    }
+  }
+
+  /// Creates a [{{classname}}] from a JSON value.
+  factory {{classname}}.fromJson(Object? json) {
+{{^discriminator}}
+{{#variants}}
+{{#shape}}
+{{^object}}
+{{^union}}
+{{^map}}
+    try {
+      return {{classname}}({{>models/variant}});
+    } catch (_) {}
+{{/map}}
+{{/union}}
+{{/object}}
+{{/shape}}
+{{/variants}}
+{{/discriminator}}
+    if (json is! Map<String, dynamic>) {
+      throw SerializationException('Data does not match any oneOf schemas for {{classname}}');
+    }
+{{#discriminator}}
+    final disc = json['{{.}}'];
+{{^discriminatorDefault}}
+    if (disc == null) {
+      throw SerializationException(
+          "Missing discriminator property '{{discriminator}}' in payload for {{classname}}");
+    }
+{{/discriminatorDefault}}
+    switch (disc) {
+{{#discriminatorMapping}}
+      case '{{{value}}}':
+        return {{classname}}({{{typeName}}}.fromJson(json));
+{{/discriminatorMapping}}
+{{#discriminatorDefault}}
+      default:
+        /* defaultMapping (D187): a missing or unlisted value is the default variant. */
+        return {{classname}}({{{.}}}.fromJson(json));
+    }
+{{/discriminatorDefault}}
+{{^discriminatorDefault}}
+      default:
+        /* 4.7 — discriminator value not in the listed mappings.
+           Throw a SerializationException instead of falling through, so
+           callers can distinguish wire-shape failures from generic
+           argument errors. */
+        throw SerializationException(
+            'Unknown discriminator value for {{classname}}: $disc');
+    }
+{{/discriminatorDefault}}
+{{/discriminator}}
+{{^discriminator}}
+{{#variants}}
+{{#shape}}
+{{#object}}
+    try {
+      return {{classname}}({{>models/variant}});
+    } catch (_) {}
+{{/object}}
+{{#union}}
+    try {
+      return {{classname}}({{>models/variant}});
+    } catch (_) {}
+{{/union}}
+{{#map}}
+    try {
+      return {{classname}}({{>models/variant}});
+    } catch (_) {}
+{{/map}}
+{{/shape}}
+{{/variants}}
+    /* Cross-cutting `oneof-nondiscriminator-no-match-silent`: no variant
+       matched the wire shape. Throw a SerializationException (the same family
+       as the discriminator no-match above) so the caller sees a wire-shape
+       failure instead of a silently-empty union. */
+    throw SerializationException('Data does not match any oneOf schemas for {{classname}}');
+{{/discriminator}}
+  }
+
+  /// Value equality on the held variant, element-wise for lists and bytes, so
+  /// two unions decoded from identical JSON are equal and hash equally.
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is {{classname}} &&
+        const DeepCollectionEquality().equals(_value, other._value);
+  }
+
+  @override
+  int get hashCode => const DeepCollectionEquality().hash(_value);
+
+  @override
+  String toString() => '{{classname}}($_value)';
+}
+{{/valueUnion}}
+{{/exclusiveUnion}}
+{{#inclusiveUnion}}
+{{#valueUnion}}
 {{#description}}
 /// {{classname}} {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/description}}
@@ -1209,11 +638,9 @@ class {{classname}} {
   /// Returns the resolved variant of the union.
   Object? get actualInstance => _value;
 
-{{#composedSchemas}}
-{{#anyOf}}
+{{#variants}}
 {{>union_variant}}
-{{/anyOf}}
-{{/composedSchemas}}
+{{/variants}}
 
   /// Converts this union type back to its JSON wire value.
   Object? toJson() => _encodeValue(_value);
@@ -1223,57 +650,18 @@ class {{classname}} {
   /// Accepts a base64 [String] for a `byte` variant, a [List] for an array
   /// variant, or a `Map<String, dynamic>` for an object variant.
   factory {{classname}}.fromJson(Object? json) {
-{{#composedSchemas}}
-{{#anyOf}}
+{{#variants}}
     try {
       return {{classname}}(
-{{#isByteArray}}
-        decodeBase64(json as String),
-{{/isByteArray}}
-{{^isByteArray}}
-{{#isArray}}
-{{#items}}
-{{#isByteArray}}
-        (json as List).map((e) => decodeBase64(e as String)).{{#uniqueItems}}toSet(){{/uniqueItems}}{{^uniqueItems}}toList(){{/uniqueItems}},
-{{/isByteArray}}
-{{^isByteArray}}
-{{#isPrimitiveType}}
-        (json as List).map((e) => e as {{{dataType}}}).{{#uniqueItems}}toSet(){{/uniqueItems}}{{^uniqueItems}}toList(){{/uniqueItems}},
-{{/isPrimitiveType}}
-{{^isPrimitiveType}}
-        (json as List).map((e) => {{{dataType}}}.fromJson(e as Map<String, dynamic>)).{{#uniqueItems}}toSet(){{/uniqueItems}}{{^uniqueItems}}toList(){{/uniqueItems}},
-{{/isPrimitiveType}}
-{{/isByteArray}}
-{{/items}}
-{{/isArray}}
-{{^isArray}}
-{{#isMap}}
-{{#items}}
-{{#isPrimitiveType}}
-        (json as Map).map((k, v) => MapEntry(k as String, v as {{{dataType}}})),
-{{/isPrimitiveType}}
-{{^isPrimitiveType}}
-        (json as Map).map((k, v) => MapEntry(k as String, {{{dataType}}}.fromJson(v as Map<String, dynamic>))),
-{{/isPrimitiveType}}
-{{/items}}
-{{/isMap}}
-{{^isMap}}
-{{#isPrimitiveType}}
-        json as {{{dataType}}},
-{{/isPrimitiveType}}
-{{^isPrimitiveType}}
-        {{{dataType}}}.fromJson(json as Map<String, dynamic>),
-{{/isPrimitiveType}}
-{{/isMap}}
-{{/isArray}}
-{{/isByteArray}}
+{{#shape}}
+        {{>models/variant}},
+{{/shape}}
       );
     } catch (_) {}
-{{/anyOf}}
-{{/composedSchemas}}
+{{/variants}}
     /* Cross-cutting `oneof-nondiscriminator-no-match-silent`: no variant
-       matched the wire shape — surface a SerializationException rather than
-       a silently-empty union that drops the payload. */
+       matched the wire shape. Throw a SerializationException rather than
+       returning a silently-empty union that drops the payload. */
     throw SerializationException('Data does not match any anyOf schemas for {{classname}}');
   }
 
@@ -1311,137 +699,8 @@ class {{classname}} {
   @override
   String toString() => '{{classname}}($_value)';
 }
-{{/isPrimitiveAnyOf}}
-{{/anyOf}}
-{{/oneOf}}
-{{#oneOf}}
-{{#-first}}
-{{#description}}
-/// {{classname}} {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/description}}
-{{^description}}
-/// {{classname}} is a union type (oneOf).
-{{/description}}
-{{#isDeprecated}}
-@Deprecated('This schema is deprecated.')
-{{/isDeprecated}}
-class {{classname}} {
-  final Object? _value;
-
-  /// Wraps a variant value, so a oneOf body can be built in code and not
-  /// only decoded from JSON.
-  const {{classname}}(Object? actualInstance) : _value = actualInstance;
-
-  /// Returns the resolved variant of the union.
-  Object? get actualInstance => _value;
-
-{{#composedSchemas}}
-{{#oneOf}}
-{{>union_variant}}
-{{/oneOf}}
-{{/composedSchemas}}
-
-  /// Converts this union type to a JSON value. A held value that is not one
-  /// of the variants fails with a [SerializationException] naming the union.
-  Object? toJson() {
-    final v = _value;
-    if (v == null) return null;
-    if (v is Map) return v;
-    if (!({{#composedSchemas}}{{#oneOf}}v is {{{dataType}}} || {{/oneOf}}{{/composedSchemas}}false)) {
-      throw SerializationException(
-        'Cannot serialize {{classname}}: ${v.runtimeType} is not a variant of {{classname}}',
-      );
-    }
-    try {
-      return (v as dynamic).toJson();
-    } catch (_) {
-      return v;
-    }
-  }
-
-  /// Creates a [{{classname}}] from a JSON value.
-  factory {{classname}}.fromJson(Object? json) {
-{{^discriminator}}
-{{#composedSchemas}}
-{{#oneOf}}
-{{#vendorExtensions.dartScalarVariant}}
-    try {
-      return {{classname}}({{{vendorExtensions.dartVariantDecode}}});
-    } catch (_) {}
-{{/vendorExtensions.dartScalarVariant}}
-{{/oneOf}}
-{{/composedSchemas}}
-{{/discriminator}}
-    if (json is! Map<String, dynamic>) {
-      throw SerializationException('Data does not match any oneOf schemas for {{classname}}');
-    }
-{{#discriminator}}
-    final disc = json['{{propertyBaseName}}'];
-{{^vendorExtensions.discriminatorDefault}}
-    if (disc == null) {
-      throw SerializationException(
-          "Missing discriminator property '{{propertyBaseName}}' in payload for {{classname}}");
-    }
-{{/vendorExtensions.discriminatorDefault}}
-    switch (disc) {
-{{#mappedModels}}
-      case '{{{mappingName}}}':
-        return {{classname}}({{{modelName}}}.fromJson(json));
-{{/mappedModels}}
-{{#vendorExtensions.discriminatorDefault}}
-      default:
-        /* defaultMapping (D187): a missing or unlisted value is the default variant. */
-        return {{classname}}({{vendorExtensions.discriminatorDefault}}.fromJson(json));
-    }
-{{/vendorExtensions.discriminatorDefault}}
-{{^vendorExtensions.discriminatorDefault}}
-      default:
-        /* 4.7 — discriminator value not in the listed mappings.
-           Throw a SerializationException instead of falling through, so
-           callers can distinguish wire-shape failures from generic
-           argument errors. */
-        throw SerializationException(
-            'Unknown discriminator value for {{classname}}: $disc');
-    }
-{{/vendorExtensions.discriminatorDefault}}
-{{/discriminator}}
-{{^discriminator}}
-{{#composedSchemas}}
-{{#oneOf}}
-{{^vendorExtensions.dartScalarVariant}}
-    try {
-      return {{classname}}({{{vendorExtensions.dartVariantDecode}}});
-    } catch (_) {}
-{{/vendorExtensions.dartScalarVariant}}
-{{/oneOf}}
-{{/composedSchemas}}
-    /* Cross-cutting `oneof-nondiscriminator-no-match-silent`: no variant
-       matched the wire shape. Throw a SerializationException (the same family
-       as the discriminator no-match above) so the caller sees a wire-shape
-       failure instead of a silently-empty union. */
-    throw SerializationException('Data does not match any oneOf schemas for {{classname}}');
-{{/discriminator}}
-  }
-
-  /// Value equality on the held variant, element-wise for lists and bytes, so
-  /// two unions decoded from identical JSON are equal and hash equally.
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) return true;
-    return other is {{classname}} &&
-        const DeepCollectionEquality().equals(_value, other._value);
-  }
-
-  @override
-  int get hashCode => const DeepCollectionEquality().hash(_value);
-
-  @override
-  String toString() => '{{classname}}($_value)';
-}
-{{/-first}}
-{{/oneOf}}
-{{#anyOf}}
-{{#-first}}
+{{/valueUnion}}
+{{^valueUnion}}
 {{#description}}
 /// {{classname}} {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/description}}
@@ -1472,11 +731,9 @@ class {{classname}} {
   /// [matchedInstances] or [valueOf] to reach every retained variant.
   Object? get actualInstance => _values.isEmpty ? null : _values.first;
 
-{{#composedSchemas}}
-{{#anyOf}}
+{{#variants}}
 {{>union_variant_values}}
-{{/anyOf}}
-{{/composedSchemas}}
+{{/variants}}
 
   /// Returns every variant that successfully decoded from the wire payload.
   /// For a co-satisfied anyOf this holds more than one element.
@@ -1530,28 +787,46 @@ class {{classname}} {
   /// that decodes so a payload satisfying several variants keeps all data.
   factory {{classname}}.fromJson(Object? json) {
     final decoded = <Object?>[];
-{{#composedSchemas}}
-{{#anyOf}}
-{{#vendorExtensions.isFreeFormVariant}}
+{{#variants}}
+{{#freeForm}}
     /* A free-form variant has no type to decode into: the payload itself is the value. */
     decoded.add(json);
-{{/vendorExtensions.isFreeFormVariant}}
-{{^vendorExtensions.isFreeFormVariant}}
-{{#vendorExtensions.dartScalarVariant}}
+{{/freeForm}}
+{{^freeForm}}
+{{#shape}}
+{{^object}}
+{{^union}}
+{{^map}}
     try {
-      decoded.add({{{vendorExtensions.dartVariantDecode}}});
+      decoded.add({{>models/variant}});
     } catch (_) {}
-{{/vendorExtensions.dartScalarVariant}}
-{{^vendorExtensions.dartScalarVariant}}
+{{/map}}
+{{/union}}
+{{/object}}
+{{#object}}
     if (json is Map<String, dynamic>) {
       try {
-        decoded.add({{{vendorExtensions.dartVariantDecode}}});
+        decoded.add({{>models/variant}});
       } catch (_) {}
     }
-{{/vendorExtensions.dartScalarVariant}}
-{{/vendorExtensions.isFreeFormVariant}}
-{{/anyOf}}
-{{/composedSchemas}}
+{{/object}}
+{{#union}}
+    if (json is Map<String, dynamic>) {
+      try {
+        decoded.add({{>models/variant}});
+      } catch (_) {}
+    }
+{{/union}}
+{{#map}}
+    if (json is Map<String, dynamic>) {
+      try {
+        decoded.add({{>models/variant}});
+      } catch (_) {}
+    }
+{{/map}}
+{{/shape}}
+{{/freeForm}}
+{{/variants}}
     if (decoded.isEmpty) {
       /* Cross-cutting `oneof-nondiscriminator-no-match-silent`: no variant
          matched the wire shape — surface a SerializationException rather than
@@ -1576,9 +851,9 @@ class {{classname}} {
   @override
   String toString() => '{{classname}}($_values)';
 }
-{{/-first}}
-{{/anyOf}}
-{{/isEnum}}
-{{/vendorExtensions.isTuple}}
+{{/valueUnion}}
+{{/inclusiveUnion}}
+{{/vendorExtensions.decided}}
+{{/vendorExtensions.decided.positional}}
 {{/model}}
 {{/models}}

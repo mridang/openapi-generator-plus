@@ -27,7 +27,6 @@ class PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorW
     try {
       return PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields(
         label: json['label'] as String?,
-
         note: json['note'] as String?,
       );
     } on TypeError catch (e) {
@@ -42,10 +41,10 @@ class PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorW
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (label != null) {
-      json['label'] = label;
+      json['label'] = label!;
     }
     if (note != null) {
-      json['note'] = note;
+      json['note'] = note!;
     }
     return json;
   }

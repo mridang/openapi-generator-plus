@@ -44,15 +44,6 @@ class SlotChoice2 {
   /// The retained [SlotChoice], or null when no variant is one.
   SlotChoice? get asSlotChoice => valueOf<SlotChoice>();
 
-  /// Wraps a [Object] as this union.
-  SlotChoice2.object(Object value) : _values = [value];
-
-  /// Whether a retained variant of this union is a [Object].
-  bool get isObject => valueOf<Object>() != null;
-
-  /// The retained [Object], or null when no variant is one.
-  Object? get asObject => valueOf<Object>();
-
   /// Returns every variant that successfully decoded from the wire payload.
   /// For a co-satisfied anyOf this holds more than one element.
   List<Object?> get matchedInstances => List.unmodifiable(_values);
@@ -107,7 +98,7 @@ class SlotChoice2 {
     final decoded = <Object?>[];
     if (json is Map<String, dynamic>) {
       try {
-        decoded.add(SlotChoice.fromJson(json));
+        decoded.add(SlotChoice.fromJson(json as Map<String, dynamic>));
       } catch (_) {}
     }
     /* A free-form variant has no type to decode into: the payload itself is the value. */

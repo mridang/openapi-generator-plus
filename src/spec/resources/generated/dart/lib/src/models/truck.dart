@@ -51,9 +51,7 @@ class Truck extends Vehicle {
     try {
       return Truck(
         vehicleType: json['vehicleType'] as String,
-
         plate: json['plate'] as String,
-
         payloadKg: readInt32OrNull(json['payloadKg']),
       );
     } on TypeError catch (e) {
@@ -65,13 +63,10 @@ class Truck extends Vehicle {
   @override
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-
     json['vehicleType'] = vehicleType;
-
     json['plate'] = plate;
-
     if (payloadKg != null) {
-      json['payloadKg'] = payloadKg;
+      json['payloadKg'] = payloadKg!;
     }
     return json;
   }

@@ -38,9 +38,7 @@ class Surgery {
     try {
       return Surgery(
         procedureName: json['procedureName'] as String,
-
         durationMinutes: readInt32OrNull(json['durationMinutes']),
-
         notes: json['notes'] as String?,
       );
     } on TypeError catch (e) {
@@ -51,14 +49,12 @@ class Surgery {
   /// Converts this [Surgery] to a JSON map.
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-
     json['procedureName'] = procedureName;
-
     if (durationMinutes != null) {
-      json['durationMinutes'] = durationMinutes;
+      json['durationMinutes'] = durationMinutes!;
     }
     if (notes != null) {
-      json['notes'] = notes;
+      json['notes'] = notes!;
     }
     return json;
   }

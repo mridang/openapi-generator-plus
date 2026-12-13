@@ -38,11 +38,16 @@ class SetPetAvatarThumbnailRequest {
   /// variant, or a `Map<String, dynamic>` for an object variant.
   factory SetPetAvatarThumbnailRequest.fromJson(Object? json) {
     try {
-      return SetPetAvatarThumbnailRequest(decodeBase64(json as String));
+      return SetPetAvatarThumbnailRequest(
+        ((Object? e) => decodeBase64(e as String))(json),
+      );
     } catch (_) {}
     try {
       return SetPetAvatarThumbnailRequest(
-        (json as List).map((e) => decodeBase64(e as String)).toList(),
+        ((Object? e) => deserializeArray(
+          e,
+          (Object? e) => decodeBase64(e as String),
+        ))(json),
       );
     } catch (_) {}
     /* Cross-cutting `oneof-nondiscriminator-no-match-silent`: no variant

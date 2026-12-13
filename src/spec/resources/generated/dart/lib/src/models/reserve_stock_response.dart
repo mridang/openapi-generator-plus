@@ -76,10 +76,14 @@ class ReserveStockResponse {
       );
     }
     try {
-      return ReserveStockResponse(Reservation.fromJson(json));
+      return ReserveStockResponse(
+        Reservation.fromJson(json as Map<String, dynamic>),
+      );
     } catch (_) {}
     try {
-      return ReserveStockResponse(ReservationReceipt.fromJson(json));
+      return ReserveStockResponse(
+        ReservationReceipt.fromJson(json as Map<String, dynamic>),
+      );
     } catch (_) {}
     /* Cross-cutting `oneof-nondiscriminator-no-match-silent`: no variant
        matched the wire shape. Throw a SerializationException (the same family

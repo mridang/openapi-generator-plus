@@ -65,9 +65,7 @@ class ApprovedAdoption {
     try {
       return ApprovedAdoption(
         outcome: json['outcome'] as String,
-
         adoptionId: UuidValue.fromString(json['adoptionId'] as String),
-
         approvedAt: parseDateTime(json['approvedAt'] as String),
       );
     } on TypeError catch (e) {
@@ -78,13 +76,9 @@ class ApprovedAdoption {
   /// Converts this [ApprovedAdoption] to a JSON map.
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-
     json['outcome'] = outcome;
-
     json['adoptionId'] = adoptionId.toString();
-
     json['approvedAt'] = formatDateTimeOffset(approvedAt);
-
     return json;
   }
 

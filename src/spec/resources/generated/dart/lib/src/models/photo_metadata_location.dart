@@ -22,7 +22,6 @@ class PhotoMetadataLocation {
     try {
       return PhotoMetadataLocation(
         lat: readDoubleOrNull(json['lat']),
-
         lng: readDoubleOrNull(json['lng']),
       );
     } on TypeError catch (e) {
@@ -37,10 +36,10 @@ class PhotoMetadataLocation {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (lat != null) {
-      json['lat'] = lat;
+      json['lat'] = lat!;
     }
     if (lng != null) {
-      json['lng'] = lng;
+      json['lng'] = lng!;
     }
     return json;
   }

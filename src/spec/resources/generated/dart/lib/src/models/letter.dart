@@ -41,9 +41,7 @@ class Letter {
     try {
       return Letter(
         kind: json['kind'] as String,
-
         pages: readInt32OrNull(json['pages']),
-
         route: json['route'] != null
             ? letterRouteFromJson(json['route'])
             : null,
@@ -56,14 +54,12 @@ class Letter {
   /// Converts this [Letter] to a JSON map.
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-
     json['kind'] = kind;
-
     if (pages != null) {
-      json['pages'] = pages;
+      json['pages'] = pages!;
     }
     if (route != null) {
-      json['route'] = letterRouteToJson(route);
+      json['route'] = letterRouteToJson(route!);
     }
     return json;
   }

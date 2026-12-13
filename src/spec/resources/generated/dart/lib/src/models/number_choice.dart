@@ -28,7 +28,7 @@ class NumberChoice {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (number != null) {
-      json['number'] = number;
+      json['number'] = number!;
     }
     return json;
   }

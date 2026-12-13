@@ -47,7 +47,6 @@ class Metadata {
         createdAt: json['createdAt'] != null
             ? parseDateTime(json['createdAt'] as String)
             : null,
-
         additionalProperties: additionalProperties,
       );
     } on TypeError catch (e) {

@@ -28,7 +28,7 @@ class File {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (size != null) {
-      json['size'] = size;
+      json['size'] = size!;
     }
     return json;
   }

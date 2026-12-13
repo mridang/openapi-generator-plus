@@ -56,8 +56,10 @@ class NullableContainers {
             : null,
         aliases: (json['aliases'] as Map<String, dynamic>?)
             ?.cast<String, String>(),
-        counters: (json['counters'] as Map<String, dynamic>)
-            .cast<String, int>(),
+        counters: deserializeMap(
+          json['counters'] as Map<String, dynamic>,
+          (Object? e) => readInt64(e),
+        ),
       );
     } on TypeError catch (e) {
       throw SerializationException(
@@ -82,9 +84,7 @@ class NullableContainers {
     if (aliases != null) {
       json['aliases'] = aliases;
     }
-
     json['counters'] = counters;
-
     return json;
   }
 

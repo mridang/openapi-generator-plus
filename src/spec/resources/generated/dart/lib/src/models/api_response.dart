@@ -24,9 +24,7 @@ class ApiResponse {
     try {
       return ApiResponse(
         code: readInt32OrNull(json['code']),
-
         type: json['type'] as String?,
-
         message: json['message'] as String?,
       );
     } on TypeError catch (e) {
@@ -38,13 +36,13 @@ class ApiResponse {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (code != null) {
-      json['code'] = code;
+      json['code'] = code!;
     }
     if (type != null) {
-      json['type'] = type;
+      json['type'] = type!;
     }
     if (message != null) {
-      json['message'] = message;
+      json['message'] = message!;
     }
     return json;
   }

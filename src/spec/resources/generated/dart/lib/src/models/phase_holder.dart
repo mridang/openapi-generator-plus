@@ -34,7 +34,7 @@ class PhaseHolder {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (phase != null) {
-      json['phase'] = phase?.toJson();
+      json['phase'] = phase!.toJson();
     }
     return json;
   }

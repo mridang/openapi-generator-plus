@@ -41,13 +41,13 @@ class IdOrCode {
   }
 
   /// Wraps a [String] as this union.
-  const IdOrCode.string2(String value) : _value = value;
+  const IdOrCode.string(String value) : _value = value;
 
   /// Whether this union holds a [String].
-  bool get isString2 => _value is String;
+  bool get isString => _value is String;
 
   /// The held [String], or null when this union holds another variant.
-  String? get asString2 {
+  String? get asString {
     final v = _value;
     return v is String ? v : null;
   }

@@ -154,33 +154,20 @@ class Adoption {
     try {
       return Adoption(
         id: UuidValue.fromString(json['id'] as String),
-
         petId: readInt64(json['petId']),
-
         adoptedAt: parseDateTime(json['adoptedAt'] as String),
-
         homeVisit: json['homeVisit'] as bool,
-
-        status: json['status'] != null
-            ? AdoptionStatusEnum.fromJson(json['status'] as String)
-            : throw ArgumentError('Missing required enum field status'),
-
-        /* Cross-cutting `default-applies-only-when-absent`: a schema `default`
-         fills in only when the key is OMITTED from the payload. An explicit
-         JSON `null` is a provided value and is preserved as null (not replaced
-         by the default), matching the JSON-Schema contract. */
+        status: AdoptionStatusEnum.fromJson(json['status'] as String),
+        /* A schema `default` fills in only when the key is OMITTED; an explicit
+         `null` is a provided value and is kept. */
         feeUsd: json.containsKey('feeUsd')
-            ? readDoubleOrNull(json['feeUsd'])
+            ? (readDecimalOrNull(json, 'feeUsd'))
             : 0.5,
-
         coverage: json['coverage'] != null
             ? Coverage.fromJson(json['coverage'] as String)
             : null,
-
         object: json['object'] as String?,
-
         type: json['type'] as String?,
-
         class_: json['class'] != null
             ? AdoptionClassEnum.fromJson(json['class'] as String)
             : null,
@@ -194,28 +181,24 @@ class Adoption {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     json['id'] = id.toString();
-
     json['petId'] = petId;
-
     json['adoptedAt'] = formatDateTimeOffset(adoptedAt);
-
     json['homeVisit'] = homeVisit;
-
     json['status'] = status.toJson();
     if (feeUsd != null) {
-      json['feeUsd'] = feeUsd;
+      json['feeUsd'] = feeUsd!;
     }
     if (coverage != null) {
-      json['coverage'] = coverage?.toJson();
+      json['coverage'] = coverage!.toJson();
     }
     if (object != null) {
-      json['object'] = object;
+      json['object'] = object!;
     }
     if (type != null) {
-      json['type'] = type;
+      json['type'] = type!;
     }
     if (class_ != null) {
-      json['class'] = class_?.toJson();
+      json['class'] = class_!.toJson();
     }
     return json;
   }

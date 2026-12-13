@@ -132,11 +132,8 @@ class Pet {
     try {
       return Pet(
         id: readInt64OrNull(json['id']),
-
         microchipId: readInt64OrNull(json['microchipId']),
-
         name: json['name'] as String,
-
         category: json['category'] != null
             ? Category.fromJson(json['category'] as Map<String, dynamic>)
             : null,
@@ -156,19 +153,13 @@ class Pet {
         location: json['location'] != null
             ? geoPointFromJson(json['location'])
             : null,
-
         homepageUrl: json['homepageUrl'] != null
             ? parseUri(json['homepageUrl'] as String)
             : null,
-
         thumbnailRef: json['thumbnailRef'] as String?,
-
         linkTemplate: json['linkTemplate'] as String?,
-
         ownerEmail: json['ownerEmail'] as String?,
-
-        weightKg: readDoubleOrNull(json['weightKg']),
-
+        weightKg: readDecimalOrNull(json, 'weightKg'),
         nickname: json['nickname'] as String?,
       );
     } on TypeError catch (e) {
@@ -180,46 +171,42 @@ class Pet {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (id != null) {
-      json['id'] = id;
+      json['id'] = id!;
     }
     if (microchipId != null) {
-      json['microchipId'] = microchipId;
+      json['microchipId'] = microchipId!;
     }
-
     json['name'] = name;
-
     if (category != null) {
-      json['category'] = category?.toJson();
+      json['category'] = category!.toJson();
     }
-
     json['photoUrls'] = wireList(photoUrls, photoUrls);
-
     if (tags != null) {
       json['tags'] = wireListOrNull(tags, tags?.map((e) => e.toJson()));
     }
     if (status != null) {
-      json['status'] = status?.toJson();
+      json['status'] = status!.toJson();
     }
     if (location != null) {
-      json['location'] = geoPointToJson(location);
+      json['location'] = geoPointToJson(location!);
     }
     if (homepageUrl != null) {
-      json['homepageUrl'] = homepageUrl;
+      json['homepageUrl'] = homepageUrl!;
     }
     if (thumbnailRef != null) {
-      json['thumbnailRef'] = thumbnailRef;
+      json['thumbnailRef'] = thumbnailRef!;
     }
     if (linkTemplate != null) {
-      json['linkTemplate'] = linkTemplate;
+      json['linkTemplate'] = linkTemplate!;
     }
     if (ownerEmail != null) {
-      json['ownerEmail'] = ownerEmail;
+      json['ownerEmail'] = ownerEmail!;
     }
     if (weightKg != null) {
-      json['weightKg'] = weightKg;
+      json['weightKg'] = weightKg!;
     }
     if (nickname != null) {
-      json['nickname'] = nickname;
+      json['nickname'] = nickname!;
     }
     return json;
   }

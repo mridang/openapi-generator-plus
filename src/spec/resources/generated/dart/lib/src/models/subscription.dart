@@ -53,7 +53,7 @@ class Subscription {
   final SubscriptionIntervalEnum? interval;
 
   const Subscription({
-    this.tier = Tier.medium,
+    this.tier = 'm',
     required this.rank,
     this.stage,
     this.bucket,
@@ -74,14 +74,13 @@ class Subscription {
     }
     try {
       return Subscription(
-        /* Cross-cutting `default-applies-only-when-absent`: apply the default
-         solely when the key is OMITTED; an explicit `null` is preserved as
-         null per the JSON-Schema contract. */
+        /* A schema `default` fills in only when the key is OMITTED; an explicit
+         `null` is a provided value and is kept. */
         tier: json.containsKey('tier')
             ? (json['tier'] != null
                   ? Tier.fromJson(json['tier'] as String)
                   : null)
-            : Tier.medium,
+            : 'm',
         rank: Rank.fromJson(json['rank'] as int),
         stage: json['stage'] != null
             ? Stage.fromJson(json['stage'] as String)
@@ -102,17 +101,17 @@ class Subscription {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (tier != null) {
-      json['tier'] = tier?.toJson();
+      json['tier'] = tier!.toJson();
     }
     json['rank'] = rank.toJson();
     if (stage != null) {
-      json['stage'] = stage?.toJson();
+      json['stage'] = stage!.toJson();
     }
     if (bucket != null) {
-      json['bucket'] = bucket?.toJson();
+      json['bucket'] = bucket!.toJson();
     }
     if (interval != null) {
-      json['interval'] = interval?.toJson();
+      json['interval'] = interval!.toJson();
     }
     return json;
   }

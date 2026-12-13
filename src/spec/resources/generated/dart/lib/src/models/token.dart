@@ -28,7 +28,7 @@ class Token {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (token != null) {
-      json['token'] = token;
+      json['token'] = token!;
     }
     return json;
   }

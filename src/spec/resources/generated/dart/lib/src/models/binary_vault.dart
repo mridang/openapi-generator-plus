@@ -56,7 +56,10 @@ class BinaryVault {
       json['seal'] = base64Encode(seal!);
     }
     if (shards != null) {
-      json['shards'] = shards?.map((e) => base64Encode(e)).toList();
+      json['shards'] = wireListOrNull(
+        shards,
+        shards?.map((e) => base64Encode(e)),
+      );
     }
     if (labels != null) {
       json['labels'] = labels?.map((k, v) => MapEntry(k, base64Encode(v)));

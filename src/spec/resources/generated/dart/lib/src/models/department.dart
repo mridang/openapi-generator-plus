@@ -34,7 +34,6 @@ class Department {
     try {
       return Department(
         name: json['name'] as String,
-
         lead: json['lead'] != null
             ? Employee.fromJson(json['lead'] as Map<String, dynamic>)
             : null,
@@ -47,11 +46,9 @@ class Department {
   /// Converts this [Department] to a JSON map.
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-
     json['name'] = name;
-
     if (lead != null) {
-      json['lead'] = lead?.toJson();
+      json['lead'] = lead!.toJson();
     }
     return json;
   }

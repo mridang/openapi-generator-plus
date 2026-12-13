@@ -55,7 +55,6 @@ class WrapperInner {
                 (Object? e) => WrapperInnerModesEnum.fromJson(e as String),
               )
             : null,
-
         extra: json['extra'] as String?,
       );
     } on TypeError catch (e) {
@@ -70,7 +69,7 @@ class WrapperInner {
       json['modes'] = wireListOrNull(modes, modes?.map((e) => e.toJson()));
     }
     if (extra != null) {
-      json['extra'] = extra;
+      json['extra'] = extra!;
     }
     return json;
   }

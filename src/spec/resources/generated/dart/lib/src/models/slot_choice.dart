@@ -75,10 +75,10 @@ class SlotChoice {
       );
     }
     try {
-      return SlotChoice(TextChoice.fromJson(json));
+      return SlotChoice(TextChoice.fromJson(json as Map<String, dynamic>));
     } catch (_) {}
     try {
-      return SlotChoice(NumberChoice.fromJson(json));
+      return SlotChoice(NumberChoice.fromJson(json as Map<String, dynamic>));
     } catch (_) {}
     /* Cross-cutting `oneof-nondiscriminator-no-match-silent`: no variant
        matched the wire shape. Throw a SerializationException (the same family

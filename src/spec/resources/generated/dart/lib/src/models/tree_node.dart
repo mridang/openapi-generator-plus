@@ -32,7 +32,6 @@ class TreeNode {
     try {
       return TreeNode(
         value: json['value'] as String,
-
         child: json['child'] != null
             ? TreeNode.fromJson(json['child'] as Map<String, dynamic>)
             : null,
@@ -45,11 +44,9 @@ class TreeNode {
   /// Converts this [TreeNode] to a JSON map.
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-
     json['value'] = value;
-
     if (child != null) {
-      json['child'] = child?.toJson();
+      json['child'] = child!.toJson();
     }
     return json;
   }

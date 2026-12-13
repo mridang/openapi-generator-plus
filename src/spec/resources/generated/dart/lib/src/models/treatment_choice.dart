@@ -75,10 +75,10 @@ class TreatmentChoice {
       );
     }
     try {
-      return TreatmentChoice(Medication.fromJson(json));
+      return TreatmentChoice(Medication.fromJson(json as Map<String, dynamic>));
     } catch (_) {}
     try {
-      return TreatmentChoice(Surgery.fromJson(json));
+      return TreatmentChoice(Surgery.fromJson(json as Map<String, dynamic>));
     } catch (_) {}
     /* Cross-cutting `oneof-nondiscriminator-no-match-silent`: no variant
        matched the wire shape. Throw a SerializationException (the same family

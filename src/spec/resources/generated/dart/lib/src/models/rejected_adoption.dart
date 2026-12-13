@@ -65,9 +65,7 @@ class RejectedAdoption {
     try {
       return RejectedAdoption(
         outcome: json['outcome'] as String,
-
         adoptionId: UuidValue.fromString(json['adoptionId'] as String),
-
         reason: json['reason'] as String,
       );
     } on TypeError catch (e) {
@@ -78,13 +76,9 @@ class RejectedAdoption {
   /// Converts this [RejectedAdoption] to a JSON map.
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-
     json['outcome'] = outcome;
-
     json['adoptionId'] = adoptionId.toString();
-
     json['reason'] = reason;
-
     return json;
   }
 

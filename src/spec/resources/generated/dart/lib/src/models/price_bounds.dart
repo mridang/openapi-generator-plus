@@ -37,9 +37,7 @@ class PriceBounds {
   /// Converts this [PriceBounds] to a JSON map.
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-
     json['amount'] = amount;
-
     return json;
   }
 

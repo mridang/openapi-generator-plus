@@ -49,7 +49,6 @@ class WetFood {
     try {
       return WetFood(
         foodType: json['foodType'] as String,
-
         volumeMl: readInt32(json['volumeMl']),
       );
     } on TypeError catch (e) {
@@ -60,11 +59,8 @@ class WetFood {
   /// Converts this [WetFood] to a JSON map.
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-
     json['foodType'] = foodType;
-
     json['volumeMl'] = volumeMl;
-
     return json;
   }
 

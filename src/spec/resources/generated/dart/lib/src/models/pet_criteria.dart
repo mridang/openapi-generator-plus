@@ -22,7 +22,6 @@ class PetCriteria {
     try {
       return PetCriteria(
         breed: json['breed'] as String?,
-
         minAge: readInt32OrNull(json['min_age']),
       );
     } on TypeError catch (e) {
@@ -34,10 +33,10 @@ class PetCriteria {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (breed != null) {
-      json['breed'] = breed;
+      json['breed'] = breed!;
     }
     if (minAge != null) {
-      json['min_age'] = minAge;
+      json['min_age'] = minAge!;
     }
     return json;
   }

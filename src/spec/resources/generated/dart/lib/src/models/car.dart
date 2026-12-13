@@ -61,9 +61,7 @@ class Car extends Vehicle {
     try {
       return Car(
         vehicleType: json['vehicleType'] as String,
-
         plate: json['plate'] as String,
-
         doorCount: readInt32(json['doorCount']),
       );
     } on TypeError catch (e) {
@@ -75,13 +73,9 @@ class Car extends Vehicle {
   @override
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-
     json['vehicleType'] = vehicleType;
-
     json['plate'] = plate;
-
     json['doorCount'] = doorCount;
-
     return json;
   }
 

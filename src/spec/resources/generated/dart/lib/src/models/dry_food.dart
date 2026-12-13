@@ -55,9 +55,7 @@ class DryFood {
     try {
       return DryFood(
         foodType: json['foodType'] as String,
-
         weightKg: readDouble(json['weightKg']),
-
         pricePerKg: readDecimalOrNull(json, 'pricePerKg'),
       );
     } on TypeError catch (e) {
@@ -68,13 +66,10 @@ class DryFood {
   /// Converts this [DryFood] to a JSON map.
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-
     json['foodType'] = foodType;
-
     json['weightKg'] = weightKg;
-
     if (pricePerKg != null) {
-      json['pricePerKg'] = pricePerKg;
+      json['pricePerKg'] = pricePerKg!;
     }
     return json;
   }
