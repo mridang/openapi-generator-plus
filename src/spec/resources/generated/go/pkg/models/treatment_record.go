@@ -34,8 +34,8 @@ func NewTreatmentRecord(matchedInstances ...any) TreatmentRecord {
 	return TreatmentRecord{matchedInstances: append([]any(nil), matchedInstances...)}
 }
 
-// NewSurgeryTreatmentRecord builds the union from a Surgery variant.
-func NewSurgeryTreatmentRecord(value Surgery) TreatmentRecord {
+// NewTreatmentRecordFromSurgery builds the union from a Surgery variant.
+func NewTreatmentRecordFromSurgery(value Surgery) TreatmentRecord {
 	return TreatmentRecord{matchedInstances: []any{value}}
 }
 
@@ -56,8 +56,8 @@ func (o TreatmentRecord) IsSurgery() bool {
 	return ok
 }
 
-// NewMedicationTreatmentRecord builds the union from a Medication variant.
-func NewMedicationTreatmentRecord(value Medication) TreatmentRecord {
+// NewTreatmentRecordFromMedication builds the union from a Medication variant.
+func NewTreatmentRecordFromMedication(value Medication) TreatmentRecord {
 	return TreatmentRecord{matchedInstances: []any{value}}
 }
 

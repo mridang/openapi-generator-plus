@@ -54,7 +54,7 @@ export class Paginator<T, C = never> implements AsyncIterable<T> {
   /**
    * Creates a paginator that follows a token cursor. Used by the generated `...Pages` methods.
    *
-   * @param start the cursor of the first request, or `undefined` to start at the beginning
+   * @param start the cursor of the first request, or `undefined` or `null` to start at the beginning
    * @param fetch sends the request for a cursor (`undefined` for none) and returns its result
    * @param items reads the items of a decoded page
    * @param next reads the cursor of the next page from a decoded page; absent, `null` or empty ends the list
@@ -62,7 +62,7 @@ export class Paginator<T, C = never> implements AsyncIterable<T> {
    * @returns the paginator
    */
   static ofCursor<T, C extends string | number, B>(
-    start: C | undefined,
+    start: C | null | undefined,
     fetch: (cursor: C | undefined) => Promise<ApiResult<B>>,
     items: (page: B) => readonly T[] | null | undefined,
     next: (page: B) => C | null | undefined,
@@ -90,7 +90,7 @@ export class Paginator<T, C = never> implements AsyncIterable<T> {
    * @returns the paginator
    */
   static ofId<T, C extends string | number, B>(
-    start: C | undefined,
+    start: C | null | undefined,
     fetch: (cursor: C | undefined) => Promise<ApiResult<B>>,
     items: (page: B) => readonly T[] | null | undefined,
     next: (page: B) => C | null | undefined,
@@ -120,7 +120,7 @@ export class Paginator<T, C = never> implements AsyncIterable<T> {
    * @returns the paginator
    */
   static ofOffset<T, B>(
-    start: number | undefined,
+    start: number | null | undefined,
     fetch: (offset: number | undefined) => Promise<ApiResult<B>>,
     items: (page: B) => readonly T[] | null | undefined,
     hasMore: ((page: B) => boolean | null | undefined) | undefined,
@@ -151,7 +151,7 @@ export class Paginator<T, C = never> implements AsyncIterable<T> {
    * @returns the paginator
    */
   static ofPage<T, B>(
-    start: number | undefined,
+    start: number | null | undefined,
     fetch: (page: number | undefined) => Promise<ApiResult<B>>,
     items: (page: B) => readonly T[] | null | undefined,
     hasMore: ((page: B) => boolean | null | undefined) | undefined,
@@ -261,7 +261,7 @@ export class Paginator<T, C = never> implements AsyncIterable<T> {
    * value that repeats the one just sent raises.
    */
   private static follow<T, C extends string | number, B>(
-    start: C | undefined,
+    start: C | null | undefined,
     fetch: (cursor: C | undefined) => Promise<ApiResult<B>>,
     items: (page: B) => readonly T[] | null | undefined,
     next: (page: B, sent: C | undefined, count: number) => C | null | undefined,
@@ -272,7 +272,7 @@ export class Paginator<T, C = never> implements AsyncIterable<T> {
       void,
       undefined
     > {
-      let sent = start;
+      let sent: C | undefined = start ?? undefined;
       for (;;) {
         const result = await fetch(sent);
         const body = result.data;

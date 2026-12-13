@@ -9,6 +9,15 @@
     "allPublicMethods": true
   },
   {
+    "name": "com.example.petstore.models.AddPetPhotosRequest",
+    "allDeclaredConstructors": true,
+    "allDeclaredFields": true,
+    "allDeclaredMethods": true,
+    "allPublicConstructors": true,
+    "allPublicFields": true,
+    "allPublicMethods": true
+  },
+  {
     "name": "com.example.petstore.models.Adoption",
     "allDeclaredConstructors": true,
     "allDeclaredFields": true,
@@ -115,6 +124,15 @@
   },
   {
     "name": "com.example.petstore.models.ApiResponse",
+    "allDeclaredConstructors": true,
+    "allDeclaredFields": true,
+    "allDeclaredMethods": true,
+    "allPublicConstructors": true,
+    "allPublicFields": true,
+    "allPublicMethods": true
+  },
+  {
+    "name": "com.example.petstore.models.AppendPetNoteRequest",
     "allDeclaredConstructors": true,
     "allDeclaredFields": true,
     "allDeclaredMethods": true,
@@ -1038,6 +1056,15 @@
     "allPublicMethods": true
   },
   {
+    "name": "com.example.petstore.models.RegisterPetWebhookRequest",
+    "allDeclaredConstructors": true,
+    "allDeclaredFields": true,
+    "allDeclaredMethods": true,
+    "allPublicConstructors": true,
+    "allPublicFields": true,
+    "allPublicMethods": true
+  },
+  {
     "name": "com.example.petstore.models.RejectedAdoption",
     "allDeclaredConstructors": true,
     "allDeclaredFields": true,
@@ -1165,6 +1192,15 @@
   },
   {
     "name": "com.example.petstore.models.SetPetAvatarThumbnailRequest",
+    "allDeclaredConstructors": true,
+    "allDeclaredFields": true,
+    "allDeclaredMethods": true,
+    "allPublicConstructors": true,
+    "allPublicFields": true,
+    "allPublicMethods": true
+  },
+  {
+    "name": "com.example.petstore.models.SetPetPreferencesRequest",
     "allDeclaredConstructors": true,
     "allDeclaredFields": true,
     "allDeclaredMethods": true,
@@ -1469,6 +1505,31 @@
     "allDeclaredFields": true,
     "allDeclaredMethods": true,
     "allPublicConstructors": true,
+    "allPublicFields": true,
+    "allPublicMethods": true
+  },
+  {
+    "name": "com.example.petstore.models.UploadPetCertificateRequest",
+    "allDeclaredConstructors": true,
+    "allDeclaredFields": true,
+    "allDeclaredMethods": true,
+    "allPublicConstructors": true,
+    "allPublicFields": true,
+    "allPublicMethods": true
+  },
+  {
+    "name": "com.example.petstore.models.UploadPetDocumentRequest",
+    "allDeclaredConstructors": true,
+    "allDeclaredFields": true,
+    "allDeclaredMethods": true,
+    "allPublicConstructors": true,
+    "allPublicFields": true,
+    "allPublicMethods": true
+  },
+  {
+    "name": "com.example.petstore.models.UploadPetDocumentRequest$DocumentTypeEnum",
+    "allDeclaredFields": true,
+    "allDeclaredMethods": true,
     "allPublicFields": true,
     "allPublicMethods": true
   },

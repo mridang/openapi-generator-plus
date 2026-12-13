@@ -9,6 +9,9 @@
 
 # import models into model package
 from petstore_client.models.account import Account as Account
+from petstore_client.models.add_pet_photos_request import (
+    AddPetPhotosRequest as AddPetPhotosRequest,
+)
 from petstore_client.models.adoption import Adoption as Adoption
 from petstore_client.models.adoption_outcome import AdoptionOutcome as AdoptionOutcome
 from petstore_client.models.adoption_result import AdoptionResult as AdoptionResult
@@ -17,6 +20,9 @@ from petstore_client.models.alias_of_union import AliasOfUnion as AliasOfUnion
 from petstore_client.models.allowance import Allowance as Allowance
 from petstore_client.models.allowance_tier import AllowanceTier as AllowanceTier
 from petstore_client.models.api_response import ApiResponse as ApiResponse
+from petstore_client.models.append_pet_note_request import (
+    AppendPetNoteRequest as AppendPetNoteRequest,
+)
 from petstore_client.models.approved_adoption import (
     ApprovedAdoption as ApprovedAdoption,
 )
@@ -133,6 +139,9 @@ from petstore_client.models.reading_inline_level import (
 from petstore_client.models.reading_level import ReadingLevel as ReadingLevel
 from petstore_client.models.reading_shape import ReadingShape as ReadingShape
 from petstore_client.models.reference import Reference as Reference
+from petstore_client.models.register_pet_webhook_request import (
+    RegisterPetWebhookRequest as RegisterPetWebhookRequest,
+)
 from petstore_client.models.rejected_adoption import (
     RejectedAdoption as RejectedAdoption,
 )
@@ -163,6 +172,9 @@ from petstore_client.models.set_pet_avatar_request import (
 )
 from petstore_client.models.set_pet_avatar_thumbnail_request import (
     SetPetAvatarThumbnailRequest as SetPetAvatarThumbnailRequest,
+)
+from petstore_client.models.set_pet_preferences_request import (
+    SetPetPreferencesRequest as SetPetPreferencesRequest,
 )
 from petstore_client.models.shape import Shape as Shape
 from petstore_client.models.shipment import Shipment as Shipment
@@ -203,6 +215,12 @@ from petstore_client.models.unexpected_failure import (
     UnexpectedFailure as UnexpectedFailure,
 )
 from petstore_client.models.unique_ranking import UniqueRanking as UniqueRanking
+from petstore_client.models.upload_pet_certificate_request import (
+    UploadPetCertificateRequest as UploadPetCertificateRequest,
+)
+from petstore_client.models.upload_pet_document_request import (
+    UploadPetDocumentRequest as UploadPetDocumentRequest,
+)
 from petstore_client.models.upstream_failure import UpstreamFailure as UpstreamFailure
 from petstore_client.models.vehicle import Vehicle as Vehicle
 from petstore_client.models.wet_food import WetFood as WetFood

@@ -35,8 +35,8 @@ func NewRetentionLength(actualInstance any) RetentionLength {
 	return RetentionLength{value: actualInstance}
 }
 
-// NewStringRetentionLength builds the union from a string variant.
-func NewStringRetentionLength(value string) RetentionLength {
+// NewRetentionLengthFromString builds the union from a string variant.
+func NewRetentionLengthFromString(value string) RetentionLength {
 	return RetentionLength{value: value}
 }
 
@@ -52,8 +52,8 @@ func (o RetentionLength) IsString() bool {
 	return ok
 }
 
-// NewString2RetentionLength builds the union from a string variant.
-func NewString2RetentionLength(value string) RetentionLength {
+// NewRetentionLengthFromString2 builds the union from a string variant.
+func NewRetentionLengthFromString2(value string) RetentionLength {
 	return RetentionLength{value: value}
 }
 

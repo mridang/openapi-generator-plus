@@ -39,8 +39,8 @@ func NewSetPetAvatarThumbnailRequest(actualInstance any) SetPetAvatarThumbnailRe
 	return SetPetAvatarThumbnailRequest{value: actualInstance}
 }
 
-// NewByteSliceSetPetAvatarThumbnailRequest builds the union from a []byte variant.
-func NewByteSliceSetPetAvatarThumbnailRequest(value []byte) SetPetAvatarThumbnailRequest {
+// NewSetPetAvatarThumbnailRequestFromByteSlice builds the union from a []byte variant.
+func NewSetPetAvatarThumbnailRequestFromByteSlice(value []byte) SetPetAvatarThumbnailRequest {
 	return SetPetAvatarThumbnailRequest{value: value}
 }
 
@@ -56,8 +56,8 @@ func (o SetPetAvatarThumbnailRequest) IsByteSlice() bool {
 	return ok
 }
 
-// NewByteSliceSliceSetPetAvatarThumbnailRequest builds the union from a [][]byte variant.
-func NewByteSliceSliceSetPetAvatarThumbnailRequest(value [][]byte) SetPetAvatarThumbnailRequest {
+// NewSetPetAvatarThumbnailRequestFromByteSliceSlice builds the union from a [][]byte variant.
+func NewSetPetAvatarThumbnailRequestFromByteSliceSlice(value [][]byte) SetPetAvatarThumbnailRequest {
 	return SetPetAvatarThumbnailRequest{value: value}
 }
 

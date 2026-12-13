@@ -35,8 +35,8 @@ func NewIdOrCode(actualInstance any) IdOrCode {
 	return IdOrCode{value: actualInstance}
 }
 
-// NewStringIdOrCode builds the union from a string variant.
-func NewStringIdOrCode(value string) IdOrCode {
+// NewIdOrCodeFromString builds the union from a string variant.
+func NewIdOrCodeFromString(value string) IdOrCode {
 	return IdOrCode{value: value}
 }
 
@@ -52,8 +52,8 @@ func (o IdOrCode) IsString() bool {
 	return ok
 }
 
-// NewString2IdOrCode builds the union from a string variant.
-func NewString2IdOrCode(value string) IdOrCode {
+// NewIdOrCodeFromString2 builds the union from a string variant.
+func NewIdOrCodeFromString2(value string) IdOrCode {
 	return IdOrCode{value: value}
 }
 

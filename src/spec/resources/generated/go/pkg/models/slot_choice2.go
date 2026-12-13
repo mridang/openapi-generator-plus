@@ -34,8 +34,8 @@ func NewSlotChoice2(matchedInstances ...any) SlotChoice2 {
 	return SlotChoice2{matchedInstances: append([]any(nil), matchedInstances...)}
 }
 
-// NewSlotChoiceSlotChoice2 builds the union from a SlotChoice variant.
-func NewSlotChoiceSlotChoice2(value SlotChoice) SlotChoice2 {
+// NewSlotChoice2FromSlotChoice builds the union from a SlotChoice variant.
+func NewSlotChoice2FromSlotChoice(value SlotChoice) SlotChoice2 {
 	return SlotChoice2{matchedInstances: []any{value}}
 }
 
@@ -56,8 +56,8 @@ func (o SlotChoice2) IsSlotChoice() bool {
 	return ok
 }
 
-// NewAnySlotChoice2 builds the union from a any variant.
-func NewAnySlotChoice2(value any) SlotChoice2 {
+// NewSlotChoice2FromAny builds the union from a any variant.
+func NewSlotChoice2FromAny(value any) SlotChoice2 {
 	return SlotChoice2{matchedInstances: []any{value}}
 }
 

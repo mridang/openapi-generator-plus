@@ -39,8 +39,8 @@ func NewAdoptionResult(actualInstance any) AdoptionResult {
 	return AdoptionResult{value: actualInstance}
 }
 
-// NewApprovedAdoptionAdoptionResult builds the union from a ApprovedAdoption variant.
-func NewApprovedAdoptionAdoptionResult(value ApprovedAdoption) AdoptionResult {
+// NewAdoptionResultFromApprovedAdoption builds the union from a ApprovedAdoption variant.
+func NewAdoptionResultFromApprovedAdoption(value ApprovedAdoption) AdoptionResult {
 	return AdoptionResult{value: value}
 }
 
@@ -56,8 +56,8 @@ func (o AdoptionResult) IsApprovedAdoption() bool {
 	return ok
 }
 
-// NewRejectedAdoptionAdoptionResult builds the union from a RejectedAdoption variant.
-func NewRejectedAdoptionAdoptionResult(value RejectedAdoption) AdoptionResult {
+// NewAdoptionResultFromRejectedAdoption builds the union from a RejectedAdoption variant.
+func NewAdoptionResultFromRejectedAdoption(value RejectedAdoption) AdoptionResult {
 	return AdoptionResult{value: value}
 }
 

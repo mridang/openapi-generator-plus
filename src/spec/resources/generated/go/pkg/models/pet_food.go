@@ -39,8 +39,8 @@ func NewPetFood(actualInstance any) PetFood {
 	return PetFood{value: actualInstance}
 }
 
-// NewDryFoodPetFood builds the union from a DryFood variant.
-func NewDryFoodPetFood(value DryFood) PetFood {
+// NewPetFoodFromDryFood builds the union from a DryFood variant.
+func NewPetFoodFromDryFood(value DryFood) PetFood {
 	return PetFood{value: value}
 }
 
@@ -56,8 +56,8 @@ func (o PetFood) IsDryFood() bool {
 	return ok
 }
 
-// NewWetFoodPetFood builds the union from a WetFood variant.
-func NewWetFoodPetFood(value WetFood) PetFood {
+// NewPetFoodFromWetFood builds the union from a WetFood variant.
+func NewPetFoodFromWetFood(value WetFood) PetFood {
 	return PetFood{value: value}
 }
 

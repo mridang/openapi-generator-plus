@@ -39,8 +39,8 @@ func NewParcel(actualInstance any) Parcel {
 	return Parcel{value: actualInstance}
 }
 
-// NewLetterParcel builds the union from a Letter variant.
-func NewLetterParcel(value Letter) Parcel {
+// NewParcelFromLetter builds the union from a Letter variant.
+func NewParcelFromLetter(value Letter) Parcel {
 	return Parcel{value: value}
 }
 
@@ -56,8 +56,8 @@ func (o Parcel) IsLetter() bool {
 	return ok
 }
 
-// NewPacketParcel builds the union from a Packet variant.
-func NewPacketParcel(value Packet) Parcel {
+// NewParcelFromPacket builds the union from a Packet variant.
+func NewParcelFromPacket(value Packet) Parcel {
 	return Parcel{value: value}
 }
 

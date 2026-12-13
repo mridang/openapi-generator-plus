@@ -473,8 +473,8 @@ func NewDefaults() *Defaults {
 	var defaultCategories []Category = []Category{NewCategory().WithId(1).WithName("first")}
 	var defaultModes []DefaultsModesEnum = []DefaultsModesEnum{DefaultsModesEnumLow, DefaultsModesEnumHigh}
 	var defaultAmounts []decimal.Decimal = []decimal.Decimal{decimal.RequireFromString("1.5"), decimal.RequireFromString("2.25")}
-	var defaultMeasure DefaultsMeasure = NewInt64DefaultsMeasure(7)
-	var defaultReadings []ReadingLevel = []ReadingLevel{NewStringReadingLevel("high")}
+	var defaultMeasure DefaultsMeasure = NewDefaultsMeasureFromInt64(7)
+	var defaultReadings []ReadingLevel = []ReadingLevel{NewReadingLevelFromString("high")}
 	return &Defaults{
 		Retries:    &defaultRetries,
 		Mode:       &defaultMode,
@@ -713,11 +713,11 @@ func (o *Defaults) UnmarshalJSON(data []byte) error {
 		out.Amounts = &defaultAmounts
 	}
 	if _, ok := members["measure"]; !ok {
-		var defaultMeasure DefaultsMeasure = NewInt64DefaultsMeasure(7)
+		var defaultMeasure DefaultsMeasure = NewDefaultsMeasureFromInt64(7)
 		out.Measure = &defaultMeasure
 	}
 	if _, ok := members["readings"]; !ok {
-		var defaultReadings []ReadingLevel = []ReadingLevel{NewStringReadingLevel("high")}
+		var defaultReadings []ReadingLevel = []ReadingLevel{NewReadingLevelFromString("high")}
 		out.Readings = &defaultReadings
 	}
 	*o = out

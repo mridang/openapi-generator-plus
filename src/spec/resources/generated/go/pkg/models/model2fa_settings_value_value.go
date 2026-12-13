@@ -34,8 +34,8 @@ func NewModel2faSettingsValueValue(matchedInstances ...any) Model2faSettingsValu
 	return Model2faSettingsValueValue{matchedInstances: append([]any(nil), matchedInstances...)}
 }
 
-// NewNoteModel2faSettingsValueValue builds the union from a Note variant.
-func NewNoteModel2faSettingsValueValue(value Note) Model2faSettingsValueValue {
+// NewModel2faSettingsValueValueFromNote builds the union from a Note variant.
+func NewModel2faSettingsValueValueFromNote(value Note) Model2faSettingsValueValue {
 	return Model2faSettingsValueValue{matchedInstances: []any{value}}
 }
 
@@ -56,8 +56,8 @@ func (o Model2faSettingsValueValue) IsNote() bool {
 	return ok
 }
 
-// NewTaggedModel2faSettingsValueValue builds the union from a Tagged variant.
-func NewTaggedModel2faSettingsValueValue(value Tagged) Model2faSettingsValueValue {
+// NewModel2faSettingsValueValueFromTagged builds the union from a Tagged variant.
+func NewModel2faSettingsValueValueFromTagged(value Tagged) Model2faSettingsValueValue {
 	return Model2faSettingsValueValue{matchedInstances: []any{value}}
 }
 

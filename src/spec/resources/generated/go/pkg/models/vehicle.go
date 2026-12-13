@@ -39,8 +39,8 @@ func NewVehicle(actualInstance any) Vehicle {
 	return Vehicle{value: actualInstance}
 }
 
-// NewCarVehicle builds the union from a Car variant.
-func NewCarVehicle(value Car) Vehicle {
+// NewVehicleFromCar builds the union from a Car variant.
+func NewVehicleFromCar(value Car) Vehicle {
 	return Vehicle{value: value}
 }
 
@@ -56,8 +56,8 @@ func (o Vehicle) IsCar() bool {
 	return ok
 }
 
-// NewTruckVehicle builds the union from a Truck variant.
-func NewTruckVehicle(value Truck) Vehicle {
+// NewVehicleFromTruck builds the union from a Truck variant.
+func NewVehicleFromTruck(value Truck) Vehicle {
 	return Vehicle{value: value}
 }
 

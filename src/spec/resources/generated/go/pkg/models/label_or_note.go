@@ -39,8 +39,8 @@ func NewLabelOrNote(actualInstance any) LabelOrNote {
 	return LabelOrNote{value: actualInstance}
 }
 
-// NewStringLabelOrNote builds the union from a string variant.
-func NewStringLabelOrNote(value string) LabelOrNote {
+// NewLabelOrNoteFromString builds the union from a string variant.
+func NewLabelOrNoteFromString(value string) LabelOrNote {
 	return LabelOrNote{value: value}
 }
 
@@ -56,8 +56,8 @@ func (o LabelOrNote) IsString() bool {
 	return ok
 }
 
-// NewNoteLabelOrNote builds the union from a Note variant.
-func NewNoteLabelOrNote(value Note) LabelOrNote {
+// NewLabelOrNoteFromNote builds the union from a Note variant.
+func NewLabelOrNoteFromNote(value Note) LabelOrNote {
 	return LabelOrNote{value: value}
 }
 

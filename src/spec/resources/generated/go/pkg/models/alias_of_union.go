@@ -39,8 +39,8 @@ func NewAliasOfUnion(actualInstance any) AliasOfUnion {
 	return AliasOfUnion{value: actualInstance}
 }
 
-// NewStringAliasOfUnion builds the union from a string variant.
-func NewStringAliasOfUnion(value string) AliasOfUnion {
+// NewAliasOfUnionFromString builds the union from a string variant.
+func NewAliasOfUnionFromString(value string) AliasOfUnion {
 	return AliasOfUnion{value: value}
 }
 
@@ -56,8 +56,8 @@ func (o AliasOfUnion) IsString() bool {
 	return ok
 }
 
-// NewNoteAliasOfUnion builds the union from a Note variant.
-func NewNoteAliasOfUnion(value Note) AliasOfUnion {
+// NewAliasOfUnionFromNote builds the union from a Note variant.
+func NewAliasOfUnionFromNote(value Note) AliasOfUnion {
 	return AliasOfUnion{value: value}
 }
 

@@ -39,8 +39,8 @@ func NewLabelFilter(actualInstance any) LabelFilter {
 	return LabelFilter{value: actualInstance}
 }
 
-// NewLabelMatchLabelFilter builds the union from a LabelMatch variant.
-func NewLabelMatchLabelFilter(value LabelMatch) LabelFilter {
+// NewLabelFilterFromLabelMatch builds the union from a LabelMatch variant.
+func NewLabelFilterFromLabelMatch(value LabelMatch) LabelFilter {
 	return LabelFilter{value: value}
 }
 
@@ -56,8 +56,8 @@ func (o LabelFilter) IsLabelMatch() bool {
 	return ok
 }
 
-// NewLabelNotLabelFilter builds the union from a LabelNot variant.
-func NewLabelNotLabelFilter(value LabelNot) LabelFilter {
+// NewLabelFilterFromLabelNot builds the union from a LabelNot variant.
+func NewLabelFilterFromLabelNot(value LabelNot) LabelFilter {
 	return LabelFilter{value: value}
 }
 

@@ -13,6 +13,7 @@
 <linker>
     <assembly fullname="PetstoreClient">
         <type fullname="PetstoreClient.Models.Account" preserve="all" />
+        <type fullname="PetstoreClient.Models.AddPetPhotosRequest" preserve="all" />
         <type fullname="PetstoreClient.Models.Adoption" preserve="all" />
         <type fullname="PetstoreClient.Models.AdoptionOutcome" preserve="all" />
         <type fullname="PetstoreClient.Models.AdoptionResult" preserve="all" />
@@ -21,6 +22,7 @@
         <type fullname="PetstoreClient.Models.Allowance" preserve="all" />
         <type fullname="PetstoreClient.Models.AllowanceTier" preserve="all" />
         <type fullname="PetstoreClient.Models.ApiResponse" preserve="all" />
+        <type fullname="PetstoreClient.Models.AppendPetNoteRequest" preserve="all" />
         <type fullname="PetstoreClient.Models.ApprovedAdoption" preserve="all" />
         <type fullname="PetstoreClient.Models.AttachPetFilesRequest" preserve="all" />
         <type fullname="PetstoreClient.Models.Audit" preserve="all" />
@@ -115,6 +117,7 @@
         <type fullname="PetstoreClient.Models.ReadingLevel" preserve="all" />
         <type fullname="PetstoreClient.Models.ReadingShape" preserve="all" />
         <type fullname="PetstoreClient.Models.Reference" preserve="all" />
+        <type fullname="PetstoreClient.Models.RegisterPetWebhookRequest" preserve="all" />
         <type fullname="PetstoreClient.Models.RejectedAdoption" preserve="all" />
         <type fullname="PetstoreClient.Models.RejectedRequest" preserve="all" />
         <type fullname="PetstoreClient.Models.RequiredNullable" preserve="all" />
@@ -130,6 +133,7 @@
         <type fullname="PetstoreClient.Models.Separator" preserve="all" />
         <type fullname="PetstoreClient.Models.SetPetAvatarRequest" preserve="all" />
         <type fullname="PetstoreClient.Models.SetPetAvatarThumbnailRequest" preserve="all" />
+        <type fullname="PetstoreClient.Models.SetPetPreferencesRequest" preserve="all" />
         <type fullname="PetstoreClient.Models.Shape" preserve="all" />
         <type fullname="PetstoreClient.Models.Shipment" preserve="all" />
         <type fullname="PetstoreClient.Models.Slot" preserve="all" />
@@ -161,6 +165,8 @@
         <type fullname="PetstoreClient.Models.Truck" preserve="all" />
         <type fullname="PetstoreClient.Models.UnexpectedFailure" preserve="all" />
         <type fullname="PetstoreClient.Models.UniqueRanking" preserve="all" />
+        <type fullname="PetstoreClient.Models.UploadPetCertificateRequest" preserve="all" />
+        <type fullname="PetstoreClient.Models.UploadPetDocumentRequest" preserve="all" />
         <type fullname="PetstoreClient.Models.UpstreamFailure" preserve="all" />
         <type fullname="PetstoreClient.Models.Vehicle" preserve="all" />
         <type fullname="PetstoreClient.Models.WetFood" preserve="all" />

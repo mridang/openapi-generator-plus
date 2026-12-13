@@ -39,8 +39,8 @@ func NewReserveStockResponse(actualInstance any) ReserveStockResponse {
 	return ReserveStockResponse{value: actualInstance}
 }
 
-// NewReservationReserveStockResponse builds the union from a Reservation variant.
-func NewReservationReserveStockResponse(value Reservation) ReserveStockResponse {
+// NewReserveStockResponseFromReservation builds the union from a Reservation variant.
+func NewReserveStockResponseFromReservation(value Reservation) ReserveStockResponse {
 	return ReserveStockResponse{value: value}
 }
 
@@ -56,8 +56,8 @@ func (o ReserveStockResponse) IsReservation() bool {
 	return ok
 }
 
-// NewReservationReceiptReserveStockResponse builds the union from a ReservationReceipt variant.
-func NewReservationReceiptReserveStockResponse(value ReservationReceipt) ReserveStockResponse {
+// NewReserveStockResponseFromReservationReceipt builds the union from a ReservationReceipt variant.
+func NewReserveStockResponseFromReservationReceipt(value ReservationReceipt) ReserveStockResponse {
 	return ReserveStockResponse{value: value}
 }
 

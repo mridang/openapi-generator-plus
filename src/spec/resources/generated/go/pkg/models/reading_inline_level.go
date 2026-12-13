@@ -34,8 +34,8 @@ func NewReadingInlineLevel(matchedInstances ...any) ReadingInlineLevel {
 	return ReadingInlineLevel{matchedInstances: append([]any(nil), matchedInstances...)}
 }
 
-// NewStringReadingInlineLevel builds the union from a string variant.
-func NewStringReadingInlineLevel(value string) ReadingInlineLevel {
+// NewReadingInlineLevelFromString builds the union from a string variant.
+func NewReadingInlineLevelFromString(value string) ReadingInlineLevel {
 	return ReadingInlineLevel{matchedInstances: []any{value}}
 }
 
@@ -56,8 +56,8 @@ func (o ReadingInlineLevel) IsString() bool {
 	return ok
 }
 
-// NewInt64ReadingInlineLevel builds the union from a int64 variant.
-func NewInt64ReadingInlineLevel(value int64) ReadingInlineLevel {
+// NewReadingInlineLevelFromInt64 builds the union from a int64 variant.
+func NewReadingInlineLevelFromInt64(value int64) ReadingInlineLevel {
 	return ReadingInlineLevel{matchedInstances: []any{value}}
 }
 

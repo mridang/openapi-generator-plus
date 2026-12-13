@@ -39,8 +39,8 @@ func NewSlotChoice(actualInstance any) SlotChoice {
 	return SlotChoice{value: actualInstance}
 }
 
-// NewTextChoiceSlotChoice builds the union from a TextChoice variant.
-func NewTextChoiceSlotChoice(value TextChoice) SlotChoice {
+// NewSlotChoiceFromTextChoice builds the union from a TextChoice variant.
+func NewSlotChoiceFromTextChoice(value TextChoice) SlotChoice {
 	return SlotChoice{value: value}
 }
 
@@ -56,8 +56,8 @@ func (o SlotChoice) IsTextChoice() bool {
 	return ok
 }
 
-// NewNumberChoiceSlotChoice builds the union from a NumberChoice variant.
-func NewNumberChoiceSlotChoice(value NumberChoice) SlotChoice {
+// NewSlotChoiceFromNumberChoice builds the union from a NumberChoice variant.
+func NewSlotChoiceFromNumberChoice(value NumberChoice) SlotChoice {
 	return SlotChoice{value: value}
 }
 

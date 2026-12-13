@@ -39,8 +39,8 @@ func NewTitledDiscriminatedMembers(actualInstance any) TitledDiscriminatedMember
 	return TitledDiscriminatedMembers{value: actualInstance}
 }
 
-// NewDryFoodTitledDiscriminatedMembers builds the union from a DryFood variant.
-func NewDryFoodTitledDiscriminatedMembers(value DryFood) TitledDiscriminatedMembers {
+// NewTitledDiscriminatedMembersFromDryFood builds the union from a DryFood variant.
+func NewTitledDiscriminatedMembersFromDryFood(value DryFood) TitledDiscriminatedMembers {
 	return TitledDiscriminatedMembers{value: value}
 }
 
@@ -56,8 +56,8 @@ func (o TitledDiscriminatedMembers) IsDryFood() bool {
 	return ok
 }
 
-// NewWetFoodTitledDiscriminatedMembers builds the union from a WetFood variant.
-func NewWetFoodTitledDiscriminatedMembers(value WetFood) TitledDiscriminatedMembers {
+// NewTitledDiscriminatedMembersFromWetFood builds the union from a WetFood variant.
+func NewTitledDiscriminatedMembersFromWetFood(value WetFood) TitledDiscriminatedMembers {
 	return TitledDiscriminatedMembers{value: value}
 }
 

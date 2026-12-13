@@ -39,8 +39,8 @@ func NewTitledMembers(actualInstance any) TitledMembers {
 	return TitledMembers{value: actualInstance}
 }
 
-// NewNoteTitledMembers builds the union from a Note variant.
-func NewNoteTitledMembers(value Note) TitledMembers {
+// NewTitledMembersFromNote builds the union from a Note variant.
+func NewTitledMembersFromNote(value Note) TitledMembers {
 	return TitledMembers{value: value}
 }
 
@@ -56,8 +56,8 @@ func (o TitledMembers) IsNote() bool {
 	return ok
 }
 
-// NewTaggedTitledMembers builds the union from a Tagged variant.
-func NewTaggedTitledMembers(value Tagged) TitledMembers {
+// NewTitledMembersFromTagged builds the union from a Tagged variant.
+func NewTitledMembersFromTagged(value Tagged) TitledMembers {
 	return TitledMembers{value: value}
 }
 

@@ -34,8 +34,8 @@ func NewDefaultsMeasure(matchedInstances ...any) DefaultsMeasure {
 	return DefaultsMeasure{matchedInstances: append([]any(nil), matchedInstances...)}
 }
 
-// NewStringDefaultsMeasure builds the union from a string variant.
-func NewStringDefaultsMeasure(value string) DefaultsMeasure {
+// NewDefaultsMeasureFromString builds the union from a string variant.
+func NewDefaultsMeasureFromString(value string) DefaultsMeasure {
 	return DefaultsMeasure{matchedInstances: []any{value}}
 }
 
@@ -56,8 +56,8 @@ func (o DefaultsMeasure) IsString() bool {
 	return ok
 }
 
-// NewInt64DefaultsMeasure builds the union from a int64 variant.
-func NewInt64DefaultsMeasure(value int64) DefaultsMeasure {
+// NewDefaultsMeasureFromInt64 builds the union from a int64 variant.
+func NewDefaultsMeasureFromInt64(value int64) DefaultsMeasure {
 	return DefaultsMeasure{matchedInstances: []any{value}}
 }
 

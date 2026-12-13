@@ -39,8 +39,8 @@ func NewTreatmentChoice(actualInstance any) TreatmentChoice {
 	return TreatmentChoice{value: actualInstance}
 }
 
-// NewMedicationTreatmentChoice builds the union from a Medication variant.
-func NewMedicationTreatmentChoice(value Medication) TreatmentChoice {
+// NewTreatmentChoiceFromMedication builds the union from a Medication variant.
+func NewTreatmentChoiceFromMedication(value Medication) TreatmentChoice {
 	return TreatmentChoice{value: value}
 }
 
@@ -56,8 +56,8 @@ func (o TreatmentChoice) IsMedication() bool {
 	return ok
 }
 
-// NewSurgeryTreatmentChoice builds the union from a Surgery variant.
-func NewSurgeryTreatmentChoice(value Surgery) TreatmentChoice {
+// NewTreatmentChoiceFromSurgery builds the union from a Surgery variant.
+func NewTreatmentChoiceFromSurgery(value Surgery) TreatmentChoice {
 	return TreatmentChoice{value: value}
 }
 

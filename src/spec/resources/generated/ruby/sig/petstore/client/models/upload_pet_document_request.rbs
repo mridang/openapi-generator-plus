@@ -1,0 +1,28 @@
+module Petstore::Client::Models
+  class UploadPetDocumentRequest < Dry::Struct
+    class DocumentTypeEnum
+      HEALTH_CERTIFICATE: String
+      VACCINATION_RECORD: String
+      MICROCHIP_RECORD: String
+      VALUES: Array[String]
+      def self.all_vars: () -> Array[String]
+      def self.validate!: (String?) -> String?
+    end
+    ATTRIBUTE_MAP: Hash[Symbol, String]
+    JSON_KEY_MAP: Hash[String, Symbol]
+    OPENAPI_TYPES: Hash[Symbol, String]
+    OPENAPI_FORMATS: Hash[Symbol, String]
+    REQUIRED_NULLABLE: Hash[Symbol, bool]
+    PASSWORD_ATTRIBUTES: Hash[Symbol, bool]
+    def inspect: () -> String
+    def to_s: () -> String
+    def with: (**untyped) -> UploadPetDocumentRequest
+    attr_reader file: File
+    attr_reader document_type: String?
+    attr_reader notes: String?
+    attr_reader is_primary: bool?
+    attr_reader page_count: Integer?
+    attr_reader taken_at: Time?
+    attr_reader swatch: String?
+  end
+end

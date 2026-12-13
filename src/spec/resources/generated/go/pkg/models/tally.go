@@ -39,8 +39,8 @@ func NewTally(actualInstance any) Tally {
 	return Tally{value: actualInstance}
 }
 
-// NewInt32MapTally builds the union from a map[string]int32 variant.
-func NewInt32MapTally(value map[string]int32) Tally {
+// NewTallyFromInt32Map builds the union from a map[string]int32 variant.
+func NewTallyFromInt32Map(value map[string]int32) Tally {
 	return Tally{value: value}
 }
 
@@ -56,8 +56,8 @@ func (o Tally) IsInt32Map() bool {
 	return ok
 }
 
-// NewMedicationTally builds the union from a Medication variant.
-func NewMedicationTally(value Medication) Tally {
+// NewTallyFromMedication builds the union from a Medication variant.
+func NewTallyFromMedication(value Medication) Tally {
 	return Tally{value: value}
 }
 

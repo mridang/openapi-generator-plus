@@ -1,0 +1,24 @@
+module Petstore::Client::Models
+  class SetPetPreferencesRequest < Dry::Struct
+    ATTRIBUTE_MAP: Hash[Symbol, String]
+    JSON_KEY_MAP: Hash[String, Symbol]
+    OPENAPI_TYPES: Hash[Symbol, String]
+    OPENAPI_FORMATS: Hash[Symbol, String]
+    REQUIRED_NULLABLE: Hash[Symbol, bool]
+    PASSWORD_ATTRIBUTES: Hash[Symbol, bool]
+    def inspect: () -> String
+    def to_s: () -> String
+    def with: (**untyped) -> SetPetPreferencesRequest
+    attr_reader nickname: String
+    attr_reader tags: Array[String]?
+    attr_reader note: String?
+    attr_reader renewal_date: Date?
+    attr_reader reminder: Time?
+    attr_reader interval_days: Integer?
+    attr_reader ratio: Float?
+    attr_reader urgent: bool?
+    attr_reader snooze: ISO8601::Duration?
+    attr_reader route: String?
+    attr_reader aliases: Array[String]?
+  end
+end

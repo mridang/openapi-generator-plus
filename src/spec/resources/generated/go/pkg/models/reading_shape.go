@@ -34,8 +34,8 @@ func NewReadingShape(matchedInstances ...any) ReadingShape {
 	return ReadingShape{matchedInstances: append([]any(nil), matchedInstances...)}
 }
 
-// NewStringSliceReadingShape builds the union from a []string variant.
-func NewStringSliceReadingShape(value []string) ReadingShape {
+// NewReadingShapeFromStringSlice builds the union from a []string variant.
+func NewReadingShapeFromStringSlice(value []string) ReadingShape {
 	return ReadingShape{matchedInstances: []any{value}}
 }
 
@@ -56,8 +56,8 @@ func (o ReadingShape) IsStringSlice() bool {
 	return ok
 }
 
-// NewStringMapReadingShape builds the union from a map[string]string variant.
-func NewStringMapReadingShape(value map[string]string) ReadingShape {
+// NewReadingShapeFromStringMap builds the union from a map[string]string variant.
+func NewReadingShapeFromStringMap(value map[string]string) ReadingShape {
 	return ReadingShape{matchedInstances: []any{value}}
 }
 

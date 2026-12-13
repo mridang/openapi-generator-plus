@@ -39,8 +39,8 @@ func NewTracingConfiguration(actualInstance any) TracingConfiguration {
 	return TracingConfiguration{value: actualInstance}
 }
 
-// NewStringTracingConfiguration builds the union from a string variant.
-func NewStringTracingConfiguration(value string) TracingConfiguration {
+// NewTracingConfigurationFromString builds the union from a string variant.
+func NewTracingConfigurationFromString(value string) TracingConfiguration {
 	return TracingConfiguration{value: value}
 }
 
@@ -56,8 +56,8 @@ func (o TracingConfiguration) IsString() bool {
 	return ok
 }
 
-// NewTracingConfiguration2TracingConfiguration builds the union from a TracingConfiguration2 variant.
-func NewTracingConfiguration2TracingConfiguration(value TracingConfiguration2) TracingConfiguration {
+// NewTracingConfigurationFromTracingConfiguration2 builds the union from a TracingConfiguration2 variant.
+func NewTracingConfigurationFromTracingConfiguration2(value TracingConfiguration2) TracingConfiguration {
 	return TracingConfiguration{value: value}
 }
 

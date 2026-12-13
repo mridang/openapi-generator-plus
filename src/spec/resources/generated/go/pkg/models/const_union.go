@@ -39,8 +39,8 @@ func NewConstUnion(actualInstance any) ConstUnion {
 	return ConstUnion{value: actualInstance}
 }
 
-// NewConstChildAConstUnion builds the union from a ConstChildA variant.
-func NewConstChildAConstUnion(value ConstChildA) ConstUnion {
+// NewConstUnionFromConstChildA builds the union from a ConstChildA variant.
+func NewConstUnionFromConstChildA(value ConstChildA) ConstUnion {
 	return ConstUnion{value: value}
 }
 
@@ -56,8 +56,8 @@ func (o ConstUnion) IsConstChildA() bool {
 	return ok
 }
 
-// NewConstChildBConstUnion builds the union from a ConstChildB variant.
-func NewConstChildBConstUnion(value ConstChildB) ConstUnion {
+// NewConstUnionFromConstChildB builds the union from a ConstChildB variant.
+func NewConstUnionFromConstChildB(value ConstChildB) ConstUnion {
 	return ConstUnion{value: value}
 }
 

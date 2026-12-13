@@ -39,8 +39,8 @@ func NewReference(actualInstance any) Reference {
 	return Reference{value: actualInstance}
 }
 
-// NewInt64Reference builds the union from a int64 variant.
-func NewInt64Reference(value int64) Reference {
+// NewReferenceFromInt64 builds the union from a int64 variant.
+func NewReferenceFromInt64(value int64) Reference {
 	return Reference{value: value}
 }
 
@@ -56,8 +56,8 @@ func (o Reference) IsInt64() bool {
 	return ok
 }
 
-// NewStringReference builds the union from a string variant.
-func NewStringReference(value string) Reference {
+// NewReferenceFromString builds the union from a string variant.
+func NewReferenceFromString(value string) Reference {
 	return Reference{value: value}
 }
 

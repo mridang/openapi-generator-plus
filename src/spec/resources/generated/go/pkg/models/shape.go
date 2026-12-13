@@ -39,8 +39,8 @@ func NewShape(actualInstance any) Shape {
 	return Shape{value: actualInstance}
 }
 
-// NewCircleShape builds the union from a Circle variant.
-func NewCircleShape(value Circle) Shape {
+// NewShapeFromCircle builds the union from a Circle variant.
+func NewShapeFromCircle(value Circle) Shape {
 	return Shape{value: value}
 }
 
@@ -56,8 +56,8 @@ func (o Shape) IsCircle() bool {
 	return ok
 }
 
-// NewSquareShape builds the union from a Square variant.
-func NewSquareShape(value Square) Shape {
+// NewShapeFromSquare builds the union from a Square variant.
+func NewShapeFromSquare(value Square) Shape {
 	return Shape{value: value}
 }
 

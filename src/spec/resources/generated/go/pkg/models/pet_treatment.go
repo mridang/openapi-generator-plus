@@ -34,8 +34,8 @@ func NewPetTreatment(matchedInstances ...any) PetTreatment {
 	return PetTreatment{matchedInstances: append([]any(nil), matchedInstances...)}
 }
 
-// NewMedicationPetTreatment builds the union from a Medication variant.
-func NewMedicationPetTreatment(value Medication) PetTreatment {
+// NewPetTreatmentFromMedication builds the union from a Medication variant.
+func NewPetTreatmentFromMedication(value Medication) PetTreatment {
 	return PetTreatment{matchedInstances: []any{value}}
 }
 
@@ -56,8 +56,8 @@ func (o PetTreatment) IsMedication() bool {
 	return ok
 }
 
-// NewSurgeryPetTreatment builds the union from a Surgery variant.
-func NewSurgeryPetTreatment(value Surgery) PetTreatment {
+// NewPetTreatmentFromSurgery builds the union from a Surgery variant.
+func NewPetTreatmentFromSurgery(value Surgery) PetTreatment {
 	return PetTreatment{matchedInstances: []any{value}}
 }
 
