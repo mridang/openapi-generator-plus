@@ -68,6 +68,10 @@ public final class DartModelDescriptor {
             // The members every Dart enum inherits from Enum and Object; a constant of the same name is a
             // duplicate member (the analyzer rejects index).
             .enumMemberClashes(Set.of("index", "name", "values", "hashCode", "runtimeType", "toString"), "2")
+            // The names the enum declaration itself holds: the inherited members above and the value
+            // field the enum template declares. The model naming pass reads them, so a constant named
+            // index becomes index2 there too, not only through toEnumVarName.
+            .taken(CasingKind.ENUM_MEMBER, Set.of("index", "name", "values", "hashCode", "runtimeType", "toString", "value"))
             // The enum template declares a value field.
             .reservedEnumMembers(Set.of("value"))
             // A numeric member is lowerCamelCase like every Dart enum member; NUMBER_1 fails the
