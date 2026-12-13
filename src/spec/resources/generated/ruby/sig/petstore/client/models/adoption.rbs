@@ -28,11 +28,11 @@ module Petstore::Client::Models
     attr_reader pet_id: Integer
     attr_reader adopted_at: Time
     attr_reader home_visit: bool
-    attr_reader status: Adoption::StatusEnum
+    attr_reader status: String
     attr_reader fee_usd: BigDecimal?
-    attr_reader coverage: Coverage?
+    attr_reader coverage: String?
     attr_reader object: String?
     attr_reader type: String?
-    attr_reader _class: Adoption::ClassEnum?
+    attr_reader _class: String?
   end
 end

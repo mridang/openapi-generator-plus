@@ -743,4 +743,39 @@ class ModelRendererTest {
         assertFalse(render(graph(plain), kotlin, ModelId.of("Plain")).additionalNullable());
         assertTrue(render(graph(nullable), kotlin, ModelId.of("Loose")).additionalNullable());
     }
+
+    private static DecidedModel holderOfEnums(ModelDescriptor descriptor) {
+        java.util.Map<String, io.swagger.v3.oas.models.media.Schema<?>> props = new java.util.LinkedHashMap<>();
+        io.swagger.v3.oas.models.media.Schema<?> mode = io.github.mridang.codegen.generators.helpers.ModelFixtures.enumOf("low", "high");
+        io.github.mridang.codegen.generators.helpers.ModelFixtures.withDefault(mode, "low");
+        props.put("mode", mode);
+        props.put("modes", io.github.mridang.codegen.generators.helpers.ModelFixtures.array(io.github.mridang.codegen.generators.helpers.ModelFixtures.array(io.github.mridang.codegen.generators.helpers.ModelFixtures.enumOf("low", "high"))));
+        props.put("name", io.github.mridang.codegen.generators.helpers.ModelFixtures.string(null));
+        java.util.Map<String, io.swagger.v3.oas.models.media.Schema<?>> components = new java.util.LinkedHashMap<>();
+        components.put("Pet", io.github.mridang.codegen.generators.helpers.ModelFixtures.object(props));
+        return SharedModelGenerator.generate(components, descriptor).models().get(ModelId.of("Pet"));
+    }
+
+    @Test
+    void aNestedEnumDefaultAndTypeUseTheNestingSeparatorAndItsOwnModelWhenAsked() {
+        ModelDescriptor qualified = io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder()
+                .nestsInlineEnums(true).inlineEnumName("{0}Enum")
+                .nestingSeparator("::").qualifiesOwnNestedTypes(true).enumDefaultIsMember(true).build();
+        DecidedModel pet = holderOfEnums(qualified);
+        String type = pet.fields().get(0).typeText();
+        assertTrue(type.startsWith("Pet::"), type);
+        assertEquals("Pet::ModeEnum", type);
+        assertEquals("ModeEnum::LOW", pet.fields().get(0).defaultText());
+
+        DecidedModel unqualified = holderOfEnums(io.github.mridang.codegen.generators.helpers.ModelFixtures.java());
+        assertFalse(unqualified.fields().get(0).typeText().contains("::"));
+    }
+
+    @Test
+    void theStoredTypeOfAFieldReadsEachEnumAsItsRawType() {
+        DecidedModel pet = holderOfEnums(io.github.mridang.codegen.generators.helpers.ModelFixtures.java());
+        assertEquals("String", pet.fields().get(0).storedTypeText());
+        assertEquals("List<List<String>>", pet.fields().get(1).storedTypeText());
+        assertEquals(pet.fields().get(2).typeText(), pet.fields().get(2).storedTypeText());
+    }
 }

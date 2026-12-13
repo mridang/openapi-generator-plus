@@ -128,16 +128,16 @@ require '{{modulePath}}/{{clientClassFile}}'
 # Models: tuples first, because a model's class body names the tuples it holds.
 {{#models}}
 {{#model}}
-{{#vendorExtensions.isTuple}}
+{{#vendorExtensions.decided.positional}}
 require '{{modulePath}}/models/{{{classFilename}}}'
-{{/vendorExtensions.isTuple}}
+{{/vendorExtensions.decided.positional}}
 {{/model}}
 {{/models}}
 {{#models}}
 {{#model}}
-{{^vendorExtensions.isTuple}}
+{{^vendorExtensions.decided.positional}}
 require '{{modulePath}}/models/{{{classFilename}}}'
-{{/vendorExtensions.isTuple}}
+{{/vendorExtensions.decided.positional}}
 {{/model}}
 {{/models}}
 

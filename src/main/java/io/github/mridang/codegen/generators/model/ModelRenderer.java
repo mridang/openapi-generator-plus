@@ -672,7 +672,39 @@ public final class ModelRenderer {
                 equality(name, f), annotationLines(f.type()), required, nullable, absentable, obsolete,
                 guarded, f.deprecated(), f.secret() && descriptor.redactsSecrets(), enumModel)
                 .marked(marks(owner, index, f)).wireLiteral(descriptor.escapeString(f.wireName())).index(index)
-                .constantly(f.constant());
+                .constantly(f.constant())
+                .stored(holdsEnum(f.type()) ? storedTypeText(f.type()) : null);
+    }
+
+    /** True when a type is an enum, or a list or map that holds one at any depth. */
+    private boolean holdsEnum(TypeNode t) {
+        if (t instanceof TypeNode.ListOf) {
+            return holdsEnum(((TypeNode.ListOf) t).item());
+        }
+        if (t instanceof TypeNode.MapOf) {
+            return holdsEnum(((TypeNode.MapOf) t).value());
+        }
+        return t instanceof TypeNode.Ref && graph.models().get(((TypeNode.Ref) t).target()) instanceof EnumModel;
+    }
+
+    /** The type text of a value that holds enums, with each enum written as its raw type. */
+    private String storedTypeText(TypeNode t) {
+        if (t instanceof TypeNode.ListOf) {
+            TypeNode.ListOf list = (TypeNode.ListOf) t;
+            String pattern = printsAsSet(list)
+                    ? Objects.requireNonNull(descriptor.setPattern()) : descriptor.listPattern();
+            return pattern.replace(HOLE, storedTypeText(list.item()));
+        }
+        if (t instanceof TypeNode.MapOf) {
+            return descriptor.mapPattern().replace(HOLE, storedTypeText(((TypeNode.MapOf) t).value()));
+        }
+        if (t instanceof TypeNode.Ref) {
+            Model target = graph.models().get(((TypeNode.Ref) t).target());
+            if (target instanceof EnumModel) {
+                return rawTypeText(((EnumModel) target).rawKind());
+            }
+        }
+        return typeText(t);
     }
 
     /**

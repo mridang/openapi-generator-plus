@@ -9,8 +9,8 @@ module Petstore::Client::Models
     def inspect: () -> String
     def to_s: () -> String
     def with: (**untyped) -> StockItem
-    attr_reader priority: Priority
-    attr_reader availability: Availability?
+    attr_reader priority: Integer
+    attr_reader availability: String?
     attr_reader matrix: Array[Array[Integer]]?
   end
 end

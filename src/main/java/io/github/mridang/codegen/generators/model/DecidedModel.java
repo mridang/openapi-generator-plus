@@ -298,7 +298,7 @@ public final class DecidedModel {
         public Field withDefault(String text) {
             return new Field(name, argName, camelName, wireName, typeText, valueTypeText, marker, text, boxed, readOnly, writeOnly, doc, equality,
                     annotationLines, required, nullable, true, deprecated, false, deprecated, redacted, enumModel)
-                    .inheritedIf(inherited).marked(marks).copying(copyArguments).wireLiteral(wireLiteral).index(index)
+                    .inheritedIf(inherited).marked(marks).copying(copyArguments).wireLiteral(wireLiteral).index(index).stored(storedTypeText)
                     .annotated(annotation).discriminating(discriminator).constantly(constant);
         }
 
@@ -306,7 +306,7 @@ public final class DecidedModel {
         public Field withInherited() {
             return new Field(name, argName, camelName, wireName, typeText, valueTypeText, marker, defaultText, boxed, readOnly, writeOnly, doc,
                     equality, annotationLines, required, nullable, absentable, obsolete, guarded, deprecated,
-                    redacted, enumModel).inheritedIf(true).marked(marks).copying(copyArguments).wireLiteral(wireLiteral).index(index)
+                    redacted, enumModel).inheritedIf(true).marked(marks).copying(copyArguments).wireLiteral(wireLiteral).index(index).stored(storedTypeText)
                     .annotated(annotation).discriminating(discriminator).constantly(constant);
         }
 
@@ -454,7 +454,7 @@ public final class DecidedModel {
             return new Field(name, argName, camelName, wireName, typeText, valueTypeText, marker, defaultText,
                     boxed, readOnly, writeOnly, doc, equality, annotationLines, required, nullable, absentable,
                     obsolete, guarded, deprecated, redacted, enumModel)
-                    .inheritedIf(inherited).marked(marks).wireLiteral(wireLiteral).index(index).annotated(annotation).discriminating(discriminator).constantly(constant);
+                    .inheritedIf(inherited).marked(marks).stored(storedTypeText).wireLiteral(wireLiteral).index(index).annotated(annotation).discriminating(discriminator).constantly(constant);
         }
 
         private Field discriminating(boolean value) {
@@ -539,7 +539,24 @@ public final class DecidedModel {
             return this;
         }
 
-        /** True when the field is a secret and the language prints it as stars in its string form. */
+        @Nullable
+        private String storedTypeText;
+
+        /** Records the type of a field that holds enums, with each enum read as the value it stores. */
+        Field stored(@Nullable String text) {
+            this.storedTypeText = text;
+            return this;
+        }
+
+        /**
+         * The printed type of the value the field holds, for a language whose enum is a set of constants
+         * and whose field therefore holds the raw value: {@link #typeText()} with each enum the type
+         * names replaced by its raw type.
+         */
+        public String storedTypeText() {
+            return storedTypeText == null ? typeText : storedTypeText;
+        }
+
         private boolean emptyDefault;
 
         /** Records whether the default is an empty collection literal, which some type checkers must be told the type of. */

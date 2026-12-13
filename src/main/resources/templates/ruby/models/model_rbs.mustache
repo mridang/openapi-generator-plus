@@ -62,15 +62,13 @@ module {{moduleName}}::Models
     TUPLE_TYPES: Array[String]
     OPENAPI_FORMATS: Hash[Symbol, String]
 {{#fields}}
-    attr_reader {{name}}: {{#lambda.rbsType}}{{{typeText}}}{{/lambda.rbsType}}{{#nullable}}?{{/nullable}}
+    attr_reader {{name}}: {{#lambda.rbsType}}{{{storedTypeText}}}{{/lambda.rbsType}}{{#nullable}}?{{/nullable}}
 {{/fields}}
   end
 {{/positional}}
 {{^positional}}
   class {{classname}} < {{#parent}}{{{.}}}{{/parent}}{{^parent}}Dry::Struct{{/parent}}
-{{#vars}}
-{{#vendorExtensions.decided}}
-{{#vendorExtensions.decidedEnum}}
+{{#nestedEnums}}
     class {{typeName}}
 {{#members}}
       {{{name}}}: {{{rawType}}}
@@ -79,9 +77,7 @@ module {{moduleName}}::Models
       def self.all_vars: () -> Array[{{{rawType}}}]
       def self.validate!: ({{{rawType}}}?) -> {{{rawType}}}?
     end
-{{/vendorExtensions.decidedEnum}}
-{{/vendorExtensions.decided}}
-{{/vars}}
+{{/nestedEnums}}
     ATTRIBUTE_MAP: Hash[Symbol, String]
     JSON_KEY_MAP: Hash[String, Symbol]
     OPENAPI_TYPES: Hash[Symbol, String]
@@ -119,7 +115,7 @@ module {{moduleName}}::Models
 {{/closed}}
 {{#vars}}
 {{#vendorExtensions.decided}}
-    attr_reader {{name}}: {{#lambda.rbsType}}{{{typeText}}}{{/lambda.rbsType}}{{^required}}?{{/required}}
+    attr_reader {{name}}: {{#lambda.rbsType}}{{{storedTypeText}}}{{/lambda.rbsType}}{{^required}}?{{/required}}
 {{/vendorExtensions.decided}}
 {{/vars}}
   end

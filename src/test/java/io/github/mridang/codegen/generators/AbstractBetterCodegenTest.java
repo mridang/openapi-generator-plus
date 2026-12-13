@@ -5122,4 +5122,34 @@ class AbstractBetterCodegenTest {
     assertTrue(text.contains("= listOf(ModesEnum.LOW, ModesEnum.HIGH),"), text);
     assertTrue(text.contains("= listOf(\n        java.time.LocalDate.parse(\"2024-01-02\"),\n        "), text);
   }
+
+    @Test
+    void onlyAnEmptyCollectionDefaultIsMarkedOnTheDecidedField() {
+        final io.swagger.v3.oas.models.media.ArraySchema empty = new io.swagger.v3.oas.models.media.ArraySchema();
+        empty.setItems(new io.swagger.v3.oas.models.media.StringSchema());
+        empty.setDefault(List.of());
+        final io.swagger.v3.oas.models.media.ArraySchema filled = new io.swagger.v3.oas.models.media.ArraySchema();
+        filled.setItems(new io.swagger.v3.oas.models.media.StringSchema());
+        filled.setDefault(List.of("a"));
+        final io.swagger.v3.oas.models.media.ObjectSchema holder = new io.swagger.v3.oas.models.media.ObjectSchema();
+        holder.addProperty("empty", empty);
+        holder.addProperty("filled", filled);
+        final AbstractBetterCodegen codegen = codegen("ruby");
+        codegen.processOpts();
+        codegen.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI().components(
+                new io.swagger.v3.oas.models.Components().addSchemas("Holder", holder)));
+        final org.openapitools.codegen.model.ModelMap modelMap = new org.openapitools.codegen.model.ModelMap();
+        modelMap.setModel(codegen.fromModel("Holder", holder));
+        final org.openapitools.codegen.model.ModelsMap models = new org.openapitools.codegen.model.ModelsMap();
+        models.setModels(List.of(modelMap));
+        models.setImports(new ArrayList<>());
+
+        codegen.postProcessAllModels(new java.util.HashMap<>(Map.of("Holder", models)));
+
+        final io.github.mridang.codegen.generators.model.DecidedModel view = java.util.Objects.requireNonNull(
+                (io.github.mridang.codegen.generators.model.DecidedModel)
+                        modelMap.getModel().vendorExtensions.get("decided"));
+        assertTrue(view.fields().get(0).emptyDefault());
+        assertFalse(view.fields().get(1).emptyDefault());
+    }
 }

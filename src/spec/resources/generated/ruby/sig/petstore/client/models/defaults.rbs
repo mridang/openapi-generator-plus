@@ -26,10 +26,10 @@ module Petstore::Client::Models
     def to_s: () -> String
     def with: (**untyped) -> Defaults
     attr_reader retries: Integer?
-    attr_reader mode: Defaults::ModeEnum?
+    attr_reader mode: String?
     attr_reader label: String?
     attr_reader greeting: String?
-    attr_reader swatch: Swatch?
+    attr_reader swatch: String?
     attr_reader ratio: BigDecimal?
     attr_reader scale: Float?
     attr_reader weight: Float?
@@ -38,11 +38,11 @@ module Petstore::Client::Models
     attr_reader tags: Array[String]?
     attr_reader limits: Hash[String, Integer]?
     attr_reader since: Date?
-    attr_reader swatches: Array[Swatch]?
+    attr_reader swatches: Array[String]?
     attr_reader dates: Array[Date]?
     attr_reader stamps: Array[Time]?
     attr_reader categories: Array[Category]?
-    attr_reader modes: Array[Defaults::ModesEnum]?
+    attr_reader modes: Array[String]?
     attr_reader amounts: Array[BigDecimal]?
     attr_reader measure: DefaultsMeasure?
     attr_reader readings: Array[ReadingLevel]?

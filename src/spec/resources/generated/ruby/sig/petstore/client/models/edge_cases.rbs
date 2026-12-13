@@ -18,7 +18,7 @@ module Petstore::Client::Models
     def to_s: () -> String
     def with: (**untyped) -> EdgeCases
     attr_reader free_form_any: untyped?
-    attr_reader favorite_color: Color?
+    attr_reader favorite_color: String?
     attr_reader permissions_note: String?
     attr_reader and: bool?
     attr_reader or: bool?
@@ -28,14 +28,14 @@ module Petstore::Client::Models
     attr_reader retry_after: ISO8601::Duration?
     attr_reader expires_at: Time?
     attr_reader n2fa: bool?
-    attr_reader separator: Separator?
+    attr_reader separator: String?
     attr_reader null: String?
     attr_reader _true: bool?
     attr_reader _false: bool?
     attr_reader last_error: Error?
     attr_reader outcome: Result?
     attr_reader cutoff: Tod::TimeOfDay?
-    attr_reader phase: EdgeCases::PhaseEnum?
+    attr_reader phase: String?
     attr_reader slug: String?
   end
 end

@@ -22,8 +22,8 @@ module Petstore::Client::Models
     def inspect: () -> String
     def to_s: () -> String
     def with: (**untyped) -> EnumFlags
-    attr_reader flag: EnumFlags::FlagEnum
-    attr_reader ratio: EnumFlags::RatioEnum?
+    attr_reader flag: bool
+    attr_reader ratio: Float?
     attr_reader name: String?
   end
 end

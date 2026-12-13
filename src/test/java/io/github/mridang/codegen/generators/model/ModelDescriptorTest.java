@@ -656,4 +656,10 @@ class ModelDescriptorTest {
         assertEquals(null, d.runtimeScalar(TypeNode.ScalarKind.DECIMAL, TypeNode.Wire.JSON_NUMBER));
         assertEquals(null, d.runtimeScalar(TypeNode.ScalarKind.UUID, TypeNode.Wire.JSON_STRING));
     }
+
+    @Test
+    void ownNestedTypesAreQualifiedOnlyWhenDeclared() {
+        assertFalse(javaBuilder().build().qualifiesOwnNestedTypes());
+        assertTrue(javaBuilder().qualifiesOwnNestedTypes(true).build().qualifiesOwnNestedTypes());
+    }
 }

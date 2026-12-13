@@ -419,7 +419,7 @@ module {{moduleName}}
     end
 {{/inclusiveUnion}}
 {{#object}}
-{{#hasVars}}
+{{#hasFields}}
 {{#positional}}
     # Tuple model for {{classname}}: a JSON array of exactly {{arity}} elements, read and written in index order.
     # A value is immutable and is built positionally or by name. Decoding a shorter or longer array raises
@@ -462,10 +462,8 @@ module {{moduleName}}
     # @see {{{url}}} {{#lambda.rubyComment}}{{{description}}}{{/lambda.rubyComment}}
     {{/externalDocumentation}}
     class {{classname}} < {{#parent}}{{{.}}}{{/parent}}{{^parent}}Dry::Struct{{/parent}}
-{{#vars}}
-{{#vendorExtensions.decided}}
-{{#vendorExtensions.decidedEnum}}
-      # Allowed values of the {{name}} property.
+{{#nestedEnums}}
+      # Allowed values of the {{declaringField}} property.
       class {{typeName}}{{#members}}
 {{#doc}}
         # {{#lambda.rubyDocComment}}{{{.}}}{{/lambda.rubyDocComment}}
@@ -491,9 +489,7 @@ module {{moduleName}}
         end
       end
 
-{{/vendorExtensions.decidedEnum}}
-{{/vendorExtensions.decided}}
-{{/vars}}
+{{/nestedEnums}}
       # Attribute mapping from ruby-style variable name to JSON key.
       ATTRIBUTE_MAP = {
         {{#vars}}
@@ -770,7 +766,7 @@ module {{moduleName}}
       # @return [Object] Write-only property.
       {{/writeOnly}}
       {{#emptyDefault}}
-      {{name}}_default = {{#lambda.unfrozen}}{{{defaultText}}}{{/lambda.unfrozen}} #: {{#lambda.rbsType}}{{{typeText}}}{{/lambda.rbsType}}
+      {{name}}_default = {{#lambda.unfrozen}}{{{defaultText}}}{{/lambda.unfrozen}} #: {{#lambda.rbsType}}{{{storedTypeText}}}{{/lambda.rbsType}}
       {{/emptyDefault}}
       {{#required}}
       attribute :{{name}}, {{#shape.tuple}}Types::Instance(::{{moduleName}}::Models::{{{typeText}}}){{#nullable}}.optional{{/nullable}}{{/shape.tuple}}{{^shape.tuple}}{{#nullable}}Types::Any{{/nullable}}{{^nullable}}Types::Required{{/nullable}}{{/shape.tuple}}{{#defaultText}}.default({{#emptyDefault}}{{name}}_default.freeze{{/emptyDefault}}{{^emptyDefault}}{{{.}}}{{/emptyDefault}}){{/defaultText}}
@@ -782,8 +778,8 @@ module {{moduleName}}
       {{/vars}}
     end
 {{/positional}}
-{{/hasVars}}
-{{^hasVars}}
+{{/hasFields}}
+{{^hasFields}}
     {{#description}}
     # {{#lambda.rubyDocComment}}{{{.}}}{{/lambda.rubyDocComment}}
     {{/description}}
@@ -801,7 +797,7 @@ module {{moduleName}}
       JSON_KEY_MAP = ATTRIBUTE_MAP.invert.freeze
       OPENAPI_TYPES = {}.freeze
     end
-{{/hasVars}}
+{{/hasFields}}
 {{/object}}
 {{/vendorExtensions.decided}}
 {{/model}}

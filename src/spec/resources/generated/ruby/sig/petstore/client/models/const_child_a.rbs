@@ -15,6 +15,6 @@ module Petstore::Client::Models
     def inspect: () -> String
     def to_s: () -> String
     def with: (**untyped) -> ConstChildA
-    attr_reader object: ConstChildA::ObjectEnum
+    attr_reader object: String
   end
 end

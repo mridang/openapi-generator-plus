@@ -16,7 +16,7 @@ module Petstore::Client::Models
     def inspect: () -> String
     def to_s: () -> String
     def with: (**untyped) -> WrapperInner
-    attr_reader modes: Array[WrapperInner::ModesEnum]?
+    attr_reader modes: Array[String]?
     attr_reader extra: String?
   end
 end

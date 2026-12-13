@@ -11,7 +11,6 @@ import io.github.mridang.codegen.generators.ImportDeriver;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.WithTypeSignatureSupport;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
-import io.swagger.v3.oas.models.media.Schema;
 import java.io.File;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -20,7 +19,6 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -42,7 +40,6 @@ import org.openapitools.codegen.CodegenProperty;
 import org.openapitools.codegen.model.ModelMap;
 import org.openapitools.codegen.model.ModelsMap;
 import org.openapitools.codegen.model.OperationsMap;
-import org.openapitools.codegen.utils.ModelUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -1183,8 +1180,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
 
     /**
      * Overrides the base class to add RBS type-conversion
-     * lambdas ({@code rbsType}, {@code rbsApiType},
-     * {@code stripGenerics}, {@code camelize}) for generating
+     * lambdas ({@code rbsType}, {@code rbsApiType}) for generating
      * Ruby type-signature files. Cannot be standardized because
      * RBS is Ruby-specific.
      */
@@ -1203,16 +1199,6 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                 .put(
                         "unfrozen",
                         (fragment, writer) -> writer.write(fragment.execute().replace(".freeze", "")))
-                .put(
-                        "stripGenerics",
-                        (fragment, writer) -> {
-                            final String text = fragment.execute();
-                            final int idx = text.indexOf('<');
-                            writer.write(idx >= 0 ? text.substring(0, idx) : text);
-                        })
-                .put(
-                        "camelize",
-                        (fragment, writer) -> writer.write(NamingConvention.PASCAL_CASE.apply(fragment.execute())))
                 .put(
                         "noSpaces",
                         (fragment, writer) -> writer.write(fragment.execute().replaceAll("\\s+", "")))

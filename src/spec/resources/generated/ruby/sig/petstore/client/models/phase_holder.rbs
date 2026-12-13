@@ -9,6 +9,6 @@ module Petstore::Client::Models
     def inspect: () -> String
     def to_s: () -> String
     def with: (**untyped) -> PhaseHolder
-    attr_reader phase: Phase2?
+    attr_reader phase: String?
   end
 end

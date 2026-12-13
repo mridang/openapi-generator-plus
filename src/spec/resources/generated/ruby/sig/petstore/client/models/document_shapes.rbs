@@ -31,9 +31,9 @@ module Petstore::Client::Models
     def inspect: () -> String
     def to_s: () -> String
     def with: (**untyped) -> DocumentShapes
-    attr_reader signers: Array[Array[DocumentShapes::SignersEnum]]?
-    attr_reader mode: DocumentShapes::ModeEnum?
+    attr_reader signers: Array[Array[String]]?
+    attr_reader mode: String?
     attr_reader validation: String?
-    attr_reader direction: DocumentShapes::DirectionEnum?
+    attr_reader direction: String?
   end
 end

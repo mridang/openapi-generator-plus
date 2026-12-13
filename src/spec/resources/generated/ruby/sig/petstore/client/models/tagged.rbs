@@ -16,6 +16,6 @@ module Petstore::Client::Models
     def inspect: () -> String
     def to_s: () -> String
     def with: (**untyped) -> Tagged
-    attr_reader modes: Array[Tagged::ModesEnum]?
+    attr_reader modes: Array[String]?
   end
 end

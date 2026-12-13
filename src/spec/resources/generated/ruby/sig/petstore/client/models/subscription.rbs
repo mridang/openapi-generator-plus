@@ -16,10 +16,10 @@ module Petstore::Client::Models
     def inspect: () -> String
     def to_s: () -> String
     def with: (**untyped) -> Subscription
-    attr_reader tier: Tier?
-    attr_reader rank: Rank
-    attr_reader stage: Stage?
-    attr_reader bucket: Bucket?
-    attr_reader interval: Subscription::IntervalEnum?
+    attr_reader tier: String?
+    attr_reader rank: Integer
+    attr_reader stage: String?
+    attr_reader bucket: Integer?
+    attr_reader interval: String?
   end
 end
