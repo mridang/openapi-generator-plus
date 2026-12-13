@@ -291,6 +291,7 @@ public final class RawSpecReader {
         if (components == null || !components.isObject()) {
             return;
         }
+        final Set<String> replaced = new LinkedHashSet<>();
         for (final Map.Entry<String, JsonNode> owner : components.properties()) {
             final JsonNode properties = owner.getValue().path("properties");
             if (!properties.isObject()) {
@@ -318,13 +319,20 @@ public final class RawSpecReader {
                 // component replaces it, and two components would claim one model name.
                 final String inlined = owner.getKey() + "_" + property.getKey();
                 if (!components.has(inlined)) {
-                    schemas.remove(inlined);
+                    replaced.add(inlined);
                 }
                 final ObjectNode copy = ((ObjectNode) property.getValue()).deepCopy();
                 OpenApi32ParserExtension.rewritePrefixItems(copy);
                 schemas.put(name, Json.mapper().convertValue(copy, Schema.class));
                 ownerSchema.getProperties().put(
                         property.getKey(), new Schema<>().$ref("#/components/schemas/" + name));
+            }
+        }
+        // The inliner reuses a component for equal schemas, so one that is still referred to stays.
+        for (final String inlined : replaced) {
+            final String reference = "\"#/components/schemas/" + inlined + "\"";
+            if (schemas.values().stream().noneMatch(schema -> Json.pretty(schema).contains(reference))) {
+                schemas.remove(inlined);
             }
         }
     }

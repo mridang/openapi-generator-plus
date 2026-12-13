@@ -320,6 +320,20 @@ class RawSpecReaderTest {
     }
 
     @Test
+    @DisplayName("the inliner's component stays while another schema refers to it")
+    void keepsTheInlinersComponentThatIsStillReferredTo(@TempDir final Path dir) throws IOException {
+        @SuppressWarnings("rawtypes")
+        final Map<String, Schema> schemas = new LinkedHashMap<>();
+        schemas.put("Letter", letterModel());
+        schemas.put("Letter_route", new Schema<>().type("array"));
+        schemas.put("Parcel", new Schema<>().addProperty("route", new Schema<>().$ref("#/components/schemas/Letter_route")));
+
+        RawSpecReader.hoistInlineTuples(schemas, write(dir, INLINE_TUPLE_SPEC).toString());
+
+        assertTrue(schemas.containsKey("Letter_route"));
+    }
+
+    @Test
     @DisplayName("an inline tuple whose component name is taken stays a plain property")
     void keepsAnInlineTupleWhoseComponentNameIsTaken(@TempDir final Path dir) throws IOException {
         final Schema<Object> letter = letterModel();

@@ -124,10 +124,10 @@ pub struct {{classname}} {
     /// {{{value}}}
     /// ```
 {{/vendorExtensions.pluralExamples}}
+{{#vendorExtensions.decided}}
 {{#deprecated}}
     #[deprecated(note = "This property is deprecated.")]
 {{/deprecated}}
-{{#vendorExtensions.decided}}
 {{#holdsDiscriminator}}
     /* Discriminator field — always present on the wire so the parent
      * untagged enum can dispatch. Initialised by `new()` to the

@@ -73,20 +73,6 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
     private static final String OPTION_DOCUMENTATION_URL = "documentationUrl";
     private static final String OPTION_ISSUE_TRACKER_URL = "issueTrackerUrl";
 
-    /**
-     * A model-file import that names another generated model, as opposed to a
-     * collection or library type the templates already write out in full.
-     */
-    private static final java.util.regex.Pattern MODEL_IMPORT =
-            java.util.regex.Pattern.compile("[A-Za-z_][A-Za-z0-9_]*");
-
-    /**
-     * Rust keywords that cannot be used as raw identifiers ({@code r#crate} etc.
-     * are rejected by the compiler), so they keep the leading-underscore escape.
-     */
-    private static final Set<String> NON_RAW_IDENTIFIER_KEYWORDS =
-            Set.of("crate", "self", "super", "Self");
-
     /** Prelude types a generated model name must not shadow. */
     private static final Set<String> RUST_PRELUDE_TYPES =
             Set.of("Result", "Option", "Vec", "Box", "Some", "None", "Ok", "Err");

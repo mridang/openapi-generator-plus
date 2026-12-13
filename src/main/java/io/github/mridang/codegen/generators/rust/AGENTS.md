@@ -29,11 +29,12 @@
 
 ## Model descriptor
 
-`RustModelDescriptor` holds every model decision as data: names, reserved words, type text, `Option` and `Box` cells, defaults, unions, enums, `Hash` and `Default` derives. The templates under `templates/rust/models/` (and `model_enum.mustache`, `model_field_serde.mustache`, `integer_enum.mustache`, `raw_enum.mustache`) read `vendorExtensions.decided`. They read names, documentation text, deprecation marks and property order from the codegen model. Do not decide anything about a model in `BetterRustCodegen`.
+`RustModelDescriptor` holds every model decision as data: names, reserved words, type text, `Option` and `Box` cells, defaults, unions, enums, `Hash` and `Default` derives. The templates under `templates/rust/models/` (and `model_enum.mustache`, `model_field_serde.mustache`, `integer_enum.mustache`, `raw_enum.mustache`) read `vendorExtensions.decided`. They read names, documentation text, the deprecation mark of a whole model and property order from the codegen model. Do not decide anything about a model in `BetterRustCodegen`.
 
 The class keeps these facts, each for a reason outside the model generator:
 
 - `renamePreludeModels` in `fromOperation`: a return type or error body still carries the raw schema name, so it is pointed at the renamed model.
+- The `unraw` mustache lambda: a function name built from a raw identifier (`r#type`) drops the `r#` (`with_type`). It only edits text.
 - `getOperationIdCasing`: an operation is not a model, so the model generator does not name it.
 
 Type text, reserved words and casing come from `RustModelDescriptor`, for operations too.
@@ -48,7 +49,7 @@ Each is an intended difference:
 - A boolean enum variant is written `True`, not `r#True`, and `Try` is not written `r#Try`. The compiler reads each pair as the same identifier.
 - A constant discriminator value is written as its enum member (`ConstChildAObjectEnum::ThreadItem.to_string()`), not as a string literal.
 - Each inline enum has a `Display` implementation, which includes the item enum of a list.
-- Order only: inline enums come before the default functions of the struct. In a struct literal, the required fields come before the optional fields.
+- Order only: inline enums come before the default functions of the struct. A struct literal lists the fields in declared order, so an inherited discriminator comes first.
 - The documentation comment of a defaulted field that refers to an enum component names "the declared default variant".
 
 ## Idioms (deliberate differences from the other eleven)

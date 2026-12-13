@@ -125,6 +125,8 @@ public final class RustModelDescriptor {
                 // The owner's file declares each inline enum, such as PetStatusEnum.
                 .declaresInlineEnumsInOwner(true)
                 // An enum default is the variant, and a discriminator keeps its wire text.
+                // A property is deprecated by its own schema or the one it refers to.
+                .deprecatedByReference(true)
                 .enumDefaultIsMember(true)
                 .refSiblingEnumDefaultIsMember(true)
                 .discriminatorDefaultIsLiteral(true)
