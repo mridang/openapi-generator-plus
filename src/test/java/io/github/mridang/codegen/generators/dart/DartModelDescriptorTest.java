@@ -71,6 +71,14 @@ class DartModelDescriptorTest {
     }
 
     @Test
+    void theModelNamingPassRenamesAnEnumMemberThatAnEnumAlreadyHolds() {
+        // An enum constant named index clashes with the Enum.index getter every Dart enum inherits;
+        // the model naming pass reads taken(), so it must hold the inherited members too.
+        assertTrue(DART.taken(ModelDescriptor.CasingKind.ENUM_MEMBER).contains("index"));
+        assertTrue(DART.taken(ModelDescriptor.CasingKind.ENUM_MEMBER).contains("value"));
+    }
+
+    @Test
     void fieldsPrintTheDartTypeOfTheirNodeAndPresence() {
         Map<String, Schema<?>> c = new LinkedHashMap<>();
         c.put("Pet", object(props(
