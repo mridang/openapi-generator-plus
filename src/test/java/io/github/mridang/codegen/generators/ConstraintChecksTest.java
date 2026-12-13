@@ -66,6 +66,35 @@ class ConstraintChecksTest {
   }
 
   @Test
+  @DisplayName("a discriminated base is a union, not a plain struct, so it gets no validator of its own")
+  void discriminatedBaseIsNotAPlainStruct() {
+    final StringSchema kind = new StringSchema();
+    kind.setMaxLength(3);
+    final ObjectSchema base = new ObjectSchema();
+    base.addProperty("kind", kind);
+    final CodegenProperty prop = new CodegenProperty();
+    prop.baseName = "kind";
+    prop.isString = true;
+    prop.maxLength = 3;
+    final CodegenModel model = new CodegenModel();
+    model.classname = "LiveServerEvent";
+    model.schemaName = "LiveServerEvent";
+    model.discriminator = new org.openapitools.codegen.CodegenDiscriminator();
+    model.allVars = List.of(prop);
+    model.vars = List.of(prop);
+    final ModelMap modelMap = new ModelMap();
+    modelMap.setModel(model);
+    final ModelsMap modelsMap = new ModelsMap();
+    modelsMap.setModels(List.of(modelMap));
+
+    ConstraintChecks.mark(
+        Map.of("LiveServerEvent", modelsMap),
+        new OpenAPI().components(new Components().addSchemas("LiveServerEvent", base)));
+
+    assertEquals(null, model.vendorExtensions.get("constraintProps"));
+  }
+
+  @Test
   @DisplayName("a subtype comes before its parent and unrelated models keep their order")
   void subtypesComeBeforeTheirParents() {
     final CodegenModel parent = new CodegenModel();

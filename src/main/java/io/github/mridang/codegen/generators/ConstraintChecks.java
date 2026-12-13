@@ -191,9 +191,13 @@ public final class ConstraintChecks {
         return name != null && validating.contains(name);
     }
 
-    /** A model with named properties: not an enum, a union, an alias or a container. */
+    /**
+     * A model with named properties: not an enum, a union, an alias or a container. The base of a discriminator is a union
+     * too, even when its variants are not listed on it, so it is not a plain struct.
+     */
     private static boolean isPlainObject(CodegenModel model) {
         return !model.isEnum
+                && model.discriminator == null
                 && (model.oneOf == null || model.oneOf.isEmpty())
                 && (model.anyOf == null || model.anyOf.isEmpty())
                 && !model.isAlias
