@@ -418,6 +418,22 @@ class AbstractBetterCodegenTest {
     }
 
     @Test
+    @DisplayName("a model import names the file of its own class when a schema key with the same name holds another class")
+    void modelImportNamesTheFileOfItsClassWhenAKeyCollides() {
+        final AbstractBetterCodegen codegen = codegen("python");
+        codegen.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI().components(new io.swagger.v3.oas.models.Components()));
+        final CodegenModel component = codegen.fromModel("link", new io.swagger.v3.oas.models.media.ObjectSchema());
+        component.classname = "Link";
+        final CodegenModel inline = codegen.fromModel("Link", new io.swagger.v3.oas.models.media.ObjectSchema());
+        inline.classname = "Link2";
+        codegen.assignUniqueModelNames(List.of("link", "Link"));
+
+        codegen.postProcessAllModels(Map.of("link", modelsMapOf(component), "Link", modelsMapOf(inline)));
+
+        assertTrue(codegen.toModelImport("Link").endsWith(".link import Link"), codegen.toModelImport("Link"));
+    }
+
+    @Test
     @DisplayName("a property of an enum component whose class name differs from its key still gets the raw type")
     void anEnumRefPropertyOfARenamedComponentGetsItsRawType() {
         final io.swagger.v3.oas.models.media.StringSchema phase =

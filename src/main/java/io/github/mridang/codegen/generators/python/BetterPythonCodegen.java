@@ -471,7 +471,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             imports.add("from dataclasses import replace as _replace_options");
             final Object model = p.get("itemModel");
             if (model != null) {
-                imports.add("from " + modelPackage + "." + toModelFilename(model.toString())
+                imports.add("from " + modelPackage + "." + modelFileOfClass(model.toString())
                         + " import " + model);
             }
         }
@@ -549,7 +549,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                             && token.indexOf('.') < 0
                             && !languageSpecificPrimitives.contains(token)) {
                         imports.add(
-                                "from " + modelPackage + "." + toModelFilename(token) + " import " + token);
+                                "from " + modelPackage + "." + modelFileOfClass(token) + " import " + token);
                     }
                 }
             }
@@ -674,7 +674,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                         && token.indexOf('.') < 0
                         && !languageSpecificPrimitives.contains(token)) {
                     imports.add(
-                            "from " + modelPackage + "." + toModelFilename(token) + " import " + token);
+                            "from " + modelPackage + "." + modelFileOfClass(token) + " import " + token);
                 }
             }
         }
@@ -1961,7 +1961,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                         "from "
                                 + modelPackage
                                 + "."
-                                + toModelFilename(p.baseType)
+                                + modelFileOfClass(p.baseType)
                                 + " import "
                                 + p.baseType);
             }
@@ -1976,7 +1976,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                         "from "
                                 + modelPackage
                                 + "."
-                                + toModelFilename(p.dataType)
+                                + modelFileOfClass(p.dataType)
                                 + " import "
                                 + p.dataType);
             }
@@ -1989,7 +1989,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                         "from "
                                 + modelPackage
                                 + "."
-                                + toModelFilename(p.items.baseType)
+                                + modelFileOfClass(p.items.baseType)
                                 + " import "
                                 + p.items.baseType);
             }
@@ -2016,7 +2016,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                 } else if (Character.isUpperCase(name.charAt(0))
                         && name.indexOf('.') < 0
                         && !languageSpecificPrimitives.contains(name)) {
-                    importSet.add("from " + modelPackage + "." + toModelFilename(name)
+                    importSet.add("from " + modelPackage + "." + modelFileOfClass(name)
                             + " import " + name);
                 }
             }

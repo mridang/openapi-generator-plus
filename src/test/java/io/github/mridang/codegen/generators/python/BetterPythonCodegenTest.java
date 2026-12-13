@@ -590,6 +590,21 @@ class BetterPythonCodegenTest {
         }
     }
 
+    /** An import names the file of the class it imports, even when an inline schema shares the name and takes the next class. */
+    @Test
+    void aModelImportNamesTheFileOfItsClassWhenAnInlineSchemaSharesTheName(@TempDir Path tmp) throws IOException {
+        final String holder = pythonModel(
+                tmp,
+                "    link:\n      title: Link\n      type: object\n      properties:\n        href:\n          type: string\n"
+                        + "    Holder:\n      type: object\n      properties:\n        comments:\n          title: Link\n"
+                        + "          type: object\n          properties:\n            href:\n              type: string\n"
+                        + "        self:\n          $ref: '#/components/schemas/link'\n",
+                "holder.py");
+
+        assertTrue(holder.contains("models.link import Link\n"), holder);
+        assertFalse(holder.contains("models.link2 import Link\n"), holder);
+    }
+
     /** A uuid default is a quoted string, so the generated module still parses. */
     @Test
     void aUuidDefaultIsQuoted(@TempDir Path tmp) throws IOException {

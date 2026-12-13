@@ -2906,6 +2906,14 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * The file that holds the model class {@code className}. A language that imports a class by name calls this rather than
+     * {@link #toModelFilename}, which takes a schema key.
+     */
+    protected String modelFileOfClass(final String className) {
+        return modelFileByClass.getOrDefault(className, toModelFilename(className));
+    }
+
+    /**
      * Writes the import of a model with the descriptor's {@code modelImport} pattern when the
      * language declares one. A name with a space is already an import statement (a model name is
      * an identifier), so it is kept as it is.
@@ -2919,9 +2927,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (name.indexOf(' ') >= 0) {
             return name;
         }
+        final String file = modelFileOfClass(name);
         return descriptor.modelImport()
                 .replace("{package}", modelPackage())
-                .replace("{file}", toModelFilename(name))
+                .replace("{file}", file)
                 .replace("{Name}", name);
     }
 
@@ -6029,6 +6038,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             assigned.put(key, unique);
         }
         uniqueModelNames = Map.copyOf(assigned);
+        final Map<String, String> files = new HashMap<>();
+        for (final String key : schemaKeys) {
+            files.put(toModelName(key), toModelFilename(key));
+        }
+        modelFileByClass = files;
     }
 
     /**
@@ -13862,6 +13876,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     private Map<String, String> modelImportPaths = Collections.emptyMap();
 
     /**
+     * The file of each model class, recorded by {@link #assignUniqueModelNames}. A class name is not a schema key: an inline
+     * schema titled Link is the key Link and the class Link2, while the component link is the class Link. An import names a
+     * class, so its file is read from the class here and never through the key lookup of {@link #toModelName}.
+     */
+    private Map<String, String> modelFileByClass = Collections.emptyMap();
+
+    /**
      * Whether a language declares an inline enum inside the model file that owns the property, rather than in a
      * file of its own. Such an enum is named {@code <Owner><Property>Enum}, and another model that reuses it (the
      * generator shares an identical enum between models) must import it from the owner's file. Default
@@ -14955,7 +14976,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     }
                     for (final String imp : model.imports) {
                         fullImports.add("from " + modelPackage + "."
-                                + toModelFilename(imp) + " import " + imp);
+                                + modelFileOfClass(imp) + " import " + imp);
                     }
                     model.imports.clear();
                     model.imports.addAll(fullImports);
