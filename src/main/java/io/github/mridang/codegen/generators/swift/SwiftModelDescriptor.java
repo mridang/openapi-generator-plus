@@ -167,7 +167,8 @@ public final class SwiftModelDescriptor {
                 .defaultRules(true, true, true)
                 .layout("Sources/{package}/Models", "{Name}.swift")
                 // These defaults are not written: their wire text is no value of the Swift type.
-                .defaultlessKinds(ScalarKind.UUID, ScalarKind.BYTES, ScalarKind.DURATION, ScalarKind.TIME)
+                .defaultlessKinds(ScalarKind.UUID, ScalarKind.BYTES, ScalarKind.BINARY, ScalarKind.DURATION,
+                        ScalarKind.TIME)
                 // A struct is a value type, so a recursive stored property is declared @Indirect
                 // (Indirect.swift) and keeps its own type; a union holds its variants by value, so
                 // a cycle through one is boxed too. An array or dictionary of the type is already

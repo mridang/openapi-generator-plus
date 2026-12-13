@@ -879,6 +879,17 @@ class ModelRendererTest {
     }
 
     @Test
+    void aSwiftTupleFieldListsItsElementSlots() {
+        ObjectModel pet = object("Pet", field("pair",
+                new TypeNode.Tuple(java.util.List.of(scalar(TypeNode.ScalarKind.STRING),
+                        scalar(TypeNode.ScalarKind.BOOL))),
+                Presence.REQUIRED, null));
+        DecidedModel.Field pair = render(graph(pet), SWIFT, ModelId.of("Pet")).fields().get(0);
+        assertEquals(2, pair.tupleArity());
+        assertEquals(java.util.List.of("0", "1"), pair.tupleSlots());
+    }
+
+    @Test
     void aSwiftIntegerWithNoFormatIsInt64AndIsNotReadAs32Bits() {
         ObjectModel pet = object("Pet", field("id", TypeNode.Scalar.of(TypeNode.ScalarKind.INT64,
                 TypeNode.Origin.UNFORMATTED_INTEGER, TypeNode.Wire.JSON_NUMBER), Presence.REQUIRED, null));

@@ -692,6 +692,14 @@ class ModelDescriptorTest {
     }
 
     @Test
+    void aSuffixedContainerVariantIsNamedAfterItsElementAndItsKind() {
+        ModelDescriptor swift = io.github.mridang.codegen.generators.swift.SwiftModelDescriptor.DESCRIPTOR;
+        assertEquals("StringList", swift.variantBaseName("[String]"));
+        assertEquals("StringIntMap", swift.variantBaseName("[String: Int]"));
+        assertEquals("Pet", swift.variantBaseName("Pet"));
+    }
+
+    @Test
     void aTupleHasAGenericTypeOnlyInTheArityTheLanguageCovers() {
         ModelDescriptor go = io.github.mridang.codegen.generators.go.GoModelDescriptor.DESCRIPTOR;
         assertTrue(go.hasGenericTuple(2));

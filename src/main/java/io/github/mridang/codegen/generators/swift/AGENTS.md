@@ -513,7 +513,7 @@ These runtime and configuration facts stay in `BetterSwiftCodegen`, and no model
 | a schema that only refers to a union is that union, not an object with a `text` field | public API change, bug fixed |
 | a map of dates, times or durations uses `mapValues` | `map` on a dictionary yields an array and did not compile |
 | an integer with no format is `Int64` in models and parameters, not an `Int` read as 32 bits | D113: the old type refused identifiers above 2^31 |
-| a `uuid`, `byte`, `duration` or `time` schema default is not written | the wire text is no value of the Swift type, and the old templates wrote none |
+| a `uuid`, `byte`, `binary`, `duration` or `time` schema default is not written | the wire text is no value of the Swift type, and the old templates wrote none |
 | the strict integer probe replaces only whole values written as floats (`7.0`, `1e2`) | it replaced `2.5` too, so a double-valued enum never decoded |
 | additional-property models apply optional and required defaults as plain models do, and `CodingKeys` synthesises `CaseIterable` | one code path for both |
 

@@ -101,4 +101,10 @@ class ShapeTest {
         assertTrue(nested.leaf().decimal());
         assertTrue(decimal.leaf().decimal());
     }
+
+    @Test
+    void aTupleShapeKeepsItsArity() {
+        assertEquals(3, Shape.tuple("(String, Int, Bool)", false, 3).arity());
+        assertEquals(0, Shape.tuple("x", false).arity());
+    }
 }
