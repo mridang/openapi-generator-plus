@@ -147,6 +147,8 @@ public final class KotlinModelDescriptor {
                 // An optional property of an enum component starts from the component's default.
                 .followsReferencedDefaults(true)
                 .annotation(ModelDescriptor.AnnotationRole.WRITES_NULL, "@{invokerPackage}.WritesNull")
+                .importLine("import {0}")
+                .builtinTypes(java.util.List.of("String", "Boolean", "Int", "Long", "Float", "Double", "Any", "Nothing", "ByteArray", "Short", "Contextual"))
                 .layout("src/main/kotlin/{package}", "{Name}.kt")
                 .importFor("List", "kotlin.collections.List")
                 .importFor("Set", "kotlin.collections.Set")

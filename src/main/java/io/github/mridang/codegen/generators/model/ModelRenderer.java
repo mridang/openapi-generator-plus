@@ -1696,6 +1696,40 @@ public final class ModelRenderer {
     }
 
     /**
+     * The printed type of a type node as a structured reference: the text the language writes, the generated
+     * models it names and the identifiers it needs. The text is {@link #typeText(TypeNode)}.
+     */
+    TypeRef typeRef(TypeNode t) {
+        List<ModelId> models = new ArrayList<>();
+        collectModels(t, models);
+        List<String> names = new ArrayList<>(models.size());
+        for (ModelId id : models) {
+            names.add(decisions.typeName(id));
+        }
+        return TypeRef.of(typeText(t), models, names);
+    }
+
+    /** The structured reference of {@code t}, as a field or a variant of {@code graph} prints it. */
+    static TypeRef typeRefOf(ModelGraph graph, ModelDecisions decisions, ModelDescriptor descriptor, TypeNode t) {
+        return new ModelRenderer(graph, decisions, descriptor, Collections.<String, String>emptyMap()).typeRef(t);
+    }
+
+    /** Every model a type names, through containers and tuples, in the order it names them. */
+    private static void collectModels(TypeNode t, List<ModelId> out) {
+        if (t instanceof TypeNode.Ref) {
+            out.add(((TypeNode.Ref) t).target());
+        } else if (t instanceof TypeNode.ListOf) {
+            collectModels(((TypeNode.ListOf) t).item(), out);
+        } else if (t instanceof TypeNode.MapOf) {
+            collectModels(((TypeNode.MapOf) t).value(), out);
+        } else if (t instanceof TypeNode.Tuple) {
+            for (TypeNode item : ((TypeNode.Tuple) t).items()) {
+                collectModels(item, out);
+            }
+        }
+    }
+
+    /**
      * A model's name as the language references it: the descriptor's model reference pattern, with its
      * {@code {package}} token read as the model package. The pattern is {@code {0}} unless the language
      * qualifies every reference (PHP writes {@code \Pkg\Models\Tag}), so the name is then unchanged.

@@ -190,6 +190,7 @@ public final class PhpModelDescriptor {
                 .literal(Literal.Kind.INT64, "{0}")
                 .literal(Literal.Kind.FLOAT64, "{0}")
                 .literal(Literal.Kind.DECIMAL, "{0}")
+                .builtinTypes(java.util.List.of("string", "bool", "int", "float", "mixed", "null"))
                 .layout("lib/Models", "{Name}.php")
                 .forms(ModelDescriptor.ObjectForm.CLASS, ModelDescriptor.EnumForm.NATIVE_ENUM,
                         ModelDescriptor.UnionForm.TAGGED_DISPATCH)

@@ -193,6 +193,8 @@ public final class GoModelDescriptor {
                 .literal(Literal.Kind.INT64, "{0}")
                 .literal(Literal.Kind.FLOAT64, "{0}")
                 .literal(Literal.Kind.DECIMAL, "decimal.RequireFromString(\"{0}\")")
+                .importLine("\"{0}\"")
+                .builtinTypes(java.util.List.of("string", "bool", "int", "int32", "int64", "float32", "float64", "byte", "any", "map", "netip", "time", "io", "DateTime", "Set"))
                 .layout("pkg/models", "{Name}.go")
                 .importFor("decimal", "github.com/shopspring/decimal")
                 .importFor("civil", "cloud.google.com/go/civil")

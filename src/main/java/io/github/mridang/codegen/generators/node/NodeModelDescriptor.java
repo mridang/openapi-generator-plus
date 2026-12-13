@@ -183,6 +183,8 @@ public final class NodeModelDescriptor {
             .refSiblingEnumDefaultIsMember(true)
             .casesNumericMembers(true)
             .emptyEnumMember("Empty")
+            .importLine("{0}")
+            .builtinTypes(java.util.List.of("string", "number", "bigint", "boolean", "Date", "Array", "Set", "unknown", "null", "Uint8Array", "UUID", "URI", "Decimal", "Temporal", "key"))
             .layout("src/models", "{Name}.ts")
             .capabilities(Equality.EQUALS_METHOD, Hashing.NONE)
             .forms(ObjectForm.CLASS, EnumForm.UNION_OF_LITERALS, UnionForm.UNION_TYPE)

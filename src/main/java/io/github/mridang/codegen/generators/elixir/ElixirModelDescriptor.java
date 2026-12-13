@@ -154,6 +154,7 @@ public final class ElixirModelDescriptor {
                 .fieldOrder(FieldOrder.STRUCT_DEFAULT_LAST)
                 // A variant struct carries its own discriminator value, so encoding writes it (Gap K).
                 .discriminatorOnVariant(true)
+                .builtinTypes(java.util.List.of("String", "Decimal", "Date", "DateTime", "Time", "Duration", "MapSet", "integer", "float", "boolean", "binary", "any", "map", "nil"))
                 .layout("lib/{packageName}/models", "{Name}.ex")
                 .capabilities(Equality.NONE, Hashing.NONE)
                 .forms(ObjectForm.STRUCT, EnumForm.CLASS_CONSTANTS, UnionForm.TAGGED_DISPATCH)

@@ -186,6 +186,8 @@ public final class RubyModelDescriptor {
                 .qualifiesOwnNestedTypes(true)
                 .nestingSeparator("::")
                 .defaultRules(true, true, true)
+                .importLine("require '{0}'")
+                .builtinTypes(java.util.List.of("String", "Boolean", "Integer", "Float", "Date", "Time", "Object", "NilClass", "File", "Array", "Hash", "Set", "Tod", "ISO8601"))
                 .layout("lib/{module}/models", "{Name}.rb")
                 .importFor("BigDecimal", "bigdecimal")
                 .importFor("IPAddr", "ipaddr")

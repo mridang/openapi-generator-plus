@@ -2,6 +2,7 @@ package io.github.mridang.codegen.generators.model;
 
 import io.github.mridang.codegen.generators.NamingConvention;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.EnumSet;
@@ -499,6 +500,13 @@ public final class ModelDescriptor {
     private final String dir;
     private final String file;
     private final Map<String, String> importFor;
+    /** The form of one library import line, with {@code {0}} for the import name. */
+    private final String importLine;
+    /** The form of an import of a generated type, with {@code {name}} and {@code {file}}, or null when none. */
+    @javax.annotation.Nullable
+    private final String generatedImportLine;
+    /** Identifiers the language provides with no import line (the prelude and the namespaces its templates import). */
+    private final Set<String> builtinTypes;
     private final Map<Container, String> containerNames;
     private final Map<Container, String> instantiations;
     private final Map<Container, String> copyClasses;
@@ -731,6 +739,9 @@ public final class ModelDescriptor {
         this.dir = b.dir;
         this.file = b.file;
         this.importFor = Collections.unmodifiableMap(new HashMap<>(b.importFor));
+        this.importLine = b.importLine;
+        this.generatedImportLine = b.generatedImportLine;
+        this.builtinTypes = Collections.unmodifiableSet(new HashSet<>(b.builtinTypes));
         this.containerNames = Collections.unmodifiableMap(new EnumMap<>(b.containerNames));
         this.instantiations = Collections.unmodifiableMap(new EnumMap<>(b.instantiations));
         this.copyClasses = Collections.unmodifiableMap(new EnumMap<>(b.copyClasses));
@@ -1697,6 +1708,22 @@ public final class ModelDescriptor {
         return importFor;
     }
 
+    /** The form of one library import line; {@code {0}} is the import name from {@link #importFor()}. */
+    public String importLine() {
+        return importLine;
+    }
+
+    /** The form of an import of a generated type, or null when a generated type needs none. */
+    @javax.annotation.Nullable
+    public String generatedImportLine() {
+        return generatedImportLine;
+    }
+
+    /** The identifiers the language provides with no import line. */
+    public Set<String> builtinTypes() {
+        return builtinTypes;
+    }
+
     /** The bare name of a container type ({@code List}), or null when the language declares none. */
     @Nullable
     public String containerName(Container container) {
@@ -2501,6 +2528,10 @@ public final class ModelDescriptor {
         private String dir = "";
         private String file = "{Name}";
         private final Map<String, String> importFor = new HashMap<>();
+        private String importLine = "{0}";
+        @javax.annotation.Nullable
+        private String generatedImportLine;
+        private final Set<String> builtinTypes = new HashSet<>();
         private final Map<Container, String> containerNames = new EnumMap<>(Container.class);
         private final Map<Container, String> instantiations = new EnumMap<>(Container.class);
         private final Map<Container, String> copyClasses = new EnumMap<>(Container.class);
@@ -3085,6 +3116,24 @@ public final class ModelDescriptor {
 
         public Builder importFor(String identifier, String importName) {
             importFor.put(identifier, importName);
+            return this;
+        }
+
+        /** Declares the form of one library import line, with {@code {0}} for the import name. */
+        public Builder importLine(String pattern) {
+            this.importLine = pattern;
+            return this;
+        }
+
+        /** Declares the form of an import of a generated type; {@code {name}} and {@code {file}} are its name and file. */
+        public Builder generatedImportLine(String pattern) {
+            this.generatedImportLine = pattern;
+            return this;
+        }
+
+        /** Declares identifiers the language provides with no import line. */
+        public Builder builtinTypes(Collection<String> names) {
+            builtinTypes.addAll(names);
             return this;
         }
 
