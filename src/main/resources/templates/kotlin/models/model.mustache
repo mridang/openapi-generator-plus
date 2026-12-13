@@ -956,23 +956,21 @@ data class {{classname}}(
   {{#inherited}}override {{/inherited}}val {{name}}: {{{typeText}}}{{#defaultText}} = {{{.}}}{{/defaultText}}{{^defaultText}}{{^required}} = null{{/required}}{{/defaultText}},
 {{/vendorExtensions.decided}}
 {{/allVars}}
-{{#isAdditionalPropertiesTrue}}
+{{#vendorExtensions.decided.openProperties}}
   {{! The overflow bucket is a constructor parameter so that copy() carries it and
       a caller can supply it at construction. It is not serialized: the
       ObjectSerializer folds it into the wire form itself. }}
   @kotlinx.serialization.Transient
-  val additionalProperties: MutableMap<String, {{#vendorExtensions.additionalPropertiesValue}}{{{dataType}}}{{#isNullable}}?{{/isNullable}}{{/vendorExtensions.additionalPropertiesValue}}{{^vendorExtensions.additionalPropertiesValue}}@Contextual Any?{{/vendorExtensions.additionalPropertiesValue}}> = mutableMapOf(),
-{{/isAdditionalPropertiesTrue}}
+  val additionalProperties: MutableMap<String, {{#vendorExtensions.decided.typedAdditionalProperties}}{{{vendorExtensions.decided.additionalPropertiesType}}}{{/vendorExtensions.decided.typedAdditionalProperties}}{{^vendorExtensions.decided.typedAdditionalProperties}}@Contextual Any?{{/vendorExtensions.decided.typedAdditionalProperties}}> = mutableMapOf(),
+{{/vendorExtensions.decided.openProperties}}
 ){{#vendorExtensions.decided.parent}} : {{{.}}}{{/vendorExtensions.decided.parent}} {
-{{#vendorExtensions.additionalPropertiesValue}}
-{{#isNullable}}
+{{#vendorExtensions.decided.additionalNullable}}
 
   companion object {
     /** The value schema of the additional properties is nullable: the serializer keeps a null value. */
     const val ADDITIONAL_PROPERTIES_NULLABLE: Boolean = true
   }
-{{/isNullable}}
-{{/vendorExtensions.additionalPropertiesValue}}
+{{/vendorExtensions.decided.additionalNullable}}
 {{#vendorExtensions.decided.nestedEnums}}
 {{#int32Valued}}
 
@@ -1263,19 +1261,19 @@ data class {{classname}}(
 {{/equality.custom}}
 {{/vendorExtensions.decided}}
 {{/allVars}}
-{{#isAdditionalPropertiesTrue}}
+{{#vendorExtensions.decided.openProperties}}
     // The additionalProperties overflow bucket is a @Transient property in the
     // class body, so Kotlin's synthesized data-class equals excludes it. Fold
     // it in here so two instances carrying different extra keys are unequal.
-{{#vendorExtensions.additionalPropertiesValue.isByteArray}}
+{{#vendorExtensions.decided.additionalShape.bytes}}
     // ByteArray values compare by content, not by reference.
     if (additionalProperties.keys != other.additionalProperties.keys) return false
     if (!additionalProperties.all { (k, v) -> v.contentEquals(other.additionalProperties[k]) }) return false
-{{/vendorExtensions.additionalPropertiesValue.isByteArray}}
-{{^vendorExtensions.additionalPropertiesValue.isByteArray}}
+{{/vendorExtensions.decided.additionalShape.bytes}}
+{{^vendorExtensions.decided.additionalShape.bytes}}
     if (additionalProperties != other.additionalProperties) return false
-{{/vendorExtensions.additionalPropertiesValue.isByteArray}}
-{{/isAdditionalPropertiesTrue}}
+{{/vendorExtensions.decided.additionalShape.bytes}}
+{{/vendorExtensions.decided.openProperties}}
     return true
   }
 
@@ -1375,14 +1373,14 @@ data class {{classname}}(
 {{/equality.custom}}
 {{/vendorExtensions.decided}}
 {{/allVars}}
-{{#isAdditionalPropertiesTrue}}
-{{#vendorExtensions.additionalPropertiesValue.isByteArray}}
+{{#vendorExtensions.decided.openProperties}}
+{{#vendorExtensions.decided.additionalShape.bytes}}
     result = 31 * result + additionalProperties.entries.sumOf { (k, v) -> k.hashCode() xor v.contentHashCode() }
-{{/vendorExtensions.additionalPropertiesValue.isByteArray}}
-{{^vendorExtensions.additionalPropertiesValue.isByteArray}}
+{{/vendorExtensions.decided.additionalShape.bytes}}
+{{^vendorExtensions.decided.additionalShape.bytes}}
     result = 31 * result + additionalProperties.hashCode()
-{{/vendorExtensions.additionalPropertiesValue.isByteArray}}
-{{/isAdditionalPropertiesTrue}}
+{{/vendorExtensions.decided.additionalShape.bytes}}
+{{/vendorExtensions.decided.openProperties}}
     return result
   }
 
@@ -1399,9 +1397,9 @@ data class {{classname}}(
       "{{name}}=" + {{#redacted}}"***"{{/redacted}}{{^redacted}}renderForToString({{name}}){{/redacted}},
 {{/vendorExtensions.decided}}
 {{/allVars}}
-{{#isAdditionalPropertiesTrue}}
+{{#vendorExtensions.decided.openProperties}}
       "additionalProperties=" + renderForToString(additionalProperties),
-{{/isAdditionalPropertiesTrue}}
+{{/vendorExtensions.decided.openProperties}}
     ).joinToString(", ", "{{classname}}(", ")")
 
   private fun renderForToString(value: Any?): String =

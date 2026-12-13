@@ -1678,6 +1678,10 @@ public final class DecidedModel {
     }
 
     /** True when the schema takes additional properties. */
+    public boolean additionalNullable() {
+        return additionalPropertiesType != null && !additionalPropertiesType.equals(additionalValueType);
+    }
+
     public boolean openProperties() {
         return additionalValueType != null || additionalPropertiesType != null;
     }
