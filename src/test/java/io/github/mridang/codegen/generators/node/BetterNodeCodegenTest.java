@@ -343,6 +343,47 @@ class BetterNodeCodegenTest {
         return out;
     }
 
+    private static final String UNION_ALIAS_SPEC =
+            String.join(
+                    "\n",
+                    "openapi: 3.0.3",
+                    "info: {title: Unions, version: '1'}",
+                    "paths: {}",
+                    "components:",
+                    "  schemas:",
+                    "    Widget:",
+                    "      oneOf: [{$ref: '#/components/schemas/Cat'}, {$ref: '#/components/schemas/Dog'}]",
+                    "      discriminator: {propertyName: kind}",
+                    "    WidgetType:",
+                    "      type: object",
+                    "      properties: {label: {type: string}}",
+                    "    Gadget:",
+                    "      oneOf: [{$ref: '#/components/schemas/Cat'}, {$ref: '#/components/schemas/Dog'}]",
+                    "      discriminator: {propertyName: kind}",
+                    "    Cat:",
+                    "      type: object",
+                    "      properties: {kind: {type: string}}",
+                    "    Dog:",
+                    "      type: object",
+                    "      properties: {kind: {type: string}}",
+                    "");
+
+    @Test
+    void aUnionAliasTakesAUnionTypeNameWhenAModelIsNamedTheTypeName() throws IOException {
+        final Path out = Path.of("target", "node-union-alias", "clash").toAbsolutePath();
+        final Path spec = Files.createTempFile("node-union-alias", ".yaml");
+        Files.writeString(spec, UNION_ALIAS_SPEC, StandardCharsets.UTF_8);
+        ProbeGenerator.generate(
+                "node-plus", Map.of("skipFormatter", "true", "npmName", "unions-client"), out, spec.toString());
+
+        final String widget = generatedFile(out, "src/models/widget.ts");
+        assertTrue(widget.contains("export type WidgetUnionType = "), widget);
+        assertFalse(widget.contains("export type WidgetType = "), widget);
+        assertTrue(widget.contains("private actualInstance: WidgetUnionType;"), widget);
+        assertTrue(generatedFile(out, "src/models/widget-type.ts").contains("export class WidgetType"));
+        assertTrue(generatedFile(out, "src/models/gadget.ts").contains("export type GadgetType = "));
+    }
+
     @Test
     void aDateFieldIsAPlainStringTheDecodeCheckValidates() throws IOException {
         final String model = generatedFile(generateDateSpec("model"), "src/models/booking.ts");

@@ -48,6 +48,32 @@ import org.slf4j.LoggerFactory;
 @SuppressWarnings("unused")
 public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFileEmitter {
 
+    /**
+     * Names the type alias of each union model {@code <Name>Type}, the name a union's members are
+     * typed by. TypeScript shares one namespace per module, so when a schema is already named
+     * {@code <Name>Type} the alias takes {@code <Name>UnionType}: both files export a name and the
+     * barrel cannot re-export two of them. Only Node needs the alias, so the name lives here.
+     */
+    @Override
+    public Map<String, ModelsMap> postProcessAllModels(Map<String, ModelsMap> objs) {
+        final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
+        final Set<String> modelNames = new HashSet<>();
+        for (final ModelsMap modelsMap : result.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                modelNames.add(modelMap.getModel().classname);
+            }
+        }
+        for (final ModelsMap modelsMap : result.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                final String classname = modelMap.getModel().classname;
+                final String alias = modelNames.contains(classname + "Type")
+                        ? classname + "UnionType" : classname + "Type";
+                modelMap.getModel().vendorExtensions.put("unionAliasName", alias);
+            }
+        }
+        return result;
+    }
+
     @Override
     protected String errorSuffix() {
         return "Error";
