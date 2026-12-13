@@ -5167,4 +5167,19 @@ class AbstractBetterCodegenTest {
         org.junit.jupiter.api.Assertions.assertEquals("<DefaultsModesEnum>[DefaultsModesEnum.low]",
                 modes.defaultValue);
     }
+
+    @Test
+    void aDateTimeDefaultKeepsItsOffsetAndItsUtcFormStaysShort() {
+        final BetterGoCodegen codegen = new BetterGoCodegen();
+        codegen.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI());
+        final io.swagger.v3.oas.models.media.DateTimeSchema at =
+                new io.swagger.v3.oas.models.media.DateTimeSchema();
+        at.setDefault(java.time.OffsetDateTime.parse("2024-01-02T03:04:05+01:00"));
+        org.junit.jupiter.api.Assertions.assertEquals(
+                "DateTime(time.Date(2024, 1, 2, 3, 4, 5, 0, time.FixedZone(\"\", 3600)))",
+                codegen.toDefaultValue(at));
+        at.setDefault(java.time.OffsetDateTime.parse("2024-01-02T03:04:05Z"));
+        org.junit.jupiter.api.Assertions.assertEquals(
+                "DateTime(time.Date(2024, 1, 2, 3, 4, 5, 0, time.UTC))", codegen.toDefaultValue(at));
+    }
 }

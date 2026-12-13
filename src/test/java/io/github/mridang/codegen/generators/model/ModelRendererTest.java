@@ -791,4 +791,89 @@ class ModelRendererTest {
         assertEquals("String", variants.get(0).distinctTypeText());
         assertEquals("String2", variants.get(1).distinctTypeText());
     }
+
+    private static DecidedModel goHolder(TypeNode type, Presence presence) {
+        ObjectModel holder = object("Holder", field("value", type, presence, null));
+        return render(graph(holder), io.github.mridang.codegen.generators.go.GoModelDescriptor.DESCRIPTOR,
+                ModelId.of("Holder"));
+    }
+
+    private static TypeNode scalarOf(TypeNode.ScalarKind kind) {
+        return TypeNode.Scalar.of(kind, TypeNode.Wire.JSON_STRING);
+    }
+
+    @Test
+    void aFieldTellsWhichWireCheckItNeedsThroughItsContainers() {
+        assertEquals("DecimalString", goHolder(new TypeNode.ListOf(scalarOf(TypeNode.ScalarKind.DECIMAL), false),
+                Presence.OPTIONAL).fields().get(0).wireCheck());
+        assertEquals("Base64", goHolder(new TypeNode.ListOf(scalarOf(TypeNode.ScalarKind.BYTES), false),
+                Presence.OPTIONAL).fields().get(0).wireCheck());
+        assertEquals("Uuid", goHolder(scalarOf(TypeNode.ScalarKind.UUID), Presence.REQUIRED)
+                .fields().get(0).wireCheck());
+        assertEquals(null, goHolder(new TypeNode.ListOf(scalarOf(TypeNode.ScalarKind.UUID), false),
+                Presence.REQUIRED).fields().get(0).wireCheck());
+        assertTrue(goHolder(new TypeNode.ListOf(scalarOf(TypeNode.ScalarKind.DURATION), false),
+                Presence.REQUIRED).rewritesFields());
+        assertFalse(goHolder(STRING, Presence.REQUIRED).rewritesFields());
+    }
+
+    @Test
+    void aConstructorTakesRequiredFieldsAndSetsTheRestFromTheirDefaults() {
+        ObjectModel pet = object("Pet",
+                field("kind", STRING, Presence.OPTIONAL, Literal.of(Literal.Kind.STRING, "cat")),
+                field("name", STRING, Presence.REQUIRED, null));
+        DecidedModel view = render(graph(pet), io.github.mridang.codegen.generators.go.GoModelDescriptor.DESCRIPTOR,
+                ModelId.of("Pet"));
+        assertEquals("Name", view.constructorFields().get(0).name());
+        assertEquals("Kind", view.presetFields().get(0).name());
+        assertTrue(view.defaultsOptionalFields());
+    }
+
+    @Test
+    void anOptionalRecursiveGoFieldHoldsTheUnboxedValueBehindItsPointer() {
+        ObjectModel node = object("Node",
+                field("next", new TypeNode.Ref(ModelId.of("Node")), Presence.OPTIONAL, null),
+                field("self", new TypeNode.Ref(ModelId.of("Node")), Presence.REQUIRED, null));
+        DecidedModel view = render(graph(node), io.github.mridang.codegen.generators.go.GoModelDescriptor.DESCRIPTOR,
+                ModelId.of("Node"));
+        assertEquals("*Node", view.fields().get(0).typeText());
+        assertEquals("Node", view.fields().get(0).valueTypeText());
+        assertEquals("*Node", view.fields().get(1).typeText());
+        assertEquals("*Node", view.fields().get(1).valueTypeText());
+    }
+
+    @Test
+    void aGoUnionEndsARecursiveEdgeAndNamesEachVariantForItsType() {
+        UnionModel union = new UnionModel(ModelId.of("Value"), null, Arrays.asList(
+                to("Box"),
+                new Model.Variant("Variant1", null, scalarOf(TypeNode.ScalarKind.BYTES)),
+                new Model.Variant("Variant2", null, new TypeNode.MapOf(TypeNode.Scalar.of(
+                        TypeNode.ScalarKind.INT32, TypeNode.Wire.JSON_NUMBER)))), null);
+        ObjectModel box = object("Box",
+                field("value", new TypeNode.Ref(ModelId.of("Value")), Presence.REQUIRED, null));
+        ModelDescriptor go = io.github.mridang.codegen.generators.go.GoModelDescriptor.DESCRIPTOR;
+        assertEquals("Value", render(graph(union, box), go, ModelId.of("Box")).fields().get(0).typeText());
+        List<DecidedModel.Variant> variants = render(graph(union, box), go, ModelId.of("Value")).variants();
+        assertEquals("Box", variants.get(0).name());
+        assertEquals("ByteSlice", variants.get(1).name());
+        assertEquals("Int32Map", variants.get(2).name());
+    }
+
+    @Test
+    void aTupleHasAGenericTypeOnlyInTheArityTheLanguageCovers() {
+        ModelDescriptor go = io.github.mridang.codegen.generators.go.GoModelDescriptor.DESCRIPTOR;
+        assertTrue(go.hasGenericTuple(2));
+        assertTrue(go.hasGenericTuple(8));
+        assertFalse(go.hasGenericTuple(1));
+        assertFalse(go.hasGenericTuple(9));
+        assertFalse(java().hasGenericTuple(2));
+    }
+
+    @Test
+    void aSchemaCalledErrorKeepsItsNameWhereReferenced() {
+        ObjectModel error = object("Error", field("code", STRING, Presence.REQUIRED, null));
+        assertEquals("Error", render(graph(error),
+                io.github.mridang.codegen.generators.go.GoModelDescriptor.DESCRIPTOR, ModelId.of("Error"))
+                .typeName());
+    }
 }

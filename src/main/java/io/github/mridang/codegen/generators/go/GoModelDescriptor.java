@@ -147,6 +147,7 @@ public final class GoModelDescriptor {
                 .enumRawType(Literal.Kind.INT32, "int")
                 .list("[]{0}")
                 .set("Set[{0}]")
+                .typesInlineEnumArrays(true)
                 .inlineEnumTypeSuffix("Enum")
                 .map("map[string]{0}")
                 .boxing(Boxing.INDIRECTION, "*{0}")

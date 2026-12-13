@@ -93,4 +93,12 @@ class ShapeTest {
         assertTrue(plain.floatLike());
         assertTrue(scalar(TypeNode.ScalarKind.FLOAT64, TypeNode.Wire.JSON_NUMBER).floatLike());
     }
+
+    @Test
+    void theLeafOfNestedContainersIsTheInnermostValue() {
+        Shape decimal = scalar(TypeNode.ScalarKind.DECIMAL, TypeNode.Wire.JSON_NUMBER);
+        Shape nested = Shape.list(Shape.list(decimal, false, "x", false), false, "x", false);
+        assertTrue(nested.leaf().decimal());
+        assertTrue(decimal.leaf().decimal());
+    }
 }
