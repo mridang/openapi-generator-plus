@@ -303,7 +303,7 @@ public final class ModelInvariants {
                                 decisions.boxed(owner, i), out);
                     }
                 }
-            } else if (e.getValue() instanceof UnionModel) {
+            } else if (e.getValue() instanceof UnionModel && !d.unionsBreakRecursion()) {
                 List<Model.Variant> variants = ((UnionModel) e.getValue()).variants();
                 for (int i = 0; i < variants.size(); i++) {
                     if (variants.get(i).type() instanceof TypeNode.Ref) {
@@ -318,7 +318,7 @@ public final class ModelInvariants {
 
     private static void checkEdge(ModelGraph graph, ModelDescriptor d, String where, ModelId target,
             ModelId owner, boolean boxed, List<String> out) {
-        boolean recursive = reachesDirectly(graph, target, owner);
+        boolean recursive = reachesDirectly(graph, d, target, owner);
         if (boxed && d.boxing() != Boxing.INDIRECTION) {
             out.add("I6 " + where + " is boxed and the language does not box it");
         } else if (recursive && d.boxing() == Boxing.INDIRECTION && !boxed) {
@@ -341,7 +341,7 @@ public final class ModelInvariants {
     }
 
     /** True when a model is reached from {@code from} through direct references (object fields and union variants). */
-    private static boolean reachesDirectly(ModelGraph graph, ModelId from, ModelId to) {
+    private static boolean reachesDirectly(ModelGraph graph, ModelDescriptor d, ModelId from, ModelId to) {
         Set<ModelId> seen = new HashSet<>();
         List<ModelId> stack = new ArrayList<>();
         stack.add(from);
@@ -358,7 +358,7 @@ public final class ModelInvariants {
                 for (Model.Field f : ((ObjectModel) m).fields()) {
                     addDirect(f.type(), stack);
                 }
-            } else if (m instanceof UnionModel) {
+            } else if (m instanceof UnionModel && !d.unionsBreakRecursion()) {
                 for (Model.Variant v : ((UnionModel) m).variants()) {
                     addDirect(v.type(), stack);
                 }

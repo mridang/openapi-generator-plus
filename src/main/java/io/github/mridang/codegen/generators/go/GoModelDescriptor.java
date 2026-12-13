@@ -108,6 +108,9 @@ public final class GoModelDescriptor {
                 .declaresTypes(false, "{0}")
                 // A scalar enum default is the typed constant: the enum's type name then the member.
                 .defaultForm(DefaultForm.ENUM_MEMBER, "{0}{1}")
+                .enumDefaultIsMember(true)
+                // A default written next to a $ref to a string enum is that enum's constant.
+                .refSiblingEnumDefaultIsMember(true)
                 // A date is built field by field, which one literal pattern cannot spell: the code generator
                 // spells it, in the forms below.
                 .defaultlessKinds(ScalarKind.DATE, ScalarKind.DATE_TIME)
@@ -147,6 +150,8 @@ public final class GoModelDescriptor {
                 .inlineEnumTypeSuffix("Enum")
                 .map("map[string]{0}")
                 .boxing(Boxing.INDIRECTION, "*{0}")
+                // A union holds its value in an interface, which is an indirection already.
+                .unionsBreakRecursion()
                 .fieldCell(Presence.REQUIRED, new FieldCell("{0}", "", IfIndirect.SKIP))
                 .fieldCell(Presence.REQUIRED_NULLABLE, new FieldCell("*{0}", "", IfIndirect.SKIP))
                 .fieldCell(Presence.OPTIONAL, new FieldCell("*{0}", "", IfIndirect.SKIP))

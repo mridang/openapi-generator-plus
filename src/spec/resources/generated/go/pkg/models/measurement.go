@@ -13,8 +13,6 @@ package models
 
 import (
 	"encoding/json"
-
-	"petstore/pkg/internal/exactdecimal"
 )
 
 // Measurement is a model class generated from the OpenAPI schema.
@@ -70,15 +68,7 @@ func NewMeasurement() *Measurement {
 // MarshalJSON implements the json.Marshaler interface.
 func (o Measurement) MarshalJSON() ([]byte, error) {
 	type Alias Measurement
-	b, err := marshalJSON((Alias)(o))
-	if err != nil {
-		return nil, err
-	}
-	/* shopspring writes a decimal as a quoted string without its trailing zeros; the wire form keeps every digit. */
-	if b, err = exactdecimal.EncodeFields(b, exactdecimal.Field{Key: "value", Value: o.Value}); err != nil {
-		return nil, err
-	}
-	return b, nil
+	return marshalJSON((Alias)(o))
 }
 
 // UnmarshalJSON implements the json.Unmarshaler interface. encoding/json reads
@@ -95,7 +85,7 @@ func (o *Measurement) UnmarshalJSON(data []byte) error {
 	}
 	var out Measurement
 	if value, ok := members["value"]; ok {
-		if err := decodeChecked(value, &out.Value, "value", checkDecimalNumber); err != nil {
+		if err := unmarshalValue(value, &out.Value); err != nil {
 			return err
 		}
 	}

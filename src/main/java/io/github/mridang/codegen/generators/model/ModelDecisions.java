@@ -184,7 +184,7 @@ public final class ModelDecisions {
         Set<ModelId> hashable = closure(graph, descriptor.hashing() != ModelDescriptor.Hashing.NONE);
         removeUnhashable(graph, descriptor, hashable);
         Set<String> boxed = descriptor.boxing() == ModelDescriptor.Boxing.INDIRECTION
-                ? recursiveEdges(graph) : Collections.<String>emptySet();
+                ? recursiveEdges(graph, descriptor) : Collections.<String>emptySet();
         ModelDecisions decided = new ModelDecisions(typeNames, fileNames, fieldNames, memberNames, variantNames,
                 Collections.unmodifiableSet(equatable), Collections.unmodifiableSet(hashable),
                 Collections.unmodifiableSet(boxed), Collections.unmodifiableSet(nested));
@@ -471,10 +471,12 @@ public final class ModelDecisions {
      * both move the value into the cycle, so both are successors; containers break a cycle, so they
      * are not edges. Each edge is named by its owner and index.
      */
-    private static Set<String> recursiveEdges(ModelGraph graph) {
+    private static Set<String> recursiveEdges(ModelGraph graph, ModelDescriptor descriptor) {
         Map<ModelId, Set<ModelId>> succ = new HashMap<>();
         for (Map.Entry<ModelId, Model> e : graph.models().entrySet()) {
-            succ.put(e.getKey(), directSuccessors(e.getValue()));
+            // A union that stores its value behind an indirection of its own cannot make a type infinite.
+            succ.put(e.getKey(), e.getValue() instanceof UnionModel && descriptor.unionsBreakRecursion()
+                    ? new HashSet<>() : directSuccessors(e.getValue()));
         }
         Set<String> boxed = new HashSet<>();
         for (Map.Entry<ModelId, Model> e : graph.models().entrySet()) {
@@ -486,7 +488,7 @@ public final class ModelDecisions {
                         boxed.add(fieldEdge(owner, i));
                     }
                 }
-            } else if (e.getValue() instanceof UnionModel) {
+            } else if (e.getValue() instanceof UnionModel && !descriptor.unionsBreakRecursion()) {
                 List<Model.Variant> variants = ((UnionModel) e.getValue()).variants();
                 for (int i = 0; i < variants.size(); i++) {
                     if (isEdgeInto(succ, variants.get(i).type(), owner)) {

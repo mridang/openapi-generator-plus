@@ -102,18 +102,6 @@ class BetterGoCodegenTest {
     assertThat(new BetterGoCodegen().toEnumVarName("-2", "int32")).isEqualTo("NumberMinus2");
   }
 
-  /* F878: a oneOf variant is named from its Go type in the typed constructor and accessors. */
-  @Test
-  void aUnionVariantIsNamedFromItsGoType() {
-    assertThat(BetterGoCodegen.variantName("DryFood")).isEqualTo("DryFood");
-    assertThat(BetterGoCodegen.variantName("string")).isEqualTo("String");
-    assertThat(BetterGoCodegen.variantName("[]byte")).isEqualTo("ByteSlice");
-    assertThat(BetterGoCodegen.variantName("[][]byte")).isEqualTo("ByteSliceSlice");
-    assertThat(BetterGoCodegen.variantName("map[string]int32")).isEqualTo("Int32Map");
-    assertThat(BetterGoCodegen.variantName("uuid.UUID")).isEqualTo("UUID");
-    assertThat(BetterGoCodegen.variantName("*Pet")).isEqualTo("Pet");
-  }
-
   /* F877: a slice, a map, a string or a byte slice comes back by value, a model by pointer. */
   @Test
   void aSliceMapStringOrByteSliceIsReturnedByValue() {
@@ -208,7 +196,7 @@ class BetterGoCodegenTest {
     final BetterGoCodegen codegen = new BetterGoCodegen();
     assertThat(codegen.goVarName("string")).isEqualTo("stringValue");
     assertThat(codegen.goVarName("int")).isEqualTo("intValue");
-    assertThat(codegen.goVarName("[]string")).isEqualTo("stringSlice");
+    assertThat(codegen.goVarName("ByteSlice")).isEqualTo("byteSlice");
     assertThat(codegen.goVarName("Pet")).isEqualTo("pet");
   }
 

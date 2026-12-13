@@ -502,8 +502,8 @@ func (o Allowance) WithoutReferencesByName() Allowance {
 
 // NewAllowance creates a new Allowance instance.
 func NewAllowance() *Allowance {
-	var defaultWeight AllowanceWeightEnum = 1.0
-	var defaultConfirmed AllowanceConfirmedEnum = true
+	var defaultWeight AllowanceWeightEnum = AllowanceWeightEnumNumber1Dot0
+	var defaultConfirmed AllowanceConfirmedEnum = AllowanceConfirmedEnumTrue
 	return &Allowance{
 		Weight:    &defaultWeight,
 		Confirmed: &defaultConfirmed,
@@ -614,11 +614,11 @@ func (o *Allowance) UnmarshalJSON(data []byte) error {
 	 * absent one its default here; a key that is present, null included,
 	 * keeps what it decoded to, matching the other SDKs. */
 	if _, ok := members["weight"]; !ok {
-		var defaultWeight AllowanceWeightEnum = 1.0
+		var defaultWeight AllowanceWeightEnum = AllowanceWeightEnumNumber1Dot0
 		out.Weight = &defaultWeight
 	}
 	if _, ok := members["confirmed"]; !ok {
-		var defaultConfirmed AllowanceConfirmedEnum = true
+		var defaultConfirmed AllowanceConfirmedEnum = AllowanceConfirmedEnumTrue
 		out.Confirmed = &defaultConfirmed
 	}
 	*o = out

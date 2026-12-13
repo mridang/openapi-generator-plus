@@ -227,12 +227,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
 
     /** {@inheritDoc} */
     @Override
-    protected NamingConvention getFilenameCasing() {
-        return NamingConvention.SNAKE_CASE;
-    }
-
-    /** {@inheritDoc} */
-    @Override
     protected NamingConvention getParamCasing() {
         return NamingConvention.CAMEL_CASE;
     }
@@ -257,7 +251,9 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
             "export GOBIN=/cache/go-bin GOCACHE=/cache/go-build PATH=\"$PATH:/cache/go-bin\"",
             "[ -x /cache/go-bin/goimports ] || go install golang.org/x/tools/cmd/goimports@v0.45.0",
             "go mod tidy",
-            "goimports -w ."
+            "goimports -w .",
+            // Drops the element type a composite literal repeats from its container.
+            "gofmt -s -w ."
         };
     }
 
@@ -265,18 +261,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
     @Override
     protected String getOperationIdReservedPrefix() {
         return "call_";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getUniqueItemsSetType() {
-        return "Set[$1]";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getArrayContainerPattern() {
-        return "^\\[\\](.+)$";
     }
 
     /** {@inheritDoc} */
@@ -367,7 +351,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         additionalProperties.put(
                 "goVarName",
                 (Mustache.Lambda)
-                        (fragment, writer) -> writer.write(goVarName(fragment.execute())));
+                        (fragment, writer) -> writer.write(goVarName(fragment.execute().trim())));
 
         setModelPackage("");
         setApiPackage("");
@@ -703,92 +687,20 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         return Path.of(getOutputDir(), "pkg").toString();
     }
 
+    /**
+     * Names the local variable that unmarshals one union variant from the variant's name. A
+     * predeclared identifier such as {@code string} is never used as the name, since the local
+     * would shadow the type it is declared with.
+     */
+    String goVarName(final String variant) {
+        final String name = Character.toLowerCase(variant.charAt(0)) + variant.substring(1);
+        return reservedWords.contains(name) ? name + "Value" : name;
+    }
+
     /** {@inheritDoc} */
     @Override
     protected String escapeStringDefault(final String text) {
         return GoModelDescriptor.DESCRIPTOR.escapeString(text);
-    }
-
-    /**
-     * Names the local variable that unmarshals one oneOf branch. A predeclared identifier such as
-     * {@code string} is never used as the name, since the local would shadow the type it is
-     * declared with.
-     */
-    String goVarName(final String type) {
-        final String trimmed = type.trim();
-        final String clean = trimmed.replace("*", "");
-        int sliceDepth = 0;
-        String name = clean;
-        while (name.startsWith("[]")) {
-            name = name.substring(2);
-            sliceDepth++;
-        }
-        if (!name.isEmpty()) {
-            name = Character.toLowerCase(name.charAt(0)) + name.substring(1);
-        }
-        for (int i = 0; i < sliceDepth; i++) {
-            name += "Slice";
-        }
-        if (!name.matches("[A-Za-z_][A-Za-z0-9_]*")) {
-            // A map or other composite type (an OAS 3.1 type array of array and object) is no
-            // identifier: name it after its variant, as the constructors are.
-            final String variant = variantName(trimmed);
-            name = variant.isEmpty() ? "" : Character.toLowerCase(variant.charAt(0)) + variant.substring(1);
-        }
-        if (name.isEmpty()) {
-            name = "val";
-        }
-        if (reservedWords.contains(name)) {
-            name = name + "Value";
-        }
-        return name;
-    }
-
-    /**
-     * The Go spelling of a union variant's base name (F878, #299): the shared walker numbers the
-     * names that clash, so {@code string} and {@code string} become {@code String} and
-     * {@code String2}.
-     */
-    @Override
-    protected String unionVariantBaseName(final CodegenProperty variant) {
-        return variantName(variant.dataType == null ? "" : variant.dataType);
-    }
-
-    /**
-     * The name a oneOf or anyOf variant of the given Go type carries in the
-     * typed constructor and accessors ({@code []Pet} becomes {@code PetSlice},
-     * {@code map[string]int32} becomes {@code Int32Map}, {@code uuid.UUID}
-     * becomes {@code UUID}) (F878).
-     *
-     * @param goType the Go type of the variant
-     * @return a PascalCase identifier part
-     */
-    static String variantName(final String goType) {
-        String clean = goType.trim().replace("*", "");
-        final StringBuilder suffix = new StringBuilder();
-        boolean more = true;
-        while (more) {
-            more = false;
-            if (clean.startsWith("[]")) {
-                clean = clean.substring(2);
-                suffix.insert(0, "Slice");
-                more = true;
-            } else if (clean.startsWith("map[")) {
-                final int close = clean.indexOf(']');
-                clean = clean.substring(close + 1);
-                suffix.insert(0, "Map");
-                more = true;
-            }
-        }
-        final int dot = clean.lastIndexOf('.');
-        if (dot >= 0) {
-            clean = clean.substring(dot + 1);
-        }
-        clean = clean.replaceAll("[^A-Za-z0-9_]", "");
-        if (clean.isEmpty()) {
-            clean = "Value";
-        }
-        return Character.toUpperCase(clean.charAt(0)) + clean.substring(1) + suffix;
     }
 
     /** {@inheritDoc} */

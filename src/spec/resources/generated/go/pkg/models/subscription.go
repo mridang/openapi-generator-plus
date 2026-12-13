@@ -171,7 +171,7 @@ func (o Subscription) WithoutInterval() Subscription {
 
 // NewSubscription creates a new Subscription instance.
 func NewSubscription(rank Rank) *Subscription {
-	var defaultTier Tier = "m"
+	var defaultTier Tier = TierMedium
 	return &Subscription{
 		Rank: rank,
 		Tier: &defaultTier,
@@ -230,7 +230,7 @@ func (o *Subscription) UnmarshalJSON(data []byte) error {
 	 * absent one its default here; a key that is present, null included,
 	 * keeps what it decoded to, matching the other SDKs. */
 	if _, ok := members["tier"]; !ok {
-		var defaultTier Tier = "m"
+		var defaultTier Tier = TierMedium
 		out.Tier = &defaultTier
 	}
 	if _, ok := members["rank"]; !ok {

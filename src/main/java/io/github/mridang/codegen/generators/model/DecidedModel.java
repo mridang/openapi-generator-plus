@@ -719,7 +719,7 @@ public final class DecidedModel {
         /** The field holds a decimal, alone or in lists and maps. */
         public boolean holdsDecimal() {
             Shape shape = shape();
-            return shape != null && shape.leaf().decimal();
+            return shape != null && shape.leaf().declaredDecimal();
         }
 
         /** The field holds a decimal written as a JSON string, alone or in lists and maps. */

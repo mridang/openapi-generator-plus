@@ -608,6 +608,7 @@ public final class ModelDescriptor {
     private final Set<String> suffixedTypeNames;
     private final String variantListSuffix;
     private final boolean variantContainersSuffixed;
+    private final boolean unionsBreakRecursion;
     private final String variantMapSuffix;
     private final boolean boxesUnionVariants;
     private final Set<String> escapeFallbackWords;
@@ -825,6 +826,7 @@ public final class ModelDescriptor {
         this.suffixedTypeNames = Collections.unmodifiableSet(new HashSet<>(b.suffixedTypeNames));
         this.variantListSuffix = b.variantListSuffix;
         this.variantContainersSuffixed = b.variantContainersSuffixed;
+        this.unionsBreakRecursion = b.unionsBreakRecursion;
         this.variantMapSuffix = b.variantMapSuffix;
         this.boxesUnionVariants = b.boxesUnionVariants;
         this.escapeFallbackWords = Collections.unmodifiableSet(new java.util.HashSet<>(b.escapeFallbackWords));
@@ -1444,6 +1446,11 @@ public final class ModelDescriptor {
     /** True when the language has a generic type for a tuple of that many elements. */
     public boolean hasGenericTuple(int arity) {
         return arity >= smallestGenericTuple && arity <= largestGenericTuple;
+    }
+
+    /** True when a union holds its value behind an indirection, so it ends a recursive edge. */
+    public boolean unionsBreakRecursion() {
+        return unionsBreakRecursion;
     }
 
     /** True when the string form of a model prints a secret field ({@code format: password}) as stars. */
@@ -2576,6 +2583,7 @@ public final class ModelDescriptor {
         private final Set<String> suffixedTypeNames = new HashSet<>();
         private String variantListSuffix = "";
         private boolean variantContainersSuffixed;
+        private boolean unionsBreakRecursion;
         private String variantMapSuffix = "";
         private boolean boxesUnionVariants;
         private final Set<String> escapeFallbackWords = new java.util.HashSet<>();
@@ -3588,6 +3596,12 @@ public final class ModelDescriptor {
 
         public Builder suffixedTypeNames(Set<String> names) {
             suffixedTypeNames.addAll(names);
+            return this;
+        }
+
+        /** A union holds its value behind an indirection, so no edge into or out of it is boxed. */
+        public Builder unionsBreakRecursion() {
+            this.unionsBreakRecursion = true;
             return this;
         }
 

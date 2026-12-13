@@ -246,7 +246,7 @@ func (o *EnumFlags) UnmarshalJSON(data []byte) error {
 	if _, ok := members["flag"]; !ok {
 		/* A required property that carries a default (the synthetic discriminator
 		 * default, or a schema default) is satisfied by that default when absent. */
-		var defaultFlag EnumFlagsFlagEnum = true
+		var defaultFlag EnumFlagsFlagEnum = EnumFlagsFlagEnumTrue
 		out.Flag = defaultFlag
 	}
 	*o = out

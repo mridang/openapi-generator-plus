@@ -14,8 +14,6 @@ package models
 import (
 	"encoding/json"
 	"fmt"
-
-	"petstore/pkg/internal/exactdecimal"
 )
 
 // PetWithOwner A pet record extended with owner information
@@ -318,15 +316,7 @@ func NewPetWithOwner(name string, photoUrls Set[string], ownerName string) *PetW
 // MarshalJSON implements the json.Marshaler interface.
 func (o PetWithOwner) MarshalJSON() ([]byte, error) {
 	type Alias PetWithOwner
-	b, err := marshalJSON((Alias)(o))
-	if err != nil {
-		return nil, err
-	}
-	/* shopspring writes a decimal as a quoted string without its trailing zeros; the wire form keeps every digit. */
-	if b, err = exactdecimal.EncodeFields(b, exactdecimal.Field{Key: "weightKg", Value: o.WeightKg}); err != nil {
-		return nil, err
-	}
-	return b, nil
+	return marshalJSON((Alias)(o))
 }
 
 // UnmarshalJSON implements the json.Unmarshaler interface. encoding/json reads
@@ -409,7 +399,7 @@ func (o *PetWithOwner) UnmarshalJSON(data []byte) error {
 		}
 	}
 	if value, ok := members["weightKg"]; ok {
-		if err := decodeChecked(value, &out.WeightKg, "weightKg", checkDecimalNumber); err != nil {
+		if err := unmarshalValue(value, &out.WeightKg); err != nil {
 			return err
 		}
 	}
