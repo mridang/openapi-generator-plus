@@ -541,11 +541,14 @@ public final class ModelResolver {
                         : type instanceof TypeNode.Ref && ((TypeNode.Ref) type).target().key().indexOf("#") < 0
                                 ? ((TypeNode.Ref) type).target().key() : "Variant" + i;
             }
-            String value = discriminator == null ? null : valueByRef.getOrDefault(wire, wire);
+            // Without a mapping the value is the name of the referenced schema, whatever its title says.
+            String named = ref == null ? wire : ref;
+            String value = discriminator == null ? null : valueByRef.getOrDefault(named, named);
             variants.add(new Model.Variant(wire, value, type));
         }
-        return new UnionModel(id, s.getDescription(), variants, discriminator, !nonEmpty(s.getOneOf()),
+        UnionModel union = new UnionModel(id, s.getDescription(), variants, discriminator, !nonEmpty(s.getOneOf()),
                 discriminator == null ? new LinkedHashMap<>() : discriminatorMapping(s));
+        return nullableSchema(s) ? union.asNullable() : union;
     }
 
     /**

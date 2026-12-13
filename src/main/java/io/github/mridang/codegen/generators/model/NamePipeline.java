@@ -239,6 +239,9 @@ public final class NamePipeline {
         String cased = caseField(name, descriptor);
         boolean escapes = descriptor.escapes(ModelDescriptor.CasingKind.FIELD)
                 && !descriptor.isUnreservedField(cased);
+        if (escapes && descriptor.inheritedMembers().contains(cased)) {
+            return escapeReserved(cased, descriptor);
+        }
         return escapes ? escapeReserved(cased, ModelDescriptor.CasingKind.FIELD, descriptor) : cased;
     }
 

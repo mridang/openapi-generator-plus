@@ -31,8 +31,6 @@ class Reference(ApiModel):
     A numeric or textual reference, with no discriminator
     """
 
-    one_of_0: Optional[StrictInt] = None
-    one_of_1: Optional[StrictStr] = None
     # Item 6 — pydantic 2 native discriminated unions
     # (Annotated[Union[...], Field(discriminator='X')]) require each
     # branch's discriminator field to be typed as Literal['mapping-name'].

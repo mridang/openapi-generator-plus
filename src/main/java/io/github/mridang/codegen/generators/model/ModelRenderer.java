@@ -366,6 +366,8 @@ public final class ModelRenderer {
                 .rawKind(m instanceof EnumModel ? ((EnumModel) m).rawKind() : null)
                 .positional(m instanceof ObjectModel && ((ObjectModel) m).positional())
                 .parentDiscriminator(parentDiscriminator(m))
+                .parentFile(parentFile(m))
+                .nullableUnion(m instanceof UnionModel && ((UnionModel) m).nullable())
                 .genericArity(m instanceof ObjectModel && ((ObjectModel) m).positional()
                         && descriptor.hasGenericTuple(((ObjectModel) m).fields().size())
                         ? ((ObjectModel) m).fields().size() : null)
@@ -743,8 +745,27 @@ public final class ModelRenderer {
                 equality(name, f), annotationLines(f.type()), required, nullable, absentable, obsolete,
                 guarded, f.deprecated(), f.secret() && descriptor.redactsSecrets(), enumModel)
                 .marked(marks(owner, index, f)).wireLiteral(descriptor.escapeString(f.wireName())).index(index)
-                .constantly(f.constant()).runtimeDefault(runtime)
+                .constantly(f.constant()).runtimeDefault(runtime).deferring(builtPerInstance(f.type()))
                 .stored(holdsEnum(f.type()) ? storedTypeText(f.type()) : null);
+    }
+
+    /** The file of the parent model, or null when the model has none. */
+    @Nullable
+    private String parentFile(Model m) {
+        ModelId parent = m instanceof ObjectModel ? parentOf((ObjectModel) m) : null;
+        return parent == null ? null : decisions.fileName(parent);
+    }
+
+    /** True when a default of the type cannot be written where the field is declared. */
+    private boolean builtPerInstance(TypeNode t) {
+        if (t instanceof TypeNode.Scalar) {
+            TypeNode.ScalarKind kind = ((TypeNode.Scalar) t).kind();
+            return kind == TypeNode.ScalarKind.DATE || kind == TypeNode.ScalarKind.DATE_TIME;
+        }
+        if (buildsValue(t)) {
+            return true;
+        }
+        return t instanceof TypeNode.Ref && ((TypeNode.Ref) t).target().key().indexOf('#') < 0;
     }
 
     /** True when a default of the type constructs a container or a model. */
@@ -1256,6 +1277,10 @@ public final class ModelRenderer {
      */
     private List<DecidedModel.Mapping> mapping(Map<String, ModelId> explicit, List<DecidedModel.Variant> variants) {
         Map<String, String> byValue = new java.util.TreeMap<>();
+        Map<String, String> files = new java.util.HashMap<>();
+        for (ModelId model : graph.models().keySet()) {
+            files.put(decisions.typeName(model), decisions.fileName(model));
+        }
         Set<String> mapped = new java.util.HashSet<>();
         for (Map.Entry<String, ModelId> e : explicit.entrySet()) {
             if (graph.models().containsKey(e.getValue())) {
@@ -1275,7 +1300,8 @@ public final class ModelRenderer {
             DecidedModel.Variant selected = variantOfType(variants, e.getValue());
             out.add(new DecidedModel.Mapping(e.getKey(), e.getValue(), out.size() == byValue.size() - 1,
                     selected == null ? e.getValue() : selected.name(),
-                    selected == null ? e.getValue() : selected.typeText()));
+                    selected == null ? e.getValue() : selected.typeText(),
+                    files.getOrDefault(e.getValue(), "")));
         }
         return out;
     }

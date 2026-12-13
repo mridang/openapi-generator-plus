@@ -22,7 +22,7 @@ class Circle(Shape):
     Circle
     """
 
-    shape_type: StrictStr = Field(alias="shapeType", default="Circle")
+    shape_type: StrictStr = Field(default="Circle", alias="shapeType")
     label: Optional[StrictStr] = Field(default=None, alias="label")
     radius: LaxFloat = Field(alias="radius")
 

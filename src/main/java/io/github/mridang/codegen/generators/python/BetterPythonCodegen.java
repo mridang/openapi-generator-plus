@@ -5,6 +5,7 @@ import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.BarrelFileEmitter;
 import io.github.mridang.codegen.generators.ImportDeriver;
 import io.github.mridang.codegen.generators.NamingConvention;
+import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import com.google.common.base.Splitter;
 import com.google.common.collect.ImmutableMap;
@@ -1516,8 +1517,9 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
      */
     @Override
     protected Set<String> importedOutsideTheFileBody(final CodegenModel model) {
-        if (Boolean.TRUE.equals(model.vendorExtensions.get("x-allof-child")) && model.parent != null) {
-            return Set.of(model.parent);
+        final Object view = model.vendorExtensions.get("decided");
+        if (view instanceof DecidedModel && ((DecidedModel) view).composesBase()) {
+            return Set.of(((DecidedModel) view).parent());
         }
         return Set.of();
     }

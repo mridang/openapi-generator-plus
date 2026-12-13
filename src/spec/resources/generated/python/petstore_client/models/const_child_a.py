@@ -31,7 +31,7 @@ class ConstChildA(ApiModel):
     """
 
     object_: ConstChildAObjectEnum = Field(
-        alias="object", default=ConstChildAObject_Enum.THREAD_ITEM
+        default=ConstChildAObjectEnum.THREAD_ITEM, alias="object"
     )
 
     # Strict primitives (Item 8 — StrictInt/StrictStr/...) carry the

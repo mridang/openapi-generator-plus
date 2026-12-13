@@ -22,7 +22,7 @@ class Square(Shape):
     Square
     """
 
-    shape_type: StrictStr = Field(alias="shapeType", default="Square")
+    shape_type: StrictStr = Field(default="Square", alias="shapeType")
     label: Optional[StrictStr] = Field(default=None, alias="label")
     side: LaxFloat = Field(alias="side")
 

@@ -20,7 +20,7 @@ class DryFood(ApiModel):
     DryFood
     """
 
-    food_type: StrictStr = Field(alias="foodType", default="DryFood")
+    food_type: StrictStr = Field(default="DryFood", alias="foodType")
     weight_kg: LaxFloat = Field(alias="weightKg")
     price_per_kg: Optional[JsonNumber] = Field(default=None, alias="pricePerKg")
 

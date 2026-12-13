@@ -18,7 +18,7 @@ class ApprovedAdoption(ApiModel):
     ApprovedAdoption
     """
 
-    outcome: StrictStr = Field(alias="outcome", default="approved")
+    outcome: StrictStr = Field(default="approved", alias="outcome")
     adoption_id: uuid.UUID = Field(alias="adoptionId")
     approved_at: OffsetDateTime = Field(alias="approvedAt")
 

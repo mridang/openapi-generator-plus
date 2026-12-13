@@ -804,4 +804,39 @@ class ModelRendererTest {
         assertEquals("*Node", view.fields().get(1).typeText());
         assertEquals("*Node", view.fields().get(1).valueTypeText());
     }
+
+    @Test
+    void aDefaultThatBuildsAValueIsDeferredAndAScalarOneIsNot() {
+        ObjectModel pet = new ObjectModel(ModelId.of("Pet"), "", Arrays.asList(
+                field("size", STRING, Presence.OPTIONAL, Literal.of(Literal.Kind.STRING, "s")),
+                field("born", TypeNode.Scalar.of(TypeNode.ScalarKind.DATE, TypeNode.Wire.JSON_STRING),
+                        Presence.OPTIONAL, Literal.of(Literal.Kind.STRING, "2020-01-01"))), null, null, null);
+        DecidedModel view = render(graph(pet), io.github.mridang.codegen.generators.python.PythonModelDescriptor.DESCRIPTOR, ModelId.of("Pet"));
+        assertEquals(false, view.fields().get(0).deferredDefault());
+        assertEquals(true, view.fields().get(1).deferredDefault());
+    }
+
+    @Test
+    void aUnionWithoutAMappingPicksItsVariantsBySchemaName() {
+        ObjectModel dog = new ObjectModel(ModelId.of("Dog"), "", Arrays.asList(
+                field("kind", STRING, Presence.REQUIRED, null)), null, null, null);
+        UnionModel pet = new UnionModel(ModelId.of("Pet"), "", Arrays.asList(
+                new Model.Variant("Dog", "Dog", new TypeNode.Ref(ModelId.of("Dog")))), "kind");
+        DecidedModel view = render(graph(dog, pet), io.github.mridang.codegen.generators.python.PythonModelDescriptor.DESCRIPTOR, ModelId.of("Pet"));
+        assertEquals(true, view.discriminatorMapping().isEmpty());
+        assertEquals("Dog", view.valueMapping().get(0).value());
+        assertEquals("Dog", view.valueMapping().get(0).typeName());
+        assertEquals(true, view.discriminatedByValue());
+    }
+
+    @Test
+    void anObjectThatComposesABaseNamesTheFileOfItsParent() {
+        ObjectModel base = new ObjectModel(ModelId.of("BaseThing"), "", Arrays.asList(
+                field("kind", STRING, Presence.REQUIRED, null)), null, null, "kind");
+        ObjectModel child = new ObjectModel(ModelId.of("Child"), "", Arrays.asList(
+                field("kind", STRING, Presence.REQUIRED, null)), null, ModelId.of("BaseThing"), null);
+        ModelGraph g = graph(base, child);
+        assertEquals("base_thing", render(g, io.github.mridang.codegen.generators.python.PythonModelDescriptor.DESCRIPTOR, ModelId.of("Child")).parentFile());
+        assertEquals(null, render(g, io.github.mridang.codegen.generators.python.PythonModelDescriptor.DESCRIPTOR, ModelId.of("BaseThing")).parentFile());
+    }
 }

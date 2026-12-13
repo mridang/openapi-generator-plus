@@ -29,7 +29,7 @@ class AliasContainers(ApiModel):
         default=None, alias="bagsByName"
     )
     bags_or_none: Optional[List[Dict[str, object]]] = Field(
-        alias="bagsOrNone", default=[]
+        default_factory=lambda: [], alias="bagsOrNone"
     )
 
     @model_serializer(mode="wrap")

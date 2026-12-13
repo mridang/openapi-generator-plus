@@ -5394,6 +5394,25 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
     }
 
+    /** Whether a property's default is written with the descriptor's date or date-time form. */
+    private static boolean buildsDateDefault(final ModelDescriptor descriptor, final CodegenProperty property) {
+        if (property.defaultValue == null) {
+            return false;
+        }
+        final List<String> patterns = new ArrayList<>();
+        patterns.add(descriptor.defaultForm(ModelDescriptor.DefaultForm.DATE));
+        patterns.add(descriptor.defaultForm(ModelDescriptor.DefaultForm.DATE_TIME));
+        patterns.add(descriptor.literal(Literal.Kind.DATE));
+        patterns.add(descriptor.literal(Literal.Kind.DATE_TIME));
+        for (final String pattern : patterns) {
+            if (pattern != null && pattern.contains("{0}") && !pattern.startsWith("{0}")
+                    && property.defaultValue.startsWith(pattern.substring(0, pattern.indexOf("{0}")))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /**
      * Names the member of an enum-typed property's default, in the descriptor's enum-member form
      * (TypeScript {@code OrderStatusEnum.Placed}): a string literal is not assignable to a string
@@ -5661,12 +5680,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             if (descriptor.inlineEnumArrays()) {
                 typeInlineEnumArray(descriptor, model, property);
             }
-            if (descriptor.lazyDefaults() && buildsDefaultValue(descriptor, property)) {
-                property.vendorExtensions.put("defaultFactory", true);
-            }
-            if (writesNull(property)) {
-                model.vendorExtensions.put("hasRequiredNullable", true);
-            }
         }
     }
 
@@ -5702,38 +5715,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 t -> ModelDescriptor.fill(outerPattern, t),
                 t -> ModelDescriptor.fill(descriptor.listPattern(), t));
     }
-
-    /** Whether a property's default builds a value: a container, a union or a date. */
-    private static boolean buildsDefaultValue(final ModelDescriptor descriptor, final CodegenProperty property) {
-        if (property.defaultValue == null) {
-            return false;
-        }
-        if (Boolean.TRUE.equals(property.vendorExtensions.get("containerDefault"))
-                || Boolean.TRUE.equals(property.vendorExtensions.get("unionDefault"))) {
-            return true;
-        }
-        return buildsDateDefault(descriptor, property);
-    }
-
-    /** Whether a property's default is written with the descriptor's date or date-time form. */
-    private static boolean buildsDateDefault(final ModelDescriptor descriptor, final CodegenProperty property) {
-        if (property.defaultValue == null) {
-            return false;
-        }
-        final List<String> patterns = new ArrayList<>();
-        patterns.add(descriptor.defaultForm(ModelDescriptor.DefaultForm.DATE));
-        patterns.add(descriptor.defaultForm(ModelDescriptor.DefaultForm.DATE_TIME));
-        patterns.add(descriptor.literal(Literal.Kind.DATE));
-        patterns.add(descriptor.literal(Literal.Kind.DATE_TIME));
-        for (final String pattern : patterns) {
-            if (pattern != null && pattern.contains("{0}") && !pattern.startsWith("{0}")
-                    && property.defaultValue.startsWith(pattern.substring(0, pattern.indexOf("{0}")))) {
-                return true;
-            }
-        }
-        return false;
-    }
-
 
     /**
      * Spells a model field of a format the descriptor gives a model-only type with that type, by the
@@ -15072,6 +15053,15 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             collectPropertyModelNames((CodegenProperty) additional, names, seen);
         }
         addNonNull(names, model.parent);
+        /* A schema that only refers to a union is that union, although the base model lists no member of it. */
+        final Object view = model.vendorExtensions.get("decided");
+        if (view instanceof DecidedModel) {
+            for (final DecidedModel.Variant variant : ((DecidedModel) view).variants()) {
+                if (((DecidedModel) view).kind() == DecidedModel.Kind.UNION && variant.reference()) {
+                    names.add(variant.typeText());
+                }
+            }
+        }
         if (printsCompositionTypes(model)) {
             addComposedMemberNames(names, model.oneOf);
             addComposedMemberNames(names, model.anyOf);
@@ -15622,10 +15612,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     continue;
                 }
                 any = true;
-                child.vendorExtensions.put("x-allof-child", true);
-                child.vendorExtensions.put("x-allof-base-name", base.classname);
-                child.vendorExtensions.put(
-                        "x-allof-base-filename", toModelFilename(base.classname));
                 for (final List<CodegenProperty> list : List.of(
                         child.vars, child.allVars, child.requiredVars,
                         child.optionalVars, child.readWriteVars)) {

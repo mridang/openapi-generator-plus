@@ -18,7 +18,7 @@ class RejectedAdoption(ApiModel):
     RejectedAdoption
     """
 
-    outcome: StrictStr = Field(alias="outcome", default="rejected")
+    outcome: StrictStr = Field(default="rejected", alias="outcome")
     adoption_id: uuid.UUID = Field(alias="adoptionId")
     reason: StrictStr = Field(alias="reason")
 

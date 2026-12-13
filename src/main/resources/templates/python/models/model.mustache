@@ -2,14 +2,14 @@
 
 {{#models}}
 {{#model}}
-{{#isEnum}}
+{{#vendorExtensions.decided}}
+{{#enumeration}}
 from enum import Enum
 
 
 {{! An integer-backed enum mixes in `int` (not `str`) so its members compare
     and serialize as JSON numbers; pydantic/json then emit `1` rather than the
     quoted `"1"` that `str, Enum` would produce. String enums keep `str`. }}
-{{#vendorExtensions.decided}}
 class {{typeName}}({{{enumClause}}}):
     """
     {{#description}}{{#lambda.pyDocstring}}{{{description}}}{{/lambda.pyDocstring}}{{/description}}{{^description}}{{{classname}}}{{/description}}
@@ -25,23 +25,21 @@ class {{typeName}}({{{enumClause}}}):
     def __str__(self) -> str:
         """The wire value, so interpolating a member gives the text the server sees."""
         return str(self.value)
-{{/vendorExtensions.decided}}
-{{/isEnum}}
-{{^isEnum}}
-{{#vendorExtensions.isTuple}}
+{{/enumeration}}
+{{^enumeration}}
+{{#positional}}
 {{! A prefixItems tuple is a native tuple alias, not a class: the JSON array is read and
     written by ObjectSerializer, which checks the arity. Each slot keeps its item type. }}
 from typing import Optional
-{{#imports}}
+{{#model.imports}}
 {{{.}}}
-{{/imports}}
+{{/model.imports}}
 
 
-{{classname}} = tuple[{{#vars}}{{#isNullable}}Optional[{{/isNullable}}{{{dataType}}}{{#isNullable}}]{{/isNullable}}{{^-last}}, {{/-last}}{{/vars}}]
-{{/vendorExtensions.isTuple}}
-{{^vendorExtensions.isTuple}}
-{{#oneOf}}
-{{#-first}}
+{{classname}} = tuple[{{#fields}}{{{typeText}}}{{^-last}}, {{/-last}}{{/fields}}]
+{{/positional}}
+{{^positional}}
+{{#exclusiveUnion}}
 from __future__ import annotations
 
 from pydantic import BaseModel, ConfigDict, Field, SerializationInfo, TypeAdapter, ValidationError, field_validator, model_serializer, model_validator
@@ -65,9 +63,6 @@ class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}})
 {{/externalDocumentation}}
     """
 
-{{#composedSchemas.oneOf}}
-    {{name}}: Optional[{{{dataType}}}] = None
-{{/composedSchemas.oneOf}}
     # Item 6 — pydantic 2 native discriminated unions
     # (Annotated[Union[...], Field(discriminator='X')]) require each
     # branch's discriminator field to be typed as Literal['mapping-name'].
@@ -79,12 +74,12 @@ class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}})
     # `get_discriminator_value` in `ObjectSerializer._deserialize_composed`,
     # which gives us the same explicit-error guarantee as the native form
     # without needing a template-level overhaul of the child models.
-    actual_instance: Optional[Union[{{#vendorExtensions.decided.variants}}{{{typeText}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.variants}}]] = None
+    actual_instance: Optional[Union[{{#variants}}{{{typeText}}}{{^-last}}, {{/-last}}{{/variants}}]] = None
     # Declared-order tuple (NOT a set): the serializer trials these candidate
     # schemas in order and the model validators promise "first declared
     # variant wins". A set literal would iterate in hash order and break that
     # contract, so we preserve the oneOf declaration order here.
-    one_of_schemas: ClassVar[Tuple[str, ...]] = ( {{#vendorExtensions.decided.variants}}'{{{typeText}}}', {{/vendorExtensions.decided.variants}})
+    one_of_schemas: ClassVar[Tuple[str, ...]] = ( {{#variants}}'{{{typeText}}}', {{/variants}})
 
     # Pydantic default mode (lenient) is kept here. strict=True was tried
     # for Gap S but it rejects legitimate JSON-to-Python coercions like
@@ -127,15 +122,15 @@ class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}})
                 mode=info.mode, by_alias=True, exclude_none=True, context=info.context, warnings=False
             )
         return instance
-{{#discriminator}}
+{{#discriminatedByValue}}
 
     discriminator_value_class_map: ClassVar[Dict[str, str]] = {
-{{#mappedModels}}
-        '{{{mappingName}}}': '{{{modelName}}}',
-{{/mappedModels}}
+{{#valueMapping}}
+        '{{{value}}}': '{{{typeName}}}',
+{{/valueMapping}}
     }
 
-    _discriminator_property_name: ClassVar[str] = '{{discriminator.propertyBaseName}}'
+    _discriminator_property_name: ClassVar[str] = '{{discriminator}}'
 
     @classmethod
     def get_discriminator_value(cls, obj: Dict[str, Any]) -> str:
@@ -148,12 +143,12 @@ class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}})
         `isinstance(..., DryFood)`-checked. The other 10 SDKs throw —
         Python now matches.
         """
-{{#vendorExtensions.discriminatorDefault}}
+{{#discriminatorDefault}}
         default_value = obj.get(cls._discriminator_property_name)
         if not isinstance(default_value, str) or default_value not in cls.discriminator_value_class_map:
             # defaultMapping (D187): a missing or unlisted value is the default variant.
-            return '{{vendorExtensions.discriminatorDefault}}'
-{{/vendorExtensions.discriminatorDefault}}
+            return '{{discriminatorDefault}}'
+{{/discriminatorDefault}}
         if cls._discriminator_property_name not in obj:
             raise ValueError(
                 f"Missing discriminator field '{cls._discriminator_property_name}' "
@@ -173,7 +168,7 @@ class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}})
                 f"Empty discriminator value for '{cls._discriminator_property_name}' "
                 f"in {{classname}} payload"
             )
-{{/discriminator}}
+{{/discriminatedByValue}}
 
     @lenient_init
     def __init__(self, *args: Any, **kwargs: Any) -> None:
@@ -186,14 +181,14 @@ class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}})
         else:
             super().__init__(**kwargs)
 
-{{^discriminator}}
+{{^discriminatedByValue}}
     @field_validator('actual_instance')
     def actual_instance_must_validate_oneof(cls, v: Any) -> Any:
-        {{#isNullable}}
+        {{#nullableUnion}}
         if v is None:
             return v
 
-        {{/isNullable}}
+        {{/nullableUnion}}
         error_messages = []
         # First-match semantics: return the FIRST oneOf variant the payload
         # validates against rather than requiring exactly one match. A payload
@@ -201,7 +196,7 @@ class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}})
         # the other 11 SDKs all resolve it to the first declared variant, so
         # Python matches that behaviour for cross-SDK parity. The no-match
         # case is still an error.
-        {{#vendorExtensions.decided.variants}}
+        {{#variants}}
         {{#reference}}
         if isinstance(v, {{{typeText}}}):
             return v
@@ -214,18 +209,15 @@ class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}})
         except (ValidationError, ValueError) as e:
             error_messages.append(str(e))
         {{/reference}}
-        {{/vendorExtensions.decided.variants}}
+        {{/variants}}
         raise ValueError(
-            'No match found when setting `actual_instance` in {{{classname}}} with oneOf schemas: {{#vendorExtensions.decided.variants}}{{{typeText}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.variants}}. Details: '
+            'No match found when setting `actual_instance` in {{{classname}}} with oneOf schemas: {{#variants}}{{{typeText}}}{{^-last}}, {{/-last}}{{/variants}}. Details: '
             + ', '.join(error_messages)
         )
-{{/discriminator}}
+{{/discriminatedByValue}}
 
-{{/-first}}
-{{/oneOf}}
-{{^oneOf}}
-{{#anyOf}}
-{{#-first}}
+{{/exclusiveUnion}}
+{{#inclusiveUnion}}
 from __future__ import annotations
 
 from pydantic import BaseModel, ConfigDict, Field, SerializationInfo, TypeAdapter, ValidationError, field_validator, model_serializer, model_validator
@@ -253,7 +245,7 @@ class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}})
 {{/externalDocumentation}}
     """
 
-    actual_instance: Optional[Union[{{#vendorExtensions.decided.variants}}{{{typeText}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.variants}}]] = None
+    actual_instance: Optional[Union[{{#variants}}{{{typeText}}}{{^-last}}, {{/-last}}{{/variants}}]] = None
     # Retain-all (lossless) semantics: an anyOf payload may satisfy MORE than
     # one variant at once (the schema is documented as matching one variant,
     # another, OR BOTH). `matched_instances` holds EVERY variant the payload
@@ -261,12 +253,12 @@ class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}})
     # never silently dropped. `actual_instance` keeps pointing at the first
     # match for backward compatibility with single-variant callers and the
     # ObjectSerializer `hasattr(obj, 'actual_instance')` dispatch.
-    matched_instances: List[Union[{{#vendorExtensions.decided.variants}}{{{typeText}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.variants}}]] = Field(default_factory=list)
+    matched_instances: List[Union[{{#variants}}{{{typeText}}}{{^-last}}, {{/-last}}{{/variants}}]] = Field(default_factory=list)
     # Declared-order tuple (NOT a set): the serializer trials these candidate
     # schemas in order so retained variants follow the declared order. A set
     # literal would iterate in hash order and make variant resolution
     # non-deterministic.
-    any_of_schemas: ClassVar[Tuple[str, ...]] = ( {{#vendorExtensions.decided.variants}}'{{{typeText}}}', {{/vendorExtensions.decided.variants}})
+    any_of_schemas: ClassVar[Tuple[str, ...]] = ( {{#variants}}'{{{typeText}}}', {{/variants}})
 
     # Pydantic default mode (lenient) is kept here. strict=True was tried
     # for Gap S but it rejects legitimate JSON-to-Python coercions like
@@ -330,7 +322,7 @@ class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}})
         if v is None:
             return v
         match = 0
-        {{#vendorExtensions.decided.variants}}
+        {{#variants}}
         {{#reference}}
         if isinstance(v, {{{typeText}}}):
             match += 1
@@ -343,10 +335,10 @@ class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}})
         except ValidationError:
             pass
         {{/reference}}
-        {{/vendorExtensions.decided.variants}}
+        {{/variants}}
         if match == 0:
             raise ValueError(
-                'No match found when setting `actual_instance` in {{{classname}}} with anyOf schemas: {{#vendorExtensions.decided.variants}}{{{typeText}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.variants}}'
+                'No match found when setting `actual_instance` in {{{classname}}} with anyOf schemas: {{#variants}}{{{typeText}}}{{^-last}}, {{/-last}}{{/variants}}'
             )
         return v
 
@@ -384,9 +376,8 @@ class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}})
                 return part  # type: ignore[return-value]
         return merged
 
-{{/-first}}
-{{/anyOf}}
-{{^anyOf}}
+{{/inclusiveUnion}}
+{{#object}}
 from __future__ import annotations
 
 import re
@@ -403,30 +394,28 @@ from pydantic import BaseModel, ConfigDict, Field, SerializationInfo, Validation
 from pydantic import StrictBool, StrictFloat, StrictInt, StrictStr
 from {{packageName}}._types import ApiModel, hash_model
 from typing import Any, Callable, ClassVar, Dict, List, Optional, Set, Union
-{{#vendorExtensions.x-allof-child}}
-from {{packageName}}.models.{{vendorExtensions.x-allof-base-filename}} import {{vendorExtensions.x-allof-base-name}}
-{{/vendorExtensions.x-allof-child}}
+{{#composesBase}}
+from {{packageName}}.models.{{parentFile}} import {{{parent}}}
+{{/composesBase}}
 {{! A bare number default is built as a Decimal; ruff prunes it when unused. }}
 from decimal import Decimal
-{{#hasEnums}}
+{{#nestedEnums}}
+{{#-first}}
 from enum import Enum
-{{/hasEnums}}
-{{#hasChildren}}
-{{#discriminator}}
+{{/-first}}
+{{/nestedEnums}}
+{{#discriminatedBase}}
 from typing import TYPE_CHECKING
 if TYPE_CHECKING:
-{{#mappedModels}}
-    from {{packageName}}.models.{{model.classFilename}} import {{modelName}}
-{{/mappedModels}}
+{{#discriminatorMapping}}
+    from {{packageName}}.models.{{fileName}} import {{typeName}}
+{{/discriminatorMapping}}
 
-{{/discriminator}}
-{{/hasChildren}}
-{{#hasEnums}}
+{{/discriminatedBase}}
 {{#vars}}
-{{#vendorExtensions.enumClass}}
-
-
 {{#vendorExtensions.decidedEnum}}
+
+
 class {{typeName}}({{{enumClause}}}):
     """{{classname}} - {{{vendorExtensions.wireLiteralDouble}}}"""
 
@@ -441,9 +430,7 @@ class {{typeName}}({{{enumClause}}}):
         """The wire value, so interpolating a member gives the text the server sees."""
         return str(self.value)
 {{/vendorExtensions.decidedEnum}}
-{{/vendorExtensions.enumClass}}
 {{/vars}}
-{{/hasEnums}}
 
 
 class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}}):
@@ -470,28 +457,15 @@ class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}})
     # {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
     # >>> {{{value}}}
 {{/vendorExtensions.pluralExamples}}
+{{#vendorExtensions.decided}}
 {{#deprecated}}
     # .. deprecated:: This property is deprecated.
 {{/deprecated}}
-{{#required}}
-{{#isEnum}}
-    {{name}}: {{{vendorExtensions.decided.typeText}}} = Field(alias='{{{vendorExtensions.wireLiteral}}}'{{#description}}, description="{{{.}}}"{{/description}}{{#isReadOnly}}, json_schema_extra={"readOnly": True{{#isWriteOnly}}, "writeOnly": True{{/isWriteOnly}}}{{/isReadOnly}}{{^isReadOnly}}{{#isWriteOnly}}, json_schema_extra={"writeOnly": True}{{/isWriteOnly}}{{/isReadOnly}}{{#defaultValue}}, default={{{.}}}{{/defaultValue}}{{#deprecated}}, deprecated="field '{{{name}}}' on {{classname}} is deprecated"{{/deprecated}})
-{{/isEnum}}
-{{^isEnum}}
-    {{name}}: {{{vendorExtensions.decided.typeText}}} = Field(alias='{{{vendorExtensions.wireLiteral}}}'{{#description}}, description="{{{.}}}"{{/description}}{{#isReadOnly}}, json_schema_extra={"readOnly": True{{#isWriteOnly}}, "writeOnly": True{{/isWriteOnly}}}{{/isReadOnly}}{{^isReadOnly}}{{#isWriteOnly}}, json_schema_extra={"writeOnly": True}{{/isWriteOnly}}{{/isReadOnly}}{{#defaultValue}}, default={{{.}}}{{/defaultValue}}{{#vendorExtensions.decided.annotationLines}}, {{{.}}}{{/vendorExtensions.decided.annotationLines}}{{#deprecated}}, deprecated="field '{{{name}}}' on {{classname}} is deprecated"{{/deprecated}})
-{{/isEnum}}
-{{/required}}
-{{^required}}
-{{#isEnum}}
-    {{name}}: {{{vendorExtensions.decided.typeText}}} = Field(default={{#defaultValue}}{{{.}}}{{/defaultValue}}{{^defaultValue}}None{{/defaultValue}}, alias='{{{vendorExtensions.wireLiteral}}}'{{#description}}, description="{{{.}}}"{{/description}}{{#isReadOnly}}, json_schema_extra={"readOnly": True{{#isWriteOnly}}, "writeOnly": True{{/isWriteOnly}}}{{/isReadOnly}}{{^isReadOnly}}{{#isWriteOnly}}, json_schema_extra={"writeOnly": True}{{/isWriteOnly}}{{/isReadOnly}}{{#deprecated}}, deprecated="field '{{{name}}}' on {{classname}} is deprecated"{{/deprecated}})
-{{/isEnum}}
-{{^isEnum}}
-    {{name}}: {{{vendorExtensions.decided.typeText}}} = Field({{#defaultValue}}{{#isEnumRef}}default_factory=lambda: {{{.}}}{{/isEnumRef}}{{^isEnumRef}}{{#vendorExtensions.defaultFactory}}default_factory=lambda: {{{defaultValue}}}{{/vendorExtensions.defaultFactory}}{{^vendorExtensions.defaultFactory}}default={{{.}}}{{/vendorExtensions.defaultFactory}}{{/isEnumRef}}{{/defaultValue}}{{^defaultValue}}default=None{{/defaultValue}}, alias='{{{vendorExtensions.wireLiteral}}}'{{#description}}, description="{{{.}}}"{{/description}}{{#isReadOnly}}, json_schema_extra={"readOnly": True{{#isWriteOnly}}, "writeOnly": True{{/isWriteOnly}}}{{/isReadOnly}}{{^isReadOnly}}{{#isWriteOnly}}, json_schema_extra={"writeOnly": True}{{/isWriteOnly}}{{/isReadOnly}}{{#vendorExtensions.decided.annotationLines}}, {{{.}}}{{/vendorExtensions.decided.annotationLines}}{{#deprecated}}, deprecated="field '{{{name}}}' on {{classname}} is deprecated"{{/deprecated}})
-{{/isEnum}}
-{{/required}}
+    {{name}}: {{{typeText}}} = Field({{#defaultText}}{{#deferredDefault}}default_factory=lambda: {{{.}}}{{/deferredDefault}}{{^deferredDefault}}default={{{.}}}{{/deferredDefault}}, {{/defaultText}}{{^defaultText}}{{^required}}default=None, {{/required}}{{/defaultText}}alias='{{{vendorExtensions.wireLiteral}}}'{{#description}}, description="{{{.}}}"{{/description}}{{#readOnly}}, json_schema_extra={"readOnly": True{{#writeOnly}}, "writeOnly": True{{/writeOnly}}}{{/readOnly}}{{^readOnly}}{{#writeOnly}}, json_schema_extra={"writeOnly": True}{{/writeOnly}}{{/readOnly}}{{#annotationLines}}, {{{.}}}{{/annotationLines}}{{#deprecated}}, deprecated="field '{{{name}}}' on {{classname}} is deprecated"{{/deprecated}})
+{{/vendorExtensions.decided}}
 {{/vars}}
-{{#isAdditionalPropertiesTrue}}
-    additional_properties: Dict[str, {{#vendorExtensions.additionalPropertiesValue}}{{#isNullable}}Optional[{{/isNullable}}{{{dataType}}}{{#isNullable}}]{{/isNullable}}{{/vendorExtensions.additionalPropertiesValue}}{{^vendorExtensions.additionalPropertiesValue}}Any{{/vendorExtensions.additionalPropertiesValue}}] = Field(default_factory=dict)
+{{#openProperties}}
+    additional_properties: Dict[str, {{#typedAdditionalProperties}}{{{additionalPropertiesType}}}{{/typedAdditionalProperties}}{{^typedAdditionalProperties}}Any{{/typedAdditionalProperties}}] = Field(default_factory=dict)
 
     @model_validator(mode='before')
     @classmethod
@@ -591,17 +565,17 @@ class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}})
             for key, value in extras.items():
                 if key not in data:
                     data[key] = value
-{{#vendorExtensions.hasRequiredNullable}}
+{{#hasWritesNull}}
 {{#vars}}
-{{#vendorExtensions.writesNull}}
+{{#vendorExtensions.decided.writesNull}}
         data.setdefault('{{{vendorExtensions.wireLiteral}}}' if info.by_alias else {{#lambda.quotedLiteral}}{{{name}}}{{/lambda.quotedLiteral}}, None)
-{{/vendorExtensions.writesNull}}
+{{/vendorExtensions.decided.writesNull}}
 {{/vars}}
-{{/vendorExtensions.hasRequiredNullable}}
+{{/hasWritesNull}}
         return data
-{{/isAdditionalPropertiesTrue}}
-{{^isAdditionalPropertiesTrue}}
-{{#vendorExtensions.hasRequiredNullable}}
+{{/openProperties}}
+{{^openProperties}}
+{{#hasWritesNull}}
 
     @model_serializer(mode='wrap')
     def _write_required_nullable(
@@ -615,13 +589,13 @@ class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}})
         """
         data = handler(self)
 {{#vars}}
-{{#vendorExtensions.writesNull}}
+{{#vendorExtensions.decided.writesNull}}
         data.setdefault('{{{vendorExtensions.wireLiteral}}}' if info.by_alias else {{#lambda.quotedLiteral}}{{{name}}}{{/lambda.quotedLiteral}}, None)
-{{/vendorExtensions.writesNull}}
+{{/vendorExtensions.decided.writesNull}}
 {{/vars}}
         return data
-{{/vendorExtensions.hasRequiredNullable}}
-{{/isAdditionalPropertiesTrue}}
+{{/hasWritesNull}}
+{{/openProperties}}
 {{! Item 9 — Gap AX.1 unevaluatedProperties:false is enforced natively
     via ConfigDict(extra='forbid') on the model_config below; no
     hand-rolled model_validator is required because pydantic 2 raises
@@ -639,23 +613,22 @@ class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}})
         populate_by_name=True,
         frozen=True,
         protected_namespaces=(),
-{{#isUnevaluatedPropertiesFalse}}
+{{#closed}}
         # Item 9 — OAS 3.1 unevaluatedProperties:false → pydantic native
         # rejection of extra JSON keys (replaces the hand-rolled
         # _reject_unknown_keys model_validator).
         extra='forbid',
-{{/isUnevaluatedPropertiesFalse}}
+{{/closed}}
     )
 
     def __hash__(self) -> int:
         return hash_model(self)
 
-{{#hasChildren}}
-{{#discriminator}}
-    __discriminator_property_name: ClassVar[str] = '{{discriminator.propertyBaseName}}'
+{{#discriminatedBase}}
+    __discriminator_property_name: ClassVar[str] = '{{discriminator}}'
 
     __discriminator_value_class_map: ClassVar[Dict[str, str]] = {
-        {{#mappedModels}}'{{{mappingName}}}': '{{{modelName}}}',{{/mappedModels}}
+        {{#discriminatorMapping}}'{{{value}}}': '{{{typeName}}}',{{/discriminatorMapping}}
     }
 
     @classmethod
@@ -669,12 +642,12 @@ class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}})
         couldn't be `isinstance(..., DryFood)`-checked. The other 10 SDKs
         throw — Python now matches.
         """
-{{#vendorExtensions.discriminatorDefault}}
+{{#discriminatorDefault}}
         default_value = obj.get(cls.__discriminator_property_name)
         if not isinstance(default_value, str) or default_value not in cls.__discriminator_value_class_map:
             # defaultMapping (D187): a missing or unlisted value is the default variant.
-            return '{{vendorExtensions.discriminatorDefault}}'
-{{/vendorExtensions.discriminatorDefault}}
+            return '{{discriminatorDefault}}'
+{{/discriminatorDefault}}
         if cls.__discriminator_property_name not in obj:
             raise ValueError(
                 f"Missing discriminator field '{cls.__discriminator_property_name}' "
@@ -695,8 +668,7 @@ class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}})
                 f"in {{classname}} payload"
             )
 
-{{/discriminator}}
-{{#vendorExtensions.x-allof-base}}
+
 
     @model_validator(mode='wrap')
     @classmethod
@@ -718,17 +690,16 @@ class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}})
             by_name=False if wire else None,
             context=info.context,
         )
-{{/vendorExtensions.x-allof-base}}
-{{/hasChildren}}
-{{/anyOf}}
-{{/oneOf}}
+{{/discriminatedBase}}
+{{/object}}
 
-{{#imports}}
+{{#model.imports}}
 {{{.}}}
-{{/imports}}
+{{/model.imports}}
 
 {{classname}}.model_rebuild(raise_errors=False)
-{{/vendorExtensions.isTuple}}
-{{/isEnum}}
+{{/positional}}
+{{/enumeration}}
+{{/vendorExtensions.decided}}
 {{/model}}
 {{/models}}

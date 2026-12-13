@@ -20,7 +20,7 @@ class Car(Vehicle):
     Car
     """
 
-    vehicle_type: StrictStr = Field(alias="vehicleType", default="car")
+    vehicle_type: StrictStr = Field(default="car", alias="vehicleType")
     plate: StrictStr = Field(alias="plate")
     door_count: StrictInt = Field(alias="doorCount", ge=-2147483648, le=2147483647)
 

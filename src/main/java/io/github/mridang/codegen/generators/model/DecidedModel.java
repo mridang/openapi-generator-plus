@@ -299,7 +299,7 @@ public final class DecidedModel {
             return new Field(name, argName, camelName, wireName, typeText, valueTypeText, marker, text, boxed, readOnly, writeOnly, doc, equality,
                     annotationLines, required, nullable, true, deprecated, false, deprecated, redacted, enumModel)
                     .inheritedIf(inherited).marked(marks).copying(copyArguments).wireLiteral(wireLiteral).index(index).stored(storedTypeText)
-                    .annotated(annotation).discriminating(discriminator).constantly(constant).constantAs(this);
+                    .annotated(annotation).discriminating(discriminator).constantly(constant).deferring(buildsDefault).constantAs(this);
         }
 
         /** This field marked as one the model takes from its parent. */
@@ -307,7 +307,7 @@ public final class DecidedModel {
             return new Field(name, argName, camelName, wireName, typeText, valueTypeText, marker, defaultText, boxed, readOnly, writeOnly, doc,
                     equality, annotationLines, required, nullable, absentable, obsolete, guarded, deprecated,
                     redacted, enumModel).inheritedIf(true).marked(marks).copying(copyArguments).wireLiteral(wireLiteral).index(index).stored(storedTypeText)
-                    .annotated(annotation).discriminating(discriminator).constantly(constant).constantAs(this);
+                    .annotated(annotation).discriminating(discriminator).constantly(constant).deferring(buildsDefault).constantAs(this);
         }
 
         private Field inheritedIf(boolean value) {
@@ -454,7 +454,7 @@ public final class DecidedModel {
             return new Field(name, argName, camelName, wireName, typeText, valueTypeText, marker, defaultText,
                     boxed, readOnly, writeOnly, doc, equality, annotationLines, required, nullable, absentable,
                     obsolete, guarded, deprecated, redacted, enumModel)
-                    .inheritedIf(inherited).marked(marks).stored(storedTypeText).wireLiteral(wireLiteral).index(index).annotated(annotation).discriminating(discriminator).constantly(constant);
+                    .inheritedIf(inherited).marked(marks).stored(storedTypeText).wireLiteral(wireLiteral).index(index).annotated(annotation).discriminating(discriminator).constantly(constant).deferring(buildsDefault);
         }
 
         private Field discriminating(boolean value) {
@@ -463,6 +463,22 @@ public final class DecidedModel {
         }
 
         private boolean constant;
+
+        private boolean buildsDefault;
+
+        /** Records that a default of this field's type is an expression evaluated for each instance. */
+        Field deferring(boolean value) {
+            this.buildsDefault = value;
+            return this;
+        }
+
+        /**
+         * True when the default is built when the model is created: a container, a model, a union, a
+         * date or a member of an enum declared in another module.
+         */
+        public boolean deferredDefault() {
+            return buildsDefault && defaultText != null;
+        }
 
         /** Records that the default is the one legal value of the field; called before the view is published. */
         Field constantly(boolean value) {
@@ -1095,12 +1111,21 @@ public final class DecidedModel {
         private final String variantName;
         private final String variantType;
 
-        Mapping(String value, String typeName, boolean last, String variantName, String variantType) {
+        Mapping(String value, String typeName, boolean last, String variantName, String variantType,
+                String fileName) {
+            this.fileName = fileName;
             this.value = value;
             this.typeName = typeName;
             this.last = last;
             this.variantName = variantName;
             this.variantType = variantType;
+        }
+
+        private final String fileName;
+
+        /** The file name of the selected model. */
+        public String fileName() {
+            return fileName;
         }
 
         /** The name of the union variant that holds the selected type. */
@@ -1159,6 +1184,28 @@ public final class DecidedModel {
     /** The discriminator values and the types they select, ordered by value. */
     public List<Mapping> discriminatorMapping() {
         return discriminatorMapping;
+    }
+
+    /**
+     * The discriminator values that pick a variant of this union: the values the document maps, or,
+     * for a union without a mapping whose variants are all models, the schema name of each variant.
+     */
+    public List<Mapping> valueMapping() {
+        if (!discriminatorMapping.isEmpty() || discriminator == null || kind != Kind.UNION
+                || !variants.stream().allMatch(v -> v.reference() && v.discriminatorValue() != null)) {
+            return discriminatorMapping;
+        }
+        List<Mapping> implicit = new java.util.ArrayList<>();
+        for (Variant v : variants) {
+            implicit.add(new Mapping(String.valueOf(v.discriminatorValue()), v.typeText(), implicit.size() == variants.size() - 1,
+                    v.name(), v.typeText(), ""));
+        }
+        return Collections.unmodifiableList(implicit);
+    }
+
+    /** True when a discriminator value picks the variant, listed by {@link #valueMapping()} or a default one. */
+    public boolean discriminatedByValue() {
+        return !valueMapping().isEmpty() || discriminatorDefault != null;
     }
 
     /** The shape of the values of additional properties, or null when the schema declares no value type. */
@@ -1522,6 +1569,8 @@ public final class DecidedModel {
     @Nullable
     private String parentDiscriminator;
     @Nullable
+    private String parentFile;
+    @Nullable
     private Integer genericArity;
     @Nullable
     private String additionalValueType;
@@ -1538,6 +1587,29 @@ public final class DecidedModel {
     @Nullable
     public String additionalValueType() {
         return additionalValueType;
+    }
+
+    DecidedModel parentFile(@Nullable String file) {
+        this.parentFile = file;
+        return this;
+    }
+
+    /** The file name of the parent model, or null when the model has no parent. */
+    @Nullable
+    public String parentFile() {
+        return parentFile;
+    }
+
+    /** True for a union that accepts null itself. */
+    public boolean nullableUnion() {
+        return nullableUnion;
+    }
+
+    private boolean nullableUnion;
+
+    DecidedModel nullableUnion(boolean value) {
+        this.nullableUnion = value;
+        return this;
     }
 
     DecidedModel parentDiscriminator(@Nullable String property) {
@@ -1642,6 +1714,8 @@ public final class DecidedModel {
         this.aliasUnion = from.aliasUnion;
         this.positional = from.positional;
         this.parentDiscriminator = from.parentDiscriminator;
+        this.parentFile = from.parentFile;
+        this.nullableUnion = from.nullableUnion;
         this.genericArity = from.genericArity;
         this.additionalValueType = from.additionalValueType;
         this.aliasTypes = from.aliasTypes;

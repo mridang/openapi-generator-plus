@@ -41,6 +41,20 @@ public final class UnionModel extends Model {
         this.discriminator = discriminator;
     }
 
+    private boolean nullable;
+
+    /** A copy of this union that accepts null itself. */
+    UnionModel asNullable() {
+        UnionModel copy = new UnionModel(id(), doc(), variants, discriminator, inclusive, discriminatorMapping);
+        copy.nullable = true;
+        return copy;
+    }
+
+    /** True when the schema of the union accepts null. */
+    public boolean nullable() {
+        return nullable;
+    }
+
     public List<Model.Variant> variants() {
         return variants;
     }
@@ -63,7 +77,7 @@ public final class UnionModel extends Model {
         }
         UnionModel m = (UnionModel) o;
         return m.id().equals(id()) && m.doc().equals(doc()) && m.variants.equals(variants)
-                && Objects.equals(m.discriminator, discriminator) && m.inclusive == inclusive
+                && Objects.equals(m.discriminator, discriminator) && m.inclusive == inclusive && m.nullable == nullable
                 && m.discriminatorMapping.equals(discriminatorMapping);
     }
 

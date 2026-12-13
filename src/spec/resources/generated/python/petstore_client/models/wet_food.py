@@ -18,7 +18,7 @@ class WetFood(ApiModel):
     WetFood
     """
 
-    food_type: StrictStr = Field(alias="foodType", default="WetFood")
+    food_type: StrictStr = Field(default="WetFood", alias="foodType")
     volume_ml: StrictInt = Field(alias="volumeMl", ge=-2147483648, le=2147483647)
 
     # Strict primitives (Item 8 — StrictInt/StrictStr/...) carry the

@@ -27,8 +27,6 @@ class TreatmentChoice(ApiModel):
     A medication or a surgery, without a discriminator
     """
 
-    one_of_0: Optional[Medication] = None
-    one_of_1: Optional[Surgery] = None
     # Item 6 — pydantic 2 native discriminated unions
     # (Annotated[Union[...], Field(discriminator='X')]) require each
     # branch's discriminator field to be typed as Literal['mapping-name'].

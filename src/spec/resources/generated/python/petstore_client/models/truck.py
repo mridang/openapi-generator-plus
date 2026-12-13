@@ -22,7 +22,7 @@ class Truck(Vehicle):
     Truck
     """
 
-    vehicle_type: StrictStr = Field(alias="vehicleType", default="truck")
+    vehicle_type: StrictStr = Field(default="truck", alias="vehicleType")
     plate: StrictStr = Field(alias="plate")
     payload_kg: Optional[StrictInt] = Field(
         default=None, alias="payloadKg", ge=-2147483648, le=2147483647

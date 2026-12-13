@@ -1415,10 +1415,8 @@ class AbstractBetterCodegenTest {
     assertAll(
         () -> assertTrue(AbstractBetterCodegen.isClassicDiscriminatorBase(base)),
         () -> assertEquals(true, base.vendorExtensions.get("x-allof-base")),
-        () -> assertEquals(true, child.vendorExtensions.get("x-allof-child")),
         () -> assertEquals(true, childId.vendorExtensions.get("x-inherited")),
-        () -> assertEquals(null, extra.vendorExtensions.get("x-inherited")),
-        () -> assertEquals("Base", child.vendorExtensions.get("x-allof-base-name")));
+        () -> assertEquals(null, extra.vendorExtensions.get("x-inherited")));
   }
 
   @Test

@@ -20,7 +20,7 @@ class Packet(ApiModel):
     Packet
     """
 
-    kind: StrictStr = Field(alias="kind", default="packet")
+    kind: StrictStr = Field(default="packet", alias="kind")
     weight_kg: Optional[LaxFloat] = Field(default=None, alias="weightKg")
 
     # Strict primitives (Item 8 — StrictInt/StrictStr/...) carry the

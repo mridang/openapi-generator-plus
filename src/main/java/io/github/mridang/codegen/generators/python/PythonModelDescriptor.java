@@ -203,11 +203,9 @@ public final class PythonModelDescriptor {
             // caller passing only the other fields does not fail on the missing tag.
             .discriminatorOnVariant(true)
             // A $ref to an enum that declares a default starts at that member; an array of an inline
-            // enum is a list of the owner's enum class; a default that builds a value is built when
-            // the model is created, because the names it uses are imported after the class body.
+            // enum is a list of the owner's enum class.
             .refSiblingEnumDefaultIsMember(true)
             .inlineEnumArrays(true)
-            .lazyDefaults(true)
             // A default of a union is wrapped in the union class whichever scalar branch it matches.
             .unionDefaultScalars(Set.of(ScalarKind.STRING, ScalarKind.BOOL, ScalarKind.INT32, ScalarKind.INT64,
                     ScalarKind.FLOAT32, ScalarKind.FLOAT64, ScalarKind.DECIMAL, ScalarKind.NUMBER))

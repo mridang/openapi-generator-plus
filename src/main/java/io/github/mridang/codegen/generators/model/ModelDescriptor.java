@@ -564,7 +564,6 @@ public final class ModelDescriptor {
     private final boolean enumDefaultIsMember;
     private final boolean refSiblingEnumDefaultIsMember;
     private final boolean skipsImplicitContainerDefaults;
-    private final boolean lazyDefaults;
     private final boolean decidedDefaults;
     private final boolean inlineEnumArrays;
     private final boolean typedEnumLiterals;
@@ -784,7 +783,6 @@ public final class ModelDescriptor {
         this.enumDefaultIsMember = b.enumDefaultIsMember;
         this.refSiblingEnumDefaultIsMember = b.refSiblingEnumDefaultIsMember;
         this.skipsImplicitContainerDefaults = b.skipsImplicitContainerDefaults;
-        this.lazyDefaults = b.lazyDefaults;
         this.decidedDefaults = b.decidedDefaults;
         this.inlineEnumArrays = b.inlineEnumArrays;
         this.typedEnumLiterals = b.typedEnumLiterals;
@@ -1835,11 +1833,6 @@ public final class ModelDescriptor {
         return decidedDefaults;
     }
 
-    /** True when a default that builds a value (a container, a union, a date) is built when the model is created, because the names it uses are imported after the class body. */
-    public boolean lazyDefaults() {
-        return lazyDefaults;
-    }
-
     /** True when an array of an inline enum is typed as a list (or set) of the model's enum class and is no enum itself, and a property that is an enum is marked to be declared as its own enum class. */
     public boolean inlineEnumArrays() {
         return inlineEnumArrays;
@@ -2538,7 +2531,6 @@ public final class ModelDescriptor {
         private boolean enumDefaultIsMember;
         private boolean refSiblingEnumDefaultIsMember;
         private boolean skipsImplicitContainerDefaults;
-        private boolean lazyDefaults;
         private boolean decidedDefaults;
         private boolean inlineEnumArrays;
         private boolean typedEnumLiterals;
@@ -3388,11 +3380,6 @@ public final class ModelDescriptor {
 
         public Builder inlineEnumArrays(boolean value) {
             this.inlineEnumArrays = value;
-            return this;
-        }
-
-        public Builder lazyDefaults(boolean value) {
-            this.lazyDefaults = value;
             return this;
         }
 

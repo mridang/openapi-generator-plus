@@ -26,8 +26,6 @@ class PetFood(ApiModel):
     Food for pets, discriminated by foodType
     """
 
-    one_of_0: Optional[DryFood] = None
-    one_of_1: Optional[WetFood] = None
     # Item 6 — pydantic 2 native discriminated unions
     # (Annotated[Union[...], Field(discriminator='X')]) require each
     # branch's discriminator field to be typed as Literal['mapping-name'].

@@ -31,7 +31,7 @@ class ConstChildB(ApiModel):
     """
 
     object_: ConstChildBObjectEnum = Field(
-        alias="object", default=ConstChildBObject_Enum.OTHER_ITEM
+        default=ConstChildBObjectEnum.OTHER_ITEM, alias="object"
     )
 
     # Strict primitives (Item 8 — StrictInt/StrictStr/...) carry the

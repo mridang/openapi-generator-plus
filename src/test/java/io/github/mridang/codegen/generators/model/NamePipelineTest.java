@@ -351,4 +351,12 @@ class NamePipelineTest {
                 .get(ModelId.of("Error")));
         assertEquals("Error", view.typeName());
     }
+
+    @Test
+    void aFieldNamedLikeAnInheritedMemberIsEscaped() {
+        ModelDescriptor inheriting = io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder()
+                .inheritedMembers(java.util.Set.of("schema"))
+                .build();
+        assertEquals("schema_", NamePipeline.fieldName("schema", inheriting, INPUT));
+    }
 }

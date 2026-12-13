@@ -708,4 +708,29 @@ class ModelResolverTest {
         org.junit.jupiter.api.Assertions.assertTrue(resolved.fields().get(0).type() instanceof TypeNode.MapOf);
         org.junit.jupiter.api.Assertions.assertTrue(resolved.fields().get(1).type() instanceof TypeNode.Scalar);
     }
+
+    @Test
+    void aTitledVariantWithoutAMappingKeepsTheSchemaNameAsItsDiscriminatorValue() {
+        Map<String, Schema<?>> c = components();
+        c.put("Dog", object(props("kind", string(null))));
+        Schema<?> titled = ref("Dog");
+        titled.setTitle("Content");
+        Schema<?> pet = oneOf(null, titled);
+        pet.setDiscriminator(new Discriminator().propertyName("kind"));
+        c.put("Pet", pet);
+        UnionModel u = assertInstanceOf(UnionModel.class, ModelResolver.resolve(c).models().get(ModelId.of("Pet")));
+        assertEquals("Dog", u.variants().get(0).discriminatorValue());
+    }
+
+    @Test
+    void aUnionWithANullMemberIsNullable() {
+        Map<String, Schema<?>> c = components();
+        c.put("Dog", object(props("name", string(null))));
+        Schema<?> nothing = new io.swagger.v3.oas.models.media.Schema<>().type("null");
+        c.put("Pet", oneOf(null, ref("Dog"), nothing));
+        c.put("Other", oneOf(null, ref("Dog")));
+        ModelGraph g = ModelResolver.resolve(c);
+        assertEquals(true, assertInstanceOf(UnionModel.class, g.models().get(ModelId.of("Pet"))).nullable());
+        assertEquals(false, assertInstanceOf(UnionModel.class, g.models().get(ModelId.of("Other"))).nullable());
+    }
 }

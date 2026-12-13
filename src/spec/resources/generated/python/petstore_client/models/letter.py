@@ -20,7 +20,7 @@ class Letter(ApiModel):
     Letter
     """
 
-    kind: StrictStr = Field(alias="kind", default="letter")
+    kind: StrictStr = Field(default="letter", alias="kind")
     pages: Optional[StrictInt] = Field(
         default=None, alias="pages", ge=-2147483648, le=2147483647
     )

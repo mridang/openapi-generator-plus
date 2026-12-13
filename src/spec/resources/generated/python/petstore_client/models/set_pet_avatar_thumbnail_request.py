@@ -29,8 +29,6 @@ class SetPetAvatarThumbnailRequest(ApiModel):
     SetPetAvatarThumbnailRequest
     """
 
-    one_of_0: Optional[bytes] = None
-    one_of_1: Optional[List[bytes]] = None
     # Item 6 — pydantic 2 native discriminated unions
     # (Annotated[Union[...], Field(discriminator='X')]) require each
     # branch's discriminator field to be typed as Literal['mapping-name'].
