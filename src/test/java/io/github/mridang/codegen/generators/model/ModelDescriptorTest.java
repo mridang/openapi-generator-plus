@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.mridang.codegen.generators.node.NodeModelDescriptor;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.Boxing;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
@@ -136,6 +137,14 @@ class ModelDescriptorTest {
     void theGoDescriptorIsCompleteWithItsNilableContainers() {
         assertTrue(go().nilableContainers());
         assertEquals("*{0}", go().boxingPattern());
+    }
+
+    @Test
+    void onlyJavaEndsAModelSummaryWithAPeriodAndOnlyNodeFlattensComposition() {
+        assertTrue(java().summaryEndsWithPeriod());
+        assertFalse(java().flattensComposition());
+        assertTrue(NodeModelDescriptor.DESCRIPTOR.flattensComposition());
+        assertFalse(go().summaryEndsWithPeriod());
     }
 
     @Test

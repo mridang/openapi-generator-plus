@@ -2141,29 +2141,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     }
 
     /**
-     * A oneOf or anyOf union names its variants in its own file; every other model flattens its
-     * composed members into its properties, so none of those is printed and none is imported.
-     */
-    @Override
-    protected boolean printsCompositionTypes(final CodegenModel model) {
-        return !model.oneOf.isEmpty() || !model.anyOf.isEmpty();
-    }
-
-    /** Records the model class names, which the import derivation must not take for library types. */
-    @Override
-    public Map<String, ModelsMap> postProcessAllModels(Map<String, ModelsMap> objs) {
-        final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
-        for (final ModelsMap modelsMap : result.values()) {
-            for (final ModelMap modelMap : modelsMap.getModels()) {
-                if (modelMap.getModel() != null) {
-                    modelClassNames.add(modelMap.getModel().classname);
-                }
-            }
-        }
-        return result;
-    }
-
-    /**
      * Flags every {@code bigint} leaf of a property (the property itself, or the items of an
      * array, set or map) as {@code isBigint}, which the model and response templates read,
      * since mustache cannot compare a type name. A bare integer default is written as a bigint
@@ -2347,9 +2324,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                                     "plainDate",
                                     "reattachAdditionalProperties"));
 
-    /** The generated model and enum class names, recorded by {@link #postProcessAllModels}. */
-    private final Set<String> modelClassNames = new HashSet<>();
-
     /** Inline enum name to its values, for every inline enum an API file has declared so far. */
     private final Map<String, Object> declaredInlineEnums = new HashMap<>();
 
@@ -2368,7 +2342,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         final Map<String, String> types = new HashMap<>();
         for (final Map.Entry<String, List<String>> module : LIBRARY_EXPORTS.entrySet()) {
             for (final String name : module.getValue()) {
-                if (!modelClassNames.contains(name)) {
+                if (!generatedModelNames().contains(name)) {
                     types.put(name, module.getKey() + IMPORT_PATH_SEPARATOR + name);
                 }
             }

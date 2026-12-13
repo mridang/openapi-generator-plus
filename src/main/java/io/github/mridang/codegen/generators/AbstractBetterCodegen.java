@@ -4441,10 +4441,37 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         try {
             final CodegenModel model = buildModel(name, schema);
             addModelRoleImports(model);
+            final ModelDescriptor descriptor = modelDescriptor();
+            if (descriptor != null && descriptor.summaryEndsWithPeriod()) {
+                model.description = endWithPeriod(model.description);
+            }
             return model;
         } finally {
             currentModel = enclosing;
         }
+    }
+
+    /**
+     * Appends a period to a doc summary that does not already end with sentence punctuation, for a
+     * language whose documentation linter asks for one (google_checks {@code SummaryJavadoc}).
+     *
+     * @param text the summary
+     * @return the summary ending in punctuation; {@code null} and blank text unchanged
+     */
+    @Nullable
+    protected static String endWithPeriod(@Nullable String text) {
+        if (text == null) {
+            return null;
+        }
+        final String trimmed = text.stripTrailing();
+        if (trimmed.isEmpty()) {
+            return text;
+        }
+        final char last = trimmed.charAt(trimmed.length() - 1);
+        if (last == '.' || last == '!' || last == '?') {
+            return text;
+        }
+        return trimmed + ".";
     }
 
     /**
@@ -13786,6 +13813,19 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return null;
     }
 
+    /** The class names of the generated models and enums, known once the models are processed. */
+    private final Set<String> generatedModelNames = new HashSet<>();
+
+    /**
+     * The class names of the generated models and enums, which an import derivation must not take
+     * for library types.
+     *
+     * @return the names, empty before the models are processed
+     */
+    protected final Set<String> generatedModelNames() {
+        return Collections.unmodifiableSet(generatedModelNames);
+    }
+
     /** Model simple name to import path, recorded by {@link #applyCentralModelImports} for the import deriver. */
     private Map<String, String> modelImportPaths = Collections.emptyMap();
 
@@ -14785,6 +14825,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
         markClassicDiscriminatorInheritance(result);
         // Every model import list is rebuilt from the walker before the per-model passes below.
+        for (final ModelsMap modelsMap : result.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                if (modelMap.getModel() != null) {
+                    generatedModelNames.add(modelMap.getModel().classname);
+                }
+            }
+        }
         applyCentralModelImports(result);
         applyWireLiteralsToModels(result);
         for (final ModelsMap modelsMap : result.values()) {
@@ -14844,6 +14891,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // D189: the models the opt-in constraint validator checks, for its supporting file.
         final List<CodegenModel> constraintModels = ConstraintChecks.mark(result, openAPI);
         additionalProperties.put("constraintModels", constraintModels);
+        additionalProperties.put(
+                "constraintModelsBySubtype", ConstraintChecks.bySubtypeFirst(constraintModels));
         additionalProperties.put("hasConstraintModels", !constraintModels.isEmpty());
         overlaySpelledDefaults(result);
         importDateDefaultModules(result);
@@ -15037,7 +15086,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 }
             }
         }
-        if (printsCompositionTypes(model)) {
+        final ModelDescriptor descriptor = modelDescriptor();
+        /* A language that flattens a composition into its properties prints member names only in a
+         * union file, so no other file imports them. */
+        final boolean flattened = descriptor != null && descriptor.flattensComposition()
+                && model.oneOf.isEmpty() && model.anyOf.isEmpty();
+        if (!flattened) {
             addComposedMemberNames(names, model.oneOf);
             addComposedMemberNames(names, model.anyOf);
             addComposedMemberNames(names, model.allOf);
@@ -15063,19 +15117,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @return whether a model file gets imports for the models it references
      */
     protected boolean modelFilesImportModels() {
-        return true;
-    }
-
-    /**
-     * Whether a model file prints its composed types (oneOf, anyOf, allOf, interfaces and the
-     * discriminator mapping targets) as code, and so needs their imports. The default is {@code true}.
-     * A language that flattens a composition into its properties, and names only the parent it
-     * extends, returns {@code false} for a model that prints no member, so no unused import is left.
-     *
-     * @param model the model whose file is being written
-     * @return whether the composed member names are imports of the file
-     */
-    protected boolean printsCompositionTypes(final CodegenModel model) {
         return true;
     }
 

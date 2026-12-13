@@ -186,6 +186,7 @@ public final class NodeModelDescriptor {
             .layout("src/models", "{Name}.ts")
             .capabilities(Equality.EQUALS_METHOD, Hashing.NONE)
             .forms(ObjectForm.CLASS, EnumForm.UNION_OF_LITERALS, UnionForm.UNION_TYPE)
+            .flattensComposition()
             .build();
 
     private NodeModelDescriptor() {

@@ -1,5 +1,7 @@
 package io.github.mridang.codegen.generators;
 
+import io.github.mridang.codegen.generators.model.DecidedModel;
+import io.github.mridang.codegen.generators.model.Shape;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.media.Schema;
 import java.math.BigDecimal;
@@ -103,6 +105,7 @@ public final class ConstraintChecks {
                 }
                 final Map<String, Object> view = new HashMap<>();
                 view.put("prop", prop);
+                decidedFacts(view, prop);
                 // The escaped wire name (vendorExtensions.wireLiteral) lives on the property; the view must expose
                 // it, or a template reading it resolves up to the enclosing model and prints nothing.
                 view.put("vendorExtensions", prop.vendorExtensions);
@@ -125,6 +128,42 @@ public final class ConstraintChecks {
             result.add(model);
         }
         return result;
+    }
+
+    /**
+     * The decided facts a validator file asks of a property: {@code admitsNull} (its declared type
+     * admits null), {@code strict} (its declared type is never null) and {@code decimalNumber} (it
+     * is read into the language's decimal type, so its bounds are decimals too).
+     */
+    private static void decidedFacts(Map<String, Object> view, CodegenProperty prop) {
+        final Object decided = prop.vendorExtensions.get("decided");
+        final DecidedModel.Field field =
+                decided instanceof DecidedModel.Field ? (DecidedModel.Field) decided : null;
+        view.put("admitsNull", field != null && field.admitsNull());
+        view.put("strict", field != null && field.strict());
+        final Shape shape = field != null ? field.shape() : null;
+        view.put("decimalNumber", shape != null && shape.decimalNumber());
+    }
+
+    /**
+     * The models ordered so that a subtype comes before its parent, for a validator that finds the
+     * check of a value by an instance test: the parent would otherwise claim the subtype.
+     *
+     * @param models the models {@link #mark} returned
+     * @return the same models, deepest inheritance first, otherwise in their given order
+     */
+    public static List<CodegenModel> bySubtypeFirst(List<CodegenModel> models) {
+        final List<CodegenModel> sorted = new ArrayList<>(models);
+        sorted.sort((a, b) -> Integer.compare(inheritanceDepth(b), inheritanceDepth(a)));
+        return sorted;
+    }
+
+    private static int inheritanceDepth(CodegenModel model) {
+        int depth = 0;
+        for (CodegenModel parent = model.parentModel; parent != null && depth < 64; parent = parent.parentModel) {
+            depth++;
+        }
+        return depth;
     }
 
     /** One property of a model and its checks. */

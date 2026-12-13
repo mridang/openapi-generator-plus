@@ -5207,4 +5207,12 @@ class AbstractBetterCodegenTest {
         org.junit.jupiter.api.Assertions.assertEquals(
                 "DateTime(time.Date(2024, 1, 2, 3, 4, 5, 0, time.UTC))", codegen.toDefaultValue(at));
     }
+
+    @Test
+    void aModelSummaryGetsAPeriodOnlyWhenItEndsWithoutPunctuation() {
+        assertEquals("A pet.", AbstractBetterCodegen.endWithPeriod("A pet  "));
+        assertEquals("Why?", AbstractBetterCodegen.endWithPeriod("Why?"));
+        assertEquals("  ", AbstractBetterCodegen.endWithPeriod("  "));
+        assertNull(AbstractBetterCodegen.endWithPeriod(null));
+    }
 }

@@ -480,6 +480,9 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                         "phpdocDescription",
                         (fragment, writer) -> writer.write(docComment(fragment.execute())))
                 .put(
+                        "phpRegex",
+                        (fragment, writer) -> writer.write(phpRegex(fragment.execute())))
+                .put(
                         "phpSingleQuoted",
                         (fragment, writer) ->
                                 writer.write(PhpModelDescriptor.DESCRIPTOR.escapeString(fragment.execute())));
@@ -548,123 +551,12 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         return "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
     }
 
-    /**
-     * Adds the php-only data the constraint validator (D189) needs to each entry the shared
-     * {@code ConstraintChecks} computed: {@code phpNullable} on a property whose declared PHP type
-     * admits {@code null} (the decided field says so, so the validator never compares a non-nullable
-     * property with null), and {@code phpPattern} on a pattern check, the
-     * pattern wrapped in PCRE delimiters.
-     *
-     * @param objs the processed models
-     * @return the models, unchanged
-     */
+    /** {@inheritDoc} Also writes one file per inline enum the shared model generator named. */
     @Override
-    @SuppressWarnings("unchecked")
     public Map<String, ModelsMap> postProcessAllModels(Map<String, ModelsMap> objs) {
         final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
         writeInlineEnumFiles(result.keySet());
-        final Object models = additionalProperties.get("constraintModels");
-        if (!(models instanceof List)) {
-            return result;
-        }
-        // The instanceof chain of the validator tries a subclass before its parent, so a
-        // subtype is checked against its own properties too.
-        final List<CodegenModel> bySubclassFirst = new ArrayList<>();
-        for (final Object model : (List<?>) models) {
-            bySubclassFirst.add((CodegenModel) model);
-        }
-        bySubclassFirst.sort((a, b) -> Integer.compare(inheritanceDepth(b), inheritanceDepth(a)));
-        additionalProperties.put("phpConstraintModels", bySubclassFirst);
-        for (final Object model : (List<?>) models) {
-            final Object props = ((CodegenModel) model).vendorExtensions.get("constraintProps");
-            if (!(props instanceof List)) {
-                continue;
-            }
-            for (final Object item : (List<?>) props) {
-                final Map<String, Object> entry = (Map<String, Object>) item;
-                final Object prop = entry.get("prop");
-                final Object checks = entry.get("checks");
-                if (!(prop instanceof CodegenProperty) || !(checks instanceof List)) {
-                    continue;
-                }
-                final Object decided = ((CodegenProperty) prop).vendorExtensions.get("decided");
-                entry.put("phpNullable", decided instanceof DecidedModel.Field
-                        && ((DecidedModel.Field) decided).admitsNull());
-                final boolean decimal = isBigDecimal((CodegenProperty) prop);
-                for (final Object c : (List<?>) checks) {
-                    final Map<String, Object> check = (Map<String, Object>) c;
-                    final Object pattern = check.get("pattern");
-                    if (pattern != null) {
-                        check.put("phpPattern", phpRegex(pattern.toString()));
-                    }
-                    final String condition = phpBoundCondition(check, decimal);
-                    if (condition != null) {
-                        check.put("phpCondition", condition);
-                    }
-                }
-            }
-        }
         return result;
-    }
-
-    /**
-     * Whether a property is declared as a {@code \Brick\Math\BigDecimal}, which is an object and
-     * so compares through its methods rather than with an operator.
-     *
-     * @param prop the property
-     * @return whether its declared type is a BigDecimal
-     */
-    static boolean isBigDecimal(CodegenProperty prop) {
-        return prop.dataType != null && prop.dataType.endsWith("BigDecimal");
-    }
-
-    /**
-     * The PHP condition that refuses a value past one bound. A BigDecimal compares through
-     * {@code isLessThan} and its siblings, because PHP cannot order an object with an operator;
-     * any other number compares with the operator.
-     *
-     * @param check the check, carrying its limit and which bound it is
-     * @param decimal whether the property is a BigDecimal
-     * @return the condition, or {@code null} when the check is not a bound
-     */
-    @Nullable
-    static String phpBoundCondition(final Map<String, Object> check, final boolean decimal) {
-        final String operator;
-        final String method;
-        if (Boolean.TRUE.equals(check.get("isMinimum"))) {
-            operator = "<";
-            method = "isLessThan";
-        } else if (Boolean.TRUE.equals(check.get("isMaximum"))) {
-            operator = ">";
-            method = "isGreaterThan";
-        } else if (Boolean.TRUE.equals(check.get("isExclusiveMinimum"))) {
-            operator = "<=";
-            method = "isLessThanOrEqualTo";
-        } else if (Boolean.TRUE.equals(check.get("isExclusiveMaximum"))) {
-            operator = ">=";
-            method = "isGreaterThanOrEqualTo";
-        } else {
-            return null;
-        }
-        final String limit = String.valueOf(check.get("limit"));
-        if (decimal) {
-            return "$property->" + method + "(\\Brick\\Math\\BigDecimal::of('" + limit + "'))";
-        }
-        return "$property " + operator + " " + limit;
-    }
-
-    /**
-     * The number of classes a model extends.
-     *
-     * @param model the model
-     * @return 0 for a model with no parent
-     */
-    private static int inheritanceDepth(CodegenModel model) {
-        int depth = 0;
-        for (CodegenModel parent = model.parentModel; parent != null && depth < 64; parent = parent.parentModel) {
-            depth++;
-        }
-        return depth;
     }
 
     /**

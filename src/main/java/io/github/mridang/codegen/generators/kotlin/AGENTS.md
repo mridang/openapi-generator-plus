@@ -348,6 +348,8 @@ What stays in the codegen class is runtime or configuration and not a model deci
 - A tuple element or enum without a `format` follows the shared integer width: a plain `integer` is `Long` (tuples now match fields), and an integer enum whose values fit an `Int` has `val value: Int`.
 - The API surface snapshot changes where the types above do: `AliasOfUnion` is a union wrapper, and `AliasContainers` has a no-argument constructor.
 
+Model helper kept in `BetterKotlinCodegen`: `postProcessModels` drops the imports of classes in the model package itself. That is how a Kotlin file is laid out (a same-package import is unused and ktlint reports it), not a decision about the model.
+
 ## Known limitations and out of scope
 
 - **Ambient proxy (D74) is a forced divergence on the JVM.** Ktor's CIO engine falls back to `ProxySelector.getDefault()` (the `http.proxyHost` and `https.proxyHost` JVM properties, and the OS proxy) whenever `TransportOptions.proxy` is null, and `HttpClientEngineConfig` has no way to switch that off per client (a `DIRECT` proxy is rejected by `CIOEngine`). The SDK therefore cannot ignore ambient proxy settings; a test that sets the properties and expects a direct connection fails, so none is generated.

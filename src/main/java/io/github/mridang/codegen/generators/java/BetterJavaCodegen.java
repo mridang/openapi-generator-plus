@@ -5,7 +5,6 @@ import io.github.mridang.codegen.generators.ImportDeriver;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.swagger.v3.oas.models.OpenAPI;
-import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.security.SecurityScheme;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -27,7 +26,6 @@ import org.openapitools.codegen.CodegenConstants;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
 import org.openapitools.codegen.GeneratorLanguage;
-import org.openapitools.codegen.CodegenModel;
 import org.openapitools.codegen.CodegenProperty;
 import org.openapitools.codegen.SupportingFile;
 import org.openapitools.codegen.model.ModelMap;
@@ -1156,44 +1154,6 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
     @Override
     protected String getSourceFolder() {
         return sourceFolder;
-    }
-
-    /**
-     * Ends the model's summary with a period.
-     */
-    @SuppressWarnings("rawtypes")
-    @Override
-    public CodegenModel fromModel(String name, Schema schema) {
-        final CodegenModel model = super.fromModel(name, schema);
-        // The model description is rendered as the type's header Javadoc, whose
-        // summary sentence must end with a period under google_checks
-        // (SummaryJavadoc). That Javadoc sits above the class-level
-        // @SuppressWarnings, so the suppression cannot cover it; normalize the
-        // spec-supplied text to be compliant instead.
-        model.description = endWithPeriod(model.description);
-        return model;
-    }
-
-    /**
-     * Appends a trailing period to a Javadoc summary string when it does not
-     * already end with sentence-ending punctuation, so generated header Javadoc
-     * satisfies google_checks {@code SummaryJavadoc}. Returns the input
-     * unchanged when it is {@code null} or blank.
-     */
-    @Nullable
-    private static String endWithPeriod(@Nullable String text) {
-        if (text == null) {
-            return null;
-        }
-        final String trimmed = text.stripTrailing();
-        if (trimmed.isEmpty()) {
-            return text;
-        }
-        final char last = trimmed.charAt(trimmed.length() - 1);
-        if (last == '.' || last == '!' || last == '?') {
-            return text;
-        }
-        return trimmed + ".";
     }
 
     /**

@@ -255,6 +255,7 @@ public final class JavaModelDescriptor {
         for (final String clash : JAVA_LANG_CLASHES) {
             b.shadowedBuiltin(clash, "Model" + clash);
         }
+        b.summaryEndsWithPeriod();
         return b.build();
     }
 

@@ -570,6 +570,8 @@ Each is an intended difference:
 - `AliasOfUnion` is the only public surface this work changed. The other rows added to `api-surface/ruby.txt` and `ruby.leaks.txt` belong to models the snapshot did not hold yet, because it could not be refreshed while the gem did not load.
 - Outside the models: `sig/vendor.rbs` no longer declares `ObjectSpace::WeakMap` (RBS core declares it), the Steepfile turns `DeprecatedReference` off for `DateTime` values callers pass, and the transport tests use `add_certificate`.
 
+Model helper kept in `BetterRubyCodegen`: `postProcessAllModels` only reads the models, to find the wire name of the property the byte-array example in the README uses. It decides and rewrites nothing.
+
 ## Gate lessons (what broke the gate and how to avoid it)
 
 - Generated code is verified only by the Docker specs; Java unit tests and a green golden diff prove nothing about it. Run `etc/ci-local.sh check Ruby` (client, lint, Steep, formatting) before every push, never only `RubyClientSpec`; a quick check skips lint and Steep. CI takes about 25 minutes, so push in batches.

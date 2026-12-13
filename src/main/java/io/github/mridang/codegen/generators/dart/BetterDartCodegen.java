@@ -8,8 +8,6 @@ import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen.SchemeAuthSpec;
 import io.github.mridang.codegen.generators.BarrelFileEmitter;
 import io.github.mridang.codegen.generators.ImportDeriver;
-import io.github.mridang.codegen.generators.model.DecidedModel;
-import io.github.mridang.codegen.generators.model.Shape;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.swagger.v3.oas.models.OpenAPI;
@@ -546,19 +544,14 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     }
 
     /**
-     * Marks each property the constraint validator checks (D189) with {@code dartNonNull} when its
-     * field is typed non-nullable (required and not nullable, the model template's
-     * {@code strict}), so the validator reads it without a null check the analyzer would
-     * flag as unnecessary, and reports which helper kinds the checks use (pattern, multipleOf, a
-     * minimum length or size, a maximum one), so the validator emits each private helper only
-     * when it is called (the analyzer rejects an unused private function).
+     * Which private helpers and imports the constraint validator file needs.
      *
      * @param constraintModels the {@code constraintModels} additional property, a list of models
      * @return whether a pattern, a multipleOf, a minLength/minItems/minProperties and a
-     *     maxLength/maxItems/maxProperties check exists, in that order
+     *     maxLength/maxItems/maxProperties check exists, and a bound on a decimal, in that order
      */
     @SuppressWarnings("unchecked")
-    static boolean[] tagConstraintNullability(@Nullable final Object constraintModels) {
+    static boolean[] constraintKinds(@Nullable final Object constraintModels) {
         final boolean[] kinds = new boolean[5];
         if (!(constraintModels instanceof List)) {
             return kinds;
@@ -570,38 +563,12 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             }
             for (final Object entry : (List<Object>) props) {
                 final Map<String, Object> view = (Map<String, Object>) entry;
-                final Object prop = view.get("prop");
-                final Object decided = prop instanceof CodegenProperty
-                        ? ((CodegenProperty) prop).vendorExtensions.get("decided") : null;
-                final DecidedModel.Field field =
-                        decided instanceof DecidedModel.Field ? (DecidedModel.Field) decided : null;
-                view.put("dartNonNull", field != null && field.strict());
-                final Shape shape = field != null ? field.shape() : null;
-                final boolean decimal = shape != null && shape.decimalNumber();
                 final Object checks = view.get("checks");
                 if (!(checks instanceof List)) {
                     continue;
                 }
                 for (final Object check : (List<Object>) checks) {
                     final Map<String, Object> c = (Map<String, Object>) check;
-                    // A Decimal field compares only with a Decimal, so its bound is one too.
-                    final boolean bound = Boolean.TRUE.equals(c.get("isMinimum"))
-                            || Boolean.TRUE.equals(c.get("isMaximum"))
-                            || Boolean.TRUE.equals(c.get("isExclusiveMinimum"))
-                            || Boolean.TRUE.equals(c.get("isExclusiveMaximum"));
-                    if (bound && decimal) {
-                        c.put("comparand", "Decimal.parse('" + c.get("limit") + "')");
-                        kinds[4] = true;
-                    } else {
-                        /* dart2js compiles an int to a JavaScript number, so an integer bound beyond
-                         * 2^53 is written as the double it rounds to; the VM compares int and double. */
-                        c.put(
-                                "comparand",
-                                String.valueOf(
-                                        Boolean.TRUE.equals(c.get("limitBeyondDouble"))
-                                                ? c.get("limitDouble")
-                                                : c.get("limit")));
-                    }
                     kinds[0] |= Boolean.TRUE.equals(c.get("isPattern"));
                     kinds[1] |= Boolean.TRUE.equals(c.get("isMultipleOf"));
                     kinds[2] |= Boolean.TRUE.equals(c.get("isMinLength"))
@@ -610,6 +577,11 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                     kinds[3] |= Boolean.TRUE.equals(c.get("isMaxLength"))
                             || Boolean.TRUE.equals(c.get("isMaxItems"))
                             || Boolean.TRUE.equals(c.get("isMaxProperties"));
+                    kinds[4] |= Boolean.TRUE.equals(view.get("decimalNumber"))
+                            && (Boolean.TRUE.equals(c.get("isMinimum"))
+                                    || Boolean.TRUE.equals(c.get("isMaximum"))
+                                    || Boolean.TRUE.equals(c.get("isExclusiveMinimum"))
+                                    || Boolean.TRUE.equals(c.get("isExclusiveMaximum")));
                 }
             }
         }
@@ -1159,7 +1131,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     @Override
     @SuppressWarnings("unchecked")
     public Map<String, Object> postProcessSupportingFileData(Map<String, Object> objs) {
-        final boolean[] constraintKinds = tagConstraintNullability(additionalProperties.get("constraintModels"));
+        final boolean[] constraintKinds = constraintKinds(additionalProperties.get("constraintModels"));
         final String[] kindFlags = {"dartConstraintHasPattern", "dartConstraintHasMultipleOf",
             "dartConstraintHasMinSize", "dartConstraintHasMaxSize", "dartConstraintHasDecimal"};
         for (int kind = 0; kind < kindFlags.length; kind++) {

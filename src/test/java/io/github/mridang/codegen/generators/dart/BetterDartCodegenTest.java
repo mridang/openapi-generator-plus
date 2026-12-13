@@ -8,9 +8,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import io.github.mridang.codegen.generators.ImportDeriver;
 import io.github.mridang.codegen.generators.ProbeGenerator;
-import io.github.mridang.codegen.generators.model.DecidedModel;
-import io.github.mridang.codegen.generators.model.ModelId;
-import io.github.mridang.codegen.generators.model.SharedModelGenerator;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.media.ArraySchema;
@@ -365,67 +362,35 @@ class BetterDartCodegenTest {
   }
 
   @Test
-  void marksARequiredNonNullableConstraintPropertyAndReportsTheHelpersItsChecksUse() {
-    final CodegenProperty strict = new CodegenProperty();
-    strict.vendorExtensions.put("decided", requiredField(new StringSchema()));
-    final CodegenProperty requiredNullable = new CodegenProperty();
-    final StringSchema nullable = new StringSchema();
-    nullable.setNullable(true);
-    requiredNullable.vendorExtensions.put("decided", requiredField(nullable));
-    final Map<String, Object> strictView = new HashMap<>();
-    strictView.put("prop", strict);
-    strictView.put("checks", List.of(new HashMap<>(Map.of("isPattern", true))));
-    final Map<String, Object> nullableView = new HashMap<>();
-    nullableView.put("prop", requiredNullable);
-    nullableView.put("checks", List.of(new HashMap<>(Map.of("isMaxItems", true))));
+  void theValidatorFileIsToldWhichHelpersItsChecksNeed() {
+    final Map<String, Object> pattern = new HashMap<>();
+    pattern.put("checks", List.of(Map.of("isPattern", true)));
+    final Map<String, Object> size = new HashMap<>();
+    size.put("checks", List.of(Map.of("isMaxItems", true)));
     final CodegenModel model = new CodegenModel();
-    model.vendorExtensions.put("constraintProps", List.of(strictView, nullableView));
+    model.vendorExtensions.put("constraintProps", List.of(pattern, size));
 
-    final boolean[] kinds = BetterDartCodegen.tagConstraintNullability(List.of(model));
-
-    assertThat(strictView).containsEntry("dartNonNull", true);
-    assertThat(nullableView).containsEntry("dartNonNull", false);
-    assertThat(kinds).containsExactly(true, false, false, true, false);
-    assertThat(BetterDartCodegen.tagConstraintNullability(null))
+    assertThat(BetterDartCodegen.constraintKinds(List.of(model)))
+        .containsExactly(true, false, false, true, false);
+    assertThat(BetterDartCodegen.constraintKinds(null))
         .containsExactly(false, false, false, false, false);
   }
 
   @Test
-  void aDecimalBoundIsComparedWithADecimalAndNeedsTheDecimalImport() {
-    final CodegenProperty amount = new CodegenProperty();
-    amount.vendorExtensions.put("decided", requiredField(new NumberSchema().format("decimal")));
-    final Map<String, Object> bound = new HashMap<>();
-    bound.put("isExclusiveMinimum", true);
-    bound.put("limit", "0");
-    final Map<String, Object> view = new HashMap<>();
-    view.put("prop", amount);
-    view.put("checks", List.of(bound));
-    final CodegenModel model = new CodegenModel();
-    model.vendorExtensions.put("constraintProps", List.of(view));
+  void onlyABoundOnADecimalNeedsTheDecimalImport() {
+    final Map<String, Object> decimal = new HashMap<>();
+    decimal.put("decimalNumber", true);
+    decimal.put("checks", List.of(Map.of("isExclusiveMinimum", true)));
+    final Map<String, Object> plain = new HashMap<>();
+    plain.put("decimalNumber", false);
+    plain.put("checks", List.of(Map.of("isMinimum", true)));
+    final CodegenModel withDecimal = new CodegenModel();
+    withDecimal.vendorExtensions.put("constraintProps", List.of(decimal));
+    final CodegenModel withPlain = new CodegenModel();
+    withPlain.vendorExtensions.put("constraintProps", List.of(plain));
 
-    final boolean[] kinds = BetterDartCodegen.tagConstraintNullability(List.of(model));
-
-    assertThat(bound).containsEntry("comparand", "Decimal.parse('0')");
-    assertThat(kinds[4]).isTrue();
-  }
-
-  @Test
-  void aPlainIntegerBoundKeepsItsLiteralAndNoDecimalImport() {
-    final CodegenProperty count = new CodegenProperty();
-    count.required = true;
-    final Map<String, Object> bound = new HashMap<>();
-    bound.put("isMinimum", true);
-    bound.put("limit", "3");
-    final Map<String, Object> view = new HashMap<>();
-    view.put("prop", count);
-    view.put("checks", List.of(bound));
-    final CodegenModel model = new CodegenModel();
-    model.vendorExtensions.put("constraintProps", List.of(view));
-
-    final boolean[] kinds = BetterDartCodegen.tagConstraintNullability(List.of(model));
-
-    assertThat(bound).containsEntry("comparand", "3");
-    assertThat(kinds[4]).isFalse();
+    assertThat(BetterDartCodegen.constraintKinds(List.of(withDecimal))[4]).isTrue();
+    assertThat(BetterDartCodegen.constraintKinds(List.of(withPlain))[4]).isFalse();
   }
 
   @Test
@@ -954,11 +919,4 @@ class BetterDartCodegenTest {
     assertEquals("create", codegen.toEnumVarName("create", "string"));
   }
 
-  private static DecidedModel.Field requiredField(Schema<?> schema) {
-    final ObjectSchema holder = new ObjectSchema();
-    holder.addProperty("amount", schema);
-    holder.setRequired(List.of("amount"));
-    return SharedModelGenerator.generate(Map.of("Holder", holder), DartModelDescriptor.DESCRIPTOR)
-        .models().values().iterator().next().fields().get(0);
-  }
 }

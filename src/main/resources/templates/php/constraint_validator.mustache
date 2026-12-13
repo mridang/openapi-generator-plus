@@ -45,19 +45,19 @@ final class ConstraintValidator
      */
     public static function checkModel(mixed $value, string $prefix): void
     {
-{{^phpConstraintModels}}
+{{^constraintModelsBySubtype}}
         /* The SDK declares no model with a check. The guard reads both parameters, so the
          * formatter keeps them and the call from validate() still matches the signature. */
         if ($value === null || $prefix === '') {
             return;
         }
-{{/phpConstraintModels}}
-{{#phpConstraintModels}}
+{{/constraintModelsBySubtype}}
+{{#constraintModelsBySubtype}}
         if ($value instanceof \{{modelPackage}}\{{{classname}}}) {
             self::check{{{classname}}}($value, $prefix);
             return;
         }
-{{/phpConstraintModels}}
+{{/constraintModelsBySubtype}}
     }
 
     /**
@@ -122,9 +122,9 @@ final class ConstraintValidator
     {
 {{#vendorExtensions.constraintProps}}
         $property = $value->{{{name}}};
-{{#phpNullable}}
+{{#admitsNull}}
         if ($property !== null) {
-{{/phpNullable}}
+{{/admitsNull}}
             $path = self::join($prefix, '{{{vendorExtensions.wireLiteral}}}');
 {{#checks}}
 {{#isMinLength}}
@@ -138,27 +138,47 @@ final class ConstraintValidator
             }
 {{/isMaxLength}}
 {{#isPattern}}
-            if (!self::matches($property, '{{#lambda.phpSingleQuoted}}{{{phpPattern}}}{{/lambda.phpSingleQuoted}}')) {
+            if (!self::matches($property, '{{#lambda.phpSingleQuoted}}{{#lambda.phpRegex}}{{{pattern}}}{{/lambda.phpRegex}}{{/lambda.phpSingleQuoted}}')) {
                 self::refuse($path, '{{#lambda.phpSingleQuoted}}{{{message}}}{{/lambda.phpSingleQuoted}}');
             }
 {{/isPattern}}
 {{#isMinimum}}
-            if ({{{phpCondition}}}) {
+{{#decimalNumber}}
+            if ($property->isLessThan(\Brick\Math\BigDecimal::of('{{{limit}}}'))) {
+{{/decimalNumber}}
+{{^decimalNumber}}
+            if ($property < {{{limit}}}) {
+{{/decimalNumber}}
                 self::refuse($path, '{{#lambda.phpSingleQuoted}}{{{message}}}{{/lambda.phpSingleQuoted}}');
             }
 {{/isMinimum}}
 {{#isMaximum}}
-            if ({{{phpCondition}}}) {
+{{#decimalNumber}}
+            if ($property->isGreaterThan(\Brick\Math\BigDecimal::of('{{{limit}}}'))) {
+{{/decimalNumber}}
+{{^decimalNumber}}
+            if ($property > {{{limit}}}) {
+{{/decimalNumber}}
                 self::refuse($path, '{{#lambda.phpSingleQuoted}}{{{message}}}{{/lambda.phpSingleQuoted}}');
             }
 {{/isMaximum}}
 {{#isExclusiveMinimum}}
-            if ({{{phpCondition}}}) {
+{{#decimalNumber}}
+            if ($property->isLessThanOrEqualTo(\Brick\Math\BigDecimal::of('{{{limit}}}'))) {
+{{/decimalNumber}}
+{{^decimalNumber}}
+            if ($property <= {{{limit}}}) {
+{{/decimalNumber}}
                 self::refuse($path, '{{#lambda.phpSingleQuoted}}{{{message}}}{{/lambda.phpSingleQuoted}}');
             }
 {{/isExclusiveMinimum}}
 {{#isExclusiveMaximum}}
-            if ({{{phpCondition}}}) {
+{{#decimalNumber}}
+            if ($property->isGreaterThanOrEqualTo(\Brick\Math\BigDecimal::of('{{{limit}}}'))) {
+{{/decimalNumber}}
+{{^decimalNumber}}
+            if ($property >= {{{limit}}}) {
+{{/decimalNumber}}
                 self::refuse($path, '{{#lambda.phpSingleQuoted}}{{{message}}}{{/lambda.phpSingleQuoted}}');
             }
 {{/isExclusiveMaximum}}
@@ -198,9 +218,9 @@ final class ConstraintValidator
                 ++$index;
             }
 {{/hasNestedItemsModel}}
-{{#phpNullable}}
+{{#admitsNull}}
         }
-{{/phpNullable}}
+{{/admitsNull}}
 {{/vendorExtensions.constraintProps}}
     }
 {{/constraintModels}}

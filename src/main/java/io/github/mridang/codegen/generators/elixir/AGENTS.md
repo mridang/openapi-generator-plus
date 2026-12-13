@@ -228,6 +228,8 @@ Rule: every API group has an interface and the client has one where the language
 - No per-field example or description in model docs; the `@moduledoc` carries the model description, named examples and the deprecated-field note.
 - Webhooks, callbacks, XML bodies, Link Objects and mutual TLS are out of scope (S11). OpenAPI 3.1 and 3.2 support is tracked in epics #96 and #49 with sub-issues; 3.2 documents load through the shared parser extension (D150).
 
+Model helper kept in `BetterElixirCodegen`: `constraintHelperUse` only reads the checks the shared `ConstraintChecks` computed, to tell the validator file which private helpers it needs. It decides and rewrites no model.
+
 ## Line length (the guard in AbstractBetterCodegen)
 
 Rule: a generated line longer than 120 characters in `lib/` or `test/` is marked after the formatter runs, by `AbstractBetterCodegen.enforceMaxLineLength()`, with `# credo:disable-for-next-line Credo.Check.Readability.MaxLineLength` on the line above, indented like the line. The limit is the one `.credo.exs` sets. Nothing else in the file changes, and no global Credo check is switched off. Only lines Credo measures are marked: a line inside a heredoc, or one that is short enough once its strings and sigils are left out, is not (Credo's `ignore_heredocs`, `ignore_strings` and `ignore_sigils` defaults), because a mark inside a heredoc becomes part of the documentation. A long value on the line after a bare keyword such as `do:` gets `# credo:disable-for-lines:2` above the keyword, because mix format moves a comment out from between a keyword and its value. Test: `BetterElixirCodegenTest`.

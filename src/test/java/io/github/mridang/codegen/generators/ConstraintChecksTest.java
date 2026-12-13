@@ -3,6 +3,8 @@ package io.github.mridang.codegen.generators;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.mridang.codegen.generators.dart.DartModelDescriptor;
+import io.github.mridang.codegen.generators.model.SharedModelGenerator;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.media.ArraySchema;
@@ -61,6 +63,51 @@ class ConstraintChecksTest {
     final NumberSchema whole = new NumberSchema();
     whole.setMaximum(new BigDecimal("10"));
     assertEquals(null, ConstraintChecks.checksFor(number, whole).get(0).get("integerLimit"));
+  }
+
+  @Test
+  @DisplayName("a subtype comes before its parent and unrelated models keep their order")
+  void subtypesComeBeforeTheirParents() {
+    final CodegenModel parent = new CodegenModel();
+    final CodegenModel other = new CodegenModel();
+    final CodegenModel child = new CodegenModel();
+    child.parentModel = parent;
+    assertEquals(
+        List.of(child, parent, other), ConstraintChecks.bySubtypeFirst(List.of(parent, other, child)));
+  }
+
+  @Test
+  @DisplayName("a validator entry says whether its property admits null, is strict or is a decimal")
+  void entriesCarryTheDecidedFacts() {
+    final ObjectSchema holder = new ObjectSchema();
+    holder.addProperty("amount", new NumberSchema().format("decimal").minimum(BigDecimal.ONE));
+    holder.setRequired(List.of("amount"));
+    final CodegenProperty amount = new CodegenProperty();
+    amount.isNumber = true;
+    amount.baseName = "amount";
+    amount.vendorExtensions.put(
+        "decided",
+        SharedModelGenerator.generate(Map.of("Holder", holder), DartModelDescriptor.DESCRIPTOR)
+            .models().values().iterator().next().fields().get(0));
+    final CodegenModel model = new CodegenModel();
+    model.classname = "Holder";
+    model.schemaName = "Holder";
+    model.allVars = List.of(amount);
+    final ModelMap modelMap = new ModelMap();
+    modelMap.setModel(model);
+    final ModelsMap modelsMap = new ModelsMap();
+    modelsMap.setModels(List.of(modelMap));
+
+    ConstraintChecks.mark(
+        Map.of("Holder", modelsMap),
+        new OpenAPI().components(new Components().addSchemas("Holder", holder)));
+
+    final Map<?, ?> entry =
+        (Map<?, ?>) ((List<?>) Objects.requireNonNull(model.vendorExtensions.get("constraintProps")))
+            .get(0);
+    assertEquals(true, entry.get("strict"));
+    assertEquals(false, entry.get("admitsNull"));
+    assertEquals(true, entry.get("decimalNumber"));
   }
 
   private static List<String> messages(List<Map<String, Object>> checks) {

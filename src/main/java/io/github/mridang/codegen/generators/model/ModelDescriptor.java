@@ -621,9 +621,13 @@ public final class ModelDescriptor {
     private final boolean decimalElementDefaults;
     private final boolean wordedInlineEnumLocations;
     private final boolean deprecatedByReference;
+    private final boolean summaryEndsWithPeriod;
+    private final boolean flattensComposition;
 
     private ModelDescriptor(Builder b) {
         this.language = b.language;
+        this.summaryEndsWithPeriod = b.summaryEndsWithPeriod;
+        this.flattensComposition = b.flattensComposition;
         this.casing = Collections.unmodifiableMap(new EnumMap<>(b.casing));
         this.reserved = Collections.unmodifiableSet(new HashSet<>(b.reserved));
         Map<CasingKind, Set<String>> byKind = new EnumMap<>(CasingKind.class);
@@ -1635,6 +1639,19 @@ public final class ModelDescriptor {
         return Objects.requireNonNull(fieldCells.get(presence), "no field cell for " + presence);
     }
 
+    /** True when the model's summary must end in sentence punctuation for the doc linter. */
+    public boolean summaryEndsWithPeriod() {
+        return summaryEndsWithPeriod;
+    }
+
+    /**
+     * True when a composition is flattened into the model's properties, so only a oneOf or anyOf
+     * union file names, and imports, the composed members.
+     */
+    public boolean flattensComposition() {
+        return flattensComposition;
+    }
+
     /** True when a list or map may be nil without a pointer (a Go slice or map). */
     public boolean nilableContainers() {
         return !ifNilableContainer.isEmpty();
@@ -2369,6 +2386,8 @@ public final class ModelDescriptor {
     /** Collects the parts of a descriptor and checks them in {@link #build()}. */
     public static final class Builder {
         private final String language;
+        private boolean summaryEndsWithPeriod;
+        private boolean flattensComposition;
         private final Map<CasingKind, NamingConvention> casing = new EnumMap<>(CasingKind.class);
         private final Set<String> reserved = new HashSet<>();
         private final Map<CasingKind, Set<String>> reservedByKind = new EnumMap<>(CasingKind.class);
@@ -3670,6 +3689,18 @@ public final class ModelDescriptor {
 
         public Builder boxesUnionVariants(boolean boxes) {
             this.boxesUnionVariants = boxes;
+            return this;
+        }
+
+        /** Ends every model summary in sentence punctuation. */
+        public Builder summaryEndsWithPeriod() {
+            this.summaryEndsWithPeriod = true;
+            return this;
+        }
+
+        /** Declares that a composition is flattened into the model's properties. */
+        public Builder flattensComposition() {
+            this.flattensComposition = true;
             return this;
         }
 

@@ -1110,6 +1110,8 @@ The shape-matrix and petstore goldens stay where they are. The fast test does no
 
 The descriptor vocabulary above is the design. Its exact enum constants are settled by step 2 (Python) and step 3 (Java), and a change to the vocabulary after that is an edit to this section with the reason written beside it. Operation parameters, responses and the security schemes are outside this design, except where the presence cell function is shared (step 8). The formatter order and the line-length guard (RC-6) are outside it, and so is the operation side of RC-12 until step 8. The Docker-only confirmations of section "Failure classes and coverage" stay in the benchmark run.
 
+Model rules a language needs that the other languages do not are descriptor data read by the shared code, never a hook override: `summaryEndsWithPeriod` (java, for google_checks `SummaryJavadoc`) and `flattensComposition` (node). The facts a constraint validator file asks of a property (`admitsNull`, `strict`, `decimalNumber`) and the subtype-first order of the validated models (`constraintModelsBySubtype`) are decided by `ConstraintChecks` for all twelve; a template writes only the syntax.
+
 ## Known limitations and out of scope
 
 - Out of scope (S11): callbacks and webhooks (#53), XML bodies and `nodeType` (#70), Link Objects (#78), mutual TLS (#90), and the item closed as #88; the READMEs say so. OpenAPI 3.2 and 3.1 are epics #49 and #96; 3.2 documents load (D150).

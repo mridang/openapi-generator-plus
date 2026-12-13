@@ -52,13 +52,13 @@ final RegExp? _{{#lambda.camelcase}}{{classname}}{{/lambda.camelcase}}{{#lambda.
 /// Checks the properties of a [{{classname}}] in declaration order.
 void _check{{classname}}({{classname}} value, String prefix) {
 {{#vendorExtensions.constraintProps}}
-{{#dartNonNull}}
+{{#strict}}
   {
     final field = value.{{name}};
-{{/dartNonNull}}
-{{^dartNonNull}}
+{{/strict}}
+{{^strict}}
   if (value.{{name}} case final field?) {
-{{/dartNonNull}}
+{{/strict}}
     final path = _at(prefix, '{{{vendorExtensions.wireLiteral}}}');
 {{#checks}}
 {{#isMinLength}}
@@ -77,22 +77,22 @@ void _check{{classname}}({{classname}} value, String prefix) {
     }
 {{/isPattern}}
 {{#isMinimum}}
-    if (field < {{{comparand}}}) {
+    if (field < {{#decimalNumber}}Decimal.parse('{{{limit}}}'){{/decimalNumber}}{{^decimalNumber}}{{#limitBeyondDouble}}{{{limitDouble}}}{{/limitBeyondDouble}}{{^limitBeyondDouble}}{{{limit}}}{{/limitBeyondDouble}}{{/decimalNumber}}) {
       _fail(path, '{{#lambda.dartString}}{{{message}}}{{/lambda.dartString}}');
     }
 {{/isMinimum}}
 {{#isMaximum}}
-    if (field > {{{comparand}}}) {
+    if (field > {{#decimalNumber}}Decimal.parse('{{{limit}}}'){{/decimalNumber}}{{^decimalNumber}}{{#limitBeyondDouble}}{{{limitDouble}}}{{/limitBeyondDouble}}{{^limitBeyondDouble}}{{{limit}}}{{/limitBeyondDouble}}{{/decimalNumber}}) {
       _fail(path, '{{#lambda.dartString}}{{{message}}}{{/lambda.dartString}}');
     }
 {{/isMaximum}}
 {{#isExclusiveMinimum}}
-    if (field <= {{{comparand}}}) {
+    if (field <= {{#decimalNumber}}Decimal.parse('{{{limit}}}'){{/decimalNumber}}{{^decimalNumber}}{{#limitBeyondDouble}}{{{limitDouble}}}{{/limitBeyondDouble}}{{^limitBeyondDouble}}{{{limit}}}{{/limitBeyondDouble}}{{/decimalNumber}}) {
       _fail(path, '{{#lambda.dartString}}{{{message}}}{{/lambda.dartString}}');
     }
 {{/isExclusiveMinimum}}
 {{#isExclusiveMaximum}}
-    if (field >= {{{comparand}}}) {
+    if (field >= {{#decimalNumber}}Decimal.parse('{{{limit}}}'){{/decimalNumber}}{{^decimalNumber}}{{#limitBeyondDouble}}{{{limitDouble}}}{{/limitBeyondDouble}}{{^limitBeyondDouble}}{{{limit}}}{{/limitBeyondDouble}}{{/decimalNumber}}) {
       _fail(path, '{{#lambda.dartString}}{{{message}}}{{/lambda.dartString}}');
     }
 {{/isExclusiveMaximum}}

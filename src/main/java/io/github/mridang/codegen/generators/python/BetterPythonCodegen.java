@@ -1154,21 +1154,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         PYTHON_LIBRARY_IMPORTS = Map.copyOf(imports);
     }
 
-    /** The class names of this run's models, so that no library name shadows a model. */
-    private Set<String> modelClassNames = Set.of();
-
-    @Override
-    protected void applyCentralModelImports(final Map<String, ModelsMap> result) {
-        super.applyCentralModelImports(result);
-        final Set<String> names = new HashSet<>();
-        for (final ModelsMap modelsMap : result.values()) {
-            for (final ModelMap modelMap : modelsMap.getModels()) {
-                names.add(modelMap.getModel().classname);
-            }
-        }
-        modelClassNames = Set.copyOf(names);
-    }
-
     /** {@inheritDoc} Claims a .py module directly under the models package, but not its __init__. */
     @Override
     @Nullable
@@ -1201,7 +1186,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                 imports.put(entry.getKey(), entry.getValue());
             }
         }
-        imports.keySet().removeAll(modelClassNames);
+        imports.keySet().removeAll(generatedModelNames());
         return imports;
     }
 
