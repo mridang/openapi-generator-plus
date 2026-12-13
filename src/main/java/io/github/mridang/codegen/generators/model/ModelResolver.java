@@ -206,6 +206,12 @@ public final class ModelResolver {
             diagnostics.add("component " + name + " is not a schema; treated as any");
             return TypeNode.Scalar.of(TypeNode.ScalarKind.ANY, TypeNode.Wire.JSON_NUMBER);
         }
+        if (descriptor != null && descriptor.freeFormAliasIsMap() && "object".equals(typeOf(s))
+                && s.getAdditionalProperties() == null && (s.getProperties() == null || s.getProperties().isEmpty())
+                && !isModel(s)) {
+            TypeNode any = TypeNode.Scalar.of(TypeNode.ScalarKind.ANY, TypeNode.Wire.JSON_NUMBER);
+            return new TypeNode.MapOf(any, true);
+        }
         if (tupled(s)) {
             TypeNode known = aliases.get(name);
             if (known != null) {

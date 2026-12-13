@@ -135,6 +135,9 @@ public final class KotlinModelDescriptor {
                 // An optional container with no default of its own is null, not an empty container.
                 .skipsImplicitContainerDefaults(true)
                 .redactsSecrets(true)
+                // A `type: object` property is one value (Any); a free-form component is a map of values.
+                .freeFormObjectIsAny(true)
+                .freeFormAliasIsMap(true)
                 // A default of one of these is a string in the document and Kotlin has no literal for it,
                 // so the field has no default; a string is not assignable to the type.
                 .defaultlessKinds(ScalarKind.UUID, ScalarKind.URI, ScalarKind.TIME, ScalarKind.DURATION,

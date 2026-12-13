@@ -406,6 +406,7 @@ public final class ModelDescriptor {
     private final boolean variantSimpleName;
     private final boolean anyVariantTestable;
     private final boolean freeFormObjectIsAny;
+    private final boolean freeFormAliasIsMap;
     private final boolean inventedIntegerFormatIsInt64;
     private final boolean erasesContainerItems;
     private final String modelReference;
@@ -635,6 +636,7 @@ public final class ModelDescriptor {
         this.variantSimpleName = b.variantSimpleName;
         this.anyVariantTestable = b.anyVariantTestable;
         this.freeFormObjectIsAny = b.freeFormObjectIsAny;
+        this.freeFormAliasIsMap = b.freeFormAliasIsMap;
         this.inventedIntegerFormatIsInt64 = b.inventedIntegerFormatIsInt64;
         this.erasesContainerItems = b.erasesContainerItems;
         this.modelReference = b.modelReference;
@@ -1002,6 +1004,14 @@ public final class ModelDescriptor {
      */
     public boolean freeFormObjectIsAny() {
         return freeFormObjectIsAny;
+    }
+
+    /**
+     * True when a free-form object declared as a component of its own stays a map of any where
+     * {@link #freeFormObjectIsAny()} makes one written inline the any type.
+     */
+    public boolean freeFormAliasIsMap() {
+        return freeFormAliasIsMap;
     }
 
     /** True when the printed type of a variant is the any type, which every non-null value is. */
@@ -2319,6 +2329,7 @@ public final class ModelDescriptor {
         private boolean variantSimpleName;
         private boolean anyVariantTestable;
         private boolean freeFormObjectIsAny;
+        private boolean freeFormAliasIsMap;
         private boolean inventedIntegerFormatIsInt64;
         private boolean erasesContainerItems;
         private String modelReference = "{0}";
@@ -2651,6 +2662,12 @@ public final class ModelDescriptor {
         /** Declares that a free-form object is the any type rather than a map of any. */
         public Builder freeFormObjectIsAny(boolean any) {
             this.freeFormObjectIsAny = any;
+            return this;
+        }
+
+        /** Declares that a free-form component stays a map of any (see {@link ModelDescriptor#freeFormAliasIsMap}). */
+        public Builder freeFormAliasIsMap(boolean map) {
+            this.freeFormAliasIsMap = map;
             return this;
         }
 

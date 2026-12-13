@@ -691,4 +691,21 @@ class ModelResolverTest {
         assertTrue(field(pet, "kind").constant());
         assertFalse(field(pet, "age").constant());
     }
+
+    @Test
+    void aFreeFormComponentStaysAMapWhereTheDescriptorSaysSo() {
+        Map<String, io.swagger.v3.oas.models.media.Schema<?>> components = new java.util.LinkedHashMap<>();
+        components.put("Bag", new io.swagger.v3.oas.models.media.ObjectSchema());
+        io.swagger.v3.oas.models.media.ObjectSchema holder = new io.swagger.v3.oas.models.media.ObjectSchema();
+        holder.addProperty("named", new io.swagger.v3.oas.models.media.Schema<>().$ref("#/components/schemas/Bag"));
+        holder.addProperty("inline", new io.swagger.v3.oas.models.media.ObjectSchema());
+        components.put("Holder", holder);
+        ModelDescriptor kotlin = io.github.mridang.codegen.generators.kotlin.KotlinModelDescriptor.DESCRIPTOR;
+
+        ObjectModel resolved = (ObjectModel) ModelResolver.resolve(components, kotlin).models()
+                .get(ModelId.of("Holder"));
+
+        org.junit.jupiter.api.Assertions.assertTrue(resolved.fields().get(0).type() instanceof TypeNode.MapOf);
+        org.junit.jupiter.api.Assertions.assertTrue(resolved.fields().get(1).type() instanceof TypeNode.Scalar);
+    }
 }

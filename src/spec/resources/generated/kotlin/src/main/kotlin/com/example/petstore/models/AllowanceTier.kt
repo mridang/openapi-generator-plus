@@ -35,7 +35,7 @@ data class AllowanceTier(
      * The `meta` property.
      */
     @SerialName("meta")
-    val meta: Map<String, @Contextual Any>? = null,
+    val meta: @Contextual Any? = null,
     /**
      * The `serial` property.
      */

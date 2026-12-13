@@ -325,6 +325,10 @@ Kotlin's model data lives in `KotlinModelDescriptor` (see the shared AGENTS.md, 
 
 The data class iterates the codegen model's `allVars` and the sealed interface its `vars`, only to have each property's name and documentation text; every type, default and marker on that property comes from its `decided` field.
 
+`@Deprecated` on a model or property is read from the codegen model, as C# and PHP do: the shared resolver does not see a `deprecated` written inside a nullable `anyOf` wrapper.
+
+A `type: object` written inline is `Any`, and a free-form component of its own is a `Map` (`freeFormObjectIsAny`, `freeFormAliasIsMap`), as before.
+
 What stays in the codegen class is runtime or configuration and not a model decision:
 
 - `postProcess` (`wrapDeclarations`, before the formatter) and `markLongLine` (after it): formatting over the written text.
@@ -339,9 +343,10 @@ What stays in the codegen class is runtime or configuration and not a model deci
 - A discriminator property of a variant has the variant's own value as its default.
 - A schema with a `discriminator` and no subtypes (matrix `FixedRc7VariantA`) is a data class, where it was a sealed interface with no implementation that could not be decoded. Bug fixed.
 - A default that is a string for a type Kotlin has no literal for (`Uuid`, `URI`, `Duration`, `ByteArray`, streams, times) is dropped, as before.
-- A `type: object` property with no declared properties is `Map<String, @Contextual Any>`, where it was `Any`. A union variant of that shape has the factory `fromMapOfStringAny`, where it had `fromAny`. Both are source-breaking for callers.
+- A required nullable field with a schema default now has that default, so a constructor call can leave it out, and an inline enum default that was `null` is now written (`= StatusEnum.FIXED`).
+- A long union `is<Variant>` property takes its type on its own line. Only the matrix benchmark has such names, and no spec compiles it.
 - A tuple element or enum without a `format` follows the shared integer width: a plain `integer` is `Long` (tuples now match fields), and an integer enum whose values fit an `Int` has `val value: Int`.
-- The API surface snapshot changes where the types above do: `AliasOfUnion` is a union wrapper, `AllowanceTier.meta` is a `Map`, `SlotChoice2.fromAny` is `fromMapOfStringAny`, and `AliasContainers` has a no-argument constructor.
+- The API surface snapshot changes where the types above do: `AliasOfUnion` is a union wrapper, and `AliasContainers` has a no-argument constructor.
 
 ## Known limitations and out of scope
 
