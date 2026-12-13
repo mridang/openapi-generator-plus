@@ -38,7 +38,7 @@ impl<'de> serde::Deserialize<'de> for Shape {
     where
         D: serde::Deserializer<'de>,
     {
-        use serde::de::Error;
+        use serde::de::Error as _;
         /* The variant is decoded from the exact JSON text, never from a
          * serde_json::Value, so a decimal inside it keeps every digit. */
         let text = crate::object_serializer::json_text(deserializer)?;

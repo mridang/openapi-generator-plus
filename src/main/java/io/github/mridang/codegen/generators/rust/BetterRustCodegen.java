@@ -807,6 +807,10 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                 .put(
                         "rustdoc",
                         (fragment, writer) -> writer.write(escapeRustdoc(fragment.execute())))
+                // An optional field's default is already an Option: a null default is None, not Some(None).
+                .put(
+                        "optionDefault",
+                        (fragment, writer) -> writer.write(optionDefault(fragment.execute())))
                 .put(
                         "docCommentInner",
                         (fragment, writer) ->
@@ -814,13 +818,10 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                 .put(
                         "blockComment",
                         (fragment, writer) -> writer.write(escapeBlockComment(fragment.execute())))
+                // A multi-line example is a block of doc lines: every line needs the doc prefix.
                 .put(
                         "docLines",
-                        (fragment, writer) ->
-                                writer.write(
-                                        fragment.execute()
-                                                .strip()
-                                                .replaceAll("\\r?\\n", "\n/// ")))
+                        (fragment, writer) -> writer.write(docLines(fragment.execute())))
                 .put(
                         "rustString",
                         (fragment, writer) ->
@@ -830,6 +831,30 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                                                 .replace("\"", "\\\"")
                                                 .replace("\r", "\\r")
                                                 .replace("\n", "\\n")));
+    }
+
+    /**
+     * Prefixes every line of a multi-line text with the rustdoc marker, so that the text stays inside
+     * the doc comment that opens it.
+     *
+     * @param text the text, such as an example body
+     * @return the text, every line after the first starting with the doc marker
+     */
+    static String docLines(final String text) {
+        return text.strip().replaceAll("\\r?\\n", "\n/// ");
+    }
+
+    /**
+     * Wraps the default of an optional field in {@code Some}, except a null default, which is
+     * {@code None} already: {@code Some(None)} would not compile against an {@code Option} of a
+     * model or of a string.
+     *
+     * @param text the default as a Rust expression, {@code None} for a null
+     * @return the default as an {@code Option} expression
+     */
+    static String optionDefault(final String text) {
+        final String value = text.strip();
+        return "None".equals(value) ? value : "Some(" + value + ")";
     }
 
     /**

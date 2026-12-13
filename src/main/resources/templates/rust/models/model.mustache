@@ -59,12 +59,12 @@ fn default_{{#lambda.unraw}}{{name}}{{/lambda.unraw}}() -> {{#shape.enumeration}
 /// present value is taken as-is.
 {{/shape.enumeration}}
 {{^shape.enumeration}}
-/// omitted `{{baseName}}` deserializes to `Some({{{defaultText}}})` rather
-/// than `None`. An explicit `null` still maps to `None`, and a present value
-/// is taken as-is.
+/// omitted `{{baseName}}` deserializes to `{{#lambda.optionDefault}}{{{defaultText}}}{{/lambda.optionDefault}}`,
+/// the schema default. An explicit `null` still maps to `None`, and a present
+/// value is taken as-is.
 {{/shape.enumeration}}
 fn default_{{#lambda.unraw}}{{name}}{{/lambda.unraw}}() -> {{{typeText}}} {
-    Some({{{defaultText}}})
+    {{#lambda.optionDefault}}{{{defaultText}}}{{/lambda.optionDefault}}
 }
 
 {{/defaultText}}
@@ -121,7 +121,7 @@ pub struct {{classname}} {
     /// ## {{#lambda.rustdoc}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.rustdoc}}
     /// {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
     /// ```json
-    /// {{{value}}}
+    /// {{#lambda.docLines}}{{{value}}}{{/lambda.docLines}}
     /// ```
 {{/vendorExtensions.pluralExamples}}
 {{#vendorExtensions.decided}}
@@ -225,7 +225,7 @@ impl {{classname}} {
              * the other SDKs. The schema default may not be the first variant,
              * so the declared variant is used rather than `Default::default()`. */
 {{/shape.enumeration}}
-            {{name}}: Some({{{defaultText}}}),
+            {{name}}: {{#lambda.optionDefault}}{{{defaultText}}}{{/lambda.optionDefault}},
 {{/defaultText}}
 {{^defaultText}}
             {{name}}: None,
@@ -300,7 +300,7 @@ impl Default for {{classname}} {
             /* Optional field with a schema default: seed the declared default
              * so `default()` matches `new()` (and the wire output of the other
              * SDKs) rather than emitting `None`. */
-            {{name}}: Some({{{defaultText}}}),
+            {{name}}: {{#lambda.optionDefault}}{{{defaultText}}}{{/lambda.optionDefault}},
 {{/defaultText}}
 {{^defaultText}}
             {{name}}: None,
@@ -357,7 +357,7 @@ impl<'de> serde::Deserialize<'de> for {{classname}} {
     where
         D: serde::Deserializer<'de>,
     {
-        use serde::de::Error;
+        use serde::de::Error as _;
         /* The variant is decoded from the exact JSON text, never from a
          * serde_json::Value, so a decimal inside it keeps every digit. */
         let text = crate::object_serializer::json_text(deserializer)?;
@@ -438,7 +438,7 @@ impl<'de> serde::Deserialize<'de> for {{classname}} {
     where
         D: serde::Deserializer<'de>,
     {
-        use serde::de::Error;
+        use serde::de::Error as _;
         let text = crate::object_serializer::json_text(deserializer)?;
 {{#variants}}
 {{#bytesScalar}}
@@ -508,7 +508,7 @@ impl<'de> serde::Deserialize<'de> for {{classname}} {
     where
         D: serde::Deserializer<'de>,
     {
-        use serde::de::Error;
+        use serde::de::Error as _;
         /* The variant is decoded from the exact JSON text, never from a
          * serde_json::Value, so a decimal inside it keeps every digit. */
         let text = crate::object_serializer::json_text(deserializer)?;
@@ -633,7 +633,7 @@ impl<'de> serde::Deserialize<'de> for {{classname}} {
     where
         D: serde::Deserializer<'de>,
     {
-        use serde::de::Error;
+        use serde::de::Error as _;
         /* Each member is decoded from the exact JSON text, never from a
          * serde_json::Value, so a decimal inside it keeps every digit. */
         let text = crate::object_serializer::json_text(deserializer)?;

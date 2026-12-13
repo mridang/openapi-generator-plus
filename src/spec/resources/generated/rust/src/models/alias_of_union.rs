@@ -24,7 +24,7 @@ impl<'de> serde::Deserialize<'de> for AliasOfUnion {
     where
         D: serde::Deserializer<'de>,
     {
-        use serde::de::Error;
+        use serde::de::Error as _;
         let text = crate::object_serializer::json_text(deserializer)?;
         if let Ok(value) = crate::object_serializer::from_json_text::<String>(&text) {
             return Ok(AliasOfUnion::String(value));

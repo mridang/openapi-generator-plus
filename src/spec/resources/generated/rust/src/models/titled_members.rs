@@ -25,7 +25,7 @@ impl<'de> serde::Deserialize<'de> for TitledMembers {
     where
         D: serde::Deserializer<'de>,
     {
-        use serde::de::Error;
+        use serde::de::Error as _;
         let text = crate::object_serializer::json_text(deserializer)?;
         if let Ok(value) = crate::object_serializer::from_json_text::<Note>(&text) {
             return Ok(TitledMembers::Note(value));

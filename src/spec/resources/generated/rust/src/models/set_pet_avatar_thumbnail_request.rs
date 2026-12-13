@@ -24,7 +24,7 @@ impl<'de> serde::Deserialize<'de> for SetPetAvatarThumbnailRequest {
     where
         D: serde::Deserializer<'de>,
     {
-        use serde::de::Error;
+        use serde::de::Error as _;
         let text = crate::object_serializer::json_text(deserializer)?;
         {
             #[derive(serde::Deserialize)]
