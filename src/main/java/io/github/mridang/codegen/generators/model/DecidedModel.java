@@ -565,7 +565,9 @@ public final class DecidedModel {
                 return withDefault(literal);
             }
             boolean runtime = descriptor.runtimeCalls().stream().anyMatch(literal::contains);
-            String text = container && !runtime ? descriptor.constantPrefix() + literal : literal;
+            boolean builds = container || (shape() != null && shape().union());
+            String text = builds && !runtime && !literal.startsWith(descriptor.constantPrefix())
+                    ? descriptor.constantPrefix() + literal : literal;
             return withDefault(text).runtimeDefault(runtime);
         }
 
@@ -1020,6 +1022,17 @@ public final class DecidedModel {
         @Nullable
         public String discriminatorValue() {
             return discriminatorValue;
+        }
+
+        private String distinctTypeText = "";
+
+        void distinct(String text) {
+            this.distinctTypeText = text;
+        }
+
+        /** The type text, numbered when an earlier variant of the union has the same type. */
+        public String distinctTypeText() {
+            return distinctTypeText;
         }
 
         public String typeText() {

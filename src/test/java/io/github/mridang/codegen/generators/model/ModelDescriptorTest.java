@@ -662,4 +662,13 @@ class ModelDescriptorTest {
         assertFalse(javaBuilder().build().qualifiesOwnNestedTypes());
         assertTrue(javaBuilder().qualifiesOwnNestedTypes(true).build().qualifiesOwnNestedTypes());
     }
+
+    @Test
+    void constantDefaultsDeclareThePrefixAndTheCallsThatAreNotConstant() {
+        ModelDescriptor d = javaBuilder().constantDefaults("const ", Set.of("parse(")).build();
+        assertEquals("const ", d.constantPrefix());
+        assertEquals(Set.of("parse("), d.runtimeCalls());
+        assertEquals("", java().constantPrefix());
+        assertTrue(java().runtimeCalls().isEmpty());
+    }
 }

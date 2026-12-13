@@ -244,6 +244,11 @@ public final class Shape {
         return decimal() && scalar != null && scalar.origin() != TypeNode.Origin.UNFORMATTED_NUMBER;
     }
 
+    /** A number read as a binary float: a float, or a number with no format a language prints as one. */
+    public boolean floatLike() {
+        return floating() || (decimal() && !declaredDecimal());
+    }
+
     /** A {@link #declaredDecimal()} written as a JSON number. */
     public boolean declaredDecimalNumber() {
         return declaredDecimal() && decimalNumber();

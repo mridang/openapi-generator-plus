@@ -181,4 +181,16 @@ class DartModelDescriptorTest {
         assertTrue(fields.get(1).shape().item().enumeration());
         assertEquals("Set<ChannelKind>?", fields.get(2).typeText());
     }
+
+    @Test
+    void aFieldTakesTheDefaultOfTheEnumItReferencesAndAUnionDefaultIsConstant() {
+        Map<String, Schema<?>> c = new LinkedHashMap<>();
+        c.put("Swatch", withDefault(enumOf("red", "green"), "green"));
+        c.put("Measure", oneOf(null, string(null), primitive("integer", "int64")));
+        c.put("Holder", object(props("swatch", ref("Swatch"), "measure", ref("Measure"))));
+        List<DecidedModel.Field> fields = generate(c).get(ModelId.of("Holder")).fields();
+        assertEquals("Swatch.green", fields.get(0).constantDefault());
+        assertEquals("const Measure.int(7)",
+                fields.get(1).withSpelledDefault("Measure.int(7)", false, DART).constantDefault());
+    }
 }

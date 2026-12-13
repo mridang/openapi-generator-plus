@@ -156,6 +156,7 @@ public final class DartModelDescriptor {
             .freeFormObject("Object")
             // A subtype class defaults its discriminator: DryFood({this.foodType = 'dry', ...}).
             .defaultRules(true, true, true)
+            .followsReferencedDefaults(true)
             // A scalar union variant is decoded from its JSON value (#309), so it is no model member.
             .primitiveUnionMembers(false)
             .layout("lib/src/models", "{Name}.dart")

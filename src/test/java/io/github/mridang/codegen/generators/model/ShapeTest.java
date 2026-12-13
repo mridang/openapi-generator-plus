@@ -71,4 +71,26 @@ class ShapeTest {
         assertFalse(plain.declaredDecimalNumber());
     }
 
+    @Test
+    void aStringIsCastAndWrittenAsItIsWhileADateIsParsedAndProjected() {
+        Shape text = scalar(TypeNode.ScalarKind.STRING, TypeNode.Wire.JSON_STRING);
+        Shape date = scalar(TypeNode.ScalarKind.DATE, TypeNode.Wire.JSON_STRING);
+        assertTrue(text.castable());
+        assertTrue(text.writtenAsIs());
+        assertFalse(text.projected());
+        assertFalse(date.castable());
+        assertFalse(date.writtenAsIs());
+        assertTrue(date.projected());
+        assertFalse(text.named());
+    }
+
+    @Test
+    void aNumberWithNoFormatReadsAsABinaryFloat() {
+        Shape declared = scalar(TypeNode.ScalarKind.DECIMAL, TypeNode.Wire.JSON_NUMBER);
+        Shape plain = Shape.scalar(TypeNode.Scalar.of(TypeNode.ScalarKind.DECIMAL,
+                TypeNode.Origin.UNFORMATTED_NUMBER, TypeNode.Wire.JSON_NUMBER), "x", false);
+        assertFalse(declared.floatLike());
+        assertTrue(plain.floatLike());
+        assertTrue(scalar(TypeNode.ScalarKind.FLOAT64, TypeNode.Wire.JSON_NUMBER).floatLike());
+    }
 }

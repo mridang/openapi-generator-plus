@@ -324,4 +324,11 @@ class NamePipelineTest {
         assertEquals("r#int", NamePipeline.fieldName("int", raw, INPUT));
     }
 
+    @Test
+    void anUnreservedFieldKeepsAReservedWord() {
+        ModelDescriptor unreserved = io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder()
+                .unreservedFields(java.util.Set.of("class"))
+                .build();
+        assertEquals("class", NamePipeline.fieldName("class", unreserved, INPUT));
+    }
 }

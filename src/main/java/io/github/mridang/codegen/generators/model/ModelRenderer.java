@@ -321,6 +321,7 @@ public final class ModelRenderer {
                                 ? descriptor.scalarText(TypeNode.ScalarKind.ANY) : null));
             }
             checkVariants(id, variants);
+            numberVariantTypes(variants);
         }
         String fileName = decisions.fileName(id);
         String rawType = m instanceof EnumModel ? rawTypeText(((EnumModel) m).rawKind()) : null;
@@ -843,6 +844,21 @@ public final class ModelRenderer {
                 ? (((TypeNode.ListOf) t).unique() ? descriptor.setName() : descriptor.listName())
                 : descriptor.mapName();
         return bare.isEmpty() ? printed : bare;
+    }
+
+    /**
+     * Gives each variant a type text no earlier variant of the union has: the second {@code String}
+     * variant is {@code String2}, so two factories named after the type do not collide.
+     */
+    private static void numberVariantTypes(List<DecidedModel.Variant> variants) {
+        Set<String> taken = new java.util.HashSet<>();
+        for (DecidedModel.Variant variant : variants) {
+            String unique = variant.typeText();
+            for (int n = 2; !taken.add(unique); n++) {
+                unique = variant.typeText() + n;
+            }
+            variant.distinct(unique);
+        }
     }
 
     /**

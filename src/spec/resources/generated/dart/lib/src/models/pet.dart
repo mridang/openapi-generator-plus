@@ -159,7 +159,7 @@ class Pet {
         thumbnailRef: json['thumbnailRef'] as String?,
         linkTemplate: json['linkTemplate'] as String?,
         ownerEmail: json['ownerEmail'] as String?,
-        weightKg: readDecimalOrNull(json, 'weightKg'),
+        weightKg: readDoubleOrNull(json['weightKg']),
         nickname: json['nickname'] as String?,
       );
     } on TypeError catch (e) {

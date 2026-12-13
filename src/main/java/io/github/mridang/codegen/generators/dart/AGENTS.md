@@ -29,7 +29,7 @@ This generator (`dart-plus`, class `BetterDartCodegen`) emits a pure Dart packag
 | `call_hook.mustache`, `call_info.mustache`, `call_outcome.mustache`, `call_hook_recipe.mustache` | The call hook types, and the OpenTelemetry recipe partial shared by the README and `test/call_hook_recipe_test.mustache` | The hook API, the recipe |
 | `test/*.mustache`, `test/api/` | The generated `package:test` suite (extend these, never add a new file) | Tests |
 | `src/main/java/.../generators/dart/DartModelDescriptor.java` | The model descriptor: casing, reserved-word escape, type clashes, enum member rules, scalar and type-key text, primitives, container patterns, default forms, model layout | Model naming, type text, default literals (section "Shared model generator migration") |
-| `src/main/java/.../generators/dart/BetterDartCodegen.java` | The kept model hooks (const defaults, template carriers), supporting-file list, formatter commands, `dartString` lambda | Operations, escaping, the kept model hooks |
+| `src/main/java/.../generators/dart/BetterDartCodegen.java` | Supporting-file list, formatter commands, `dartString` lambda | Operations, escaping |
 | `src/main/resources/reserved-words/dart.txt` | Keyword list, read by the descriptor | Reserved words |
 | `src/test/java/.../generators/dart/BetterDartCodegenTest.java` | Unit test of the codegen class | Codegen logic |
 
@@ -430,17 +430,29 @@ Test: `base_api_test` (pagination 007, 008, 023, 027).
 
 ## Shared model generator migration
 
-Dart's model data lives in `DartModelDescriptor` (design: shared `AGENTS.md`, section "Shared model generator (design of the target)"). `BetterDartCodegen.modelDescriptor()` returns it, and the shared hooks of `AbstractBetterCodegen` read it, so the Dart class overrides none of them. Every step was checked byte-identical against the snapshots of petstore, matrix, discord, openai, svix, travel and twilio, and the golden did not change.
+Dart's model data lives in `DartModelDescriptor` (design: shared `AGENTS.md`, section "Shared model generator (design of the target)"). `BetterDartCodegen.modelDescriptor()` returns it, and the shared hooks of `AbstractBetterCodegen` read it, so the Dart class overrides none of them.
 
 Moved to the descriptor (the Dart override is deleted): field, enum member and file casing; the reserved words (`dart.txt`) and the `_` suffix escape, with `type` and `function` left unescaped for a field; the members a model body declares (`int`, `double`, `num`, `bool`, `dynamic`, `override`); no member named like its class (#308); `File` written `io.File` always (#300); the `Model` prefix of a model named like a core type, on the model and on a `$ref` to it (D45); the enum members inherited from `Enum` (`index2`) and the template's `value`; `numberN` for a numeric member; the model folder `lib/src/models`; the type mapping, the import of `Uint8List`, the primitives, the numeric types, the list, set and map syntax and the untyped map value; `Decimal` for a number with `format: decimal` (#157); the enum raw types; the enum, date, date-time, decimal, list, set, map, model, discriminator and scalar-union default forms; the discriminator default on a child; inline enum defaults and inline enums named by their model (#309); primitive union members left out of the model list; the untyped map variant as free-form. `clearsEnumOnPrimitives` was deleted because it returned the shared default.
 
-Kept in `BetterDartCodegen`, with the reason:
+The model templates (`models/*.mustache`, `tuple_model.mustache` and the `union_variant*.mustache` tests) read model decisions only from `vendorExtensions.decided` (`DecidedModel` and `Shape`). Documentation text still comes from the codegen model. `BetterDartCodegen` overrides no model hook, and names come from `NamePipeline` through the shared view.
 
-- `toDefaultValue` and the `const` handling (`containerDefaultLiteral`, `tagDecodeDefault`, `constUnionDefault`): a Dart parameter default must be a constant, so a default holding a `DateTime.parse` or `Decimal.parse` call moves to the decoder and every other container default is written `const`. The descriptor has no vocabulary for constant expressions yet, and the string escape of a Dart literal (`$` and `'`) is the shared literal escaping, which the design keeps out of the model generator.
-- `postProcessModelProperty`, `postProcessModels`, `postProcessAllModels` and their helpers (`tagDuration`, `tagDecimal`, `propagateEnumRefBackingType`, `tagRequiredNullable`, `typeInlineEnumArray`, `typeEnumRefArray`, tuples, variant decodes, `refreshDartImports`): they write the `vendorExtensions` that `models/model.mustache` reads. They go when that template prints `DecidedModel` instead of `CodegenModel`; until then the decided view has no field for them.
-- `enumMemberIdentifierKey` and `getModelImportContextKey`: the names of template context keys (`nameLowercase`, `dartImports`), which go with the template.
-- `getQuoteChar` and `shouldEscapeQuotationMark`: literal escaping, shared with operations.
-- Naming still runs in `AbstractBetterCodegen` (reading the descriptor), not in `NamePipeline`: today's names go through openapi-generator's `sanitizeName`, a `model_` prefix before casing and document-order numbering, which `NamePipeline` does not reproduce, so routing them through it would change names in the real specs.
+Kept in `BetterDartCodegen`, with the reason (runtime and configuration facts, not model decisions):
+
+- `registerModelFile`, called from `processOpenAPI` for every component schema: the import deriver maps each model file to its path.
+- `tagConstraintNullability`: it prepares the constraint validator's views (`constraints.dart`), not a model. It reads the decided `decimalNumber` shape to compare a decimal bound with a `Decimal`.
+- `tagDecimal`: it marks an operation's return type, so `api.mustache` decodes a decimal body.
+- `getQuoteChar`, `shouldEscapeQuotationMark` and `getEnumStringEscapes`: Dart string literal escaping, shared with operations.
+
+### Differences from before the shared generator
+
+Each is an intended difference:
+
+- A schema that only refers to a union (`AliasOfUnion`) is that union class, not a class with one `text` field. This changes the public API. Bug fixed.
+- A list or map of free-form objects is `List<Object>` or `Map<String, Object>`, not a list or map of `Map<String, Object>`, and a typed map field the old code printed as `Object?` (`meta`) is `Map<String, Object>?`. Bug fixed: `AliasContainers` did not compile.
+- A union variant of `String` is named `string`, `isString` and `asString`, not `string2`.
+- A field with a `const` value takes it as its default (`ConstChildA.object`, `EnumFlags.flag`), so the constructor no longer requires it.
+- A property's sibling default on an enum reference wins over the default of the component, as OpenAPI 3.1 says.
+- A decode of a required field casts inside parentheses and the comments of default handling are shorter. These do not change behaviour.
 
 ## Known limitations and out of scope
 

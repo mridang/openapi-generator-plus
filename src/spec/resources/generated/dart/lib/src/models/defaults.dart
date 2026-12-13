@@ -123,7 +123,7 @@ class Defaults {
     this.mode = DefaultsModeEnum.medium,
     this.label = 'untitled',
     this.greeting = 'it\'s "quoted" \\ back\tslash\nnext \$USD #{x} a*/b',
-    this.swatch,
+    this.swatch = Swatch.green,
     this.ratio = 1.5,
     this.scale = 0.25,
     this.weight = 2,
@@ -141,7 +141,7 @@ class Defaults {
       DefaultsModesEnum.high,
     ],
     this.amounts,
-    this.measure = DefaultsMeasure.int(7),
+    this.measure = const DefaultsMeasure.int(7),
     this.readings = const <ReadingLevel>[ReadingLevel.string('high')],
   });
 
@@ -171,13 +171,17 @@ class Defaults {
         greeting: json.containsKey('greeting')
             ? (json['greeting'] as String?)
             : 'it\'s "quoted" \\ back\tslash\nnext \$USD #{x} a*/b',
-        swatch: json['swatch'] != null
-            ? Swatch.fromJson(json['swatch'] as String)
-            : null,
+        /* A schema `default` fills in only when the key is OMITTED; an explicit
+         `null` is a provided value and is kept. */
+        swatch: json.containsKey('swatch')
+            ? (json['swatch'] != null
+                  ? Swatch.fromJson(json['swatch'] as String)
+                  : null)
+            : Swatch.green,
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
         ratio: json.containsKey('ratio')
-            ? (readDecimalOrNull(json, 'ratio'))
+            ? (readDoubleOrNull(json['ratio']))
             : 1.5,
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
@@ -299,7 +303,7 @@ class Defaults {
             ? (json['measure'] != null
                   ? DefaultsMeasure.fromJson(json['measure'])
                   : null)
-            : DefaultsMeasure.int(7),
+            : const DefaultsMeasure.int(7),
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
         readings: json.containsKey('readings')

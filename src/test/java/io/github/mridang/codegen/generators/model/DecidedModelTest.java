@@ -217,4 +217,50 @@ class DecidedModelTest {
         assertTrue(tags().withDefault("[]").emptyDefault(true).emptyDefault());
     }
 
+    @Test
+    void aFieldKnowsItsPositionAndWhetherItIsStrict() {
+        Map<String, Schema<?>> properties = new LinkedHashMap<>();
+        properties.put("a", string(null));
+        properties.put("b", string(null));
+        Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Pet", object(properties, "a"));
+        DecidedModel pet = SharedModelGenerator.generate(components, java()).models().get(ModelId.of("Pet"));
+        assertTrue(pet.fields().get(0).strict());
+        assertFalse(pet.fields().get(1).strict());
+        assertEquals(1, pet.fields().get(0).position());
+        assertEquals(2, pet.fields().get(1).position());
+        assertFalse(pet.single());
+    }
+
+    @Test
+    void aSpelledDefaultParsedAtRunTimeIsNoConstantAndAContainerTakesThePrefix() {
+        ModelDescriptor constants = javaBuilder()
+                .constantDefaults("const ", java.util.Set.of("parse("))
+                .build();
+        assertEquals("const []", tags().withSpelledDefault("[]", true, constants).constantDefault());
+        assertEquals("[]", tags().withSpelledDefault("[]", false, constants).constantDefault());
+        DecidedModel.Field parsed = tags().withSpelledDefault("[parse()]", true, constants);
+        assertEquals("[parse()]", parsed.defaultText());
+        assertEquals(null, parsed.constantDefault());
+        assertEquals("[]", tags().withSpelledDefault("[]", true, null).defaultText());
+    }
+
+    @Test
+    void aUnionOfScalarsIsAValueUnionAndOneNamingAModelIsNot() {
+        Map<String, Schema<?>> components = new LinkedHashMap<>();
+        Map<String, Schema<?>> named = new LinkedHashMap<>();
+        named.put("name", string(null));
+        components.put("Cat", object(named));
+        components.put("Id", io.github.mridang.codegen.generators.helpers.ModelFixtures.oneOf(
+                null, string(null), new IntegerSchema()));
+        components.put("Pet", io.github.mridang.codegen.generators.helpers.ModelFixtures.oneOf(
+                null, io.github.mridang.codegen.generators.helpers.ModelFixtures.ref("Cat"), string(null)));
+        Map<ModelId, DecidedModel> models = SharedModelGenerator.generate(components, java()).models();
+        assertTrue(models.get(ModelId.of("Id")).valueUnion());
+        assertFalse(models.get(ModelId.of("Pet")).valueUnion());
+        assertEquals(java.util.Collections.singletonList("Cat"),
+                models.get(ModelId.of("Pet")).modelFiles().stream()
+                        .map(f -> f.substring(f.lastIndexOf('/') + 1).replace(".java", ""))
+                        .collect(java.util.stream.Collectors.toList()));
+    }
 }

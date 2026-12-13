@@ -778,4 +778,17 @@ class ModelRendererTest {
         assertEquals("List<List<String>>", pet.fields().get(1).storedTypeText());
         assertEquals(pet.fields().get(2).typeText(), pet.fields().get(2).storedTypeText());
     }
+
+    @Test
+    void variantsOfOneTypeAreNumberedInDeclarationOrder() {
+        Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Code", io.github.mridang.codegen.generators.helpers.ModelFixtures.string(null));
+        components.put("Id", io.github.mridang.codegen.generators.helpers.ModelFixtures.oneOf(null,
+                io.github.mridang.codegen.generators.helpers.ModelFixtures.string(null),
+                io.github.mridang.codegen.generators.helpers.ModelFixtures.ref("Code")));
+        List<DecidedModel.Variant> variants = SharedModelGenerator.generate(components, java())
+                .models().get(ModelId.of("Id")).variants();
+        assertEquals("String", variants.get(0).distinctTypeText());
+        assertEquals("String2", variants.get(1).distinctTypeText());
+    }
 }

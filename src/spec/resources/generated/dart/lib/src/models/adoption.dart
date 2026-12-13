@@ -161,7 +161,7 @@ class Adoption {
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
         feeUsd: json.containsKey('feeUsd')
-            ? (readDecimalOrNull(json, 'feeUsd'))
+            ? (readDoubleOrNull(json['feeUsd']))
             : 0.5,
         coverage: json['coverage'] != null
             ? Coverage.fromJson(json['coverage'] as String)
