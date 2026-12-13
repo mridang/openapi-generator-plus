@@ -91,7 +91,7 @@ module {{moduleName}}
             Array<ByteArray>
         {{/bytesList}}
         {{^bytesKind}}
-            {{#anyType}}AnyType{{/anyType}}{{^anyType}}{{#lambda.noSpaces}}{{{typeText}}}{{/lambda.noSpaces}}{{/anyType}}
+            {{#freeForm}}Object{{/freeForm}}{{^freeForm}}{{#anyType}}AnyType{{/anyType}}{{^anyType}}{{#lambda.noSpaces}}{{{typeText}}}{{/lambda.noSpaces}}{{/anyType}}{{/freeForm}}
         {{/bytesKind}}
         {{/variants}}
           ]
@@ -321,7 +321,7 @@ module {{moduleName}}
         def openapi_any_of
           %i[
         {{#variants}}
-            {{#anyType}}AnyType{{/anyType}}{{^anyType}}{{#lambda.noSpaces}}{{{typeText}}}{{/lambda.noSpaces}}{{/anyType}}
+            {{#freeForm}}Object{{/freeForm}}{{^freeForm}}{{#anyType}}AnyType{{/anyType}}{{^anyType}}{{#lambda.noSpaces}}{{{typeText}}}{{/lambda.noSpaces}}{{/anyType}}{{/freeForm}}
         {{/variants}}
           ].uniq
         end

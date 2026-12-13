@@ -189,6 +189,8 @@ public final class RubyModelDescriptor {
                 .layout("lib/{module}/models", "{Name}.rb")
                 .importFor("BigDecimal", "bigdecimal")
                 .importFor("IPAddr", "ipaddr")
+                // A free-form object property is the any type, as in the other SDKs.
+                .freeFormObject("Object")
                 .forms(ObjectForm.CLASS, EnumForm.CLASS_CONSTANTS, UnionForm.TAGGED_DISPATCH)
                 .build();
     }

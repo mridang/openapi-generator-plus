@@ -186,4 +186,59 @@ class RubyModelDescriptorTest {
         assertEquals("'a\\'b'", RUBY.stringLiteral("a'b"));
         assertEquals("\"a\\nb\"", RUBY.stringLiteral("a\nb"));
     }
+
+    @Test
+    void anInlineEnumIsNamedFromItsFieldAndQualifiedByItsModel() {
+        Map<String, Schema<?>> props = new LinkedHashMap<>();
+        props.put("mode", enumOf("low", "high"));
+        props.put("modes", array(enumOf("low", "high")));
+        Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Defaults", object(props));
+
+        DecidedModel model = SharedModelGenerator.generate(components, RUBY).models().get(ModelId.of("Defaults"));
+
+        assertEquals("Defaults::ModeEnum", model.fields().get(0).typeText());
+        assertEquals("Array<Defaults::ModesEnum>", model.fields().get(1).typeText());
+    }
+
+    @Test
+    void anEnumDefaultIsTheMemberEvenWhenItsWireValueHoldsADot() {
+        Schema<?> object = enumOf("chatkit.thread_item", "other");
+        io.github.mridang.codegen.generators.helpers.ModelFixtures.withDefault(object, "chatkit.thread_item");
+        Map<String, Schema<?>> props = new LinkedHashMap<>();
+        props.put("object", object);
+        Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Item", object(props));
+
+        DecidedModel item = SharedModelGenerator.generate(components, RUBY).models().get(ModelId.of("Item"));
+
+        assertEquals("ObjectEnum::CHATKIT_THREAD_ITEM", item.fields().get(0).defaultText());
+    }
+
+    @Test
+    void anAddressIsAnIpAddr() {
+        Map<String, Schema<?>> props = new LinkedHashMap<>();
+        props.put("v4", string("ipv4"));
+        props.put("v6", array(string("ipv6")));
+        Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Host", object(props));
+
+        DecidedModel host = SharedModelGenerator.generate(components, RUBY).models().get(ModelId.of("Host"));
+
+        assertEquals("IPAddr", host.fields().get(0).typeText());
+        assertEquals("Array<IPAddr>", host.fields().get(1).typeText());
+    }
+
+    @Test
+    void anArrayOfArraysOfAnInlineEnumNamesTheNestedClassAtTheLeaf() {
+        Map<String, Schema<?>> props = new LinkedHashMap<>();
+        props.put("signers", array(array(enumOf("email"))));
+        Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Holder", object(props));
+
+        DecidedModel holder = SharedModelGenerator.generate(components, RUBY).models().get(ModelId.of("Holder"));
+
+        assertEquals("Array<Array<Holder::SignersEnum>>", holder.fields().get(0).typeText());
+        assertEquals("String", holder.nestedEnums().get(0).rawType());
+    }
 }

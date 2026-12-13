@@ -537,18 +537,6 @@ class AbstractBetterCodegenTest {
         assertEquals("Hash[String, Integer]", map.vendorExtensions.get("docType"));
     }
 
-    @Test
-    @DisplayName("a model property keeps its own container spelling and an enum leaf names its class")
-    void aModelPropertyUsesTheEnumClassAtItsLeaf() {
-        final CodegenProperty leaf = new CodegenProperty();
-        leaf.dataType = "String";
-        leaf.vendorExtensions.put("docEnumClass", "Document::Signers");
-        final CodegenProperty outer = new CodegenProperty();
-        outer.isArray = true;
-        outer.items = leaf;
-        assertEquals("Array[Document::Signers]", codegen("ruby").computeDocType(outer, false));
-    }
-
     private static CodegenServerVariable variable(String name, String... values) {
         final CodegenServerVariable v = new CodegenServerVariable();
         v.name = name;
@@ -4286,8 +4274,7 @@ class AbstractBetterCodegenTest {
                         "dart", "List<List<HolderSignersEnum>>",
                         "node", "Array<Array<HolderSignersEnum>>",
                         "swift", "[[HolderSignersEnum]]",
-                        "go", "[][]HolderSignersEnum",
-                        "ruby", "Array<Array<Holder::SignersEnum>>");
+                        "go", "[][]HolderSignersEnum");
         final List<Executable> checks = new ArrayList<>();
         for (final Map.Entry<String, String> row : expected.entrySet()) {
             checks.add(() -> {

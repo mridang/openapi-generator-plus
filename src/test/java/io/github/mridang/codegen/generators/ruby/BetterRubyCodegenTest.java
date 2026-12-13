@@ -23,6 +23,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import io.github.mridang.codegen.generators.model.DecidedModel;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -400,56 +401,6 @@ class BetterRubyCodegenTest {
     }
 
   @Test
-  void anArrayOfAnInlineEnumIsTypedAsAnArrayOfTheModelsEnum() {
-    final io.swagger.v3.oas.models.media.StringSchema mode =
-        new io.swagger.v3.oas.models.media.StringSchema();
-    mode.setEnum(java.util.List.of("low", "high"));
-    final io.swagger.v3.oas.models.media.ArraySchema modes =
-        new io.swagger.v3.oas.models.media.ArraySchema();
-    modes.setItems(mode);
-    modes.setDefault(java.util.List.of("low", "high"));
-    final io.swagger.v3.oas.models.media.ObjectSchema defaults =
-        new io.swagger.v3.oas.models.media.ObjectSchema();
-    defaults.addProperty("modes", modes);
-    final BetterRubyCodegen codegen = new BetterRubyCodegen();
-    codegen.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI()
-        .components(new io.swagger.v3.oas.models.Components()));
-    final org.openapitools.codegen.CodegenModel model = codegen.fromModel("Defaults", defaults);
-    final org.openapitools.codegen.CodegenProperty property = model.vars.get(0);
-
-    codegen.postProcessModelProperty(model, property);
-
-    org.junit.jupiter.api.Assertions.assertFalse(property.isEnum);
-    org.junit.jupiter.api.Assertions.assertEquals(
-        "Array<Defaults::ModesEnum>", property.dataType);
-    org.junit.jupiter.api.Assertions.assertTrue(
-        property.defaultValue.startsWith("[Defaults::ModesEnum::"), property.defaultValue);
-  }
-
-  @Test
-  void anInlineEnumArrayKeepsTheScalarTypeOfItsMembers() {
-    final io.swagger.v3.oas.models.media.StringSchema mode =
-        new io.swagger.v3.oas.models.media.StringSchema();
-    mode.setEnum(java.util.List.of("low", "high"));
-    final io.swagger.v3.oas.models.media.ArraySchema modes =
-        new io.swagger.v3.oas.models.media.ArraySchema();
-    modes.setItems(mode);
-    final io.swagger.v3.oas.models.media.ObjectSchema defaults =
-        new io.swagger.v3.oas.models.media.ObjectSchema();
-    defaults.addProperty("modes", modes);
-    final BetterRubyCodegen codegen = new BetterRubyCodegen();
-    codegen.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI()
-        .components(new io.swagger.v3.oas.models.Components()));
-    final org.openapitools.codegen.CodegenModel model = codegen.fromModel("Defaults", defaults);
-    final org.openapitools.codegen.CodegenProperty property = model.vars.get(0);
-
-    codegen.postProcessModelProperty(model, property);
-
-    org.junit.jupiter.api.Assertions.assertEquals(
-        "String", property.vendorExtensions.get("enumMemberType"));
-  }
-
-  @Test
   void aUnionDefaultIsWrappedByTheUnionsOwnConstructor() {
     final String union = java.util.Objects.requireNonNull(
         RubyModelDescriptor.DESCRIPTOR.defaultForm(ModelDescriptor.DefaultForm.UNION));
@@ -493,41 +444,41 @@ class BetterRubyCodegenTest {
     }
 
     @Test
-    void anEmptyMapDefaultIsBoundToALocalAnnotatedWithItsType() {
-        final BetterRubyCodegen codegen = new BetterRubyCodegen();
-        codegen.processOpts();
-        codegen.processOpenAPI(new OpenAPI());
-        final io.swagger.v3.oas.models.media.MapSchema map =
+    void anEmptyContainerDefaultIsMarkedForTheAnnotatedLocal() {
+        final io.swagger.v3.oas.models.media.MapSchema counters =
                 new io.swagger.v3.oas.models.media.MapSchema();
-        map.setAdditionalProperties(new io.swagger.v3.oas.models.media.IntegerSchema());
-        map.setDefault(Map.of());
-
-        final org.openapitools.codegen.CodegenProperty property =
-                codegen.fromProperty("counters", map, true, false);
-
-        assertEquals("counters_default.freeze", property.defaultValue);
-        assertEquals(
-                "counters_default = {} #: Hash[String, Integer]",
-                property.vendorExtensions.get("defaultPrelude"));
-    }
-
-    @Test
-    void anEmptyArrayDefaultIsBoundToALocalAnnotatedWithItsType() {
+        counters.setAdditionalProperties(new io.swagger.v3.oas.models.media.IntegerSchema());
+        counters.setDefault(Map.of());
+        final io.swagger.v3.oas.models.media.ArraySchema tags =
+                new io.swagger.v3.oas.models.media.ArraySchema();
+        tags.setItems(new io.swagger.v3.oas.models.media.StringSchema());
+        tags.setDefault(List.of());
+        final io.swagger.v3.oas.models.media.ObjectSchema holder =
+                new io.swagger.v3.oas.models.media.ObjectSchema();
+        holder.addProperty("counters", counters);
+        holder.addProperty("tags", tags);
         final BetterRubyCodegen codegen = new BetterRubyCodegen();
         codegen.processOpts();
-        codegen.processOpenAPI(new OpenAPI());
-        final io.swagger.v3.oas.models.media.ArraySchema array =
-                new io.swagger.v3.oas.models.media.ArraySchema();
-        array.setItems(new io.swagger.v3.oas.models.media.StringSchema());
-        array.setDefault(List.of());
+        codegen.setOpenAPI(new OpenAPI().components(
+                new io.swagger.v3.oas.models.Components().addSchemas("Holder", holder)));
+        final org.openapitools.codegen.model.ModelMap modelMap = new org.openapitools.codegen.model.ModelMap();
+        modelMap.setModel(codegen.fromModel("Holder", holder));
+        final org.openapitools.codegen.model.ModelsMap models = new org.openapitools.codegen.model.ModelsMap();
+        models.setModels(List.of(modelMap));
+        models.setImports(new java.util.ArrayList<>());
 
-        final org.openapitools.codegen.CodegenProperty property =
-                codegen.fromProperty("tags", array, true, false);
+        codegen.postProcessAllModels(new java.util.HashMap<>(Map.of("Holder", models)));
 
-        assertEquals("tags_default.freeze", property.defaultValue);
-        assertEquals(
-                "tags_default = [] #: Array[String]",
-                property.vendorExtensions.get("defaultPrelude"));
+        final DecidedModel view = java.util.Objects.requireNonNull(
+                (DecidedModel) modelMap.getModel().vendorExtensions.get("decided"));
+        final DecidedModel.Field map = view.fields().get(0);
+        final DecidedModel.Field list = view.fields().get(1);
+        assertTrue(map.emptyDefault());
+        assertEquals("{}.freeze", map.defaultText());
+        assertEquals("Hash<String, Integer>", map.typeText());
+        assertTrue(list.emptyDefault());
+        assertEquals("[].freeze", list.defaultText());
+        assertEquals("Array<String>", list.typeText());
     }
 
     @Test
@@ -722,36 +673,6 @@ class BetterRubyCodegenTest {
         assertEquals(100_000 + 33_333, BetterRubyCodegen.rubyNumberLiteral(digits).length());
     }
   @Test
-
-  void anArrayOfArraysOfAnInlineEnumKeepsTheScalarMemberTypeAndNamesTheClassAtTheLeaf() {
-    final BetterRubyCodegen codegen = new BetterRubyCodegen();
-    final org.openapitools.codegen.CodegenModel model = new org.openapitools.codegen.CodegenModel();
-    model.classname = "Document";
-    final Map<String, Object> values = Map.of("values", List.of("email"));
-    final org.openapitools.codegen.CodegenProperty leaf = new org.openapitools.codegen.CodegenProperty();
-    leaf.dataType = "String";
-    leaf.allowableValues = values;
-    final org.openapitools.codegen.CodegenProperty inner = new org.openapitools.codegen.CodegenProperty();
-    inner.isArray = true;
-    inner.isContainer = true;
-    inner.dataType = "Array<String>";
-    inner.items = leaf;
-    inner.allowableValues = values;
-    final org.openapitools.codegen.CodegenProperty outer = new org.openapitools.codegen.CodegenProperty();
-    outer.isArray = true;
-    outer.isContainer = true;
-    outer.isEnum = true;
-    outer.enumName = "Signers";
-    outer.dataType = "Array<String>";
-    outer.items = inner;
-    codegen.postProcessModelProperty(model, outer);
-    assertEquals("String", outer.vendorExtensions.get("enumMemberType"));
-    assertEquals(
-        "Document::Signers", outer.items.items.vendorExtensions.get("docEnumClass"));
-    assertEquals("Array<Array<Document::Signers>>", outer.dataType);
-  }
-
-  @Test
   @DisplayName("a model named like a Ruby class the signatures use takes the Model suffix")
   void aModelNamedLikeARubyClassGetsThePrefix() {
     final BetterRubyCodegen codegen = new BetterRubyCodegen();
@@ -778,12 +699,4 @@ class BetterRubyCodegenTest {
     assertEquals("_raise", model.vars.get(0).name);
   }
 
-    @Test
-    void anEnumDefaultThatIsAQuotedLiteralWithADotKeepsItsWholeValue() {
-        final org.openapitools.codegen.CodegenProperty prop = new org.openapitools.codegen.CodegenProperty();
-        prop.isEnum = true;
-        prop.defaultValue = "'chatkit.thread_item'";
-        new BetterRubyCodegen().fixEnumDefaultValue(prop, new org.openapitools.codegen.CodegenModel());
-        org.junit.jupiter.api.Assertions.assertEquals("'chatkit.thread_item'", prop.defaultValue);
-    }
 }

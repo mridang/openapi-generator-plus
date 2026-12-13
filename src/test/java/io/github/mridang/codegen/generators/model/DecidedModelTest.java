@@ -193,4 +193,28 @@ class DecidedModelTest {
         assertTrue(field.withDefault("\"cat\"").holdsDiscriminator());
     }
 
+    @Test
+    void theModelsADefaultNamesAreListedButNotNestedEnumsNorItself() {
+        Map<String, Schema<?>> props = new LinkedHashMap<>();
+        props.put("tags", array(io.github.mridang.codegen.generators.helpers.ModelFixtures.ref("Tag")));
+        props.put("others", array(io.github.mridang.codegen.generators.helpers.ModelFixtures.ref("Label")));
+        props.put("plain", array(string(null)));
+        Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Pet", object(props));
+        components.put("Tag", enumOf("a"));
+        components.put("Label", enumOf("b"));
+        DecidedModel pet = SharedModelGenerator.generate(components, java()).models().get(ModelId.of("Pet"));
+        DecidedModel spelled = pet.withFields(java.util.Arrays.asList(
+                pet.fields().get(0).withDefault("[Tag.A]"),
+                pet.fields().get(1).withDefault("[]"),
+                pet.fields().get(2).withDefault("[\"Label\"]")));
+        assertEquals(java.util.Collections.singletonList("Tag"), spelled.defaultedTypes());
+    }
+
+    @Test
+    void anEmptyCollectionDefaultIsMarkedOnlyWhenAsked() {
+        assertFalse(tags().emptyDefault());
+        assertTrue(tags().withDefault("[]").emptyDefault(true).emptyDefault());
+    }
+
 }

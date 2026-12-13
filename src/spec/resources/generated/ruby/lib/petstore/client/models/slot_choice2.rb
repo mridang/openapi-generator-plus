@@ -91,7 +91,7 @@ module Petstore::Client
         def openapi_any_of
           %i[
             SlotChoice
-            Hash<String,Object>
+            Object
           ].uniq
         end
 
