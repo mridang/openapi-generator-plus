@@ -13,6 +13,22 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeSet;
+import java.util.ArrayList;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import io.github.mridang.codegen.generators.csharp.CSharpModelDescriptor;
+import io.github.mridang.codegen.generators.dart.DartModelDescriptor;
+import io.github.mridang.codegen.generators.elixir.ElixirModelDescriptor;
+import io.github.mridang.codegen.generators.go.GoModelDescriptor;
+import io.github.mridang.codegen.generators.java.JavaModelDescriptor;
+import io.github.mridang.codegen.generators.kotlin.KotlinModelDescriptor;
+import io.github.mridang.codegen.generators.node.NodeModelDescriptor;
+import io.github.mridang.codegen.generators.php.PhpModelDescriptor;
+import io.github.mridang.codegen.generators.python.PythonModelDescriptor;
+import io.github.mridang.codegen.generators.ruby.RubyModelDescriptor;
+import io.github.mridang.codegen.generators.rust.RustModelDescriptor;
+import io.github.mridang.codegen.generators.swift.SwiftModelDescriptor;
 import org.junit.jupiter.api.Test;
 
 @SuppressWarnings("NullAway")
@@ -913,5 +929,85 @@ class ModelRendererTest {
                         .collect(java.util.stream.Collectors.toList()));
         assertTrue(d.coded());
         assertFalse(d.hasTupleField());
+    }
+
+    private static final List<ModelDescriptor> EVERY_LANGUAGE = Arrays.asList(
+            CSharpModelDescriptor.DESCRIPTOR, DartModelDescriptor.DESCRIPTOR, ElixirModelDescriptor.DESCRIPTOR,
+            GoModelDescriptor.DESCRIPTOR, JavaModelDescriptor.DESCRIPTOR, KotlinModelDescriptor.DESCRIPTOR,
+            NodeModelDescriptor.DESCRIPTOR, PhpModelDescriptor.DESCRIPTOR, PythonModelDescriptor.DESCRIPTOR,
+            RubyModelDescriptor.DESCRIPTOR, RustModelDescriptor.DESCRIPTOR, SwiftModelDescriptor.DESCRIPTOR);
+
+    /** Every scalar kind the language declares, in each container and tuple, and a reference to a model. */
+    private static List<TypeNode> shapesOf(ModelDescriptor d) {
+        List<TypeNode> out = new ArrayList<>();
+        TypeNode ref = new TypeNode.Ref(ModelId.of("Pet"));
+        for (TypeNode.ScalarKind kind : TypeNode.ScalarKind.values()) {
+            if (!d.declaresScalar(kind) && kind.fallback() == null) {
+                continue;
+            }
+            TypeNode scalar = TypeNode.Scalar.of(kind, TypeNode.Wire.JSON_STRING);
+            out.add(scalar);
+            out.add(new TypeNode.ListOf(scalar, false));
+            out.add(new TypeNode.ListOf(scalar, true));
+            out.add(new TypeNode.MapOf(scalar));
+            if (d.tuplePattern() != null) {
+                out.add(new TypeNode.Tuple(Arrays.asList(scalar, ref)));
+            }
+        }
+        out.add(ref);
+        out.add(new TypeNode.ListOf(ref, true));
+        out.add(new TypeNode.MapOf(ref));
+        return out;
+    }
+
+    /**
+     * The import names the printed text named before the reference existed: the import of every word the text
+     * prints, plus the import of every dotted path whose whole spelling is a key of the import table
+     * ({@code uuid.UUID}). The old scan split a dotted path at its dots, so it never named those imports; the
+     * planner does, and this is the only difference it is allowed to make.
+     */
+    private static Set<String> textScanImports(String text, ModelDescriptor d) {
+        Set<String> out = new TreeSet<>();
+        Matcher m = Pattern.compile("[A-Za-z_][A-Za-z0-9_]*").matcher(text);
+        while (m.find()) {
+            String name = d.importFor().get(m.group());
+            if (name != null) {
+                out.add(name);
+            }
+        }
+        Matcher dotted = Pattern.compile("(?<![\\w.:\\\\])[A-Za-z_]\\w*(?:\\.[A-Za-z_]\\w*)+").matcher(text);
+        while (dotted.find()) {
+            String name = d.importFor().get(dotted.group());
+            if (name != null) {
+                out.add(name);
+            }
+        }
+        return out;
+    }
+
+    @Test
+    void theReferenceNamesTheSameLibrariesTheTextScanNamedForEveryShapeInEveryLanguage() {
+        ModelGraph g = graph(new ObjectModel(ModelId.of("Pet"), null, Collections.<Model.Field>emptyList(),
+                null, null, null));
+        ImportPlanner.Targets targets = new ImportPlanner.Targets() {
+            @Override
+            public String name(ModelId id) {
+                return id.key();
+            }
+
+            @Override
+            public String file(ModelId id) {
+                return id.key().toLowerCase(java.util.Locale.ROOT);
+            }
+        };
+        for (ModelDescriptor d : EVERY_LANGUAGE) {
+            ModelDecisions decisions = ModelDecisions.decide(g, d);
+            ImportPlanner planner = new ImportPlanner(d, "pkg", targets);
+            for (TypeNode t : shapesOf(d)) {
+                TypeRef ref = ModelRenderer.typeRefOf(g, decisions, d, t);
+                assertEquals(textScanImports(ref.text(), d), planner.plan(Collections.singletonList(ref)).libraries(),
+                        d.language() + " " + ref.text());
+            }
+        }
     }
 }

@@ -174,6 +174,8 @@ public final class RustModelDescriptor {
                 // A oneOf is an enum, so its default is the variant; an anyOf is a struct of options.
                 .defaultForm(DefaultForm.UNION, "{0}::{4}({1})")
                 .defaultForm(DefaultForm.INCLUSIVE_UNION, "{0} { {5}: Some({1}), ..Default::default() }")
+                .importLine("use {0};")
+                .builtinTypes(java.util.List.of("String", "bool", "i16", "i32", "i64", "f32", "f64", "u8", "std", "crate", "chrono", "rust_decimal", "uuid", "Vec", "HashSet", "HashMap"))
                 .layout("src/models", "{Name}.rs")
                 .capabilities(Equality.DERIVE, Hashing.DERIVE)
                 .forms(ObjectForm.STRUCT, EnumForm.CLASS_CONSTANTS, UnionForm.ENUM_WITH_PAYLOAD)

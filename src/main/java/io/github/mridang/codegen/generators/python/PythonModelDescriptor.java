@@ -226,6 +226,9 @@ public final class PythonModelDescriptor {
             .modelFormat("time", ModelFormatRule.TOKEN, "datetime.time", "TimeOfDay")
             .modelFormat("password", ModelFormatRule.FORMAT, "StrictStr", "PasswordStr")
             .packageDefault("openapi_client")
+            .importLine("{0}")
+            .builtinTypes(java.util.List.of("object", "None", "str", "bytes", "int", "float", "bool", "List", "Set", "Dict",
+                        "Tuple", "Any", "Optional", "Annotated"))
             .layout("{packageName}/models", "{Name}.py")
             .modelImport("from {package}.{file} import {Name}")
             // A date or date-time default is parsed through the datetime module.

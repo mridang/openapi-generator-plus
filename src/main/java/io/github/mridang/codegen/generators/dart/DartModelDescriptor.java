@@ -167,6 +167,9 @@ public final class DartModelDescriptor {
             .followsReferencedDefaults(true)
             // A scalar union variant is decoded from its JSON value (#309), so it is no model member.
             .primitiveUnionMembers(false)
+            .importLine("import '{0}';")
+            .generatedImportLine("import '{file}.dart';")
+            .builtinTypes(java.util.List.of("String", "int", "double", "bool", "Object", "Null", "List", "Map", "Set", "DateTime", "Duration", "UuidValue", "Decimal"))
             .layout("lib/src/models", "{Name}.dart")
             // The api template's imports loop needs the SDK import of Uint8List.
             .importFor("Uint8List", "dart:typed_data")

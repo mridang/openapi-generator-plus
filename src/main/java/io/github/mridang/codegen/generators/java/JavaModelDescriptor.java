@@ -216,6 +216,8 @@ public final class JavaModelDescriptor {
                 .skipsImplicitContainerDefaults(true)
                 // A password is kept out of the string form.
                 .redactsSecrets(true)
+                .importLine("import {0};")
+                .builtinTypes(java.util.List.of("String", "Boolean", "Integer", "Long", "Float", "Double", "Object", "Void", "Short", "byte"))
                 .layout("src/main/java/{package}", "{Name}.java")
                 .importFor("List", "java.util.List")
                 .importFor("Set", "java.util.Set")
