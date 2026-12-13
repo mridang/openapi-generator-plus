@@ -33,7 +33,7 @@ pub struct {{className}} {
     /// ## {{#lambda.rustdoc}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.rustdoc}}
     /// {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
     /// ```json
-    /// {{{value}}}
+    /// {{#lambda.docLines}}{{{value}}}{{/lambda.docLines}}
     /// ```
 {{/pluralExamples}}
 {{#deprecated}}

@@ -92,9 +92,9 @@ impl<'de> serde::Deserialize<'de> for AdoptionClassEnum {
 
 /// Serde default for the optional `fee_usd` field: when the property is
 /// ABSENT from the wire payload the schema's `default` applies, so an
-/// omitted `feeUsd` deserializes to `Some(0.5)` rather
-/// than `None`. An explicit `null` still maps to `None`, and a present value
-/// is taken as-is.
+/// omitted `feeUsd` deserializes to `Some(0.5)`,
+/// the schema default. An explicit `null` still maps to `None`, and a present
+/// value is taken as-is.
 fn default_fee_usd() -> Option<f64> {
     Some(0.5)
 }

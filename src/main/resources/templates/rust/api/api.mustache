@@ -177,7 +177,7 @@ impl {{classname}} {
     /// {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/notes}}
 {{#vendorExtensions.op.hasScopeSummary}}
-    /// {{{vendorExtensions.op.scopesNote}}}
+    /// {{#lambda.docLines}}{{{vendorExtensions.op.scopesNote}}}{{/lambda.docLines}}
 {{/vendorExtensions.op.hasScopeSummary}}
 {{#vendorExtensions.op.responseSummaries}}
     /// {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
@@ -212,14 +212,14 @@ impl {{classname}} {
     /// {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
 {{/hasDescription}}
     /// ```json
-    /// {{{value}}}
+    /// {{#lambda.docLines}}{{{value}}}{{/lambda.docLines}}
     /// ```
 {{/vendorExtensions.op.operationExamples}}
 {{#vendorExtensions.op.hasExposedExtensions}}
     ///
 {{/vendorExtensions.op.hasExposedExtensions}}
 {{#vendorExtensions.op.exposedExtensions}}
-    /// Extension {{{name}}}: {{{value}}}
+    /// Extension {{{name}}}: {{#lambda.docLines}}{{{value}}}{{/lambda.docLines}}
 {{/vendorExtensions.op.exposedExtensions}}
     pub async fn {{vendorExtensions.op.streamMethodName}}(
         &self,
@@ -262,7 +262,7 @@ impl {{classname}} {
     /// {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/notes}}
 {{#vendorExtensions.op.hasScopeSummary}}
-    /// {{{vendorExtensions.op.scopesNote}}}
+    /// {{#lambda.docLines}}{{{vendorExtensions.op.scopesNote}}}{{/lambda.docLines}}
 {{/vendorExtensions.op.hasScopeSummary}}
 {{#vendorExtensions.op.responseSummaries}}
     /// {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
@@ -298,7 +298,7 @@ impl {{classname}} {
 {{#allParams}}{{#vendorExtensions.pluralExamples}}    /// ### `{{paramName}}` — {{#lambda.rustdoc}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.rustdoc}}
     /// {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
     /// ```json
-    /// {{{value}}}
+    /// {{#lambda.docLines}}{{{value}}}{{/lambda.docLines}}
     /// ```
 {{/vendorExtensions.pluralExamples}}
 {{/allParams}}
@@ -311,14 +311,14 @@ impl {{classname}} {
     /// {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
 {{/hasDescription}}
     /// ```json
-    /// {{{value}}}
+    /// {{#lambda.docLines}}{{{value}}}{{/lambda.docLines}}
     /// ```
 {{/vendorExtensions.op.operationExamples}}
 {{#vendorExtensions.op.hasExposedExtensions}}
     ///
 {{/vendorExtensions.op.hasExposedExtensions}}
 {{#vendorExtensions.op.exposedExtensions}}
-    /// Extension {{{name}}}: {{{value}}}
+    /// Extension {{{name}}}: {{#lambda.docLines}}{{{value}}}{{/lambda.docLines}}
 {{/vendorExtensions.op.exposedExtensions}}
     pub async fn {{operationId}}(
         &self,
@@ -482,8 +482,7 @@ impl {{classname}} {
 {{/hasAuthMethods}}
 {{#pathParams}}
 {{#required}}
-{{#isString}}
-{{^isUuid}}
+{{#vendorExtensions.param.stringTyped}}
         if {{paramName}}.is_empty() {
             return Err(Box::new(crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{paramName}}"))));
         }
@@ -492,8 +491,7 @@ impl {{classname}} {
         if {{paramName}} == "." || {{paramName}} == ".." {
             return Err(Box::new(crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!("Path parameter '{}' must not be '.' or '..'", "{{{vendorExtensions.wireLiteral}}}"))));
         }
-{{/isUuid}}
-{{/isString}}
+{{/vendorExtensions.param.stringTyped}}
 {{/required}}
 {{/pathParams}}
 
@@ -668,12 +666,12 @@ impl {{classname}} {
         match opts.{{paramName}} {
             None => query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), String::new(), false)),
             Some(ref val) => {
-{{#isString}}
+{{#vendorExtensions.param.stringTyped}}
                 /* A required string must not be empty, even when nullable. */
                 if val.is_empty() {
                     return Err(Box::new(crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}"))));
                 }
-{{/isString}}
+{{/vendorExtensions.param.stringTyped}}
 {{#isArray}}
                 let items: Vec<String> = val.iter().map(object_serializer::stringify).collect();
 {{/isArray}}
@@ -719,13 +717,13 @@ impl {{classname}} {
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
             Box::new(crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}")))
         })?;
-{{#isString}}{{^isUuid}}
+{{#vendorExtensions.param.stringTyped}}
         /* A required string must not be empty: an empty string is not a present
          * value for a required parameter, so reject it like the other SDKs. */
         if opts.{{paramName}}.is_empty() {
             return Err(Box::new(crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}"))));
         }
-{{/isUuid}}{{/isString}}
+{{/vendorExtensions.param.stringTyped}}
 {{#isArray}}
         let items: Vec<String> = opts.{{paramName}}.iter().map(object_serializer::stringify).collect();
 {{/isArray}}
@@ -817,12 +815,12 @@ impl {{classname}} {
         header_params.insert("{{{vendorExtensions.wireLiteral}}}".to_string(), object_serializer::serialize(&opts.{{paramName}})?);
 {{/vendorExtensions.param.queryContent}}
 {{^vendorExtensions.param.queryContent}}
-{{#isString}}{{^isUuid}}
+{{#vendorExtensions.param.stringTyped}}
         /* A required string must not be empty: reject it like the other SDKs. */
         if opts.{{paramName}}.is_empty() {
             return Err(Box::new(crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}"))));
         }
-{{/isUuid}}{{/isString}}
+{{/vendorExtensions.param.stringTyped}}
 {{#isArray}}
         let items: Vec<String> = opts.{{paramName}}.iter().map(object_serializer::stringify).collect();
 {{/isArray}}
@@ -875,12 +873,12 @@ impl {{classname}} {
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
             Box::new(crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}")))
         })?;
-{{#isString}}{{^isUuid}}
+{{#vendorExtensions.param.stringTyped}}
         /* A required string must not be empty: reject it like the other SDKs. */
         if opts.{{paramName}}.is_empty() {
             return Err(Box::new(crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}"))));
         }
-{{/isUuid}}{{/isString}}
+{{/vendorExtensions.param.stringTyped}}
 {{#vendorExtensions.param.cookieStyle}}
         /* OpenAPI 3.2 `style: cookie`: cookie_pairs writes the whole fragment
          * and rejects anything outside the RFC 6265 cookie-octet set. */
@@ -1116,11 +1114,11 @@ impl {{classname}} {
         if let Some(opts) = options {
 {{#formParams}}
 {{#required}}
-{{#isString}}{{^isUuid}}
+{{#vendorExtensions.param.stringTyped}}
             if opts.{{paramName}}.is_empty() {
                 return Err(Box::new(crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}"))));
             }
-{{/isUuid}}{{/isString}}
+{{/vendorExtensions.param.stringTyped}}
 {{#vendorExtensions.param.formStyled}}
             /* D165: the Encoding Object declares style/explode, so the field is
              * styled like a query parameter and the result goes in as text. */

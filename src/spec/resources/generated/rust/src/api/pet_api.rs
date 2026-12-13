@@ -560,7 +560,6 @@ impl PetApi {
             if opts.label.is_empty() {
                 return Err(Box::new(crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!("Missing the required parameter '{}' when calling PetApi.add_pet_label_form", "label"))));
             }
-
             form_pairs.push((
                 "label".to_string(),
                 serde_json::to_value(&opts.label)?,
@@ -2511,7 +2510,6 @@ impl PetApi {
                 )),
             )
         })?;
-
         /* A required string must not be empty: an empty string is not a present
          * value for a required parameter, so reject it like the other SDKs. */
         if opts.category.is_empty() {
@@ -2522,7 +2520,6 @@ impl PetApi {
                 )),
             ));
         }
-
         /* An object-valued parameter in form style with explode=true becomes one
          * `name=value` pair per property, in declaration order (D47). */
         let object_pairs = object_serializer::object_query_pairs(&opts.category, "form", true)?;
@@ -2566,7 +2563,6 @@ impl PetApi {
                 )),
             )
         })?;
-
         /* A required string must not be empty: reject it like the other SDKs. */
         if opts.x_correlation_id.is_empty() {
             return Err(Box::new(
@@ -2576,7 +2572,6 @@ impl PetApi {
                 )),
             ));
         }
-
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "X-Correlation-Id",
             Some(&object_serializer::stringify_param(
@@ -3190,7 +3185,6 @@ impl PetApi {
                 )),
             )
         })?;
-
         /* A required string must not be empty: reject it like the other SDKs. */
         if opts.session.is_empty() {
             return Err(Box::new(
@@ -3200,7 +3194,6 @@ impl PetApi {
                 )),
             ));
         }
-
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "session",
             Some(&object_serializer::stringify(&opts.session)),
@@ -5955,7 +5948,6 @@ impl PetApi {
                 )),
             )
         })?;
-
         /* A required string must not be empty: an empty string is not a present
          * value for a required parameter, so reject it like the other SDKs. */
         if opts.callback_uri.is_empty() {
@@ -5966,7 +5958,6 @@ impl PetApi {
                 )),
             ));
         }
-
         /* An object-valued parameter in form style with explode=true becomes one
          * `name=value` pair per property, in declaration order (D47). */
         let object_pairs = object_serializer::object_query_pairs(&opts.callback_uri, "form", true)?;
@@ -6043,7 +6034,6 @@ impl PetApi {
             if opts.url.is_empty() {
                 return Err(Box::new(crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!("Missing the required parameter '{}' when calling PetApi.register_pet_webhook", "Url"))));
             }
-
             form_pairs.push(("Url".to_string(), serde_json::to_value(&opts.url)?, false));
         }
         let request_body = Some(serde_json::to_vec(&form_pairs)?);
@@ -6184,7 +6174,6 @@ impl PetApi {
                 )),
             )
         })?;
-
         /* A required string must not be empty: an empty string is not a present
          * value for a required parameter, so reject it like the other SDKs. */
         if opts.channel.is_empty() {
@@ -6195,7 +6184,6 @@ impl PetApi {
                 )),
             ));
         }
-
         /* An object-valued parameter in form style with explode=true becomes one
          * `name=value` pair per property, in declaration order (D47). */
         let object_pairs = object_serializer::object_query_pairs(&opts.channel, "form", true)?;
@@ -6358,7 +6346,6 @@ impl PetApi {
                 )),
             )
         })?;
-
         /* A required string must not be empty: an empty string is not a present
          * value for a required parameter, so reject it like the other SDKs. */
         if opts.owner.is_empty() {
@@ -6369,7 +6356,6 @@ impl PetApi {
                 )),
             ));
         }
-
         /* An object-valued parameter in form style with explode=true becomes one
          * `name=value` pair per property, in declaration order (D47). */
         let object_pairs = object_serializer::object_query_pairs(&opts.owner, "form", true)?;
@@ -7122,7 +7108,6 @@ impl PetApi {
             if opts.nickname.is_empty() {
                 return Err(Box::new(crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!("Missing the required parameter '{}' when calling PetApi.set_pet_preferences", "nickname"))));
             }
-
             form_pairs.push((
                 "nickname".to_string(),
                 serde_json::to_value(&opts.nickname)?,

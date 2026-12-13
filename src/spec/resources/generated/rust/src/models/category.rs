@@ -11,9 +11,9 @@
 
 /// Serde default for the optional `r#type` field: when the property is
 /// ABSENT from the wire payload the schema's `default` applies, so an
-/// omitted `type` deserializes to `Some(String::from("standard"))` rather
-/// than `None`. An explicit `null` still maps to `None`, and a present value
-/// is taken as-is.
+/// omitted `type` deserializes to `Some(String::from("standard"))`,
+/// the schema default. An explicit `null` still maps to `None`, and a present
+/// value is taken as-is.
 fn default_type() -> Option<String> {
     Some(String::from("standard"))
 }

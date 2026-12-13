@@ -42,6 +42,19 @@ class BetterRustCodegenTest {
     assertThat(codegen.toRustStringLiteral("")).isEqualTo("\"\"");
   }
 
+  @Test
+  void aNullOptionalDefaultIsNoneAndAnyOtherOptionalDefaultIsSome() {
+    assertThat(BetterRustCodegen.optionDefault("None")).isEqualTo("None");
+    assertThat(BetterRustCodegen.optionDefault("String::from(\"x\")"))
+        .isEqualTo("Some(String::from(\"x\"))");
+  }
+
+  @Test
+  void everyLineOfAMultiLineExampleKeepsTheDocPrefix() {
+    assertThat(BetterRustCodegen.docLines("{\n  \"a\": 1\n}"))
+        .isEqualTo("{\n///   \"a\": 1\n/// }");
+  }
+
   /* F827: every operation gets an Options struct carrying the per-call settings. */
   @Test
   void everyOperationMintsAnOptionsStruct() {
