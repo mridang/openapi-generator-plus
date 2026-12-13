@@ -40,7 +40,7 @@ class PetNotePage {
       json['rows'] = wireListOrNull(rows, rows);
     }
     if (following != null) {
-      json['following'] = following!;
+      json['following'] = following;
     }
     return json;
   }

@@ -49,7 +49,7 @@ class PetPageNumberPage {
       json['items'] = wireListOrNull(items, items?.map((e) => e.toJson()));
     }
     if (hasMore != null) {
-      json['has_more'] = hasMore!;
+      json['has_more'] = hasMore;
     }
     return json;
   }

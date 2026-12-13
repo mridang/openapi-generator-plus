@@ -43,10 +43,10 @@ class StrictTag {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (id != null) {
-      json['id'] = id!;
+      json['id'] = id;
     }
     if (name != null) {
-      json['name'] = name!;
+      json['name'] = name;
     }
     return json;
   }

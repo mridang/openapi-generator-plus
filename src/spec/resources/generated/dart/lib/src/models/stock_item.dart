@@ -25,7 +25,7 @@ class StockItem {
 
   const StockItem({
     required this.priority,
-    this.availability = 'on-hold',
+    this.availability = Availability.onHold,
     this.matrix,
   });
 
@@ -50,7 +50,7 @@ class StockItem {
             ? (json['availability'] != null
                   ? Availability.fromJson(json['availability'] as String)
                   : null)
-            : 'on-hold',
+            : Availability.onHold,
         matrix: json['matrix'] != null
             ? deserializeArray(
                 json['matrix'] as List,

@@ -66,7 +66,7 @@ class EnumFlags {
 
   final String? name;
 
-  const EnumFlags({this.flag = true, this.ratio, this.name});
+  const EnumFlags({this.flag = EnumFlagsFlagEnum.true_, this.ratio, this.name});
 
   /// Creates a [EnumFlags] from a JSON map.
   factory EnumFlags.fromJson(Map<String, dynamic> json) {
@@ -101,7 +101,7 @@ class EnumFlags {
       json['ratio'] = ratio!.toJson();
     }
     if (name != null) {
-      json['name'] = name!;
+      json['name'] = name;
     }
     return json;
   }

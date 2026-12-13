@@ -50,10 +50,10 @@ class PetAfterPage {
       json['data'] = wireListOrNull(data, data?.map((e) => e.toJson()));
     }
     if (hasMore != null) {
-      json['has_more'] = hasMore!;
+      json['has_more'] = hasMore;
     }
     if (lastId != null) {
-      json['last_id'] = lastId!;
+      json['last_id'] = lastId;
     }
     return json;
   }

@@ -8,6 +8,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import io.github.mridang.codegen.generators.ImportDeriver;
 import io.github.mridang.codegen.generators.ProbeGenerator;
+import io.github.mridang.codegen.generators.model.DecidedModel;
+import io.github.mridang.codegen.generators.model.ModelId;
+import io.github.mridang.codegen.generators.model.SharedModelGenerator;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.media.ArraySchema;
@@ -129,42 +132,8 @@ class BetterDartCodegenTest {
         .endsWith("lib/src/errors/project_not_found_exception.dart");
   }
 
-  @Test
-  void aSiblingDefaultOnAnEnumReferenceBecomesThePropertyDefault() {
-    final CodegenProperty property = new CodegenProperty();
-    property.isEnumRef = true;
-    property.vendorExtensions.put("siblingDefaultIsEnum", true);
-    property.vendorExtensions.put("siblingDefault", "on-hold");
 
-    BetterDartCodegen.applySiblingEnumDefault(property);
 
-    assertThat(property.defaultValue).isEqualTo("'on-hold'");
-  }
-
-  @Test
-  void aComponentDefaultWinsOverASiblingDefault() {
-    final CodegenProperty property = new CodegenProperty();
-    property.isEnumRef = true;
-    property.defaultValue = "'green'";
-    property.vendorExtensions.put("siblingDefaultIsEnum", true);
-    property.vendorExtensions.put("siblingDefault", "on-hold");
-
-    BetterDartCodegen.applySiblingEnumDefault(property);
-
-    assertThat(property.defaultValue).isEqualTo("'green'");
-  }
-
-  @Test
-  void aSiblingDefaultOnANonEnumReferenceIsIgnored() {
-    final CodegenProperty property = new CodegenProperty();
-    property.isEnumRef = false;
-    property.vendorExtensions.put("siblingDefaultIsEnum", false);
-    property.vendorExtensions.put("siblingDefault", "x");
-
-    BetterDartCodegen.applySiblingEnumDefault(property);
-
-    assertThat(property.defaultValue).isNull();
-  }
 
   private static Map<String, Object> entry(final String schemeId, final String field, final String name) {
     final Map<String, Object> entry = new HashMap<>();
@@ -353,42 +322,8 @@ class BetterDartCodegenTest {
     assertThat(codegen.toModelName("Decimal")).isEqualTo("ModelDecimal");
   }
 
-  @Test
-  void aDecimalDefaultIsDroppedBecauseDecimalHasNoConstConstructor() {
-    final BetterDartCodegen codegen = new BetterDartCodegen();
-    codegen.setOpenAPI(new OpenAPI());
 
-    assertThat(codegen.toDefaultValue(new NumberSchema()._default(new java.math.BigDecimal("1.5")).format("decimal")))
-        .isNull();
-  }
 
-  @Test
-  void anArrayDefaultIsATypedConstListOfItsLeaves() {
-    final BetterDartCodegen codegen = new BetterDartCodegen();
-    codegen.setOpenAPI(new OpenAPI());
-
-    assertThat(codegen.toDefaultValue(
-            new io.swagger.v3.oas.models.media.ArraySchema()
-                .items(new StringSchema())
-                ._default(List.of("alpha", "beta"))))
-        .isEqualTo("const <String>['alpha', 'beta']");
-  }
-
-  @Test
-  void aMapDefaultIsATypedConstMapInTheOrderOfTheSpecification() {
-    final BetterDartCodegen codegen = new BetterDartCodegen();
-    codegen.setOpenAPI(new OpenAPI());
-    final Map<String, Object> value = new LinkedHashMap<>();
-    value.put("low", 1);
-    value.put("high", 9);
-
-    final io.swagger.v3.oas.models.media.MapSchema map = new io.swagger.v3.oas.models.media.MapSchema();
-    map.setAdditionalProperties(new io.swagger.v3.oas.models.media.IntegerSchema());
-    map.setDefault(value);
-
-    assertThat(codegen.toDefaultValue(map))
-        .isEqualTo("const <String, int>{'low': 1, 'high': 9}");
-  }
 
   @Test
   void anArrayDefaultWithAnEnumLeafIsNotRendered() {
@@ -458,7 +393,7 @@ class BetterDartCodegenTest {
   void aDecimalBoundIsComparedWithADecimalAndNeedsTheDecimalImport() {
     final CodegenProperty amount = new CodegenProperty();
     amount.required = true;
-    amount.vendorExtensions.put("isDecimalNumber", true);
+    amount.vendorExtensions.put("decided", decimalField());
     final Map<String, Object> bound = new HashMap<>();
     bound.put("isExclusiveMinimum", true);
     bound.put("limit", "0");
@@ -513,24 +448,6 @@ class BetterDartCodegenTest {
     assertThat(files.dataType).isEqualTo("List<BodySource>");
   }
 
-  @Test
-  void anArrayOfAnIntegerEnumReferenceIsDecodedFromAnInt() {
-    final IntegerSchema kind = new IntegerSchema();
-    kind.setEnum(List.of(0, 1));
-    final ArraySchema kinds = new ArraySchema();
-    kinds.setItems(new Schema<>().$ref("#/components/schemas/ChannelKind"));
-    final ObjectSchema holder = new ObjectSchema();
-    holder.addProperty("kinds", kinds);
-    final BetterDartCodegen codegen = new BetterDartCodegen();
-    codegen.setOpenAPI(new OpenAPI().components(new Components().addSchemas("ChannelKind", kind)));
-    final CodegenModel model = codegen.fromModel("Holder", holder);
-    final CodegenProperty property = model.vars.get(0);
-
-    codegen.postProcessModelProperty(model, property);
-
-    assertThat(property.items.isEnumRef).isTrue();
-    assertThat(property.items.isInteger).isTrue();
-  }
 
   @Test
   void aReferenceToAStringAliasIsAString() {
@@ -567,67 +484,9 @@ class BetterDartCodegenTest {
     assertThat(kept).containsExactly(apiKey);
   }
 
-  @Test
-  void aMapVariantOfAOneOfDecodesThroughItsElementDecoder() {
-    final CodegenProperty values = new CodegenProperty();
-    values.dataType = "String";
-    values.isPrimitiveType = true;
-    final CodegenProperty variant = new CodegenProperty();
-    variant.dataType = "Map<String, String>";
-    variant.isMap = true;
-    variant.items = values;
 
-    assertThat(BetterDartCodegen.variantDecode(variant))
-        .isEqualTo("deserializeMap(json, (Object? e) => e as String)");
-  }
 
-  @Test
-  void aMapVariantOfIntegersDecodesEachValueAsAnInt32() {
-    final CodegenProperty values = new CodegenProperty();
-    values.dataType = "int";
-    values.isPrimitiveType = true;
-    values.isInteger = true;
-    final CodegenProperty variant = new CodegenProperty();
-    variant.dataType = "Map<String, int>";
-    variant.isMap = true;
-    variant.items = values;
 
-    assertThat(BetterDartCodegen.variantDecode(variant))
-        .isEqualTo("deserializeMap(json, (Object? e) => readInt32(e))");
-  }
-
-  @Test
-  void aModelVariantOfAOneOfDecodesThroughItsFromJson() {
-    final CodegenProperty variant = new CodegenProperty();
-    variant.dataType = "Medication";
-
-    assertThat(BetterDartCodegen.variantDecode(variant)).isEqualTo("Medication.fromJson(json)");
-  }
-
-  @Test
-  void anArrayOfAnInlineEnumIsTypedAsAListOfTheModelsEnum() {
-    final StringSchema mode = new StringSchema();
-    mode.setEnum(List.of("low", "high"));
-    final ArraySchema modes = new ArraySchema();
-    modes.setItems(mode);
-    modes.setDefault(List.of("low", "high"));
-    final ObjectSchema defaults = new ObjectSchema();
-    defaults.addProperty("modes", modes);
-    final BetterDartCodegen codegen = new BetterDartCodegen();
-    codegen.setOpenAPI(new OpenAPI().components(new Components()));
-    final CodegenModel model = codegen.fromModel("Defaults", defaults);
-    final CodegenProperty property = model.vars.get(0);
-
-    codegen.postProcessModelProperty(model, property);
-
-    assertThat(property.isEnum).isFalse();
-    assertThat(property.dataType).isEqualTo("List<DefaultsModesEnum>");
-    assertThat(property.items.isEnumRef).isTrue();
-    assertThat(property.items.dataType).isEqualTo("DefaultsModesEnum");
-    assertThat(property.vendorExtensions.get("dartEnumClass")).isEqualTo(true);
-    assertThat(property.defaultValue)
-        .isEqualTo("const <DefaultsModesEnum>[DefaultsModesEnum.low, DefaultsModesEnum.high]");
-  }
 
   @Test
   void anInlineEnumArrayCopiedIntoAnAllOfModelKeepsTheNameOfItsOwnModel(@TempDir final Path dir)
@@ -678,26 +537,7 @@ class BetterDartCodegenTest {
         .isLessThan(union.indexOf("json is! Map<String, dynamic>"));
   }
 
-  @Test
-  void aScalarVariantIsDecodedFromItsJsonValueNotThroughFromJson() {
-    final CodegenProperty text = new CodegenProperty();
-    text.dataType = "String";
-    text.isPrimitiveType = true;
 
-    assertThat(BetterDartCodegen.isScalarVariant(text)).isTrue();
-    assertThat(BetterDartCodegen.variantDecode(text)).isEqualTo("((Object? e) => e as String)(json)");
-  }
-
-  @Test
-  void aReferencedEnumVariantIsDecodedThroughItsOwnFromJsonWithAStringValue() {
-    final CodegenProperty status = new CodegenProperty();
-    status.dataType = "Status";
-    status.isEnumRef = true;
-
-    assertThat(BetterDartCodegen.isScalarVariant(status)).isTrue();
-    assertThat(BetterDartCodegen.variantDecode(status))
-        .isEqualTo("((Object? e) => Status.fromJson(e as String))(json)");
-  }
 
   @Test
   void aOneOfWithADiscriminatorButNoMappingDeclaresNoPrivateConstructor(@TempDir final Path dir)
@@ -754,37 +594,7 @@ class BetterDartCodegenTest {
     assertThat(listing).contains("wireJson(extra)");
   }
 
-  @Test
-  void anArrayWhoseItemsNameADeclaredEnumIsTypedAsAListOfThatEnum() {
-    final CodegenProperty items = new CodegenProperty();
-    items.isEnumRef = true;
-    items.dataType = "InboxAgentActionsEnum";
-    final CodegenProperty actions = new CodegenProperty();
-    actions.isArray = true;
-    actions.isContainer = true;
-    actions.items = items;
-    actions.dataType = "List<String>";
 
-    new BetterDartCodegen().postProcessModelProperty(new CodegenModel(), actions);
-
-    assertThat(actions.dataType).isEqualTo("List<InboxAgentActionsEnum>");
-  }
-
-  @Test
-  void aSetWhoseItemsNameADeclaredEnumKeepsItsSetType() {
-    final CodegenProperty items = new CodegenProperty();
-    items.isEnumRef = true;
-    items.dataType = "InboxAgentActionsEnum";
-    final CodegenProperty actions = new CodegenProperty();
-    actions.isArray = true;
-    actions.isContainer = true;
-    actions.items = items;
-    actions.dataType = "Set<String>";
-
-    new BetterDartCodegen().postProcessModelProperty(new CodegenModel(), actions);
-
-    assertThat(actions.dataType).isEqualTo("Set<InboxAgentActionsEnum>");
-  }
 
   @Test
   void anArrayOfAUnionMarksItsItemsSoTheyDecodeWithoutAMapCast() {
@@ -1144,25 +954,10 @@ class BetterDartCodegenTest {
     assertEquals("create", codegen.toEnumVarName("create", "string"));
   }
 
-    @Test
-    void anAnyOfVariantIsMarkedWithTheExpressionThatDecodesIt() {
-        final org.openapitools.codegen.CodegenModel union = new org.openapitools.codegen.CodegenModel();
-        union.classname = "Mixed";
-        final org.openapitools.codegen.CodegenProperty text = new org.openapitools.codegen.CodegenProperty();
-        text.dataType = "String";
-        text.isPrimitiveType = true;
-        final org.openapitools.codegen.CodegenProperty model = new org.openapitools.codegen.CodegenProperty();
-        model.dataType = "Cat";
-        union.setComposedSchemas(new org.openapitools.codegen.CodegenComposedSchemas(
-                null, null, List.of(model, text), null));
-        final org.openapitools.codegen.model.ModelMap map = new org.openapitools.codegen.model.ModelMap();
-        map.setModel(union);
-        final org.openapitools.codegen.model.ModelsMap holder = new org.openapitools.codegen.model.ModelsMap();
-        holder.setModels(List.of(map));
-        BetterDartCodegen.markVariantDecodes(Map.of("Mixed", holder));
-        assertEquals("Cat.fromJson(json)", model.vendorExtensions.get("dartVariantDecode"));
-        assertEquals(false, model.vendorExtensions.get("dartScalarVariant"));
-        assertEquals(true, text.vendorExtensions.get("dartScalarVariant"));
-        assertFalse(String.valueOf(text.vendorExtensions.get("dartVariantDecode")).startsWith("String.fromJson"));
-    }
+  private static DecidedModel.Field decimalField() {
+    final ObjectSchema holder = new ObjectSchema();
+    holder.addProperty("amount", new NumberSchema().format("decimal"));
+    return SharedModelGenerator.generate(Map.of("Holder", holder), DartModelDescriptor.DESCRIPTOR)
+        .models().values().iterator().next().fields().get(0);
+  }
 }

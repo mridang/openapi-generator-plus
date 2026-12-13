@@ -65,7 +65,7 @@ class Order {
     this.quantity,
     this.trackingId,
     this.shipDate,
-    this.status = 'placed',
+    this.status = OrderStatusEnum.placed,
     this.complete,
   });
 
@@ -88,7 +88,7 @@ class Order {
             ? (json['status'] != null
                   ? OrderStatusEnum.fromJson(json['status'] as String)
                   : null)
-            : 'placed',
+            : OrderStatusEnum.placed,
         complete: json['complete'] as bool?,
       );
     } on TypeError catch (e) {
@@ -100,13 +100,13 @@ class Order {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (id != null) {
-      json['id'] = id!;
+      json['id'] = id;
     }
     if (petId != null) {
-      json['petId'] = petId!;
+      json['petId'] = petId;
     }
     if (quantity != null) {
-      json['quantity'] = quantity!;
+      json['quantity'] = quantity;
     }
     if (trackingId != null) {
       json['trackingId'] = trackingId!.toString();
@@ -118,7 +118,7 @@ class Order {
       json['status'] = status!.toJson();
     }
     if (complete != null) {
-      json['complete'] = complete!;
+      json['complete'] = complete;
     }
     return json;
   }

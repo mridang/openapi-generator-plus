@@ -52,10 +52,10 @@ class PhotoMetadata {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (caption != null) {
-      json['caption'] = caption!;
+      json['caption'] = caption;
     }
     if (isPrimary != null) {
-      json['isPrimary'] = isPrimary!;
+      json['isPrimary'] = isPrimary;
     }
     if (takenAt != null) {
       json['takenAt'] = formatDateTimeOffset(takenAt!);

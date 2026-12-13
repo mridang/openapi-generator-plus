@@ -46,7 +46,7 @@ abstract class Shape {
     final json = <String, dynamic>{};
     json['shapeType'] = shapeType;
     if (label != null) {
-      json['label'] = label!;
+      json['label'] = label;
     }
     return json;
   }

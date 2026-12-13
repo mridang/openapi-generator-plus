@@ -51,7 +51,7 @@ class AttachPetFilesRequest {
     final json = <String, dynamic>{};
     json['file'] = file;
     if (caption != null) {
-      json['caption'] = caption!;
+      json['caption'] = caption;
     }
     return json;
   }

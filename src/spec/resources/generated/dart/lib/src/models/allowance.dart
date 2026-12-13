@@ -164,8 +164,8 @@ class Allowance {
     this.ratio,
     this.grade,
     this.offset,
-    this.weight = 1.0,
-    this.confirmed = true,
+    this.weight = AllowanceWeightEnum.NUMBER_1_DOT_0,
+    this.confirmed = AllowanceConfirmedEnum.true_,
     this.step,
     this.codes,
     this.limits,
@@ -196,14 +196,14 @@ class Allowance {
             ? (json['weight'] != null
                   ? AllowanceWeightEnum.fromJson(json['weight'] as double)
                   : null)
-            : 1.0,
+            : AllowanceWeightEnum.NUMBER_1_DOT_0,
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
         confirmed: json.containsKey('confirmed')
             ? (json['confirmed'] != null
                   ? AllowanceConfirmedEnum.fromJson(json['confirmed'] as bool)
                   : null)
-            : true,
+            : AllowanceConfirmedEnum.true_,
         step: readInt32OrNull(json['step']),
         codes: json['codes'] != null
             ? deserializeArray(
@@ -266,13 +266,13 @@ class Allowance {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (label != null) {
-      json['label'] = label!;
+      json['label'] = label;
     }
     if (count != null) {
-      json['count'] = count!;
+      json['count'] = count;
     }
     if (ratio != null) {
-      json['ratio'] = ratio!;
+      json['ratio'] = ratio;
     }
     if (grade != null) {
       json['grade'] = grade!.toJson();
@@ -287,7 +287,7 @@ class Allowance {
       json['confirmed'] = confirmed!.toJson();
     }
     if (step != null) {
-      json['step'] = step!;
+      json['step'] = step;
     }
     if (codes != null) {
       json['codes'] = wireListOrNull(codes, codes);

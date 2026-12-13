@@ -56,7 +56,7 @@ class PetMatchPage {
       json['owners'] = wireListOrNull(owners, owners);
     }
     if (nextCursor != null) {
-      json['next_cursor'] = nextCursor!;
+      json['next_cursor'] = nextCursor;
     }
     return json;
   }

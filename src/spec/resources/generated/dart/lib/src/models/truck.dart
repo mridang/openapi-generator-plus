@@ -66,7 +66,7 @@ class Truck extends Vehicle {
     json['vehicleType'] = vehicleType;
     json['plate'] = plate;
     if (payloadKg != null) {
-      json['payloadKg'] = payloadKg!;
+      json['payloadKg'] = payloadKg;
     }
     return json;
   }

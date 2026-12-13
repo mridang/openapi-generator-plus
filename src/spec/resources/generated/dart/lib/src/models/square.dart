@@ -61,7 +61,7 @@ class Square extends Shape {
     final json = <String, dynamic>{};
     json['shapeType'] = shapeType;
     if (label != null) {
-      json['label'] = label!;
+      json['label'] = label;
     }
     json['side'] = side;
     return json;

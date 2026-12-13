@@ -47,10 +47,10 @@ class Shipment {
     final json = <String, dynamic>{};
     json['kind'] = kind;
     if (customsCode != null) {
-      json['customsCode'] = customsCode!;
+      json['customsCode'] = customsCode;
     }
     if (postcode != null) {
-      json['postcode'] = postcode!;
+      json['postcode'] = postcode;
     }
     return json;
   }

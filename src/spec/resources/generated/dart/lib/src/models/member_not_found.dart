@@ -33,10 +33,10 @@ class MemberNotFound {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (code != null) {
-      json['code'] = code!;
+      json['code'] = code;
     }
     if (detail != null) {
-      json['detail'] = detail!;
+      json['detail'] = detail;
     }
     return json;
   }

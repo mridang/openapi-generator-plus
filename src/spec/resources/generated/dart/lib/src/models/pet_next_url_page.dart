@@ -48,7 +48,7 @@ class PetNextUrlPage {
       json['items'] = wireListOrNull(items, items?.map((e) => e.toJson()));
     }
     if (nextUrl != null) {
-      json['next_url'] = nextUrl!;
+      json['next_url'] = nextUrl;
     }
     return json;
   }

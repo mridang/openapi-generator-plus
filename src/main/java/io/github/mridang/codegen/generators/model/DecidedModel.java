@@ -556,6 +556,19 @@ public final class DecidedModel {
             return this;
         }
 
+        /**
+         * This field with a default the code generator spelled. A container literal takes the
+         * descriptor's constant prefix, and a default that holds a runtime call is not a constant.
+         */
+        public Field withSpelledDefault(String literal, boolean container, @Nullable ModelDescriptor descriptor) {
+            if (descriptor == null) {
+                return withDefault(literal);
+            }
+            boolean runtime = descriptor.runtimeCalls().stream().anyMatch(literal::contains);
+            String text = container && !runtime ? descriptor.constantPrefix() + literal : literal;
+            return withDefault(text).runtimeDefault(runtime);
+        }
+
         private Field constantAs(Field other) {
             this.runtimeDefault = other.runtimeDefault;
             return this;

@@ -69,7 +69,7 @@ class WrapperInner {
       json['modes'] = wireListOrNull(modes, modes?.map((e) => e.toJson()));
     }
     if (extra != null) {
-      json['extra'] = extra!;
+      json['extra'] = extra;
     }
     return json;
   }

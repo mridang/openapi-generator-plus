@@ -103,19 +103,19 @@ class NativeValues {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (address4 != null) {
-      json['address4'] = address4!;
+      json['address4'] = address4;
     }
     if (address6 != null) {
-      json['address6'] = address6!;
+      json['address6'] = address6;
     }
     if (addresses != null) {
       json['addresses'] = wireListOrNull(addresses, addresses);
     }
     if (homepage != null) {
-      json['homepage'] = homepage!;
+      json['homepage'] = homepage;
     }
     if (amount != null) {
-      json['amount'] = amount!;
+      json['amount'] = amount;
     }
     if (amounts != null) {
       json['amounts'] = wireListOrNull(amounts, amounts);
@@ -130,10 +130,10 @@ class NativeValues {
       json['since'] = since!.toIso8601String().substring(0, 10);
     }
     if (host != null) {
-      json['host'] = host!;
+      json['host'] = host;
     }
     if (contact != null) {
-      json['contact'] = contact!;
+      json['contact'] = contact;
     }
     return json;
   }

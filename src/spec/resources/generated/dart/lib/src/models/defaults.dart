@@ -120,10 +120,10 @@ class Defaults {
 
   const Defaults({
     this.retries = 3,
-    this.mode = 'medium',
+    this.mode = DefaultsModeEnum.medium,
     this.label = 'untitled',
     this.greeting = 'it\'s "quoted" \\ back\tslash\nnext \$USD #{x} a*/b',
-    this.swatch = Swatch.green,
+    this.swatch,
     this.ratio = 1.5,
     this.scale = 0.25,
     this.weight = 2,
@@ -141,7 +141,7 @@ class Defaults {
       DefaultsModesEnum.high,
     ],
     this.amounts,
-    this.measure = const DefaultsMeasure.int(7),
+    this.measure = DefaultsMeasure.int(7),
     this.readings = const <ReadingLevel>[ReadingLevel.string('high')],
   });
 
@@ -160,7 +160,7 @@ class Defaults {
             ? (json['mode'] != null
                   ? DefaultsModeEnum.fromJson(json['mode'] as String)
                   : null)
-            : 'medium',
+            : DefaultsModeEnum.medium,
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
         label: json.containsKey('label')
@@ -171,13 +171,9 @@ class Defaults {
         greeting: json.containsKey('greeting')
             ? (json['greeting'] as String?)
             : 'it\'s "quoted" \\ back\tslash\nnext \$USD #{x} a*/b',
-        /* A schema `default` fills in only when the key is OMITTED; an explicit
-         `null` is a provided value and is kept. */
-        swatch: json.containsKey('swatch')
-            ? (json['swatch'] != null
-                  ? Swatch.fromJson(json['swatch'] as String)
-                  : null)
-            : Swatch.green,
+        swatch: json['swatch'] != null
+            ? Swatch.fromJson(json['swatch'] as String)
+            : null,
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
         ratio: json.containsKey('ratio')
@@ -240,18 +236,29 @@ class Defaults {
                     )
                   : null)
             : const <Swatch>[Swatch.red, Swatch.blue],
-        dates: json['dates'] != null
-            ? deserializeArray(
-                json['dates'] as List,
-                (Object? e) => DateTime.parse(e as String),
-              )
-            : null,
-        stamps: json['stamps'] != null
-            ? deserializeArray(
-                json['stamps'] as List,
-                (Object? e) => parseDateTime(e as String),
-              )
-            : null,
+        /* A schema `default` fills in only when the key is OMITTED; an explicit
+         `null` is a provided value and is kept. */
+        dates: json.containsKey('dates')
+            ? (json['dates'] != null
+                  ? deserializeArray(
+                      json['dates'] as List,
+                      (Object? e) => DateTime.parse(e as String),
+                    )
+                  : null)
+            : <DateTime>[
+                DateTime.parse('2024-01-02'),
+                DateTime.parse('2024-03-04'),
+              ],
+        /* A schema `default` fills in only when the key is OMITTED; an explicit
+         `null` is a provided value and is kept. */
+        stamps: json.containsKey('stamps')
+            ? (json['stamps'] != null
+                  ? deserializeArray(
+                      json['stamps'] as List,
+                      (Object? e) => parseDateTime(e as String),
+                    )
+                  : null)
+            : <DateTime>[DateTime.parse('2024-01-02T03:04:05Z')],
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
         categories: json.containsKey('categories')
@@ -276,19 +283,23 @@ class Defaults {
                 DefaultsModesEnum.low,
                 DefaultsModesEnum.high,
               ],
-        amounts: json['amounts'] != null
-            ? deserializeArray(
-                json['amounts'] as List,
-                (Object? e) => readDecimalValue(e),
-              )
-            : null,
+        /* A schema `default` fills in only when the key is OMITTED; an explicit
+         `null` is a provided value and is kept. */
+        amounts: json.containsKey('amounts')
+            ? (json['amounts'] != null
+                  ? deserializeArray(
+                      json['amounts'] as List,
+                      (Object? e) => readDecimalValue(e),
+                    )
+                  : null)
+            : <Decimal>[Decimal.parse('1.5'), Decimal.parse('2.25')],
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
         measure: json.containsKey('measure')
             ? (json['measure'] != null
                   ? DefaultsMeasure.fromJson(json['measure'])
                   : null)
-            : const DefaultsMeasure.int(7),
+            : DefaultsMeasure.int(7),
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
         readings: json.containsKey('readings')
@@ -309,7 +320,7 @@ class Defaults {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (retries != null) {
-      json['retries'] = retries!;
+      json['retries'] = retries;
     }
     if (mode != null) {
       json['mode'] = mode!.toJson();
@@ -318,28 +329,28 @@ class Defaults {
       json['label'] = null;
     }
     if (label != null) {
-      json['label'] = label!;
+      json['label'] = label;
     }
     if (greeting != null) {
-      json['greeting'] = greeting!;
+      json['greeting'] = greeting;
     }
     if (swatch != null) {
       json['swatch'] = swatch!.toJson();
     }
     if (ratio != null) {
-      json['ratio'] = ratio!;
+      json['ratio'] = ratio;
     }
     if (scale != null) {
-      json['scale'] = scale!;
+      json['scale'] = scale;
     }
     if (weight != null) {
-      json['weight'] = weight!;
+      json['weight'] = weight;
     }
     if (ceiling != null) {
-      json['ceiling'] = ceiling!;
+      json['ceiling'] = ceiling;
     }
     if (enabled != null) {
-      json['enabled'] = enabled!;
+      json['enabled'] = enabled;
     }
     if (tags != null) {
       json['tags'] = wireListOrNull(tags, tags);

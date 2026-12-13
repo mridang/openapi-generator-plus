@@ -171,10 +171,10 @@ class Pet {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (id != null) {
-      json['id'] = id!;
+      json['id'] = id;
     }
     if (microchipId != null) {
-      json['microchipId'] = microchipId!;
+      json['microchipId'] = microchipId;
     }
     json['name'] = name;
     if (category != null) {
@@ -191,22 +191,22 @@ class Pet {
       json['location'] = geoPointToJson(location!);
     }
     if (homepageUrl != null) {
-      json['homepageUrl'] = homepageUrl!;
+      json['homepageUrl'] = homepageUrl;
     }
     if (thumbnailRef != null) {
-      json['thumbnailRef'] = thumbnailRef!;
+      json['thumbnailRef'] = thumbnailRef;
     }
     if (linkTemplate != null) {
-      json['linkTemplate'] = linkTemplate!;
+      json['linkTemplate'] = linkTemplate;
     }
     if (ownerEmail != null) {
-      json['ownerEmail'] = ownerEmail!;
+      json['ownerEmail'] = ownerEmail;
     }
     if (weightKg != null) {
-      json['weightKg'] = weightKg!;
+      json['weightKg'] = weightKg;
     }
     if (nickname != null) {
-      json['nickname'] = nickname!;
+      json['nickname'] = nickname;
     }
     return json;
   }

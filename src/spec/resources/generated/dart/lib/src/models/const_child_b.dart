@@ -36,7 +36,7 @@ enum ConstChildBObjectEnum {
 class ConstChildB {
   final ConstChildBObjectEnum object;
 
-  const ConstChildB({this.object = 'other_item'});
+  const ConstChildB({this.object = ConstChildBObjectEnum.otherItem});
 
   /// Creates a [ConstChildB] from a JSON map.
   factory ConstChildB.fromJson(Map<String, dynamic> json) {

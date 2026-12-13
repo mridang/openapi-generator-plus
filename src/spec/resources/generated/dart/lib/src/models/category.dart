@@ -56,16 +56,16 @@ class Category {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (id != null) {
-      json['id'] = id!;
+      json['id'] = id;
     }
     if (name != null) {
-      json['name'] = name!;
+      json['name'] = name;
     }
     if (annotation != null) {
-      json['annotation'] = annotation!;
+      json['annotation'] = annotation;
     }
     if (type != null) {
-      json['type'] = type!;
+      json['type'] = type;
     }
     return json;
   }

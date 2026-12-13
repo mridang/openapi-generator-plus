@@ -47,10 +47,10 @@ class Medication {
     final json = <String, dynamic>{};
     json['drugName'] = drugName;
     if (dosage != null) {
-      json['dosage'] = dosage!;
+      json['dosage'] = dosage;
     }
     if (notes != null) {
-      json['notes'] = notes!;
+      json['notes'] = notes;
     }
     return json;
   }

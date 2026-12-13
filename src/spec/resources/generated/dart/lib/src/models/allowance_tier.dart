@@ -61,19 +61,19 @@ class AllowanceTier {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (level != null) {
-      json['level'] = level!;
+      json['level'] = level;
     }
     if (name != null) {
-      json['name'] = name!;
+      json['name'] = name;
     }
     if (meta != null) {
       json['meta'] = meta;
     }
     if (serial != null) {
-      json['serial'] = serial!;
+      json['serial'] = serial;
     }
     if (note != null) {
-      json['note'] = note!;
+      json['note'] = note;
     }
     if (tags != null) {
       json['tags'] = wireListOrNull(tags, tags);

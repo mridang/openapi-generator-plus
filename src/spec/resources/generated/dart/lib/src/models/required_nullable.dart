@@ -38,7 +38,7 @@ class RequiredNullable {
       json['note'] = null;
     }
     if (note != null) {
-      json['note'] = note!;
+      json['note'] = note;
     }
     return json;
   }

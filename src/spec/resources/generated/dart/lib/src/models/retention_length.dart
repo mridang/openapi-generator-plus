@@ -61,10 +61,10 @@ class RetentionLength {
   /// variant, or a `Map<String, dynamic>` for an object variant.
   factory RetentionLength.fromJson(Object? json) {
     try {
-      return RetentionLength(json as String);
+      return RetentionLength(((Object? e) => e as String)(json));
     } catch (_) {}
     try {
-      return RetentionLength(json as String);
+      return RetentionLength(((Object? e) => e as String)(json));
     } catch (_) {}
     /* Cross-cutting `oneof-nondiscriminator-no-match-silent`: no variant
        matched the wire shape. Throw a SerializationException rather than

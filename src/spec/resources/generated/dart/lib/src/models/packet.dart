@@ -49,7 +49,7 @@ class Packet {
     final json = <String, dynamic>{};
     json['kind'] = kind;
     if (weightKg != null) {
-      json['weightKg'] = weightKg!;
+      json['weightKg'] = weightKg;
     }
     return json;
   }

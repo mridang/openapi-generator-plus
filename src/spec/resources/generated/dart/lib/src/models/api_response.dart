@@ -36,13 +36,13 @@ class ApiResponse {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (code != null) {
-      json['code'] = code!;
+      json['code'] = code;
     }
     if (type != null) {
-      json['type'] = type!;
+      json['type'] = type;
     }
     if (message != null) {
-      json['message'] = message!;
+      json['message'] = message;
     }
     return json;
   }

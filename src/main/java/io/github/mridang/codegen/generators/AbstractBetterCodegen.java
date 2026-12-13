@@ -5317,7 +5317,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (descriptor != null && descriptor.inlineEnumsNamedByOwner()) {
             // The base sets an enum REFERENCE ("StatusEnum.PLACED"); an inline enum is named after
             // its owner, so the member is written as the descriptor's member of OrderStatusEnum.
-            if (prop.defaultValue != null && prop.isEnum && prop.defaultValue.contains(".")
+            if (prop.defaultValue != null && prop.isEnum && !prop.isContainer && prop.defaultValue.contains(".")
                     && !isQuotedLiteral(prop.defaultValue)) {
                 final String[] parts = prop.defaultValue.split("\\s*\\.\\s*", 2);
                 if (parts.length == 2) {
@@ -14912,6 +14912,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 }
                 final Map<String, String> spelled = new HashMap<>();
                 final Set<String> discriminators = new HashSet<>();
+                final Set<String> containers = new HashSet<>();
                 for (final List<CodegenProperty> props : Arrays.asList(model.vars, model.allVars)) {
                     if (props == null) {
                         continue;
@@ -14923,6 +14924,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                         if (prop.defaultValue != null && !prop.defaultValue.isEmpty()
                                 && !isImplicitContainerDefault(prop)) {
                             spelled.putIfAbsent(prop.baseName, prop.defaultValue);
+                            if (prop.isContainer) {
+                                containers.add(prop.baseName);
+                            }
                         }
                     }
                 }
@@ -14931,7 +14935,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 for (final DecidedModel.Field field : ((DecidedModel) view).fields()) {
                     DecidedModel.Field next = field;
                     if (field.defaultText() == null && spelled.containsKey(field.wireName())) {
-                        next = field.withDefault(spelled.get(field.wireName()));
+                        next = field.withSpelledDefault(spelled.get(field.wireName()),
+                                containers.contains(field.wireName()), modelDescriptor());
                     }
                     final String bare = unwrappedAliasDefault(next);
                     if (bare != null) {

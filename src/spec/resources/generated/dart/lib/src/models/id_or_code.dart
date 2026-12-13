@@ -61,10 +61,10 @@ class IdOrCode {
   /// variant, or a `Map<String, dynamic>` for an object variant.
   factory IdOrCode.fromJson(Object? json) {
     try {
-      return IdOrCode(json as String);
+      return IdOrCode(((Object? e) => e as String)(json));
     } catch (_) {}
     try {
-      return IdOrCode(json as String);
+      return IdOrCode(((Object? e) => e as String)(json));
     } catch (_) {}
     /* Cross-cutting `oneof-nondiscriminator-no-match-silent`: no variant
        matched the wire shape. Throw a SerializationException rather than

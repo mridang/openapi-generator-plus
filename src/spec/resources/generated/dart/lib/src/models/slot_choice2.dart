@@ -98,7 +98,7 @@ class SlotChoice2 {
     final decoded = <Object?>[];
     if (json is Map<String, dynamic>) {
       try {
-        decoded.add(SlotChoice.fromJson(json as Map<String, dynamic>));
+        decoded.add(SlotChoice.fromJson(json));
       } catch (_) {}
     }
     /* A free-form variant has no type to decode into: the payload itself is the value. */

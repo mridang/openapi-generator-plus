@@ -42,7 +42,7 @@ class Memo {
     final json = <String, dynamic>{};
     json['memoId'] = memoId;
     if (text != null) {
-      json['text'] = text!;
+      json['text'] = text;
     }
     return json;
   }

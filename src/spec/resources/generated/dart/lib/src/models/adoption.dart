@@ -186,16 +186,16 @@ class Adoption {
     json['homeVisit'] = homeVisit;
     json['status'] = status.toJson();
     if (feeUsd != null) {
-      json['feeUsd'] = feeUsd!;
+      json['feeUsd'] = feeUsd;
     }
     if (coverage != null) {
       json['coverage'] = coverage!.toJson();
     }
     if (object != null) {
-      json['object'] = object!;
+      json['object'] = object;
     }
     if (type != null) {
-      json['type'] = type!;
+      json['type'] = type;
     }
     if (class_ != null) {
       json['class'] = class_!.toJson();

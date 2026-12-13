@@ -45,7 +45,7 @@ class PetArchivePage {
       json['items'] = wireListOrNull(items, items?.map((e) => e.toJson()));
     }
     if (nextCursor != null) {
-      json['next_cursor'] = nextCursor!;
+      json['next_cursor'] = nextCursor;
     }
     return json;
   }

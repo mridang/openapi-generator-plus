@@ -28,7 +28,7 @@ class Measurement {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (value != null) {
-      json['value'] = value!;
+      json['value'] = value;
     }
     return json;
   }

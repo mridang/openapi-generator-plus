@@ -61,10 +61,10 @@ class Reference {
   /// variant, or a `Map<String, dynamic>` for an object variant.
   factory Reference.fromJson(Object? json) {
     try {
-      return Reference(((Object? e) => readInt64(e))(json));
+      return Reference(readInt64(json));
     } catch (_) {}
     try {
-      return Reference(json as String);
+      return Reference(((Object? e) => e as String)(json));
     } catch (_) {}
     /* Cross-cutting `oneof-nondiscriminator-no-match-silent`: no variant
        matched the wire shape. Throw a SerializationException rather than

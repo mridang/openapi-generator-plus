@@ -28,7 +28,7 @@ class Label {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (text != null) {
-      json['text'] = text!;
+      json['text'] = text;
     }
     return json;
   }

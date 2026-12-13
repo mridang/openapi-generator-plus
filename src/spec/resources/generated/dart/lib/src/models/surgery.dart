@@ -51,10 +51,10 @@ class Surgery {
     final json = <String, dynamic>{};
     json['procedureName'] = procedureName;
     if (durationMinutes != null) {
-      json['durationMinutes'] = durationMinutes!;
+      json['durationMinutes'] = durationMinutes;
     }
     if (notes != null) {
-      json['notes'] = notes!;
+      json['notes'] = notes;
     }
     return json;
   }

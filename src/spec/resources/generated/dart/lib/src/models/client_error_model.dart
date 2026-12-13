@@ -28,7 +28,7 @@ class ClientErrorModel {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (reason != null) {
-      json['reason'] = reason!;
+      json['reason'] = reason;
     }
     return json;
   }

@@ -69,7 +69,7 @@ class AliasOfUnion {
   /// Creates a [AliasOfUnion] from a JSON value.
   factory AliasOfUnion.fromJson(Object? json) {
     try {
-      return AliasOfUnion(json as String);
+      return AliasOfUnion(((Object? e) => e as String)(json));
     } catch (_) {}
     if (json is! Map<String, dynamic>) {
       throw SerializationException(
@@ -77,7 +77,7 @@ class AliasOfUnion {
       );
     }
     try {
-      return AliasOfUnion(Note.fromJson(json as Map<String, dynamic>));
+      return AliasOfUnion(Note.fromJson(json));
     } catch (_) {}
     /* Cross-cutting `oneof-nondiscriminator-no-match-silent`: no variant
        matched the wire shape. Throw a SerializationException (the same family

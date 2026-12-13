@@ -33,10 +33,10 @@ class PetCriteria {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (breed != null) {
-      json['breed'] = breed!;
+      json['breed'] = breed;
     }
     if (minAge != null) {
-      json['min_age'] = minAge!;
+      json['min_age'] = minAge;
     }
     return json;
   }

@@ -161,28 +161,28 @@ class EdgeCases {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (freeFormAny != null) {
-      json['freeFormAny'] = freeFormAny!;
+      json['freeFormAny'] = freeFormAny;
     }
     if (favoriteColor != null) {
       json['favoriteColor'] = favoriteColor!.toJson();
     }
     if (permissionsNote != null) {
-      json['permissionsNote'] = permissionsNote!;
+      json['permissionsNote'] = permissionsNote;
     }
     if (and != null) {
-      json['and'] = and!;
+      json['and'] = and;
     }
     if (or != null) {
-      json['or'] = or!;
+      json['or'] = or;
     }
     if (not != null) {
-      json['not'] = not!;
+      json['not'] = not;
     }
     if (class_ != null) {
-      json['class'] = class_!;
+      json['class'] = class_;
     }
     if (return_ != null) {
-      json['return'] = return_!;
+      json['return'] = return_;
     }
     if (retryAfter != null) {
       json['retryAfter'] = formatProtobufDuration(retryAfter!);
@@ -191,19 +191,19 @@ class EdgeCases {
       json['expiresAt'] = formatDateTimeOffset(expiresAt!);
     }
     if (n2fa != null) {
-      json['2fa'] = n2fa!;
+      json['2fa'] = n2fa;
     }
     if (separator != null) {
       json['separator'] = separator!.toJson();
     }
     if (null_ != null) {
-      json['null'] = null_!;
+      json['null'] = null_;
     }
     if (true_ != null) {
-      json['true'] = true_!;
+      json['true'] = true_;
     }
     if (false_ != null) {
-      json['false'] = false_!;
+      json['false'] = false_;
     }
     if (lastError != null) {
       json['lastError'] = lastError!.toJson();
@@ -212,13 +212,13 @@ class EdgeCases {
       json['outcome'] = outcome!.toJson();
     }
     if (cutoff != null) {
-      json['cutoff'] = cutoff!;
+      json['cutoff'] = cutoff;
     }
     if (phase != null) {
       json['phase'] = phase!.toJson();
     }
     if (slug != null) {
-      json['slug'] = slug!;
+      json['slug'] = slug;
     }
     return json;
   }

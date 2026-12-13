@@ -69,7 +69,7 @@ class DryFood {
     json['foodType'] = foodType;
     json['weightKg'] = weightKg;
     if (pricePerKg != null) {
-      json['pricePerKg'] = pricePerKg!;
+      json['pricePerKg'] = pricePerKg;
     }
     return json;
   }

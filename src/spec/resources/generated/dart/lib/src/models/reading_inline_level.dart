@@ -61,10 +61,10 @@ class ReadingInlineLevel {
   /// variant, or a `Map<String, dynamic>` for an object variant.
   factory ReadingInlineLevel.fromJson(Object? json) {
     try {
-      return ReadingInlineLevel(json as String);
+      return ReadingInlineLevel(((Object? e) => e as String)(json));
     } catch (_) {}
     try {
-      return ReadingInlineLevel(((Object? e) => readInt64(e))(json));
+      return ReadingInlineLevel(readInt64(json));
     } catch (_) {}
     /* Cross-cutting `oneof-nondiscriminator-no-match-silent`: no variant
        matched the wire shape. Throw a SerializationException rather than

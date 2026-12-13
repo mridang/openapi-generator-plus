@@ -109,12 +109,12 @@ class Model2faSettingsValueValue {
     final decoded = <Object?>[];
     if (json is Map<String, dynamic>) {
       try {
-        decoded.add(Note.fromJson(json as Map<String, dynamic>));
+        decoded.add(Note.fromJson(json));
       } catch (_) {}
     }
     if (json is Map<String, dynamic>) {
       try {
-        decoded.add(Tagged.fromJson(json as Map<String, dynamic>));
+        decoded.add(Tagged.fromJson(json));
       } catch (_) {}
     }
     if (decoded.isEmpty) {

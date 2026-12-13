@@ -36,7 +36,7 @@ enum ConstChildAObjectEnum {
 class ConstChildA {
   final ConstChildAObjectEnum object;
 
-  const ConstChildA({this.object = 'thread_item'});
+  const ConstChildA({this.object = ConstChildAObjectEnum.threadItem});
 
   /// Creates a [ConstChildA] from a JSON map.
   factory ConstChildA.fromJson(Map<String, dynamic> json) {

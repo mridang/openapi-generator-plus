@@ -61,10 +61,10 @@ class DefaultsMeasure {
   /// variant, or a `Map<String, dynamic>` for an object variant.
   factory DefaultsMeasure.fromJson(Object? json) {
     try {
-      return DefaultsMeasure(json as String);
+      return DefaultsMeasure(((Object? e) => e as String)(json));
     } catch (_) {}
     try {
-      return DefaultsMeasure(((Object? e) => readInt64(e))(json));
+      return DefaultsMeasure(readInt64(json));
     } catch (_) {}
     /* Cross-cutting `oneof-nondiscriminator-no-match-silent`: no variant
        matched the wire shape. Throw a SerializationException rather than

@@ -53,7 +53,7 @@ class Subscription {
   final SubscriptionIntervalEnum? interval;
 
   const Subscription({
-    this.tier = 'm',
+    this.tier = Tier.medium,
     required this.rank,
     this.stage,
     this.bucket,
@@ -80,7 +80,7 @@ class Subscription {
             ? (json['tier'] != null
                   ? Tier.fromJson(json['tier'] as String)
                   : null)
-            : 'm',
+            : Tier.medium,
         rank: Rank.fromJson(json['rank'] as int),
         stage: json['stage'] != null
             ? Stage.fromJson(json['stage'] as String)

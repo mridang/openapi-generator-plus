@@ -4,12 +4,15 @@ import static io.github.mridang.codegen.generators.helpers.ModelFixtures.array;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.enumOf;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.map;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.nullable;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.oneOf;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.object;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.primitive;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.ref;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.string;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.withDefault;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.mridang.codegen.generators.NamingConvention;
@@ -18,8 +21,10 @@ import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
 import io.github.mridang.codegen.generators.model.ModelId;
 import io.github.mridang.codegen.generators.model.SharedModelGenerator;
+import io.swagger.v3.oas.models.media.IntegerSchema;
 import io.swagger.v3.oas.models.media.Schema;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
@@ -114,5 +119,66 @@ class DartModelDescriptorTest {
         assertEquals("available", status.members().get(0).name());
         assertEquals("onHold", status.members().get(1).name());
         assertEquals("'on_hold'", status.members().get(1).literal());
+    }
+
+    @Test
+    void anEnumReferenceTakesItsSiblingDefault() {
+        Map<String, Schema<?>> c = new LinkedHashMap<>();
+        c.put("Status", enumOf("active", "on-hold"));
+        c.put("Color", withDefault(enumOf("red", "green"), "green"));
+        c.put("Pet", object(props(
+                "status", withDefault(ref("Status"), "on-hold"),
+                "color", withDefault(ref("Color"), "red"),
+                "owner", withDefault(ref("Owner"), "x")), "status", "color", "owner"));
+        c.put("Owner", object(props("name", string(null))));
+        DecidedModel pet = generate(c).get(ModelId.of("Pet"));
+        assertEquals("Status.onHold", pet.fields().get(0).defaultText());
+        assertEquals("Color.red", pet.fields().get(1).defaultText());
+        assertNull(pet.fields().get(2).defaultText());
+    }
+
+    @Test
+    void unionVariantsCarryTheShapeThatDecodesThem() {
+        Map<String, Schema<?>> c = new LinkedHashMap<>();
+        c.put("Cat", object(props("name", string(null))));
+        c.put("Status", enumOf("on", "off"));
+        c.put("Mixed", oneOf(null, ref("Cat"), string(null), ref("Status"), map(primitive("integer", "int32"))));
+        List<DecidedModel.Variant> variants = generate(c).get(ModelId.of("Mixed")).variants();
+        assertTrue(variants.get(0).shape().object());
+        assertTrue(variants.get(1).shape().castable());
+        assertTrue(variants.get(2).shape().enumeration());
+        assertTrue(variants.get(3).shape().map());
+        assertTrue(variants.get(3).shape().item().int32());
+    }
+
+    @Test
+    void aSpelledContainerDefaultIsConstantUnlessItIsParsedAtRunTime() {
+        Map<String, Schema<?>> c = new LinkedHashMap<>();
+        c.put("Defaults", object(props("names", array(string(null)), "price", string("decimal"))));
+        List<DecidedModel.Field> fields = generate(c).get(ModelId.of("Defaults")).fields();
+        assertEquals("const <String>['a']",
+                fields.get(0).withSpelledDefault("<String>['a']", true, DART).constantDefault());
+        DecidedModel.Field parsed = fields.get(1).withSpelledDefault("Decimal.parse('1.5')", false, DART);
+        assertEquals("Decimal.parse('1.5')", parsed.defaultText());
+        assertNull(parsed.constantDefault());
+    }
+
+    @Test
+    void arraysAndSetsOfEnumsAreTypedByTheEnum() {
+        Schema<?> unique = array(ref("ChannelKind"));
+        unique.setUniqueItems(true);
+        IntegerSchema kind = new IntegerSchema();
+        kind.setEnum(List.of(0, 1));
+        Map<String, Schema<?>> c = new LinkedHashMap<>();
+        c.put("ChannelKind", kind);
+        c.put("Holder", object(props(
+                "modes", array(enumOf("low", "high")),
+                "kinds", array(ref("ChannelKind")),
+                "unique", unique)));
+        List<DecidedModel.Field> fields = generate(c).get(ModelId.of("Holder")).fields();
+        assertEquals("List<HolderModesEnum>?", fields.get(0).typeText());
+        assertEquals("List<ChannelKind>?", fields.get(1).typeText());
+        assertTrue(fields.get(1).shape().item().enumeration());
+        assertEquals("Set<ChannelKind>?", fields.get(2).typeText());
     }
 }

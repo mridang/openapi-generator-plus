@@ -147,6 +147,7 @@ public final class DartModelDescriptor {
             .defaultForm(DefaultForm.DISCRIMINATOR, "'{0}'")
             // An inline enum is named after its model as well as its property (#309).
             .inlineEnumsNamedByOwner(true)
+            .typesInlineEnumArrays(true)
             // The decided name of an inline enum: its model, its property and Enum (AdoptionStatusEnum).
             .inlineEnumTypeSuffix("Enum")
             // The enum is declared in the file of the model that owns it, before its class.
@@ -154,7 +155,7 @@ public final class DartModelDescriptor {
             // A free-form property stays Object; inside a list or map it is a Map<String, Object>.
             .freeFormObject("Object")
             // A subtype class defaults its discriminator: DryFood({this.foodType = 'dry', ...}).
-            .defaultRules(true, true, false)
+            .defaultRules(true, true, true)
             // A scalar union variant is decoded from its JSON value (#309), so it is no model member.
             .primitiveUnionMembers(false)
             .layout("lib/src/models", "{Name}.dart")

@@ -44,10 +44,10 @@ class Audit {
       json['tags'] = wireListOrNull(tags, tags);
     }
     if (score != null) {
-      json['score'] = score!;
+      json['score'] = score;
     }
     if (payload != null) {
-      json['payload'] = payload!;
+      json['payload'] = payload;
     }
     return json;
   }

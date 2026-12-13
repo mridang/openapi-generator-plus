@@ -153,7 +153,7 @@ class DocumentShapes {
       json['mode'] = mode!.toJson();
     }
     if (validation != null) {
-      json['validation'] = validation!;
+      json['validation'] = validation;
     }
     if (direction != null) {
       json['direction'] = direction!.toJson();

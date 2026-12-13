@@ -56,7 +56,7 @@ class Letter {
     final json = <String, dynamic>{};
     json['kind'] = kind;
     if (pages != null) {
-      json['pages'] = pages!;
+      json['pages'] = pages;
     }
     if (route != null) {
       json['route'] = letterRouteToJson(route!);

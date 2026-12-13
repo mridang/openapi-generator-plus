@@ -65,7 +65,7 @@ class Tally {
       return Tally(deserializeMap(json, (Object? e) => readInt32(e)));
     } catch (_) {}
     try {
-      return Tally(Medication.fromJson(json as Map<String, dynamic>));
+      return Tally(Medication.fromJson(json));
     } catch (_) {}
     /* Cross-cutting `oneof-nondiscriminator-no-match-silent`: no variant
        matched the wire shape. Throw a SerializationException (the same family

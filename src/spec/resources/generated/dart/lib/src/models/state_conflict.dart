@@ -33,10 +33,10 @@ class StateConflict {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (code != null) {
-      json['code'] = code!;
+      json['code'] = code;
     }
     if (message != null) {
-      json['message'] = message!;
+      json['message'] = message;
     }
     return json;
   }

@@ -36,10 +36,10 @@ class TracingConfiguration2 {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (workflowName != null) {
-      json['workflowName'] = workflowName!;
+      json['workflowName'] = workflowName;
     }
     if (teamKey != null) {
-      json['teamKey'] = teamKey!;
+      json['teamKey'] = teamKey;
     }
     return json;
   }
