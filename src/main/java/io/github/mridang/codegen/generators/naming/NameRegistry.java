@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 
 /**
@@ -87,9 +88,25 @@ public final class NameRegistry {
     }
 
     private final Map<Key, String> names;
+    private final Map<String, String> wireByType;
 
-    private NameRegistry(Map<Key, String> names) {
+    private NameRegistry(Map<Key, String> names, Map<String, String> wireByType) {
         this.names = Collections.unmodifiableMap(names);
+        this.wireByType = Collections.unmodifiableMap(wireByType);
+    }
+
+    /**
+     * Returns the wire name of the type that carries one identifier, the reverse of the TYPE lookup. A file
+     * or an import names a class, so it finds the schema through this index.
+     *
+     * @throws IllegalStateException when no type carries that identifier
+     */
+    public String wireOfType(String typeName) {
+        String wire = wireByType.get(typeName);
+        if (wire == null) {
+            throw new IllegalStateException("No type is named '" + typeName + "'");
+        }
+        return wire;
     }
 
     /**
@@ -185,13 +202,27 @@ public final class NameRegistry {
          */
         public NameRegistry build() {
             Map<Key, String> out = new HashMap<>();
+            List<List<Declaration>> files = new ArrayList<>();
             for (List<Declaration> scope : byScope.values()) {
-                resolveScope(scope, out);
+                if (scope.get(0).key.role() == Role.FILE) {
+                    files.add(scope);
+                } else {
+                    resolveScope(scope, out);
+                }
             }
-            return new NameRegistry(out);
+            for (List<Declaration> scope : files) {
+                resolveFileScope(scope, out);
+            }
+            Map<String, String> wireByType = new HashMap<>();
+            for (Map.Entry<Key, String> e : out.entrySet()) {
+                if (e.getKey().role() == Role.TYPE) {
+                    wireByType.put(e.getValue(), e.getKey().wire());
+                }
+            }
+            return new NameRegistry(out, wireByType);
         }
 
-        private void resolveScope(List<Declaration> scope, Map<Key, String> out) {
+        private void checkNoDuplicates(List<Declaration> scope) {
             Set<Key> seen = new HashSet<>();
             for (Declaration d : scope) {
                 if (!seen.add(d.key)) {
@@ -199,6 +230,10 @@ public final class NameRegistry {
                             + d.key.wire() + "' in scope '" + d.key.scope() + "'");
                 }
             }
+        }
+
+        private void resolveScope(List<Declaration> scope, Map<Key, String> out) {
+            checkNoDuplicates(scope);
             Role role = scope.get(0).key.role();
             List<String> settled;
             if (role == Role.ENUM_MEMBER) {
@@ -212,9 +247,31 @@ public final class NameRegistry {
                 for (Declaration d : scope) {
                     bases.add(base(role, d));
                 }
-                boolean ignoreCase = role == Role.FILE && ignoreFileCase;
-                settled = NamePipeline.resolveInOrder(bases, descriptor, ignoreCase);
+                // A type clash is settled without regard to case, as a class name is in the output of every language.
+                settled = NamePipeline.resolveInOrder(bases, descriptor, role == Role.TYPE);
+                if (role == Role.TYPE) {
+                    settled = settled.stream()
+                            .map(n -> NamePipeline.freeForbiddenTypeName(n, descriptor))
+                            .collect(Collectors.toList());
+                }
             }
+            for (int i = 0; i < scope.size(); i++) {
+                out.put(scope.get(i).key, settled.get(i));
+            }
+        }
+
+        /** A file takes its name from the settled type of the same wire name, so the two never disagree. */
+        private void resolveFileScope(List<Declaration> scope, Map<Key, String> out) {
+            checkNoDuplicates(scope);
+            List<String> bases = new ArrayList<>(scope.size());
+            for (Declaration d : scope) {
+                String type = out.get(new Key(Role.TYPE, PACKAGE, d.key.wire()));
+                if (type == null) {
+                    throw new IllegalStateException("File '" + d.key.wire() + "' has no type");
+                }
+                bases.add(NamePipeline.apply(type, CasingKind.FILE, descriptor, d.canonicalKey));
+            }
+            List<String> settled = NamePipeline.resolveInOrder(bases, descriptor, ignoreFileCase);
             for (int i = 0; i < scope.size(); i++) {
                 out.put(scope.get(i).key, settled.get(i));
             }
@@ -224,9 +281,6 @@ public final class NameRegistry {
             String wire = d.key.wire();
             if (role == Role.TYPE) {
                 return NamePipeline.typeName(wire, descriptor, input);
-            }
-            if (role == Role.FILE) {
-                return NamePipeline.apply(wire, CasingKind.FILE, descriptor, d.canonicalKey);
             }
             return NamePipeline.fieldName(wire, descriptor, input);
         }
