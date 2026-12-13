@@ -33,6 +33,8 @@ import java.util.TreeSet;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.api.parallel.ResourceAccessMode;
+import org.junit.jupiter.api.parallel.ResourceLock;
 import org.openapitools.codegen.CodegenModel;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
@@ -863,6 +865,7 @@ class BetterDartCodegenTest {
     assertEquals("true", codegen.formatEnumLiteral(EnumValueKind.BOOLEAN, "true", false));
   }
 
+  @ResourceLock(value = "generated-dart", mode = ResourceAccessMode.READ)
   @Test
   @DisplayName("a referenced enum with a default casts its wire value to the raw type")
   void aReferencedEnumDefaultCastsItsWireValue() throws IOException {

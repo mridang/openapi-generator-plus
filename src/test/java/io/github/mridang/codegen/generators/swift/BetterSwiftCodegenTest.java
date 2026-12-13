@@ -22,6 +22,8 @@ import java.util.stream.Collectors;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.api.parallel.ResourceAccessMode;
+import org.junit.jupiter.api.parallel.ResourceLock;
 import io.github.mridang.codegen.generators.ProbeGenerator;
 import org.openapitools.codegen.CodegenComposedSchemas;
 import org.openapitools.codegen.CodegenModel;
@@ -384,6 +386,7 @@ class BetterSwiftCodegenTest {
     assertEquals("true", codegen.formatEnumLiteral(EnumValueKind.BOOLEAN, "true", false));
   }
 
+  @ResourceLock(value = "generated-swift", mode = ResourceAccessMode.READ)
   @Test
   @DisplayName("a boolean enum has no raw type and a failable init from its Bool wire value")
   void aBooleanEnumHasNoRawTypeAndAFailableRawValueInit() throws IOException {

@@ -47,6 +47,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.api.parallel.ResourceAccessMode;
+import org.junit.jupiter.api.parallel.ResourceLock;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.media.ArraySchema;
@@ -3995,6 +3997,9 @@ class AbstractBetterCodegenTest {
      * import every model class it references. A reference with no import line naming the class or
      * its file is a missing import.
      */
+    @ResourceLock(value = "generated-python", mode = ResourceAccessMode.READ)
+    @ResourceLock(value = "generated-node", mode = ResourceAccessMode.READ)
+    @ResourceLock(value = "generated-dart", mode = ResourceAccessMode.READ)
     @Test
     @DisplayName("every golden file imports each model class it references")
     void everyGoldenFileImportsTheModelsItReferences() throws IOException {

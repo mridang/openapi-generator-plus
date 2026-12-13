@@ -27,6 +27,8 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.api.parallel.ResourceAccessMode;
+import org.junit.jupiter.api.parallel.ResourceLock;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
 import org.openapitools.codegen.CodegenModel;
 import org.openapitools.codegen.CodegenOperation;
@@ -859,6 +861,7 @@ class BetterPHPCodegenTest {
     assertEquals("true", codegen.formatEnumLiteral(EnumValueKind.BOOLEAN, "true", false));
   }
 
+  @ResourceLock(value = "generated-php", mode = ResourceAccessMode.READ)
   @Test
   @DisplayName("a number enum is a pure enum with a value() method and tryFrom() helper")
   void aNumberEnumIsAPureEnumWithAValueMethod() throws IOException {

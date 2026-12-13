@@ -22,6 +22,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.ResourceAccessMode;
+import org.junit.jupiter.api.parallel.ResourceLock;
 import org.openapitools.codegen.CodegenProperty;
 
 class BetterRustCodegenTest {
@@ -113,6 +115,7 @@ class BetterRustCodegenTest {
   }
 
   /* F1154: the server comes before the options in every operation signature. */
+  @ResourceLock(value = "generated-rust", mode = ResourceAccessMode.READ)
   @Test
   void theServerComesBeforeTheOptionsInEverySignature() throws IOException {
     final Path api = Path.of("src/spec/resources/generated/rust/src/api");
@@ -135,6 +138,7 @@ class BetterRustCodegenTest {
 
   /* F827: every operation of the petstore golden takes the options argument that carries the
    * per-call timeout, retry budget and headers. */
+  @ResourceLock(value = "generated-rust", mode = ResourceAccessMode.READ)
   @Test
   void everyOperationTakesAnOptionsArgument() throws IOException {
     final Path api = Path.of("src/spec/resources/generated/rust/src/api");
@@ -173,6 +177,7 @@ class BetterRustCodegenTest {
   /* A union names its members, so its file imports each sibling model by name. A subtype that names no
    * sibling, and a union of primitives, must not carry an import, since an unused import fails the
    * -D warnings lint gate. */
+  @ResourceLock(value = "generated-rust", mode = ResourceAccessMode.READ)
   @Test
   void aUnionImportsEachMemberByNameAndASubtypeImportsNothing() throws IOException {
     final Path models = Path.of("src/spec/resources/generated/rust/src/models");
@@ -542,6 +547,7 @@ class BetterRustCodegenTest {
     assertEquals("true", codegen.formatEnumLiteral(EnumValueKind.BOOLEAN, "true", false));
   }
 
+  @ResourceLock(value = "generated-rust", mode = ResourceAccessMode.READ)
   @Test
   @DisplayName("a number enum is written with a hand-written serde impl, not a rename attribute")
   void aNumberEnumUsesAHandWrittenSerdeImpl() throws IOException {

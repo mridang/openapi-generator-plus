@@ -259,6 +259,7 @@ class BetterPythonCodegenTest {
     }
 
     /* S8: required parameters, then the server, then the options, whatever the operation secures. */
+    @ResourceLock(value = "generated-python", mode = ResourceAccessMode.READ)
     @Test
     @ResourceLock(value = "generated-python", mode = ResourceAccessMode.READ)
     void theServerComesBeforeTheOptionsInEverySignature() throws IOException {
