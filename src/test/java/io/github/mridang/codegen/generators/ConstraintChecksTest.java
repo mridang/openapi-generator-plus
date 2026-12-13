@@ -93,6 +93,7 @@ class ConstraintChecksTest {
     model.classname = "Holder";
     model.schemaName = "Holder";
     model.allVars = List.of(amount);
+    model.vars = List.of(amount);
     final ModelMap modelMap = new ModelMap();
     modelMap.setModel(model);
     final ModelsMap modelsMap = new ModelsMap();
@@ -253,6 +254,7 @@ class ConstraintChecksTest {
     model.classname = "Shape";
     model.schemaName = "Shape";
     model.allVars = List.of(prop);
+    model.vars = List.of(prop);
     final StringSchema parent = new StringSchema();
     parent.setMinLength(2);
     final ObjectSchema shape = new ObjectSchema();

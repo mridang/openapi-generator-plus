@@ -276,9 +276,9 @@ class BetterGoCodegenTest {
   void aUnionDefaultIsWrappedByTheUnionsOwnConstructor() {
     final DefaultProbe codegen = new DefaultProbe();
     org.junit.jupiter.api.Assertions.assertEquals(
-        "NewStringReadingLevel(\"high\")", codegen.unionDefault("ReadingLevel", 0, "string", "\"high\""));
+        "NewReadingLevelFromString(\"high\")", codegen.unionDefault("ReadingLevel", 0, "string", "\"high\""));
     org.junit.jupiter.api.Assertions.assertEquals(
-        "NewInt64ReadingLevel(7)", codegen.unionDefault("ReadingLevel", 1, "int64", "7"));
+        "NewReadingLevelFromInt64(7)", codegen.unionDefault("ReadingLevel", 1, "int64", "7"));
   }
 
   @Test
