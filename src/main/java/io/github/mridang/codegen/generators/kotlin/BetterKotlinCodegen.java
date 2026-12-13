@@ -6,6 +6,11 @@ import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen.SchemeAuthSpec;
 import io.swagger.v3.oas.models.media.Schema;
+import java.util.stream.Stream;
+import java.nio.file.Files;
+import java.nio.charset.StandardCharsets;
+import java.io.UncheckedIOException;
+import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -335,35 +340,60 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
             Pattern.compile("^( +)(fun as\\w+\\(\\):) (.+\\?) = (actualInstance as\\? .+)$");
 
     /**
-     * Wraps a declaration ktlint cannot wrap itself: a model property takes its type on its own line
-     * after the colon, and a union accessor whose signature passes the limit takes its return type and
-     * body on their own lines. Returns null for any other line.
+     * Wraps the long declarations of the model files before the formatter runs: ktlint cannot wrap
+     * them and aborts on such a line, so {@link #markLongLine}, which runs after it, is too late.
      */
-    @Nullable
-    private List<String> wrappedDeclaration(final String relativePath, final List<String> lines, final int index) {
-        if (!isModelSourceFile(relativePath)) {
-            return null;
+    @Override
+    public void postProcess() {
+        final Path root = Path.of(getOutputDir());
+        try (Stream<Path> files = Files.walk(root)) {
+            files.filter(Files::isRegularFile)
+                    .filter(file -> isModelSourceFile(root.relativize(file).toString().replace('\\', '/')))
+                    .forEach(BetterKotlinCodegen::wrapLongDeclarations);
+        } catch (IOException e) {
+            throw new UncheckedIOException("Cannot list the generated files in " + root, e);
         }
-        final String line = lines.get(index);
-        final Matcher property = MEMBER_PROPERTY.matcher(line);
-        final Matcher accessor = MEMBER_ACCESSOR.matcher(line);
-        final List<String> replacement;
-        if (property.matches()) {
-            replacement = List.of(
-                    property.group(1) + property.group(2),
-                    property.group(1) + "      " + property.group(3));
-        } else if (accessor.matches() && line.indexOf(" actualInstance as?") > KTLINT_MAX_LINE_LENGTH) {
-            replacement = List.of(
-                    accessor.group(1) + accessor.group(2),
-                    accessor.group(1) + "  " + accessor.group(3) + " =",
-                    accessor.group(1) + "  " + accessor.group(4));
-        } else {
-            return null;
+        super.postProcess();
+    }
+
+    private static void wrapLongDeclarations(final Path file) {
+        try {
+            final List<String> lines = List.of(Files.readString(file, StandardCharsets.UTF_8).split("\n", -1));
+            final List<String> wrapped = wrapDeclarations(lines);
+            if (!wrapped.equals(lines)) {
+                Files.writeString(file, String.join("\n", wrapped), StandardCharsets.UTF_8);
+            }
+        } catch (IOException e) {
+            throw new UncheckedIOException("Cannot wrap the long lines of " + file, e);
         }
-        final List<String> wrapped = new ArrayList<>(lines);
-        wrapped.remove(index);
-        wrapped.addAll(index, replacement);
-        return wrapped;
+    }
+
+    /**
+     * A model property past the limit takes its type on its own line after the colon, and a union
+     * accessor whose signature passes it takes its return type and body on their own lines. Every
+     * other line is kept.
+     */
+    static List<String> wrapDeclarations(final List<String> lines) {
+        final List<String> result = new ArrayList<>();
+        for (final String line : lines) {
+            if (line.length() <= KTLINT_MAX_LINE_LENGTH) {
+                result.add(line);
+                continue;
+            }
+            final Matcher property = MEMBER_PROPERTY.matcher(line);
+            final Matcher accessor = MEMBER_ACCESSOR.matcher(line);
+            if (property.matches()) {
+                result.add(property.group(1) + property.group(2));
+                result.add(property.group(1) + "      " + property.group(3));
+            } else if (accessor.matches() && line.indexOf(" actualInstance as?") > KTLINT_MAX_LINE_LENGTH) {
+                result.add(accessor.group(1) + accessor.group(2));
+                result.add(accessor.group(1) + "  " + accessor.group(3) + " =");
+                result.add(accessor.group(1) + "  " + accessor.group(4));
+            } else {
+                result.add(line);
+            }
+        }
+        return result;
     }
 
     /**
@@ -380,10 +410,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         final String text = lines.get(index).trim();
         if (text.startsWith("import ") || text.startsWith("package ")) {
             return new ArrayList<>(lines);
-        }
-        final List<String> wrapped = wrappedDeclaration(relativePath, lines, index);
-        if (wrapped != null) {
-            return wrapped;
         }
         final int declaration = declarationContaining(lines, index);
         for (int above = declaration - 1;

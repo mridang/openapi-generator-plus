@@ -135,6 +135,10 @@ public final class KotlinModelDescriptor {
                 // An optional container with no default of its own is null, not an empty container.
                 .skipsImplicitContainerDefaults(true)
                 .redactsSecrets(true)
+                // A default of one of these is a string in the document and Kotlin has no literal for it,
+                // so the field has no default; a string is not assignable to the type.
+                .defaultlessKinds(ScalarKind.UUID, ScalarKind.URI, ScalarKind.TIME, ScalarKind.DURATION,
+                        ScalarKind.BYTES, ScalarKind.BINARY)
                 // A union's variants are named for their types: ListOfString, ByteArray.
                 .variantNaming(ModelDescriptor.VariantNaming.TYPE_TEXT, "Of", true)
                 // An optional property of an enum component starts from the component's default.

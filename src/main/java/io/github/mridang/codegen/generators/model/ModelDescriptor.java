@@ -1438,16 +1438,19 @@ public final class ModelDescriptor {
     }
 
     /**
-     * The annotation written before the type of a scalar of {@code kind} that is an item of a list or a
-     * set, or the value of a map ({@code List<@Contextual OffsetDateTime>}), or null. It sits in the type
-     * and not on the field, because a field's own annotation does not reach a type argument.
+     * The annotation written before the type of a scalar field of {@code kind} ({@code @Contextual Any}),
+     * or null.
      */
     @javax.annotation.Nullable
     public String fieldTypeAnnotation(TypeNode.ScalarKind kind) {
         return fieldTypeAnnotations.get(kind);
     }
 
-    /** The annotation written before the type of a scalar field of {@code kind}, or null (see {@link #elementAnnotation}). */
+    /**
+     * The annotation written before the type of a scalar of {@code kind} that is an item of a list or a
+     * set, or the value of a map ({@code List<@Contextual OffsetDateTime>}), or null. It sits in the type
+     * and not on the field, because a field's own annotation does not reach a type argument.
+     */
     @javax.annotation.Nullable
     public String elementAnnotation(TypeNode.ScalarKind kind) {
         return elementAnnotations.get(kind);
@@ -3353,16 +3356,16 @@ public final class ModelDescriptor {
             return this;
         }
 
-        /**
-         * Declares the annotation a scalar of {@code kind} carries in the type of a list item, a set item or
-         * a map value (see {@link ModelDescriptor#elementAnnotation}).
-         */
+        /** Declares the annotation a scalar field of {@code kind} carries in its type. */
         public Builder fieldTypeAnnotation(TypeNode.ScalarKind kind, String annotation) {
             fieldTypeAnnotations.put(Objects.requireNonNull(kind, "kind"), Objects.requireNonNull(annotation, "annotation"));
             return this;
         }
 
-        /** Declares the annotation a scalar of {@code kind} carries in the type of a list item, set item or map value. */
+        /**
+         * Declares the annotation a scalar of {@code kind} carries in the type of a list item, a set item or
+         * a map value (see {@link ModelDescriptor#elementAnnotation}).
+         */
         public Builder elementAnnotation(TypeNode.ScalarKind kind, String annotation) {
             elementAnnotations.put(Objects.requireNonNull(kind, "kind"), Objects.requireNonNull(annotation, "annotation"));
             return this;

@@ -258,46 +258,46 @@ class BetterKotlinCodegenTest {
     /* ktlint cannot wrap a declaration, so a model property past 140 columns gets its type on its own line. */
     @Test
     void aModelPropertyPastTheLimitTakesItsTypeOnItsOwnLine() {
-        BetterKotlinCodegen codegen = new BetterKotlinCodegen();
         String type = "T".repeat(130) + "? = null,";
 
         assertEquals(
                 List.of("data class A(", "  override val name:", "        " + type, ")"),
-                codegen.markLongLine(
-                        modelFile(codegen), List.of("data class A(", "  override val name: " + type, ")"), 1));
+                BetterKotlinCodegen.wrapDeclarations(
+                        List.of("data class A(", "  override val name: " + type, ")")));
     }
 
     /* A union accessor whose signature passes the limit takes its return type and body on their own lines. */
     @Test
     void aUnionAccessorPastTheLimitIsWrapped() {
-        BetterKotlinCodegen codegen = new BetterKotlinCodegen();
         String type = "X".repeat(75);
 
         assertEquals(
                 List.of("  fun as" + type + "():", "    " + type + "? =", "    actualInstance as? " + type),
-                codegen.markLongLine(
-                        modelFile(codegen),
-                        List.of("  fun as" + type + "(): " + type + "? = actualInstance as? " + type),
-                        0));
+                BetterKotlinCodegen.wrapDeclarations(
+                        List.of("  fun as" + type + "(): " + type + "? = actualInstance as? " + type)));
     }
 
-    /* A property outside a model file is not rewritten: it is marked like any other long line. */
+    /* The wrap happens before the formatter and only in model files. */
     @Test
-    void aLongPropertyOutsideAModelFileIsSuppressedAndNotWrapped() {
+    void onlyModelFilesAreWrappedAfterGeneration() throws IOException {
+        Path out = Files.createTempDirectory("kotlin-wrap");
         BetterKotlinCodegen codegen = new BetterKotlinCodegen();
+        codegen.setOutputDir(out.toString());
         codegen.setModelPackage("com.example.models");
+        codegen.additionalProperties().put("skipFormatter", "true");
         String line = "  val name: " + "T".repeat(140) + ",";
+        Path model = out.resolve("src/main/kotlin/com/example/models/A.kt");
+        Path other = out.resolve("src/main/kotlin/Api.kt");
+        Files.createDirectories(java.util.Objects.requireNonNull(model.getParent()));
+        Files.writeString(model, "data class A(\n" + line + "\n)", java.nio.charset.StandardCharsets.UTF_8);
+        Files.writeString(other, "class Api(\n" + line + "\n)", java.nio.charset.StandardCharsets.UTF_8);
 
-        List<String> marked = java.util.Objects.requireNonNull(
-                codegen.markLongLine("src/main/kotlin/Api.kt", List.of("class Api(", line), 1));
-        assertTrue(marked.stream().anyMatch(each -> each.contains("ktlint:standard:max-line-length")));
-        assertTrue(marked.contains(line));
+        codegen.postProcess();
+
+        assertTrue(Files.readString(model).contains("  val name:\n        TTT"));
+        assertTrue(Files.readString(other).contains(line));
     }
 
-    private static String modelFile(BetterKotlinCodegen codegen) {
-        codegen.setModelPackage("com.example.models");
-        return "src/main/kotlin/com/example/models/A.kt";
-    }
 
     /* F862: an authenticator reads the variable the shared generator named for each credential. */
     @Test
@@ -936,5 +936,18 @@ class BetterKotlinCodegenTest {
     assertTrue(model.contains("= null"));
     assertFalse(model.contains("= \"null\""));
   }
-}
 
+    /* detekt's ParameterWrapping rejects several calls run on the constructor line. */
+    @Test
+    void aListDefaultOfSeveralCallsWritesOneElementPerLine() {
+        Schema<?> list = new io.swagger.v3.oas.models.media.ArraySchema()
+                .items(new io.swagger.v3.oas.models.media.DateSchema());
+        list.setDefault(List.of("2024-01-02", "2024-03-04"));
+
+        String value = java.util.Objects.requireNonNull(
+                new BetterKotlinCodegen().fromProperty("dates", list, false, false).defaultValue);
+
+        assertTrue(value.startsWith("listOf(\n        "), value);
+        assertTrue(value.endsWith(",\n    )"), value);
+    }
+}

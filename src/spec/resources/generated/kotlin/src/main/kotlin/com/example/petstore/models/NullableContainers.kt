@@ -28,17 +28,15 @@ data class NullableContainers(
      * The `tags` property.
      */
     @SerialName("tags")
-    @com.example.petstore.WritesNull
     val tags: List<String>? = null,
     /**
      * The `aliases` property.
      */
     @SerialName("aliases")
-    @com.example.petstore.WritesNull
     val aliases: Map<String, String>? = null,
     /**
      * The `counters` property.
      */
     @SerialName("counters")
-    val counters: Map<String, Long>,
+    val counters: Map<String, Long> = mapOf(),
 )

@@ -55,5 +55,5 @@ data class AliasContainers(
      * The `bagsOrNone` property.
      */
     @SerialName("bagsOrNone")
-    val bagsOrNone: List<Map<String, @Contextual Any>>?,
+    val bagsOrNone: List<Map<String, @Contextual Any>>? = listOf(),
 )

@@ -235,4 +235,53 @@ class KotlinModelDescriptorTest {
         assertEquals(java.util.List.of(false, false, true),
                 variants.stream().map(DecidedModel.Variant::rawBytes).collect(java.util.stream.Collectors.toList()));
     }
+
+    /* A field's annotation does not reach a type argument, so the any type carries the mark in the
+     * type itself; a variant that is any map of any value has nothing to decode into. */
+    @Test
+    void theAnyTypeIsContextualInFieldsAndItsMapsAreUntypedVariants() {
+        Map<String, Schema<?>> props = new LinkedHashMap<>();
+        props.put("anything", new Schema<>());
+        Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Holder", object(props));
+        components.put("Choice", new io.swagger.v3.oas.models.media.ComposedSchema()
+                .addOneOfItem(string(null))
+                .addOneOfItem(new io.swagger.v3.oas.models.media.ObjectSchema()));
+
+        Map<ModelId, DecidedModel> models = SharedModelGenerator.generate(components, KOTLIN).models();
+
+        assertEquals("@Contextual Any?", models.get(ModelId.of("Holder")).fields().get(0).typeText());
+        assertEquals(java.util.List.of(false, true), models.get(ModelId.of("Choice")).variants().stream()
+                .map(DecidedModel.Variant::untyped).collect(java.util.stream.Collectors.toList()));
+    }
+
+    /* A nullable value of the additional properties is what makes the serializer keep a null. */
+    @Test
+    void onlyNullableAdditionalValuesAreFlagged() {
+        Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Nullable", new io.swagger.v3.oas.models.media.ObjectSchema()
+                .additionalProperties(string(null).nullable(true)));
+        components.put("Plain", new io.swagger.v3.oas.models.media.ObjectSchema()
+                .additionalProperties(string(null)));
+        components.values().forEach(schema -> schema.addProperty("name", string(null)));
+
+        Map<ModelId, DecidedModel> models = SharedModelGenerator.generate(components, KOTLIN).models();
+
+        assertTrue(models.get(ModelId.of("Nullable")).additionalNullable());
+        org.junit.jupiter.api.Assertions.assertFalse(models.get(ModelId.of("Plain")).additionalNullable());
+    }
+
+    /* A string is not assignable to Uuid, URI, Duration or ByteArray, so such a field has no default. */
+    @Test
+    void aStringDefaultOfATypeWithoutALiteralIsDropped() {
+        Map<String, Schema<?>> props = new LinkedHashMap<>();
+        props.put("id", string("uuid").nullable(false));
+        props.put("link", string("uri"));
+        props.put("wait", string("duration"));
+        props.put("blob", string("byte"));
+        props.values().forEach(schema -> schema.setDefault("x"));
+
+        SharedModelGenerator.generate(Map.of("Holder", object(props)), KOTLIN).models().get(ModelId.of("Holder"))
+                .fields().forEach(field -> org.junit.jupiter.api.Assertions.assertNull(field.defaultText()));
+    }
 }
