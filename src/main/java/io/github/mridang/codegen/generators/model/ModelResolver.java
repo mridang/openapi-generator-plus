@@ -1018,13 +1018,6 @@ public final class ModelResolver {
             diagnostics.add(where + " has a default that does not fit its type; the default is dropped");
             return null;
         }
-        // An unformatted integer is 64-bit (D113), so its scalar stays INT64. A default that fits 32 bits is written
-        // as an INT32 literal, because a 64-bit literal is a BigInt in Node (0n) where the type is a number.
-        boolean unformatted = target.getFormat() == null || NormalizeIntegerWidthRule.isUnformattedInteger(target);
-        if (kind == Literal.Kind.INT64 && "integer".equals(typeOf(target)) && unformatted
-                && Literal.fits(Literal.Kind.INT32, String.valueOf(value))) {
-            kind = Literal.Kind.INT32;
-        }
         return Literal.of(kind, String.valueOf(value));
     }
 
