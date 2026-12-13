@@ -68,6 +68,20 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
 
     private static final Pattern TYPE_NAME_TOKEN =Pattern.compile("[A-Za-z_][A-Za-z0-9_.]*");
 
+    /**
+     * Whether a type name can name a generated model module and class. A composite type such as
+     * {@code anyOf<range_query_specs,long>} is not a class name, so it can never be imported; an
+     * import of it is a syntax error in the options module.
+     *
+     * @param name the type name; null when the parameter has none
+     * @return true when the name is a plain Python identifier
+     */
+    static boolean isImportableTypeName(@Nullable final String name) {
+        return name != null && PLAIN_TYPE_NAME.matcher(name).matches();
+    }
+
+    private static final Pattern PLAIN_TYPE_NAME = Pattern.compile("[A-Za-z_][A-Za-z0-9_]*");
+
     /** Generic names an options annotation may use, imported from typing. */
     private static final Set<String> TYPING_NAMES = Set.of("List", "Dict", "Set", "Optional", "Any", "Union");
 
@@ -1940,7 +1954,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         // Add model type imports for non-primitive types referenced by parameters
         for (final CodegenParameter p : optionsParams) {
             if (!p.isArray && !p.isMap && !p.isPrimitiveType
-                    && p.baseType != null
+                    && isImportableTypeName(p.baseType)
                     && !languageSpecificPrimitives.contains(p.baseType)
                     && !TYPE_IMPORTS.containsKey(p.baseType)) {
                 importSet.add(
@@ -1955,7 +1969,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             // (baseType is null); import its generated model so the annotation
             // resolves.
             if (p.isEnumRef
-                    && p.dataType != null
+                    && isImportableTypeName(p.dataType)
                     && !languageSpecificPrimitives.contains(p.dataType)
                     && !TYPE_IMPORTS.containsKey(p.dataType)) {
                 importSet.add(
@@ -1967,7 +1981,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                                 + p.dataType);
             }
             if (p.items != null
-                    && p.items.baseType != null
+                    && isImportableTypeName(p.items.baseType)
                     && !p.items.isPrimitiveType
                     && !languageSpecificPrimitives.contains(p.items.baseType)
                     && !TYPE_IMPORTS.containsKey(p.items.baseType)) {

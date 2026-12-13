@@ -46,6 +46,13 @@ class BetterPythonCodegenTest {
     }
 
     @Test
+    void aCompositeParameterTypeIsNotImportedAsAModel() {
+        assertFalse(BetterPythonCodegen.isImportableTypeName("anyOf<range_query_specs,long>"));
+        assertFalse(BetterPythonCodegen.isImportableTypeName(null));
+        assertTrue(BetterPythonCodegen.isImportableTypeName("GetAccountsCreatedParameter"));
+    }
+
+    @Test
     void quoteAndBackslashInAnApiKeyNameAreEscaped() {
         assertEquals("X-Api\\\"Key\\\\", BetterPythonCodegen.pythonStringBody("X-Api\"Key\\"));
     }
@@ -693,6 +700,14 @@ class BetterPythonCodegenTest {
     assertEquals("SetModel", codegen.toModelName("Set"));
     assertEquals("OptionalModel", codegen.toModelName("Optional"));
     assertEquals("Widget", codegen.toModelName("Widget"));
+  }
+
+  @Test
+  @DisplayName("a model named like a pydantic name the model module imports takes the Model suffix")
+  void aModelNamedLikeAPydanticNameGetsTheSuffix() {
+    final BetterPythonCodegen codegen = new BetterPythonCodegen();
+    assertEquals("ValidationErrorModel", codegen.toModelName("ValidationError"));
+    assertEquals("FieldModel", codegen.toModelName("Field"));
   }
 
   @Test

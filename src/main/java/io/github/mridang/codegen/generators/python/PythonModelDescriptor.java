@@ -67,7 +67,10 @@ public final class PythonModelDescriptor {
             // The typing names the modules import, and the stdlib Decimal: a model of one of these
             // names would be defined beside that import (set.py: class Set next to from typing import
             // Set), so it takes the Model suffix like the other SDK-owned names.
-            .ownTypeNames(Set.of("List", "Dict", "Set", "Optional", "Any", "Union", "Decimal"))
+            .ownTypeNames(Set.of("List", "Dict", "Set", "Optional", "Any", "Union", "Decimal",
+                    "Annotated", "Callable", "ClassVar", "Tuple", "BaseModel", "ConfigDict", "Field",
+                    "SerializationInfo", "StrictBool", "StrictFloat", "StrictInt", "StrictStr", "TypeAdapter",
+                    "ValidationError", "ValidationInfo"))
             .extraType("integer", "StrictInt")
             .extraType("long", "StrictInt")
             .extraType("float", "LaxFloat")
