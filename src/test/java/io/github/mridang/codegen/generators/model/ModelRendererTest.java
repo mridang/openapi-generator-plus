@@ -826,4 +826,69 @@ class ModelRendererTest {
         assertEquals("base_thing", render(g, io.github.mridang.codegen.generators.python.PythonModelDescriptor.DESCRIPTOR, ModelId.of("Child")).parentFile());
         assertEquals(null, render(g, io.github.mridang.codegen.generators.python.PythonModelDescriptor.DESCRIPTOR, ModelId.of("BaseThing")).parentFile());
     }
+
+    private static final ModelDescriptor SWIFT = io.github.mridang.codegen.generators.swift.SwiftModelDescriptor.DESCRIPTOR;
+
+    private static TypeNode scalar(TypeNode.ScalarKind kind) {
+        return TypeNode.Scalar.of(kind, TypeNode.Wire.JSON_STRING);
+    }
+
+    @Test
+    void aDateDefaultOfAFormThatTakesPartsIsBuiltFromThem() {
+        ObjectModel pet = object("Pet",
+                field("born", scalar(TypeNode.ScalarKind.DATE), Presence.OPTIONAL,
+                        Literal.of(Literal.Kind.STRING, "2024-01-02")),
+                field("seen", scalar(TypeNode.ScalarKind.DATE_TIME), Presence.OPTIONAL,
+                        Literal.of(Literal.Kind.STRING, "2024-01-02T03:04:05Z")),
+                field("never", scalar(TypeNode.ScalarKind.DATE), Presence.OPTIONAL,
+                        Literal.of(Literal.Kind.STRING, "soon")));
+        DecidedModel d = render(graph(pet), SWIFT, ModelId.of("Pet"));
+        assertEquals("DateComponents(year: 2024, month: 1, day: 2)", d.fields().get(0).defaultText());
+        assertEquals("Date(timeIntervalSince1970: 1704164645)", d.fields().get(1).defaultText());
+        assertEquals("\"soon\"", d.fields().get(2).defaultText());
+    }
+
+    @Test
+    void datesAndTimesInListsAndMapsAreTemporalButNotInSets() {
+        TypeNode date = scalar(TypeNode.ScalarKind.DATE);
+        ObjectModel pet = object("Pet",
+                field("nested", new TypeNode.ListOf(new TypeNode.ListOf(date, false), false), Presence.REQUIRED, null),
+                field("byKey", new TypeNode.MapOf(date, false), Presence.REQUIRED, null),
+                field("unique", new TypeNode.ListOf(date, true), Presence.REQUIRED, null),
+                field("name", STRING, Presence.REQUIRED, null));
+        DecidedModel d = render(graph(pet), SWIFT, ModelId.of("Pet"));
+        assertTrue(d.fields().get(0).holdsTemporal());
+        assertTrue(d.fields().get(1).holdsTemporal());
+        assertFalse(d.fields().get(2).holdsTemporal());
+        assertFalse(d.fields().get(3).holdsTemporal());
+    }
+
+    @Test
+    void aNumberStoredWiderThanTheWireAllowsNamesItsCheckedReader() {
+        ObjectModel pet = object("Pet",
+                field("age", TypeNode.Scalar.of(TypeNode.ScalarKind.INT32, TypeNode.Wire.JSON_NUMBER),
+                        Presence.REQUIRED, null),
+                field("price", TypeNode.Scalar.of(TypeNode.ScalarKind.DECIMAL, TypeNode.Wire.JSON_NUMBER),
+                        Presence.REQUIRED, null),
+                field("id", TypeNode.Scalar.of(TypeNode.ScalarKind.INT64, TypeNode.Wire.JSON_NUMBER),
+                        Presence.REQUIRED, null));
+        DecidedModel d = render(graph(pet), SWIFT, ModelId.of("Pet"));
+        assertEquals("Int32", d.fields().get(0).checkedNumber());
+        assertEquals("DecimalNumber", d.fields().get(1).checkedNumber());
+        assertEquals(null, d.fields().get(2).checkedNumber());
+    }
+
+    @Test
+    void theRequiredFieldsComeFirstEachGroupInDeclaredOrder() {
+        ObjectModel pet = object("Pet",
+                field("nick", STRING, Presence.OPTIONAL, null),
+                field("kind", STRING, Presence.REQUIRED, Literal.of(Literal.Kind.STRING, "cat")),
+                field("name", STRING, Presence.REQUIRED, null));
+        DecidedModel d = render(graph(pet), SWIFT, ModelId.of("Pet"));
+        assertEquals(Arrays.asList("kind", "name", "nick"),
+                d.requiredThenOptional().stream().map(DecidedModel.Field::name)
+                        .collect(java.util.stream.Collectors.toList()));
+        assertTrue(d.coded());
+        assertFalse(d.hasTupleField());
+    }
 }

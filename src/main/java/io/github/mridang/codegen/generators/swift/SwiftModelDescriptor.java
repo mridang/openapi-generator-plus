@@ -164,6 +164,7 @@ public final class SwiftModelDescriptor {
                 .inlineEnumsInModel(true)
                 // An enum a model declares inline is declared in the model's own file.
                 .declaresInlineEnumsInOwner(true)
+                .typesInlineEnumArrays(true)
                 .followsReferencedDefaults(true)
                 .defaultRules(true, true, true)
                 .layout("Sources/{package}/Models", "{Name}.swift")
