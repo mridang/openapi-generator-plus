@@ -52,6 +52,20 @@ class ImportPlannerTest {
     }
 
     @Test
+    void aGroupedLanguageWritesOneSortedLinePerModuleWithItsNames() {
+        TypeRef brand = TypeRef.of("UUID | Decimal | URI", List.of(), List.of());
+        assertEquals(Arrays.asList("import { Decimal, URI, UUID } from \"../brand.js\";"),
+                lines(NodeModelDescriptor.DESCRIPTOR, brand));
+    }
+
+    @Test
+    void aGeneratedModelInAGroupedLanguageHasItsOwnLineNamedByTheFile() {
+        TypeRef pet = TypeRef.of("Pet", List.of(PET), List.of("Pet"));
+        assertEquals(Collections.singletonList("import { Pet } from \"./pet.js\";"),
+                lines(NodeModelDescriptor.DESCRIPTOR, pet));
+    }
+
+    @Test
     void aBuiltInNameNeedsNoLine() {
         TypeRef text = TypeRef.of("String", List.of(), List.of());
         assertEquals(Collections.emptyList(), lines(JavaModelDescriptor.DESCRIPTOR, text));

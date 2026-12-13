@@ -128,10 +128,38 @@ public final class ModelRenderer {
                 }
             }
         }
+        if (descriptor.fieldIdentifiers() != null || descriptor.modelIdentifiers() != null) {
+            for (Map.Entry<ModelId, Model> e : graph.models().entrySet()) {
+                if (e.getValue() instanceof ObjectModel && out.containsKey(e.getKey())) {
+                    r.helperRefs(e.getKey(), (ObjectModel) e.getValue(), out.get(e.getKey()));
+                }
+            }
+        }
         for (Map.Entry<ModelId, DecidedModel> e : out.entrySet()) {
             e.getValue().imported(r.importLines(r.refsOf.getOrDefault(e.getKey(), List.of())));
         }
         return out;
+    }
+
+    /**
+     * The library identifiers the decorators and helpers a model's fields print need, read from each field's shape by the
+     * language's rule. They are references, so the planner imports them like the names a type prints.
+     */
+    private void helperRefs(ModelId id, ObjectModel o, DecidedModel view) {
+        if (o.positional()) {
+            // A tuple is printed as one array type; none of its items is decorated or helped.
+            return;
+        }
+        List<TypeRef> refs = refsOf.computeIfAbsent(id, k -> new ArrayList<>());
+        if (descriptor.fieldIdentifiers() != null) {
+            java.util.function.Function<Shape, List<String>> rule = descriptor.fieldIdentifiers();
+            for (Model.Field f : o.fields()) {
+                refs.add(ref(String.join(" ", rule.apply(shape(f.type(), false))), List.of()));
+            }
+        }
+        if (descriptor.modelIdentifiers() != null) {
+            refs.add(ref(String.join(" ", descriptor.modelIdentifiers().apply(view)), List.of()));
+        }
     }
 
     /** Writes the type annotations and the runtime types of a model's fields. */
@@ -283,7 +311,9 @@ public final class ModelRenderer {
                 List<DecidedModel.Variant> subs = subtypes(o);
                 variants.addAll(subs);
                 for (DecidedModel.Variant v : subs) {
-                    refs.add(ref(v.typeText(), List.of(ModelId.of(v.wireName()))));
+                    if (descriptor.variantsImported()) {
+                        refs.add(ref(v.typeText(), List.of(ModelId.of(v.wireName()))));
+                    }
                 }
             }
             if (o.additionalProperties() != null) {

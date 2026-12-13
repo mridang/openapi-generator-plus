@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.TreeMap;
 import java.util.SortedSet;
 import java.util.TreeSet;
 
@@ -13,7 +15,8 @@ import java.util.TreeSet;
  * identifier of {@link ModelDescriptor#importFor()} (its line, from the descriptor's import line form),
  * or a built-in name of {@link ModelDescriptor#builtinTypes()} (no line), or a path under one of the package roots
  * of {@link ModelDescriptor#qualifiedRoots()} (no line, the path names its type). Anything else is a defect in
- * the descriptor or in the reference and throws, naming the identifier, so no import is ever missing silently.
+ * the descriptor or in the reference and throws, naming the identifier, so no import is ever missing silently. A language
+ * whose imports are grouped by module ({@link ModelDescriptor#importGroupLine()}) writes one line per module, names sorted.
  */
 public final class ImportPlanner {
 
@@ -26,6 +29,9 @@ public final class ImportPlanner {
         /** The file the model is written to, without its directory. */
         String file(ModelId id);
     }
+
+    /** Separates a library module from the name it exports, in a grouped library entry: {@code module#name}. */
+    public static final String MODULE_SEPARATOR = "#";
 
     private final ModelDescriptor descriptor;
     private final Map<String, String> libraries;
@@ -55,6 +61,7 @@ public final class ImportPlanner {
     public Plan plan(Collection<TypeRef> refs) {
         SortedSet<String> names = new TreeSet<>();
         SortedSet<String> out = new TreeSet<>();
+        Map<String, SortedSet<String>> grouped = new TreeMap<>();
         for (TypeRef ref : refs) {
             for (ModelId id : ref.models()) {
                 if (descriptor.generatedImportLine() != null) {
@@ -75,12 +82,25 @@ public final class ImportPlanner {
                 String key = libraries.containsKey(identifier) ? identifier : root(identifier);
                 if (libraries.containsKey(key)) {
                     names.add(libraries.get(key));
-                    out.add(descriptor.importLine().replace("{0}", lines.get(key)));
+                    if (descriptor.importGroupLine() != null) {
+                        String target = Objects.requireNonNull(lines.get(key));
+                        int sep = target.indexOf(MODULE_SEPARATOR);
+                        grouped.computeIfAbsent(target.substring(0, sep), m -> new TreeSet<>())
+                                .add(target.substring(sep + MODULE_SEPARATOR.length()));
+                    } else {
+                        out.add(descriptor.importLine().replace("{0}", lines.get(key)));
+                    }
                 } else {
                     throw new IllegalStateException(descriptor.language() + " has no import or built-in name for '"
                             + identifier + "' in the type '" + ref.text() + "'");
                 }
             }
+        }
+        String groupLine = descriptor.importGroupLine();
+        for (Map.Entry<String, SortedSet<String>> group : grouped.entrySet()) {
+            out.add(Objects.requireNonNull(groupLine)
+                    .replace("{module}", group.getKey())
+                    .replace("{names}", String.join(", ", group.getValue())));
         }
         return new Plan(names, new ArrayList<>(out));
     }

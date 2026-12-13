@@ -414,6 +414,7 @@ public final class ModelDescriptor {
     private final String runtimeClashSuffix;
     private final int maxLength;
     private final boolean caseSensitiveFiles;
+    private final boolean variantsImported;
     private final Map<String, String> shadowedBuiltins;
     private final Map<String, String> qualifiedBuiltins;
     private final boolean memberMayShareTypeName;
@@ -480,6 +481,19 @@ public final class ModelDescriptor {
     /** The form of an import of a generated type, with {@code {name}} and {@code {file}}, or null when none. */
     @javax.annotation.Nullable
     private final String generatedImportLine;
+    /**
+     * The form of one import line that names several library identifiers of one module, with {@code {module}} and
+     * {@code {names}}, or null when each identifier has its own line. A library entry in this form reads
+     * {@code module#name}.
+     */
+    @javax.annotation.Nullable
+    private final String importGroupLine;
+    /** The library identifiers a field's shape needs, read by the language's rules, or null when the language reads none. */
+    @javax.annotation.Nullable
+    private final java.util.function.Function<Shape, java.util.List<String>> fieldIdentifiers;
+    /** The library identifiers a model's own code needs beyond its fields, or null when the language reads none. */
+    @javax.annotation.Nullable
+    private final java.util.function.Function<DecidedModel, java.util.List<String>> modelIdentifiers;
     /** Identifiers the language provides with no import line (the prelude and the namespaces its templates import). */
     private final Set<String> builtinTypes;
     private final Set<String> qualifiedRoots;
@@ -663,6 +677,7 @@ public final class ModelDescriptor {
         this.runtimeClashSuffix = b.runtimeClashSuffix;
         this.maxLength = b.maxLength;
         this.caseSensitiveFiles = b.caseSensitiveFiles;
+        this.variantsImported = b.variantsImported;
         this.shadowedBuiltins = Collections.unmodifiableMap(new HashMap<>(b.shadowedBuiltins));
         this.qualifiedBuiltins = Collections.unmodifiableMap(new HashMap<>(b.qualifiedBuiltins));
         this.memberMayShareTypeName = b.memberMayShareTypeName;
@@ -716,6 +731,9 @@ public final class ModelDescriptor {
         this.importFor = Collections.unmodifiableMap(new HashMap<>(b.importFor));
         this.importLine = b.importLine;
         this.generatedImportLine = b.generatedImportLine;
+        this.importGroupLine = b.importGroupLine;
+        this.fieldIdentifiers = b.fieldIdentifiers;
+        this.modelIdentifiers = b.modelIdentifiers;
         this.builtinTypes = Collections.unmodifiableSet(new HashSet<>(b.builtinTypes));
         this.qualifiedRoots = Collections.unmodifiableSet(new HashSet<>(b.qualifiedRoots));
         this.containerNames = Collections.unmodifiableMap(new EnumMap<>(b.containerNames));
@@ -1175,6 +1193,14 @@ public final class ModelDescriptor {
 
     public int maxLength() {
         return maxLength;
+    }
+
+    /**
+     * Whether a discriminated parent imports its variant classes. A language that names the variants by string in the
+     * parent (no type of the parent prints a variant) imports none, so the parent and its variants never import each other.
+     */
+    public boolean variantsImported() {
+        return variantsImported;
     }
 
     public boolean caseSensitiveFiles() {
@@ -1692,6 +1718,24 @@ public final class ModelDescriptor {
     @javax.annotation.Nullable
     public String generatedImportLine() {
         return generatedImportLine;
+    }
+
+    /** The form of a grouped library import line, or null when each identifier has its own line. */
+    @javax.annotation.Nullable
+    public String importGroupLine() {
+        return importGroupLine;
+    }
+
+    /** The library identifiers a field of the given shape needs, or null when the language reads none from shapes. */
+    @javax.annotation.Nullable
+    public java.util.function.Function<Shape, java.util.List<String>> fieldIdentifiers() {
+        return fieldIdentifiers;
+    }
+
+    /** The library identifiers a model's own code needs beyond its fields, or null when the language reads none. */
+    @javax.annotation.Nullable
+    public java.util.function.Function<DecidedModel, java.util.List<String>> modelIdentifiers() {
+        return modelIdentifiers;
     }
 
     /** The identifiers the language provides with no import line. */
@@ -2506,9 +2550,16 @@ public final class ModelDescriptor {
         private String dir = "";
         private String file = "{Name}";
         private final Map<String, String> importFor = new HashMap<>();
+        private boolean variantsImported = true;
         private String importLine = "{0}";
         @javax.annotation.Nullable
         private String generatedImportLine;
+        @javax.annotation.Nullable
+        private String importGroupLine;
+        @javax.annotation.Nullable
+        private java.util.function.Function<Shape, java.util.List<String>> fieldIdentifiers;
+        @javax.annotation.Nullable
+        private java.util.function.Function<DecidedModel, java.util.List<String>> modelIdentifiers;
         private final Set<String> builtinTypes = new HashSet<>();
         private final Set<String> qualifiedRoots = new HashSet<>();
         private final Map<Container, String> containerNames = new EnumMap<>(Container.class);
@@ -3106,6 +3157,30 @@ public final class ModelDescriptor {
         /** Declares the form of an import of a generated type; {@code {name}} and {@code {file}} are its name and file. */
         public Builder generatedImportLine(String pattern) {
             this.generatedImportLine = pattern;
+            return this;
+        }
+
+        /** Declares the form of a grouped import line, with {@code {module}} and {@code {names}}. */
+        public Builder importGroupLine(String pattern) {
+            this.importGroupLine = pattern;
+            return this;
+        }
+
+        /** Declares the library identifiers a field's shape needs, so a file imports what its decorators and helpers use. */
+        public Builder fieldIdentifiers(java.util.function.Function<Shape, java.util.List<String>> rule) {
+            this.fieldIdentifiers = rule;
+            return this;
+        }
+
+        /** Declares whether a discriminated parent imports its variant classes (true unless the parent names them by string). */
+        public Builder variantsImported(boolean imported) {
+            this.variantsImported = imported;
+            return this;
+        }
+
+        /** Declares the library identifiers a model's own code needs beyond its fields. */
+        public Builder modelIdentifiers(java.util.function.Function<DecidedModel, java.util.List<String>> rule) {
+            this.modelIdentifiers = rule;
             return this;
         }
 

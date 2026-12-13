@@ -63,6 +63,23 @@ public final class ModelDecisions {
         return decide(graph, descriptor, PipelineInput.DEFAULT);
     }
 
+    /**
+     * The file stem of each top-level model. A generator that passes its writer's file name gets exactly that name, so
+     * an import names the file the writer wrote; otherwise the pipeline names the files, with collisions resolved.
+     */
+    private static Map<String, String> resolveFiles(Map<String, String> candidates, ModelDescriptor descriptor,
+            PipelineInput input) {
+        java.util.function.UnaryOperator<String> writer = input.modelFileName();
+        if (writer == null) {
+            return NamePipeline.resolveCollisions(candidates, descriptor, !descriptor.caseSensitiveFiles());
+        }
+        Map<String, String> out = new LinkedHashMap<>();
+        for (String key : candidates.keySet()) {
+            out.put(key, writer.apply(key));
+        }
+        return out;
+    }
+
     /** Decides every graph-wide fact of {@code graph} for {@code descriptor} and one run's input. */
     public static ModelDecisions decide(ModelGraph graph, ModelDescriptor descriptor, PipelineInput input) {
         List<String> typeBases = new ArrayList<>();
@@ -111,8 +128,7 @@ public final class ModelDecisions {
             fileCandidates.put(id.key(), NamePipeline.apply(raw, CasingKind.FILE,
                     descriptor, id.key()));
         }
-        Map<String, String> resolvedFiles = NamePipeline.resolveCollisions(fileCandidates, descriptor,
-                !descriptor.caseSensitiveFiles());
+        Map<String, String> resolvedFiles = resolveFiles(fileCandidates, descriptor, input);
         Map<ModelId, String> typeNames = new LinkedHashMap<>();
         Map<ModelId, String> fileNames = new LinkedHashMap<>();
         for (ModelId id : graph.models().keySet()) {

@@ -162,6 +162,25 @@ class NodeModelDescriptorTest {
     }
 
     @Test
+    void aModelImportsTheDecoratorsAndHelpersItsFieldsUse() {
+        assertEquals(List.of(
+                "import { Decimal, URI, UUID } from \"../brand.js\";",
+                "import { Expose, Transform, Type } from \"class-transformer\";",
+                "import { Status } from \"./status.js\";",
+                "import { decodeBase64, decodeInt64Field, decodePlainNumber, encodeBase64, plainDate }"
+                        + " from \"../object-serializer.js\";"), pet().imports());
+    }
+
+    @Test
+    void aModelWithNoDecoratedFieldImportsNothingFromTheLibrary() {
+        Map<String, Schema<?>> props = new LinkedHashMap<>();
+        props.put("name", string(null));
+        Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Plain", object(props));
+        assertEquals(List.of("import { Expose } from \"class-transformer\";"), generate(components).get("Plain").imports());
+    }
+
+    @Test
     void defaultsPrintAsTypeScriptLiterals() {
         Map<String, Schema<?>> props = new LinkedHashMap<>();
         props.put("big", withDefault(primitive("integer", "int64"), 10));

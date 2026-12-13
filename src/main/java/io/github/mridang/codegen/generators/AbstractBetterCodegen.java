@@ -14141,7 +14141,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 tokens.put("importBase", base);
             }
             pipelineInput = new PipelineInput(this::sanitizeName, specialCharReplacements,
-                    allSdkOwnTypeNames(), tokens, this::expandModelLayout, discriminatorDefaults);
+                    allSdkOwnTypeNames(), tokens, this::expandModelLayout, discriminatorDefaults,
+                    this::toModelFilename);
         }
         return pipelineInput;
     }

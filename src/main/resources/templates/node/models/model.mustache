@@ -2,6 +2,12 @@
 
 {{#models}}
 {{#model}}
+{{#vendorExtensions.decided.hasImports}}
+{{#vendorExtensions.decided.imports}}
+{{{.}}}
+{{/vendorExtensions.decided.imports}}
+
+{{/vendorExtensions.decided.hasImports}}
 {{#vendorExtensions.decided.enumeration}}
 
 {{#vendorExtensions.decided.notedDeprecated}}

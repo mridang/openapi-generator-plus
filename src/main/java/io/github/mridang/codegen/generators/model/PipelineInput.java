@@ -27,6 +27,8 @@ public final class PipelineInput {
     private final Map<String, String> tokens;
     private final UnaryOperator<String> layout;
     private final Map<String, String> discriminatorDefaults;
+    @javax.annotation.Nullable
+    private final UnaryOperator<String> modelFileName;
 
     /**
      * @param sanitizer turns a raw word into one made of letters, digits and underscores only
@@ -66,6 +68,17 @@ public final class PipelineInput {
     public PipelineInput(UnaryOperator<String> sanitizer, Map<String, String> symbolNames,
             Set<String> runtimeTypeNames, Map<String, String> tokens, UnaryOperator<String> layout,
             Map<String, String> discriminatorDefaults) {
+        this(sanitizer, symbolNames, runtimeTypeNames, tokens, layout, discriminatorDefaults, null);
+    }
+
+    /**
+     * @param modelFileName the file stem the generator writes a model to, from its schema key, or null when the
+     *     pipeline names files itself; a planned import names the same file the writer wrote
+     */
+    public PipelineInput(UnaryOperator<String> sanitizer, Map<String, String> symbolNames,
+            Set<String> runtimeTypeNames, Map<String, String> tokens, UnaryOperator<String> layout,
+            Map<String, String> discriminatorDefaults, @javax.annotation.Nullable UnaryOperator<String> modelFileName) {
+        this.modelFileName = modelFileName;
         this.discriminatorDefaults = Collections.unmodifiableMap(new LinkedHashMap<>(discriminatorDefaults));
         this.tokens = Collections.unmodifiableMap(new LinkedHashMap<>(tokens));
         this.layout = Objects.requireNonNull(layout, "layout");
@@ -98,6 +111,12 @@ public final class PipelineInput {
     /** The values of the {@code {name}} tokens of a descriptor's annotation text. */
     public Map<String, String> tokens() {
         return tokens;
+    }
+
+    /** The file stem a model is written to from its schema key, or null when the pipeline names files itself. */
+    @javax.annotation.Nullable
+    public UnaryOperator<String> modelFileName() {
+        return modelFileName;
     }
 
     /** The schema each discriminated schema falls back to when no mapping value matches, by schema name. */

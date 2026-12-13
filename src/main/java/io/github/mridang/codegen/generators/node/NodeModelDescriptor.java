@@ -2,6 +2,7 @@ package io.github.mridang.codegen.generators.node;
 
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.NamingConvention;
+import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.Literal;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
@@ -17,6 +18,7 @@ import io.github.mridang.codegen.generators.model.ModelDescriptor.ObjectForm;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.StringEscape;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.UnionForm;
 import io.github.mridang.codegen.generators.model.Presence;
+import io.github.mridang.codegen.generators.model.Shape;
 import io.github.mridang.codegen.generators.model.TypeNode.ScalarKind;
 
 /**
@@ -185,16 +187,140 @@ public final class NodeModelDescriptor {
             .emptyEnumMember("Empty")
             .importLine("{0}")
             // The brand types of the SDK are declared once in brand.ts and imported by each model that prints one.
-            .importFor("Decimal", "import { Decimal } from \"../brand.js\";")
-            .importFor("Email", "import { Email } from \"../brand.js\";")
-            .importFor("UUID", "import { UUID } from \"../brand.js\";")
-            .importFor("URI", "import { URI } from \"../brand.js\";")
-            .builtinTypes(java.util.List.of("string", "number", "bigint", "boolean", "Date", "Array", "Set", "unknown", "null", "Uint8Array", "Temporal", "key", "object"))
+            // A library entry reads module#name; the planner groups the names of one module into one import line.
+            .importGroupLine("import { {names} } from \"{module}\";")
+            .generatedImportLine("import { {name} } from \"./{file}.js\";")
+            .importFor("Decimal", "../brand.js#Decimal")
+            .importFor("Email", "../brand.js#Email")
+            .importFor("UUID", "../brand.js#UUID")
+            .importFor("URI", "../brand.js#URI")
+            .importFor("Expose", "class-transformer#Expose")
+            .importFor("Transform", "class-transformer#Transform")
+            .importFor("Type", "class-transformer#Type")
+            .importFor("Temporal", "temporal-polyfill#Temporal")
+            .importFor("ObjectSerializer", "../object-serializer.js#ObjectSerializer")
+            .importFor("decodeBase64", "../object-serializer.js#decodeBase64")
+            .importFor("encodeBase64", "../object-serializer.js#encodeBase64")
+            .importFor("decodeInt64Field", "../object-serializer.js#decodeInt64Field")
+            .importFor("decodePlainNumber", "../object-serializer.js#decodePlainNumber")
+            .importFor("decodePlainNumberArray", "../object-serializer.js#decodePlainNumberArray")
+            .importFor("decodeStringDecimal", "../object-serializer.js#decodeStringDecimal")
+            .importFor("decodeWithSource", "../object-serializer.js#decodeWithSource")
+            .importFor("durationFromProtoJson", "../object-serializer.js#durationFromProtoJson")
+            .importFor("durationToProtoJson", "../object-serializer.js#durationToProtoJson")
+            .importFor("isTemporalValue", "../object-serializer.js#isTemporalValue")
+            .importFor("isIpv4Address", "../object-serializer.js#isIpv4Address")
+            .importFor("isIpv6Address", "../object-serializer.js#isIpv6Address")
+            .importFor("plainDate", "../object-serializer.js#plainDate")
+            .importFor("reattachAdditionalProperties", "../object-serializer.js#reattachAdditionalProperties")
+            .fieldIdentifiers(NodeModelDescriptor::fieldIdentifiers)
+            .modelIdentifiers(NodeModelDescriptor::modelIdentifiers)
+            // A discriminated parent names its variants by string (the mapping), so it does not import them: a variant
+            // imports its parent, and the two would import each other.
+            .variantsImported(false)
+            .builtinTypes(java.util.List.of("string", "number", "bigint", "boolean", "Date", "Array", "Set", "unknown", "null", "Uint8Array", "key", "object"))
             .layout("src/models", "{Name}.ts")
             .capabilities(Equality.EQUALS_METHOD, Hashing.NONE)
             .forms(ObjectForm.CLASS, EnumForm.UNION_OF_LITERALS, UnionForm.UNION_TYPE)
             .flattensComposition()
             .build();
+
+    /**
+     * The library identifiers one field's decorators and helpers name. The model template prints a decorator per
+     * shape flag, so the flags are read here in the same order and the imports follow them.
+     */
+    static java.util.List<String> fieldIdentifiers(Shape shape) {
+        java.util.Set<String> out = new java.util.LinkedHashSet<>();
+        out.add("Expose");
+        topLevel(shape, out);
+        if (shape.list() || shape.map()) {
+            Shape item = shape.list() ? shape.item() : shape.element();
+            if (item == null) {
+                return new java.util.ArrayList<>(out);
+            }
+            if (shape.list() && item.decimalNumber()) {
+                out.add("decodePlainNumberArray");
+                out.add("Transform");
+            }
+            itemLevel(item, out);
+        }
+        return new java.util.ArrayList<>(out);
+    }
+
+    /**
+     * The library identifiers a model's own code names beyond its fields: a map of its extra values is decoded by
+     * {@code ObjectSerializer}.
+     */
+    static java.util.List<String> modelIdentifiers(DecidedModel model) {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        if (model.additionalShape() != null) {
+            out.add("ObjectSerializer");
+        }
+        return out;
+    }
+
+    private static void topLevel(Shape s, java.util.Set<String> out) {
+        if (s.decimalNumber()) {
+            add(out, "decodePlainNumber");
+        }
+        if (s.decimalString()) {
+            add(out, "decodeStringDecimal");
+        }
+        if (s.int64()) {
+            add(out, "decodeInt64Field");
+        } else if (s.holdsInt64()) {
+            add(out, "decodeWithSource", "ObjectSerializer");
+        }
+        if (s.time()) {
+            add(out, "Temporal");
+        }
+        if (s.duration()) {
+            add(out, "durationFromProtoJson", "durationToProtoJson", "isTemporalValue", "Temporal");
+        }
+        if (s.bytes()) {
+            add(out, "decodeBase64", "encodeBase64");
+        }
+        if (s.dateTime()) {
+            add(out, "Type");
+        }
+        if (s.object()) {
+            // A nested model that declares additionalProperties keeps its free-form wire keys through reattach.
+            add(out, "Type", "reattachAdditionalProperties");
+        }
+        if (s.union()) {
+            add(out, "ObjectSerializer");
+        }
+        if (s.ipv4()) {
+            out.add("isIpv4Address");
+        }
+        if (s.ipv6()) {
+            out.add("isIpv6Address");
+        }
+        if (s.date()) {
+            out.add("plainDate");
+        }
+    }
+
+    private static void itemLevel(Shape item, java.util.Set<String> out) {
+        if (item.bytes()) {
+            add(out, "decodeBase64", "encodeBase64");
+        }
+        if (item.dateTime()) {
+            add(out, "Type");
+        }
+        if (item.object()) {
+            add(out, "Type", "reattachAdditionalProperties");
+        }
+        if (item.union()) {
+            add(out, "ObjectSerializer");
+        }
+    }
+
+    /** Adds the identifiers of a decorator, which the template prints with a transform beside it. */
+    private static void add(java.util.Set<String> out, String... identifiers) {
+        java.util.Collections.addAll(out, identifiers);
+        out.add("Transform");
+    }
 
     private NodeModelDescriptor() {
     }
