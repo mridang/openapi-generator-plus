@@ -2395,12 +2395,12 @@ test('a model container leaf given as an object deserializes into the model', fu
 test('a union whose discriminator maps no value matches its variants by shape', function (): void {
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     $members = ObjectSerializer::deserialize('{"foodType":"dry","weightKg":2.5}', \PetstoreClient\Models\TitledDiscriminatedMembers::class);
-    expect($members->isDryFood())->toBeTrue();
+    expect($members?->isDryFood())->toBeTrue();
 })->group('unions048');
 
 test('an empty object sent to a union decodes as the variant built from it', function (): void {
     $tracing = ObjectSerializer::deserialize('{}', \PetstoreClient\Models\TracingConfiguration::class);
-    expect($tracing->isTracingConfiguration2())->toBeTrue();
+    expect($tracing?->isTracingConfiguration2())->toBeTrue();
 })->group('unions049');
 
 test('a discriminator value not listed in the mapping fails to deserialize', function (string $json): void {

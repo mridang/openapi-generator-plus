@@ -68,6 +68,7 @@ import {
   Parcel,
   Letter,
   Packet,
+  EnumFlags,
 } from "../src/models/index.js";
 // SetPetAvatarThumbnailRequest is a non-discriminated oneOf rendered as a
 // bare type alias (Array<Buffer> | Buffer), so it is a type-only import.

@@ -2,7 +2,7 @@
 
 import { ObjectSerializer } from '../src/object-serializer{{importFileExtension}}';
 import { SerializationError } from '../src/errors/serialization-error{{importFileExtension}}';
-import { PetWithOwner, PetFood, DryFood, WetFood, PetTreatment, TreatmentRecord, Medication, Surgery, Vehicle, Car, Truck, Shape, Circle, TitledDiscriminatedMembers, TracingConfiguration } from '../src/models/index{{importFileExtension}}';
+import { PetWithOwner, PetFood, DryFood, WetFood, PetTreatment, TreatmentRecord, Medication, Surgery, Vehicle, Car, Truck, Shape, Circle, TitledDiscriminatedMembers, TracingConfiguration2, TracingConfigurationVariants } from '../src/models/index{{importFileExtension}}';
 
 describe('Composed Schema', () => {
   // -- oneOf with discriminator: PetFood --
@@ -165,8 +165,8 @@ describe('Composed Schema', () => {
 
   // bhv: unions049
   test('an empty object sent to a union decodes as the variant built from it', () => {
-    const tracing = ObjectSerializer.deserialize({}, TracingConfiguration);
-    expect(tracing!.isTracingConfiguration2()).toBe(true);
+    const tracing = ObjectSerializer.deserializeUnion({}, [...TracingConfigurationVariants]);
+    expect(tracing).toBeInstanceOf(TracingConfiguration2);
   });
 
   // bhv: unions035

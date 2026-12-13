@@ -24,7 +24,8 @@ import {
   Shape,
   Circle,
   TitledDiscriminatedMembers,
-  TracingConfiguration,
+  TracingConfiguration2,
+  TracingConfigurationVariants,
 } from "../src/models/index.js";
 
 describe("Composed Schema", () => {
@@ -203,8 +204,10 @@ describe("Composed Schema", () => {
 
   // bhv: unions049
   test("an empty object sent to a union decodes as the variant built from it", () => {
-    const tracing = ObjectSerializer.deserialize({}, TracingConfiguration);
-    expect(tracing!.isTracingConfiguration2()).toBe(true);
+    const tracing = ObjectSerializer.deserializeUnion({}, [
+      ...TracingConfigurationVariants,
+    ]);
+    expect(tracing).toBeInstanceOf(TracingConfiguration2);
   });
 
   // bhv: unions035
