@@ -85,22 +85,19 @@ func (o TitledDiscriminatedMembers) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements the json.Unmarshaler interface.
 func (o *TitledDiscriminatedMembers) UnmarshalJSON(data []byte) error {
-	/* Read the discriminator from the top level of the object, matching its
-	 * key exactly, then decode the whole value as the variant it names. */
-	discriminator, err := readDiscriminator(data, "TitledDiscriminatedMembers", "foodType")
-	if err != nil {
-		return err
+	/* Try each oneOf type in schema declaration order: composedSchemas.oneOf keeps it,
+	 * whereas the bare oneOf set is alphabetical. */
+	var dryFood DryFood
+	if err := unmarshalValue(data, &dryFood); err == nil {
+		o.value = dryFood
+		return nil
 	}
-	switch discriminator {
+	var wetFood WetFood
+	if err := unmarshalValue(data, &wetFood); err == nil {
+		o.value = wetFood
+		return nil
 	}
-	if discriminator == "" {
-		return fmt.Errorf("missing discriminator property %q for TitledDiscriminatedMembers", "foodType")
-	}
-	// Gap AU — unknown discriminator value. Other 11 SDKs throw; Go
-	// previously returned nil silently, leaving the union uninitialized
-	// and producing a hard-to-debug `nil` downstream. Align by surfacing
-	// the error so callers see the malformed server response.
-	return fmt.Errorf("unknown discriminator value %q for TitledDiscriminatedMembers", discriminator)
+	return fmt.Errorf("data does not match any oneOf schemas for TitledDiscriminatedMembers")
 }
 
 // ActualInstance returns the matched variant of the union type.

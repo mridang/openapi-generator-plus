@@ -554,7 +554,7 @@ func (o {{classname}}) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements the json.Unmarshaler interface.
 func (o *{{classname}}) UnmarshalJSON(data []byte) error {
-{{#discriminator}}
+{{#discriminatedByMapping}}
 	/* Read the discriminator from the top level of the object, matching its
 	 * key exactly, then decode the whole value as the variant it names. */
 	discriminator, err := readDiscriminator(data, "{{classname}}", "{{{discriminator}}}")
@@ -591,8 +591,8 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 	// the error so callers see the malformed server response.
 	return fmt.Errorf("unknown discriminator value %q for {{classname}}", discriminator)
 {{/discriminatorDefault}}
-{{/discriminator}}
-{{^discriminator}}
+{{/discriminatedByMapping}}
+{{^discriminatedByMapping}}
 	/* Try each oneOf type in schema declaration order: composedSchemas.oneOf keeps it,
 	 * whereas the bare oneOf set is alphabetical. */
 {{#variants}}
@@ -603,7 +603,7 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 	}
 {{/variants}}
 	return fmt.Errorf("data does not match any oneOf schemas for {{classname}}")
-{{/discriminator}}
+{{/discriminatedByMapping}}
 }
 
 // ActualInstance returns the matched variant of the union type.
@@ -688,7 +688,7 @@ func (o {{classname}}) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements the json.Unmarshaler interface.
 func (o *{{classname}}) UnmarshalJSON(data []byte) error {
-{{#discriminator}}
+{{#discriminatedByMapping}}
 	/* Read the discriminator from the top level of the object, matching its
 	 * key exactly, then decode the whole value as the variant it names. */
 	discriminator, err := readDiscriminator(data, "{{classname}}", "{{{discriminator}}}")
@@ -725,8 +725,8 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 	// the error so callers see the malformed server response.
 	return fmt.Errorf("unknown discriminator value %q for {{classname}}", discriminator)
 {{/discriminatorDefault}}
-{{/discriminator}}
-{{^discriminator}}
+{{/discriminatedByMapping}}
+{{^discriminatedByMapping}}
 	/* Try each oneOf type in schema declaration order: composedSchemas.oneOf keeps it,
 	 * whereas the bare oneOf set is alphabetical. */
 {{#variants}}
@@ -737,7 +737,7 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 	}
 {{/variants}}
 	return fmt.Errorf("data does not match any oneOf schemas for {{classname}}")
-{{/discriminator}}
+{{/discriminatedByMapping}}
 }
 
 // ActualInstance returns the matched variant of the union type.

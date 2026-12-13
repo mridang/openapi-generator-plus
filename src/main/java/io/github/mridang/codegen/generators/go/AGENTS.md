@@ -326,6 +326,7 @@ Each is an intended difference.
 - A boolean inline enum member is `AllowanceConfirmedEnumTrue`, not `AllowanceConfirmedEnum_True`. This changes the public API.
 - A model default with a required property still starts from the zero value and uses the `With` methods; a `date-time` default with a zone offset is built with `time.FixedZone`.
 - The generator runs `gofmt -s` after `goimports`, so a repeated element type in a composite literal is dropped.
+- A `oneOf` with a discriminator that lists no value (no mapping and no subtype that carries one) tries its variants by shape. Before, its `UnmarshalJSON` had an empty switch and rejected every payload. Bug fixed.
 
 ## Known limitations and out of scope
 
