@@ -40,7 +40,7 @@ public class CollapseUntypedAnyOfRule extends SchemaWalkingRule {
 
     /** The composite has no type or structure of its own, so only its branches decide. */
     @SuppressWarnings("rawtypes")
-    private static boolean hasNoOwnType(Schema<?> schema) {
+    static boolean hasNoOwnType(Schema<?> schema) {
         return schema.getType() == null
                 && schema.getTypes() == null
                 && schema.get$ref() == null
@@ -54,7 +54,7 @@ public class CollapseUntypedAnyOfRule extends SchemaWalkingRule {
 
     /** A branch that only admits null ({@code type: "null"}, in either the 3.0 or 3.1 form). */
     @SuppressWarnings({"rawtypes", "unchecked"})
-    private static boolean isNullOnly(Schema<?> branch) {
+    static boolean isNullOnly(Schema<?> branch) {
         if (branch == null || branch.get$ref() != null) {
             return false;
         }

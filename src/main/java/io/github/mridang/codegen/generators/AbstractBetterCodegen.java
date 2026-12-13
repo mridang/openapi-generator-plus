@@ -1443,6 +1443,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // An anyOf of untyped branches (anyOf: [{}, null]) is the untyped nullable schema.
         new io.github.mridang.codegen.rules.CollapseUntypedAnyOfRule()
                 .apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
+        // A oneOf with one reference branch (and a null branch) is that reference; as a composite
+        // its component is generated as an empty model.
+        new io.github.mridang.codegen.rules.CollapseSingleBranchOneOfRule()
+                .apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
         new NormalizeTypeArrayRule().apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
         // The parser reads `additionalProperties: false` as a boolean schema; the rules below and
         // every generator test for a closed model need it as Boolean.FALSE.

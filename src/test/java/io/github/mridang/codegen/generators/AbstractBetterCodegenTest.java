@@ -993,6 +993,32 @@ class AbstractBetterCodegenTest {
     }
   }
 
+  @Test
+  @DisplayName("a nullable oneOf of one reference is not generated as an empty model")
+  void aNullableSingleReferenceOneOfIsNotAnEmptyModel() throws IOException {
+    final Path work = Path.of("target", "probe-oneof").toAbsolutePath();
+    Files.createDirectories(work);
+    final Path spec = work.resolve("openapi.yaml");
+    Files.writeString(
+        spec,
+        "openapi: 3.0.3\n"
+            + "info:\n  title: OneBranch\n  version: '1'\n"
+            + "paths:\n  /orders:\n    get:\n      operationId: listOrders\n"
+            + "      responses:\n        '200':\n          description: ok\n"
+            + "          content:\n            application/json:\n              schema:\n"
+            + "                $ref: '#/components/schemas/Order'\n"
+            + "components:\n  schemas:\n"
+            + "    Status:\n      type: string\n      enum: [placed, shipped]\n"
+            + "    MaybeStatus:\n      nullable: true\n      oneOf:\n        - $ref: '#/components/schemas/Status'\n"
+            + "    Order:\n      type: object\n      properties:\n        status:\n          $ref: '#/components/schemas/MaybeStatus'\n");
+    ProbeGenerator.generate("go-plus", Map.of("packageName", "oneof", "skipFormatter", "true"),
+        work.resolve("go"), spec.toString());
+    final Path models = work.resolve("go").resolve("pkg").resolve("models");
+    assertFalse(Files.exists(models.resolve("maybe_status.go")),
+        "MaybeStatus must collapse to the Status reference, not a model of its own");
+    assertTrue(Files.readString(models.resolve("order.go")).contains("Status *Status"));
+  }
+
   /**
    * OpenAPI 3.1 makes {@code paths} optional, so a document may hold only
    * components. Every SDK must still generate its models from one.
