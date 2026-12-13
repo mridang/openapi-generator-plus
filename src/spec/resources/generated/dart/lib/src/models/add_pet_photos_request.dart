@@ -13,6 +13,7 @@ import 'package:collection/collection.dart';
 
 import '../object_serializer.dart';
 
+import 'dart:typed_data';
 import 'photo_metadata.dart';
 
 /// AddPetPhotosRequest is a model class generated from the OpenAPI schema.

@@ -13,6 +13,8 @@ import 'package:collection/collection.dart';
 
 import '../object_serializer.dart';
 
+import 'dart:typed_data';
+
 /// UploadPetCertificateRequest is a model class generated from the OpenAPI schema.
 class UploadPetCertificateRequest {
   final Uint8List file;

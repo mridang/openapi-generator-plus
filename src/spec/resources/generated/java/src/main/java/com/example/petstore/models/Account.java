@@ -97,9 +97,9 @@ public class Account {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private Long id;
-    @Nullable private String username;
-    @Nullable private String password;
+    @javax.annotation.Nullable private Long id;
+    @javax.annotation.Nullable private String username;
+    @javax.annotation.Nullable private String password;
 
     private Builder() {}
 

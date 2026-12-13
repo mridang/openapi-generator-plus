@@ -11,7 +11,6 @@
 package com.example.petstore.models;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import javax.annotation.Nullable;
 
 /** Car. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = Car.Builder.class)
@@ -80,9 +79,9 @@ public class Car extends Vehicle {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private String vehicleType = "car";
-    @Nullable private String plate;
-    @Nullable private Integer doorCount;
+    @javax.annotation.Nullable private String vehicleType = "car";
+    @javax.annotation.Nullable private String plate;
+    @javax.annotation.Nullable private Integer doorCount;
 
     private Builder() {}
 

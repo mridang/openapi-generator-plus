@@ -1,37 +1,32 @@
 {{>api_info}}
 
-@file:UseSerializers(Base64ByteArraySerializer::class)
+@file:kotlinx.serialization.UseSerializers({{invokerPackage}}.Base64ByteArraySerializer::class)
 @file:OptIn(kotlin.uuid.ExperimentalUuidApi::class)
 
 package {{modelPackage}}
 
-{{#imports}}
-import {{import}}
-{{/imports}}
-import {{invokerPackage}}.Base64ByteArraySerializer
-import kotlinx.serialization.Contextual
-import kotlinx.serialization.ExperimentalSerializationApi
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.UseSerializers
-import kotlinx.serialization.json.JsonClassDiscriminator
-import kotlinx.serialization.serializer
 
 {{#models}}
 {{#model}}
+{{#vendorExtensions.decided.hasImports}}
+{{#vendorExtensions.decided.imports}}
+{{{.}}}
+{{/vendorExtensions.decided.imports}}
+
+{{/vendorExtensions.decided.hasImports}}
 {{#vendorExtensions.decided.enumeration}}
 {{#description}}
 /** {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} */
 {{/description}}
 {{#vendorExtensions.decided}}
 {{#stringValued}}
-@Serializable
+@kotlinx.serialization.Serializable
 enum class {{classname}}(val value: String) {
   {{#members}}
   {{#doc}}
   /** {{#lambda.kdoc}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.kdoc}} */
   {{/doc}}
-  @SerialName({{{literal}}})
+  @kotlinx.serialization.SerialName({{{literal}}})
   {{{name}}}({{{literal}}}){{^-last}},{{/-last}}{{#-last}};{{/-last}}
   {{/members}}
 
@@ -46,7 +41,7 @@ enum class {{classname}}(val value: String) {
 }
 {{/stringValued}}
 {{^stringValued}}
-@Serializable(with = {{classname}}.Serializer::class)
+@kotlinx.serialization.Serializable(with = {{classname}}.Serializer::class)
 enum class {{classname}}(val value: {{{rawType}}}) {
   {{#members}}
   {{#doc}}
@@ -65,7 +60,7 @@ enum class {{classname}}(val value: {{{rawType}}}) {
   }
 
   internal object Serializer : kotlinx.serialization.KSerializer<{{classname}}> {
-    private val wire = serializer<{{{rawType}}}>()
+    private val wire = kotlinx.serialization.serializer<{{{rawType}}}>()
 
     override val descriptor = wire.descriptor
 
@@ -95,7 +90,7 @@ enum class {{classname}}(val value: {{{rawType}}}) {
  * variant in turn (first match wins) and emits the bare variant on serialize,
  * matching the resolveOneOf contract used by the other SDKs.
  *
- * Variant serializers are resolved via the reified `serializer<T>()` so the
+ * Variant serializers are resolved via the reified `kotlinx.serialization.serializer<T>()` so the
  * union works for class variants AND primitive/collection variants (e.g.
  * `ByteArray`, `List<ByteArray>`), which cannot use a `Type.serializer()`
  * companion call or an `is Type` check on an erased generic.
@@ -163,9 +158,9 @@ enum class {{classname}}(val value: {{{rawType}}}) {
 {{/description}}
 {{/vendorExtensions.decided.notedDeprecated}}
 {{#vendorExtensions.decided.discriminatedByMapping}}
-@Serializable(with = {{classname}}.Serializer::class)
+@kotlinx.serialization.Serializable(with = {{classname}}.Serializer::class)
 class {{classname}}(
-  @Contextual
+  @kotlinx.serialization.Contextual
   val actualInstance: Any? = null
 ) {
   // Value equality: two wrappers are equal when they hold equal variants.
@@ -286,9 +281,9 @@ class {{classname}}(
 }
 {{/vendorExtensions.decided.discriminatedByMapping}}
 {{^vendorExtensions.decided.discriminatedByMapping}}
-@Serializable(with = {{classname}}.Serializer::class)
+@kotlinx.serialization.Serializable(with = {{classname}}.Serializer::class)
 class {{classname}}(
-  @Contextual
+  @kotlinx.serialization.Contextual
   val actualInstance: Any? = null
 ) {
   // Value equality: two wrappers are equal when they hold equal variants.
@@ -356,7 +351,7 @@ class {{classname}}(
         ?: throw kotlinx.serialization.SerializationException(
           "{{classname}} has no actualInstance to serialize")
       // format:byte variants travel on the wire as base64 strings, NOT as JSON
-      // int-arrays. The reified serializer<ByteArray>() / serializer<List<ByteArray>>()
+      // int-arrays. The reified kotlinx.serialization.serializer<ByteArray>() / kotlinx.serialization.serializer<List<ByteArray>>()
       // used by the generic loop below resolve kotlinx's built-in ByteArraySerializer,
       // which emits an int-array and never consults the @file Base64ByteArraySerializer
       // (an @file:UseSerializers directive only rewrites lexically-typed properties at
@@ -449,7 +444,7 @@ class {{classname}}(
       // Base64 fallback for format:byte variants. A base64 scalar arrives as a
       // JSON STRING and an array of base64 values as a JSON array of strings —
       // neither of which the generic loop above can decode, because the reified
-      // serializer<ByteArray>() expects a JSON int-array (its built-in wire form)
+      // kotlinx.serialization.serializer<ByteArray>() expects a JSON int-array (its built-in wire form)
       // rather than a base64 string. The scalar branch is tried FIRST so a lone
       // base64 string deserializes to the scalar ByteArray variant and is never
       // mis-parsed element-by-element into a List<ByteArray>. These attempts only
@@ -534,9 +529,9 @@ class {{classname}}(
 {{/externalDocumentation}}
 {{/description}}
 {{/vendorExtensions.decided.notedDeprecated}}
-@Serializable(with = {{classname}}.Serializer::class)
+@kotlinx.serialization.Serializable(with = {{classname}}.Serializer::class)
 class {{classname}}(
-  @Contextual
+  @kotlinx.serialization.Contextual
   val matchedInstances: List<Any?> = emptyList()
 ) {
   // Convenience constructor for the common single-variant case; keeps the
@@ -614,7 +609,7 @@ class {{classname}}(
           "{{classname}} has no instance to serialize")
       }
       // format:byte variants travel on the wire as base64 strings, NOT as JSON
-      // int-arrays. The reified serializer<ByteArray>() / serializer<List<ByteArray>>()
+      // int-arrays. The reified kotlinx.serialization.serializer<ByteArray>() / kotlinx.serialization.serializer<List<ByteArray>>()
       // used by the generic loop below resolve kotlinx's built-in ByteArraySerializer,
       // which emits an int-array and never consults the @file Base64ByteArraySerializer
       // (an @file:UseSerializers directive only rewrites lexically-typed properties at
@@ -750,7 +745,7 @@ class {{classname}}(
       // Base64 fallback for format:byte variants. A base64 scalar arrives as a
       // JSON STRING and an array of base64 values as a JSON array of strings --
       // neither of which the generic loop above can decode, because the reified
-      // serializer<ByteArray>() expects a JSON int-array (its built-in wire form)
+      // kotlinx.serialization.serializer<ByteArray>() expects a JSON int-array (its built-in wire form)
       // rather than a base64 string. The scalar branch is tried FIRST so a lone
       // base64 string deserializes to the scalar ByteArray variant and is never
       // mis-parsed element-by-element into a List<ByteArray>.
@@ -781,7 +776,7 @@ class {{classname}}(
  * implements this interface and carries the base fields itself; the serializer
  * picks the subtype by the discriminator value.
  */
-@Serializable(with = {{classname}}.Serializer::class)
+@kotlinx.serialization.Serializable(with = {{classname}}.Serializer::class)
 sealed interface {{classname}} {
 {{#vars}}
 {{#vendorExtensions.decided}}
@@ -897,10 +892,10 @@ sealed interface {{classname}} {
 @{{invokerPackage}}.UnevaluatedPropertiesFalse
 {{/vendorExtensions.decided.closed}}
 {{#vendorExtensions.decided.positional}}
-@Serializable(with = {{classname}}.Serializer::class)
+@kotlinx.serialization.Serializable(with = {{classname}}.Serializer::class)
 {{/vendorExtensions.decided.positional}}
 {{^vendorExtensions.decided.positional}}
-@Serializable
+@kotlinx.serialization.Serializable
 {{/vendorExtensions.decided.positional}}
 data class {{classname}}(
 {{#allVars}}
@@ -941,7 +936,7 @@ data class {{classname}}(
   @Deprecated("This property is deprecated.")
   {{/vendorExtensions.decided.notedDeprecated}}
 {{#vendorExtensions.decided}}
-  @SerialName("{{{wireLiteral}}}")
+  @kotlinx.serialization.SerialName("{{{wireLiteral}}}")
 {{#annotationLines}}
   {{{.}}}
 {{/annotationLines}}
@@ -1065,7 +1060,7 @@ data class {{classname}}(
     }
 
     internal object Serializer : kotlinx.serialization.KSerializer<{{typeName}}> {
-      private val wire = serializer<{{{rawType}}}>()
+      private val wire = kotlinx.serialization.serializer<{{{rawType}}}>()
 
       override val descriptor = wire.descriptor
 
@@ -1087,7 +1082,7 @@ data class {{classname}}(
     {{#doc}}
     /** {{#lambda.kdoc}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.kdoc}} */
     {{/doc}}
-    @SerialName({{{literal}}})
+    @kotlinx.serialization.SerialName({{{literal}}})
     {{{name}}}({{{literal}}}){{^-last}},{{/-last}}{{#-last}};{{/-last}}
     {{/members}}
 

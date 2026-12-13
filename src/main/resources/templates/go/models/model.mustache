@@ -4,6 +4,14 @@ package models
 {{#models}}
 {{#model}}
 {{#vendorExtensions.decided}}
+{{#hasImports}}
+import (
+{{#imports}}
+	{{{.}}}
+{{/imports}}
+)
+
+{{/hasImports}}
 {{#genericArity}}
 // {{classname}} is a tuple of {{arity}} elements, written and read as a JSON array of exactly that length.
 type {{classname}} = tuple.Tuple{{genericArity}}[{{#fields}}{{{valueTypeText}}}{{^-last}}, {{/-last}}{{/fields}}]

@@ -1,7 +1,6 @@
 package io.github.mridang.codegen.generators.kotlin;
 
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
-import io.github.mridang.codegen.generators.ImportDeriver;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen.SchemeAuthSpec;
@@ -1711,15 +1710,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * Every model sits in the one models package, so a model file never imports a sibling model:
-     * the import would be unused, and ktlint reports it.
-     */
-    @Override
-    protected boolean modelFilesImportModels() {
-        return false;
-    }
-
-    /**
      * Drops imports that name a type in the model's own package. A model that
      * references a sibling schema gets {@code import <modelPackage>.Sibling},
      * which Kotlin resolves without it; ktlint's {@code no-unused-imports}
@@ -1770,118 +1760,8 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                     "UseSerializers",
                     "serializer");
 
-    /**
-     * The serialization function the generated code calls on a receiver, as {@code SerializersModule.serializer}
-     * (an extension function), so its import is a use even after the dot.
-     */
-    @Override
-    protected Set<String> dottedLibraryUses() {
-        return Set.of("serializer");
-    }
-
-    /** Kotlin line comments start with two slashes; strings and char literals use quotes. */
-    private static final ImportDeriver.Delimiters DELIMITERS =
-            new ImportDeriver.Delimiters("//", "/*", "*/", "\"'");
-
     private static final Pattern IMPORT_LINE =
             Pattern.compile("import\\s+([\\w.]+)(?:\\s+as\\s+\\w+)?");
-
-    /**
-     * The library types a model file may name, by simple name: the import-mapped types outside
-     * {@code kotlin.collections}, which Kotlin imports by default, plus the kotlinx-serialization
-     * names and the invoker's serializer.
-     */
-    @Override
-    protected Map<String, String> libraryTypeImports() {
-        final Map<String, String> table = new TreeMap<>();
-        for (final Map.Entry<String, String> entry : importMapping().entrySet()) {
-            if (!entry.getValue().startsWith("kotlin.collections.")) {
-                table.put(entry.getKey(), entry.getValue());
-            }
-        }
-        for (final String name : SERIALIZATION_NAMES) {
-            table.put(name, "kotlinx.serialization." + name);
-        }
-        table.put("JsonClassDiscriminator", "kotlinx.serialization.json.JsonClassDiscriminator");
-        table.put("Base64ByteArraySerializer", invokerPackage + ".Base64ByteArraySerializer");
-        return table;
-    }
-
-    /**
-     * The file-level {@code @file:UseSerializers} annotation names the invoker's serializer in every
-     * model file, and nothing else names it, so the import always stays.
-     */
-    @Override
-    protected Set<String> neverDropImports() {
-        return Collections.singleton(invokerPackage + ".Base64ByteArraySerializer");
-    }
-
-    /** Kotlin's import line: {@code import com.example.Type}. */
-    @Override
-    protected String formatImportLine(String importPath) {
-        return "import " + importPath;
-    }
-
-    /** The model and enum files of the model package; every other file keeps its imports. */
-    @Override
-    @Nullable
-    protected ImportDeriver.Delimiters importDelimiters(String relativePath) {
-        return isModelSourceFile(relativePath) ? DELIMITERS : null;
-    }
-
-    /** The imports the file has now, read from its import block. */
-    @Override
-    protected Set<String> presentImports(String relativePath, String fileText) {
-        final List<String> lines = Arrays.asList(fileText.split("\n", -1));
-        final Set<String> present = new HashSet<>();
-        final int[] block = importBlock(lines);
-        for (int i = block[0]; i >= 0 && i < block[1]; i++) {
-            final Matcher matcher = IMPORT_LINE.matcher(lines.get(i).trim());
-            if (matcher.matches()) {
-                present.add(matcher.group(1));
-            }
-        }
-        return present;
-    }
-
-    /**
-     * Replaces the file's import block with the derived imports, in ktlint's
-     * {@code ktlint_official} order: other packages, then {@code java}, {@code javax} and
-     * {@code kotlin}. An import of a type in the file's own package is left out, since Kotlin
-     * resolves it without one. Every other line of the file is kept as it is. A file with no import
-     * block gets one after its package line.
-     */
-    @Override
-    protected String rewriteImportBlock(
-            String relativePath, String fileText, SortedSet<String> imports) {
-        final List<String> lines =
-                new ArrayList<>(Arrays.asList(fileText.split("\n", -1)));
-        final int packageIndex = indexOfPackageLine(lines);
-        if (packageIndex < 0) {
-            return fileText;
-        }
-        final String ownPackage =
-                lines.get(packageIndex).trim().substring("package ".length()).trim();
-        final List<String> wanted = new ArrayList<>();
-        for (final String path : orderedImports(imports, ownPackage)) {
-            wanted.add(formatImportLine(path));
-        }
-        final int[] block = importBlock(lines);
-        if (block[0] < 0) {
-            if (!wanted.isEmpty()) {
-                lines.add(packageIndex + 1, "");
-                lines.addAll(packageIndex + 2, wanted);
-            }
-        } else {
-            int end = block[1];
-            if (wanted.isEmpty() && end < lines.size() && lines.get(end).isBlank()) {
-                end++;
-            }
-            lines.subList(block[0], end).clear();
-            lines.addAll(block[0], wanted);
-        }
-        return String.join("\n", lines);
-    }
 
     /** The imports outside the file's own package, sorted the way ktlint orders them. */
     private static List<String> orderedImports(SortedSet<String> imports, String ownPackage) {

@@ -86,9 +86,9 @@ public class StockItem {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private Priority priority;
-    @Nullable private Availability availability = Availability.ON_HOLD;
-    @Nullable private List<List<Integer>> matrix;
+    @javax.annotation.Nullable private Priority priority;
+    @javax.annotation.Nullable private Availability availability = Availability.ON_HOLD;
+    @javax.annotation.Nullable private List<List<Integer>> matrix;
 
     private Builder() {}
 

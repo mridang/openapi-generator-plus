@@ -149,17 +149,17 @@ public class SetPetPreferencesRequest {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private String nickname;
-    @Nullable private List<String> tags;
-    @Nullable private String note;
-    @Nullable private LocalDate renewalDate;
-    @Nullable private OffsetDateTime reminder;
-    @Nullable private Integer intervalDays;
-    @Nullable private Double ratio;
-    @Nullable private Boolean urgent;
-    @Nullable private Duration snooze;
-    @Nullable private String route;
-    @Nullable private List<String> aliases;
+    @javax.annotation.Nullable private String nickname;
+    @javax.annotation.Nullable private List<String> tags;
+    @javax.annotation.Nullable private String note;
+    @javax.annotation.Nullable private LocalDate renewalDate;
+    @javax.annotation.Nullable private OffsetDateTime reminder;
+    @javax.annotation.Nullable private Integer intervalDays;
+    @javax.annotation.Nullable private Double ratio;
+    @javax.annotation.Nullable private Boolean urgent;
+    @javax.annotation.Nullable private Duration snooze;
+    @javax.annotation.Nullable private String route;
+    @javax.annotation.Nullable private List<String> aliases;
 
     private Builder() {}
 

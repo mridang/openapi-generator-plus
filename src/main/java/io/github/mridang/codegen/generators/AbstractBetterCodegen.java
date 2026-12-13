@@ -673,64 +673,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
     }
 
-    /**
-     * Adds the descriptor's imports for a model's own kind: a discriminator, and a union, which
-     * also imports each container its variants print (a {@code List<byte[]>} variant appears only
-     * in the union's type tokens, so no property brings its import).
-     */
-    private void addModelRoleImports(final CodegenModel model) {
-        final ModelDescriptor descriptor = modelDescriptor();
-        if (descriptor == null) {
-            return;
-        }
-        if (model.discriminator != null) {
-            model.imports.addAll(descriptor.imports(ModelDescriptor.ImportRole.DISCRIMINATED_MODEL));
-        }
-        if (!model.oneOf.isEmpty() || !model.anyOf.isEmpty()) {
-            model.imports.addAll(descriptor.imports(ModelDescriptor.ImportRole.UNION_MODEL));
-            final Set<String> containers = new HashSet<>();
-            for (final ModelDescriptor.Container container : ModelDescriptor.Container.values()) {
-                final String name = descriptor.containerName(container);
-                if (name != null) {
-                    containers.add(name);
-                }
-            }
-            final Set<String> variants = new HashSet<>(model.oneOf);
-            variants.addAll(model.anyOf);
-            for (final String variant : variants) {
-                final java.util.regex.Matcher token = IDENTIFIER_TOKEN.matcher(variant);
-                while (token.find()) {
-                    if (containers.contains(token.group())) {
-                        model.imports.add(token.group());
-                    }
-                }
-            }
-        }
-    }
-
-    /** One identifier inside a printed type. */
-    private static final Pattern IDENTIFIER_TOKEN = Pattern.compile("[A-Za-z_][A-Za-z0-9_]*");
-
-    /** Adds the descriptor's enum imports to an enum model and to a model with an inline enum property. */
-    private void addEnumRoleImports(final ModelsMap objs) {
-        final ModelDescriptor descriptor = modelDescriptor();
-        if (descriptor == null) {
-            return;
-        }
-        final List<String> imports = descriptor.imports(ModelDescriptor.ImportRole.ENUM_MODEL);
-        for (final ModelMap modelMap : objs.getModels()) {
-            final CodegenModel model = modelMap.getModel();
-            if (model.isEnum) {
-                model.imports.addAll(imports);
-            }
-            for (final CodegenProperty property : model.vars) {
-                if (property.isEnum) {
-                    model.imports.addAll(imports);
-                }
-            }
-        }
-    }
-
     /** A descriptor pattern as a {@link String#format} template, its hole the given argument. */
     private static String formatTemplate(final String pattern, final String argument) {
         return pattern.replace("%", "%%").replace("{0}", argument);
@@ -4456,7 +4398,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         currentModel = toModelName(name);
         try {
             final CodegenModel model = buildModel(name, schema);
-            addModelRoleImports(model);
             final ModelDescriptor descriptor = modelDescriptor();
             if (descriptor != null && descriptor.summaryEndsWithPeriod()) {
                 model.description = endWithPeriod(model.description);
@@ -4706,7 +4647,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     /** The model post-processing every language shares, before the descriptor's variant order. */
     private ModelsMap postProcessModelsOfAllLanguages(ModelsMap objs) {
         final ModelsMap result = postProcessModelsEnum(super.postProcessModels(objs));
-        addEnumRoleImports(result);
         for (final ModelMap modelMap : result.getModels()) {
             final CodegenModel model = modelMap.getModel();
             applyResolvedEnumLiterals(model);
@@ -4721,16 +4661,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 modelMap.put("isUnevaluatedPropertiesFalse", true);
             }
             stripPrimitiveParent(model);
-            // requiredVars and optionalVars are copies that postProcessModelProperty does not
-            // visit, so a required or optional container gets its collection imports here.
-            if (!model.isEnum) {
-                for (final CodegenProperty prop : model.requiredVars) {
-                    addContainerPropertyImports(model, prop);
-                }
-                for (final CodegenProperty prop : model.optionalVars) {
-                    addContainerPropertyImports(model, prop);
-                }
-            }
             // Filter the OpenAPI Generator sentinel ghost-enum value
             // ("UnknownDefaultOpenApi" = "11184809") that upstream injects
             // into every string enum. It is not part of the spec and
@@ -5437,25 +5367,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
     }
 
-    /** Whether a property's default is written with the descriptor's date or date-time form. */
-    private static boolean buildsDateDefault(final ModelDescriptor descriptor, final CodegenProperty property) {
-        if (property.defaultValue == null) {
-            return false;
-        }
-        final List<String> patterns = new ArrayList<>();
-        patterns.add(descriptor.defaultForm(ModelDescriptor.DefaultForm.DATE));
-        patterns.add(descriptor.defaultForm(ModelDescriptor.DefaultForm.DATE_TIME));
-        patterns.add(descriptor.literal(Literal.Kind.DATE));
-        patterns.add(descriptor.literal(Literal.Kind.DATE_TIME));
-        for (final String pattern : patterns) {
-            if (pattern != null && pattern.contains("{0}") && !pattern.startsWith("{0}")
-                    && property.defaultValue.startsWith(pattern.substring(0, pattern.indexOf("{0}")))) {
-                return true;
-            }
-        }
-        return false;
-    }
-
     /**
      * Names the member of an enum-typed property's default, in the descriptor's enum-member form
      * (TypeScript {@code OrderStatusEnum.Placed}): a string literal is not assignable to a string
@@ -5613,26 +5524,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
-     * Adds the collection imports of an array or map property, decided by its flags. A default
-     * such as {@code new HashMap<>()} names the collection too.
-     *
-     * @param model the model the property belongs to
-     * @param property the property
-     */
-    private void addContainerPropertyImports(
-            final CodegenModel model, final CodegenProperty property) {
-        if (property.isArray) {
-            model.imports.addAll(
-                    property.getUniqueItems()
-                            ? getUniqueArrayPropertyImports()
-                            : getArrayPropertyImports());
-        }
-        if (property.isMap) {
-            model.imports.addAll(getMapPropertyImports());
-        }
-    }
-
-    /**
      * Gives a property its own items chain before any language post-processes it. A model that
      * an allOf {@code $ref} flattens holds a copy of each property of the model it extends, and
      * the copy shares the {@code items} object with the original. A language that writes the
@@ -5692,15 +5583,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
         // Unique-item array → set type replacement
         applyUniqueItemsSetType(property);
-
-        // Gap 15: Declarative model property import lists (Java Jackson annotations)
-        if (!model.isEnum) {
-            model.imports.addAll(getUniversalModelPropertyImports());
-            if (property.isEnum) {
-                model.imports.addAll(getEnumPropertyImports());
-            }
-            addContainerPropertyImports(model, property);
-        }
 
         // Gap 16: Example value sanitization (Python)
         if (sanitizesExampleValues()) {
@@ -7911,32 +7793,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     // Gap 12 — Model import context key
     // =========================================================================
 
-    /**
-     * Keeps the import context list of one model as the language needs it. The default keeps every
-     * import; a language overrides it to drop an import its file never uses.
-     *
-     * @param model the model whose imports these are
-     * @param imports the imports the model names, in order
-     * @return the imports the model's file keeps
-     */
-    protected List<Map<String, String>> filterModelImports(
-            final CodegenModel model, final List<Map<String, String>> imports) {
-        return imports;
-    }
-
-    /**
-     * Returns the template context key under which to store the
-     * filtered, enriched model import list. Return {@code null}
-     * (the default) to skip building the list. Node returns
-     * {@code "tsImports"}; Dart returns {@code "dartImports"}.
-     * The base class also populates {@code "has<Key>"} (e.g.
-     * {@code "hasTsImports"}).
-     */
-    @Nullable
-    protected String getModelImportContextKey() {
-        return null;
-    }
-
     // =========================================================================
     // Gap 13 — Type decorator flag
     // =========================================================================
@@ -8022,57 +7878,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     // =========================================================================
     // Gap 15 — Model property import declarations
     // =========================================================================
-
-    /**
-     * Returns a list of imports added to every non-enum model for
-     * every property. Used by Java for universal Jackson
-     * annotations ({@code JsonProperty}, {@code JsonInclude},
-     * {@code JsonTypeName}). Default is empty.
-     */
-    protected List<String> getUniversalModelPropertyImports() {
-        return roleImports(ModelDescriptor.ImportRole.PROPERTY);
-    }
-
-    /** The descriptor's imports of a role, or none for a language without a descriptor. */
-    private List<String> roleImports(final ModelDescriptor.ImportRole role) {
-        final ModelDescriptor descriptor = modelDescriptor();
-        return descriptor == null ? List.of() : descriptor.imports(role);
-    }
-
-    /**
-     * Returns a list of imports added when a property is an enum.
-     * Used by Java for {@code JsonValue} and {@code JsonCreator}.
-     * Default is empty.
-     */
-    protected List<String> getEnumPropertyImports() {
-        return roleImports(ModelDescriptor.ImportRole.ENUM_PROPERTY);
-    }
-
-    /**
-     * Returns a list of imports added when a property is a
-     * non-unique array. Used by Java for {@code ArrayList} and
-     * {@code Arrays}. Default is empty.
-     */
-    protected List<String> getArrayPropertyImports() {
-        return roleImports(ModelDescriptor.ImportRole.LIST_PROPERTY);
-    }
-
-    /**
-     * Returns a list of imports added when a property is a
-     * unique-item array (set). Used by Java for
-     * {@code LinkedHashSet}. Default is empty.
-     */
-    protected List<String> getUniqueArrayPropertyImports() {
-        return roleImports(ModelDescriptor.ImportRole.SET_PROPERTY);
-    }
-
-    /**
-     * Returns a list of imports added when a property is a map.
-     * Used by Java for {@code HashMap}. Default is empty.
-     */
-    protected List<String> getMapPropertyImports() {
-        return roleImports(ModelDescriptor.ImportRole.MAP_PROPERTY);
-    }
 
     // =========================================================================
     // Gap 16 — Example value sanitization flag
@@ -13657,7 +13462,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             writeOptionsBarrelFiles(accumulatedOptionsFiles);
         }
         reconcileSignatureFilesManifest();
-        deriveFileImports();
         runFormatterInDocker(getFormatterDockerImage(), getFormatterCommands());
         enforceMaxLineLength();
     }
@@ -13790,190 +13594,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return null;
     }
 
-    // =========================================================================
-    // Import derivation (issue #297, theme 1). The feature is off until a language's
-    // importDelimiters returns delimiters for a file; every other hook here is its default.
-    // See ImportDeriver for the scan and the report-only switch.
-    // =========================================================================
-
-    /**
-     * The library types a language's files may use: simple name to the import path that brings it in.
-     * Default empty.
-     */
-    protected Map<String, String> libraryTypeImports() {
-        return Collections.emptyMap();
-    }
-
-    /**
-     * The library names a file may use after a dot, because the language calls them on a receiver (an
-     * extension function). Any other identifier after a dot is a member, not a use. Default empty.
-     */
-    protected Set<String> dottedLibraryUses() {
-        return Collections.emptySet();
-    }
-
-    /** Imports that stay in a derived import list even when no identifier of the file names them. Default empty. */
-    protected Set<String> neverDropImports() {
-        return Collections.emptySet();
-    }
-
-    /**
-     * The line that imports one path, in the language's syntax. Default is the path itself; the
-     * language's {@link #rewriteImportBlock} calls it.
-     */
-    protected String formatImportLine(String importPath) {
-        return importPath;
-    }
-
-    /**
-     * The import paths a rendered file has now, read from its import block. Report-only mode compares
-     * them with the derived list. Default empty.
-     */
-    protected Set<String> presentImports(String relativePath, String fileText) {
-        return Collections.emptySet();
-    }
-
-    /**
-     * Rewrites a rendered file so that its import block holds exactly the given paths, formatted with
-     * {@link #formatImportLine}. Called only for a file that {@link #importDelimiters} claims and only
-     * when report-only mode is off. Default returns the text unchanged.
-     *
-     * @param relativePath the file's path under the output directory, with forward slashes
-     * @param fileText the rendered file
-     * @param imports the derived import paths, sorted
-     * @return the file text to write
-     */
-    protected String rewriteImportBlock(String relativePath, String fileText, SortedSet<String> imports) {
-        return fileText;
-    }
-
-    /**
-     * The comment and string delimiters of one generated file, or {@code null} (the default) when the
-     * language does not derive that file's imports.
-     *
-     * @param relativePath the file's path under the output directory, with forward slashes
-     * @return the delimiters, or {@code null}
-     */
-    @Nullable
-    protected ImportDeriver.Delimiters importDelimiters(String relativePath) {
-        return null;
-    }
-
-    /** The class names of the generated models and enums, known once the models are processed. */
-    private final Set<String> generatedModelNames = new HashSet<>();
-
-    /**
-     * The class names of the generated models and enums, which an import derivation must not take
-     * for library types.
-     *
-     * @return the names, empty before the models are processed
-     */
-    protected final Set<String> generatedModelNames() {
-        return Collections.unmodifiableSet(generatedModelNames);
-    }
-
-    /** Model simple name to import path, recorded by {@link #applyCentralModelImports} for the import deriver. */
-    private Map<String, String> modelImportPaths = Collections.emptyMap();
-
     /**
      * The file of each model class, recorded by {@link #assignUniqueModelNames}. A class name is not a schema key: an inline
      * schema titled Link is the key Link and the class Link2, while the component link is the class Link. An import names a
      * class, so its file is read from the class here and never through the key lookup of {@link #toModelName}.
      */
     private Map<String, String> modelFileByClass = Collections.emptyMap();
-
-    /**
-     * Whether a language declares an inline enum inside the model file that owns the property, rather than in a
-     * file of its own. Such an enum is named {@code <Owner><Property>Enum}, and another model that reuses it (the
-     * generator shares an identical enum between models) must import it from the owner's file. Default
-     * {@code false}; a language that does this returns {@code true}.
-     */
-    protected boolean enumsLiveInOwningModel() {
-        return false;
-    }
-
-    private Map<String, String> modelImportPathTable(final Set<String> known, final Map<String, ModelsMap> result) {
-        final Map<String, String> table = new TreeMap<>();
-        for (final String name : known) {
-            final String mapping = importMapping().get(name);
-            table.put(name, mapping != null ? mapping : toModelImport(name));
-        }
-        if (enumsLiveInOwningModel()) {
-            for (final ModelsMap modelsMap : result.values()) {
-                for (final ModelMap modelMap : modelsMap.getModels()) {
-                    final CodegenModel model = modelMap.getModel();
-                    for (final CodegenProperty property : model.vars) {
-                        for (final CodegenProperty candidate :
-                                property.items != null ? List.of(property, property.items) : List.of(property)) {
-                            // An array of enum carries the enum name on the array property, not on its items.
-                            if (candidate.enumName != null) {
-                                table.putIfAbsent(
-                                        model.classname + candidate.enumName, toModelImport(model.classname));
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        return table;
-    }
-
-    /**
-     * Derives the import block of every file that {@link #importDelimiters} claims, from the identifiers
-     * the file uses. In report-only mode it logs the changes and writes nothing. Runs once the files are
-     * rendered and before the formatter, so the formatter sees the final imports.
-     */
-    void deriveFileImports() {
-        final Path root = Path.of(getOutputDir());
-        final List<Path> files;
-        try (Stream<Path> walk = Files.walk(root)) {
-            files = walk.filter(Files::isRegularFile).sorted().collect(Collectors.toList());
-        } catch (IOException e) {
-            throw new UncheckedIOException("Cannot list the generated files in " + root, e);
-        }
-        final boolean report = ImportDeriver.reportOnlyRequested();
-        final Map<ImportDeriver.Delimiters, ImportDeriver> derivers = new HashMap<>();
-        for (Path file : files) {
-            final String relativePath = root.relativize(file).toString().replace('\\', '/');
-            final ImportDeriver.Delimiters delimiters = importDelimiters(relativePath);
-            if (delimiters == null) {
-                continue;
-            }
-            final String text;
-            try {
-                text = Files.readString(file, StandardCharsets.UTF_8);
-            } catch (IOException e) {
-                throw new UncheckedIOException("Cannot read " + file, e);
-            }
-            final ImportDeriver deriver =
-                    Objects.requireNonNull(
-                            derivers.computeIfAbsent(
-                                    delimiters,
-                                    d ->
-                                            new ImportDeriver(
-                                                    modelImportPaths,
-                                                    libraryTypeImports(),
-                                                    neverDropImports(),
-                                                    d,
-                                                    dottedLibraryUses())));
-            final String name = Objects.requireNonNull(file.getFileName()).toString();
-            final String stem = name.contains(".") ? name.substring(0, name.lastIndexOf('.')) : name;
-            final ImportDeriver.Plan plan =
-                    deriver.plan(text, Collections.singleton(stem), presentImports(relativePath, text));
-            if (report) {
-                ImportDeriver.report(relativePath, plan);
-                continue;
-            }
-            final String rewritten = rewriteImportBlock(relativePath, text, plan.derived());
-            if (!rewritten.equals(text)) {
-                try {
-                    Files.writeString(file, rewritten, StandardCharsets.UTF_8);
-                } catch (IOException e) {
-                    throw new UncheckedIOException("Cannot write " + file, e);
-                }
-            }
-        }
-    }
 
     /** The first and last line of the multi-line string that holds line {@code index}, or an empty array when it is in none. */
     private static int[] enclosingMultiLineString(List<String> lines, int index, @Nullable Pattern open) {
@@ -14265,32 +13891,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
-     * Opt-in flag for building fully-qualified model import strings
-     * in {@link #postProcessAllModels}. When {@code true}, the base
-     * class replaces each bare model name in {@code model.imports}
-     * with a language-idiomatic FQN import string built from
-     * {@code modelPackage}, {@link #toModelFilename(String)}, and
-     * the class name. Python overrides this to {@code true}.
-     * Default is {@code false}.
-     */
-    protected boolean buildsFqnModelImports() {
-        return false;
-    }
-
-    /**
-     * Returns a map from datatype name to the import statement
-     * needed to use that type in model files. Used by
-     * {@link #postProcessAllModels} when
-     * {@link #buildsFqnModelImports()} is {@code true} to inject
-     * stdlib or third-party imports for built-in types (e.g. Python's
-     * {@code "datetime"} → {@code "from datetime import datetime"}).
-     * Default is an empty map.
-     */
-    protected Map<String, String> getPropertyTypeImportMap() {
-        return Map.of();
-    }
-
-    /**
      * Opt-in flag to remove the discriminator property from each
      * child model's field lists in {@link #postProcessAllModels}.
      * When a polymorphic parent uses a discriminator field, the
@@ -14536,10 +14136,24 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             if (module != null) {
                 tokens.put("moduleName", String.valueOf(module));
             }
+            final String base = importBase();
+            if (!base.isEmpty()) {
+                tokens.put("importBase", base);
+            }
             pipelineInput = new PipelineInput(this::sanitizeName, specialCharReplacements,
                     allSdkOwnTypeNames(), tokens, this::expandModelLayout, discriminatorDefaults);
         }
         return pipelineInput;
+    }
+
+    /**
+     * The package a model file imports its sibling modules and the package's own annotations from, which a
+     * {@code {base}} placeholder of the import table stands for. It is the invoker package unless a language
+     * places its modules elsewhere.
+     */
+    protected String importBase() {
+        final Object invoker = additionalProperties.get("invokerPackage");
+        return invoker == null ? "" : String.valueOf(invoker);
     }
 
     @Nullable
@@ -14821,32 +14435,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
-     * Imports the module a date or date-time default is parsed through (the descriptor's
-     * {@code DATE_DEFAULT} imports) into a model that has such a default, after the pass that turns
-     * every import into a model import.
-     */
-    private void importDateDefaultModules(final Map<String, ModelsMap> models) {
-        final ModelDescriptor descriptor = modelDescriptor();
-        if (descriptor == null || descriptor.imports(ModelDescriptor.ImportRole.DATE_DEFAULT).isEmpty()) {
-            return;
-        }
-        for (final ModelsMap modelsMap : models.values()) {
-            for (final ModelMap modelMap : modelsMap.getModels()) {
-                final CodegenModel model = modelMap.getModel();
-                if (model == null || model.vars == null) {
-                    continue;
-                }
-                for (final CodegenProperty prop : model.vars) {
-                    if (buildsDateDefault(descriptor, prop)) {
-                        model.imports.addAll(descriptor.imports(ModelDescriptor.ImportRole.DATE_DEFAULT));
-                        break;
-                    }
-                }
-            }
-        }
-    }
-
-    /**
      * Removes the models of tuple components for a language whose tuple has no model file: every
      * reference to one already carries the positional type.
      */
@@ -14906,7 +14494,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 }
             }
         }
-        final Map<String, String> typeImportMap = getPropertyTypeImportMap();
         // Decorator pass over model properties — runs BEFORE the
         // operation-level decorator pass (postProcessAllModels precedes
         // postProcessOperationsWithModels in the codegen pipeline).
@@ -14938,61 +14525,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             wireDiscriminatorParents(result);
         }
         markClassicDiscriminatorInheritance(result);
-        // Every model import list is rebuilt from the walker before the per-model passes below.
-        for (final ModelsMap modelsMap : result.values()) {
-            for (final ModelMap modelMap : modelsMap.getModels()) {
-                if (modelMap.getModel() != null) {
-                    generatedModelNames.add(modelMap.getModel().classname);
-                }
-            }
-        }
-        applyCentralModelImports(result);
         applyWireLiteralsToModels(result);
         for (final ModelsMap modelsMap : result.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 final CodegenModel model = modelMap.getModel();
-
-                // Gap 24: Build fully-qualified model imports (Python)
-                if (buildsFqnModelImports()) {
-                    final TreeSet<String> fullImports = new TreeSet<>();
-                    if (!typeImportMap.isEmpty()) {
-                        final List<CodegenProperty> scanned = new ArrayList<>(model.allVars);
-                        final Object bucket = model.vendorExtensions.get("additionalPropertiesValue");
-                        if (bucket instanceof CodegenProperty) {
-                            scanned.add((CodegenProperty) bucket);
-                        }
-                        for (final CodegenProperty prop : scanned) {
-                            final String imp = typeImportMap.get(prop.dataType);
-                            if (imp != null) {
-                                fullImports.add(imp);
-                            }
-                            if (prop.items != null) {
-                                final String itemImp = typeImportMap.get(prop.items.dataType);
-                                if (itemImp != null) {
-                                    fullImports.add(itemImp);
-                                }
-                            }
-                        }
-                    }
-                    // A union prints its variants' types too, so a variant such as AwareDatetime or date needs its import.
-                    final Set<String> variants = new LinkedHashSet<>(model.oneOf);
-                    variants.addAll(model.anyOf);
-                    for (final String variant : variants) {
-                        final java.util.regex.Matcher token = IDENTIFIER_TOKEN.matcher(variant);
-                        while (token.find()) {
-                            final String imp = typeImportMap.get(token.group());
-                            if (imp != null) {
-                                fullImports.add(imp);
-                            }
-                        }
-                    }
-                    for (final String imp : model.imports) {
-                        fullImports.add("from " + modelPackage + "."
-                                + modelFileOfClass(imp) + " import " + imp);
-                    }
-                    model.imports.clear();
-                    model.imports.addAll(fullImports);
-                }
 
                 // Gap 25: Remove discriminator property from child struct fields (Rust)
                 if (removesDiscriminatorPropertyFromChildren()
@@ -15021,7 +14557,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 "constraintModelsBySubtype", ConstraintChecks.bySubtypeFirst(constraintModels));
         additionalProperties.put("hasConstraintModels", !constraintModels.isEmpty());
         overlaySpelledDefaults(result);
-        importDateDefaultModules(result);
         final ModelDescriptor unionDescriptor = modelDescriptor();
         if (unionDescriptor != null && unionDescriptor.parentForm() == ModelDescriptor.ParentForm.UNION) {
             for (final ModelsMap modelsMap : result.values()) {
@@ -15177,92 +14712,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     // =========================================================================
 
     /**
-     * The names of the models a model file prints: the properties (vars, allVars, requiredVars,
-     * optionalVars, their items and map values), the composed members (oneOf, anyOf, allOf), the
-     * parent, the interfaces, the discriminator mapping targets and the additionalProperties value.
-     * Resolved from the final model and property types (complexType, baseType), never from a
-     * dataType string. The model's own class and every name that is not a model are left out.
-     *
-     * @param model the model whose file is being written
-     * @param knownModels the classnames of every model in the document
-     * @return the model names the file imports, sorted
-     */
-    protected Set<String> referencedModelNames(
-            final CodegenModel model, final Set<String> knownModels) {
-        final Set<String> names = new TreeSet<>();
-        final Set<CodegenProperty> seen = Collections.newSetFromMap(new IdentityHashMap<>());
-        for (final List<CodegenProperty> props :
-                Arrays.asList(model.vars, model.allVars, model.requiredVars, model.optionalVars)) {
-            if (props != null) {
-                for (final CodegenProperty prop : props) {
-                    collectPropertyModelNames(prop, names, seen);
-                }
-            }
-        }
-        final Object additional = model.vendorExtensions.get("additionalPropertiesValue");
-        if (additional instanceof CodegenProperty) {
-            collectPropertyModelNames((CodegenProperty) additional, names, seen);
-        }
-        addNonNull(names, model.parent);
-        /* A schema that only refers to a union is that union, although the base model lists no member of it. */
-        final Object view = model.vendorExtensions.get("decided");
-        if (view instanceof DecidedModel) {
-            for (final DecidedModel.Variant variant : ((DecidedModel) view).variants()) {
-                if (((DecidedModel) view).kind() == DecidedModel.Kind.UNION && variant.reference()) {
-                    names.add(variant.typeText());
-                }
-            }
-        }
-        final ModelDescriptor descriptor = modelDescriptor();
-        /* A language that flattens a composition into its properties prints member names only in a
-         * union file, so no other file imports them. */
-        final boolean flattened = descriptor != null && descriptor.flattensComposition()
-                && model.oneOf.isEmpty() && model.anyOf.isEmpty();
-        if (!flattened) {
-            addComposedMemberNames(names, model.oneOf);
-            addComposedMemberNames(names, model.anyOf);
-            addComposedMemberNames(names, model.allOf);
-            addNonNull(names, model.interfaces);
-            if (model.discriminator != null && model.discriminator.getMappedModels() != null) {
-                for (final CodegenDiscriminator.MappedModel mapped
-                        : model.discriminator.getMappedModels()) {
-                    names.add(mapped.getModelName());
-                }
-            }
-        }
-        names.retainAll(knownModels);
-        names.remove(model.classname);
-        names.removeAll(importedOutsideTheFileBody(model));
-        return names;
-    }
-
-    /**
-     * Whether a model file imports the other models it refers to. The default is {@code true}. A
-     * language whose models share one package or namespace returns {@code false}: a sibling
-     * import there is unused, and the linter reports it.
-     *
-     * @return whether a model file gets imports for the models it references
-     */
-    protected boolean modelFilesImportModels() {
-        return true;
-    }
-
-    /**
-     * Model names a file names in its header instead of its import list. A language whose class
-     * statement needs a base at the top of the module returns that base here, so the generic
-     * list does not repeat it. Default: none.
-     *
-     * @param model the model whose file is being written
-     * @return the names to leave out of the import list
-     */
-    protected Set<String> importedOutsideTheFileBody(final CodegenModel model) {
-        return Set.of();
-    }
-
-    /**
      * The names of the models an operations file prints: every parameter's type, the body, the
      * return type and each response's type (a streamed operation's item type is its 2xx response
-     * type). Resolved the same way as {@link #referencedModelNames(CodegenModel, Set)}.
+     * type). Resolved the same way as the names of a model file.
      *
      * @param op the operation
      * @param knownModels the classnames of every model in the document
@@ -15320,55 +14772,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         collectPropertyModelNames(param.items, names, seen);
     }
 
-    /**
-     * Adds the model names a composed member spells out. A member that wraps a model in a type, such as
-     * {@code List[Item]} for an array variant of an anyOf, is one string, so every identifier in it is
-     * a candidate; the caller keeps only the known models.
-     */
-    private static void addComposedMemberNames(final Set<String> names, @Nullable final Collection<String> members) {
-        if (members == null) {
-            return;
-        }
-        for (final String member : members) {
-            final java.util.regex.Matcher identifiers = COMPOSED_MEMBER_IDENTIFIER.matcher(member);
-            while (identifiers.find()) {
-                names.add(identifiers.group());
-            }
-        }
-    }
-
-    private static final Pattern COMPOSED_MEMBER_IDENTIFIER = Pattern.compile("[A-Za-z_][A-Za-z0-9_]*");
-
     private static void addNonNull(final Set<String> names, @Nullable final String name) {
         if (name != null) {
             names.add(name);
         }
-    }
-
-    private static void addNonNull(final Set<String> names, @Nullable final Collection<String> more) {
-        if (more != null) {
-            names.addAll(more);
-        }
-    }
-
-    /**
-     * The import entry a language's model templates consume for one model name: a map with the
-     * {@code classname} and the {@code filename} of the model, the shape the import context list
-     * of {@link #getModelImportContextKey()} holds. Languages that do not import models one by
-     * one return {@code null} and get no import list at all.
-     *
-     * @param modelName the classname of a model
-     * @return the import entry, or {@code null} when the language imports no model individually
-     */
-    @Nullable
-    protected Map<String, String> modelImportEntry(final String modelName) {
-        if (getModelImportContextKey() == null) {
-            return null;
-        }
-        final Map<String, String> entry = new LinkedHashMap<>();
-        entry.put("classname", modelName);
-        entry.put("filename", toModelFilename(modelName));
-        return entry;
     }
 
     /** Key of the wire name escaped for the default quote character of the language. */
@@ -15464,94 +14871,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
     private static <T> List<T> nullToEmpty(@Nullable final List<T> list) {
         return list == null ? List.of() : list;
-    }
-
-    /**
-     * Rewrites the model imports of every model file from the walker: a known model the file does
-     * not reference is dropped, a referenced one is added, and everything that is not a model
-     * import is left alone. Runs last in {@link #postProcessAllModels}, so no earlier pass can
-     * leave an import behind or drop one.
-     */
-    protected void applyCentralModelImports(final Map<String, ModelsMap> result) {
-        final Set<String> known = new TreeSet<>();
-        for (final ModelsMap modelsMap : result.values()) {
-            for (final ModelMap modelMap : modelsMap.getModels()) {
-                /* A scalar alias is written to no file, so no file can import it; a property that
-                 * only shares its name (Item, Status) must not be taken for a use of it. */
-                if (!modelMap.getModel().isAlias) {
-                    known.add(modelMap.getModel().classname);
-                }
-            }
-        }
-        modelImportPaths = modelImportPathTable(known, result);
-        final String contextKey = getModelImportContextKey();
-        for (final ModelsMap modelsMap : result.values()) {
-            final Set<String> fileNames = new TreeSet<>();
-            for (final ModelMap modelMap : modelsMap.getModels()) {
-                final CodegenModel model = modelMap.getModel();
-                final Set<String> names = modelFilesImportModels()
-                        ? referencedModelNames(model, known)
-                        : new TreeSet<>();
-                fileNames.addAll(names);
-                model.imports.removeIf(imp -> known.contains(imp) && !names.contains(imp));
-                model.imports.addAll(names);
-                if (contextKey != null) {
-                    final List<Map<String, String>> importList = new ArrayList<>();
-                    for (final String name : names) {
-                        final Map<String, String> entry = modelImportEntry(name);
-                        if (entry != null) {
-                            importList.add(entry);
-                        }
-                    }
-                    final List<Map<String, String>> kept = filterModelImports(model, importList);
-                    modelMap.put(contextKey, kept);
-                    modelMap.put("has" + Character.toUpperCase(contextKey.charAt(0))
-                            + contextKey.substring(1), !kept.isEmpty());
-                }
-            }
-            rewriteFileModelImports(modelsMap, known, fileNames);
-        }
-    }
-
-    /**
-     * Brings the file-level import list of a model file in line with the walker: entries that name
-     * a known model the file does not use are dropped, the names it uses are added, and the list
-     * stays sorted as the shared generator sorts it.
-     */
-    private void rewriteFileModelImports(
-            final ModelsMap modelsMap, final Set<String> known, final Set<String> fileNames) {
-        final Set<String> knownPaths = new HashSet<>();
-        for (final String name : known) {
-            knownPaths.add(toModelImport(name));
-        }
-        final Set<String> wantedPaths = new HashSet<>();
-        for (final String name : fileNames) {
-            final String mapping = importMapping().get(name);
-            wantedPaths.add(mapping != null ? mapping : toModelImport(name));
-        }
-        final List<Map<String, String>> imports = new ArrayList<>();
-        final Set<String> present = new HashSet<>();
-        for (final Map<String, String> entry : Objects.requireNonNullElse(
-                modelsMap.getImports(), List.<Map<String, String>>of())) {
-            final String path = entry.get("import");
-            if (path != null && knownPaths.contains(path) && !wantedPaths.contains(path)) {
-                continue;
-            }
-            imports.add(entry);
-            if (path != null) {
-                present.add(path);
-            }
-        }
-        for (final String path : wantedPaths) {
-            if (path != null && !present.contains(path)
-                    && !defaultIncludes().contains(path)) {
-                final Map<String, String> entry = new HashMap<>();
-                entry.put("import", path);
-                imports.add(entry);
-            }
-        }
-        imports.sort(Comparator.comparing(entry -> entry.getOrDefault("import", "")));
-        modelsMap.setImports(imports);
     }
 
     /**

@@ -13,9 +13,9 @@ import 'package:collection/collection.dart';
 import '../object_serializer.dart';
 
 {{#vendorExtensions.decided}}
-{{#modelFiles}}
-import '{{{.}}}.dart';
-{{/modelFiles}}
+{{#imports}}
+{{{.}}}
+{{/imports}}
 
 {{#enumeration}}
 {{#description}}

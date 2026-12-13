@@ -76,8 +76,8 @@ public class PetArchivePage {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private List<Pet> items;
-    @Nullable private String nextCursor;
+    @javax.annotation.Nullable private List<Pet> items;
+    @javax.annotation.Nullable private String nextCursor;
 
     private Builder() {}
 

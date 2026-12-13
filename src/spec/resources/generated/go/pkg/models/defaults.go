@@ -14,12 +14,10 @@ package models
 import (
 	"encoding/json"
 	"fmt"
+	"petstore/pkg/internal/exactdecimal"
 	"time"
 
-	"petstore/pkg/internal/exactdecimal"
-
 	"cloud.google.com/go/civil"
-
 	"github.com/shopspring/decimal"
 )
 

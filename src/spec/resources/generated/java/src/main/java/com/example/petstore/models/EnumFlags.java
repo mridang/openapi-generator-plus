@@ -10,9 +10,7 @@
 
 package com.example.petstore.models;
 
-import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.annotation.JsonValue;
 import javax.annotation.Nullable;
 
 /** EnumFlags. */
@@ -184,9 +182,9 @@ public class EnumFlags {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private FlagEnum flag = FlagEnum.TRUE_VALUE;
-    @Nullable private RatioEnum ratio;
-    @Nullable private String name;
+    @javax.annotation.Nullable private FlagEnum flag = FlagEnum.TRUE_VALUE;
+    @javax.annotation.Nullable private RatioEnum ratio;
+    @javax.annotation.Nullable private String name;
 
     private Builder() {}
 

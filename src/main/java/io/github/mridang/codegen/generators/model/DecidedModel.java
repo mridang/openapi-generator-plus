@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.model;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -1547,7 +1548,7 @@ public final class DecidedModel {
     private final String defaultText;
     private final boolean equatable;
     private final boolean hashable;
-    private final Set<String> imports;
+    private List<String> imports = Collections.emptyList();
     private List<Field> fields;
     private final List<Member> members;
     private final List<Variant> variants;
@@ -1569,7 +1570,7 @@ public final class DecidedModel {
     DecidedModel(ModelId id, Kind kind, String typeName, String fileName, String path, String form,
             String doc, @Nullable String parent, @Nullable String discriminator,
             @Nullable String additionalPropertiesType, @Nullable String defaultText, boolean equatable,
-            boolean hashable, Set<String> imports, List<Field> fields, List<Member> members,
+            boolean hashable, List<String> imports, List<Field> fields, List<Member> members,
             List<Variant> variants, @Nullable String rawType, @Nullable String enumClause, boolean composesBase,
             boolean integerEnum, List<DecidedModel> nestedEnums, @Nullable String additionalPropertiesMapType,
             boolean typedAdditionalProperties, boolean inclusiveUnion) {
@@ -1593,7 +1594,7 @@ public final class DecidedModel {
         this.defaultText = defaultText;
         this.equatable = equatable;
         this.hashable = hashable;
-        this.imports = Collections.unmodifiableSet(imports);
+        this.imports = Collections.unmodifiableList(new ArrayList<>(imports));
         this.fields = Collections.unmodifiableList(fields);
         this.members = Collections.unmodifiableList(members);
         this.variants = Collections.unmodifiableList(variants);
@@ -1779,9 +1780,20 @@ public final class DecidedModel {
         return hashable;
     }
 
-    /** The imports the file needs, in sorted order. */
-    public Set<String> imports() {
+    /** Records the import lines of the file, planned once every declaration of the model is final. */
+    DecidedModel imported(List<String> lines) {
+        this.imports = Collections.unmodifiableList(new ArrayList<>(lines));
+        return this;
+    }
+
+    /** The import lines the file needs, planned from the types it prints, sorted and without duplicates. */
+    public List<String> imports() {
         return imports;
+    }
+
+    /** Whether the model file imports anything, so a template can open an import block only when it has one. */
+    public boolean hasImports() {
+        return !imports.isEmpty();
     }
 
     public List<Field> fields() {
@@ -1811,7 +1823,6 @@ public final class DecidedModel {
         this.declaringField = from.declaringField;
         this.discriminatorMapping = from.discriminatorMapping;
         this.additionalShape = from.additionalShape;
-        this.modelFiles = from.modelFiles;
         this.composed = from.composed;
         this.aliasUnion = from.aliasUnion;
         this.positional = from.positional;
@@ -1906,18 +1917,6 @@ public final class DecidedModel {
     DecidedModel rawKind(@Nullable Literal.Kind kind) {
         this.rawKind = kind;
         return this;
-    }
-
-    private List<String> modelFiles = Collections.emptyList();
-
-    DecidedModel referencing(List<String> files) {
-        this.modelFiles = Collections.unmodifiableList(files);
-        return this;
-    }
-
-    /** The files of the other models this one names, in the order of the model names. */
-    public List<String> modelFiles() {
-        return modelFiles;
     }
 
     private List<Mapping> composed = Collections.emptyList();

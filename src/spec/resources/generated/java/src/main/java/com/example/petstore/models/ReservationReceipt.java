@@ -93,9 +93,9 @@ public class ReservationReceipt {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private String receiptCode;
-    @Nullable private OffsetDateTime expiresAt;
-    @Nullable private TreatmentChoice treatment;
+    @javax.annotation.Nullable private String receiptCode;
+    @javax.annotation.Nullable private OffsetDateTime expiresAt;
+    @javax.annotation.Nullable private TreatmentChoice treatment;
 
     private Builder() {}
 

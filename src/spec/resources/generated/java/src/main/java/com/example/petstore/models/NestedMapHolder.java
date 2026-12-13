@@ -69,7 +69,7 @@ public class NestedMapHolder {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private Map<String, Map<String, Tag>> scopes;
+    @javax.annotation.Nullable private Map<String, Map<String, Tag>> scopes;
 
     private Builder() {}
 

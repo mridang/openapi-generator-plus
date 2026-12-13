@@ -11,9 +11,7 @@
 
 package models
 
-import (
-	"encoding/json"
-)
+import "encoding/json"
 
 // Tag Tags are deprecated, use categories instead
 //

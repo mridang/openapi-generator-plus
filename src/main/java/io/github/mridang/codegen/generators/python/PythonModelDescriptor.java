@@ -227,13 +227,14 @@ public final class PythonModelDescriptor {
             .modelFormat("password", ModelFormatRule.FORMAT, "StrictStr", "PasswordStr")
             .packageDefault("openapi_client")
             .importLine("{0}")
+            .generatedImportLine("from {base}.models.{file} import {name}")
             .builtinTypes(java.util.List.of("object", "None", "str", "bytes", "int", "float", "bool", "List", "Set", "Dict",
                         "Tuple", "Any", "Optional", "Annotated"))
             .layout("{packageName}/models", "{Name}.py")
             .modelImport("from {package}.{file} import {Name}")
             // A date or date-time default is parsed through the datetime module.
-            .imports(ModelDescriptor.ImportRole.DATE_DEFAULT, List.of("import datetime"))
             .importFor("date", "from datetime import date")
+            .importFor("datetime", "import datetime")
             // Emitted module-qualified (datetime.time, datetime.timedelta), so the module itself is
             // imported: a from-import would bind the bare name and leave datetime.time unresolved.
             .importFor("datetime.time", "import datetime")

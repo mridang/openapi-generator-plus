@@ -11,9 +11,7 @@
 
 package models
 
-import (
-	"petstore/pkg/tuple"
-)
+import "petstore/pkg/tuple"
 
 // GeoPoint is a tuple of 3 elements, written and read as a JSON array of exactly that length.
 type GeoPoint = tuple.Tuple3[float64, float64, string]

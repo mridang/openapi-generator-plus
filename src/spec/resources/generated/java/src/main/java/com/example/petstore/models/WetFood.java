@@ -11,7 +11,6 @@
 package com.example.petstore.models;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import javax.annotation.Nullable;
 
 /** WetFood. */
 @com.fasterxml.jackson.annotation.JsonTypeInfo(
@@ -78,8 +77,8 @@ public class WetFood extends PetFood {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private String foodType = "wet";
-    @Nullable private Integer volumeMl;
+    @javax.annotation.Nullable private String foodType = "wet";
+    @javax.annotation.Nullable private Integer volumeMl;
 
     private Builder() {}
 

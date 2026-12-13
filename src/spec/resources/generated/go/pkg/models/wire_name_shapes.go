@@ -11,9 +11,7 @@
 
 package models
 
-import (
-	"encoding/json"
-)
+import "encoding/json"
 
 // WireNameShapes Ends a comment early with *_/ or opens one with /_*, holds a regex ^[a-z]+$, a generic List<String>, #{interpolation}, $variable, \(swift) and an @example tag.
 type WireNameShapes struct {

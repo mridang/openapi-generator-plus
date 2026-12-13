@@ -201,16 +201,7 @@ class ModelDescriptorTest {
         org.junit.jupiter.api.Assertions.assertNull(d.containerName(ModelDescriptor.Container.MAP));
     }
 
-    @Test
-    void aRoleWithNoImportsIsEmpty() {
-        assertTrue(java().imports(ModelDescriptor.ImportRole.UNION_MODEL).isEmpty());
-    }
 
-    @Test
-    void aRoleKeepsItsImportsInOrder() {
-        ModelDescriptor d = javaBuilder().imports(ModelDescriptor.ImportRole.PROPERTY, List.of("B", "A")).build();
-        assertEquals(List.of("B", "A"), d.imports(ModelDescriptor.ImportRole.PROPERTY));
-    }
 
     @Test
     void referencesDoNotNameTheModelUnlessDeclared() {
@@ -509,16 +500,7 @@ class ModelDescriptorTest {
         assertRejected(javaBuilder().keywords("", "true", "false"), "nullLiteral");
     }
 
-    @Test
-    void aModelImportWithoutTheNameIsRejected() {
-        assertRejected(javaBuilder().modelImport("import {package}"), "model import pattern");
-    }
 
-    @Test
-    void importsForReplacesTheBasePlaceholder() {
-        ModelDescriptor d = javaBuilder().importFor("Clock", "{base}.time.Clock").build();
-        assertEquals("shop.time.Clock", d.importsFor("shop").get("Clock"));
-    }
 
     @Test
     void extraTypesKeepTheirDeclaredOrder() {

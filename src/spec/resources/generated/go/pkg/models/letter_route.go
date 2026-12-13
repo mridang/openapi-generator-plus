@@ -11,9 +11,7 @@
 
 package models
 
-import (
-	"petstore/pkg/tuple"
-)
+import "petstore/pkg/tuple"
 
 // LetterRoute is a tuple of 2 elements, written and read as a JSON array of exactly that length.
 type LetterRoute = tuple.Tuple2[string, int32]

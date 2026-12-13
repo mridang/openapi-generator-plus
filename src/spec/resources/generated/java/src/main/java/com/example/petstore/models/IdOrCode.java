@@ -10,8 +10,6 @@
 
 package com.example.petstore.models;
 
-import com.fasterxml.jackson.annotation.JsonValue;
-
 /** IdOrCode. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
     using = IdOrCode.IdOrCodeDeserializer.class)
@@ -43,7 +41,7 @@ public class IdOrCode {
    *
    * @return the concrete variant instance
    */
-  @JsonValue
+  @com.fasterxml.jackson.annotation.JsonValue
   public Object getActualInstance() {
     return actualInstance;
   }

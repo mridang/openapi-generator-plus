@@ -10,8 +10,6 @@
 
 package com.example.petstore.models;
 
-import com.fasterxml.jackson.annotation.JsonValue;
-
 /** A medication or a surgery, without a discriminator. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
     using = TreatmentChoice.TreatmentChoiceDeserializer.class)
@@ -43,7 +41,7 @@ public class TreatmentChoice {
    *
    * @return the concrete variant instance
    */
-  @JsonValue
+  @com.fasterxml.jackson.annotation.JsonValue
   public Object getActualInstance() {
     return actualInstance;
   }

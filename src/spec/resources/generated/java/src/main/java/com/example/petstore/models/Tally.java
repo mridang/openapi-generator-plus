@@ -10,7 +10,6 @@
 
 package com.example.petstore.models;
 
-import com.fasterxml.jackson.annotation.JsonValue;
 import java.util.Map;
 
 /** A count per label, or a medication. */
@@ -43,7 +42,7 @@ public class Tally {
    *
    * @return the concrete variant instance
    */
-  @JsonValue
+  @com.fasterxml.jackson.annotation.JsonValue
   public Object getActualInstance() {
     return actualInstance;
   }

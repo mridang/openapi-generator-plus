@@ -93,7 +93,7 @@ public class Metadata {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private OffsetDateTime createdAt;
+    @javax.annotation.Nullable private OffsetDateTime createdAt;
     private final java.util.Map<String, String> additionalProperties =
         new java.util.LinkedHashMap<>();
 

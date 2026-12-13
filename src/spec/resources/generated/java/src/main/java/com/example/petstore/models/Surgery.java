@@ -83,9 +83,9 @@ public class Surgery {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private String procedureName;
-    @Nullable private Integer durationMinutes;
-    @Nullable private String notes;
+    @javax.annotation.Nullable private String procedureName;
+    @javax.annotation.Nullable private Integer durationMinutes;
+    @javax.annotation.Nullable private String notes;
 
     private Builder() {}
 

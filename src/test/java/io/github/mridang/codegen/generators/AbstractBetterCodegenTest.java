@@ -3724,158 +3724,15 @@ class AbstractBetterCodegenTest {
         assertEquals("a line that is long\n", Files.readString(dir.resolve("Api.kt")));
     }
 
-    private static CodegenProperty modelProperty(String name, String model) {
-        final CodegenProperty prop = new CodegenProperty();
-        prop.baseName = name;
-        prop.complexType = model;
-        prop.isModel = true;
-        return prop;
-    }
 
-    private static CodegenModel modelNamed(String name) {
-        final CodegenModel model = new CodegenModel();
-        model.name = name;
-        model.classname = name;
-        return model;
-    }
 
-    @Test
-    @DisplayName("the walker names a property's model type by its complexType")
-    void walkerNamesAPropertyModel() {
-        final CodegenModel order = modelNamed("Order");
-        order.vars = new ArrayList<>(List.of(modelProperty("pet", "Pet")));
-        assertEquals(Set.of("Pet"), codegen("python").referencedModelNames(order, Set.of("Pet", "Order")));
-    }
 
-    @Test
-    @DisplayName("the walker follows array items into the model they hold")
-    void walkerFollowsItems() {
-        final CodegenProperty list = new CodegenProperty();
-        list.baseName = "tags";
-        list.isContainer = true;
-        list.items = modelProperty("tags", "Tag");
-        final CodegenModel order = modelNamed("Order");
-        order.vars = new ArrayList<>(List.of(list));
-        assertEquals(Set.of("Tag"), codegen("python").referencedModelNames(order, Set.of("Tag")));
-    }
 
-    @Test
-    @DisplayName("the walker follows map values into the model they hold")
-    void walkerFollowsMapValues() {
-        final CodegenProperty map = new CodegenProperty();
-        map.baseName = "owners";
-        map.isMap = true;
-        map.additionalProperties = modelProperty("owners", "Owner");
-        final CodegenModel order = modelNamed("Order");
-        order.vars = new ArrayList<>(List.of(map));
-        assertEquals(Set.of("Owner"), codegen("python").referencedModelNames(order, Set.of("Owner")));
-    }
 
-    @Test
-    @DisplayName("the walker names composed members, the parent, interfaces and discriminator targets")
-    void walkerNamesCompositionAndDiscriminatorTargets() {
-        final CodegenModel model = modelNamed("Shape");
-        model.oneOf = new TreeSet<>(Set.of("Square"));
-        model.anyOf = new TreeSet<>(Set.of("Circle"));
-        model.allOf = new TreeSet<>(Set.of("Base"));
-        model.parent = "Root";
-        model.interfaces = new ArrayList<>(List.of("Named"));
-        model.discriminator = new CodegenDiscriminator();
-        model.discriminator.setMappedModels(new java.util.LinkedHashSet<>(
-                List.of(new CodegenDiscriminator.MappedModel("tri", "Triangle"))));
-        final Set<String> known = Set.of("Square", "Circle", "Base", "Root", "Named", "Triangle");
-        assertEquals(
-                Set.of("Square", "Circle", "Base", "Root", "Named", "Triangle"),
-                codegen("python").referencedModelNames(model, known));
-    }
 
-    @Test
-    @DisplayName("a language that flattens a composition does not import its members, but keeps the parent")
-    void flattenedCompositionMembersAreNotImported() {
-        final CodegenModel composed = modelNamed("PetWithOwner");
-        composed.allOf = new TreeSet<>(Set.of("Pet"));
-        composed.parent = "Root";
-        assertEquals(Set.of("Root"), codegen("node").referencedModelNames(composed, Set.of("Pet", "Root")));
-    }
 
-    @Test
-    @DisplayName("a oneOf union in a language that flattens still names its variants")
-    void unionNamesItsVariantsWhenFlattening() {
-        final CodegenModel union = unionOf("Shape", "Circle", "Square");
-        assertEquals(
-                Set.of("Circle", "Square"),
-                codegen("node").referencedModelNames(union, Set.of("Circle", "Square")));
-    }
 
-    @Test
-    @DisplayName("a anyOf union in a language that flattens still names its variants")
-    void anyOfNamesItsVariantsWhenFlattening() {
-        final CodegenModel union = modelNamed("TreatmentRecord");
-        union.anyOf = new TreeSet<>(Set.of("Medication", "Surgery"));
-        assertEquals(
-                Set.of("Medication", "Surgery"),
-                codegen("node").referencedModelNames(union, Set.of("Medication", "Surgery")));
-    }
 
-    @Test
-    @DisplayName("an anyOf member that wraps a model in a type names that model, so the file imports it")
-    void anyOfMemberWrappingAModelNamesIt() {
-        final CodegenModel model = modelNamed("FilterPredicateValue");
-        model.anyOf = new TreeSet<>(Set.of("StrictStr", "List[FilterPredicateValueAnyOfInner]"));
-        assertEquals(
-                Set.of("FilterPredicateValueAnyOfInner"),
-                codegen("python").referencedModelNames(model, Set.of("FilterPredicateValueAnyOfInner")));
-    }
-
-    @Test
-    @DisplayName("a language whose models share one package gives its model files no sibling imports")
-    void sharedPackageModelsAreNotImported() {
-        final CodegenModel order = modelNamed("Order");
-        order.vars = new ArrayList<>(List.of(modelProperty("pet", "Pet")));
-        final Map<String, ModelsMap> all = new java.util.TreeMap<>();
-        all.put("Order", modelsMapOf(order));
-        all.put("Pet", modelsMapOf(modelNamed("Pet")));
-
-        codegen("kotlin").applyCentralModelImports(all);
-
-        assertTrue(order.imports.isEmpty());
-    }
-
-    @Test
-    @DisplayName("a Dart model that reuses an enum declared by another model imports that model's file")
-    void dartReusedInlineEnumIsImportedFromItsOwner(@TempDir final Path dir) throws IOException {
-        final CodegenModel owner = modelNamed("InboxAgent");
-        final CodegenProperty actions = new CodegenProperty();
-        actions.name = "actions";
-        actions.isArray = true;
-        actions.enumName = "ActionsEnum";
-        actions.items = new CodegenProperty();
-        actions.items.isEnum = true;
-        actions.items.enumName = "ActionsEnum";
-        owner.vars = new ArrayList<>(List.of(actions));
-        final Map<String, ModelsMap> all = new java.util.TreeMap<>();
-        all.put("InboxAgent", modelsMapOf(owner));
-        final CodegenModel update = modelNamed("UpdateInboxAgentOptions");
-        all.put("UpdateInboxAgentOptions", modelsMapOf(update));
-        final AbstractBetterCodegen dart = new BetterDartCodegen();
-        dart.applyCentralModelImports(all);
-        final Path file = dir.resolve("lib/src/models/update_inbox_agent_options.dart");
-        Files.createDirectories(file.getParent());
-        Files.writeString(
-                file,
-                "import '../object_serializer.dart';\n\n"
-                        + "class UpdateInboxAgentOptions {\n"
-                        + "  final List<InboxAgentActionsEnum>? actions;\n"
-                        + "}\n",
-                StandardCharsets.UTF_8);
-        dart.setOutputDir(dir.toString());
-
-        dart.deriveFileImports();
-
-        assertTrue(
-                Files.readString(file)
-                        .contains("import '" + dart.toModelImport("InboxAgent") + "';"));
-    }
 
     @Test
     @DisplayName("a required signature argument moves ahead of the optional arguments before it")
@@ -3893,21 +3750,7 @@ class AbstractBetterCodegenTest {
         assertEquals(List.of("options", "body", "server"), names);
     }
 
-    @Test
-    @DisplayName("the walker never names the model's own class")
-    void walkerLeavesOutTheOwnClass() {
-        final CodegenModel node = modelNamed("Node");
-        node.vars = new ArrayList<>(List.of(modelProperty("parent", "Node")));
-        assertEquals(Set.of(), codegen("python").referencedModelNames(node, Set.of("Node")));
-    }
 
-    @Test
-    @DisplayName("the walker names only models, never a built-in type")
-    void walkerLeavesOutBuiltIns() {
-        final CodegenModel model = modelNamed("Order");
-        model.vars = new ArrayList<>(List.of(modelProperty("note", "String")));
-        assertEquals(Set.of(), codegen("python").referencedModelNames(model, Set.of("Order")));
-    }
 
     @Test
     @DisplayName("the walker names every parameter, the body, the return and each response of an operation")
@@ -3931,21 +3774,6 @@ class AbstractBetterCodegenTest {
                 codegen("python").referencedModelNames(op, known));
     }
 
-    @Test
-    @DisplayName("a model import the walker no longer names is dropped and a non-model import is kept")
-    void centralImportsDropUnusedModelsOnly() {
-        final CodegenModel order = modelNamed("Order");
-        order.vars = new ArrayList<>(List.of(modelProperty("pet", "Pet")));
-        order.imports = new TreeSet<>(Set.of("Stale", "JsonValue"));
-        final Map<String, ModelsMap> all = new java.util.TreeMap<>();
-        all.put("Order", modelsMapOf(order));
-        all.put("Pet", modelsMapOf(modelNamed("Pet")));
-        all.put("Stale", modelsMapOf(modelNamed("Stale")));
-
-        codegen("java").applyCentralModelImports(all);
-
-        assertEquals(Set.of("Pet", "JsonValue"), order.imports);
-    }
 
     /** Where each language's generated golden lives, the models directory and the source extension. */
     private static final class GoldenLanguage {

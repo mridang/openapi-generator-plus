@@ -76,8 +76,8 @@ public class PetEventPage {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private List<String> events;
-    @Nullable private String upto;
+    @javax.annotation.Nullable private List<String> events;
+    @javax.annotation.Nullable private String upto;
 
     private Builder() {}
 

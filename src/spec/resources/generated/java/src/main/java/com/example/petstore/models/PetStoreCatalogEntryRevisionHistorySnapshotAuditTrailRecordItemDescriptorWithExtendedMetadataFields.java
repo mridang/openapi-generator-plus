@@ -85,8 +85,8 @@ class PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorW
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private String label;
-    @Nullable private String note;
+    @javax.annotation.Nullable private String label;
+    @javax.annotation.Nullable private String note;
 
     private Builder() {}
 

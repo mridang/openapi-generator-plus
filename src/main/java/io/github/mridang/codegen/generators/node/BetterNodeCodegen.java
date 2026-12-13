@@ -4,7 +4,6 @@ import com.google.common.base.Splitter;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen.SchemeAuthSpec;
 import io.github.mridang.codegen.generators.BarrelFileEmitter;
-import io.github.mridang.codegen.generators.ImportDeriver;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import java.nio.file.Path;
@@ -671,12 +670,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     @Override
     protected Set<String> getInjectedArgumentNames() {
         return Set.of("options", "requestOptions", "server");
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getModelImportContextKey() {
-        return "tsImports";
     }
 
     /** {@inheritDoc} */
@@ -2284,10 +2277,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     /** The import extension the model templates write on every relative import. */
     private static final String IMPORT_EXTENSION = ".js";
 
-    /** The comment and string delimiters of a TypeScript file; a template literal is a string too. */
-    private static final ImportDeriver.Delimiters TS_DELIMITERS =
-            new ImportDeriver.Delimiters("//", "/*", "*/", "'\"`", List.of(), true);
-
     /** A model or enum source file: directly in src/models, and not the barrel index. */
     private static final Pattern MODEL_SOURCE_FILE =
             Pattern.compile("src/models/(?!index\\.ts$)[^/]+\\.ts");
@@ -2329,87 +2318,9 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     /** Inline enum name to its values, for every inline enum an API file has declared so far. */
     private final Map<String, Object> declaredInlineEnums = new HashMap<>();
 
-    @Override
-    @Nullable
-    protected ImportDeriver.Delimiters importDelimiters(final String relativePath) {
-        return MODEL_SOURCE_FILE.matcher(relativePath).matches() ? TS_DELIMITERS : null;
-    }
-
-    /**
-     * The library names a model or enum may import. A name that a generated model already takes is
-     * left out, so the deriver's table never holds one simple name for two paths.
-     */
-    @Override
-    protected Map<String, String> libraryTypeImports() {
-        final Map<String, String> types = new HashMap<>();
-        for (final Map.Entry<String, List<String>> module : LIBRARY_EXPORTS.entrySet()) {
-            for (final String name : module.getValue()) {
-                if (!generatedModelNames().contains(name)) {
-                    types.put(name, module.getKey() + IMPORT_PATH_SEPARATOR + name);
-                }
-            }
-        }
-        return types;
-    }
-
-    /** One import line for one name, in the TypeScript syntax the model templates use. */
-    @Override
-    protected String formatImportLine(final String importPath) {
-        return importStatement(moduleOf(importPath), List.of(importedName(importPath)));
-    }
-
     /** One import statement that brings the given names from one module, as the model templates write it. */
     private static String importStatement(final String module, final List<String> names) {
         return "import { " + String.join(", ", names) + " } from '" + module + "';";
-    }
-
-    /** The import paths a file's braced imports name now, in the deriver's form. */
-    @Override
-    protected Set<String> presentImports(final String relativePath, final String fileText) {
-        final Set<String> present = new HashSet<>();
-        final Matcher statement = NAMED_IMPORT.matcher(fileText);
-        while (statement.find()) {
-            for (final String symbol : Splitter.on(',').split(statement.group(1))) {
-                final String name = symbol.trim();
-                if (!name.isEmpty()) {
-                    present.add(importPath(statement.group(2), name));
-                }
-            }
-        }
-        return present;
-    }
-
-    /**
-     * Replaces the file's import block with one statement per module, ordered relative imports first, then
-     * packages, then parent-directory imports. The names of one module share a statement, in the order the
-     * file wrote them, with a name the file did not have appended in sorted order. A name the file declares
-     * itself is never imported, which keeps a model from importing its own class. Every other byte of the
-     * file is kept.
-     */
-    @Override
-    protected String rewriteImportBlock(
-            final String relativePath, final String fileText, final SortedSet<String> imports) {
-        final Set<String> declared = declaredNames(fileText);
-        final Map<String, Integer> written = writtenOrder(fileText);
-        final Map<String, List<String>> namesByModule = new HashMap<>();
-        for (final String path : imports) {
-            if (!declared.contains(importedName(path))) {
-                namesByModule
-                        .computeIfAbsent(moduleOf(path), module -> new ArrayList<>())
-                        .add(importedName(path));
-            }
-        }
-        final List<String> modules = orderModules(namesByModule.keySet(), written);
-        final StringBuilder block = new StringBuilder();
-        for (final String module : modules) {
-            final List<String> names = Objects.requireNonNull(namesByModule.get(module));
-            names.sort(
-                    Comparator.comparingInt(
-                                    (String name) -> written.getOrDefault(module + IMPORT_PATH_SEPARATOR + name, Integer.MAX_VALUE))
-                            .thenComparing(Comparator.naturalOrder()));
-            block.append(importStatement(module, names)).append('\n');
-        }
-        return replaceImportBlock(fileText, block.toString());
     }
 
     /**

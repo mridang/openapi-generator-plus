@@ -10,9 +10,7 @@
 
 package com.example.petstore.models;
 
-import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.annotation.JsonValue;
 import java.time.OffsetDateTime;
 import java.util.UUID;
 import javax.annotation.Nullable;
@@ -180,13 +178,13 @@ public class Order {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private Long id;
-    @Nullable private Long petId;
-    @Nullable private Integer quantity;
-    @Nullable private UUID trackingId;
-    @Nullable private OffsetDateTime shipDate;
-    @Nullable private StatusEnum status = StatusEnum.PLACED;
-    @Nullable private Boolean complete;
+    @javax.annotation.Nullable private Long id;
+    @javax.annotation.Nullable private Long petId;
+    @javax.annotation.Nullable private Integer quantity;
+    @javax.annotation.Nullable private UUID trackingId;
+    @javax.annotation.Nullable private OffsetDateTime shipDate;
+    @javax.annotation.Nullable private StatusEnum status = StatusEnum.PLACED;
+    @javax.annotation.Nullable private Boolean complete;
 
     private Builder() {}
 

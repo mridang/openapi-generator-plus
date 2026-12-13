@@ -14,14 +14,11 @@ package models
 import (
 	"encoding/json"
 	"net/netip"
+	"petstore/pkg/internal/exactdecimal"
+	"petstore/pkg/internal/protoduration"
 	"time"
 
-	"petstore/pkg/internal/exactdecimal"
-
-	"petstore/pkg/internal/protoduration"
-
 	"cloud.google.com/go/civil"
-
 	"github.com/shopspring/decimal"
 )
 

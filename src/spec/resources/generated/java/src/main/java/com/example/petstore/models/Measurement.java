@@ -66,7 +66,7 @@ public class Measurement {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private BigDecimal value;
+    @javax.annotation.Nullable private BigDecimal value;
 
     private Builder() {}
 

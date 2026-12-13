@@ -72,8 +72,8 @@ public class StrictTag {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private Long id;
-    @Nullable private String name;
+    @javax.annotation.Nullable private Long id;
+    @javax.annotation.Nullable private String name;
 
     private Builder() {}
 
@@ -104,7 +104,7 @@ public class StrictTag {
     /* Gap AX.1 — OAS 3.1 / JSON Schema 2020-12 unevaluatedProperties:false:
      * any JSON key not declared above must be rejected at deserialization time. The first
      * such key is remembered and the build refuses it. */
-    @Nullable private String unknownProperty;
+    @javax.annotation.Nullable private String unknownProperty;
 
     @com.fasterxml.jackson.annotation.JsonAnySetter
     void setUnknownProperty(String key, Object value) {

@@ -65,7 +65,7 @@ public class NumberChoice {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private Long number;
+    @javax.annotation.Nullable private Long number;
 
     private Builder() {}
 

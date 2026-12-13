@@ -79,9 +79,9 @@ public class Square extends Shape {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private String shapeType = "Square";
-    @Nullable private String label;
-    @Nullable private Double side;
+    @javax.annotation.Nullable private String shapeType = "Square";
+    @javax.annotation.Nullable private String label;
+    @javax.annotation.Nullable private Double side;
 
     private Builder() {}
 

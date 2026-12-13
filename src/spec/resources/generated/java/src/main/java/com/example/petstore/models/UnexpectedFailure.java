@@ -73,8 +73,8 @@ public class UnexpectedFailure {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private Integer code;
-    @Nullable private String message;
+    @javax.annotation.Nullable private Integer code;
+    @javax.annotation.Nullable private String message;
 
     private Builder() {}
 

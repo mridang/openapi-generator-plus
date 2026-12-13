@@ -11,7 +11,6 @@
 package com.example.petstore.models;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import javax.annotation.Nullable;
 
 /** Reservation. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = Reservation.Builder.class)
@@ -84,8 +83,8 @@ public class Reservation {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private Long reservationId;
-    @Nullable private Integer quantity;
+    @javax.annotation.Nullable private Long reservationId;
+    @javax.annotation.Nullable private Integer quantity;
 
     private Builder() {}
 

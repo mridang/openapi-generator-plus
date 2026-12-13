@@ -75,8 +75,8 @@ public class Department {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private String name;
-    @Nullable private Employee lead;
+    @javax.annotation.Nullable private String name;
+    @javax.annotation.Nullable private Employee lead;
 
     private Builder() {}
 

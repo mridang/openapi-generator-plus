@@ -12,7 +12,6 @@ package com.example.petstore.models;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.UUID;
-import javax.annotation.Nullable;
 
 /** RejectedAdoption. */
 @com.fasterxml.jackson.annotation.JsonTypeInfo(
@@ -87,9 +86,9 @@ public class RejectedAdoption extends AdoptionResult {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private String outcome = "rejected";
-    @Nullable private UUID adoptionId;
-    @Nullable private String reason;
+    @javax.annotation.Nullable private String outcome = "rejected";
+    @javax.annotation.Nullable private UUID adoptionId;
+    @javax.annotation.Nullable private String reason;
 
     private Builder() {}
 

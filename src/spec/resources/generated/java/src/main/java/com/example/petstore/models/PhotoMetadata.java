@@ -87,10 +87,10 @@ public class PhotoMetadata {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private String caption;
-    @Nullable private Boolean isPrimary;
-    @Nullable private OffsetDateTime takenAt;
-    @Nullable private PhotoMetadataLocation location;
+    @javax.annotation.Nullable private String caption;
+    @javax.annotation.Nullable private Boolean isPrimary;
+    @javax.annotation.Nullable private OffsetDateTime takenAt;
+    @javax.annotation.Nullable private PhotoMetadataLocation location;
 
     private Builder() {}
 

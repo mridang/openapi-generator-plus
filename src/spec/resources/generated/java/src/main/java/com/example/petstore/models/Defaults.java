@@ -10,9 +10,8 @@
 
 package com.example.petstore.models;
 
-import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.annotation.JsonValue;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
@@ -143,8 +142,7 @@ public class Defaults {
   /** The {@code label} property. */
   @JsonProperty("label")
   @Nullable
-  @com.fasterxml.jackson.annotation.JsonInclude(
-      com.fasterxml.jackson.annotation.JsonInclude.Include.ALWAYS)
+  @JsonInclude(JsonInclude.Include.ALWAYS)
   public final String label;
 
   /** The {@code greeting} property. */
@@ -347,59 +345,62 @@ public class Defaults {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private Integer retries = 3;
-    @Nullable private ModeEnum mode = ModeEnum.MEDIUM;
-    @Nullable private String label = "untitled";
-    @Nullable private String greeting = "it's \"quoted\" \\ back\tslash\nnext $USD #{x} a*/b";
-    @Nullable private Swatch swatch = Swatch.GREEN;
-    @Nullable private BigDecimal ratio = new java.math.BigDecimal("1.5");
-    @Nullable private Float scale = 0.25F;
-    @Nullable private Double weight = 2D;
-    @Nullable private Long ceiling = 9000000000L;
-    @Nullable private Boolean enabled = true;
+    @javax.annotation.Nullable private Integer retries = 3;
+    @javax.annotation.Nullable private ModeEnum mode = ModeEnum.MEDIUM;
+    @javax.annotation.Nullable private String label = "untitled";
 
-    @Nullable
+    @javax.annotation.Nullable
+    private String greeting = "it's \"quoted\" \\ back\tslash\nnext $USD #{x} a*/b";
+
+    @javax.annotation.Nullable private Swatch swatch = Swatch.GREEN;
+    @javax.annotation.Nullable private BigDecimal ratio = new java.math.BigDecimal("1.5");
+    @javax.annotation.Nullable private Float scale = 0.25F;
+    @javax.annotation.Nullable private Double weight = 2D;
+    @javax.annotation.Nullable private Long ceiling = 9000000000L;
+    @javax.annotation.Nullable private Boolean enabled = true;
+
+    @javax.annotation.Nullable
     private List<String> tags = new java.util.ArrayList<>(java.util.List.of("alpha", "beta"));
 
-    @Nullable
+    @javax.annotation.Nullable
     private Map<String, Integer> limits =
         new java.util.HashMap<>(
             java.util.Map.ofEntries(java.util.Map.entry("low", 1), java.util.Map.entry("high", 9)));
 
-    @Nullable private LocalDate since = java.time.LocalDate.parse("2024-01-02");
+    @javax.annotation.Nullable private LocalDate since = java.time.LocalDate.parse("2024-01-02");
 
-    @Nullable
+    @javax.annotation.Nullable
     private List<Swatch> swatches =
         new java.util.ArrayList<>(java.util.List.of(Swatch.RED, Swatch.BLUE));
 
-    @Nullable
+    @javax.annotation.Nullable
     private List<LocalDate> dates =
         new java.util.ArrayList<>(
             java.util.List.of(
                 java.time.LocalDate.parse("2024-01-02"), java.time.LocalDate.parse("2024-03-04")));
 
-    @Nullable
+    @javax.annotation.Nullable
     private List<OffsetDateTime> stamps =
         new java.util.ArrayList<>(
             java.util.List.of(java.time.OffsetDateTime.parse("2024-01-02T03:04:05Z")));
 
-    @Nullable
+    @javax.annotation.Nullable
     private List<Category> categories =
         new java.util.ArrayList<>(
             java.util.List.of(Category.builder().id(1L).name("first").build()));
 
-    @Nullable
+    @javax.annotation.Nullable
     private List<ModesEnum> modes =
         new java.util.ArrayList<>(java.util.List.of(ModesEnum.LOW, ModesEnum.HIGH));
 
-    @Nullable
+    @javax.annotation.Nullable
     private List<BigDecimal> amounts =
         new java.util.ArrayList<>(
             java.util.List.of(new java.math.BigDecimal("1.5"), new java.math.BigDecimal("2.25")));
 
-    @Nullable private DefaultsMeasure measure = DefaultsMeasure.ofLong(7L);
+    @javax.annotation.Nullable private DefaultsMeasure measure = DefaultsMeasure.ofLong(7L);
 
-    @Nullable
+    @javax.annotation.Nullable
     private List<ReadingLevel> readings =
         new java.util.ArrayList<>(java.util.List.of(ReadingLevel.ofString("high")));
 

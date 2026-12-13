@@ -10,18 +10,19 @@
 
 package com.example.petstore.models;
 
-import com.fasterxml.jackson.annotation.JsonSubTypes;
-import com.fasterxml.jackson.annotation.JsonTypeInfo;
-
 /** The decision on an adoption, discriminated by outcome. */
-@JsonTypeInfo(
-    use = JsonTypeInfo.Id.NAME,
-    include = JsonTypeInfo.As.EXISTING_PROPERTY,
+@com.fasterxml.jackson.annotation.JsonTypeInfo(
+    use = com.fasterxml.jackson.annotation.JsonTypeInfo.Id.NAME,
+    include = com.fasterxml.jackson.annotation.JsonTypeInfo.As.EXISTING_PROPERTY,
     property = "outcome",
     visible = true)
-@JsonSubTypes({
-  @JsonSubTypes.Type(value = ApprovedAdoption.class, name = "approved"),
-  @JsonSubTypes.Type(value = RejectedAdoption.class, name = "rejected")
+@com.fasterxml.jackson.annotation.JsonSubTypes({
+  @com.fasterxml.jackson.annotation.JsonSubTypes.Type(
+      value = ApprovedAdoption.class,
+      name = "approved"),
+  @com.fasterxml.jackson.annotation.JsonSubTypes.Type(
+      value = RejectedAdoption.class,
+      name = "rejected")
 })
 public abstract class AdoptionResult {
 

@@ -11,7 +11,6 @@
 package com.example.petstore.models;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import javax.annotation.Nullable;
 
 /** ReservedWordFields. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
@@ -70,7 +69,7 @@ public class ReservedWordFields {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private String defaultValue;
+    @javax.annotation.Nullable private String defaultValue;
 
     private Builder() {}
 

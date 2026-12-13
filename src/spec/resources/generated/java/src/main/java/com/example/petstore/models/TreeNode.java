@@ -75,8 +75,8 @@ public class TreeNode {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private String value;
-    @Nullable private TreeNode child;
+    @javax.annotation.Nullable private String value;
+    @javax.annotation.Nullable private TreeNode child;
 
     private Builder() {}
 

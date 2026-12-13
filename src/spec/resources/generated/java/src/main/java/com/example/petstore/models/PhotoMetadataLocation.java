@@ -73,8 +73,8 @@ public class PhotoMetadataLocation {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private Double lat;
-    @Nullable private Double lng;
+    @javax.annotation.Nullable private Double lat;
+    @javax.annotation.Nullable private Double lng;
 
     private Builder() {}
 

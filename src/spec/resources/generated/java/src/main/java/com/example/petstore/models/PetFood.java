@@ -10,18 +10,15 @@
 
 package com.example.petstore.models;
 
-import com.fasterxml.jackson.annotation.JsonSubTypes;
-import com.fasterxml.jackson.annotation.JsonTypeInfo;
-
 /** Food for pets, discriminated by foodType. */
-@JsonTypeInfo(
-    use = JsonTypeInfo.Id.NAME,
-    include = JsonTypeInfo.As.EXISTING_PROPERTY,
+@com.fasterxml.jackson.annotation.JsonTypeInfo(
+    use = com.fasterxml.jackson.annotation.JsonTypeInfo.Id.NAME,
+    include = com.fasterxml.jackson.annotation.JsonTypeInfo.As.EXISTING_PROPERTY,
     property = "foodType",
     visible = true)
-@JsonSubTypes({
-  @JsonSubTypes.Type(value = DryFood.class, name = "dry"),
-  @JsonSubTypes.Type(value = WetFood.class, name = "wet")
+@com.fasterxml.jackson.annotation.JsonSubTypes({
+  @com.fasterxml.jackson.annotation.JsonSubTypes.Type(value = DryFood.class, name = "dry"),
+  @com.fasterxml.jackson.annotation.JsonSubTypes.Type(value = WetFood.class, name = "wet")
 })
 public abstract class PetFood {
 

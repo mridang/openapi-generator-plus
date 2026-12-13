@@ -14,6 +14,8 @@ import 'package:collection/collection.dart';
 
 import '../object_serializer.dart';
 
+import 'dart:typed_data';
+
 /// SetPetAvatarRequest is a model class generated from the OpenAPI schema.
 class SetPetAvatarRequest {
   /// Base64-encoded image data

@@ -83,9 +83,9 @@ public class PetAfterPage {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private List<Pet> data;
-    @Nullable private Boolean hasMore;
-    @Nullable private String lastId;
+    @javax.annotation.Nullable private List<Pet> data;
+    @javax.annotation.Nullable private Boolean hasMore;
+    @javax.annotation.Nullable private String lastId;
 
     private Builder() {}
 

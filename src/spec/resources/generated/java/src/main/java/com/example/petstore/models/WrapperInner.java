@@ -10,9 +10,7 @@
 
 package com.example.petstore.models;
 
-import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.annotation.JsonValue;
 import java.util.List;
 import javax.annotation.Nullable;
 
@@ -129,8 +127,8 @@ public class WrapperInner {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private List<ModesEnum> modes;
-    @Nullable private String extra;
+    @javax.annotation.Nullable private List<ModesEnum> modes;
+    @javax.annotation.Nullable private String extra;
 
     private Builder() {}
 

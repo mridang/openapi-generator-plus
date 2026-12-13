@@ -82,9 +82,9 @@ public class Medication {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private String drugName;
-    @Nullable private String dosage;
-    @Nullable private String notes;
+    @javax.annotation.Nullable private String drugName;
+    @javax.annotation.Nullable private String dosage;
+    @javax.annotation.Nullable private String notes;
 
     private Builder() {}
 

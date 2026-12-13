@@ -11,7 +11,6 @@
 package com.example.petstore.models;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import javax.annotation.Nullable;
 
 /** A required property named after a keyword in Go and C#. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
@@ -76,8 +75,8 @@ public class ReservedWordRequired {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private String type;
-    @Nullable private String event;
+    @javax.annotation.Nullable private String type;
+    @javax.annotation.Nullable private String event;
 
     private Builder() {}
 

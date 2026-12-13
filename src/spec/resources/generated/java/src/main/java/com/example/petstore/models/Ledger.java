@@ -79,8 +79,8 @@ public class Ledger {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private Long entryId;
-    @Nullable private List<Long> entryIds;
+    @javax.annotation.Nullable private Long entryId;
+    @javax.annotation.Nullable private List<Long> entryIds;
 
     private Builder() {}
 

@@ -14,6 +14,8 @@ import 'package:collection/collection.dart';
 
 import '../object_serializer.dart';
 
+import 'dart:typed_data';
+
 /// SetPetAvatarThumbnailRequest is a union type (oneOf) of primitive/array variants.
 class SetPetAvatarThumbnailRequest {
   /// The decoded payload. For a `string`/`byte` variant this is a

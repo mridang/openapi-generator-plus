@@ -86,9 +86,9 @@ public class DryFood extends PetFood {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private String foodType = "dry";
-    @Nullable private Double weightKg;
-    @Nullable private BigDecimal pricePerKg;
+    @javax.annotation.Nullable private String foodType = "dry";
+    @javax.annotation.Nullable private Double weightKg;
+    @javax.annotation.Nullable private BigDecimal pricePerKg;
 
     private Builder() {}
 

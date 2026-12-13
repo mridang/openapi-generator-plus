@@ -10,9 +10,6 @@
 
 package com.example.petstore.models;
 
-import com.fasterxml.jackson.annotation.JsonValue;
-import javax.annotation.Nullable;
-
 /** Same members as PetTreatment declared in non-alphabetical order. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
     using = TreatmentRecord.TreatmentRecordDeserializer.class)
@@ -49,7 +46,7 @@ public class TreatmentRecord {
    *
    * @param value the concrete variant instance, or {@code null} for none
    */
-  public TreatmentRecord(@Nullable Object value) {
+  public TreatmentRecord(@javax.annotation.Nullable Object value) {
     if (value != null) {
       this.matchedInstances.add(value);
     }
@@ -73,7 +70,7 @@ public class TreatmentRecord {
    *
    * @return the first matched variant, or {@code null} if none were retained
    */
-  @Nullable
+  @javax.annotation.Nullable
   public Object getActualInstance() {
     return matchedInstances.isEmpty() ? null : matchedInstances.get(0);
   }
@@ -81,8 +78,8 @@ public class TreatmentRecord {
   /* The wire value: the single matched variant, or the merged field-set when
    * several variants matched, so a co-satisfying payload round-trips
    * losslessly. Kept private so it is not part of the public surface. */
-  @JsonValue
-  @Nullable
+  @com.fasterxml.jackson.annotation.JsonValue
+  @javax.annotation.Nullable
   @edu.umd.cs.findbugs.annotations.SuppressFBWarnings(
       value = {"UPM_UNCALLED_PRIVATE_METHOD"},
       justification = "Jackson invokes this method through the JsonValue annotation")
@@ -280,7 +277,7 @@ public class TreatmentRecord {
     /* Probe a single anyOf variant. Returns the decoded value, or null when the
     node does not satisfy this variant — converting the (expected) mismatch
     to a sentinel so the caller's loop has no empty catch to swallow. */
-    @Nullable
+    @javax.annotation.Nullable
     private static Object tryDecodeVariant(
         com.fasterxml.jackson.databind.DeserializationContext ctxt,
         com.fasterxml.jackson.databind.JsonNode node,

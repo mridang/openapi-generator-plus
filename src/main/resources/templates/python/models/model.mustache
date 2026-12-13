@@ -31,9 +31,9 @@ class {{typeName}}({{{enumClause}}}):
 {{! A prefixItems tuple is a native tuple alias, not a class: the JSON array is read and
     written by ObjectSerializer, which checks the arity. Each slot keeps its item type. }}
 from typing import Optional
-{{#model.imports}}
+{{#vendorExtensions.decided.imports}}
 {{{.}}}
-{{/model.imports}}
+{{/vendorExtensions.decided.imports}}
 
 
 {{classname}} = tuple[{{#fields}}{{{typeText}}}{{^-last}}, {{/-last}}{{/fields}}]
@@ -41,6 +41,9 @@ from typing import Optional
 {{^positional}}
 {{#exclusiveUnion}}
 from __future__ import annotations
+{{#vendorExtensions.decided.imports}}
+{{{.}}}
+{{/vendorExtensions.decided.imports}}
 
 from pydantic import BaseModel, ConfigDict, Field, SerializationInfo, TypeAdapter, ValidationError, field_validator, model_serializer, model_validator
 from pydantic import StrictBool, StrictFloat, StrictInt, StrictStr
@@ -219,6 +222,9 @@ class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}})
 {{/exclusiveUnion}}
 {{#inclusiveUnion}}
 from __future__ import annotations
+{{#vendorExtensions.decided.imports}}
+{{{.}}}
+{{/vendorExtensions.decided.imports}}
 
 from pydantic import BaseModel, ConfigDict, Field, SerializationInfo, TypeAdapter, ValidationError, field_validator, model_serializer, model_validator
 {{! A scalar member (an OAS 3.1 type array such as string or integer) is a strict
@@ -379,6 +385,9 @@ class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}})
 {{/inclusiveUnion}}
 {{#object}}
 from __future__ import annotations
+{{#vendorExtensions.decided.imports}}
+{{{.}}}
+{{/vendorExtensions.decided.imports}}
 
 import re
 import warnings
@@ -696,10 +705,6 @@ class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}})
         )
 {{/discriminatedBase}}
 {{/object}}
-
-{{#model.imports}}
-{{{.}}}
-{{/model.imports}}
 
 {{classname}}.model_rebuild(raise_errors=False)
 {{/positional}}

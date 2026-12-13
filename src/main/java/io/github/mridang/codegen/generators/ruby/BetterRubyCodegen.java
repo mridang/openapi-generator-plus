@@ -7,7 +7,6 @@ import com.google.common.collect.ImmutableMap;
 import com.samskivert.mustache.Mustache;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen.SchemeAuthSpec;
-import io.github.mridang.codegen.generators.ImportDeriver;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.WithTypeSignatureSupport;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
@@ -2050,10 +2049,6 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     private static final Set<String> RUBY_NEVER_DROP =
             Set.of("date", "iso8601", "time", "tod", "dry-struct", "../types");
 
-    /** Ruby comments start at {@code #}; strings are single or double quoted, with no block comments. */
-    private static final ImportDeriver.Delimiters RUBY_DELIMITERS =
-            new ImportDeriver.Delimiters("#", null, null, "'\"");
-
     /** The order of a require block: library and stdlib requires by name, then the relative ones. */
     private static final Comparator<String> REQUIRE_LINE_ORDER =
             Comparator.comparing((String line) -> line.startsWith("require_relative"))
@@ -2061,105 +2056,6 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
 
     /** One require line of a model file, {@code require 'x'} or {@code require_relative 'x'}. */
     private static final Pattern REQUIRE_LINE = Pattern.compile("require(_relative)? '([^']+)'");
-
-    /**
-     * Model and enum files, which are the files the import deriver claims. Ruby's comment and string
-     * syntax applies to them; every other generated file keeps its requires as the template wrote them.
-     */
-    @Override
-    @Nullable
-    protected ImportDeriver.Delimiters importDelimiters(final String relativePath) {
-        final boolean modelOrEnum =
-                relativePath.startsWith(LIB_FOLDER + "/")
-                        && relativePath.contains("/" + modelPackage() + "/")
-                        && relativePath.endsWith(".rb");
-        return modelOrEnum ? RUBY_DELIMITERS : null;
-    }
-
-    @Override
-    protected Set<String> neverDropImports() {
-        return RUBY_NEVER_DROP;
-    }
-
-    /** A dot-relative path is a {@code require_relative}; any other path is a {@code require}. */
-    @Override
-    protected String formatImportLine(final String importPath) {
-        return importPath.startsWith(".")
-                ? "require_relative '" + importPath + "'"
-                : "require '" + importPath + "'";
-    }
-
-    /** The paths of the require lines in the file's require block. */
-    @Override
-    protected Set<String> presentImports(final String relativePath, final String fileText) {
-        final String[] lines = fileText.split("\n", -1);
-        final Set<String> present = new TreeSet<>();
-        final int[] span = requireSpan(lines);
-        if (span != null) {
-            for (int i = span[0]; i <= span[1]; i++) {
-                final String path = requiredPath(lines[i]);
-                if (path != null) {
-                    present.add(path);
-                }
-            }
-        }
-        return present;
-    }
-
-    /**
-     * Rewrites the file's require block so that it holds the managed requires the deriver found. A line the
-     * file already has keeps its place: the template's order is kept, because it is the order the gem loads
-     * the models in, and a sibling require's position matters for a constant that a class body reads at load
-     * time. A managed require the file lacks is placed after the last managed require of the same kind (a
-     * {@code require} or a {@code require_relative}), or first or last when there is none. A sibling or
-     * other require the deriver does not manage stays exactly where the template wrote it. Every other line
-     * of the file is left as it is.
-     */
-    @Override
-    protected String rewriteImportBlock(
-            final String relativePath, final String fileText, final SortedSet<String> imports) {
-        final String[] lines = fileText.split("\n", -1);
-        final int[] span = requireSpan(lines);
-        final SortedSet<String> wanted = new TreeSet<>(REQUIRE_LINE_ORDER);
-        for (final String path : imports) {
-            if (isManagedImport(path)) {
-                wanted.add(formatImportLine(path));
-            }
-        }
-        final List<String> block = new ArrayList<>();
-        if (span != null) {
-            for (int i = span[0]; i <= span[1]; i++) {
-                final String path = requiredPath(lines[i]);
-                if (path == null || !isManagedImport(path) || wanted.contains(lines[i])) {
-                    block.add(lines[i]);
-                }
-            }
-        }
-        final List<String> out = new ArrayList<>();
-        if (span == null) {
-            int insertAt = 0;
-            while (insertAt < lines.length
-                    && (lines[insertAt].isBlank() || lines[insertAt].startsWith("#"))) {
-                insertAt++;
-            }
-            out.addAll(Arrays.asList(lines).subList(0, insertAt));
-            out.addAll(wanted);
-            if (!wanted.isEmpty()) {
-                out.add("");
-            }
-            out.addAll(Arrays.asList(lines).subList(insertAt, lines.length));
-        } else {
-            for (final String line : wanted) {
-                if (!block.contains(line)) {
-                    insertRequire(block, line);
-                }
-            }
-            out.addAll(Arrays.asList(lines).subList(0, span[0]));
-            out.addAll(block);
-            out.addAll(Arrays.asList(lines).subList(span[1] + 1, lines.length));
-        }
-        return String.join("\n", out);
-    }
 
     /**
      * Places one new managed require: after the last managed require of its kind already in the block, else

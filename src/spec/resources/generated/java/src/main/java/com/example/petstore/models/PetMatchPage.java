@@ -86,9 +86,9 @@ public class PetMatchPage {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private List<Pet> pets;
-    @Nullable private List<String> owners;
-    @Nullable private String nextCursor;
+    @javax.annotation.Nullable private List<Pet> pets;
+    @javax.annotation.Nullable private List<String> owners;
+    @javax.annotation.Nullable private String nextCursor;
 
     private Builder() {}
 

@@ -10,9 +10,7 @@
 
 package com.example.petstore.models;
 
-import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.annotation.JsonValue;
 import java.time.Duration;
 import java.time.LocalTime;
 import java.time.OffsetDateTime;
@@ -259,26 +257,26 @@ public class EdgeCases {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private Object freeFormAny;
-    @Nullable private Color favoriteColor;
-    @Nullable private String permissionsNote;
-    @Nullable private Boolean and;
-    @Nullable private Boolean or;
-    @Nullable private Boolean not;
-    @Nullable private String classValue;
-    @Nullable private String returnValue;
-    @Nullable private Duration retryAfter;
-    @Nullable private OffsetDateTime expiresAt;
-    @Nullable private Boolean n2fa;
-    @Nullable private Separator separator;
-    @Nullable private String nullValue;
-    @Nullable private Boolean trueValue;
-    @Nullable private Boolean falseValue;
-    @Nullable private ModelError lastError;
-    @Nullable private Result outcome;
-    @Nullable private LocalTime cutoff;
-    @Nullable private PhaseEnum phase;
-    @Nullable private String slug;
+    @javax.annotation.Nullable private Object freeFormAny;
+    @javax.annotation.Nullable private Color favoriteColor;
+    @javax.annotation.Nullable private String permissionsNote;
+    @javax.annotation.Nullable private Boolean and;
+    @javax.annotation.Nullable private Boolean or;
+    @javax.annotation.Nullable private Boolean not;
+    @javax.annotation.Nullable private String classValue;
+    @javax.annotation.Nullable private String returnValue;
+    @javax.annotation.Nullable private Duration retryAfter;
+    @javax.annotation.Nullable private OffsetDateTime expiresAt;
+    @javax.annotation.Nullable private Boolean n2fa;
+    @javax.annotation.Nullable private Separator separator;
+    @javax.annotation.Nullable private String nullValue;
+    @javax.annotation.Nullable private Boolean trueValue;
+    @javax.annotation.Nullable private Boolean falseValue;
+    @javax.annotation.Nullable private ModelError lastError;
+    @javax.annotation.Nullable private Result outcome;
+    @javax.annotation.Nullable private LocalTime cutoff;
+    @javax.annotation.Nullable private PhaseEnum phase;
+    @javax.annotation.Nullable private String slug;
 
     private Builder() {}
 

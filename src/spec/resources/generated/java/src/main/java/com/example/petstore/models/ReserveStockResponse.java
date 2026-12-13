@@ -10,8 +10,6 @@
 
 package com.example.petstore.models;
 
-import com.fasterxml.jackson.annotation.JsonValue;
-
 /** One of the success responses of reserveStock. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
     using = ReserveStockResponse.ReserveStockResponseDeserializer.class)
@@ -43,7 +41,7 @@ public class ReserveStockResponse {
    *
    * @return the concrete variant instance
    */
-  @JsonValue
+  @com.fasterxml.jackson.annotation.JsonValue
   public Object getActualInstance() {
     return actualInstance;
   }

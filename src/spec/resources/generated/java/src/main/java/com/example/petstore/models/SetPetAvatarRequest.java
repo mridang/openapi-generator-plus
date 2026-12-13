@@ -11,7 +11,6 @@
 package com.example.petstore.models;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import javax.annotation.Nullable;
 
 /** SetPetAvatarRequest. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
@@ -80,8 +79,8 @@ public class SetPetAvatarRequest {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private byte[] data;
-    @Nullable private String mimeType;
+    @javax.annotation.Nullable private byte[] data;
+    @javax.annotation.Nullable private String mimeType;
 
     private Builder() {}
 

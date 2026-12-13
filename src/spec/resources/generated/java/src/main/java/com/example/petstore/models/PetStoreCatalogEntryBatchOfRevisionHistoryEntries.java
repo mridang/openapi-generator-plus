@@ -75,7 +75,7 @@ public class PetStoreCatalogEntryBatchOfRevisionHistoryEntries {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable
+    @javax.annotation.Nullable
     private List<
             PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields>
         entries;

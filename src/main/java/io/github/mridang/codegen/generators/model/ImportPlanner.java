@@ -11,7 +11,8 @@ import java.util.TreeSet;
  * Builds the import lines of one file from the type references the file prints. Each reference
  * resolves in this order: a generated model (its file line, when the language imports one), a library
  * identifier of {@link ModelDescriptor#importFor()} (its line, from the descriptor's import line form),
- * or a built-in name of {@link ModelDescriptor#builtinTypes()} (no line). Anything else is a defect in
+ * or a built-in name of {@link ModelDescriptor#builtinTypes()} (no line), or a path under one of the package roots
+ * of {@link ModelDescriptor#qualifiedRoots()} (no line, the path names its type). Anything else is a defect in
  * the descriptor or in the reference and throws, naming the identifier, so no import is ever missing silently.
  */
 public final class ImportPlanner {
@@ -30,6 +31,7 @@ public final class ImportPlanner {
     private final Map<String, String> libraries;
     private final Map<String, String> lines;
     private final Targets targets;
+    private final String base;
 
     /**
      * @param descriptor the language's rules, with its import table and import line form
@@ -41,6 +43,7 @@ public final class ImportPlanner {
         this.libraries = descriptor.importFor();
         this.lines = descriptor.importsFor(base);
         this.targets = targets;
+        this.base = base;
     }
 
     /**
@@ -56,23 +59,41 @@ public final class ImportPlanner {
             for (ModelId id : ref.models()) {
                 if (descriptor.generatedImportLine() != null) {
                     out.add(descriptor.generatedImportLine()
+                            .replace("{base}", base)
                             .replace("{name}", targets.name(id))
                             .replace("{file}", targets.file(id)));
                 }
             }
             for (String identifier : ref.identifiers()) {
+                if (isQualified(identifier)) {
+                    continue;
+                }
+                if (descriptor.builtinTypes().contains(identifier)
+                        || descriptor.builtinTypes().contains(root(identifier))) {
+                    continue;
+                }
                 String key = libraries.containsKey(identifier) ? identifier : root(identifier);
                 if (libraries.containsKey(key)) {
                     names.add(libraries.get(key));
                     out.add(descriptor.importLine().replace("{0}", lines.get(key)));
-                } else if (!descriptor.builtinTypes().contains(identifier)
-                        && !descriptor.builtinTypes().contains(root(identifier))) {
+                } else {
                     throw new IllegalStateException(descriptor.language() + " has no import or built-in name for '"
                             + identifier + "' in the type '" + ref.text() + "'");
                 }
             }
         }
         return new Plan(names, new ArrayList<>(out));
+    }
+
+    /** A path under a package root the language writes in full, which names its own type. */
+    private boolean isQualified(String path) {
+        for (String root : descriptor.qualifiedRoots()) {
+            String named = "{base}".equals(root) ? base : root;
+            if (!named.isEmpty() && path.startsWith(named + ".")) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** The first segment of a dotted path, which names the package a path is read from. */

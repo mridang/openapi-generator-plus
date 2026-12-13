@@ -10,8 +10,6 @@
 
 package com.example.petstore.models;
 
-import com.fasterxml.jackson.annotation.JsonValue;
-
 /** LabelOrNote. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
     using = LabelOrNote.LabelOrNoteDeserializer.class)
@@ -43,7 +41,7 @@ public class LabelOrNote {
    *
    * @return the concrete variant instance
    */
-  @JsonValue
+  @com.fasterxml.jackson.annotation.JsonValue
   public Object getActualInstance() {
     return actualInstance;
   }

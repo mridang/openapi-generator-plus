@@ -10,9 +10,7 @@
 
 package com.example.petstore.models;
 
-import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.annotation.JsonValue;
 import java.io.InputStream;
 import java.time.OffsetDateTime;
 import javax.annotation.Nullable;
@@ -169,13 +167,13 @@ public class UploadPetDocumentRequest {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private InputStream file;
-    @Nullable private DocumentTypeEnum documentType;
-    @Nullable private String notes;
-    @Nullable private Boolean isPrimary;
-    @Nullable private Long pageCount;
-    @Nullable private OffsetDateTime takenAt;
-    @Nullable private Swatch swatch = Swatch.GREEN;
+    @javax.annotation.Nullable private InputStream file;
+    @javax.annotation.Nullable private DocumentTypeEnum documentType;
+    @javax.annotation.Nullable private String notes;
+    @javax.annotation.Nullable private Boolean isPrimary;
+    @javax.annotation.Nullable private Long pageCount;
+    @javax.annotation.Nullable private OffsetDateTime takenAt;
+    @javax.annotation.Nullable private Swatch swatch = Swatch.GREEN;
 
     private Builder() {}
 

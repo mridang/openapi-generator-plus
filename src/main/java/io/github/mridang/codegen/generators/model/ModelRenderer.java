@@ -5,6 +5,7 @@ import io.github.mridang.codegen.generators.model.ModelDescriptor.Boxing;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.FieldCell;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.IfIndirect;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -26,7 +27,6 @@ import javax.annotation.Nullable;
  */
 public final class ModelRenderer {
 
-    private static final Pattern IDENTIFIER = Pattern.compile("[A-Za-z_][A-Za-z0-9_]*");
     private static final String HOLE = "{0}";
 
     private final ModelGraph graph;
@@ -36,6 +36,10 @@ public final class ModelRenderer {
     private Map<String, String> discriminatorDefaults = Collections.emptyMap();
     @Nullable
     private ModelId current;
+    @Nullable
+    private Set<String> printedNames;
+    /** The references each model prints, collected while the model is built and annotated, read once the views are final. */
+    private final Map<ModelId, List<TypeRef>> refsOf = new LinkedHashMap<>();
 
     private ModelRenderer(ModelGraph graph, ModelDecisions decisions, ModelDescriptor descriptor,
             Map<String, String> tokens) {
@@ -120,15 +124,18 @@ public final class ModelRenderer {
             for (Map.Entry<ModelId, Model> e : graph.models().entrySet()) {
                 DecidedModel view = out.get(e.getKey());
                 if (view != null) {
-                    r.annotate(e.getValue(), view, out);
+                    r.annotate(e.getKey(), e.getValue(), view, out);
                 }
             }
+        }
+        for (Map.Entry<ModelId, DecidedModel> e : out.entrySet()) {
+            e.getValue().imported(r.importLines(r.refsOf.getOrDefault(e.getKey(), List.of())));
         }
         return out;
     }
 
     /** Writes the type annotations and the runtime types of a model's fields. */
-    private void annotate(Model m, DecidedModel view, Map<ModelId, DecidedModel> rendered) {
+    private void annotate(ModelId id, Model m, DecidedModel view, Map<ModelId, DecidedModel> rendered) {
         if (!(m instanceof ObjectModel)) {
             return;
         }
@@ -160,6 +167,12 @@ public final class ModelRenderer {
             DecidedModel.Field field = view.fields().get(i);
             String cell = descriptor.fieldCell(f.presence()).type()
                     .replace(HOLE, annotationText(f.type(), false));
+            List<ModelId> named = modelsOf(f.type());
+            List<TypeRef> refs = refsOf.getOrDefault(id, new ArrayList<>());
+            refs.add(ref(cell, named));
+            refs.add(ref(runtime == null ? typeText(f.type()) : runtime, named));
+            refs.add(ref(open.toString(), named));
+            refs.add(ref(close.toString(), named));
             field.annotated(new DecidedModel.Annotation(cell, runtime == null ? typeText(f.type()) : runtime,
                     inline == null ? "" : open.toString(), inline == null ? "" : close.toString(), inline));
         }
@@ -243,7 +256,8 @@ public final class ModelRenderer {
 
     private DecidedModel model(ModelId id, Model m) {
         current = id;
-        Set<String> printed = new TreeSet<>();
+        List<TypeRef> refs = new ArrayList<>();
+        refsOf.put(id, refs);
         List<DecidedModel.Field> fields = new ArrayList<>();
         List<DecidedModel.Member> members = new ArrayList<>();
         List<DecidedModel.Variant> variants = new ArrayList<>();
@@ -262,21 +276,26 @@ public final class ModelRenderer {
             ModelId parentId = parentOf(o);
             if (parentId != null) {
                 parent = decisions.typeName(parentId);
+                refs.add(ref(parent, List.of(parentId)));
             }
             Set<String> taken = inheritedFields(o);
             if (o.parent() == null && o.discriminator() != null) {
-                variants.addAll(subtypes(o));
+                List<DecidedModel.Variant> subs = subtypes(o);
+                variants.addAll(subs);
+                for (DecidedModel.Variant v : subs) {
+                    refs.add(ref(v.typeText(), List.of(ModelId.of(v.wireName()))));
+                }
             }
             if (o.additionalProperties() != null) {
                 additional = typeText(o.additionalProperties());
                 additionalValue = additional;
-                printed.add(additional);
+                refs.add(typeRef(o.additionalProperties()));
                 if (o.additionalNullable()) {
                     additional = descriptor.fieldCell(Presence.REQUIRED_NULLABLE).type().replace(HOLE, additional);
                 }
             }
             for (int i = 0; i < o.fields().size(); i++) {
-                DecidedModel.Field decided = field(id, i, o.fields().get(i), printed);
+                DecidedModel.Field decided = field(id, i, o.fields().get(i), refs);
                 fields.add(taken.contains(decided.wireName()) ? decided.withInherited() : decided);
             }
         } else if (m instanceof EnumModel) {
@@ -286,7 +305,7 @@ public final class ModelRenderer {
             if (en.defaultValue() != null) {
                 defaultText = literal(en.defaultValue());
             }
-            printed.add(literalPattern(en.rawKind()));
+            refs.add(ref(literalPattern(en.rawKind()), List.of()));
             for (int i = 0; i < en.members().size(); i++) {
                 Model.Member member = en.members().get(i);
                 members.add(new DecidedModel.Member(decisions.memberName(id, i),
@@ -308,7 +327,7 @@ public final class ModelRenderer {
                     // A union of types names a type once; a variant that prints as an earlier one adds nothing.
                     continue;
                 }
-                printed.add(type);
+                refs.add(ref(type, modelsOf(v.type())));
                 variants.add(new DecidedModel.Variant(decisions.variantName(id, i), v.wireName(),
                         v.discriminatorValue(), type, v.type() instanceof TypeNode.Ref, extendsUnion(id, v.type()),
                         descriptor.isPlainVariantType(type), descriptor.isAnyVariantType(type))
@@ -349,7 +368,7 @@ public final class ModelRenderer {
         }
         DecidedModel view = new DecidedModel(id, kind, decisions.typeName(id), fileName, path(fileName), form,
                 m.doc(), parent, discriminator, additional, defaultText, decisions.equatable(id),
-                decisions.hashable(id), imports(printed), fields, members, variants, rawType,
+                decisions.hashable(id), new ArrayList<>(), fields, members, variants, rawType,
                 m instanceof EnumModel ? descriptor.enumClause(((EnumModel) m).rawKind()) : null,
                 m instanceof ObjectModel && ((ObjectModel) m).parent() != null,
                 m instanceof EnumModel && integerKind(((EnumModel) m).rawKind()), new ArrayList<>(),
@@ -361,7 +380,6 @@ public final class ModelRenderer {
         }
         boolean backed = rawType == null || descriptor.backedEnumType(rawType);
         return view.codec(mapping, additionalShape, alias, aliasTypes)
-                .referencing(modelFiles(id, m))
                 .composedBy(composed(id, mapping))
                 .rawKind(m instanceof EnumModel ? ((EnumModel) m).rawKind() : null)
                 .positional(m instanceof ObjectModel && ((ObjectModel) m).positional())
@@ -440,49 +458,6 @@ public final class ModelRenderer {
             }
         }
         return mapping.stream().filter(e -> children.contains(e.typeName())).collect(Collectors.toList());
-    }
-
-    /** The files of the other declared models that a model names, sorted by the name of the model. */
-    private List<String> modelFiles(ModelId id, Model m) {
-        Map<String, String> files = new TreeMap<>();
-        List<TypeNode> types = new ArrayList<>();
-        if (m instanceof ObjectModel) {
-            ObjectModel o = (ObjectModel) m;
-            o.fields().forEach(f -> types.add(f.type()));
-            if (o.additionalProperties() != null) {
-                types.add(o.additionalProperties());
-            }
-            ModelId parent = parentOf(o);
-            if (parent != null) {
-                types.add(new TypeNode.Ref(parent));
-            }
-            if (o.parent() == null && o.discriminator() != null) {
-                subtypes(o).forEach(v -> addModel(files, id, ModelId.of(v.wireName())));
-            }
-        } else if (m instanceof UnionModel) {
-            ((UnionModel) m).variants().forEach(v -> types.add(v.type()));
-        }
-        types.forEach(t -> addReferences(files, id, t));
-        return new ArrayList<>(files.values());
-    }
-
-    private void addReferences(Map<String, String> files, ModelId owner, TypeNode t) {
-        if (t instanceof TypeNode.ListOf) {
-            addReferences(files, owner, ((TypeNode.ListOf) t).item());
-        } else if (t instanceof TypeNode.MapOf) {
-            addReferences(files, owner, ((TypeNode.MapOf) t).value());
-        } else if (t instanceof TypeNode.Ref) {
-            ModelId target = ((TypeNode.Ref) t).target();
-            if (!isInlineEnum(target)) {
-                addModel(files, owner, target);
-            }
-        }
-    }
-
-    private void addModel(Map<String, String> files, ModelId owner, ModelId target) {
-        if (!target.equals(owner) && graph.models().containsKey(target)) {
-            files.put(decisions.typeName(target), decisions.fileName(target));
-        }
     }
 
     /** The discriminator of the object the model composes with allOf, or null when it has none. */
@@ -697,10 +672,10 @@ public final class ModelRenderer {
         }
     }
 
-    private DecidedModel.Field field(ModelId owner, int index, Model.Field declared, Set<String> printed) {
+    private DecidedModel.Field field(ModelId owner, int index, Model.Field declared, List<TypeRef> refs) {
         Model.Field f = anyIsNullable(declared);
         String type = fieldType(owner, index, f);
-        printed.add(type);
+        refs.add(ref(type, modelsOf(f.type())));
         String def = null;
         Literal declaredDefault = effectiveDefault(f);
         if (declaredDefault != null && f.type() instanceof TypeNode.Scalar
@@ -715,9 +690,9 @@ public final class ModelRenderer {
             if (def == null) {
                 Literal typed = typedLiteral(f.type(), declaredDefault);
                 def = defaultText(f, typed);
-                printed.add(literalPattern(typed.kind()));
+                refs.add(ref(literalPattern(typed.kind()), List.of()));
             } else {
-                printed.add(def);
+                refs.add(ref(def, List.of()));
             }
         }
         boolean runtime = false;
@@ -744,7 +719,7 @@ public final class ModelRenderer {
                 cell.marker(), def, decisions.boxed(owner, index), f.readOnly(), f.writeOnly(), f.doc(),
                 equality(name, f), annotationLines(f.type()), required, nullable, absentable, obsolete,
                 guarded, f.deprecated(), f.secret() && descriptor.redactsSecrets(), enumModel)
-                .marked(marks(owner, index, f)).wireLiteral(descriptor.escapeString(f.wireName())).index(index)
+                .marked(marks(owner, index, f, refs)).wireLiteral(descriptor.escapeString(f.wireName())).index(index)
                 .constantly(f.constant()).runtimeDefault(runtime).deferring(builtPerInstance(f.type()))
                 .stored(holdsEnum(f.type()) ? storedTypeText(f.type()) : null);
     }
@@ -1133,7 +1108,7 @@ public final class ModelRenderer {
      * The marks of a field: its stored type, its presence flags, whether it writes an explicit null,
      * how a collection is copied and the descriptor's annotations by role.
      */
-    private DecidedModel.Marks marks(ModelId owner, int index, Model.Field f) {
+    private DecidedModel.Marks marks(ModelId owner, int index, Model.Field f, List<TypeRef> refs) {
         boolean required = f.presence() == Presence.REQUIRED || f.presence() == Presence.REQUIRED_NULLABLE;
         boolean nullable = f.presence() == Presence.REQUIRED_NULLABLE
                 || f.presence() == Presence.OPTIONAL_NULLABLE;
@@ -1171,6 +1146,14 @@ public final class ModelRenderer {
             if (line != null) {
                 annotations.put("itemDeserializer", token(line));
             }
+        }
+        // The annotations and the container copy a property writes name the libraries they need, as its type does.
+        for (String text : annotations.values()) {
+            refs.add(ref(text, List.of()));
+        }
+        String copy = kind == null ? null : descriptor.copyClass(kind);
+        if (copy != null) {
+            refs.add(ref(copy, List.of()));
         }
         return new DecidedModel.Marks(bare, required, nullable, writesNull, kind != null,
                 kind == null ? null : descriptor.containerName(kind),
@@ -1695,23 +1678,21 @@ public final class ModelRenderer {
         return target.key().indexOf('#') >= 0 ? decisions.typeName(target) : qualify(decisions.typeName(target));
     }
 
-    /**
-     * The printed type of a type node as a structured reference: the text the language writes, the generated
-     * models it names and the identifiers it needs. The text is {@link #typeText(TypeNode)}.
-     */
+    /** The structured reference of a type node: its printed text and the models and identifiers it names. */
     TypeRef typeRef(TypeNode t) {
-        List<ModelId> models = new ArrayList<>();
-        collectModels(t, models);
-        List<String> names = new ArrayList<>(models.size());
-        for (ModelId id : models) {
-            names.add(decisions.typeName(id));
-        }
-        return TypeRef.of(typeText(t), models, names);
+        return ref(typeText(t), modelsOf(t));
     }
 
     /** The structured reference of {@code t}, as a field or a variant of {@code graph} prints it. */
     static TypeRef typeRefOf(ModelGraph graph, ModelDecisions decisions, ModelDescriptor descriptor, TypeNode t) {
         return new ModelRenderer(graph, decisions, descriptor, Collections.<String, String>emptyMap()).typeRef(t);
+    }
+
+    /** The generated models a type names, in the order it names them. */
+    private static List<ModelId> modelsOf(TypeNode t) {
+        List<ModelId> out = new ArrayList<>();
+        collectModels(t, out);
+        return out;
     }
 
     /** Every model a type names, through containers and tuples, in the order it names them. */
@@ -1804,18 +1785,51 @@ public final class ModelRenderer {
         return descriptor.dir().isEmpty() ? file : descriptor.dir() + "/" + file;
     }
 
-    /** The imports are the descriptor's import for each identifier printed in the file. */
-    private Set<String> imports(Set<String> printed) {
-        Set<String> out = new TreeSet<>();
-        for (String text : printed) {
-            Matcher m = IDENTIFIER.matcher(text);
-            while (m.find()) {
-                String name = descriptor.importFor().get(m.group());
-                if (name != null) {
-                    out.add(name);
-                }
+    /** The import lines of a file, planned from the references its declarations print. */
+    private List<String> importLines(List<TypeRef> refs) {
+        ImportPlanner.Targets targets = new ImportPlanner.Targets() {
+            @Override
+            public String name(ModelId id) {
+                return decisions.typeName(id);
+            }
+
+            @Override
+            public String file(ModelId id) {
+                return decisions.fileName(id);
+            }
+        };
+        return new ImportPlanner(descriptor, tokens.getOrDefault("importBase", ""), targets).plan(refs).lines();
+    }
+
+    /**
+     * The reference of a printed type, from the models its declaration names. An inline enum is imported from
+     * the file of its owner, the model that declares it, so a model that reuses it imports that file. The model
+     * being printed is never imported.
+     */
+    private TypeRef ref(String text, Collection<ModelId> models) {
+        List<ModelId> imported = new ArrayList<>();
+        for (ModelId id : models) {
+            ModelId home = isInlineEnum(id) ? ownerOf(id) : id;
+            if (graph.models().containsKey(id) && !Objects.equals(home, current)) {
+                imported.add(id);
             }
         }
-        return out;
+        return TypeRef.of(text, imported, printedNames());
+    }
+
+    /** The model that declares an inline enum, which the enum's key is prefixed with (as {@link ModelDecisions} reads it). */
+    private static ModelId ownerOf(ModelId inline) {
+        return ModelId.of(inline.key().substring(0, inline.key().lastIndexOf('#')));
+    }
+
+    /** The printed names of every generated model, which a reference text may name without being an identifier. */
+    private Set<String> printedNames() {
+        if (printedNames == null) {
+            printedNames = new TreeSet<>();
+            for (ModelId id : graph.models().keySet()) {
+                printedNames.add(decisions.typeName(id));
+            }
+        }
+        return printedNames;
     }
 }

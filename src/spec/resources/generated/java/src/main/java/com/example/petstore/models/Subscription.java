@@ -10,9 +10,7 @@
 
 package com.example.petstore.models;
 
-import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.annotation.JsonValue;
 import javax.annotation.Nullable;
 
 /** Subscription. */
@@ -149,11 +147,11 @@ public class Subscription {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private Tier tier = Tier.MEDIUM;
-    @Nullable private Rank rank;
-    @Nullable private Stage stage;
-    @Nullable private Bucket bucket;
-    @Nullable private IntervalEnum interval;
+    @javax.annotation.Nullable private Tier tier = Tier.MEDIUM;
+    @javax.annotation.Nullable private Rank rank;
+    @javax.annotation.Nullable private Stage stage;
+    @javax.annotation.Nullable private Bucket bucket;
+    @javax.annotation.Nullable private IntervalEnum interval;
 
     private Builder() {}
 

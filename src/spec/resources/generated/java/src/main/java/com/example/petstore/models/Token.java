@@ -65,7 +65,7 @@ public class Token {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private String token;
+    @javax.annotation.Nullable private String token;
 
     private Builder() {}
 

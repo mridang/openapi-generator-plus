@@ -80,9 +80,9 @@ public class Truck extends Vehicle {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private String vehicleType = "truck";
-    @Nullable private String plate;
-    @Nullable private Integer payloadKg;
+    @javax.annotation.Nullable private String vehicleType = "truck";
+    @javax.annotation.Nullable private String plate;
+    @javax.annotation.Nullable private Integer payloadKg;
 
     private Builder() {}
 

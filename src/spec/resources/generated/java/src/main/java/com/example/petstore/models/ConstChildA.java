@@ -10,10 +10,7 @@
 
 package com.example.petstore.models;
 
-import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.annotation.JsonValue;
-import javax.annotation.Nullable;
 
 /** ConstChildA. */
 @com.fasterxml.jackson.annotation.JsonTypeInfo(
@@ -119,7 +116,7 @@ public class ConstChildA extends ConstUnion {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private ObjectEnum object = ObjectEnum.THREAD_ITEM;
+    @javax.annotation.Nullable private ObjectEnum object = ObjectEnum.THREAD_ITEM;
 
     private Builder() {}
 

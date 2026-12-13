@@ -13,7 +13,6 @@ package com.example.petstore.models;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.time.OffsetDateTime;
 import java.util.UUID;
-import javax.annotation.Nullable;
 
 /** ApprovedAdoption. */
 @com.fasterxml.jackson.annotation.JsonTypeInfo(
@@ -89,9 +88,9 @@ public class ApprovedAdoption extends AdoptionResult {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private String outcome = "approved";
-    @Nullable private UUID adoptionId;
-    @Nullable private OffsetDateTime approvedAt;
+    @javax.annotation.Nullable private String outcome = "approved";
+    @javax.annotation.Nullable private UUID adoptionId;
+    @javax.annotation.Nullable private OffsetDateTime approvedAt;
 
     private Builder() {}
 

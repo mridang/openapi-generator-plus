@@ -12,7 +12,6 @@ package com.example.petstore.models;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.math.BigDecimal;
-import javax.annotation.Nullable;
 
 /** PriceBounds. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = PriceBounds.Builder.class)
@@ -69,7 +68,7 @@ public class PriceBounds {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private BigDecimal amount;
+    @javax.annotation.Nullable private BigDecimal amount;
 
     private Builder() {}
 

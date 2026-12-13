@@ -82,9 +82,9 @@ public class Shipment {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private String kind;
-    @Nullable private String customsCode;
-    @Nullable private String postcode;
+    @javax.annotation.Nullable private String kind;
+    @javax.annotation.Nullable private String customsCode;
+    @javax.annotation.Nullable private String postcode;
 
     private Builder() {}
 

@@ -76,8 +76,8 @@ public class PetNotePage {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private List<String> rows;
-    @Nullable private String following;
+    @javax.annotation.Nullable private List<String> rows;
+    @javax.annotation.Nullable private String following;
 
     private Builder() {}
 

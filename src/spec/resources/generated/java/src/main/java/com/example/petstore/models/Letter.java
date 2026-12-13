@@ -82,9 +82,9 @@ public class Letter extends Parcel {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private String kind = "letter";
-    @Nullable private Integer pages;
-    @Nullable private LetterRoute route;
+    @javax.annotation.Nullable private String kind = "letter";
+    @javax.annotation.Nullable private Integer pages;
+    @javax.annotation.Nullable private LetterRoute route;
 
     private Builder() {}
 

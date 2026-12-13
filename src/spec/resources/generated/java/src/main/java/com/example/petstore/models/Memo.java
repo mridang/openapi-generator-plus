@@ -75,8 +75,8 @@ public class Memo {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private String memoId;
-    @Nullable private String text;
+    @javax.annotation.Nullable private String memoId;
+    @javax.annotation.Nullable private String text;
 
     private Builder() {}
 

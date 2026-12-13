@@ -14,6 +14,7 @@ import 'package:collection/collection.dart';
 
 import '../object_serializer.dart';
 
+import 'dart:typed_data';
 import 'pet.dart';
 
 /// PetPassport is a model class generated from the OpenAPI schema.

@@ -8,7 +8,6 @@ import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen.SchemeAuthSpec;
 import io.github.mridang.codegen.generators.BarrelFileEmitter;
 import io.github.mridang.codegen.generators.EnvVarNames;
-import io.github.mridang.codegen.generators.ImportDeriver;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.swagger.v3.oas.models.Operation;
@@ -1862,116 +1861,6 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
 
     /** The files of the models folder that are not models: the module index and base64 helper. */
     private static final Set<String> NON_MODEL_FILES = Set.of("mod.rs", "base64_serde.rs");
-
-    /**
-     * Rust comments are {@code //}, doc comments included, and block comments with the C
-     * delimiters. A string is double quoted. A single quote is left out: it opens a lifetime or a
-     * char literal, and neither holds a name the deriver must see.
-     */
-    private static final ImportDeriver.Delimiters RUST_DELIMITERS =
-            new ImportDeriver.Delimiters("//", "/*", "*/", "\"");
-
-    /** No library type is imported bare by a model file, so the deriver adds none. */
-    @Override
-    protected Map<String, String> libraryTypeImports() {
-        return Map.of();
-    }
-
-    /** Every import a model file carries is derived from the names it uses, so none is unused. */
-    @Override
-    protected Set<String> neverDropImports() {
-        return Set.of();
-    }
-
-    /** A model file in the models folder; the module index and base64 helper are not claimed. */
-    @Override
-    @Nullable
-    protected ImportDeriver.Delimiters importDelimiters(final String relativePath) {
-        if (!relativePath.startsWith(MODEL_FOLDER) || !relativePath.endsWith(".rs")) {
-            return null;
-        }
-        final String file = relativePath.substring(MODEL_FOLDER.length());
-        return file.contains("/") || NON_MODEL_FILES.contains(file) ? null : RUST_DELIMITERS;
-    }
-
-    /** {@code use super::Name;} for a sibling model, as every model file is a child of models. */
-    @Override
-    protected String formatImportLine(final String importPath) {
-        final String prefix = modelPackage() + ".";
-        final String path =
-                importPath.startsWith(prefix)
-                        ? "super::" + importPath.substring(prefix.length())
-                        : importPath;
-        return "use " + path.replace(".", "::") + ";";
-    }
-
-    /** The sibling models the file's {@code use super::Name;} lines name. The glob names none. */
-    @Override
-    protected Set<String> presentImports(final String relativePath, final String fileText) {
-        final Set<String> present = new TreeSet<>();
-        for (final String line : fileText.split("\n", -1)) {
-            final java.util.regex.Matcher matcher = SIBLING_USE_LINE.matcher(line);
-            if (matcher.matches() && !"*".equals(matcher.group(1))) {
-                present.add(modelPackage() + "." + matcher.group(1));
-            }
-        }
-        return present;
-    }
-
-    /**
-     * Replaces the file's {@code use super::} lines, the glob included, with the derived sibling
-     * imports in sorted order. Where the file has none, the imports go after its leading block
-     * comment. A derived name the file declares itself is left out. Every other line stays as the
-     * template wrote it.
-     */
-    @Override
-    protected String rewriteImportBlock(
-            final String relativePath, final String fileText, final SortedSet<String> imports) {
-        final Set<String> declared = declaredTypeNames(fileText);
-        final Set<String> bare = bareNames(fileText);
-        final List<String> block = new ArrayList<>();
-        for (final String path : imports) {
-            final String name = path.substring(path.lastIndexOf('.') + 1);
-            if (!declared.contains(name) && bare.contains(name)) {
-                block.add(formatImportLine(path));
-            }
-        }
-        final String[] lines = fileText.split("\n", -1);
-        final List<String> kept = new ArrayList<>();
-        int at = -1;
-        for (final String line : lines) {
-            if (SIBLING_USE_LINE.matcher(line).matches()) {
-                if (at < 0) {
-                    at = kept.size();
-                }
-            } else {
-                kept.add(line);
-            }
-        }
-        if (at >= 0) {
-            kept.addAll(at, block);
-            if (block.isEmpty() && at < kept.size() && kept.get(at).isEmpty()) {
-                kept.remove(at);
-            }
-            return String.join("\n", kept);
-        }
-        if (block.isEmpty()) {
-            return fileText;
-        }
-        final int header = headerEnd(lines);
-        int rest = header;
-        while (rest < lines.length && lines[rest].isBlank()) {
-            rest++;
-        }
-        final List<String> out = new ArrayList<>(Arrays.asList(lines).subList(0, header));
-        if (header > 0) {
-            out.add("");
-        }
-        out.addAll(block);
-        out.add("");
-        out.addAll(Arrays.asList(lines).subList(rest, lines.length));
-        return String.join("\n", out);
-    }
 
     /**
      * The names the file uses bare: outside comments and strings, and not after a path separator

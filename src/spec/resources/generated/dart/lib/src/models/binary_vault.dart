@@ -14,6 +14,8 @@ import 'package:collection/collection.dart';
 
 import '../object_serializer.dart';
 
+import 'dart:typed_data';
+
 /// BinaryVault is a model class generated from the OpenAPI schema.
 class BinaryVault {
   /// A bare byte array; equality compares its contents.

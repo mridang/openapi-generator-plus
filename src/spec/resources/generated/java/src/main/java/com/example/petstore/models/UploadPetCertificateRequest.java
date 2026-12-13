@@ -12,7 +12,6 @@ package com.example.petstore.models;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.io.InputStream;
-import javax.annotation.Nullable;
 
 /** UploadPetCertificateRequest. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
@@ -70,7 +69,7 @@ public class UploadPetCertificateRequest {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private InputStream file;
+    @javax.annotation.Nullable private InputStream file;
 
     private Builder() {}
 

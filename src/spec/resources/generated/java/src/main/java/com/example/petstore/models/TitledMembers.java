@@ -10,9 +10,6 @@
 
 package com.example.petstore.models;
 
-import com.fasterxml.jackson.annotation.JsonCreator;
-import com.fasterxml.jackson.annotation.JsonValue;
-
 /** TitledMembers. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
     using = TitledMembers.TitledMembersDeserializer.class)
@@ -95,7 +92,7 @@ public class TitledMembers {
    *
    * @return the concrete variant instance
    */
-  @JsonValue
+  @com.fasterxml.jackson.annotation.JsonValue
   public Object getActualInstance() {
     return actualInstance;
   }

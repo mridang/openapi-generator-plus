@@ -14,9 +14,8 @@ package models
 import (
 	"encoding/json"
 	"fmt"
-	"time"
-
 	"petstore/pkg/internal/protoduration"
+	"time"
 
 	"cloud.google.com/go/civil"
 )

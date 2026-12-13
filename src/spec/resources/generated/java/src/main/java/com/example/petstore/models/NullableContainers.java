@@ -10,8 +10,8 @@
 
 package com.example.petstore.models;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
@@ -24,8 +24,7 @@ public class NullableContainers {
   /** The {@code labels} property. */
   @JsonProperty("labels")
   @Nullable
-  @com.fasterxml.jackson.annotation.JsonInclude(
-      com.fasterxml.jackson.annotation.JsonInclude.Include.ALWAYS)
+  @JsonInclude(JsonInclude.Include.ALWAYS)
   public final Map<String, String> labels;
 
   /** The {@code tags} property. */
@@ -109,12 +108,12 @@ public class NullableContainers {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private Map<String, String> labels = new HashMap<>();
+    @javax.annotation.Nullable private Map<String, String> labels = new HashMap<>();
     private boolean labelsIsSet;
-    @Nullable private List<String> tags;
-    @Nullable private Map<String, String> aliases;
+    @javax.annotation.Nullable private List<String> tags;
+    @javax.annotation.Nullable private Map<String, String> aliases;
 
-    @Nullable
+    @javax.annotation.Nullable
     private Map<String, Long> counters = new java.util.HashMap<>(java.util.Map.ofEntries());
 
     private Builder() {}

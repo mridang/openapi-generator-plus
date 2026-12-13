@@ -98,10 +98,10 @@ public class Category {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private Long id;
-    @Nullable private String name;
-    @Nullable private Object annotation;
-    @Nullable private String type = "standard";
+    @javax.annotation.Nullable private Long id;
+    @javax.annotation.Nullable private String name;
+    @javax.annotation.Nullable private Object annotation;
+    @javax.annotation.Nullable private String type = "standard";
 
     private Builder() {}
 

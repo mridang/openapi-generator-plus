@@ -184,7 +184,12 @@ public final class NodeModelDescriptor {
             .casesNumericMembers(true)
             .emptyEnumMember("Empty")
             .importLine("{0}")
-            .builtinTypes(java.util.List.of("string", "number", "bigint", "boolean", "Date", "Array", "Set", "unknown", "null", "Uint8Array", "UUID", "URI", "Decimal", "Temporal", "key"))
+            // The brand types of the SDK are declared once in brand.ts and imported by each model that prints one.
+            .importFor("Decimal", "import { Decimal } from \"../brand.js\";")
+            .importFor("Email", "import { Email } from \"../brand.js\";")
+            .importFor("UUID", "import { UUID } from \"../brand.js\";")
+            .importFor("URI", "import { URI } from \"../brand.js\";")
+            .builtinTypes(java.util.List.of("string", "number", "bigint", "boolean", "Date", "Array", "Set", "unknown", "null", "Uint8Array", "Temporal", "key", "object"))
             .layout("src/models", "{Name}.ts")
             .capabilities(Equality.EQUALS_METHOD, Hashing.NONE)
             .forms(ObjectForm.CLASS, EnumForm.UNION_OF_LITERALS, UnionForm.UNION_TYPE)

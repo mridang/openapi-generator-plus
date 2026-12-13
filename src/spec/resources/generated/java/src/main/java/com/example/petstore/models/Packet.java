@@ -75,8 +75,8 @@ public class Packet extends Parcel {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private String kind = "packet";
-    @Nullable private Double weightKg;
+    @javax.annotation.Nullable private String kind = "packet";
+    @javax.annotation.Nullable private Double weightKg;
 
     private Builder() {}
 

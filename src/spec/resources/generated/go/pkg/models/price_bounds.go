@@ -14,7 +14,6 @@ package models
 import (
 	"encoding/json"
 	"fmt"
-
 	"petstore/pkg/internal/exactdecimal"
 
 	"github.com/shopspring/decimal"

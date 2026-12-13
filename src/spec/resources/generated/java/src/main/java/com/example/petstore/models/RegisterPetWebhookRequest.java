@@ -12,7 +12,6 @@ package com.example.petstore.models;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.net.URI;
-import javax.annotation.Nullable;
 
 /** RegisterPetWebhookRequest. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
@@ -70,7 +69,7 @@ public class RegisterPetWebhookRequest {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private URI url;
+    @javax.annotation.Nullable private URI url;
 
     private Builder() {}
 

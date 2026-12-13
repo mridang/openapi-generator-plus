@@ -65,7 +65,7 @@ public class PhaseHolder {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private Phase2 phase;
+    @javax.annotation.Nullable private Phase2 phase;
 
     private Builder() {}
 

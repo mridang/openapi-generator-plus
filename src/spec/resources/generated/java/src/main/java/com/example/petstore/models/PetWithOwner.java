@@ -10,9 +10,7 @@
 
 package com.example.petstore.models;
 
-import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.annotation.JsonValue;
 import java.math.BigDecimal;
 import java.net.URI;
 import java.util.LinkedHashSet;
@@ -270,21 +268,21 @@ public class PetWithOwner {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private Long id;
-    @Nullable private Long microchipId;
-    @Nullable private String name;
-    @Nullable private Category category;
-    @Nullable private Set<String> photoUrls = new LinkedHashSet<>();
-    @Nullable private List<Tag> tags;
-    @Nullable private StatusEnum status;
-    @Nullable private GeoPoint location;
-    @Nullable private URI homepageUrl;
-    @Nullable private String thumbnailRef;
-    @Nullable private String linkTemplate;
-    @Nullable private String ownerEmail;
-    @Nullable private BigDecimal weightKg;
-    @Nullable private String nickname;
-    @Nullable private String ownerName;
+    @javax.annotation.Nullable private Long id;
+    @javax.annotation.Nullable private Long microchipId;
+    @javax.annotation.Nullable private String name;
+    @javax.annotation.Nullable private Category category;
+    @javax.annotation.Nullable private Set<String> photoUrls = new LinkedHashSet<>();
+    @javax.annotation.Nullable private List<Tag> tags;
+    @javax.annotation.Nullable private StatusEnum status;
+    @javax.annotation.Nullable private GeoPoint location;
+    @javax.annotation.Nullable private URI homepageUrl;
+    @javax.annotation.Nullable private String thumbnailRef;
+    @javax.annotation.Nullable private String linkTemplate;
+    @javax.annotation.Nullable private String ownerEmail;
+    @javax.annotation.Nullable private BigDecimal weightKg;
+    @javax.annotation.Nullable private String nickname;
+    @javax.annotation.Nullable private String ownerName;
 
     private Builder() {}
 

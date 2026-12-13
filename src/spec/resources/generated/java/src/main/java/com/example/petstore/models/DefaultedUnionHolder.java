@@ -66,7 +66,7 @@ public class DefaultedUnionHolder {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private IdOrCode mode;
+    @javax.annotation.Nullable private IdOrCode mode;
 
     private Builder() {}
 

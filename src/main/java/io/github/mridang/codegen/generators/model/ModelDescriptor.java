@@ -57,31 +57,6 @@ public final class ModelDescriptor {
     }
 
     /**
-     * Where an import of the language's own vocabulary (an annotation, a collection class a copy
-     * or a default names) is needed, beyond the imports of the types a model prints.
-     */
-    public enum ImportRole {
-        /** Every property of an object model. */
-        PROPERTY,
-        /** A property whose type is an inline enum. */
-        ENUM_PROPERTY,
-        /** A property that is a list. */
-        LIST_PROPERTY,
-        /** A property that is a set (a {@code uniqueItems} array). */
-        SET_PROPERTY,
-        /** A property that is a map. */
-        MAP_PROPERTY,
-        /** A property whose default is built from a date or a date-time form. */
-        DATE_DEFAULT,
-        /** An enum model, and an object model with an inline enum property. */
-        ENUM_MODEL,
-        /** A model that is a oneOf or an anyOf union. */
-        UNION_MODEL,
-        /** A model with a discriminator. */
-        DISCRIMINATED_MODEL
-    }
-
-    /**
      * The forms a default value is written in, beyond a scalar literal. Each is a pattern:
      * {@code ENUM_MEMBER} takes the enum type as {@code {0}} and the member as {@code {1}};
      * {@code DATE} and {@code DATE_TIME} take the ISO text; {@code EMPTY_CONTAINER} takes the
@@ -507,13 +482,13 @@ public final class ModelDescriptor {
     private final String generatedImportLine;
     /** Identifiers the language provides with no import line (the prelude and the namespaces its templates import). */
     private final Set<String> builtinTypes;
+    private final Set<String> qualifiedRoots;
     private final Map<Container, String> containerNames;
     private final Map<Container, String> instantiations;
     private final Map<Container, String> copyClasses;
     private final Map<AnnotationRole, String> annotations;
     private final Set<String> primitives;
     private final Set<String> comparedByIdentity;
-    private final Map<ImportRole, List<String>> roleImports;
     private final boolean referencesNameTheModel;
     private final ParentForm parentForm;
     private final boolean discriminatorOnVariant;
@@ -742,13 +717,13 @@ public final class ModelDescriptor {
         this.importLine = b.importLine;
         this.generatedImportLine = b.generatedImportLine;
         this.builtinTypes = Collections.unmodifiableSet(new HashSet<>(b.builtinTypes));
+        this.qualifiedRoots = Collections.unmodifiableSet(new HashSet<>(b.qualifiedRoots));
         this.containerNames = Collections.unmodifiableMap(new EnumMap<>(b.containerNames));
         this.instantiations = Collections.unmodifiableMap(new EnumMap<>(b.instantiations));
         this.copyClasses = Collections.unmodifiableMap(new EnumMap<>(b.copyClasses));
         this.annotations = Collections.unmodifiableMap(new EnumMap<>(b.annotations));
         this.primitives = Collections.unmodifiableSet(new HashSet<>(b.primitives));
         this.comparedByIdentity = Collections.unmodifiableSet(new HashSet<>(b.comparedByIdentity));
-        this.roleImports = Collections.unmodifiableMap(new EnumMap<>(b.roleImports));
         this.referencesNameTheModel = b.referencesNameTheModel;
         this.parentForm = b.parentForm;
         this.discriminatorOnVariant = b.discriminatorOnVariant;
@@ -1724,6 +1699,14 @@ public final class ModelDescriptor {
         return builtinTypes;
     }
 
+    /**
+     * The package roots whose names a model writes in full ({@code com.fasterxml.jackson}): a path under one of
+     * them needs no import line, because the path itself names the type.
+     */
+    public Set<String> qualifiedRoots() {
+        return qualifiedRoots;
+    }
+
     /** The bare name of a container type ({@code List}), or null when the language declares none. */
     @Nullable
     public String containerName(Container container) {
@@ -1763,11 +1746,6 @@ public final class ModelDescriptor {
      */
     public Set<String> comparedByIdentity() {
         return comparedByIdentity;
-    }
-
-    /** The imports a role needs; empty when the language declares none. */
-    public List<String> imports(ImportRole role) {
-        return roleImports.getOrDefault(role, Collections.<String>emptyList());
     }
 
     /**
@@ -2532,13 +2510,13 @@ public final class ModelDescriptor {
         @javax.annotation.Nullable
         private String generatedImportLine;
         private final Set<String> builtinTypes = new HashSet<>();
+        private final Set<String> qualifiedRoots = new HashSet<>();
         private final Map<Container, String> containerNames = new EnumMap<>(Container.class);
         private final Map<Container, String> instantiations = new EnumMap<>(Container.class);
         private final Map<Container, String> copyClasses = new EnumMap<>(Container.class);
         private final Map<AnnotationRole, String> annotations = new EnumMap<>(AnnotationRole.class);
         private final Set<String> primitives = new HashSet<>();
         private final Set<String> comparedByIdentity = new HashSet<>();
-        private final Map<ImportRole, List<String>> roleImports = new EnumMap<>(ImportRole.class);
         private boolean referencesNameTheModel;
         private ParentForm parentForm = ParentForm.COMPOSITION;
         private boolean discriminatorOnVariant;
@@ -3137,6 +3115,12 @@ public final class ModelDescriptor {
             return this;
         }
 
+        /** Declares package roots whose names a model writes in full, so they need no import line. */
+        public Builder qualifiedRoots(Collection<String> roots) {
+            qualifiedRoots.addAll(roots);
+            return this;
+        }
+
         /** Declares the class a collection of {@code container} is copied into, where it differs from its instantiation. */
         public Builder copyClass(Container container, String copy) {
             copyClasses.put(container, copy);
@@ -3186,11 +3170,6 @@ public final class ModelDescriptor {
 
         public Builder primitives(Set<String> names) {
             primitives.addAll(names);
-            return this;
-        }
-
-        public Builder imports(ImportRole role, List<String> names) {
-            roleImports.put(role, Collections.unmodifiableList(new java.util.ArrayList<>(names)));
             return this;
         }
 

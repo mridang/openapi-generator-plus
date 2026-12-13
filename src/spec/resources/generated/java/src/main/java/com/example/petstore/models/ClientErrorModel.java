@@ -65,7 +65,7 @@ public class ClientErrorModel {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private String reason;
+    @javax.annotation.Nullable private String reason;
 
     private Builder() {}
 

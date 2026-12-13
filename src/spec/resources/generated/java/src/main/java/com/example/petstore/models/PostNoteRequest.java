@@ -11,7 +11,6 @@
 package com.example.petstore.models;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import javax.annotation.Nullable;
 
 /** PostNoteRequest. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = PostNoteRequest.Builder.class)
@@ -68,7 +67,7 @@ public class PostNoteRequest {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private String text;
+    @javax.annotation.Nullable private String text;
 
     private Builder() {}
 

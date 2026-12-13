@@ -10,18 +10,19 @@
 
 package com.example.petstore.models;
 
-import com.fasterxml.jackson.annotation.JsonSubTypes;
-import com.fasterxml.jackson.annotation.JsonTypeInfo;
-
 /** ConstUnion. */
-@JsonTypeInfo(
-    use = JsonTypeInfo.Id.NAME,
-    include = JsonTypeInfo.As.EXISTING_PROPERTY,
+@com.fasterxml.jackson.annotation.JsonTypeInfo(
+    use = com.fasterxml.jackson.annotation.JsonTypeInfo.Id.NAME,
+    include = com.fasterxml.jackson.annotation.JsonTypeInfo.As.EXISTING_PROPERTY,
     property = "object",
     visible = true)
-@JsonSubTypes({
-  @JsonSubTypes.Type(value = ConstChildB.class, name = "other_item"),
-  @JsonSubTypes.Type(value = ConstChildA.class, name = "thread_item")
+@com.fasterxml.jackson.annotation.JsonSubTypes({
+  @com.fasterxml.jackson.annotation.JsonSubTypes.Type(
+      value = ConstChildB.class,
+      name = "other_item"),
+  @com.fasterxml.jackson.annotation.JsonSubTypes.Type(
+      value = ConstChildA.class,
+      name = "thread_item")
 })
 public abstract class ConstUnion {
 

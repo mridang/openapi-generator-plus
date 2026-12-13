@@ -76,8 +76,8 @@ public class PetOffsetPage {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private List<Pet> items;
-    @Nullable private Boolean hasMore;
+    @javax.annotation.Nullable private List<Pet> items;
+    @javax.annotation.Nullable private Boolean hasMore;
 
     private Builder() {}
 

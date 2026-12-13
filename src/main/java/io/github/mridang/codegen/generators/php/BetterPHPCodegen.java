@@ -3,7 +3,6 @@ package io.github.mridang.codegen.generators.php;
 import static org.apache.commons.lang3.StringUtils.isNotBlank;
 
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
-import io.github.mridang.codegen.generators.ImportDeriver;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
@@ -2328,13 +2327,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     // keep what their templates write.
     // =========================================================================
 
-    /**
-     * The comment and string delimiters of a PHP source file. {@code #} is not a line comment here,
-     * because {@code #[} opens an attribute.
-     */
-    private static final ImportDeriver.Delimiters PHP_DELIMITERS =
-            new ImportDeriver.Delimiters("//", "/*", "*/", "'\"");
-
     /** The library types a model or enum file may use: simple name to its fully qualified name. */
     private static final Map<String, String> MODEL_LIBRARY_TYPES =
             Map.of("SerializedName", "Symfony\\Component\\Serializer\\Attribute\\SerializedName");
@@ -2345,104 +2337,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
 
     /** A plain use import, such as {@code use Acme\Models\Pet;}. */
     private static final Pattern USE_LINE = Pattern.compile("^use\\s+([\\w\\\\]+)\\s*;$");
-
-    /** {@inheritDoc} */
-    @Override
-    protected Map<String, String> libraryTypeImports() {
-        return MODEL_LIBRARY_TYPES;
-    }
-
-    /**
-     * Empty. A model's {@code SerializedName} use is named by its attributes, and the formatter
-     * that runs after the derivation drops any use nothing references.
-     */
-    @Override
-    protected Set<String> neverDropImports() {
-        return Set.of();
-    }
-
-    /** {@inheritDoc} */
-    @Nullable
-    @Override
-    protected ImportDeriver.Delimiters importDelimiters(String relativePath) {
-        return isModelSourceFile(relativePath) ? PHP_DELIMITERS : null;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String formatImportLine(String importPath) {
-        return "use " + phpName(importPath) + ";";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected Set<String> presentImports(String relativePath, String fileText) {
-        final List<String> lines = Arrays.asList(fileText.split("\n", -1));
-        final Set<String> present = new TreeSet<>();
-        final int namespaceLine = namespaceLineIndex(lines);
-        if (namespaceLine < 0) {
-            return present;
-        }
-        for (String line : lines.subList(namespaceLine + 1, useBlockEnd(lines, namespaceLine))) {
-            final Matcher matcher = USE_LINE.matcher(line.strip());
-            if (matcher.matches()) {
-                present.add(deriverPath(matcher.group(1)));
-            }
-        }
-        return present;
-    }
-
-    /**
-     * Replaces the use block that follows the namespace line with the derived imports, one per line
-     * in sorted order, with one blank line before and after the block. An existing use of a
-     * library type is replaced by the derived one, and a use of a class in the file's own namespace
-     * is dropped, since PHP needs no import for it. A derived import whose name the code after the
-     * block never mentions is left out too, because the deriver also reads the use line itself as a
-     * use. Any other use is kept, so nothing the file needs is lost. Every line outside the block
-     * is left as it is.
-     */
-    @Override
-    protected String rewriteImportBlock(
-            String relativePath, String fileText, SortedSet<String> imports) {
-        final List<String> lines = new ArrayList<>(Arrays.asList(fileText.split("\n", -1)));
-        final int namespaceLine = namespaceLineIndex(lines);
-        if (namespaceLine < 0) {
-            return fileText;
-        }
-        final String namespace = namespaceOf(lines.get(namespaceLine));
-        final int end = useBlockEnd(lines, namespaceLine);
-        final SortedSet<String> body = new TreeSet<>();
-        boolean hadUse = false;
-        for (String line : lines.subList(namespaceLine + 1, end)) {
-            final Matcher matcher = USE_LINE.matcher(line.strip());
-            if (!matcher.matches()) {
-                continue;
-            }
-            hadUse = true;
-            final String name = matcher.group(1);
-            if (!MODEL_LIBRARY_TYPES.containsValue(name) && !inNamespace(name, namespace)) {
-                body.add("use " + name + ";");
-            }
-        }
-        final String code = String.join("\n", lines.subList(end, lines.size()));
-        for (String path : imports) {
-            final String name = phpName(path);
-            if (!inNamespace(name, namespace) && isNamedIn(code, simpleName(name))) {
-                body.add(formatImportLine(path));
-            }
-        }
-        if (!hadUse && body.isEmpty()) {
-            return fileText;
-        }
-        final List<String> rewritten = new ArrayList<>(lines.subList(0, namespaceLine + 1));
-        if (!body.isEmpty()) {
-            rewritten.add("");
-            rewritten.addAll(body);
-        }
-        rewritten.add("");
-        rewritten.addAll(lines.subList(end, lines.size()));
-        return String.join("\n", rewritten);
-    }
 
     /**
      * Whether a file is a model or enum source file: a {@code .php} file directly in the model

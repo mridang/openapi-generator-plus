@@ -10,9 +10,7 @@
 
 package com.example.petstore.models;
 
-import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.annotation.JsonValue;
 import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
@@ -401,22 +399,22 @@ public class Allowance {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private String label;
-    @Nullable private Integer count;
-    @Nullable private Double ratio;
-    @Nullable private GradeEnum grade;
-    @Nullable private OffsetEnum offset;
-    @Nullable private WeightEnum weight = WeightEnum.NUMBER_1_DOT_0;
-    @Nullable private ConfirmedEnum confirmed = ConfirmedEnum.TRUE_VALUE;
-    @Nullable private Integer step;
-    @Nullable private List<String> codes;
-    @Nullable private Map<String, Integer> limits;
-    @Nullable private AllowanceTier tier;
-    @Nullable private List<AllowanceTier> parts;
-    @Nullable private List<List<AllowanceTier>> rows;
-    @Nullable private Map<String, List<AllowanceTier>> byGroup;
-    @Nullable private Reference reference;
-    @Nullable private Map<String, Reference> referencesByName;
+    @javax.annotation.Nullable private String label;
+    @javax.annotation.Nullable private Integer count;
+    @javax.annotation.Nullable private Double ratio;
+    @javax.annotation.Nullable private GradeEnum grade;
+    @javax.annotation.Nullable private OffsetEnum offset;
+    @javax.annotation.Nullable private WeightEnum weight = WeightEnum.NUMBER_1_DOT_0;
+    @javax.annotation.Nullable private ConfirmedEnum confirmed = ConfirmedEnum.TRUE_VALUE;
+    @javax.annotation.Nullable private Integer step;
+    @javax.annotation.Nullable private List<String> codes;
+    @javax.annotation.Nullable private Map<String, Integer> limits;
+    @javax.annotation.Nullable private AllowanceTier tier;
+    @javax.annotation.Nullable private List<AllowanceTier> parts;
+    @javax.annotation.Nullable private List<List<AllowanceTier>> rows;
+    @javax.annotation.Nullable private Map<String, List<AllowanceTier>> byGroup;
+    @javax.annotation.Nullable private Reference reference;
+    @javax.annotation.Nullable private Map<String, Reference> referencesByName;
 
     private Builder() {}
 

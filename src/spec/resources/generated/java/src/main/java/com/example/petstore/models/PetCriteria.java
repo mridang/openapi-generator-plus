@@ -72,8 +72,8 @@ public class PetCriteria {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private String breed;
-    @Nullable private Integer minAge;
+    @javax.annotation.Nullable private String breed;
+    @javax.annotation.Nullable private Integer minAge;
 
     private Builder() {}
 

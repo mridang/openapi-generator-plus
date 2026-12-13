@@ -80,8 +80,8 @@ public class UniqueRanking {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private Set<Measurement> measurements;
-    @Nullable private Set<Label> labels;
+    @javax.annotation.Nullable private Set<Measurement> measurements;
+    @javax.annotation.Nullable private Set<Label> labels;
 
     private Builder() {}
 

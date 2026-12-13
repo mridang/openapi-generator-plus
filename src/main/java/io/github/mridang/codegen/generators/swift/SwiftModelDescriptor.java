@@ -169,7 +169,7 @@ public final class SwiftModelDescriptor {
                 .typesInlineEnumArrays(true)
                 .followsReferencedDefaults(true)
                 .defaultRules(true, true, true)
-                .builtinTypes(java.util.List.of("String", "Bool", "Int", "Int64", "Float", "Double", "ExactDecimal", "DateComponents", "Date", "Duration", "UUID", "Data", "AnyCodable"))
+                .builtinTypes(java.util.List.of("String", "Bool", "Int", "Int64", "Float", "Double", "ExactDecimal", "DateComponents", "Date", "Duration", "UUID", "Data", "AnyCodable", "Set"))
                 .layout("Sources/{package}/Models", "{Name}.swift")
                 // These defaults are not written: their wire text is no value of the Swift type.
                 .defaultlessKinds(ScalarKind.UUID, ScalarKind.BYTES, ScalarKind.BINARY, ScalarKind.DURATION,

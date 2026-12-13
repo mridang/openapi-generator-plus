@@ -10,6 +10,7 @@
 
 package com.example.petstore.models;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import javax.annotation.Nullable;
 
@@ -20,8 +21,7 @@ public class RequiredNullable {
   /** The {@code note} property. */
   @JsonProperty("note")
   @Nullable
-  @com.fasterxml.jackson.annotation.JsonInclude(
-      com.fasterxml.jackson.annotation.JsonInclude.Include.ALWAYS)
+  @JsonInclude(JsonInclude.Include.ALWAYS)
   public final String note;
 
   /**
@@ -72,7 +72,7 @@ public class RequiredNullable {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private String note;
+    @javax.annotation.Nullable private String note;
     private boolean noteIsSet;
 
     private Builder() {}

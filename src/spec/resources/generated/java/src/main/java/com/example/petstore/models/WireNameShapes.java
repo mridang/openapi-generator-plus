@@ -93,10 +93,10 @@ public class WireNameShapes {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private String parent;
-    @Nullable private String type;
-    @Nullable private String ab;
-    @Nullable private String code;
+    @javax.annotation.Nullable private String parent;
+    @javax.annotation.Nullable private String type;
+    @javax.annotation.Nullable private String ab;
+    @javax.annotation.Nullable private String code;
 
     private Builder() {}
 

@@ -73,8 +73,8 @@ public class TracingConfiguration2 {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private String workflowName;
-    @Nullable private String teamKey;
+    @javax.annotation.Nullable private String workflowName;
+    @javax.annotation.Nullable private String teamKey;
 
     private Builder() {}
 

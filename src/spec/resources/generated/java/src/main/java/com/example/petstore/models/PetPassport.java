@@ -104,11 +104,11 @@ public class PetPassport {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private Pet pet;
-    @Nullable private byte[] thumbnail;
-    @Nullable private List<byte[]> scans;
-    @Nullable private OffsetDateTime issuedAt;
-    @Nullable private byte[] biometricChip;
+    @javax.annotation.Nullable private Pet pet;
+    @javax.annotation.Nullable private byte[] thumbnail;
+    @javax.annotation.Nullable private List<byte[]> scans;
+    @javax.annotation.Nullable private OffsetDateTime issuedAt;
+    @javax.annotation.Nullable private byte[] biometricChip;
 
     private Builder() {}
 

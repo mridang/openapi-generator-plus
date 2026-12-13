@@ -4,6 +4,12 @@ package {{modelPackage}};
 
 {{#models}}
 {{#model}}
+{{#vendorExtensions.decided.hasImports}}
+{{#vendorExtensions.decided.imports}}
+{{{.}}}
+{{/vendorExtensions.decided.imports}}
+
+{{/vendorExtensions.decided.hasImports}}
 {{#vendorExtensions.decided.enumeration}}
 {{#description}}
 /** {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}} */
@@ -172,15 +178,15 @@ public record {{classname}}(
 {{/description}}
 {{/vendorExtensions.decided.notedDeprecated}}
 {{#vendorExtensions.decided.variantsExtendIt}}
-@JsonTypeInfo(
-    use = JsonTypeInfo.Id.NAME,
-    include = JsonTypeInfo.As.EXISTING_PROPERTY,
+@com.fasterxml.jackson.annotation.JsonTypeInfo(
+    use = com.fasterxml.jackson.annotation.JsonTypeInfo.Id.NAME,
+    include = com.fasterxml.jackson.annotation.JsonTypeInfo.As.EXISTING_PROPERTY,
     property = "{{vendorExtensions.decided.discriminator}}",
     visible = true{{#vendorExtensions.decided.discriminatorDefault}},
     defaultImpl = {{vendorExtensions.decided.discriminatorDefault}}.class{{/vendorExtensions.decided.discriminatorDefault}})
-@JsonSubTypes({
+@com.fasterxml.jackson.annotation.JsonSubTypes({
 {{#vendorExtensions.decided.discriminatorMapping}}
-  @JsonSubTypes.Type(value = {{typeName}}.class, name = "{{value}}"){{^last}},{{/last}}
+  @com.fasterxml.jackson.annotation.JsonSubTypes.Type(value = {{typeName}}.class, name = "{{value}}"){{^last}},{{/last}}
 {{/vendorExtensions.decided.discriminatorMapping}}
 })
 public abstract class {{classname}} {
@@ -221,7 +227,7 @@ public class {{classname}} {
    *
    * @return the concrete variant instance
    */
-  @JsonValue
+  @com.fasterxml.jackson.annotation.JsonValue
   public Object getActualInstance() {
     return actualInstance;
   }
@@ -393,7 +399,7 @@ public class {{classname}} {
    *
    * @param value the concrete variant instance, or {@code null} for none
    */
-  public {{classname}}(@Nullable Object value) {
+  public {{classname}}(@javax.annotation.Nullable Object value) {
     if (value != null) {
       this.matchedInstances.add(value);
     }
@@ -417,7 +423,7 @@ public class {{classname}} {
    *
    * @return the first matched variant, or {@code null} if none were retained
    */
-  @Nullable
+  @javax.annotation.Nullable
   public Object getActualInstance() {
     return matchedInstances.isEmpty() ? null : matchedInstances.get(0);
   }
@@ -425,8 +431,8 @@ public class {{classname}} {
   /* The wire value: the single matched variant, or the merged field-set when
    * several variants matched, so a co-satisfying payload round-trips
    * losslessly. Kept private so it is not part of the public surface. */
-  @JsonValue
-  @Nullable
+  @com.fasterxml.jackson.annotation.JsonValue
+  @javax.annotation.Nullable
   @edu.umd.cs.findbugs.annotations.SuppressFBWarnings(
       value = {"UPM_UNCALLED_PRIVATE_METHOD"},
       justification = "Jackson invokes this method through the JsonValue annotation")
@@ -604,7 +610,7 @@ public class {{classname}} {
     /* Probe a single anyOf variant. Returns the decoded value, or null when the
        node does not satisfy this variant — converting the (expected) mismatch
        to a sentinel so the caller's loop has no empty catch to swallow. */
-    @Nullable
+    @javax.annotation.Nullable
     private static Object tryDecodeVariant(
         com.fasterxml.jackson.databind.DeserializationContext ctxt,
         com.fasterxml.jackson.databind.JsonNode node,
@@ -928,7 +934,7 @@ public class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
 {{#vars}}
-    @Nullable private {{{vendorExtensions.decided.bareType}}} {{name}}{{#vendorExtensions.decided.defaultText}} = {{{.}}}{{/vendorExtensions.decided.defaultText}};
+    @javax.annotation.Nullable private {{{vendorExtensions.decided.bareType}}} {{name}}{{#vendorExtensions.decided.defaultText}} = {{{.}}}{{/vendorExtensions.decided.defaultText}};
 {{#vendorExtensions.decided.required}}
 {{#vendorExtensions.decided.nullable}}
     private boolean {{name}}IsSet;
@@ -1065,7 +1071,7 @@ public class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
     /* Gap AX.1 — OAS 3.1 / JSON Schema 2020-12 unevaluatedProperties:false:
      * any JSON key not declared above must be rejected at deserialization time. The first
      * such key is remembered and the build refuses it. */
-    @Nullable private String unknownProperty;
+    @javax.annotation.Nullable private String unknownProperty;
 
     @com.fasterxml.jackson.annotation.JsonAnySetter
     void setUnknownProperty(String key, Object value) {

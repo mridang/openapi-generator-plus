@@ -86,10 +86,10 @@ public class Photo {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private Long id;
-    @Nullable private String caption;
-    @Nullable private Boolean isPrimary;
-    @Nullable private String url;
+    @javax.annotation.Nullable private Long id;
+    @javax.annotation.Nullable private String caption;
+    @javax.annotation.Nullable private Boolean isPrimary;
+    @javax.annotation.Nullable private String url;
 
     private Builder() {}
 

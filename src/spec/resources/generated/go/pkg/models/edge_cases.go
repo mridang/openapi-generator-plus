@@ -14,9 +14,8 @@ package models
 import (
 	"encoding/json"
 	"fmt"
-	"time"
-
 	"petstore/pkg/internal/protoduration"
+	"time"
 )
 
 // EdgeCases Edge-case property shapes mirrored from real protobuf-derived specs.

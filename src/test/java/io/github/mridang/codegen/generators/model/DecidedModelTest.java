@@ -246,24 +246,6 @@ class DecidedModelTest {
         assertEquals("[]", tags().withSpelledDefault("[]", true, null).defaultText());
     }
 
-    @Test
-    void aUnionOfScalarsIsAValueUnionAndOneNamingAModelIsNot() {
-        Map<String, Schema<?>> components = new LinkedHashMap<>();
-        Map<String, Schema<?>> named = new LinkedHashMap<>();
-        named.put("name", string(null));
-        components.put("Cat", object(named));
-        components.put("Id", io.github.mridang.codegen.generators.helpers.ModelFixtures.oneOf(
-                null, string(null), new IntegerSchema()));
-        components.put("Pet", io.github.mridang.codegen.generators.helpers.ModelFixtures.oneOf(
-                null, io.github.mridang.codegen.generators.helpers.ModelFixtures.ref("Cat"), string(null)));
-        Map<ModelId, DecidedModel> models = SharedModelGenerator.generate(components, java()).models();
-        assertTrue(models.get(ModelId.of("Id")).valueUnion());
-        assertFalse(models.get(ModelId.of("Pet")).valueUnion());
-        assertEquals(java.util.Collections.singletonList("Cat"),
-                models.get(ModelId.of("Pet")).modelFiles().stream()
-                        .map(f -> f.substring(f.lastIndexOf('/') + 1).replace(".java", ""))
-                        .collect(java.util.stream.Collectors.toList()));
-    }
 
     @Test
     void aDiscriminatorWithNoMappingMapsNothing() {

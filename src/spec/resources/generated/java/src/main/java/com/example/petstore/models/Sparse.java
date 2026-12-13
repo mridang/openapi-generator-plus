@@ -91,7 +91,7 @@ public class Sparse {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private String label;
+    @javax.annotation.Nullable private String label;
     private final java.util.Map<String, String> additionalProperties =
         new java.util.LinkedHashMap<>();
 

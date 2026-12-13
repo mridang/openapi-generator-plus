@@ -115,13 +115,13 @@ public class AllowanceTier {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private Integer level;
-    @Nullable private String name;
-    @Nullable private Object meta;
-    @Nullable private Long serial;
-    @Nullable private String note;
-    @Nullable private List<String> tags;
-    @Nullable private Map<String, String> extras;
+    @javax.annotation.Nullable private Integer level;
+    @javax.annotation.Nullable private String name;
+    @javax.annotation.Nullable private Object meta;
+    @javax.annotation.Nullable private Long serial;
+    @javax.annotation.Nullable private String note;
+    @javax.annotation.Nullable private List<String> tags;
+    @javax.annotation.Nullable private Map<String, String> extras;
 
     private Builder() {}
 

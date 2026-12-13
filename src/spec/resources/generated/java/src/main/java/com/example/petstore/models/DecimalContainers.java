@@ -95,9 +95,9 @@ public class DecimalContainers {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private List<BigDecimal> amounts;
-    @Nullable private Set<BigDecimal> uniqueAmounts;
-    @Nullable private Map<String, BigDecimal> amountsByName;
+    @javax.annotation.Nullable private List<BigDecimal> amounts;
+    @javax.annotation.Nullable private Set<BigDecimal> uniqueAmounts;
+    @javax.annotation.Nullable private Map<String, BigDecimal> amountsByName;
 
     private Builder() {}
 

@@ -11,9 +11,7 @@
 
 package models
 
-import (
-	"encoding/json"
-)
+import "encoding/json"
 
 // TracingConfiguration2 is a model class generated from the OpenAPI schema.
 type TracingConfiguration2 struct {

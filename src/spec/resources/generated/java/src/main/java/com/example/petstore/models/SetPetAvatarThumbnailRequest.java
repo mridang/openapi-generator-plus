@@ -10,7 +10,6 @@
 
 package com.example.petstore.models;
 
-import com.fasterxml.jackson.annotation.JsonValue;
 import java.util.List;
 
 /** SetPetAvatarThumbnailRequest. */
@@ -44,7 +43,7 @@ public class SetPetAvatarThumbnailRequest {
    *
    * @return the concrete variant instance
    */
-  @JsonValue
+  @com.fasterxml.jackson.annotation.JsonValue
   public Object getActualInstance() {
     return actualInstance;
   }

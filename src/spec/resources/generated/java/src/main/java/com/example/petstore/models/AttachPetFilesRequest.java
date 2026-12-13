@@ -77,8 +77,8 @@ public class AttachPetFilesRequest {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private InputStream file;
-    @Nullable private String caption;
+    @javax.annotation.Nullable private InputStream file;
+    @javax.annotation.Nullable private String caption;
 
     private Builder() {}
 

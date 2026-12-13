@@ -83,9 +83,9 @@ public class Audit {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private List<String> tags;
-    @Nullable private Integer score;
-    @Nullable private String payload;
+    @javax.annotation.Nullable private List<String> tags;
+    @javax.annotation.Nullable private Integer score;
+    @javax.annotation.Nullable private String payload;
 
     private Builder() {}
 

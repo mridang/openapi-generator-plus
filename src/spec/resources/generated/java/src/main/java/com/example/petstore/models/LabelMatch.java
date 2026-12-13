@@ -11,7 +11,6 @@
 package com.example.petstore.models;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import javax.annotation.Nullable;
 
 /** LabelMatch. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = LabelMatch.Builder.class)
@@ -68,7 +67,7 @@ public class LabelMatch {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private String label;
+    @javax.annotation.Nullable private String label;
 
     private Builder() {}
 

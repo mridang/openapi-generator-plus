@@ -10,6 +10,7 @@
 
 package com.example.petstore.models;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 import java.util.Map;
@@ -54,8 +55,7 @@ public class AliasContainers {
   /** The {@code bagsOrNone} property. */
   @JsonProperty("bagsOrNone")
   @Nullable
-  @com.fasterxml.jackson.annotation.JsonInclude(
-      com.fasterxml.jackson.annotation.JsonInclude.Include.ALWAYS)
+  @JsonInclude(JsonInclude.Include.ALWAYS)
   public final List<Object> bagsOrNone;
 
   /**
@@ -142,13 +142,16 @@ public class AliasContainers {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private List<String> ids;
-    @Nullable private Set<String> uniqueIds;
-    @Nullable private Map<String, String> idsByName;
-    @Nullable private List<UUID> sessions;
-    @Nullable private List<Object> bags;
-    @Nullable private Map<String, Object> bagsByName;
-    @Nullable private List<Object> bagsOrNone = new java.util.ArrayList<>(java.util.List.of());
+    @javax.annotation.Nullable private List<String> ids;
+    @javax.annotation.Nullable private Set<String> uniqueIds;
+    @javax.annotation.Nullable private Map<String, String> idsByName;
+    @javax.annotation.Nullable private List<UUID> sessions;
+    @javax.annotation.Nullable private List<Object> bags;
+    @javax.annotation.Nullable private Map<String, Object> bagsByName;
+
+    @javax.annotation.Nullable
+    private List<Object> bagsOrNone = new java.util.ArrayList<>(java.util.List.of());
+
     private boolean bagsOrNoneIsSet;
 
     private Builder() {}

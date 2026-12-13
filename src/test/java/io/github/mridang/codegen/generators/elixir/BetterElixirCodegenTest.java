@@ -295,107 +295,12 @@ class BetterElixirCodegenTest {
     assertThat(new BetterElixirCodegen().maxLineLength()).isEqualTo(120);
   }
 
-  @Test
-  void aModelFileIsNotClaimedByTheImportDeriver() {
-    final BetterElixirCodegen codegen = new BetterElixirCodegen();
 
-    assertThat(codegen.importDelimiters("lib/petstore_client/models/order.ex")).isNull();
-    assertThat(codegen.importDelimiters("lib/petstore_client/api/pet_api.ex")).isNull();
-  }
 
-  @Test
-  void anAliasLineNamesTheModuleByItsFullPath() {
-    assertThat(new BetterElixirCodegen().formatImportLine("PetstoreClient.Models.Pet"))
-        .isEqualTo("  alias PetstoreClient.Models.Pet");
-  }
 
-  @Test
-  void readsOnlyTheAliasLinesOfTheModuleBody() {
-    final String text =
-        elixirModule(
-            "  alias PetstoreClient.Models.Pet",
-            "  alias PetstoreClient.Models.Tag, as: T",
-            "  @type t :: %__MODULE__{}");
 
-    assertThat(new BetterElixirCodegen().presentImports("lib/x.ex", text))
-        .containsExactly("PetstoreClient.Models.Pet");
-  }
 
-  @Test
-  void addsAMissingAliasAfterTheModuledocOfAModelWithNone() {
-    final String text = elixirModule("  @type t :: %__MODULE__{}");
 
-    final String rewritten =
-        new BetterElixirCodegen()
-            .rewriteImportBlock(
-                "lib/x/models/order.ex",
-                text,
-                new TreeSet<>(List.of("PetstoreClient.Models.Pet")));
-
-    assertThat(rewritten)
-        .isEqualTo(
-            elixirModule(
-                "  alias PetstoreClient.Models.Pet", "", "  @type t :: %__MODULE__{}"));
-  }
-
-  @Test
-  void dropsAnAliasTheModelDoesNotUseAndAddsTheOneItNeeds() {
-    final String text =
-        elixirModule(
-            "  alias PetstoreClient.Models.Old",
-            "",
-            "  @type t :: %__MODULE__{pet: PetstoreClient.Models.Pet.t() | nil}");
-
-    final String rewritten =
-        new BetterElixirCodegen()
-            .rewriteImportBlock(
-                "lib/x/models/order.ex",
-                text,
-                new TreeSet<>(List.of("PetstoreClient.Models.Pet")));
-
-    assertThat(rewritten)
-        .isEqualTo(
-            elixirModule(
-                "  alias PetstoreClient.Models.Pet",
-                "",
-                "  @type t :: %__MODULE__{pet: PetstoreClient.Models.Pet.t() | nil}"));
-  }
-
-  @Test
-  void removesTheWholeAliasBlockWhenNothingIsNeededAndLeavesOneBlankLine() {
-    final String text =
-        elixirModule("  alias PetstoreClient.Models.Old", "", "  @type t :: %__MODULE__{}");
-
-    final String rewritten =
-        new BetterElixirCodegen()
-            .rewriteImportBlock("lib/x/models/order.ex", text, new TreeSet<>());
-
-    assertThat(rewritten).isEqualTo(elixirModule("  @type t :: %__MODULE__{}"));
-  }
-
-  @Test
-  void leavesAModuleWithNoAliasAndNothingNeededExactlyAsItWas() {
-    final String text = elixirModule("  @type t :: %__MODULE__{}");
-
-    assertThat(
-            new BetterElixirCodegen()
-                .rewriteImportBlock("lib/x/models/order.ex", text, new TreeSet<>()))
-        .isEqualTo(text);
-  }
-
-  /** A model module as the generator writes it: a heredoc moduledoc, then the given body lines. */
-  private static String elixirModule(String... body) {
-    final List<String> lines = new ArrayList<>(
-        List.of(
-            "defmodule PetstoreClient.Models.Order do",
-            "  @moduledoc \"\"\"",
-            "  Model for Order.",
-            "  \"\"\"",
-            ""));
-    lines.addAll(List.of(body));
-    lines.add("end");
-    return String.join("\n", lines) + "\n";
-  }
 
   @Test
   @DisplayName("each resolved enum kind maps to this language's literal")

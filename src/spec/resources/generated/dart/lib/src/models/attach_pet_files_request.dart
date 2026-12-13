@@ -13,6 +13,8 @@ import 'package:collection/collection.dart';
 
 import '../object_serializer.dart';
 
+import 'dart:typed_data';
+
 /// AttachPetFilesRequest is a model class generated from the OpenAPI schema.
 class AttachPetFilesRequest {
   final Uint8List file;

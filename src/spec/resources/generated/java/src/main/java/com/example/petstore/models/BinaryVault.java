@@ -87,9 +87,9 @@ public class BinaryVault {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private byte[] seal;
-    @Nullable private List<byte[]> shards;
-    @Nullable private Map<String, byte[]> labels;
+    @javax.annotation.Nullable private byte[] seal;
+    @javax.annotation.Nullable private List<byte[]> shards;
+    @javax.annotation.Nullable private Map<String, byte[]> labels;
 
     private Builder() {}
 

@@ -65,7 +65,7 @@ public class Result {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private Boolean ok;
+    @javax.annotation.Nullable private Boolean ok;
 
     private Builder() {}
 

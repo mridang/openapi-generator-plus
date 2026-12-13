@@ -10,19 +10,16 @@
 
 package com.example.petstore.models;
 
-import com.fasterxml.jackson.annotation.JsonSubTypes;
-import com.fasterxml.jackson.annotation.JsonTypeInfo;
-
 /** Parcel. */
-@JsonTypeInfo(
-    use = JsonTypeInfo.Id.NAME,
-    include = JsonTypeInfo.As.EXISTING_PROPERTY,
+@com.fasterxml.jackson.annotation.JsonTypeInfo(
+    use = com.fasterxml.jackson.annotation.JsonTypeInfo.Id.NAME,
+    include = com.fasterxml.jackson.annotation.JsonTypeInfo.As.EXISTING_PROPERTY,
     property = "kind",
     visible = true,
     defaultImpl = Letter.class)
-@JsonSubTypes({
-  @JsonSubTypes.Type(value = Letter.class, name = "letter"),
-  @JsonSubTypes.Type(value = Packet.class, name = "packet")
+@com.fasterxml.jackson.annotation.JsonSubTypes({
+  @com.fasterxml.jackson.annotation.JsonSubTypes.Type(value = Letter.class, name = "letter"),
+  @com.fasterxml.jackson.annotation.JsonSubTypes.Type(value = Packet.class, name = "packet")
 })
 public abstract class Parcel {
 

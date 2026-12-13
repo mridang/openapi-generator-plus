@@ -10,9 +10,7 @@
 
 package com.example.petstore.models;
 
-import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.annotation.JsonValue;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.UUID;
@@ -242,16 +240,16 @@ public class Adoption {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private UUID id;
-    @Nullable private Long petId;
-    @Nullable private OffsetDateTime adoptedAt;
-    @Nullable private Boolean homeVisit;
-    @Nullable private StatusEnum status;
-    @Nullable private BigDecimal feeUsd = new java.math.BigDecimal("0.5");
-    @Nullable private Coverage coverage;
-    @Nullable private String object;
-    @Nullable private String type;
-    @Nullable private ClassEnum classValue;
+    @javax.annotation.Nullable private UUID id;
+    @javax.annotation.Nullable private Long petId;
+    @javax.annotation.Nullable private OffsetDateTime adoptedAt;
+    @javax.annotation.Nullable private Boolean homeVisit;
+    @javax.annotation.Nullable private StatusEnum status;
+    @javax.annotation.Nullable private BigDecimal feeUsd = new java.math.BigDecimal("0.5");
+    @javax.annotation.Nullable private Coverage coverage;
+    @javax.annotation.Nullable private String object;
+    @javax.annotation.Nullable private String type;
+    @javax.annotation.Nullable private ClassEnum classValue;
 
     private Builder() {}
 

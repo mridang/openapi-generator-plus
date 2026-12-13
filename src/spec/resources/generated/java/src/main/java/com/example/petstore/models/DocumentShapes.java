@@ -10,9 +10,7 @@
 
 package com.example.petstore.models;
 
-import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.annotation.JsonValue;
 import java.util.List;
 import javax.annotation.Nullable;
 
@@ -255,10 +253,10 @@ public class DocumentShapes {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private List<List<SignersEnum>> signers;
-    @Nullable private ModeEnum mode;
-    @Nullable private String validation;
-    @Nullable private DirectionEnum direction;
+    @javax.annotation.Nullable private List<List<SignersEnum>> signers;
+    @javax.annotation.Nullable private ModeEnum mode;
+    @javax.annotation.Nullable private String validation;
+    @javax.annotation.Nullable private DirectionEnum direction;
 
     private Builder() {}
 

@@ -89,10 +89,10 @@ public class Reading {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private ReadingLevel level;
-    @Nullable private ReadingShape shape;
-    @Nullable private ReadingInlineLevel inlineLevel;
-    @Nullable private Object nothing;
+    @javax.annotation.Nullable private ReadingLevel level;
+    @javax.annotation.Nullable private ReadingShape shape;
+    @javax.annotation.Nullable private ReadingInlineLevel inlineLevel;
+    @javax.annotation.Nullable private Object nothing;
 
     private Builder() {}
 

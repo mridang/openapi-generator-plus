@@ -77,8 +77,8 @@ public class Tag {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private Long id;
-    @Nullable private String name;
+    @javax.annotation.Nullable private Long id;
+    @javax.annotation.Nullable private String name;
 
     private Builder() {}
 

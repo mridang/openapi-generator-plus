@@ -92,7 +92,7 @@ public class Sensors {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private String site;
+    @javax.annotation.Nullable private String site;
     private final java.util.Map<String, Integer> additionalProperties =
         new java.util.LinkedHashMap<>();
 

@@ -11,9 +11,7 @@
 
 package models
 
-import (
-	"encoding/json"
-)
+import "encoding/json"
 
 // ClientErrorModel is a model class generated from the OpenAPI schema.
 type ClientErrorModel struct {

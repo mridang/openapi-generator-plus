@@ -74,8 +74,7 @@ public class NativeValues {
    * <p>Example: {@code 12.50}
    */
   @JsonProperty("ledger")
-  @com.fasterxml.jackson.databind.annotation.JsonSerialize(
-      using = com.example.petstore.ObjectSerializer.StringDecimalSerializer.class)
+  @JsonSerialize(using = com.example.petstore.ObjectSerializer.StringDecimalSerializer.class)
   @Nullable
   public final BigDecimal ledger;
 
@@ -184,17 +183,17 @@ public class NativeValues {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private String address4;
-    @Nullable private String address6;
-    @Nullable private List<String> addresses;
-    @Nullable private URI homepage;
-    @Nullable private BigDecimal amount;
-    @Nullable private List<BigDecimal> amounts;
-    @Nullable private BigDecimal ledger;
-    @Nullable private Duration wait;
-    @Nullable private LocalDate since;
-    @Nullable private String host;
-    @Nullable private String contact;
+    @javax.annotation.Nullable private String address4;
+    @javax.annotation.Nullable private String address6;
+    @javax.annotation.Nullable private List<String> addresses;
+    @javax.annotation.Nullable private URI homepage;
+    @javax.annotation.Nullable private BigDecimal amount;
+    @javax.annotation.Nullable private List<BigDecimal> amounts;
+    @javax.annotation.Nullable private BigDecimal ledger;
+    @javax.annotation.Nullable private Duration wait;
+    @javax.annotation.Nullable private LocalDate since;
+    @javax.annotation.Nullable private String host;
+    @javax.annotation.Nullable private String contact;
 
     private Builder() {}
 

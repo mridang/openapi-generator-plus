@@ -11,7 +11,6 @@ import io.github.mridang.codegen.generators.model.ModelDescriptor.ContentEqualit
 import io.github.mridang.codegen.generators.model.ModelDescriptor.EqualityRole;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.DefaultForm;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.StringEscape;
-import io.github.mridang.codegen.generators.model.ModelDescriptor.ImportRole;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.EnumForm;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.Equality;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.EscapeRule;
@@ -104,14 +103,6 @@ public final class JavaModelDescriptor {
                 .parentForm(ParentForm.EXTENDS)
                 // A variant's discriminator defaults to its own value and is not a builder requirement.
                 .discriminator(true, true)
-                .imports(ImportRole.PROPERTY, List.of("JsonProperty", "JsonInclude", "JsonTypeName"))
-                .imports(ImportRole.ENUM_PROPERTY, List.of("JsonValue", "JsonCreator"))
-                .imports(ImportRole.LIST_PROPERTY, List.of("ArrayList", "Arrays"))
-                .imports(ImportRole.SET_PROPERTY, List.of("LinkedHashSet"))
-                .imports(ImportRole.MAP_PROPERTY, List.of("HashMap"))
-                .imports(ImportRole.ENUM_MODEL, List.of("JsonValue", "JsonCreator"))
-                .imports(ImportRole.UNION_MODEL, List.of("JsonValue", "JsonCreator"))
-                .imports(ImportRole.DISCRIMINATED_MODEL, List.of("JsonTypeInfo", "JsonSubTypes"))
                 .list("List<{0}>")
                 .set("Set<{0}>")
                 .map("Map<String, {0}>")
@@ -121,12 +112,10 @@ public final class JavaModelDescriptor {
                 .annotation(AnnotationRole.WIRE_NAME, "@JsonProperty(\"{0}\")")
                 .annotation(AnnotationRole.NULLABLE, "@Nullable")
                 .annotation(AnnotationRole.WRITES_NULL,
-                        "@com.fasterxml.jackson.annotation.JsonInclude("
-                                + "com.fasterxml.jackson.annotation.JsonInclude.Include.ALWAYS)")
+                        "@JsonInclude(JsonInclude.Include.ALWAYS)")
                 // A decimal sent as a JSON string is written and read through the SDK's string codec.
                 .fieldAnnotation(ScalarKind.DECIMAL, Wire.JSON_STRING,
-                        "@com.fasterxml.jackson.databind.annotation.JsonSerialize("
-                                + "using = {invokerPackage}.ObjectSerializer.StringDecimalSerializer.class)")
+                        "@JsonSerialize(using = {invokerPackage}.ObjectSerializer.StringDecimalSerializer.class)")
                 .builderAnnotation(ScalarKind.DECIMAL, Wire.JSON_STRING,
                         "@com.fasterxml.jackson.databind.annotation.JsonDeserialize("
                                 + "using = {invokerPackage}.ObjectSerializer.StringDecimalDeserializer.class)")
@@ -207,6 +196,7 @@ public final class JavaModelDescriptor {
                 .redactsSecrets(true)
                 .importLine("import {0};")
                 .builtinTypes(java.util.List.of("String", "Boolean", "Integer", "Long", "Float", "Double", "Object", "Void", "Short", "byte"))
+                .qualifiedRoots(java.util.List.of("java", "javax", "com.fasterxml.jackson", "{base}"))
                 .layout("src/main/java/{package}", "{Name}.java")
                 .importFor("List", "java.util.List")
                 .importFor("Set", "java.util.Set")
@@ -215,6 +205,7 @@ public final class JavaModelDescriptor {
                 .importFor("Arrays", "java.util.Arrays")
                 .importFor("LinkedHashSet", "java.util.LinkedHashSet")
                 .importFor("HashMap", "java.util.HashMap")
+                .importFor("LinkedHashMap", "java.util.LinkedHashMap")
                 .importFor("LocalDate", "java.time.LocalDate")
                 .importFor("OffsetDateTime", "java.time.OffsetDateTime")
                 .importFor("LocalTime", "java.time.LocalTime")
@@ -223,10 +214,12 @@ public final class JavaModelDescriptor {
                 .importFor("UUID", "java.util.UUID")
                 .importFor("URI", "java.net.URI")
                 .importFor("InputStream", "java.io.InputStream")
+                .importFor("Nullable", "javax.annotation.Nullable")
                 .importFor("JsonProperty", "com.fasterxml.jackson.annotation.JsonProperty")
                 .importFor("JsonValue", "com.fasterxml.jackson.annotation.JsonValue")
                 .importFor("JsonCreator", "com.fasterxml.jackson.annotation.JsonCreator")
                 .importFor("JsonInclude", "com.fasterxml.jackson.annotation.JsonInclude")
+                .importFor("JsonSerialize", "com.fasterxml.jackson.databind.annotation.JsonSerialize")
                 .importFor("JsonTypeName", "com.fasterxml.jackson.annotation.JsonTypeName")
                 .importFor("JsonTypeInfo", "com.fasterxml.jackson.annotation.JsonTypeInfo")
                 .importFor("JsonSubTypes", "com.fasterxml.jackson.annotation.JsonSubTypes")
