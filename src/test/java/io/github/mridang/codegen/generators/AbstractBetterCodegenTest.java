@@ -5100,4 +5100,39 @@ class AbstractBetterCodegenTest {
             return null;
         }
     }
+
+  @Test
+  @DisplayName("an array default of inline enum members or of several calls stays a whole list")
+  void anArrayDefaultOfMembersOrCallsStaysAWholeList(@TempDir final Path dir) throws IOException {
+    final Path spec = dir.resolve("spec.yaml");
+    Files.writeString(spec, String.join("\n",
+        "openapi: 3.0.3",
+        "info: {title: t, version: '1'}",
+        "paths: {}",
+        "components:",
+        "  schemas:",
+        "    Holder:",
+        "      type: object",
+        "      properties:",
+        "        modes:",
+        "          type: array",
+        "          items: {type: string, enum: [low, high]}",
+        "          default: [low, high]",
+        "        dates:",
+        "          type: array",
+        "          items: {type: string, format: date}",
+        "          default: ['2024-01-02', '2024-03-04']",
+        ""), StandardCharsets.UTF_8);
+    final Path out = dir.resolve("out");
+    ProbeGenerator.generate("kotlin-plus", Map.of("skipFormatter", "true"), out, spec.toString());
+    final Path holder;
+    try (Stream<Path> files = Files.walk(out)) {
+      holder = files.filter(p -> p.toString().endsWith("Holder.kt")).findFirst().orElseThrow();
+    }
+
+    final String text = Files.readString(holder, StandardCharsets.UTF_8);
+
+    assertTrue(text.contains("= listOf(ModesEnum.LOW, ModesEnum.HIGH),"), text);
+    assertTrue(text.contains("= listOf(\n        java.time.LocalDate.parse(\"2024-01-02\"),\n        "), text);
+  }
 }

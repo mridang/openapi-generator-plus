@@ -700,4 +700,47 @@ class ModelRendererTest {
         assertEquals("String", view.variants().get(1).typeText());
     }
 
+
+    @Test
+    void theAnyTypeCarriesItsAnnotationInAFieldAndInTheValuesOfAFreeFormMap() {
+        TypeNode any = TypeNode.Scalar.of(TypeNode.ScalarKind.ANY, TypeNode.Wire.JSON_STRING);
+        ObjectModel holder = object("Holder", field("one", any, Presence.REQUIRED, null),
+                field("bag", new TypeNode.MapOf(any, true), Presence.REQUIRED, null));
+
+        DecidedModel d = render(graph(holder),
+                io.github.mridang.codegen.generators.kotlin.KotlinModelDescriptor.DESCRIPTOR, ModelId.of("Holder"));
+
+        assertEquals("@Contextual Any?", d.fields().get(0).typeText());
+        assertEquals("Map<String, @Contextual Any>", d.fields().get(1).typeText());
+    }
+
+    @Test
+    void aVariantSaysWhetherItHoldsRawBytesOrAnyValue() {
+        TypeNode bytes = TypeNode.Scalar.of(TypeNode.ScalarKind.BYTES, TypeNode.Wire.JSON_STRING);
+        TypeNode any = TypeNode.Scalar.of(TypeNode.ScalarKind.ANY, TypeNode.Wire.JSON_STRING);
+        UnionModel choice = new UnionModel(ModelId.of("Choice"), null, Arrays.asList(
+                new Model.Variant("blob", null, bytes),
+                new Model.Variant("bag", null, new TypeNode.MapOf(any, false))), null);
+
+        DecidedModel d = render(graph(choice),
+                io.github.mridang.codegen.generators.kotlin.KotlinModelDescriptor.DESCRIPTOR, ModelId.of("Choice"));
+
+        assertTrue(d.variants().get(0).rawBytes());
+        assertFalse(d.variants().get(0).untyped());
+        assertFalse(d.variants().get(1).rawBytes());
+        assertTrue(d.variants().get(1).untyped());
+    }
+
+    @Test
+    void anOpenObjectSaysWhetherAnExtraValueMayBeNull() {
+        ObjectModel plain = new ObjectModel(ModelId.of("Plain"), null, Collections.<Model.Field>emptyList(), STRING,
+                null, null);
+        ObjectModel nullable = new ObjectModel(ModelId.of("Loose"), null, Collections.<Model.Field>emptyList(),
+                STRING, null, null, List.of(), java.util.Set.of(), Map.of(), true);
+        io.github.mridang.codegen.generators.model.ModelDescriptor kotlin =
+                io.github.mridang.codegen.generators.kotlin.KotlinModelDescriptor.DESCRIPTOR;
+
+        assertFalse(render(graph(plain), kotlin, ModelId.of("Plain")).additionalNullable());
+        assertTrue(render(graph(nullable), kotlin, ModelId.of("Loose")).additionalNullable());
+    }
 }
