@@ -14529,14 +14529,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
     private boolean sharedBuilding;
 
-    private Set<String> sharedComponents = java.util.Collections.emptySet();
-
-    /** The components map the shared result was built from, and its size then, for the cheap cache check. */
-    @SuppressWarnings("rawtypes")
-    @Nullable
-    private Map<String, Schema> sharedSchemas;
-
-    private int sharedSchemaCount;
+    /**
+     * The components the shared result was built from, entry by entry. The cache check compares each entry by identity, so a key that
+     * is swapped for another while the map keeps its identity and size is still seen as a change.
+     */
+    private Map<String, Schema<?>> sharedComponents = java.util.Collections.emptyMap();
 
     /**
      * The shared pipeline's result for the document, built on first use and again when the components change: the decided models and
@@ -14551,18 +14548,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 || openAPI.getComponents() == null || openAPI.getComponents().getSchemas() == null) {
             return sharedResult;
         }
-        // Asked once per enum property and tuple reference, so the common case is answered without touching the component names.
+        // Asked once per enum property and tuple reference. A rule may add a component after the first ask, so the result is kept only
+        // while every entry is the same object as when it was built.
         final Map<String, Schema> schemas = openAPI.getComponents().getSchemas();
-        if (sharedResult != null && schemas == sharedSchemas && schemas.size() == sharedSchemaCount) {
+        if (sharedResult != null && sameComponents(schemas)) {
             return sharedResult;
         }
-        // A rule may add a component after the first ask, so the result is kept only for the same components.
-        if (sharedResult != null && schemas.keySet().equals(sharedComponents)) {
-            sharedSchemas = schemas;
-            sharedSchemaCount = schemas.size();
-            return sharedResult;
-        }
-        sharedComponents = new LinkedHashSet<>(schemas.keySet());
         final Map<String, Schema<?>> components = new LinkedHashMap<>();
         for (final Map.Entry<String, Schema> e : schemas.entrySet()) {
             components.put(e.getKey(), e.getValue());
@@ -14570,8 +14561,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         sharedBuilding = true;
         try {
             sharedResult = SharedModelGenerator.generate(components, descriptor, pipelineInput());
-            sharedSchemas = schemas;
-            sharedSchemaCount = schemas.size();
+            sharedComponents = components;
         } finally {
             sharedBuilding = false;
         }
@@ -14579,6 +14569,20 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             LOGGER.warn("shared model generator: {}", diagnostic);
         }
         return sharedResult;
+    }
+
+    /** True when {@code schemas} holds the same keys, each bound to the same schema object, as the components the result was built from. */
+    @SuppressWarnings({"rawtypes", "ReferenceEquality"})
+    private boolean sameComponents(final Map<String, Schema> schemas) {
+        if (schemas.size() != sharedComponents.size()) {
+            return false;
+        }
+        for (final Map.Entry<String, Schema> e : schemas.entrySet()) {
+            if (!sharedComponents.containsKey(e.getKey()) || sharedComponents.get(e.getKey()) != e.getValue()) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** The tuple component {@code name} as the shared pipeline decided it, or null when it is not one. */

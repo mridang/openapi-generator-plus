@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
@@ -449,6 +450,21 @@ class AbstractBetterCodegenTest {
         final Object first = codegen.sharedModels();
 
         assertSame(first, codegen.sharedModels());
+    }
+
+    @Test
+    @DisplayName("the shared model result is rebuilt when a component key is swapped for another at the same size")
+    void sharedModelResultIsRebuiltWhenAComponentKeyIsSwapped() {
+        final AbstractBetterCodegen codegen = codegen("csharp");
+        final io.swagger.v3.oas.models.Components components = new io.swagger.v3.oas.models.Components()
+                .addSchemas("Phase", new io.swagger.v3.oas.models.media.StringSchema());
+        codegen.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI().components(components));
+        final Object first = codegen.sharedModels();
+
+        components.getSchemas().remove("Phase");
+        components.getSchemas().put("Stage", new io.swagger.v3.oas.models.media.StringSchema());
+
+        assertNotSame(first, codegen.sharedModels());
     }
 
     @Test
