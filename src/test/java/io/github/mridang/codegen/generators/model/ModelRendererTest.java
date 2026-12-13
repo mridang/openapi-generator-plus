@@ -406,6 +406,38 @@ class ModelRendererTest {
     }
 
     @Test
+    void aModelWithASecretOrExtraPropertiesNeedsAWrittenEquality() {
+        TypeNode secret = TypeNode.Scalar.ofFormat(TypeNode.ScalarKind.STRING, TypeNode.Origin.DECLARED,
+                TypeNode.Wire.JSON_STRING, "password");
+        ObjectModel bag = new ObjectModel(ModelId.of("Bag"), null, Collections.<Model.Field>emptyList(), STRING,
+                null, null);
+        assertTrue(render(graph(bag), java(), ModelId.of("Bag")).writtenEquality());
+        assertTrue(render(graph(object("Login", new Model.Field("secret", secret,
+                        Presence.OPTIONAL, null, false, false, false, null, true))),
+                io.github.mridang.codegen.generators.kotlin.KotlinModelDescriptor.DESCRIPTOR, ModelId.of("Login"))
+                .writtenEquality());
+        assertFalse(render(graph(object("Open", field("name", STRING, Presence.OPTIONAL, null))), java(),
+                ModelId.of("Open")).writtenEquality());
+    }
+
+    @Test
+    void onlyAFieldOfAnInlineEnumDeclaresIt() {
+        EnumModel named = new EnumModel(ModelId.of("Colour"), null,
+                Collections.singletonList(new Model.Member("red")), null, Literal.Kind.STRING, false);
+        ModelId inline = ModelId.inline(ModelId.of("Cat"), "size");
+        EnumModel size = new EnumModel(inline, null,
+                Collections.singletonList(new Model.Member("big")), null, Literal.Kind.STRING, false);
+        DecidedModel cat = render(graph(named, size, object("Cat",
+                field("colour", new TypeNode.Ref(ModelId.of("Colour")), Presence.OPTIONAL, null),
+                field("size", new TypeNode.Ref(inline), Presence.OPTIONAL, null),
+                field("name", STRING, Presence.OPTIONAL, null))), java(), ModelId.of("Cat"));
+
+        assertFalse(cat.fields().get(0).declaresEnum());
+        assertTrue(cat.fields().get(1).declaresEnum());
+        assertFalse(cat.fields().get(2).declaresEnum());
+    }
+
+    @Test
     void anInheritedFieldIsDeclaredAgainOnlyToTakeADefault() {
         DecidedModel.Field plain = render(graph(object("Cat", field("name", STRING, Presence.OPTIONAL, null))),
                 java(), ModelId.of("Cat")).fields().get(0);

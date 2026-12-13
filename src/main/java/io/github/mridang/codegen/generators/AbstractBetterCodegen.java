@@ -4078,6 +4078,14 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     protected String formatArrayDefault(
             final Schema schema, final String itemType, final List<String> elements) {
         final String joined = String.join(defaultSeparator(), elements);
+        if (elements.size() > 1 && elements.stream().anyMatch(each -> each.contains("("))) {
+            final String wrapped = defaultForm(Boolean.TRUE.equals(schema.getUniqueItems())
+                    ? ModelDescriptor.DefaultForm.SET_OF_CALLS : ModelDescriptor.DefaultForm.LIST_OF_CALLS,
+                    String.join(",\n        ", elements), itemType);
+            if (wrapped != null) {
+                return wrapped;
+            }
+        }
         if (Boolean.TRUE.equals(schema.getUniqueItems())) {
             final String emptySet = defaultForm(ModelDescriptor.DefaultForm.EMPTY_SET);
             if (elements.isEmpty() && emptySet != null) {
@@ -14591,7 +14599,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                             if (inlineEnum != null) {
                                 prop.vendorExtensions.put("decidedEnum", inlineEnum);
                                 if (descriptor.decidedDefaults() && field.defaultText() == null
-                                        && prop.defaultValue != null && prop.isEnum && !isQuotedLiteral(prop.defaultValue)
+                                        && prop.defaultValue != null && prop.isEnum && !prop.isContainer
+                                        && !isQuotedLiteral(prop.defaultValue)
                                         && prop.defaultValue.contains(".")) {
                                     // A default the base derived (a const) names the enum as the shared model does.
                                     prop.defaultValue = inlineEnum.typeName()

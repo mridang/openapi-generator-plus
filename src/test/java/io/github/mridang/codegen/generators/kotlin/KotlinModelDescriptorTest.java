@@ -207,7 +207,9 @@ class KotlinModelDescriptorTest {
         assertEquals(java.util.List.of("@Contextual"), fields.get(0).annotationLines());
         assertEquals(java.util.List.of("@Contextual"), fields.get(1).annotationLines());
         assertEquals(java.util.List.of("@Contextual"), fields.get(2).annotationLines());
-        assertTrue(fields.get(3).annotationLines().isEmpty());
+        assertEquals(
+                java.util.List.of("@Serializable(with = {invokerPackage}.StringDecimalSerializer::class)"),
+                fields.get(3).annotationLines());
         assertTrue(fields.get(4).annotationLines().isEmpty());
         assertTrue(fields.get(5).annotationLines().isEmpty());
     }

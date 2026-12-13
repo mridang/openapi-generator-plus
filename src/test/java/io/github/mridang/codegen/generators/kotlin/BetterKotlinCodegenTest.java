@@ -262,14 +262,9 @@ class BetterKotlinCodegenTest {
     /* An Any response or parameter is a plain type; only a model property carries @Contextual. */
     @Test
     void anyOutsideAModelPropertyIsNotContextual() {
-        BetterKotlinCodegen codegen = new BetterKotlinCodegen();
+        CodegenProperty response = new BetterKotlinCodegen().fromProperty("response", new Schema<>(), false, false);
 
-        CodegenProperty response = codegen.fromProperty("response", new Schema<>(), false, false);
         assertEquals("Any", response.dataType);
-
-        CodegenProperty field = codegen.fromProperty("field", new Schema<>(), false, false);
-        codegen.postProcessModelProperty(new CodegenModel(), field);
-        assertEquals("@Contextual Any", field.dataType);
     }
 
     /* F878: a union names its variants for the typed factories and accessors. */
@@ -300,31 +295,48 @@ class BetterKotlinCodegenTest {
         assertEquals(false, variants.get(3).vendorExtensions.get("isPlainVariant"));
     }
 
-    /* ktlint cannot wrap a signature, so an accessor past 140 columns gets its return type on its own line. */
+    /* ktlint cannot wrap a declaration, so a model property past 140 columns gets its type on its own line. */
     @Test
-    void aLongVariantAccessorIsWrappedAndAShortOneIsNot() {
-        String longType = "Audit" + "X".repeat(70);
-        CodegenModel model = unionOf("Reservation", longType);
+    void aModelPropertyPastTheLimitTakesItsTypeOnItsOwnLine() {
+        BetterKotlinCodegen codegen = new BetterKotlinCodegen();
+        String type = "T".repeat(130) + "? = null,";
 
-        nameUnionVariants(model);
-
-        List<CodegenProperty> variants = model.getComposedSchemas().getOneOf();
-        assertEquals(false, variants.get(0).vendorExtensions.get("accessorWraps"));
-        assertEquals(true, variants.get(1).vendorExtensions.get("accessorWraps"));
+        assertEquals(
+                List.of("data class A(", "  override val name:", "        " + type, ")"),
+                codegen.markLongLine(
+                        modelFile(codegen), List.of("data class A(", "  override val name: " + type, ")"), 1));
     }
 
-    /* RC-6c: the wrap is decided on the whole declaration. A short type with a long name still runs past the limit. */
+    /* A union accessor whose signature passes the limit takes its return type and body on their own lines. */
     @Test
-    void aPropertyWhoseDeclarationRunsPastTheLimitWrapsEvenWhenItsTypeIsShort() {
-        CodegenProperty longName = new CodegenProperty();
-        longName.name = "a".repeat(90);
-        longName.dataType = "T".repeat(60);
-        CodegenProperty shortDeclaration = new CodegenProperty();
-        shortDeclaration.name = "value";
-        shortDeclaration.dataType = "String";
+    void aUnionAccessorPastTheLimitIsWrapped() {
+        BetterKotlinCodegen codegen = new BetterKotlinCodegen();
+        String type = "X".repeat(75);
 
-        assertTrue(BetterKotlinCodegen.declarationExceedsLineLength(longName));
-        assertFalse(BetterKotlinCodegen.declarationExceedsLineLength(shortDeclaration));
+        assertEquals(
+                List.of("  fun as" + type + "():", "    " + type + "? =", "    actualInstance as? " + type),
+                codegen.markLongLine(
+                        modelFile(codegen),
+                        List.of("  fun as" + type + "(): " + type + "? = actualInstance as? " + type),
+                        0));
+    }
+
+    /* A property outside a model file is not rewritten: it is marked like any other long line. */
+    @Test
+    void aLongPropertyOutsideAModelFileIsSuppressedAndNotWrapped() {
+        BetterKotlinCodegen codegen = new BetterKotlinCodegen();
+        codegen.setModelPackage("com.example.models");
+        String line = "  val name: " + "T".repeat(140) + ",";
+
+        List<String> marked = java.util.Objects.requireNonNull(
+                codegen.markLongLine("src/main/kotlin/Api.kt", List.of("class Api(", line), 1));
+        assertTrue(marked.stream().anyMatch(each -> each.contains("ktlint:standard:max-line-length")));
+        assertTrue(marked.contains(line));
+    }
+
+    private static String modelFile(BetterKotlinCodegen codegen) {
+        codegen.setModelPackage("com.example.models");
+        return "src/main/kotlin/com/example/models/A.kt";
     }
 
     @Test
@@ -434,17 +446,24 @@ class BetterKotlinCodegenTest {
 
   @Test
   void aUnionDefaultIsWrappedByTheUnionsOwnConstructor() {
-    final BetterKotlinCodegen codegen = new BetterKotlinCodegen();
     org.junit.jupiter.api.Assertions.assertEquals(
-        "ReadingLevel.fromString(\"high\")", codegen.formatUnionDefault("ReadingLevel", 0, "String", "\"high\""));
-    org.junit.jupiter.api.Assertions.assertEquals(
-        "ReadingLevel.fromLong(7L)", codegen.formatUnionDefault("ReadingLevel", 1, "Long", "7"));
+        "ReadingLevel.fromString(\"high\")", unionDefault("String", "\"high\""));
+    org.junit.jupiter.api.Assertions.assertEquals("ReadingLevel.fromLong(7L)", unionDefault("Long", "7L"));
   }
 
   @Test
   void aUnionDefaultOfABranchTheLanguageCannotWriteIsDropped() {
-    org.junit.jupiter.api.Assertions.assertNull(
-        new BetterKotlinCodegen().formatUnionDefault("ReadingLevel", 0, "List<String>", "x"));
+    org.junit.jupiter.api.Assertions.assertNull(unionDefault("List<String>", "x"));
+  }
+
+  @javax.annotation.Nullable
+  private static String unionDefault(final String branchType, final String literal) {
+    return new BetterKotlinCodegen() {
+      @javax.annotation.Nullable
+      String union() {
+        return formatUnionDefault("ReadingLevel", 0, branchType, literal);
+      }
+    }.union();
   }
 
     private static final String QUOTED_PARAM_SPEC =

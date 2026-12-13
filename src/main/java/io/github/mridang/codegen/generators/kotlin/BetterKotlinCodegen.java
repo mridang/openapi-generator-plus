@@ -3,7 +3,6 @@ package io.github.mridang.codegen.generators.kotlin;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.ImportDeriver;
 import io.github.mridang.codegen.generators.NamingConvention;
-import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen.SchemeAuthSpec;
 import io.swagger.v3.oas.models.media.Schema;
@@ -329,6 +328,46 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     /** The limit ktlint_official enforces with its default max_line_length (ktlint cannot wrap a longer code line). */
     static final int KTLINT_MAX_LINE_LENGTH = 140;
 
+    /** A property declared at class-member depth: its indent, {@code val name:} and what follows. */
+    private static final Pattern MEMBER_PROPERTY =
+            Pattern.compile("^(  )((?:override )?val [^\\s:]+:) (.+)$");
+
+    /** A union accessor on one line: its indent, {@code fun asX():}, the return type and the body. */
+    private static final Pattern MEMBER_ACCESSOR =
+            Pattern.compile("^( +)(fun as\\w+\\(\\):) (.+\\?) = (actualInstance as\\? .+)$");
+
+    /**
+     * Wraps a declaration ktlint cannot wrap itself: a model property takes its type on its own line
+     * after the colon, and a union accessor whose signature passes the limit takes its return type and
+     * body on their own lines. Returns null for any other line.
+     */
+    @Nullable
+    private List<String> wrappedDeclaration(final String relativePath, final List<String> lines, final int index) {
+        if (!isModelSourceFile(relativePath)) {
+            return null;
+        }
+        final String line = lines.get(index);
+        final Matcher property = MEMBER_PROPERTY.matcher(line);
+        final Matcher accessor = MEMBER_ACCESSOR.matcher(line);
+        final List<String> replacement;
+        if (property.matches()) {
+            replacement = List.of(
+                    property.group(1) + property.group(2),
+                    property.group(1) + "      " + property.group(3));
+        } else if (accessor.matches() && line.indexOf(" actualInstance as?") > KTLINT_MAX_LINE_LENGTH) {
+            replacement = List.of(
+                    accessor.group(1) + accessor.group(2),
+                    accessor.group(1) + "  " + accessor.group(3) + " =",
+                    accessor.group(1) + "  " + accessor.group(4));
+        } else {
+            return null;
+        }
+        final List<String> wrapped = new ArrayList<>(lines);
+        wrapped.remove(index);
+        wrapped.addAll(index, replacement);
+        return wrapped;
+    }
+
     /**
      * Marks a line that ktlint cannot wrap with {@code @Suppress} on the declaration that contains it.
      * ktlint 1.x has no comment directive for max-line-length, so the annotation is the only mark. A
@@ -343,6 +382,10 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         final String text = lines.get(index).trim();
         if (text.startsWith("import ") || text.startsWith("package ")) {
             return new ArrayList<>(lines);
+        }
+        final List<String> wrapped = wrappedDeclaration(relativePath, lines, index);
+        if (wrapped != null) {
+            return wrapped;
         }
         final int declaration = declarationContaining(lines, index);
         for (int above = declaration - 1;
@@ -831,112 +874,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                     testAuthFolder,
                     "OpenIdConnectAuthenticatorTest.kt"));
         }
-    }
-
-    /**
-     * Returns the default value expression for a schema type.
-     * Arrays default to empty mutableListOf or mutableSetOf;
-     * maps default to empty mutableMapOf. All other types
-     * return null to let the language default apply.
-     */
-    @Nullable
-    @SuppressWarnings("rawtypes")
-    @Override
-    public String toDefaultValue(Schema schema) {
-        final Schema unaliased = ModelUtils.unaliasSchema(this.openAPI, schema);
-        if (hasJsonNullDefault(unaliased)) {
-            return "null";
-        }
-        final String dateDefault = toDateDefaultValue(unaliased);
-        if (dateDefault != null) {
-            return dateDefault;
-        }
-        if (ModelUtils.isArraySchema(unaliased) || ModelUtils.isMapSchema(unaliased)) {
-            final String containerDefault = toContainerDefaultValue(unaliased);
-            if (containerDefault != null) {
-                return containerDefault;
-            }
-        }
-        if (ModelUtils.isArraySchema(unaliased)) {
-            if (Boolean.TRUE.equals(unaliased.getUniqueItems())) {
-                return "mutableSetOf()";
-            }
-            return "mutableListOf()";
-        } else if (ModelUtils.isMapSchema(unaliased)) {
-            return "mutableMapOf()";
-        }
-        if (ModelUtils.isStringSchema(unaliased)
-                && unaliased.getDefault() != null
-                && unaliased.getEnum() != null
-                && !unaliased.getEnum().isEmpty()) {
-            return unaliased.getDefault().toString();
-        }
-        if (unaliased.getDefault() != null) {
-            // A non-enum scalar default must be materialised on deserialize: an
-            // absent property is populated with this value while an explicit JSON
-            // null is preserved by kotlinx-serialization (the default applies only
-            // when the key is missing). String defaults become quoted literals;
-            // numeric and boolean defaults are emitted verbatim.
-            if (ModelUtils.isStringSchema(unaliased)) {
-                return "\"" + escapeKotlinString(String.valueOf(unaliased.getDefault())) + "\"";
-            }
-            final String raw = String.valueOf(unaliased.getDefault());
-            if (ModelUtils.isLongSchema(unaliased)) {
-                return raw + "L";
-            }
-            // Each numeric default is a literal of the field's exact type:
-            // Float needs the f suffix, Double a decimal point, and the
-            // format-less number (BigDecimal) an exact-text constructor.
-            if (ModelUtils.isFloatSchema(unaliased)) {
-                return withDecimalPoint(raw) + "f";
-            }
-            if (ModelUtils.isDoubleSchema(unaliased)) {
-                return withDecimalPoint(raw);
-            }
-            if (ModelUtils.isNumberSchema(unaliased)) {
-                return "java.math.BigDecimal(\"" + raw + "\")";
-            }
-            if (ModelUtils.isIntegerSchema(unaliased) || ModelUtils.isBooleanSchema(unaliased)) {
-                return raw;
-            }
-        }
-        return null;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    @Nullable
-    protected String formatUnionDefault(
-            final String unionType, final int branch, final String branchType, final String literal) {
-        if (!branchType.matches("[A-Za-z][A-Za-z0-9]*")) {
-            return null;
-        }
-        final String typed = "Long".equals(branchType) && literal.matches("-?[0-9]+")
-                ? literal + "L" : literal;
-        return unionType + ".from" + branchType + "(" + typed + ")";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    @SuppressWarnings("rawtypes")
-    protected String formatArrayDefault(
-            final Schema schema, final String itemType, final List<String> elements) {
-        final String factory = Boolean.TRUE.equals(schema.getUniqueItems()) ? "setOf(" : "listOf(";
-        /* Several elements that are calls (a date, a model) wrap one per line: detekt's
-         * ParameterWrapping rejects them run on the constructor line. */
-        if (elements.size() > 1 && elements.stream().anyMatch(each -> each.contains("("))) {
-            final StringBuilder wrapped = new StringBuilder(factory).append('\n');
-            for (final String element : elements) {
-                wrapped.append("        ").append(element).append(",\n");
-            }
-            return wrapped.append("    )").toString();
-        }
-        return factory + String.join(", ", elements) + ")";
-    }
-
-    /** Appends {@code .0} to an integral numeric literal. */
-    private static String withDecimalPoint(String raw) {
-        return raw.contains(".") || raw.contains("e") || raw.contains("E") ? raw : raw + ".0";
     }
 
     /** {@inheritDoc} */
@@ -1465,87 +1402,11 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                 .toString();
     }
 
-    /**
-     * Restores plain {@code String} for {@code format: uri-reference} and
-     * {@code format: uri-template} properties so only absolute
-     * {@code format: uri} maps to {@code io.ktor.http.Url}.
-     */
-    @Override
-    public void postProcessModelProperty(CodegenModel model, CodegenProperty property) {
-        super.postProcessModelProperty(model, property);
-        keepStringForUriSubformats(property, "String");
-
-        if (property.isContainer && property.dataType != null) {
-            property.dataType = annotateContextualElements(property.dataType);
-        }
-        if (property.dataType != null) {
-            property.dataType = annotateAnyAsContextual(property.dataType);
-        }
-    }
-
-    /**
-     * Flags every model whose value-semantics would be broken by the
-     * {@code data class}-generated {@code equals}/{@code hashCode}.
-     *
-     * <p>Kotlin's synthesized data-class {@code equals} compares
-     * {@code List}/{@code Map} structurally but {@code Array} and
-     * {@code ByteArray} by reference identity. A property typed
-     * {@code ByteArray} (a {@code format: byte}/{@code binary} field), an
-     * {@code Array<T>}, or a {@code List<ByteArray>} (whose structural
-     * {@code List} comparison still bottoms out in reference-equal
-     * {@code ByteArray} elements) therefore makes two instances decoded from
-     * identical JSON compare unequal and hash differently. This breaks their
-     * use as {@code Set}/{@code Map} keys and round-trip equality.
-     *
-     * <p>For such models a per-property equality strategy is recorded so the
-     * model template can emit explicit {@code equals}/{@code hashCode} that
-     * route array/byte-array fields through {@code contentEquals}/
-     * {@code contentHashCode} (element-wise for {@code List<ByteArray>}) while
-     * leaving every other field on the ordinary {@code ==}/{@code hashCode}.
-     */
     @Override
     public ModelsMap postProcessModels(ModelsMap objs) {
         final ModelsMap result = super.postProcessModels(objs);
-        for (final ModelMap modelMap : result.getModels()) {
-            final CodegenModel model = modelMap.getModel();
-            /* A declaration whose one-line form runs past the limit writes its type on its own line after the
-             * colon. The override marker is not known yet, so postProcessAllModels decides again for the
-             * flattened properties once it is. */
-            for (final List<CodegenProperty> props : List.of(model.vars, model.allVars, model.requiredVars, model.optionalVars)) {
-                for (final CodegenProperty prop : props) {
-                    if (prop.vendorExtensions == null) {
-                        prop.vendorExtensions = new java.util.HashMap<>();
-                    }
-                    prop.vendorExtensions.put("wrapType", declarationExceedsLineLength(prop));
-                }
-            }
-            for (final CodegenProperty prop : model.vars) {
-                markPasswordRedaction(prop);
-            }
-        }
         dropSamePackageImports(result);
         return result;
-    }
-
-    /**
-     * Whether the one-line form of a property declaration runs past {@link #KTLINT_MAX_LINE_LENGTH}: the
-     * indent, an {@code override} marker when the property overrides a base, {@code val name: Type?}
-     * and the default ({@code = null,} unless the property names one). ktlint cannot wrap a declaration,
-     * so a declaration past the limit has its type written on its own line by the template; the test
-     * is on the whole declaration, not on the type alone (RC-6c).
-     */
-    static boolean declarationExceedsLineLength(final CodegenProperty prop) {
-        final String name = prop.name == null ? "" : prop.name;
-        final String type = prop.dataType == null ? "" : prop.dataType;
-        final int tail = prop.defaultValue == null
-                ? " = null,".length()
-                : " = ".length() + prop.defaultValue.length() + ",".length();
-        final int override = prop.vendorExtensions != null
-                && Boolean.TRUE.equals(prop.vendorExtensions.get("overridesBase"))
-                ? "override ".length() : 0;
-        final int width = "  ".length() + override + "val ".length() + name.length()
-                + ": ".length() + type.length() + "?".length() + tail;
-        return width > KTLINT_MAX_LINE_LENGTH;
     }
 
     /**
@@ -1912,22 +1773,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         return super.postProcessSupportingFileData(objs);
     }
 
-    /**
-     * Turns an {@code allOf} family with a discriminator into a sealed
-     * interface plus data-class subtypes.
-     *
-     * <p>A discriminated base (a discriminator on a plain object schema, not a
-     * {@code oneOf} wrapper) is flagged {@code isDiscriminatedBase}: the model
-     * template emits it as a {@code sealed interface} whose serializer picks the
-     * subtype by the discriminator value. Each subtype that names such a base
-     * keeps its parent and gets the base fields flattened into its own
-     * constructor, with {@code overridesBase} set on the ones the interface
-     * declares. A subtype whose parent is not a discriminated base drops the
-     * parent, so it stays an ordinary data class.
-     *
-     * @param objs every model, by schema name
-     * @return the processed models
-     */
     @Override
     public Map<String, ModelsMap> postProcessAllModels(Map<String, ModelsMap> objs) {
         final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
@@ -1937,88 +1782,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                 markAccessorWraps(modelMap.getModel());
             }
         }
-        final Map<String, CodegenModel> bases = new HashMap<>();
-        for (final ModelsMap models : result.values()) {
-            for (final ModelMap modelMap : models.getModels()) {
-                final CodegenModel model = modelMap.getModel();
-                final boolean wrapper =
-                        (model.oneOf != null && !model.oneOf.isEmpty())
-                                || (model.anyOf != null && !model.anyOf.isEmpty());
-                if (model.discriminator != null && model.parent == null && !model.isEnum && !wrapper) {
-                    modelMap.put("isDiscriminatedBase", true);
-                    bases.put(model.classname, model);
-                }
-            }
-        }
-        for (final ModelsMap models : result.values()) {
-            for (final ModelMap modelMap : models.getModels()) {
-                final CodegenModel model = modelMap.getModel();
-                if (model.parent == null) {
-                    continue;
-                }
-                final CodegenModel base = bases.get(model.parent);
-                if (base == null) {
-                    model.parent = null;
-                    continue;
-                }
-                final Set<String> declared = new HashSet<>();
-                for (final CodegenProperty prop : base.vars) {
-                    if (!prop.isEnum) {
-                        declared.add(prop.name);
-                    }
-                }
-                final List<CodegenProperty> flattened = new ArrayList<>(model.allVars);
-                for (final CodegenProperty prop : flattened) {
-                    postProcessModelProperty(model, prop);
-                    prop.vendorExtensions.put("overridesBase", declared.contains(prop.name));
-                    prop.vendorExtensions.put("wrapType", declarationExceedsLineLength(prop));
-                    markPasswordRedaction(prop);
-                }
-                model.vars = flattened;
-            }
-        }
-        for (final ModelsMap models : result.values()) {
-            for (final ModelMap modelMap : models.getModels()) {
-                markWrittenEquality(modelMap);
-            }
-        }
         return result;
-    }
-
-    /**
-     * Sets {@code hasContentEqualsField} on a model that needs the written {@code equals},
-     * {@code hashCode} and {@code toString}: a field whose decided equality is not the data class's
-     * own (the shared generator decides it from the field's type), a password the {@code toString}
-     * redacts, or an additionalProperties bucket, which is a {@code @Transient} body property the
-     * synthesized equality leaves out.
-     *
-     * @param modelMap the model to mark
-     */
-    private static void markWrittenEquality(final ModelMap modelMap) {
-        final CodegenModel model = modelMap.getModel();
-        boolean written = model.isAdditionalPropertiesTrue;
-        for (final CodegenProperty prop : model.vars) {
-            final Object decided = prop.vendorExtensions.get("decided");
-            written |= prop.isPassword
-                    || (decided instanceof DecidedModel.Field && ((DecidedModel.Field) decided).equality().custom());
-        }
-        if (written) {
-            modelMap.put("hasContentEqualsField", true);
-        }
-    }
-
-    /**
-     * Marks a {@code format: password} property so the model's hand-written
-     * {@code toString} prints {@code ***} instead of the secret. The synthesized
-     * data-class {@code toString} would print it verbatim, so a model that
-     * carries such a property always gets the explicit override.
-     *
-     * @param prop the property to inspect
-     */
-    private static void markPasswordRedaction(final CodegenProperty prop) {
-        if (prop.isPassword) {
-            prop.vendorExtensions.put("redactInToString", true);
-        }
     }
 
     /**
@@ -2056,37 +1820,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
             }
         }
         models.setImports(kept);
-    }
-
-    /**
-     * Annotates the element types of a container that kotlinx.serialization can only
-     * serialize through a contextual serializer ({@code BigDecimal}, the {@code java.time}
-     * types, {@code Uuid} and {@code URI}) in a model property. A scalar property gets
-     * {@code @Contextual} on the property itself; inside {@code List<...>} or
-     * {@code Map<..., ...>} the annotation has to sit on the type argument, or the
-     * compiler fails with "Serializer has not been found". Idempotent.
-     */
-    private static String annotateContextualElements(String dataType) {
-        return dataType.replaceAll(
-                "(?<=[<,]\\s{0,1})(BigDecimal|OffsetDateTime|LocalDate|LocalTime|Duration|Uuid|URI)(?![A-Za-z0-9_])",
-                "@Contextual $1");
-    }
-
-    /**
-     * Rewrites the bare token {@code Any} in a Kotlin type string to
-     * {@code @Contextual Any}, leaving other identifiers untouched
-     * (e.g. {@code Anywhere}, {@code MyAnyClass}). Idempotent. Applied to model
-     * properties only, so {@code Any}, {@code List<Any>} and {@code Map<String, Any>}
-     * serialize through kotlinx.serialization's contextual serializer, which
-     * {@code ObjectSerializer.createDefaultJson()} registers. {@code fromProperty}
-     * also types operation responses and parameters, where the marker is not valid Kotlin.
-     */
-    private static String annotateAnyAsContextual(String dataType) {
-        if (dataType.contains("@Contextual")) {
-            return dataType;
-        }
-        // Word-boundary replace of bare "Any" not already annotated.
-        return dataType.replaceAll("(?<![A-Za-z0-9_@])Any(?![A-Za-z0-9_])", "@Contextual Any");
     }
 
     /**

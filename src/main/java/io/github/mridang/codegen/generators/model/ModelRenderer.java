@@ -946,7 +946,7 @@ public final class ModelRenderer {
         boolean nullable = f.presence() == Presence.REQUIRED_NULLABLE
                 || f.presence() == Presence.OPTIONAL_NULLABLE;
         boolean writesNull = nullable && (required || f.defaultValue() != null);
-        String bare = boxedText(typeText(f.type()), decisions.boxed(owner, index), owner + " field " + index);
+        String bare = boxedText(fieldTypeText(f.type()), decisions.boxed(owner, index), owner + " field " + index);
         ModelDescriptor.Container kind = null;
         if (f.type() instanceof TypeNode.ListOf) {
             kind = ((TypeNode.ListOf) f.type()).unique() ? ModelDescriptor.Container.SET
@@ -1370,7 +1370,7 @@ public final class ModelRenderer {
 
     /** The printed type of a field without its presence cell: what the field holds when it is set. */
     private String fieldValueType(ModelId owner, int index, Model.Field f) {
-        String printed = typeText(f.type());
+        String printed = fieldTypeText(f.type());
         if (f.type() instanceof TypeNode.ListOf && ((TypeNode.ListOf) f.type()).unique()
                 && descriptor.uniqueItemsField() != null) {
             printed = descriptor.uniqueItemsField()
@@ -1418,7 +1418,21 @@ public final class ModelRenderer {
             return qualify(decisions.typeName(((TypeNode.Ref) t).target()));
         }
         if (t instanceof TypeNode.MapOf && ((TypeNode.MapOf) t).freeForm() && !descriptor.freeFormObjectInContainers()) {
-            return descriptor.mapPattern().replace(HOLE, typeText(((TypeNode.MapOf) t).value()));
+            return descriptor.mapPattern().replace(HOLE, nestedTypeText(((TypeNode.MapOf) t).value()));
+        }
+        return typeText(t);
+    }
+
+    /**
+     * The printed type of a field itself: the type the language prints, with the annotation the
+     * descriptor puts in the type of a scalar field ({@code @Contextual Any}) when it declares one.
+     */
+    private String fieldTypeText(TypeNode t) {
+        if (t instanceof TypeNode.Scalar) {
+            String annotation = descriptor.fieldTypeAnnotation(((TypeNode.Scalar) t).kind());
+            if (annotation != null) {
+                return annotation + " " + typeText(t);
+            }
         }
         return typeText(t);
     }

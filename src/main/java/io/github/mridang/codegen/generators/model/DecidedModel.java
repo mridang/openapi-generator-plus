@@ -544,6 +544,11 @@ public final class DecidedModel {
             return redacted;
         }
 
+        /** True when the field's type is an enum the schema declares inline, so the model declares it. */
+        public boolean declaresEnum() {
+            return enumModel != null && enumModel.key().indexOf('#') >= 0;
+        }
+
         /** True when the field holds the discriminator value of its model and has that value as its default. */
         public boolean holdsDiscriminator() {
             return discriminator && defaultText != null;
@@ -1634,6 +1639,15 @@ public final class DecidedModel {
 
     public boolean hasSecrets() {
         return fields.stream().anyMatch(Field::redacted);
+    }
+
+    /**
+     * True when the model needs a written equality and string form in place of the derived ones: a
+     * field's derived comparison is wrong, a field is a secret, or the model takes additional
+     * properties, which the derived forms of a language leave out.
+     */
+    public boolean writtenEquality() {
+        return openProperties() || hasSecrets() || fields.stream().anyMatch(f -> f.equality().custom());
     }
 
     /** True when the schema takes additional properties. */

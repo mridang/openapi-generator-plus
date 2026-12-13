@@ -792,7 +792,7 @@ class {{classname}}(
 {{/-first}}
 {{/anyOf}}
 {{^anyOf}}
-{{#isDiscriminatedBase}}
+{{#vendorExtensions.decided.discriminatedBase}}
 /**
  * Base of the `{{discriminator.propertyBaseName}}`-discriminated family
  * ({{#discriminator.mappedModels}}{{modelName}}{{^-last}}, {{/-last}}{{/discriminator.mappedModels}}). Each subtype is a data class that
@@ -802,12 +802,13 @@ class {{classname}}(
 @Serializable(with = {{classname}}.Serializer::class)
 sealed interface {{classname}} {
 {{#vars}}
-{{^isEnum}}
+{{#vendorExtensions.decided}}
+{{^declaresEnum}}
 
   /** The `{{name}}` property. */
-  val {{name}}:{{#vendorExtensions.wrapType}}
-      {{{dataType}}}{{/vendorExtensions.wrapType}}{{^vendorExtensions.wrapType}} {{{dataType}}}{{/vendorExtensions.wrapType}}{{^required}}?{{/required}}{{#required}}{{#isNullable}}?{{/isNullable}}{{/required}}
-{{/isEnum}}
+  val {{name}}: {{{typeText}}}
+{{/declaresEnum}}
+{{/vendorExtensions.decided}}
 {{/vars}}
 
   object Serializer : kotlinx.serialization.KSerializer<{{classname}}> {
@@ -864,8 +865,8 @@ sealed interface {{classname}} {
     }
   }
 }
-{{/isDiscriminatedBase}}
-{{^isDiscriminatedBase}}
+{{/vendorExtensions.decided.discriminatedBase}}
+{{^vendorExtensions.decided.discriminatedBase}}
 {{#isDeprecated}}
 {{#description}}
 /**
@@ -910,17 +911,17 @@ sealed interface {{classname}} {
 {{/externalDocumentation}}
 {{/description}}
 {{/isDeprecated}}
-{{#isUnevaluatedPropertiesFalse}}
+{{#vendorExtensions.decided.closed}}
 @{{invokerPackage}}.UnevaluatedPropertiesFalse
-{{/isUnevaluatedPropertiesFalse}}
-{{#vendorExtensions.isTuple}}
+{{/vendorExtensions.decided.closed}}
+{{#vendorExtensions.decided.positional}}
 @Serializable(with = {{classname}}.Serializer::class)
-{{/vendorExtensions.isTuple}}
-{{^vendorExtensions.isTuple}}
+{{/vendorExtensions.decided.positional}}
+{{^vendorExtensions.decided.positional}}
 @Serializable
-{{/vendorExtensions.isTuple}}
+{{/vendorExtensions.decided.positional}}
 data class {{classname}}(
-{{#vars}}
+{{#allVars}}
   {{! One KDoc per property. The description, the singular example, the plural
       x-examples and the deprecation note all belong to the same comment: the
       plural examples used to follow it as a second comment, which both put a
@@ -957,30 +958,22 @@ data class {{classname}}(
   {{#deprecated}}
   @Deprecated("This property is deprecated.")
   {{/deprecated}}
-  @SerialName("{{{vendorExtensions.wireLiteral}}}")
-{{^isEnum}}{{!
-    Strict per-field serializers, keyed off the property's Kotlin type. The
-    OpenAPI integer flags overlap (an int32 sets both isInteger and isShort),
-    so the integer family is nested most-specific-first and Short/Byte only
-    fire when neither isLong nor isInteger is set, guaranteeing exactly one
-    @Serializable(with=...) per numeric/boolean property.
-}}{{#isLong}}  @Serializable(with = {{invokerPackage}}.StrictLongSerializer::class)
-{{/isLong}}{{^isLong}}{{#isInteger}}  @Serializable(with = {{invokerPackage}}.StrictIntSerializer::class)
-{{/isInteger}}{{^isInteger}}{{#isShort}}  @Serializable(with = {{invokerPackage}}.StrictShortSerializer::class)
-{{/isShort}}{{^isShort}}{{#isByte}}  @Serializable(with = {{invokerPackage}}.StrictByteSerializer::class)
-{{/isByte}}{{/isShort}}{{/isInteger}}{{/isLong}}{{#isFloat}}  @Serializable(with = {{invokerPackage}}.StrictFloatSerializer::class)
-{{/isFloat}}{{^isFloat}}{{#isDouble}}  @Serializable(with = {{invokerPackage}}.StrictDoubleSerializer::class)
-{{/isDouble}}{{/isFloat}}{{#isBoolean}}  @Serializable(with = {{invokerPackage}}.StrictBooleanSerializer::class)
-{{/isBoolean}}{{/isEnum}}{{#vendorExtensions.isDecimalString}}  @Serializable(with = {{invokerPackage}}.StringDecimalSerializer::class)
-{{/vendorExtensions.isDecimalString}}{{#vendorExtensions.isIpv4}}  @Serializable(with = {{invokerPackage}}.Ipv4StringSerializer::class)
-{{/vendorExtensions.isIpv4}}{{#vendorExtensions.isIpv6}}  @Serializable(with = {{invokerPackage}}.Ipv6StringSerializer::class)
-{{/vendorExtensions.isIpv6}}{{^uniqueItems}}{{^items.isNullable}}{{#vendorExtensions.isIpv4Items}}  @Serializable(with = {{invokerPackage}}.Ipv4StringListSerializer::class)
-{{/vendorExtensions.isIpv4Items}}{{#vendorExtensions.isIpv6Items}}  @Serializable(with = {{invokerPackage}}.Ipv6StringListSerializer::class)
-{{/vendorExtensions.isIpv6Items}}{{/items.isNullable}}{{/uniqueItems}}{{#vendorExtensions.decided.annotationLines}}  {{{.}}}
-{{/vendorExtensions.decided.annotationLines}}{{^required}}{{#vendorExtensions.writesNull}}  @{{invokerPackage}}.WritesNull
-{{/vendorExtensions.writesNull}}{{/required}}  {{#vendorExtensions.overridesBase}}override {{/vendorExtensions.overridesBase}}val {{name}}:{{#isEnum}} {{{datatypeWithEnum}}}{{/isEnum}}{{^isEnum}}{{#vendorExtensions.wrapType}}
-        {{{dataType}}}{{/vendorExtensions.wrapType}}{{^vendorExtensions.wrapType}} {{{dataType}}}{{/vendorExtensions.wrapType}}{{/isEnum}}{{^required}}?{{/required}}{{#required}}{{#isNullable}}?{{/isNullable}}{{/required}}{{^required}} = {{#isContainer}}{{#vendorExtensions.containerDefault}}{{{defaultValue}}}{{/vendorExtensions.containerDefault}}{{^vendorExtensions.containerDefault}}null{{/vendorExtensions.containerDefault}}{{/isContainer}}{{^isContainer}}{{#defaultValue}}{{{.}}}{{/defaultValue}}{{^defaultValue}}{{^vendorExtensions.siblingDefaultIsEnum}}null{{/vendorExtensions.siblingDefaultIsEnum}}{{#vendorExtensions.siblingDefaultIsEnum}}{{{vendorExtensions.siblingDefaultEnumType}}}.{{{vendorExtensions.siblingDefaultEnumVar}}}{{/vendorExtensions.siblingDefaultIsEnum}}{{/defaultValue}}{{/isContainer}}{{/required}}{{#required}}{{^isContainer}}{{#defaultValue}} = {{{.}}}{{/defaultValue}}{{^defaultValue}}{{#vendorExtensions.siblingDefaultIsEnum}} = {{{vendorExtensions.siblingDefaultEnumType}}}.{{{vendorExtensions.siblingDefaultEnumVar}}}{{/vendorExtensions.siblingDefaultIsEnum}}{{/defaultValue}}{{/isContainer}}{{/required}},
-{{/vars}}
+{{#vendorExtensions.decided}}
+  @SerialName("{{{wireLiteral}}}")
+{{#annotationLines}}
+  {{{.}}}
+{{/annotationLines}}
+{{#annotations.itemDeserializer}}
+  {{{.}}}
+{{/annotations.itemDeserializer}}
+{{^required}}
+{{#writesNull}}
+  {{{annotations.writesNull}}}
+{{/writesNull}}
+{{/required}}
+  {{#inherited}}override {{/inherited}}val {{name}}: {{{typeText}}}{{#defaultText}} = {{{.}}}{{/defaultText}}{{^defaultText}}{{^required}} = null{{/required}}{{/defaultText}},
+{{/vendorExtensions.decided}}
+{{/allVars}}
 {{#isAdditionalPropertiesTrue}}
   {{! The overflow bucket is a constructor parameter so that copy() carries it and
       a caller can supply it at construction. It is not serialized: the
@@ -988,7 +981,7 @@ data class {{classname}}(
   @kotlinx.serialization.Transient
   val additionalProperties: MutableMap<String, {{#vendorExtensions.additionalPropertiesValue}}{{{dataType}}}{{#isNullable}}?{{/isNullable}}{{/vendorExtensions.additionalPropertiesValue}}{{^vendorExtensions.additionalPropertiesValue}}@Contextual Any?{{/vendorExtensions.additionalPropertiesValue}}> = mutableMapOf(),
 {{/isAdditionalPropertiesTrue}}
-){{#parent}} : {{{.}}}{{/parent}} {
+){{#vendorExtensions.decided.parent}} : {{{.}}}{{/vendorExtensions.decided.parent}} {
 {{#vendorExtensions.additionalPropertiesValue}}
 {{#isNullable}}
 
@@ -998,150 +991,140 @@ data class {{classname}}(
   }
 {{/isNullable}}
 {{/vendorExtensions.additionalPropertiesValue}}
-{{#vars}}
-{{#isEnum}}
-{{#isInteger}}
+{{#vendorExtensions.decided.nestedEnums}}
+{{#int32Valued}}
 
-  @Serializable(with = {{enumName}}.Serializer::class)
-  enum class {{enumName}}(val value: Int) {
-    {{#allowableValues}}
-    {{#enumVars}}
-    {{#enumDescription}}
+  @Serializable(with = {{typeName}}.Serializer::class)
+  enum class {{typeName}}(val value: Int) {
+    {{#members}}
+    {{#doc}}
     /** {{#lambda.kdoc}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.kdoc}} */
-    {{/enumDescription}}
-    {{{name}}}({{{value}}}){{^-last}},{{/-last}}{{#-last}};{{/-last}}
-    {{/enumVars}}
-    {{/allowableValues}}
+    {{/doc}}
+    {{{name}}}({{{literal}}}){{^-last}},{{/-last}}{{#-last}};{{/-last}}
+    {{/members}}
 
     /** The wire value, so an enum interpolated into a string reads as it does on the wire. */
     override fun toString(): String = value.toString()
 
     companion object {
-      fun fromValue(value: Int): {{enumName}} =
+      fun fromValue(value: Int): {{typeName}} =
         entries.firstOrNull { it.value == value }
-          ?: throw IllegalArgumentException("Unexpected value '$value' for enum {{enumName}}")
+          ?: throw IllegalArgumentException("Unexpected value '$value' for enum {{typeName}}")
     }
 
-    internal object Serializer : kotlinx.serialization.KSerializer<{{enumName}}> {
+    internal object Serializer : kotlinx.serialization.KSerializer<{{typeName}}> {
       override val descriptor =
         kotlinx.serialization.descriptors.PrimitiveSerialDescriptor(
-          "{{enumName}}", kotlinx.serialization.descriptors.PrimitiveKind.INT)
+          "{{typeName}}", kotlinx.serialization.descriptors.PrimitiveKind.INT)
 
       override fun serialize(
         encoder: kotlinx.serialization.encoding.Encoder,
-        value: {{enumName}},
+        value: {{typeName}},
       ) = encoder.encodeInt(value.value)
 
-      override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): {{enumName}} =
+      override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): {{typeName}} =
         fromValue(decoder.decodeInt())
     }
   }
-{{/isInteger}}
-{{^isInteger}}
-{{#isLong}}
+{{/int32Valued}}
+{{#int64Valued}}
 
-  @Serializable(with = {{enumName}}.Serializer::class)
-  enum class {{enumName}}(val value: Long) {
-    {{#allowableValues}}
-    {{#enumVars}}
-    {{#enumDescription}}
+  @Serializable(with = {{typeName}}.Serializer::class)
+  enum class {{typeName}}(val value: Long) {
+    {{#members}}
+    {{#doc}}
     /** {{#lambda.kdoc}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.kdoc}} */
-    {{/enumDescription}}
-    {{{name}}}({{{value}}}){{^-last}},{{/-last}}{{#-last}};{{/-last}}
-    {{/enumVars}}
-    {{/allowableValues}}
+    {{/doc}}
+    {{{name}}}({{{literal}}}){{^-last}},{{/-last}}{{#-last}};{{/-last}}
+    {{/members}}
 
     /** The wire value, so an enum interpolated into a string reads as it does on the wire. */
     override fun toString(): String = value.toString()
 
     companion object {
-      fun fromValue(value: Long): {{enumName}} =
+      fun fromValue(value: Long): {{typeName}} =
         entries.firstOrNull { it.value == value }
-          ?: throw IllegalArgumentException("Unexpected value '$value' for enum {{enumName}}")
+          ?: throw IllegalArgumentException("Unexpected value '$value' for enum {{typeName}}")
     }
 
-    internal object Serializer : kotlinx.serialization.KSerializer<{{enumName}}> {
+    internal object Serializer : kotlinx.serialization.KSerializer<{{typeName}}> {
       override val descriptor =
         kotlinx.serialization.descriptors.PrimitiveSerialDescriptor(
-          "{{enumName}}", kotlinx.serialization.descriptors.PrimitiveKind.LONG)
+          "{{typeName}}", kotlinx.serialization.descriptors.PrimitiveKind.LONG)
 
       override fun serialize(
         encoder: kotlinx.serialization.encoding.Encoder,
-        value: {{enumName}},
+        value: {{typeName}},
       ) = encoder.encodeLong(value.value)
 
-      override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): {{enumName}} =
+      override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): {{typeName}} =
         fromValue(decoder.decodeLong())
     }
   }
-{{/isLong}}
-{{^isLong}}
-{{^vendorExtensions.enumIsString}}
+{{/int64Valued}}
+{{^int32Valued}}
+{{^int64Valued}}
+{{^stringValued}}
 
-  @Serializable(with = {{enumName}}.Serializer::class)
-  enum class {{enumName}}(val value: {{{vendorExtensions.enumRawType}}}) {
-    {{#allowableValues}}
-    {{#enumVars}}
-    {{#enumDescription}}
+  @Serializable(with = {{typeName}}.Serializer::class)
+  enum class {{typeName}}(val value: {{{rawType}}}) {
+    {{#members}}
+    {{#doc}}
     /** {{#lambda.kdoc}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.kdoc}} */
-    {{/enumDescription}}
-    {{{name}}}({{{value}}}){{^-last}},{{/-last}}{{#-last}};{{/-last}}
-    {{/enumVars}}
-    {{/allowableValues}}
+    {{/doc}}
+    {{{name}}}({{{literal}}}){{^-last}},{{/-last}}{{#-last}};{{/-last}}
+    {{/members}}
 
     /** The wire value, so an enum interpolated into a string reads as it does on the wire. */
     override fun toString(): String = value.toString()
 
     companion object {
-      fun fromValue(value: {{{vendorExtensions.enumRawType}}}): {{enumName}} =
+      fun fromValue(value: {{{rawType}}}): {{typeName}} =
         entries.firstOrNull { it.value == value }
-          ?: throw IllegalArgumentException("Unexpected value '$value' for enum {{enumName}}")
+          ?: throw IllegalArgumentException("Unexpected value '$value' for enum {{typeName}}")
     }
 
-    internal object Serializer : kotlinx.serialization.KSerializer<{{enumName}}> {
-      private val wire = serializer<{{{vendorExtensions.enumRawType}}}>()
+    internal object Serializer : kotlinx.serialization.KSerializer<{{typeName}}> {
+      private val wire = serializer<{{{rawType}}}>()
 
       override val descriptor = wire.descriptor
 
       override fun serialize(
         encoder: kotlinx.serialization.encoding.Encoder,
-        value: {{enumName}},
+        value: {{typeName}},
       ) = encoder.encodeSerializableValue(wire, value.value)
 
-      override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): {{enumName}} =
+      override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): {{typeName}} =
         fromValue(decoder.decodeSerializableValue(wire))
     }
   }
-{{/vendorExtensions.enumIsString}}
-{{#vendorExtensions.enumIsString}}
+{{/stringValued}}
+{{#stringValued}}
 
   @Serializable
-  enum class {{enumName}}(val value: String) {
-    {{#allowableValues}}
-    {{#enumVars}}
-    {{#enumDescription}}
+  enum class {{typeName}}(val value: String) {
+    {{#members}}
+    {{#doc}}
     /** {{#lambda.kdoc}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.kdoc}} */
-    {{/enumDescription}}
-    @SerialName({{{value}}})
-    {{{name}}}({{{value}}}){{^-last}},{{/-last}}{{#-last}};{{/-last}}
-    {{/enumVars}}
-    {{/allowableValues}}
+    {{/doc}}
+    @SerialName({{{literal}}})
+    {{{name}}}({{{literal}}}){{^-last}},{{/-last}}{{#-last}};{{/-last}}
+    {{/members}}
 
     /** The wire value, so an enum interpolated into a string reads as it does on the wire. */
     override fun toString(): String = value.toString()
 
     companion object {
-      fun fromValue(value: String): {{enumName}} =
+      fun fromValue(value: String): {{typeName}} =
         entries.firstOrNull { it.value == value }
-          ?: throw IllegalArgumentException("Unexpected value '$value' for enum {{enumName}}")
+          ?: throw IllegalArgumentException("Unexpected value '$value' for enum {{typeName}}")
     }
   }
-{{/vendorExtensions.enumIsString}}
-{{/isLong}}
-{{/isInteger}}
-{{/isEnum}}
-{{/vars}}
-{{#hasContentEqualsField}}
+{{/stringValued}}
+{{/int64Valued}}
+{{/int32Valued}}
+{{/vendorExtensions.decided.nestedEnums}}
+{{#vendorExtensions.decided.writtenEquality}}
 
   /* Kotlin's synthesized data-class equals/hashCode compare Array and
    * ByteArray by reference identity (and List<ByteArray> bottoms out in
@@ -1155,12 +1138,13 @@ data class {{classname}}(
     if (this === other) return true
     if (other == null || this::class != other::class) return false
     other as {{classname}}
-{{#vars}}
-{{#vendorExtensions.decided.equality.content}}
+{{#allVars}}
+{{#vendorExtensions.decided}}
+{{#equality.content}}
 {{#required}}
-{{^isNullable}}
+{{^nullable}}
     if (!{{name}}.contentEquals(other.{{name}})) return false
-{{/isNullable}}
+{{/nullable}}
 {{/required}}
 {{^required}}
     if ({{name}} != null) {
@@ -1171,22 +1155,22 @@ data class {{classname}}(
     }
 {{/required}}
 {{#required}}
-{{#isNullable}}
+{{#nullable}}
     if ({{name}} != null) {
       if (other.{{name}} == null) return false
       if (!{{name}}.contentEquals(other.{{name}})) return false
     } else if (other.{{name}} != null) {
       return false
     }
-{{/isNullable}}
+{{/nullable}}
 {{/required}}
-{{/vendorExtensions.decided.equality.content}}
-{{#vendorExtensions.decided.equality.listContent}}
+{{/equality.content}}
+{{#equality.listContent}}
 {{#required}}
-{{^isNullable}}
+{{^nullable}}
     if ({{name}}.size != other.{{name}}.size) return false
     if (!{{name}}.zip(other.{{name}}).all { (a, b) -> a.contentEquals(b) }) return false
-{{/isNullable}}
+{{/nullable}}
 {{/required}}
 {{^required}}
     if ({{name}} != null) {
@@ -1198,7 +1182,7 @@ data class {{classname}}(
     }
 {{/required}}
 {{#required}}
-{{#isNullable}}
+{{#nullable}}
     if ({{name}} != null) {
       if (other.{{name}} == null) return false
       if ({{name}}.size != other.{{name}}.size) return false
@@ -1206,15 +1190,15 @@ data class {{classname}}(
     } else if (other.{{name}} != null) {
       return false
     }
-{{/isNullable}}
+{{/nullable}}
 {{/required}}
-{{/vendorExtensions.decided.equality.listContent}}
-{{#vendorExtensions.decided.equality.mapContent}}
+{{/equality.listContent}}
+{{#equality.mapContent}}
 {{#required}}
-{{^isNullable}}
+{{^nullable}}
     if ({{name}}.keys != other.{{name}}.keys) return false
     if (!{{name}}.all { (k, v) -> v.contentEquals(other.{{name}}[k]) }) return false
-{{/isNullable}}
+{{/nullable}}
 {{/required}}
 {{^required}}
     if ({{name}} != null) {
@@ -1226,7 +1210,7 @@ data class {{classname}}(
     }
 {{/required}}
 {{#required}}
-{{#isNullable}}
+{{#nullable}}
     if ({{name}} != null) {
       if (other.{{name}} == null) return false
       if ({{name}}.keys != other.{{name}}!!.keys) return false
@@ -1234,14 +1218,14 @@ data class {{classname}}(
     } else if (other.{{name}} != null) {
       return false
     }
-{{/isNullable}}
+{{/nullable}}
 {{/required}}
-{{/vendorExtensions.decided.equality.mapContent}}
-{{#vendorExtensions.decided.equality.numeric}}
+{{/equality.mapContent}}
+{{#equality.numeric}}
 {{#required}}
-{{^isNullable}}
+{{^nullable}}
     if ({{name}}.compareTo(other.{{name}}) != 0) return false
-{{/isNullable}}
+{{/nullable}}
 {{/required}}
 {{^required}}
     if ({{name}} != null) {
@@ -1252,50 +1236,51 @@ data class {{classname}}(
     }
 {{/required}}
 {{#required}}
-{{#isNullable}}
+{{#nullable}}
     if ({{name}} != null) {
       if (other.{{name}} == null) return false
       if ({{name}}.compareTo(other.{{name}}) != 0) return false
     } else if (other.{{name}} != null) {
       return false
     }
-{{/isNullable}}
+{{/nullable}}
 {{/required}}
-{{/vendorExtensions.decided.equality.numeric}}
-{{#vendorExtensions.decided.equality.deep}}
+{{/equality.numeric}}
+{{#equality.deep}}
 {{#required}}
-{{^isNullable}}
-    if (!({{{vendorExtensions.decided.equality.deepEquals}}})) return false
-{{/isNullable}}
-{{#isNullable}}
+{{^nullable}}
+    if (!({{{equality.deepEquals}}})) return false
+{{/nullable}}
+{{#nullable}}
     if ({{name}} == null) {
       if (other.{{name}} != null) return false
-    } else if (other.{{name}} == null || !({{{vendorExtensions.decided.equality.deepEquals}}})) {
+    } else if (other.{{name}} == null || !({{{equality.deepEquals}}})) {
       return false
     }
-{{/isNullable}}
+{{/nullable}}
 {{/required}}
 {{^required}}
     if ({{name}} == null) {
       if (other.{{name}} != null) return false
-    } else if (other.{{name}} == null || !({{{vendorExtensions.decided.equality.deepEquals}}})) {
+    } else if (other.{{name}} == null || !({{{equality.deepEquals}}})) {
       return false
     }
 {{/required}}
-{{/vendorExtensions.decided.equality.deep}}
-{{^vendorExtensions.decided.equality.custom}}
-{{#vendorExtensions.decided.equality.valueBased}}
+{{/equality.deep}}
+{{^equality.custom}}
+{{#equality.valueBased}}
     if ({{name}} == null) {
       if (other.{{name}} != null) return false
     } else if (!{{name}}.equals(other.{{name}})) {
       return false
     }
-{{/vendorExtensions.decided.equality.valueBased}}
-{{^vendorExtensions.decided.equality.valueBased}}
+{{/equality.valueBased}}
+{{^equality.valueBased}}
     if ({{name}} != other.{{name}}) return false
-{{/vendorExtensions.decided.equality.valueBased}}
-{{/vendorExtensions.decided.equality.custom}}
-{{/vars}}
+{{/equality.valueBased}}
+{{/equality.custom}}
+{{/vendorExtensions.decided}}
+{{/allVars}}
 {{#isAdditionalPropertiesTrue}}
     // The additionalProperties overflow bucket is a @Transient property in the
     // class body, so Kotlin's synthesized data-class equals excludes it. Fold
@@ -1314,98 +1299,100 @@ data class {{classname}}(
 
   override fun hashCode(): Int {
     var result = 0
-{{#vars}}
-{{#vendorExtensions.decided.equality.content}}
+{{#allVars}}
+{{#vendorExtensions.decided}}
+{{#equality.content}}
 {{#required}}
-{{^isNullable}}
+{{^nullable}}
     result = 31 * result + {{name}}.contentHashCode()
-{{/isNullable}}
+{{/nullable}}
 {{/required}}
 {{^required}}
     result = 31 * result + ({{name}}?.contentHashCode() ?: 0)
 {{/required}}
 {{#required}}
-{{#isNullable}}
+{{#nullable}}
     result = 31 * result + ({{name}}?.contentHashCode() ?: 0)
-{{/isNullable}}
+{{/nullable}}
 {{/required}}
-{{/vendorExtensions.decided.equality.content}}
-{{#vendorExtensions.decided.equality.listContent}}
+{{/equality.content}}
+{{#equality.listContent}}
 {{#required}}
-{{^isNullable}}
+{{^nullable}}
     result = 31 * result + {{name}}.fold(0) { acc, e -> 31 * acc + e.contentHashCode() }
-{{/isNullable}}
+{{/nullable}}
 {{/required}}
 {{^required}}
     result = 31 * result + ({{name}}?.fold(0) { acc, e -> 31 * acc + e.contentHashCode() } ?: 0)
 {{/required}}
 {{#required}}
-{{#isNullable}}
+{{#nullable}}
     result = 31 * result + ({{name}}?.fold(0) { acc, e -> 31 * acc + e.contentHashCode() } ?: 0)
-{{/isNullable}}
+{{/nullable}}
 {{/required}}
-{{/vendorExtensions.decided.equality.listContent}}
-{{#vendorExtensions.decided.equality.mapContent}}
+{{/equality.listContent}}
+{{#equality.mapContent}}
 {{! XOR the per-entry hashes so the result does not depend on map order. }}
 {{#required}}
-{{^isNullable}}
+{{^nullable}}
     result = 31 * result + {{name}}.entries.fold(0) { acc, e -> acc xor (e.key.hashCode() * 31 + e.value.contentHashCode()) }
-{{/isNullable}}
+{{/nullable}}
 {{/required}}
 {{^required}}
     result = 31 * result + ({{name}}?.entries?.fold(0) { acc, e -> acc xor (e.key.hashCode() * 31 + e.value.contentHashCode()) } ?: 0)
 {{/required}}
 {{#required}}
-{{#isNullable}}
+{{#nullable}}
     result = 31 * result + ({{name}}?.entries?.fold(0) { acc, e -> acc xor (e.key.hashCode() * 31 + e.value.contentHashCode()) } ?: 0)
-{{/isNullable}}
+{{/nullable}}
 {{/required}}
-{{/vendorExtensions.decided.equality.mapContent}}
-{{#vendorExtensions.decided.equality.numeric}}
+{{/equality.mapContent}}
+{{#equality.numeric}}
 {{! stripTrailingZeros makes 1.5 and 1.50 hash alike, matching compareTo above. }}
 {{#required}}
-{{^isNullable}}
+{{^nullable}}
     result = 31 * result + {{name}}.stripTrailingZeros().hashCode()
-{{/isNullable}}
+{{/nullable}}
 {{/required}}
 {{^required}}
     result = 31 * result + ({{name}}?.stripTrailingZeros()?.hashCode() ?: 0)
 {{/required}}
 {{#required}}
-{{#isNullable}}
+{{#nullable}}
     result = 31 * result + ({{name}}?.stripTrailingZeros()?.hashCode() ?: 0)
-{{/isNullable}}
+{{/nullable}}
 {{/required}}
-{{/vendorExtensions.decided.equality.numeric}}
-{{#vendorExtensions.decided.equality.deep}}
+{{/equality.numeric}}
+{{#equality.deep}}
 {{#required}}
-{{^isNullable}}
-    result = 31 * result + ({{{vendorExtensions.decided.equality.deepHash}}})
-{{/isNullable}}
-{{#isNullable}}
-    result = 31 * result + ({{name}}?.let { {{{vendorExtensions.decided.equality.deepHashIt}}} } ?: 0)
-{{/isNullable}}
+{{^nullable}}
+    result = 31 * result + ({{{equality.deepHash}}})
+{{/nullable}}
+{{#nullable}}
+    result = 31 * result + ({{name}}?.let { {{{equality.deepHashIt}}} } ?: 0)
+{{/nullable}}
 {{/required}}
 {{^required}}
-    result = 31 * result + ({{name}}?.let { {{{vendorExtensions.decided.equality.deepHashIt}}} } ?: 0)
+    result = 31 * result + ({{name}}?.let { {{{equality.deepHashIt}}} } ?: 0)
 {{/required}}
-{{/vendorExtensions.decided.equality.deep}}
-{{^vendorExtensions.decided.equality.custom}}
+{{/equality.deep}}
+{{^equality.custom}}
 {{#required}}
-{{^isNullable}}
+{{^nullable}}
     result = 31 * result + {{name}}.hashCode()
-{{/isNullable}}
+{{/nullable}}
 {{/required}}
 {{^required}}
     result = 31 * result + ({{name}}?.hashCode() ?: 0)
 {{/required}}
 {{#required}}
-{{#isNullable}}
+{{#nullable}}
     result = 31 * result + ({{name}}?.hashCode() ?: 0)
-{{/isNullable}}
+{{/nullable}}
 {{/required}}
-{{/vendorExtensions.decided.equality.custom}}
-{{/vars}}
+{{/equality.custom}}
+{{/vendorExtensions.decided}}
+{{/allVars}}
 {{#isAdditionalPropertiesTrue}}
 {{#vendorExtensions.additionalPropertiesValue.isByteArray}}
     result = 31 * result + additionalProperties.entries.sumOf { (k, v) -> k.hashCode() xor v.contentHashCode() }
@@ -1425,9 +1412,11 @@ data class {{classname}}(
    * property prints as `***`. */
   override fun toString(): String =
     listOf(
-{{#vars}}
-      "{{name}}=" + {{#vendorExtensions.redactInToString}}"***"{{/vendorExtensions.redactInToString}}{{^vendorExtensions.redactInToString}}renderForToString({{name}}){{/vendorExtensions.redactInToString}},
-{{/vars}}
+{{#allVars}}
+{{#vendorExtensions.decided}}
+      "{{name}}=" + {{#redacted}}"***"{{/redacted}}{{^redacted}}renderForToString({{name}}){{/redacted}},
+{{/vendorExtensions.decided}}
+{{/allVars}}
 {{#isAdditionalPropertiesTrue}}
       "additionalProperties=" + renderForToString(additionalProperties),
 {{/isAdditionalPropertiesTrue}}
@@ -1440,11 +1429,11 @@ data class {{classname}}(
       is Iterable<*> -> value.joinToString(", ", "[", "]") { renderForToString(it) }
       else -> value.toString()
     }
-{{/hasContentEqualsField}}
-{{#vendorExtensions.isTuple}}
+{{/vendorExtensions.decided.writtenEquality}}
+{{#vendorExtensions.decided.positional}}
 
   /*
-   * A prefixItems tuple is a JSON array of exactly {{vendorExtensions.tupleArity}} elements, read and written in
+   * A prefixItems tuple is a JSON array of exactly {{vendorExtensions.decided.arity}} elements, read and written in
    * index order. Each element goes through the serializer of its declared type, looked up in the
    * Json's own module so contextual types (dates, UUIDs, URIs, decimals) resolve as they do for a
    * property. A short or long array is a SerializationException, never a silent truncation.
@@ -1460,9 +1449,11 @@ data class {{classname}}(
       jsonEncoder.encodeJsonElement(
         kotlinx.serialization.json.JsonArray(
           listOf(
-{{#vars}}
-            encodeItem<{{{dataType}}}>(jsonEncoder.json, value.{{name}}),
-{{/vars}}
+{{#allVars}}
+{{#vendorExtensions.decided}}
+            encodeItem<{{{typeText}}}>(jsonEncoder.json, value.{{name}}),
+{{/vendorExtensions.decided}}
+{{/allVars}}
           )))
     }
 
@@ -1472,15 +1463,17 @@ data class {{classname}}(
           "{{classname}} can only be deserialized from JSON")
       val array = jsonDecoder.decodeJsonElement() as? kotlinx.serialization.json.JsonArray
         ?: throw kotlinx.serialization.SerializationException(
-          "{{classname}} expects a JSON array of {{vendorExtensions.tupleArity}} elements")
-      if (array.size != {{vendorExtensions.tupleArity}}) {
+          "{{classname}} expects a JSON array of {{vendorExtensions.decided.arity}} elements")
+      if (array.size != {{vendorExtensions.decided.arity}}) {
         throw kotlinx.serialization.SerializationException(
-          "{{classname}} expects exactly {{vendorExtensions.tupleArity}} elements but received ${array.size}")
+          "{{classname}} expects exactly {{vendorExtensions.decided.arity}} elements but received ${array.size}")
       }
       return {{classname}}(
-{{#vars}}
-        decodeItem<{{{dataType}}}>(jsonDecoder.json, array[{{vendorExtensions.tupleIndex}}]),
-{{/vars}}
+{{#allVars}}
+{{#vendorExtensions.decided}}
+        decodeItem<{{{typeText}}}>(jsonDecoder.json, array[{{vendorExtensions.decided.index}}]),
+{{/vendorExtensions.decided}}
+{{/allVars}}
       )
     }
 
@@ -1496,9 +1489,9 @@ data class {{classname}}(
     ): T =
       json.decodeFromJsonElement(json.serializersModule.serializer(kotlin.reflect.typeOf<T>()), element) as T
   }
-{{/vendorExtensions.isTuple}}
+{{/vendorExtensions.decided.positional}}
 }
-{{/isDiscriminatedBase}}
+{{/vendorExtensions.decided.discriminatedBase}}
 {{/anyOf}}
 {{/oneOf}}
 {{/vendorExtensions.decided.enumeration}}
