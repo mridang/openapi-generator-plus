@@ -47,6 +47,8 @@ public final class RustModelDescriptor {
                 .casing(CasingKind.ENUM_MEMBER, NamingConvention.PASCAL_CASE)
                 .casing(CasingKind.FILE, NamingConvention.SNAKE_CASE)
                 .reserved(RESERVED)
+                // The loader lower-cases the words, and Rust's Self keyword is capitalised, so it is listed here.
+                .reserved(Set.of("Self"))
                 // A keyword used as a name is a raw identifier; a few keywords cannot be one.
                 .escape(EscapeRule.PREFIX, "r#")
                 .escapeFallback(NOT_RAW, "_")
