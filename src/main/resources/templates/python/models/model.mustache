@@ -122,12 +122,12 @@ class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}})
                 mode=info.mode, by_alias=True, exclude_none=True, context=info.context, warnings=False
             )
         return instance
-{{#discriminatedByValue}}
+{{#discriminatedByMapping}}
 
     discriminator_value_class_map: ClassVar[Dict[str, str]] = {
-{{#valueMapping}}
+{{#discriminatorMapping}}
         '{{{value}}}': '{{{typeName}}}',
-{{/valueMapping}}
+{{/discriminatorMapping}}
     }
 
     _discriminator_property_name: ClassVar[str] = '{{discriminator}}'
@@ -168,7 +168,7 @@ class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}})
                 f"Empty discriminator value for '{cls._discriminator_property_name}' "
                 f"in {{classname}} payload"
             )
-{{/discriminatedByValue}}
+{{/discriminatedByMapping}}
 
     @lenient_init
     def __init__(self, *args: Any, **kwargs: Any) -> None:
@@ -181,7 +181,7 @@ class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}})
         else:
             super().__init__(**kwargs)
 
-{{^discriminatedByValue}}
+{{^discriminatedByMapping}}
     @field_validator('actual_instance')
     def actual_instance_must_validate_oneof(cls, v: Any) -> Any:
         {{#nullableUnion}}
@@ -214,7 +214,7 @@ class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}})
             'No match found when setting `actual_instance` in {{{classname}}} with oneOf schemas: {{#variants}}{{{typeText}}}{{^-last}}, {{/-last}}{{/variants}}. Details: '
             + ', '.join(error_messages)
         )
-{{/discriminatedByValue}}
+{{/discriminatedByMapping}}
 
 {{/exclusiveUnion}}
 {{#inclusiveUnion}}
@@ -567,9 +567,11 @@ class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}})
                     data[key] = value
 {{#hasWritesNull}}
 {{#vars}}
-{{#vendorExtensions.decided.writesNull}}
+{{#vendorExtensions.decided}}
+{{#writesNull}}
         data.setdefault('{{{vendorExtensions.wireLiteral}}}' if info.by_alias else {{#lambda.quotedLiteral}}{{{name}}}{{/lambda.quotedLiteral}}, None)
-{{/vendorExtensions.decided.writesNull}}
+{{/writesNull}}
+{{/vendorExtensions.decided}}
 {{/vars}}
 {{/hasWritesNull}}
         return data
@@ -589,9 +591,11 @@ class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}})
         """
         data = handler(self)
 {{#vars}}
-{{#vendorExtensions.decided.writesNull}}
+{{#vendorExtensions.decided}}
+{{#writesNull}}
         data.setdefault('{{{vendorExtensions.wireLiteral}}}' if info.by_alias else {{#lambda.quotedLiteral}}{{{name}}}{{/lambda.quotedLiteral}}, None)
-{{/vendorExtensions.decided.writesNull}}
+{{/writesNull}}
+{{/vendorExtensions.decided}}
 {{/vars}}
         return data
 {{/hasWritesNull}}

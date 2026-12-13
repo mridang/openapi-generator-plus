@@ -817,19 +817,6 @@ class ModelRendererTest {
     }
 
     @Test
-    void aUnionWithoutAMappingPicksItsVariantsBySchemaName() {
-        ObjectModel dog = new ObjectModel(ModelId.of("Dog"), "", Arrays.asList(
-                field("kind", STRING, Presence.REQUIRED, null)), null, null, null);
-        UnionModel pet = new UnionModel(ModelId.of("Pet"), "", Arrays.asList(
-                new Model.Variant("Dog", "Dog", new TypeNode.Ref(ModelId.of("Dog")))), "kind");
-        DecidedModel view = render(graph(dog, pet), io.github.mridang.codegen.generators.python.PythonModelDescriptor.DESCRIPTOR, ModelId.of("Pet"));
-        assertEquals(true, view.discriminatorMapping().isEmpty());
-        assertEquals("Dog", view.valueMapping().get(0).value());
-        assertEquals("Dog", view.valueMapping().get(0).typeName());
-        assertEquals(true, view.discriminatedByValue());
-    }
-
-    @Test
     void anObjectThatComposesABaseNamesTheFileOfItsParent() {
         ObjectModel base = new ObjectModel(ModelId.of("BaseThing"), "", Arrays.asList(
                 field("kind", STRING, Presence.REQUIRED, null)), null, null, "kind");

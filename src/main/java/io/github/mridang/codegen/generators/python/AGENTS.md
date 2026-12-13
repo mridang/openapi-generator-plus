@@ -19,20 +19,25 @@ These decisions read the descriptor, and the Python class holds none of them:
 
 - Names: field, enum member and file casing, reserved words, the `_` suffix and `n` digit prefix, the `BaseModel` members, the class-scope names and the SDK's own type names.
 - Types: the type mappings, primitives, numeric types, scalar texts, the `List`, `Set` and `Dict` patterns, and the model import line.
-- Defaults: `None`, `True` and `False`, single-quoted strings with Python escapes, decimal, float, date and date-time literals, the list, set, map, model, union and enum-member forms, a default beside a `$ref` to an enum (`refSiblingEnumDefaultIsMember`), the lazy `default_factory` for a default that builds a value (`lazyDefaults`), and the `import datetime` that a date default needs (`DATE_DEFAULT`).
+- Defaults: `None`, `True` and `False`, single-quoted strings with Python escapes, decimal, float, date and date-time literals, the list, set, map, model, union and enum-member forms, a default beside a `$ref` to an enum (`refSiblingEnumDefaultIsMember`), the lazy `default_factory` for a default that builds a value (`DecidedModel.Field.deferredDefault`), and the `import datetime` that a date default needs (`DATE_DEFAULT`).
 - Enums: the raw type per enum kind and the base clause (`str, Enum`) that the model template prints through `enumBaseClause`; an array of an inline enum is a list or set of the owner's enum class (`inlineEnumArrays`).
 - Model-only types: `DecimalStr`, `Base64Bytes`, `OffsetDateTime`, `TimeOfDay` and `PasswordStr`, each with its replacement rule.
 - Unions: a union default wraps its variant in the union class, and a variant of a discriminated union defaults its tag, as an enum member when the tag is an enum.
 - Field arguments: the 32-bit integer bounds are the descriptor's field annotation for `int32`, printed from `decided.annotationLines`.
 - Required-nullable fields are written as an explicit null: the shared `writesNull` flag.
 
-What the model template reads from the decided tree: the printed type text of every field (`typeText`, with the optional wrapper), the enum class (`decidedEnum`: class name, base clause, members and their literals), the union variants (`decided.variants`: type text and reference), the enum member and scalar and date defaults (`decidedDefaults`), and the int32 bounds. Three spellings are descriptor data, each with the runtime fact that forces it: `modelFormatScalar` gives a model field of `byte`, `binary`, `password`, `ipv4` and `ipv6` its own type (`Base64Bytes`, `bytes`, `PasswordStr`, `Ipv4Address`, `Ipv6Address`); `variantScalar` spells those kinds inside a union as `bytes`, `AwareDatetime`, `datetime.time`, `StrictStr` and `Decimal`, because `ObjectSerializer._deserialize` resolves a union variant by the text of its type name and does not know the model-only names; `inlineEnumVariantsAsScalars` writes an inline enum inside a union as the scalar of its values, because the union's file declares no class for it. What the template still reads from the legacy `CodegenModel`, as gaps in the shared generator and not Python rules: the container, model and union defaults, which the shared base builds from the descriptor forms; the `oneOf` and `anyOf` gating sets and the `composedSchemas` attribute block of the union class body; the discriminator maps, `wireLiteral` and the `x-allof-*` inheritance flattening.
+The model template takes every model decision from `vendorExtensions.decided`: which shape the file has (`enumeration`, `positional` for a tuple, `exclusiveUnion`, `inclusiveUnion`, `object`), each field's type text, presence, default (`defaultText`, `deferredDefault`), read and write flags, deprecation and explicit-null flag, the union variants and whether the union accepts null, the discriminator property, mapping and default, the parent and its file, the closed and additional-properties facts and the inline enum classes (`nestedEnums`, `decidedEnum`). The codegen model supplies names (`classname`, the wire literal), documentation text (descriptions, examples, external documentation, the deprecation of a schema) and the import lines, which the central import walker writes. Three spellings are descriptor data, each with the runtime fact that forces it: `modelFormatScalar` gives a model field of `byte`, `binary`, `password`, `ipv4` and `ipv6` its own type (`Base64Bytes`, `bytes`, `PasswordStr`, `Ipv4Address`, `Ipv6Address`); `variantScalar` spells those kinds inside a union as `bytes`, `AwareDatetime`, `datetime.time`, `StrictStr` and `Decimal`, because `ObjectSerializer._deserialize` resolves a union variant by the text of its type name and does not know the model-only names; `inlineEnumVariantsAsScalars` writes an inline enum inside a union as the scalar of its values, because the union's file declares no class for it.
 
-These decisions stay in `BetterPythonCodegen`, with the reason:
+`BetterPythonCodegen` holds no model decision. What it still does with a model, and why:
 
-- `toModelName`, `toVarName`'s model-name collision rule and `quoteEnumValue`: Python-only name state that the shared name pipeline does not carry yet.
-- `getFileContentFixups`, `rewriteImportBlock` and the import helpers: they format import blocks (isort order, `__future__` first), which is formatting.
-- The model template's pydantic mechanics (`model_config`, `model_validator`, `field_validator`, `model_serializer`, `__hash__` through `hash_model`, the `additional_properties` capture and the `_route_to_subtype` dispatch): they are the generated runtime of the base model and not a decision about a model's shape. The shared generator decides that a model is hashable and equal by derive; the class body is how pydantic spells it.
+- `applyCentralModelImports` records the class names of the run, so that no library import shadows a model: a name fact of this run.
+- `importedOutsideTheFileBody` reads `decided.composesBase` to keep the base import, which the class statement needs at the top, out of the footer: Python evaluates the class bases when the statement runs.
+- `getFileContentFixups`, `rewriteImportBlock` and the import helpers format import blocks (isort order, `__future__` first), which is formatting.
+- `getPropertyTypeImportMap` and `importDelimiters` hand the descriptor's import lines and the managed region of a model file to the shared import pass.
+- `buildsFqnModelImports` asks the shared base to write each model import as a `from <package>.models.<file> import <Name>` line, because Python imports by module path; `sanitizesExampleValues` cleans example text for docstrings. Neither changes a model's shape.
+- Fields are printed in the order of the codegen model's property list, which is the declared order.
+- `decorateErrorSchema` names the exception module and parent of a declared error schema, which is the error tree of the runtime and not a model.
+- The model template's pydantic mechanics (`model_config`, `model_validator`, `field_validator`, `model_serializer`, `__hash__` through `hash_model`, the `additional_properties` capture and the `_route_to_subtype` dispatch) are the generated runtime of the base model.
 
 ## Differences from before the shared generator
 
@@ -46,6 +51,13 @@ Classified per the refactor rules; each is intended and harmless, and none chang
 - A union lists a type once: a variant that prints like an earlier one (`Union[StrictStr, StrictStr]`) is dropped.
 - A property that an `allOf` member redeclares takes the later member's schema and keeps the earlier member's place.
 - A schema named like a generator type key (`DateTime`) gets its model file; the stock generator skipped it because the date-time type has an import mapping.
+- A schema that only refers to a union (`AliasOfUnion`) is that union class, not an object with one `text` field. This changes the public API. Bug fixed.
+- A `oneOf` class no longer declares the unused `one_of_0`, `one_of_1` fields. This changes the public API.
+- A default on a variant's discriminator that the union maps (`dry`) is no longer overwritten by the schema name another union without a mapping implies (`DryFood`). Bug fixed.
+- A `oneOf` with a discriminator and no mapping tries its variants by shape, as the other SDKs do, unless a default variant exists. Before, it dispatched on the schema name, which a shared variant mapped by another union never carries.
+- A `const` discriminator default names the enum class that exists (`ConstChildAObjectEnum`); it named `ConstChildAObject_Enum`, so the module did not load. Bug fixed.
+- A list or map default of a required field is built with `default_factory`, and every field writes `default` before `alias`.
+- In the shared model generator, a field named like a `BaseModel` member takes the `_` suffix in the decided view too, so a constructor default names the attribute that exists; a titled `$ref` variant keeps its schema name as its discriminator value; and a nullable union records that it accepts null. Bugs fixed.
 
 ## Layout
 
@@ -145,7 +157,7 @@ Query side (D98): a required nullable query parameter is `Optional[T]` with no d
 Rule: Python uses class inheritance, and only the allOf-plus-discriminator parent is a parent class; a model reused in two unions is not re-parented, unions are `RootModel` wrappers.
 Why: a class has one parent. The discriminator map and `get_discriminator_value` live on the parent.
 Where: `models/model.mustache` (`{{#parent}}`, `discriminator_value_class_map`).
-Landed (#104): the child imports its base at the top of the module (`x-allof-child`, `decorateClassicDiscriminatorChild` drops the duplicate bottom import) and the base carries a `model_validator(mode='wrap')` (`_route_to_subtype`) that decodes into the subtype the discriminator names, so a top-level decode and a property typed as the base both return the subtype; a missing, empty or unknown value raises `ValueError` naming it.
+Landed (#104): the child imports its base at the top of the module (`composesBase`, `importedOutsideTheFileBody` drops the duplicate bottom import) and the base carries a `model_validator(mode='wrap')` (`_route_to_subtype`) that decodes into the subtype the discriminator names, so a top-level decode and a property typed as the base both return the subtype; a missing, empty or unknown value raises `ValueError` naming it.
 Test: `test_composed_schema.mustache` (`TestAllOfVehicle`, bhv unions 301-304, bhv serializationobject 301).
 
 ### Schema constraints (S3, D210, 2026-11-29)
@@ -292,7 +304,7 @@ Rule: every API group has an interface and the client has one where the language
 
 ### Tuples (prefixItems, D188, issue #85)
 
-Rule: a `prefixItems` tuple is the native `tuple[...]` alias, `GeoPoint = tuple[float, float, str]`, emitted in `models/model.mustache` under the `isTuple` vendor extension, and each slot uses its item's own type. Why: the shared model is an object of ordered properties, but Python's native tuple is the public type the owner chose for the twelve SDKs; a named class would add a wrapper for no benefit. Arity: the array must be exactly `tupleArity` long. `ObjectSerializer._deserialize` routes a tuple alias to a cached `TypeAdapter`, which enforces the length and element types, and a wrong length surfaces as `SerializationException`. Encoding writes exactly the slots in index order through the existing `_sanitize_for_serialization` tuple branch. Tests: `test_object_serializer.mustache` checks a GeoPoint round trip and the wrong-length rejection; the every-model round trip leaves tuple models out, because the descriptor describes them as objects.
+Rule: a `prefixItems` tuple is the native `tuple[...]` alias, `GeoPoint = tuple[float, float, str]`, emitted in `models/model.mustache` when the decided model is `positional`, and each slot uses its item's own type. Why: the shared model is an object of ordered properties, but Python's native tuple is the public type the owner chose for the twelve SDKs; a named class would add a wrapper for no benefit. Arity: the array must be exactly `tupleArity` long. `ObjectSerializer._deserialize` routes a tuple alias to a cached `TypeAdapter`, which enforces the length and element types, and a wrong length surfaces as `SerializationException`. Encoding writes exactly the slots in index order through the existing `_sanitize_for_serialization` tuple branch. Tests: `test_object_serializer.mustache` checks a GeoPoint round trip and the wrong-length rejection; the every-model round trip leaves tuple models out, because the descriptor describes them as objects.
 
 ## Known limitations and out of scope
 

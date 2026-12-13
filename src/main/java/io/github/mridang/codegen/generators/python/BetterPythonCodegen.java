@@ -122,17 +122,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         modelTemplateFiles.put("models/model.mustache", ".py");
         apiTemplateFiles.put("api/api.mustache", ".py");
 
-        // Only carry an extras bag (`additional_properties` + capture
-        // validator) on models whose schema *explicitly* declares
-        // `additionalProperties`, matching every other SDK in this repo.
-        // With this set to `true` (the upstream default), `isAdditionalProp-
-        // ertiesTrue` is true only for those models (e.g. Metadata) and false
-        // for plain object models (Pet, Order, Tag, Category) and for strict
-        // models (StrictTag: unevaluatedProperties:false), which then get
-        // pure `extra='forbid'` rejection with no contradictory capture bag.
-        this.setDisallowAdditionalPropertiesIfNotPresent(true);
-        this.setLegacyDiscriminatorBehavior(false);
-
         cliOptions.add(CliOption.newString(CodegenConstants.PACKAGE_NAME,
                 CodegenConstants.PACKAGE_NAME_DESC));
         cliOptions.add(CliOption.newString(CodegenConstants.PACKAGE_VERSION,

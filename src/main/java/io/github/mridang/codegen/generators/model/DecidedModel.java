@@ -1186,28 +1186,6 @@ public final class DecidedModel {
         return discriminatorMapping;
     }
 
-    /**
-     * The discriminator values that pick a variant of this union: the values the document maps, or,
-     * for a union without a mapping whose variants are all models, the schema name of each variant.
-     */
-    public List<Mapping> valueMapping() {
-        if (!discriminatorMapping.isEmpty() || discriminator == null || kind != Kind.UNION
-                || !variants.stream().allMatch(v -> v.reference() && v.discriminatorValue() != null)) {
-            return discriminatorMapping;
-        }
-        List<Mapping> implicit = new java.util.ArrayList<>();
-        for (Variant v : variants) {
-            implicit.add(new Mapping(String.valueOf(v.discriminatorValue()), v.typeText(), implicit.size() == variants.size() - 1,
-                    v.name(), v.typeText(), ""));
-        }
-        return Collections.unmodifiableList(implicit);
-    }
-
-    /** True when a discriminator value picks the variant, listed by {@link #valueMapping()} or a default one. */
-    public boolean discriminatedByValue() {
-        return !valueMapping().isEmpty() || discriminatorDefault != null;
-    }
-
     /** The shape of the values of additional properties, or null when the schema declares no value type. */
     @Nullable
     public Shape additionalShape() {
