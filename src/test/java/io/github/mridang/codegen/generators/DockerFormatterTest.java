@@ -64,6 +64,24 @@ class DockerFormatterTest {
   }
 
   @Test
+  @DisplayName("a failure keeps the real error lines and skips source lines that only mention errors")
+  void failureMessageIgnoresErrorsPackageLines() {
+    final List<String> output = new ArrayList<>();
+    output.add("error: Failed to parse stripe_api/api/options/get_accounts_options.py:13:64");
+    output.add("  |");
+    output.add("56 | from ..errors import ApiException");
+    output.add("[error] src/api/x.ts: SyntaxError: ',' expected. (488:21)");
+    for (int i = 0; i < 100; i++) {
+      output.add("src/models/model-" + i + ".ts 3ms");
+    }
+    final String message =
+        DockerFormatter.failureMessage("python:3-slim", "/out/python", 2, output);
+    assertTrue(message.contains("error: Failed to parse"), message);
+    assertTrue(message.contains("[error] src/api/x.ts"), message);
+    assertFalse(message.contains("from ..errors import"), message);
+  }
+
+  @Test
   @DisplayName("a failure whose formatter printed nothing says so rather than leaving an empty tail")
   void failureMessageSaysWhenNothingWasPrinted() {
     final String message =
