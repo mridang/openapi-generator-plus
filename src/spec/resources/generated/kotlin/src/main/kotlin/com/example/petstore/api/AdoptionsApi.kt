@@ -150,20 +150,10 @@ class AdoptionsApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         if (options?.maxFee != null) {
-            ValueSerializer.putQuery(
-                queryParams,
-                "maxFee",
-                ValueSerializer.serializeStyled("maxFee", options!!.maxFee, "query", "BigDecimal", null, "form", true),
-                false,
-            )
+            ValueSerializer.putQuery(queryParams, "maxFee", ValueSerializer.serializeStyled("maxFee", options!!.maxFee, "query", "BigDecimal", null, "form", true), false)
         }
         if (options?.minFee != null) {
-            ValueSerializer.putQuery(
-                queryParams,
-                "minFee",
-                ValueSerializer.serializeStyled("minFee", options!!.minFee, "query", "BigDecimal", null, "form", true),
-                false,
-            )
+            ValueSerializer.putQuery(queryParams, "minFee", ValueSerializer.serializeStyled("minFee", options!!.minFee, "query", "BigDecimal", null, "form", true), false)
         }
         val headerParams = mutableMapOf<String, String>()
         return invokeApiForResult<

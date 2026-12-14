@@ -266,33 +266,13 @@ open class ApiException : OpenAPIException {
                 413 -> PayloadTooLargeException(message, responseHeaders, responseBody, errorBody, cause, requestMethod, requestPath)
                 415 -> UnsupportedMediaTypeException(message, responseHeaders, responseBody, errorBody, cause, requestMethod, requestPath)
                 423 -> LockedException(message, responseHeaders, responseBody, errorBody, cause, requestMethod, requestPath)
-                in 400..499 ->
-                    ClientException(
-                        statusCode,
-                        message,
-                        responseHeaders,
-                        responseBody,
-                        errorBody,
-                        cause,
-                        requestMethod,
-                        requestPath,
-                    )
+                in 400..499 -> ClientException(statusCode, message, responseHeaders, responseBody, errorBody, cause, requestMethod, requestPath)
                 500 -> InternalServerErrorException(message, responseHeaders, responseBody, errorBody, cause, requestMethod, requestPath)
                 501 -> NotImplementedException(message, responseHeaders, responseBody, errorBody, cause, requestMethod, requestPath)
                 502 -> BadGatewayException(message, responseHeaders, responseBody, errorBody, cause, requestMethod, requestPath)
                 503 -> ServiceUnavailableException(message, responseHeaders, responseBody, errorBody, cause, requestMethod, requestPath)
                 504 -> GatewayTimeoutException(message, responseHeaders, responseBody, errorBody, cause, requestMethod, requestPath)
-                in 500..599 ->
-                    ServerException(
-                        statusCode,
-                        message,
-                        responseHeaders,
-                        responseBody,
-                        errorBody,
-                        cause,
-                        requestMethod,
-                        requestPath,
-                    )
+                in 500..599 -> ServerException(statusCode, message, responseHeaders, responseBody, errorBody, cause, requestMethod, requestPath)
                 else -> ApiException(statusCode, message, responseHeaders, responseBody, errorBody, cause, requestMethod, requestPath)
             }
         }
@@ -387,8 +367,7 @@ private fun maskCredentialHeaders(headers: ResponseHeaders): Map<String, List<St
     }
 
 /** Whether a lower-cased header name carries a credential or a cookie, by its name. */
-private fun isCredentialHeader(lower: String): Boolean =
-    lower in CREDENTIAL_HEADER_NAMES || "key" in lower || "token" in lower || "secret" in lower
+private fun isCredentialHeader(lower: String): Boolean = lower in CREDENTIAL_HEADER_NAMES || "key" in lower || "token" in lower || "secret" in lower
 
 /**
  * The body as shown in the rendered form: at most [MAX_RENDERED_BODY_BYTES] UTF-8 bytes (never

@@ -394,10 +394,7 @@ class OAuth2ClientCredentialsAuthenticatorTest {
     @Tag("authscheme700")
     @DisplayName("a scheme that declares a metadata URL exposes it as a constant on its wrapper")
     fun schemeWrapperExposesTheDeclaredMetadataUrl() {
-        assertEquals(
-            "https://auth.example.com/.well-known/oauth-authorization-server",
-            com.example.petstore.auth.oauth.MachineAuthClientCredentialsAuthenticator.METADATA_URL,
-        )
+        assertEquals("https://auth.example.com/.well-known/oauth-authorization-server", com.example.petstore.auth.oauth.MachineAuthClientCredentialsAuthenticator.METADATA_URL)
     }
 
     @Test

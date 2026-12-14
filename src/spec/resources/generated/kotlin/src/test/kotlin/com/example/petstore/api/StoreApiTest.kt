@@ -929,12 +929,8 @@ class StoreApiTest {
         fun typedResponseHeadersReadEachDeclaredHeaderInItsTypeLeavingAbsentOnesEmpty() {
             val headers =
                 GetMemoResponseHeaders.from(
-                    com.example.petstore.ResponseHeaders.of(
-                        mapOf(
-                            "x-revision" to listOf("7"),
-                            "X-LABELS" to listOf("a, b"),
-                        ),
-                    ),
+                    com.example.petstore.ResponseHeaders
+                        .of(mapOf("x-revision" to listOf("7"), "X-LABELS" to listOf("a, b"))),
                 )
 
             assertEquals(7, headers.xRevision)
@@ -963,11 +959,8 @@ class StoreApiTest {
         fun aDateTimeResponseHeaderIsReadIntoTheDateTimeType() {
             val headers =
                 GetMemoResponseHeaders.from(
-                    com.example.petstore.ResponseHeaders.of(
-                        mapOf(
-                            "x-expires-at" to listOf("2024-05-06T07:08:09.123+02:00"),
-                        ),
-                    ),
+                    com.example.petstore.ResponseHeaders
+                        .of(mapOf("x-expires-at" to listOf("2024-05-06T07:08:09.123+02:00"))),
                 )
 
             assertEquals(java.time.Instant.parse("2024-05-06T05:08:09.123Z"), headers.xExpiresAt?.toInstant())

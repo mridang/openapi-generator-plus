@@ -110,13 +110,7 @@ class ApiExceptionTest {
             ApiException(
                 statusCode = 401,
                 message = "denied",
-                responseHeaders =
-                    ResponseHeaders.of(
-                        mapOf(
-                            "WWW-Authenticate" to listOf("Basic realm=hidden-realm"),
-                            "Proxy-Authenticate" to listOf("Basic realm=hidden-proxy"),
-                        ),
-                    ),
+                responseHeaders = ResponseHeaders.of(mapOf("WWW-Authenticate" to listOf("Basic realm=hidden-realm"), "Proxy-Authenticate" to listOf("Basic realm=hidden-proxy"))),
                 responseBody = null,
             )
 
@@ -650,18 +644,7 @@ class ApiExceptionTest {
             ApiException(
                 401,
                 "no",
-                ResponseHeaders.of(
-                    mapOf(
-                        "Set-Cookie" to listOf("sid=abc"),
-                        "WWW-Authenticate" to listOf("Bearer realm=x"),
-                        "Proxy-Authenticate" to listOf("Basic"),
-                        "Authorization" to listOf("Bearer t"),
-                        "X-Api-Key" to listOf("k"),
-                        "X-Session-Token" to listOf("s"),
-                        "X-Client-Secret" to listOf("c"),
-                        "Retry-After" to listOf("5"),
-                    ),
-                ),
+                ResponseHeaders.of(mapOf("Set-Cookie" to listOf("sid=abc"), "WWW-Authenticate" to listOf("Bearer realm=x"), "Proxy-Authenticate" to listOf("Basic"), "Authorization" to listOf("Bearer t"), "X-Api-Key" to listOf("k"), "X-Session-Token" to listOf("s"), "X-Client-Secret" to listOf("c"), "Retry-After" to listOf("5"))),
                 null,
             )
 
@@ -874,9 +857,7 @@ class ApiExceptionTest {
     @Tag("errors028")
     @DisplayName("get typed error body returns null for empty body")
     fun getTypedErrorBodyIsNullForAnEmptyBody() {
-        assertNull(
-            ApiException.fromResponse(400, ResponseHeaders.of(emptyMap()), "").getTypedErrorBody<com.example.petstore.models.Category>(),
-        )
+        assertNull(ApiException.fromResponse(400, ResponseHeaders.of(emptyMap()), "").getTypedErrorBody<com.example.petstore.models.Category>())
     }
 
     @Test
@@ -1073,13 +1054,8 @@ class ApiExceptionTest {
     @DisplayName("a body that does not match its declared error schema keeps the raw body and a cause")
     fun aBodyThatDoesNotMatchItsDeclaredErrorSchemaLeavesTheStatusErrorWithTheRawBodyAndACause() {
         val ex =
-            com.example.petstore.errors.UnexpectedFailureException.fromErrorResponse(
-                "GET",
-                "/x",
-                400,
-                ResponseHeaders.of(emptyMap()),
-                "[1, 2",
-            )
+            com.example.petstore.errors.UnexpectedFailureException
+                .fromErrorResponse("GET", "/x", 400, ResponseHeaders.of(emptyMap()), "[1, 2")
 
         assertEquals(ApiException.fromResponse(400, ResponseHeaders.of(emptyMap()), "[1, 2")::class, ex::class)
         assertEquals("[1, 2", ex.responseBody)

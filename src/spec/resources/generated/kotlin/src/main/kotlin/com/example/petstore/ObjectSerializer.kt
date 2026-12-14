@@ -1399,8 +1399,7 @@ internal class ObjectSerializer(
                 value: OffsetDateTime,
             ) = encoder.encodeString(DATE_TIME_FORMATTER.format(value))
 
-            override fun deserialize(decoder: Decoder): OffsetDateTime =
-                OffsetDateTime.parse(decoder.decodeString(), DateTimeFormatter.ISO_OFFSET_DATE_TIME)
+            override fun deserialize(decoder: Decoder): OffsetDateTime = OffsetDateTime.parse(decoder.decodeString(), DateTimeFormatter.ISO_OFFSET_DATE_TIME)
         }
 
         // Preserve arbitrary precision through serialize via
@@ -1438,8 +1437,7 @@ internal class ObjectSerializer(
                 value: LocalDate,
             ) = encoder.encodeString(DateTimeFormatter.ISO_LOCAL_DATE.format(value))
 
-            override fun deserialize(decoder: Decoder): LocalDate =
-                LocalDate.parse(decoder.decodeString(), DateTimeFormatter.ISO_LOCAL_DATE)
+            override fun deserialize(decoder: Decoder): LocalDate = LocalDate.parse(decoder.decodeString(), DateTimeFormatter.ISO_LOCAL_DATE)
         }
 
         /* `format: time` is a java.time.LocalTime: written as HH:mm:ss, or
@@ -1452,8 +1450,7 @@ internal class ObjectSerializer(
                 value: java.time.LocalTime,
             ) = encoder.encodeString(formatTime(value))
 
-            override fun deserialize(decoder: Decoder): java.time.LocalTime =
-                java.time.LocalTime.parse(decoder.decodeString(), DateTimeFormatter.ISO_LOCAL_TIME)
+            override fun deserialize(decoder: Decoder): java.time.LocalTime = java.time.LocalTime.parse(decoder.decodeString(), DateTimeFormatter.ISO_LOCAL_TIME)
         }
 
         /* OpenAPI `format: uuid` is represented as kotlin.uuid.Uuid in

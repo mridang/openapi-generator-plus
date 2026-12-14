@@ -262,8 +262,7 @@ class SseStream<T> private constructor(
         current.close()
     }
 
-    override fun toString(): String =
-        "SseStream(statusCode=${current.statusCode}, eventsDelivered=${delivered.get()}, lastEventId=$lastEventId)"
+    override fun toString(): String = "SseStream(statusCode=${current.statusCode}, eventsDelivered=${delivered.get()}, lastEventId=$lastEventId)"
 
     companion object {
         private const val MAX_RECONNECT_DELAY_MILLIS = 30_000L

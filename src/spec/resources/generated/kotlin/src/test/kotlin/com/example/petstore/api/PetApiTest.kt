@@ -2620,8 +2620,6 @@ class PetApiTest {
         @DisplayName("a raw query given per call is appended after the encoded parameters exactly as written")
         fun aRawQueryGivenPerCallIsAppendedAfterTheEncodedParametersExactlyAsWritten() {
             var query: String? = null
-
-            @Suppress("ktlint:standard:max-line-length")
             val api = capturingPetApi("[]") { request, _ -> query = request.url.encodedQuery }
 
             runBlocking {
@@ -2633,9 +2631,7 @@ class PetApiTest {
 
         @Test
         @Tag("options800")
-        @DisplayName(
-            "a raw query holding a character that is not allowed in a URL query, or an incomplete percent-encoding, is refused before any request with the canonical message",
-        )
+        @DisplayName("a raw query holding a character that is not allowed in a URL query, or an incomplete percent-encoding, is refused before any request with the canonical message")
         fun aRawQueryWithACharacterNotAllowedInAUrlQueryIsRefusedBeforeAnyRequest() {
             var requests = 0
             val api = capturingPetApi("[]") { _, _ -> requests++ }

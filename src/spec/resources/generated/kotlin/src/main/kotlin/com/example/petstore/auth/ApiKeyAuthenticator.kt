@@ -115,11 +115,9 @@ open class ApiKeyAuthenticator internal constructor(
         return if (location == ApiKeyLocation.HEADER) mapOf(keyParamName to key) else emptyMap()
     }
 
-    override fun getQueryParams(): Map<String, String> =
-        if (location == ApiKeyLocation.QUERY) mapOf(keyParamName to requireNotNull(current)) else emptyMap()
+    override fun getQueryParams(): Map<String, String> = if (location == ApiKeyLocation.QUERY) mapOf(keyParamName to requireNotNull(current)) else emptyMap()
 
-    override fun getCookieParams(): Map<String, String> =
-        if (location == ApiKeyLocation.COOKIE) mapOf(keyParamName to requireNotNull(current)) else emptyMap()
+    override fun getCookieParams(): Map<String, String> = if (location == ApiKeyLocation.COOKIE) mapOf(keyParamName to requireNotNull(current)) else emptyMap()
 
     /**
      * Returns a string representation that redacts the API key so credentials

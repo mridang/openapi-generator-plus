@@ -1586,8 +1586,7 @@ internal object RetryPolicy {
     private val SECONDS = Regex("^[0-9]+(\\.[0-9]+)?$")
 
     /** True for GET, HEAD, OPTIONS, TRACE, PUT, DELETE and QUERY: safe to send again after a dropped connection. */
-    fun isIdempotentMethod(method: String): Boolean =
-        method.uppercase() in setOf("GET", "HEAD", "OPTIONS", "TRACE", "PUT", "DELETE", "QUERY")
+    fun isIdempotentMethod(method: String): Boolean = method.uppercase() in setOf("GET", "HEAD", "OPTIONS", "TRACE", "PUT", "DELETE", "QUERY")
 
     /** True for 408, 409, 429 and every 5xx except 501. */
     fun isRetryableStatus(status: Int): Boolean = status == 408 || status == 409 || status == 429 || (status in 500..599 && status != 501)

@@ -970,10 +970,7 @@ class ComposedSchemaTest {
     @DisplayName("two union values built from the same data compare equal decoded or built by a factory")
     fun twoUnionValuesBuiltFromTheSameDataCompareEqualDecodedOrBuiltByAFactory() =
         runBlocking<Unit> {
-            assertEquals(
-                json.decodeFromString<DryFood>("""{"foodType":"dry","weightKg":2.5}"""),
-                json.decodeFromString<DryFood>("""{"foodType":"dry","weightKg":2.5}"""),
-            )
+            assertEquals(json.decodeFromString<DryFood>("""{"foodType":"dry","weightKg":2.5}"""), json.decodeFromString<DryFood>("""{"foodType":"dry","weightKg":2.5}"""))
             assertEquals(PetFood.fromDryFood(DryFood(weightKg = 2.5)), PetFood.fromDryFood(DryFood(weightKg = 2.5)))
         }
 

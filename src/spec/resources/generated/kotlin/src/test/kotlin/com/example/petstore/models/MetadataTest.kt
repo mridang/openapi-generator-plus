@@ -554,9 +554,8 @@ class MetadataTest {
     fun builtModelHasOnlyFinalFields() {
         val fields =
             com.example.petstore.models.Pet::class.java.declaredFields.filter {
-                !java.lang.reflect.Modifier.isStatic(
-                    it.modifiers,
-                )
+                !java.lang.reflect.Modifier
+                    .isStatic(it.modifiers)
             }
         assertTrue(fields.isNotEmpty())
         assertTrue(
@@ -582,13 +581,14 @@ class MetadataTest {
     @DisplayName("a copy clears an optional field only when null is passed explicitly else keeps it")
     fun copyClearsOnlyOnExplicitNull() {
         val pet =
-            com.example.petstore.models.Pet(
-                name = "dog",
-                category =
-                    com.example.petstore.models
-                        .Category(name = "c"),
-                photoUrls = setOf(),
-            )
+            com.example.petstore.models
+                .Pet(
+                    name = "dog",
+                    category =
+                        com.example.petstore.models
+                            .Category(name = "c"),
+                    photoUrls = setOf(),
+                )
         assertNull(pet.copy(category = null).category)
         assertEquals(pet.category, pet.copy().category)
     }
@@ -598,13 +598,14 @@ class MetadataTest {
     @DisplayName("a copy can set or clear an optional field and the original model keeps its value")
     fun copyCanSetOrClearWithoutChangingTheOriginal() {
         val pet =
-            com.example.petstore.models.Pet(
-                name = "dog",
-                category =
-                    com.example.petstore.models
-                        .Category(name = "c"),
-                photoUrls = setOf(),
-            )
+            com.example.petstore.models
+                .Pet(
+                    name = "dog",
+                    category =
+                        com.example.petstore.models
+                            .Category(name = "c"),
+                    photoUrls = setOf(),
+                )
         assertEquals(
             "new",
             pet

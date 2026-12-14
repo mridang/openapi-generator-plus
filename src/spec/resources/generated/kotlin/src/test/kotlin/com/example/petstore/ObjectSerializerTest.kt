@@ -2560,10 +2560,8 @@ class ObjectSerializerTest {
                         .fromValue(wire)
                 val json =
                     serializer.serialize(
-                        com.example.petstore.models.StockItem(
-                            priority = com.example.petstore.models.Priority.NUMBER_1,
-                            availability = member,
-                        ),
+                        com.example.petstore.models
+                            .StockItem(priority = com.example.petstore.models.Priority.NUMBER_1, availability = member),
                     )
                 val quoted =
                     kotlinx.serialization.json
@@ -3651,11 +3649,8 @@ class ObjectSerializerTest {
         @DisplayName("an enum member held by a model is written as its exact declared wire string")
         fun enumMemberHeldByModelIsWrittenAsWireString() {
             val pet =
-                com.example.petstore.models.Pet(
-                    name = "dog",
-                    photoUrls = emptySet(),
-                    status = com.example.petstore.models.Pet.StatusEnum.PENDING,
-                )
+                com.example.petstore.models
+                    .Pet(name = "dog", photoUrls = emptySet(), status = com.example.petstore.models.Pet.StatusEnum.PENDING)
             assertTrue(serializer.serialize(pet).contains("\"status\":\"pending\""), serializer.serialize(pet))
         }
 
@@ -3681,26 +3676,17 @@ class ObjectSerializerTest {
         @DisplayName("values with equal content compare and hash equal and values with different content are distinct")
         fun equalContentComparesEqualAndDistinctContentDoesNot() {
             val a =
-                com.example.petstore.models.Pet(
-                    name = "dog",
-                    photoUrls = emptySet(),
-                    status = com.example.petstore.models.Pet.StatusEnum.SOLD,
-                )
+                com.example.petstore.models
+                    .Pet(name = "dog", photoUrls = emptySet(), status = com.example.petstore.models.Pet.StatusEnum.SOLD)
             val b =
-                com.example.petstore.models.Pet(
-                    name = "dog",
-                    photoUrls = emptySet(),
-                    status = com.example.petstore.models.Pet.StatusEnum.SOLD,
-                )
+                com.example.petstore.models
+                    .Pet(name = "dog", photoUrls = emptySet(), status = com.example.petstore.models.Pet.StatusEnum.SOLD)
             assertEquals(a, b)
             assertEquals(a.hashCode(), b.hashCode())
             assertNotEquals(
                 a,
-                com.example.petstore.models.Pet(
-                    name = "cat",
-                    photoUrls = emptySet(),
-                    status = com.example.petstore.models.Pet.StatusEnum.SOLD,
-                ),
+                com.example.petstore.models
+                    .Pet(name = "cat", photoUrls = emptySet(), status = com.example.petstore.models.Pet.StatusEnum.SOLD),
             )
         }
 
@@ -4192,10 +4178,7 @@ class ObjectSerializerTest {
             assertEquals("s", com.example.petstore.models.Tier.SMALL.value)
             assertEquals("m", com.example.petstore.models.Tier.MEDIUM.value)
             assertEquals("l", com.example.petstore.models.Tier.LARGE.value)
-            assertEquals(
-                com.example.petstore.models.Tier.MEDIUM,
-                serializer.deserialize<com.example.petstore.models.Subscription>("{\"rank\":1,\"tier\":\"m\"}")!!.tier,
-            )
+            assertEquals(com.example.petstore.models.Tier.MEDIUM, serializer.deserialize<com.example.petstore.models.Subscription>("{\"rank\":1,\"tier\":\"m\"}")!!.tier)
         }
 
         @Test
@@ -4215,14 +4198,8 @@ class ObjectSerializerTest {
         @DisplayName("an enum keyed by wire value names the listed members and derives the rest")
         fun objectNamesTheListedMembers() {
             assertEquals("paused", com.example.petstore.models.Stage.ON_HOLD.value)
-            assertEquals(
-                com.example.petstore.models.Stage.ON_HOLD,
-                serializer.deserialize<com.example.petstore.models.Subscription>("{\"rank\":1,\"stage\":\"paused\"}")!!.stage,
-            )
-            assertEquals(
-                com.example.petstore.models.Stage.ACTIVE,
-                serializer.deserialize<com.example.petstore.models.Subscription>("{\"rank\":1,\"stage\":\"active\"}")!!.stage,
-            )
+            assertEquals(com.example.petstore.models.Stage.ON_HOLD, serializer.deserialize<com.example.petstore.models.Subscription>("{\"rank\":1,\"stage\":\"paused\"}")!!.stage)
+            assertEquals(com.example.petstore.models.Stage.ACTIVE, serializer.deserialize<com.example.petstore.models.Subscription>("{\"rank\":1,\"stage\":\"active\"}")!!.stage)
         }
 
         @Test
@@ -4278,10 +4255,7 @@ class ObjectSerializerTest {
                     .Subscription(rank = com.example.petstore.models.Rank.LOW)
                     .tier,
             )
-            assertEquals(
-                com.example.petstore.models.Tier.MEDIUM,
-                serializer.deserialize<com.example.petstore.models.Subscription>("{\"rank\":1}")!!.tier,
-            )
+            assertEquals(com.example.petstore.models.Tier.MEDIUM, serializer.deserialize<com.example.petstore.models.Subscription>("{\"rank\":1}")!!.tier)
         }
 
         @Test
@@ -4294,10 +4268,7 @@ class ObjectSerializerTest {
                     .Defaults()
                     .swatch,
             )
-            assertEquals(
-                com.example.petstore.models.Swatch.GREEN,
-                serializer.deserialize<com.example.petstore.models.Defaults>("{}")!!.swatch,
-            )
+            assertEquals(com.example.petstore.models.Swatch.GREEN, serializer.deserialize<com.example.petstore.models.Defaults>("{}")!!.swatch)
         }
 
         @Test
@@ -4343,13 +4314,8 @@ class ObjectSerializerTest {
         @Tag("enums011")
         @DisplayName("a description with comment terminators or interpolation sigils still compiles")
         fun hostileDescriptionStaysAComment() {
-            @Suppress("ktlint:standard:max-line-length")
             val source = modelSource("Tier")
-            assertTrue(
-                source.contains(
-                    "    /** The largest tier. Ends with * / and #{x} and \$x. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes * / early, and one that holds \"\"\" triple quotes. */",
-                ),
-            )
+            assertTrue(source.contains("    /** The largest tier. Ends with * / and #{x} and \$x. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes * / early, and one that holds \"\"\" triple quotes. */"))
         }
     }
 
@@ -4993,10 +4959,7 @@ class ObjectSerializerTest {
                 com.example.petstore.models
                     .StockItem(priority = com.example.petstore.models.Priority.NUMBER_1)
             assertTrue(serializer.serialize(item).contains("\"priority\":1"))
-            assertEquals(
-                com.example.petstore.models.Priority.NUMBER_1,
-                serializer.deserialize<com.example.petstore.models.StockItem>("{\"priority\":1}")!!.priority,
-            )
+            assertEquals(com.example.petstore.models.Priority.NUMBER_1, serializer.deserialize<com.example.petstore.models.StockItem>("{\"priority\":1}")!!.priority)
         }
 
     @Test

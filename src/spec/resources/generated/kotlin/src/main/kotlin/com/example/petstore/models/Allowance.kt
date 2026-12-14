@@ -200,8 +200,7 @@ data class Allowance(
                 value: WeightEnum,
             ) = encoder.encodeSerializableValue(wire, value.value)
 
-            override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): WeightEnum =
-                fromValue(decoder.decodeSerializableValue(wire))
+            override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): WeightEnum = fromValue(decoder.decodeSerializableValue(wire))
         }
     }
 
@@ -231,8 +230,7 @@ data class Allowance(
                 value: ConfirmedEnum,
             ) = encoder.encodeSerializableValue(wire, value.value)
 
-            override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): ConfirmedEnum =
-                fromValue(decoder.decodeSerializableValue(wire))
+            override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): ConfirmedEnum = fromValue(decoder.decodeSerializableValue(wire))
         }
     }
 }

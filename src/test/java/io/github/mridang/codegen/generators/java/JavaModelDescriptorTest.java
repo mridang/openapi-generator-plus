@@ -17,6 +17,7 @@ import io.github.mridang.codegen.generators.model.ModelId;
 import io.github.mridang.codegen.generators.model.SharedModelGenerator;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.TreeSet;
 import org.junit.jupiter.api.Test;
 import io.swagger.v3.oas.models.media.Schema;
 
@@ -71,6 +72,22 @@ class JavaModelDescriptorTest {
     void everyJavaLangClashIsShadowed() {
         for (String clash : JavaModelDescriptor.JAVA_LANG_CLASHES) {
             assertEquals("Model" + clash, JAVA.shadowedBuiltins().get(clash));
+        }
+    }
+
+    @Test
+    void aModelNamedLikeAnImportedTypeTakesTheModelPrefix() {
+        assertEquals("ModelDuration", NamePipeline.apply("Duration", CasingKind.TYPE, JAVA, "Duration"));
+    }
+
+    /** The shadow list is the imported types: a new importFor entry without a shadow is a defect. */
+    @Test
+    void everyImportedTypeIsShadowed() {
+        assertEquals(
+                new TreeSet<>(JAVA.importFor().keySet()),
+                new TreeSet<>(JavaModelDescriptor.IMPORTED_TYPES));
+        for (String name : JAVA.importFor().keySet()) {
+            assertEquals("Model" + name, JAVA.shadowedBuiltins().get(name));
         }
     }
 

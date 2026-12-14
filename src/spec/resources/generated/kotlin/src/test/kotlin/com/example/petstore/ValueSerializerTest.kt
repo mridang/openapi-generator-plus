@@ -642,20 +642,14 @@ class ValueSerializerTest {
         @Tag("serializationparam055")
         @DisplayName("matrix array with explode false joins with comma")
         fun arrayExplodeFalseJoinsWithComma() {
-            assertEquals(
-                ";color=blue,black",
-                ValueSerializer.serializeStyled("color", listOf("blue", "black"), "path", "array", null, "matrix", false),
-            )
+            assertEquals(";color=blue,black", ValueSerializer.serializeStyled("color", listOf("blue", "black"), "path", "array", null, "matrix", false))
         }
 
         @Test
         @Tag("serializationparam056")
         @DisplayName("matrix array with explode true repeats name")
         fun arrayExplodeTrueRepeatsName() {
-            assertEquals(
-                ";color=blue;color=black",
-                ValueSerializer.serializeStyled("color", listOf("blue", "black"), "path", "array", null, "matrix", true),
-            )
+            assertEquals(";color=blue;color=black", ValueSerializer.serializeStyled("color", listOf("blue", "black"), "path", "array", null, "matrix", true))
         }
 
         @Test
@@ -680,20 +674,14 @@ class ValueSerializerTest {
         @Tag("serializationparam049")
         @DisplayName("label array with explode false joins with comma")
         fun arrayExplodeFalseJoinsWithComma() {
-            assertEquals(
-                ".blue,black",
-                ValueSerializer.serializeStyled("color", listOf("blue", "black"), "path", "array", null, "label", false),
-            )
+            assertEquals(".blue,black", ValueSerializer.serializeStyled("color", listOf("blue", "black"), "path", "array", null, "label", false))
         }
 
         @Test
         @Tag("serializationparam050")
         @DisplayName("label array with explode true joins with dot separator")
         fun arrayExplodeTrueJoinsWithDot() {
-            assertEquals(
-                ".blue.black",
-                ValueSerializer.serializeStyled("color", listOf("blue", "black"), "path", "array", null, "label", true),
-            )
+            assertEquals(".blue.black", ValueSerializer.serializeStyled("color", listOf("blue", "black"), "path", "array", null, "label", true))
         }
 
         @Test
@@ -744,20 +732,14 @@ class ValueSerializerTest {
         @Tag("serializationparam038")
         @DisplayName("form array with explode true returns list")
         fun arrayExplodeTrueReturnsList() {
-            assertEquals(
-                listOf("blue", "black"),
-                ValueSerializer.serializeStyled("color", listOf("blue", "black"), "query", "array", null, "form", true),
-            )
+            assertEquals(listOf("blue", "black"), ValueSerializer.serializeStyled("color", listOf("blue", "black"), "query", "array", null, "form", true))
         }
 
         @Test
         @Tag("serializationparam037")
         @DisplayName("form array with explode false joins with comma")
         fun arrayExplodeFalseJoinsWithComma() {
-            assertEquals(
-                "blue,black",
-                ValueSerializer.serializeStyled("color", listOf("blue", "black"), "query", "array", null, "form", false),
-            )
+            assertEquals("blue,black", ValueSerializer.serializeStyled("color", listOf("blue", "black"), "query", "array", null, "form", false))
         }
 
         @Test
@@ -789,14 +771,8 @@ class ValueSerializerTest {
         @Tag("serializationparam093")
         @DisplayName("space Delimited array joins with space")
         fun arrayJoinsWithSpace() {
-            assertEquals(
-                "blue black",
-                ValueSerializer.serializeStyled("color", listOf("blue", "black"), "query", "array", null, "spaceDelimited", false),
-            )
-            assertEquals(
-                listOf("blue", "black"),
-                ValueSerializer.serializeStyled("color", listOf("blue", "black"), "query", "array", null, "spaceDelimited", true),
-            )
+            assertEquals("blue black", ValueSerializer.serializeStyled("color", listOf("blue", "black"), "query", "array", null, "spaceDelimited", false))
+            assertEquals(listOf("blue", "black"), ValueSerializer.serializeStyled("color", listOf("blue", "black"), "query", "array", null, "spaceDelimited", true))
         }
 
         @Test
@@ -814,14 +790,8 @@ class ValueSerializerTest {
         @Tag("serializationparam074")
         @DisplayName("pipe Delimited array joins with pipe")
         fun arrayJoinsWithPipe() {
-            assertEquals(
-                "blue|black",
-                ValueSerializer.serializeStyled("color", listOf("blue", "black"), "query", "array", null, "pipeDelimited", false),
-            )
-            assertEquals(
-                listOf("blue", "black"),
-                ValueSerializer.serializeStyled("color", listOf("blue", "black"), "query", "array", null, "pipeDelimited", true),
-            )
+            assertEquals("blue|black", ValueSerializer.serializeStyled("color", listOf("blue", "black"), "query", "array", null, "pipeDelimited", false))
+            assertEquals(listOf("blue", "black"), ValueSerializer.serializeStyled("color", listOf("blue", "black"), "query", "array", null, "pipeDelimited", true))
         }
 
         @Test

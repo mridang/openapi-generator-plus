@@ -613,8 +613,7 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
     @Test
     @Tag("auth048")
     @DisplayName("the authorization code flow builds the exact authorize URL with the declared scopes")
-    fun theAuthorizationCodeFlowBuildsTheExactAuthorizeURLWithTheDeclaredScopes() =
-        theCodeExchangeGoesToTokenUrlAndTheRefreshGrantToRefreshUrl()
+    fun theAuthorizationCodeFlowBuildsTheExactAuthorizeURLWithTheDeclaredScopes() = theCodeExchangeGoesToTokenUrlAndTheRefreshGrantToRefreshUrl()
 
     @Test
     @Tag("auth052")

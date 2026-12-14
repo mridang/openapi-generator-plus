@@ -10,13 +10,15 @@ insert_final_newline = true
 
 [*.kt]
 ktlint_code_style = ktlint_official
+# Owner decision: generated Kotlin lines may be longer than ktlint's default limit,
+# so max-line-length is switched off for generated projects only.
 ktlint_standard_max-line-length = {{ktlintMaxLineLength}}
 # The only three on-demand imports the generator emits. Ktor's request,
 # statement and http packages are extension-function DSLs meant to be imported
 # whole; JUnit's Assertions is a facade of static asserts; and the SDK's own
 # packages are imported whole by the generated tests, because which types exist
 # there is decided by the OpenAPI document, not by the template. Every other
-# wildcard import is still an error, and no generated file disables the rule.
+# wildcard import is still an error. No other rule is switched off.
 ij_kotlin_packages_to_use_import_on_demand = io.ktor.**,org.junit.jupiter.api.Assertions.**,{{invokerPackage}}.**
 
 [*.kts]

@@ -19,7 +19,6 @@ import kotlinx.serialization.UseSerializers
 
 /** Ends a comment early with *_/ or opens one with /_*, holds a regex ^[a-z]+$, a generic List<String>, #{interpolation}, $variable, \(swift) and an @example tag. */
 @Serializable
-@Suppress("ktlint:standard:max-line-length")
 data class WireNameShapes(
     /**
      * A wire name that starts with a dollar sign.

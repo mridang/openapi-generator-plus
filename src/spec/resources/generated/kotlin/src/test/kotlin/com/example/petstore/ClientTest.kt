@@ -322,8 +322,7 @@ class ClientTest {
     @Test
     @Tag("lifecycle043")
     @DisplayName("after close a new request fails with a closed client error and never reaches the network")
-    fun afterCloseANewRequestFailsWithAClosedClientErrorAndNeverReachesTheNetwork() =
-        aRequestAfterCloseFailsWithTheClosedClientErrorAndNeverReachesTheTransport()
+    fun afterCloseANewRequestFailsWithAClosedClientErrorAndNeverReachesTheNetwork() = aRequestAfterCloseFailsWithTheClosedClientErrorAndNeverReachesTheTransport()
 
     @Test
     @Tag("lifecycle038")
@@ -702,9 +701,7 @@ class ClientTest {
     @Tag("mocking001")
     @DisplayName("every API group has an interface listing its operations and the with http info variants")
     fun everyGroupHasAnInterfaceTheClassImplements() {
-        assertTrue(
-            com.example.petstore.api.AdoptionsApiInterface::class.java.isAssignableFrom(com.example.petstore.api.AdoptionsApi::class.java),
-        )
+        assertTrue(com.example.petstore.api.AdoptionsApiInterface::class.java.isAssignableFrom(com.example.petstore.api.AdoptionsApi::class.java))
         val adoptionsListed =
             com.example.petstore.api.AdoptionsApiInterface::class.java.methods
                 .map { it.name }
@@ -715,9 +712,7 @@ class ClientTest {
         assertTrue("getAdoptionWithHttpInfo" in adoptionsListed)
         assertTrue("uploadAdoptionContract" in adoptionsListed)
         assertTrue("uploadAdoptionContractWithHttpInfo" in adoptionsListed)
-        assertTrue(
-            com.example.petstore.api.DocumentsApiInterface::class.java.isAssignableFrom(com.example.petstore.api.DocumentsApi::class.java),
-        )
+        assertTrue(com.example.petstore.api.DocumentsApiInterface::class.java.isAssignableFrom(com.example.petstore.api.DocumentsApi::class.java))
         val documentsListed =
             com.example.petstore.api.DocumentsApiInterface::class.java.methods
                 .map { it.name }
@@ -838,9 +833,7 @@ class ClientTest {
         assertTrue("uploadPetDocumentOctetWithHttpInfo" in petListed)
         assertTrue("uploadPetScan" in petListed)
         assertTrue("uploadPetScanWithHttpInfo" in petListed)
-        assertTrue(
-            com.example.petstore.api.ProblemsApiInterface::class.java.isAssignableFrom(com.example.petstore.api.ProblemsApi::class.java),
-        )
+        assertTrue(com.example.petstore.api.ProblemsApiInterface::class.java.isAssignableFrom(com.example.petstore.api.ProblemsApi::class.java))
         val problemsListed =
             com.example.petstore.api.ProblemsApiInterface::class.java.methods
                 .map { it.name }

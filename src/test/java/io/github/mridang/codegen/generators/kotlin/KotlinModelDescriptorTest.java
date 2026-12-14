@@ -17,6 +17,7 @@ import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
 import io.github.mridang.codegen.generators.model.ModelId;
+import io.github.mridang.codegen.generators.model.NamePipeline;
 import io.github.mridang.codegen.generators.model.SharedModelGenerator;
 import io.swagger.v3.oas.models.media.Schema;
 import java.util.Arrays;
@@ -283,5 +284,14 @@ class KotlinModelDescriptorTest {
 
         SharedModelGenerator.generate(Map.of("Holder", object(props)), KOTLIN).models().get(ModelId.of("Holder"))
                 .fields().forEach(field -> org.junit.jupiter.api.Assertions.assertNull(field.defaultText()));
+    }
+
+    /** Every type a generated file imports by simple name is shadowed, so a model of that name is prefixed. */
+    @Test
+    void everyImportedTypeIsShadowed() {
+        for (String name : KOTLIN.importFor().keySet()) {
+            assertEquals("Model" + name, KOTLIN.shadowedBuiltins().get(name));
+        }
+        assertEquals("ModelDuration", NamePipeline.apply("Duration", CasingKind.TYPE, KOTLIN, "Duration"));
     }
 }

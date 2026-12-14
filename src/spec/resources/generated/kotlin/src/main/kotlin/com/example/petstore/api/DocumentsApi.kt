@@ -67,12 +67,7 @@ class DocumentsApi :
         var path = "/search/documents"
         val queryParams = mutableMapOf<String, Any?>()
         if (options?.contentTypes != null) {
-            ValueSerializer.putQuery(
-                queryParams,
-                "contentTypes",
-                ValueSerializer.serializeStyled("contentTypes", options!!.contentTypes, "query", "List<String>", "csv", "form", false),
-                false,
-            )
+            ValueSerializer.putQuery(queryParams, "contentTypes", ValueSerializer.serializeStyled("contentTypes", options!!.contentTypes, "query", "List<String>", "csv", "form", false), false)
         }
         val headerParams = mutableMapOf<String, String>()
         return invokeApiForResult<

@@ -15,16 +15,5 @@ class AdoptionClientAuthClientCredentialsAuthenticator : OAuth2ClientCredentials
      * @param clientSecret the clientSecret credential; left out, it is read once from `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_SECRET` (an empty value counts as unset)
      * @throws IllegalArgumentException if a credential is neither passed nor set in its variable
      */
-    @Suppress("ktlint:standard:max-line-length")
-    constructor(
-        host: String,
-        clientId: String? = null,
-        clientSecret: String? = null,
-    ) : super(
-        host,
-        CredentialEnvironment.require(clientId, "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_ID", "clientId"),
-        CredentialEnvironment.require(clientSecret, "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_SECRET", "clientSecret"),
-        "https://auth.example.com/oauth/token",
-        listOf("adoptions:read"),
-    )
+    constructor(host: String, clientId: String? = null, clientSecret: String? = null) : super(host, CredentialEnvironment.require(clientId, "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_ID", "clientId"), CredentialEnvironment.require(clientSecret, "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_SECRET", "clientSecret"), "https://auth.example.com/oauth/token", listOf("adoptions:read"))
 }

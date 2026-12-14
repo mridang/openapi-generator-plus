@@ -62,8 +62,7 @@ data class EnumFlags(
                 value: FlagEnum,
             ) = encoder.encodeSerializableValue(wire, value.value)
 
-            override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): FlagEnum =
-                fromValue(decoder.decodeSerializableValue(wire))
+            override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): FlagEnum = fromValue(decoder.decodeSerializableValue(wire))
         }
     }
 
@@ -94,8 +93,7 @@ data class EnumFlags(
                 value: RatioEnum,
             ) = encoder.encodeSerializableValue(wire, value.value)
 
-            override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): RatioEnum =
-                fromValue(decoder.decodeSerializableValue(wire))
+            override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): RatioEnum = fromValue(decoder.decodeSerializableValue(wire))
         }
     }
 }

@@ -588,10 +588,7 @@ class BearerAuthenticatorTest {
     @DisplayName("the Basic and Bearer scheme authenticators send the same header as their base authenticators")
     fun theBasicAndBearerSchemeAuthenticatorsSendTheSameHeaderAsTheirBaseAuthenticators() =
         runBlocking<Unit> {
-            assertEquals(
-                "Basic dXNlcjpwYXNz",
-                BasicAuthenticator("https://api.example.com", "user", "pass").getAuthHeaders()["Authorization"],
-            )
+            assertEquals("Basic dXNlcjpwYXNz", BasicAuthenticator("https://api.example.com", "user", "pass").getAuthHeaders()["Authorization"])
             assertEquals("Bearer tok-123", BearerAuthenticator("https://api.example.com", "tok-123").getAuthHeaders()["Authorization"])
             assertThrows(IllegalArgumentException::class.java) {
                 BearerAuthenticator("https://api.example.com", "tok\r\nInjected: yes")

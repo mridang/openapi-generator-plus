@@ -824,8 +824,6 @@ class PetApi :
             // value must fail closed here to prevent request-header injection,
             // rather than being interpolated raw into the Cookie header.
             val cookieName = "api_key"
-
-            @Suppress("ktlint:standard:max-line-length")
             val cookieValue = ValueSerializer.serializeStyled("api_key", options!!.apiKey, "cookie", "String", null, "form", true) as String
             require(isValidCookieName(cookieName)) {
                 "Cookie name '$cookieName' contains characters forbidden by RFC 6265"
@@ -1034,25 +1032,14 @@ class PetApi :
             queryParams.putAll(ValueSerializer.serializeDeepObject("filter", options!!.filter))
         }
         if (options?.bornAfter != null) {
-            ValueSerializer.putQuery(
-                queryParams,
-                "bornAfter",
-                ValueSerializer.serializeStyled("bornAfter", options!!.bornAfter, "query", "LocalDate", null, "form", true),
-                false,
-            )
+            ValueSerializer.putQuery(queryParams, "bornAfter", ValueSerializer.serializeStyled("bornAfter", options!!.bornAfter, "query", "LocalDate", null, "form", true), false)
         }
         if (options?.n2ndPage != null) {
-            ValueSerializer.putQuery(
-                queryParams,
-                "2ndPage",
-                ValueSerializer.serializeStyled("2ndPage", options!!.n2ndPage, "query", "Int", null, "form", true),
-                false,
-            )
+            ValueSerializer.putQuery(queryParams, "2ndPage", ValueSerializer.serializeStyled("2ndPage", options!!.n2ndPage, "query", "Int", null, "form", true), false)
         }
         val headerParams = mutableMapOf<String, String>()
         if (options?.reportDate != null) {
-            headerParams["Report-Date"] =
-                ValueSerializer.serializeStyled("Report-Date", options!!.reportDate, "header", "LocalDate", null, "simple", false) as String
+            headerParams["Report-Date"] = ValueSerializer.serializeStyled("Report-Date", options!!.reportDate, "header", "LocalDate", null, "simple", false) as String
         }
         return invokeApiForResult<
             List<Pet>,
@@ -1367,7 +1354,6 @@ class PetApi :
      * @deprecated This operation is deprecated.
      */
     @Deprecated("This operation is deprecated.")
-    @Suppress("ktlint:standard:max-line-length")
     override suspend fun getPetById(
         petId: Long,
         server: GetPetByIdServer?,
@@ -1492,23 +1478,9 @@ class PetApi :
                     ValueSerializer.serializeStyled("name", name, "path", "String", null, "simple", false) as String,
                 )
         val queryParams = mutableMapOf<String, Any?>()
-        ValueSerializer.putQuery(
-            queryParams,
-            "category",
-            ValueSerializer.serializeStyled("category", options.category, "query", "String", null, "form", true),
-            false,
-        )
+        ValueSerializer.putQuery(queryParams, "category", ValueSerializer.serializeStyled("category", options.category, "query", "String", null, "form", true), false)
         val headerParams = mutableMapOf<String, String>()
-        headerParams["X-Correlation-Id"] =
-            ValueSerializer.serializeStyled(
-                "X-Correlation-Id",
-                options.xCorrelationId,
-                "header",
-                "String",
-                null,
-                "simple",
-                false,
-            ) as String
+        headerParams["X-Correlation-Id"] = ValueSerializer.serializeStyled("X-Correlation-Id", options.xCorrelationId, "header", "String", null, "simple", false) as String
         return invokeApiForResult<
             Pet,
         >(
@@ -1563,23 +1535,13 @@ class PetApi :
         if (noteValue == null) {
             queryParams["note"] = ""
         } else {
-            ValueSerializer.putQuery(
-                queryParams,
-                "note",
-                ValueSerializer.serializeStyled("note", noteValue, "query", "String", null, "form", true),
-                false,
-            )
+            ValueSerializer.putQuery(queryParams, "note", ValueSerializer.serializeStyled("note", noteValue, "query", "String", null, "form", true), false)
         }
         val rankValue = options.rank
         if (rankValue == null) {
             queryParams["rank"] = ""
         } else {
-            ValueSerializer.putQuery(
-                queryParams,
-                "rank",
-                ValueSerializer.serializeStyled("rank", rankValue, "query", "Long", null, "form", true),
-                false,
-            )
+            ValueSerializer.putQuery(queryParams, "rank", ValueSerializer.serializeStyled("rank", rankValue, "query", "Long", null, "form", true), false)
         }
         val headerParams = mutableMapOf<String, String>()
         return invokeApiForResult<
@@ -1612,7 +1574,6 @@ class PetApi :
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
      */
-    @Suppress("ktlint:standard:max-line-length")
     override suspend fun getPetPassport(
         petId: Long,
         options: GetPetPassportOptions?,
@@ -1807,12 +1768,7 @@ class PetApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         if (options.days != null) {
-            ValueSerializer.putQuery(
-                queryParams,
-                "days",
-                ValueSerializer.serializeStyled("days", options.days, "query", "List<LocalDate>", "multi", "form", true),
-                false,
-            )
+            ValueSerializer.putQuery(queryParams, "days", ValueSerializer.serializeStyled("days", options.days, "query", "List<LocalDate>", "multi", "form", true), false)
         }
         val headerParams = mutableMapOf<String, String>()
         val cookieParts = mutableListOf<String>()
@@ -1823,8 +1779,6 @@ class PetApi :
             // value must fail closed here to prevent request-header injection,
             // rather than being interpolated raw into the Cookie header.
             val cookieName = "session"
-
-            @Suppress("ktlint:standard:max-line-length")
             val cookieValue = ValueSerializer.serializeStyled("session", options.session, "cookie", "String", null, "form", true) as String
             require(isValidCookieName(cookieName)) {
                 "Cookie name '$cookieName' contains characters forbidden by RFC 6265"
@@ -1914,76 +1868,36 @@ class PetApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         if (options?.colors != null) {
-            ValueSerializer.putQuery(
-                queryParams,
-                "colors",
-                ValueSerializer.serializeStyled("colors", options!!.colors, "query", "List<String>", "pipes", "pipeDelimited", false),
-                false,
-            )
+            ValueSerializer.putQuery(queryParams, "colors", ValueSerializer.serializeStyled("colors", options!!.colors, "query", "List<String>", "pipes", "pipeDelimited", false), false)
         }
         if (options?.sizes != null) {
-            ValueSerializer.putQuery(
-                queryParams,
-                "sizes",
-                ValueSerializer.serializeStyled("sizes", options!!.sizes, "query", "List<String>", "ssv", "spaceDelimited", false),
-                false,
-            )
+            ValueSerializer.putQuery(queryParams, "sizes", ValueSerializer.serializeStyled("sizes", options!!.sizes, "query", "List<String>", "ssv", "spaceDelimited", false), false)
         }
         if (options != null) {
             val filterStyled = ValueSerializer.serializeStyled("filter", options.filter, "query", "String", null, "form", true)
             ValueSerializer.putQuery(queryParams, "filter", filterStyled, false)
         }
         if (options?.revision != null) {
-            ValueSerializer.putQuery(
-                queryParams,
-                "revision",
-                ValueSerializer.serializeStyled("revision", options!!.revision, "query", "String", null, "form", true),
-                true,
-            )
+            ValueSerializer.putQuery(queryParams, "revision", ValueSerializer.serializeStyled("revision", options!!.revision, "query", "String", null, "form", true), true)
         }
         if (options?.criteria != null) {
-            ValueSerializer.putQuery(
-                queryParams,
-                "criteria",
-                ValueSerializer.serializeStyled("criteria", options!!.criteria, "query", "PetCriteria", null, "form", true),
-                false,
-            )
+            ValueSerializer.putQuery(queryParams, "criteria", ValueSerializer.serializeStyled("criteria", options!!.criteria, "query", "PetCriteria", null, "form", true), false)
         }
         if (options?.criteriaCsv != null) {
-            ValueSerializer.putQuery(
-                queryParams,
-                "criteriaCsv",
-                ValueSerializer.serializeStyled("criteriaCsv", options!!.criteriaCsv, "query", "PetCriteria", null, "form", false),
-                false,
-            )
+            ValueSerializer.putQuery(queryParams, "criteriaCsv", ValueSerializer.serializeStyled("criteriaCsv", options!!.criteriaCsv, "query", "PetCriteria", null, "form", false), false)
         }
         if (options?.criteriaDeep != null) {
             queryParams.putAll(ValueSerializer.serializeDeepObject("criteriaDeep", options!!.criteriaDeep))
         }
         if (options?.fingerprint != null) {
-            ValueSerializer.putQuery(
-                queryParams,
-                "fingerprint",
-                ValueSerializer.serializeStyled("fingerprint", options!!.fingerprint, "query", "ByteArray", null, "form", true),
-                false,
-            )
+            ValueSerializer.putQuery(queryParams, "fingerprint", ValueSerializer.serializeStyled("fingerprint", options!!.fingerprint, "query", "ByteArray", null, "form", true), false)
         }
         val headerParams = mutableMapOf<String, String>()
         if (options?.xCriteria != null) {
-            headerParams["X-Criteria"] =
-                ValueSerializer.serializeStyled("X-Criteria", options!!.xCriteria, "header", "PetCriteria", null, "simple", false) as String
+            headerParams["X-Criteria"] = ValueSerializer.serializeStyled("X-Criteria", options!!.xCriteria, "header", "PetCriteria", null, "simple", false) as String
         }
         if (options?.xFingerprint != null) {
-            headerParams["X-Fingerprint"] =
-                ValueSerializer.serializeStyled(
-                    "X-Fingerprint",
-                    options!!.xFingerprint,
-                    "header",
-                    "ByteArray",
-                    null,
-                    "simple",
-                    false,
-                ) as String
+            headerParams["X-Fingerprint"] = ValueSerializer.serializeStyled("X-Fingerprint", options!!.xFingerprint, "header", "ByteArray", null, "simple", false) as String
         }
         return invokeApiForResult<
             Pet,
@@ -2107,12 +2021,7 @@ class PetApi :
         var path = "/pet/archive"
         val queryParams = mutableMapOf<String, Any?>()
         if (options?.cursor != null) {
-            ValueSerializer.putQuery(
-                queryParams,
-                "cursor",
-                ValueSerializer.serializeStyled("cursor", options!!.cursor, "query", "String", null, "form", true),
-                false,
-            )
+            ValueSerializer.putQuery(queryParams, "cursor", ValueSerializer.serializeStyled("cursor", options!!.cursor, "query", "String", null, "form", true), false)
         }
         val headerParams = mutableMapOf<String, String>()
         return invokeApiForResult<
@@ -2163,28 +2072,13 @@ class PetApi :
         var path = "/pet/catalog"
         val queryParams = mutableMapOf<String, Any?>()
         if (options?.bucket != null) {
-            ValueSerializer.putQuery(
-                queryParams,
-                "bucket",
-                ValueSerializer.serializeStyled("bucket", options!!.bucket, "query", "Bucket", null, "form", true),
-                false,
-            )
+            ValueSerializer.putQuery(queryParams, "bucket", ValueSerializer.serializeStyled("bucket", options!!.bucket, "query", "Bucket", null, "form", true), false)
         }
         if (options?.limit != null) {
-            ValueSerializer.putQuery(
-                queryParams,
-                "limit",
-                ValueSerializer.serializeStyled("limit", options!!.limit, "query", "Int", null, "form", true),
-                false,
-            )
+            ValueSerializer.putQuery(queryParams, "limit", ValueSerializer.serializeStyled("limit", options!!.limit, "query", "Int", null, "form", true), false)
         }
         if (options?.cursor != null) {
-            ValueSerializer.putQuery(
-                queryParams,
-                "cursor",
-                ValueSerializer.serializeStyled("cursor", options!!.cursor, "query", "String", null, "form", true),
-                false,
-            )
+            ValueSerializer.putQuery(queryParams, "cursor", ValueSerializer.serializeStyled("cursor", options!!.cursor, "query", "String", null, "form", true), false)
         }
         val headerParams = mutableMapOf<String, String>()
         return invokeApiForResult<
@@ -2260,12 +2154,7 @@ class PetApi :
         var path = "/pet/events"
         val queryParams = mutableMapOf<String, Any?>()
         if (options?.since != null) {
-            ValueSerializer.putQuery(
-                queryParams,
-                "since",
-                ValueSerializer.serializeStyled("since", options!!.since, "query", "String", null, "form", true),
-                false,
-            )
+            ValueSerializer.putQuery(queryParams, "since", ValueSerializer.serializeStyled("since", options!!.since, "query", "String", null, "form", true), false)
         }
         val headerParams = mutableMapOf<String, String>()
         return invokeApiForResult<
@@ -2347,12 +2236,7 @@ class PetApi :
         var path = "/pet/feed"
         val queryParams = mutableMapOf<String, Any?>()
         if (options?.limit != null) {
-            ValueSerializer.putQuery(
-                queryParams,
-                "limit",
-                ValueSerializer.serializeStyled("limit", options!!.limit, "query", "Int", null, "form", true),
-                false,
-            )
+            ValueSerializer.putQuery(queryParams, "limit", ValueSerializer.serializeStyled("limit", options!!.limit, "query", "Int", null, "form", true), false)
         }
         val headerParams = mutableMapOf<String, String>()
         if (pageUrl != null) {
@@ -2426,12 +2310,7 @@ class PetApi :
         var path = "/pet/matches"
         val queryParams = mutableMapOf<String, Any?>()
         if (options?.cursor != null) {
-            ValueSerializer.putQuery(
-                queryParams,
-                "cursor",
-                ValueSerializer.serializeStyled("cursor", options!!.cursor, "query", "String", null, "form", true),
-                false,
-            )
+            ValueSerializer.putQuery(queryParams, "cursor", ValueSerializer.serializeStyled("cursor", options!!.cursor, "query", "String", null, "form", true), false)
         }
         val headerParams = mutableMapOf<String, String>()
         return invokeApiForResult<
@@ -2474,8 +2353,7 @@ class PetApi :
         }
 
     /** Same as [listPetNextUrl] but returns the full [ApiResult] (status code, headers and body). */
-    override suspend fun listPetNextUrlWithHttpInfo(options: ListPetNextUrlOptions?): ApiResult<PetNextUrlPage> =
-        listPetNextUrlPage(options, null)
+    override suspend fun listPetNextUrlWithHttpInfo(options: ListPetNextUrlOptions?): ApiResult<PetNextUrlPage> = listPetNextUrlPage(options, null)
 
     // One page of the list: the first when pageUrl is null, else the URL the Link header named.
     private suspend fun listPetNextUrlPage(
@@ -2489,12 +2367,7 @@ class PetApi :
         var path = "/pet/next"
         val queryParams = mutableMapOf<String, Any?>()
         if (options?.limit != null) {
-            ValueSerializer.putQuery(
-                queryParams,
-                "limit",
-                ValueSerializer.serializeStyled("limit", options!!.limit, "query", "Int", null, "form", true),
-                false,
-            )
+            ValueSerializer.putQuery(queryParams, "limit", ValueSerializer.serializeStyled("limit", options!!.limit, "query", "Int", null, "form", true), false)
         }
         val headerParams = mutableMapOf<String, String>()
         if (pageUrl != null) {
@@ -2569,12 +2442,7 @@ class PetApi :
         var path = "/pet/notes"
         val queryParams = mutableMapOf<String, Any?>()
         if (options?.pos != null) {
-            ValueSerializer.putQuery(
-                queryParams,
-                "pos",
-                ValueSerializer.serializeStyled("pos", options!!.pos, "query", "String", null, "form", true),
-                false,
-            )
+            ValueSerializer.putQuery(queryParams, "pos", ValueSerializer.serializeStyled("pos", options!!.pos, "query", "String", null, "form", true), false)
         }
         val headerParams = mutableMapOf<String, String>()
         return invokeApiForResult<
@@ -2650,20 +2518,10 @@ class PetApi :
         var path = "/pet/offsets"
         val queryParams = mutableMapOf<String, Any?>()
         if (options?.offset != null) {
-            ValueSerializer.putQuery(
-                queryParams,
-                "offset",
-                ValueSerializer.serializeStyled("offset", options!!.offset, "query", "Int", null, "form", true),
-                false,
-            )
+            ValueSerializer.putQuery(queryParams, "offset", ValueSerializer.serializeStyled("offset", options!!.offset, "query", "Int", null, "form", true), false)
         }
         if (options?.limit != null) {
-            ValueSerializer.putQuery(
-                queryParams,
-                "limit",
-                ValueSerializer.serializeStyled("limit", options!!.limit, "query", "Int", null, "form", true),
-                false,
-            )
+            ValueSerializer.putQuery(queryParams, "limit", ValueSerializer.serializeStyled("limit", options!!.limit, "query", "Int", null, "form", true), false)
         }
         val headerParams = mutableMapOf<String, String>()
         return invokeApiForResult<
@@ -2739,20 +2597,10 @@ class PetApi :
         var path = "/pet/pages"
         val queryParams = mutableMapOf<String, Any?>()
         if (options?.page != null) {
-            ValueSerializer.putQuery(
-                queryParams,
-                "page",
-                ValueSerializer.serializeStyled("page", options!!.page, "query", "Int", null, "form", true),
-                false,
-            )
+            ValueSerializer.putQuery(queryParams, "page", ValueSerializer.serializeStyled("page", options!!.page, "query", "Int", null, "form", true), false)
         }
         if (options?.perPage != null) {
-            ValueSerializer.putQuery(
-                queryParams,
-                "per_page",
-                ValueSerializer.serializeStyled("per_page", options!!.perPage, "query", "Int", null, "form", true),
-                false,
-            )
+            ValueSerializer.putQuery(queryParams, "per_page", ValueSerializer.serializeStyled("per_page", options!!.perPage, "query", "Int", null, "form", true), false)
         }
         val headerParams = mutableMapOf<String, String>()
         return invokeApiForResult<
@@ -2828,20 +2676,10 @@ class PetApi :
         var path = "/pet/after"
         val queryParams = mutableMapOf<String, Any?>()
         if (options?.startingAfter != null) {
-            ValueSerializer.putQuery(
-                queryParams,
-                "starting_after",
-                ValueSerializer.serializeStyled("starting_after", options!!.startingAfter, "query", "String", null, "form", true),
-                false,
-            )
+            ValueSerializer.putQuery(queryParams, "starting_after", ValueSerializer.serializeStyled("starting_after", options!!.startingAfter, "query", "String", null, "form", true), false)
         }
         if (options?.limit != null) {
-            ValueSerializer.putQuery(
-                queryParams,
-                "limit",
-                ValueSerializer.serializeStyled("limit", options!!.limit, "query", "Int", null, "form", true),
-                false,
-            )
+            ValueSerializer.putQuery(queryParams, "limit", ValueSerializer.serializeStyled("limit", options!!.limit, "query", "Int", null, "form", true), false)
         }
         val headerParams = mutableMapOf<String, String>()
         return invokeApiForResult<
@@ -3067,8 +2905,7 @@ class PetApi :
      */
     override suspend fun recordPetCatalogEntry(
         petId: Long,
-        petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields:
-            PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+        petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields: PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
         options: RecordPetCatalogEntryOptions?,
     ) {
         recordPetCatalogEntryWithHttpInfo(
@@ -3081,15 +2918,12 @@ class PetApi :
     /** Same as [recordPetCatalogEntry] but returns the full [ApiResult] (status code, headers and body). */
     override suspend fun recordPetCatalogEntryWithHttpInfo(
         petId: Long,
-        petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields:
-            PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+        petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields: PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
         options: RecordPetCatalogEntryOptions?,
     ): ApiResult<Unit> {
         val callTimeout: Long? = options?.timeout
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
-
-        @Suppress("ktlint:standard:max-line-length")
         val callRawQuery: String? = options?.rawQuery
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.recordPetCatalogEntry"
@@ -3165,19 +2999,9 @@ class PetApi :
                     ValueSerializer.serializeStyled("petId", petId, "path", "Long", null, "simple", false) as String,
                 )
         val queryParams = mutableMapOf<String, Any?>()
-        ValueSerializer.putQuery(
-            queryParams,
-            "callbackUri",
-            ValueSerializer.serializeStyled("callbackUri", options.callbackUri, "query", "URI", null, "form", true),
-            false,
-        )
+        ValueSerializer.putQuery(queryParams, "callbackUri", ValueSerializer.serializeStyled("callbackUri", options.callbackUri, "query", "URI", null, "form", true), false)
         if (options.filter != null) {
-            ValueSerializer.putQuery(
-                queryParams,
-                "filter",
-                ValueSerializer.serializeStyled("filter", options.filter, "query", "Any", null, "form", true),
-                false,
-            )
+            ValueSerializer.putQuery(queryParams, "filter", ValueSerializer.serializeStyled("filter", options.filter, "query", "Any", null, "form", true), false)
         }
         val headerParams = mutableMapOf<String, String>()
         val formBody = mutableMapOf<String, Any?>()
@@ -3249,19 +3073,9 @@ class PetApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         if (options.snoozeMinutes != null) {
-            ValueSerializer.putQuery(
-                queryParams,
-                "snoozeMinutes",
-                ValueSerializer.serializeStyled("snoozeMinutes", options.snoozeMinutes, "query", "Long", null, "form", true),
-                false,
-            )
+            ValueSerializer.putQuery(queryParams, "snoozeMinutes", ValueSerializer.serializeStyled("snoozeMinutes", options.snoozeMinutes, "query", "Long", null, "form", true), false)
         }
-        ValueSerializer.putQuery(
-            queryParams,
-            "channel",
-            ValueSerializer.serializeStyled("channel", options.channel, "query", "String", null, "form", true),
-            false,
-        )
+        ValueSerializer.putQuery(queryParams, "channel", ValueSerializer.serializeStyled("channel", options.channel, "query", "String", null, "form", true), false)
         val headerParams = mutableMapOf<String, String>()
         return invokeApiForResult<Unit>(
             "POST",
@@ -3314,43 +3128,18 @@ class PetApi :
         }
         var path = "/pet/search"
         val queryParams = mutableMapOf<String, Any?>()
-        ValueSerializer.putQuery(
-            queryParams,
-            "owner",
-            ValueSerializer.serializeStyled("owner", options.owner, "query", "String", null, "form", true),
-            false,
-        )
+        ValueSerializer.putQuery(queryParams, "owner", ValueSerializer.serializeStyled("owner", options.owner, "query", "String", null, "form", true), false)
         if (options.tags != null) {
-            ValueSerializer.putQuery(
-                queryParams,
-                "tags",
-                ValueSerializer.serializeStyled("tags", options.tags, "query", "List<String>", "multi", "form", true),
-                false,
-            )
+            ValueSerializer.putQuery(queryParams, "tags", ValueSerializer.serializeStyled("tags", options.tags, "query", "List<String>", "multi", "form", true), false)
         }
         if (options.ids != null) {
-            ValueSerializer.putQuery(
-                queryParams,
-                "ids",
-                ValueSerializer.serializeStyled("ids", options.ids, "query", "List<Long>", "multi", "form", true),
-                false,
-            )
+            ValueSerializer.putQuery(queryParams, "ids", ValueSerializer.serializeStyled("ids", options.ids, "query", "List<Long>", "multi", "form", true), false)
         }
         if (options.owners != null) {
-            ValueSerializer.putQuery(
-                queryParams,
-                "owners",
-                ValueSerializer.serializeStyled("owners", options.owners, "query", "List<Tag>", "multi", "form", true),
-                false,
-            )
+            ValueSerializer.putQuery(queryParams, "owners", ValueSerializer.serializeStyled("owners", options.owners, "query", "List<Tag>", "multi", "form", true), false)
         }
         if (options.cursor != null) {
-            ValueSerializer.putQuery(
-                queryParams,
-                "cursor",
-                ValueSerializer.serializeStyled("cursor", options.cursor, "query", "String", null, "form", true),
-                false,
-            )
+            ValueSerializer.putQuery(queryParams, "cursor", ValueSerializer.serializeStyled("cursor", options.cursor, "query", "String", null, "form", true), false)
         }
         val headerParams = mutableMapOf<String, String>()
         return invokeApiForResult<
@@ -3408,7 +3197,6 @@ class PetApi :
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
      */
-    @Suppress("ktlint:standard:max-line-length")
     override suspend fun setPetAvatar(
         petId: Long,
         setPetAvatarRequest: SetPetAvatarRequest,
@@ -3473,7 +3261,6 @@ class PetApi :
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
      */
-    @Suppress("ktlint:standard:max-line-length")
     override suspend fun setPetAvatarJpeg(
         petId: Long,
         body: BodySource,
@@ -3538,7 +3325,6 @@ class PetApi :
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
      */
-    @Suppress("ktlint:standard:max-line-length")
     override suspend fun setPetAvatarPng(
         petId: Long,
         body: BodySource,
@@ -3667,7 +3453,6 @@ class PetApi :
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
      */
-    @Suppress("ktlint:standard:max-line-length")
     override suspend fun setPetPreferences(
         petId: Long,
         options: SetPetPreferencesOptions,
@@ -3740,12 +3525,7 @@ class PetApi :
             formBody["route"] = ValueSerializer.maybeAllowReserved(options.route, true)
         }
         if (options.aliases != null) {
-            ValueSerializer.putQuery(
-                formBody,
-                "aliases",
-                ValueSerializer.serializeStyled("aliases", options.aliases, "query", "List<String>", null, "pipeDelimited", false),
-                false,
-            )
+            ValueSerializer.putQuery(formBody, "aliases", ValueSerializer.serializeStyled("aliases", options.aliases, "query", "List<String>", null, "pipeDelimited", false), false)
         }
 
         return invokeApiForResult<
@@ -3923,7 +3703,6 @@ class PetApi :
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
      */
-    @Suppress("ktlint:standard:max-line-length")
     override suspend fun uploadPetDocument(
         petId: Long,
         options: UploadPetDocumentOptions,
@@ -4015,7 +3794,6 @@ class PetApi :
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
      */
-    @Suppress("ktlint:standard:max-line-length")
     override suspend fun uploadPetDocumentOctet(
         petId: Long,
         body: BodySource,
@@ -4090,7 +3868,6 @@ class PetApi :
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
      */
-    @Suppress("ktlint:standard:max-line-length")
     override suspend fun uploadPetScan(
         petId: Long,
         body: BodySource,

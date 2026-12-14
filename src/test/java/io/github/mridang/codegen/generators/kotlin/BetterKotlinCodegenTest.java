@@ -251,6 +251,16 @@ class BetterKotlinCodegenTest {
         assertFalse(commands.contains("/cache/ktlint-1.5.0.part "));
     }
 
+    /* Owner decision: generated Kotlin projects switch ktlint's max-line-length rule off, and no line is marked. */
+    @Test
+    void theGeneratedProjectSwitchesKtlintMaxLineLengthOff() {
+        BetterKotlinCodegen codegen = new BetterKotlinCodegen();
+        codegen.processOpts();
+
+        assertEquals("disabled", codegen.additionalProperties().get("ktlintMaxLineLength"));
+        assertEquals(0, codegen.maxLineLength());
+    }
+
     /* F827: every operation takes an Options object, even one with no parameter and no security. */
     @Test
     void everyOperationGetsAnOptionsObject() {

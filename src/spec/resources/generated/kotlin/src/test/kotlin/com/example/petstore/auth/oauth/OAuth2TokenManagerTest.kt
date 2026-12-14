@@ -140,11 +140,7 @@ class OAuth2TokenManagerTest {
         val engine =
             FakeEngine { _ ->
                 attempts++
-                respond(
-                    "{\"error\":\"temporarily_unavailable\"}",
-                    HttpStatusCode.ServiceUnavailable,
-                    headersOf("Content-Type", "application/json"),
-                )
+                respond("{\"error\":\"temporarily_unavailable\"}", HttpStatusCode.ServiceUnavailable, headersOf("Content-Type", "application/json"))
             }
         val manager = OAuth2TokenManager()
         manager.apiClient =
@@ -1030,7 +1026,6 @@ class OAuth2TokenManagerTest {
     fun tokenEndpointErrorResponseParsedToTypedError() {
         // RFC 6749 §5.2: a 4xx response with a JSON error object must surface
         // as a typed OAuth2ServerException carrying code/description/uri.
-        @Suppress("ktlint:standard:max-line-length")
         val client = FakeApiClient()
         client.enqueue(
             """{"error":"invalid_grant","error_description":"refresh token expired","error_uri":"https://docs.example.com/errors/invalid_grant"}""",
@@ -1555,13 +1550,7 @@ class OAuth2TokenManagerTest {
             client.enqueue("""{"access_token":"second","expires_in":3600}""")
             val token = runBlocking { manager.getAccessToken("https://auth.example.com/token", params) }
             assertEquals("second", token, "refresh status $refreshStatus")
-            assertEquals(
-                "password",
-                client.lastBody?.let { body ->
-                    body.split("&").first { it.startsWith("grant_type=") }.substringAfter("=")
-                },
-                "original grant re-run",
-            )
+            assertEquals("password", client.lastBody?.let { body -> body.split("&").first { it.startsWith("grant_type=") }.substringAfter("=") }, "original grant re-run")
         }
     }
 

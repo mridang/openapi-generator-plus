@@ -46,7 +46,6 @@ enum class Priority(
             value: Priority,
         ) = encoder.encodeSerializableValue(wire, value.value)
 
-        override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): Priority =
-            fromValue(decoder.decodeSerializableValue(wire))
+        override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): Priority = fromValue(decoder.decodeSerializableValue(wire))
     }
 }

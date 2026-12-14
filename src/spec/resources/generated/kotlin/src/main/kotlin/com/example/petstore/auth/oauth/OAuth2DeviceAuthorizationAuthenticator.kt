@@ -206,8 +206,7 @@ open class OAuth2DeviceAuthorizationAuthenticator(
 
         val JSON = Json { ignoreUnknownKeys = true }
 
-        fun isJsonLiteral(content: String): Boolean =
-            content == "true" || content == "false" || content == "null" || content.toDoubleOrNull() != null
+        fun isJsonLiteral(content: String): Boolean = content == "true" || content == "false" || content == "null" || content.toDoubleOrNull() != null
 
         fun requiredField(
             json: JsonObject,

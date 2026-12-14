@@ -86,8 +86,7 @@ data class LetterRoute(
         private inline fun <reified T> encodeItem(
             json: kotlinx.serialization.json.Json,
             value: T,
-        ): kotlinx.serialization.json.JsonElement =
-            json.encodeToJsonElement(json.serializersModule.serializer(kotlin.reflect.typeOf<T>()), value)
+        ): kotlinx.serialization.json.JsonElement = json.encodeToJsonElement(json.serializersModule.serializer(kotlin.reflect.typeOf<T>()), value)
 
         private inline fun <reified T> decodeItem(
             json: kotlinx.serialization.json.Json,

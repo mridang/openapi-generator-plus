@@ -46,6 +46,17 @@ public final class JavaModelDescriptor {
             "Short", "Byte", "Double", "Float", "Boolean", "Character", "Number", "Void",
             "Class", "Enum", "Record", "Override", "Deprecated", "Thread", "System");
 
+    /**
+     * The simple names of the types a generated file imports ({@code importFor}). The explicit import
+     * wins over a model of the same package, so the same rule takes the {@code Model} prefix. The test
+     * {@code everyImportedTypeIsShadowed} keeps this list equal to the keys of {@code importFor}.
+     */
+    static final List<String> IMPORTED_TYPES = List.of(
+            "List", "Set", "Map", "ArrayList", "Arrays", "LinkedHashSet", "HashMap", "LocalDate",
+            "OffsetDateTime", "LocalTime", "Duration", "BigDecimal", "UUID", "URI", "InputStream",
+            "JsonProperty", "JsonValue", "JsonCreator", "JsonInclude", "JsonTypeName", "JsonTypeInfo",
+            "JsonSubTypes");
+
     /** The Java descriptor. */
     public static final ModelDescriptor DESCRIPTOR = build();
 
@@ -253,6 +264,11 @@ public final class JavaModelDescriptor {
                 .inlineEnumVariantsAsScalars(true)
                 .forms(ObjectForm.CLASS, EnumForm.NATIVE_ENUM, UnionForm.SEALED_INTERFACE);
         for (final String clash : JAVA_LANG_CLASHES) {
+            b.shadowedBuiltin(clash, "Model" + clash);
+        }
+        // A single-type import wins over a class of the same package, so a schema named like one of
+        // these would be read as the library type in every file that imports it.
+        for (final String clash : IMPORTED_TYPES) {
             b.shadowedBuiltin(clash, "Model" + clash);
         }
         b.summaryEndsWithPeriod();

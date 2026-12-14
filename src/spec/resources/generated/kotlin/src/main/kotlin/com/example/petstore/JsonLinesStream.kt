@@ -192,8 +192,7 @@ class JsonLinesStream<T>(
         return decoded ?: throw failure("Record $number of the JSON sequence response decodes to nothing", null)
     }
 
-    private fun missingSeparator(): SerializationException =
-        failure("Record 1 of the JSON sequence response does not start with the record separator (RS, 0x1E)", null)
+    private fun missingSeparator(): SerializationException = failure("Record 1 of the JSON sequence response does not start with the record separator (RS, 0x1E)", null)
 
     private fun decode(line: String): T {
         val value =
@@ -228,8 +227,7 @@ class JsonLinesStream<T>(
         finish()
     }
 
-    override fun toString(): String =
-        "JsonLinesStream(statusCode=${source.statusCode}, linesRead=${if (recordSeparated) recordNumber else lineNumber})"
+    override fun toString(): String = "JsonLinesStream(statusCode=${source.statusCode}, linesRead=${if (recordSeparated) recordNumber else lineNumber})"
 
     private companion object {
         /** The record separator of RFC 7464. */

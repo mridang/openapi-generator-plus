@@ -115,8 +115,7 @@ class OAuth2TokenManager {
         }
     }
 
-    private fun isJsonLiteral(content: String): Boolean =
-        content == "true" || content == "false" || content == "null" || content.toDoubleOrNull() != null
+    private fun isJsonLiteral(content: String): Boolean = content == "true" || content == "false" || content == "null" || content.toDoubleOrNull() != null
 
     private fun isTokenValid(
         token: String?,

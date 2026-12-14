@@ -593,16 +593,14 @@ interface PetApiInterface {
     /** The `recordPetCatalogEntry` operation. */
     suspend fun recordPetCatalogEntry(
         petId: Long,
-        petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields:
-            PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+        petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields: PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
         options: RecordPetCatalogEntryOptions? = null,
     ): Unit
 
     /** The `recordPetCatalogEntry` operation with its status code, headers and body. */
     suspend fun recordPetCatalogEntryWithHttpInfo(
         petId: Long,
-        petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields:
-            PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+        petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields: PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
         options: RecordPetCatalogEntryOptions? = null,
     ): ApiResult<Unit>
 

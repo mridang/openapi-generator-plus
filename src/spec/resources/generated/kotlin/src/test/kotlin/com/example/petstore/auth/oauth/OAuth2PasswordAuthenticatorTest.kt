@@ -494,8 +494,7 @@ class OAuth2PasswordAuthenticatorTest {
     @Test
     @Tag("auth051")
     @DisplayName("the password grant posts to the token URL and refreshes at the refresh URL")
-    fun thePasswordGrantPostsToTheTokenURLAndRefreshesAtTheRefreshURL() =
-        thePasswordWrapperSendsTheFirstGrantToTheTokenURLAndRefreshesAtItsURL()
+    fun thePasswordGrantPostsToTheTokenURLAndRefreshesAtTheRefreshURL() = thePasswordWrapperSendsTheFirstGrantToTheTokenURLAndRefreshesAtItsURL()
 
     private fun <T> withEnvironment(
         values: Map<String, String>,

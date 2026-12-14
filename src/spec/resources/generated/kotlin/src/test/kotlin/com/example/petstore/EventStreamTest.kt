@@ -44,12 +44,7 @@ private class EventBytesBody(
 private fun bytes(
     text: String,
     chunk: Int = Int.MAX_VALUE,
-): ByteStream =
-    ByteStream(
-        200,
-        ResponseHeaders.of(mapOf("content-type" to listOf("text/event-stream"))),
-        EventBytesBody(text.toByteArray(Charsets.UTF_8), chunk),
-    )
+): ByteStream = ByteStream(200, ResponseHeaders.of(mapOf("content-type" to listOf("text/event-stream"))), EventBytesBody(text.toByteArray(Charsets.UTF_8), chunk))
 
 private fun noContent(): ByteStream = ByteStream(204, ResponseHeaders.of(emptyMap()), EventBytesBody(ByteArray(0), 1))
 
@@ -318,8 +313,7 @@ class EventStreamTest {
     @DisplayName("an SSE reconnect counter resets after an event is received")
     fun anSSEReconnectCounterResetsAfterAnEventIsReceived() {
         runBlocking {
-            val stream =
-                sse(EventScript("data: a\n\n", "data: b\n\n", "data: c\n\n", ""), StreamOptions(reconnectDelay = 1, maxReconnects = 1))
+            val stream = sse(EventScript("data: a\n\n", "data: b\n\n", "data: c\n\n", ""), StreamOptions(reconnectDelay = 1, maxReconnects = 1))
             val seen = mutableListOf<String?>()
             assertThrows(NetworkException::class.java) {
                 runBlocking { stream.events().collect { seen.add(it.data) } }
@@ -341,11 +335,7 @@ class EventStreamTest {
             val failure = assertThrows(ApiException::class.java) { runBlocking { dataOf(sse(refused)) } }
             assertEquals(404, failure.statusCode)
 
-            val wrongType =
-                EventScript(
-                    "data: a\n\n",
-                    ByteStream(200, ResponseHeaders.of(mapOf("content-type" to listOf("text/html"))), EventBytesBody(ByteArray(0), 1)),
-                )
+            val wrongType = EventScript("data: a\n\n", ByteStream(200, ResponseHeaders.of(mapOf("content-type" to listOf("text/html"))), EventBytesBody(ByteArray(0), 1)))
             assertThrows(SerializationException::class.java) { runBlocking { dataOf(sse(wrongType)) } }
             assertEquals(2, wrongType.lastIds.size, "asked once more, then refused the answer")
         }

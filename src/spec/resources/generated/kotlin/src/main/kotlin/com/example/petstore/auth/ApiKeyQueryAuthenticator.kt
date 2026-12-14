@@ -13,10 +13,5 @@ class ApiKeyQueryAuthenticator : ApiKeyAuthenticator {
      * @param apiKeyProvider returns the current credential on every request, used when neither the argument nor the environment variable is set
      * @throws IllegalArgumentException if a credential is neither passed nor set in its variable
      */
-    @Suppress("ktlint:standard:max-line-length")
-    constructor(
-        host: String,
-        apiKey: String? = null,
-        apiKeyProvider: (suspend () -> String)? = null,
-    ) : super(host, "api_key", apiKey, ApiKeyLocation.QUERY, apiKeyProvider, "SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_QUERY_API_KEY")
+    constructor(host: String, apiKey: String? = null, apiKeyProvider: (suspend () -> String)? = null) : super(host, "api_key", apiKey, ApiKeyLocation.QUERY, apiKeyProvider, "SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_QUERY_API_KEY")
 }
