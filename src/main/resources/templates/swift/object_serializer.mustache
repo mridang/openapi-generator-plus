@@ -852,6 +852,11 @@ internal enum ObjectSerializer {
         return values.map { $0.uuidString.lowercased() }
     }
 
+    /// Lowercase hyphenated wire form of each UUID of a set, in a stable order.
+    static func lowercaseUuids(_ values: Set<UUID>) -> [String] {
+        return values.map { $0.uuidString.lowercased() }.sorted()
+    }
+
     /// Lowercase hyphenated wire form of every UUID value of a map.
     static func lowercaseUuids(_ values: [String: UUID]) -> [String: String] {
         return values.mapValues { $0.uuidString.lowercased() }

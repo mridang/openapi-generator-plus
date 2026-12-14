@@ -458,4 +458,24 @@ class BetterSwiftCodegenTest {
         StandardCharsets.UTF_8);
     assertTrue(model.contains("ObjectSerializer.ordered(self.container)"), model);
   }
+
+  @Test
+  void aDecimalOrDurationArgumentIsNeverAskedIfItIsEmptyAndADecimalDefaultIsExact(@TempDir Path dir)
+      throws IOException {
+    final Path spec = dir.resolve("openapi.yaml");
+    java.nio.file.Files.writeString(
+        spec,
+        "openapi: 3.0.3\ninfo:\n  title: T\n  version: '1'\npaths:\n  /x:\n    get:\n      operationId: getX\n"
+            + "      parameters:\n"
+            + "        - {name: wait, in: query, required: true, schema: {type: string, format: duration}}\n"
+            + "      responses:\n        '204': {description: ok}\n"
+            + "components:\n  schemas:\n"
+            + "    Holder: {type: object, properties: {amount: {type: number, format: decimal, default: 1.5}}}\n");
+    final Path out = dir.resolve("out");
+    ProbeGenerator.generate("swift-plus", Map.of("skipFormatter", "true", "packageName", "Probe"), out, spec.toString());
+    final String api = java.nio.file.Files.readString(out.resolve("Sources/Probe/Api/DefaultApi.swift"));
+    org.junit.jupiter.api.Assertions.assertFalse(api.contains("options.wait.isEmpty"));
+    final String holder = java.nio.file.Files.readString(out.resolve("Sources/Probe/Models/Holder.swift"));
+    org.junit.jupiter.api.Assertions.assertTrue(holder.contains("ExactDecimal(string: \"1.5\") ?? 0"));
+  }
 }

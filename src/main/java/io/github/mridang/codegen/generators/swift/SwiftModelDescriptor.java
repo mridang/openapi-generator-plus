@@ -137,7 +137,7 @@ public final class SwiftModelDescriptor {
                 .literal(Literal.Kind.FLOAT64, "{0}")
                 // Swift has no decimal literal of a bare number, so a decimal element default is
                 // not written (D225); a decimal field takes the number as written.
-                .literal(Literal.Kind.DECIMAL, "{0}")
+                .literal(Literal.Kind.DECIMAL, "ExactDecimal(string: \"{0}\") ?? 0")
                 .decimalElementDefaults(false)
                 .stringEscape(ModelDescriptor.StringEscape.NEWLINES_AND_TABS)
                 .defaultForm(DefaultForm.NULL, "nil")

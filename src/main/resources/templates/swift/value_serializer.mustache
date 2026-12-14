@@ -371,6 +371,15 @@ internal enum ValueSerializer {
         _ paramName: String, _ value: UUID, style: String = "simple", operation: String
     ) throws {}
 
+    /// A decimal or duration path parameter is a value type, never empty.
+    static func requirePathParam(
+        _ paramName: String, _ value: ExactDecimal, style: String = "simple", operation: String
+    ) throws {}
+
+    static func requirePathParam(
+        _ paramName: String, _ value: Duration, style: String = "simple", operation: String
+    ) throws {}
+
     /// Serialize a value with OAS 3.0 parameter style formatting.
     ///
     /// Handles matrix, label, simple, form, spaceDelimited, and pipeDelimited

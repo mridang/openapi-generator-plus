@@ -244,6 +244,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         if (operations != null && operations.get("operation") instanceof List) {
             for (final CodegenOperation op : (List<CodegenOperation>) operations.get("operation")) {
                 writeResponseHeadersFile(op);
+                decideEmptyTextGuards(op, "String");
             }
         }
         return result;

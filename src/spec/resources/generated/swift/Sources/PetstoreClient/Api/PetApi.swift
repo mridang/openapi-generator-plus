@@ -305,7 +305,6 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   public func addPetLabelFormWithHTTPInfo(petId: Int64, options: AddPetLabelFormOptions)
     async throws -> ApiResult<Void>
   {
-
     guard !options.label.isEmpty else {
       throw ConfigurationError.invalidArgument(
         "Missing the required parameter 'label' when calling PetApi.addPetLabelForm")
@@ -1374,12 +1373,10 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   {
     try ValueSerializer.requirePathParam(
       "name", name, style: "simple", operation: "PetApi.getPetByName")
-
     guard !options.category.isEmpty else {
       throw ConfigurationError.invalidArgument(
         "Missing the required parameter 'category' when calling PetApi.getPetByName")
     }
-
     guard !options.xCorrelationId.isEmpty else {
       throw ConfigurationError.invalidArgument(
         "Missing the required parameter 'xCorrelationId' when calling PetApi.getPetByName")
@@ -1450,7 +1447,6 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Performs the getPetByNote operation and returns the full API result.
   public func getPetByNoteWithHTTPInfo(options: GetPetByNoteOptions) async throws -> ApiResult<Pet>
   {
-
     guard options.note?.isEmpty != true else {
       throw ConfigurationError.invalidArgument(
         "Missing the required parameter 'note' when calling PetApi.getPetByNote")
@@ -1677,7 +1673,6 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     petId: Int64, asOf: DateComponents, options: GetPetSummaryOptions
   ) async throws -> ApiResult<String> {
     try ValueSerializer.requirePathParam("asOf", asOf, operation: "PetApi.getPetSummary")
-
     guard !options.session.isEmpty else {
       throw ConfigurationError.invalidArgument(
         "Missing the required parameter 'session' when calling PetApi.getPetSummary")
@@ -2959,12 +2954,10 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   public func registerPetWebhookWithHTTPInfo(petId: Int64, options: RegisterPetWebhookOptions)
     async throws -> ApiResult<Void>
   {
-
     guard !options.callbackUri.isEmpty else {
       throw ConfigurationError.invalidArgument(
         "Missing the required parameter 'callbackUri' when calling PetApi.registerPetWebhook")
     }
-
     guard !options.url.isEmpty else {
       throw ConfigurationError.invalidArgument(
         "Missing the required parameter 'url' when calling PetApi.registerPetWebhook")
@@ -3049,7 +3042,6 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   public func schedulePetReminderWithHTTPInfo(
     petId: Int64, options: SchedulePetReminderOptions, petLabel: PetLabel? = nil
   ) async throws -> ApiResult<Void> {
-
     guard !options.channel.isEmpty else {
       throw ConfigurationError.invalidArgument(
         "Missing the required parameter 'channel' when calling PetApi.schedulePetReminder")
@@ -3141,7 +3133,6 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   public func searchPetsByOwnerWithHTTPInfo(options: SearchPetsByOwnerOptions) async throws
     -> ApiResult<PetNotePage>
   {
-
     guard !options.owner.isEmpty else {
       throw ConfigurationError.invalidArgument(
         "Missing the required parameter 'owner' when calling PetApi.searchPetsByOwner")
@@ -3500,7 +3491,6 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   public func setPetPreferencesWithHTTPInfo(petId: Int64, options: SetPetPreferencesOptions)
     async throws -> ApiResult<ApiResponse>
   {
-
     guard !options.nickname.isEmpty else {
       throw ConfigurationError.invalidArgument(
         "Missing the required parameter 'nickname' when calling PetApi.setPetPreferences")
