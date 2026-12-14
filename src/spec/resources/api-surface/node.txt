@@ -824,6 +824,8 @@ HeadMemoResponseHeaders.static from(headers: ResponseHeaders): HeadMemoResponseH
 HealthApi.constructor(apiClient?: ApiClient, config?: Configuration, authenticator?: Authenticator | null, schemeAuthenticators?: Readonly<Record<string, Authenticator>> | null)
 HealthApi.pingHealth(requestOptions?: RequestOptions): Promise<string>
 HealthApi.pingHealthWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<string>>
+HealthApi.probeHealth(probe: ProbeHealthProbeParameter, requestOptions?: RequestOptions): Promise<string>
+HealthApi.probeHealthWithHttpInfo(probe: ProbeHealthProbeParameter, requestOptions?: RequestOptions): Promise<ApiResult<string>>
 HealthApi.protected invokeApi<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, returnType: ((json: unknown, statusCode: number) => T) | null, auth?: Authenticator | null, rawBody?: boolean, returnKind?: "model" | "string" | "binary", operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<T | void>
 HealthApi.protected invokeApiForJsonLines<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, auth: Authenticator | null | undefined, rawBody: boolean, decode: ((json: unknown) => T) | null, recordSeparated: boolean, streamOptions?: StreamOptions, errorSchemas?: ErrorSchemas, operationName?: string, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<JsonLinesStream<T>>
 HealthApi.protected invokeApiForResult<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, returnType: ((json: unknown, statusCode: number) => T) | null, auth?: Authenticator | null, rawBody?: boolean, returnKind?: "model" | "string" | "binary", operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<ApiResult<T>>
@@ -838,6 +840,8 @@ HealthApi.protected resolveRequirementAuth(groups: ReadonlyArray<readonly string
 HealthApi.protected resolveSchemeAuth(schemes: readonly string[]): Authenticator | undefined
 HealthApiInterface.pingHealth(requestOptions?: RequestOptions): Promise<string>
 HealthApiInterface.pingHealthWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<string>>
+HealthApiInterface.probeHealth(probe: ProbeHealthProbeParameter, requestOptions?: RequestOptions): Promise<string>
+HealthApiInterface.probeHealthWithHttpInfo(probe: ProbeHealthProbeParameter, requestOptions?: RequestOptions): Promise<ApiResult<string>>
 HttpAwareAuthenticator.setApiClient(apiClient: ApiClient): void
 InternalApiKeyAuthenticator.constructor(host: string, apiKey?: string)
 InternalServerError.constructor<T = unknown>(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
@@ -3070,6 +3074,7 @@ const PetStatusEnum: { readonly Available: "available"; readonly Pending: "pendi
 const PetWithOwnerStatusEnum: { readonly Available: "available"; readonly Pending: "pending"; readonly Sold: "sold"; }
 const Phase2: { readonly Warmup: "warmup"; readonly Steady: "steady"; }
 const Priority: { readonly Number1: 1; readonly Number2: 2; readonly Number3: 3; }
+const ProbeHealthProbeParameterVariants: readonly string[]
 const Rank: { readonly LOW: 1; readonly MEDIUM: 2; readonly HIGH: 3; }
 const ReferenceVariants: readonly string[]
 const RetentionLengthVariants: readonly string[]
@@ -3214,6 +3219,7 @@ type PetTreatmentType = Medication | Surgery
 type PetWithOwnerStatusEnum = (typeof PetWithOwnerStatusEnum)[keyof typeof PetWithOwnerStatusEnum]
 type Phase2 = (typeof Phase2)[keyof typeof Phase2]
 type Priority = (typeof Priority)[keyof typeof Priority]
+type ProbeHealthProbeParameter = string | number
 type Rank = (typeof Rank)[keyof typeof Rank]
 type ReadingInlineLevelType = string | number
 type ReadingLevelType = string | number

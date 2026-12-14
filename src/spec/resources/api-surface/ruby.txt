@@ -46,6 +46,8 @@ Petstore::Client::Api::GetStagingPetInfoServerVersion::V2 = "v2"
 Petstore::Client::Api::GetStagingPetInfoServerVersion::V3 = "v3"
 Petstore::Client::Api::HealthApi#ping_health(options = ?) [doc param options: PingHealthOptions; raise: ApiError; return: String]
 Petstore::Client::Api::HealthApi#ping_health_with_http_info(options = ?) [doc raise: ApiError; return: ApiResult]
+Petstore::Client::Api::HealthApi#probe_health(probe, options = ?) [doc param probe: ProbeHealthProbeParameter; param options: ProbeHealthOptions; raise: ApiError; return: String]
+Petstore::Client::Api::HealthApi#probe_health_with_http_info(probe, options = ?) [doc raise: ApiError; return: ApiResult]
 Petstore::Client::Api::HealthApi.new(api_client = ?, config = ?, authenticator = ?, scheme_authenticators = ?) [doc return: HealthApi]
 Petstore::Client::Api::Options::AddPetLabelFormOptions#headers()
 Petstore::Client::Api::Options::AddPetLabelFormOptions#label()
@@ -488,6 +490,11 @@ Petstore::Client::Api::Options::PostNoteXmlOptions#max_retries()
 Petstore::Client::Api::Options::PostNoteXmlOptions#raw_query()
 Petstore::Client::Api::Options::PostNoteXmlOptions#timeout()
 Petstore::Client::Api::Options::PostNoteXmlOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: PostNoteXmlOptions]
+Petstore::Client::Api::Options::ProbeHealthOptions#headers()
+Petstore::Client::Api::Options::ProbeHealthOptions#max_retries()
+Petstore::Client::Api::Options::ProbeHealthOptions#raw_query()
+Petstore::Client::Api::Options::ProbeHealthOptions#timeout()
+Petstore::Client::Api::Options::ProbeHealthOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: ProbeHealthOptions]
 Petstore::Client::Api::Options::ReadPetAsMachineOptions#headers()
 Petstore::Client::Api::Options::ReadPetAsMachineOptions#max_retries()
 Petstore::Client::Api::Options::ReadPetAsMachineOptions#raw_query()
@@ -2263,6 +2270,9 @@ Petstore::Client::Models::Priority::NUMBER_1 = 1
 Petstore::Client::Models::Priority::NUMBER_2 = 2
 Petstore::Client::Models::Priority::NUMBER_3 = 3
 Petstore::Client::Models::Priority::VALUES = [1, 2, 3]
+Petstore::Client::Models::ProbeHealthProbeParameter.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationError; return: Object]
+Petstore::Client::Models::ProbeHealthProbeParameter.openapi_one_of()
+Petstore::Client::Models::ProbeHealthProbeParameter.serialize_oneof(value)
 Petstore::Client::Models::ProjectNotFound#attribute code?: Integer
 Petstore::Client::Models::ProjectNotFound#attribute message?: String
 Petstore::Client::Models::ProjectNotFound#inspect() [doc return: String]
@@ -3116,6 +3126,7 @@ class Petstore::Client::Api::Options::PingHealthOptions
 class Petstore::Client::Api::Options::PlaceOrderOptions
 class Petstore::Client::Api::Options::PostNoteOptions
 class Petstore::Client::Api::Options::PostNoteXmlOptions
+class Petstore::Client::Api::Options::ProbeHealthOptions
 class Petstore::Client::Api::Options::ReadPetAsMachineOptions
 class Petstore::Client::Api::Options::RecordPetCatalogEntryOptions
 class Petstore::Client::Api::Options::RegisterPetWebhookOptions
@@ -3415,6 +3426,7 @@ module Petstore::Client::Models::Model2faSettingsValueValue
 module Petstore::Client::Models::Parcel
 module Petstore::Client::Models::PetFood
 module Petstore::Client::Models::PetTreatment
+module Petstore::Client::Models::ProbeHealthProbeParameter
 module Petstore::Client::Models::ReadingInlineLevel
 module Petstore::Client::Models::ReadingLevel
 module Petstore::Client::Models::ReadingShape

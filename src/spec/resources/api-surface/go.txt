@@ -993,6 +993,9 @@ func petstore/pkg/models.NewPhotoMetadata() *petstore/pkg/models.PhotoMetadata
 func petstore/pkg/models.NewPhotoMetadataLocation() *petstore/pkg/models.PhotoMetadataLocation
 func petstore/pkg/models.NewPostNoteRequest(string) *petstore/pkg/models.PostNoteRequest
 func petstore/pkg/models.NewPriceBounds(github.com/shopspring/decimal.Decimal) *petstore/pkg/models.PriceBounds
+func petstore/pkg/models.NewProbeHealthProbeParameter(any) petstore/pkg/models.ProbeHealthProbeParameter
+func petstore/pkg/models.NewProbeHealthProbeParameterFromInt64(int64) petstore/pkg/models.ProbeHealthProbeParameter
+func petstore/pkg/models.NewProbeHealthProbeParameterFromString(string) petstore/pkg/models.ProbeHealthProbeParameter
 func petstore/pkg/models.NewProjectNotFound() *petstore/pkg/models.ProjectNotFound
 func petstore/pkg/models.NewReading(petstore/pkg/models.ReadingLevel) *petstore/pkg/models.Reading
 func petstore/pkg/models.NewReadingInlineLevel(...any) petstore/pkg/models.ReadingInlineLevel
@@ -1135,6 +1138,8 @@ method (*petstore/pkg.DocumentsApi).SearchDocuments(context.Context, *petstore/p
 method (*petstore/pkg.DocumentsApi).SearchDocumentsWithHTTPInfo(context.Context, *petstore/pkg/options.SearchDocumentsOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.DocumentShapes], error)
 method (*petstore/pkg.HealthApi).PingHealth(context.Context, ...petstore/pkg.RequestOption) (string, error)
 method (*petstore/pkg.HealthApi).PingHealthWithHTTPInfo(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[string], error)
+method (*petstore/pkg.HealthApi).ProbeHealth(context.Context, petstore/pkg/models.ProbeHealthProbeParameter, ...petstore/pkg.RequestOption) (string, error)
+method (*petstore/pkg.HealthApi).ProbeHealthWithHTTPInfo(context.Context, petstore/pkg/models.ProbeHealthProbeParameter, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[string], error)
 method (*petstore/pkg.JsonLinesStream).All() iter.Seq2[T, error]
 method (*petstore/pkg.JsonLinesStream).Close() error
 method (*petstore/pkg.JsonLinesStream).GoString() string
@@ -1711,6 +1716,8 @@ method (*petstore/pkg/models.PostNoteRequest).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.PriceBounds).Equal(*petstore/pkg/models.PriceBounds) bool
 method (*petstore/pkg/models.PriceBounds).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Priority).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.ProbeHealthProbeParameter).Equal(*petstore/pkg/models.ProbeHealthProbeParameter) bool
+method (*petstore/pkg/models.ProbeHealthProbeParameter).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.ProjectNotFound).Equal(*petstore/pkg/models.ProjectNotFound) bool
 method (*petstore/pkg/models.ProjectNotFound).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Rank).UnmarshalJSON([]byte) error
@@ -2716,6 +2723,12 @@ method (petstore/pkg/models.PriceBounds).WithAmount(github.com/shopspring/decima
 method (petstore/pkg/models.Priority).IsValid() bool
 method (petstore/pkg/models.Priority).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.Priority).String() string
+method (petstore/pkg/models.ProbeHealthProbeParameter).ActualInstance() any
+method (petstore/pkg/models.ProbeHealthProbeParameter).AsInt64() (int64, bool)
+method (petstore/pkg/models.ProbeHealthProbeParameter).AsString() (string, bool)
+method (petstore/pkg/models.ProbeHealthProbeParameter).IsInt64() bool
+method (petstore/pkg/models.ProbeHealthProbeParameter).IsString() bool
+method (petstore/pkg/models.ProbeHealthProbeParameter).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.ProjectNotFound).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.ProjectNotFound).String() string
 method (petstore/pkg/models.ProjectNotFound).WithCode(int32) petstore/pkg/models.ProjectNotFound
@@ -3144,6 +3157,8 @@ method petstore/pkg.GetPetByIdServer.GetUrl() string
 method petstore/pkg.GetStagingPetInfoServer.GetUrl() string
 method petstore/pkg.HealthApiInterface.PingHealth(context.Context, ...petstore/pkg.RequestOption) (string, error)
 method petstore/pkg.HealthApiInterface.PingHealthWithHTTPInfo(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[string], error)
+method petstore/pkg.HealthApiInterface.ProbeHealth(context.Context, petstore/pkg/models.ProbeHealthProbeParameter, ...petstore/pkg.RequestOption) (string, error)
+method petstore/pkg.HealthApiInterface.ProbeHealthWithHTTPInfo(context.Context, petstore/pkg/models.ProbeHealthProbeParameter, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[string], error)
 method petstore/pkg.HttpDoer.Do(*net/http.Request) (*net/http.Response, error)
 method petstore/pkg.PetApiInterface.AddPet(context.Context, petstore/pkg/models.Pet, *petstore/pkg/options.AddPetOptions, ...petstore/pkg.RequestOption) (*petstore/pkg/models.Pet, error)
 method petstore/pkg.PetApiInterface.AddPetLabel(context.Context, int64, petstore/pkg/models.PetLabel, ...petstore/pkg.RequestOption) error
@@ -3648,6 +3663,7 @@ type petstore/pkg/models.PhotoMetadataLocation struct
 type petstore/pkg/models.PostNoteRequest struct
 type petstore/pkg/models.PriceBounds struct
 type petstore/pkg/models.Priority int
+type petstore/pkg/models.ProbeHealthProbeParameter struct
 type petstore/pkg/models.ProjectNotFound struct
 type petstore/pkg/models.Rank int
 type petstore/pkg/models.Reading struct
