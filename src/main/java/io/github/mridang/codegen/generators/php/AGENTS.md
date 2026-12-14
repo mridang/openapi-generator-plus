@@ -487,7 +487,7 @@ Test: `BetterPHPCodegenTest` (every-operation flag, which fields read the enviro
 - The gate found that every operation documented only `@throws ApiException`, so PHPStan called the SKILLS catch of the root exception dead; `api/api.mustache` now also documents `@throws SerializationException`. Behaviours `langswift086` to `langswift091` are in `tests/ConfigurationTest.mustache`, under `{{#generateExamples}}`.
 
 
-- Model fields of `format: byte` hold the base64 text (`?string`), with raw bytes through `getXAsBytes()` and `setXFromBytes()`; the other eleven hold native bytes. Decode validation is decided (D58) but the representation difference is deferred, so the root "native bytes in memory in all 12" sentence is false for php.
+- Model fields of `format: byte` hold the raw bytes (`?string`), as in the other eleven; the serializer applies base64 at the wire boundary, and a schema default is written as the decoded bytes (`\x` escapes). Decode validation is decided (D58).
 - Deferred: schema-constraint enforcement (S3), SOCKS proxies (README), the missing `LICENSE` file, webhooks, callbacks, XML, Link Objects and mutual TLS (S11, closed #53, #70, #78, #88, #90).
 - Loading OpenAPI 3.2 documents and the 3.1 and 3.2 feature backlog are tracked as epics #49 (3.2) and #96 (3.1); 3.2 documents load through the shared parser extension (D150).
 - Pending in the golden although decided: S1, D17, D20, D47, D54, D74, D81. D73, D77 and the batch 6 items below are done in the templates and wait for golden regeneration.

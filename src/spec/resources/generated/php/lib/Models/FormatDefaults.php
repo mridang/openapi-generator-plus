@@ -87,7 +87,7 @@ class FormatDefaults implements \Ds\Hashable, \Stringable
         string $homepage = 'https://example.com/start',
         \DateTimeImmutable $alarm = new \DateTimeImmutable('08:30:15'),
         \DateInterval $interval = new \DateInterval('PT1H30M'),
-        string $token = 'aGVsbG8=',
+        string $token = "\x68\x65\x6c\x6c\x6f",
         string $gateway = '192.0.2.1',
         string $relay = '2001:db8::1',
         ?\Brick\Math\BigDecimal $fee = null,

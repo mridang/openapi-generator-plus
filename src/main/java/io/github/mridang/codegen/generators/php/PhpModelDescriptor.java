@@ -128,6 +128,8 @@ public final class PhpModelDescriptor {
                 .defaultForm(DefaultForm.UUID, "\\Symfony\\Component\\Uid\\Uuid::fromString('{0}')")
                 .defaultForm(DefaultForm.TIME, "new \\DateTimeImmutable('{0}')")
                 .defaultForm(DefaultForm.DURATION, "new \\DateInterval('{0}')")
+                // A byte property holds the decoded bytes, written as escapes because they stay a constant.
+                .defaultForm(DefaultForm.BYTES, "\"{2}\"")
                 .defaultForm(DefaultForm.DECIMAL, "\\Brick\\Math\\BigDecimal::of('{0}')")
                 .defaultForm(DefaultForm.ENUM_MEMBER, "{0}::{1}")
                 .defaultForm(DefaultForm.DATE, "new \\DateTime('{0}T00:00:00+00:00')")

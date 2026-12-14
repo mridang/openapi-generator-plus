@@ -41,7 +41,10 @@ defmodule PetstoreClient.Models.FormatDefaults do
             fee: Decimal.new("12.5"),
             total: Decimal.new("7.25"),
             created_on: ~D[2024-01-02],
-            created_at: DateTime.from_iso8601("2024-01-02T03:04:05Z") |> elem(1)
+            created_at:
+              DateTime.from_iso8601("2024-01-02T03:04:05Z")
+              |> elem(1)
+              |> Map.put(:microsecond, {div(0, 1_000_000) * 1000, 3})
 
   @doc "Attribute mapping from Elixir field name to JSON key."
   @spec attribute_map() :: %{atom() => String.t()}

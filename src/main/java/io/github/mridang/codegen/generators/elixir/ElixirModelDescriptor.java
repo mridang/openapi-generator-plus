@@ -133,7 +133,9 @@ public final class ElixirModelDescriptor {
                 .literal(Literal.Kind.FLOAT64, "{0}")
                 .literal(Literal.Kind.DECIMAL, "Decimal.new(\"{0}\")")
                 .defaultForm(DefaultForm.TIME, "~T[{0}]")
-                .defaultForm(DefaultForm.DATE_TIME, "DateTime.from_iso8601(\"{0}\") |> elem(1)")
+                // The serializer writes milliseconds, so the decoder reads every date-time at that precision.
+                .defaultForm(DefaultForm.DATE_TIME, "DateTime.from_iso8601(\"{0}\") |> elem(1)"
+                    + " |> Map.put(:microsecond, {div({8}, 1_000_000) * 1000, 3})")
                 // The struct the deserializer builds, so a default equals the same value read from the wire.
                 .defaultForm(DefaultForm.DURATION,
                     "%Duration{second: div({3}, 1_000_000), microsecond: {rem({3}, 1_000_000), 6}}")
