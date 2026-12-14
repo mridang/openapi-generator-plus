@@ -102,6 +102,7 @@ export * from "./photo-metadata-location.js";
 export * from "./post-note-request.js";
 export * from "./price-bounds.js";
 export * from "./priority.js";
+export * from "./probe-health-probe-parameter.js";
 export * from "./project-not-found.js";
 export * from "./rank.js";
 export * from "./reading.js";

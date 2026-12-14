@@ -1900,6 +1900,30 @@ private final class FakeHealthApi: HealthApiProtocol, @unchecked Sendable {
     record(call)
     throw NotFoundError(message: "missing")
   }
+
+  public func probeHealth(probe: ProbeHealthProbeParameter, options: ProbeHealthOptions?)
+    async throws -> String
+  {
+    let parts: [String] = [
+      String(describing: probe)
+    ]
+    var call = "probeHealth(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundError(message: "missing")
+  }
+
+  public func probeHealthWithHTTPInfo(
+    probe: ProbeHealthProbeParameter, options: ProbeHealthOptions?
+  ) async throws -> ApiResult<String> {
+    let parts: [String] = [
+      String(describing: probe)
+    ]
+    var call = "probeHealthWithHTTPInfo(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundError(message: "missing")
+  }
 }
 
 /* A hand-written fake of the PetApi group: it implements every operation, records each
@@ -4064,6 +4088,8 @@ private func environmentClient(
       to: "extension HealthApiProtocol", prefix: "func ")
     #expect(healthListed.contains("pingHealth"))
     #expect(healthListed.contains("pingHealthWithHTTPInfo"))
+    #expect(healthListed.contains("probeHealth"))
+    #expect(healthListed.contains("probeHealthWithHTTPInfo"))
     func isPetApi<T: PetApiProtocol>(_ group: T) {}
     isPetApi(client.pet)
     let petListed = try operationNames(

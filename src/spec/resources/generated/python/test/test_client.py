@@ -911,6 +911,8 @@ class TestMocking:
         assert health_group is client.health
         assert "ping_health" in health_listed
         assert "ping_health_with_http_info" in health_listed
+        assert "probe_health" in health_listed
+        assert "probe_health_with_http_info" in health_listed
         pet_group: PetApiProtocol = client.pet
         pet_listed = _public_names(PetApiProtocol)
         assert pet_group is client.pet

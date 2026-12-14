@@ -563,6 +563,8 @@ class ClientTest {
     }
     assertTrue(healthListed.contains("pingHealth"));
     assertTrue(healthListed.contains("pingHealthWithHttpInfo"));
+    assertTrue(healthListed.contains("probeHealth"));
+    assertTrue(healthListed.contains("probeHealthWithHttpInfo"));
     assertTrue(
         com.example.petstore.api.PetApiInterface.class.isAssignableFrom(
             com.example.petstore.api.PetApi.class));

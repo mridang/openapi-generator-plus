@@ -66,6 +66,60 @@ module Petstore::Client
           request_options: options
         )
       end
+
+      # Probes one component, whose path parameter is an inline union with no schema name
+      # @param probe [ProbeHealthProbeParameter]
+      # @param options [ProbeHealthOptions] per-call options: the optional timeout, headers and max_retries
+      #
+      # Response 200 example: Example
+      # ok
+      # @return [String]
+      # @raise [ApiError] if fails to make API call
+      def probe_health(probe, options = nil)
+        result = probe_health_with_http_info(probe, options)
+        # This operation declares a non-void return type. When the server
+        # responds with an empty/undecodable body (204, empty 200), the
+        # unwrapped convenience method has no value to return. Surface this
+        # loudly as a typed ApiError instead of handing back a silent nil,
+        # so callers see the same catchable error across all SDKs.
+        if result.data.nil?
+          raise ::Petstore::Client::Errors::ApiError.new(
+            message: 'Expected a response body for probe_health but received none',
+            status_code: result.status_code,
+            response_headers: result.headers,
+            response_body: result.raw_body
+          )
+        end
+        result.data
+      end
+
+      # @return [ApiResult]
+      # @raise [ApiError] if fails to make API call
+      def probe_health_with_http_info(probe, options = nil)
+        if probe.nil?
+          raise ArgumentError,
+                "Missing the required parameter 'probe' when calling HealthApi.probe_health"
+        end
+
+        path = '/health/probe/{probe}'
+        path = path.gsub('{probe}', ::Petstore::Client::ValueSerializer.serialize_styled('probe', probe, :path, 'ProbeHealthProbeParameter', nil, 'simple', false).to_s)
+        # @type var query_params: Hash[String, untyped]
+        query_params = {}
+        # @type var header_params: Hash[String, String]
+        header_params = {}
+        request_body = nil
+        invoke_api_for_result(
+          :GET, path, query_params, header_params, request_body,
+          ['text/plain'],
+          'application/json',
+          'String',
+          ::Petstore::Client::Api::BaseApi::NO_AUTH,
+          operation_id: 'HealthApi.probe_health',
+          spec_operation_id: 'probeHealth',
+          url_template: '/health/probe/{probe}',
+          request_options: options
+        )
+      end
     end
   end
 end

@@ -12,14 +12,20 @@ from __future__ import annotations
 from typing import Any, Dict, Mapping, Optional, Protocol
 from pydantic import StrictStr
 
+from petstore_client.models.probe_health_probe_parameter import (
+    ProbeHealthProbeParameter,
+)
+
 from ..api_client import ApiClient
 from ..api_result import ApiResult
 from ..configuration import Configuration
 from .base_api import BaseApi
 from .base_api import NO_AUTH
+from ..value_serializer import ValueSerializer
 from ..auth.authenticator import Authenticator
 from ..errors import ApiException
 from .options.ping_health_options import PingHealthOptions
+from .options.probe_health_options import ProbeHealthOptions
 
 
 class HealthApiProtocol(Protocol):
@@ -40,6 +46,22 @@ class HealthApiProtocol(Protocol):
         options: Optional[PingHealthOptions] = None,
     ) -> "ApiResult[StrictStr]":
         """The ``ping_health`` operation with its status code, headers and body."""
+        ...
+
+    async def probe_health(
+        self,
+        probe: ProbeHealthProbeParameter,
+        options: Optional[ProbeHealthOptions] = None,
+    ) -> StrictStr:
+        """The ``probe_health`` operation."""
+        ...
+
+    async def probe_health_with_http_info(
+        self,
+        probe: ProbeHealthProbeParameter,
+        options: Optional[ProbeHealthOptions] = None,
+    ) -> "ApiResult[StrictStr]":
+        """The ``probe_health`` operation with its status code, headers and body."""
         ...
 
 
@@ -112,5 +134,87 @@ class HealthApi(BaseApi):
             operation_name="ping_health",
             operation_id="pingHealth",
             url_template="/health/ping",
+            request_options=options,
+        )
+
+    async def probe_health(
+        self,
+        probe: ProbeHealthProbeParameter,
+        options: Optional[ProbeHealthOptions] = None,
+    ) -> StrictStr:
+        """Probes one component, whose path parameter is an inline union with no schema name
+        :param probe:  (required)
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :return: StrictStr
+        :raises ApiException: if fails to make API call
+
+        Response 200 example: Example
+        # >>> ok
+        """
+        result = await self.probe_health_with_http_info(
+            probe,
+            options=options,
+        )
+
+        if result.data is None:
+            # This operation declares a non-void return type, so an empty /
+            # undecodable response body is a contract violation. Raise the
+            # SDK's typed ApiException (rather than an assert that vanishes
+            # under -O, or a silent None) so callers get one catchable error.
+            raise ApiException(
+                status_code=result.status_code,
+                message="Expected a response body for probe_health but received none",
+                response_body=result.raw_body,
+                response_headers=result.headers,
+            )
+        return result.data
+
+    async def probe_health_with_http_info(
+        self,
+        probe: ProbeHealthProbeParameter,
+        options: Optional[ProbeHealthOptions] = None,
+    ) -> "ApiResult[StrictStr]":
+        """Probes one component, whose path parameter is an inline union with no schema name (with HTTP info)
+        :param probe:  (required)
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :return: ApiResult containing the response data, status code, raw body, and headers
+        :raises ApiException: if fails to make API call
+        """
+        if probe is None:
+            raise ValueError(
+                "Missing the required parameter 'probe' when calling HealthApi.probe_health"
+            )
+
+        path = "/health/probe/{probe}"
+        path = path.replace(
+            "{" + "probe" + "}",
+            str(
+                ValueSerializer.serialize_styled(
+                    "probe",
+                    probe,
+                    "path",
+                    "ProbeHealthProbeParameter",
+                    None,
+                    "simple",
+                    False,
+                )
+            ),
+        )
+        query_params: Dict[str, Any] = {}
+        header_params: Dict[str, str] = {}
+        body = None
+        return await self._invoke_api_for_result(
+            "GET",
+            path,
+            query_params,
+            header_params,
+            body,
+            ["text/plain"],
+            "application/json",
+            "StrictStr",
+            NO_AUTH,
+            operation_name="probe_health",
+            operation_id="probeHealth",
+            url_template="/health/probe/{probe}",
             request_options=options,
         )

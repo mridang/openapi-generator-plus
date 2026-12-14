@@ -739,6 +739,13 @@ class TestEveryOperationTakesOptions:
             True,
         ),
         (
+            "petstore_client.api.health_api",
+            "HealthApi",
+            "probe_health",
+            "ProbeHealthOptions",
+            True,
+        ),
+        (
             "petstore_client.api.pet_api",
             "PetApi",
             "add_pet",

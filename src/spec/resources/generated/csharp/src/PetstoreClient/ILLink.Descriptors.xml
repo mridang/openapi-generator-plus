@@ -110,6 +110,7 @@
         <type fullname="PetstoreClient.Models.PostNoteRequest" preserve="all" />
         <type fullname="PetstoreClient.Models.PriceBounds" preserve="all" />
         <type fullname="PetstoreClient.Models.Priority" preserve="all" />
+        <type fullname="PetstoreClient.Models.ProbeHealthProbeParameter" preserve="all" />
         <type fullname="PetstoreClient.Models.ProjectNotFound" preserve="all" />
         <type fullname="PetstoreClient.Models.Rank" preserve="all" />
         <type fullname="PetstoreClient.Models.Reading" preserve="all" />

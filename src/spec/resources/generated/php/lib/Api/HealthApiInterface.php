@@ -18,6 +18,8 @@ namespace PetstoreClient\Api;
 
 use PetstoreClient\ApiResult;
 use PetstoreClient\Api\Options\PingHealthOptions;
+use PetstoreClient\Api\Options\ProbeHealthOptions;
+use PetstoreClient\Models\ProbeHealthProbeParameter;
 
 /**
  * Contract of {@see HealthApi}: every operation of the Health API group and its
@@ -44,4 +46,24 @@ interface HealthApiInterface
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function pingHealthWithHttpInfo(?PingHealthOptions $options = null): ApiResult;
+
+    /**
+     * Probes one component, whose path parameter is an inline union with no schema name
+     *
+     * Response 200 example: Example
+     * ok
+     * @param ProbeHealthOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function probeHealth(ProbeHealthProbeParameter $probe, ?ProbeHealthOptions $options = null): string;
+
+    /**
+     * @param ProbeHealthOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @return ApiResult<string>
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    public function probeHealthWithHttpInfo(ProbeHealthProbeParameter $probe, ?ProbeHealthOptions $options = null): ApiResult;
 }

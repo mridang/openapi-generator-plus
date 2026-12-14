@@ -24,6 +24,8 @@ use PetstoreClient\DefaultApiClient;
 use PetstoreClient\ValueSerializer;
 use PetstoreClient\Auth\NoAuth;
 use PetstoreClient\Api\Options\PingHealthOptions;
+use PetstoreClient\Api\Options\ProbeHealthOptions;
+use PetstoreClient\Models\ProbeHealthProbeParameter;
 
 /**
  * HealthApi provides methods for the Health API group.
@@ -107,6 +109,107 @@ class HealthApi extends BaseApi implements HealthApiInterface
             securityRequirements: [],
             operationId: 'pingHealth',
             urlTemplate: '/health/ping',
+            cancellationToken: $options?->cancellationToken,
+        );
+        return $result;
+    }
+
+    /**
+     * Probes one component, whose path parameter is an inline union with no schema name
+     *
+     * Response 200 example: Example
+     * ok
+     * @param ProbeHealthOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @throws \PetstoreClient\Errors\ApiException
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function probeHealth(ProbeHealthProbeParameter $probe, ?ProbeHealthOptions $options = null): string
+    {
+        $apiResult = $this->probeHealthWithHttpInfo($probe, $options);
+        if ($apiResult->data === null) {
+            /* This operation declares a non-void return type, so an empty /
+             * undecodable response body is a contract violation. Surface it
+             * as the SDK's typed ApiException (with the status, body and
+             * headers) instead of returning a silent null, matching the
+             * throwing SDKs. */
+            throw new \PetstoreClient\Errors\ApiException(
+                $apiResult->statusCode,
+                'Expected a response body for probeHealth but received none',
+                $apiResult->headers,
+                $apiResult->rawBody
+            );
+        }
+        /** @var string $result */
+        $result = $apiResult->data;
+        return $result;
+    }
+
+    /**
+     * @param ProbeHealthOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @return ApiResult<string>
+     * @throws \PetstoreClient\Errors\ApiException
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    public function probeHealthWithHttpInfo(ProbeHealthProbeParameter $probe, ?ProbeHealthOptions $options = null): ApiResult
+    {
+        $path = '/health/probe/{probe}';
+        /** @var string $pathValue */
+        $pathValue = ValueSerializer::serializeStyled(
+            'probe',
+            $probe,
+            'path',
+            'ProbeHealthProbeParameter',
+            null,
+            'simple',
+            false,
+        );
+        /* URL-encode the styled value for use as a URL path segment, preserving
+         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
+        $pathValue = strtr(rawurlencode($pathValue), [
+            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
+            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
+            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
+            '%2B' => '+',
+        ]);
+        $path = str_replace('{' . 'probe' . '}', $pathValue, $path);
+        $queryParams = [];
+        /* OAS allowReserved: query parameters declared `allowReserved: true`
+         * keep RFC 3986 reserved characters literal on the wire. Their names
+         * are collected here and threaded to the query-string builder, which
+         * swaps in the reserved-preserving encoder for exactly those values.
+         * The set is empty for every other operation, so encoding is
+         * unchanged. */
+        $allowReservedKeys = [];
+        $headerParams = [];
+        $requestBody = null;
+
+        /** @var ApiResult<string> $result */
+        $result = $this->invokeApiForResult(
+            'GET',
+            $path,
+            $queryParams,
+            $headerParams,
+            $requestBody,
+            ['text/plain'],
+            'application/json',
+            'string',
+            /* security:[] — explicitly unauthenticated; pass the NoAuth
+             * sentinel so BaseApi suppresses the client credential instead
+             * of falling back to it. */
+            NoAuth::instance(),
+            $allowReservedKeys,
+            timeout: $options?->timeout,
+            headers: $options?->headers,
+            maxRetries: $options?->maxRetries,
+            rawQuery: $options?->rawQuery,
+            securityRequirements: [],
+            operationId: 'probeHealth',
+            urlTemplate: '/health/probe/{probe}',
             cancellationToken: $options?->cancellationToken,
         );
         return $result;

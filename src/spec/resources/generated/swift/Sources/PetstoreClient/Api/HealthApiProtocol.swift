@@ -16,6 +16,10 @@ import Foundation
 public protocol HealthApiProtocol: Sendable {
   func pingHealth(options: PingHealthOptions?) async throws -> String
   func pingHealthWithHTTPInfo(options: PingHealthOptions?) async throws -> ApiResult<String>
+  func probeHealth(probe: ProbeHealthProbeParameter, options: ProbeHealthOptions?) async throws
+    -> String
+  func probeHealthWithHTTPInfo(probe: ProbeHealthProbeParameter, options: ProbeHealthOptions?)
+    async throws -> ApiResult<String>
 }
 
 extension HealthApiProtocol {
@@ -28,5 +32,17 @@ extension HealthApiProtocol {
   /// The `pingHealthWithHTTPInfo` operation with every optional parameter left out.
   public func pingHealthWithHTTPInfo() async throws -> ApiResult<String> {
     try await pingHealthWithHTTPInfo(options: nil)
+  }
+
+  /// The `probeHealth` operation with every optional parameter left out.
+  public func probeHealth(probe: ProbeHealthProbeParameter) async throws -> String {
+    try await probeHealth(probe: probe, options: nil)
+  }
+
+  /// The `probeHealthWithHTTPInfo` operation with every optional parameter left out.
+  public func probeHealthWithHTTPInfo(probe: ProbeHealthProbeParameter) async throws -> ApiResult<
+    String
+  > {
+    try await probeHealthWithHTTPInfo(probe: probe, options: nil)
   }
 }

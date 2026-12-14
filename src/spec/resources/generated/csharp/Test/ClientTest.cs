@@ -739,6 +739,8 @@ public sealed class ClientTest : IDisposable
         var HealthListed = typeof(IHealthApi).GetMethods().Select(m => m.Name).ToHashSet();
         Assert.Contains("PingHealthAsync", HealthListed);
         Assert.Contains("PingHealthWithHttpInfoAsync", HealthListed);
+        Assert.Contains("ProbeHealthAsync", HealthListed);
+        Assert.Contains("ProbeHealthWithHttpInfoAsync", HealthListed);
         Assert.True(typeof(IPetApi).IsAssignableFrom(typeof(PetApi)));
         var PetListed = typeof(IPetApi).GetMethods().Select(m => m.Name).ToHashSet();
         Assert.Contains("AddPetAsync", PetListed);

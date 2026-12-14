@@ -127,6 +127,7 @@ import com.example.petstore.models.PhotoMetadataLocation as RoundTripPhotoMetada
 import com.example.petstore.models.PostNoteRequest as RoundTripPostNoteRequest
 import com.example.petstore.models.PriceBounds as RoundTripPriceBounds
 import com.example.petstore.models.Priority as RoundTripPriority
+import com.example.petstore.models.ProbeHealthProbeParameter as RoundTripProbeHealthProbeParameter
 import com.example.petstore.models.ProjectNotFound as RoundTripProjectNotFound
 import com.example.petstore.models.Rank as RoundTripRank
 import com.example.petstore.models.Reading as RoundTripReading
@@ -5616,6 +5617,11 @@ class ObjectSerializerTest {
                         RoundTripPriority,
                     >(json)
                 },
+                "ProbeHealthProbeParameter" to { json: String ->
+                    serializer.deserialize<
+                        RoundTripProbeHealthProbeParameter,
+                    >(json)
+                },
                 "ProjectNotFound" to { json: String ->
                     serializer.deserialize<
                         RoundTripProjectNotFound,
@@ -6408,6 +6414,8 @@ private val ROUND_TRIP_SCHEMAS =
         "LCJQcmljZUJvdW5kcyI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJhbW91bnQiLCJz",
         "Y2hlbWEiOnsidCI6Im51bSIsImZtdCI6ImRlY2ltYWwiLCJtaW4iOjEsIm1heCI6NDAwMH0sInJl",
         "cXVpcmVkIjp0cnVlfV19LCJQcmlvcml0eSI6eyJ0IjoiZW51bSIsInZhbHVlcyI6WzEsMiwzXX0s",
+        "IlByb2JlSGVhbHRoUHJvYmVQYXJhbWV0ZXIiOnsidCI6InVuaW9uIiwidmFyaWFudHMiOlt7InQi",
+        "OiJzdHIifSx7InQiOiJpbnQiLCJmbXQiOiJpbnQ2NCIsIm1pbiI6MCwibWF4IjoxMDAwMDB9XX0s",
         "IlByb2plY3ROb3RGb3VuZCI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJjb2RlIiwi",
         "c2NoZW1hIjp7InQiOiJpbnQiLCJmbXQiOiJpbnQzMiIsIm1pbiI6MCwibWF4IjoxMDAwMDB9LCJy",
         "ZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6Im1lc3NhZ2UiLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJy",

@@ -458,7 +458,7 @@ func TestClient_EveryAPIGroupHasAnInterfaceListingItsOperationsAndTheWithHttpInf
 	}
 	var _ petstore.HealthApiInterface = (*petstore.HealthApi)(nil)
 	groupHealthApi := reflect.TypeOf((*petstore.HealthApiInterface)(nil)).Elem()
-	for _, name := range []string{"PingHealth", "PingHealthWithHTTPInfo"} {
+	for _, name := range []string{"PingHealth", "PingHealthWithHTTPInfo", "ProbeHealth", "ProbeHealthWithHTTPInfo"} {
 		if _, ok := groupHealthApi.MethodByName(name); !ok {
 			t.Errorf("expected HealthApiInterface to list %s", name)
 		}

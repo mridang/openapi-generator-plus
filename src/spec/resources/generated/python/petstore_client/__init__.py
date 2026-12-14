@@ -171,6 +171,7 @@ __all__ = [
     "PostNoteRequest",
     "PriceBounds",
     "Priority",
+    "ProbeHealthProbeParameter",
     "ProjectNotFound",
     "Rank",
     "Reading",
@@ -607,6 +608,9 @@ from petstore_client.models.price_bounds import (
 )
 from petstore_client.models.priority import (
     Priority as Priority,
+)
+from petstore_client.models.probe_health_probe_parameter import (
+    ProbeHealthProbeParameter as ProbeHealthProbeParameter,
 )
 from petstore_client.models.project_not_found import (
     ProjectNotFound as ProjectNotFound,

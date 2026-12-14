@@ -14,8 +14,10 @@ import com.example.petstore.ApiClient;
 import com.example.petstore.ApiResult;
 import com.example.petstore.Configuration;
 import com.example.petstore.api.options.PingHealthOptions;
+import com.example.petstore.api.options.ProbeHealthOptions;
 import com.example.petstore.auth.Authenticator;
 import com.example.petstore.errors.ApiException;
+import com.example.petstore.models.ProbeHealthProbeParameter;
 import com.fasterxml.jackson.core.type.TypeReference;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -29,6 +31,9 @@ import javax.annotation.Nullable;
 public class HealthApi extends BaseApi implements HealthApiInterface {
 
   private static final java.lang.reflect.Type pingHealthTypeRef =
+      new TypeReference<String>() {}.getType();
+
+  private static final java.lang.reflect.Type probeHealthTypeRef =
       new TypeReference<String>() {}.getType();
 
   /** Creates an instance with the default client and configuration. */
@@ -158,6 +163,112 @@ public class HealthApi extends BaseApi implements HealthApiInterface {
         null,
         "pingHealth",
         "/health/ping",
+        callRawQuery);
+  }
+
+  /**
+   * Probes one component, whose path parameter is an inline union with no schema name
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @param probe (required)
+   * @return {@code String}
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public String probeHealth(ProbeHealthProbeParameter probe) {
+    return probeHealth(probe, null);
+  }
+
+  /**
+   * Probes one component, whose path parameter is an inline union with no schema name
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @param probe (required)
+   * @return the API result wrapping {@code String}
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public ApiResult<String> probeHealthWithHttpInfo(ProbeHealthProbeParameter probe) {
+    return probeHealthWithHttpInfo(probe, null);
+  }
+
+  /**
+   * Probes one component, whose path parameter is an inline union with no schema name
+   *
+   * <p>Response 200 example: Example {@code ok}
+   *
+   * @param probe (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return {@code String}
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public String probeHealth(ProbeHealthProbeParameter probe, @Nullable ProbeHealthOptions options) {
+    return requireBody(probeHealthWithHttpInfo(probe, options), "probeHealth");
+  }
+
+  /**
+   * Probes one component, whose path parameter is an inline union with no schema name
+   *
+   * <p>Response 200 example: Example {@code ok}
+   *
+   * @param probe (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return the API result wrapping {@code String}
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public ApiResult<String> probeHealthWithHttpInfo(
+      ProbeHealthProbeParameter probe, @Nullable ProbeHealthOptions options) {
+    if (probe == null) {
+      throw new IllegalArgumentException(
+          "Missing the required parameter 'probe' when calling HealthApi.probeHealth");
+    }
+    String path =
+        "/health/probe/{probe}"
+            .replace(
+                "{" + "probe" + "}",
+                (String)
+                    ValueSerializer.serializeStyled(
+                        "probe",
+                        probe,
+                        "path",
+                        "ProbeHealthProbeParameter",
+                        null,
+                        "simple",
+                        false));
+    Map<String, Object> queryParams = new LinkedHashMap<>();
+    Map<String, String> headerParams = new HashMap<>();
+    Integer callTimeout = options != null ? options.timeout() : null;
+    Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    Map<String, String> callHeaders = options != null ? options.headers() : null;
+    String callRawQuery = options != null ? options.rawQuery() : null;
+    if (callHeaders != null) {
+      headerParams.putAll(callHeaders);
+    }
+    return invokeApiForResult(
+        "probeHealth",
+        "GET",
+        path,
+        queryParams,
+        headerParams,
+        null,
+        new String[] {"text/plain"},
+        "application/json",
+        probeHealthTypeRef,
+        NO_AUTH,
+        callTimeout,
+        callMaxRetries,
+        null,
+        null,
+        "probeHealth",
+        "/health/probe/{probe}",
         callRawQuery);
   }
 

@@ -190,6 +190,8 @@ mod price_bounds;
 pub use price_bounds::*;
 mod priority;
 pub use priority::*;
+mod probe_health_probe_parameter;
+pub use probe_health_probe_parameter::*;
 mod project_not_found;
 pub use project_not_found::*;
 mod rank;

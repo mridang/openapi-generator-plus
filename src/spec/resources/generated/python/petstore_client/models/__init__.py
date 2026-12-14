@@ -130,6 +130,9 @@ from petstore_client.models.photo_metadata_location import (
 from petstore_client.models.post_note_request import PostNoteRequest as PostNoteRequest
 from petstore_client.models.price_bounds import PriceBounds as PriceBounds
 from petstore_client.models.priority import Priority as Priority
+from petstore_client.models.probe_health_probe_parameter import (
+    ProbeHealthProbeParameter as ProbeHealthProbeParameter,
+)
 from petstore_client.models.project_not_found import ProjectNotFound as ProjectNotFound
 from petstore_client.models.rank import Rank as Rank
 from petstore_client.models.reading import Reading as Reading

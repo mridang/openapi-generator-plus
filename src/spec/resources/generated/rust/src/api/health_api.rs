@@ -22,6 +22,10 @@ use crate::api_result::ApiResult;
 use crate::auth::Authenticator;
 use crate::configuration::Configuration;
 use crate::errors::api_error::ApiError;
+use crate::models::*;
+use crate::object_serializer;
+use crate::value_serializer;
+use crate::value_serializer::SerializedValue;
 
 /// HealthApi provides methods for the Health API group.
 /// Liveness of the service, with no model in its operations
@@ -160,6 +164,118 @@ impl HealthApi {
 
         self.base.invoke_api_for_result::<String>(params).await
     }
+
+    /// Probes one component, whose path parameter is an inline union with no schema name
+    /// * `options`: Options for query, header, form, and cookie parameters.
+    ///
+    /// Response 200 example: Example
+    /// ```json
+    /// ok
+    /// ```
+    pub async fn probe_health(
+        &self,
+        probe: ProbeHealthProbeParameter,
+        options: Option<&ProbeHealthOptions>,
+    ) -> Result<String, crate::Error> {
+        let result = self.probe_health_with_http_info(probe, options).await?;
+        /* convenience-empty-body-handling: a body-returning operation that
+         * receives no decodable body must surface the SDK's typed ApiError
+         * (not a silent null / zero value), matching the other SDKs. */
+        let status_code = result.status_code();
+        let raw_body = result.raw_body().to_string();
+        let headers = result.headers().clone();
+        match result.into_data() {
+            Some(data) => Ok(data),
+            None => Err(crate::Error::from(ApiError::new(
+                status_code,
+                "Expected a response body for probe_health but received none".to_string(),
+                Some(headers),
+                Some(raw_body),
+            ))),
+        }
+    }
+
+    /// Performs the probe_health operation and returns the full API result.
+    pub async fn probe_health_with_http_info(
+        &self,
+        probe: ProbeHealthProbeParameter,
+        options: Option<&ProbeHealthOptions>,
+    ) -> Result<ApiResult<String>, crate::Error> {
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
+         * application/json, is the default
+         * and this operation declares no alternative to select. */
+        self.probe_health_invoke(probe, options, None)
+            .await
+            .map_err(crate::Error::from)
+    }
+
+    /// Shared implementation for the probe_health operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn probe_health_invoke(
+        &self,
+        probe: ProbeHealthProbeParameter,
+        options: Option<&ProbeHealthOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> Result<ApiResult<String>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+
+        let mut path = "/health/probe/{probe}".to_string();
+        if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
+            "probe",
+            Some(&object_serializer::stringify_param(
+                &probe, "simple", false,
+            )?),
+            None,
+            "path",
+            "ProbeHealthProbeParameter",
+            "",
+            "simple",
+            false,
+        ) {
+            /* `serialize_styled` already percent-encodes path segments (preserving
+             * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
+             * serializer output directly — re-encoding here would double-encode
+             * (a space would become %2520, a slash %252F). */
+            path = path.replace("{probe}", &v);
+        }
+
+        let mut query_params: Vec<(String, String, bool)> = Vec::new();
+
+        let mut header_params: HashMap<String, String> = HashMap::new();
+
+        let request_body: Option<Vec<u8>> = None;
+        let multipart: Option<Vec<(String, MultipartValue)>> = None;
+
+        let params = InvokeApiParams {
+            operation: "HealthApi.probe_health",
+            method: "GET",
+            path: &path,
+            operation_id: "probeHealth",
+            url_template: "/health/probe/{probe}",
+            query_params,
+            header_params,
+            body: request_body,
+            source: None,
+            multipart,
+            accepts: vec!["text/plain"],
+            content_type: request_content_type,
+            return_type: "String",
+            call: options.map(|o| o.call_options()).unwrap_or_default(),
+            error_schemas: &[],
+            /* security-none suppression: this operation is declared
+             * `security: []` (explicitly unauthenticated). Pass the no-auth
+             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
+             * than falling back to the client-level authenticator, which would
+             * leak the client credential on reflect-style endpoints. */
+            auth: Some(crate::api::base_api::no_auth_sentinel()),
+        };
+
+        self.base.invoke_api_for_result::<String>(params).await
+    }
 }
 
 /// The contract of [`HealthApi`]: every operation of the Health API group and its
@@ -174,6 +290,16 @@ pub trait HealthApiTrait {
     fn ping_health_with_http_info(
         &self,
         options: Option<&PingHealthOptions>,
+    ) -> impl Future<Output = Result<ApiResult<String>, crate::Error>>;
+    fn probe_health(
+        &self,
+        probe: ProbeHealthProbeParameter,
+        options: Option<&ProbeHealthOptions>,
+    ) -> impl Future<Output = Result<String, crate::Error>>;
+    fn probe_health_with_http_info(
+        &self,
+        probe: ProbeHealthProbeParameter,
+        options: Option<&ProbeHealthOptions>,
     ) -> impl Future<Output = Result<ApiResult<String>, crate::Error>>;
 }
 
@@ -190,5 +316,20 @@ impl HealthApiTrait for HealthApi {
         options: Option<&PingHealthOptions>,
     ) -> impl Future<Output = Result<ApiResult<String>, crate::Error>> {
         HealthApi::ping_health_with_http_info(self, options)
+    }
+    fn probe_health(
+        &self,
+        probe: ProbeHealthProbeParameter,
+        options: Option<&ProbeHealthOptions>,
+    ) -> impl Future<Output = Result<String, crate::Error>> {
+        HealthApi::probe_health(self, probe, options)
+    }
+
+    fn probe_health_with_http_info(
+        &self,
+        probe: ProbeHealthProbeParameter,
+        options: Option<&ProbeHealthOptions>,
+    ) -> impl Future<Output = Result<ApiResult<String>, crate::Error>> {
+        HealthApi::probe_health_with_http_info(self, probe, options)
     }
 }

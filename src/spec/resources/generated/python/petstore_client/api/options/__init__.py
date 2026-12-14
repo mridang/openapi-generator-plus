@@ -5,6 +5,7 @@ from .upload_adoption_contract_options import (
 )
 from .search_documents_options import SearchDocumentsOptions as SearchDocumentsOptions
 from .ping_health_options import PingHealthOptions as PingHealthOptions
+from .probe_health_options import ProbeHealthOptions as ProbeHealthOptions
 from .add_pet_options import AddPetOptions as AddPetOptions
 from .add_pet_label_options import AddPetLabelOptions as AddPetLabelOptions
 from .add_pet_label_form_options import AddPetLabelFormOptions as AddPetLabelFormOptions

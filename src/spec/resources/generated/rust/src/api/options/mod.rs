@@ -8,6 +8,8 @@ mod search_documents_options;
 pub use search_documents_options::*;
 mod ping_health_options;
 pub use ping_health_options::*;
+mod probe_health_options;
+pub use probe_health_options::*;
 mod add_pet_options;
 pub use add_pet_options::*;
 mod add_pet_label_options;

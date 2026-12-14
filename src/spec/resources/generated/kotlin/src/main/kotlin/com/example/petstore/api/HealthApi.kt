@@ -14,10 +14,13 @@ package com.example.petstore.api
 import com.example.petstore.ApiClient
 import com.example.petstore.ApiResult
 import com.example.petstore.Configuration
+import com.example.petstore.ValueSerializer
 import com.example.petstore.api.options.PingHealthOptions
+import com.example.petstore.api.options.ProbeHealthOptions
 import com.example.petstore.auth.Authenticator
 import com.example.petstore.auth.NoAuth
 import com.example.petstore.errors.ApiException
+import com.example.petstore.models.ProbeHealthProbeParameter
 
 /**
  * HealthApi provides methods for the Health API group.
@@ -87,6 +90,73 @@ class HealthApi :
             callRawQuery = callRawQuery,
             operationId = "pingHealth",
             urlTemplate = "/health/ping",
+        )
+    }
+
+    /**
+     * Probes one component, whose path parameter is an inline union with no schema name
+     *
+     * Response 200 example: Example
+     * `ok`
+     * @param probe  (required)
+     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @return String
+     * @throws ApiException if fails to make API call
+     */
+    override suspend fun probeHealth(
+        probe: ProbeHealthProbeParameter,
+        options: ProbeHealthOptions?,
+    ): String =
+        probeHealthWithHttpInfo(
+            probe,
+            options,
+        ).let { result ->
+            result.data ?: throw ApiException(
+                result.statusCode,
+                "Expected a response body for probeHealth but received none",
+                result.headers,
+                result.rawBody,
+            )
+        }
+
+    /** Same as [probeHealth] but returns the full [ApiResult] (status code, headers and body). */
+    override suspend fun probeHealthWithHttpInfo(
+        probe: ProbeHealthProbeParameter,
+        options: ProbeHealthOptions?,
+    ): ApiResult<String> {
+        val callTimeout: Long? = options?.timeout
+        val callHeaders: Map<String, String>? = options?.headers
+        val callMaxRetries: Int? = options?.maxRetries
+        val callRawQuery: String? = options?.rawQuery
+        requireNotNull(probe) {
+            "Missing the required parameter 'probe' when calling HealthApi.probeHealth"
+        }
+        var path =
+            "/health/probe/{probe}"
+                .replace(
+                    "{" + "probe" + "}",
+                    ValueSerializer.serializeStyled("probe", probe, "path", "ProbeHealthProbeParameter", null, "simple", false) as String,
+                )
+        val queryParams = mutableMapOf<String, Any?>()
+        val headerParams = mutableMapOf<String, String>()
+        return invokeApiForResult<
+            String,
+        >(
+            "GET",
+            path,
+            queryParams,
+            headerParams,
+            null,
+            arrayOf("text/plain"),
+            "application/json",
+            NoAuth,
+            "HealthApi.probeHealth",
+            callTimeout = callTimeout,
+            callHeaders = callHeaders,
+            callMaxRetries = callMaxRetries,
+            callRawQuery = callRawQuery,
+            operationId = "probeHealth",
+            urlTemplate = "/health/probe/{probe}",
         )
     }
 }

@@ -77,4 +77,68 @@ public final class HealthApi: BaseApi, HealthApiProtocol, @unchecked Sendable {
 
     return try await invokeAPIForResult(params, as: String.self)
   }
+
+  /// Probes one component, whose path parameter is an inline union with no schema name
+  ///
+  /// - Parameters:
+  ///   - probe: The probe path parameter.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///
+  /// Response 200 example: Example
+  /// ```json
+  /// ok
+  /// ```
+  public func probeHealth(probe: ProbeHealthProbeParameter, options: ProbeHealthOptions? = nil)
+    async throws -> String
+  {
+    let result = try await probeHealthWithHTTPInfo(probe: probe, options: options)
+    guard let data = result.data else {
+      throw ApiError(
+        statusCode: result.statusCode,
+        message: "Expected a response body for probeHealth but received none",
+        responseBody: result.rawBody,
+        responseHeaders: result.headers
+      )
+    }
+    return data
+  }
+
+  /// Performs the probeHealth operation and returns the full API result.
+  public func probeHealthWithHTTPInfo(
+    probe: ProbeHealthProbeParameter, options: ProbeHealthOptions? = nil
+  ) async throws -> ApiResult<String> {
+
+    var path = "/health/probe/{probe}"
+    path = path.replacingOccurrences(
+      of: "{" + "probe" + "}",
+      with:
+        "\(ValueSerializer.serializeStyled("probe", value: probe, location: "path", schemaType: "ProbeHealthProbeParameter", collectionFormat: "", style: "simple", explode: false) ?? "")"
+    )
+
+    let queryParams: OrderedParams<Any?> = [:]
+
+    let headerParams: [String: String] = [:]
+
+    let requestBody: Any? = nil
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["text/plain"],
+      contentType: "application/json",
+      returnType: "String",
+      auth: BaseApi.noAuthSentinel,
+      operation: "HealthApi.probeHealth",
+      operationId: "probeHealth",
+      urlTemplate: "/health/probe/{probe}",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery
+    )
+
+    return try await invokeAPIForResult(params, as: String.self)
+  }
 }

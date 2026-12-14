@@ -6137,6 +6137,8 @@ public static class ObjectSerializerTest
             "XX0sIlByaWNlQm91bmRzIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6ImFtb3VudCIs",
             "InNjaGVtYSI6eyJ0IjoibnVtIiwiZm10IjoiZGVjaW1hbCIsIm1pbiI6MSwibWF4Ijo0MDAwfSwi",
             "cmVxdWlyZWQiOnRydWV9XX0sIlByaW9yaXR5Ijp7InQiOiJlbnVtIiwidmFsdWVzIjpbMSwyLDNd",
+            "fSwiUHJvYmVIZWFsdGhQcm9iZVBhcmFtZXRlciI6eyJ0IjoidW5pb24iLCJ2YXJpYW50cyI6W3si",
+            "dCI6InN0ciJ9LHsidCI6ImludCIsImZtdCI6ImludDY0IiwibWluIjowLCJtYXgiOjEwMDAwMH1d",
             "fSwiUHJvamVjdE5vdEZvdW5kIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6ImNvZGUi",
             "LCJzY2hlbWEiOnsidCI6ImludCIsImZtdCI6ImludDMyIiwibWluIjowLCJtYXgiOjEwMDAwMH0s",
             "InJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoibWVzc2FnZSIsInNjaGVtYSI6eyJ0Ijoic3RyIn0s",
@@ -6764,6 +6766,13 @@ public static class ObjectSerializerTest
                 (
                     "Priority",
                     json => _serializer.Deserialize<global::PetstoreClient.Models.Priority>(json)
+                ),
+                (
+                    "ProbeHealthProbeParameter",
+                    json =>
+                        _serializer.Deserialize<global::PetstoreClient.Models.ProbeHealthProbeParameter>(
+                            json
+                        )
                 ),
                 (
                     "ProjectNotFound",

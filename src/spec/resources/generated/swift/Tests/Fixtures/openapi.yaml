@@ -1831,6 +1831,30 @@ paths:
                 type: string
               example: pong
 
+  /health/probe/{probe}:
+    get:
+      tags:
+        - health
+      summary: Probes one component, whose path parameter is an inline union with no schema name
+      operationId: probeHealth
+      security: []
+      parameters:
+        - name: probe
+          in: path
+          required: true
+          schema:
+            oneOf:
+              - type: string
+              - type: integer
+      responses:
+        '200':
+          description: The probe result
+          content:
+            text/plain:
+              schema:
+                type: string
+              example: ok
+
   /store/inventory:
     get:
       tags:

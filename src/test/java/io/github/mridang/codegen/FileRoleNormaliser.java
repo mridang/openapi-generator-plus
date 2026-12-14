@@ -126,6 +126,16 @@ final class FileRoleNormaliser {
             // inline request and response bodies become models named after the operation
             names.schemas.add(operationId + "request");
             names.schemas.add(operationId + "response");
+            // an inline composed schema of a parameter becomes a model named after the operation
+            // and the parameter, <operation><parameter>Parameter (ProbeHealthProbeParameter)
+            for (JsonNode parameter : operation.path("parameters")) {
+              JsonNode schema = parameter.path("schema");
+              if (parameter.has("name")
+                  && (schema.has("oneOf") || schema.has("anyOf") || schema.has("allOf"))) {
+                names.schemas.add(
+                    operationId + roleName(parameter.get("name").asText()) + "parameter");
+              }
+            }
             for (String variant : mediaTypeVariantOperationIds(root, operation)) {
               names.operations.add(roleName(variant));
             }

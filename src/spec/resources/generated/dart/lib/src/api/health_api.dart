@@ -11,8 +11,11 @@ import '../api_result.dart';
 import '../auth/authenticator.dart';
 import 'base_api.dart';
 import '../object_serializer.dart';
+import '../value_serializer.dart';
 import '../errors/api_exception.dart';
+import '../models/probe_health_probe_parameter.dart';
 import 'options/ping_health_options.dart';
+import 'options/probe_health_options.dart';
 
 /// HealthApi provides methods for the Health API group.
 /// Liveness of the service, with no model in its operations
@@ -23,6 +26,15 @@ abstract interface class HealthApiInterface {
   Future<String> pingHealth(PingHealthOptions? options);
 
   Future<ApiResult<String>> pingHealthWithHttpInfo(PingHealthOptions? options);
+  Future<String> probeHealth(
+    ProbeHealthProbeParameter probe,
+    ProbeHealthOptions? options,
+  );
+
+  Future<ApiResult<String>> probeHealthWithHttpInfo(
+    ProbeHealthProbeParameter probe,
+    ProbeHealthOptions? options,
+  );
 }
 
 class HealthApi extends BaseApi implements HealthApiInterface {
@@ -78,6 +90,93 @@ class HealthApi extends BaseApi implements HealthApiInterface {
       operation: 'HealthApi.pingHealth',
       operationId: 'pingHealth',
       urlTemplate: '/health/ping',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['text/plain'],
+      contentType: 'application/json',
+      returnType: 'String',
+      auth: noAuth,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      cancellationToken: options?.cancellationToken,
+      deserialize: (body) => deserializeRaw(body) as String,
+    );
+  }
+
+  /// Probes one component, whose path parameter is an inline union with no schema name
+  /// `options` options carrying the per-call timeout, headers and retry budget
+  ///
+  /// Response 200 example: Example
+  /// ```json
+  /// ok
+  /// ```
+  @override
+  Future<String> probeHealth(
+    ProbeHealthProbeParameter probe,
+    ProbeHealthOptions? options,
+  ) async {
+    final result = await probeHealthWithHttpInfo(probe, options);
+    final data = result.data;
+    if (data == null) {
+      /* Cross-cutting `convenience-empty-body-handling`: a body-returning
+       * operation received an empty/undecodable body. Surface the uniform
+       * typed ApiException (matching C#/Swift) instead of the Dart runtime
+       * TypeError that `null as String` would otherwise throw, so
+       * callers can catch the empty-body condition the same way across SDKs. */
+      throw ApiException(
+        statusCode: result.statusCode,
+        message: 'Expected a response body for probeHealth but received none',
+        responseBody: result.rawBody,
+        responseHeaders: result.headers,
+      );
+    }
+    return data;
+  }
+
+  /// Performs the probeHealth operation and returns the full API result.
+  @override
+  Future<ApiResult<String>> probeHealthWithHttpInfo(
+    ProbeHealthProbeParameter probe,
+    ProbeHealthOptions? options,
+  ) async {
+    var path = '/health/probe/{probe}';
+    /* Cross-cutting `path-double-encoding`: serializeStyled already
+     * percent-encodes each path segment via encodePathSegment, so wrapping
+     * the result in a second encoder would encode it twice (a space would
+     * become %2520, `a/b` would become a%252Fb). Substitute the styled
+     * value directly — it is encoded exactly once. A `format: date`
+     * parameter is a `DateTime`, which stringifyDate renders as YYYY-MM-DD
+     * before it flows through serializeStyled. */
+    path = path.replaceAll(
+      '{'
+      'probe'
+      '}',
+      serializeStyled(
+        'probe',
+        probe,
+        'path',
+        'ProbeHealthProbeParameter',
+        '',
+        'simple',
+        false,
+      ).toString(),
+    );
+
+    final queryParams = <String, Object?>{};
+
+    final headerParams = <String, String>{};
+
+    final Object? requestBody = null;
+
+    return invokeApiForResult<String>(
+      method: 'GET',
+      operation: 'HealthApi.probeHealth',
+      operationId: 'probeHealth',
+      urlTemplate: '/health/probe/{probe}',
       path: path,
       queryParams: queryParams,
       headerParams: headerParams,

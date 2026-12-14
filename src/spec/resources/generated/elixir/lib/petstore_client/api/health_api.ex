@@ -36,6 +36,30 @@ defmodule PetstoreClient.Api.HealthApiBehaviour do
               keyword()
             ) ::
               {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+
+  @callback probe_health(
+              PetstoreClient.Api.HealthApi.t(),
+              PetstoreClient.Models.ProbeHealthProbeParameter.t(),
+              PetstoreClient.Api.Options.ProbeHealthOptions.t() | nil,
+              keyword()
+            ) ::
+              {:ok, String.t()} | {:error, Exception.t()}
+
+  @callback probe_health!(
+              PetstoreClient.Api.HealthApi.t(),
+              PetstoreClient.Models.ProbeHealthProbeParameter.t(),
+              PetstoreClient.Api.Options.ProbeHealthOptions.t() | nil,
+              keyword()
+            ) ::
+              String.t()
+
+  @callback probe_health_with_http_info(
+              PetstoreClient.Api.HealthApi.t(),
+              PetstoreClient.Models.ProbeHealthProbeParameter.t(),
+              PetstoreClient.Api.Options.ProbeHealthOptions.t() | nil,
+              keyword()
+            ) ::
+              {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
 end
 
 defmodule PetstoreClient.Api.HealthApi do
@@ -195,6 +219,152 @@ defmodule PetstoreClient.Api.HealthApi do
       "String.t()",
       auth,
       Keyword.put(call, :operation, {"pingHealth", "/health/ping"}),
+      %{}
+    )
+  end
+
+  @doc """
+  Probes one component, whose path parameter is an inline union with no schema name
+
+  ## Parameters
+    * `probe` - ProbeHealthProbeParameter
+
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`).
+
+    * `opts` - Keyword list.
+
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+
+  Response 200 example: Example
+
+      ok
+
+  ## Returns
+
+    * `{:ok, String.t()}` on success.
+    * `{:error, exception}` on failure.
+
+  """
+  @spec probe_health(
+          t(),
+          PetstoreClient.Models.ProbeHealthProbeParameter.t(),
+          PetstoreClient.Api.Options.ProbeHealthOptions.t() | nil,
+          keyword()
+        ) ::
+          {:ok, String.t()} | {:error, Exception.t()}
+  @impl true
+  def probe_health(%__MODULE__{} = api, probe, options \\ nil, opts \\ []) do
+    case probe_health_with_http_info(api, probe, options, opts) do
+      # convenience-empty-body-handling: a body-returning operation that
+      # comes back with no decodable body surfaces a typed ApiError rather
+      # than silently handing back nil, so callers never get a silent
+      # null for a declared-non-null return.
+      {:ok, %{data: nil} = result} ->
+        {:error,
+         PetstoreClient.Errors.ApiError.exception(
+           message: "Expected a response body for probe_health but received none",
+           status_code: result.status_code,
+           response_body: result.raw_body,
+           response_headers: result.headers
+         )}
+
+      {:ok, result} ->
+        {:ok, result.data}
+
+      {:error, _} = error ->
+        error
+    end
+  end
+
+  @doc """
+  Bang version of `probe_health`. Raises on error.
+  """
+  @spec probe_health!(
+          t(),
+          PetstoreClient.Models.ProbeHealthProbeParameter.t(),
+          PetstoreClient.Api.Options.ProbeHealthOptions.t() | nil,
+          keyword()
+        ) ::
+          String.t()
+  @impl true
+  def probe_health!(%__MODULE__{} = api, probe, options \\ nil, opts \\ []) do
+    case probe_health(api, probe, options, opts) do
+      {:ok, data} -> data
+      {:error, error} -> raise error
+    end
+  end
+
+  @doc """
+  Same as `probe_health` but returns the full `ApiResult`.
+  """
+  @spec probe_health_with_http_info(
+          t(),
+          PetstoreClient.Models.ProbeHealthProbeParameter.t(),
+          PetstoreClient.Api.Options.ProbeHealthOptions.t() | nil,
+          keyword()
+        ) ::
+          {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+  @impl true
+  def probe_health_with_http_info(%__MODULE__{} = api, probe, options \\ nil, opts \\ []) do
+    # `opts` carries only the keys this operation reads: the per-call settings
+    # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:cancellation_token`, `:server` when it declares
+    # operation-level servers and `:content_type` when it declares more than
+    # one request content-type. Any other key (a misspelling, or a key the
+    # operation does not support) is rejected rather than silently ignored.
+    _ =
+      Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :cancellation_token])
+
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
+    call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
+
+    # Operation declared `security: []` — no auth applied even if the client
+    # has a default authenticator configured (OpenAPI 3.0 spec). Pass the
+    # BaseApi no-auth SENTINEL (not nil) so BaseApi suppresses the client
+    # credential instead of falling back to it; nil would re-acquire the
+    # client-level authenticator and leak the credential on this unauthenticated
+    # operation.
+    auth = PetstoreClient.Api.BaseApi.no_auth()
+
+    if is_nil(probe) do
+      raise ArgumentError,
+            "Missing the required parameter 'probe' when calling HealthApi.probe_health"
+    end
+
+    path = "/health/probe/{probe}"
+
+    path =
+      String.replace(
+        path,
+        "{probe}",
+        PetstoreClient.ValueSerializer.serialize_styled(
+          "probe",
+          probe,
+          :path,
+          "ProbeHealthProbeParameter",
+          nil,
+          "simple",
+          false
+        )
+        |> to_string()
+      )
+
+    query_params = []
+    header_params = %{}
+    request_body = nil
+
+    PetstoreClient.Api.BaseApi.invoke_api_for_result(
+      api,
+      :GET,
+      path,
+      query_params,
+      header_params,
+      request_body,
+      ["text/plain"],
+      "application/json",
+      "String.t()",
+      auth,
+      Keyword.put(call, :operation, {"probeHealth", "/health/probe/{probe}"}),
       %{}
     )
   end

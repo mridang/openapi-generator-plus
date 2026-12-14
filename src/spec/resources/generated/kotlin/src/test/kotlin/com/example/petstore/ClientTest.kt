@@ -726,6 +726,8 @@ class ClientTest {
                 .toSet()
         assertTrue("pingHealth" in healthListed)
         assertTrue("pingHealthWithHttpInfo" in healthListed)
+        assertTrue("probeHealth" in healthListed)
+        assertTrue("probeHealthWithHttpInfo" in healthListed)
         assertTrue(com.example.petstore.api.PetApiInterface::class.java.isAssignableFrom(com.example.petstore.api.PetApi::class.java))
         val petListed =
             com.example.petstore.api.PetApiInterface::class.java.methods

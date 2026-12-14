@@ -31,4 +31,18 @@ public interface IHealthApi
         PingHealthOptions? options = null,
         CancellationToken cancellationToken = default
     );
+
+    /// <summary>The <c>ProbeHealth</c> operation.</summary>
+    global::System.Threading.Tasks.Task<string> ProbeHealthAsync(
+        ProbeHealthProbeParameter probe,
+        ProbeHealthOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>ProbeHealth</c> operation with its status code, headers and body.</summary>
+    global::System.Threading.Tasks.Task<ApiResult<string>> ProbeHealthWithHttpInfoAsync(
+        ProbeHealthProbeParameter probe,
+        ProbeHealthOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
 }

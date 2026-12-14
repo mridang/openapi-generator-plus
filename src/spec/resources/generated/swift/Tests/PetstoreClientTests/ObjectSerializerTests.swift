@@ -4655,6 +4655,10 @@ import Testing
       ("PostNoteRequest", { try roundTripMatches($0, as: PetstoreClient.PostNoteRequest.self) }),
       ("PriceBounds", { try roundTripMatches($0, as: PetstoreClient.PriceBounds.self) }),
       ("Priority", { try roundTripMatches($0, as: PetstoreClient.Priority.self) }),
+      (
+        "ProbeHealthProbeParameter",
+        { try roundTripMatches($0, as: PetstoreClient.ProbeHealthProbeParameter.self) }
+      ),
       ("ProjectNotFound", { try roundTripMatches($0, as: PetstoreClient.ProjectNotFound.self) }),
       ("Rank", { try roundTripMatches($0, as: PetstoreClient.Rank.self) }),
       ("Reading", { try roundTripMatches($0, as: PetstoreClient.Reading.self) }),
@@ -5226,7 +5230,9 @@ private let roundTripSchemas = [
   "bmFtZSI6InRleHQiLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6dHJ1ZX1dfSwiUHJp",
   "Y2VCb3VuZHMiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoiYW1vdW50Iiwic2NoZW1h",
   "Ijp7InQiOiJudW0iLCJmbXQiOiJkZWNpbWFsIiwibWluIjoxLCJtYXgiOjQwMDB9LCJyZXF1aXJl",
-  "ZCI6dHJ1ZX1dfSwiUHJpb3JpdHkiOnsidCI6ImVudW0iLCJ2YWx1ZXMiOlsxLDIsM119LCJQcm9q",
+  "ZCI6dHJ1ZX1dfSwiUHJpb3JpdHkiOnsidCI6ImVudW0iLCJ2YWx1ZXMiOlsxLDIsM119LCJQcm9i",
+  "ZUhlYWx0aFByb2JlUGFyYW1ldGVyIjp7InQiOiJ1bmlvbiIsInZhcmlhbnRzIjpbeyJ0Ijoic3Ry",
+  "In0seyJ0IjoiaW50IiwiZm10IjoiaW50NjQiLCJtaW4iOjAsIm1heCI6MTAwMDAwfV19LCJQcm9q",
   "ZWN0Tm90Rm91bmQiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoiY29kZSIsInNjaGVt",
   "YSI6eyJ0IjoiaW50IiwiZm10IjoiaW50MzIiLCJtaW4iOjAsIm1heCI6MTAwMDAwfSwicmVxdWly",
   "ZWQiOmZhbHNlfSx7Im5hbWUiOiJtZXNzYWdlIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWly",

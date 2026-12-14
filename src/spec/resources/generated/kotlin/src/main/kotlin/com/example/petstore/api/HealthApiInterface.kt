@@ -13,6 +13,8 @@ package com.example.petstore.api
 
 import com.example.petstore.ApiResult
 import com.example.petstore.api.options.PingHealthOptions
+import com.example.petstore.api.options.ProbeHealthOptions
+import com.example.petstore.models.ProbeHealthProbeParameter
 
 /**
  * HealthApiInterface is the contract of [HealthApi]: every operation of the Health
@@ -26,4 +28,16 @@ interface HealthApiInterface {
 
     /** The `pingHealth` operation with its status code, headers and body. */
     suspend fun pingHealthWithHttpInfo(options: PingHealthOptions? = null): ApiResult<String>
+
+    /** The `probeHealth` operation. */
+    suspend fun probeHealth(
+        probe: ProbeHealthProbeParameter,
+        options: ProbeHealthOptions? = null,
+    ): String
+
+    /** The `probeHealth` operation with its status code, headers and body. */
+    suspend fun probeHealthWithHttpInfo(
+        probe: ProbeHealthProbeParameter,
+        options: ProbeHealthOptions? = null,
+    ): ApiResult<String>
 }

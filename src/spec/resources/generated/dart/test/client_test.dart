@@ -979,6 +979,8 @@ void main() {
         );
         expect(healthInterface, contains(' pingHealth('));
         expect(healthInterface, contains(' pingHealthWithHttpInfo('));
+        expect(healthInterface, contains(' probeHealth('));
+        expect(healthInterface, contains(' probeHealthWithHttpInfo('));
         final petGroup = client.pet as PetApiInterface;
         expect(petGroup, isA<PetApi>());
         final petSource = io.File(

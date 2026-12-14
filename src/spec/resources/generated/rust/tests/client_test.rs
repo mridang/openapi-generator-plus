@@ -792,6 +792,33 @@ impl HealthApiTrait for FakeHealthApi {
         let failure = self.failure();
         async move { Err(failure) }
     }
+    fn probe_health(
+        &self,
+        probe: ProbeHealthProbeParameter,
+        options: Option<&ProbeHealthOptions>,
+    ) -> impl Future<Output = Result<String, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "probe_health({:?}, options={})",
+            probe,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn probe_health_with_http_info(
+        &self,
+        probe: ProbeHealthProbeParameter,
+        options: Option<&ProbeHealthOptions>,
+    ) -> impl Future<Output = Result<ApiResult<String>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "probe_health_with_http_info({:?}, options={})",
+            probe,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
 }
 
 /// A hand-written fake of the PetApi group: it implements every operation, records each
@@ -3444,6 +3471,8 @@ fn every_api_group_has_an_interface_listing_its_operations_and_the_with_http_inf
     let (health_listed, _) = read_group("src/api/health_api.rs", "HealthApiTrait");
     assert!(health_listed.contains(&"ping_health".to_string()));
     assert!(health_listed.contains(&"ping_health_with_http_info".to_string()));
+    assert!(health_listed.contains(&"probe_health".to_string()));
+    assert!(health_listed.contains(&"probe_health_with_http_info".to_string()));
     fn is_pet_group<T: PetApiTrait>(_: &T) {}
     is_pet_group(&client.pet);
     let (pet_listed, _) = read_group("src/api/pet_api.rs", "PetApiTrait");

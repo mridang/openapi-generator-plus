@@ -283,6 +283,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `UploadAdoptionContract` | `PUT /adoptions/{adoptionId}/contract` | none |
 | `SearchDocuments` | `GET /search/documents` | none |
 | `PingHealth` | `GET /health/ping` | none |
+| `ProbeHealth` | `GET /health/probe/{probe}` | none |
 | `AddPet` | `POST /pet` | none |
 | `AddPetLabel` | `POST /pet/{petId}/label` | none |
 | `AddPetLabelForm` | `POST /pet/{petId}/label` | none |

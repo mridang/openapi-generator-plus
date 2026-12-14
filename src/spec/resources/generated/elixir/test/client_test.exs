@@ -935,6 +935,9 @@ defmodule PetstoreClient.ClientTest do
     assert :ping_health in health_listed
     assert :ping_health! in health_listed
     assert :ping_health_with_http_info in health_listed
+    assert :probe_health in health_listed
+    assert :probe_health! in health_listed
+    assert :probe_health_with_http_info in health_listed
 
     pet_behaviours =
       PetstoreClient.Api.PetApi.module_info(:attributes)

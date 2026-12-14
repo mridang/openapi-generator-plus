@@ -15308,7 +15308,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         collectPropertyModelNames(prop.additionalProperties, names, seen);
     }
 
-    /** Adds the model names one parameter refers to: its base type and its items. */
+    /**
+     * Adds the model names one parameter refers to: its base type, the identifiers of its declared
+     * type and its items. A parameter whose schema is an inline composition has no base type, only
+     * the declared type ({@code Row1278PATHPARAMETERItemParameter}), so the identifiers of that
+     * type are candidates too; the caller keeps only the known models.
+     */
     private static void collectParameterModelNames(
             @Nullable final CodegenParameter param,
             final Set<String> names,
@@ -15317,6 +15322,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             return;
         }
         addNonNull(names, param.baseType);
+        addComposedMemberNames(names, param.dataType == null ? null : List.of(param.dataType));
         collectPropertyModelNames(param.items, names, seen);
     }
 

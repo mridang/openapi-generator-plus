@@ -14,6 +14,8 @@ import type { Authenticator } from "../auth/authenticator.js";
 import { NO_AUTH } from "../auth/authenticator.js";
 import { BaseApi } from "./base-api.js";
 import { Configuration } from "../configuration.js";
+import { ValueSerializer } from "../value-serializer.js";
+import { ProbeHealthProbeParameter } from "../models/index.js";
 
 /**
  * The contract of {@link HealthApi}: every operation of the Health API group and its
@@ -23,6 +25,14 @@ import { Configuration } from "../configuration.js";
 export interface HealthApiInterface {
   pingHealth(requestOptions?: RequestOptions): Promise<string>;
   pingHealthWithHttpInfo(
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<string>>;
+  probeHealth(
+    probe: ProbeHealthProbeParameter,
+    requestOptions?: RequestOptions,
+  ): Promise<string>;
+  probeHealthWithHttpInfo(
+    probe: ProbeHealthProbeParameter,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<string>>;
 }
@@ -95,6 +105,89 @@ export class HealthApi extends BaseApi implements HealthApiInterface {
       undefined,
       "pingHealth",
       "/health/ping",
+    );
+  }
+
+  /**
+   * Probes one component, whose path parameter is an inline union with no schema name
+   *
+   * Response 200 example: Example
+   * ok
+   * @param probe  (required)
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @return string
+   * @throws {ApiError} if fails to make API call
+   */
+  async probeHealth(
+    probe: ProbeHealthProbeParameter,
+    requestOptions?: RequestOptions,
+  ): Promise<string> {
+    const probeHealthResult = await this.probeHealthWithHttpInfo(
+      probe,
+      requestOptions,
+    );
+    /* convenience-empty-body-handling: a body-returning operation that
+     * receives no decodable body (204 / empty / null) must surface a
+     * typed ApiError, never a silently-cast `undefined`. */
+    if (probeHealthResult.data == null) {
+      throw new ApiError(
+        probeHealthResult.statusCode,
+        "Expected a response body for probeHealth but received none",
+        probeHealthResult.headers,
+        probeHealthResult.rawBody,
+        null,
+      );
+    }
+    return probeHealthResult.data as string;
+  }
+
+  /**
+   * Probes one component, whose path parameter is an inline union with no schema name (with HTTP info)
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @throws {ApiError} if fails to make API call
+   */
+  async probeHealthWithHttpInfo(
+    probe: ProbeHealthProbeParameter,
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<string>> {
+    if (probe == null) {
+      throw new TypeError(
+        "Missing the required parameter 'probe' when calling HealthApi.probeHealth",
+      );
+    }
+    let path = `/health/probe/{probe}`;
+    path = path.replace(
+      `{${"probe"}}`,
+      () =>
+        ValueSerializer.serializeStyled(
+          "probe",
+          probe,
+          "path",
+          "ProbeHealthProbeParameter",
+          null,
+          "simple",
+          false,
+        ) as string,
+    );
+    const queryParams: Record<string, unknown> = {};
+    const headerParams: Record<string, string> = {};
+    return await this.invokeApiForResult(
+      "GET",
+      path,
+      queryParams,
+      headerParams,
+      null,
+      ["text/plain"],
+      "application/json",
+      (json: unknown) => json as string,
+      NO_AUTH,
+      false,
+      "string",
+      "probeHealth",
+      requestOptions,
+      undefined,
+      "probeHealth",
+      "/health/probe/{probe}",
     );
   }
 }

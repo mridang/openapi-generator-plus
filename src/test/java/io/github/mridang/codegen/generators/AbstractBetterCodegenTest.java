@@ -450,6 +450,20 @@ class AbstractBetterCodegenTest {
     }
 
     @Test
+    @DisplayName("an operation imports the model its parameter's declared type names when the parameter has no base type")
+    void aParameterWithoutABaseTypeImportsTheModelItsDeclaredTypeNames() {
+        final CodegenParameter item = new CodegenParameter();
+        item.paramName = "item";
+        item.dataType = "Row1278PATHPARAMETERItemParameter";
+        final CodegenOperation op = new CodegenOperation();
+        op.allParams = List.of(item);
+
+        assertEquals(
+                Set.of("Row1278PATHPARAMETERItemParameter"),
+                codegen("python").referencedModelNames(op, Set.of("Row1278PATHPARAMETERItemParameter", "Other")));
+    }
+
+    @Test
     @DisplayName("a property of an enum component whose class name differs from its key still gets the raw type")
     void anEnumRefPropertyOfARenamedComponentGetsItsRawType() {
         final io.swagger.v3.oas.models.media.StringSchema phase =

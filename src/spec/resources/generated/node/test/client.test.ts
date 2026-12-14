@@ -1463,7 +1463,12 @@ describe("mockable client", () => {
       ).toBe("function");
     }
     const healthGroup: HealthApiInterface = client.health;
-    const healthListed = ["pingHealth", "pingHealthWithHttpInfo"];
+    const healthListed = [
+      "pingHealth",
+      "pingHealthWithHttpInfo",
+      "probeHealth",
+      "probeHealthWithHttpInfo",
+    ];
     for (const name of healthListed) {
       expect(
         typeof (healthGroup as unknown as Record<string, unknown>)[name],
@@ -1712,7 +1717,12 @@ describe("mockable client", () => {
       .filter((name) => name !== "constructor")
       .sort();
     expect(healthClass).toEqual(
-      ["pingHealth", "pingHealthWithHttpInfo"].sort(),
+      [
+        "pingHealth",
+        "pingHealthWithHttpInfo",
+        "probeHealth",
+        "probeHealthWithHttpInfo",
+      ].sort(),
     );
     const petClass = Object.getOwnPropertyNames(PetApi.prototype)
       .filter((name) => name !== "constructor")

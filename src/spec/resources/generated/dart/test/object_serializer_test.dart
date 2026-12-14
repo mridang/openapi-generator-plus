@@ -6004,6 +6004,10 @@ void main() {
               Function.apply(PriceBounds.fromJson, <Object?>[value]),
           'Priority': (Object? value) =>
               Function.apply(Priority.fromJson, <Object?>[value]),
+          'ProbeHealthProbeParameter': (Object? value) => Function.apply(
+            ProbeHealthProbeParameter.fromJson,
+            <Object?>[value],
+          ),
           'ProjectNotFound': (Object? value) =>
               Function.apply(ProjectNotFound.fromJson, <Object?>[value]),
           'Rank': (Object? value) =>
@@ -6613,7 +6617,9 @@ const _roundTripSchemas = <String>[
   'cmVkIjp0cnVlfV19LCJQcmljZUJvdW5kcyI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUi',
   'OiJhbW91bnQiLCJzY2hlbWEiOnsidCI6Im51bSIsImZtdCI6ImRlY2ltYWwiLCJtaW4iOjEsIm1h',
   'eCI6NDAwMH0sInJlcXVpcmVkIjp0cnVlfV19LCJQcmlvcml0eSI6eyJ0IjoiZW51bSIsInZhbHVl',
-  'cyI6WzEsMiwzXX0sIlByb2plY3ROb3RGb3VuZCI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5h',
+  'cyI6WzEsMiwzXX0sIlByb2JlSGVhbHRoUHJvYmVQYXJhbWV0ZXIiOnsidCI6InVuaW9uIiwidmFy',
+  'aWFudHMiOlt7InQiOiJzdHIifSx7InQiOiJpbnQiLCJmbXQiOiJpbnQ2NCIsIm1pbiI6MCwibWF4',
+  'IjoxMDAwMDB9XX0sIlByb2plY3ROb3RGb3VuZCI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5h',
   'bWUiOiJjb2RlIiwic2NoZW1hIjp7InQiOiJpbnQiLCJmbXQiOiJpbnQzMiIsIm1pbiI6MCwibWF4',
   'IjoxMDAwMDB9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6Im1lc3NhZ2UiLCJzY2hlbWEiOnsi',
   'dCI6InN0ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIlJhbmsiOnsidCI6ImVudW0iLCJ2YWx1ZXMi',

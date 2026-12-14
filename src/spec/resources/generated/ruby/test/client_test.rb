@@ -527,6 +527,10 @@ describe 'Client' do
     _(listed).must_include 'ping_health_with_http_info'
     _(group).must_respond_to :ping_health
     _(group).must_respond_to :ping_health_with_http_info
+    _(listed).must_include 'probe_health'
+    _(listed).must_include 'probe_health_with_http_info'
+    _(group).must_respond_to :probe_health
+    _(group).must_respond_to :probe_health_with_http_info
     source = File.read(Dir.glob(File.join(signature_dir, '**', 'pet_api.rbs')).fetch(0))
     listed = interface_methods(source, '_PetApiInterface')
     group = Petstore::Client::Api::PetApi.new(nil, TEST_CONFIGURATION)

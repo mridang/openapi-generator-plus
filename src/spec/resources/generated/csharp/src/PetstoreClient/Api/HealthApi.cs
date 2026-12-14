@@ -23,6 +23,8 @@ public class HealthApi : BaseApi, IHealthApi
 {
     private static readonly string[] PingHealthAccepts = ["text/plain"];
 
+    private static readonly string[] ProbeHealthAccepts = ["text/plain"];
+
     /// <summary>Initializes a new instance of <see cref="HealthApi"/> with defaults.</summary>
     public HealthApi()
         : base() { }
@@ -127,6 +129,118 @@ public class HealthApi : BaseApi, IHealthApi
                 operationName: "HealthApi.PingHealth",
                 operationId: "pingHealth",
                 urlTemplate: "/health/ping",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
+            )
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Probes one component, whose path parameter is an inline union with no schema name
+    /// </summary>
+    /// <param name="probe"></param>
+    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    ///
+    /// <example>
+    /// <para>Response 200 example: Example</para>
+    /// <para>ok</para>
+    /// </example>
+    /// <returns><![CDATA[string]]></returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<string> ProbeHealthAsync(
+        ProbeHealthProbeParameter probe,
+        ProbeHealthOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        global::System.Threading.Tasks.Task<ApiResult<string>> task = ProbeHealthWithHttpInfoAsync(
+            probe,
+            options,
+            cancellationToken
+        );
+        ApiResult<string> result = await task.ConfigureAwait(false);
+        /* convenience-empty-body-handling: a body-returning operation that
+         * receives no decodable body surfaces the same typed, catchable
+         * ApiException as any other API failure (carrying the status code,
+         * headers and raw body) — never a silent null or a non-SDK
+         * exception type. Matches the harmonised cross-SDK canonical. The
+         * presence of a body is gated on the raw payload rather than on
+         * `Data`: for a value-type return (e.g. a bare enum), `default(T)`
+         * is the zero member — never null — so a `Data`-based null check
+         * would silently return the zero value for a 204/empty body. A bare
+         * JSON null payload is an absent body too: its raw text is non-empty
+         * but it decodes to a null reference, so reference-type returns also
+         * check the decoded value (boxed, so a value-type return compiles). */
+        if (string.IsNullOrEmpty(result.RawBody) || (object?)result.Data is null)
+        {
+            throw new ApiException(
+                result.StatusCode,
+                "Expected a response body for ProbeHealth but received none",
+                result.Headers,
+                result.RawBody
+            );
+        }
+        return result.Data!;
+    }
+
+    /// <summary>
+    /// Probes one component, whose path parameter is an inline union with no schema name (with HTTP info)
+    /// </summary>
+    /// <param name="probe"></param>
+    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    ///
+    /// <example>
+    /// <para>Response 200 example: Example</para>
+    /// <para>ok</para>
+    /// </example>
+    /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<string>
+    > ProbeHealthWithHttpInfoAsync(
+        ProbeHealthProbeParameter probe,
+        ProbeHealthOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentNullException.ThrowIfNull(probe, nameof(probe));
+
+        string path = "/health/probe/{probe}";
+        path = path.Replace(
+            "{" + nameof(probe) + "}",
+            (string)
+                ValueSerializer.SerializeStyled(
+                    nameof(probe),
+                    probe,
+                    "path",
+                    "ProbeHealthProbeParameter",
+                    null,
+                    "simple",
+                    false
+                )!,
+            StringComparison.Ordinal
+        );
+
+        Dictionary<string, object?> queryParams = [];
+        Dictionary<string, string> headerParams = [];
+        return await InvokeApiForResultAsync<string>(
+                "GET",
+                path,
+                queryParams,
+                headerParams,
+                null,
+                ProbeHealthAccepts,
+                "application/json",
+                typeof(string),
+                NoAuth.Instance,
+                cancellationToken: cancellationToken,
+                operationName: "HealthApi.ProbeHealth",
+                operationId: "probeHealth",
+                urlTemplate: "/health/probe/{probe}",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,

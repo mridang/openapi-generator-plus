@@ -12,7 +12,9 @@ package com.example.petstore.api;
 
 import com.example.petstore.ApiResult;
 import com.example.petstore.api.options.PingHealthOptions;
+import com.example.petstore.api.options.ProbeHealthOptions;
 import com.example.petstore.errors.ApiException;
+import com.example.petstore.models.ProbeHealthProbeParameter;
 import javax.annotation.Nullable;
 
 /**
@@ -72,4 +74,59 @@ public interface HealthApiInterface {
    * @throws ApiException if fails to make API call
    */
   ApiResult<String> pingHealthWithHttpInfo(@Nullable PingHealthOptions options);
+
+  /**
+   * Probes one component, whose path parameter is an inline union with no schema name
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @param probe (required)
+   * @return {@code String}
+   * @throws ApiException if fails to make API call
+   */
+  default String probeHealth(ProbeHealthProbeParameter probe) {
+    return probeHealth(probe, null);
+  }
+
+  /**
+   * Probes one component, whose path parameter is an inline union with no schema name
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @param probe (required)
+   * @return the API result wrapping {@code String}
+   * @throws ApiException if fails to make API call
+   */
+  default ApiResult<String> probeHealthWithHttpInfo(ProbeHealthProbeParameter probe) {
+    return probeHealthWithHttpInfo(probe, null);
+  }
+
+  /**
+   * Probes one component, whose path parameter is an inline union with no schema name
+   *
+   * <p>Response 200 example: Example {@code ok}
+   *
+   * @param probe (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return {@code String}
+   * @throws ApiException if fails to make API call
+   */
+  String probeHealth(ProbeHealthProbeParameter probe, @Nullable ProbeHealthOptions options);
+
+  /**
+   * Probes one component, whose path parameter is an inline union with no schema name
+   *
+   * <p>Response 200 example: Example {@code ok}
+   *
+   * @param probe (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return the API result wrapping {@code String}
+   * @throws ApiException if fails to make API call
+   */
+  ApiResult<String> probeHealthWithHttpInfo(
+      ProbeHealthProbeParameter probe, @Nullable ProbeHealthOptions options);
 }
