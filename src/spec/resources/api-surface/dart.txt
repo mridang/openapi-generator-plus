@@ -1259,10 +1259,14 @@ HeadMemoResponseHeaders::HeadMemoResponseHeaders({int? xRevision})
 HeadMemoResponseHeaders::HeadMemoResponseHeaders.from(ResponseHeaders headers)
 HeadMemoResponseHeaders::final int? xRevision
 HealthApi::Future<ApiResult<String>> pingHealthWithHttpInfo(PingHealthOptions? options)
+HealthApi::Future<ApiResult<String>> probeHealthWithHttpInfo(ProbeHealthProbeParameter probe, ProbeHealthOptions? options)
 HealthApi::Future<String> pingHealth(PingHealthOptions? options)
+HealthApi::Future<String> probeHealth(ProbeHealthProbeParameter probe, ProbeHealthOptions? options)
 HealthApi::HealthApi({ApiClient? apiClient, Configuration? config, Authenticator? authenticator, Map<String, Authenticator>? schemeAuthenticators})
 HealthApiInterface::Future<ApiResult<String>> pingHealthWithHttpInfo(PingHealthOptions? options)
+HealthApiInterface::Future<ApiResult<String>> probeHealthWithHttpInfo(ProbeHealthProbeParameter probe, ProbeHealthOptions? options)
 HealthApiInterface::Future<String> pingHealth(PingHealthOptions? options)
+HealthApiInterface::Future<String> probeHealth(ProbeHealthProbeParameter probe, ProbeHealthOptions? options)
 HealthApiInterface::HealthApiInterface()
 HttpAwareAuthenticator::HttpAwareAuthenticator()
 HttpAwareAuthenticator::void setApiClient(ApiClient client)
@@ -2289,6 +2293,25 @@ Priority::enum value number3
 Priority::final int value
 Priority::int toJson()
 Priority::static Priority fromJson(int value)
+ProbeHealthOptions::ProbeHealthOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+ProbeHealthOptions::final CancellationToken? cancellationToken
+ProbeHealthOptions::final Map<String, String>? headers
+ProbeHealthOptions::final String? rawQuery
+ProbeHealthOptions::final int? maxRetries
+ProbeHealthOptions::final int? timeout
+ProbeHealthProbeParameter::Object? get actualInstance
+ProbeHealthProbeParameter::Object? toJson()
+ProbeHealthProbeParameter::ProbeHealthProbeParameter(Object? actualInstance)
+ProbeHealthProbeParameter::ProbeHealthProbeParameter.fromJson(Object? json)
+ProbeHealthProbeParameter::ProbeHealthProbeParameter.int(int value)
+ProbeHealthProbeParameter::ProbeHealthProbeParameter.string(String value)
+ProbeHealthProbeParameter::String toString()
+ProbeHealthProbeParameter::String? get asString
+ProbeHealthProbeParameter::bool ==(Object other)
+ProbeHealthProbeParameter::bool get isInt
+ProbeHealthProbeParameter::bool get isString
+ProbeHealthProbeParameter::int get hashCode
+ProbeHealthProbeParameter::int? get asInt
 ProblemsApi::Future<ApiResult<Result>> getFallbackWithHttpInfo(String fallbackId, GetFallbackOptions? options)
 ProblemsApi::Future<ApiResult<Result>> getMemberWithHttpInfo(String memberId, GetMemberOptions? options)
 ProblemsApi::Future<ApiResult<Result>> getProjectWithHttpInfo(String projectId, GetProjectOptions? options)
@@ -3686,6 +3709,8 @@ class PostNoteOptions
 class PostNoteRequest
 class PostNoteXmlOptions
 class PriceBounds
+class ProbeHealthOptions
+class ProbeHealthProbeParameter
 class ProblemsApi extends BaseApi implements ProblemsApiInterface
 class ProjectNotFound
 class ProjectNotFoundException extends NotFoundException

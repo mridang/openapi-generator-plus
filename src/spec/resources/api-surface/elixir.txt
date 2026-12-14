@@ -18,6 +18,9 @@
 @callback PetstoreClient.Api.HealthApiBehaviour.ping_health!(PetstoreClient.Api.HealthApi.t(), PetstoreClient.Api.Options.PingHealthOptions.t() | nil, keyword()) :: String.t()
 @callback PetstoreClient.Api.HealthApiBehaviour.ping_health(PetstoreClient.Api.HealthApi.t(), PetstoreClient.Api.Options.PingHealthOptions.t() | nil, keyword()) :: {:ok, String.t()} | {:error, Exception.t()}
 @callback PetstoreClient.Api.HealthApiBehaviour.ping_health_with_http_info(PetstoreClient.Api.HealthApi.t(), PetstoreClient.Api.Options.PingHealthOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+@callback PetstoreClient.Api.HealthApiBehaviour.probe_health!(PetstoreClient.Api.HealthApi.t(), PetstoreClient.Models.ProbeHealthProbeParameter.t(), PetstoreClient.Api.Options.ProbeHealthOptions.t() | nil, keyword()) :: String.t()
+@callback PetstoreClient.Api.HealthApiBehaviour.probe_health(PetstoreClient.Api.HealthApi.t(), PetstoreClient.Models.ProbeHealthProbeParameter.t(), PetstoreClient.Api.Options.ProbeHealthOptions.t() | nil, keyword()) :: {:ok, String.t()} | {:error, Exception.t()}
+@callback PetstoreClient.Api.HealthApiBehaviour.probe_health_with_http_info(PetstoreClient.Api.HealthApi.t(), PetstoreClient.Models.ProbeHealthProbeParameter.t(), PetstoreClient.Api.Options.ProbeHealthOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
 @callback PetstoreClient.Api.PetApiBehaviour.add_pet!(PetstoreClient.Api.PetApi.t(), PetstoreClient.Models.Pet.t(), PetstoreClient.Api.Options.AddPetOptions.t() | nil, keyword()) :: PetstoreClient.Models.Pet.t()
 @callback PetstoreClient.Api.PetApiBehaviour.add_pet(PetstoreClient.Api.PetApi.t(), PetstoreClient.Models.Pet.t(), PetstoreClient.Api.Options.AddPetOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.Models.Pet.t()} | {:error, Exception.t()}
 @callback PetstoreClient.Api.PetApiBehaviour.add_pet_label!(PetstoreClient.Api.PetApi.t(), integer(), PetstoreClient.Models.PetLabel.t(), PetstoreClient.Api.Options.AddPetLabelOptions.t() | nil, keyword()) :: nil
@@ -403,6 +406,7 @@
 @type PetstoreClient.Api.Options.PlaceOrderOptions.t() :: %PetstoreClient.Api.Options.PlaceOrderOptions{headers: %{optional(String.t()) => String.t()} | nil, max_retries: non_neg_integer() | nil, raw_query: String.t() | nil, timeout: pos_integer() | nil}
 @type PetstoreClient.Api.Options.PostNoteOptions.t() :: %PetstoreClient.Api.Options.PostNoteOptions{headers: %{optional(String.t()) => String.t()} | nil, max_retries: non_neg_integer() | nil, raw_query: String.t() | nil, timeout: pos_integer() | nil}
 @type PetstoreClient.Api.Options.PostNoteXmlOptions.t() :: %PetstoreClient.Api.Options.PostNoteXmlOptions{headers: %{optional(String.t()) => String.t()} | nil, max_retries: non_neg_integer() | nil, raw_query: String.t() | nil, timeout: pos_integer() | nil}
+@type PetstoreClient.Api.Options.ProbeHealthOptions.t() :: %PetstoreClient.Api.Options.ProbeHealthOptions{headers: %{optional(String.t()) => String.t()} | nil, max_retries: non_neg_integer() | nil, raw_query: String.t() | nil, timeout: pos_integer() | nil}
 @type PetstoreClient.Api.Options.ReadPetAsMachineOptions.t() :: %PetstoreClient.Api.Options.ReadPetAsMachineOptions{headers: %{optional(String.t()) => String.t()} | nil, max_retries: non_neg_integer() | nil, raw_query: String.t() | nil, timeout: pos_integer() | nil}
 @type PetstoreClient.Api.Options.RecordPetCatalogEntryOptions.t() :: %PetstoreClient.Api.Options.RecordPetCatalogEntryOptions{headers: %{optional(String.t()) => String.t()} | nil, max_retries: non_neg_integer() | nil, raw_query: String.t() | nil, timeout: pos_integer() | nil}
 @type PetstoreClient.Api.Options.RegisterPetWebhookOptions.t() :: %PetstoreClient.Api.Options.RegisterPetWebhookOptions{callback_uri: String.t(), filter: any() | nil, headers: %{optional(String.t()) => String.t()} | nil, max_retries: non_neg_integer() | nil, raw_query: String.t() | nil, timeout: pos_integer() | nil, url: String.t()}
@@ -617,6 +621,7 @@
 @type PetstoreClient.Models.PostNoteRequest.t() :: %PetstoreClient.Models.PostNoteRequest{text: String.t()}
 @type PetstoreClient.Models.PriceBounds.t() :: %PetstoreClient.Models.PriceBounds{amount: Decimal.t()}
 @type PetstoreClient.Models.Priority.t() :: :number_1 | :number_2 | :number_3
+@type PetstoreClient.Models.ProbeHealthProbeParameter.t() :: term()
 @type PetstoreClient.Models.ProjectNotFound.t() :: %PetstoreClient.Models.ProjectNotFound{code: integer() | nil, message: String.t() | nil}
 @type PetstoreClient.Models.Rank.t() :: :low | :medium | :high
 @type PetstoreClient.Models.Reading.t() :: %PetstoreClient.Models.Reading{inline_level: PetstoreClient.Models.ReadingInlineLevel.t() | nil, level: PetstoreClient.Models.ReadingLevel.t(), nothing: any() | nil, shape: PetstoreClient.Models.ReadingShape.t() | nil}
@@ -726,6 +731,9 @@ def PetstoreClient.Api.HealthApi.new/4 (term(), PetstoreClient.Configuration.t()
 def PetstoreClient.Api.HealthApi.ping_health!/3 (t(), PetstoreClient.Api.Options.PingHealthOptions.t() | nil, keyword()) :: String.t()
 def PetstoreClient.Api.HealthApi.ping_health/3 (t(), PetstoreClient.Api.Options.PingHealthOptions.t() | nil, keyword()) :: {:ok, String.t()} | {:error, Exception.t()}
 def PetstoreClient.Api.HealthApi.ping_health_with_http_info/3 (t(), PetstoreClient.Api.Options.PingHealthOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+def PetstoreClient.Api.HealthApi.probe_health!/4 (t(), PetstoreClient.Models.ProbeHealthProbeParameter.t(), PetstoreClient.Api.Options.ProbeHealthOptions.t() | nil, keyword()) :: String.t()
+def PetstoreClient.Api.HealthApi.probe_health/4 (t(), PetstoreClient.Models.ProbeHealthProbeParameter.t(), PetstoreClient.Api.Options.ProbeHealthOptions.t() | nil, keyword()) :: {:ok, String.t()} | {:error, Exception.t()}
+def PetstoreClient.Api.HealthApi.probe_health_with_http_info/4 (t(), PetstoreClient.Models.ProbeHealthProbeParameter.t(), PetstoreClient.Api.Options.ProbeHealthOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
 def PetstoreClient.Api.PetApi.add_pet!/4 (t(), PetstoreClient.Models.Pet.t(), PetstoreClient.Api.Options.AddPetOptions.t() | nil, keyword()) :: PetstoreClient.Models.Pet.t()
 def PetstoreClient.Api.PetApi.add_pet/4 (t(), PetstoreClient.Models.Pet.t(), PetstoreClient.Api.Options.AddPetOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.Models.Pet.t()} | {:error, Exception.t()}
 def PetstoreClient.Api.PetApi.add_pet_label!/5 (t(), integer(), PetstoreClient.Models.PetLabel.t(), PetstoreClient.Api.Options.AddPetLabelOptions.t() | nil, keyword()) :: nil
@@ -1866,6 +1874,8 @@ def PetstoreClient.Models.Priority.number_1/0
 def PetstoreClient.Models.Priority.number_2/0
 def PetstoreClient.Models.Priority.number_3/0
 def PetstoreClient.Models.Priority.value/1 (t()) :: 1 | 2 | 3
+def PetstoreClient.Models.ProbeHealthProbeParameter.build/1 (term()) :: term()
+def PetstoreClient.Models.ProbeHealthProbeParameter.openapi_one_of/0 () :: [atom(), ...]
 def PetstoreClient.Models.ProjectNotFound.attribute_map/0 () :: %{required(atom()) => String.t()}
 def PetstoreClient.Models.ProjectNotFound.json_key_map/0 () :: %{required(String.t()) => atom()}
 def PetstoreClient.Models.ProjectNotFound.json_key_order/0 () :: [String.t()]
@@ -2414,6 +2424,7 @@ defmodule PetstoreClient.Api.Options.PingHealthOptions
 defmodule PetstoreClient.Api.Options.PlaceOrderOptions
 defmodule PetstoreClient.Api.Options.PostNoteOptions
 defmodule PetstoreClient.Api.Options.PostNoteXmlOptions
+defmodule PetstoreClient.Api.Options.ProbeHealthOptions
 defmodule PetstoreClient.Api.Options.ReadPetAsMachineOptions
 defmodule PetstoreClient.Api.Options.RecordPetCatalogEntryOptions
 defmodule PetstoreClient.Api.Options.RegisterPetWebhookOptions
@@ -2659,6 +2670,7 @@ defmodule PetstoreClient.Models.PhotoMetadataLocation
 defmodule PetstoreClient.Models.PostNoteRequest
 defmodule PetstoreClient.Models.PriceBounds
 defmodule PetstoreClient.Models.Priority
+defmodule PetstoreClient.Models.ProbeHealthProbeParameter
 defmodule PetstoreClient.Models.ProjectNotFound
 defmodule PetstoreClient.Models.Rank
 defmodule PetstoreClient.Models.Reading
