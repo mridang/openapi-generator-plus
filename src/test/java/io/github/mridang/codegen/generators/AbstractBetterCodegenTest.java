@@ -5544,4 +5544,22 @@ class AbstractBetterCodegenTest {
     }
     assertAll(checks);
   }
+
+  @Test
+  @DisplayName("only a parameter printed as a string takes an empty-text guard")
+  void onlyAParameterPrintedAsAStringTakesAnEmptyTextGuard() {
+    final org.openapitools.codegen.CodegenOperation op = new org.openapitools.codegen.CodegenOperation();
+    final List<Executable> checks = new ArrayList<>();
+    for (final String type : List.of("string", "time.Duration", "netip.Addr", "decimal.Decimal")) {
+      final org.openapitools.codegen.CodegenParameter parameter =
+          new org.openapitools.codegen.CodegenParameter();
+      parameter.isString = true;
+      parameter.dataType = type;
+      op.queryParams.add(parameter);
+      checks.add(() -> assertEquals("string".equals(type),
+          parameter.vendorExtensions.get("guardsEmpty"), type));
+    }
+    AbstractBetterCodegen.decideEmptyTextGuards(op);
+    assertAll(checks);
+  }
 }
