@@ -3,6 +3,7 @@
   "packages": {
     "elixir@latest": {
       "last_modified": "2024-12-27T03:08:00Z",
+      "plugin_version": "0.0.2",
       "resolved": "github:NixOS/nixpkgs/7cc0bff31a3a705d3ac4fdceb030a17239412210#elixir",
       "source": "devbox-search",
       "version": "1.18.1",
