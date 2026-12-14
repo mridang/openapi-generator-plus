@@ -993,19 +993,19 @@ class BetterJavaCodegenTest {
 
     @Test
     void theDeserializerOfAModelRepeatsItsName() {
-        assertEquals("WidgetDeserializer", BetterJavaCodegen.deserializerName("Widget", Set.of()));
+        assertEquals("WidgetDeserializer", BetterJavaCodegen.nestedName("Widget", "Deserializer", Set.of()));
     }
 
     @Test
     void theDeserializerOfALongModelNameFitsInAFileName() {
         final String name = "LongSegment".repeat(20);
-        assertEquals("Deserializer", BetterJavaCodegen.deserializerName(name, Set.of(name)));
+        assertEquals("Deserializer", BetterJavaCodegen.nestedName(name, "Deserializer", Set.of(name)));
     }
 
     @Test
     void theShortDeserializerNameShadowsNoModel() {
         final String name = "LongSegment".repeat(20);
         assertEquals("Deserializer3",
-                BetterJavaCodegen.deserializerName(name, Set.of("Deserializer", "Deserializer2")));
+                BetterJavaCodegen.nestedName(name, "Deserializer", Set.of("Deserializer", "Deserializer2")));
     }
 }

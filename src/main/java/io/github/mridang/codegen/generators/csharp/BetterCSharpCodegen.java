@@ -1135,11 +1135,9 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             flagJsonContent(op.headerParams);
             flagJsonContent(op.cookieParams);
             writeResponseHeadersFile(op, deco);
-            for (final List<CodegenParameter> params : java.util.Arrays.asList(
-                    op.pathParams, op.queryParams, op.headerParams, op.formParams, op.cookieParams)) {
-                if (params != null) {
-                    params.forEach(BetterCSharpCodegen::decideGuards);
-                }
+            decideEmptyTextGuards(op);
+            if (op.pathParams != null) {
+                op.pathParams.forEach(BetterCSharpCodegen::decideNullGuard);
             }
         }
         return result;
@@ -1151,14 +1149,12 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             "TimeSpan");
 
     /**
-     * Decides which argument guards a parameter takes from the C# type it is printed as: a null
-     * guard only compiles usefully on a reference type, and an empty-text guard only on a string.
-     * The schema's flags cannot say this, since a string with a format is printed as another type.
+     * Decides from the C# type a path parameter is printed as whether it takes a null guard, which
+     * only compiles usefully on a reference type.
      */
-    static void decideGuards(final CodegenParameter p) {
+    static void decideNullGuard(final CodegenParameter p) {
         p.vendorExtensions.put("guardsNull",
                 !p.isPrimitiveType && !p.isEnum && !p.isEnumRef && !VALUE_TYPES.contains(p.dataType));
-        p.vendorExtensions.put("guardsEmpty", p.isString && "string".equals(p.dataType));
     }
 
     /**

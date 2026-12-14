@@ -64,6 +64,8 @@ public final class CSharpModelDescriptor {
             .scalar(ScalarKind.DECIMAL, "decimal")
             .scalar(ScalarKind.DATE, "DateOnly")
             .scalar(ScalarKind.DATE_TIME, "DateTimeOffset")
+            // A string literal is not a value of these types, so a default of one is left out.
+            .defaultlessKinds(ScalarKind.UUID, ScalarKind.BYTES, ScalarKind.BINARY, ScalarKind.IPV4, ScalarKind.IPV6, ScalarKind.TIME, ScalarKind.DURATION)
             .scalar(ScalarKind.UUID, "Guid")
             .scalar(ScalarKind.URI, "Uri")
             .scalar(ScalarKind.BYTES, "byte[]")

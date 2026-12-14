@@ -138,7 +138,9 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 final CodegenModel model = modelMap.getModel();
                 model.vendorExtensions.put("deserializerName",
-                        deserializerName(model.classname, generatedModelNames()));
+                        nestedName(model.classname, "Deserializer", generatedModelNames()));
+                model.vendorExtensions.put("serializerName",
+                        nestedName(model.classname, "Serializer", generatedModelNames()));
             }
         }
         return result;
@@ -149,13 +151,13 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
      * file of the nested type would then be too long for the file system. Such a model takes the short name,
      * with a number appended while a generated model has that name, which the nested type would shadow.
      */
-    static String deserializerName(String classname, Set<String> models) {
+    static String nestedName(String classname, String role, Set<String> models) {
         if (classname.length() <= MAX_REPEATED_NAME_LENGTH) {
-            return classname + "Deserializer";
+            return classname + role;
         }
-        String name = "Deserializer";
+        String name = role;
         for (int i = 2; models.contains(name); i++) {
-            name = "Deserializer" + i;
+            name = role + i;
         }
         return name;
     }

@@ -91,6 +91,8 @@ public final class DartModelDescriptor {
             .scalar(ScalarKind.DECIMAL, "Decimal")
             .scalar(ScalarKind.DATE, "DateTime")
             .scalar(ScalarKind.DATE_TIME, "DateTime")
+            // A string literal is not a value of these types, so a default of one is left out.
+            .defaultlessKinds(ScalarKind.UUID, ScalarKind.BYTES, ScalarKind.BINARY, ScalarKind.DURATION)
             .scalar(ScalarKind.UUID, "UuidValue")
             .scalar(ScalarKind.URI, "String")
             .scalar(ScalarKind.BYTES, "Uint8List")

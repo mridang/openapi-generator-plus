@@ -10215,6 +10215,21 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * Decides for each required-argument candidate whether it takes an empty-text guard: only one
+     * printed as the language's {@code string} can be compared with empty text. The schema's flags
+     * cannot say this, since a string with a format is printed as another type.
+     */
+    protected static void decideEmptyTextGuards(final CodegenOperation op) {
+        for (final List<CodegenParameter> params : java.util.Arrays.asList(
+                op.pathParams, op.queryParams, op.headerParams, op.formParams, op.cookieParams)) {
+            if (params != null) {
+                params.forEach(p -> p.vendorExtensions.put("guardsEmpty",
+                        p.isString && "string".equals(p.dataType)));
+            }
+        }
+    }
+
+    /**
      * True for a query parameter that is both required and nullable (its
      * decorator kind is {@code requiredNullable}). Options renderers that
      * build their own parameter maps use it to type the field as nullable.

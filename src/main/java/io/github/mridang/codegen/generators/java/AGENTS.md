@@ -695,6 +695,6 @@ Where: `pom.mustache`.
 
 - **Imported type names and blank descriptions.** `JavaModelDescriptor.IMPORTED_TYPES` lists every simple name in `importFor` (`List`, `Map`, `Duration`, `URI`, `UUID`, the Jackson annotations and so on), and each takes the `Model` prefix (`ModelDuration`), because a single-type import wins over a class of the same package and would hide the model in every file that uses it. `everyImportedTypeIsShadowed` in `JavaModelDescriptorTest` keeps the list equal to the `importFor` keys. `BetterJavaCodegen.postProcessModelProperty` clears a blank property description, so the model template does not print an empty Javadoc block (javadoc rejects it under `-Werror`). Test: `BetterJavaCodegenTest.aBlankPropertyDescriptionIsNoDescriptionInJava`.
 
-## Deserializer class names
+## Nested serializer class names
 
-Rule: a union or alias model's nested deserializer is `<Model>Deserializer`. When the model name is longer than 100 characters it is `Deserializer` (numbered when a model has that name), because the class file name `<Model>$<Model>Deserializer.class` passes the 255-byte file name limit. Where: `BetterJavaCodegen.deserializerName`. Test: `BetterJavaCodegenTest`.
+Rule: a union or alias model's nested deserializer is `<Model>Deserializer`, and a tuple's serializer is `<Model>Serializer`. When the model name is longer than 100 characters it is `Deserializer` or `Serializer` (numbered when a model has that name), because the class file name `<Model>$<Model>Deserializer.class` passes the 255-byte file name limit. Where: `BetterJavaCodegen.nestedName`. Test: `BetterJavaCodegenTest`.

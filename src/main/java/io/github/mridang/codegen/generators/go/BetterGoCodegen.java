@@ -1324,6 +1324,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                     (List<CodegenOperation>) operations.get("operation");
             if (ops != null) {
                 for (final CodegenOperation op : ops) {
+                    decideEmptyTextGuards(op);
                     if ("io.Reader".equals(op.returnBaseType)
                             || (op.returnType != null && op.returnType.contains("io.Reader"))) {
                         op.returnType = "[]byte";

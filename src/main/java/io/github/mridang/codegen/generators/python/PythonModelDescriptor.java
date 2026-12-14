@@ -117,6 +117,8 @@ public final class PythonModelDescriptor {
             .scalar(ScalarKind.INT64, "StrictInt")
             .scalar(ScalarKind.NUMBER, "JsonNumber")
             .scalar(ScalarKind.TIME, "TimeOfDay")
+            // A string literal is not a value of these types, so a default of one is left out.
+            .defaultlessKinds(ScalarKind.BYTES, ScalarKind.BINARY, ScalarKind.IPV4, ScalarKind.IPV6, ScalarKind.TIME, ScalarKind.DURATION)
             .scalar(ScalarKind.DURATION, "ProtobufDuration")
             .scalar(ScalarKind.FLOAT32, "LaxFloat")
             .scalar(ScalarKind.FLOAT64, "LaxFloat")

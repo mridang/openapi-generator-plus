@@ -78,7 +78,7 @@ public enum {{classname}} {
  * @param {{name}} the element at index {{vendorExtensions.decided.index}}
 {{/vars}}
  */
-@com.fasterxml.jackson.databind.annotation.JsonSerialize(using = {{classname}}.{{classname}}Serializer.class)
+@com.fasterxml.jackson.databind.annotation.JsonSerialize(using = {{classname}}.{{vendorExtensions.serializerName}}.class)
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(using = {{classname}}.{{vendorExtensions.deserializerName}}.class)
 public record {{classname}}(
 {{#vars}}
@@ -87,7 +87,7 @@ public record {{classname}}(
 ) {
 
   /** Writes the tuple as a JSON array, one element per index in order. */
-  static final class {{classname}}Serializer
+  static final class {{vendorExtensions.serializerName}}
       extends com.fasterxml.jackson.databind.JsonSerializer<{{classname}}> {
     @Override
     public void serialize(
