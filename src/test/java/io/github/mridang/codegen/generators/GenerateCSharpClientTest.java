@@ -96,6 +96,6 @@ class GenerateCSharpClientTest {
     assertThat(union)
         .as("the union overrides ToString so a record does not print its members")
         .contains("public override string ToString()")
-        .contains("return base.ToString();");
+        .contains("return base.ToString() ?? string.Empty;");
   }
 }
