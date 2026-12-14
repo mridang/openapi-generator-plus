@@ -659,8 +659,20 @@ public class ComposedSchemaTest
         var other = _serializer.Deserialize<PetTreatment>("{\"drugName\":\"Other\"}")!;
         Assert.Equal(left, right);
         Assert.True(left.Equals((object)right));
+        Assert.True(left == right);
+        Assert.False(left == other);
         Assert.Equal(left.GetHashCode(), right.GetHashCode());
         Assert.NotEqual(left, other);
+    }
+
+    [Fact(DisplayName = "any of wrapper prints its class name as its string form")]
+    [Trait("bhv", "unions050")]
+    public void AnyOfWrapperPrintsItsClassNameAsItsStringForm()
+    {
+        var treatment = _serializer.Deserialize<PetTreatment>(
+            "{\"drugName\":\"Amoxicillin\",\"dosage\":\"500mg\"}"
+        )!;
+        Assert.Equal(typeof(PetTreatment).FullName, treatment.ToString());
     }
 
     // -- allOf: PetWithOwner --

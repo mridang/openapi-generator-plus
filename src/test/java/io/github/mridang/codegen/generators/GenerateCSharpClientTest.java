@@ -67,19 +67,35 @@ class GenerateCSharpClientTest {
   }
 
   /**
-   * Only an anyOf union that a variant extends is emitted as a record: a record can inherit only
-   * from a record (CS8864), and a record would change the public {@code ==} of every other union.
-   * The golden for TreatmentRecord, an undiscriminated anyOf that no model extends, stays a class.
+   * An anyOf union is the base of its variants, and a record can inherit only from a record
+   * (CS8864), so the union must be emitted as a record. The golden for TreatmentRecord, an anyOf
+   * of two object schemas, must therefore be a record, not a class.
    */
   @Test
   @ResourceLock(value = "generated-csharp", mode = ResourceAccessMode.READ)
-  void anyOfUnionNoVariantExtendsStaysAClass() throws IOException {
+  void anyOfUnionIsARecordSoItsVariantsCanInheritIt() throws IOException {
     final String union =
         Files.readString(OUTPUT_DIR.resolve("src/PetstoreClient/Models/TreatmentRecord.cs"));
 
     assertThat(union)
-        .as("an anyOf union that no variant extends keeps reference equality on ==")
-        .contains("public class TreatmentRecord")
-        .doesNotContain("public record TreatmentRecord");
+        .as("an anyOf union must be a record so a record variant can inherit it")
+        .contains("public record TreatmentRecord")
+        .doesNotContain("public class TreatmentRecord");
+  }
+
+  /**
+   * A record would print its members as its string form, so the union keeps the class name that a
+   * class prints (the public behaviour of ToString does not change with the record move).
+   */
+  @Test
+  @ResourceLock(value = "generated-csharp", mode = ResourceAccessMode.READ)
+  void anyOfUnionKeepsItsClassNameAsItsStringForm() throws IOException {
+    final String union =
+        Files.readString(OUTPUT_DIR.resolve("src/PetstoreClient/Models/TreatmentRecord.cs"));
+
+    assertThat(union)
+        .as("the union overrides ToString so a record does not print its members")
+        .contains("public override string ToString()")
+        .contains("return base.ToString();");
   }
 }
