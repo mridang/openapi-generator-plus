@@ -502,16 +502,16 @@ class BetterPythonCodegenTest {
         assertTrue(stamp.substring(0, header).contains("\nfrom datetime import date\n"), stamp);
     }
 
-    /** A uuid default is a quoted string, so the generated module still parses. */
+    /** A uuid default is a UUID, so it matches the field's type. */
     @Test
-    void aUuidDefaultIsQuoted(@TempDir Path tmp) throws IOException {
+    void aUuidDefaultIsBuiltAsAUuid(@TempDir Path tmp) throws IOException {
         final String model = pythonModel(
                 tmp,
                 "    Holder:\n      type: object\n      properties:\n"
                         + "        id:\n          type: string\n          format: uuid\n"
                         + "          default: 3f2504e0-4f89-11d3-9a0c-0305e82c3301\n",
                 "holder.py");
-        assertTrue(model.contains("default='3f2504e0-4f89-11d3-9a0c-0305e82c3301'"), model);
+        assertTrue(model.contains("default=uuid.UUID('3f2504e0-4f89-11d3-9a0c-0305e82c3301')"), model);
     }
 
     /** A read-only and write-only property writes one json_schema_extra, not two keyword arguments. */
@@ -622,5 +622,32 @@ class BetterPythonCodegenTest {
     assertEquals("int2", model.vars.get(0).name);
     assertEquals("int", model.vars.get(0).baseName);
     assertEquals("DecimalModel", new BetterPythonCodegen().toModelName("Decimal"));
+  }
+
+  @Test
+  void aMethodNeverHidesAnAnnotationBuiltinATupleBranchIsValidatedAndAUuidDefaultIsBuilt(@TempDir final Path dir)
+      throws java.io.IOException {
+    final Path spec = dir.resolve("openapi.yaml");
+    java.nio.file.Files.writeString(
+        spec,
+        "openapi: 3.1.0\n"
+            + "info:\n  title: Labels\n  version: '1'\n"
+            + "paths:\n  /thing:\n    get:\n      operationId: object\n      responses:\n"
+            + "        '204':\n          description: ok\n"
+            + "components:\n  schemas:\n"
+            + "    Pair: {type: array, prefixItems: [{type: string}, {type: integer}], items: false}\n"
+            + "    Either: {anyOf: [{$ref: '#/components/schemas/Pair'}, {type: string}]}\n"
+            + "    Holder: {type: object, properties: {id: {type: string, format: uuid,"
+            + " default: '00000000-0000-0000-0000-000000000000'}}}\n");
+    final Path out = dir.resolve("out");
+    ProbeGenerator.generate(
+        "python-plus", java.util.Map.of("packageName", "labels", "skipFormatter", "true"), out, spec.toString());
+    final String api = java.nio.file.Files.readString(out.resolve("labels/api/default_api.py"));
+    org.junit.jupiter.api.Assertions.assertFalse(api.contains("def object("));
+    final String union = java.nio.file.Files.readString(out.resolve("labels/models/either.py"));
+    org.junit.jupiter.api.Assertions.assertFalse(union.contains("isinstance(v, Pair)"));
+    org.junit.jupiter.api.Assertions.assertTrue(union.contains("TypeAdapter(Pair)"));
+    final String holder = java.nio.file.Files.readString(out.resolve("labels/models/holder.py"));
+    org.junit.jupiter.api.Assertions.assertTrue(holder.contains("uuid.UUID('00000000-0000-0000-0000-000000000000')"));
   }
 }

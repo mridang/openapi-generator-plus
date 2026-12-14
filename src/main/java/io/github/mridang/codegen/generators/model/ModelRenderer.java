@@ -320,6 +320,7 @@ public final class ModelRenderer {
                         .classBacked(v.type() instanceof TypeNode.Ref
                                 && classBacked().contains(((TypeNode.Ref) v.type()).target()))
                         .holdingAnyValue(holdsAnyValue(v.type()))
+                        .tupleReference(v.type() instanceof TypeNode.Ref && positional(((TypeNode.Ref) v.type()).target()))
                         .holdingRawBytes(v.type() instanceof TypeNode.Scalar
                                 && ((TypeNode.Scalar) v.type()).kind() == TypeNode.ScalarKind.BYTES)
                         .freeForm(v.type() instanceof TypeNode.MapOf && ((TypeNode.MapOf) v.type()).freeForm()
@@ -1253,6 +1254,11 @@ public final class ModelRenderer {
      * values, every union. Where it does, a oneOf is a class when it has a discriminator or when every
      * variant is itself a class, which is settled by growing the set until no further union joins it.
      */
+    private boolean positional(ModelId target) {
+        Model model = graph.models().get(target);
+        return model instanceof ObjectModel && ((ObjectModel) model).positional();
+    }
+
     private Set<ModelId> classBacked() {
         if (classes != null) {
             return classes;
@@ -1261,8 +1267,7 @@ public final class ModelRenderer {
         for (Map.Entry<ModelId, Model> e : graph.models().entrySet()) {
             Model m = e.getValue();
             // A tuple the language writes as a type alias is not a class, so a union holding one is not either.
-            boolean aliasedTuple = m instanceof ObjectModel && ((ObjectModel) m).positional()
-                    && descriptor.aliasesUnionsOfValues();
+            boolean aliasedTuple = positional(e.getKey()) && descriptor.aliasesUnionsOfValues();
             if ((m instanceof ObjectModel && !aliasedTuple) || (m instanceof UnionModel
                     && (((UnionModel) m).inclusive() || !descriptor.aliasesUnionsOfValues()
                             || ((UnionModel) m).discriminator() != null))) {

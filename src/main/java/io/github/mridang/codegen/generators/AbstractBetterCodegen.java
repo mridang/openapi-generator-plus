@@ -6443,7 +6443,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             }
         }
         final String cased = getOperationIdCasing().apply(digitLeadingFallback(sanitizedOperationId));
-        return isReservedWord(cased) ? escapeReservedOperationId(cased) : cased;
+        return isReservedOperationName(cased) ? escapeReservedOperationId(cased) : cased;
+    }
+
+    /** Whether a method of this name needs the reserved-word escape; a language may add names to its reserved words. */
+    protected boolean isReservedOperationName(final String cased) {
+        return isReservedWord(cased);
     }
 
     /**

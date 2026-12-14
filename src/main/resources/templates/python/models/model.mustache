@@ -206,18 +206,18 @@ class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}})
         # Python matches that behaviour for cross-SDK parity. The no-match
         # case is still an error.
         {{#variants}}
-        {{#reference}}
+        {{#instanceCheckable}}
         if isinstance(v, {{{typeText}}}):
             return v
         error_messages.append(f'Error! Input type `{type(v)}` is not `{{{typeText}}}`')
-        {{/reference}}
-        {{^reference}}
+        {{/instanceCheckable}}
+        {{^instanceCheckable}}
         try:
             TypeAdapter({{{typeText}}}).validate_python(v)
             return v
         except (ValidationError, ValueError) as e:
             error_messages.append(str(e))
-        {{/reference}}
+        {{/instanceCheckable}}
         {{/variants}}
         raise ValueError(
             'No match found when setting `actual_instance` in {{{classname}}} with oneOf schemas: {{#variants}}{{{typeText}}}{{^-last}}, {{/-last}}{{/variants}}. Details: '
@@ -335,18 +335,18 @@ class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}})
             return v
         match = 0
         {{#variants}}
-        {{#reference}}
+        {{#instanceCheckable}}
         if isinstance(v, {{{typeText}}}):
             match += 1
-        {{/reference}}
-        {{^reference}}
+        {{/instanceCheckable}}
+        {{^instanceCheckable}}
         {{! A scalar or container member is a typing alias that isinstance cannot check. }}
         try:
             TypeAdapter({{{typeText}}}).validate_python(v, strict=True)
             match += 1
         except ValidationError:
             pass
-        {{/reference}}
+        {{/instanceCheckable}}
         {{/variants}}
         if match == 0:
             raise ValueError(

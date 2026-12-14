@@ -21,7 +21,7 @@ The policy behind the floor is the oldest Python release that still receives sec
 | `string` with `format: date-time` | `OffsetDateTime` (a timezone-aware `datetime`) | A datetime without a timezone is rejected. It is written with exactly three fractional digits and a numeric offset such as `+00:00`, never `Z`. |
 | `string` with `format: time` | `TimeOfDay` (`datetime.time`) | Written as `HH:MM:SS`, with milliseconds only when they are not zero. |
 | `string` with `format: duration` | `ProtobufDuration` (`datetime.timedelta`) | The wire form is the protobuf-JSON form such as `3600s`, not ISO 8601. |
-| `string` with `format: uuid` | `uuid.UUID` | |
+| `string` with `format: uuid` | `uuid.UUID` | A declared default is built as `uuid.UUID('...')`. |
 | `string` with `format: uri` | `UrlStr` (a `str`) | Validated as an absolute RFC 3986 URI and returned unchanged, so the text round-trips byte for byte. `uri-reference` and `uri-template` stay plain strings. |
 | `string` with `format: email`, `hostname` | `StrictStr` | No format validation. |
 | `string` with `format: byte` | `Base64Bytes` (`bytes`) | Raw bytes in memory, base64 on the wire. Decoding is strict. |
@@ -157,6 +157,8 @@ with Client.with_token("https://eu.api.example.com", "eu-token") as eu, \
 Closing one client does not affect the other.
 
 ### Renaming types, fields and parameters
+
+An operation named after a builtin that a signature annotation names (`object`, `str`, `int`, `float`, `bool`, `bytes`) takes the reserved-word escape, so the method does not hide the type.
 
 The names come from the specification, so the seam is the normaliser: the `RUN_SCRIPT` rule runs your own JavaScript over the document before generation (see [how it works](../how-it-works.md#renaming-with-a-script)). A schema renamed to `Animal` is generated as `models/animal.py`, and this language's own casing, escaping of reserved words and file naming are applied to the new name like to any other. The SDK has no configuration map of names and never reads a vendor extension for a name. The name of a property or a parameter is also its name on the wire, so renaming one in the script renames it in the requests and responses as well: there is no rename that changes only the SDK name.
 

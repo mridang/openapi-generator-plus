@@ -983,10 +983,22 @@ public final class DecidedModel {
         private final boolean testable;
         private final boolean anyType;
         private boolean classBacked;
+        private boolean tupleReference;
         private boolean rawBytes;
         private boolean untyped;
         @Nullable
         private String anyText;
+
+        /** Records that the variant refers to a tuple, which a language may write as an alias with no class. */
+        Variant tupleReference(boolean tuple) {
+            this.tupleReference = tuple;
+            return this;
+        }
+
+        /** True when the variant is a model reference whose name a class check accepts. */
+        public boolean instanceCheckable() {
+            return reference && !tupleReference;
+        }
 
         /** Records that the variant is a free-form object, listed to a decoder as the any type. */
         @Nullable

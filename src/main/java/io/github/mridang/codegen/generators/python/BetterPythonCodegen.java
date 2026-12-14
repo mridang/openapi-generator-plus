@@ -691,6 +691,14 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         return out;
     }
 
+    /** The builtins a signature annotation names, which a method of the same name would hide in the class. */
+    private static final Set<String> ANNOTATION_BUILTINS = Set.of("object", "str", "int", "float", "bool", "bytes");
+
+    @Override
+    protected boolean isReservedOperationName(final String cased) {
+        return super.isReservedOperationName(cased) || ANNOTATION_BUILTINS.contains(cased);
+    }
+
     /** The client arguments a scheme credential must not shadow. */
     private static final Set<String> CLIENT_ARGUMENT_NAMES =
             Set.of("self", "authenticator", "transport_options", "pool_manager", "call_hook");

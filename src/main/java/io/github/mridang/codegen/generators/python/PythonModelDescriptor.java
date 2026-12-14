@@ -202,6 +202,7 @@ public final class PythonModelDescriptor {
             .defaultForm(DefaultForm.MODEL_FIELD, "{0}={1}")
             .defaultForm(DefaultForm.ENUM_MEMBER, "{0}.{1}")
             .defaultForm(DefaultForm.UNION, "{0}({1})")
+            .defaultForm(DefaultForm.UUID, "uuid.UUID('{0}')")
             .defaultSeparator(", ")
             .modelFieldSeparator(", ")
             // A variant of a discriminated union defaults its tag to its own mapping value, so a
