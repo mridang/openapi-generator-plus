@@ -54,6 +54,10 @@ This generator (`csharp-plus`, class `BetterCSharpCodegen`) emits a NuGet packag
 
 Cross-language rules are written once in [../AGENTS.md](../AGENTS.md); this section states how csharp realises them. Decision ids are the D numbers of the shared file, an F number names an owner decision written out there or next to it, and the S numbers are the 2026-11-16 session decisions. Where a rule is decided but the csharp code does not yet match, the gap is listed under "Known limitations".
 
+### Only a union a variant extends is a record (2026-12-14)
+
+A C# record can inherit only from a record (CS8864), so a `oneOf` or `anyOf` union that a discriminated variant extends (`DecidedModel.variantsExtendIt()`) is emitted as a `record`, with `public virtual bool Equals(T?)` and the synthesized `Equals(object)`. Every other union stays a `class` with its hand-written `Equals(object)`, so `==` on it stays reference equality as before; the public behaviour of the unions no variant extends does not change. D144 asks for value `==` on every wrapper, which a record gives and a class does not: aligning them is an owner decision, because it changes the public `==` of every union, so it is not made here. Where: `templates/csharp/models/model.mustache` (the `inclusiveUnion` block) and the `ModelRendererTest` and `GenerateCSharpClientTest` tests.
+
 ### Strict containers (S1, 2026-11-16)
 Rule: a container of primitives is checked element by element like a single primitive; int32 and int64 reject fractional, quoted and out-of-range values.
 Why: one rule for all twelve; csharp already behaves this way (D54).

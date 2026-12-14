@@ -14,10 +14,10 @@ using System.Text.Json.Serialization;
 namespace PetstoreClient.Models;
 
 [JsonConverter(typeof(SlotChoice2Converter))]
-public record SlotChoice2
+public class SlotChoice2 : IEquatable<SlotChoice2>
 {
-    /// <summary>Value equality on the retained variants, in order. Records synthesize Equals(object) over this.</summary>
-    public virtual bool Equals(SlotChoice2? other)
+    /// <summary>Value equality on the retained variants, in order.</summary>
+    public bool Equals(SlotChoice2? other)
     {
         return other is not null
             && (
@@ -27,6 +27,11 @@ public record SlotChoice2
                     other.MatchedInstances
                 )
             );
+    }
+
+    public override bool Equals(object? obj)
+    {
+        return Equals(obj as SlotChoice2);
     }
 
     public override int GetHashCode()

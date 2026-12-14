@@ -166,6 +166,22 @@ class ModelRendererTest {
     }
 
     @Test
+    void aDiscriminatedAnyOfUnionIsTheBaseOfItsVariantsButAnUndiscriminatedOneIsNot() {
+        ObjectModel dog = new ObjectModel(ModelId.of("Dog"), null, Collections.<Model.Field>emptyList(), null, null, null);
+        ObjectModel cat = new ObjectModel(ModelId.of("Cat"), null, Collections.<Model.Field>emptyList(), null, null, null);
+        UnionModel discriminated = new UnionModel(ModelId.of("Pet"), null, Arrays.asList(
+                new Model.Variant("Dog", "woof", new TypeNode.Ref(ModelId.of("Dog"))),
+                new Model.Variant("Cat", "meow", new TypeNode.Ref(ModelId.of("Cat")))), "kind", true);
+        UnionModel plain = new UnionModel(ModelId.of("Mixed"), null, Arrays.asList(
+                new Model.Variant("Dog", "woof", new TypeNode.Ref(ModelId.of("Dog")))), null, true);
+        ModelGraph g = graph(dog, cat, discriminated, plain);
+        ModelDescriptor extending = io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder()
+                .unionOwnsVariants(true).build();
+        assertTrue(render(g, extending, ModelId.of("Pet")).variantsExtendIt());
+        assertFalse(render(g, extending, ModelId.of("Mixed")).variantsExtendIt());
+    }
+
+    @Test
     void goBoxesARecursiveOptionalFieldAsAPointer() {
         ObjectModel node = new ObjectModel(ModelId.of("Node"), null, Collections.singletonList(
                 field("child", new TypeNode.Ref(ModelId.of("Node")), Presence.OPTIONAL, null)), null, null, null);

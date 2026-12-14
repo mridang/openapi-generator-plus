@@ -67,19 +67,19 @@ class GenerateCSharpClientTest {
   }
 
   /**
-   * An anyOf union is the base of its variants, and a record can inherit only from a record
-   * (CS8864), so the union must be emitted as a record. The golden for TreatmentRecord, an anyOf
-   * of two object schemas, must therefore be a record, not a class.
+   * Only an anyOf union that a variant extends is emitted as a record: a record can inherit only
+   * from a record (CS8864), and a record would change the public {@code ==} of every other union.
+   * The golden for TreatmentRecord, an undiscriminated anyOf that no model extends, stays a class.
    */
   @Test
   @ResourceLock(value = "generated-csharp", mode = ResourceAccessMode.READ)
-  void anyOfUnionIsARecordSoItsVariantsCanInheritIt() throws IOException {
+  void anyOfUnionNoVariantExtendsStaysAClass() throws IOException {
     final String union =
         Files.readString(OUTPUT_DIR.resolve("src/PetstoreClient/Models/TreatmentRecord.cs"));
 
     assertThat(union)
-        .as("an anyOf union must be a record so a record variant can inherit it")
-        .contains("public record TreatmentRecord")
-        .doesNotContain("public class TreatmentRecord");
+        .as("an anyOf union that no variant extends keeps reference equality on ==")
+        .contains("public class TreatmentRecord")
+        .doesNotContain("public record TreatmentRecord");
   }
 }
