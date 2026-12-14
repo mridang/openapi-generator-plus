@@ -1839,6 +1839,8 @@ PetstoreClient.HealthApi: conforms to Swift.Sendable
 PetstoreClient.HealthApi: conforms to Swift.SendableMetatype
 PetstoreClient.HealthApi: func pingHealth(options: PingHealthOptions? = nil) async throws -> String
 PetstoreClient.HealthApi: func pingHealthWithHTTPInfo(options: PingHealthOptions? = nil) async throws -> ApiResult<String>
+PetstoreClient.HealthApi: func probeHealth(probe: ProbeHealthProbeParameter, options: ProbeHealthOptions? = nil) async throws -> String
+PetstoreClient.HealthApi: func probeHealthWithHTTPInfo(probe: ProbeHealthProbeParameter, options: ProbeHealthOptions? = nil) async throws -> ApiResult<String>
 PetstoreClient.HealthApi: inherits from PetstoreClient.BaseApi
 PetstoreClient.HealthApi: override init(apiClient: (any ApiClient)? = nil, config: Configuration? = nil, authenticator: (any Authenticator)? = nil, schemeAuthenticators: [String: any Authenticator] = [:])
 PetstoreClient.HealthApiProtocol: conforms to Swift.Sendable
@@ -1847,6 +1849,10 @@ PetstoreClient.HealthApiProtocol: func pingHealth() async throws -> String
 PetstoreClient.HealthApiProtocol: func pingHealth(options: PingHealthOptions?) async throws -> String
 PetstoreClient.HealthApiProtocol: func pingHealthWithHTTPInfo() async throws -> ApiResult<String>
 PetstoreClient.HealthApiProtocol: func pingHealthWithHTTPInfo(options: PingHealthOptions?) async throws -> ApiResult<String>
+PetstoreClient.HealthApiProtocol: func probeHealth(probe: ProbeHealthProbeParameter) async throws -> String
+PetstoreClient.HealthApiProtocol: func probeHealth(probe: ProbeHealthProbeParameter, options: ProbeHealthOptions?) async throws -> String
+PetstoreClient.HealthApiProtocol: func probeHealthWithHTTPInfo(probe: ProbeHealthProbeParameter) async throws -> ApiResult<String>
+PetstoreClient.HealthApiProtocol: func probeHealthWithHTTPInfo(probe: ProbeHealthProbeParameter, options: ProbeHealthOptions?) async throws -> ApiResult<String>
 PetstoreClient.HttpAwareAuthenticator: conforms to PetstoreClient.Authenticator
 PetstoreClient.HttpAwareAuthenticator: conforms to Swift.Sendable
 PetstoreClient.HttpAwareAuthenticator: conforms to Swift.SendableMetatype
@@ -3453,6 +3459,34 @@ PetstoreClient.Priority: conforms to Swift.Sendable
 PetstoreClient.Priority: conforms to Swift.SendableMetatype
 PetstoreClient.Priority: init?(rawValue: Int)
 PetstoreClient.Priority: var description: String { get }
+PetstoreClient.ProbeHealthOptions: conforms to Swift.Sendable
+PetstoreClient.ProbeHealthOptions: conforms to Swift.SendableMetatype
+PetstoreClient.ProbeHealthOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
+PetstoreClient.ProbeHealthOptions: let headers: [String: String]?
+PetstoreClient.ProbeHealthOptions: let maxRetries: Int?
+PetstoreClient.ProbeHealthOptions: let rawQuery: String?
+PetstoreClient.ProbeHealthOptions: let timeout: Int?
+PetstoreClient.ProbeHealthProbeParameter: conforms to Swift.Copyable
+PetstoreClient.ProbeHealthProbeParameter: conforms to Swift.Decodable
+PetstoreClient.ProbeHealthProbeParameter: conforms to Swift.Encodable
+PetstoreClient.ProbeHealthProbeParameter: conforms to Swift.Equatable
+PetstoreClient.ProbeHealthProbeParameter: conforms to Swift.Hashable
+PetstoreClient.ProbeHealthProbeParameter: conforms to Swift.Sendable
+PetstoreClient.ProbeHealthProbeParameter: conforms to Swift.SendableMetatype
+PetstoreClient.ProbeHealthProbeParameter: func actualInstance() -> Any
+PetstoreClient.ProbeHealthProbeParameter: func actualInstance<T>(as: T.Type) -> T?
+PetstoreClient.ProbeHealthProbeParameter: func encode(to: any Encoder) throws
+PetstoreClient.ProbeHealthProbeParameter: func hash(into: inout Hasher)
+PetstoreClient.ProbeHealthProbeParameter: init(_: Int64)
+PetstoreClient.ProbeHealthProbeParameter: init(_: String)
+PetstoreClient.ProbeHealthProbeParameter: init(from: any Decoder) throws
+PetstoreClient.ProbeHealthProbeParameter: static func == (: ProbeHealthProbeParameter,: ProbeHealthProbeParameter) -> Bool
+PetstoreClient.ProbeHealthProbeParameter: static func fromInt64(_: Int64) -> ProbeHealthProbeParameter
+PetstoreClient.ProbeHealthProbeParameter: static func fromString(_: String) -> ProbeHealthProbeParameter
+PetstoreClient.ProbeHealthProbeParameter: var asInt64: Int64? { get }
+PetstoreClient.ProbeHealthProbeParameter: var asString: String? { get }
+PetstoreClient.ProbeHealthProbeParameter: var isInt64: Bool { get }
+PetstoreClient.ProbeHealthProbeParameter: var isString: Bool { get }
 PetstoreClient.ProblemsApi: conforms to PetstoreClient.ProblemsApiProtocol
 PetstoreClient.ProblemsApi: conforms to Swift.Sendable
 PetstoreClient.ProblemsApi: conforms to Swift.SendableMetatype
@@ -5514,6 +5548,8 @@ PetstoreClient: struct PostNoteOptions
 PetstoreClient: struct PostNoteRequest
 PetstoreClient: struct PostNoteXmlOptions
 PetstoreClient: struct PriceBounds
+PetstoreClient: struct ProbeHealthOptions
+PetstoreClient: struct ProbeHealthProbeParameter
 PetstoreClient: struct ProjectNotFound
 PetstoreClient: struct ReadPetAsMachineOptions
 PetstoreClient: struct Reading
