@@ -81,7 +81,9 @@ PetstoreClient.Api.HealthApi: public .ctor()
 PetstoreClient.Api.HealthApi: public .ctor(PetstoreClient.IApiClient apiClient, PetstoreClient.Configuration config)
 PetstoreClient.Api.HealthApi: public .ctor(PetstoreClient.IApiClient apiClient, PetstoreClient.Configuration config, PetstoreClient.Auth.IAuthenticator? authenticator, System.Collections.Generic.IReadOnlyDictionary<string, PetstoreClient.Auth.IAuthenticator>? schemeAuthenticators = null)
 PetstoreClient.Api.HealthApi: public System.Threading.Tasks.Task<PetstoreClient.ApiResult<string>> PingHealthWithHttpInfoAsync(PetstoreClient.Api.Options.PingHealthOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
+PetstoreClient.Api.HealthApi: public System.Threading.Tasks.Task<PetstoreClient.ApiResult<string>> ProbeHealthWithHttpInfoAsync(PetstoreClient.Models.ProbeHealthProbeParameter probe, PetstoreClient.Api.Options.ProbeHealthOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.HealthApi: public System.Threading.Tasks.Task<string> PingHealthAsync(PetstoreClient.Api.Options.PingHealthOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
+PetstoreClient.Api.HealthApi: public System.Threading.Tasks.Task<string> ProbeHealthAsync(PetstoreClient.Models.ProbeHealthProbeParameter probe, PetstoreClient.Api.Options.ProbeHealthOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.IAdoptionsApi: public System.Threading.Tasks.Task UploadAdoptionContractAsync(System.Guid adoptionId, PetstoreClient.BodySource body, PetstoreClient.Api.Options.UploadAdoptionContractOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.IAdoptionsApi: public System.Threading.Tasks.Task<PetstoreClient.ApiResult<PetstoreClient.Models.Adoption>> CreateAdoptionWithHttpInfoAsync(PetstoreClient.Models.Adoption adoption, PetstoreClient.Api.Options.CreateAdoptionOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.IAdoptionsApi: public System.Threading.Tasks.Task<PetstoreClient.ApiResult<PetstoreClient.Models.AdoptionResult>> GetAdoptionWithHttpInfoAsync(System.Guid adoptionId, PetstoreClient.Api.Options.GetAdoptionOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
@@ -91,7 +93,9 @@ PetstoreClient.Api.IAdoptionsApi: public System.Threading.Tasks.Task<PetstoreCli
 PetstoreClient.Api.IDocumentsApi: public System.Threading.Tasks.Task<PetstoreClient.ApiResult<PetstoreClient.Models.DocumentShapes>> SearchDocumentsWithHttpInfoAsync(PetstoreClient.Api.Options.SearchDocumentsOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.IDocumentsApi: public System.Threading.Tasks.Task<PetstoreClient.Models.DocumentShapes> SearchDocumentsAsync(PetstoreClient.Api.Options.SearchDocumentsOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.IHealthApi: public System.Threading.Tasks.Task<PetstoreClient.ApiResult<string>> PingHealthWithHttpInfoAsync(PetstoreClient.Api.Options.PingHealthOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
+PetstoreClient.Api.IHealthApi: public System.Threading.Tasks.Task<PetstoreClient.ApiResult<string>> ProbeHealthWithHttpInfoAsync(PetstoreClient.Models.ProbeHealthProbeParameter probe, PetstoreClient.Api.Options.ProbeHealthOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.IHealthApi: public System.Threading.Tasks.Task<string> PingHealthAsync(PetstoreClient.Api.Options.PingHealthOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
+PetstoreClient.Api.IHealthApi: public System.Threading.Tasks.Task<string> ProbeHealthAsync(PetstoreClient.Models.ProbeHealthProbeParameter probe, PetstoreClient.Api.Options.ProbeHealthOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.IPetApi: public PetstoreClient.Paginator<PetstoreClient.Models.Pet, int?> ListPetOffsetsPagesAsync(PetstoreClient.Api.Options.ListPetOffsetsOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.IPetApi: public PetstoreClient.Paginator<PetstoreClient.Models.Pet, int?> ListPetPageNumbersPagesAsync(PetstoreClient.Api.Options.ListPetPageNumbersOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Api.IPetApi: public PetstoreClient.Paginator<PetstoreClient.Models.Pet, string?> ListPetCatalogPagesAsync(PetstoreClient.Api.Options.ListPetCatalogOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
@@ -707,6 +711,11 @@ PetstoreClient.Api.Options.PostNoteXmlOptions: public System.Collections.Generic
 PetstoreClient.Api.Options.PostNoteXmlOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.PostNoteXmlOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.PostNoteXmlOptions: public string? RawQuery { get; init; }
+PetstoreClient.Api.Options.ProbeHealthOptions: public .ctor()
+PetstoreClient.Api.Options.ProbeHealthOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+PetstoreClient.Api.Options.ProbeHealthOptions: public int? MaxRetries { get; init; }
+PetstoreClient.Api.Options.ProbeHealthOptions: public int? Timeout { get; init; }
+PetstoreClient.Api.Options.ProbeHealthOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.ReadPetAsMachineOptions: public .ctor()
 PetstoreClient.Api.Options.ReadPetAsMachineOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.ReadPetAsMachineOptions: public int? MaxRetries { get; init; }
@@ -2771,6 +2780,17 @@ PetstoreClient.Models.PriceBounds: public virtual bool Equals(PetstoreClient.Mod
 PetstoreClient.Models.Priority: Number1 = 1
 PetstoreClient.Models.Priority: Number2 = 2
 PetstoreClient.Models.Priority: Number3 = 3
+PetstoreClient.Models.ProbeHealthProbeParameter: public .ctor(object value)
+PetstoreClient.Models.ProbeHealthProbeParameter: public bool Equals(PetstoreClient.Models.ProbeHealthProbeParameter? other)
+PetstoreClient.Models.ProbeHealthProbeParameter: public bool IsLong()
+PetstoreClient.Models.ProbeHealthProbeParameter: public bool IsString()
+PetstoreClient.Models.ProbeHealthProbeParameter: public long? AsLong()
+PetstoreClient.Models.ProbeHealthProbeParameter: public object? ActualInstance { get; }
+PetstoreClient.Models.ProbeHealthProbeParameter: public override bool Equals(object? obj)
+PetstoreClient.Models.ProbeHealthProbeParameter: public override int GetHashCode()
+PetstoreClient.Models.ProbeHealthProbeParameter: public static PetstoreClient.Models.ProbeHealthProbeParameter FromLong(long value)
+PetstoreClient.Models.ProbeHealthProbeParameter: public static PetstoreClient.Models.ProbeHealthProbeParameter FromString(string value)
+PetstoreClient.Models.ProbeHealthProbeParameter: public string? AsString()
 PetstoreClient.Models.ProjectNotFound: protected .ctor(PetstoreClient.Models.ProjectNotFound original)
 PetstoreClient.Models.ProjectNotFound: protected virtual System.Type EqualityContract { get; }
 PetstoreClient.Models.ProjectNotFound: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
@@ -3733,6 +3753,7 @@ public class PetstoreClient.Models.AliasOfUnion : PetstoreClient.IOneOfWrapper, 
 public class PetstoreClient.Models.IdOrCode : PetstoreClient.IOneOfWrapper, System.IEquatable<PetstoreClient.Models.IdOrCode>
 public class PetstoreClient.Models.LabelFilter : PetstoreClient.IOneOfWrapper, System.IEquatable<PetstoreClient.Models.LabelFilter>
 public class PetstoreClient.Models.LabelOrNote : PetstoreClient.IOneOfWrapper, System.IEquatable<PetstoreClient.Models.LabelOrNote>
+public class PetstoreClient.Models.ProbeHealthProbeParameter : PetstoreClient.IOneOfWrapper, System.IEquatable<PetstoreClient.Models.ProbeHealthProbeParameter>
 public class PetstoreClient.Models.Reference : PetstoreClient.IOneOfWrapper, System.IEquatable<PetstoreClient.Models.Reference>
 public class PetstoreClient.Models.ReserveStockResponse : PetstoreClient.IOneOfWrapper, System.IEquatable<PetstoreClient.Models.ReserveStockResponse>
 public class PetstoreClient.Models.RetentionLength : PetstoreClient.IOneOfWrapper, System.IEquatable<PetstoreClient.Models.RetentionLength>
@@ -4007,6 +4028,7 @@ public sealed class PetstoreClient.Api.Options.PingHealthOptions
 public sealed class PetstoreClient.Api.Options.PlaceOrderOptions
 public sealed class PetstoreClient.Api.Options.PostNoteOptions
 public sealed class PetstoreClient.Api.Options.PostNoteXmlOptions
+public sealed class PetstoreClient.Api.Options.ProbeHealthOptions
 public sealed class PetstoreClient.Api.Options.ReadPetAsMachineOptions
 public sealed class PetstoreClient.Api.Options.RecordPetCatalogEntryOptions
 public sealed class PetstoreClient.Api.Options.RegisterPetWebhookOptions

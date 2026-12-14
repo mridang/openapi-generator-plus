@@ -359,8 +359,12 @@ com/example/petstore/api/HealthApi: public fun <init> (Lcom/example/petstore/Api
 com/example/petstore/api/HealthApi: public fun <init> (Lcom/example/petstore/ApiClient;Lcom/example/petstore/Configuration;Lcom/example/petstore/auth/Authenticator;Ljava/util/Map;)V
 com/example/petstore/api/HealthApi: public fun pingHealth (Lcom/example/petstore/api/options/PingHealthOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/HealthApi: public fun pingHealthWithHttpInfo (Lcom/example/petstore/api/options/PingHealthOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+com/example/petstore/api/HealthApi: public fun probeHealth (Lcom/example/petstore/models/ProbeHealthProbeParameter;Lcom/example/petstore/api/options/ProbeHealthOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+com/example/petstore/api/HealthApi: public fun probeHealthWithHttpInfo (Lcom/example/petstore/models/ProbeHealthProbeParameter;Lcom/example/petstore/api/options/ProbeHealthOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/HealthApiInterface: public abstract fun pingHealth (Lcom/example/petstore/api/options/PingHealthOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/HealthApiInterface: public abstract fun pingHealthWithHttpInfo (Lcom/example/petstore/api/options/PingHealthOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+com/example/petstore/api/HealthApiInterface: public abstract fun probeHealth (Lcom/example/petstore/models/ProbeHealthProbeParameter;Lcom/example/petstore/api/options/ProbeHealthOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+com/example/petstore/api/HealthApiInterface: public abstract fun probeHealthWithHttpInfo (Lcom/example/petstore/models/ProbeHealthProbeParameter;Lcom/example/petstore/api/options/ProbeHealthOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/PetApi$GetExternalPetInfoServer$Server0: public fun getUrl ()Ljava/lang/String;
 com/example/petstore/api/PetApi$GetExternalPetInfoServer$Server0: public static final field INSTANCE Lcom/example/petstore/api/PetApi$GetExternalPetInfoServer$Server0;
 com/example/petstore/api/PetApi$GetExternalPetInfoServer: public abstract fun getUrl ()Ljava/lang/String;
@@ -1360,6 +1364,12 @@ com/example/petstore/api/options/PostNoteXmlOptions: public final fun getRawQuer
 com/example/petstore/api/options/PostNoteXmlOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/PostNoteXmlOptions: public fun <init> ()V
 com/example/petstore/api/options/PostNoteXmlOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/ProbeHealthOptions: public final fun getHeaders ()Ljava/util/Map;
+com/example/petstore/api/options/ProbeHealthOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/ProbeHealthOptions: public final fun getRawQuery ()Ljava/lang/String;
+com/example/petstore/api/options/ProbeHealthOptions: public final fun getTimeout ()Ljava/lang/Long;
+com/example/petstore/api/options/ProbeHealthOptions: public fun <init> ()V
+com/example/petstore/api/options/ProbeHealthOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
 com/example/petstore/api/options/ReadPetAsMachineOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/ReadPetAsMachineOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
 com/example/petstore/api/options/ReadPetAsMachineOptions: public final fun getRawQuery ()Ljava/lang/String;
@@ -3373,6 +3383,19 @@ com/example/petstore/models/Priority: public static final field NUMBER_3 Lcom/ex
 com/example/petstore/models/Priority: public static fun getEntries ()Lkotlin/enums/EnumEntries;
 com/example/petstore/models/Priority: public static fun valueOf (Ljava/lang/String;)Lcom/example/petstore/models/Priority;
 com/example/petstore/models/Priority: public static fun values ()[Lcom/example/petstore/models/Priority;
+com/example/petstore/models/ProbeHealthProbeParameter$Companion: public final fun fromLong (J)Lcom/example/petstore/models/ProbeHealthProbeParameter;
+com/example/petstore/models/ProbeHealthProbeParameter$Companion: public final fun fromString (Ljava/lang/String;)Lcom/example/petstore/models/ProbeHealthProbeParameter;
+com/example/petstore/models/ProbeHealthProbeParameter$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
+com/example/petstore/models/ProbeHealthProbeParameter: public final fun asLong ()Ljava/lang/Long;
+com/example/petstore/models/ProbeHealthProbeParameter: public final fun asString ()Ljava/lang/String;
+com/example/petstore/models/ProbeHealthProbeParameter: public final fun getActualInstance ()Ljava/lang/Object;
+com/example/petstore/models/ProbeHealthProbeParameter: public final fun isLong ()Z
+com/example/petstore/models/ProbeHealthProbeParameter: public final fun isString ()Z
+com/example/petstore/models/ProbeHealthProbeParameter: public fun <init> ()V
+com/example/petstore/models/ProbeHealthProbeParameter: public fun <init> (Ljava/lang/Object;)V
+com/example/petstore/models/ProbeHealthProbeParameter: public fun equals (Ljava/lang/Object;)Z
+com/example/petstore/models/ProbeHealthProbeParameter: public fun hashCode ()I
+com/example/petstore/models/ProbeHealthProbeParameter: public static final field Companion Lcom/example/petstore/models/ProbeHealthProbeParameter$Companion;
 com/example/petstore/models/ProjectNotFound$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/ProjectNotFound: public final fun component1 ()Ljava/lang/Integer;
 com/example/petstore/models/ProjectNotFound: public final fun component2 ()Ljava/lang/String;
@@ -4390,6 +4413,7 @@ public final class com/example/petstore/api/options/PingHealthOptions
 public final class com/example/petstore/api/options/PlaceOrderOptions
 public final class com/example/petstore/api/options/PostNoteOptions
 public final class com/example/petstore/api/options/PostNoteXmlOptions
+public final class com/example/petstore/api/options/ProbeHealthOptions
 public final class com/example/petstore/api/options/ReadPetAsMachineOptions
 public final class com/example/petstore/api/options/RecordPetCatalogEntryOptions
 public final class com/example/petstore/api/options/RegisterPetWebhookOptions
@@ -4684,6 +4708,8 @@ public final class com/example/petstore/models/PriceBounds
 public final class com/example/petstore/models/PriceBounds$Companion
 public final class com/example/petstore/models/Priority : java/lang/Enum
 public final class com/example/petstore/models/Priority$Companion
+public final class com/example/petstore/models/ProbeHealthProbeParameter
+public final class com/example/petstore/models/ProbeHealthProbeParameter$Companion
 public final class com/example/petstore/models/ProjectNotFound
 public final class com/example/petstore/models/ProjectNotFound$Companion
 public final class com/example/petstore/models/Rank : java/lang/Enum

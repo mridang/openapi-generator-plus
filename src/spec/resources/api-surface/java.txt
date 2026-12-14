@@ -400,16 +400,24 @@ com.example.petstore.api.DocumentsApiInterface: public default com.example.petst
 com.example.petstore.api.DocumentsApiInterface: public default com.example.petstore.models.DocumentShapes searchDocuments()
 com.example.petstore.api.HealthApi: public com.example.petstore.ApiResult<java.lang.String> pingHealthWithHttpInfo()
 com.example.petstore.api.HealthApi: public com.example.petstore.ApiResult<java.lang.String> pingHealthWithHttpInfo(com.example.petstore.api.options.PingHealthOptions)
+com.example.petstore.api.HealthApi: public com.example.petstore.ApiResult<java.lang.String> probeHealthWithHttpInfo(com.example.petstore.models.ProbeHealthProbeParameter)
+com.example.petstore.api.HealthApi: public com.example.petstore.ApiResult<java.lang.String> probeHealthWithHttpInfo(com.example.petstore.models.ProbeHealthProbeParameter, com.example.petstore.api.options.ProbeHealthOptions)
 com.example.petstore.api.HealthApi: public com.example.petstore.api.HealthApi()
 com.example.petstore.api.HealthApi: public com.example.petstore.api.HealthApi(com.example.petstore.ApiClient, com.example.petstore.Configuration)
 com.example.petstore.api.HealthApi: public com.example.petstore.api.HealthApi(com.example.petstore.ApiClient, com.example.petstore.Configuration, com.example.petstore.auth.Authenticator)
 com.example.petstore.api.HealthApi: public com.example.petstore.api.HealthApi(com.example.petstore.ApiClient, com.example.petstore.Configuration, com.example.petstore.auth.Authenticator, java.util.Map<java.lang.String, com.example.petstore.auth.Authenticator>)
 com.example.petstore.api.HealthApi: public java.lang.String pingHealth()
 com.example.petstore.api.HealthApi: public java.lang.String pingHealth(com.example.petstore.api.options.PingHealthOptions)
+com.example.petstore.api.HealthApi: public java.lang.String probeHealth(com.example.petstore.models.ProbeHealthProbeParameter)
+com.example.petstore.api.HealthApi: public java.lang.String probeHealth(com.example.petstore.models.ProbeHealthProbeParameter, com.example.petstore.api.options.ProbeHealthOptions)
 com.example.petstore.api.HealthApiInterface: public abstract com.example.petstore.ApiResult<java.lang.String> pingHealthWithHttpInfo(com.example.petstore.api.options.PingHealthOptions)
+com.example.petstore.api.HealthApiInterface: public abstract com.example.petstore.ApiResult<java.lang.String> probeHealthWithHttpInfo(com.example.petstore.models.ProbeHealthProbeParameter, com.example.petstore.api.options.ProbeHealthOptions)
 com.example.petstore.api.HealthApiInterface: public abstract java.lang.String pingHealth(com.example.petstore.api.options.PingHealthOptions)
+com.example.petstore.api.HealthApiInterface: public abstract java.lang.String probeHealth(com.example.petstore.models.ProbeHealthProbeParameter, com.example.petstore.api.options.ProbeHealthOptions)
 com.example.petstore.api.HealthApiInterface: public default com.example.petstore.ApiResult<java.lang.String> pingHealthWithHttpInfo()
+com.example.petstore.api.HealthApiInterface: public default com.example.petstore.ApiResult<java.lang.String> probeHealthWithHttpInfo(com.example.petstore.models.ProbeHealthProbeParameter)
 com.example.petstore.api.HealthApiInterface: public default java.lang.String pingHealth()
+com.example.petstore.api.HealthApiInterface: public default java.lang.String probeHealth(com.example.petstore.models.ProbeHealthProbeParameter)
 com.example.petstore.api.PetApi$GetExternalPetInfoServer$Server0: public com.example.petstore.api.PetApi$GetExternalPetInfoServer$Server0()
 com.example.petstore.api.PetApi$GetExternalPetInfoServer$Server0: public final boolean equals(java.lang.Object)
 com.example.petstore.api.PetApi$GetExternalPetInfoServer$Server0: public final int hashCode()
@@ -1979,6 +1987,15 @@ com.example.petstore.api.options.PostNoteXmlOptions: public java.lang.Integer ma
 com.example.petstore.api.options.PostNoteXmlOptions: public java.lang.Integer timeout()
 com.example.petstore.api.options.PostNoteXmlOptions: public java.lang.String rawQuery()
 com.example.petstore.api.options.PostNoteXmlOptions: public java.util.Map<java.lang.String, java.lang.String> headers()
+com.example.petstore.api.options.ProbeHealthOptions: public com.example.petstore.api.options.ProbeHealthOptions headers(java.util.Map<java.lang.String, java.lang.String>)
+com.example.petstore.api.options.ProbeHealthOptions: public com.example.petstore.api.options.ProbeHealthOptions maxRetries(java.lang.Integer)
+com.example.petstore.api.options.ProbeHealthOptions: public com.example.petstore.api.options.ProbeHealthOptions rawQuery(java.lang.String)
+com.example.petstore.api.options.ProbeHealthOptions: public com.example.petstore.api.options.ProbeHealthOptions timeout(java.lang.Integer)
+com.example.petstore.api.options.ProbeHealthOptions: public com.example.petstore.api.options.ProbeHealthOptions()
+com.example.petstore.api.options.ProbeHealthOptions: public java.lang.Integer maxRetries()
+com.example.petstore.api.options.ProbeHealthOptions: public java.lang.Integer timeout()
+com.example.petstore.api.options.ProbeHealthOptions: public java.lang.String rawQuery()
+com.example.petstore.api.options.ProbeHealthOptions: public java.util.Map<java.lang.String, java.lang.String> headers()
 com.example.petstore.api.options.ReadPetAsMachineOptions: public com.example.petstore.api.options.ReadPetAsMachineOptions headers(java.util.Map<java.lang.String, java.lang.String>)
 com.example.petstore.api.options.ReadPetAsMachineOptions: public com.example.petstore.api.options.ReadPetAsMachineOptions maxRetries(java.lang.Integer)
 com.example.petstore.api.options.ReadPetAsMachineOptions: public com.example.petstore.api.options.ReadPetAsMachineOptions rawQuery(java.lang.String)
@@ -4012,6 +4029,16 @@ com.example.petstore.models.Priority: public static com.example.petstore.models.
 com.example.petstore.models.Priority: public static final com.example.petstore.models.Priority NUMBER_1
 com.example.petstore.models.Priority: public static final com.example.petstore.models.Priority NUMBER_2
 com.example.petstore.models.Priority: public static final com.example.petstore.models.Priority NUMBER_3
+com.example.petstore.models.ProbeHealthProbeParameter: public boolean equals(java.lang.Object)
+com.example.petstore.models.ProbeHealthProbeParameter: public boolean isLong()
+com.example.petstore.models.ProbeHealthProbeParameter: public boolean isString()
+com.example.petstore.models.ProbeHealthProbeParameter: public com.example.petstore.models.ProbeHealthProbeParameter(java.lang.Object)
+com.example.petstore.models.ProbeHealthProbeParameter: public int hashCode()
+com.example.petstore.models.ProbeHealthProbeParameter: public java.lang.Object getActualInstance()
+com.example.petstore.models.ProbeHealthProbeParameter: public java.util.Optional<java.lang.Long> asLong()
+com.example.petstore.models.ProbeHealthProbeParameter: public java.util.Optional<java.lang.String> asString()
+com.example.petstore.models.ProbeHealthProbeParameter: public static com.example.petstore.models.ProbeHealthProbeParameter ofLong(java.lang.Long)
+com.example.petstore.models.ProbeHealthProbeParameter: public static com.example.petstore.models.ProbeHealthProbeParameter ofString(java.lang.String)
 com.example.petstore.models.ProjectNotFound$Builder: public com.example.petstore.models.ProjectNotFound build()
 com.example.petstore.models.ProjectNotFound$Builder: public com.example.petstore.models.ProjectNotFound$Builder code(java.lang.Integer)
 com.example.petstore.models.ProjectNotFound$Builder: public com.example.petstore.models.ProjectNotFound$Builder message(java.lang.String)
@@ -4875,6 +4902,7 @@ public class com.example.petstore.models.PhotoMetadata
 public class com.example.petstore.models.PhotoMetadataLocation
 public class com.example.petstore.models.PostNoteRequest
 public class com.example.petstore.models.PriceBounds
+public class com.example.petstore.models.ProbeHealthProbeParameter
 public class com.example.petstore.models.ProjectNotFound
 public class com.example.petstore.models.Reading
 public class com.example.petstore.models.ReadingInlineLevel
@@ -5053,6 +5081,7 @@ public final class com.example.petstore.api.options.PingHealthOptions
 public final class com.example.petstore.api.options.PlaceOrderOptions
 public final class com.example.petstore.api.options.PostNoteOptions
 public final class com.example.petstore.api.options.PostNoteXmlOptions
+public final class com.example.petstore.api.options.ProbeHealthOptions
 public final class com.example.petstore.api.options.ReadPetAsMachineOptions
 public final class com.example.petstore.api.options.RecordPetCatalogEntryOptions
 public final class com.example.petstore.api.options.RegisterPetWebhookOptions
