@@ -132,8 +132,12 @@ PetstoreClient\Api\GetStagingPetInfoServerVersion::public static function from(s
 PetstoreClient\Api\GetStagingPetInfoServerVersion::public static function tryFrom(string|int $value): ?static
 PetstoreClient\Api\HealthApi::public function pingHealth(?PetstoreClient\Api\Options\PingHealthOptions $options = NULL): string [doc $options: PetstoreClient\Api\Options\PingHealthOptions|null; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException]
 PetstoreClient\Api\HealthApi::public function pingHealthWithHttpInfo(?PetstoreClient\Api\Options\PingHealthOptions $options = NULL): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\PingHealthOptions|null; return PetstoreClient\ApiResult<string>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException]
+PetstoreClient\Api\HealthApi::public function probeHealth(PetstoreClient\Models\ProbeHealthProbeParameter $probe, ?PetstoreClient\Api\Options\ProbeHealthOptions $options = NULL): string [doc $options: PetstoreClient\Api\Options\ProbeHealthOptions|null; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException]
+PetstoreClient\Api\HealthApi::public function probeHealthWithHttpInfo(PetstoreClient\Models\ProbeHealthProbeParameter $probe, ?PetstoreClient\Api\Options\ProbeHealthOptions $options = NULL): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\ProbeHealthOptions|null; return PetstoreClient\ApiResult<string>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException]
 PetstoreClient\Api\HealthApiInterface::abstract public function pingHealth(?PetstoreClient\Api\Options\PingHealthOptions $options = NULL): string [doc $options: PetstoreClient\Api\Options\PingHealthOptions|null; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException]
 PetstoreClient\Api\HealthApiInterface::abstract public function pingHealthWithHttpInfo(?PetstoreClient\Api\Options\PingHealthOptions $options = NULL): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\PingHealthOptions|null; return PetstoreClient\ApiResult<string>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException]
+PetstoreClient\Api\HealthApiInterface::abstract public function probeHealth(PetstoreClient\Models\ProbeHealthProbeParameter $probe, ?PetstoreClient\Api\Options\ProbeHealthOptions $options = NULL): string [doc $options: PetstoreClient\Api\Options\ProbeHealthOptions|null; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException]
+PetstoreClient\Api\HealthApiInterface::abstract public function probeHealthWithHttpInfo(PetstoreClient\Models\ProbeHealthProbeParameter $probe, ?PetstoreClient\Api\Options\ProbeHealthOptions $options = NULL): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\ProbeHealthOptions|null; return PetstoreClient\ApiResult<string>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException]
 PetstoreClient\Api\Options\AddPetLabelFormOptions::public function __construct(promoted string $label, promoted ?int $timeout = NULL, promoted ?array $headers = NULL, promoted ?int $maxRetries = NULL, promoted ?string $rawQuery = NULL, promoted ?PetstoreClient\CancellationToken $cancellationToken = NULL) [doc $timeout: int|null; $headers: array<string,string>|null; $maxRetries: int|null; $rawQuery: string|null; $cancellationToken: PetstoreClient\CancellationToken|null]
 PetstoreClient\Api\Options\AddPetLabelFormOptions::public readonly ?PetstoreClient\CancellationToken $cancellationToken
 PetstoreClient\Api\Options\AddPetLabelFormOptions::public readonly ?array $headers
@@ -644,6 +648,12 @@ PetstoreClient\Api\Options\PostNoteXmlOptions::public readonly ?array $headers
 PetstoreClient\Api\Options\PostNoteXmlOptions::public readonly ?int $maxRetries
 PetstoreClient\Api\Options\PostNoteXmlOptions::public readonly ?int $timeout
 PetstoreClient\Api\Options\PostNoteXmlOptions::public readonly ?string $rawQuery
+PetstoreClient\Api\Options\ProbeHealthOptions::public function __construct(promoted ?int $timeout = NULL, promoted ?array $headers = NULL, promoted ?int $maxRetries = NULL, promoted ?string $rawQuery = NULL, promoted ?PetstoreClient\CancellationToken $cancellationToken = NULL) [doc $timeout: int|null; $headers: array<string,string>|null; $maxRetries: int|null; $rawQuery: string|null; $cancellationToken: PetstoreClient\CancellationToken|null]
+PetstoreClient\Api\Options\ProbeHealthOptions::public readonly ?PetstoreClient\CancellationToken $cancellationToken
+PetstoreClient\Api\Options\ProbeHealthOptions::public readonly ?array $headers
+PetstoreClient\Api\Options\ProbeHealthOptions::public readonly ?int $maxRetries
+PetstoreClient\Api\Options\ProbeHealthOptions::public readonly ?int $timeout
+PetstoreClient\Api\Options\ProbeHealthOptions::public readonly ?string $rawQuery
 PetstoreClient\Api\Options\ReadPetAsMachineOptions::public function __construct(promoted ?int $timeout = NULL, promoted ?array $headers = NULL, promoted ?int $maxRetries = NULL, promoted ?string $rawQuery = NULL, promoted ?PetstoreClient\CancellationToken $cancellationToken = NULL) [doc $timeout: int|null; $headers: array<string,string>|null; $maxRetries: int|null; $rawQuery: string|null; $cancellationToken: PetstoreClient\CancellationToken|null]
 PetstoreClient\Api\Options\ReadPetAsMachineOptions::public readonly ?PetstoreClient\CancellationToken $cancellationToken
 PetstoreClient\Api\Options\ReadPetAsMachineOptions::public readonly ?array $headers
@@ -2724,6 +2734,17 @@ PetstoreClient\Models\Priority::public readonly string $name
 PetstoreClient\Models\Priority::public static function cases(): array
 PetstoreClient\Models\Priority::public static function from(string|int $value): static
 PetstoreClient\Models\Priority::public static function tryFrom(string|int $value): ?static
+PetstoreClient\Models\ProbeHealthProbeParameter::public function __construct(mixed $actualInstance = NULL)
+PetstoreClient\Models\ProbeHealthProbeParameter::public function asInt(): ?int
+PetstoreClient\Models\ProbeHealthProbeParameter::public function asString(): ?string
+PetstoreClient\Models\ProbeHealthProbeParameter::public function equals(mixed $other): bool
+PetstoreClient\Models\ProbeHealthProbeParameter::public function getActualInstance(): mixed
+PetstoreClient\Models\ProbeHealthProbeParameter::public function hash(): mixed
+PetstoreClient\Models\ProbeHealthProbeParameter::public function isInt(): bool
+PetstoreClient\Models\ProbeHealthProbeParameter::public function isString(): bool
+PetstoreClient\Models\ProbeHealthProbeParameter::public static function build(mixed $data): PetstoreClient\Models\ProbeHealthProbeParameter
+PetstoreClient\Models\ProbeHealthProbeParameter::public static function fromInt(int $value): PetstoreClient\Models\ProbeHealthProbeParameter
+PetstoreClient\Models\ProbeHealthProbeParameter::public static function fromString(string $value): PetstoreClient\Models\ProbeHealthProbeParameter
 PetstoreClient\Models\ProjectNotFound::protected const INT32_PROPERTIES = [ 0 => 'code']
 PetstoreClient\Models\ProjectNotFound::public function __construct(?int $code = NULL, ?string $message = NULL)
 PetstoreClient\Models\ProjectNotFound::public function __toString(): string
@@ -3533,6 +3554,7 @@ class PetstoreClient\Api\Options\PingHealthOptions
 class PetstoreClient\Api\Options\PlaceOrderOptions
 class PetstoreClient\Api\Options\PostNoteOptions
 class PetstoreClient\Api\Options\PostNoteXmlOptions
+class PetstoreClient\Api\Options\ProbeHealthOptions
 class PetstoreClient\Api\Options\ReadPetAsMachineOptions
 class PetstoreClient\Api\Options\RecordPetCatalogEntryOptions
 class PetstoreClient\Api\Options\RegisterPetWebhookOptions
@@ -3695,6 +3717,7 @@ class PetstoreClient\Models\PhotoMetadata implements Ds\Hashable, Stringable
 class PetstoreClient\Models\PhotoMetadataLocation implements Ds\Hashable, Stringable
 class PetstoreClient\Models\PostNoteRequest implements Ds\Hashable, Stringable
 class PetstoreClient\Models\PriceBounds implements Ds\Hashable, Stringable
+class PetstoreClient\Models\ProbeHealthProbeParameter implements Ds\Hashable
 class PetstoreClient\Models\ProjectNotFound implements Ds\Hashable, Stringable
 class PetstoreClient\Models\Reading implements Ds\Hashable, Stringable
 class PetstoreClient\Models\ReadingInlineLevel implements Ds\Hashable
