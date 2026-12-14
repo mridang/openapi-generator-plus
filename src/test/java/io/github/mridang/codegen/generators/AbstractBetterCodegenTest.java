@@ -5482,4 +5482,30 @@ class AbstractBetterCodegenTest {
     codegen.applyCentralOperationImports(objs, List.of(), List.of());
     assertEquals(List.of(), objs.get("imports"));
   }
+
+  @Test
+  void theEqualsOfAModelWithNoFieldsBindsNoUnusedVariable(@TempDir final Path dir)
+      throws IOException {
+    Path out =
+        generateJava(
+            dir,
+            "empty-model",
+            String.join(
+                "\n",
+                "openapi: 3.1.0",
+                "info:",
+                "  title: Empty",
+                "  version: 1.0.0",
+                "paths: {}",
+                "components:",
+                "  schemas:",
+                "    Colour:",
+                "      type: string",
+                "      enum: [red]",
+                "    Described:",
+                "      $ref: '#/components/schemas/Colour'",
+                "      description: A colour",
+                ""));
+    assertTrue(generatedFile(out, "Described.java").contains("if (!(o instanceof Described)) {"));
+  }
 }

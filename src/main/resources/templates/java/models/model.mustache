@@ -1117,7 +1117,7 @@ public class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
     if (this == o) {
       return true;
     }
-    if (!(o instanceof {{classname}} other)) {
+    if (!(o instanceof {{classname}}{{#vars}}{{#-first}} other{{/-first}}{{/vars}}{{^vars}}{{#vendorExtensions.decided.additionalValueType}} other{{/vendorExtensions.decided.additionalValueType}}{{/vars}})) {
       return false;
     }
     return {{^vars}}true{{/vars}}{{#vars}}{{{vendorExtensions.decided.equality.equalsText}}}{{^-last}}
