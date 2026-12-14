@@ -23,6 +23,7 @@ import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CliOption;
 import org.openapitools.codegen.CodegenConstants;
+import org.openapitools.codegen.CodegenModel;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
 import org.openapitools.codegen.GeneratorLanguage;
@@ -95,6 +96,19 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
     @Override
     protected ModelDescriptor modelDescriptor() {
         return JavaModelDescriptor.DESCRIPTOR;
+    }
+
+    /**
+     * A property whose description is blank has no description. The model template prints a
+     * description whenever one is present, so a blank one would print an empty Javadoc block, which
+     * javadoc rejects with MissingSummary under -Werror.
+     */
+    @Override
+    public void postProcessModelProperty(CodegenModel model, CodegenProperty property) {
+        super.postProcessModelProperty(model, property);
+        if (property.description != null && property.description.isBlank()) {
+            property.description = null;
+        }
     }
 
     /** Returns the generator name used to select this codegen via the {@code -g} flag. */

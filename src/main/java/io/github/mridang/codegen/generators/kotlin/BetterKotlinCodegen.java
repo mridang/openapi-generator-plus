@@ -322,10 +322,13 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         };
     }
 
-    /** The limit ktlint_official enforces with its default max_line_length. */
+    /**
+     * Zero: the guard marks no line. The generated project switches ktlint's max-line-length rule off
+     * (owner decision), so a long line is no longer a lint failure and needs no suppression mark.
+     */
     @Override
     protected int maxLineLength() {
-        return KTLINT_MAX_LINE_LENGTH;
+        return 0;
     }
 
     /** The limit ktlint_official enforces with its default max_line_length (ktlint cannot wrap a longer code line). */
@@ -677,6 +680,8 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         sourceFolder = getPropertyOrDefault("sourceFolder", sourceFolder);
         invokerPackage = getPropertyOrDefault("invokerPackage", invokerPackage);
         additionalProperties.put("invokerPackage", invokerPackage);
+        // Owner decision: ktlint's max-line-length rule is off in generated Kotlin projects only.
+        additionalProperties.put("ktlintMaxLineLength", "disabled");
         // Without an explicit package the models and APIs would sit in the root package, so
         // `package` is empty and imports name a bare class or a leading-dot path, which Kotlin
         // cannot compile. They default beneath the invoker package, as the client already does.

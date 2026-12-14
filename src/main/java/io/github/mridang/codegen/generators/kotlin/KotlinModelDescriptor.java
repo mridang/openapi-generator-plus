@@ -38,6 +38,15 @@ public final class KotlinModelDescriptor {
             "Set", "Pair", "Triple", "Comparable");
 
     /**
+     * The library types a generated file imports by their simple name ({@code importFor}). The explicit
+     * import wins over a model of the same package, so a schema named {@code Duration} would be read as
+     * {@code java.time.Duration} in every file that uses it: the same rule takes the {@code Model} prefix.
+     */
+    private static final List<String> IMPORTED_TYPES = List.of(
+            "HashMap", "ArrayList", "LinkedHashSet", "LocalDate", "OffsetDateTime", "LocalTime", "Duration",
+            "BigDecimal", "Uuid", "URI");
+
+    /**
      * The Kotlin primitives. A schema named after one takes the {@code Model} prefix, but a
      * reference that resolves to a primitive keeps it.
      */
@@ -238,6 +247,9 @@ public final class KotlinModelDescriptor {
                         ModelDescriptor.UnionForm.SEALED_INTERFACE);
         b.primitives(PRIMITIVES);
         for (final String name : STANDARD_LIBRARY) {
+            b.shadowedBuiltin(name, "Model" + name);
+        }
+        for (final String name : IMPORTED_TYPES) {
             b.shadowedBuiltin(name, "Model" + name);
         }
         for (final String name : PRIMITIVES) {

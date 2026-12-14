@@ -915,6 +915,37 @@ class BetterJavaCodegenTest {
     assertFalse(model.contains("type = \"http\";"));
   }
 
+  /** A property with a blank description has no description: no empty Javadoc block is written. */
+  @Test
+  void aBlankPropertyDescriptionIsNoDescriptionInJava() throws IOException {
+    final String spec = String.join(
+        "\n",
+        "openapi: 3.1.0",
+        "info: {title: t, version: '1'}",
+        "paths: {}",
+        "components:",
+        "  schemas:",
+        "    Sink:",
+        "      type: object",
+        "      properties:",
+        "        friendlyName:",
+        "          type: string",
+        "          description: ''",
+        "");
+    final Path out = Files.createTempDirectory("java-blank-description").toAbsolutePath();
+    final Path file = Files.createTempFile("java-blank-description", ".yaml");
+    Files.writeString(file, spec, StandardCharsets.UTF_8);
+    ProbeGenerator.generate("java-plus", Map.of("skipFormatter", "true"), out, file.toString());
+    final String model;
+    try (Stream<Path> files = Files.walk(out)) {
+      model = Files.readString(
+          files.filter(p -> p.getFileName().toString().equals("Sink.java")).findFirst().orElseThrow(),
+          StandardCharsets.UTF_8);
+    }
+    assertFalse(model.contains("/** */"));
+    assertTrue(model.contains("The {@code friendlyName} property."));
+  }
+
   /** A null default on a nullable uri property is the null literal, not the string "null". */
   @Test
   void aNullDefaultOnANullableUriIsTheNullLiteralInJava() throws IOException {

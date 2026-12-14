@@ -89,6 +89,16 @@ class BetterKotlinCodegenTest {
         assertEquals("ModelException", codegen.toModelName("Exception"));
     }
 
+    /* A schema named like a library type the file imports by name would be read as that import. */
+    @Test
+    void modelsNamedLikeImportedLibraryTypesGetThePrefix() {
+        BetterKotlinCodegen codegen = new BetterKotlinCodegen();
+        assertEquals("ModelDuration", codegen.toModelName("Duration"));
+        assertEquals("ModelURI", codegen.toModelName("URI"));
+        assertEquals("ModelLocalDate", codegen.toModelName("LocalDate"));
+        assertEquals("Retry", codegen.toModelName("Retry"));
+    }
+
     /* A modifier keyword such as data or value is a legal identifier, so a property with that name keeps it. */
     @Test
     void modifierKeywordsAreNotEscapedButSoftKeywordsAre() {
