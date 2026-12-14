@@ -152,18 +152,21 @@ AdoptionsApiInterface::Future<ApiResult<Adoption>> createAdoptionWithHttpInfo(Ad
 AdoptionsApiInterface::Future<ApiResult<AdoptionResult>> getAdoptionWithHttpInfo(UuidValue adoptionId, GetAdoptionOptions? options)
 AdoptionsApiInterface::Future<ApiResult<void>> uploadAdoptionContractWithHttpInfo(UuidValue adoptionId, BodySource body, UploadAdoptionContractOptions? options)
 AdoptionsApiInterface::Future<void> uploadAdoptionContract(UuidValue adoptionId, BodySource body, UploadAdoptionContractOptions? options)
-AliasContainers::AliasContainers copyWith({Object? ids = copyUnset, Object? uniqueIds = copyUnset, Object? idsByName = copyUnset, Object? sessions = copyUnset, Object? bags = copyUnset, Object? bagsByName = copyUnset, Object? bagsOrNone = copyUnset})
-AliasContainers::AliasContainers({List<String>? ids, Set<String>? uniqueIds, Map<String, String>? idsByName, List<UuidValue>? sessions, List<Map<String, Object>>? bags, Map<String, Map<String, Object>>? bagsByName, List<Map<String, Object>>? bagsOrNone = const <Map<String, Object>>[]})
+AliasContainers::AliasContainers copyWith({Object? ids = copyUnset, Object? uniqueIds = copyUnset, Object? idsByName = copyUnset, Object? sessions = copyUnset, Object? bags = copyUnset, Object? bagsByName = copyUnset, Object? describedBag = copyUnset, Object? describedBags = copyUnset, Object? wrappedNotes = copyUnset, Object? bagsOrNone = copyUnset})
+AliasContainers::AliasContainers({List<String>? ids, Set<String>? uniqueIds, Map<String, String>? idsByName, List<UuidValue>? sessions, List<Map<String, Object>>? bags, Map<String, Map<String, Object>>? bagsByName, Object? describedBag, List<Map<String, Object>>? describedBags, List<Note>? wrappedNotes, List<Map<String, Object>>? bagsOrNone = const <Map<String, Object>>[]})
 AliasContainers::AliasContainers.fromJson(Map<String, dynamic> json)
 AliasContainers::Map<String, dynamic> toJson()
 AliasContainers::String toString()
 AliasContainers::bool ==(Object other)
 AliasContainers::final List<Map<String, Object>>? bags
 AliasContainers::final List<Map<String, Object>>? bagsOrNone
+AliasContainers::final List<Map<String, Object>>? describedBags
+AliasContainers::final List<Note>? wrappedNotes
 AliasContainers::final List<String>? ids
 AliasContainers::final List<UuidValue>? sessions
 AliasContainers::final Map<String, Map<String, Object>>? bagsByName
 AliasContainers::final Map<String, String>? idsByName
+AliasContainers::final Object? describedBag
 AliasContainers::final Set<String>? uniqueIds
 AliasContainers::int get hashCode
 AliasOfUnion::AliasOfUnion(Object? actualInstance)

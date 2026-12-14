@@ -278,10 +278,13 @@ field petstore/pkg/models.AdoptionOutcome.Result petstore/pkg/models.AdoptionRes
 field petstore/pkg/models.AliasContainers.Bags *[]map[string]any `json:"bags,omitempty"`
 field petstore/pkg/models.AliasContainers.BagsByName *map[string]map[string]any `json:"bagsByName,omitempty"`
 field petstore/pkg/models.AliasContainers.BagsOrNone *[]map[string]any `json:"bagsOrNone"`
+field petstore/pkg/models.AliasContainers.DescribedBag *any `json:"describedBag,omitempty"`
+field petstore/pkg/models.AliasContainers.DescribedBags *[]map[string]any `json:"describedBags,omitempty"`
 field petstore/pkg/models.AliasContainers.Ids *[]string `json:"ids,omitempty"`
 field petstore/pkg/models.AliasContainers.IdsByName *map[string]string `json:"idsByName,omitempty"`
 field petstore/pkg/models.AliasContainers.Sessions *[]github.com/google/uuid.UUID `json:"sessions,omitempty"`
 field petstore/pkg/models.AliasContainers.UniqueIds *petstore/pkg/models.Set[string] `json:"uniqueIds,omitempty"`
+field petstore/pkg/models.AliasContainers.WrappedNotes *[]petstore/pkg/models.Note `json:"wrappedNotes,omitempty"`
 field petstore/pkg/models.Allowance.ByGroup *map[string][]petstore/pkg/models.AllowanceTier `json:"byGroup,omitempty"`
 field petstore/pkg/models.Allowance.Codes *[]string `json:"codes,omitempty"`
 field petstore/pkg/models.Allowance.Confirmed *petstore/pkg/models.AllowanceConfirmedEnum `json:"confirmed,omitempty"`
@@ -1985,17 +1988,23 @@ method (petstore/pkg/models.AliasContainers).String() string
 method (petstore/pkg/models.AliasContainers).WithBags([]map[string]any) petstore/pkg/models.AliasContainers
 method (petstore/pkg/models.AliasContainers).WithBagsByName(map[string]map[string]any) petstore/pkg/models.AliasContainers
 method (petstore/pkg/models.AliasContainers).WithBagsOrNone([]map[string]any) petstore/pkg/models.AliasContainers
+method (petstore/pkg/models.AliasContainers).WithDescribedBag(any) petstore/pkg/models.AliasContainers
+method (petstore/pkg/models.AliasContainers).WithDescribedBags([]map[string]any) petstore/pkg/models.AliasContainers
 method (petstore/pkg/models.AliasContainers).WithIds([]string) petstore/pkg/models.AliasContainers
 method (petstore/pkg/models.AliasContainers).WithIdsByName(map[string]string) petstore/pkg/models.AliasContainers
 method (petstore/pkg/models.AliasContainers).WithSessions([]github.com/google/uuid.UUID) petstore/pkg/models.AliasContainers
 method (petstore/pkg/models.AliasContainers).WithUniqueIds(petstore/pkg/models.Set[string]) petstore/pkg/models.AliasContainers
+method (petstore/pkg/models.AliasContainers).WithWrappedNotes([]petstore/pkg/models.Note) petstore/pkg/models.AliasContainers
 method (petstore/pkg/models.AliasContainers).WithoutBags() petstore/pkg/models.AliasContainers
 method (petstore/pkg/models.AliasContainers).WithoutBagsByName() petstore/pkg/models.AliasContainers
 method (petstore/pkg/models.AliasContainers).WithoutBagsOrNone() petstore/pkg/models.AliasContainers
+method (petstore/pkg/models.AliasContainers).WithoutDescribedBag() petstore/pkg/models.AliasContainers
+method (petstore/pkg/models.AliasContainers).WithoutDescribedBags() petstore/pkg/models.AliasContainers
 method (petstore/pkg/models.AliasContainers).WithoutIds() petstore/pkg/models.AliasContainers
 method (petstore/pkg/models.AliasContainers).WithoutIdsByName() petstore/pkg/models.AliasContainers
 method (petstore/pkg/models.AliasContainers).WithoutSessions() petstore/pkg/models.AliasContainers
 method (petstore/pkg/models.AliasContainers).WithoutUniqueIds() petstore/pkg/models.AliasContainers
+method (petstore/pkg/models.AliasContainers).WithoutWrappedNotes() petstore/pkg/models.AliasContainers
 method (petstore/pkg/models.AliasOfUnion).ActualInstance() any
 method (petstore/pkg/models.AliasOfUnion).AsNote() (petstore/pkg/models.Note, bool)
 method (petstore/pkg/models.AliasOfUnion).AsString() (string, bool)

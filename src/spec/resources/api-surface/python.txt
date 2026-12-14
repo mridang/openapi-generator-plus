@@ -2740,11 +2740,14 @@ petstore_client.models.alias_containers.AliasContainers.bags: list[dict[str, obj
 petstore_client.models.alias_containers.AliasContainers.bags_by_name: dict[str, dict[str, object]] | None (alias 'bagsByName')
 petstore_client.models.alias_containers.AliasContainers.bags_or_none: list[dict[str, object]] | None (alias 'bagsOrNone')
 petstore_client.models.alias_containers.AliasContainers.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.alias_containers.AliasContainers.described_bag: object | None (alias 'describedBag')
+petstore_client.models.alias_containers.AliasContainers.described_bags: list[dict[str, object]] | None (alias 'describedBags')
 petstore_client.models.alias_containers.AliasContainers.ids: list[str] | None
 petstore_client.models.alias_containers.AliasContainers.ids_by_name: dict[str, str] | None (alias 'idsByName')
 petstore_client.models.alias_containers.AliasContainers.model_config: dict
 petstore_client.models.alias_containers.AliasContainers.sessions: list[uuid.UUID] | None
 petstore_client.models.alias_containers.AliasContainers.unique_ids: set[str] | None (alias 'uniqueIds')
+petstore_client.models.alias_containers.AliasContainers.wrapped_notes: list[petstore_client.models.note.Note] | None (alias 'wrappedNotes')
 petstore_client.models.alias_of_union.AliasOfUnion.__init__(self, *args: Any, **kwargs: Any) -> None
 petstore_client.models.alias_of_union.AliasOfUnion.__init__(self, /, **data: Any) -> None
 petstore_client.models.alias_of_union.AliasOfUnion.actual_instance: str | petstore_client.models.note.Note | None

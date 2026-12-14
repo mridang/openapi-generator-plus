@@ -811,10 +811,13 @@ field petstore::models::AdoptionOutcome::result: petstore::models::AdoptionResul
 field petstore::models::AliasContainers::bags: Option<Vec<HashMap<String, petstore::JsonValue>>>
 field petstore::models::AliasContainers::bags_by_name: Option<HashMap<String, HashMap<String, petstore::JsonValue>>>
 field petstore::models::AliasContainers::bags_or_none: Option<Vec<HashMap<String, petstore::JsonValue>>>
+field petstore::models::AliasContainers::described_bag: Option<petstore::JsonValue>
+field petstore::models::AliasContainers::described_bags: Option<Vec<HashMap<String, petstore::JsonValue>>>
 field petstore::models::AliasContainers::ids: Option<Vec<String>>
 field petstore::models::AliasContainers::ids_by_name: Option<HashMap<String, String>>
 field petstore::models::AliasContainers::sessions: Option<Vec<uuid::Uuid>>
 field petstore::models::AliasContainers::unique_ids: Option<HashSet<String>>
+field petstore::models::AliasContainers::wrapped_notes: Option<Vec<petstore::models::Note>>
 field petstore::models::Allowance::by_group: Option<HashMap<String, Vec<petstore::models::AllowanceTier>>>
 field petstore::models::Allowance::codes: Option<Vec<String>>
 field petstore::models::Allowance::confirmed: Option<petstore::models::AllowanceConfirmedEnum>
@@ -2355,10 +2358,13 @@ fn petstore::models::AliasContainers::new(Option<Vec<HashMap<String, petstore::J
 fn petstore::models::AliasContainers::with_bags(self, Vec<HashMap<String, petstore::JsonValue>>) -> Self
 fn petstore::models::AliasContainers::with_bags_by_name(self, HashMap<String, HashMap<String, petstore::JsonValue>>) -> Self
 fn petstore::models::AliasContainers::with_bags_or_none(self, Option<Vec<HashMap<String, petstore::JsonValue>>>) -> Self
+fn petstore::models::AliasContainers::with_described_bag(self, petstore::JsonValue) -> Self
+fn petstore::models::AliasContainers::with_described_bags(self, Vec<HashMap<String, petstore::JsonValue>>) -> Self
 fn petstore::models::AliasContainers::with_ids(self, Vec<String>) -> Self
 fn petstore::models::AliasContainers::with_ids_by_name(self, HashMap<String, String>) -> Self
 fn petstore::models::AliasContainers::with_sessions(self, Vec<uuid::Uuid>) -> Self
 fn petstore::models::AliasContainers::with_unique_ids(self, HashSet<String>) -> Self
+fn petstore::models::AliasContainers::with_wrapped_notes(self, Vec<petstore::models::Note>) -> Self
 fn petstore::models::Allowance::new() -> Self
 fn petstore::models::Allowance::with_by_group(self, HashMap<String, Vec<petstore::models::AllowanceTier>>) -> Self
 fn petstore::models::Allowance::with_codes(self, Vec<String>) -> Self

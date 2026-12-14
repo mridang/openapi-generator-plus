@@ -1621,24 +1621,30 @@ PetstoreClient\Models\AdoptionStatusEnum::public static function cases(): array
 PetstoreClient\Models\AdoptionStatusEnum::public static function from(string|int $value): static
 PetstoreClient\Models\AdoptionStatusEnum::public static function tryFrom(string|int $value): ?static
 PetstoreClient\Models\AliasContainers::protected const REQUIRED_NULLABLE_PROPERTIES = [ 0 => 'bagsOrNone']
-PetstoreClient\Models\AliasContainers::public function __construct(?Ds\Vector $bagsOrNone = NULL, ?Ds\Vector $ids = NULL, ?Ds\Set $uniqueIds = NULL, ?Ds\Map $idsByName = NULL, ?Ds\Vector $sessions = NULL, ?Ds\Vector $bags = NULL, ?Ds\Map $bagsByName = NULL) [doc $bagsOrNone: Ds\Vector<object>|null; $ids: Ds\Vector<string>|null; $uniqueIds: Ds\Set<string>|null; $idsByName: Ds\Map<string,string>|null; $sessions: Ds\Vector<Symfony\Component\Uid\Uuid>|null; $bags: Ds\Vector<object>|null; $bagsByName: Ds\Map<string,object>|null]
+PetstoreClient\Models\AliasContainers::public function __construct(?Ds\Vector $bagsOrNone = NULL, ?Ds\Vector $ids = NULL, ?Ds\Set $uniqueIds = NULL, ?Ds\Map $idsByName = NULL, ?Ds\Vector $sessions = NULL, ?Ds\Vector $bags = NULL, ?Ds\Map $bagsByName = NULL, ?object $describedBag = NULL, ?Ds\Vector $describedBags = NULL, ?Ds\Vector $wrappedNotes = NULL) [doc $bagsOrNone: Ds\Vector<object>|null; $ids: Ds\Vector<string>|null; $uniqueIds: Ds\Set<string>|null; $idsByName: Ds\Map<string,string>|null; $sessions: Ds\Vector<Symfony\Component\Uid\Uuid>|null; $bags: Ds\Vector<object>|null; $bagsByName: Ds\Map<string,object>|null; $describedBags: Ds\Vector<object>|null; $wrappedNotes: Ds\Vector<PetstoreClient\Models\Note>|null]
 PetstoreClient\Models\AliasContainers::public function __toString(): string
 PetstoreClient\Models\AliasContainers::public function equals(mixed $other): bool
 PetstoreClient\Models\AliasContainers::public function hash(): mixed
 PetstoreClient\Models\AliasContainers::public function withBags(?Ds\Vector $bags): PetstoreClient\Models\AliasContainers [doc $bags: Ds\Vector<object>|null]
 PetstoreClient\Models\AliasContainers::public function withBagsByName(?Ds\Map $bagsByName): PetstoreClient\Models\AliasContainers [doc $bagsByName: Ds\Map<string,object>|null]
 PetstoreClient\Models\AliasContainers::public function withBagsOrNone(?Ds\Vector $bagsOrNone): PetstoreClient\Models\AliasContainers [doc $bagsOrNone: Ds\Vector<object>|null]
+PetstoreClient\Models\AliasContainers::public function withDescribedBag(?object $describedBag): PetstoreClient\Models\AliasContainers
+PetstoreClient\Models\AliasContainers::public function withDescribedBags(?Ds\Vector $describedBags): PetstoreClient\Models\AliasContainers [doc $describedBags: Ds\Vector<object>|null]
 PetstoreClient\Models\AliasContainers::public function withIds(?Ds\Vector $ids): PetstoreClient\Models\AliasContainers [doc $ids: Ds\Vector<string>|null]
 PetstoreClient\Models\AliasContainers::public function withIdsByName(?Ds\Map $idsByName): PetstoreClient\Models\AliasContainers [doc $idsByName: Ds\Map<string,string>|null]
 PetstoreClient\Models\AliasContainers::public function withSessions(?Ds\Vector $sessions): PetstoreClient\Models\AliasContainers [doc $sessions: Ds\Vector<Symfony\Component\Uid\Uuid>|null]
 PetstoreClient\Models\AliasContainers::public function withUniqueIds(?Ds\Set $uniqueIds): PetstoreClient\Models\AliasContainers [doc $uniqueIds: Ds\Set<string>|null]
+PetstoreClient\Models\AliasContainers::public function withWrappedNotes(?Ds\Vector $wrappedNotes): PetstoreClient\Models\AliasContainers [doc $wrappedNotes: Ds\Vector<PetstoreClient\Models\Note>|null]
 PetstoreClient\Models\AliasContainers::public readonly ?Ds\Map $bagsByName [doc Ds\Map<string,object>|null]
 PetstoreClient\Models\AliasContainers::public readonly ?Ds\Map $idsByName [doc Ds\Map<string,string>|null]
 PetstoreClient\Models\AliasContainers::public readonly ?Ds\Set $uniqueIds [doc Ds\Set<string>|null]
 PetstoreClient\Models\AliasContainers::public readonly ?Ds\Vector $bags [doc Ds\Vector<object>|null]
 PetstoreClient\Models\AliasContainers::public readonly ?Ds\Vector $bagsOrNone [doc Ds\Vector<object>|null]
+PetstoreClient\Models\AliasContainers::public readonly ?Ds\Vector $describedBags [doc Ds\Vector<object>|null]
 PetstoreClient\Models\AliasContainers::public readonly ?Ds\Vector $ids [doc Ds\Vector<string>|null]
 PetstoreClient\Models\AliasContainers::public readonly ?Ds\Vector $sessions [doc Ds\Vector<Symfony\Component\Uid\Uuid>|null]
+PetstoreClient\Models\AliasContainers::public readonly ?Ds\Vector $wrappedNotes [doc Ds\Vector<PetstoreClient\Models\Note>|null]
+PetstoreClient\Models\AliasContainers::public readonly ?object $describedBag
 PetstoreClient\Models\AliasOfUnion::public function __construct(mixed $actualInstance = NULL)
 PetstoreClient\Models\AliasOfUnion::public function asNote(): ?PetstoreClient\Models\Note
 PetstoreClient\Models\AliasOfUnion::public function asString(): ?string

@@ -1918,22 +1918,28 @@ com/example/petstore/models/AdoptionResult: public fun hashCode ()I
 com/example/petstore/models/AdoptionResult: public static final field Companion Lcom/example/petstore/models/AdoptionResult$Companion;
 com/example/petstore/models/AliasContainers$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/AliasContainers: public final fun component1 ()Ljava/util/List;
+com/example/petstore/models/AliasContainers: public final fun component10 ()Ljava/util/List;
 com/example/petstore/models/AliasContainers: public final fun component2 ()Ljava/util/Set;
 com/example/petstore/models/AliasContainers: public final fun component3 ()Ljava/util/Map;
 com/example/petstore/models/AliasContainers: public final fun component4 ()Ljava/util/List;
 com/example/petstore/models/AliasContainers: public final fun component5 ()Ljava/util/List;
 com/example/petstore/models/AliasContainers: public final fun component6 ()Ljava/util/Map;
-com/example/petstore/models/AliasContainers: public final fun component7 ()Ljava/util/List;
-com/example/petstore/models/AliasContainers: public final fun copy (Ljava/util/List;Ljava/util/Set;Ljava/util/Map;Ljava/util/List;Ljava/util/List;Ljava/util/Map;Ljava/util/List;)Lcom/example/petstore/models/AliasContainers;
+com/example/petstore/models/AliasContainers: public final fun component7 ()Ljava/lang/Object;
+com/example/petstore/models/AliasContainers: public final fun component8 ()Ljava/util/List;
+com/example/petstore/models/AliasContainers: public final fun component9 ()Ljava/util/List;
+com/example/petstore/models/AliasContainers: public final fun copy (Ljava/util/List;Ljava/util/Set;Ljava/util/Map;Ljava/util/List;Ljava/util/List;Ljava/util/Map;Ljava/lang/Object;Ljava/util/List;Ljava/util/List;Ljava/util/List;)Lcom/example/petstore/models/AliasContainers;
 com/example/petstore/models/AliasContainers: public final fun getBags ()Ljava/util/List;
 com/example/petstore/models/AliasContainers: public final fun getBagsByName ()Ljava/util/Map;
 com/example/petstore/models/AliasContainers: public final fun getBagsOrNone ()Ljava/util/List;
+com/example/petstore/models/AliasContainers: public final fun getDescribedBag ()Ljava/lang/Object;
+com/example/petstore/models/AliasContainers: public final fun getDescribedBags ()Ljava/util/List;
 com/example/petstore/models/AliasContainers: public final fun getIds ()Ljava/util/List;
 com/example/petstore/models/AliasContainers: public final fun getIdsByName ()Ljava/util/Map;
 com/example/petstore/models/AliasContainers: public final fun getSessions ()Ljava/util/List;
 com/example/petstore/models/AliasContainers: public final fun getUniqueIds ()Ljava/util/Set;
+com/example/petstore/models/AliasContainers: public final fun getWrappedNotes ()Ljava/util/List;
 com/example/petstore/models/AliasContainers: public fun <init> ()V
-com/example/petstore/models/AliasContainers: public fun <init> (Ljava/util/List;Ljava/util/Set;Ljava/util/Map;Ljava/util/List;Ljava/util/List;Ljava/util/Map;Ljava/util/List;)V
+com/example/petstore/models/AliasContainers: public fun <init> (Ljava/util/List;Ljava/util/Set;Ljava/util/Map;Ljava/util/List;Ljava/util/List;Ljava/util/Map;Ljava/lang/Object;Ljava/util/List;Ljava/util/List;Ljava/util/List;)V
 com/example/petstore/models/AliasContainers: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/AliasContainers: public fun hashCode ()I
 com/example/petstore/models/AliasContainers: public fun toString ()Ljava/lang/String;

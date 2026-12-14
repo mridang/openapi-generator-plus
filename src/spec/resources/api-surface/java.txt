@@ -2750,15 +2750,21 @@ com.example.petstore.models.AliasContainers$Builder: public com.example.petstore
 com.example.petstore.models.AliasContainers$Builder: public com.example.petstore.models.AliasContainers$Builder bags(java.util.List<java.lang.Object>)
 com.example.petstore.models.AliasContainers$Builder: public com.example.petstore.models.AliasContainers$Builder bagsByName(java.util.Map<java.lang.String, java.lang.Object>)
 com.example.petstore.models.AliasContainers$Builder: public com.example.petstore.models.AliasContainers$Builder bagsOrNone(java.util.List<java.lang.Object>)
+com.example.petstore.models.AliasContainers$Builder: public com.example.petstore.models.AliasContainers$Builder describedBag(java.lang.Object)
+com.example.petstore.models.AliasContainers$Builder: public com.example.petstore.models.AliasContainers$Builder describedBags(java.util.List<java.lang.Object>)
 com.example.petstore.models.AliasContainers$Builder: public com.example.petstore.models.AliasContainers$Builder ids(java.util.List<java.lang.String>)
 com.example.petstore.models.AliasContainers$Builder: public com.example.petstore.models.AliasContainers$Builder idsByName(java.util.Map<java.lang.String, java.lang.String>)
 com.example.petstore.models.AliasContainers$Builder: public com.example.petstore.models.AliasContainers$Builder sessions(java.util.List<java.util.UUID>)
 com.example.petstore.models.AliasContainers$Builder: public com.example.petstore.models.AliasContainers$Builder uniqueIds(java.util.Set<java.lang.String>)
+com.example.petstore.models.AliasContainers$Builder: public com.example.petstore.models.AliasContainers$Builder wrappedNotes(java.util.List<com.example.petstore.models.Note>)
 com.example.petstore.models.AliasContainers: public boolean equals(java.lang.Object)
 com.example.petstore.models.AliasContainers: public com.example.petstore.models.AliasContainers$Builder toBuilder()
 com.example.petstore.models.AliasContainers: public com.example.petstore.models.AliasContainers(java.util.List<java.lang.Object>)
+com.example.petstore.models.AliasContainers: public final java.lang.Object describedBag
+com.example.petstore.models.AliasContainers: public final java.util.List<com.example.petstore.models.Note> wrappedNotes
 com.example.petstore.models.AliasContainers: public final java.util.List<java.lang.Object> bags
 com.example.petstore.models.AliasContainers: public final java.util.List<java.lang.Object> bagsOrNone
+com.example.petstore.models.AliasContainers: public final java.util.List<java.lang.Object> describedBags
 com.example.petstore.models.AliasContainers: public final java.util.List<java.lang.String> ids
 com.example.petstore.models.AliasContainers: public final java.util.List<java.util.UUID> sessions
 com.example.petstore.models.AliasContainers: public final java.util.Map<java.lang.String, java.lang.Object> bagsByName

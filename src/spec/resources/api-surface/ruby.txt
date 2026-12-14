@@ -1200,10 +1200,13 @@ Petstore::Client::Models::AdoptionResult.serialize_oneof(value)
 Petstore::Client::Models::AliasContainers#attribute bags?: Array<Hash<String, Object>>
 Petstore::Client::Models::AliasContainers#attribute bags_by_name?: Hash<String, Hash<String, Object>>
 Petstore::Client::Models::AliasContainers#attribute bags_or_none: Array<Hash<String, Object>>
+Petstore::Client::Models::AliasContainers#attribute described_bag?: Object
+Petstore::Client::Models::AliasContainers#attribute described_bags?: Array<Hash<String, Object>>
 Petstore::Client::Models::AliasContainers#attribute ids?: Array<String>
 Petstore::Client::Models::AliasContainers#attribute ids_by_name?: Hash<String, String>
 Petstore::Client::Models::AliasContainers#attribute sessions?: Array<String>
 Petstore::Client::Models::AliasContainers#attribute unique_ids?: Set<String>
+Petstore::Client::Models::AliasContainers#attribute wrapped_notes?: Array<Note>
 Petstore::Client::Models::AliasContainers#inspect() [doc return: String]
 Petstore::Client::Models::AliasContainers#to_s()
 Petstore::Client::Models::AliasContainers#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: AliasContainers]

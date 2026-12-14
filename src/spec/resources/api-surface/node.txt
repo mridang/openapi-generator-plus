@@ -102,10 +102,13 @@ AliasContainers.protected static __deepEquals(a: unknown, b: unknown, decimal?: 
 AliasContainers.readonly bags?: { [key: string]: unknown; }[] | undefined
 AliasContainers.readonly bagsByName?: { [key: string]: { [key: string]: unknown; }; } | undefined
 AliasContainers.readonly bagsOrNone: { [key: string]: unknown; }[] | null
+AliasContainers.readonly describedBag?: object | undefined
+AliasContainers.readonly describedBags?: { [key: string]: unknown; }[] | undefined
 AliasContainers.readonly ids?: string[] | undefined
 AliasContainers.readonly idsByName?: { [key: string]: string; } | undefined
 AliasContainers.readonly sessions?: UUID[] | undefined
 AliasContainers.readonly uniqueIds?: Set<string> | undefined
+AliasContainers.readonly wrappedNotes?: Note[] | undefined
 AliasContainers.static readonly __decimalFields: ReadonlySet<string>
 AliasContainers.static readonly __propertyNames: ReadonlySet<string>
 AliasContainers.static readonly __requiredNullableFields: ReadonlySet<string>

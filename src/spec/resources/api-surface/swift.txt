@@ -203,17 +203,20 @@ PetstoreClient.AliasContainers: conforms to Swift.Equatable
 PetstoreClient.AliasContainers: conforms to Swift.Hashable
 PetstoreClient.AliasContainers: conforms to Swift.Sendable
 PetstoreClient.AliasContainers: conforms to Swift.SendableMetatype
-PetstoreClient.AliasContainers: func copy(bagsOrNone: [[String: AnyCodable]]?? = nil, ids: [String]?? = .none, uniqueIds: Set<String>?? = .none, idsByName: [String: String]?? = .none, sessions: [UUID]?? = .none, bags: [[String: AnyCodable]]?? = .none, bagsByName: [String: [String: AnyCodable]]?? = .none) -> AliasContainers
+PetstoreClient.AliasContainers: func copy(bagsOrNone: [[String: AnyCodable]]?? = nil, ids: [String]?? = .none, uniqueIds: Set<String>?? = .none, idsByName: [String: String]?? = .none, sessions: [UUID]?? = .none, bags: [[String: AnyCodable]]?? = .none, bagsByName: [String: [String: AnyCodable]]?? = .none, describedBag: AnyCodable?? = .none, describedBags: [[String: AnyCodable]]?? = .none, wrappedNotes: [Note]?? = .none) -> AliasContainers
 PetstoreClient.AliasContainers: func encode(to: any Encoder) throws
-PetstoreClient.AliasContainers: init(bagsOrNone: [[String: AnyCodable]]? = [], ids: [String]? = nil, uniqueIds: Set<String>? = nil, idsByName: [String: String]? = nil, sessions: [UUID]? = nil, bags: [[String: AnyCodable]]? = nil, bagsByName: [String: [String: AnyCodable]]? = nil)
+PetstoreClient.AliasContainers: init(bagsOrNone: [[String: AnyCodable]]? = [], ids: [String]? = nil, uniqueIds: Set<String>? = nil, idsByName: [String: String]? = nil, sessions: [UUID]? = nil, bags: [[String: AnyCodable]]? = nil, bagsByName: [String: [String: AnyCodable]]? = nil, describedBag: AnyCodable? = nil, describedBags: [[String: AnyCodable]]? = nil, wrappedNotes: [Note]? = nil)
 PetstoreClient.AliasContainers: init(from: any Decoder) throws
 PetstoreClient.AliasContainers: let bags: [[String: AnyCodable]]?
 PetstoreClient.AliasContainers: let bagsByName: [String: [String: AnyCodable]]?
 PetstoreClient.AliasContainers: let bagsOrNone: [[String: AnyCodable]]?
+PetstoreClient.AliasContainers: let describedBag: AnyCodable?
+PetstoreClient.AliasContainers: let describedBags: [[String: AnyCodable]]?
 PetstoreClient.AliasContainers: let ids: [String]?
 PetstoreClient.AliasContainers: let idsByName: [String: String]?
 PetstoreClient.AliasContainers: let sessions: [UUID]?
 PetstoreClient.AliasContainers: let uniqueIds: Set<String>?
+PetstoreClient.AliasContainers: let wrappedNotes: [Note]?
 PetstoreClient.AliasOfUnion: conforms to Swift.Copyable
 PetstoreClient.AliasOfUnion: conforms to Swift.Decodable
 PetstoreClient.AliasOfUnion: conforms to Swift.Encodable

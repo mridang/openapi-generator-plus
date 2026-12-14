@@ -1620,10 +1620,13 @@ PetstoreClient.Models.AliasContainers: public .ctor(System.Collections.Generic.L
 PetstoreClient.Models.AliasContainers: public System.Collections.Generic.Dictionary<string, System.Collections.Generic.Dictionary<string, object>>? BagsByName { get; init; }
 PetstoreClient.Models.AliasContainers: public System.Collections.Generic.Dictionary<string, string>? IdsByName { get; init; }
 PetstoreClient.Models.AliasContainers: public System.Collections.Generic.HashSet<string>? UniqueIds { get; init; }
+PetstoreClient.Models.AliasContainers: public System.Collections.Generic.List<PetstoreClient.Models.Note>? WrappedNotes { get; init; }
 PetstoreClient.Models.AliasContainers: public System.Collections.Generic.List<System.Collections.Generic.Dictionary<string, object>>? Bags { get; init; }
 PetstoreClient.Models.AliasContainers: public System.Collections.Generic.List<System.Collections.Generic.Dictionary<string, object>>? BagsOrNone { get; init; }
+PetstoreClient.Models.AliasContainers: public System.Collections.Generic.List<System.Collections.Generic.Dictionary<string, object>>? DescribedBags { get; init; }
 PetstoreClient.Models.AliasContainers: public System.Collections.Generic.List<System.Guid>? Sessions { get; init; }
 PetstoreClient.Models.AliasContainers: public System.Collections.Generic.List<string>? Ids { get; init; }
+PetstoreClient.Models.AliasContainers: public object? DescribedBag { get; init; }
 PetstoreClient.Models.AliasContainers: public override bool Equals(object? obj)
 PetstoreClient.Models.AliasContainers: public override int GetHashCode()
 PetstoreClient.Models.AliasContainers: public override string ToString()
