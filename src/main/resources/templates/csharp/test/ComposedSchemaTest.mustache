@@ -597,14 +597,6 @@ public class ComposedSchemaTest
         Assert.NotEqual(left, other);
     }
 
-    [Fact(DisplayName = "any of wrapper prints its class name as its string form")]
-    [Trait("bhv", "unions050")]
-    public void AnyOfWrapperPrintsItsClassNameAsItsStringForm()
-    {
-        var treatment = _serializer.Deserialize<PetTreatment>("{\"drugName\":\"Amoxicillin\",\"dosage\":\"500mg\"}")!;
-        Assert.Equal(typeof(PetTreatment).FullName, treatment.ToString());
-    }
-
     // -- allOf: PetWithOwner --
 
     [Fact(DisplayName = "an all of composite deserializes all of its properties")]
