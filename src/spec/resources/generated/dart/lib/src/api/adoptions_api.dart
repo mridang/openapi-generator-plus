@@ -126,7 +126,6 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
-
       deserialize: (body) => deserialize(body, Adoption.fromJson) as Adoption,
     );
   }
@@ -245,7 +244,6 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
-
       deserialize: (body) =>
           deserialize(body, AdoptionResult.fromJson) as AdoptionResult,
     );

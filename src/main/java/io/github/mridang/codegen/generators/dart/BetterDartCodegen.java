@@ -4,6 +4,8 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import com.samskivert.mustache.Mustache;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import io.github.mridang.codegen.generators.model.DecidedModel;
+import io.github.mridang.codegen.generators.model.SharedModelGenerator;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen.SchemeAuthSpec;
 import io.github.mridang.codegen.generators.BarrelFileEmitter;
@@ -21,6 +23,8 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -639,19 +643,87 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         return result;
     }
 
-    /** Reports whether {@code name} is the generated class name of a component schema. */
-    private boolean isComponentModelName(final String name) {
-        if (openAPI == null
-                || openAPI.getComponents() == null
-                || openAPI.getComponents().getSchemas() == null) {
-            return false;
-        }
-        for (final String key : openAPI.getComponents().getSchemas().keySet()) {
-            if (name.equals(toModelName(key))) {
-                return true;
+    /**
+     * An {@code anyOf} of values only is written like a {@code oneOf}, with const named
+     * constructors; only an {@code anyOf} that has a model among its variants holds a list.
+     */
+    @Override
+    @Nullable
+    protected String formatUnionDefault(
+            final String unionType,
+            final int branch,
+            final String branchType,
+            final String literal,
+            final boolean anyOf) {
+        return super.formatUnionDefault(
+                unionType, branch, branchType, literal, anyOf && namesAModelVariant(unionType));
+    }
+
+    @SuppressWarnings("rawtypes")
+    private boolean namesAModelVariant(final String unionType) {
+        final Map<String, Schema> schemas = ModelUtils.getSchemas(openAPI);
+        for (final Map.Entry<String, Schema> entry : schemas.entrySet()) {
+            final List<?> variants = entry.getValue().getAnyOf();
+            if (variants == null || !unionType.equals(toModelName(entry.getKey()))) {
+                continue;
+            }
+            for (final Object variant : variants) {
+                final String ref = ((Schema) variant).get$ref();
+                final Schema target = ref == null
+                        ? null : ModelUtils.getSchema(openAPI, ModelUtils.getSimpleRef(ref));
+                if (target != null && (ModelUtils.isObjectSchema(target)
+                        || target.getProperties() != null || ModelUtils.isComposedSchema(target))) {
+                    return true;
+                }
             }
         }
         return false;
+    }
+
+    /** Records how to decode each response type that has no {@code fromJson(Map)} of its own. */
+    @SuppressWarnings("unchecked")
+    private void markResponseDecoders(final CodegenOperation op, final Map<String, Object> opDeco) {
+        final Map<String, DecidedModel> models = new HashMap<>();
+        final SharedModelGenerator.Result generated = sharedModels();
+        if (generated != null) {
+            generated.models().values().forEach(model -> models.put(model.typeName(), model));
+        }
+        opDeco.put("returnDecode", responseDecoder(models, op.returnType, "body"));
+        final Object item = opDeco.get("streamItemDart");
+        opDeco.put("streamItemDecode", item == null ? null : responseDecoder(models, item.toString(), "data"));
+        final Object rows = opDeco.get("successResponses");
+        if (rows instanceof List) {
+            for (final Map<String, Object> row : (List<Map<String, Object>>) rows) {
+                row.put("decode", responseDecoder(models, (String) row.get("returnType"), "body"));
+            }
+        }
+    }
+
+    /**
+     * The expression that decodes the text {@code source} as {@code type}, when the type is an enum, a
+     * tuple or an exact decimal; null for every other type, which the call site decodes itself.
+     */
+    @Nullable
+    static String responseDecoder(
+            final Map<String, DecidedModel> models, @Nullable final String type, final String source) {
+        if (type == null) {
+            return null;
+        }
+        if ("Decimal".equals(type)) {
+            return "readDecimalBody(" + source + ")";
+        }
+        final DecidedModel model = models.get(type);
+        if (model == null) {
+            return null;
+        }
+        if (model.positional()) {
+            return Character.toLowerCase(type.charAt(0)) + type.substring(1)
+                    + "FromJson(deserializeRaw(" + source + "))";
+        }
+        if (model.kind() == DecidedModel.Kind.ENUM) {
+            return type + ".fromJson(deserializeRaw(" + source + ") as " + model.rawType() + ")";
+        }
+        return null;
     }
 
     /**
@@ -960,6 +1032,10 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                     final boolean hasMultipleConsumes = offersRequestContentTypeSelector(op);
                     opDeco.put("hasMultipleConsumes", hasMultipleConsumes);
                     markBinaryStream(op, opDeco);
+                    markResponseDecoders(op, opDeco);
+                    decideEmptyTextGuards(op, "String");
+                    // Without the underscore that escapes a reserved word: enum_ is asked as enumWithHttpInfo.
+                    opDeco.put("httpInfoName", op.operationId.replaceAll("_+$", "") + "WithHttpInfo");
                     markPaginator(opDeco);
                     writeResponseHeadersFile(op, opDeco);
                     final Object sigArgs = opDeco.get("signatureArgs");
@@ -1003,7 +1079,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                         className = className.substring(className.lastIndexOf('.') + 1);
                     }
                     imp.put("className", className);
-                    imp.put("filename", toModelFilename(className));
+                    imp.put("filename", modelFileOfClass(className));
                 }
             }
             if (operations != null) {
@@ -1205,7 +1281,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                 final Object model = ((Map<String, Object>) pagination).get("itemModel");
                 if (model != null) {
                     final String className = model.toString();
-                    final String filename = toModelFilename(className);
+                    final String filename = modelFileOfClass(className);
                     if (known.add(filename)) {
                         final Map<String, String> imp = new HashMap<>();
                         imp.put("import", className);
@@ -1225,7 +1301,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                     continue;
                 }
                 final String className = type.toString();
-                final String filename = toModelFilename(className);
+                final String filename = modelFileOfClass(className);
                 if (known.add(filename)) {
                     final Map<String, String> imp = new HashMap<>();
                     imp.put("import", className);
@@ -1522,45 +1598,17 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         }
 
         final List<Map<String, String>> optionsImports = new ArrayList<>();
-        // Dedupe by type name so two params of the same type (e.g. two Swatch
-        // enum params) import the model file once, not twice (Dart treats a
-        // duplicate import as an analyzer warning/error).
-        final Set<String> importedTypes = new HashSet<>();
+        // Every model the parameters name, whatever container holds it, each imported once.
+        final Set<String> named = new TreeSet<>();
         for (final CodegenParameter p : optionsParams) {
-            /* A BodySource file part is imported from the body_source library, not models/. */
-            if (p.baseType != null
-                    && !"BodySource".equals(p.baseType)
-                    && !languageSpecificPrimitives.contains(p.baseType)
-                    && !typeMapping.containsValue(p.baseType)
-                    && importedTypes.add(p.baseType)) {
-                final Map<String, String> imp = new HashMap<>();
-                imp.put("classname", p.baseType);
-                imp.put("filename", toModelFilename(p.baseType));
-                optionsImports.add(imp);
-            }
-            // A $ref to a top-level enum carries its enum type name in dataType
-            // (baseType is null); the generated enum lives under models/ and
-            // must be imported.
-            if (p.isEnumRef
-                    && p.dataType != null
-                    && !languageSpecificPrimitives.contains(p.dataType)
-                    && !typeMapping.containsValue(p.dataType)
-                    && importedTypes.add(p.dataType)) {
-                final Map<String, String> imp = new HashMap<>();
-                imp.put("classname", p.dataType);
-                imp.put("filename", toModelFilename(p.dataType));
-                optionsImports.add(imp);
-            }
-            // An object-typed parameter ($ref to a model under a style, or a
-            // `content` parameter) also carries the model name only in dataType.
-            if (p.dataType != null
-                    && isComponentModelName(p.dataType)
-                    && importedTypes.add(p.dataType)) {
-                final Map<String, String> imp = new HashMap<>();
-                imp.put("classname", p.dataType);
-                imp.put("filename", toModelFilename(p.dataType));
-                optionsImports.add(imp);
-            }
+            collectParameterModelNames(p, named, Collections.newSetFromMap(new IdentityHashMap<>()));
+        }
+        named.retainAll(generatedModelNames());
+        for (final String model : named) {
+            final Map<String, String> imp = new HashMap<>();
+            imp.put("classname", model);
+            imp.put("filename", modelFileOfClass(model));
+            optionsImports.add(imp);
         }
 
         final Map<String, Object> context = new HashMap<>();
@@ -1898,7 +1946,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
      */
     void registerModelFile(final String classname) {
         final String path = toModelImport(classname);
-        final String file = toModelFilename(classname) + ".dart";
+        final String file = modelFileOfClass(classname) + ".dart";
         modelPathByFile.put(file, path);
         modelFileByPath.put(path, file);
     }

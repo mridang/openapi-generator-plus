@@ -27,93 +27,93 @@
 {{! }}
 {{! For a REQUIRED STRING param we additionally reject the empty string "", }}
 {{! matching go/rust/swift/elixir which treat "" as "absent" for required }}
-{{! string params. The check is gated on isString so non-string params are }}
+{{! string params. The check is gated on guardsEmpty, so only a param typed as String has it and others are }}
 {{! unaffected. The null check above is preserved. }}
-{{#pathParams}}{{#required}}{{#isString}}{{^isUuid}}
+{{#pathParams}}{{#required}}{{#vendorExtensions.guardsEmpty}}
     if ({{paramName}} == '') {
       throw ArgumentError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}");
     }
-{{/isUuid}}{{/isString}}{{/required}}{{/pathParams}}
+{{/vendorExtensions.guardsEmpty}}{{/required}}{{/pathParams}}
 {{#queryParams}}{{#required}}
 {{#vendorExtensions.op.optionsParamRequired}}
 {{^vendorExtensions.param.queryRequiredNullable}}
     ArgumentError.checkNotNull(options.{{paramName}}, '{{paramName}}');
 {{/vendorExtensions.param.queryRequiredNullable}}
-{{#isString}}{{^isUuid}}
+{{#vendorExtensions.guardsEmpty}}
     if (options.{{paramName}} == '') {
       throw ArgumentError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}");
     }
-{{/isUuid}}{{/isString}}
+{{/vendorExtensions.guardsEmpty}}
 {{/vendorExtensions.op.optionsParamRequired}}
 {{^vendorExtensions.op.optionsParamRequired}}
     if (options?.{{paramName}} == null) {
       throw ArgumentError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}");
     }
-{{#isString}}{{^isUuid}}
+{{#vendorExtensions.guardsEmpty}}
     if (options?.{{paramName}} == '') {
       throw ArgumentError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}");
     }
-{{/isUuid}}{{/isString}}
+{{/vendorExtensions.guardsEmpty}}
 {{/vendorExtensions.op.optionsParamRequired}}
 {{/required}}{{/queryParams}}
 {{#headerParams}}{{#required}}
 {{#vendorExtensions.op.optionsParamRequired}}
     ArgumentError.checkNotNull(options.{{paramName}}, '{{paramName}}');
-{{#isString}}{{^isUuid}}
+{{#vendorExtensions.guardsEmpty}}
     if (options.{{paramName}} == '') {
       throw ArgumentError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}");
     }
-{{/isUuid}}{{/isString}}
+{{/vendorExtensions.guardsEmpty}}
 {{/vendorExtensions.op.optionsParamRequired}}
 {{^vendorExtensions.op.optionsParamRequired}}
     if (options?.{{paramName}} == null) {
       throw ArgumentError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}");
     }
-{{#isString}}{{^isUuid}}
+{{#vendorExtensions.guardsEmpty}}
     if (options?.{{paramName}} == '') {
       throw ArgumentError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}");
     }
-{{/isUuid}}{{/isString}}
+{{/vendorExtensions.guardsEmpty}}
 {{/vendorExtensions.op.optionsParamRequired}}
 {{/required}}{{/headerParams}}
 {{#formParams}}{{#required}}
 {{^vendorExtensions.param.optionsNullable}}
     ArgumentError.checkNotNull(options.{{paramName}}, '{{paramName}}');
-{{#isString}}{{^isUuid}}
+{{#vendorExtensions.guardsEmpty}}
     if (options.{{paramName}} == '') {
       throw ArgumentError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}");
     }
-{{/isUuid}}{{/isString}}
+{{/vendorExtensions.guardsEmpty}}
 {{/vendorExtensions.param.optionsNullable}}
 {{#vendorExtensions.param.optionsNullable}}
     if (options?.{{paramName}} == null) {
       throw ArgumentError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}");
     }
-{{#isString}}{{^isUuid}}
+{{#vendorExtensions.guardsEmpty}}
     if (options?.{{paramName}} == '') {
       throw ArgumentError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}");
     }
-{{/isUuid}}{{/isString}}
+{{/vendorExtensions.guardsEmpty}}
 {{/vendorExtensions.param.optionsNullable}}
 {{/required}}{{/formParams}}
 {{#cookieParams}}{{#required}}
 {{#vendorExtensions.op.optionsParamRequired}}
     ArgumentError.checkNotNull(options.{{paramName}}, '{{paramName}}');
-{{#isString}}{{^isUuid}}
+{{#vendorExtensions.guardsEmpty}}
     if (options.{{paramName}} == '') {
       throw ArgumentError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}");
     }
-{{/isUuid}}{{/isString}}
+{{/vendorExtensions.guardsEmpty}}
 {{/vendorExtensions.op.optionsParamRequired}}
 {{^vendorExtensions.op.optionsParamRequired}}
     if (options?.{{paramName}} == null) {
       throw ArgumentError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}");
     }
-{{#isString}}{{^isUuid}}
+{{#vendorExtensions.guardsEmpty}}
     if (options?.{{paramName}} == '') {
       throw ArgumentError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}");
     }
-{{/isUuid}}{{/isString}}
+{{/vendorExtensions.guardsEmpty}}
 {{/vendorExtensions.op.optionsParamRequired}}
 {{/required}}{{/cookieParams}}
 

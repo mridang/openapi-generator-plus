@@ -29,7 +29,7 @@ class SlotChoice2 {
   /// the multi-instance constructors the other SDKs expose (e.g. Java's
   /// `List<Object>` form) so a co-satisfying value can be built in code, not
   /// only decoded.
-  factory SlotChoice2.ofValues(List<Object?> values) = SlotChoice2._;
+  const factory SlotChoice2.ofValues(List<Object?> values) = SlotChoice2._;
 
   /// Returns the first decoded variant, for single-variant callers. Use
   /// [matchedInstances] or [valueOf] to reach every retained variant.

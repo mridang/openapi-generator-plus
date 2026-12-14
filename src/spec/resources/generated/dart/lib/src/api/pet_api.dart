@@ -855,7 +855,6 @@ class PetApi extends BaseApi implements PetApiInterface {
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
-
       deserialize: (body) => deserialize(body, Pet.fromJson) as Pet,
     );
   }
@@ -952,7 +951,6 @@ class PetApi extends BaseApi implements PetApiInterface {
     AddPetLabelFormOptions options,
   ) async {
     ArgumentError.checkNotNull(options.label, 'label');
-
     if (options.label == '') {
       throw ArgumentError(
         "Missing the required parameter 'label' when calling PetApi.addPetLabelForm",
@@ -1227,7 +1225,6 @@ class PetApi extends BaseApi implements PetApiInterface {
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
-
       deserialize: (body) =>
           deserialize(body, PetTreatment.fromJson) as PetTreatment,
     );
@@ -1422,7 +1419,6 @@ class PetApi extends BaseApi implements PetApiInterface {
       maxRetries: options.maxRetries,
       rawQuery: options.rawQuery,
       cancellationToken: options.cancellationToken,
-
       deserialize: (body) =>
           deserialize(body, ApiResponse.fromJson) as ApiResponse,
     );
@@ -1489,7 +1485,6 @@ class PetApi extends BaseApi implements PetApiInterface {
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
-
       deserialize: (body) => deserialize(body, Adoption.fromJson) as Adoption,
     );
   }
@@ -2008,7 +2003,6 @@ class PetApi extends BaseApi implements PetApiInterface {
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
-
       deserialize: (body) => deserialize(body, Pet.fromJson) as Pet,
     );
   }
@@ -2104,7 +2098,6 @@ class PetApi extends BaseApi implements PetApiInterface {
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
-
       deserialize: (body) => deserialize(body, Pet.fromJson) as Pet,
     );
   }
@@ -2386,7 +2379,6 @@ class PetApi extends BaseApi implements PetApiInterface {
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
-
       deserialize: (body) => deserialize(body, Pet.fromJson) as Pet,
     );
   }
@@ -2426,7 +2418,6 @@ class PetApi extends BaseApi implements PetApiInterface {
     }
 
     ArgumentError.checkNotNull(options.category, 'category');
-
     if (options.category == '') {
       throw ArgumentError(
         "Missing the required parameter 'category' when calling PetApi.getPetByName",
@@ -2434,7 +2425,6 @@ class PetApi extends BaseApi implements PetApiInterface {
     }
 
     ArgumentError.checkNotNull(options.xCorrelationId, 'xCorrelationId');
-
     if (options.xCorrelationId == '') {
       throw ArgumentError(
         "Missing the required parameter 'xCorrelationId' when calling PetApi.getPetByName",
@@ -2503,7 +2493,6 @@ class PetApi extends BaseApi implements PetApiInterface {
       maxRetries: options.maxRetries,
       rawQuery: options.rawQuery,
       cancellationToken: options.cancellationToken,
-
       deserialize: (body) => deserialize(body, Pet.fromJson) as Pet,
     );
   }
@@ -2591,7 +2580,6 @@ class PetApi extends BaseApi implements PetApiInterface {
       maxRetries: options.maxRetries,
       rawQuery: options.rawQuery,
       cancellationToken: options.cancellationToken,
-
       deserialize: (body) => deserialize(body, Pet.fromJson) as Pet,
     );
   }
@@ -2678,7 +2666,6 @@ class PetApi extends BaseApi implements PetApiInterface {
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
-
       deserialize: (body) =>
           deserialize(body, PetPassport.fromJson) as PetPassport,
     );
@@ -2839,7 +2826,6 @@ class PetApi extends BaseApi implements PetApiInterface {
     GetPetSummaryOptions options,
   ) async {
     ArgumentError.checkNotNull(options.session, 'session');
-
     if (options.session == '') {
       throw ArgumentError(
         "Missing the required parameter 'session' when calling PetApi.getPetSummary",
@@ -3174,7 +3160,6 @@ class PetApi extends BaseApi implements PetApiInterface {
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
-
       deserialize: (body) => deserialize(body, Pet.fromJson) as Pet,
     );
   }
@@ -3266,7 +3251,6 @@ class PetApi extends BaseApi implements PetApiInterface {
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
-
       deserialize: (body) => deserialize(body, Pet.fromJson) as Pet,
     );
   }
@@ -3341,7 +3325,6 @@ class PetApi extends BaseApi implements PetApiInterface {
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
-
       deserialize: (body) =>
           deserialize(body, PetArchivePage.fromJson) as PetArchivePage,
     );
@@ -3448,7 +3431,6 @@ class PetApi extends BaseApi implements PetApiInterface {
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
-
       deserialize: (body) =>
           deserialize(body, PetCatalogPage.fromJson) as PetCatalogPage,
     );
@@ -3547,7 +3529,6 @@ class PetApi extends BaseApi implements PetApiInterface {
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
-
       deserialize: (body) =>
           deserialize(body, PetEventPage.fromJson) as PetEventPage,
     );
@@ -3753,7 +3734,6 @@ class PetApi extends BaseApi implements PetApiInterface {
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
-
       deserialize: (body) =>
           deserialize(body, PetMatchPage.fromJson) as PetMatchPage,
     );
@@ -3842,7 +3822,6 @@ class PetApi extends BaseApi implements PetApiInterface {
       maxRetries: options?.maxRetries,
       rawQuery: pageUrl != null ? null : options?.rawQuery,
       cancellationToken: options?.cancellationToken,
-
       deserialize: (body) =>
           deserialize(body, PetNextUrlPage.fromJson) as PetNextUrlPage,
     );
@@ -3937,7 +3916,6 @@ class PetApi extends BaseApi implements PetApiInterface {
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
-
       deserialize: (body) =>
           deserialize(body, PetNotePage.fromJson) as PetNotePage,
     );
@@ -4053,7 +4031,6 @@ class PetApi extends BaseApi implements PetApiInterface {
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
-
       deserialize: (body) =>
           deserialize(body, PetOffsetPage.fromJson) as PetOffsetPage,
     );
@@ -4164,7 +4141,6 @@ class PetApi extends BaseApi implements PetApiInterface {
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
-
       deserialize: (body) =>
           deserialize(body, PetPageNumberPage.fromJson) as PetPageNumberPage,
     );
@@ -4282,7 +4258,6 @@ class PetApi extends BaseApi implements PetApiInterface {
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
-
       deserialize: (body) =>
           deserialize(body, PetAfterPage.fromJson) as PetAfterPage,
     );
@@ -4489,7 +4464,6 @@ class PetApi extends BaseApi implements PetApiInterface {
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
-
       deserialize: (body) => deserialize(body, Pet.fromJson) as Pet,
     );
   }
@@ -4586,7 +4560,6 @@ class PetApi extends BaseApi implements PetApiInterface {
     RegisterPetWebhookOptions options,
   ) async {
     ArgumentError.checkNotNull(options.callbackUri, 'callbackUri');
-
     if (options.callbackUri == '') {
       throw ArgumentError(
         "Missing the required parameter 'callbackUri' when calling PetApi.registerPetWebhook",
@@ -4594,7 +4567,6 @@ class PetApi extends BaseApi implements PetApiInterface {
     }
 
     ArgumentError.checkNotNull(options.url, 'url');
-
     if (options.url == '') {
       throw ArgumentError(
         "Missing the required parameter 'url' when calling PetApi.registerPetWebhook",
@@ -4716,7 +4688,6 @@ class PetApi extends BaseApi implements PetApiInterface {
     SchedulePetReminderOptions options,
   ) async {
     ArgumentError.checkNotNull(options.channel, 'channel');
-
     if (options.channel == '') {
       throw ArgumentError(
         "Missing the required parameter 'channel' when calling PetApi.schedulePetReminder",
@@ -4852,7 +4823,6 @@ class PetApi extends BaseApi implements PetApiInterface {
     final Authenticator? auth = schemeAuthenticator(const ['petStoreBearer']);
 
     ArgumentError.checkNotNull(options.owner, 'owner');
-
     if (options.owner == '') {
       throw ArgumentError(
         "Missing the required parameter 'owner' when calling PetApi.searchPetsByOwner",
@@ -4955,7 +4925,6 @@ class PetApi extends BaseApi implements PetApiInterface {
       maxRetries: options.maxRetries,
       rawQuery: options.rawQuery,
       cancellationToken: options.cancellationToken,
-
       deserialize: (body) =>
           deserialize(body, PetNotePage.fromJson) as PetNotePage,
     );
@@ -5313,7 +5282,6 @@ class PetApi extends BaseApi implements PetApiInterface {
     SetPetPreferencesOptions options,
   ) async {
     ArgumentError.checkNotNull(options.nickname, 'nickname');
-
     if (options.nickname == '') {
       throw ArgumentError(
         "Missing the required parameter 'nickname' when calling PetApi.setPetPreferences",
@@ -5424,7 +5392,6 @@ class PetApi extends BaseApi implements PetApiInterface {
       maxRetries: options.maxRetries,
       rawQuery: options.rawQuery,
       cancellationToken: options.cancellationToken,
-
       deserialize: (body) =>
           deserialize(body, ApiResponse.fromJson) as ApiResponse,
     );
@@ -5512,7 +5479,6 @@ class PetApi extends BaseApi implements PetApiInterface {
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
-
       deserialize: (body) => deserialize(body, Pet.fromJson) as Pet,
     );
   }
@@ -5617,7 +5583,6 @@ class PetApi extends BaseApi implements PetApiInterface {
       maxRetries: options.maxRetries,
       rawQuery: options.rawQuery,
       cancellationToken: options.cancellationToken,
-
       deserialize: (body) =>
           deserialize(body, ApiResponse.fromJson) as ApiResponse,
     );
@@ -5741,7 +5706,6 @@ class PetApi extends BaseApi implements PetApiInterface {
       maxRetries: options.maxRetries,
       rawQuery: options.rawQuery,
       cancellationToken: options.cancellationToken,
-
       deserialize: (body) =>
           deserialize(body, ApiResponse.fromJson) as ApiResponse,
     );
@@ -5836,7 +5800,6 @@ class PetApi extends BaseApi implements PetApiInterface {
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
-
       deserialize: (body) =>
           deserialize(body, ApiResponse.fromJson) as ApiResponse,
     );

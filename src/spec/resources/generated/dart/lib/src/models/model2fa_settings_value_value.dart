@@ -30,7 +30,7 @@ class Model2faSettingsValueValue {
   /// the multi-instance constructors the other SDKs expose (e.g. Java's
   /// `List<Object>` form) so a co-satisfying value can be built in code, not
   /// only decoded.
-  factory Model2faSettingsValueValue.ofValues(List<Object?> values) =
+  const factory Model2faSettingsValueValue.ofValues(List<Object?> values) =
       Model2faSettingsValueValue._;
 
   /// Returns the first decoded variant, for single-variant callers. Use

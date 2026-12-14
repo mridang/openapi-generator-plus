@@ -103,7 +103,7 @@ abstract interface class {{classname}}Interface {
 {{#isDeprecated}}
   @Deprecated('This operation is deprecated.')
 {{/isDeprecated}}
-  Future<ApiResult<{{#returnType}}{{{.}}}{{/returnType}}{{^returnType}}void{{/returnType}}>> {{operationId}}WithHttpInfo({{#vendorExtensions.op.signatureArgs}}{{{dataType}}}{{#isOptions}}{{^vendorExtensions.op.optionsParamRequired}}?{{/vendorExtensions.op.optionsParamRequired}}{{/isOptions}}{{^isOptions}}{{#nullable}}?{{/nullable}}{{/isOptions}} {{paramName}}{{^-last}}, {{/-last}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, [String? requestContentType]{{/vendorExtensions.op.hasMultipleConsumes}});
+  Future<ApiResult<{{#returnType}}{{{.}}}{{/returnType}}{{^returnType}}void{{/returnType}}>> {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.op.signatureArgs}}{{{dataType}}}{{#isOptions}}{{^vendorExtensions.op.optionsParamRequired}}?{{/vendorExtensions.op.optionsParamRequired}}{{/isOptions}}{{^isOptions}}{{#nullable}}?{{/nullable}}{{/isOptions}} {{paramName}}{{^-last}}, {{/-last}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, [String? requestContentType]{{/vendorExtensions.op.hasMultipleConsumes}});
 {{#vendorExtensions.op.hasPagesMethod}}
 {{>api/operation_pages_interface}}
 {{/vendorExtensions.op.hasPagesMethod}}
@@ -213,7 +213,12 @@ class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{/vendorExtensions.op.hasErrorSchemaResponses}}
 {{#vendorExtensions.op.streamTyped}}
 {{#vendorExtensions.op.streamItemIsModel}}
+{{#vendorExtensions.op.streamItemDecode}}
+      decoder: (data) => {{{.}}},
+{{/vendorExtensions.op.streamItemDecode}}
+{{^vendorExtensions.op.streamItemDecode}}
       decoder: (data) => deserialize(data, {{{vendorExtensions.op.streamItemDart}}}.fromJson) as {{{vendorExtensions.op.streamItemDart}}},
+{{/vendorExtensions.op.streamItemDecode}}
 {{/vendorExtensions.op.streamItemIsModel}}
 {{^vendorExtensions.op.streamItemIsModel}}
       decoder: (data) => deserializeRaw(data) as {{{vendorExtensions.op.streamItemDart}}},
@@ -276,7 +281,7 @@ class {{classname}} extends BaseApi implements {{classname}}Interface {
   @override
   Future<{{#returnType}}{{{.}}}{{/returnType}}{{^returnType}}void{{/returnType}}> {{operationId}}({{#vendorExtensions.op.signatureArgs}}{{{dataType}}}{{#isOptions}}{{^vendorExtensions.op.optionsParamRequired}}?{{/vendorExtensions.op.optionsParamRequired}}{{/isOptions}}{{^isOptions}}{{#nullable}}?{{/nullable}}{{/isOptions}} {{paramName}}{{^-last}}, {{/-last}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, [String? requestContentType]{{/vendorExtensions.op.hasMultipleConsumes}}) async {
 {{#returnType}}
-    final result = await {{operationId}}WithHttpInfo({{#vendorExtensions.op.signatureArgs}}{{paramName}}{{^-last}}, {{/-last}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, requestContentType{{/vendorExtensions.op.hasMultipleConsumes}});
+    final result = await {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.op.signatureArgs}}{{paramName}}{{^-last}}, {{/-last}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, requestContentType{{/vendorExtensions.op.hasMultipleConsumes}});
     final data = result.data;
     if (data == null) {
       /* Cross-cutting `convenience-empty-body-handling`: a body-returning
@@ -294,7 +299,7 @@ class {{classname}} extends BaseApi implements {{classname}}Interface {
     return data;
 {{/returnType}}
 {{^returnType}}
-    await {{operationId}}WithHttpInfo({{#vendorExtensions.op.signatureArgs}}{{paramName}}{{^-last}}, {{/-last}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, requestContentType{{/vendorExtensions.op.hasMultipleConsumes}});
+    await {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.op.signatureArgs}}{{paramName}}{{^-last}}, {{/-last}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, requestContentType{{/vendorExtensions.op.hasMultipleConsumes}});
 {{/returnType}}
   }
 
@@ -308,7 +313,7 @@ class {{classname}} extends BaseApi implements {{classname}}Interface {
   @Deprecated('This operation is deprecated.')
 {{/isDeprecated}}
   @override
-  Future<ApiResult<{{#returnType}}{{{.}}}{{/returnType}}{{^returnType}}void{{/returnType}}>> {{operationId}}WithHttpInfo({{#vendorExtensions.op.signatureArgs}}{{{dataType}}}{{#isOptions}}{{^vendorExtensions.op.optionsParamRequired}}?{{/vendorExtensions.op.optionsParamRequired}}{{/isOptions}}{{^isOptions}}{{#nullable}}?{{/nullable}}{{/isOptions}} {{paramName}}{{^-last}}, {{/-last}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, [String? requestContentType]{{/vendorExtensions.op.hasMultipleConsumes}}) async {
+  Future<ApiResult<{{#returnType}}{{{.}}}{{/returnType}}{{^returnType}}void{{/returnType}}>> {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.op.signatureArgs}}{{{dataType}}}{{#isOptions}}{{^vendorExtensions.op.optionsParamRequired}}?{{/vendorExtensions.op.optionsParamRequired}}{{/isOptions}}{{^isOptions}}{{#nullable}}?{{/nullable}}{{/isOptions}} {{paramName}}{{^-last}}, {{/-last}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, [String? requestContentType]{{/vendorExtensions.op.hasMultipleConsumes}}) async {
 {{#vendorExtensions.op.pagination.isUrlPaged}}
     return _{{operationId}}Page({{#vendorExtensions.op.signatureArgs}}{{paramName}}, {{/vendorExtensions.op.signatureArgs}}null);
   }
@@ -385,13 +390,13 @@ class {{classname}} extends BaseApi implements {{classname}}Interface {
       deserializeByStatus: (body, statusCode) {
 {{#vendorExtensions.op.successResponses}}
         if ({{#isRange}}statusCode >= 200 && statusCode < 300{{/isRange}}{{^isRange}}statusCode == {{statusCode}}{{/isRange}}) {
-          return {{{vendorExtensions.op.successUnionType}}}(deserialize(body, {{{returnType}}}.fromJson) as {{{returnType}}});
+          return {{{vendorExtensions.op.successUnionType}}}({{#decode}}{{{.}}}{{/decode}}{{^decode}}deserialize(body, {{{returnType}}}.fromJson) as {{{returnType}}}{{/decode}});
         }
 {{/vendorExtensions.op.successResponses}}
         final failures = <SerializationException>[];
 {{#vendorExtensions.op.successResponses}}
         try {
-          return {{{vendorExtensions.op.successUnionType}}}(deserialize(body, {{{returnType}}}.fromJson) as {{{returnType}}});
+          return {{{vendorExtensions.op.successUnionType}}}({{#decode}}{{{.}}}{{/decode}}{{^decode}}deserialize(body, {{{returnType}}}.fromJson) as {{{returnType}}}{{/decode}});
         } on SerializationException catch (e) {
           failures.add(e);
         }
@@ -460,15 +465,16 @@ class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{/isArray}}{{#isMap}}
       deserialize: (body) => deserializeMapFromJson(body, {{>deserialize_arg}}) as {{{returnType}}},
 {{/isMap}}{{^isArray}}{{^isMap}}
-      deserialize: (body) => (deserializeRaw(body) as Map).cast<String, {{{returnBaseType}}}>(),
+      deserialize: (body) => (deserializeRaw(body) as Map<dynamic, dynamic>).cast<String, {{{dataType}}}>(),
 {{/isMap}}{{/isArray}}{{/items}}{{/returnProperty}}
 {{/isMap}}
 {{^isMap}}
-{{#returnProperty}}{{#isEnumRef}}
-      deserialize: (body) => {{{returnBaseType}}}.fromJson(deserializeRaw(body) as {{#isInteger}}int{{/isInteger}}{{#isLong}}int{{/isLong}}{{^isInteger}}{{^isLong}}String{{/isLong}}{{/isInteger}}),
-{{/isEnumRef}}{{^isEnumRef}}
+{{#vendorExtensions.op.returnDecode}}
+      deserialize: (body) => {{{.}}},
+{{/vendorExtensions.op.returnDecode}}
+{{^vendorExtensions.op.returnDecode}}
       deserialize: (body) => deserialize(body, {{{returnBaseType}}}.fromJson) as {{{returnType}}},
-{{/isEnumRef}}{{/returnProperty}}
+{{/vendorExtensions.op.returnDecode}}
 {{/isMap}}
 {{/isArray}}
 {{/returnTypeIsPrimitive}}

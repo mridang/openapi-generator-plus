@@ -152,6 +152,8 @@ public final class DartModelDescriptor {
             .redactsSecrets(true)
             // A scalar branch is built with the union's const named constructor: Value.string('x').
             .defaultForm(DefaultForm.UNION, "{0}.{3}({1})")
+            // An anyOf holds a list, so only its redirecting factory can be const.
+            .defaultForm(DefaultForm.INCLUSIVE_UNION, "{0}.ofValues(<Object?>[{1}])")
             .unionDefaultScalars(Set.of(ScalarKind.STRING, ScalarKind.INT32, ScalarKind.INT64,
                     ScalarKind.FLOAT32, ScalarKind.FLOAT64, ScalarKind.BOOL))
             .defaultForm(DefaultForm.DISCRIMINATOR, "'{0}'")

@@ -618,7 +618,7 @@ void main() {
 {{/vendorExtensions.op.streamOnly}}
 {{^vendorExtensions.op.streamOnly}}
       expect({{clientPropertyName}}Interface, contains(' {{operationId}}('));
-      expect({{clientPropertyName}}Interface, contains(' {{operationId}}WithHttpInfo('));
+      expect({{clientPropertyName}}Interface, contains(' {{vendorExtensions.op.httpInfoName}}('));
 {{/vendorExtensions.op.streamOnly}}
 {{/operation}}
 {{/operations}}

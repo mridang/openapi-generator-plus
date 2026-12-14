@@ -9089,10 +9089,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (base == null || base.isEmpty()) {
             return "";
         }
-        if (base.contains("_")) {
-            return base + "_stream";
+        // The underscore that escapes a reserved word is not part of a derived name.
+        final String stem = base.replaceAll("_+$", "");
+        if (stem.contains("_")) {
+            return stem + "_stream";
         }
-        return base + "Stream";
+        return stem + "Stream";
     }
 
     /**
@@ -10258,11 +10260,16 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * cannot say this, since a string with a format is printed as another type.
      */
     protected static void decideEmptyTextGuards(final CodegenOperation op) {
+        decideEmptyTextGuards(op, "string");
+    }
+
+    /** As {@link #decideEmptyTextGuards(CodegenOperation)}, for a language that spells its string type differently. */
+    protected static void decideEmptyTextGuards(final CodegenOperation op, final String stringType) {
         for (final List<CodegenParameter> params : java.util.Arrays.asList(
                 op.pathParams, op.queryParams, op.headerParams, op.formParams, op.cookieParams)) {
             if (params != null) {
                 params.forEach(p -> p.vendorExtensions.put("guardsEmpty",
-                        p.isString && "string".equals(p.dataType)));
+                        p.isString && stringType.equals(p.dataType)));
             }
         }
     }
@@ -15503,7 +15510,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * the declared type ({@code Row1278PATHPARAMETERItemParameter}), so the identifiers of that
      * type are candidates too; the caller keeps only the known models.
      */
-    private static void collectParameterModelNames(
+    protected static void collectParameterModelNames(
             @Nullable final CodegenParameter param,
             final Set<String> names,
             final Set<CodegenProperty> seen) {

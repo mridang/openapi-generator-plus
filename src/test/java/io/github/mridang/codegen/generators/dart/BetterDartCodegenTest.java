@@ -507,6 +507,39 @@ class BetterDartCodegenTest {
 
 
   @Test
+  void anApiDecodesEnumAndTupleResponsesAndImportsTheModelBehindACollidingClassName(@TempDir final Path dir)
+      throws IOException {
+    final Path spec = dir.resolve("openapi.yaml");
+    Files.writeString(
+        spec,
+        "openapi: 3.1.0\n"
+            + "info:\n  title: Labels\n  version: '1'\n"
+            + "paths:\n"
+            + "  /flag:\n    get:\n      operationId: enum\n      responses:\n        '200':\n          description: ok\n"
+            + "          content:\n            application/json:\n              schema: {$ref: '#/components/schemas/Flag'}\n"
+            + "  /pair:\n    get:\n      operationId: pair\n      responses:\n        '200':\n          description: ok\n"
+            + "          content:\n            application/json:\n              schema: {$ref: '#/components/schemas/Pair'}\n"
+            + "components:\n  schemas:\n"
+            + "    Flag: {type: boolean, enum: [true]}\n"
+            + "    Pair: {type: array, prefixItems: [{type: string}, {type: integer}], items: false}\n"
+            + "    gap_widget: {type: object, properties: {id: {type: string}}}\n"
+            + "    GapWidget: {type: object, properties: {id: {type: integer}}}\n"
+            + "    Loose: {oneOf: [{}, {$ref: '#/components/schemas/GapWidget'}]}\n"
+            + "    Holder: {type: object, properties: {lower: {$ref: '#/components/schemas/gap_widget'}}}\n");
+    final Path out = dir.resolve("out");
+    ProbeGenerator.generate(
+        "dart-plus", Map.of("packageName", "labels", "skipFormatter", "true"), out, spec.toString());
+    final String api = Files.readString(out.resolve("lib/src/api/default_api.dart"));
+    assertThat(api)
+        .contains("Flag.fromJson(deserializeRaw(body) as bool)")
+        .contains("pairFromJson(deserializeRaw(body))")
+        .contains("enumWithHttpInfo(");
+    assertThat(Files.readString(out.resolve("lib/src/models/holder.dart")))
+        .contains("import 'gap_widget.dart';");
+    assertThat(Files.readString(out.resolve("lib/src/models/loose.dart"))).doesNotContain("v is Object ||");
+  }
+
+  @Test
   void aOneOfWithADiscriminatorButNoMappingDeclaresNoPrivateConstructor(@TempDir final Path dir)
       throws IOException {
     final Path spec = dir.resolve("openapi.yaml");

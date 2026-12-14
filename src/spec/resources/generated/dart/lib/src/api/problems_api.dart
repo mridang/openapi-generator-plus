@@ -168,7 +168,6 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
       errorSchemas: const {
         'default': UnexpectedFailureException.fromErrorResponse,
       },
-
       deserialize: (body) => deserialize(body, Result.fromJson) as Result,
     );
   }
@@ -257,7 +256,6 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
       errorSchemas: const {'404': MemberNotFoundException.fromErrorResponse},
-
       deserialize: (body) => deserialize(body, Result.fromJson) as Result,
     );
   }
@@ -349,7 +347,6 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
       errorSchemas: const {'404': ProjectNotFoundException.fromErrorResponse},
-
       deserialize: (body) => deserialize(body, Result.fromJson) as Result,
     );
   }
@@ -438,7 +435,6 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
       errorSchemas: const {'4XX': RejectedRequestException.fromErrorResponse},
-
       deserialize: (body) => deserialize(body, Result.fromJson) as Result,
     );
   }
@@ -530,7 +526,6 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
       errorSchemas: const {'5XX': UpstreamFailureException.fromErrorResponse},
-
       deserialize: (body) => deserialize(body, Result.fromJson) as Result,
     );
   }
@@ -624,7 +619,6 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
         '409': StateConflictException.fromErrorResponse,
         '423': StateConflictException.fromErrorResponse,
       },
-
       deserialize: (body) => deserialize(body, Result.fromJson) as Result,
     );
   }

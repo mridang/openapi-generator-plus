@@ -106,7 +106,6 @@ class DocumentsApi extends BaseApi implements DocumentsApiInterface {
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
-
       deserialize: (body) =>
           deserialize(body, DocumentShapes.fromJson) as DocumentShapes,
     );

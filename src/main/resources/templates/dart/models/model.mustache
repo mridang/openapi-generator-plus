@@ -507,11 +507,13 @@ class {{classname}} {
     final v = _value;
     if (v == null) return null;
     if (v is Map) return v;
+{{^holdsAnyValue}}
     if (!({{#variants}}v is {{{typeText}}} || {{/variants}}false)) {
       throw SerializationException(
         'Cannot serialize {{classname}}: ${v.runtimeType} is not a variant of {{classname}}',
       );
     }
+{{/holdsAnyValue}}
     try {
       return (v as dynamic).toJson();
     } catch (_) {
@@ -725,7 +727,7 @@ class {{classname}} {
   /// the multi-instance constructors the other SDKs expose (e.g. Java's
   /// `List<Object>` form) so a co-satisfying value can be built in code, not
   /// only decoded.
-  factory {{classname}}.ofValues(List<Object?> values) = {{classname}}._;
+  const factory {{classname}}.ofValues(List<Object?> values) = {{classname}}._;
 
   /// Returns the first decoded variant, for single-variant callers. Use
   /// [matchedInstances] or [valueOf] to reach every retained variant.

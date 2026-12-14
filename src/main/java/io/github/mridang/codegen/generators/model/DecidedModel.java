@@ -2163,4 +2163,9 @@ public final class DecidedModel {
     public List<Variant> variants() {
         return variants;
     }
+
+    /** True when a union variant is the top type, so every value is a variant of the union. */
+    public boolean holdsAnyValue() {
+        return variants.stream().anyMatch(variant -> "Object".equals(variant.typeText()));
+    }
 }
