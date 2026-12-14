@@ -1013,7 +1013,7 @@ public final class ModelResolver {
             diagnostics.add(where + " has a default on a model or container; the default is dropped");
             return null;
         }
-        Literal.Kind kind = Literal.forScalar(scalarOf(target, descriptor).kind()).orElse(null);
+        Literal.Kind kind = Literal.forScalar(scalarOf(target, descriptor)).orElse(null);
         if (kind == null || !typeMatches(kind, value) || !Literal.fits(kind, String.valueOf(value))) {
             diagnostics.add(where + " has a default that does not fit its type; the default is dropped");
             return null;
@@ -1111,6 +1111,7 @@ public final class ModelResolver {
                 return value instanceof Boolean;
             case INT32:
             case INT64:
+            case UNFORMATTED_INTEGER:
                 return value instanceof Integer || value instanceof Long;
             default:
                 return value instanceof Number;

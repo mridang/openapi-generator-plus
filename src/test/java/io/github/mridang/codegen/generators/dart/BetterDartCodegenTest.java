@@ -561,6 +561,35 @@ class BetterDartCodegenTest {
     assertThat(listing).contains("wireJson(extra)");
   }
 
+  @Test
+  void aListOfNullableModelsIsEncodedThroughANullSafeCallOnEachItem(@TempDir final Path dir)
+      throws IOException {
+    final Path spec = dir.resolve("openapi.yaml");
+    Files.writeString(
+        spec,
+        "openapi: 3.1.0\n"
+            + "info:\n  title: Tags\n  version: '1'\n"
+            + "paths: {}\n"
+            + "components:\n  schemas:\n"
+            + "    Tag:\n      type: object\n      required: [name]\n"
+            + "      properties:\n        name: {type: string}\n"
+            + "    Board:\n      type: object\n      required: [tags]\n"
+            + "      properties:\n"
+            + "        tags:\n          type: array\n          items:\n"
+            + "            anyOf:\n              - $ref: '#/components/schemas/Tag'\n"
+            + "              - type: 'null'\n"
+            + "        extra:\n          type: array\n          items:\n"
+            + "            anyOf:\n              - $ref: '#/components/schemas/Tag'\n"
+            + "              - type: 'null'\n");
+    final Path out = dir.resolve("out");
+    ProbeGenerator.generate(
+        "dart-plus", Map.of("packageName", "tags", "skipFormatter", "true"), out, spec.toString());
+    final String board = Files.readString(out.resolve("lib/src/models/board.dart"));
+    assertThat(board).doesNotContain("(e) => e.toJson()");
+    assertThat(board).contains("tags.map((e) => e?.toJson())");
+    assertThat(board).contains("extra?.map((e) => e?.toJson())");
+  }
+
 
 
   @Test

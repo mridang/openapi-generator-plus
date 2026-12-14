@@ -42,6 +42,12 @@ class LiteralTest {
     }
 
     @Test
+    void anUnformattedIntegerAcceptsAnyWholeNumberButNoFraction() {
+        assertTrue(Literal.fits(Literal.Kind.UNFORMATTED_INTEGER, "5000000000"));
+        assertFalse(Literal.fits(Literal.Kind.UNFORMATTED_INTEGER, "1.5"));
+    }
+
+    @Test
     void equalKindAndValueAreEqual() {
         assertEquals(Literal.of(Literal.Kind.INT32, "4"), Literal.of(Literal.Kind.INT32, "4"));
     }

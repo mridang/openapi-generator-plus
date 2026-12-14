@@ -1671,9 +1671,15 @@ public final class ModelDescriptor {
                 "containers are not nilable for " + presence);
     }
 
-    /** The pattern of a literal kind, or null when the language declares none. */
+    /**
+     * The pattern of a literal kind, or null when the language declares none. An unformatted
+     * integer that the language does not type apart takes the pattern of a 64-bit integer.
+     */
     @Nullable
     public String literal(Literal.Kind kind) {
+        if (kind == Literal.Kind.UNFORMATTED_INTEGER && !literals.containsKey(kind)) {
+            return literals.get(Literal.Kind.INT64);
+        }
         return literals.get(kind);
     }
 

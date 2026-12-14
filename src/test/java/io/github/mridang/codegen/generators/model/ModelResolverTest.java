@@ -236,6 +236,22 @@ class ModelResolverTest {
     }
 
     @Test
+    void unformattedIntegerDefaultIsAnUnformattedIntegerLiteral() {
+        Map<String, Schema<?>> c = components();
+        c.put("Pet", object(props("age", withDefault(primitive("integer", null), 4))));
+        Literal def = field(objectAt(ModelResolver.resolve(c), "Pet"), "age").defaultValue();
+        assertEquals(Literal.of(Literal.Kind.UNFORMATTED_INTEGER, "4"), def);
+    }
+
+    @Test
+    void declaredInt64DefaultStaysAnInt64Literal() {
+        Map<String, Schema<?>> c = components();
+        c.put("Pet", object(props("age", withDefault(primitive("integer", "int64"), 4))));
+        Literal def = field(objectAt(ModelResolver.resolve(c), "Pet"), "age").defaultValue();
+        assertEquals(Literal.of(Literal.Kind.INT64, "4"), def);
+    }
+
+    @Test
     void enumDefaultIsAMemberWithTheRawKind() {
         Schema<?> status = enumOf("active", "closed");
         status.setDefault("active");
