@@ -14,6 +14,13 @@ public final class Literal {
         BOOL,
         INT32,
         INT64,
+        /**
+         * A whole number of an unformatted integer, which is 64-bit by the rules of the shared
+         * model but is printed with the language's own integer literal, and never with a suffix
+         * that only the 64-bit type takes. A language that declares no pattern of its own for it
+         * prints the {@link #INT64} pattern, so only a language that types the field apart changes.
+         */
+        UNFORMATTED_INTEGER,
         /** A single-precision float; a field of that scalar retypes a FLOAT64 default to it. */
         FLOAT32,
         FLOAT64,
@@ -72,6 +79,17 @@ public final class Literal {
         }
     }
 
+    /**
+     * Returns the literal kind that a default of {@code scalar} carries: the unformatted kind for an
+     * unformatted integer, otherwise the kind of its scalar kind.
+     */
+    public static Optional<Kind> forScalar(TypeNode.Scalar scalar) {
+        if (scalar.origin() == TypeNode.Origin.UNFORMATTED_INTEGER) {
+            return Optional.of(Kind.UNFORMATTED_INTEGER);
+        }
+        return forScalar(scalar.kind());
+    }
+
     /** Returns true when {@code text} is a valid literal of {@code kind}. */
     public static boolean fits(Kind kind, String text) {
         switch (kind) {
@@ -80,6 +98,7 @@ public final class Literal {
             case INT32:
                 return INTEGER.matcher(text).matches() && fitsInt(text);
             case INT64:
+            case UNFORMATTED_INTEGER:
                 return INTEGER.matcher(text).matches();
             case FLOAT32:
             case FLOAT64:

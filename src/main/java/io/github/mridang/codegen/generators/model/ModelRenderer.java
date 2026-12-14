@@ -1724,7 +1724,8 @@ public final class ModelRenderer {
             literalPattern(lit.kind());
             return descriptor.stringLiteral(value);
         }
-        if (lit.kind() == Literal.Kind.INT32 || lit.kind() == Literal.Kind.INT64) {
+        if (lit.kind() == Literal.Kind.INT32 || lit.kind() == Literal.Kind.INT64
+                || lit.kind() == Literal.Kind.UNFORMATTED_INTEGER) {
             value = descriptor.groupDigits(value);
         } else if (lit.kind() == Literal.Kind.BOOL) {
             value = Boolean.parseBoolean(value) ? descriptor.trueLiteral() : descriptor.falseLiteral();

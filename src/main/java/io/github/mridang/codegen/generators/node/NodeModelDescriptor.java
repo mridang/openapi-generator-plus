@@ -112,6 +112,8 @@ public final class NodeModelDescriptor {
             .literal(Literal.Kind.BOOL, "{0}")
             .literal(Literal.Kind.INT32, "{0}")
             .literal(Literal.Kind.INT64, "{0}n")
+            // An unformatted integer is a number (#270), so its default is a number literal.
+            .literal(Literal.Kind.UNFORMATTED_INTEGER, "{0}")
             .literal(Literal.Kind.FLOAT32, "{0}")
             .literal(Literal.Kind.FLOAT64, "{0}")
             .literal(Literal.Kind.DECIMAL, "new Decimal('{0}')")

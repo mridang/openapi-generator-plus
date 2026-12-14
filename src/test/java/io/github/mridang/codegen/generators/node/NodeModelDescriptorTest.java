@@ -176,6 +176,18 @@ class NodeModelDescriptorTest {
     }
 
     @Test
+    void anUnformattedIntegerDefaultIsANumberLiteralNotABigint() {
+        Map<String, Schema<?>> props = new LinkedHashMap<>();
+        props.put("channels", withDefault(primitive("integer", null), 0));
+        props.put("size", withDefault(primitive("integer", null), 5000000000L));
+        Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Recording", object(props));
+        DecidedModel recording = generate(components).get("Recording");
+        assertEquals("0", field(recording, "channels").defaultText());
+        assertEquals("5000000000", field(recording, "size").defaultText());
+    }
+
+    @Test
     void aModelFileLivesUnderSrcModelsInKebabCase() {
         Map<String, Schema<?>> props = new LinkedHashMap<>();
         props.put("name", string(null));

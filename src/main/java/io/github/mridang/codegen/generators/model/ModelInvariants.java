@@ -175,7 +175,7 @@ public final class ModelInvariants {
         }
         Literal.Kind expected = null;
         if (f.type() instanceof TypeNode.Scalar) {
-            expected = Literal.forScalar(((TypeNode.Scalar) f.type()).kind()).orElse(null);
+            expected = Literal.forScalar((TypeNode.Scalar) f.type()).orElse(null);
         } else if (f.type() instanceof TypeNode.Ref) {
             Model target = graph.models().get(((TypeNode.Ref) f.type()).target());
             if (target instanceof EnumModel) {

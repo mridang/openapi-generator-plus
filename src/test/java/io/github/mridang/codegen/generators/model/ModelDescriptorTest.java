@@ -339,6 +339,19 @@ class ModelDescriptorTest {
     }
 
     @Test
+    void anUnformattedIntegerTakesTheSixtyFourBitPatternWhenTheLanguageDeclaresNone() {
+        assertEquals("{0}L", javaBuilder().literal(Literal.Kind.INT64, "{0}L").build()
+                .literal(Literal.Kind.UNFORMATTED_INTEGER));
+    }
+
+    @Test
+    void anUnformattedIntegerKeepsItsOwnPatternWhenTheLanguageDeclaresOne() {
+        assertEquals("{0}", javaBuilder().literal(Literal.Kind.INT64, "{0}L")
+                .literal(Literal.Kind.UNFORMATTED_INTEGER, "{0}").build()
+                .literal(Literal.Kind.UNFORMATTED_INTEGER));
+    }
+
+    @Test
     void aDefaultPatternWithoutAHoleIsRejected() {
         assertRejected(javaBuilder().defaultForm(ModelDescriptor.DefaultForm.LIST, "[]"), "default form LIST");
     }

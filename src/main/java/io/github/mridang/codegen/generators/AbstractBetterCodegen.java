@@ -3131,10 +3131,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             return wrapped != null ? wrapped : literal;
         }
         if (ModelUtils.isLongSchema(unaliased)) {
-            // An unformatted integer keeps the 32-bit literal when the language types it apart (#270).
+            // An unformatted integer takes its own literal when the language types it apart (#270).
             final boolean apart = descriptor.unformattedInteger() != null
                     && NormalizeIntegerWidthRule.isUnformattedInteger(unaliased);
-            return literalOf(descriptor, apart ? Literal.Kind.INT32 : Literal.Kind.INT64,
+            return literalOf(descriptor, apart ? Literal.Kind.UNFORMATTED_INTEGER : Literal.Kind.INT64,
                     descriptor.groupDigits(String.valueOf(value)));
         }
         if (ModelUtils.isFloatSchema(unaliased)) {
