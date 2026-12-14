@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators;
 
+import java.util.LinkedHashMap;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -2558,6 +2559,22 @@ class AbstractBetterCodegenTest {
             checks.add(() -> assertEquals(row.get(2), codegen(language).toOperationId(row.get(1)), language + " " + row.get(1)));
         }
         assertAll(checks);
+    }
+
+    @Test
+    @SuppressWarnings("rawtypes")
+    @DisplayName("a wrapper of a wrapper points at the end of the chain")
+    void aWrapperOfAWrapperPointsAtTheEndOfTheChain() {
+        final Map<String, Schema> components = new LinkedHashMap<>();
+        components.put("Name", new StringSchema());
+        components.put("Item", new Schema<>().allOf(List.of(new Schema<>().$ref("#/components/schemas/Name")))
+                .description("an item"));
+        final Schema<?> wrapper = new Schema<>().allOf(List.of(new Schema<>().$ref("#/components/schemas/Item")));
+        components.put("Wrapper", wrapper);
+
+        AbstractBetterCodegen.flattenWrapperChains(components);
+
+        assertEquals("#/components/schemas/Name", ((Schema<?>) wrapper.getAllOf().get(0)).get$ref());
     }
 
     @Test

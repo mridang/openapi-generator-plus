@@ -11144,6 +11144,55 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * Points a component that wraps a reference straight at the end of a chain of wrappers. A component
+     * that only refers to another that only refers further (a wrapper of an alias of a union or a scalar)
+     * is the same type as the last of them, and would otherwise be an empty object. A discriminator
+     * family is left alone, where a single-member {@code allOf} is inheritance.
+     */
+    @SuppressWarnings("rawtypes")
+    static void flattenWrapperChains(final Map<String, Schema> components) {
+        for (final Schema<?> outer : components.values()) {
+            if (outer == null || outer.getAllOf() == null || outer.getAllOf().size() != 1
+                    || outer.getProperties() != null || outer.getDiscriminator() != null) {
+                continue;
+            }
+            final String first = ((Schema<?>) outer.getAllOf().get(0)).get$ref();
+            String ref = first;
+            final Set<String> seen = new HashSet<>();
+            while (ref != null && seen.add(ref)) {
+                final Schema<?> target = components.get(ModelUtils.getSimpleRef(ref));
+                final String next = target == null ? null : wrappedReference(target);
+                if (next == null) {
+                    break;
+                }
+                ref = next;
+            }
+            if (ref == null || ref.equals(first)) {
+                continue;
+            }
+            final Schema<?> end = components.get(ModelUtils.getSimpleRef(ref));
+            if (end != null && end.getDiscriminator() == null) {
+                outer.setAllOf(new ArrayList<>(List.of(new Schema<>().$ref(ref))));
+            }
+        }
+    }
+
+    /** The one reference of a schema that declares nothing of its own beside it but documentation, or null. */
+    @Nullable
+    private static String wrappedReference(final Schema<?> s) {
+        if (s.getType() != null || (s.getTypes() != null && !s.getTypes().isEmpty()) || s.getProperties() != null
+                || s.getAdditionalProperties() != null || s.getRequired() != null || s.getEnum() != null
+                || s.getDefault() != null || s.getNullable() != null || s.getDiscriminator() != null
+                || s.getOneOf() != null || s.getAnyOf() != null) {
+            return null;
+        }
+        if (s.get$ref() != null) {
+            return s.getAllOf() == null ? s.get$ref() : null;
+        }
+        return s.getAllOf() != null && s.getAllOf().size() == 1 ? ((Schema<?>) s.getAllOf().get(0)).get$ref() : null;
+    }
+
+    /**
      * Decodes HTML entities in human-facing doc text across the whole spec,
      * after any normalizer has run and before models/operations are built.
      *
@@ -11170,6 +11219,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 && openAPI.getComponents().getSchemas() != null) {
             liftInlineEnumsOfComponentContainers(openAPI.getComponents().getSchemas());
             assignUniqueModelNames(openAPI.getComponents().getSchemas().keySet());
+            flattenWrapperChains(openAPI.getComponents().getSchemas());
         }
         if (openAPI != null) {
             inlineSecuritySchemeReferences(openAPI);
