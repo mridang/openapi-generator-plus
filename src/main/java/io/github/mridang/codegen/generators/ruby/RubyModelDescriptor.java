@@ -156,10 +156,11 @@ public final class RubyModelDescriptor {
                 .literal(Literal.Kind.INT64, "{0}")
                 .literal(Literal.Kind.FLOAT64, "{0}")
                 .literal(Literal.Kind.DECIMAL, "{0}")
+                // A stream or file object is no value a JSON payload can carry, so it takes no default.
+                .defaultlessKinds(ScalarKind.BINARY)
                 .defaultForm(DefaultForm.TIME, "Tod::TimeOfDay.parse('{0}').freeze")
                 .defaultForm(DefaultForm.DURATION, "ISO8601::Duration.new('{0}').freeze")
                 .defaultForm(DefaultForm.BYTES, "\"{2}\".b.freeze")
-                .defaultForm(DefaultForm.BINARY, "\"{2}\".b.freeze")
                 .defaultForm(DefaultForm.IPV4, "IPAddr.new('{0}').freeze")
                 .defaultForm(DefaultForm.IPV6, "IPAddr.new('{0}').freeze")
                 .defaultForm(DefaultForm.DECIMAL, "BigDecimal('{0}').freeze")

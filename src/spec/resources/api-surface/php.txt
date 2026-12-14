@@ -2184,6 +2184,34 @@ PetstoreClient\Models\File::public function equals(mixed $other): bool
 PetstoreClient\Models\File::public function hash(): mixed
 PetstoreClient\Models\File::public function withSize(?int $size): PetstoreClient\Models\File
 PetstoreClient\Models\File::public readonly ?int $size
+PetstoreClient\Models\FormatDefaults::protected const BYTE_PROPERTIES = [ 'token' => 'scalar']
+PetstoreClient\Models\FormatDefaults::protected const DATE_PROPERTIES = [ 0 => 'createdOn']
+PetstoreClient\Models\FormatDefaults::public function __construct(?Symfony\Component\Uid\Uuid $identifier = NULL, string $homepage = 'https://example.com/start', DateTimeImmutable $alarm = new DateTimeImmutable, DateInterval $interval = new DateInterval, string $token = 'aGVsbG8=', string $gateway = '192.0.2.1', string $relay = '2001:db8::1', ?Brick\Math\BigDecimal $fee = NULL, ?Brick\Math\BigDecimal $total = NULL, DateTime $createdOn = new DateTime, DateTime $createdAt = new DateTime)
+PetstoreClient\Models\FormatDefaults::public function __toString(): string
+PetstoreClient\Models\FormatDefaults::public function equals(mixed $other): bool
+PetstoreClient\Models\FormatDefaults::public function hash(): mixed
+PetstoreClient\Models\FormatDefaults::public function withAlarm(DateTimeImmutable $alarm): PetstoreClient\Models\FormatDefaults
+PetstoreClient\Models\FormatDefaults::public function withCreatedAt(DateTime $createdAt): PetstoreClient\Models\FormatDefaults
+PetstoreClient\Models\FormatDefaults::public function withCreatedOn(DateTime $createdOn): PetstoreClient\Models\FormatDefaults
+PetstoreClient\Models\FormatDefaults::public function withFee(Brick\Math\BigDecimal $fee): PetstoreClient\Models\FormatDefaults
+PetstoreClient\Models\FormatDefaults::public function withGateway(string $gateway): PetstoreClient\Models\FormatDefaults
+PetstoreClient\Models\FormatDefaults::public function withHomepage(string $homepage): PetstoreClient\Models\FormatDefaults
+PetstoreClient\Models\FormatDefaults::public function withIdentifier(Symfony\Component\Uid\Uuid $identifier): PetstoreClient\Models\FormatDefaults
+PetstoreClient\Models\FormatDefaults::public function withInterval(DateInterval $interval): PetstoreClient\Models\FormatDefaults
+PetstoreClient\Models\FormatDefaults::public function withRelay(string $relay): PetstoreClient\Models\FormatDefaults
+PetstoreClient\Models\FormatDefaults::public function withToken(string $token): PetstoreClient\Models\FormatDefaults
+PetstoreClient\Models\FormatDefaults::public function withTotal(Brick\Math\BigDecimal $total): PetstoreClient\Models\FormatDefaults
+PetstoreClient\Models\FormatDefaults::public readonly Brick\Math\BigDecimal $fee
+PetstoreClient\Models\FormatDefaults::public readonly Brick\Math\BigDecimal $total
+PetstoreClient\Models\FormatDefaults::public readonly DateInterval $interval
+PetstoreClient\Models\FormatDefaults::public readonly DateTime $createdAt
+PetstoreClient\Models\FormatDefaults::public readonly DateTime $createdOn
+PetstoreClient\Models\FormatDefaults::public readonly DateTimeImmutable $alarm
+PetstoreClient\Models\FormatDefaults::public readonly Symfony\Component\Uid\Uuid $identifier
+PetstoreClient\Models\FormatDefaults::public readonly string $gateway
+PetstoreClient\Models\FormatDefaults::public readonly string $homepage
+PetstoreClient\Models\FormatDefaults::public readonly string $relay
+PetstoreClient\Models\FormatDefaults::public readonly string $token
 PetstoreClient\Models\Freeform::public function __construct(?string $label = NULL, ?Ds\Map $additionalProperties = NULL) [doc $additionalProperties: Ds\Map<string,mixed>|null]
 PetstoreClient\Models\Freeform::public function __toString(): string
 PetstoreClient\Models\Freeform::public function equals(mixed $other): bool
@@ -3675,6 +3703,7 @@ class PetstoreClient\Models\Employee implements Ds\Hashable, Stringable
 class PetstoreClient\Models\EnumFlags implements Ds\Hashable, Stringable
 class PetstoreClient\Models\Error implements Ds\Hashable, Stringable
 class PetstoreClient\Models\File implements Ds\Hashable, Stringable
+class PetstoreClient\Models\FormatDefaults implements Ds\Hashable, Stringable
 class PetstoreClient\Models\Freeform implements Ds\Hashable, Stringable
 class PetstoreClient\Models\IdOrCode implements Ds\Hashable
 class PetstoreClient\Models\Label implements Ds\Hashable, Stringable

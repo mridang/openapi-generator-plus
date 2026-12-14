@@ -132,4 +132,4 @@ A schema `default` is a value of the property's type in all twelve SDKs, for eve
 Two limits come from a language:
 
 - Dart: a `const` constructor cannot call a function, so a model built in code leaves a property unset when its default needs one (`uuid`, `byte`, `binary`, `date`, `date-time`, `decimal`). A decoded body that leaves the property out gets the default.
-- Ruby: a `format: binary` default is the string of the bytes, not a `File`, because a `File` cannot be built from a string. A decoded body holds a string there too.
+- C#, Go, PHP and Ruby: a `format: binary` property has no default, because its type is a stream or a file object, which a JSON body cannot carry.

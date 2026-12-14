@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import datetime
+import ipaddress
 import uuid
 from datetime import date
 from decimal import Decimal
@@ -50,9 +51,6 @@ class FormatDefaults(ApiModel):
         default=datetime.timedelta(microseconds=5400000000), alias="interval"
     )
     token: Optional[Base64Bytes] = Field(default=b"\x68\x65\x6c\x6c\x6f", alias="token")
-    attachment: Optional[bytes] = Field(
-        default=b"\x68\x65\x6c\x6c\x6f", alias="attachment"
-    )
     gateway: Optional[Ipv4Address] = Field(
         default=ipaddress.IPv4Address("192.0.2.1"), alias="gateway"
     )

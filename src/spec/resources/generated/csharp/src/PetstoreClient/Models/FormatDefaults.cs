@@ -35,10 +35,6 @@ public record FormatDefaults
     [JsonPropertyName("token")]
     public byte[]? Token { get; init; } = global::System.Convert.FromBase64String("aGVsbG8=");
 
-    [JsonPropertyName("attachment")]
-    public System.IO.Stream? Attachment { get; init; } =
-        new global::System.IO.MemoryStream(global::System.Convert.FromBase64String("aGVsbG8="));
-
     [JsonConverter(typeof(Ipv4AddressConverter))]
     [JsonPropertyName("gateway")]
     public System.Net.IPAddress? Gateway { get; init; } =
@@ -84,10 +80,6 @@ public record FormatDefaults
                         this.Token,
                         other.Token
                     )
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                        this.Attachment,
-                        other.Attachment
-                    )
                     && EqualityComparer<System.Net.IPAddress?>.Default.Equals(
                         this.Gateway,
                         other.Gateway
@@ -114,7 +106,6 @@ public record FormatDefaults
         hash.Add(this.Alarm);
         hash.Add(this.Interval);
         hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Token));
-        hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Attachment));
         hash.Add(this.Gateway);
         hash.Add(this.Relay);
         hash.Add(this.Fee);
@@ -137,8 +128,6 @@ public record FormatDefaults
         sb.Append(", Interval=")
             .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Interval));
         sb.Append(", Token=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Token));
-        sb.Append(", Attachment=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Attachment));
         sb.Append(", Gateway=")
             .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Gateway));
         sb.Append(", Relay=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Relay));

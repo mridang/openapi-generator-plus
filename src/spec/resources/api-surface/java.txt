@@ -3362,6 +3362,35 @@ com.example.petstore.models.File: public final java.lang.Long size
 com.example.petstore.models.File: public int hashCode()
 com.example.petstore.models.File: public java.lang.String toString()
 com.example.petstore.models.File: public static com.example.petstore.models.File$Builder builder()
+com.example.petstore.models.FormatDefaults$Builder: public com.example.petstore.models.FormatDefaults build()
+com.example.petstore.models.FormatDefaults$Builder: public com.example.petstore.models.FormatDefaults$Builder alarm(java.time.LocalTime)
+com.example.petstore.models.FormatDefaults$Builder: public com.example.petstore.models.FormatDefaults$Builder createdAt(java.time.OffsetDateTime)
+com.example.petstore.models.FormatDefaults$Builder: public com.example.petstore.models.FormatDefaults$Builder createdOn(java.time.LocalDate)
+com.example.petstore.models.FormatDefaults$Builder: public com.example.petstore.models.FormatDefaults$Builder fee(java.math.BigDecimal)
+com.example.petstore.models.FormatDefaults$Builder: public com.example.petstore.models.FormatDefaults$Builder gateway(java.lang.String)
+com.example.petstore.models.FormatDefaults$Builder: public com.example.petstore.models.FormatDefaults$Builder homepage(java.net.URI)
+com.example.petstore.models.FormatDefaults$Builder: public com.example.petstore.models.FormatDefaults$Builder identifier(java.util.UUID)
+com.example.petstore.models.FormatDefaults$Builder: public com.example.petstore.models.FormatDefaults$Builder interval(java.time.Duration)
+com.example.petstore.models.FormatDefaults$Builder: public com.example.petstore.models.FormatDefaults$Builder relay(java.lang.String)
+com.example.petstore.models.FormatDefaults$Builder: public com.example.petstore.models.FormatDefaults$Builder token(byte[])
+com.example.petstore.models.FormatDefaults$Builder: public com.example.petstore.models.FormatDefaults$Builder total(java.math.BigDecimal)
+com.example.petstore.models.FormatDefaults: public boolean equals(java.lang.Object)
+com.example.petstore.models.FormatDefaults: public com.example.petstore.models.FormatDefaults$Builder toBuilder()
+com.example.petstore.models.FormatDefaults: public com.example.petstore.models.FormatDefaults()
+com.example.petstore.models.FormatDefaults: public final byte[] token
+com.example.petstore.models.FormatDefaults: public final java.lang.String gateway
+com.example.petstore.models.FormatDefaults: public final java.lang.String relay
+com.example.petstore.models.FormatDefaults: public final java.math.BigDecimal fee
+com.example.petstore.models.FormatDefaults: public final java.math.BigDecimal total
+com.example.petstore.models.FormatDefaults: public final java.net.URI homepage
+com.example.petstore.models.FormatDefaults: public final java.time.Duration interval
+com.example.petstore.models.FormatDefaults: public final java.time.LocalDate createdOn
+com.example.petstore.models.FormatDefaults: public final java.time.LocalTime alarm
+com.example.petstore.models.FormatDefaults: public final java.time.OffsetDateTime createdAt
+com.example.petstore.models.FormatDefaults: public final java.util.UUID identifier
+com.example.petstore.models.FormatDefaults: public int hashCode()
+com.example.petstore.models.FormatDefaults: public java.lang.String toString()
+com.example.petstore.models.FormatDefaults: public static com.example.petstore.models.FormatDefaults$Builder builder()
 com.example.petstore.models.Freeform$Builder: public com.example.petstore.models.Freeform build()
 com.example.petstore.models.Freeform$Builder: public com.example.petstore.models.Freeform$Builder additionalProperties(java.util.Map<java.lang.String, java.lang.Object>)
 com.example.petstore.models.Freeform$Builder: public com.example.petstore.models.Freeform$Builder label(java.lang.String)
@@ -4861,6 +4890,7 @@ public class com.example.petstore.models.EdgeCases
 public class com.example.petstore.models.Employee
 public class com.example.petstore.models.EnumFlags
 public class com.example.petstore.models.File
+public class com.example.petstore.models.FormatDefaults
 public class com.example.petstore.models.Freeform
 public class com.example.petstore.models.IdOrCode
 public class com.example.petstore.models.Label
@@ -5192,6 +5222,7 @@ public final class com.example.petstore.models.EnumFlags$Builder
 public final class com.example.petstore.models.EnumFlags$FlagEnum extends java.lang.Enum<com.example.petstore.models.EnumFlags$FlagEnum>
 public final class com.example.petstore.models.EnumFlags$RatioEnum extends java.lang.Enum<com.example.petstore.models.EnumFlags$RatioEnum>
 public final class com.example.petstore.models.File$Builder
+public final class com.example.petstore.models.FormatDefaults$Builder
 public final class com.example.petstore.models.Freeform$Builder
 public final class com.example.petstore.models.FulfilmentState extends java.lang.Enum<com.example.petstore.models.FulfilmentState>
 public final class com.example.petstore.models.GeoPoint extends java.lang.Record

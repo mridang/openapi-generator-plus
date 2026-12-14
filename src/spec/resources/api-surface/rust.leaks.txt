@@ -131,3 +131,15 @@ field petstore::models::SetPetPreferencesRequest::renewal_date: Option<chrono::N
 field petstore::models::SetPetPreferencesRequest::snooze: Option<chrono::TimeDelta> | format: date, time, date-time and duration map to chrono types
 fn petstore::models::SetPetPreferencesRequest::with_renewal_date(self, chrono::NaiveDate) -> Self | format: date, time, date-time and duration map to chrono types
 fn petstore::models::SetPetPreferencesRequest::with_snooze(self, chrono::TimeDelta) -> Self | format: date, time, date-time and duration map to chrono types
+field petstore::models::FormatDefaults::alarm: Option<chrono::NaiveTime> | format: date, time, date-time and duration map to chrono types
+field petstore::models::FormatDefaults::created_on: Option<chrono::NaiveDate> | format: date, time, date-time and duration map to chrono types
+field petstore::models::FormatDefaults::fee: Option<rust_decimal::Decimal> | format: decimal maps to rust_decimal::Decimal
+field petstore::models::FormatDefaults::identifier: Option<uuid::Uuid> | format: uuid maps to uuid::Uuid
+field petstore::models::FormatDefaults::interval: Option<chrono::TimeDelta> | format: date, time, date-time and duration map to chrono types
+field petstore::models::FormatDefaults::total: Option<rust_decimal::Decimal> | format: decimal maps to rust_decimal::Decimal
+fn petstore::models::FormatDefaults::with_alarm(self, chrono::NaiveTime) -> Self | format: date, time, date-time and duration map to chrono types
+fn petstore::models::FormatDefaults::with_created_on(self, chrono::NaiveDate) -> Self | format: date, time, date-time and duration map to chrono types
+fn petstore::models::FormatDefaults::with_fee(self, rust_decimal::Decimal) -> Self | format: decimal maps to rust_decimal::Decimal
+fn petstore::models::FormatDefaults::with_identifier(self, uuid::Uuid) -> Self | format: uuid maps to uuid::Uuid
+fn petstore::models::FormatDefaults::with_interval(self, chrono::TimeDelta) -> Self | format: date, time, date-time and duration map to chrono types
+fn petstore::models::FormatDefaults::with_total(self, rust_decimal::Decimal) -> Self | format: decimal maps to rust_decimal::Decimal

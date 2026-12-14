@@ -939,6 +939,17 @@ field petstore::models::EnumFlags::ratio: Option<petstore::models::EnumFlagsRati
 field petstore::models::Error::code: Option<i32>
 field petstore::models::Error::message: Option<String>
 field petstore::models::File::size: Option<i64>
+field petstore::models::FormatDefaults::alarm: Option<chrono::NaiveTime>
+field petstore::models::FormatDefaults::created_at: Option<petstore::date_time::DateTime>
+field petstore::models::FormatDefaults::created_on: Option<chrono::NaiveDate>
+field petstore::models::FormatDefaults::fee: Option<rust_decimal::Decimal>
+field petstore::models::FormatDefaults::gateway: Option<Ipv4Addr>
+field petstore::models::FormatDefaults::homepage: Option<String>
+field petstore::models::FormatDefaults::identifier: Option<uuid::Uuid>
+field petstore::models::FormatDefaults::interval: Option<chrono::TimeDelta>
+field petstore::models::FormatDefaults::relay: Option<Ipv6Addr>
+field petstore::models::FormatDefaults::token: Option<Vec<u8>>
+field petstore::models::FormatDefaults::total: Option<rust_decimal::Decimal>
 field petstore::models::Freeform::additional_properties: HashMap<String, petstore::JsonValue>
 field petstore::models::Freeform::label: Option<String>
 field petstore::models::Label::text: Option<String>
@@ -2517,6 +2528,18 @@ fn petstore::models::Error::with_code(self, i32) -> Self
 fn petstore::models::Error::with_message(self, String) -> Self
 fn petstore::models::File::new() -> Self
 fn petstore::models::File::with_size(self, i64) -> Self
+fn petstore::models::FormatDefaults::new() -> Self
+fn petstore::models::FormatDefaults::with_alarm(self, chrono::NaiveTime) -> Self
+fn petstore::models::FormatDefaults::with_created_at(self, petstore::date_time::DateTime) -> Self
+fn petstore::models::FormatDefaults::with_created_on(self, chrono::NaiveDate) -> Self
+fn petstore::models::FormatDefaults::with_fee(self, rust_decimal::Decimal) -> Self
+fn petstore::models::FormatDefaults::with_gateway(self, Ipv4Addr) -> Self
+fn petstore::models::FormatDefaults::with_homepage(self, String) -> Self
+fn petstore::models::FormatDefaults::with_identifier(self, uuid::Uuid) -> Self
+fn petstore::models::FormatDefaults::with_interval(self, chrono::TimeDelta) -> Self
+fn petstore::models::FormatDefaults::with_relay(self, Ipv6Addr) -> Self
+fn petstore::models::FormatDefaults::with_token(self, Vec<u8>) -> Self
+fn petstore::models::FormatDefaults::with_total(self, rust_decimal::Decimal) -> Self
 fn petstore::models::Freeform::new() -> Self
 fn petstore::models::Freeform::with_additional_properties(self, HashMap<String, petstore::JsonValue>) -> Self
 fn petstore::models::Freeform::with_label(self, String) -> Self
@@ -3094,6 +3117,7 @@ impl Clone for petstore::models::EnumFlagsFlagEnum
 impl Clone for petstore::models::EnumFlagsRatioEnum
 impl Clone for petstore::models::Error
 impl Clone for petstore::models::File
+impl Clone for petstore::models::FormatDefaults
 impl Clone for petstore::models::Freeform
 impl Clone for petstore::models::FulfilmentState
 impl Clone for petstore::models::IdOrCode
@@ -3491,6 +3515,7 @@ impl Debug for petstore::models::EnumFlagsFlagEnum
 impl Debug for petstore::models::EnumFlagsRatioEnum
 impl Debug for petstore::models::Error
 impl Debug for petstore::models::File
+impl Debug for petstore::models::FormatDefaults
 impl Debug for petstore::models::Freeform
 impl Debug for petstore::models::FulfilmentState
 impl Debug for petstore::models::IdOrCode
@@ -3778,6 +3803,7 @@ impl Default for petstore::models::EnumFlagsFlagEnum
 impl Default for petstore::models::EnumFlagsRatioEnum
 impl Default for petstore::models::Error
 impl Default for petstore::models::File
+impl Default for petstore::models::FormatDefaults
 impl Default for petstore::models::Freeform
 impl Default for petstore::models::FulfilmentState
 impl Default for petstore::models::Label
@@ -4027,6 +4053,7 @@ impl Eq for petstore::models::EnumFlagsFlagEnum
 impl Eq for petstore::models::EnumFlagsRatioEnum
 impl Eq for petstore::models::Error
 impl Eq for petstore::models::File
+impl Eq for petstore::models::FormatDefaults
 impl Eq for petstore::models::FulfilmentState
 impl Eq for petstore::models::IdOrCode
 impl Eq for petstore::models::Label
@@ -4254,6 +4281,7 @@ impl Hash for petstore::models::EnumFlagsFlagEnum
 impl Hash for petstore::models::EnumFlagsRatioEnum
 impl Hash for petstore::models::Error
 impl Hash for petstore::models::File
+impl Hash for petstore::models::FormatDefaults
 impl Hash for petstore::models::FulfilmentState
 impl Hash for petstore::models::IdOrCode
 impl Hash for petstore::models::Label
@@ -4419,6 +4447,7 @@ impl PartialEq for petstore::models::EnumFlagsFlagEnum
 impl PartialEq for petstore::models::EnumFlagsRatioEnum
 impl PartialEq for petstore::models::Error
 impl PartialEq for petstore::models::File
+impl PartialEq for petstore::models::FormatDefaults
 impl PartialEq for petstore::models::Freeform
 impl PartialEq for petstore::models::FulfilmentState
 impl PartialEq for petstore::models::IdOrCode
@@ -4617,6 +4646,7 @@ impl StructuralPartialEq for petstore::models::EnumFlagsFlagEnum
 impl StructuralPartialEq for petstore::models::EnumFlagsRatioEnum
 impl StructuralPartialEq for petstore::models::Error
 impl StructuralPartialEq for petstore::models::File
+impl StructuralPartialEq for petstore::models::FormatDefaults
 impl StructuralPartialEq for petstore::models::Freeform
 impl StructuralPartialEq for petstore::models::FulfilmentState
 impl StructuralPartialEq for petstore::models::IdOrCode
@@ -4974,6 +5004,7 @@ impl serde::Serialize for petstore::models::EnumFlagsFlagEnum
 impl serde::Serialize for petstore::models::EnumFlagsRatioEnum
 impl serde::Serialize for petstore::models::Error
 impl serde::Serialize for petstore::models::File
+impl serde::Serialize for petstore::models::FormatDefaults
 impl serde::Serialize for petstore::models::Freeform
 impl serde::Serialize for petstore::models::FulfilmentState
 impl serde::Serialize for petstore::models::IdOrCode
@@ -5159,6 +5190,7 @@ impl<'de> serde::Deserialize<'de> for petstore::models::EnumFlagsFlagEnum
 impl<'de> serde::Deserialize<'de> for petstore::models::EnumFlagsRatioEnum
 impl<'de> serde::Deserialize<'de> for petstore::models::Error
 impl<'de> serde::Deserialize<'de> for petstore::models::File
+impl<'de> serde::Deserialize<'de> for petstore::models::FormatDefaults
 impl<'de> serde::Deserialize<'de> for petstore::models::Freeform
 impl<'de> serde::Deserialize<'de> for petstore::models::FulfilmentState
 impl<'de> serde::Deserialize<'de> for petstore::models::IdOrCode
@@ -5644,6 +5676,7 @@ struct petstore::models::Employee
 struct petstore::models::EnumFlags
 struct petstore::models::Error
 struct petstore::models::File
+struct petstore::models::FormatDefaults
 struct petstore::models::Freeform
 struct petstore::models::Label
 struct petstore::models::LabelMatch

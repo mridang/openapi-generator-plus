@@ -134,7 +134,9 @@ public final class ElixirModelDescriptor {
                 .literal(Literal.Kind.DECIMAL, "Decimal.new(\"{0}\")")
                 .defaultForm(DefaultForm.TIME, "~T[{0}]")
                 .defaultForm(DefaultForm.DATE_TIME, "DateTime.from_iso8601(\"{0}\") |> elem(1)")
-                .defaultForm(DefaultForm.DURATION, "Duration.from_iso8601!(\"{0}\")")
+                // The struct the deserializer builds, so a default equals the same value read from the wire.
+                .defaultForm(DefaultForm.DURATION,
+                    "%Duration{second: div({3}, 1_000_000), microsecond: {rem({3}, 1_000_000), 6}}")
                 .defaultForm(DefaultForm.BYTES, "<<{1}>>")
                 .defaultForm(DefaultForm.BINARY, "<<{1}>>")
                 .defaultForm(DefaultForm.IPV4, "{{1}}")

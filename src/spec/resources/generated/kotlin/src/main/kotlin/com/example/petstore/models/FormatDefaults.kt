@@ -60,14 +60,6 @@ data class FormatDefaults(
             .getDecoder()
             .decode("aGVsbG8="),
     /**
-     * The `attachment` property.
-     */
-    @SerialName("attachment")
-    val attachment: ByteArray? =
-        java.util.Base64
-            .getDecoder()
-            .decode("aGVsbG8="),
-    /**
      * The `gateway` property.
      */
     @SerialName("gateway")
@@ -134,12 +126,6 @@ data class FormatDefaults(
         } else if (other.token != null) {
             return false
         }
-        if (attachment != null) {
-            if (other.attachment == null) return false
-            if (!attachment.contentEquals(other.attachment)) return false
-        } else if (other.attachment != null) {
-            return false
-        }
         if (gateway != other.gateway) return false
         if (relay != other.relay) return false
         if (fee != null) {
@@ -174,7 +160,6 @@ data class FormatDefaults(
         result = 31 * result + (alarm?.hashCode() ?: 0)
         result = 31 * result + (interval?.hashCode() ?: 0)
         result = 31 * result + (token?.contentHashCode() ?: 0)
-        result = 31 * result + (attachment?.contentHashCode() ?: 0)
         result = 31 * result + (gateway?.hashCode() ?: 0)
         result = 31 * result + (relay?.hashCode() ?: 0)
         result = 31 * result + (fee?.stripTrailingZeros()?.hashCode() ?: 0)
@@ -197,7 +182,6 @@ data class FormatDefaults(
             "alarm=" + renderForToString(alarm),
             "interval=" + renderForToString(interval),
             "token=" + renderForToString(token),
-            "attachment=" + renderForToString(attachment),
             "gateway=" + renderForToString(gateway),
             "relay=" + renderForToString(relay),
             "fee=" + renderForToString(fee),

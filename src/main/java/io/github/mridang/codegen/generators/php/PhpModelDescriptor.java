@@ -123,10 +123,11 @@ public final class PhpModelDescriptor {
                  * string or int variant. An inline enum's element default is a member of the enum. */
                 .bodyAssignsRuntimeDefaults(true)
                 .constantDefaults("", Set.of("::fromString(", "::of("))
+                // A stream or file object is no value a JSON payload can carry, so it takes no default.
+                .defaultlessKinds(ScalarKind.BINARY)
                 .defaultForm(DefaultForm.UUID, "\\Symfony\\Component\\Uid\\Uuid::fromString('{0}')")
                 .defaultForm(DefaultForm.TIME, "new \\DateTimeImmutable('{0}')")
                 .defaultForm(DefaultForm.DURATION, "new \\DateInterval('{0}')")
-                .defaultForm(DefaultForm.BINARY, "new \\SplFileObject('data://text/plain;base64,{3}')")
                 .defaultForm(DefaultForm.DECIMAL, "\\Brick\\Math\\BigDecimal::of('{0}')")
                 .defaultForm(DefaultForm.ENUM_MEMBER, "{0}::{1}")
                 .defaultForm(DefaultForm.DATE, "new \\DateTime('{0}T00:00:00+00:00')")

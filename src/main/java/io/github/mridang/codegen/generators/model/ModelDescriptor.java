@@ -537,6 +537,7 @@ public final class ModelDescriptor {
     private final int smallestGenericTuple;
     private final int largestGenericTuple;
     private final String constantPrefix;
+    private final Set<TypeNode.ScalarKind> defaultlessKinds;
     private final boolean bodyAssignsRuntimeDefaults;
     private final Set<String> runtimeCalls;
     private final Map<TypeNode.ScalarKind, String> sampleLiterals;
@@ -770,6 +771,7 @@ public final class ModelDescriptor {
         this.smallestGenericTuple = b.smallestGenericTuple;
         this.largestGenericTuple = b.largestGenericTuple;
         this.constantPrefix = b.constantPrefix;
+        this.defaultlessKinds = Collections.unmodifiableSet(new HashSet<>(b.defaultlessKinds));
         this.bodyAssignsRuntimeDefaults = b.bodyAssignsRuntimeDefaults;
         this.runtimeCalls = Collections.unmodifiableSet(new LinkedHashSet<>(b.runtimeCalls));
         this.sampleLiterals = Collections.unmodifiableMap(new java.util.EnumMap<>(b.sampleLiterals));
@@ -1460,6 +1462,14 @@ public final class ModelDescriptor {
     /** True when a tuple component has no model file: every reference to it is the positional type. */
     public boolean tuplesHaveNoModelFile() {
         return tuplesHaveNoModelFile;
+    }
+
+    /**
+     * The scalar kinds whose values a payload cannot carry, so no default of one is written: a
+     * stream or a file object.
+     */
+    public Set<TypeNode.ScalarKind> defaultlessKinds() {
+        return defaultlessKinds;
     }
 
     /** The word a language writes before a default that builds a container or a model in a constant place. */
@@ -2565,6 +2575,7 @@ public final class ModelDescriptor {
         private int smallestGenericTuple = 1;
         private int largestGenericTuple;
         private String constantPrefix = "";
+        private final Set<TypeNode.ScalarKind> defaultlessKinds = new HashSet<>();
         private boolean bodyAssignsRuntimeDefaults;
         private Set<String> runtimeCalls = Collections.emptySet();
         private final Map<TypeNode.ScalarKind, String> sampleLiterals = new EnumMap<>(TypeNode.ScalarKind.class);
@@ -3409,6 +3420,12 @@ public final class ModelDescriptor {
         /** A tuple component has no model file of its own. */
         public Builder tuplesHaveNoModelFile(boolean none) {
             this.tuplesHaveNoModelFile = none;
+            return this;
+        }
+
+        /** Declares the scalar kinds whose values a payload cannot carry. */
+        public Builder defaultlessKinds(TypeNode.ScalarKind... kinds) {
+            defaultlessKinds.addAll(Arrays.asList(kinds));
             return this;
         }
 

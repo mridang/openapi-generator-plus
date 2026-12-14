@@ -18,6 +18,7 @@ import io.github.mridang.codegen.generators.rust.RustModelDescriptor;
 import io.github.mridang.codegen.generators.swift.SwiftModelDescriptor;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class ScalarDefaultsTest {
@@ -36,12 +37,22 @@ class ScalarDefaultsTest {
                 if (ScalarDefaults.formOf(kind) != null
                         && !d.scalarText(kind).equals(d.scalarText(TypeNode.ScalarKind.STRING))
                         && !writtenAsLiteral(d, kind)
+                        && !d.defaultlessKinds().contains(kind)
                         && ScalarDefaults.render(d, kind, sample(kind)) == null) {
                     missing.add(d.scalarText(TypeNode.ScalarKind.STRING) + " " + kind);
                 }
             }
         }
         assertEquals(List.of(), missing);
+    }
+
+    @Test
+    void onlyTheLanguagesWhoseBinaryIsAStreamOrAFileLeaveADefaultOut() {
+        for (ModelDescriptor d : DESCRIPTORS) {
+            boolean stream = List.of(CSharpModelDescriptor.DESCRIPTOR, GoModelDescriptor.DESCRIPTOR,
+                    PhpModelDescriptor.DESCRIPTOR, RubyModelDescriptor.DESCRIPTOR).contains(d);
+            assertEquals(stream ? Set.of(TypeNode.ScalarKind.BINARY) : Set.of(), d.defaultlessKinds(), d.language());
+        }
     }
 
     @Test

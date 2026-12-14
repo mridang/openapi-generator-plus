@@ -4700,10 +4700,6 @@ components:
           type: string
           format: byte
           default: "aGVsbG8="
-        attachment:
-          type: string
-          format: binary
-          default: "hello"
         gateway:
           type: string
           format: ipv4

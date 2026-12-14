@@ -56,10 +56,10 @@
 {{/required}}
 {{^required}}
 {{#defaultText}}
-        /* A date default is already the native value; any other one is the wire text. */
+        /* The default is already a value of the property's type; only a present value is decoded. */
         self.{{name}} = container.contains(.{{name}})
             ? try container.decodeIfPresent(String.self, forKey: .{{name}}).map { try ObjectSerializer.decode{{#shape}}{{>models/codec_name}}{{/shape}}($0) }
-            : {{#shape.date}}{{{defaultText}}}{{/shape.date}}{{^shape.date}}try ObjectSerializer.decode{{#shape}}{{>models/codec_name}}{{/shape}}({{{defaultText}}}){{/shape.date}}
+            : {{{defaultText}}}
 {{/defaultText}}
 {{^defaultText}}
         self.{{name}} = try container.decodeIfPresent(String.self, forKey: .{{name}}).map { try ObjectSerializer.decode{{#shape}}{{>models/codec_name}}{{/shape}}($0) }

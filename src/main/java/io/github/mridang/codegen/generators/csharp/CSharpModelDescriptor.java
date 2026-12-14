@@ -163,11 +163,12 @@ public final class CSharpModelDescriptor {
             .literal(Literal.Kind.FLOAT32, "{0}f")
             .literal(Literal.Kind.FLOAT64, "{0}")
             .literal(Literal.Kind.DECIMAL, "{0}m")
+            // A stream or file object is no value a JSON payload can carry, so it takes no default.
+            .defaultlessKinds(ScalarKind.BINARY)
             .defaultForm(DefaultForm.UUID, "global::System.Guid.Parse(\"{0}\")")
             .defaultForm(DefaultForm.TIME, "global::System.TimeOnly.Parse(\"{0}\", global::System.Globalization.CultureInfo.InvariantCulture)")
             .defaultForm(DefaultForm.DURATION, "global::System.TimeSpan.FromTicks({4}L / 100)")
             .defaultForm(DefaultForm.BYTES, "global::System.Convert.FromBase64String(\"{3}\")")
-            .defaultForm(DefaultForm.BINARY, "new global::System.IO.MemoryStream(global::System.Convert.FromBase64String(\"{3}\"))")
             .defaultForm(DefaultForm.IPV4, "global::System.Net.IPAddress.Parse(\"{0}\")")
             .defaultForm(DefaultForm.IPV6, "global::System.Net.IPAddress.Parse(\"{0}\")")
             .defaultForm(DefaultForm.NULL, "null")

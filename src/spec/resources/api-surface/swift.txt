@@ -1437,6 +1437,27 @@ PetstoreClient.ForbiddenError: conforms to Swift.Sendable
 PetstoreClient.ForbiddenError: conforms to Swift.SendableMetatype
 PetstoreClient.ForbiddenError: inherits from PetstoreClient.ClientError
 PetstoreClient.ForbiddenError: init(message: String = "", responseBody: String? = nil, responseHeaders: ResponseHeaders? = nil, errorBody: Any? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
+PetstoreClient.FormatDefaults: conforms to Swift.Decodable
+PetstoreClient.FormatDefaults: conforms to Swift.Encodable
+PetstoreClient.FormatDefaults: conforms to Swift.Equatable
+PetstoreClient.FormatDefaults: conforms to Swift.Hashable
+PetstoreClient.FormatDefaults: conforms to Swift.Sendable
+PetstoreClient.FormatDefaults: conforms to Swift.SendableMetatype
+PetstoreClient.FormatDefaults: func copy(identifier: UUID?? = .none, homepage: String?? = .none, alarm: DateComponents?? = .none, interval: Duration?? = .none, token: Data?? = .none, gateway: String?? = .none, relay: String?? = .none, fee: ExactDecimal?? = .none, total: ExactDecimal?? = .none, createdOn: DateComponents?? = .none, createdAt: Date?? = .none) -> FormatDefaults
+PetstoreClient.FormatDefaults: func encode(to: any Encoder) throws
+PetstoreClient.FormatDefaults: init(from: any Decoder) throws
+PetstoreClient.FormatDefaults: init(identifier: UUID? = UUID( uuid: (63, 42, 156, 30, 91, 125, 78, 138, 156, 13, 26, 43, 60, 77, 94, 111)), homepage: String? = "https://example.com/start", alarm: DateComponents? = DateComponents(hour: 8, minute: 30, second: 15), interval: Duration? = Duration(secondsComponent: 5400, attosecondsComponent: 0), token: Data? = Data([104, 101, 108, 108, 111]), gateway: String? = "192.0.2.1", relay: String? = "2001:db8::1", fee: ExactDecimal? = ExactDecimal(string: "12.5") ?? 0, total: ExactDecimal? = ExactDecimal(string: "7.25") ?? 0, createdOn: DateComponents? = DateComponents(year: 2024, month: 1, day: 2), createdAt: Date? = Date(timeIntervalSince1970: 1_704_164_645))
+PetstoreClient.FormatDefaults: let alarm: DateComponents?
+PetstoreClient.FormatDefaults: let createdAt: Date?
+PetstoreClient.FormatDefaults: let createdOn: DateComponents?
+PetstoreClient.FormatDefaults: let fee: ExactDecimal?
+PetstoreClient.FormatDefaults: let gateway: String?
+PetstoreClient.FormatDefaults: let homepage: String?
+PetstoreClient.FormatDefaults: let identifier: UUID?
+PetstoreClient.FormatDefaults: let interval: Duration?
+PetstoreClient.FormatDefaults: let relay: String?
+PetstoreClient.FormatDefaults: let token: Data?
+PetstoreClient.FormatDefaults: let total: ExactDecimal?
 PetstoreClient.Freeform: conforms to Swift.Decodable
 PetstoreClient.Freeform: conforms to Swift.Encodable
 PetstoreClient.Freeform: conforms to Swift.Equatable
@@ -5431,6 +5452,7 @@ PetstoreClient: struct ExportOrdersSequenceOptions
 PetstoreClient: struct File
 PetstoreClient: struct FindPetsBornOnOptions
 PetstoreClient: struct FindPetsByStatusOptions
+PetstoreClient: struct FormatDefaults
 PetstoreClient: struct Freeform
 PetstoreClient: struct GetAdoptionOptions
 PetstoreClient: struct GetAuditTrailOptions

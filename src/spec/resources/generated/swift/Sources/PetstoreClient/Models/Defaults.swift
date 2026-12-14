@@ -221,7 +221,7 @@ public struct Defaults: Codable, Sendable, Equatable, Hashable {
       container.contains(.limits)
       ? try container.decodeIfPresent([String: Int].self, forKey: .limits)
       : ["low": 1, "high": 9]
-    /* A date default is already the native value; any other one is the wire text. */
+    /* The default is already a value of the property's type; only a present value is decoded. */
     self.since =
       container.contains(.since)
       ? try container.decodeIfPresent(String.self, forKey: .since).map {

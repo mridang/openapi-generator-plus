@@ -16,7 +16,6 @@ public struct FormatDefaults: Codable, Sendable, Equatable, Hashable {
   public let alarm: DateComponents?
   public let interval: Duration?
   public let token: Data?
-  public let attachment: Data?
   public let gateway: String?
   public let relay: String?
   public let fee: ExactDecimal?
@@ -30,7 +29,6 @@ public struct FormatDefaults: Codable, Sendable, Equatable, Hashable {
     case alarm = "alarm"
     case interval = "interval"
     case token = "token"
-    case attachment = "attachment"
     case gateway = "gateway"
     case relay = "relay"
     case fee = "fee"
@@ -46,8 +44,7 @@ public struct FormatDefaults: Codable, Sendable, Equatable, Hashable {
     homepage: String? = "https://example.com/start",
     alarm: DateComponents? = DateComponents(hour: 8, minute: 30, second: 15),
     interval: Duration? = Duration(secondsComponent: 5400, attosecondsComponent: 0),
-    token: Data? = Data([104, 101, 108, 108, 111]),
-    attachment: Data? = Data([104, 101, 108, 108, 111]), gateway: String? = "192.0.2.1",
+    token: Data? = Data([104, 101, 108, 108, 111]), gateway: String? = "192.0.2.1",
     relay: String? = "2001:db8::1", fee: ExactDecimal? = ExactDecimal(string: "12.5") ?? 0,
     total: ExactDecimal? = ExactDecimal(string: "7.25") ?? 0,
     createdOn: DateComponents? = DateComponents(year: 2024, month: 1, day: 2),
@@ -58,7 +55,6 @@ public struct FormatDefaults: Codable, Sendable, Equatable, Hashable {
     self.alarm = alarm
     self.interval = interval
     self.token = token
-    self.attachment = attachment
     self.gateway = gateway
     self.relay = relay
     self.fee = fee
@@ -72,16 +68,16 @@ public struct FormatDefaults: Codable, Sendable, Equatable, Hashable {
   /// `.some(nil)`, since a bare `nil` also means "keep".
   public func copy(
     identifier: UUID?? = .none, homepage: String?? = .none, alarm: DateComponents?? = .none,
-    interval: Duration?? = .none, token: Data?? = .none, attachment: Data?? = .none,
-    gateway: String?? = .none, relay: String?? = .none, fee: ExactDecimal?? = .none,
-    total: ExactDecimal?? = .none, createdOn: DateComponents?? = .none, createdAt: Date?? = .none
+    interval: Duration?? = .none, token: Data?? = .none, gateway: String?? = .none,
+    relay: String?? = .none, fee: ExactDecimal?? = .none, total: ExactDecimal?? = .none,
+    createdOn: DateComponents?? = .none, createdAt: Date?? = .none
   ) -> FormatDefaults {
     return FormatDefaults(
       identifier: identifier ?? self.identifier, homepage: homepage ?? self.homepage,
       alarm: alarm ?? self.alarm, interval: interval ?? self.interval, token: token ?? self.token,
-      attachment: attachment ?? self.attachment, gateway: gateway ?? self.gateway,
-      relay: relay ?? self.relay, fee: fee ?? self.fee, total: total ?? self.total,
-      createdOn: createdOn ?? self.createdOn, createdAt: createdAt ?? self.createdAt)
+      gateway: gateway ?? self.gateway, relay: relay ?? self.relay, fee: fee ?? self.fee,
+      total: total ?? self.total, createdOn: createdOn ?? self.createdOn,
+      createdAt: createdAt ?? self.createdAt)
   }
 
   /// Decodes this instance from the given decoder.
@@ -106,30 +102,24 @@ public struct FormatDefaults: Codable, Sendable, Equatable, Hashable {
       container.contains(.homepage)
       ? try container.decodeIfPresent(String.self, forKey: .homepage)
       : "https://example.com/start"
-    /* A date default is already the native value; any other one is the wire text. */
+    /* The default is already a value of the property's type; only a present value is decoded. */
     self.alarm =
       container.contains(.alarm)
       ? try container.decodeIfPresent(String.self, forKey: .alarm).map {
         try ObjectSerializer.decodeTime($0)
       }
-      : try ObjectSerializer.decodeTime(DateComponents(hour: 8, minute: 30, second: 15))
-    /* A date default is already the native value; any other one is the wire text. */
+      : DateComponents(hour: 8, minute: 30, second: 15)
+    /* The default is already a value of the property's type; only a present value is decoded. */
     self.interval =
       container.contains(.interval)
       ? try container.decodeIfPresent(String.self, forKey: .interval).map {
         try ObjectSerializer.decodeDuration($0)
       }
-      : try ObjectSerializer.decodeDuration(
-        Duration(secondsComponent: 5400, attosecondsComponent: 0))
+      : Duration(secondsComponent: 5400, attosecondsComponent: 0)
     /* An absent key takes the schema default; an explicit null stays nil. */
     self.token =
       container.contains(.token)
       ? try container.decodeIfPresent(Data.self, forKey: .token)
-      : Data([104, 101, 108, 108, 111])
-    /* An absent key takes the schema default; an explicit null stays nil. */
-    self.attachment =
-      container.contains(.attachment)
-      ? try container.decodeIfPresent(Data.self, forKey: .attachment)
       : Data([104, 101, 108, 108, 111])
     /* An absent key takes the schema default; an explicit null stays nil. */
     self.gateway =
@@ -152,7 +142,7 @@ public struct FormatDefaults: Codable, Sendable, Equatable, Hashable {
         try ObjectSerializer.decodeDecimalString($0)
       }
       : ExactDecimal(string: "7.25") ?? 0
-    /* A date default is already the native value; any other one is the wire text. */
+    /* The default is already a value of the property's type; only a present value is decoded. */
     self.createdOn =
       container.contains(.createdOn)
       ? try container.decodeIfPresent(String.self, forKey: .createdOn).map {
@@ -184,7 +174,6 @@ public struct FormatDefaults: Codable, Sendable, Equatable, Hashable {
     try container.encodeIfPresent(
       try self.interval.map { try ObjectSerializer.encodeDuration($0) }, forKey: .interval)
     try container.encodeIfPresent(ObjectSerializer.ordered(self.token), forKey: .token)
-    try container.encodeIfPresent(ObjectSerializer.ordered(self.attachment), forKey: .attachment)
     try container.encodeIfPresent(ObjectSerializer.ordered(self.gateway), forKey: .gateway)
     try container.encodeIfPresent(ObjectSerializer.ordered(self.relay), forKey: .relay)
     try container.encodeIfPresent(ObjectSerializer.ordered(self.fee), forKey: .fee)

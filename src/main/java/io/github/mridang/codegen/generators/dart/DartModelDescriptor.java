@@ -134,7 +134,7 @@ public final class DartModelDescriptor {
             // the default equals a decoded value; a container default is a typed literal (D225), and a
             // model in one calls the model's const constructor with the fields it sets.
             .defaultForm(DefaultForm.UUID, "UuidValue.fromString('{0}')")
-            .defaultForm(DefaultForm.DURATION, "Duration(microseconds: {3})")
+            .defaultForm(DefaultForm.DURATION, "const Duration(microseconds: {3})")
             .defaultForm(DefaultForm.BYTES, "Uint8List.fromList([{1}])")
             .defaultForm(DefaultForm.BINARY, "Uint8List.fromList([{1}])")
             .defaultForm(DefaultForm.ENUM_MEMBER, "{0}.{1}")

@@ -57,15 +57,6 @@ fn default_token() -> Option<Vec<u8>> {
     Some(vec![104, 101, 108, 108, 111])
 }
 
-/// Serde default for the optional `attachment` field: when the property is
-/// ABSENT from the wire payload the schema's `default` applies, so an
-/// omitted `attachment` deserializes to `Some(vec![104, 101, 108, 108, 111])`,
-/// the schema default. An explicit `null` still maps to `None`, and a present
-/// value is taken as-is.
-fn default_attachment() -> Option<Vec<u8>> {
-    Some(vec![104, 101, 108, 108, 111])
-}
-
 /// Serde default for the optional `gateway` field: when the property is
 /// ABSENT from the wire payload the schema's `default` applies, so an
 /// omitted `gateway` deserializes to `Some(std::net::Ipv4Addr::new(192, 0, 2, 1))`,
@@ -167,12 +158,6 @@ pub struct FormatDefaults {
     )]
     pub token: Option<Vec<u8>>,
     #[serde(
-        rename = "attachment",
-        default = "default_attachment",
-        skip_serializing_if = "Option::is_none"
-    )]
-    pub attachment: Option<Vec<u8>>,
-    #[serde(
         rename = "gateway",
         default = "default_gateway",
         skip_serializing_if = "Option::is_none"
@@ -226,7 +211,6 @@ impl FormatDefaults {
             ),
             interval: Some(chrono::TimeDelta::new(5400, 0).expect("the default is a duration")),
             token: Some(vec![104, 101, 108, 108, 111]),
-            attachment: Some(vec![104, 101, 108, 108, 111]),
             gateway: Some(std::net::Ipv4Addr::new(192, 0, 2, 1)),
             relay: Some(std::net::Ipv6Addr::new(8193, 3512, 0, 0, 0, 0, 0, 1)),
             fee: Some(
@@ -287,14 +271,6 @@ impl FormatDefaults {
     /// clone to keep the original.
     pub fn with_token(mut self, token: Vec<u8>) -> Self {
         self.token = Some(token);
-        self
-    }
-
-    /// Returns this value with `attachment` replaced, every other field kept.
-    /// A model is not changed in place: bind the result, or call it on a
-    /// clone to keep the original.
-    pub fn with_attachment(mut self, attachment: Vec<u8>) -> Self {
-        self.attachment = Some(attachment);
         self
     }
 
@@ -382,10 +358,6 @@ impl Default for FormatDefaults {
              * so `default()` matches `new()` (and the wire output of the other
              * SDKs) rather than emitting `None`. */
             token: Some(vec![104, 101, 108, 108, 111]),
-            /* Optional field with a schema default: seed the declared default
-             * so `default()` matches `new()` (and the wire output of the other
-             * SDKs) rather than emitting `None`. */
-            attachment: Some(vec![104, 101, 108, 108, 111]),
             /* Optional field with a schema default: seed the declared default
              * so `default()` matches `new()` (and the wire output of the other
              * SDKs) rather than emitting `None`. */

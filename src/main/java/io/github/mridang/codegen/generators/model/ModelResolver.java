@@ -1015,7 +1015,9 @@ public final class ModelResolver {
             return null;
         }
         Literal.Kind kind = Literal.forScalar(scalarOf(target, descriptor)).orElse(null);
-        if (kind == null || !typeMatches(kind, value) || !Literal.fits(kind, String.valueOf(value))) {
+        // An exact decimal may be a string on the wire, and then its default is one too.
+        boolean decimalText = kind == Literal.Kind.DECIMAL && value instanceof String;
+        if (kind == null || !(decimalText || typeMatches(kind, value)) || !Literal.fits(kind, String.valueOf(value))) {
             diagnostics.add(where + " has a default that does not fit its type; the default is dropped");
             return null;
         }

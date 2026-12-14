@@ -14,7 +14,6 @@ module Petstore::Client::Models
     attr_reader alarm: Tod::TimeOfDay?
     attr_reader interval: ISO8601::Duration?
     attr_reader token: String?
-    attr_reader attachment: File?
     attr_reader gateway: IPAddr?
     attr_reader relay: IPAddr?
     attr_reader fee: BigDecimal?

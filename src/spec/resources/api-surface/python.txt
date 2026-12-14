@@ -212,6 +212,7 @@ class petstore_client.models.employee.Employee(petstore_client._types.ApiModel(p
 class petstore_client.models.enum_flags.EnumFlags(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.error.Error(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.file.File(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.format_defaults.FormatDefaults(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.freeform.Freeform(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.fulfilment_state.FulfilmentState(str, enum.Enum)
 class petstore_client.models.id_or_code.IdOrCode(petstore_client._types.ApiModel(pydantic.main.BaseModel))
@@ -399,6 +400,7 @@ export petstore_client.EnumFlags = petstore_client.models.enum_flags.EnumFlags
 export petstore_client.Error = petstore_client.models.error.Error
 export petstore_client.File = petstore_client.models.file.File
 export petstore_client.ForbiddenException = petstore_client.errors.forbidden_exception.ForbiddenException
+export petstore_client.FormatDefaults = petstore_client.models.format_defaults.FormatDefaults
 export petstore_client.Freeform = petstore_client.models.freeform.Freeform
 export petstore_client.FulfilmentState = petstore_client.models.fulfilment_state.FulfilmentState
 export petstore_client.GatewayTimeoutException = petstore_client.errors.gateway_timeout_exception.GatewayTimeoutException
@@ -766,6 +768,7 @@ export petstore_client.models.Employee = petstore_client.models.employee.Employe
 export petstore_client.models.EnumFlags = petstore_client.models.enum_flags.EnumFlags
 export petstore_client.models.Error = petstore_client.models.error.Error
 export petstore_client.models.File = petstore_client.models.file.File
+export petstore_client.models.FormatDefaults = petstore_client.models.format_defaults.FormatDefaults
 export petstore_client.models.Freeform = petstore_client.models.freeform.Freeform
 export petstore_client.models.FulfilmentState = petstore_client.models.fulfilment_state.FulfilmentState
 export petstore_client.models.IdOrCode = petstore_client.models.id_or_code.IdOrCode
@@ -3014,6 +3017,20 @@ petstore_client.models.file.File.__init__(self, /, **data: Any) -> None
 petstore_client.models.file.File.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.file.File.model_config: dict
 petstore_client.models.file.File.size: int | None
+petstore_client.models.format_defaults.FormatDefaults.__init__(self, /, **data: Any) -> None
+petstore_client.models.format_defaults.FormatDefaults.alarm: datetime.time | None
+petstore_client.models.format_defaults.FormatDefaults.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.format_defaults.FormatDefaults.created_at: pydantic.types.AwareDatetime | None (alias 'createdAt')
+petstore_client.models.format_defaults.FormatDefaults.created_on: datetime.date | None (alias 'createdOn')
+petstore_client.models.format_defaults.FormatDefaults.fee: decimal.Decimal | None
+petstore_client.models.format_defaults.FormatDefaults.gateway: ipaddress.IPv4Address | None
+petstore_client.models.format_defaults.FormatDefaults.homepage: str | None
+petstore_client.models.format_defaults.FormatDefaults.identifier: uuid.UUID | None
+petstore_client.models.format_defaults.FormatDefaults.interval: datetime.timedelta | None
+petstore_client.models.format_defaults.FormatDefaults.model_config: dict
+petstore_client.models.format_defaults.FormatDefaults.relay: ipaddress.IPv6Address | None
+petstore_client.models.format_defaults.FormatDefaults.token: bytes | None
+petstore_client.models.format_defaults.FormatDefaults.total: decimal.Decimal | None
 petstore_client.models.freeform.Freeform.__init__(self, /, **data: Any) -> None
 petstore_client.models.freeform.Freeform.additional_properties: dict[str, Any]
 petstore_client.models.freeform.Freeform.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT

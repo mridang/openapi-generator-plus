@@ -746,6 +746,27 @@ FindPetsByStatusOptions.readonly n2ndPage?: number | undefined
 FindPetsByStatusOptions.readonly reportDate?: string | Date | undefined
 FindPetsByStatusOptions.readonly status?: string | undefined
 ForbiddenError.constructor<T = unknown>(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
+FormatDefaults.__validate(): void
+FormatDefaults.constructor(data?: Partial<FormatDefaults>)
+FormatDefaults.equals(other: unknown): boolean
+FormatDefaults.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+FormatDefaults.readonly alarm?: Temporal.PlainTime | undefined [uses temporal-spec:Temporal.PlainTime]
+FormatDefaults.readonly createdAt?: Date | undefined
+FormatDefaults.readonly createdOn?: string | undefined
+FormatDefaults.readonly fee?: Decimal | undefined [uses decimal.js:Decimal]
+FormatDefaults.readonly gateway?: string | undefined
+FormatDefaults.readonly homepage?: URI | undefined
+FormatDefaults.readonly identifier?: UUID | undefined
+FormatDefaults.readonly interval?: Temporal.Duration | undefined [uses temporal-spec:Temporal.Duration]
+FormatDefaults.readonly relay?: string | undefined
+FormatDefaults.readonly token?: Uint8Array<ArrayBufferLike> | undefined
+FormatDefaults.readonly total?: Decimal | undefined [uses decimal.js:Decimal]
+FormatDefaults.static readonly __decimalFields: ReadonlySet<string>
+FormatDefaults.static readonly __propertyNames: ReadonlySet<string>
+FormatDefaults.static readonly __requiredNullableFields: ReadonlySet<string>
+FormatDefaults.static readonly __stringDecimalFields: ReadonlySet<string>
+FormatDefaults.static readonly __uuidFields: ReadonlySet<string>
+FormatDefaults.with(patch: Partial<FormatDefaults>): FormatDefaults
 Freeform.[key: string]: unknown
 Freeform.__validate(): void
 Freeform.constructor(data?: Partial<Freeform>)
@@ -2869,6 +2890,7 @@ class Employee
 class EnumFlags
 class File
 class ForbiddenError<T = unknown> extends ClientError<T>
+class FormatDefaults
 class Freeform
 class GatewayTimeoutError<T = unknown> extends ServerError<T>
 class GetExternalPetInfoServerServer0 extends GetExternalPetInfoServer

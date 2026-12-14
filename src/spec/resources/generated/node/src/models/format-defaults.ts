@@ -46,7 +46,6 @@ export class FormatDefaults {
     "alarm",
     "interval",
     "token",
-    "attachment",
     "gateway",
     "relay",
     "fee",
@@ -127,8 +126,6 @@ export class FormatDefaults {
     { toPlainOnly: true },
   )
   readonly token?: Uint8Array = decodeBase64("aGVsbG8=");
-  @Expose({ name: "attachment" })
-  readonly attachment?: Uint8Array = new TextEncoder().encode("hello");
   @Expose({ name: "gateway" })
   readonly gateway?: string = "192.0.2.1";
   @Expose({ name: "relay" })
@@ -194,9 +191,6 @@ export class FormatDefaults {
     }
     if (this.token === undefined) {
       this.token = decodeBase64("aGVsbG8=");
-    }
-    if (this.attachment === undefined) {
-      this.attachment = new TextEncoder().encode("hello");
     }
     if (this.gateway === undefined) {
       this.gateway = "192.0.2.1";
@@ -433,14 +427,6 @@ export class FormatDefaults {
     }
     if (
       !FormatDefaults.__deepEquals(this.token, (other as FormatDefaults).token)
-    ) {
-      return false;
-    }
-    if (
-      !FormatDefaults.__deepEquals(
-        this.attachment,
-        (other as FormatDefaults).attachment,
-      )
     ) {
       return false;
     }

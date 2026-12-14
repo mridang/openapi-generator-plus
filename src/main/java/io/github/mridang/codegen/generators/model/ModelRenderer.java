@@ -966,12 +966,15 @@ public final class ModelRenderer {
         return target instanceof EnumModel ? ((EnumModel) target).defaultValue() : null;
     }
 
-    /** True when the language writes the field's kind as a typed value and the default's text is none. */
+    /** True when the field takes no default of its kind, or its text is no value of a typed kind. */
     private boolean isNoValueOfItsType(Model.Field f, Literal declared) {
         if (!(f.type() instanceof TypeNode.Scalar)) {
             return false;
         }
         TypeNode.Scalar scalar = (TypeNode.Scalar) f.type();
+        if (descriptor.defaultlessKinds().contains(scalar.kind())) {
+            return true;
+        }
         return scalar.origin() != TypeNode.Origin.UNFORMATTED_NUMBER
                 && ScalarDefaults.isTyped(descriptor, scalar.kind())
                 && ScalarDefaults.render(descriptor, scalar.kind(), declared.value()) == null

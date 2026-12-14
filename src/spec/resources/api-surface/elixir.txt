@@ -565,6 +565,7 @@
 @type PetstoreClient.Models.EnumFlags.t() :: %PetstoreClient.Models.EnumFlags{flag: PetstoreClient.Models.EnumFlags.FlagEnum.t(), name: String.t() | nil, ratio: PetstoreClient.Models.EnumFlags.RatioEnum.t() | nil}
 @type PetstoreClient.Models.Error.t() :: %PetstoreClient.Models.Error{code: integer() | nil, message: String.t() | nil}
 @type PetstoreClient.Models.File.t() :: %PetstoreClient.Models.File{size: integer() | nil}
+@type PetstoreClient.Models.FormatDefaults.t() :: %PetstoreClient.Models.FormatDefaults{alarm: Time.t() | nil, created_at: DateTime.t() | nil, created_on: Date.t() | nil, fee: Decimal.t() | nil, gateway: :inet.ip4_address() | nil, homepage: String.t() | nil, identifier: String.t() | nil, interval: Duration.t() | nil, relay: :inet.ip6_address() | nil, token: binary() | nil, total: Decimal.t() | nil}
 @type PetstoreClient.Models.Freeform.t() :: %PetstoreClient.Models.Freeform{additional_properties: %{required(String.t()) => any()}, label: String.t() | nil}
 @type PetstoreClient.Models.FulfilmentState.t() :: :pending | :shipped
 @type PetstoreClient.Models.GeoPoint.t() :: {float(), float(), String.t()}
@@ -1528,6 +1529,12 @@ def PetstoreClient.Models.File.json_key_order/0 () :: [String.t()]
 def PetstoreClient.Models.File.openapi_types/0 () :: %{required(atom()) => String.t()}
 def PetstoreClient.Models.File.required_fields/0 () :: [String.t()]
 def PetstoreClient.Models.File.required_nullable_fields/0 () :: [String.t()]
+def PetstoreClient.Models.FormatDefaults.attribute_map/0 () :: %{required(atom()) => String.t()}
+def PetstoreClient.Models.FormatDefaults.json_key_map/0 () :: %{required(String.t()) => atom()}
+def PetstoreClient.Models.FormatDefaults.json_key_order/0 () :: [String.t()]
+def PetstoreClient.Models.FormatDefaults.openapi_types/0 () :: %{required(atom()) => String.t()}
+def PetstoreClient.Models.FormatDefaults.required_fields/0 () :: [String.t()]
+def PetstoreClient.Models.FormatDefaults.required_nullable_fields/0 () :: [String.t()]
 def PetstoreClient.Models.Freeform.additional_properties/0
 def PetstoreClient.Models.Freeform.attribute_map/0 () :: %{required(atom()) => String.t()}
 def PetstoreClient.Models.Freeform.json_key_map/0 () :: %{required(String.t()) => atom()}
@@ -2614,6 +2621,7 @@ defmodule PetstoreClient.Models.EnumFlags.FlagEnum
 defmodule PetstoreClient.Models.EnumFlags.RatioEnum
 defmodule PetstoreClient.Models.Error
 defmodule PetstoreClient.Models.File
+defmodule PetstoreClient.Models.FormatDefaults
 defmodule PetstoreClient.Models.Freeform
 defmodule PetstoreClient.Models.FulfilmentState
 defmodule PetstoreClient.Models.GeoPoint

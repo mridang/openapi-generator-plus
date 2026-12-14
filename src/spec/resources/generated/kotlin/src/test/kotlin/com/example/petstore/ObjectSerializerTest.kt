@@ -1152,7 +1152,7 @@ class ObjectSerializerTest {
         fun deserializeAppliesDefaultsOnlyWhenAbsent() {
             // A default of a format the language types apart from its string is the typed value.
             val typed: com.example.petstore.models.FormatDefaults? =
-                serializer.deserialize("{}", typeOf<com.example.petstore.models.FormatDefaults>())
+                serializer.deserialize<com.example.petstore.models.FormatDefaults>("{}")
             val formats = serializer.serialize(typed!!)
             assertTrue(formats.contains("\"identifier\":\"3f2a9c1e-5b7d-4e8a-9c0d-1a2b3c4d5e6f\""), formats)
             assertTrue(formats.contains("\"alarm\":\"08:30:15\""), formats)

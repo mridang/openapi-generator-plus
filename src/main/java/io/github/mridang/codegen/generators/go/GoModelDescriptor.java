@@ -130,10 +130,11 @@ public final class GoModelDescriptor {
                 .primitiveKeywords(Set.of("byte", "error"))
                 .declaresTypes(false, "{0}")
                 // A scalar enum default is the typed constant: the enum's type name then the member.
+                // A stream or file object is no value a JSON payload can carry, so it takes no default.
+                .defaultlessKinds(ScalarKind.BINARY)
                 .defaultForm(DefaultForm.UUID, "uuid.MustParse(\"{0}\")")
                 .defaultForm(DefaultForm.DURATION, "time.Duration({4})")
                 .defaultForm(DefaultForm.BYTES, "[]byte{{1}}")
-                .defaultForm(DefaultForm.BINARY, "bytes.NewReader([]byte{{1}})")
                 .defaultForm(DefaultForm.IPV4, "netip.MustParseAddr(\"{0}\")")
                 .defaultForm(DefaultForm.IPV6, "netip.MustParseAddr(\"{0}\")")
                 .defaultForm(DefaultForm.ENUM_MEMBER, "{0}{1}")

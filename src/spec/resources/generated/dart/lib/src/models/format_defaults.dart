@@ -26,8 +26,6 @@ class FormatDefaults {
 
   final Uint8List? token;
 
-  final Uint8List? attachment;
-
   final String? gateway;
 
   final String? relay;
@@ -44,9 +42,8 @@ class FormatDefaults {
     this.identifier,
     this.homepage = 'https://example.com/start',
     this.alarm = '08:30:15',
-    this.interval = Duration(microseconds: 5400000000),
+    this.interval = const Duration(microseconds: 5400000000),
     this.token,
-    this.attachment,
     this.gateway = '192.0.2.1',
     this.relay = '2001:db8::1',
     this.fee,
@@ -84,18 +81,13 @@ class FormatDefaults {
             ? (json['interval'] != null
                   ? parseProtobufDuration(json['interval'] as String)
                   : null)
-            : Duration(microseconds: 5400000000),
+            : const Duration(microseconds: 5400000000),
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
         token: json.containsKey('token')
             ? (json['token'] != null
                   ? decodeBase64(json['token'] as String)
                   : null)
-            : Uint8List.fromList([104, 101, 108, 108, 111]),
-        /* A schema `default` fills in only when the key is OMITTED; an explicit
-         `null` is a provided value and is kept. */
-        attachment: json.containsKey('attachment')
-            ? (json['attachment'] as Uint8List?)
             : Uint8List.fromList([104, 101, 108, 108, 111]),
         /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
@@ -159,9 +151,6 @@ class FormatDefaults {
     if (token != null) {
       json['token'] = base64Encode(token!);
     }
-    if (attachment != null) {
-      json['attachment'] = attachment;
-    }
     if (gateway != null) {
       json['gateway'] = gateway;
     }
@@ -194,7 +183,6 @@ class FormatDefaults {
     Object? alarm = copyUnset,
     Object? interval = copyUnset,
     Object? token = copyUnset,
-    Object? attachment = copyUnset,
     Object? gateway = copyUnset,
     Object? relay = copyUnset,
     Object? fee = copyUnset,
@@ -208,7 +196,6 @@ class FormatDefaults {
       alarm: copyField<String>(alarm, this.alarm),
       interval: copyField<Duration>(interval, this.interval),
       token: copyField<Uint8List>(token, this.token),
-      attachment: copyField<Uint8List>(attachment, this.attachment),
       gateway: copyField<String>(gateway, this.gateway),
       relay: copyField<String>(relay, this.relay),
       fee: copyField<Decimal>(fee, this.fee),
@@ -231,7 +218,6 @@ class FormatDefaults {
         alarm == other.alarm &&
         interval == other.interval &&
         const DeepCollectionEquality().equals(token, other.token) &&
-        const DeepCollectionEquality().equals(attachment, other.attachment) &&
         gateway == other.gateway &&
         relay == other.relay &&
         fee == other.fee &&
@@ -252,7 +238,6 @@ class FormatDefaults {
     alarm,
     interval,
     const DeepCollectionEquality().hash(token),
-    const DeepCollectionEquality().hash(attachment),
     gateway,
     relay,
     fee,
@@ -267,5 +252,5 @@ class FormatDefaults {
   /// unchanged.
   @override
   String toString() =>
-      'FormatDefaults(identifier: $identifier, homepage: $homepage, alarm: $alarm, interval: $interval, token: $token, attachment: $attachment, gateway: $gateway, relay: $relay, fee: $fee, total: $total, createdOn: $createdOn, createdAt: $createdAt)';
+      'FormatDefaults(identifier: $identifier, homepage: $homepage, alarm: $alarm, interval: $interval, token: $token, gateway: $gateway, relay: $relay, fee: $fee, total: $total, createdOn: $createdOn, createdAt: $createdAt)';
 }

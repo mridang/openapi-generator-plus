@@ -123,3 +123,6 @@ class Petstore::Client::Models::RegisterPetWebhookRequest < Dry::Struct | models
 class Petstore::Client::Models::SetPetPreferencesRequest < Dry::Struct | models are Dry::Struct classes by design, so the dry-struct API (new, attributes, schema) is part of every model
 class Petstore::Client::Models::UploadPetCertificateRequest < Dry::Struct | models are Dry::Struct classes by design, so the dry-struct API (new, attributes, schema) is part of every model
 class Petstore::Client::Models::UploadPetDocumentRequest < Dry::Struct | models are Dry::Struct classes by design, so the dry-struct API (new, attributes, schema) is part of every model
+Petstore::Client::Models::FormatDefaults#attribute alarm?: Tod::TimeOfDay | format: time maps to the tod gem's TimeOfDay; Ruby has no time-of-day type
+Petstore::Client::Models::FormatDefaults#attribute interval?: ISO8601::Duration | format: duration maps to the iso8601 gem's Duration; the call outcome reports the call's duration in that type, since Ruby has no duration type
+class Petstore::Client::Models::FormatDefaults < Dry::Struct | models are Dry::Struct classes by design, so the dry-struct API (new, attributes, schema) is part of every model

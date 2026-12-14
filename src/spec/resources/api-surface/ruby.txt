@@ -1695,6 +1695,25 @@ Petstore::Client::Models::File::JSON_KEY_MAP = Hash
 Petstore::Client::Models::File::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::File::OPENAPI_TYPES = Hash
 Petstore::Client::Models::File::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::FormatDefaults#attribute alarm?: Tod::TimeOfDay
+Petstore::Client::Models::FormatDefaults#attribute created_at?: Time
+Petstore::Client::Models::FormatDefaults#attribute created_on?: Date
+Petstore::Client::Models::FormatDefaults#attribute fee?: BigDecimal
+Petstore::Client::Models::FormatDefaults#attribute gateway?: IPAddr
+Petstore::Client::Models::FormatDefaults#attribute homepage?: String
+Petstore::Client::Models::FormatDefaults#attribute identifier?: String
+Petstore::Client::Models::FormatDefaults#attribute interval?: ISO8601::Duration
+Petstore::Client::Models::FormatDefaults#attribute relay?: IPAddr
+Petstore::Client::Models::FormatDefaults#attribute token?: String
+Petstore::Client::Models::FormatDefaults#attribute total?: BigDecimal
+Petstore::Client::Models::FormatDefaults#inspect() [doc return: String]
+Petstore::Client::Models::FormatDefaults#to_s()
+Petstore::Client::Models::FormatDefaults#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: FormatDefaults]
+Petstore::Client::Models::FormatDefaults::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::FormatDefaults::JSON_KEY_MAP = Hash
+Petstore::Client::Models::FormatDefaults::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::FormatDefaults::OPENAPI_TYPES = Hash
+Petstore::Client::Models::FormatDefaults::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::Freeform#attribute additional_properties?: untyped
 Petstore::Client::Models::Freeform#attribute label?: String
 Petstore::Client::Models::Freeform#inspect() [doc return: String]
@@ -3280,6 +3299,7 @@ class Petstore::Client::Models::EnumFlags::FlagEnum
 class Petstore::Client::Models::EnumFlags::RatioEnum
 class Petstore::Client::Models::Error < Dry::Struct
 class Petstore::Client::Models::File < Dry::Struct
+class Petstore::Client::Models::FormatDefaults < Dry::Struct
 class Petstore::Client::Models::Freeform < Dry::Struct
 class Petstore::Client::Models::FulfilmentState
 class Petstore::Client::Models::GeoPoint < Data

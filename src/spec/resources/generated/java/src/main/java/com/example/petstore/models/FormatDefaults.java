@@ -11,7 +11,6 @@
 package com.example.petstore.models;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import java.io.InputStream;
 import java.math.BigDecimal;
 import java.net.URI;
 import java.time.Duration;
@@ -49,11 +48,6 @@ public class FormatDefaults {
   @JsonProperty("token")
   @Nullable
   public final byte[] token;
-
-  /** The {@code attachment} property. */
-  @JsonProperty("attachment")
-  @Nullable
-  public final InputStream attachment;
 
   /** The {@code gateway} property. */
   @JsonProperty("gateway")
@@ -102,7 +96,6 @@ public class FormatDefaults {
     this.alarm = builder.alarm;
     this.interval = builder.interval;
     this.token = builder.token == null ? null : builder.token.clone();
-    this.attachment = builder.attachment;
     this.gateway = builder.gateway;
     this.relay = builder.relay;
     this.fee = builder.fee;
@@ -133,7 +126,6 @@ public class FormatDefaults {
     builder.alarm = this.alarm;
     builder.interval = this.interval;
     builder.token = this.token;
-    builder.attachment = this.attachment;
     builder.gateway = this.gateway;
     builder.relay = this.relay;
     builder.fee = this.fee;
@@ -159,11 +151,6 @@ public class FormatDefaults {
     @Nullable private LocalTime alarm = java.time.LocalTime.parse("08:30:15");
     @Nullable private Duration interval = java.time.Duration.parse("PT1H30M");
     @Nullable private byte[] token = java.util.Base64.getDecoder().decode("aGVsbG8=");
-
-    @Nullable
-    private InputStream attachment =
-        new java.io.ByteArrayInputStream("hello".getBytes(java.nio.charset.StandardCharsets.UTF_8));
-
     @Nullable private String gateway = "192.0.2.1";
     @Nullable private String relay = "2001:db8::1";
     @Nullable private BigDecimal fee = new java.math.BigDecimal("12.5");
@@ -232,18 +219,6 @@ public class FormatDefaults {
     @JsonProperty("token")
     public Builder token(@Nullable byte[] token) {
       this.token = token == null ? null : token.clone();
-      return this;
-    }
-
-    /**
-     * Sets the "attachment" property.
-     *
-     * @param attachment the new value
-     * @return this builder
-     */
-    @JsonProperty("attachment")
-    public Builder attachment(@Nullable InputStream attachment) {
-      this.attachment = attachment;
       return this;
     }
 
@@ -358,7 +333,6 @@ public class FormatDefaults {
         && java.util.Objects.equals(this.alarm, other.alarm)
         && java.util.Objects.equals(this.interval, other.interval)
         && java.util.Arrays.equals(this.token, other.token)
-        && java.util.Objects.equals(this.attachment, other.attachment)
         && java.util.Objects.equals(this.gateway, other.gateway)
         && java.util.Objects.equals(this.relay, other.relay)
         && com.example.petstore.ObjectSerializer.structuralEquals(this.fee, other.fee)
@@ -375,7 +349,6 @@ public class FormatDefaults {
         alarm,
         interval,
         java.util.Arrays.hashCode(token),
-        attachment,
         gateway,
         relay,
         com.example.petstore.ObjectSerializer.structuralHashCode(fee),
@@ -393,7 +366,6 @@ public class FormatDefaults {
     sb.append(", alarm=").append(alarm);
     sb.append(", interval=").append(interval);
     sb.append(", token=").append(java.util.Arrays.toString(token));
-    sb.append(", attachment=").append(attachment);
     sb.append(", gateway=").append(gateway);
     sb.append(", relay=").append(relay);
     sb.append(", fee=").append(fee);

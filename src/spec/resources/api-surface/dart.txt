@@ -933,6 +933,24 @@ FindPetsByStatusOptions::final int? maxRetries
 FindPetsByStatusOptions::final int? n2ndPage
 FindPetsByStatusOptions::final int? timeout
 ForbiddenException::ForbiddenException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
+FormatDefaults::FormatDefaults copyWith({Object? identifier = copyUnset, Object? homepage = copyUnset, Object? alarm = copyUnset, Object? interval = copyUnset, Object? token = copyUnset, Object? gateway = copyUnset, Object? relay = copyUnset, Object? fee = copyUnset, Object? total = copyUnset, Object? createdOn = copyUnset, Object? createdAt = copyUnset})
+FormatDefaults::FormatDefaults({UuidValue? identifier, String? homepage = 'https://example.com/start', String? alarm = '08:30:15', Duration? interval = const Duration(microseconds: 5400000000), Uint8List? token, String? gateway = '192.0.2.1', String? relay = '2001:db8::1', Decimal? fee, Decimal? total, DateTime? createdOn, DateTime? createdAt}) [uses decimal:Decimal]
+FormatDefaults::FormatDefaults.fromJson(Map<String, dynamic> json)
+FormatDefaults::Map<String, dynamic> toJson()
+FormatDefaults::String toString()
+FormatDefaults::bool ==(Object other)
+FormatDefaults::final DateTime? createdAt
+FormatDefaults::final DateTime? createdOn
+FormatDefaults::final Decimal? fee [uses decimal:Decimal]
+FormatDefaults::final Decimal? total [uses decimal:Decimal]
+FormatDefaults::final Duration? interval
+FormatDefaults::final String? alarm
+FormatDefaults::final String? gateway
+FormatDefaults::final String? homepage
+FormatDefaults::final String? relay
+FormatDefaults::final Uint8List? token
+FormatDefaults::final UuidValue? identifier
+FormatDefaults::int get hashCode
 Freeform::Freeform copyWith({Object? label = copyUnset, Map<String, dynamic>? additionalProperties})
 Freeform::Freeform({String? label, Map<String, dynamic> additionalProperties = const {}})
 Freeform::Freeform.fromJson(Map<String, dynamic> json)
@@ -3566,6 +3584,7 @@ class File
 class FindPetsBornOnOptions
 class FindPetsByStatusOptions
 class ForbiddenException extends ClientException
+class FormatDefaults
 class Freeform
 class GatewayTimeoutException extends ServerException
 class GetAdoptionOptions

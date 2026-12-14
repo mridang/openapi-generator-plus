@@ -404,6 +404,17 @@ field petstore/pkg/models.EnumFlags.Ratio *petstore/pkg/models.EnumFlagsRatioEnu
 field petstore/pkg/models.Error.Code *int32 `json:"code,omitempty"`
 field petstore/pkg/models.Error.Message *string `json:"message,omitempty"`
 field petstore/pkg/models.File.Size *int64 `json:"size,omitempty"`
+field petstore/pkg/models.FormatDefaults.Alarm *string `json:"alarm,omitempty"`
+field petstore/pkg/models.FormatDefaults.CreatedAt *petstore/pkg/models.DateTime `json:"createdAt,omitempty"`
+field petstore/pkg/models.FormatDefaults.CreatedOn *cloud.google.com/go/civil.Date `json:"createdOn,omitempty"`
+field petstore/pkg/models.FormatDefaults.Fee *github.com/shopspring/decimal.Decimal `json:"fee,omitempty"`
+field petstore/pkg/models.FormatDefaults.Gateway *net/netip.Addr `json:"gateway,omitempty"`
+field petstore/pkg/models.FormatDefaults.Homepage *string `json:"homepage,omitempty"`
+field petstore/pkg/models.FormatDefaults.Identifier *github.com/google/uuid.UUID `json:"identifier,omitempty"`
+field petstore/pkg/models.FormatDefaults.Interval *time.Duration `json:"interval,omitempty"`
+field petstore/pkg/models.FormatDefaults.Relay *net/netip.Addr `json:"relay,omitempty"`
+field petstore/pkg/models.FormatDefaults.Token *[]byte `json:"token,omitempty"`
+field petstore/pkg/models.FormatDefaults.Total *github.com/shopspring/decimal.Decimal `json:"total,omitempty"`
 field petstore/pkg/models.Freeform.AdditionalProperties map[string]any `json:"-"`
 field petstore/pkg/models.Freeform.Label *string `json:"label,omitempty"`
 field petstore/pkg/models.Label.Text *string `json:"text,omitempty"`
@@ -934,6 +945,7 @@ func petstore/pkg/models.NewEmployee(string) *petstore/pkg/models.Employee
 func petstore/pkg/models.NewEnumFlags(petstore/pkg/models.EnumFlagsFlagEnum) *petstore/pkg/models.EnumFlags
 func petstore/pkg/models.NewError() *petstore/pkg/models.Error
 func petstore/pkg/models.NewFile() *petstore/pkg/models.File
+func petstore/pkg/models.NewFormatDefaults() *petstore/pkg/models.FormatDefaults
 func petstore/pkg/models.NewFreeform() *petstore/pkg/models.Freeform
 func petstore/pkg/models.NewIdOrCode(any) petstore/pkg/models.IdOrCode
 func petstore/pkg/models.NewIdOrCodeFromString(string) petstore/pkg/models.IdOrCode
@@ -1617,6 +1629,8 @@ method (*petstore/pkg/models.Error).Equal(*petstore/pkg/models.Error) bool
 method (*petstore/pkg/models.Error).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.File).Equal(*petstore/pkg/models.File) bool
 method (*petstore/pkg/models.File).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.FormatDefaults).Equal(*petstore/pkg/models.FormatDefaults) bool
+method (*petstore/pkg/models.FormatDefaults).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Freeform).Equal(*petstore/pkg/models.Freeform) bool
 method (*petstore/pkg/models.Freeform).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.FulfilmentState).UnmarshalJSON([]byte) error
@@ -2360,6 +2374,30 @@ method (petstore/pkg/models.File).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.File).String() string
 method (petstore/pkg/models.File).WithSize(int64) petstore/pkg/models.File
 method (petstore/pkg/models.File).WithoutSize() petstore/pkg/models.File
+method (petstore/pkg/models.FormatDefaults).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.FormatDefaults).String() string
+method (petstore/pkg/models.FormatDefaults).WithAlarm(string) petstore/pkg/models.FormatDefaults
+method (petstore/pkg/models.FormatDefaults).WithCreatedAt(petstore/pkg/models.DateTime) petstore/pkg/models.FormatDefaults
+method (petstore/pkg/models.FormatDefaults).WithCreatedOn(cloud.google.com/go/civil.Date) petstore/pkg/models.FormatDefaults
+method (petstore/pkg/models.FormatDefaults).WithFee(github.com/shopspring/decimal.Decimal) petstore/pkg/models.FormatDefaults
+method (petstore/pkg/models.FormatDefaults).WithGateway(net/netip.Addr) petstore/pkg/models.FormatDefaults
+method (petstore/pkg/models.FormatDefaults).WithHomepage(string) petstore/pkg/models.FormatDefaults
+method (petstore/pkg/models.FormatDefaults).WithIdentifier(github.com/google/uuid.UUID) petstore/pkg/models.FormatDefaults
+method (petstore/pkg/models.FormatDefaults).WithInterval(time.Duration) petstore/pkg/models.FormatDefaults
+method (petstore/pkg/models.FormatDefaults).WithRelay(net/netip.Addr) petstore/pkg/models.FormatDefaults
+method (petstore/pkg/models.FormatDefaults).WithToken([]byte) petstore/pkg/models.FormatDefaults
+method (petstore/pkg/models.FormatDefaults).WithTotal(github.com/shopspring/decimal.Decimal) petstore/pkg/models.FormatDefaults
+method (petstore/pkg/models.FormatDefaults).WithoutAlarm() petstore/pkg/models.FormatDefaults
+method (petstore/pkg/models.FormatDefaults).WithoutCreatedAt() petstore/pkg/models.FormatDefaults
+method (petstore/pkg/models.FormatDefaults).WithoutCreatedOn() petstore/pkg/models.FormatDefaults
+method (petstore/pkg/models.FormatDefaults).WithoutFee() petstore/pkg/models.FormatDefaults
+method (petstore/pkg/models.FormatDefaults).WithoutGateway() petstore/pkg/models.FormatDefaults
+method (petstore/pkg/models.FormatDefaults).WithoutHomepage() petstore/pkg/models.FormatDefaults
+method (petstore/pkg/models.FormatDefaults).WithoutIdentifier() petstore/pkg/models.FormatDefaults
+method (petstore/pkg/models.FormatDefaults).WithoutInterval() petstore/pkg/models.FormatDefaults
+method (petstore/pkg/models.FormatDefaults).WithoutRelay() petstore/pkg/models.FormatDefaults
+method (petstore/pkg/models.FormatDefaults).WithoutToken() petstore/pkg/models.FormatDefaults
+method (petstore/pkg/models.FormatDefaults).WithoutTotal() petstore/pkg/models.FormatDefaults
 method (petstore/pkg/models.Freeform).GetAdditionalProperties() map[string]any
 method (petstore/pkg/models.Freeform).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.Freeform).String() string
@@ -3616,6 +3654,7 @@ type petstore/pkg/models.EnumFlagsFlagEnum bool
 type petstore/pkg/models.EnumFlagsRatioEnum float64
 type petstore/pkg/models.Error struct
 type petstore/pkg/models.File struct
+type petstore/pkg/models.FormatDefaults struct
 type petstore/pkg/models.Freeform struct
 type petstore/pkg/models.FulfilmentState string
 type petstore/pkg/models.GeoPoint = petstore/pkg/tuple.Tuple3[float64, float64, string]

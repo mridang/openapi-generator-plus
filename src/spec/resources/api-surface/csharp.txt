@@ -2133,6 +2133,27 @@ PetstoreClient.Models.File: public override string ToString()
 PetstoreClient.Models.File: public static bool op_Equality(PetstoreClient.Models.File? left, PetstoreClient.Models.File? right)
 PetstoreClient.Models.File: public static bool op_Inequality(PetstoreClient.Models.File? left, PetstoreClient.Models.File? right)
 PetstoreClient.Models.File: public virtual bool Equals(PetstoreClient.Models.File? other)
+PetstoreClient.Models.FormatDefaults: protected .ctor(PetstoreClient.Models.FormatDefaults original)
+PetstoreClient.Models.FormatDefaults: protected virtual System.Type EqualityContract { get; }
+PetstoreClient.Models.FormatDefaults: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
+PetstoreClient.Models.FormatDefaults: public .ctor()
+PetstoreClient.Models.FormatDefaults: public System.DateOnly? CreatedOn { get; init; }
+PetstoreClient.Models.FormatDefaults: public System.DateTimeOffset? CreatedAt { get; init; }
+PetstoreClient.Models.FormatDefaults: public System.Guid? Identifier { get; init; }
+PetstoreClient.Models.FormatDefaults: public System.Net.IPAddress? Gateway { get; init; }
+PetstoreClient.Models.FormatDefaults: public System.Net.IPAddress? Relay { get; init; }
+PetstoreClient.Models.FormatDefaults: public System.TimeOnly? Alarm { get; init; }
+PetstoreClient.Models.FormatDefaults: public System.TimeSpan? Interval { get; init; }
+PetstoreClient.Models.FormatDefaults: public System.Uri? Homepage { get; init; }
+PetstoreClient.Models.FormatDefaults: public byte[]? Token { get; init; }
+PetstoreClient.Models.FormatDefaults: public decimal? Fee { get; init; }
+PetstoreClient.Models.FormatDefaults: public decimal? Total { get; init; }
+PetstoreClient.Models.FormatDefaults: public override bool Equals(object? obj)
+PetstoreClient.Models.FormatDefaults: public override int GetHashCode()
+PetstoreClient.Models.FormatDefaults: public override string ToString()
+PetstoreClient.Models.FormatDefaults: public static bool op_Equality(PetstoreClient.Models.FormatDefaults? left, PetstoreClient.Models.FormatDefaults? right)
+PetstoreClient.Models.FormatDefaults: public static bool op_Inequality(PetstoreClient.Models.FormatDefaults? left, PetstoreClient.Models.FormatDefaults? right)
+PetstoreClient.Models.FormatDefaults: public virtual bool Equals(PetstoreClient.Models.FormatDefaults? other)
 PetstoreClient.Models.Freeform: protected .ctor(PetstoreClient.Models.Freeform original)
 PetstoreClient.Models.Freeform: protected virtual System.Type EqualityContract { get; }
 PetstoreClient.Models.Freeform: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
@@ -3854,6 +3875,7 @@ public record PetstoreClient.Models.Employee : System.IEquatable<PetstoreClient.
 public record PetstoreClient.Models.EnumFlags : System.IEquatable<PetstoreClient.Models.EnumFlags>
 public record PetstoreClient.Models.Error : System.IEquatable<PetstoreClient.Models.Error>
 public record PetstoreClient.Models.File : System.IEquatable<PetstoreClient.Models.File>
+public record PetstoreClient.Models.FormatDefaults : System.IEquatable<PetstoreClient.Models.FormatDefaults>
 public record PetstoreClient.Models.Freeform : System.IEquatable<PetstoreClient.Models.Freeform>
 public record PetstoreClient.Models.Label : System.IEquatable<PetstoreClient.Models.Label>
 public record PetstoreClient.Models.LabelMatch : System.IEquatable<PetstoreClient.Models.LabelMatch>, System.Text.Json.Serialization.IJsonOnDeserialized

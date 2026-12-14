@@ -32,3 +32,6 @@ DecimalContainers::DecimalContainers({List<Decimal>? amounts, Set<Decimal>? uniq
 DecimalContainers::final List<Decimal>? amounts [uses decimal:Decimal] | format: decimal maps to package:decimal's Decimal
 DecimalContainers::final Map<String, Decimal>? amountsByName [uses decimal:Decimal] | format: decimal maps to package:decimal's Decimal
 DecimalContainers::final Set<Decimal>? uniqueAmounts [uses decimal:Decimal] | format: decimal maps to package:decimal's Decimal
+FormatDefaults::FormatDefaults({UuidValue? identifier, String? homepage = 'https://example.com/start', String? alarm = '08:30:15', Duration? interval = const Duration(microseconds: 5400000000), Uint8List? token, String? gateway = '192.0.2.1', String? relay = '2001:db8::1', Decimal? fee, Decimal? total, DateTime? createdOn, DateTime? createdAt}) [uses decimal:Decimal] | format: decimal maps to package:decimal's Decimal, which the barrel re-exports so callers need no direct dependency
+FormatDefaults::final Decimal? fee [uses decimal:Decimal] | format: decimal maps to package:decimal's Decimal, which the barrel re-exports so callers need no direct dependency
+FormatDefaults::final Decimal? total [uses decimal:Decimal] | format: decimal maps to package:decimal's Decimal, which the barrel re-exports so callers need no direct dependency

@@ -1174,6 +1174,14 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                         planModelImports((DecidedModel) model.vendorExtensions.get("decided"));
                 final Set<String> header = new TreeSet<>(plan.libraryLines());
                 dateDefault.stream().filter(model.imports::contains).forEach(header::add);
+                // A typed default names its module, which no printed type of the model does.
+                for (final CodegenProperty property : model.vars) {
+                    for (final String module : List.of("datetime", "ipaddress")) {
+                        if (property.defaultValue != null && property.defaultValue.startsWith(module + ".")) {
+                            header.add("import " + module);
+                        }
+                    }
+                }
                 model.vendorExtensions.put("typeImports", new ArrayList<>(header));
                 model.imports.clear();
                 model.imports.addAll(plan.modelLines());

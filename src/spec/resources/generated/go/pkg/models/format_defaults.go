@@ -12,9 +12,7 @@
 package models
 
 import (
-	"bytes"
 	"encoding/json"
-	"io"
 	"net/netip"
 	"time"
 
@@ -36,7 +34,6 @@ type FormatDefaults struct {
 	Alarm      *string          `json:"alarm,omitempty"`
 	Interval   *time.Duration   `json:"interval,omitempty"`
 	Token      *[]byte          `json:"token,omitempty"`
-	Attachment *io.Reader       `json:"attachment,omitempty"`
 	Gateway    *netip.Addr      `json:"gateway,omitempty"`
 	Relay      *netip.Addr      `json:"relay,omitempty"`
 	Fee        *decimal.Decimal `json:"fee,omitempty"`
@@ -133,18 +130,6 @@ func (o FormatDefaults) WithoutToken() FormatDefaults {
 	return o
 }
 
-// WithAttachment returns a copy of the model with Attachment replaced; the receiver is unchanged.
-func (o FormatDefaults) WithAttachment(value io.Reader) FormatDefaults {
-	o.Attachment = &value
-	return o
-}
-
-// WithoutAttachment returns a copy of the model with Attachment left unset; the receiver is unchanged.
-func (o FormatDefaults) WithoutAttachment() FormatDefaults {
-	o.Attachment = nil
-	return o
-}
-
 // WithGateway returns a copy of the model with Gateway replaced; the receiver is unchanged.
 func (o FormatDefaults) WithGateway(value netip.Addr) FormatDefaults {
 	o.Gateway = &value
@@ -224,7 +209,6 @@ func NewFormatDefaults() *FormatDefaults {
 	var defaultAlarm string = "08:30:15"
 	var defaultInterval time.Duration = time.Duration(5400000000000)
 	var defaultToken []byte = []byte{104, 101, 108, 108, 111}
-	var defaultAttachment io.Reader = bytes.NewReader([]byte{104, 101, 108, 108, 111})
 	var defaultGateway netip.Addr = netip.MustParseAddr("192.0.2.1")
 	var defaultRelay netip.Addr = netip.MustParseAddr("2001:db8::1")
 	var defaultFee decimal.Decimal = decimal.RequireFromString("12.5")
@@ -237,7 +221,6 @@ func NewFormatDefaults() *FormatDefaults {
 		Alarm:      &defaultAlarm,
 		Interval:   &defaultInterval,
 		Token:      &defaultToken,
-		Attachment: &defaultAttachment,
 		Gateway:    &defaultGateway,
 		Relay:      &defaultRelay,
 		Fee:        &defaultFee,
@@ -303,11 +286,6 @@ func (o *FormatDefaults) UnmarshalJSON(data []byte) error {
 			return err
 		}
 	}
-	if value, ok := members["attachment"]; ok {
-		if err := unmarshalValue(value, &out.Attachment); err != nil {
-			return err
-		}
-	}
 	if value, ok := members["gateway"]; ok {
 		if err := decodeChecked(value, &out.Gateway, "gateway", checkIPv4); err != nil {
 			return err
@@ -361,10 +339,6 @@ func (o *FormatDefaults) UnmarshalJSON(data []byte) error {
 	if _, ok := members["token"]; !ok {
 		var defaultToken []byte = []byte{104, 101, 108, 108, 111}
 		out.Token = &defaultToken
-	}
-	if _, ok := members["attachment"]; !ok {
-		var defaultAttachment io.Reader = bytes.NewReader([]byte{104, 101, 108, 108, 111})
-		out.Attachment = &defaultAttachment
 	}
 	if _, ok := members["gateway"]; !ok {
 		var defaultGateway netip.Addr = netip.MustParseAddr("192.0.2.1")

@@ -28,7 +28,6 @@ module Petstore::Client
         alarm: 'alarm',
         interval: 'interval',
         token: 'token',
-        attachment: 'attachment',
         gateway: 'gateway',
         relay: 'relay',
         fee: 'fee',
@@ -49,7 +48,6 @@ module Petstore::Client
         alarm: 'Tod::TimeOfDay',
         interval: 'ISO8601::Duration',
         token: 'String',
-        attachment: 'File',
         gateway: 'IPAddr',
         relay: 'IPAddr',
         fee: 'BigDecimal',
@@ -139,7 +137,6 @@ module Petstore::Client
       attribute :alarm, Types::Any.optional.meta(omittable: true).default(Tod::TimeOfDay.parse('08:30:15').freeze)
       attribute :interval, Types::Any.optional.meta(omittable: true).default(ISO8601::Duration.new('PT1H30M').freeze)
       attribute :token, Types::Any.optional.meta(omittable: true).default("\x68\x65\x6c\x6c\x6f".b.freeze)
-      attribute :attachment, Types::Any.optional.meta(omittable: true).default("\x68\x65\x6c\x6c\x6f".b.freeze)
       attribute :gateway, Types::Any.optional.meta(omittable: true).default(IPAddr.new('192.0.2.1').freeze)
       attribute :relay, Types::Any.optional.meta(omittable: true).default(IPAddr.new('2001:db8::1').freeze)
       attribute :fee, Types::Any.optional.meta(omittable: true).default(BigDecimal('12.5').freeze)

@@ -59,9 +59,6 @@ class FormatDefaults implements \Ds\Hashable, \Stringable
     #[SerializedName('token')]
     public readonly string $token;
 
-    #[SerializedName('attachment')]
-    public readonly \SplFileObject $attachment;
-
     #[\PetstoreClient\WireFormat('ipv4')]
     #[SerializedName('gateway')]
     public readonly string $gateway;
@@ -91,7 +88,6 @@ class FormatDefaults implements \Ds\Hashable, \Stringable
         \DateTimeImmutable $alarm = new \DateTimeImmutable('08:30:15'),
         \DateInterval $interval = new \DateInterval('PT1H30M'),
         string $token = 'aGVsbG8=',
-        \SplFileObject $attachment = new \SplFileObject('data://text/plain;base64,aGVsbG8='),
         string $gateway = '192.0.2.1',
         string $relay = '2001:db8::1',
         ?\Brick\Math\BigDecimal $fee = null,
@@ -105,7 +101,6 @@ class FormatDefaults implements \Ds\Hashable, \Stringable
         $this->alarm = $alarm;
         $this->interval = $interval;
         $this->token = $token;
-        $this->attachment = $attachment;
         $this->gateway = $gateway;
         $this->relay = $relay;
         $feeDefault = \Brick\Math\BigDecimal::of('12.5');
@@ -127,7 +122,6 @@ class FormatDefaults implements \Ds\Hashable, \Stringable
             alarm: $this->alarm,
             interval: $this->interval,
             token: $this->token,
-            attachment: $this->attachment,
             gateway: $this->gateway,
             relay: $this->relay,
             fee: $this->fee,
@@ -148,7 +142,6 @@ class FormatDefaults implements \Ds\Hashable, \Stringable
             alarm: $this->alarm,
             interval: $this->interval,
             token: $this->token,
-            attachment: $this->attachment,
             gateway: $this->gateway,
             relay: $this->relay,
             fee: $this->fee,
@@ -169,7 +162,6 @@ class FormatDefaults implements \Ds\Hashable, \Stringable
             alarm: $alarm,
             interval: $this->interval,
             token: $this->token,
-            attachment: $this->attachment,
             gateway: $this->gateway,
             relay: $this->relay,
             fee: $this->fee,
@@ -190,7 +182,6 @@ class FormatDefaults implements \Ds\Hashable, \Stringable
             alarm: $this->alarm,
             interval: $interval,
             token: $this->token,
-            attachment: $this->attachment,
             gateway: $this->gateway,
             relay: $this->relay,
             fee: $this->fee,
@@ -211,28 +202,6 @@ class FormatDefaults implements \Ds\Hashable, \Stringable
             alarm: $this->alarm,
             interval: $this->interval,
             token: $token,
-            attachment: $this->attachment,
-            gateway: $this->gateway,
-            relay: $this->relay,
-            fee: $this->fee,
-            total: $this->total,
-            createdOn: $this->createdOn,
-            createdAt: $this->createdAt,
-        );
-    }
-
-    /**
-     * Returns a copy of this model with attachment replaced. This model is not changed.
-     */
-    public function withAttachment(\SplFileObject $attachment): self
-    {
-        return new self(
-            identifier: $this->identifier,
-            homepage: $this->homepage,
-            alarm: $this->alarm,
-            interval: $this->interval,
-            token: $this->token,
-            attachment: $attachment,
             gateway: $this->gateway,
             relay: $this->relay,
             fee: $this->fee,
@@ -253,7 +222,6 @@ class FormatDefaults implements \Ds\Hashable, \Stringable
             alarm: $this->alarm,
             interval: $this->interval,
             token: $this->token,
-            attachment: $this->attachment,
             gateway: $gateway,
             relay: $this->relay,
             fee: $this->fee,
@@ -274,7 +242,6 @@ class FormatDefaults implements \Ds\Hashable, \Stringable
             alarm: $this->alarm,
             interval: $this->interval,
             token: $this->token,
-            attachment: $this->attachment,
             gateway: $this->gateway,
             relay: $relay,
             fee: $this->fee,
@@ -295,7 +262,6 @@ class FormatDefaults implements \Ds\Hashable, \Stringable
             alarm: $this->alarm,
             interval: $this->interval,
             token: $this->token,
-            attachment: $this->attachment,
             gateway: $this->gateway,
             relay: $this->relay,
             fee: $fee,
@@ -316,7 +282,6 @@ class FormatDefaults implements \Ds\Hashable, \Stringable
             alarm: $this->alarm,
             interval: $this->interval,
             token: $this->token,
-            attachment: $this->attachment,
             gateway: $this->gateway,
             relay: $this->relay,
             fee: $this->fee,
@@ -337,7 +302,6 @@ class FormatDefaults implements \Ds\Hashable, \Stringable
             alarm: $this->alarm,
             interval: $this->interval,
             token: $this->token,
-            attachment: $this->attachment,
             gateway: $this->gateway,
             relay: $this->relay,
             fee: $this->fee,
@@ -358,7 +322,6 @@ class FormatDefaults implements \Ds\Hashable, \Stringable
             alarm: $this->alarm,
             interval: $this->interval,
             token: $this->token,
-            attachment: $this->attachment,
             gateway: $this->gateway,
             relay: $this->relay,
             fee: $this->fee,
