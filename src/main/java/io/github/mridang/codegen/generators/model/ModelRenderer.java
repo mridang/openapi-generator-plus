@@ -979,9 +979,15 @@ public final class ModelRenderer {
                 }
             }
         } else if (t instanceof TypeNode.Scalar) {
-            String form = scalarDefaultForm(((TypeNode.Scalar) t).kind(), typed.value());
+            TypeNode.Scalar scalar = (TypeNode.Scalar) t;
+            String form = scalarDefaultForm(scalar.kind(), typed.value());
             if (form != null) {
                 return form;
+            }
+            // A format no scalar kind names (such as email) that the language types apart from its string.
+            String formatted = descriptor.stringFormatDefault(scalar.format());
+            if (formatted != null) {
+                return decisions.layout(ModelDescriptor.fill(formatted, descriptor.escapeString(typed.value())));
             }
         }
         String text = literal(typed);
@@ -1254,7 +1260,10 @@ public final class ModelRenderer {
         Set<ModelId> found = new java.util.HashSet<>();
         for (Map.Entry<ModelId, Model> e : graph.models().entrySet()) {
             Model m = e.getValue();
-            if (m instanceof ObjectModel || (m instanceof UnionModel
+            // A tuple the language writes as a type alias is not a class, so a union holding one is not either.
+            boolean aliasedTuple = m instanceof ObjectModel && ((ObjectModel) m).positional()
+                    && descriptor.aliasesUnionsOfValues();
+            if ((m instanceof ObjectModel && !aliasedTuple) || (m instanceof UnionModel
                     && (((UnionModel) m).inclusive() || !descriptor.aliasesUnionsOfValues()
                             || ((UnionModel) m).discriminator() != null))) {
                 found.add(e.getKey());

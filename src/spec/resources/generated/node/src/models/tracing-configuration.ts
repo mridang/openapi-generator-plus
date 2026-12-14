@@ -11,8 +11,12 @@ import { TracingConfiguration2 } from "./tracing-configuration2.js";
 
 export type TracingConfiguration = string | TracingConfiguration2;
 /* The variants of this union, read by the serializer when another variant names this alias (a
- * recursive map value). A type alias has no class to decode into, so it carries no decoder. */
+ * recursive map value). A type alias has no class to decode into, so the constant below only names it. */
 export const TracingConfigurationVariants: readonly string[] = [
   "string",
   "TracingConfiguration2",
 ];
+/* What ObjectSerializer.deserialize takes to decode the alias. */
+export const TracingConfiguration = {
+  UNION_VARIANTS: TracingConfigurationVariants,
+} as unknown as new () => TracingConfiguration;

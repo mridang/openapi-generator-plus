@@ -288,10 +288,14 @@ class NodeModelDescriptorTest {
 
     @Test
     void aStringOfATypedFormatIsBuiltFromItsTextAndNeverLeftBare() {
-        for (String format : List.of("uuid", "email", "decimal", "duration", "time", "byte", "binary")) {
+        for (String format : List.of("email", "decimal")) {
             assertTrue(NodeModelDescriptor.DESCRIPTOR.stringFormatDefault(format).contains("{0}"), format);
         }
-        assertEquals("'{0}' as UUID", NodeModelDescriptor.DESCRIPTOR.stringFormatDefault("uuid"));
+        for (DefaultForm form : List.of(DefaultForm.URI, DefaultForm.UUID, DefaultForm.DURATION, DefaultForm.TIME,
+                DefaultForm.BYTES, DefaultForm.BINARY)) {
+            assertTrue(NodeModelDescriptor.DESCRIPTOR.defaultForm(form).contains("{0}"), form.name());
+        }
+        assertEquals("'{0}' as UUID", NodeModelDescriptor.DESCRIPTOR.defaultForm(DefaultForm.UUID));
         assertEquals(null, NodeModelDescriptor.DESCRIPTOR.stringFormatDefault("date-time"));
     }
 }

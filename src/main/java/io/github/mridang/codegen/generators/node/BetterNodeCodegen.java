@@ -22,6 +22,7 @@ import java.util.Set;
 import java.util.SortedSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CliOption;
 import org.openapitools.codegen.CodegenConstants;
@@ -603,7 +604,39 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         }
         objs.put("brandImports", new ArrayList<>(brands));
         objs.put("hasBrandImports", !brands.isEmpty());
+        objs.put("hasTemporalImport", namesTemporal(opsObj));
     }
+
+    /**
+     * Whether a signature of the API file prints a {@code Temporal} type: a return type, or a parameter
+     * that is not held by an Options object, whose own file imports it.
+     */
+    static boolean namesTemporal(@Nullable final Object operations) {
+        if (!(operations instanceof List<?>)) {
+            return false;
+        }
+        return ((List<?>) operations).stream()
+                .map(CodegenOperation.class::cast)
+                .flatMap(op -> Stream.concat(
+                        Stream.of(op.returnType),
+                        Stream.concat(op.allParams.stream(), op.pathParams.stream())
+                                .filter(p -> !p.isQueryParam && !p.isHeaderParam && !p.isFormParam
+                                        && !p.isCookieParam)
+                                .map(p -> p.dataType)))
+                .anyMatch(type -> type != null && type.contains("Temporal."));
+    }
+
+    /** A branded string is a string at run time, so it takes the empty-text guard a string takes. */
+    static void decideNodeEmptyTextGuards(final CodegenOperation op) {
+        decideEmptyTextGuards(op);
+        Stream.of(op.pathParams, op.queryParams, op.headerParams, op.formParams, op.cookieParams)
+                .filter(Objects::nonNull)
+                .flatMap(List::stream)
+                .filter(p -> p.isString && STRING_BRANDS.contains(p.dataType))
+                .forEach(p -> p.vendorExtensions.put("guardsEmpty", true));
+    }
+
+    private static final Set<String> STRING_BRANDS = Set.of("UUID", "URI", "Email");
 
     private static final Set<String> BRAND_TYPES = Set.of("UUID", "URI", "Email", "Decimal");
 
@@ -708,6 +741,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                     (List<CodegenOperation>) operations.get("operation");
             if (decimalOps != null) {
                 decimalOps.forEach(BetterNodeCodegen::markDecimalReturn);
+                decimalOps.forEach(BetterNodeCodegen::decideNodeEmptyTextGuards);
                 decimalOps.forEach(op -> {
                     if (op.returnProperty != null) {
                         markBigint(op.returnProperty);

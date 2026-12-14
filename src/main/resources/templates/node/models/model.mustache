@@ -71,8 +71,12 @@ export type {{classname}} = (typeof {{classname}})[keyof typeof {{classname}}];
 {{#vendorExtensions.decided.aliasUnion}}
 export type {{classname}} = {{#vendorExtensions.decided.aliasTypes}}{{{.}}}{{^-last}} | {{/-last}}{{/vendorExtensions.decided.aliasTypes}};
 /* The variants of this union, read by the serializer when another variant names this alias (a
- * recursive map value). A type alias has no class to decode into, so it carries no decoder. */
+ * recursive map value). A type alias has no class to decode into, so the constant below only names it. */
 export const {{classname}}Variants: readonly string[] = [{{#vendorExtensions.decided.aliasTypes}}'{{{.}}}'{{^-last}}, {{/-last}}{{/vendorExtensions.decided.aliasTypes}}];
+/* What ObjectSerializer.deserialize takes to decode the alias. */
+export const {{classname}} = {
+  UNION_VARIANTS: {{classname}}Variants,
+} as unknown as new () => {{classname}};
 {{/vendorExtensions.decided.aliasUnion}}
 {{^vendorExtensions.decided.aliasUnion}}
 export type {{classname}}Type = {{#vendorExtensions.decided.variants}}{{{typeText}}}{{^-last}} | {{/-last}}{{/vendorExtensions.decided.variants}};
@@ -387,6 +391,10 @@ export class {{classname}} {
  */
 {{/description}}
 export type {{classname}} = [{{#vars}}{{{vendorExtensions.decided.typeText}}}{{^-last}}, {{/-last}}{{/vars}}];
+/* What ObjectSerializer.deserialize takes to decode the tuple: a tuple has no class. */
+export const {{classname}} = {
+  TUPLE_ITEMS: [{{#vars}}'{{{vendorExtensions.decided.typeText}}}'{{^-last}}, {{/-last}}{{/vars}}],
+} as unknown as new () => {{classname}};
 {{#vars}}
 
 {{#vendorExtensions.decidedEnum}}

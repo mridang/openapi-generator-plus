@@ -1382,4 +1382,24 @@ class BetterNodeCodegenTest {
 
         assertTrue(api.contains("new GetParcelResponse(ObjectSerializer.deserialize(json, Letter)!)"));
     }
+
+  @Test
+  void anApiFileImportsTemporalOnlyForTheTypesItsSignaturesPrint() {
+    final org.openapitools.codegen.CodegenOperation returns = new org.openapitools.codegen.CodegenOperation();
+    returns.returnType = "Temporal.Duration";
+    final org.openapitools.codegen.CodegenOperation positional = new org.openapitools.codegen.CodegenOperation();
+    final org.openapitools.codegen.CodegenParameter body = new org.openapitools.codegen.CodegenParameter();
+    body.dataType = "Temporal.PlainTime";
+    body.isBodyParam = true;
+    positional.allParams.add(body);
+    final org.openapitools.codegen.CodegenOperation inOptions = new org.openapitools.codegen.CodegenOperation();
+    final org.openapitools.codegen.CodegenParameter query = new org.openapitools.codegen.CodegenParameter();
+    query.dataType = "Temporal.PlainDate";
+    query.isQueryParam = true;
+    inOptions.allParams.add(query);
+
+    assertTrue(BetterNodeCodegen.namesTemporal(java.util.List.of(returns)));
+    assertTrue(BetterNodeCodegen.namesTemporal(java.util.List.of(positional)));
+    assertFalse(BetterNodeCodegen.namesTemporal(java.util.List.of(inOptions)));
+  }
 }

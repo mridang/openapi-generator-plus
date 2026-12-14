@@ -9,5 +9,9 @@
 
 export type RetentionLength = string;
 /* The variants of this union, read by the serializer when another variant names this alias (a
- * recursive map value). A type alias has no class to decode into, so it carries no decoder. */
+ * recursive map value). A type alias has no class to decode into, so the constant below only names it. */
 export const RetentionLengthVariants: readonly string[] = ["string"];
+/* What ObjectSerializer.deserialize takes to decode the alias. */
+export const RetentionLength = {
+  UNION_VARIANTS: RetentionLengthVariants,
+} as unknown as new () => RetentionLength;

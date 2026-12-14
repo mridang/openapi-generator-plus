@@ -11,5 +11,9 @@ import { Note } from "./note.js";
 
 export type AliasOfUnion = string | Note;
 /* The variants of this union, read by the serializer when another variant names this alias (a
- * recursive map value). A type alias has no class to decode into, so it carries no decoder. */
+ * recursive map value). A type alias has no class to decode into, so the constant below only names it. */
 export const AliasOfUnionVariants: readonly string[] = ["string", "Note"];
+/* What ObjectSerializer.deserialize takes to decode the alias. */
+export const AliasOfUnion = {
+  UNION_VARIANTS: AliasOfUnionVariants,
+} as unknown as new () => AliasOfUnion;

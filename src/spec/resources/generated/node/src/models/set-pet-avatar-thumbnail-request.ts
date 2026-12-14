@@ -9,8 +9,12 @@
 
 export type SetPetAvatarThumbnailRequest = Uint8Array | Array<Uint8Array>;
 /* The variants of this union, read by the serializer when another variant names this alias (a
- * recursive map value). A type alias has no class to decode into, so it carries no decoder. */
+ * recursive map value). A type alias has no class to decode into, so the constant below only names it. */
 export const SetPetAvatarThumbnailRequestVariants: readonly string[] = [
   "Uint8Array",
   "Array<Uint8Array>",
 ];
+/* What ObjectSerializer.deserialize takes to decode the alias. */
+export const SetPetAvatarThumbnailRequest = {
+  UNION_VARIANTS: SetPetAvatarThumbnailRequestVariants,
+} as unknown as new () => SetPetAvatarThumbnailRequest;

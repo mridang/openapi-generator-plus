@@ -835,7 +835,9 @@ function decodePlainVariant(json: unknown, schemaName: string): unknown {
 
 /** Whether a union variant name is a generated model class. */
 function isModelVariant(schemaName: string): boolean {
-  return (models as Record<string, unknown>)[schemaName.trim()] !== undefined;
+  return (
+    typeof (models as Record<string, unknown>)[schemaName.trim()] === "function"
+  );
 }
 
 const MAX_JSON_DEPTH = 1000;
@@ -1564,9 +1566,34 @@ export class ObjectSerializer {
     );
   }
 
-  static deserialize<T>(json: unknown, cls: ClassConstructor<T>): T | null {
+  static deserialize<T>(
+    json: unknown,
+    cls: ClassConstructor<T> | Readonly<Record<string, T>>,
+  ): T | null {
     if (json === null || json === undefined) {
       return null;
+    }
+    /* A union alias has no class: its value names the variants to match. */
+    const aliasVariants = (cls as { UNION_VARIANTS?: readonly string[] })
+      .UNION_VARIANTS;
+    if (aliasVariants) {
+      return ObjectSerializer.deserializeUnion(json, [...aliasVariants]) as T;
+    }
+    const tupleItems = (cls as { TUPLE_ITEMS?: readonly string[] }).TUPLE_ITEMS;
+    if (tupleItems) {
+      if (!Array.isArray(json) || json.length !== tupleItems.length) {
+        throw new SerializationError(
+          `Expected a tuple of ${tupleItems.length} items.`,
+        );
+      }
+      return json as T;
+    }
+    /* An enum is a const object of its wire values, not a class to construct. */
+    if (typeof cls !== "function") {
+      return ObjectSerializer.deserializeEnum<T>(
+        json,
+        cls as Record<string, unknown>,
+      );
     }
     try {
       const clsRecord = cls as unknown as Record<string, unknown>;

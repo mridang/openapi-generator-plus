@@ -4923,7 +4923,7 @@ class AbstractBetterCodegenTest {
     }
 
     @Test
-    void aStringDefaultOfAFormatTheLanguageTypesApartIsLeftOut() {
+    void aStringDefaultOfAFormatTheLanguageTypesApartTakesItsTypedForm() {
         final List<CodegenProperty> vars = modelsOf("java", "Holder",
                 "    Holder:",
                 "      type: object",
@@ -4931,7 +4931,8 @@ class AbstractBetterCodegenTest {
                 "        id: {type: string, format: uuid, default: '00000000-0000-0000-0000-000000000000'}",
                 "        text: {type: string, default: abc}");
         assertAll(
-                () -> assertNull(vars.get(0).defaultValue),
+                () -> assertEquals("java.util.UUID.fromString(\"00000000-0000-0000-0000-000000000000\")",
+                        vars.get(0).defaultValue),
                 () -> assertEquals("\"abc\"", vars.get(1).defaultValue));
     }
 

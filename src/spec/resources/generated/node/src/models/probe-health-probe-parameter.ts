@@ -9,8 +9,12 @@
 
 export type ProbeHealthProbeParameter = string | number;
 /* The variants of this union, read by the serializer when another variant names this alias (a
- * recursive map value). A type alias has no class to decode into, so it carries no decoder. */
+ * recursive map value). A type alias has no class to decode into, so the constant below only names it. */
 export const ProbeHealthProbeParameterVariants: readonly string[] = [
   "string",
   "number",
 ];
+/* What ObjectSerializer.deserialize takes to decode the alias. */
+export const ProbeHealthProbeParameter = {
+  UNION_VARIANTS: ProbeHealthProbeParameterVariants,
+} as unknown as new () => ProbeHealthProbeParameter;

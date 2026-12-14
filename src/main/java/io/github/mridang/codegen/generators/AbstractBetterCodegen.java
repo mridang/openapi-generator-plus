@@ -3112,10 +3112,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 return literal;
             }
             final String escaped = escapeStringDefault(String.valueOf(value));
-            final String uri = "uri".equals(unaliased.getFormat())
-                    ? defaultForm(ModelDescriptor.DefaultForm.URI, escaped) : null;
-            if (uri != null) {
-                return uri;
+            final ModelDescriptor.DefaultForm typedForm = stringDefaultForm(unaliased.getFormat());
+            final String typed = typedForm != null ? defaultForm(typedForm, escaped) : null;
+            if (typed != null) {
+                return typed;
             }
             final String formatted = descriptor.stringFormatDefault(unaliased.getFormat());
             if (formatted != null) {
@@ -3161,6 +3161,30 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     Boolean.parseBoolean(value.toString()) ? getTrueLiteral() : getFalseLiteral());
         }
         return null;
+    }
+
+    /** The default form of a string of this format that a language may type apart from its string, or null. */
+    @Nullable
+    static ModelDescriptor.DefaultForm stringDefaultForm(@Nullable final String format) {
+        if (format == null) {
+            return null;
+        }
+        switch (format) {
+            case "uri":
+                return ModelDescriptor.DefaultForm.URI;
+            case "uuid":
+                return ModelDescriptor.DefaultForm.UUID;
+            case "time":
+                return ModelDescriptor.DefaultForm.TIME;
+            case "duration":
+                return ModelDescriptor.DefaultForm.DURATION;
+            case "byte":
+                return ModelDescriptor.DefaultForm.BYTES;
+            case "binary":
+                return ModelDescriptor.DefaultForm.BINARY;
+            default:
+                return null;
+        }
     }
 
     /** The literal of a kind in the descriptor's pattern, or null when it declares none. */

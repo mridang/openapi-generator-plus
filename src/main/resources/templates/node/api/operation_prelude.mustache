@@ -1,6 +1,6 @@
 {{#pathParams}}
 {{#required}}
-    if ({{paramName}} == null{{#isString}} || {{paramName}} === ''{{/isString}}) {
+    if ({{paramName}} == null{{#vendorExtensions.guardsEmpty}} || {{paramName}} === ''{{/vendorExtensions.guardsEmpty}}) {
       throw new TypeError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{nickname}}");
     }
 {{/required}}
@@ -15,14 +15,14 @@
 {{#queryParams}}
 {{#required}}
 {{#vendorExtensions.param.queryRequiredNullable}}
-{{#isString}}
+{{#vendorExtensions.guardsEmpty}}
     if (options?.{{paramName}} === '') {
       throw new TypeError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{nickname}}");
     }
-{{/isString}}
+{{/vendorExtensions.guardsEmpty}}
 {{/vendorExtensions.param.queryRequiredNullable}}
 {{^vendorExtensions.param.queryRequiredNullable}}
-    if (options?.{{paramName}} == null{{#isString}} || options.{{paramName}} === ''{{/isString}}) {
+    if (options?.{{paramName}} == null{{#vendorExtensions.guardsEmpty}} || options.{{paramName}} === ''{{/vendorExtensions.guardsEmpty}}) {
       throw new TypeError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{nickname}}");
     }
 {{/vendorExtensions.param.queryRequiredNullable}}
@@ -30,21 +30,21 @@
 {{/queryParams}}
 {{#headerParams}}
 {{#required}}
-    if (options?.{{paramName}} == null{{#isString}} || options.{{paramName}} === ''{{/isString}}) {
+    if (options?.{{paramName}} == null{{#vendorExtensions.guardsEmpty}} || options.{{paramName}} === ''{{/vendorExtensions.guardsEmpty}}) {
       throw new TypeError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{nickname}}");
     }
 {{/required}}
 {{/headerParams}}
 {{#formParams}}
 {{#required}}
-    if (options?.{{paramName}} == null{{#isString}} || options.{{paramName}} === ''{{/isString}}) {
+    if (options?.{{paramName}} == null{{#vendorExtensions.guardsEmpty}} || options.{{paramName}} === ''{{/vendorExtensions.guardsEmpty}}) {
       throw new TypeError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{nickname}}");
     }
 {{/required}}
 {{/formParams}}
 {{#cookieParams}}
 {{#required}}
-    if (options?.{{paramName}} == null{{#isString}} || options.{{paramName}} === ''{{/isString}}) {
+    if (options?.{{paramName}} == null{{#vendorExtensions.guardsEmpty}} || options.{{paramName}} === ''{{/vendorExtensions.guardsEmpty}}) {
       throw new TypeError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{nickname}}");
     }
 {{/required}}
