@@ -2186,7 +2186,7 @@ PetstoreClient\Models\File::public function withSize(?int $size): PetstoreClient
 PetstoreClient\Models\File::public readonly ?int $size
 PetstoreClient\Models\FormatDefaults::protected const BYTE_PROPERTIES = [ 'token' => 'scalar']
 PetstoreClient\Models\FormatDefaults::protected const DATE_PROPERTIES = [ 0 => 'createdOn']
-PetstoreClient\Models\FormatDefaults::public function __construct(?Symfony\Component\Uid\Uuid $identifier = NULL, string $homepage = 'https://example.com/start', DateTimeImmutable $alarm = new DateTimeImmutable, DateInterval $interval = new DateInterval, string $token = 'aGVsbG8=', string $gateway = '192.0.2.1', string $relay = '2001:db8::1', ?Brick\Math\BigDecimal $fee = NULL, ?Brick\Math\BigDecimal $total = NULL, DateTime $createdOn = new DateTime, DateTime $createdAt = new DateTime)
+PetstoreClient\Models\FormatDefaults::public function __construct(?Symfony\Component\Uid\Uuid $identifier = NULL, string $homepage = 'https://example.com/start', DateTimeImmutable $alarm = new DateTimeImmutable, DateInterval $interval = new DateInterval, string $token = 'hello', string $gateway = '192.0.2.1', string $relay = '2001:db8::1', ?Brick\Math\BigDecimal $fee = NULL, ?Brick\Math\BigDecimal $total = NULL, DateTime $createdOn = new DateTime, DateTime $createdAt = new DateTime)
 PetstoreClient\Models\FormatDefaults::public function __toString(): string
 PetstoreClient\Models\FormatDefaults::public function equals(mixed $other): bool
 PetstoreClient\Models\FormatDefaults::public function hash(): mixed
