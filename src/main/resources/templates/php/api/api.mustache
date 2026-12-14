@@ -67,9 +67,9 @@ class {{classname}} extends BaseApi implements {{classname}}Interface
      * @param {{>phpdoc_type}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{/description}}
 {{^description}}
-{{#isContainer}}
+{{#vendorExtensions.needsPhpDoc}}
      * @param {{>phpdoc_type}} ${{paramName}}
-{{/isContainer}}
+{{/vendorExtensions.needsPhpDoc}}
 {{/description}}
 {{#vendorExtensions.pluralExamples}}
      * @example {{#lambda.phpdocDescription}}{{{value}}} {{{summary}}}{{/lambda.phpdocDescription}}
@@ -185,9 +185,9 @@ class {{classname}} extends BaseApi implements {{classname}}Interface
      * @param {{>phpdoc_type}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
 {{/description}}
 {{^description}}
-{{#isArray}}
+{{#vendorExtensions.needsPhpDoc}}
      * @param {{>phpdoc_type}} ${{paramName}}
-{{/isArray}}
+{{/vendorExtensions.needsPhpDoc}}
 {{/description}}
 {{/pathParams}}
 {{#bodyParam}}
@@ -303,9 +303,9 @@ class {{classname}} extends BaseApi implements {{classname}}Interface
      * @param {{>phpdoc_type}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
 {{/description}}
 {{^description}}
-{{#isArray}}
+{{#vendorExtensions.needsPhpDoc}}
      * @param {{>phpdoc_type}} ${{paramName}}
-{{/isArray}}
+{{/vendorExtensions.needsPhpDoc}}
 {{/description}}
 {{/pathParams}}
 {{#bodyParam}}

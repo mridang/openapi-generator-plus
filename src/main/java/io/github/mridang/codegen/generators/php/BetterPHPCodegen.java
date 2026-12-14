@@ -1836,7 +1836,11 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                 documented.add(op.bodyParam);
             }
             for (final CodegenParameter p : documented) {
-                p.vendorExtensions.put("phpDocType", p.vendorExtensions.get("docType"));
+                final Object docType = p.vendorExtensions.get("docType");
+                p.vendorExtensions.put("phpDocType", docType == null ? null : withDsGenerics(docType.toString()));
+                /* A free-form map is no container to openapi-generator, yet its class is generic. */
+                p.vendorExtensions.put("needsPhpDoc",
+                        p.isContainer || String.valueOf(docType).startsWith("\\Ds\\"));
             }
             markStringTypedParams(op);
         }
@@ -2055,7 +2059,8 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             final String item = !text && declared != null ? declared.toString() : "string";
             d.put("streamTyped", !"string".equals(item));
             d.put("streamItemPhp", item);
-            final String documented = sse ? "SseStream<" + item + ">" : "\\Generator<int, " + item + ">";
+            final String documented = withDsGenerics(
+                    sse ? "SseStream<" + item + ">" : "\\Generator<int, " + item + ">");
             op.returnType = sse ? "SseStream" : "\\Generator";
             op.returnBaseType = op.returnType;
             op.vendorExtensions.put("phpDocReturnType", documented);

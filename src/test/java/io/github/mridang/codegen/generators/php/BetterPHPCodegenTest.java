@@ -1052,4 +1052,44 @@ class BetterPHPCodegenTest {
     assertFalse(model.contains("$span = '"), model);
     assertTrue(model.contains("$label = 'abc'"), model);
   }
+
+    @org.junit.jupiter.api.Test
+    void aDecimalDefaultInsideANullableUnionIsLeftOut(@org.junit.jupiter.api.io.TempDir final java.nio.file.Path dir)
+            throws java.io.IOException {
+        final java.nio.file.Path spec = dir.resolve("openapi.yaml");
+        java.nio.file.Files.writeString(spec, "openapi: 3.1.0\ninfo: {title: T, version: '1'}\npaths: {}\ncomponents:\n  schemas:\n"
+                + "    Holder:\n      type: object\n      required: [a]\n      properties:\n"
+                + "        a: {anyOf: [{type: number, format: decimal, default: 1.5}, {type: 'null'}]}\n");
+        final java.nio.file.Path out = dir.resolve("out");
+        io.github.mridang.codegen.generators.ProbeGenerator.generate(
+                "php-plus", java.util.Map.of("skipFormatter", "true"), out, spec.toString());
+        try (java.util.stream.Stream<java.nio.file.Path> files = java.nio.file.Files.walk(out)) {
+            final java.nio.file.Path holder = files.filter(f -> f.endsWith("Models/Holder.php")).findFirst().orElseThrow();
+            org.junit.jupiter.api.Assertions.assertFalse(java.nio.file.Files.readString(holder).contains("= 1.5"));
+        }
+    }
+
+    @org.junit.jupiter.api.Test
+    void aFreeFormMapParameterAndStreamItemDocumentTheirGenerics(@org.junit.jupiter.api.io.TempDir final java.nio.file.Path dir)
+            throws java.io.IOException {
+        final java.nio.file.Path spec = dir.resolve("openapi.yaml");
+        java.nio.file.Files.writeString(spec, "openapi: 3.0.3\ninfo: {title: T, version: '1'}\npaths:\n"
+                + "  /x/{item}:\n    get:\n      operationId: getX\n      parameters:\n"
+                + "        - {name: item, in: path, required: true, style: matrix, schema: {type: object}}\n"
+                + "      responses:\n        '204': {description: ok}\n");
+        final java.nio.file.Path out = dir.resolve("out");
+        io.github.mridang.codegen.generators.ProbeGenerator.generate(
+                "php-plus", java.util.Map.of("skipFormatter", "true"), out, spec.toString());
+        try (java.util.stream.Stream<java.nio.file.Path> files = java.nio.file.Files.walk(out)) {
+            for (final java.nio.file.Path api : files.filter(f -> f.toString().endsWith("Api.php")
+                    || f.toString().endsWith("ApiInterface.php")).filter(f -> f.toString().contains("Default"))
+                    .collect(java.util.stream.Collectors.toList())) {
+                final String text = java.nio.file.Files.readString(api);
+                org.junit.jupiter.api.Assertions.assertTrue(
+                        text.matches("(?s).*@param \\\\Ds\\\\Map<[^>]+> \\$item.*"),
+                        () -> text.lines().filter(l -> l.contains("$item")).limit(6)
+                                .collect(java.util.stream.Collectors.joining("\n")));
+            }
+        }
+    }
 }

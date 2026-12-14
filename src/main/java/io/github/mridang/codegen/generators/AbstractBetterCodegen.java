@@ -3151,6 +3151,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             return literalOf(descriptor, Literal.Kind.FLOAT64, String.valueOf(value));
         }
         if (ModelUtils.isNumberSchema(unaliased) || ModelUtils.isDecimalSchema(unaliased)) {
+            // A format: decimal value is exact, and a language that writes no default for one writes none here.
+            if ("decimal".equals(unaliased.getFormat())
+                    && descriptor.defaultlessKinds().contains(TypeNode.ScalarKind.DECIMAL)) {
+                return null;
+            }
             return literalOf(descriptor, Literal.Kind.DECIMAL, escapeText(String.valueOf(value)));
         }
         if (ModelUtils.isIntegerSchema(unaliased)) {

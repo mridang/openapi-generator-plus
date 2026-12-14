@@ -261,7 +261,8 @@ profile() {
       SETUP="COMPOSER_PROCESS_TIMEOUT=600 composer install --no-interaction --prefer-dist"
       # ext-zstd is not installed in the image, so phpstan reports the zstd_* functions as
       # undefined in lib/. Those, and only those, are ignored; any other finding fails.
-      BUILD='vendor/bin/phpstan analyse --no-progress --memory-limit=-1 --error-format=raw > phpstan.out 2>&1; rc=$?; cat phpstan.out; if [ $rc -ne 0 ] && grep -v "Function zstd_[a-z_]* not found" phpstan.out | grep -q -e ":[0-9]*:" -e "Internal error"; then exit 1; fi; exit 0'
+      # --debug runs in one process: a large SDK with many findings overflows a parallel worker's buffer.
+      BUILD='vendor/bin/phpstan analyse --no-progress --memory-limit=-1 --debug --error-format=raw > phpstan.out 2>&1; rc=$?; cat phpstan.out; if [ $rc -ne 0 ] && grep -v "Function zstd_[a-z_]* not found" phpstan.out | grep -q -e ":[0-9]*:" -e "Internal error"; then exit 1; fi; exit 0'
       SMOKE_FILE="php.php"
       SMOKE_RUN="cp /smoke/php.php smoke.php && php smoke.php"
       ;;
@@ -347,7 +348,7 @@ models_build() {
     php)
       # phpstan with no filter (the zstd lines are the environment, see RC-8), then php -l on every file.
       MODELS_STEPS=(
-        'vendor/bin/phpstan analyse --no-progress --memory-limit=-1 --error-format=raw'
+        'vendor/bin/phpstan analyse --no-progress --memory-limit=-1 --debug --error-format=raw'
         'find . -name "*.php" -not -path "./vendor/*" -exec php -l {} \;'
       )
       ;;

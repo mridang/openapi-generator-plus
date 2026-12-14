@@ -47,9 +47,9 @@ interface {{classname}}Interface
      * @param {{{vendorExtensions.phpDocType}}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{/description}}
 {{^description}}
-{{#isContainer}}
+{{#vendorExtensions.needsPhpDoc}}
      * @param {{{vendorExtensions.phpDocType}}} ${{paramName}}
-{{/isContainer}}
+{{/vendorExtensions.needsPhpDoc}}
 {{/description}}
 {{#vendorExtensions.pluralExamples}}
      * @example {{#lambda.phpdocDescription}}{{{value}}} {{{summary}}}{{/lambda.phpdocDescription}}
@@ -60,9 +60,9 @@ interface {{classname}}Interface
      * @param {{{vendorExtensions.phpDocType}}}{{^required}}|null{{/required}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{/description}}
 {{^description}}
-{{#isContainer}}
+{{#vendorExtensions.needsPhpDoc}}
      * @param {{{vendorExtensions.phpDocType}}}{{^required}}|null{{/required}} ${{paramName}}
-{{/isContainer}}
+{{/vendorExtensions.needsPhpDoc}}
 {{/description}}
 {{#vendorExtensions.pluralExamples}}
      * @example {{#lambda.phpdocDescription}}{{{value}}} {{{summary}}}{{/lambda.phpdocDescription}}
@@ -114,9 +114,9 @@ interface {{classname}}Interface
      * @param {{{vendorExtensions.phpDocType}}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
 {{/description}}
 {{^description}}
-{{#isContainer}}
+{{#vendorExtensions.needsPhpDoc}}
      * @param {{{vendorExtensions.phpDocType}}} ${{paramName}}
-{{/isContainer}}
+{{/vendorExtensions.needsPhpDoc}}
 {{/description}}
 {{/pathParams}}
 {{#bodyParam}}
@@ -124,9 +124,9 @@ interface {{classname}}Interface
      * @param {{{vendorExtensions.phpDocType}}}{{^required}}|null{{/required}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
 {{/description}}
 {{^description}}
-{{#isContainer}}
+{{#vendorExtensions.needsPhpDoc}}
      * @param {{{vendorExtensions.phpDocType}}}{{^required}}|null{{/required}} ${{paramName}}
-{{/isContainer}}
+{{/vendorExtensions.needsPhpDoc}}
 {{/description}}
 {{/bodyParam}}
 {{#vendorExtensions.op.hasOptionsParam}}
@@ -166,9 +166,9 @@ interface {{classname}}Interface
      * @param {{{vendorExtensions.phpDocType}}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
 {{/description}}
 {{^description}}
-{{#isContainer}}
+{{#vendorExtensions.needsPhpDoc}}
      * @param {{{vendorExtensions.phpDocType}}} ${{paramName}}
-{{/isContainer}}
+{{/vendorExtensions.needsPhpDoc}}
 {{/description}}
 {{/pathParams}}
 {{#bodyParam}}
@@ -176,9 +176,9 @@ interface {{classname}}Interface
      * @param {{{vendorExtensions.phpDocType}}}{{^required}}|null{{/required}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
 {{/description}}
 {{^description}}
-{{#isContainer}}
+{{#vendorExtensions.needsPhpDoc}}
      * @param {{{vendorExtensions.phpDocType}}}{{^required}}|null{{/required}} ${{paramName}}
-{{/isContainer}}
+{{/vendorExtensions.needsPhpDoc}}
 {{/description}}
 {{/bodyParam}}
 {{#vendorExtensions.op.hasOptionsParam}}
