@@ -325,8 +325,12 @@ class PhpModelDescriptorTest {
     }
 
     @Test
-    void aUuidDefaultIsDroppedBecauseAParameterDefaultCannotBeAClass() {
-        assertNull(only(withDefault(string("uuid"), "3f2504e0-4f89-11d3-9a0c-0305e82c3301"), false).defaultText());
+    void aUuidDefaultIsAssignedInTheBodyBecauseAParameterDefaultCannotCallAFactory() {
+        io.github.mridang.codegen.generators.model.DecidedModel.Field field =
+                only(withDefault(string("uuid"), "3f2504e0-4f89-11d3-9a0c-0305e82c3301"), false);
+        assertEquals("\\Symfony\\Component\\Uid\\Uuid::fromString('3f2504e0-4f89-11d3-9a0c-0305e82c3301')",
+                field.defaultText());
+        org.junit.jupiter.api.Assertions.assertTrue(field.assignedInBody());
     }
 
     @Test

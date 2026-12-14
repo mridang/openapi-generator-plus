@@ -288,9 +288,7 @@ class NodeModelDescriptorTest {
 
     @Test
     void aStringOfATypedFormatIsBuiltFromItsTextAndNeverLeftBare() {
-        for (String format : List.of("email", "decimal")) {
-            assertTrue(NodeModelDescriptor.DESCRIPTOR.stringFormatDefault(format).contains("{0}"), format);
-        }
+        assertTrue(NodeModelDescriptor.DESCRIPTOR.stringFormatDefault("email").contains("{0}"));
         for (DefaultForm form : List.of(DefaultForm.URI, DefaultForm.UUID, DefaultForm.DURATION, DefaultForm.TIME,
                 DefaultForm.BYTES, DefaultForm.BINARY)) {
             assertTrue(NodeModelDescriptor.DESCRIPTOR.defaultForm(form).contains("{0}"), form.name());

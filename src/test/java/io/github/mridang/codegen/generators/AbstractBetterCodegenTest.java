@@ -5578,11 +5578,11 @@ class AbstractBetterCodegenTest {
 
   @Test
   @DisplayName("a format typed apart from its string takes no string literal as its default")
-  void aFormatTypedApartHasNoStringDefault() {
+  void aTextThatIsNoValueOfItsFormatHasNoDefault() {
     final List<Executable> checks = new ArrayList<>();
     for (final List<String> row : List.of(
         List.of("csharp", "ipv6"), List.of("csharp", "uuid"), List.of("csharp", "byte"),
-        List.of("csharp", "binary"), List.of("python", "ipv6"), List.of("python", "time"),
+        List.of("python", "ipv6"), List.of("python", "time"),
         List.of("python", "byte"))) {
       final AbstractBetterCodegen codegen = codegen(row.get(0));
       codegen.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI().components(

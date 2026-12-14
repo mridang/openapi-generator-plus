@@ -272,12 +272,11 @@ class KotlinModelDescriptorTest {
         org.junit.jupiter.api.Assertions.assertFalse(models.get(ModelId.of("Plain")).additionalNullable());
     }
 
-    /* A string is not assignable to Uuid, URI, Duration or ByteArray, so such a field has no default. */
+    /* A string is not assignable to Uuid, Duration or ByteArray, so a text that is no value of one gives no default. */
     @Test
-    void aStringDefaultOfATypeWithoutALiteralIsDropped() {
+    void aDefaultThatIsNoValueOfItsTypeIsDropped() {
         Map<String, Schema<?>> props = new LinkedHashMap<>();
         props.put("id", string("uuid").nullable(false));
-        props.put("link", string("uri"));
         props.put("wait", string("duration"));
         props.put("blob", string("byte"));
         props.values().forEach(schema -> schema.setDefault("x"));

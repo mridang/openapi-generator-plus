@@ -861,7 +861,7 @@ class ModelRendererTest {
         DecidedModel d = render(graph(pet), SWIFT, ModelId.of("Pet"));
         assertEquals("DateComponents(year: 2024, month: 1, day: 2)", d.fields().get(0).defaultText());
         assertEquals("Date(timeIntervalSince1970: 1704164645)", d.fields().get(1).defaultText());
-        assertEquals(null, d.fields().get(2).defaultText());
+        assertEquals("UUID(uuid: (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0))", d.fields().get(2).defaultText());
     }
 
     @Test

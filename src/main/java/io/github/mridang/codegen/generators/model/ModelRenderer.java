@@ -713,6 +713,9 @@ public final class ModelRenderer {
         printed.add(type);
         String def = null;
         Literal declaredDefault = effectiveDefault(f);
+        if (declaredDefault != null && isNoValueOfItsType(f, declaredDefault)) {
+            declaredDefault = null;
+        }
         if (declaredDefault != null) {
             if (f.defaultValue() != null) {
                 def = temporalDefault(f);
@@ -961,6 +964,18 @@ public final class ModelRenderer {
         }
         Model target = graph.models().get(((TypeNode.Ref) f.type()).target());
         return target instanceof EnumModel ? ((EnumModel) target).defaultValue() : null;
+    }
+
+    /** True when the language writes the field's kind as a typed value and the default's text is none. */
+    private boolean isNoValueOfItsType(Model.Field f, Literal declared) {
+        if (!(f.type() instanceof TypeNode.Scalar)) {
+            return false;
+        }
+        TypeNode.Scalar scalar = (TypeNode.Scalar) f.type();
+        return scalar.origin() != TypeNode.Origin.UNFORMATTED_NUMBER
+                && ScalarDefaults.isTyped(descriptor, scalar.kind())
+                && ScalarDefaults.render(descriptor, scalar.kind(), declared.value()) == null
+                && temporalDefault(f) == null;
     }
 
     /**

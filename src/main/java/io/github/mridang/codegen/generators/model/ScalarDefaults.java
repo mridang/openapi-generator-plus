@@ -41,6 +41,8 @@ public final class ScalarDefaults {
     private static final Pattern UUID = Pattern.compile(
             "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}");
 
+    private static final String[] NONE = new String[0];
+
     private ScalarDefaults() {
     }
 
@@ -111,22 +113,18 @@ public final class ScalarDefaults {
     /**
      * The default of a kind in the descriptor's form for it, layout placeholders kept, or null when
      * the language declares no form (it holds the kind as its string) or the text is no value of the
-     * kind and the form needs its parts.
+     * kind.
      */
     @Nullable
     public static String render(ModelDescriptor descriptor, TypeNode.ScalarKind kind, String value) {
-        ModelDescriptor.DefaultForm form = formOf(kind);
-        if (form == null) {
-            return null;
-        }
-        String pattern = descriptor.defaultForm(form);
-        if (pattern == null && kind == TypeNode.ScalarKind.DECIMAL) {
-            pattern = descriptor.literal(Literal.Kind.DECIMAL);
-        }
+        String pattern = pattern(descriptor, kind);
         if (pattern == null) {
             return null;
         }
         String[] parts = parts(descriptor, kind, value);
+        if (parts.length == 0) {
+            return null;
+        }
         for (int i = parts.length; i <= 9; i++) {
             if (pattern.contains("{" + i + "}")) {
                 return null;
@@ -135,6 +133,23 @@ public final class ScalarDefaults {
         return ModelDescriptor.fill(pattern, parts);
     }
 
+    /** True when the language writes a default of the kind as a typed value. */
+    static boolean isTyped(ModelDescriptor descriptor, TypeNode.ScalarKind kind) {
+        return pattern(descriptor, kind) != null;
+    }
+
+    @Nullable
+    private static String pattern(ModelDescriptor descriptor, TypeNode.ScalarKind kind) {
+        ModelDescriptor.DefaultForm form = formOf(kind);
+        if (form == null) {
+            return null;
+        }
+        String pattern = descriptor.defaultForm(form);
+        return pattern == null && kind == TypeNode.ScalarKind.DECIMAL
+                ? descriptor.literal(Literal.Kind.DECIMAL) : pattern;
+    }
+
+    /** The parts of the text, none when it is no value of the kind. */
     private static String[] parts(ModelDescriptor descriptor, TypeNode.ScalarKind kind, String value) {
         String text = descriptor.escapeString(value);
         try {
@@ -147,7 +162,7 @@ public final class ScalarDefaults {
                     return instantParts(OffsetDateTime.parse(value));
                 case UUID:
                     return UUID.matcher(value).matches()
-                            ? new String[] {text, numbers(hex(value.replace("-", "")))} : new String[] {text};
+                            ? new String[] {text, numbers(uuidBytes(java.util.UUID.fromString(value)))} : NONE;
                 case IPV4:
                 case IPV6:
                     return addressParts(kind, value, text);
@@ -165,11 +180,14 @@ public final class ScalarDefaults {
                     return new String[] {text, Long.toString(duration.getSeconds()),
                         Integer.toString(duration.getNano()), Long.toString(nanos / 1_000), Long.toString(nanos),
                         Long.toString(duration.getNano() * 1_000_000_000L)};
+                case DECIMAL:
+                    new java.math.BigDecimal(value);
+                    return new String[] {text};
                 default:
                     return new String[] {text};
             }
         } catch (DateTimeParseException | IllegalArgumentException | ArithmeticException e) {
-            return new String[] {text};
+            return NONE;
         }
     }
 
@@ -185,7 +203,7 @@ public final class ScalarDefaults {
     private static String[] addressParts(TypeNode.ScalarKind kind, String value, String text) {
         Pattern shape = kind == TypeNode.ScalarKind.IPV4 ? IPV4 : IPV6;
         if (!shape.matcher(value).matches()) {
-            return new String[] {text};
+            return NONE;
         }
         try {
             byte[] address = InetAddress.getByName(value).getAddress();
@@ -193,7 +211,7 @@ public final class ScalarDefaults {
                 return new String[] {text, numbers(address)};
             }
             if (address.length != 16) {
-                return new String[] {text};
+                return NONE;
             }
             List<String> groups = new ArrayList<>();
             for (int i = 0; i < address.length; i += 2) {
@@ -201,7 +219,7 @@ public final class ScalarDefaults {
             }
             return new String[] {text, String.join(", ", groups)};
         } catch (UnknownHostException e) {
-            return new String[] {text};
+            return NONE;
         }
     }
 
@@ -213,12 +231,9 @@ public final class ScalarDefaults {
         return new String[] {text, numbers(bytes), escapes.toString(), Base64.getEncoder().encodeToString(bytes)};
     }
 
-    private static byte[] hex(String digits) {
-        byte[] bytes = new byte[digits.length() / 2];
-        for (int i = 0; i < bytes.length; i++) {
-            bytes[i] = (byte) Integer.parseInt(digits.substring(2 * i, 2 * i + 2), 16);
-        }
-        return bytes;
+    private static byte[] uuidBytes(java.util.UUID uuid) {
+        return java.nio.ByteBuffer.allocate(16).putLong(uuid.getMostSignificantBits())
+                .putLong(uuid.getLeastSignificantBits()).array();
     }
 
     private static String numbers(byte[] bytes) {
