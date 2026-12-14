@@ -2,10 +2,13 @@ package io.github.mridang.codegen.generators.model;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.SortedSet;
 import java.util.TreeSet;
+import javax.annotation.Nullable;
 
 /**
  * Builds the import lines of one file from the type references the file prints. Each reference
@@ -26,7 +29,11 @@ public final class ImportPlanner {
         String file(ModelId id);
     }
 
-    private final ModelDescriptor descriptor;
+    private final String language;
+    private final String importLine;
+    @Nullable
+    private final String generatedImportLine;
+    private final Set<String> builtins;
     private final Map<String, String> libraries;
     private final Map<String, String> lines;
     private final Targets targets;
@@ -37,7 +44,10 @@ public final class ImportPlanner {
      * @param targets the names and files of the generated models
      */
     public ImportPlanner(ModelDescriptor descriptor, String base, Targets targets) {
-        this.descriptor = descriptor;
+        this.language = descriptor.language();
+        this.importLine = descriptor.importLine();
+        this.generatedImportLine = descriptor.generatedImportLine();
+        this.builtins = Set.copyOf(descriptor.builtinTypes());
         this.libraries = descriptor.importFor();
         this.lines = descriptor.importsFor(base);
         this.targets = targets;
@@ -54,8 +64,8 @@ public final class ImportPlanner {
         SortedSet<String> out = new TreeSet<>();
         for (TypeRef ref : refs) {
             for (ModelId id : ref.models()) {
-                if (descriptor.generatedImportLine() != null) {
-                    out.add(descriptor.generatedImportLine()
+                if (generatedImportLine != null) {
+                    out.add(generatedImportLine
                             .replace("{name}", targets.name(id))
                             .replace("{file}", targets.file(id)));
                 }
@@ -64,10 +74,10 @@ public final class ImportPlanner {
                 String key = libraries.containsKey(identifier) ? identifier : root(identifier);
                 if (libraries.containsKey(key)) {
                     names.add(libraries.get(key));
-                    out.add(descriptor.importLine().replace("{0}", lines.get(key)));
-                } else if (!descriptor.builtinTypes().contains(identifier)
-                        && !descriptor.builtinTypes().contains(root(identifier))) {
-                    throw new IllegalStateException(descriptor.language() + " has no import or built-in name for '"
+                    out.add(importLine.replace("{0}", lines.get(key)));
+                } else if (!builtins.contains(identifier)
+                        && !builtins.contains(root(identifier))) {
+                    throw new IllegalStateException(language + " has no import or built-in name for '"
                             + identifier + "' in the type '" + ref.text() + "'");
                 }
             }
@@ -88,8 +98,8 @@ public final class ImportPlanner {
         private final List<String> lines;
 
         private Plan(SortedSet<String> libraries, List<String> lines) {
-            this.libraries = libraries;
-            this.lines = lines;
+            this.libraries = Collections.unmodifiableSortedSet(libraries);
+            this.lines = Collections.unmodifiableList(lines);
         }
 
         /** The import names of the library identifiers, as the descriptor's table holds them, sorted. */

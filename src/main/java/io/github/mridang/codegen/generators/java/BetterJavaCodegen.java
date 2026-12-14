@@ -1569,36 +1569,6 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * Returns {@code true} when {@code type} references the simple type name
-     * {@code name} as a whole word — matching a bare {@code OffsetDateTime} as
-     * well as the element type inside a generic such as
-     * {@code List<OffsetDateTime>}, while never matching a substring of a longer
-     * identifier. Used to decide which {@code java.*} imports an Options class
-     * needs for its parameter types.
-     */
-    private static boolean typeReferencesName(@Nullable String type, String name) {
-        if (type == null) {
-            return false;
-        }
-        int from = 0;
-        while ((from = type.indexOf(name, from)) >= 0) {
-            final int end = from + name.length();
-            final boolean leftBoundary = from == 0 || !isJavaIdentifierPart(type.charAt(from - 1));
-            final boolean rightBoundary =
-                    end == type.length() || !isJavaIdentifierPart(type.charAt(end));
-            if (leftBoundary && rightBoundary) {
-                return true;
-            }
-            from = end;
-        }
-        return false;
-    }
-
-    private static boolean isJavaIdentifierPart(char c) {
-        return Character.isJavaIdentifierPart(c);
-    }
-
-    /**
      * Returns the immutable-copy factory ({@code List.copyOf}, {@code Set.copyOf},
      * or {@code Map.copyOf}) for a collection-typed options parameter, or
      * {@code null} when the parameter is not a stored-by-reference collection.
