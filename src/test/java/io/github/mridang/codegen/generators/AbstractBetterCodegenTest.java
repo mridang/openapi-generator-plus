@@ -5450,4 +5450,36 @@ class AbstractBetterCodegenTest {
         ""));
     assertTrue(generatedFile(out, "CreateVoice.java").contains("public abstract class CreateVoice"));
   }
+
+  @Test
+  void theLibraryImportsOfAFileComeFromItsPrintedTypes() {
+    assertEquals(
+        Set.of("java.math.BigDecimal", "java.io.InputStream", "java.util.List", "java.util.Map"),
+        new BetterJavaCodegen()
+            .libraryImportsOf(List.of("BigDecimal", "List<Map<String, InputStream>>")));
+  }
+
+  @Test
+  void aPrintedTypeThatIsNeitherGeneratedNorBuiltInStopsTheGeneration() {
+    IllegalStateException failure =
+        org.junit.jupiter.api.Assertions.assertThrows(
+            IllegalStateException.class,
+            () -> new BetterJavaCodegen().libraryImportsOf(List.of("List<Widget>")));
+    assertTrue(Objects.requireNonNull(failure.getMessage()).contains("'Widget'"));
+  }
+
+  @Test
+  void aLibraryTypeTakenForAModelIsNotImportedFromTheModelPackage() {
+    BetterJavaCodegen codegen = new BetterJavaCodegen();
+    org.openapitools.codegen.model.OperationsMap objs =
+        new org.openapitools.codegen.model.OperationsMap();
+    objs.put(
+        "imports",
+        new ArrayList<>(
+            List.of(
+                Map.of(
+                    "classname", "BigDecimal", "import", codegen.toModelImport("BigDecimal")))));
+    codegen.applyCentralOperationImports(objs, List.of(), List.of());
+    assertEquals(List.of(), objs.get("imports"));
+  }
 }

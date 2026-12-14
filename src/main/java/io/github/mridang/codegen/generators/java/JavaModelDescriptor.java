@@ -55,7 +55,7 @@ public final class JavaModelDescriptor {
             "List", "Set", "Map", "ArrayList", "Arrays", "LinkedHashSet", "HashMap", "LocalDate",
             "OffsetDateTime", "LocalTime", "Duration", "BigDecimal", "UUID", "URI", "InputStream",
             "JsonProperty", "JsonValue", "JsonCreator", "JsonInclude", "JsonTypeName", "JsonTypeInfo",
-            "JsonSubTypes");
+            "JsonSubTypes", "BodySource", "ByteStream", "JsonLinesStream", "Paginator", "SseStream");
 
     /** The Java descriptor. */
     public static final ModelDescriptor DESCRIPTOR = build();
@@ -219,6 +219,12 @@ public final class JavaModelDescriptor {
                 .importLine("import {0};")
                 .builtinTypes(java.util.List.of("String", "Boolean", "Integer", "Long", "Float", "Double", "Object", "Void", "Short", "byte"))
                 .layout("src/main/java/{package}", "{Name}.java")
+                // The runtime types of the SDK that an operation signature prints.
+                .importFor("BodySource", "{base}.BodySource")
+                .importFor("ByteStream", "{base}.ByteStream")
+                .importFor("JsonLinesStream", "{base}.JsonLinesStream")
+                .importFor("Paginator", "{base}.Paginator")
+                .importFor("SseStream", "{base}.SseStream")
                 .importFor("List", "java.util.List")
                 .importFor("Set", "java.util.Set")
                 .importFor("Map", "java.util.Map")

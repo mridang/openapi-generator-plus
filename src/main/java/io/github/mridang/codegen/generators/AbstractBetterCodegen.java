@@ -93,6 +93,7 @@ import org.openapitools.codegen.utils.ModelUtils;
 import io.github.mridang.codegen.OpenApi32ParserExtension;
 import io.github.mridang.codegen.SpecWarnings;
 import io.github.mridang.codegen.generators.model.DecidedModel;
+import io.github.mridang.codegen.generators.model.ImportPlanner;
 import io.github.mridang.codegen.generators.model.DecidedTuple;
 import io.github.mridang.codegen.generators.model.Literal;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
@@ -101,6 +102,7 @@ import io.github.mridang.codegen.generators.model.Shape;
 import io.github.mridang.codegen.generators.model.NamePipeline;
 import io.github.mridang.codegen.generators.model.PipelineInput;
 import io.github.mridang.codegen.generators.model.SharedModelGenerator;
+import io.github.mridang.codegen.generators.model.TypeRef;
 import io.github.mridang.codegen.generators.model.TypeNode;
 import io.github.mridang.codegen.rules.ApplyReferenceOverridesRule;
 import io.github.mridang.codegen.rules.ContentEncodingRule;
@@ -12079,6 +12081,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             if (classname != null && known.contains(classname) && !names.contains(classname)) {
                 continue;
             }
+            // The upstream generator takes a library type the language did not map for a model.
+            if (classname != null && !known.contains(classname)
+                    && toModelImport(classname).equals(entry.get("import"))) {
+                continue;
+            }
             imports.add(entry);
             if (classname != null) {
                 present.add(classname);
@@ -13857,6 +13864,76 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Nullable
     protected ImportDeriver.Delimiters importDelimiters(String relativePath) {
         return null;
+    }
+
+    /**
+     * The library imports the printed types of one file need, by the import table of the language's descriptor.
+     * Every identifier of every printed type must be a generated model, a library type or a built-in name, so
+     * a type whose import nobody declared stops the generation and names it.
+     *
+     * @param printedTypes the types as the file prints them; a null entry prints nothing
+     * @throws IllegalStateException when a type names an identifier the language does not declare
+     */
+    protected final SortedSet<String> libraryImportsOf(final Collection<String> printedTypes) {
+        final ModelDescriptor descriptor = requireModelDescriptor("library imports");
+        final List<TypeRef> refs = printedTypes.stream()
+                .filter(Objects::nonNull)
+                .map(text -> TypeRef.of(text, List.of(), generatedModelNames()))
+                .collect(Collectors.toList());
+        return new ImportPlanner(descriptor, runtimePackage(), NO_MODEL_TARGETS).plan(refs).libraries().stream()
+                .map(path -> path.replace("{base}", runtimePackage()))
+                .collect(Collectors.toCollection(TreeSet::new));
+    }
+
+    /** The package of the SDK's own runtime types, which a {@code {base}} in the import table stands for. */
+    protected String runtimePackage() {
+        return configuredPackage();
+    }
+
+    /** The types {@link #libraryImportsOf} plans name no model, so no model is ever asked for. */
+    private static final ImportPlanner.Targets NO_MODEL_TARGETS = new ImportPlanner.Targets() {
+        @Override
+        public String name(final ModelId id) {
+            throw new IllegalStateException("No model was planned: " + id);
+        }
+
+        @Override
+        public String file(final ModelId id) {
+            throw new IllegalStateException("No model was planned: " + id);
+        }
+    };
+
+    /** The types an operation's signature prints: the return type and every parameter type. */
+    protected static List<String> signatureTypes(final CodegenOperation op) {
+        final List<String> types = new ArrayList<>();
+        types.add(op.returnType);
+        op.allParams.forEach(p -> types.add(p.dataType));
+        return types;
+    }
+
+    /**
+     * Adds to an operations file the import of every library type its signatures print, such as a
+     * {@code BigDecimal} parameter or a {@code List} nested inside a map.
+     *
+     * @param needed whether the file needs a line for an import path, which it does not for a type the
+     *     language imports by default or one the template always imports
+     */
+    @SuppressWarnings("unchecked")
+    protected final void putSignatureImports(
+            final OperationsMap objs, final List<CodegenOperation> ops, final Predicate<String> needed) {
+        final List<String> types = new ArrayList<>();
+        ops.forEach(op -> types.addAll(signatureTypes(op)));
+        final List<Map<String, String>> imports =
+                (List<Map<String, String>>) objs.getOrDefault("imports", new ArrayList<>());
+        for (final String path : libraryImportsOf(types)) {
+            if (needed.test(path) && imports.stream().noneMatch(entry -> path.equals(entry.get("import")))) {
+                final Map<String, String> entry = new HashMap<>();
+                entry.put("import", path);
+                entry.put("classname", path.substring(path.lastIndexOf('.') + 1));
+                imports.add(entry);
+            }
+        }
+        objs.put("imports", imports);
     }
 
     /** The class names of the generated models and enums, known once the models are processed. */

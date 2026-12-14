@@ -6,6 +6,7 @@ import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen.SchemeAuthSpec;
 import io.swagger.v3.oas.models.media.Schema;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import java.nio.file.Files;
 import java.nio.charset.StandardCharsets;
@@ -1215,29 +1216,13 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
             }
         }
 
-        // Parameters typed as a JVM stdlib surface (e.g. an OffsetDateTime
-        // date-time query param) need their fully-qualified import in the
-        // Options class. Kotlin's collection/primitive types are auto-imported,
-        // so only `java.*` mappings (java.time/java.math/java.io/java.net) are
-        // emitted; List/Map/Set map to kotlin.collections and are skipped.
-        final Set<String> extraImports = new LinkedHashSet<>();
-        boolean usesUuid = false;
-        for (final CodegenParameter p : optionsParams) {
-            if (p.dataType != null && p.dataType.contains("BodySource")) {
-                extraImports.add(invokerPackage + ".BodySource");
-            }
-            for (final Map.Entry<String, String> mapping : importMapping.entrySet()) {
-                if (!mapping.getValue().startsWith("java.") && !mapping.getValue().startsWith("kotlin.uuid.")) {
-                    continue;
-                }
-                if (typeReferencesName(p.dataType, mapping.getKey())
-                        || (p.items != null
-                                && typeReferencesName(p.items.dataType, mapping.getKey()))) {
-                    extraImports.add(mapping.getValue());
-                    usesUuid |= mapping.getValue().startsWith("kotlin.uuid.");
-                }
-            }
-        }
+        // Kotlin's collection types are imported by default, so only the other library types are written.
+        final Set<String> extraImports = libraryImportsOf(
+                        optionsParams.stream().map(p -> p.dataType).collect(Collectors.toList()))
+                .stream()
+                .filter(path -> !path.startsWith("kotlin.collections."))
+                .collect(Collectors.toCollection(LinkedHashSet::new));
+        final boolean usesUuid = extraImports.stream().anyMatch(path -> path.startsWith("kotlin.uuid."));
 
         final String apiPkg = apiPackage();
         final Map<String, Object> context = new HashMap<>();
@@ -1438,6 +1423,11 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         return result;
     }
 
+    @Override
+    protected String runtimePackage() {
+        return invokerPackage;
+    }
+
     /**
      * Puts the per-operation server before the optional-parameters object in
      * every operation signature: required parameters, then server, then the
@@ -1483,6 +1473,11 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                     writeResponseHeadersFile(op, opDeco);
                 }
             }
+        }
+        if (result.getOperations() != null) {
+            /* The template imports BodySource and the collection types are imported by default. */
+            putSignatureImports(result, result.getOperations().getOperation(),
+                    path -> !path.startsWith(invokerPackage + ".") && !path.startsWith("kotlin.collections."));
         }
         result.put("hasBodySource", anyBodySource);
         result.put("hasPaginator", anyPaginator);

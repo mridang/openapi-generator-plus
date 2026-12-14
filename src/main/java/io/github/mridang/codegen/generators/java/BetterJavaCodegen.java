@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.SortedSet;
 import java.util.TreeSet;
 import java.util.regex.Matcher;
@@ -129,6 +130,11 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         return GeneratorLanguage.JAVA;
     }
 
+    @Override
+    protected String runtimePackage() {
+        return invokerPackage;
+    }
+
     /**
      * Derives the per-operation {@code hasMultipleConsumes} signal that the api
      * template uses to decide whether to emit the optional request-content-type
@@ -188,7 +194,7 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                     markBinaryStream(op);
                     writeResponseHeadersFile(op);
                 }
-                putListImportWhenReferenced(processed, ops);
+                putSignatureImports(processed, ops, path -> true);
             }
         }
         return processed;
@@ -1538,7 +1544,8 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
             }
         }
 
-        final Set<String> extraImports = optionsExtraImports(optionsParams, importMapping);
+        final Set<String> extraImports = libraryImportsOf(
+                optionsParams.stream().map(p -> p.dataType).collect(Collectors.toList()));
 
         final String apiPkg = apiPackage();
         final Map<String, Object> context = new HashMap<>();
@@ -1558,36 +1565,7 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         context.put("hasModelImports", !modelTypes.isEmpty());
         context.put("extraImports", new ArrayList<>(extraImports));
         context.put("hasExtraImports", !extraImports.isEmpty());
-        context.put(
-                "hasBodySource",
-                optionsParams.stream()
-                        .anyMatch(p -> p.dataType != null && p.dataType.contains("BodySource")));
         return renderOptionsTemplate("api/options.mustache", context);
-    }
-
-    /**
-     * The java.* imports an options class needs for its parameters' types, excluding the types its
-     * template header already imports (List, Map, Set). InputStream is not in that header, so a
-     * binary parameter gets its import here; without it the class does not compile.
-     */
-    static Set<String> optionsExtraImports(
-            List<CodegenParameter> params, Map<String, String> importMapping) {
-        final Set<String> headerImported = Set.of("List", "Map", "Set");
-        final Set<String> extraImports = new LinkedHashSet<>();
-        for (final CodegenParameter p : params) {
-            for (final Map.Entry<String, String> mapping : importMapping.entrySet()) {
-                if (headerImported.contains(mapping.getKey())
-                        || !mapping.getValue().startsWith("java.")) {
-                    continue;
-                }
-                if (typeReferencesName(p.dataType, mapping.getKey())
-                        || (p.items != null
-                                && typeReferencesName(p.items.dataType, mapping.getKey()))) {
-                    extraImports.add(mapping.getValue());
-                }
-            }
-        }
-        return extraImports;
     }
 
     /**
@@ -1641,35 +1619,6 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
             return p.dataType == null || p.dataType.startsWith("List<") ? "java.util.List" : null;
         }
         return null;
-    }
-
-    /**
-     * Adds the {@code java.util.List} import to an operations file when an operation's return or
-     * parameter type names it, such as {@code List<Map<String, X>>}. The shared pass does not
-     * import a list nested inside a map, so the API interface would not compile without it.
-     */
-    @SuppressWarnings("unchecked")
-    static void putListImportWhenReferenced(OperationsMap objs, List<CodegenOperation> ops) {
-        if (ops.stream().noneMatch(BetterJavaCodegen::referencesList)) {
-            return;
-        }
-        final List<Map<String, String>> imports =
-                (List<Map<String, String>>) objs.getOrDefault("imports", new ArrayList<>());
-        final boolean present =
-                imports.stream().anyMatch(entry -> "List".equals(entry.get("classname")));
-        if (!present) {
-            final Map<String, String> entry = new HashMap<>();
-            entry.put("import", "java.util.List");
-            entry.put("classname", "List");
-            imports.add(entry);
-        }
-        objs.put("imports", imports);
-    }
-
-    /** Whether an operation's return or parameter type names {@code List}. */
-    static boolean referencesList(CodegenOperation op) {
-        return typeReferencesName(op.returnType, "List")
-                || op.allParams.stream().anyMatch(p -> typeReferencesName(p.dataType, "List"));
     }
 
     /** {@inheritDoc} */

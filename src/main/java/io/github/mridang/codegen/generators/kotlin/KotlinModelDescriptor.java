@@ -44,7 +44,7 @@ public final class KotlinModelDescriptor {
      */
     private static final List<String> IMPORTED_TYPES = List.of(
             "HashMap", "ArrayList", "LinkedHashSet", "LocalDate", "OffsetDateTime", "LocalTime", "Duration",
-            "BigDecimal", "Uuid", "URI");
+            "BigDecimal", "Uuid", "URI", "BodySource");
 
     /**
      * The Kotlin primitives. A schema named after one takes the {@code Model} prefix, but a
@@ -157,8 +157,11 @@ public final class KotlinModelDescriptor {
                 .followsReferencedDefaults(true)
                 .annotation(ModelDescriptor.AnnotationRole.WRITES_NULL, "@{invokerPackage}.WritesNull")
                 .importLine("import {0}")
-                .builtinTypes(java.util.List.of("String", "Boolean", "Int", "Long", "Float", "Double", "Any", "Nothing", "ByteArray", "Short", "Contextual"))
+                .builtinTypes(java.util.List.of("String", "Boolean", "Int", "Long", "Float", "Double", "Any", "Nothing", "ByteArray", "Short", "Contextual",
+                        // The runtime types the API template imports itself.
+                        "ByteStream", "JsonLinesStream", "Paginator", "SseStream"))
                 .layout("src/main/kotlin/{package}", "{Name}.kt")
+                .importFor("BodySource", "{base}.BodySource")
                 .importFor("List", "kotlin.collections.List")
                 .importFor("Set", "kotlin.collections.Set")
                 .importFor("Map", "kotlin.collections.Map")
