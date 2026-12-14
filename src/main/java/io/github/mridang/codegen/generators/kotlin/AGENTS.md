@@ -332,7 +332,7 @@ A `type: object` written inline is `Any`, and a free-form component of its own i
 What stays in the codegen class is runtime or configuration and not a model decision:
 
 - `postProcess` (`wrapDeclarations`, before the formatter) and `markLongLine` (after it): formatting over the written text.
-- `postProcessModels` (`dropSamePackageImports`) and `modelFilesImportModels`: import lines, derived from the written file.
+- `postProcessAllModels` and `modelFilesImportModels`: a model file imports the library types its printed types name (`DecidedModel.typeRefs`, `ImportPlanner`); ktlint prunes what the template's fixed serialization imports do not use.
 - The operation hooks (binary upload, multipart files, streaming, pagination), the scheme authenticators and the options files.
 
 ### Differences from before the shared generator
@@ -377,7 +377,7 @@ Still present: `BetterKotlinCodegen.markLongLine` and its `@Suppress("ktlint:sta
 - ktlint's `no-consecutive-comments` rejects a block comment that follows a KDoc, so implementation notes go above the class doc with a blank line, and in templates they are written as mustache comments `{{! ... }}`.
 - detekt 1.23.7 runs as `gradle detekt --console=plain` with `buildUponDefaultConfig` and `maxIssues: 0`; every switched-off rule in `detekt_yml.mustache` is named with its reason, and no generated file carries a whole-tool or rule-set suppression (named single-rule suppressions are the only allowed kind).
 - HTML entities are banned in generated text everywhere (generator comment rules); use numeric references such as `&#38;` where an ampersand is needed in prose.
-- Generated sources must not import siblings of their own package (`dropSamePackageImports`), since ktlint's `no-unused-imports` reports them; wildcard imports are allowed only for the SDK's own packages and JUnit's Assertions.
+- Generated sources must not import siblings of their own package (`modelFilesImportModels` is false), since ktlint's `no-unused-imports` reports them; wildcard imports are allowed only for the SDK's own packages and JUnit's Assertions.
 - A `$` from a spec must be escaped to `\$` in every literal and enum value; `/*` and `*/` in prose must be neutralised in KDoc.
 - Gradle runs in the `gradle:9-jdk21` container with `GRADLE_USER_HOME=/root/.cache/kotlin/gradle`; a build that needs the network for the ktlint binary (the formatter step downloads ktlint 1.5.0 with retries) can flake locally, so rerun before treating it as a regression.
 - Regenerating the golden runs Docker-based formatters per language; commit all twelve goldens current, never a subset.

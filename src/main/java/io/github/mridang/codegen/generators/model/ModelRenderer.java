@@ -330,6 +330,9 @@ public final class ModelRenderer {
         }
         String fileName = decisions.fileName(id);
         String rawType = m instanceof EnumModel ? rawTypeText(((EnumModel) m).rawKind()) : null;
+        if (rawType != null) {
+            types.add(TypeRef.of(rawType, Collections.<ModelId>emptyList(), Collections.<String>emptyList()));
+        }
         List<DecidedModel.Mapping> mapping = new ArrayList<>();
         Shape additionalShape = null;
         boolean alias = false;

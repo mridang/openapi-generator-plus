@@ -1938,9 +1938,11 @@ public final class DecidedModel {
         return this;
     }
 
-    /** The types the file of this model prints, each with the other models it names. */
+    /** The types the file of this model prints, its nested enums included, each with the models it names. */
     public List<TypeRef> typeRefs() {
-        return typeRefs;
+        List<TypeRef> all = new ArrayList<>(typeRefs);
+        nestedEnums.forEach(nested -> all.addAll(nested.typeRefs()));
+        return Collections.unmodifiableList(all);
     }
 
     private List<Mapping> composed = Collections.emptyList();

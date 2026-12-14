@@ -1025,4 +1025,14 @@ class ModelRendererTest {
         assertEquals(Collections.singletonList(ModelId.of("Tag")),
                 d.typeRefs().stream().flatMap(ref -> ref.models().stream()).collect(java.util.stream.Collectors.toList()));
     }
+
+    @Test
+    void aNumericEnumsFilePrintsItsRawType() {
+        EnumModel price = new EnumModel(ModelId.of("Price"), null,
+                Collections.singletonList(new Model.Member("1.5")), null, Literal.Kind.DECIMAL, true);
+
+        DecidedModel d = render(graph(price), java(), ModelId.of("Price"));
+
+        assertTrue(d.typeRefs().stream().anyMatch(ref -> ref.identifiers().contains("BigDecimal")));
+    }
 }
