@@ -3,9 +3,9 @@ package io.github.mridang.codegen.generators.python;
 
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.BarrelFileEmitter;
-import io.github.mridang.codegen.generators.ImportDeriver;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.DecidedModel;
+import io.github.mridang.codegen.generators.model.ImportPlanner;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import com.google.common.base.Splitter;
 import com.google.common.collect.ImmutableMap;
@@ -16,8 +16,10 @@ import java.io.File;
 import java.nio.file.Path;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -66,7 +68,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     private static final String OPTION_DOCUMENTATION_URL = "documentationUrl";
     private static final String OPTION_ISSUE_TRACKER_URL = "issueTrackerUrl";
 
-    private static final Pattern TYPE_NAME_TOKEN =Pattern.compile("[A-Za-z_][A-Za-z0-9_.]*");
 
     /**
      * Whether a type name can name a generated model module and class. A composite type such as
@@ -82,40 +83,13 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
 
     private static final Pattern PLAIN_TYPE_NAME = Pattern.compile("[A-Za-z_][A-Za-z0-9_]*");
 
-    /** Generic names an options annotation may use, imported from typing. */
-    private static final Set<String> TYPING_NAMES = Set.of("List", "Dict", "Set", "Optional", "Any", "Union");
+    /** The library imports the api template writes itself, so a signature type adds no second one. */
+    private static final Set<String> API_HEADER_IMPORTS = Set.of(
+            "from typing import Any", "from typing import Dict", "from typing import List",
+            "from typing import Optional", "from pydantic import AwareDatetime",
+            "from pydantic import StrictBool", "from pydantic import StrictFloat",
+            "from pydantic import StrictInt", "from pydantic import StrictStr");
 
-    /** Maps Python built-in datatype names to their required import statement. */
-    private static final Map<String, String> TYPE_IMPORTS;
-
-    static {
-        final Map<String, String> imports = new HashMap<>();
-        imports.put("date", "from datetime import date");
-        // These datatypes are emitted module-qualified ("datetime.time",
-        // "datetime.timedelta") by typeMapping and the object serializer, so
-        // the module itself must be imported. A `from datetime import time`
-        // would bind the bare name and leave `datetime.time` unresolved
-        // (NameError) on every model that carries a time/duration field.
-        imports.put("datetime.time", "import datetime");
-        imports.put("datetime.timedelta", "import datetime");
-        imports.put("Decimal", "from decimal import Decimal");
-        imports.put("uuid.UUID", "import uuid");
-        // Pydantic 2 native types
-        imports.put("HttpUrl", "from pydantic import HttpUrl");
-        imports.put("SecretStr", "from pydantic import SecretStr");
-        imports.put("AwareDatetime", "from pydantic import AwareDatetime");
-        // format: byte (and OAS 3.1 contentEncoding: base64) → Base64Bytes. The
-        // key stays here so the primitive checks recognise it; the real import
-        // is the package-qualified `<pkg>._types` alias set in
-        // getPropertyTypeImportMap, because pydantic's own Base64Bytes rejects
-        // raw bytes on construction and decodes malformed base64 leniently.
-        imports.put("Base64Bytes", "from pydantic import Base64Bytes");
-        imports.put("StrictInt", "from pydantic import StrictInt");
-        imports.put("StrictStr", "from pydantic import StrictStr");
-        imports.put("StrictBool", "from pydantic import StrictBool");
-        imports.put("StrictFloat", "from pydantic import StrictFloat");
-        TYPE_IMPORTS = Map.copyOf(imports);
-    }
 
     protected String packageName = "openapi_client";
     protected String packageVersion = "1.0.0";
@@ -247,6 +221,8 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         return new String[] {
             "PIP_CACHE_DIR=/cache/pip pip install --quiet \"ruff>=0.15,<0.16\"",
             "ruff check --select F401,F811 --fix --exit-zero --quiet .",
+            /* A model module header is assembled from several sources, so it is sorted and merged. */
+            "ruff check --select I --fix --exit-zero --quiet --exclude __init__.py */models/",
             "ruff format ."
         };
     }
@@ -288,29 +264,9 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             final List<CodegenOperation> ops =
                     (List<CodegenOperation>) operations.get("operation");
             if (ops != null) {
-                final Map<String, String> packageAliases = getPropertyTypeImportMap();
                 for (final CodegenOperation op : ops) {
                     if (op.vendorExtensions == null) {
                         op.vendorExtensions = new HashMap<>();
-                    }
-                    /* A package-qualified alias (JsonNumber, LaxFloat, ...) in a return type or
-                     * a body is never a model import, so the api file imports it here. */
-                    final List<String> signatureTypes = new ArrayList<>();
-                    signatureTypes.add(op.returnType);
-                    if (op.bodyParam != null) {
-                        signatureTypes.add(op.bodyParam.dataType);
-                    }
-                    for (final String signatureType : signatureTypes) {
-                        if (signatureType == null) {
-                            continue;
-                        }
-                        final java.util.regex.Matcher tokens = TYPE_NAME_TOKEN.matcher(signatureType);
-                        while (tokens.find()) {
-                            final String alias = packageAliases.get(tokens.group());
-                            if (alias != null && alias.startsWith("from " + packageName + ".")) {
-                                scalarImports.add(alias);
-                            }
-                        }
                     }
                     addSchemeLiterals(op);
                     final boolean hasMultipleConsumes = offersRequestContentTypeSelector(op);
@@ -318,24 +274,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                             "hasMultipleConsumes", hasMultipleConsumes);
                     markBinaryUpload(op);
                     markMultipartFileParts(op);
-                    for (final CodegenParameter param : op.allParams) {
-                        if (param.isDate) {
-                            scalarImports.add("from datetime import date");
-                        }
-                        /* uuid.UUID, datetime.time and datetime.timedelta are
-                         * lowercase dotted names the superclass import cleanup
-                         * drops just like date. */
-                        if (param.dataType != null) {
-                            final java.util.regex.Matcher names =
-                                    TYPE_NAME_TOKEN.matcher(param.dataType);
-                            while (names.find()) {
-                                final String name = names.group();
-                                if (name.indexOf('.') > 0 && TYPE_IMPORTS.containsKey(name)) {
-                                    scalarImports.add(TYPE_IMPORTS.get(name));
-                                }
-                            }
-                        }
-                    }
                 }
             }
         }
@@ -349,6 +287,12 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                     markBinaryStream(op);
                     writeResponseHeadersFile(op);
                 }
+                /* The types the signatures print, after every pass that rewrites them. */
+                final List<String> signatureTypes = new ArrayList<>();
+                marked.forEach(op -> signatureTypes.addAll(signatureTypes(op)));
+                planImportsOf(signatureTypes).libraryLines().stream()
+                        .filter(line -> !API_HEADER_IMPORTS.contains(line))
+                        .forEach(scalarImports::add);
             }
         }
         if (hasBinaryStream(operations)) {
@@ -368,17 +312,8 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             scalarImports.add("from " + packageName + ".stream_options import StreamOptions");
             addStreamItemImports(operations, scalarImports);
         }
-        // A format:date parameter (query, header, path, or form) types the
-        // method signature as `date`, but openapi-generator only collects
-        // model imports from body/response schemas, never from scalar
-        // parameters. Without this, `pet_api.py` would reference `date`
-        // without importing it (mypy name-defined / ruff F821). The options
-        // file gets the import for free via its model reference; the api file
-        // needs it added explicitly here. This runs *after* super, because the
-        // superclass's cleanupBadImports pass strips any import whose class
-        // name starts lowercase (a heuristic for bogus primitive imports), and
-        // `date` is a legitimate lowercase class name it would otherwise drop.
-        // Deduped against imports the model machinery already added.
+        // Added after super, whose cleanupBadImports pass drops an import of a lowercase name such as
+        // date. Deduped against the imports the model machinery already added.
         final List<Map<String, String>> imports =
                 (List<Map<String, String>>) processed.get("imports");
         if (imports != null) {
@@ -533,27 +468,15 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         if (operations == null || !(operations.get("operation") instanceof List)) {
             return;
         }
+        final List<String> items = new ArrayList<>();
         for (final CodegenOperation op : (List<CodegenOperation>) operations.get("operation")) {
             final Object decorators = op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
             if (decorators instanceof Map
                     && Boolean.TRUE.equals(((Map<String, Object>) decorators).get("streamTyped"))) {
-                final String item = (String) ((Map<String, Object>) decorators).get("streamItemPython");
-                final java.util.regex.Matcher names = TYPE_NAME_TOKEN.matcher(item);
-                while (names.find()) {
-                    final String token = names.group();
-                    if (TYPING_NAMES.contains(token)) {
-                        imports.add("from typing import " + token);
-                    } else if (TYPE_IMPORTS.containsKey(token)) {
-                        imports.add(TYPE_IMPORTS.get(token));
-                    } else if (Character.isUpperCase(token.charAt(0))
-                            && token.indexOf('.') < 0
-                            && !languageSpecificPrimitives.contains(token)) {
-                        imports.add(
-                                "from " + modelPackage + "." + modelFileOfClass(token) + " import " + token);
-                    }
-                }
+                items.add((String) ((Map<String, Object>) decorators).get("streamItemPython"));
             }
         }
+        imports.addAll(planImportsOf(items).lines());
     }
 
     @SuppressWarnings("unchecked")
@@ -646,7 +569,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                         ? ((Map<String, Object>) decorators).get("signatureArgsNoServer")
                         : null;
         final TreeSet<String> imports = new TreeSet<>();
-        final TreeSet<String> typing = new TreeSet<>();
+        final List<String> types = new ArrayList<>();
         final List<String> parameters = new ArrayList<>();
         final List<String> arguments = new ArrayList<>();
         final List<Map<String, Object>> signature =
@@ -663,24 +586,9 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                 imports.add("from " + packageName + ".api.options import " + dataType);
                 continue;
             }
-            final java.util.regex.Matcher names = TYPE_NAME_TOKEN.matcher(dataType);
-            while (names.find()) {
-                final String token = names.group();
-                if (TYPING_NAMES.contains(token)) {
-                    typing.add(token);
-                } else if (TYPE_IMPORTS.containsKey(token)) {
-                    imports.add(TYPE_IMPORTS.get(token));
-                } else if (Character.isUpperCase(token.charAt(0))
-                        && token.indexOf('.') < 0
-                        && !languageSpecificPrimitives.contains(token)) {
-                    imports.add(
-                            "from " + modelPackage + "." + modelFileOfClass(token) + " import " + token);
-                }
-            }
+            types.add(dataType);
         }
-        if (!typing.isEmpty()) {
-            imports.add("from typing import " + String.join(", ", typing));
-        }
+        imports.addAll(planImportsOf(types).lines());
         final Map<String, Object> example = new HashMap<>();
         example.put("imports", new ArrayList<>(imports));
         example.put("parameters", String.join(", ", parameters));
@@ -1118,262 +1026,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         return "";
     }
 
-    // =========================================================================
-    // Import derivation (issue #297, theme 1). Only the model and enum modules are claimed.
-    // The library imports in the header are derived from the body. Model imports stay where
-    // the template puts them (below the class, or under TYPE_CHECKING): a top-level import of
-    // a model that refers back would be an import cycle.
-    // =========================================================================
-
-    private static final ImportDeriver.Delimiters PYTHON_DELIMITERS =
-            new ImportDeriver.Delimiters("#", null, null, "\"'", List.of("\"\"\"", "'''"));
-
-    /** The standard-library modules a model module imports from; they sort into the first group. */
-    private static final Set<String> PYTHON_STDLIB_MODULES =
-            Set.of("datetime", "decimal", "enum", "re", "typing", "uuid", "warnings");
-
-    private static final Pattern PYTHON_FROM_IMPORT =
-            Pattern.compile("^from (\\S+) import (\\S.*?)\\s*$");
-
-    private static final Pattern PYTHON_PLAIN_IMPORT = Pattern.compile("^import (\\S+)\\s*$");
-
-    /**
-     * A single-quoted or double-quoted string that reads as a type expression, such as the forward reference
-     * in {@code Callable[[], "ApiResult[B]"]} or {@code result: "Page[T, C]"}. The names inside it are uses of
-     * their imports, because the interpreter resolves a string annotation.
-     */
-    private static final Pattern PYTHON_ANNOTATION_STRING =
-            Pattern.compile("(?<=[:\\[,>])\\s*(?:\"([A-Za-z_][\\w.\\[\\], |]*)\"|'([A-Za-z_][\\w.\\[\\], |]*)')");
-
-    /** The library names the model and enum templates use, each with the statement that imports it. */
-    private static final Map<String, String> PYTHON_LIBRARY_IMPORTS;
-
-    static {
-        final Map<String, String> imports = new HashMap<>();
-        imports.put("re", "import re");
-        imports.put("warnings", "import warnings");
-        imports.put("Decimal", "from decimal import Decimal");
-        imports.put("Enum", "from enum import Enum");
-        for (final String name : List.of(
-                "Annotated", "Any", "Callable", "ClassVar", "Dict", "List", "Optional",
-                "Set", "TYPE_CHECKING", "Tuple", "Union")) {
-            imports.put(name, "from typing import " + name);
-        }
-        for (final String name : List.of(
-                "BaseModel", "ConfigDict", "Field", "SerializationInfo", "StrictBool",
-                "StrictFloat", "StrictInt", "StrictStr", "TypeAdapter", "ValidationError",
-                "ValidationInfo", "field_validator", "model_serializer", "model_validator")) {
-            imports.put(name, "from pydantic import " + name);
-        }
-        PYTHON_LIBRARY_IMPORTS = Map.copyOf(imports);
-    }
-
-    /** {@inheritDoc} Claims a .py module directly under the models package, but not its __init__. */
-    @Override
-    @Nullable
-    protected ImportDeriver.Delimiters importDelimiters(final String relativePath) {
-        return isModelSourceFile(relativePath) ? PYTHON_DELIMITERS : null;
-    }
-
-    private boolean isModelSourceFile(final String relativePath) {
-        final String directory = packageName.replace('.', '/') + "/models/";
-        if (!relativePath.startsWith(directory) || !relativePath.endsWith(".py")) {
-            return false;
-        }
-        final String name = relativePath.substring(directory.length());
-        return !name.contains("/") && !name.equals("__init__.py");
-    }
-
-    /**
-     * {@inheritDoc} The package's private types come from its _types module. Every package-private name a
-     * property can use is here too, JsonNumber included: a member of an anyOf or oneOf is typed without going
-     * through a property, so only this table brings its import in.
-     */
-    @Override
-    protected Map<String, String> libraryTypeImports() {
-        final Map<String, String> imports = new HashMap<>(PYTHON_LIBRARY_IMPORTS);
-        for (final String name : List.of("ApiModel", "hash_model", "lenient_init")) {
-            imports.put(name, "from " + packageName + "._types import " + name);
-        }
-        for (final Map.Entry<String, String> entry : getPropertyTypeImportMap().entrySet()) {
-            if (entry.getValue().startsWith("from " + packageName + ".")) {
-                imports.put(entry.getKey(), entry.getValue());
-            }
-        }
-        imports.keySet().removeAll(generatedModelNames());
-        return imports;
-    }
-
-    /** {@inheritDoc} The import paths here are already whole statements, so the line is the path. */
-    @Override
-    protected String formatImportLine(final String importPath) {
-        return importPath;
-    }
-
-    /** {@inheritDoc} Reads every import statement, indented or not, one statement per imported name. */
-    @Override
-    protected Set<String> presentImports(final String relativePath, final String fileText) {
-        final Set<String> present = new TreeSet<>();
-        for (final String line : Splitter.on('\n').split(fileText)) {
-            final String statement = line.stripLeading();
-            final Matcher fromMatch = PYTHON_FROM_IMPORT.matcher(statement);
-            if (fromMatch.matches()) {
-                for (final String name : Splitter.on(',').split(fromMatch.group(2))) {
-                    present.add("from " + fromMatch.group(1) + " import " + name.trim());
-                }
-                continue;
-            }
-            final Matcher plainMatch = PYTHON_PLAIN_IMPORT.matcher(statement);
-            if (plainMatch.matches()) {
-                present.add("import " + plainMatch.group(1));
-            }
-        }
-        return present;
-    }
-
-    /**
-     * {@inheritDoc}
-     *
-     * <p>The header block holds the library imports the body uses, grouped as standard library,
-     * third party and this package, with a blank line between groups. The body is derived again here
-     * without its import lines, because the deriver counts an import line as a use of its name, which
-     * would keep an unused import. Model imports are not in the table, so they stay where they are, and
-     * {@code from __future__} stays in place, first. The scanner skips triple-quoted strings (a comment
-     * that holds three quotes is a comment, not the start of a string), and the names inside a
-     * type-expression string count as uses.
-     */
-    @Override
-    protected String rewriteImportBlock(
-            final String relativePath, final String fileText, final SortedSet<String> imports) {
-        final Map<String, String> library = libraryTypeImports();
-        final Set<String> managed = new HashSet<>(library.values());
-        final List<String> lines = new ArrayList<>(Arrays.asList(fileText.split("\n", -1)));
-
-        final StringBuilder body = new StringBuilder();
-        for (final String line : lines) {
-            if (!isTopLevelImport(line)) {
-                body.append(line).append('\n');
-            }
-        }
-        final Matcher annotations = PYTHON_ANNOTATION_STRING.matcher(body);
-        final StringBuilder annotationNames = new StringBuilder();
-        while (annotations.find()) {
-            final String text = annotations.group(1) != null ? annotations.group(1) : annotations.group(2);
-            annotationNames.append(' ').append(text);
-        }
-        final SortedSet<String> wanted =
-                new ImportDeriver(Map.of(), library, Set.of(), PYTHON_DELIMITERS)
-                        .derive(body + "\n" + annotationNames);
-
-        final List<String> out = new ArrayList<>();
-        int insertAt = -1;
-        for (final String line : lines) {
-            if (line.startsWith("from __future__ import ")) {
-                out.add(line);
-                insertAt = out.size();
-            } else if (isTopLevelImport(line)) {
-                if (insertAt < 0) {
-                    insertAt = out.size();
-                }
-                final String kept = withoutManagedNames(line, managed);
-                if (kept != null) {
-                    out.add(kept);
-                }
-            } else {
-                out.add(line);
-            }
-        }
-        if (insertAt < 0) {
-            insertAt = 0;
-            while (insertAt < out.size()
-                    && (out.get(insertAt).isBlank() || out.get(insertAt).startsWith("#"))) {
-                insertAt++;
-            }
-        }
-        out.addAll(insertAt, importBlock(wanted));
-        return String.join("\n", out);
-    }
-
-    private static boolean isTopLevelImport(final String line) {
-        return PYTHON_FROM_IMPORT.matcher(line).matches() || PYTHON_PLAIN_IMPORT.matcher(line).matches();
-    }
-
-    /**
-     * The line without the names the table manages, or {@code null} when none is left. A line that
-     * names nothing managed is returned as it is.
-     */
-    @Nullable
-    private static String withoutManagedNames(final String line, final Set<String> managed) {
-        final Matcher fromMatch = PYTHON_FROM_IMPORT.matcher(line);
-        if (fromMatch.matches()) {
-            final String module = fromMatch.group(1);
-            final List<String> kept = new ArrayList<>();
-            boolean dropped = false;
-            for (final String name : Splitter.on(',').split(fromMatch.group(2))) {
-                final String trimmed = name.trim();
-                if (managed.contains("from " + module + " import " + trimmed)) {
-                    dropped = true;
-                } else {
-                    kept.add(trimmed);
-                }
-            }
-            if (!dropped) {
-                return line;
-            }
-            return kept.isEmpty() ? null : "from " + module + " import " + String.join(", ", kept);
-        }
-        final Matcher plainMatch = PYTHON_PLAIN_IMPORT.matcher(line);
-        if (plainMatch.matches() && managed.contains("import " + plainMatch.group(1))) {
-            return null;
-        }
-        return line;
-    }
-
-    /** The header lines for the given statements: plain imports, then from-imports, per group. */
-    private List<String> importBlock(final Set<String> statements) {
-        final SortedSet<String> plain = new TreeSet<>();
-        final Map<String, SortedSet<String>> names = new TreeMap<>();
-        for (final String statement : statements) {
-            final Matcher fromMatch = PYTHON_FROM_IMPORT.matcher(statement);
-            if (fromMatch.matches()) {
-                names.computeIfAbsent(fromMatch.group(1), module -> new TreeSet<>())
-                        .add(fromMatch.group(2));
-            } else {
-                final Matcher plainMatch = PYTHON_PLAIN_IMPORT.matcher(statement);
-                if (plainMatch.matches()) {
-                    plain.add(plainMatch.group(1));
-                }
-            }
-        }
-        final List<List<String>> groups = List.of(
-                new ArrayList<String>(), new ArrayList<String>(), new ArrayList<String>());
-        for (final String module : plain) {
-            groups.get(importGroup(module)).add("import " + module);
-        }
-        for (final Map.Entry<String, SortedSet<String>> entry : names.entrySet()) {
-            groups.get(importGroup(entry.getKey()))
-                    .add("from " + entry.getKey() + " import " + String.join(", ", entry.getValue()));
-        }
-        final List<String> block = new ArrayList<>();
-        for (final List<String> group : groups) {
-            if (!group.isEmpty()) {
-                if (!block.isEmpty()) {
-                    block.add("");
-                }
-                block.addAll(group);
-            }
-        }
-        return block;
-    }
-
-    /** 0 for the standard library, 1 for a third-party module, 2 for this package. */
-    private int importGroup(final String module) {
-        if (module.equals(packageName) || module.startsWith(packageName + ".")) {
-            return 2;
-        }
-        return PYTHON_STDLIB_MODULES.contains(module) ? 0 : 1;
-    }
-
     /**
      * Overrides the base class to skip the PascalCase camelize
      * that DefaultCodegen applies, since Python API class names
@@ -1492,10 +1144,39 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         return true;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     *
+     * <p>Replaces each model's import list with what its printed types need. The library lines go in the
+     * header ({@code typeImports}); the lines of the other models stay below the class, because two models
+     * that refer to each other would otherwise be an import cycle. A date default is evaluated in the class
+     * body, so its module is a header line too.
+     */
     @Override
-    protected boolean buildsFqnModelImports() {
-        return true;
+    public Map<String, ModelsMap> postProcessAllModels(final Map<String, ModelsMap> objs) {
+        final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
+        final List<String> dateDefault = modelDescriptor().imports(ModelDescriptor.ImportRole.DATE_DEFAULT);
+        for (final ModelsMap modelsMap : result.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                final CodegenModel model = modelMap.getModel();
+                if (!(model.vendorExtensions.get("decided") instanceof DecidedModel)) {
+                    continue;
+                }
+                final ImportPlanner.Plan plan =
+                        planModelImports((DecidedModel) model.vendorExtensions.get("decided"));
+                final Set<String> header = new TreeSet<>(plan.libraryLines());
+                dateDefault.stream().filter(model.imports::contains).forEach(header::add);
+                model.vendorExtensions.put("typeImports", new ArrayList<>(header));
+                model.imports.clear();
+                model.imports.addAll(plan.modelLines());
+            }
+        }
+        return result;
+    }
+
+    @Override
+    protected String runtimePackage() {
+        return packageName;
     }
 
     /**
@@ -1510,16 +1191,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             return Set.of(((DecidedModel) view).parent());
         }
         return Set.of();
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected Map<String, String> getPropertyTypeImportMap() {
-        final Map<String, String> imports = new HashMap<>();
-        for (final Map.Entry<String, String> entry : PythonModelDescriptor.DESCRIPTOR.importFor().entrySet()) {
-            imports.put(entry.getKey(), entry.getValue().replace("{base}", packageName));
-        }
-        return imports;
     }
 
     /** {@inheritDoc} */
@@ -1906,127 +1577,38 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                 "{$1}"));
     }
 
-    /**
-     * Adds a Python-specific import statement for a data
-     * type if it requires one. Handles datetime, date, and
-     * Decimal types that need explicit Python imports.
-     */
-    private static void addTypeImport(Set<String> imports, String dataType) {
-        final String imp = TYPE_IMPORTS.get(dataType);
-        if (imp != null) {
-            imports.add(imp);
+    private static final Pattern PYTHON_FROM_IMPORT =
+            Pattern.compile("^from (\\S+) import (\\S.*?)\\s*$");
+
+    /** One {@code from} statement per module, in module order, after the plain {@code import} statements. */
+    static List<String> mergeImports(final Collection<String> statements) {
+        final SortedSet<String> plain = new TreeSet<>();
+        final Map<String, SortedSet<String>> names = new TreeMap<>();
+        for (final String statement : statements) {
+            final Matcher from = PYTHON_FROM_IMPORT.matcher(statement);
+            if (from.matches()) {
+                names.computeIfAbsent(from.group(1), k -> new TreeSet<>())
+                        .addAll(Splitter.on(", ").splitToList(from.group(2)));
+            } else {
+                plain.add(statement);
+            }
         }
+        final List<String> out = new ArrayList<>(plain);
+        names.forEach((module, imported) ->
+                out.add("from " + module + " import " + String.join(", ", imported)));
+        return out;
     }
 
     /** {@inheritDoc} */
     @Override
     protected String generateOptionsFileContent(
             CodegenOperation op, List<CodegenParameter> optionsParams, String className) {
-        final TreeSet<String> importSet = new TreeSet<>();
-        final Map<String, String> typeImports = getPropertyTypeImportMap();
-        importSet.add("from dataclasses import dataclass");
-        // The per-call timeout, headers and retry budget are Optional, so every
-        // Options class needs the Optional import even when it carries no
-        // optional query/header/form/cookie params.
-        boolean needsOptional = true;
-        final List<String> typingNames = new ArrayList<>();
-        /* Every Options class carries the per-call timeout, headers and retry budget (F827). */
-        typingNames.add("Mapping");
-        for (final CodegenParameter p : optionsParams) {
-            if (!p.required) {
-                needsOptional = true;
-            }
-            if (p.dataType != null) {
-                if (p.dataType.startsWith("List[") && !typingNames.contains("List")) {
-                    typingNames.add("List");
-                }
-                if (p.dataType.startsWith("Dict[") && !typingNames.contains("Dict")) {
-                    typingNames.add("Dict");
-                }
-                /* The package-qualified aliases (ProtobufDuration, JsonNumber, Ipv4Address) live
-                 * in the per-run map, not in the static one. */
-                final String imp = typeImports.get(p.dataType);
-                if (imp != null) {
-                    importSet.add(imp);
-                }
-            }
-        }
-        // Add model type imports for non-primitive types referenced by parameters
-        for (final CodegenParameter p : optionsParams) {
-            if (!p.isArray && !p.isMap && !p.isPrimitiveType
-                    && isImportableTypeName(p.baseType)
-                    && !languageSpecificPrimitives.contains(p.baseType)
-                    && !TYPE_IMPORTS.containsKey(p.baseType)) {
-                importSet.add(
-                        "from "
-                                + modelPackage
-                                + "."
-                                + modelFileOfClass(p.baseType)
-                                + " import "
-                                + p.baseType);
-            }
-            // A $ref to a top-level enum carries its type name in dataType
-            // (baseType is null); import its generated model so the annotation
-            // resolves.
-            if (p.isEnumRef
-                    && isImportableTypeName(p.dataType)
-                    && !languageSpecificPrimitives.contains(p.dataType)
-                    && !TYPE_IMPORTS.containsKey(p.dataType)) {
-                importSet.add(
-                        "from "
-                                + modelPackage
-                                + "."
-                                + modelFileOfClass(p.dataType)
-                                + " import "
-                                + p.dataType);
-            }
-            if (p.items != null
-                    && isImportableTypeName(p.items.baseType)
-                    && !p.items.isPrimitiveType
-                    && !languageSpecificPrimitives.contains(p.items.baseType)
-                    && !TYPE_IMPORTS.containsKey(p.items.baseType)) {
-                importSet.add(
-                        "from "
-                                + modelPackage
-                                + "."
-                                + modelFileOfClass(p.items.baseType)
-                                + " import "
-                                + p.items.baseType);
-            }
-        }
-        /* Every name inside a parameter annotation must resolve: a uniqueItems
-         * array is Set[StrictStr], a content-encoded or styled object parameter
-         * carries its model name only in dataType (baseType is null), and a
-         * container nests strict scalars. Scan each annotation's identifiers. */
-        for (final CodegenParameter p : optionsParams) {
-            if (p.dataType == null) {
-                continue;
-            }
-            final java.util.regex.Matcher names = TYPE_NAME_TOKEN.matcher(p.dataType);
-            while (names.find()) {
-                final String name = names.group();
-                if (TYPING_NAMES.contains(name)) {
-                    if (!typingNames.contains(name)) {
-                        typingNames.add(name);
-                    }
-                } else if (TYPE_IMPORTS.containsKey(name)) {
-                    addTypeImport(importSet, name);
-                } else if ("BodySource".equals(name)) {
-                    importSet.add("from " + packageName + ".body_source import BodySource");
-                } else if (Character.isUpperCase(name.charAt(0))
-                        && name.indexOf('.') < 0
-                        && !languageSpecificPrimitives.contains(name)) {
-                    importSet.add("from " + modelPackage + "." + modelFileOfClass(name)
-                            + " import " + name);
-                }
-            }
-        }
-        if (needsOptional && !typingNames.contains("Optional")) {
-            typingNames.add(0, "Optional");
-        }
-        if (!typingNames.isEmpty()) {
-            importSet.add("from typing import " + String.join(", ", typingNames));
-        }
+        final ImportPlanner.Plan plan = planImportsOf(
+                optionsParams.stream().map(p -> p.dataType).collect(Collectors.toList()));
+        /* The template prints the per-call settings, which are Optional and a Mapping (F827). */
+        final List<String> imports = new ArrayList<>(plan.lines());
+        imports.add("from dataclasses import dataclass");
+        imports.add("from typing import Mapping, Optional");
 
         /* The shared pass that attaches the examples to the parameters runs after
          * the options files are written, so attach them here for the doc comments. */
@@ -2049,7 +1631,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         final Map<String, Object> context = new HashMap<>();
         context.put("className", className);
         context.put("operationId", op.operationId);
-        context.put("imports", new ArrayList<>(importSet));
+        context.put("imports", mergeImports(imports));
         context.put("requiredParams", requiredParams);
         context.put("optionalParams", optionalParams);
         return renderOptionsTemplate("api/options.mustache", context);

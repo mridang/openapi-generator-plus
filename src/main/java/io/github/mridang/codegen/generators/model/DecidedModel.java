@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.model;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -1822,6 +1823,7 @@ public final class DecidedModel {
         this.discriminatorMapping = from.discriminatorMapping;
         this.additionalShape = from.additionalShape;
         this.modelFiles = from.modelFiles;
+        this.typeRefs = from.typeRefs;
         this.composed = from.composed;
         this.aliasUnion = from.aliasUnion;
         this.positional = from.positional;
@@ -1919,6 +1921,7 @@ public final class DecidedModel {
     }
 
     private List<String> modelFiles = Collections.emptyList();
+    private List<TypeRef> typeRefs = Collections.emptyList();
 
     DecidedModel referencing(List<String> files) {
         this.modelFiles = Collections.unmodifiableList(files);
@@ -1928,6 +1931,16 @@ public final class DecidedModel {
     /** The files of the other models this one names, in the order of the model names. */
     public List<String> modelFiles() {
         return modelFiles;
+    }
+
+    DecidedModel printing(List<TypeRef> types) {
+        this.typeRefs = Collections.unmodifiableList(new ArrayList<>(types));
+        return this;
+    }
+
+    /** The types the file of this model prints, each with the other models it names. */
+    public List<TypeRef> typeRefs() {
+        return typeRefs;
     }
 
     private List<Mapping> composed = Collections.emptyList();

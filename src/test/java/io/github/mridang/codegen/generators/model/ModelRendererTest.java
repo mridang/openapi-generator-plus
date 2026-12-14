@@ -1010,4 +1010,19 @@ class ModelRendererTest {
             }
         }
     }
+
+    @Test
+    void aModelsFileImportsTheOtherModelsItPrintsAndNeverItself() {
+        ObjectModel tag = new ObjectModel(ModelId.of("Tag"), null, Collections.<Model.Field>emptyList(), null,
+                null, null);
+        ObjectModel node = new ObjectModel(ModelId.of("Node"), null, Arrays.asList(
+                field("next", new TypeNode.Ref(ModelId.of("Node")), Presence.OPTIONAL, null),
+                field("tags", new TypeNode.ListOf(new TypeNode.Ref(ModelId.of("Tag")), false), Presence.OPTIONAL,
+                        null)), null, null, null);
+
+        DecidedModel d = render(graph(node, tag), java(), ModelId.of("Node"));
+
+        assertEquals(Collections.singletonList(ModelId.of("Tag")),
+                d.typeRefs().stream().flatMap(ref -> ref.models().stream()).collect(java.util.stream.Collectors.toList()));
+    }
 }

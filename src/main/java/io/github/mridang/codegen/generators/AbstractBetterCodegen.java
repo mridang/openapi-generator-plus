@@ -13915,6 +13915,68 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 .collect(Collectors.toCollection(TreeSet::new));
     }
 
+    /**
+     * The imports of a model's file, planned from the types its template prints: the library lines and the
+     * lines of the other models.
+     */
+    protected final ImportPlanner.Plan planModelImports(final DecidedModel view) {
+        final Map<ModelId, DecidedModel> decided =
+                Objects.requireNonNull(sharedModels(), "shared models").models();
+        return new ImportPlanner(requireModelDescriptor("model imports"), runtimePackage(), targets(decided))
+                .plan(view.typeRefs());
+    }
+
+    /**
+     * The imports of one file that prints the given types outside a model: the library lines and the lines
+     * of the generated models the types name.
+     *
+     * @param printedTypes the types as the file prints them; a null entry prints nothing
+     * @throws IllegalStateException when a type names an identifier that is neither generated nor declared
+     */
+    protected final ImportPlanner.Plan planImportsOf(final Collection<String> printedTypes) {
+        final SharedModelGenerator.Result generated = sharedModels();
+        final Map<String, DecidedModel> byName = new HashMap<>();
+        if (generated != null) {
+            generated.models().values().forEach(model -> byName.put(model.typeName(), model));
+        }
+        final Set<String> names = new HashSet<>(generatedModelNames());
+        names.addAll(byName.keySet());
+        final Map<ModelId, DecidedModel> byId = new HashMap<>();
+        final List<TypeRef> refs = new ArrayList<>();
+        for (final String text : printedTypes) {
+            if (text == null) {
+                continue;
+            }
+            final List<ModelId> models = new ArrayList<>();
+            final java.util.regex.Matcher token = IDENTIFIER_TOKEN.matcher(text);
+            while (token.find()) {
+                if (names.contains(token.group())) {
+                    final DecidedModel model = Objects.requireNonNull(byName.get(token.group()),
+                            () -> "No decided model for '" + token.group() + "' in the type '" + text + "'");
+                    byId.put(model.id(), model);
+                    models.add(model.id());
+                }
+            }
+            refs.add(TypeRef.of(text, models, names));
+        }
+        return new ImportPlanner(requireModelDescriptor("imports"), runtimePackage(), targets(byId)).plan(refs);
+    }
+
+    private ImportPlanner.Targets targets(final Map<ModelId, DecidedModel> models) {
+        return new ImportPlanner.Targets() {
+            @Override
+            public String name(final ModelId id) {
+                return Objects.requireNonNull(models.get(id), () -> "No model: " + id).typeName();
+            }
+
+            @Override
+            public String file(final ModelId id) {
+                /* The file the class is written to, which is not the decided file when two schemas share a name. */
+                return modelFileOfClass(name(id));
+            }
+        };
+    }
+
     /** The package of the SDK's own runtime types, which a {@code {base}} in the import table stands for. */
     protected String runtimePackage() {
         return configuredPackage();
@@ -14371,31 +14433,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return descriptor != null && descriptor.parentForm() == ModelDescriptor.ParentForm.EXTENDS;
     }
 
-    /**
-     * Opt-in flag for building fully-qualified model import strings
-     * in {@link #postProcessAllModels}. When {@code true}, the base
-     * class replaces each bare model name in {@code model.imports}
-     * with a language-idiomatic FQN import string built from
-     * {@code modelPackage}, {@link #toModelFilename(String)}, and
-     * the class name. Python overrides this to {@code true}.
-     * Default is {@code false}.
-     */
-    protected boolean buildsFqnModelImports() {
-        return false;
-    }
-
-    /**
-     * Returns a map from datatype name to the import statement
-     * needed to use that type in model files. Used by
-     * {@link #postProcessAllModels} when
-     * {@link #buildsFqnModelImports()} is {@code true} to inject
-     * stdlib or third-party imports for built-in types (e.g. Python's
-     * {@code "datetime"} → {@code "from datetime import datetime"}).
-     * Default is an empty map.
-     */
-    protected Map<String, String> getPropertyTypeImportMap() {
-        return Map.of();
-    }
 
     /**
      * Opt-in flag to remove the discriminator property from each
@@ -15013,7 +15050,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 }
             }
         }
-        final Map<String, String> typeImportMap = getPropertyTypeImportMap();
         // Decorator pass over model properties — runs BEFORE the
         // operation-level decorator pass (postProcessAllModels precedes
         // postProcessOperationsWithModels in the codegen pipeline).
@@ -15058,48 +15094,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         for (final ModelsMap modelsMap : result.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 final CodegenModel model = modelMap.getModel();
-
-                // Gap 24: Build fully-qualified model imports (Python)
-                if (buildsFqnModelImports()) {
-                    final TreeSet<String> fullImports = new TreeSet<>();
-                    if (!typeImportMap.isEmpty()) {
-                        final List<CodegenProperty> scanned = new ArrayList<>(model.allVars);
-                        final Object bucket = model.vendorExtensions.get("additionalPropertiesValue");
-                        if (bucket instanceof CodegenProperty) {
-                            scanned.add((CodegenProperty) bucket);
-                        }
-                        for (final CodegenProperty prop : scanned) {
-                            final String imp = typeImportMap.get(prop.dataType);
-                            if (imp != null) {
-                                fullImports.add(imp);
-                            }
-                            if (prop.items != null) {
-                                final String itemImp = typeImportMap.get(prop.items.dataType);
-                                if (itemImp != null) {
-                                    fullImports.add(itemImp);
-                                }
-                            }
-                        }
-                    }
-                    // A union prints its variants' types too, so a variant such as AwareDatetime or date needs its import.
-                    final Set<String> variants = new LinkedHashSet<>(model.oneOf);
-                    variants.addAll(model.anyOf);
-                    for (final String variant : variants) {
-                        final java.util.regex.Matcher token = IDENTIFIER_TOKEN.matcher(variant);
-                        while (token.find()) {
-                            final String imp = typeImportMap.get(token.group());
-                            if (imp != null) {
-                                fullImports.add(imp);
-                            }
-                        }
-                    }
-                    for (final String imp : model.imports) {
-                        fullImports.add("from " + modelPackage + "."
-                                + modelFileOfClass(imp) + " import " + imp);
-                    }
-                    model.imports.clear();
-                    model.imports.addAll(fullImports);
-                }
 
                 // Gap 25: Remove discriminator property from child struct fields (Rust)
                 if (removesDiscriminatorPropertyFromChildren()

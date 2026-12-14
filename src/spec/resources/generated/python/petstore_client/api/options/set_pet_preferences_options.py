@@ -13,11 +13,8 @@ from dataclasses import dataclass
 from datetime import date
 from petstore_client._duration import ProtobufDuration
 from petstore_client._types import LaxFloat
-from pydantic import AwareDatetime
-from pydantic import StrictBool
-from pydantic import StrictInt
-from pydantic import StrictStr
-from typing import Optional, Mapping, List
+from pydantic import AwareDatetime, StrictBool, StrictInt, StrictStr
+from typing import List, Mapping, Optional
 from petstore_client.transport_options import _validated_call_headers
 
 

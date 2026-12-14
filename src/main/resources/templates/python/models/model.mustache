@@ -5,6 +5,9 @@
 {{#vendorExtensions.decided}}
 {{#enumeration}}
 from enum import Enum
+{{#vendorExtensions.typeImports}}
+{{{.}}}
+{{/vendorExtensions.typeImports}}
 
 
 {{! An integer-backed enum mixes in `int` (not `str`) so its members compare
@@ -31,6 +34,9 @@ class {{typeName}}({{{enumClause}}}):
 {{! A prefixItems tuple is a native tuple alias, not a class: the JSON array is read and
     written by ObjectSerializer, which checks the arity. Each slot keeps its item type. }}
 from typing import Optional
+{{#vendorExtensions.typeImports}}
+{{{.}}}
+{{/vendorExtensions.typeImports}}
 {{#model.imports}}
 {{{.}}}
 {{/model.imports}}
@@ -46,6 +52,9 @@ from pydantic import BaseModel, ConfigDict, Field, SerializationInfo, TypeAdapte
 from pydantic import StrictBool, StrictFloat, StrictInt, StrictStr
 from {{packageName}}._types import ApiModel, hash_model, lenient_init
 from typing import Annotated, Any, ClassVar, Dict, List, Optional, Set, Tuple, Union
+{{#vendorExtensions.typeImports}}
+{{{.}}}
+{{/vendorExtensions.typeImports}}
 
 
 class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}}):
@@ -228,6 +237,9 @@ from pydantic import StrictBool, StrictFloat, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional, Set, Tuple, Union
 
 from {{packageName}}._types import ApiModel, hash_model, lenient_init
+{{#vendorExtensions.typeImports}}
+{{{.}}}
+{{/vendorExtensions.typeImports}}
 
 
 class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}}):
@@ -394,16 +406,16 @@ from pydantic import BaseModel, ConfigDict, Field, SerializationInfo, Validation
 from pydantic import StrictBool, StrictFloat, StrictInt, StrictStr
 from {{packageName}}._types import ApiModel, hash_model
 from typing import Any, Callable, ClassVar, Dict, List, Optional, Set, Union
+{{#vendorExtensions.typeImports}}
+{{{.}}}
+{{/vendorExtensions.typeImports}}
 {{#composesBase}}
 from {{packageName}}.models.{{parentFile}} import {{{parent}}}
 {{/composesBase}}
 {{! A bare number default is built as a Decimal; ruff prunes it when unused. }}
 from decimal import Decimal
-{{#nestedEnums}}
-{{#-first}}
+{{! An inline enum class of this model is an Enum; ruff prunes the import when there is none. }}
 from enum import Enum
-{{/-first}}
-{{/nestedEnums}}
 {{#discriminatedBase}}
 from typing import TYPE_CHECKING
 if TYPE_CHECKING:

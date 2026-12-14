@@ -32,9 +32,8 @@ The model template takes every model decision from `vendorExtensions.decided`: w
 
 - `applyCentralModelImports` records the class names of the run, so that no library import shadows a model: a name fact of this run.
 - `importedOutsideTheFileBody` reads `decided.composesBase` to keep the base import, which the class statement needs at the top, out of the footer: Python evaluates the class bases when the statement runs.
-- `getFileContentFixups`, `rewriteImportBlock` and the import helpers format import blocks (isort order, `__future__` first), which is formatting.
-- `getPropertyTypeImportMap` and `importDelimiters` hand the descriptor's import lines and the managed region of a model file to the shared import pass.
-- `buildsFqnModelImports` asks the shared base to write each model import as a `from <package>.models.<file> import <Name>` line, because Python imports by module path; `sanitizesExampleValues` cleans example text for docstrings. Neither changes a model's shape.
+- `postProcessAllModels` plans each model file's imports from the types it prints (`DecidedModel.typeRefs`, `ImportPlanner`): the library lines go in the header (`typeImports`), the lines of other models stay below the class, and `ruff` prunes what the template's fixed header does not use.
+- Operations and Options files take their imports from the types their signatures print (`planImportsOf`); an undeclared identifier stops generation. `sanitizesExampleValues` cleans example text for docstrings. Neither changes a model's shape.
 - Fields are printed in the order of the codegen model's property list, which is the declared order.
 - `decorateErrorSchema` names the exception module and parent of a declared error schema, which is the error tree of the runtime and not a model.
 - The model template's pydantic mechanics (`model_config`, `model_validator`, `field_validator`, `model_serializer`, `__hash__` through `hash_model`, the `additional_properties` capture and the `_route_to_subtype` dispatch) are the generated runtime of the base model.

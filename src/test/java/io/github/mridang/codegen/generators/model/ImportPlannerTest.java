@@ -109,4 +109,14 @@ class ImportPlannerTest {
             assertTrue(d.importLine().contains("{0}"), d.language());
         }
     }
+
+    @Test
+    void theModelLinesAreKeptApartFromTheLibraryLinesAndNameTheBasePackage() {
+        TypeRef pet = TypeRef.of("List[Pet]", List.of(PET), List.of("Pet"));
+        ImportPlanner.Plan plan = new ImportPlanner(PythonModelDescriptor.DESCRIPTOR, "pkg", TARGETS)
+                .plan(List.of(pet));
+
+        assertEquals(List.of("from typing import List"), plan.libraryLines());
+        assertEquals(List.of("from pkg.models.pet import Pet"), plan.modelLines());
+    }
 }

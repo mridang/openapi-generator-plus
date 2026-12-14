@@ -12,7 +12,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from petstore_client.body_source import BodySource
 from petstore_client.models.photo_metadata import PhotoMetadata
-from typing import Optional, Mapping, List
+from typing import List, Mapping, Optional
 from petstore_client.transport_options import _validated_call_headers
 
 

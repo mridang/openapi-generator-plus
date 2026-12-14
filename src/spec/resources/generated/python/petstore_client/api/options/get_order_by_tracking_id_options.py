@@ -9,10 +9,10 @@
 
 from __future__ import annotations
 
+import uuid
 from dataclasses import dataclass
 from pydantic import AwareDatetime
-from typing import Optional, Mapping
-import uuid
+from typing import Mapping, Optional
 from petstore_client.transport_options import _validated_call_headers
 
 

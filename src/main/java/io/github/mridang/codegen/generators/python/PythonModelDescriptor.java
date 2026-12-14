@@ -229,12 +229,26 @@ public final class PythonModelDescriptor {
             .modelFormat("password", ModelFormatRule.FORMAT, "StrictStr", "PasswordStr")
             .packageDefault("openapi_client")
             .importLine("{0}")
-            .builtinTypes(java.util.List.of("object", "None", "str", "bytes", "int", "float", "bool", "List", "Set", "Dict",
-                        "Tuple", "Any", "Optional", "Annotated"))
+            .builtinTypes(java.util.List.of("object", "None", "str", "bytes", "int", "float", "bool", "tuple"))
+            .generatedImportLine("from {base}.models.{file} import {name}")
+            .importFor("List", "from typing import List")
+            .importFor("Set", "from typing import Set")
+            .importFor("Dict", "from typing import Dict")
+            .importFor("Tuple", "from typing import Tuple")
+            .importFor("Any", "from typing import Any")
+            .importFor("Optional", "from typing import Optional")
+            .importFor("Union", "from typing import Union")
+            .importFor("Annotated", "from typing import Annotated")
+
             .layout("{packageName}/models", "{Name}.py")
             .modelImport("from {package}.{file} import {Name}")
             // A date or date-time default is parsed through the datetime module.
             .imports(ModelDescriptor.ImportRole.DATE_DEFAULT, List.of("import datetime"))
+            // The runtime types of the package that an operation signature prints.
+            .importFor("BodySource", "from {base}.body_source import BodySource")
+            .importFor("ByteStream", "from {base}.byte_stream import ByteStream")
+            .importFor("SseStream", "from {base}.sse_stream import SseStream")
+            .importFor("JsonLinesStream", "from {base}.json_lines_stream import JsonLinesStream")
             .importFor("date", "from datetime import date")
             // Emitted module-qualified (datetime.time, datetime.timedelta), so the module itself is
             // imported: a from-import would bind the bare name and leave datetime.time unresolved.

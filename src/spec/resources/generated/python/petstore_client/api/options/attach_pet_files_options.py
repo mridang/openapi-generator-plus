@@ -12,7 +12,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from petstore_client.body_source import BodySource
 from pydantic import StrictStr
-from typing import Optional, Mapping
+from typing import Mapping, Optional
 from petstore_client.transport_options import _validated_call_headers
 
 

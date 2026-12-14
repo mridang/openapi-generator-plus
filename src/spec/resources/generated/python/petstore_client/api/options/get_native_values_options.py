@@ -11,11 +11,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from petstore_client._duration import ProtobufDuration
-from petstore_client._types import Ipv4Address
-from petstore_client._types import Ipv6Address
-from petstore_client._types import JsonNumber
+from petstore_client._types import Ipv4Address, Ipv6Address, JsonNumber
 from pydantic import StrictBool
-from typing import Optional, Mapping
+from typing import Mapping, Optional
 from petstore_client.transport_options import _validated_call_headers
 
 

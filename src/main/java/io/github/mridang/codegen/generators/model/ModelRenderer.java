@@ -244,6 +244,7 @@ public final class ModelRenderer {
     private DecidedModel model(ModelId id, Model m) {
         current = id;
         Set<String> printed = new TreeSet<>();
+        List<TypeRef> types = new ArrayList<>();
         List<DecidedModel.Field> fields = new ArrayList<>();
         List<DecidedModel.Member> members = new ArrayList<>();
         List<DecidedModel.Variant> variants = new ArrayList<>();
@@ -262,6 +263,7 @@ public final class ModelRenderer {
             ModelId parentId = parentOf(o);
             if (parentId != null) {
                 parent = decisions.typeName(parentId);
+                types.add(importRef(id, parent, new TypeNode.Ref(parentId)));
             }
             Set<String> taken = inheritedFields(o);
             if (o.parent() == null && o.discriminator() != null) {
@@ -271,6 +273,7 @@ public final class ModelRenderer {
                 additional = typeText(o.additionalProperties());
                 additionalValue = additional;
                 printed.add(additional);
+                types.add(importRef(id, additional, o.additionalProperties()));
                 if (o.additionalNullable()) {
                     additional = descriptor.fieldCell(Presence.REQUIRED_NULLABLE).type().replace(HOLE, additional);
                 }
@@ -278,6 +281,7 @@ public final class ModelRenderer {
             for (int i = 0; i < o.fields().size(); i++) {
                 DecidedModel.Field decided = field(id, i, o.fields().get(i), printed);
                 fields.add(taken.contains(decided.wireName()) ? decided.withInherited() : decided);
+                types.add(importRef(id, decided.typeText(), o.fields().get(i).type()));
             }
         } else if (m instanceof EnumModel) {
             EnumModel en = (EnumModel) m;
@@ -309,6 +313,7 @@ public final class ModelRenderer {
                     continue;
                 }
                 printed.add(type);
+                types.add(importRef(id, type, v.type()));
                 variants.add(new DecidedModel.Variant(decisions.variantName(id, i), v.wireName(),
                         v.discriminatorValue(), type, v.type() instanceof TypeNode.Ref, extendsUnion(id, v.type()),
                         descriptor.isPlainVariantType(type), descriptor.isAnyVariantType(type))
@@ -362,6 +367,7 @@ public final class ModelRenderer {
         boolean backed = rawType == null || descriptor.backedEnumType(rawType);
         return view.codec(mapping, additionalShape, alias, aliasTypes)
                 .referencing(modelFiles(id, m))
+                .printing(types)
                 .composedBy(composed(id, mapping))
                 .rawKind(m instanceof EnumModel ? ((EnumModel) m).rawKind() : null)
                 .positional(m instanceof ObjectModel && ((ObjectModel) m).positional())
@@ -1707,6 +1713,22 @@ public final class ModelRenderer {
             names.add(decisions.typeName(id));
         }
         return TypeRef.of(typeText(t), models, names);
+    }
+
+    /**
+     * The reference of a type text a model's file prints for the node {@code t}: the text as written, and
+     * the models of the node that have a file of their own other than {@code owner}'s, which the file imports.
+     * An inline enum is declared in its owner's file, so it is never imported.
+     */
+    private TypeRef importRef(ModelId owner, String text, TypeNode t) {
+        List<ModelId> all = new ArrayList<>();
+        collectModels(t, all);
+        List<String> names = new ArrayList<>(all.size());
+        for (ModelId id : all) {
+            names.add(decisions.typeName(id));
+        }
+        all.removeIf(id -> id.equals(owner) || isInlineEnum(id));
+        return TypeRef.of(text, all, names);
     }
 
     /** The structured reference of {@code t}, as a field or a variant of {@code graph} prints it. */

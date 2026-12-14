@@ -12,11 +12,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from petstore_client.body_source import BodySource
 from petstore_client.models.swatch import Swatch
-from pydantic import AwareDatetime
-from pydantic import StrictBool
-from pydantic import StrictInt
-from pydantic import StrictStr
-from typing import Optional, Mapping
+from pydantic import AwareDatetime, StrictBool, StrictInt, StrictStr
+from typing import Mapping, Optional
 from petstore_client.transport_options import _validated_call_headers
 
 

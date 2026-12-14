@@ -11,9 +11,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import date
-from pydantic import StrictInt
-from pydantic import StrictStr
-from typing import Optional, Mapping, Dict
+from pydantic import StrictInt, StrictStr
+from typing import Dict, Mapping, Optional
 from petstore_client.transport_options import _validated_call_headers
 
 

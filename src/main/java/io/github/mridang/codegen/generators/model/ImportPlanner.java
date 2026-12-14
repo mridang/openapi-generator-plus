@@ -30,6 +30,7 @@ public final class ImportPlanner {
     }
 
     private final String language;
+    private final String base;
     private final String importLine;
     @Nullable
     private final String generatedImportLine;
@@ -45,6 +46,7 @@ public final class ImportPlanner {
      */
     public ImportPlanner(ModelDescriptor descriptor, String base, Targets targets) {
         this.language = descriptor.language();
+        this.base = base;
         this.importLine = descriptor.importLine();
         this.generatedImportLine = descriptor.generatedImportLine();
         this.builtins = Set.copyOf(descriptor.builtinTypes());
@@ -62,10 +64,12 @@ public final class ImportPlanner {
     public Plan plan(Collection<TypeRef> refs) {
         SortedSet<String> names = new TreeSet<>();
         SortedSet<String> out = new TreeSet<>();
+        SortedSet<String> models = new TreeSet<>();
         for (TypeRef ref : refs) {
             for (ModelId id : ref.models()) {
                 if (generatedImportLine != null) {
-                    out.add(generatedImportLine
+                    models.add(generatedImportLine
+                            .replace("{base}", base)
                             .replace("{name}", targets.name(id))
                             .replace("{file}", targets.file(id)));
                 }
@@ -82,7 +86,7 @@ public final class ImportPlanner {
                 }
             }
         }
-        return new Plan(names, new ArrayList<>(out));
+        return new Plan(names, new ArrayList<>(out), new ArrayList<>(models));
     }
 
     /** The first segment of a dotted path, which names the package a path is read from. */
@@ -95,11 +99,13 @@ public final class ImportPlanner {
     public static final class Plan {
 
         private final SortedSet<String> libraries;
-        private final List<String> lines;
+        private final List<String> libraryLines;
+        private final List<String> modelLines;
 
-        private Plan(SortedSet<String> libraries, List<String> lines) {
+        private Plan(SortedSet<String> libraries, List<String> libraryLines, List<String> modelLines) {
             this.libraries = Collections.unmodifiableSortedSet(libraries);
-            this.lines = Collections.unmodifiableList(lines);
+            this.libraryLines = Collections.unmodifiableList(libraryLines);
+            this.modelLines = Collections.unmodifiableList(modelLines);
         }
 
         /** The import names of the library identifiers, as the descriptor's table holds them, sorted. */
@@ -107,9 +113,21 @@ public final class ImportPlanner {
             return libraries;
         }
 
-        /** The import lines, sorted and without duplicates. */
+        /** All the import lines, sorted and without duplicates. */
         public List<String> lines() {
-            return lines;
+            SortedSet<String> all = new TreeSet<>(libraryLines);
+            all.addAll(modelLines);
+            return new ArrayList<>(all);
+        }
+
+        /** The import lines of the library identifiers, sorted and without duplicates. */
+        public List<String> libraryLines() {
+            return libraryLines;
+        }
+
+        /** The import lines of the generated models, sorted and without duplicates. */
+        public List<String> modelLines() {
+            return modelLines;
         }
     }
 }

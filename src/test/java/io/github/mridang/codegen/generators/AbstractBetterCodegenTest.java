@@ -420,20 +420,6 @@ class AbstractBetterCodegenTest {
     }
 
     @Test
-    @DisplayName("a union variant's type is imported with the model, as a property's type is")
-    void unionVariantTypeIsImported() {
-        final AbstractBetterCodegen codegen = codegen("python");
-        codegen.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI().components(new io.swagger.v3.oas.models.Components()));
-        final CodegenModel union = codegen.fromModel("Stamp", new io.swagger.v3.oas.models.media.ObjectSchema());
-        union.oneOf = new java.util.TreeSet<>(List.of("AwareDatetime", "date"));
-
-        codegen.postProcessAllModels(Map.of("Stamp", modelsMapOf(union)));
-
-        assertTrue(union.imports.contains("from pydantic import AwareDatetime"), union.imports.toString());
-        assertTrue(union.imports.contains("from datetime import date"), union.imports.toString());
-    }
-
-    @Test
     @DisplayName("a model import names the file of its own class when a schema key with the same name holds another class")
     void modelImportNamesTheFileOfItsClassWhenAKeyCollides() {
         final AbstractBetterCodegen codegen = codegen("python");
@@ -5468,6 +5454,32 @@ class AbstractBetterCodegenTest {
             () -> new BetterJavaCodegen().libraryImportsOf(List.of("List<Widget>")));
     assertTrue(Objects.requireNonNull(failure.getMessage()).contains("'Widget'"));
   }
+
+    @Test
+    void aSignatureTypeImportsItsModulesAndTheRuntimeClasses() {
+        final io.github.mridang.codegen.generators.python.BetterPythonCodegen codegen = new io.github.mridang.codegen.generators.python.BetterPythonCodegen();
+
+        assertEquals(
+                List.of(
+                        "from openapi_client._types import JsonNumber",
+                        "from openapi_client.body_source import BodySource",
+                        "from typing import List",
+                        "import datetime",
+                        "import uuid"),
+                codegen.planImportsOf(
+                                List.of("List[datetime.time]", "uuid.UUID", "JsonNumber", "BodySource"))
+                        .lines());
+    }
+
+    @Test
+    void aSignatureTypeWithNoDeclaredImportStopsGeneration() {
+        final io.github.mridang.codegen.generators.python.BetterPythonCodegen codegen = new io.github.mridang.codegen.generators.python.BetterPythonCodegen();
+
+        final IllegalStateException thrown = org.junit.jupiter.api.Assertions.assertThrows(
+                IllegalStateException.class, () -> codegen.planImportsOf(List.of("List[Nowhere]")));
+
+        assertTrue(Objects.requireNonNull(thrown.getMessage()).contains("Nowhere"));
+    }
 
   @Test
   void aLibraryTypeTakenForAModelIsNotImportedFromTheModelPackage() {

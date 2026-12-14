@@ -9,11 +9,11 @@
 
 from __future__ import annotations
 
+import datetime
 from dataclasses import dataclass
 from petstore_client.models.photo_metadata import PhotoMetadata
 from pydantic import StrictStr
-from typing import Optional, Mapping, Dict, Set
-import datetime
+from typing import Dict, Mapping, Optional, Set
 from petstore_client.transport_options import _validated_call_headers
 
 

@@ -11,9 +11,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from petstore_client.models.tag import Tag
-from pydantic import StrictInt
-from pydantic import StrictStr
-from typing import Optional, Mapping, List
+from pydantic import StrictInt, StrictStr
+from typing import List, Mapping, Optional
 from petstore_client.transport_options import _validated_call_headers
 
 

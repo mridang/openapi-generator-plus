@@ -10,9 +10,8 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from pydantic import StrictBool
-from pydantic import StrictStr
-from typing import Optional, Mapping
+from pydantic import StrictBool, StrictStr
+from typing import Mapping, Optional
 from petstore_client.transport_options import _validated_call_headers
 
 
