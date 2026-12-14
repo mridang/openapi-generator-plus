@@ -37,6 +37,31 @@ import Foundation
 {{/nestedEnums}}
 {{#positional}}
 public typealias {{classname}} = ({{#fields}}{{{typeText}}}{{^-last}}, {{/-last}}{{/fields}})
+
+/* A tuple cannot conform to Codable, so a response or a union reads and writes it through this box. */
+struct {{classname}}TupleBox: Codable, Sendable {
+    let value: {{classname}}
+
+    init(value: {{classname}}) {
+        self.value = value
+    }
+
+    init(from decoder: Decoder) throws {
+        var container = try decoder.unkeyedContainer()
+{{#fields}}
+        let element{{-index}} = try container.decode(({{{typeText}}}).self)
+{{/fields}}
+        value = ({{#fields}}element{{-index}}{{^-last}}, {{/-last}}{{/fields}})
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.unkeyedContainer()
+        let ({{#fields}}element{{-index}}{{^-last}}, {{/-last}}{{/fields}}) = value
+{{#fields}}
+        try container.encode(element{{-index}})
+{{/fields}}
+    }
+}
 {{/positional}}
 {{^positional}}
 public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
@@ -345,7 +370,12 @@ public struct {{classname}}: Codable, @unchecked Sendable {
         var matched: [Any] = []
         /* Try each anyOf type in declaration order and RETAIN every variant that decodes. */
 {{#variants}}
+{{#tuple}}
+        if let v = try? ObjectSerializer.decodeFromData(rawData, as: {{{typeText}}}TupleBox.self).value {
+{{/tuple}}
+{{^tuple}}
         if let v = try? ObjectSerializer.decodeFromData(rawData, as: {{{typeText}}}.self) {
+{{/tuple}}
             matched.append(v)
         }
 {{/variants}}
@@ -370,7 +400,7 @@ public struct {{classname}}: Codable, @unchecked Sendable {
            as an array of base64 strings), matching the bare format:byte field. */
         if _values.count == 1 {
             var container = encoder.singleValueContainer()
-            switch _values[0] {
+            switch {{#hasTupleVariant}}Self.encodableValue(_values[0]){{/hasTupleVariant}}{{^hasTupleVariant}}_values[0]{{/hasTupleVariant}} {
             case let bytes as Data:
                 try container.encode(bytes)
             case let byteArrays as [Data]:
@@ -393,7 +423,7 @@ public struct {{classname}}: Codable, @unchecked Sendable {
         var merged: [String: AnyCodable] = [:]
         var scalarFallback: Any?
         var sawObject = false
-        for variant in _values {
+        for variant in _values{{#hasTupleVariant}}.map(Self.encodableValue){{/hasTupleVariant}} {
             guard let encodable = variant as? Encodable else { continue }
             let variantData = try ObjectSerializer.encodeToData(AnyEncodableBox(encodable))
             if let object = try? ObjectSerializer.decodeFromData(variantData, as: [String: AnyCodable].self) {
@@ -417,6 +447,22 @@ public struct {{classname}}: Codable, @unchecked Sendable {
         }
     }
 
+{{#hasTupleVariant}}
+
+    /* A tuple variant is written through its box, because a tuple is not Encodable. */
+    private static func encodableValue(_ value: Any) -> Any {
+        switch value {
+{{#variants}}
+{{#tuple}}
+        case let tuple as {{{typeText}}}:
+            return {{{typeText}}}TupleBox(value: tuple)
+{{/tuple}}
+{{/variants}}
+        default:
+            return value
+        }
+    }
+{{/hasTupleVariant}}
     /// Returns the first retained variant of the union type.
     public func actualInstance() -> Any {
         return _value

@@ -40,7 +40,7 @@ On Linux the package uses `FoundationNetworking`.
 
 Recursive models use an `@Indirect` wrapper. A cycle that runs through a `oneOf` or `anyOf` union is indirected the same way. Model names that would shadow Swift types become `ModelError` and `ModelResult`.
 
-A `prefixItems` tuple (issue #85) is a Swift tuple, so `GeoPoint` with number, number and string items is `(Double, Double, String)`, and a property that names it is typed with that tuple. A tuple is not `Codable`, so the containing model reads and writes the property as a JSON array through `ObjectSerializer` helpers, and a JSON array of any other length is refused with a `DecodingError`. Tuples of two to eight elements are supported as property types; a tuple used as a whole response or request body, inside an array, or with more or fewer elements is not yet wired through the operation code.
+A `prefixItems` tuple (issue #85) is a Swift tuple, so `GeoPoint` with number, number and string items is `(Double, Double, String)`, and a property that names it is typed with that tuple. A tuple is not `Codable`, so the containing model reads and writes the property as a JSON array through `ObjectSerializer` helpers, and a JSON array of any other length is refused with a `DecodingError`. Tuples of two to eight elements are supported as property types. A tuple that is a whole response, a stream item or a union branch is read and written through an internal `<Name>TupleBox` type, so the public type stays the tuple. A tuple used as a request body or inside an array is not yet wired through the operation code.
 
 ## Dependencies
 

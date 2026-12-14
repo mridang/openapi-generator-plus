@@ -11,3 +11,26 @@ import Foundation
 
 /// LetterRoute is a model class generated from the OpenAPI schema.
 public typealias LetterRoute = (String, Int)
+
+/* A tuple cannot conform to Codable, so a response or a union reads and writes it through this box. */
+struct LetterRouteTupleBox: Codable, Sendable {
+  let value: LetterRoute
+
+  init(value: LetterRoute) {
+    self.value = value
+  }
+
+  init(from decoder: Decoder) throws {
+    var container = try decoder.unkeyedContainer()
+    let element1 = try container.decode((String).self)
+    let element2 = try container.decode((Int).self)
+    value = (element1, element2)
+  }
+
+  func encode(to encoder: Encoder) throws {
+    var container = encoder.unkeyedContainer()
+    let (element1, element2) = value
+    try container.encode(element1)
+    try container.encode(element2)
+  }
+}

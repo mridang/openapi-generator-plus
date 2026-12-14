@@ -1157,6 +1157,11 @@ public final class DecidedModel {
             return derived;
         }
 
+        /** True when the variant is a reference to a tuple, a type that cannot take a conformance. */
+        public boolean tuple() {
+            return tupleReference;
+        }
+
         /** True when the variant is a reference to a model of the document, so it names a class. */
         public boolean reference() {
             return reference;
@@ -2170,6 +2175,11 @@ public final class DecidedModel {
 
     public List<Member> members() {
         return members;
+    }
+
+    /** True when a variant of this union is a tuple. */
+    public boolean hasTupleVariant() {
+        return variants.stream().anyMatch(Variant::tuple);
     }
 
     public List<Variant> variants() {

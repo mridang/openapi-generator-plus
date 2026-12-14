@@ -11,3 +11,28 @@ import Foundation
 
 /// GeoPoint is a model class generated from the OpenAPI schema.
 public typealias GeoPoint = (Double, Double, String)
+
+/* A tuple cannot conform to Codable, so a response or a union reads and writes it through this box. */
+struct GeoPointTupleBox: Codable, Sendable {
+  let value: GeoPoint
+
+  init(value: GeoPoint) {
+    self.value = value
+  }
+
+  init(from decoder: Decoder) throws {
+    var container = try decoder.unkeyedContainer()
+    let element1 = try container.decode((Double).self)
+    let element2 = try container.decode((Double).self)
+    let element3 = try container.decode((String).self)
+    value = (element1, element2, element3)
+  }
+
+  func encode(to encoder: Encoder) throws {
+    var container = encoder.unkeyedContainer()
+    let (element1, element2, element3) = value
+    try container.encode(element1)
+    try container.encode(element2)
+    try container.encode(element3)
+  }
+}

@@ -478,4 +478,42 @@ class BetterSwiftCodegenTest {
     final String holder = java.nio.file.Files.readString(out.resolve("Sources/Probe/Models/Holder.swift"));
     org.junit.jupiter.api.Assertions.assertTrue(holder.contains("ExactDecimal(string: \"1.5\") ?? 0"));
   }
+
+    @org.junit.jupiter.api.Test
+    void aTupleResponseAndATupleUnionBranchGoThroughTheBox(@org.junit.jupiter.api.io.TempDir final java.nio.file.Path dir)
+            throws java.io.IOException {
+        final java.nio.file.Path spec = dir.resolve("openapi.yaml");
+        java.nio.file.Files.writeString(spec, "openapi: 3.2.0\ninfo: {title: T, version: '1'}\npaths:\n"
+                + "  /x:\n    get:\n      operationId: getX\n      responses:\n        '200':\n"
+                + "          description: ok\n          content:\n            application/json:\n"
+                + "              schema: {$ref: '#/components/schemas/Pair'}\n"
+                + "  /y:\n    get:\n      operationId: getY\n      responses:\n        '200':\n"
+                + "          description: ok\n          content:\n            text/event-stream:\n"
+                + "              itemSchema: {$ref: '#/components/schemas/Pair'}\n"
+                + "components:\n  schemas:\n    Pair:\n      type: array\n"
+                + "      prefixItems: [{type: string}, {type: integer}]\n      items: false\n"
+                + "    Choice:\n      oneOf:\n        - {$ref: '#/components/schemas/Pair'}\n"
+                + "        - {type: boolean}\n");
+        final java.nio.file.Path out = dir.resolve("out");
+
+        io.github.mridang.codegen.generators.ProbeGenerator.generate(
+                "swift-plus", java.util.Map.of("skipFormatter", "true"), out, spec.toString());
+
+        final StringBuilder sources = new StringBuilder();
+        try (java.util.stream.Stream<java.nio.file.Path> files = java.nio.file.Files.walk(out)) {
+            for (final java.nio.file.Path file : files.filter(f -> f.toString().endsWith(".swift"))
+                    .filter(f -> !f.toString().contains("Tests")).collect(java.util.stream.Collectors.toList())) {
+                sources.append(java.nio.file.Files.readString(file));
+            }
+        }
+        final String text = sources.toString();
+        org.junit.jupiter.api.Assertions.assertTrue(text.contains("struct PairTupleBox: Codable"), "box");
+        org.junit.jupiter.api.Assertions.assertTrue(text.contains("as: PairTupleBox.self)\n"), "response");
+        org.junit.jupiter.api.Assertions.assertTrue(
+                text.contains("as: PairTupleBox.self).value {"), "union decode");
+        org.junit.jupiter.api.Assertions.assertTrue(
+                text.contains("return PairTupleBox(value: tuple)"), "union encode");
+        org.junit.jupiter.api.Assertions.assertTrue(
+                text.contains("as: PairTupleBox.self).value }"), "stream item");
+    }
 }

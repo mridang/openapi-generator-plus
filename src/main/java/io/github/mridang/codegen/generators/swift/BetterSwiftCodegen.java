@@ -4,7 +4,9 @@ import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.ImportDeriver;
+import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
+import io.github.mridang.codegen.generators.model.SharedModelGenerator;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen.SchemeAuthSpec;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
@@ -245,9 +247,33 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
             for (final CodegenOperation op : (List<CodegenOperation>) operations.get("operation")) {
                 writeResponseHeadersFile(op);
                 decideEmptyTextGuards(op, "String");
+                markTupleResponses(op);
             }
         }
         return result;
+    }
+
+    /** Marks each response type that is a tuple, which is decoded through its box. */
+    @SuppressWarnings("unchecked")
+    private void markTupleResponses(final CodegenOperation op) {
+        final SharedModelGenerator.Result generated = sharedModels();
+        final Map<String, Object> opDeco = (Map<String, Object>) op.vendorExtensions.get("op");
+        if (generated == null || opDeco == null) {
+            return;
+        }
+        final Set<String> tuples = generated.models().values().stream()
+                .filter(DecidedModel::positional)
+                .map(DecidedModel::typeName)
+                .collect(Collectors.toSet());
+        opDeco.put("returnsTuple", op.returnType != null && tuples.contains(op.returnType));
+        final Object streamItem = opDeco.get("streamItemSwift");
+        opDeco.put("streamsTuple", streamItem != null && tuples.contains(streamItem.toString()));
+        final Object rows = opDeco.get("successResponses");
+        if (rows instanceof List) {
+            for (final Map<String, Object> row : (List<Map<String, Object>>) rows) {
+                row.put("tuple", tuples.contains((String) row.get("returnType")));
+            }
+        }
     }
 
     /**
