@@ -15,6 +15,9 @@ module Petstore::Client::Models
     attr_reader sessions: Array[String]?
     attr_reader bags: Array[Hash[String, untyped]]?
     attr_reader bags_by_name: Hash[String, Hash[String, untyped]]?
+    attr_reader described_bag: untyped?
+    attr_reader described_bags: Array[Hash[String, untyped]]?
+    attr_reader wrapped_notes: Array[Note]?
     attr_reader bags_or_none: Array[Hash[String, untyped]]
   end
 end

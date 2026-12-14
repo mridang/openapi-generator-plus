@@ -1438,8 +1438,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // D156: the summary and description written beside a $ref override the target's text.
         new ApplyReferenceOverridesRule()
                 .apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
-        // A described reference to an enum component is the enum, not an empty class.
-        new io.github.mridang.codegen.rules.CopyAnnotatedEnumReferencesRule()
+        // A described reference to an enum, list, map or free-form component is that schema, not an empty class.
+        new io.github.mridang.codegen.rules.CopyAnnotatedReferencesRule()
                 .apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
         new NormalizeNullTypeRule().apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
         // A union member that is a reference with sibling keywords is the bare reference (RC-3).

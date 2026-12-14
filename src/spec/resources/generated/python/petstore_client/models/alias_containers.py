@@ -30,6 +30,15 @@ class AliasContainers(ApiModel):
     bags_by_name: Optional[Dict[str, Dict[str, object]]] = Field(
         default=None, alias="bagsByName"
     )
+    described_bag: Optional[object] = Field(
+        default=None,
+        alias="describedBag",
+        description="A described alias of a free-form object.",
+    )
+    described_bags: Optional[List[Dict[str, object]]] = Field(
+        default=None, alias="describedBags"
+    )
+    wrapped_notes: Optional[List[Note]] = Field(default=None, alias="wrappedNotes")
     bags_or_none: Optional[List[Dict[str, object]]] = Field(
         default_factory=lambda: [], alias="bagsOrNone"
     )
@@ -61,5 +70,7 @@ class AliasContainers(ApiModel):
     def __hash__(self) -> int:
         return hash_model(self)
 
+
+from petstore_client.models.note import Note
 
 AliasContainers.model_rebuild(raise_errors=False)

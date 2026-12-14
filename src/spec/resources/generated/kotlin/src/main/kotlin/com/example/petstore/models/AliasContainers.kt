@@ -52,6 +52,21 @@ data class AliasContainers(
     @SerialName("bagsByName")
     val bagsByName: Map<String, Map<String, @Contextual Any>>? = null,
     /**
+     * A described alias of a free-form object.
+     */
+    @SerialName("describedBag")
+    val describedBag: @Contextual Any? = null,
+    /**
+     * The `describedBags` property.
+     */
+    @SerialName("describedBags")
+    val describedBags: List<Map<String, @Contextual Any>>? = null,
+    /**
+     * The `wrappedNotes` property.
+     */
+    @SerialName("wrappedNotes")
+    val wrappedNotes: List<Note>? = null,
+    /**
      * The `bagsOrNone` property.
      */
     @SerialName("bagsOrNone")

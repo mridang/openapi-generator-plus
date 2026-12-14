@@ -11,18 +11,20 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import javax.annotation.Nullable;
+import org.openapitools.codegen.utils.ModelUtils;
 import org.slf4j.Logger;
 
 /**
- * Replaces a component that is a reference to an enum with text of its own, such as
- * {@code {$ref: '#/components/schemas/Colour', description: ...}}, or an {@code allOf} of one such
- * reference, with a copy of that enum which keeps the component's text.
+ * Replaces a component that is a reference to an enum, a list, a map or a free-form object with text
+ * of its own, such as {@code {$ref: '#/components/schemas/Colour', description: ...}}, or an
+ * {@code allOf} of one such reference, with a copy of that schema which keeps the component's text.
  *
  * <p>The stock generator writes a model file for such a component but reads nothing through the
  * reference, so the model is an empty class. A component with its own text that references an object is
- * already written as a copy of the object; this gives an enum the same treatment.
+ * already written as a copy of the object. A copy of an enum gets the same treatment; a copy of a list,
+ * a map or a free-form object is an alias, so no file is written and every reference reads through it.
  */
-public class CopyAnnotatedEnumReferencesRule implements CustomNormalizationRule {
+public class CopyAnnotatedReferencesRule implements CustomNormalizationRule {
 
     private static final String PREFIX = "#/components/schemas/";
 
@@ -40,8 +42,7 @@ public class CopyAnnotatedEnumReferencesRule implements CustomNormalizationRule 
                 continue;
             }
             final Schema<?> target = target(schema, schemas);
-            final Schema<?> copy = target == null || target.getEnum() == null || target.getEnum().isEmpty()
-                    ? null : copy(target, logger);
+            final Schema<?> copy = target == null || !isCopied(target, openAPI) ? null : copy(target, logger);
             if (copy == null) {
                 continue;
             }
@@ -57,6 +58,19 @@ public class CopyAnnotatedEnumReferencesRule implements CustomNormalizationRule 
             copies.put(entry.getKey(), copy);
         }
         schemas.putAll(copies);
+    }
+
+    /** True for an enum, and for a list, a map or a free-form object, none of which has a class of its own. */
+    private static boolean isCopied(Schema<?> target, OpenAPI openAPI) {
+        if (target.getEnum() != null) {
+            return !target.getEnum().isEmpty();
+        }
+        if ((target.getProperties() != null && !target.getProperties().isEmpty()) || target.getAllOf() != null
+                || target.getOneOf() != null || target.getAnyOf() != null || target.getDiscriminator() != null) {
+            return false;
+        }
+        return ModelUtils.isArraySchema(target) || ModelUtils.isMapSchema(target)
+                || ModelUtils.isFreeFormObject(target, openAPI);
     }
 
     /**
@@ -110,7 +124,7 @@ public class CopyAnnotatedEnumReferencesRule implements CustomNormalizationRule 
             final ObjectMapper mapper = Json31.mapper();
             return mapper.readValue(mapper.writeValueAsString(source), Schema.class);
         } catch (IOException e) {
-            logger.warn("A referenced enum could not be copied: {}", e.getClass().getName());
+            logger.warn("A referenced schema could not be copied: {}", e.getClass().getName());
             return null;
         }
     }

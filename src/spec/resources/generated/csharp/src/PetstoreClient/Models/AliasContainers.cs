@@ -57,6 +57,18 @@ public record AliasContainers
     [JsonPropertyName("bagsByName")]
     public Dictionary<string, Dictionary<string, object>>? BagsByName { get; init; }
 
+    /// <summary>
+    /// A described alias of a free-form object.
+    /// </summary>
+    [JsonPropertyName("describedBag")]
+    public object? DescribedBag { get; init; }
+
+    [JsonPropertyName("describedBags")]
+    public List<Dictionary<string, object>>? DescribedBags { get; init; }
+
+    [JsonPropertyName("wrappedNotes")]
+    public List<Note>? WrappedNotes { get; init; }
+
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     [JsonPropertyName("bagsOrNone")]
     public List<Dictionary<string, object>>? BagsOrNone { get; init; } = [];
@@ -91,6 +103,18 @@ public record AliasContainers
                         other.BagsByName
                     )
                     && global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                        this.DescribedBag,
+                        other.DescribedBag
+                    )
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                        this.DescribedBags,
+                        other.DescribedBags
+                    )
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                        this.WrappedNotes,
+                        other.WrappedNotes
+                    )
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
                         this.BagsOrNone,
                         other.BagsOrNone
                     )
@@ -106,6 +130,9 @@ public record AliasContainers
         hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Sessions));
         hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Bags));
         hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.BagsByName));
+        hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.DescribedBag));
+        hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.DescribedBags));
+        hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.WrappedNotes));
         hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.BagsOrNone));
         return hash.ToHashCode();
     }
@@ -125,6 +152,12 @@ public record AliasContainers
         sb.Append(", Bags=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Bags));
         sb.Append(", BagsByName=")
             .Append(global::PetstoreClient.ObjectSerializer.Describe(this.BagsByName));
+        sb.Append(", DescribedBag=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.DescribedBag));
+        sb.Append(", DescribedBags=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.DescribedBags));
+        sb.Append(", WrappedNotes=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.WrappedNotes));
         sb.Append(", BagsOrNone=")
             .Append(global::PetstoreClient.ObjectSerializer.Describe(this.BagsOrNone));
         sb.Append('}');

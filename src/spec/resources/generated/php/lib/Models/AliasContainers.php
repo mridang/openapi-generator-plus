@@ -54,6 +54,20 @@ class AliasContainers implements \Ds\Hashable, \Stringable
     #[SerializedName('bagsByName')]
     public readonly ?\Ds\Map $bagsByName;
 
+    /**
+     * A described alias of a free-form object.
+     */
+    #[SerializedName('describedBag')]
+    public readonly ?object $describedBag;
+
+    /** @var \Ds\Vector<object>|null */
+    #[SerializedName('describedBags')]
+    public readonly ?\Ds\Vector $describedBags;
+
+    /** @var \Ds\Vector<\PetstoreClient\Models\Note>|null */
+    #[SerializedName('wrappedNotes')]
+    public readonly ?\Ds\Vector $wrappedNotes;
+
     /** @var \Ds\Vector<object>|null */
     #[SerializedName('bagsOrNone')]
     public readonly ?\Ds\Vector $bagsOrNone;
@@ -66,6 +80,8 @@ class AliasContainers implements \Ds\Hashable, \Stringable
      * @param \Ds\Vector<\Symfony\Component\Uid\Uuid>|null $sessions
      * @param \Ds\Vector<object>|null $bags
      * @param \Ds\Map<string, object>|null $bagsByName
+     * @param \Ds\Vector<object>|null $describedBags
+     * @param \Ds\Vector<\PetstoreClient\Models\Note>|null $wrappedNotes
      */
     public function __construct(
         ?\Ds\Vector $bagsOrNone = null,
@@ -75,6 +91,9 @@ class AliasContainers implements \Ds\Hashable, \Stringable
         ?\Ds\Vector $sessions = null,
         ?\Ds\Vector $bags = null,
         ?\Ds\Map $bagsByName = null,
+        ?object $describedBag = null,
+        ?\Ds\Vector $describedBags = null,
+        ?\Ds\Vector $wrappedNotes = null,
     ) {
         $this->ids = $ids;
         $this->uniqueIds = $uniqueIds;
@@ -82,6 +101,9 @@ class AliasContainers implements \Ds\Hashable, \Stringable
         $this->sessions = $sessions;
         $this->bags = $bags;
         $this->bagsByName = $bagsByName;
+        $this->describedBag = $describedBag;
+        $this->describedBags = $describedBags;
+        $this->wrappedNotes = $wrappedNotes;
         /** @var \Ds\Vector<object> $bagsOrNoneDefault */
         $bagsOrNoneDefault = new \Ds\Vector([]);
         $this->bagsOrNone = $bagsOrNone ?? $bagsOrNoneDefault;
@@ -102,6 +124,9 @@ class AliasContainers implements \Ds\Hashable, \Stringable
             sessions: $this->sessions,
             bags: $this->bags,
             bagsByName: $this->bagsByName,
+            describedBag: $this->describedBag,
+            describedBags: $this->describedBags,
+            wrappedNotes: $this->wrappedNotes,
         );
     }
 
@@ -120,6 +145,9 @@ class AliasContainers implements \Ds\Hashable, \Stringable
             sessions: $this->sessions,
             bags: $this->bags,
             bagsByName: $this->bagsByName,
+            describedBag: $this->describedBag,
+            describedBags: $this->describedBags,
+            wrappedNotes: $this->wrappedNotes,
         );
     }
 
@@ -138,6 +166,9 @@ class AliasContainers implements \Ds\Hashable, \Stringable
             sessions: $this->sessions,
             bags: $this->bags,
             bagsByName: $this->bagsByName,
+            describedBag: $this->describedBag,
+            describedBags: $this->describedBags,
+            wrappedNotes: $this->wrappedNotes,
         );
     }
 
@@ -156,6 +187,9 @@ class AliasContainers implements \Ds\Hashable, \Stringable
             sessions: $sessions,
             bags: $this->bags,
             bagsByName: $this->bagsByName,
+            describedBag: $this->describedBag,
+            describedBags: $this->describedBags,
+            wrappedNotes: $this->wrappedNotes,
         );
     }
 
@@ -174,6 +208,9 @@ class AliasContainers implements \Ds\Hashable, \Stringable
             sessions: $this->sessions,
             bags: $bags,
             bagsByName: $this->bagsByName,
+            describedBag: $this->describedBag,
+            describedBags: $this->describedBags,
+            wrappedNotes: $this->wrappedNotes,
         );
     }
 
@@ -192,6 +229,70 @@ class AliasContainers implements \Ds\Hashable, \Stringable
             sessions: $this->sessions,
             bags: $this->bags,
             bagsByName: $bagsByName,
+            describedBag: $this->describedBag,
+            describedBags: $this->describedBags,
+            wrappedNotes: $this->wrappedNotes,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with describedBag replaced. This model is not changed.
+     */
+    public function withDescribedBag(?object $describedBag): self
+    {
+        return new self(
+            bagsOrNone: $this->bagsOrNone,
+            ids: $this->ids,
+            uniqueIds: $this->uniqueIds,
+            idsByName: $this->idsByName,
+            sessions: $this->sessions,
+            bags: $this->bags,
+            bagsByName: $this->bagsByName,
+            describedBag: $describedBag,
+            describedBags: $this->describedBags,
+            wrappedNotes: $this->wrappedNotes,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with describedBags replaced. This model is not changed.
+     *
+     * @param \Ds\Vector<object>|null $describedBags
+     */
+    public function withDescribedBags(?\Ds\Vector $describedBags): self
+    {
+        return new self(
+            bagsOrNone: $this->bagsOrNone,
+            ids: $this->ids,
+            uniqueIds: $this->uniqueIds,
+            idsByName: $this->idsByName,
+            sessions: $this->sessions,
+            bags: $this->bags,
+            bagsByName: $this->bagsByName,
+            describedBag: $this->describedBag,
+            describedBags: $describedBags,
+            wrappedNotes: $this->wrappedNotes,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with wrappedNotes replaced. This model is not changed.
+     *
+     * @param \Ds\Vector<\PetstoreClient\Models\Note>|null $wrappedNotes
+     */
+    public function withWrappedNotes(?\Ds\Vector $wrappedNotes): self
+    {
+        return new self(
+            bagsOrNone: $this->bagsOrNone,
+            ids: $this->ids,
+            uniqueIds: $this->uniqueIds,
+            idsByName: $this->idsByName,
+            sessions: $this->sessions,
+            bags: $this->bags,
+            bagsByName: $this->bagsByName,
+            describedBag: $this->describedBag,
+            describedBags: $this->describedBags,
+            wrappedNotes: $wrappedNotes,
         );
     }
 
@@ -210,6 +311,9 @@ class AliasContainers implements \Ds\Hashable, \Stringable
             sessions: $this->sessions,
             bags: $this->bags,
             bagsByName: $this->bagsByName,
+            describedBag: $this->describedBag,
+            describedBags: $this->describedBags,
+            wrappedNotes: $this->wrappedNotes,
         );
     }
 

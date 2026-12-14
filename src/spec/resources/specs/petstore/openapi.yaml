@@ -5270,6 +5270,17 @@ components:
       format: uuid
     FreeFormBag:
       type: object
+    NoteList:
+      type: array
+      items:
+        $ref: '#/components/schemas/Note'
+    # A component that only refers to a free-form object or a list is an alias: no file is written.
+    DescribedBag:
+      $ref: '#/components/schemas/FreeFormBag'
+      description: A described alias of a free-form object.
+    WrappedNoteList:
+      allOf:
+        - $ref: '#/components/schemas/NoteList'
     AliasContainers:
       type: object
       required:
@@ -5300,6 +5311,14 @@ components:
           type: object
           additionalProperties:
             $ref: '#/components/schemas/FreeFormBag'
+        describedBag:
+          $ref: '#/components/schemas/DescribedBag'
+        describedBags:
+          type: array
+          items:
+            $ref: '#/components/schemas/DescribedBag'
+        wrappedNotes:
+          $ref: '#/components/schemas/WrappedNoteList'
         bagsOrNone:
           anyOf:
             - type: array

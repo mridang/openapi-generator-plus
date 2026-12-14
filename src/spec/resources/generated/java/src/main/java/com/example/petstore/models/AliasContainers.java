@@ -51,6 +51,21 @@ public class AliasContainers {
   @Nullable
   public final Map<String, Object> bagsByName;
 
+  /** A described alias of a free-form object. */
+  @JsonProperty("describedBag")
+  @Nullable
+  public final Object describedBag;
+
+  /** The {@code describedBags} property. */
+  @JsonProperty("describedBags")
+  @Nullable
+  public final List<Object> describedBags;
+
+  /** The {@code wrappedNotes} property. */
+  @JsonProperty("wrappedNotes")
+  @Nullable
+  public final List<Note> wrappedNotes;
+
   /** The {@code bagsOrNone} property. */
   @JsonProperty("bagsOrNone")
   @Nullable
@@ -99,6 +114,17 @@ public class AliasContainers {
             ? null
             : java.util.Collections.unmodifiableMap(
                 new java.util.LinkedHashMap<>(builder.bagsByName));
+    this.describedBag = builder.describedBag;
+    this.describedBags =
+        builder.describedBags == null
+            ? null
+            : java.util.Collections.unmodifiableList(
+                new java.util.ArrayList<>(builder.describedBags));
+    this.wrappedNotes =
+        builder.wrappedNotes == null
+            ? null
+            : java.util.Collections.unmodifiableList(
+                new java.util.ArrayList<>(builder.wrappedNotes));
     this.bagsOrNone =
         builder.bagsOrNone == null
             ? null
@@ -128,6 +154,9 @@ public class AliasContainers {
     builder.sessions = this.sessions;
     builder.bags = this.bags;
     builder.bagsByName = this.bagsByName;
+    builder.describedBag = this.describedBag;
+    builder.describedBags = this.describedBags;
+    builder.wrappedNotes = this.wrappedNotes;
     builder.bagsOrNone = this.bagsOrNone;
     builder.bagsOrNoneIsSet = true;
     return builder;
@@ -148,6 +177,9 @@ public class AliasContainers {
     @Nullable private List<UUID> sessions;
     @Nullable private List<Object> bags;
     @Nullable private Map<String, Object> bagsByName;
+    @Nullable private Object describedBag;
+    @Nullable private List<Object> describedBags;
+    @Nullable private List<Note> wrappedNotes;
     @Nullable private List<Object> bagsOrNone = new java.util.ArrayList<>(java.util.List.of());
     private boolean bagsOrNoneIsSet;
 
@@ -244,6 +276,48 @@ public class AliasContainers {
     }
 
     /**
+     * Sets the "describedBag" property.
+     *
+     * @param describedBag the new value
+     * @return this builder
+     */
+    @JsonProperty("describedBag")
+    public Builder describedBag(@Nullable Object describedBag) {
+      this.describedBag = describedBag;
+      return this;
+    }
+
+    /**
+     * Sets the "describedBags" property.
+     *
+     * @param describedBags the new value
+     * @return this builder
+     */
+    @JsonProperty("describedBags")
+    public Builder describedBags(@Nullable List<Object> describedBags) {
+      this.describedBags =
+          describedBags == null
+              ? null
+              : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(describedBags));
+      return this;
+    }
+
+    /**
+     * Sets the "wrappedNotes" property.
+     *
+     * @param wrappedNotes the new value
+     * @return this builder
+     */
+    @JsonProperty("wrappedNotes")
+    public Builder wrappedNotes(@Nullable List<Note> wrappedNotes) {
+      this.wrappedNotes =
+          wrappedNotes == null
+              ? null
+              : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(wrappedNotes));
+      return this;
+    }
+
+    /**
      * Sets the "bagsOrNone" property.
      *
      * @param bagsOrNone the new value
@@ -297,6 +371,11 @@ public class AliasContainers {
         && com.example.petstore.ObjectSerializer.structuralEquals(this.sessions, other.sessions)
         && com.example.petstore.ObjectSerializer.structuralEquals(this.bags, other.bags)
         && com.example.petstore.ObjectSerializer.structuralEquals(this.bagsByName, other.bagsByName)
+        && java.util.Objects.equals(this.describedBag, other.describedBag)
+        && com.example.petstore.ObjectSerializer.structuralEquals(
+            this.describedBags, other.describedBags)
+        && com.example.petstore.ObjectSerializer.structuralEquals(
+            this.wrappedNotes, other.wrappedNotes)
         && com.example.petstore.ObjectSerializer.structuralEquals(
             this.bagsOrNone, other.bagsOrNone);
   }
@@ -310,6 +389,9 @@ public class AliasContainers {
         com.example.petstore.ObjectSerializer.structuralHashCode(sessions),
         com.example.petstore.ObjectSerializer.structuralHashCode(bags),
         com.example.petstore.ObjectSerializer.structuralHashCode(bagsByName),
+        describedBag,
+        com.example.petstore.ObjectSerializer.structuralHashCode(describedBags),
+        com.example.petstore.ObjectSerializer.structuralHashCode(wrappedNotes),
         com.example.petstore.ObjectSerializer.structuralHashCode(bagsOrNone));
   }
 
@@ -327,6 +409,11 @@ public class AliasContainers {
     sb.append(", bags=").append(com.example.petstore.ObjectSerializer.structuralToString(bags));
     sb.append(", bagsByName=")
         .append(com.example.petstore.ObjectSerializer.structuralToString(bagsByName));
+    sb.append(", describedBag=").append(describedBag);
+    sb.append(", describedBags=")
+        .append(com.example.petstore.ObjectSerializer.structuralToString(describedBags));
+    sb.append(", wrappedNotes=")
+        .append(com.example.petstore.ObjectSerializer.structuralToString(wrappedNotes));
     sb.append(", bagsOrNone=")
         .append(com.example.petstore.ObjectSerializer.structuralToString(bagsOrNone));
     sb.append("}");

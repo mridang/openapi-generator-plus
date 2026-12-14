@@ -17,6 +17,10 @@ public struct AliasContainers: Codable, Sendable, Equatable, Hashable {
   public let sessions: [UUID]?
   public let bags: [[String: AnyCodable]]?
   public let bagsByName: [String: [String: AnyCodable]]?
+  /// A described alias of a free-form object.
+  public let describedBag: AnyCodable?
+  public let describedBags: [[String: AnyCodable]]?
+  public let wrappedNotes: [Note]?
   public let bagsOrNone: [[String: AnyCodable]]?
 
   enum CodingKeys: String, CodingKey, CaseIterable {
@@ -26,6 +30,9 @@ public struct AliasContainers: Codable, Sendable, Equatable, Hashable {
     case sessions = "sessions"
     case bags = "bags"
     case bagsByName = "bagsByName"
+    case describedBag = "describedBag"
+    case describedBags = "describedBags"
+    case wrappedNotes = "wrappedNotes"
     case bagsOrNone = "bagsOrNone"
   }
 
@@ -33,7 +40,9 @@ public struct AliasContainers: Codable, Sendable, Equatable, Hashable {
   public init(
     bagsOrNone: [[String: AnyCodable]]? = [], ids: [String]? = nil, uniqueIds: Set<String>? = nil,
     idsByName: [String: String]? = nil, sessions: [UUID]? = nil,
-    bags: [[String: AnyCodable]]? = nil, bagsByName: [String: [String: AnyCodable]]? = nil
+    bags: [[String: AnyCodable]]? = nil, bagsByName: [String: [String: AnyCodable]]? = nil,
+    describedBag: AnyCodable? = nil, describedBags: [[String: AnyCodable]]? = nil,
+    wrappedNotes: [Note]? = nil
   ) {
     self.bagsOrNone = bagsOrNone
     self.ids = ids
@@ -42,6 +51,9 @@ public struct AliasContainers: Codable, Sendable, Equatable, Hashable {
     self.sessions = sessions
     self.bags = bags
     self.bagsByName = bagsByName
+    self.describedBag = describedBag
+    self.describedBags = describedBags
+    self.wrappedNotes = wrappedNotes
   }
 
   /// Returns a copy of this instance with the given properties replaced. A
@@ -51,13 +63,16 @@ public struct AliasContainers: Codable, Sendable, Equatable, Hashable {
     bagsOrNone: [[String: AnyCodable]]?? = nil, ids: [String]?? = .none,
     uniqueIds: Set<String>?? = .none, idsByName: [String: String]?? = .none,
     sessions: [UUID]?? = .none, bags: [[String: AnyCodable]]?? = .none,
-    bagsByName: [String: [String: AnyCodable]]?? = .none
+    bagsByName: [String: [String: AnyCodable]]?? = .none, describedBag: AnyCodable?? = .none,
+    describedBags: [[String: AnyCodable]]?? = .none, wrappedNotes: [Note]?? = .none
   ) -> AliasContainers {
     return AliasContainers(
       bagsOrNone: bagsOrNone ?? self.bagsOrNone, ids: ids ?? self.ids,
       uniqueIds: uniqueIds ?? self.uniqueIds, idsByName: idsByName ?? self.idsByName,
       sessions: sessions ?? self.sessions, bags: bags ?? self.bags,
-      bagsByName: bagsByName ?? self.bagsByName)
+      bagsByName: bagsByName ?? self.bagsByName, describedBag: describedBag ?? self.describedBag,
+      describedBags: describedBags ?? self.describedBags,
+      wrappedNotes: wrappedNotes ?? self.wrappedNotes)
   }
 
   /// Decodes this instance from the given decoder.
@@ -79,6 +94,10 @@ public struct AliasContainers: Codable, Sendable, Equatable, Hashable {
     self.bags = try container.decodeIfPresent([[String: AnyCodable]].self, forKey: .bags)
     self.bagsByName = try container.decodeIfPresent(
       [String: [String: AnyCodable]].self, forKey: .bagsByName)
+    self.describedBag = try container.decodeIfPresent(AnyCodable.self, forKey: .describedBag)
+    self.describedBags = try container.decodeIfPresent(
+      [[String: AnyCodable]].self, forKey: .describedBags)
+    self.wrappedNotes = try container.decodeIfPresent([Note].self, forKey: .wrappedNotes)
     /* A required property that carries a default (a discriminator value, for
        one) is filled with that default when the key is absent. */
     self.bagsOrNone =
@@ -102,6 +121,12 @@ public struct AliasContainers: Codable, Sendable, Equatable, Hashable {
       self.sessions.map { ObjectSerializer.lowercaseUuids($0) }, forKey: .sessions)
     try container.encodeIfPresent(ObjectSerializer.ordered(self.bags), forKey: .bags)
     try container.encodeIfPresent(ObjectSerializer.ordered(self.bagsByName), forKey: .bagsByName)
+    try container.encodeIfPresent(
+      ObjectSerializer.ordered(self.describedBag), forKey: .describedBag)
+    try container.encodeIfPresent(
+      ObjectSerializer.ordered(self.describedBags), forKey: .describedBags)
+    try container.encodeIfPresent(
+      ObjectSerializer.ordered(self.wrappedNotes), forKey: .wrappedNotes)
     try container.encode(ObjectSerializer.ordered(self.bagsOrNone), forKey: .bagsOrNone)
   }
 }

@@ -25,7 +25,11 @@ type AliasContainers struct {
 	Sessions   *[]uuid.UUID               `json:"sessions,omitempty"`
 	Bags       *[]map[string]any          `json:"bags,omitempty"`
 	BagsByName *map[string]map[string]any `json:"bagsByName,omitempty"`
-	BagsOrNone *[]map[string]any          `json:"bagsOrNone"`
+	/* DescribedBag A described alias of a free-form object. */
+	DescribedBag  *any              `json:"describedBag,omitempty"`
+	DescribedBags *[]map[string]any `json:"describedBags,omitempty"`
+	WrappedNotes  *[]Note           `json:"wrappedNotes,omitempty"`
+	BagsOrNone    *[]map[string]any `json:"bagsOrNone"`
 }
 
 // Equal reports whether this AliasContainers is value-equal to other.
@@ -128,6 +132,42 @@ func (o AliasContainers) WithoutBagsByName() AliasContainers {
 	return o
 }
 
+// WithDescribedBag returns a copy of the model with DescribedBag replaced; the receiver is unchanged.
+func (o AliasContainers) WithDescribedBag(value any) AliasContainers {
+	o.DescribedBag = &value
+	return o
+}
+
+// WithoutDescribedBag returns a copy of the model with DescribedBag left unset; the receiver is unchanged.
+func (o AliasContainers) WithoutDescribedBag() AliasContainers {
+	o.DescribedBag = nil
+	return o
+}
+
+// WithDescribedBags returns a copy of the model with DescribedBags replaced; the receiver is unchanged.
+func (o AliasContainers) WithDescribedBags(value []map[string]any) AliasContainers {
+	o.DescribedBags = &value
+	return o
+}
+
+// WithoutDescribedBags returns a copy of the model with DescribedBags left unset; the receiver is unchanged.
+func (o AliasContainers) WithoutDescribedBags() AliasContainers {
+	o.DescribedBags = nil
+	return o
+}
+
+// WithWrappedNotes returns a copy of the model with WrappedNotes replaced; the receiver is unchanged.
+func (o AliasContainers) WithWrappedNotes(value []Note) AliasContainers {
+	o.WrappedNotes = &value
+	return o
+}
+
+// WithoutWrappedNotes returns a copy of the model with WrappedNotes left unset; the receiver is unchanged.
+func (o AliasContainers) WithoutWrappedNotes() AliasContainers {
+	o.WrappedNotes = nil
+	return o
+}
+
 // WithBagsOrNone returns a copy of the model with BagsOrNone replaced; the receiver is unchanged.
 func (o AliasContainers) WithBagsOrNone(value []map[string]any) AliasContainers {
 	o.BagsOrNone = &value
@@ -193,6 +233,21 @@ func (o *AliasContainers) UnmarshalJSON(data []byte) error {
 	}
 	if value, ok := members["bagsByName"]; ok {
 		if err := unmarshalValue(value, &out.BagsByName); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["describedBag"]; ok {
+		if err := unmarshalValue(value, &out.DescribedBag); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["describedBags"]; ok {
+		if err := unmarshalValue(value, &out.DescribedBags); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["wrappedNotes"]; ok {
+		if err := unmarshalValue(value, &out.WrappedNotes); err != nil {
 			return err
 		}
 	}

@@ -29,6 +29,9 @@ module Petstore::Client
         sessions: 'sessions',
         bags: 'bags',
         bags_by_name: 'bagsByName',
+        described_bag: 'describedBag',
+        described_bags: 'describedBags',
+        wrapped_notes: 'wrappedNotes',
         bags_or_none: 'bagsOrNone'
       }.freeze
 
@@ -45,6 +48,9 @@ module Petstore::Client
         sessions: 'Array<String>',
         bags: 'Array<Hash<String, Object>>',
         bags_by_name: 'Hash<String, Hash<String, Object>>',
+        described_bag: 'Object',
+        described_bags: 'Array<Hash<String, Object>>',
+        wrapped_notes: 'Array<Note>',
         bags_or_none: 'Array<Hash<String, Object>>'
       }.freeze
 
@@ -127,6 +133,10 @@ module Petstore::Client
       attribute :sessions, Types::Any.optional.meta(omittable: true)
       attribute :bags, Types::Any.optional.meta(omittable: true)
       attribute :bags_by_name, Types::Any.optional.meta(omittable: true)
+      # A described alias of a free-form object.
+      attribute :described_bag, Types::Any.optional.meta(omittable: true)
+      attribute :described_bags, Types::Any.optional.meta(omittable: true)
+      attribute :wrapped_notes, Types::Any.optional.meta(omittable: true)
       bags_or_none_default = [] # : Array[Hash[String, untyped]]
       attribute :bags_or_none, Types::Any.default(bags_or_none_default.freeze)
     end

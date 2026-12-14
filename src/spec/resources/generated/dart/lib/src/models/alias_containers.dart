@@ -11,6 +11,8 @@ import 'package:collection/collection.dart';
 
 import '../object_serializer.dart';
 
+import 'note.dart';
+
 /// AliasContainers is a model class generated from the OpenAPI schema.
 class AliasContainers {
   final List<String>? ids;
@@ -25,6 +27,13 @@ class AliasContainers {
 
   final Map<String, Map<String, Object>>? bagsByName;
 
+  /// A described alias of a free-form object.
+  final Object? describedBag;
+
+  final List<Map<String, Object>>? describedBags;
+
+  final List<Note>? wrappedNotes;
+
   final List<Map<String, Object>>? bagsOrNone;
 
   const AliasContainers({
@@ -34,6 +43,9 @@ class AliasContainers {
     this.sessions,
     this.bags,
     this.bagsByName,
+    this.describedBag,
+    this.describedBags,
+    this.wrappedNotes,
     this.bagsOrNone = const <Map<String, Object>>[],
   });
 
@@ -77,6 +89,20 @@ class AliasContainers {
                 (Object? e) => deserializeMap(e, (Object? e) => e as Object),
               )
             : null,
+        describedBag: (json['describedBag'] as Map<String, dynamic>?)
+            ?.cast<String, Object>(),
+        describedBags: json['describedBags'] != null
+            ? deserializeArray(
+                json['describedBags'] as List,
+                (Object? e) => deserializeMap(e, (Object? e) => e as Object),
+              )
+            : null,
+        wrappedNotes: json['wrappedNotes'] != null
+            ? deserializeArray(
+                json['wrappedNotes'] as List,
+                (Object? e) => Note.fromJson(e as Map<String, dynamic>),
+              )
+            : null,
         bagsOrNone: json['bagsOrNone'] != null
             ? deserializeArray(
                 json['bagsOrNone'] as List,
@@ -113,6 +139,18 @@ class AliasContainers {
     if (bagsByName != null) {
       json['bagsByName'] = wireJson(bagsByName);
     }
+    if (describedBag != null) {
+      json['describedBag'] = describedBag;
+    }
+    if (describedBags != null) {
+      json['describedBags'] = wireJson(describedBags);
+    }
+    if (wrappedNotes != null) {
+      json['wrappedNotes'] = wireListOrNull(
+        wrappedNotes,
+        wrappedNotes?.map((e) => e.toJson()),
+      );
+    }
     if (bagsOrNone == null) {
       json['bagsOrNone'] = null;
     }
@@ -134,6 +172,9 @@ class AliasContainers {
     Object? sessions = copyUnset,
     Object? bags = copyUnset,
     Object? bagsByName = copyUnset,
+    Object? describedBag = copyUnset,
+    Object? describedBags = copyUnset,
+    Object? wrappedNotes = copyUnset,
     Object? bagsOrNone = copyUnset,
   }) {
     return AliasContainers(
@@ -146,6 +187,12 @@ class AliasContainers {
         bagsByName,
         this.bagsByName,
       ),
+      describedBag: copyField<Object>(describedBag, this.describedBag),
+      describedBags: copyField<List<Map<String, Object>>>(
+        describedBags,
+        this.describedBags,
+      ),
+      wrappedNotes: copyField<List<Note>>(wrappedNotes, this.wrappedNotes),
       bagsOrNone: copyField<List<Map<String, Object>>>(
         bagsOrNone,
         this.bagsOrNone,
@@ -167,6 +214,18 @@ class AliasContainers {
         const DeepCollectionEquality().equals(sessions, other.sessions) &&
         const DeepCollectionEquality().equals(bags, other.bags) &&
         const DeepCollectionEquality().equals(bagsByName, other.bagsByName) &&
+        const DeepCollectionEquality().equals(
+          describedBag,
+          other.describedBag,
+        ) &&
+        const DeepCollectionEquality().equals(
+          describedBags,
+          other.describedBags,
+        ) &&
+        const DeepCollectionEquality().equals(
+          wrappedNotes,
+          other.wrappedNotes,
+        ) &&
         const DeepCollectionEquality().equals(bagsOrNone, other.bagsOrNone);
   }
 
@@ -183,6 +242,9 @@ class AliasContainers {
     const DeepCollectionEquality().hash(sessions),
     const DeepCollectionEquality().hash(bags),
     const DeepCollectionEquality().hash(bagsByName),
+    const DeepCollectionEquality().hash(describedBag),
+    const DeepCollectionEquality().hash(describedBags),
+    const DeepCollectionEquality().hash(wrappedNotes),
     const DeepCollectionEquality().hash(bagsOrNone),
   ]);
 
@@ -192,5 +254,5 @@ class AliasContainers {
   /// unchanged.
   @override
   String toString() =>
-      'AliasContainers(ids: $ids, uniqueIds: $uniqueIds, idsByName: $idsByName, sessions: $sessions, bags: $bags, bagsByName: $bagsByName, bagsOrNone: $bagsOrNone)';
+      'AliasContainers(ids: $ids, uniqueIds: $uniqueIds, idsByName: $idsByName, sessions: $sessions, bags: $bags, bagsByName: $bagsByName, describedBag: $describedBag, describedBags: $describedBags, wrappedNotes: $wrappedNotes, bagsOrNone: $bagsOrNone)';
 }

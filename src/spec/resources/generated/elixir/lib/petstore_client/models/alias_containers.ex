@@ -21,6 +21,9 @@ defmodule PetstoreClient.Models.AliasContainers do
           sessions: [String.t()] | nil,
           bags: [%{String.t() => any()}] | nil,
           bags_by_name: %{String.t() => %{String.t() => any()}} | nil,
+          described_bag: map() | nil,
+          described_bags: [%{String.t() => any()}] | nil,
+          wrapped_notes: [PetstoreClient.Models.Note.t()] | nil,
           bags_or_none: [%{String.t() => any()}] | nil
         }
 
@@ -32,6 +35,9 @@ defmodule PetstoreClient.Models.AliasContainers do
     :sessions,
     :bags,
     :bags_by_name,
+    :described_bag,
+    :described_bags,
+    :wrapped_notes,
     bags_or_none: []
   ]
 
@@ -45,6 +51,9 @@ defmodule PetstoreClient.Models.AliasContainers do
       sessions: "sessions",
       bags: "bags",
       bags_by_name: "bagsByName",
+      described_bag: "describedBag",
+      described_bags: "describedBags",
+      wrapped_notes: "wrappedNotes",
       bags_or_none: "bagsOrNone"
     }
   end
@@ -65,6 +74,9 @@ defmodule PetstoreClient.Models.AliasContainers do
       "sessions",
       "bags",
       "bagsByName",
+      "describedBag",
+      "describedBags",
+      "wrappedNotes",
       "bagsOrNone"
     ]
   end
@@ -121,6 +133,9 @@ defmodule PetstoreClient.Models.AliasContainers do
       sessions: "[String.t()]",
       bags: "[%{String.t() => any()}]",
       bags_by_name: "%{String.t() => %{String.t() => any()}}",
+      described_bag: "map()",
+      described_bags: "[%{String.t() => any()}]",
+      wrapped_notes: "[Note]",
       bags_or_none: "[%{String.t() => any()}]"
     }
   end
