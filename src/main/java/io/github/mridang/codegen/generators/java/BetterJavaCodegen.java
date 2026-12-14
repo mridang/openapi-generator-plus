@@ -130,6 +130,39 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         return GeneratorLanguage.JAVA;
     }
 
+    /** {@inheritDoc} */
+    @Override
+    public Map<String, ModelsMap> postProcessAllModels(Map<String, ModelsMap> objs) {
+        final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
+        for (final ModelsMap modelsMap : result.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                final CodegenModel model = modelMap.getModel();
+                model.vendorExtensions.put("deserializerName",
+                        deserializerName(model.classname, generatedModelNames()));
+            }
+        }
+        return result;
+    }
+
+    /**
+     * The name of the deserializer nested in a model. It repeats the model's name, except where the class
+     * file of the nested type would then be too long for the file system. Such a model takes the short name,
+     * with a number appended while a generated model has that name, which the nested type would shadow.
+     */
+    static String deserializerName(String classname, Set<String> models) {
+        if (classname.length() <= MAX_REPEATED_NAME_LENGTH) {
+            return classname + "Deserializer";
+        }
+        String name = "Deserializer";
+        for (int i = 2; models.contains(name); i++) {
+            name = "Deserializer" + i;
+        }
+        return name;
+    }
+
+    /** A class file is named {@code Outer$Nested.class}, and a file name holds at most 255 bytes. */
+    private static final int MAX_REPEATED_NAME_LENGTH = 100;
+
     @Override
     protected String runtimePackage() {
         return invokerPackage;

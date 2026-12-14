@@ -1423,6 +1423,12 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         return result;
     }
 
+    /** {@inheritDoc} ktlint refuses the underscore of the field escape in a function name. */
+    @Override
+    protected String escapeReservedOperationId(String cased) {
+        return cased + "Value";
+    }
+
     @Override
     protected String runtimePackage() {
         return invokerPackage;

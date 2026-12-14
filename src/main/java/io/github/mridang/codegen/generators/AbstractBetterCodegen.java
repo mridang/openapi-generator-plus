@@ -1438,6 +1438,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // D156: the summary and description written beside a $ref override the target's text.
         new ApplyReferenceOverridesRule()
                 .apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
+        // A described reference to an enum component is the enum, not an empty class.
+        new io.github.mridang.codegen.rules.CopyAnnotatedEnumReferencesRule()
+                .apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
         new NormalizeNullTypeRule().apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
         // A union member that is a reference with sibling keywords is the bare reference (RC-3).
         new io.github.mridang.codegen.rules.NormalizeUnionMemberRefRule()
@@ -4189,7 +4192,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             return descriptor.mapName();
         }
         final String type = sharedTypeDeclaration(schema);
-        if (schema.get$ref() != null && !schema.get$ref().isBlank() && !languageSpecificPrimitives.contains(type)) {
+        // A reference to a free-form object names no model, so its map type is already the declaration.
+        if (schema.get$ref() != null && !schema.get$ref().isBlank() && !languageSpecificPrimitives.contains(type)
+                && unaliasedContainerElement(schema) == null) {
             return DescriptorTypes.modelReference(toModelName(type), descriptor, modelPackage);
         }
         return type;
@@ -6412,7 +6417,15 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             }
         }
         final String cased = getOperationIdCasing().apply(digitLeadingFallback(sanitizedOperationId));
-        return isReservedWord(cased) ? escapeReservedWord(cased) : cased;
+        return isReservedWord(cased) ? escapeReservedOperationId(cased) : cased;
+    }
+
+    /**
+     * The method name of an operation whose name is a reserved word. It is the language's reserved-word
+     * escape, unless that escape breaks the naming rule the language's linter has for methods.
+     */
+    protected String escapeReservedOperationId(String cased) {
+        return escapeReservedWord(cased);
     }
 
     /**

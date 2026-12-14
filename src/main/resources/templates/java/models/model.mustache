@@ -79,7 +79,7 @@ public enum {{classname}} {
 {{/vars}}
  */
 @com.fasterxml.jackson.databind.annotation.JsonSerialize(using = {{classname}}.{{classname}}Serializer.class)
-@com.fasterxml.jackson.databind.annotation.JsonDeserialize(using = {{classname}}.{{classname}}Deserializer.class)
+@com.fasterxml.jackson.databind.annotation.JsonDeserialize(using = {{classname}}.{{vendorExtensions.deserializerName}}.class)
 public record {{classname}}(
 {{#vars}}
     {{{vendorExtensions.decided.bareType}}} {{name}}{{^-last}},{{/-last}}
@@ -104,7 +104,7 @@ public record {{classname}}(
   }
 
   /** Reads the tuple from a JSON array of exactly {{vendorExtensions.decided.arity}} elements. */
-  static final class {{classname}}Deserializer
+  static final class {{vendorExtensions.deserializerName}}
       extends com.fasterxml.jackson.databind.JsonDeserializer<{{classname}}> {
     @Override
     public {{classname}} deserialize(
@@ -191,7 +191,7 @@ public abstract class {{classname}} {
 {{/vendorExtensions.decided.variantsExtendIt}}
 {{^vendorExtensions.decided.variantsExtendIt}}
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
-    using = {{classname}}.{{classname}}Deserializer.class)
+    using = {{classname}}.{{vendorExtensions.deserializerName}}.class)
 public class {{classname}} {
 {{>nested_enums}}
 
@@ -287,7 +287,7 @@ public class {{classname}} {
     return {{invokerPackage}}.ObjectSerializer.structuralHashCode(actualInstance);
   }
 
-  static class {{classname}}Deserializer
+  static class {{vendorExtensions.deserializerName}}
       extends com.fasterxml.jackson.databind.JsonDeserializer<{{classname}}> {
     @Override
     public {{classname}} deserialize(
@@ -361,7 +361,7 @@ public class {{classname}} {
 {{/description}}
 {{/vendorExtensions.decided.notedDeprecated}}
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
-    using = {{classname}}.{{classname}}Deserializer.class)
+    using = {{classname}}.{{vendorExtensions.deserializerName}}.class)
 public class {{classname}} {
 {{>nested_enums}}
 
@@ -567,7 +567,7 @@ public class {{classname}} {
     return merged;
   }
 
-  static class {{classname}}Deserializer
+  static class {{vendorExtensions.deserializerName}}
       extends com.fasterxml.jackson.databind.JsonDeserializer<{{classname}}> {
     @Override
     public {{classname}} deserialize(

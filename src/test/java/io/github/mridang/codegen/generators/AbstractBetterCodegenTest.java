@@ -2533,7 +2533,8 @@ class AbstractBetterCodegenTest {
                 List.of("java", "else", "elseValue"),
                 List.of("java", "Self", "self"),
                 List.of("kotlin", "2STATUSR258", "n2STATUSR258"),
-                List.of("kotlin", "else", "_else"),
+                List.of("kotlin", "else", "elseValue"),
+                List.of("kotlin", "for", "forValue"),
                 List.of("kotlin", "Self", "self"),
                 List.of("csharp", "2STATUSR258", "N2STATUSR258"),
                 List.of("csharp", "else", "_Else"),
@@ -5507,5 +5508,24 @@ class AbstractBetterCodegenTest {
                 "      description: A colour",
                 ""));
     assertTrue(generatedFile(out, "Described.java").contains("if (!(o instanceof Described)) {"));
+  }
+
+  @Test
+  @DisplayName("a list of references to a free-form object is declared as a list of maps, never a model")
+  void aListOfFreeFormReferencesNamesNoModel() {
+    final List<Executable> checks = new ArrayList<>();
+    for (final String language : CODEGENS.keySet()) {
+      final AbstractBetterCodegen codegen = codegen(language);
+      final io.swagger.v3.oas.models.media.Schema<?> free =
+          new io.swagger.v3.oas.models.media.ObjectSchema();
+      codegen.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI().components(
+          new io.swagger.v3.oas.models.Components().addSchemas("Free", free)));
+      final io.swagger.v3.oas.models.media.ArraySchema list =
+          new io.swagger.v3.oas.models.media.ArraySchema();
+      list.setItems(new io.swagger.v3.oas.models.media.Schema<>().$ref("#/components/schemas/Free"));
+      final String declared = codegen.getTypeDeclaration(list);
+      checks.add(() -> assertFalse(declared.contains("MapString"), language + " " + declared));
+    }
+    assertAll(checks);
   }
 }
