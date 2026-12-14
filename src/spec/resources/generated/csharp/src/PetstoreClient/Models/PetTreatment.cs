@@ -17,10 +17,10 @@ namespace PetstoreClient.Models;
 /// A treatment that can match a medication, a surgery, or both
 /// </summary>
 [JsonConverter(typeof(PetTreatmentConverter))]
-public class PetTreatment : IEquatable<PetTreatment>
+public record PetTreatment
 {
-    /// <summary>Value equality on the retained variants, in order.</summary>
-    public bool Equals(PetTreatment? other)
+    /// <summary>Value equality on the retained variants, in order. Records synthesize Equals(object) over this.</summary>
+    public virtual bool Equals(PetTreatment? other)
     {
         return other is not null
             && (
@@ -32,14 +32,15 @@ public class PetTreatment : IEquatable<PetTreatment>
             );
     }
 
-    public override bool Equals(object? obj)
-    {
-        return Equals(obj as PetTreatment);
-    }
-
     public override int GetHashCode()
     {
         return global::PetstoreClient.ObjectSerializer.StructuralHashCode(MatchedInstances);
+    }
+
+    /// <summary>Keeps the class name as the string form, as a plain class does; a record would print its members.</summary>
+    public override string ToString()
+    {
+        return base.ToString() ?? string.Empty;
     }
 
     /// <summary>

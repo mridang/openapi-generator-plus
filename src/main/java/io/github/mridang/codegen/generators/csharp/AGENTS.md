@@ -54,6 +54,11 @@ This generator (`csharp-plus`, class `BetterCSharpCodegen`) emits a NuGet packag
 
 Cross-language rules are written once in [../AGENTS.md](../AGENTS.md); this section states how csharp realises them. Decision ids are the D numbers of the shared file, an F number names an owner decision written out there or next to it, and the S numbers are the 2026-11-16 session decisions. Where a rule is decided but the csharp code does not yet match, the gap is listed under "Known limitations".
 
+### Every union a variant can extend is a record (2026-12-14, owner approved)
+Rule: every `anyOf` wrapper is emitted as a `record` (`models/model.mustache`, the `inclusiveUnion` block), and so is every discriminated `oneOf` base (already `abstract record`). A plain `oneOf` wrapper stays a `class`, because nothing can extend it.
+Why: a record can inherit only from a record (CS8864), so a variant that extends an `anyOf` base needs that base to be a record. D144 asks for value `==` on every wrapper, which the record gives. The public behaviour is otherwise unchanged: the record keeps the hand-written `public virtual bool Equals(T?)` and `GetHashCode`, declares no `Equals(object)` (the synthesized one calls `Equals(T?)`), and keeps the class name as `ToString()` (`base.ToString()`), so the string form does not print members. The compiler adds the record members to the public surface (a protected copy constructor, `EqualityContract`, `PrintMembers`, `op_Equality` and `op_Inequality`), so `csharp.txt` gained them under `-DupdateApiSurface=true`; that is the value `==` the decision gives, not a new capability.
+Tests: `GenerateCSharpClientTest.anyOfUnionIsARecordSoItsVariantsCanInheritIt`, `GenerateCSharpClientTest.anyOfUnionKeepsItsClassNameAsItsStringForm`, `ComposedSchemaTest` (`AnyOfWrappersHaveValueEqualityAndAMatchingHash`, `AnyOfWrapperPrintsItsClassNameAsItsStringForm`).
+
 ### Strict containers (S1, 2026-11-16)
 Rule: a container of primitives is checked element by element like a single primitive; int32 and int64 reject fractional, quoted and out-of-range values.
 Why: one rule for all twelve; csharp already behaves this way (D54).
