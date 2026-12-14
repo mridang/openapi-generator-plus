@@ -859,4 +859,25 @@ class BetterKotlinCodegenTest {
         assertTrue(value.startsWith("listOf(\n        "), value);
         assertTrue(value.endsWith(",\n    )"), value);
     }
+
+  @Test
+  void aRequiredNullablePropertyWithADefaultStillWritesItsNull(@TempDir final Path dir)
+      throws IOException {
+    final Path file = dir.resolve("openapi.yaml");
+    Files.writeString(file, "openapi: 3.1.0\ninfo: {title: T, version: '1'}\npaths: {}\n"
+        + "components:\n  schemas:\n    Bag:\n      type: object\n      required: [tags]\n"
+        + "      properties:\n        tags:\n          anyOf:\n"
+        + "            - {type: array, items: {type: string}, default: []}\n            - {type: 'null'}\n");
+    final Path out = dir.resolve("out");
+
+    ProbeGenerator.generate("kotlin-plus", Map.of("skipFormatter", "true"), out, file.toString());
+
+    try (java.util.stream.Stream<Path> files = Files.walk(out)) {
+      final Path model =
+          files.filter(f -> f.endsWith("Bag.kt")).findFirst().orElseThrow();
+      final String text = Files.readString(model);
+      org.junit.jupiter.api.Assertions.assertTrue(
+          text.matches("(?s).*@[\\w.]*WritesNull\\s+val tags:.*= listOf\\(\\).*"), text);
+    }
+  }
 }

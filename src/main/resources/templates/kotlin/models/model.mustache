@@ -953,6 +953,14 @@ data class {{classname}}(
   {{{annotations.writesNull}}}
 {{/writesNull}}
 {{/required}}
+{{#required}}
+{{! A required property with a default is optional to the serializer, so it needs the mark too. }}
+{{#defaultText}}
+{{#writesNull}}
+  {{{annotations.writesNull}}}
+{{/writesNull}}
+{{/defaultText}}
+{{/required}}
   {{#inherited}}override {{/inherited}}val {{name}}: {{{typeText}}}{{#defaultText}} = {{{.}}}{{/defaultText}}{{^defaultText}}{{^required}} = null{{/required}}{{/defaultText}},
 {{/vendorExtensions.decided}}
 {{/allVars}}

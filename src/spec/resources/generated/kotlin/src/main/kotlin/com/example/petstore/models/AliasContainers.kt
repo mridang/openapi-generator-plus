@@ -70,5 +70,6 @@ data class AliasContainers(
      * The `bagsOrNone` property.
      */
     @SerialName("bagsOrNone")
+    @com.example.petstore.WritesNull
     val bagsOrNone: List<Map<String, @Contextual Any>>? = listOf(),
 )
