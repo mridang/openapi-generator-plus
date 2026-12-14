@@ -5500,12 +5500,8 @@ class AbstractBetterCodegenTest {
                 "paths: {}",
                 "components:",
                 "  schemas:",
-                "    Colour:",
-                "      type: string",
-                "      enum: [red]",
                 "    Described:",
-                "      $ref: '#/components/schemas/Colour'",
-                "      description: A colour",
+                "      allOf: [{type: object}, {type: object}]",
                 ""));
     assertTrue(generatedFile(out, "Described.java").contains("if (!(o instanceof Described)) {"));
   }
@@ -5525,6 +5521,26 @@ class AbstractBetterCodegenTest {
       list.setItems(new io.swagger.v3.oas.models.media.Schema<>().$ref("#/components/schemas/Free"));
       final String declared = codegen.getTypeDeclaration(list);
       checks.add(() -> assertFalse(declared.contains("MapString"), language + " " + declared));
+    }
+    assertAll(checks);
+  }
+
+  @Test
+  @DisplayName("a format typed apart from its string takes no string literal as its default")
+  void aFormatTypedApartHasNoStringDefault() {
+    final List<Executable> checks = new ArrayList<>();
+    for (final List<String> row : List.of(
+        List.of("csharp", "ipv6"), List.of("csharp", "uuid"), List.of("csharp", "byte"),
+        List.of("csharp", "binary"), List.of("python", "ipv6"), List.of("python", "time"),
+        List.of("python", "byte"))) {
+      final AbstractBetterCodegen codegen = codegen(row.get(0));
+      codegen.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI().components(
+          new io.swagger.v3.oas.models.Components()));
+      final io.swagger.v3.oas.models.media.StringSchema schema =
+          new io.swagger.v3.oas.models.media.StringSchema();
+      schema.setFormat(row.get(1));
+      schema.setDefault("x");
+      checks.add(() -> assertNull(codegen.toDefaultValue(schema), row.get(0) + " " + row.get(1)));
     }
     assertAll(checks);
   }

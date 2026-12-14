@@ -617,4 +617,20 @@ class BetterCSharpCodegenTest {
     ref.set$ref("#/components/schemas/Tier");
     assertEquals("auto", codegen.toDefaultValue(ref));
   }
+
+    @org.junit.jupiter.api.Test
+    void onlyAParameterPrintedAsAStringOrReferenceTypeIsGuarded() {
+        final org.openapitools.codegen.CodegenParameter duration = new org.openapitools.codegen.CodegenParameter();
+        duration.isString = true;
+        duration.dataType = "System.TimeSpan";
+        final org.openapitools.codegen.CodegenParameter text = new org.openapitools.codegen.CodegenParameter();
+        text.isString = true;
+        text.dataType = "string";
+        BetterCSharpCodegen.decideGuards(duration);
+        BetterCSharpCodegen.decideGuards(text);
+        org.junit.jupiter.api.Assertions.assertEquals(false, duration.vendorExtensions.get("guardsNull"));
+        org.junit.jupiter.api.Assertions.assertEquals(false, duration.vendorExtensions.get("guardsEmpty"));
+        org.junit.jupiter.api.Assertions.assertEquals(true, text.vendorExtensions.get("guardsNull"));
+        org.junit.jupiter.api.Assertions.assertEquals(true, text.vendorExtensions.get("guardsEmpty"));
+    }
 }

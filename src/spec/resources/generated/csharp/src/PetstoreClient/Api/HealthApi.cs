@@ -208,7 +208,6 @@ public class HealthApi : BaseApi, IHealthApi
     )
     {
         ArgumentNullException.ThrowIfNull(probe, nameof(probe));
-
         string path = "/health/probe/{probe}";
         path = path.Replace(
             "{" + nameof(probe) + "}",

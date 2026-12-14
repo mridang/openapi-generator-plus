@@ -3123,8 +3123,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             }
             // A format the language types apart from its string (a UUID, a duration, a byte array) cannot
             // hold a string literal, so the default is left out rather than written as code that does not compile.
-            if (unaliased.getFormat() != null
-                    && !descriptor.scalarText(TypeNode.ScalarKind.STRING).equals(getSchemaType(unaliased))) {
+            final String text = descriptor.scalarText(TypeNode.ScalarKind.STRING);
+            if (unaliased.getFormat() != null && (!text.equals(getSchemaType(unaliased))
+                    || !text.equals(descriptor.scalarText(
+                            io.github.mridang.codegen.generators.model.ModelResolver.stringKind(unaliased.getFormat()))))) {
                 return null;
             }
             final String quoted = descriptor.literal(Literal.Kind.STRING);

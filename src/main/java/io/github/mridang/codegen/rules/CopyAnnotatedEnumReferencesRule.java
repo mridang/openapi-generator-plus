@@ -8,14 +8,15 @@ import java.io.IOException;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import javax.annotation.Nullable;
 import org.slf4j.Logger;
 
 /**
  * Replaces a component that is a reference to an enum with text of its own, such as
- * {@code {$ref: '#/components/schemas/Colour', description: ...}}, with a copy of that enum which keeps
- * the component's text.
+ * {@code {$ref: '#/components/schemas/Colour', description: ...}}, or an {@code allOf} of one such
+ * reference, with a copy of that enum which keeps the component's text.
  *
  * <p>The stock generator writes a model file for such a component but reads nothing through the
  * reference, so the model is an empty class. A component with its own text that references an object is
@@ -58,17 +59,33 @@ public class CopyAnnotatedEnumReferencesRule implements CustomNormalizationRule 
         schemas.putAll(copies);
     }
 
-    /** Whether the schema is a reference with text beside it and nothing that shapes a value. */
+    /**
+     * Whether the schema is a reference with text beside it, or an {@code allOf} of one reference, and
+     * nothing else that shapes a value.
+     */
     private static boolean isAnnotatedReference(Schema<?> schema) {
-        return schema.get$ref() != null
-                && (schema.getDescription() != null || schema.getTitle() != null || schema.getDeprecated() != null)
+        final boolean annotated =
+                schema.getDescription() != null || schema.getTitle() != null || schema.getDeprecated() != null;
+        return reference(schema) != null
+                && (annotated || schema.getAllOf() != null)
                 && schema.getType() == null
                 && (schema.getTypes() == null || schema.getTypes().isEmpty())
                 && schema.getEnum() == null
                 && schema.getProperties() == null
-                && schema.getAllOf() == null
                 && schema.getAnyOf() == null
                 && schema.getOneOf() == null;
+    }
+
+    /**
+     * The reference a schema stands for: its own {@code $ref}, or that of the only member of its
+     * {@code allOf}, which is how the normaliser rewrites a reference that has text beside it.
+     */
+    @Nullable
+    private static String reference(Schema<?> schema) {
+        if (schema.getAllOf() == null) {
+            return schema.get$ref();
+        }
+        return schema.getAllOf().size() == 1 ? ((Schema<?>) schema.getAllOf().get(0)).get$ref() : null;
     }
 
     /** The component a chain of references ends at, or {@code null} when it leaves the document or loops. */
@@ -77,8 +94,8 @@ public class CopyAnnotatedEnumReferencesRule implements CustomNormalizationRule 
     private static Schema<?> target(Schema<?> schema, Map<String, Schema> schemas) {
         final Set<String> seen = new HashSet<>();
         Schema<?> current = schema;
-        while (current != null && current.get$ref() != null) {
-            final String ref = current.get$ref();
+        while (current != null && reference(current) != null) {
+            final String ref = Objects.requireNonNull(reference(current));
             if (!ref.startsWith(PREFIX) || !seen.add(ref)) {
                 return null;
             }

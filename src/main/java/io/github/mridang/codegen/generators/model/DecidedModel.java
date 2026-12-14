@@ -1099,6 +1099,16 @@ public final class DecidedModel {
             return anyText != null ? anyText : typeText;
         }
 
+        /**
+         * The type as a type pattern names it. A parenthesised C# tuple after {@code is} reads as a
+         * positional pattern, so it is named by its {@code ValueTuple} form there.
+         */
+        public String patternText() {
+            return typeText.startsWith("(") && typeText.endsWith(")")
+                    ? "System.ValueTuple<" + typeText.substring(1, typeText.length() - 1) + ">"
+                    : typeText;
+        }
+
         Variant classBacked(boolean value) {
             this.classBacked = value;
             return this;

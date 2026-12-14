@@ -374,19 +374,15 @@ public class {{classname}} : BaseApi, I{{classname}}
     "Missing the required parameter" message. A missing path parameter is
     checked first, so a call missing both names the path parameter. }}
 {{#pathParams}}
-{{^isPrimitiveType}}
-{{^isEnum}}
-{{^isEnumRef}}
+{{#vendorExtensions.guardsNull}}
         ArgumentNullException.ThrowIfNull({{paramName}}, nameof({{paramName}}));
-{{/isEnumRef}}
-{{/isEnum}}
-{{/isPrimitiveType}}
-{{#isString}}{{^isUuid}}
+{{/vendorExtensions.guardsNull}}
+{{#vendorExtensions.guardsEmpty}}
         if (string.IsNullOrEmpty({{paramName}}))
         {
             throw new ArgumentException("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}", nameof({{paramName}}));
         }
-{{/isUuid}}{{/isString}}
+{{/vendorExtensions.guardsEmpty}}
 {{/pathParams}}
 {{#vendorExtensions.op.optionsParamRequired}}
         if (options is null)
@@ -421,48 +417,45 @@ public class {{classname}} : BaseApi, I{{classname}}
 {{^vendorExtensions.param.queryRequiredNullable}}
         RequireOption(options.{{vendorExtensions.pascalName}}, nameof(options) + "." + nameof(options.{{vendorExtensions.pascalName}}), "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}");
 {{/vendorExtensions.param.queryRequiredNullable}}
-{{#isString}}{{^isUuid}}
+{{#vendorExtensions.guardsEmpty}}
         if (options.{{vendorExtensions.pascalName}}{{#vendorExtensions.param.queryRequiredNullable}} is { Length: 0 }{{/vendorExtensions.param.queryRequiredNullable}}{{^vendorExtensions.param.queryRequiredNullable}}.ToString().Length == 0{{/vendorExtensions.param.queryRequiredNullable}})
         {
             throw new ArgumentException("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}", nameof(options) + "." + nameof(options.{{vendorExtensions.pascalName}}));
         }
-{{/isUuid}}{{/isString}}
+{{/vendorExtensions.guardsEmpty}}
 {{/required}}
 {{/queryParams}}
 {{#headerParams}}
 {{#required}}
         RequireOption(options.{{vendorExtensions.pascalName}}, nameof(options) + "." + nameof(options.{{vendorExtensions.pascalName}}), "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}");
-{{#isString}}{{^isUuid}}
+{{#vendorExtensions.guardsEmpty}}
         if (options.{{vendorExtensions.pascalName}}.ToString().Length == 0)
         {
             throw new ArgumentException("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}", nameof(options) + "." + nameof(options.{{vendorExtensions.pascalName}}));
         }
-{{/isUuid}}
-{{/isString}}
+{{/vendorExtensions.guardsEmpty}}
 {{/required}}
 {{/headerParams}}
 {{#formParams}}
 {{#required}}
         RequireOption(options.{{vendorExtensions.pascalName}}, nameof(options) + "." + nameof(options.{{vendorExtensions.pascalName}}), "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}");
-{{#isString}}{{^isUuid}}
+{{#vendorExtensions.guardsEmpty}}
         if (options.{{vendorExtensions.pascalName}}.ToString().Length == 0)
         {
             throw new ArgumentException("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}", nameof(options) + "." + nameof(options.{{vendorExtensions.pascalName}}));
         }
-{{/isUuid}}
-{{/isString}}
+{{/vendorExtensions.guardsEmpty}}
 {{/required}}
 {{/formParams}}
 {{#cookieParams}}
 {{#required}}
         RequireOption(options.{{vendorExtensions.pascalName}}, nameof(options) + "." + nameof(options.{{vendorExtensions.pascalName}}), "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}");
-{{#isString}}{{^isUuid}}
+{{#vendorExtensions.guardsEmpty}}
         if (options.{{vendorExtensions.pascalName}}.ToString().Length == 0)
         {
             throw new ArgumentException("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}", nameof(options) + "." + nameof(options.{{vendorExtensions.pascalName}}));
         }
-{{/isUuid}}
-{{/isString}}
+{{/vendorExtensions.guardsEmpty}}
 {{/required}}
 {{/cookieParams}}
         string path = "{{{path}}}";

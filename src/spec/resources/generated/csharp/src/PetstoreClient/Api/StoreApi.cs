@@ -1097,7 +1097,6 @@ public class StoreApi : BaseApi, IStoreApi
                 nameof(memoId)
             );
         }
-
         string path = "/store/memos/{memoId}";
         path = path.Replace(
             "{" + nameof(memoId) + "}",
@@ -1577,13 +1576,11 @@ public class StoreApi : BaseApi, IStoreApi
             nameof(options) + "." + nameof(options.SessionId),
             "Missing the required parameter 'sessionId' when calling StoreApi.GetOrderByTrackingId"
         );
-
         RequireOption(
             options.Since,
             nameof(options) + "." + nameof(options.Since),
             "Missing the required parameter 'since' when calling StoreApi.GetOrderByTrackingId"
         );
-
         string path = "/store/order/by-tracking/{trackingId}";
         path = path.Replace(
             "{" + nameof(trackingId) + "}",
@@ -2116,7 +2113,6 @@ public class StoreApi : BaseApi, IStoreApi
                 nameof(memoId)
             );
         }
-
         string path = "/store/memos/{memoId}/revisions";
         path = path.Replace(
             "{" + nameof(memoId) + "}",
@@ -2283,7 +2279,6 @@ public class StoreApi : BaseApi, IStoreApi
                 nameof(memoId)
             );
         }
-
         string path = "/store/memos/{memoId}/revisions";
         path = path.Replace(
             "{" + nameof(memoId) + "}",
@@ -2423,7 +2418,6 @@ public class StoreApi : BaseApi, IStoreApi
                 nameof(memoId)
             );
         }
-
         string path = "/store/memos/{memoId}/revisions";
         path = path.Replace(
             "{" + nameof(memoId) + "}",
@@ -2889,7 +2883,6 @@ public class StoreApi : BaseApi, IStoreApi
                 nameof(memoId)
             );
         }
-
         string path = "/store/memos/{memoId}/revisions";
         path = path.Replace(
             "{" + nameof(memoId) + "}",

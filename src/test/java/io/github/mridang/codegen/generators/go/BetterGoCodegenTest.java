@@ -287,7 +287,7 @@ class BetterGoCodegenTest {
         new DefaultProbe().unionDefault("ReadingLevel", 0, "[]string", "nil"));
   }
 
-  /* A nullable reference to an enum yields a model with no property and no open or closed rule; its file must still compile. */
+  /* Two bare objects composed yield a model with no property and no open or closed rule; its file must still compile. */
   @Test
   void anEmptyObjectModelReadsItsObjectSoTheFileCompiles(@TempDir Path work) throws IOException {
     final Path spec = work.resolve("openapi.yaml");
@@ -296,9 +296,7 @@ class BetterGoCodegenTest {
         "openapi: 3.1.0\n"
             + "info:\n  title: Empty\n  version: '1'\n"
             + "paths: {}\n"
-            + "components:\n  schemas:\n    Mode:\n      type: string\n      enum: [auto, detailed]\n"
-            + "    Blank:\n      anyOf:\n        - $ref: '#/components/schemas/Mode'\n          description: The mode.\n"
-            + "        - type: 'null'\n");
+            + "components:\n  schemas:\n    Blank:\n      allOf: [{type: object}, {type: object}]\n");
     final Path out = work.resolve("out");
     ProbeGenerator.generate(
         "go-plus", Map.of("packageName", "empty", "skipFormatter", "true"), out, spec.toString());

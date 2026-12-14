@@ -173,21 +173,21 @@ public class {{classname}}(object value) : IEquatable<{{classname}}>, global::{{
     /// <returns>True when it is.</returns>
     public bool Is{{name}}()
     {
-        return ActualInstance is {{{typeText}}};
+        return ActualInstance is {{{patternText}}};
     }
 
     /// <summary>The wrapped variant as a <c>{{#lambda.escapeXml}}{{{typeText}}}{{/lambda.escapeXml}}</c>.</summary>
     /// <returns>The variant, or null when another variant is wrapped.</returns>
     public {{{typeText}}}? As{{name}}()
     {
-        return ActualInstance is {{{typeText}}} variant ? variant : null;
+        return ActualInstance is {{{patternText}}} variant ? variant : null;
     }
 {{/vendorExtensions.decided.variants}}
 
     bool global::{{packageName}}.IOneOfWrapper.HoldsVariant =>
         false
 {{#vendorExtensions.decided.variants}}
-        || ActualInstance is {{{typeText}}}
+        || ActualInstance is {{{patternText}}}
 {{/vendorExtensions.decided.variants}}
         ;
 
@@ -332,7 +332,7 @@ public record {{classname}}
     /// <returns>True when one is.</returns>
     public bool Is{{name}}()
     {
-        return MatchedInstances.Any(instance => instance is {{{typeText}}});
+        return MatchedInstances.Any(instance => instance is {{{patternText}}});
     }
 
     /// <summary>The first retained variant that is a <c>{{#lambda.escapeXml}}{{{typeText}}}{{/lambda.escapeXml}}</c>.</summary>

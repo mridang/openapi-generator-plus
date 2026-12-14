@@ -125,7 +125,6 @@ public class ProblemsApi : BaseApi, IProblemsApi
                 nameof(fallbackId)
             );
         }
-
         string path = "/fallbacks/{fallbackId}";
         path = path.Replace(
             "{" + nameof(fallbackId) + "}",
@@ -237,7 +236,6 @@ public class ProblemsApi : BaseApi, IProblemsApi
                 nameof(memberId)
             );
         }
-
         string path = "/members/{memberId}";
         path = path.Replace(
             "{" + nameof(memberId) + "}",
@@ -349,7 +347,6 @@ public class ProblemsApi : BaseApi, IProblemsApi
                 nameof(projectId)
             );
         }
-
         string path = "/projects/{projectId}";
         path = path.Replace(
             "{" + nameof(projectId) + "}",
@@ -461,7 +458,6 @@ public class ProblemsApi : BaseApi, IProblemsApi
                 nameof(rangeId)
             );
         }
-
         string path = "/ranges/{rangeId}";
         path = path.Replace(
             "{" + nameof(rangeId) + "}",
@@ -575,7 +571,6 @@ public class ProblemsApi : BaseApi, IProblemsApi
                 nameof(upstreamId)
             );
         }
-
         string path = "/upstreams/{upstreamId}";
         path = path.Replace(
             "{" + nameof(upstreamId) + "}",
@@ -689,7 +684,6 @@ public class ProblemsApi : BaseApi, IProblemsApi
                 nameof(lockId)
             );
         }
-
         string path = "/locks/{lockId}";
         path = path.Replace(
             "{" + nameof(lockId) + "}",

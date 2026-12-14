@@ -22,6 +22,8 @@ class CopyAnnotatedEnumReferencesRuleTest extends BaseRuleTest<CopyAnnotatedEnum
             + "    Shade: {$ref: '#/components/schemas/Colour', description: The shade}\n"
             + "    Tint: {$ref: '#/components/schemas/Shade', description: The tint}\n"
             + "    Hue: {$ref: '#/components/schemas/Colour'}\n"
+            + "    Wrapped: {allOf: [{$ref: '#/components/schemas/Colour'}], description: The wrapped}\n"
+            + "    Bare: {allOf: [{$ref: '#/components/schemas/Shade'}]}\n"
             + "    Name: {type: string}\n"
             + "    Label: {$ref: '#/components/schemas/Name', description: The label}\n";
 
@@ -46,6 +48,18 @@ class CopyAnnotatedEnumReferencesRuleTest extends BaseRuleTest<CopyAnnotatedEnum
     @DisplayName("a described reference to a described reference reaches the enum")
     void chainedReferenceReachesTheEnum() {
         assertEquals(List.of("red", "blue"), run("Tint").getEnum());
+    }
+
+    @Test
+    @DisplayName("a described allOf of one enum reference, as the normaliser writes it, is copied")
+    void describedWrapperIsCopied() {
+        assertEquals(List.of("red", "blue"), run("Wrapped").getEnum());
+    }
+
+    @Test
+    @DisplayName("an allOf of one reference to a copied enum is copied too")
+    void wrapperWithoutTextIsCopied() {
+        assertEquals(List.of("red", "blue"), run("Bare").getEnum());
     }
 
     @Test

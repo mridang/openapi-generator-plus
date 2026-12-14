@@ -341,4 +341,11 @@ class DecidedModelTest {
         assertFalse(field.notedReadOnly());
         assertTrue(field.notedWriteOnly());
     }
+
+    @Test
+    void aTupleVariantIsTestedByItsValueTupleName() {
+        assertEquals("System.ValueTuple<string, long>",
+                new DecidedModel.Variant("StringLong", "w", null, "(string, long)", false).patternText());
+        assertEquals("string", new DecidedModel.Variant("Text", "w", null, "string", false).patternText());
+    }
 }

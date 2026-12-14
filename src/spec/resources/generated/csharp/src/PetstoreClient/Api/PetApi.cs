@@ -587,7 +587,6 @@ public class PetApi : BaseApi, IPetApi
             nameof(options) + "." + nameof(options.Label),
             "Missing the required parameter 'label' when calling PetApi.AddPetLabelForm"
         );
-
         if (options.Label.ToString().Length == 0)
         {
             throw new ArgumentException(
@@ -2247,7 +2246,6 @@ public class PetApi : BaseApi, IPetApi
                 nameof(name)
             );
         }
-
         if (options is null)
         {
             /* A null Options object reads as its first missing required
@@ -2269,7 +2267,6 @@ public class PetApi : BaseApi, IPetApi
             nameof(options) + "." + nameof(options.Category),
             "Missing the required parameter 'category' when calling PetApi.GetPetByName"
         );
-
         if (options.Category.ToString().Length == 0)
         {
             throw new ArgumentException(
@@ -2277,13 +2274,11 @@ public class PetApi : BaseApi, IPetApi
                 nameof(options) + "." + nameof(options.Category)
             );
         }
-
         RequireOption(
             options.XCorrelationId,
             nameof(options) + "." + nameof(options.XCorrelationId),
             "Missing the required parameter 'xCorrelationId' when calling PetApi.GetPetByName"
         );
-
         if (options.XCorrelationId.ToString().Length == 0)
         {
             throw new ArgumentException(
@@ -2428,7 +2423,6 @@ public class PetApi : BaseApi, IPetApi
             );
         }
         ArgumentNullException.ThrowIfNull(options);
-
         if (options.Note is { Length: 0 })
         {
             throw new ArgumentException(
@@ -2436,7 +2430,6 @@ public class PetApi : BaseApi, IPetApi
                 nameof(options) + "." + nameof(options.Note)
             );
         }
-
         string path = "/pet/byNote";
 
         Dictionary<string, object?> queryParams = [];
@@ -2802,7 +2795,6 @@ public class PetApi : BaseApi, IPetApi
             nameof(options) + "." + nameof(options.Session),
             "Missing the required parameter 'session' when calling PetApi.GetPetSummary"
         );
-
         if (options.Session.ToString().Length == 0)
         {
             throw new ArgumentException(
@@ -2988,7 +2980,6 @@ public class PetApi : BaseApi, IPetApi
                 nameof(tagName)
             );
         }
-
         string path = "/pet/{petId}/tag/{tagName}";
         path = path.Replace(
             "{" + nameof(petId) + "}",
@@ -4958,28 +4949,11 @@ public class PetApi : BaseApi, IPetApi
             nameof(options) + "." + nameof(options.CallbackUri),
             "Missing the required parameter 'callbackUri' when calling PetApi.RegisterPetWebhook"
         );
-
-        if (options.CallbackUri.ToString().Length == 0)
-        {
-            throw new ArgumentException(
-                "Missing the required parameter 'callbackUri' when calling PetApi.RegisterPetWebhook",
-                nameof(options) + "." + nameof(options.CallbackUri)
-            );
-        }
-
         RequireOption(
             options.Url,
             nameof(options) + "." + nameof(options.Url),
             "Missing the required parameter 'url' when calling PetApi.RegisterPetWebhook"
         );
-
-        if (options.Url.ToString().Length == 0)
-        {
-            throw new ArgumentException(
-                "Missing the required parameter 'url' when calling PetApi.RegisterPetWebhook",
-                nameof(options) + "." + nameof(options.Url)
-            );
-        }
         string path = "/pet/{petId}/webhooks";
         path = path.Replace(
             "{" + nameof(petId) + "}",
@@ -5108,7 +5082,6 @@ public class PetApi : BaseApi, IPetApi
             nameof(options) + "." + nameof(options.Channel),
             "Missing the required parameter 'channel' when calling PetApi.SchedulePetReminder"
         );
-
         if (options.Channel.ToString().Length == 0)
         {
             throw new ArgumentException(
@@ -5116,7 +5089,6 @@ public class PetApi : BaseApi, IPetApi
                 nameof(options) + "." + nameof(options.Channel)
             );
         }
-
         string path = "/pet/{petId}/reminder";
         path = path.Replace(
             "{" + nameof(petId) + "}",
@@ -5256,7 +5228,6 @@ public class PetApi : BaseApi, IPetApi
             nameof(options) + "." + nameof(options.Owner),
             "Missing the required parameter 'owner' when calling PetApi.SearchPetsByOwner"
         );
-
         if (options.Owner.ToString().Length == 0)
         {
             throw new ArgumentException(
@@ -5264,7 +5235,6 @@ public class PetApi : BaseApi, IPetApi
                 nameof(options) + "." + nameof(options.Owner)
             );
         }
-
         string path = "/pet/search";
 
         Dictionary<string, object?> queryParams = [];
@@ -5811,7 +5781,6 @@ public class PetApi : BaseApi, IPetApi
             nameof(options) + "." + nameof(options.Nickname),
             "Missing the required parameter 'nickname' when calling PetApi.SetPetPreferences"
         );
-
         if (options.Nickname.ToString().Length == 0)
         {
             throw new ArgumentException(

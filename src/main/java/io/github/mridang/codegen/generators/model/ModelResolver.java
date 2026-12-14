@@ -900,7 +900,8 @@ public final class ModelResolver {
         return TypeNode.Scalar.of(kind, origin, wire);
     }
 
-    private static TypeNode.ScalarKind stringKind(String format) {
+    /** The kind of a string with the given format. */
+    public static TypeNode.ScalarKind stringKind(@Nullable String format) {
         if ("date".equals(format)) {
             return TypeNode.ScalarKind.DATE;
         }
