@@ -624,6 +624,10 @@ class BetterCSharpCodegenTest {
         duration.dataType = "System.TimeSpan";
         final org.openapitools.codegen.CodegenParameter text = new org.openapitools.codegen.CodegenParameter();
         text.dataType = "string";
+        final org.openapitools.codegen.CodegenParameter tuple = new org.openapitools.codegen.CodegenParameter();
+        tuple.dataType = "(string, long)";
+        BetterCSharpCodegen.decideNullGuard(tuple);
+        org.junit.jupiter.api.Assertions.assertEquals(false, tuple.vendorExtensions.get("guardsNull"));
         BetterCSharpCodegen.decideNullGuard(duration);
         BetterCSharpCodegen.decideNullGuard(text);
         org.junit.jupiter.api.Assertions.assertEquals(false, duration.vendorExtensions.get("guardsNull"));

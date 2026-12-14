@@ -1154,7 +1154,9 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
      */
     static void decideNullGuard(final CodegenParameter p) {
         p.vendorExtensions.put("guardsNull",
-                !p.isPrimitiveType && !p.isEnum && !p.isEnumRef && !VALUE_TYPES.contains(p.dataType));
+                !p.isPrimitiveType && !p.isEnum && !p.isEnumRef && !VALUE_TYPES.contains(p.dataType)
+                        // A tuple is a value type too.
+                        && !(p.dataType != null && p.dataType.startsWith("(")));
     }
 
     /**
