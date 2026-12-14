@@ -2561,6 +2561,27 @@ class AbstractBetterCodegenTest {
     }
 
     @Test
+    @DisplayName("an operation's type names are the same in every language, however its method name is escaped")
+    void operationTypeNamesAreTheSameInEveryLanguage() {
+        final List<String> languages = List.of("java", "kotlin", "csharp", "php", "python", "ruby", "node", "dart",
+                "go", "rust", "swift", "elixir");
+        final Map<String, String> expected =
+                Map.of("for", "For", "else", "Else", "Self", "Self", "getPetById", "GetPetById",
+                        "2STATUSR258", "N2STATUSR258");
+        final List<Executable> checks = new ArrayList<>();
+        for (final String language : languages) {
+            final AbstractBetterCodegen codegen = codegen(language);
+            expected.forEach((id, type) -> checks.add(() -> {
+                final CodegenOperation op = new CodegenOperation();
+                op.operationIdOriginal = id;
+                op.operationId = codegen.toOperationId(id);
+                assertEquals(type, codegen.operationTypeName(op), language + " " + id);
+            }));
+        }
+        assertAll(checks);
+    }
+
+    @Test
     @DisplayName("a type named after an operation drops the raw-identifier marker of a keyword method")
     void operationTypeStemDropsTheRawIdentifierMarker() {
         final String method = codegen("rust").toOperationId("else");

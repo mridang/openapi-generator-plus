@@ -1269,8 +1269,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         }
         final Map<String, Object> d = (Map<String, Object>) opDecoObj;
 
-        final String pascal = NamingConvention.PASCAL_CASE.apply(
-                op.operationId == null ? "" : op.operationId);
+        final String pascal = operationTypeName(op);
         final String optionsClassName = pascal + "Options";
         final String serverClassName = pascal + "Server";
 

@@ -222,7 +222,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             "PIP_CACHE_DIR=/cache/pip pip install --quiet \"ruff>=0.15,<0.16\"",
             "ruff check --select F401,F811 --fix --exit-zero --quiet .",
             /* A model module header is assembled from several sources, so it is sorted and merged. */
-            "ruff check --select I --fix --exit-zero --quiet --exclude __init__.py */models/",
+            "ruff check --select I --fix --exit-zero --quiet --extend-exclude __init__.py */models/",
             "ruff format ."
         };
     }
