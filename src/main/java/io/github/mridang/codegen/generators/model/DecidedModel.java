@@ -368,6 +368,21 @@ public final class DecidedModel {
             return declared().collection;
         }
 
+        private boolean bodyAssigns;
+
+        Field bodyAssigns(boolean value) {
+            this.bodyAssigns = value;
+            return this;
+        }
+
+        /**
+         * True when the constructor assigns the default in its body and the parameter takes null: a
+         * collection, or a default computed at run time in a language that does so.
+         */
+        public boolean assignedInBody() {
+            return collection() || (bodyAssigns && runtimeDefault);
+        }
+
         /** The documentation type of the property. */
         public String varDoc() {
             return declared().varDoc;
@@ -593,6 +608,7 @@ public final class DecidedModel {
 
         private Field constantAs(Field other) {
             this.runtimeDefault = other.runtimeDefault;
+            this.bodyAssigns = other.bodyAssigns;
             return this;
         }
 

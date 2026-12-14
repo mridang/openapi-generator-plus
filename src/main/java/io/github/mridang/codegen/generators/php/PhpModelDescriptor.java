@@ -111,8 +111,6 @@ public final class PhpModelDescriptor {
                 .decimalElementDefaults(false)
                 .wordedInlineEnumLocations(true)
                 .deprecatedByReference(true)
-                .defaultlessKinds(ScalarKind.UUID, ScalarKind.DECIMAL,
-                        ScalarKind.BINARY, ScalarKind.DURATION, ScalarKind.TIME)
                 .anyIsNullable(true)
                 .followsReferencedDefaults(true)
                 .decidedDefaults(true)
@@ -123,6 +121,13 @@ public final class PhpModelDescriptor {
                  * default since 8.1, so a date, a collection and a model are new expressions; a date
                  * is midnight UTC, the value the decoder reads a full-date as. A union default wraps a
                  * string or int variant. An inline enum's element default is a member of the enum. */
+                .bodyAssignsRuntimeDefaults(true)
+                .constantDefaults("", Set.of("::fromString(", "::of("))
+                .defaultForm(DefaultForm.UUID, "\\Symfony\\Component\\Uid\\Uuid::fromString('{0}')")
+                .defaultForm(DefaultForm.TIME, "new \\DateTimeImmutable('{0}')")
+                .defaultForm(DefaultForm.DURATION, "new \\DateInterval('{0}')")
+                .defaultForm(DefaultForm.BINARY, "new \\SplFileObject('data://text/plain;base64,{3}')")
+                .defaultForm(DefaultForm.DECIMAL, "\\Brick\\Math\\BigDecimal::of('{0}')")
                 .defaultForm(DefaultForm.ENUM_MEMBER, "{0}::{1}")
                 .defaultForm(DefaultForm.DATE, "new \\DateTime('{0}T00:00:00+00:00')")
                 .defaultForm(DefaultForm.DATE_TIME, "new \\DateTime('{0}')")

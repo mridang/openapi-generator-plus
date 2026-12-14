@@ -4676,6 +4676,59 @@ components:
           default:
             - high
 
+    # Defaults of the string formats a language types apart from its string.
+    FormatDefaults:
+      type: object
+      properties:
+        identifier:
+          type: string
+          format: uuid
+          default: "3f2a9c1e-5b7d-4e8a-9c0d-1a2b3c4d5e6f"
+        homepage:
+          type: string
+          format: uri
+          default: "https://example.com/start"
+        alarm:
+          type: string
+          format: time
+          default: "08:30:15"
+        interval:
+          type: string
+          format: duration
+          default: "PT1H30M"
+        token:
+          type: string
+          format: byte
+          default: "aGVsbG8="
+        attachment:
+          type: string
+          format: binary
+          default: "hello"
+        gateway:
+          type: string
+          format: ipv4
+          default: "192.0.2.1"
+        relay:
+          type: string
+          format: ipv6
+          default: "2001:db8::1"
+        fee:
+          type: number
+          format: decimal
+          default: 12.50
+        total:
+          type: string
+          format: decimal
+          default: "7.25"
+        createdOn:
+          type: string
+          format: date
+          default: "2024-01-02"
+        createdAt:
+          type: string
+          format: date-time
+          default: "2024-01-02T03:04:05Z"
+
     # Named string enum used as the leaf of a nested container (array<map<enum>>)
     # to exercise enum-leaf deep deserialization (must not be routed through the
     # model fromJson / plainToInstance path).

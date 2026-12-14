@@ -342,7 +342,7 @@ What stays in the codegen class is runtime or configuration and not a model deci
 - An optional container with no default is `null`, where some were written with `@WritesNull` and sent an explicit `null`. A container with a default (`{}`, `[]`, or a value) now has that default.
 - A discriminator property of a variant has the variant's own value as its default.
 - A schema with a `discriminator` and no subtypes (matrix `FixedRc7VariantA`) is a data class, where it was a sealed interface with no implementation that could not be decoded. Bug fixed.
-- A default that is a string for a type Kotlin has no literal for (`Uuid`, `URI`, `Duration`, `ByteArray`, streams, times) is dropped, as before.
+- A default of a type Kotlin has no literal for (`Uuid`, `URI`, `Duration`, `ByteArray`, times) is written as the call that builds the value (`ScalarDefaults`).
 - A required nullable field with a schema default now has that default, so a constructor call can leave it out, and an inline enum default that was `null` is now written (`= StatusEnum.FIXED`).
 - A long union `is<Variant>` property takes its type on its own line. Only the matrix benchmark has such names, and no spec compiles it.
 - A tuple element or enum without a `format` follows the shared integer width: a plain `integer` is `Long` (tuples now match fields), and an integer enum whose values fit an `Int` has `val value: Int`.

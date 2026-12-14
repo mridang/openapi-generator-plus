@@ -545,6 +545,31 @@ func TestObjectSerializer_DeserializeStripsALeadingUTF8BOMBeforeParsingIntoAMode
 func TestObjectSerializer_AppliesDefaultsOnlyForAbsentFieldsPreservingExplicitNull(t *testing.T) {
 	t.Parallel()
 
+	// A default of a format the language types apart from its string is the typed value.
+	var typed models.FormatDefaults
+	if err := deserialize([]byte("{}"), &typed); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	formats, err := serialize(typed)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	for _, want := range []string{
+		`"identifier":"3f2a9c1e-5b7d-4e8a-9c0d-1a2b3c4d5e6f"`,
+		`"alarm":"08:30:15"`,
+		`"interval":"5400s"`,
+		`"token":"aGVsbG8="`,
+		`"gateway":"192.0.2.1"`,
+		`"relay":"2001:db8::1"`,
+		`"fee":12.5`,
+		`"total":"7.25"`,
+		`"createdOn":"2024-01-02"`,
+	} {
+		if !strings.Contains(string(formats), want) {
+			t.Errorf("expected %s in %s", want, formats)
+		}
+	}
+
 	var fromEmpty models.Defaults
 	if err := deserialize([]byte("{}"), &fromEmpty); err != nil {
 		t.Fatalf("unexpected error deserializing empty object: %v", err)

@@ -112,6 +112,12 @@ public final class KotlinModelDescriptor {
                 .decimalPoint(Literal.Kind.FLOAT32)
                 .decimalPoint(Literal.Kind.FLOAT64)
                 .literal(Literal.Kind.DECIMAL, "java.math.BigDecimal(\"{0}\")")
+                .defaultForm(DefaultForm.UUID, "kotlin.uuid.Uuid.parse(\"{0}\")")
+                .defaultForm(DefaultForm.URI, "java.net.URI.create(\"{0}\")")
+                .defaultForm(DefaultForm.TIME, "java.time.LocalTime.parse(\"{0}\")")
+                .defaultForm(DefaultForm.DURATION, "java.time.Duration.parse(\"{0}\")")
+                .defaultForm(DefaultForm.BYTES, "java.util.Base64.getDecoder().decode(\"{3}\")")
+                .defaultForm(DefaultForm.BINARY, "java.util.Base64.getDecoder().decode(\"{3}\")")
                 .defaultForm(DefaultForm.ENUM_MEMBER, "{0}.{1}")
                 .defaultForm(DefaultForm.DATE, "java.time.LocalDate.parse(\"{0}\")")
                 .defaultForm(DefaultForm.DATE_TIME, "java.time.OffsetDateTime.parse(\"{0}\")")
@@ -149,8 +155,6 @@ public final class KotlinModelDescriptor {
                 .freeFormAliasIsMap(true)
                 // A default of one of these is a string in the document and Kotlin has no literal for it,
                 // so the field has no default; a string is not assignable to the type.
-                .defaultlessKinds(ScalarKind.UUID, ScalarKind.URI, ScalarKind.TIME, ScalarKind.DURATION,
-                        ScalarKind.BYTES, ScalarKind.BINARY)
                 // A union's variants are named for their types: ListOfString, ByteArray.
                 .variantNaming(ModelDescriptor.VariantNaming.TYPE_TEXT, "Of", true)
                 // An optional property of an enum component starts from the component's default.

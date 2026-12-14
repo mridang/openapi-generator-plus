@@ -68,8 +68,6 @@ public final class ElixirModelDescriptor {
                 .deprecatedByReference(true)
                 // A date-time default is the sigil or struct the generator spells; a Decimal is built from its exact
                 // text and never from a float.
-                .defaultlessKinds(ScalarKind.DATE_TIME)
-                .stringFormatDefault("decimal", "Decimal.new(\"{0}\")")
                 // A field's default is the decided one, and an enum default is the member's quoted atom.
                 .decidedDefaults(true)
                 .enumDefaultIsMember(true)
@@ -134,6 +132,13 @@ public final class ElixirModelDescriptor {
                 .literal(Literal.Kind.FLOAT32, "{0}")
                 .literal(Literal.Kind.FLOAT64, "{0}")
                 .literal(Literal.Kind.DECIMAL, "Decimal.new(\"{0}\")")
+                .defaultForm(DefaultForm.TIME, "~T[{0}]")
+                .defaultForm(DefaultForm.DATE_TIME, "DateTime.from_iso8601(\"{0}\") |> elem(1)")
+                .defaultForm(DefaultForm.DURATION, "Duration.from_iso8601!(\"{0}\")")
+                .defaultForm(DefaultForm.BYTES, "<<{1}>>")
+                .defaultForm(DefaultForm.BINARY, "<<{1}>>")
+                .defaultForm(DefaultForm.IPV4, "{{1}}")
+                .defaultForm(DefaultForm.IPV6, "{{1}}")
                 .defaultForm(DefaultForm.NULL, "nil")
                 // An enum default is the member's atom, as the decoder builds it.
                 .defaultForm(DefaultForm.ENUM_MEMBER, ":{1}")

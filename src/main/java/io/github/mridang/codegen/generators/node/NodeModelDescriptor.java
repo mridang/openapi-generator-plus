@@ -136,7 +136,6 @@ public final class NodeModelDescriptor {
             .defaultForm(DefaultForm.URI, "'{0}' as URI")
             .defaultForm(DefaultForm.UUID, "'{0}' as UUID")
             .stringFormatDefault("email", "'{0}' as Email")
-            .stringFormatDefault("decimal", "new Decimal('{0}')")
             .defaultForm(DefaultForm.DURATION, "Temporal.Duration.from('{0}')")
             .defaultForm(DefaultForm.TIME, "Temporal.PlainTime.from('{0}')")
             .defaultForm(DefaultForm.BYTES, "decodeBase64('{0}')")

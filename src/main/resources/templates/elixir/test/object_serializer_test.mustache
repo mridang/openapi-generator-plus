@@ -1279,6 +1279,18 @@ defmodule {{moduleName}}.ObjectSerializerTest do
       assert defaults.retries == 3
       assert defaults.mode == :medium
       assert defaults.label == "untitled"
+
+      # A default of a format the language types apart from its string is the typed value.
+      formats = {{moduleName}}.ObjectSerializer.serialize({{moduleName}}.ObjectSerializer.deserialize(~s({}), "FormatDefaults"))
+      assert formats =~ ~s("identifier":"3f2a9c1e-5b7d-4e8a-9c0d-1a2b3c4d5e6f")
+      assert formats =~ ~s("alarm":"08:30:15")
+      assert formats =~ ~s("interval":"5400s")
+      assert formats =~ ~s("token":"aGVsbG8=")
+      assert formats =~ ~s("gateway":"192.0.2.1")
+      assert formats =~ ~s("relay":"2001:db8::1")
+      assert formats =~ ~s("fee":12.5)
+      assert formats =~ ~s("total":"7.25")
+      assert formats =~ ~s("createdOn":"2024-01-02")
       assert defaults.greeting == "it's \"quoted\" \\ back\tslash\nnext $USD \#{x} a*/b"
     end
 

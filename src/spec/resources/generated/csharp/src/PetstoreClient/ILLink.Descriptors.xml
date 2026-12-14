@@ -53,6 +53,7 @@
         <type fullname="PetstoreClient.Models.EnumFlags" preserve="all" />
         <type fullname="PetstoreClient.Models.Error" preserve="all" />
         <type fullname="PetstoreClient.Models.File" preserve="all" />
+        <type fullname="PetstoreClient.Models.FormatDefaults" preserve="all" />
         <type fullname="PetstoreClient.Models.Freeform" preserve="all" />
         <type fullname="PetstoreClient.Models.FulfilmentState" preserve="all" />
         <type fullname="PetstoreClient.Models.IdOrCode" preserve="all" />

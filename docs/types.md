@@ -124,3 +124,12 @@ Everything in this section is a proposal from a review of the current mappings a
 - Maps. Instantiate Java maps with `LinkedHashMap` so decoded `additionalProperties` keep the order on the wire.
 
 The review also raised floor questions that belong to the language pages and the owner: whether C#, Python and Ruby should move to the oldest release that is still supported upstream, and how the Elixir floor in `mix.exs` (`~> 1.17`) relates to the floor named in a comment in the Elixir generator.
+
+## Defaults
+
+A schema `default` is a value of the property's type in all twelve SDKs, for every format above, whether the type is a string or a value of its own (`uuid`, `uri`, `time`, `duration`, `byte`, `binary`, `ipv4`, `ipv6`, `decimal`, `date`, `date-time`). A query, header, path or cookie parameter is different: its default is the server's, so the SDK sends nothing when the caller leaves it unset.
+
+Two limits come from a language:
+
+- Dart: a `const` constructor cannot call a function, so a model built in code leaves a property unset when its default needs one (`uuid`, `byte`, `binary`, `date`, `date-time`, `decimal`). A decoded body that leaves the property out gets the default.
+- Ruby: a `format: binary` default is the string of the bytes, not a `File`, because a `File` cannot be built from a string. A decoded body holds a string there too.

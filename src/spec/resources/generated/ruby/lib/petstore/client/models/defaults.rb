@@ -219,7 +219,7 @@ module Petstore::Client
       attribute :stamps, Types::Any.optional.meta(omittable: true).default([Time.iso8601('2024-01-02T03:04:05Z').freeze].freeze)
       attribute :categories, Types::Any.optional.meta(omittable: true).default([Category.new(id: 1, name: 'first')].freeze)
       attribute :modes, Types::Any.optional.meta(omittable: true).default([Defaults::ModesEnum::LOW, Defaults::ModesEnum::HIGH].freeze)
-      attribute :amounts, Types::Any.optional.meta(omittable: true).default([1.5, 2.25].freeze)
+      attribute :amounts, Types::Any.optional.meta(omittable: true).default([BigDecimal('1.5').freeze, BigDecimal('2.25').freeze].freeze)
       attribute :measure, Types::Any.optional.meta(omittable: true).default(7)
       attribute :readings, Types::Any.optional.meta(omittable: true).default(['high'].freeze)
     end

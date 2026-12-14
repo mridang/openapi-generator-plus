@@ -1436,6 +1436,23 @@ fn a_referenced_enum_property_with_a_default_starts_at_that_member_when_it_is_ab
     assert_eq!(Defaults::new().swatch, Some(Swatch::Green));
     let item: Defaults = serde_json::from_str("{}").expect("decode");
     assert_eq!(item.swatch, Some(Swatch::Green));
+
+    // A default of a format the language types apart from its string is the typed value.
+    let typed: {{packageName}}::models::FormatDefaults = serde_json::from_str("{}").expect("decode");
+    let formats = serde_json::to_string(&typed).expect("serializes");
+    for want in [
+        r#""identifier":"3f2a9c1e-5b7d-4e8a-9c0d-1a2b3c4d5e6f""#,
+        r#""alarm":"08:30:15""#,
+        r#""interval":"5400s""#,
+        r#""token":"aGVsbG8=""#,
+        r#""gateway":"192.0.2.1""#,
+        r#""relay":"2001:db8::1""#,
+        r#""fee":12.5"#,
+        r#""total":"7.25""#,
+        r#""createdOn":"2024-01-02""#,
+    ] {
+        assert!(formats.contains(want), "expected {want} in {formats}");
+    }
 }
 
 #[test]

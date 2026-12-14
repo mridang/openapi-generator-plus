@@ -154,6 +154,12 @@ public final class RustModelDescriptor {
                 // A floating-point literal needs a decimal point: Some(2) does not coerce to f64.
                 .decimalPoint(Literal.Kind.FLOAT32)
                 .decimalPoint(Literal.Kind.FLOAT64)
+                .defaultForm(DefaultForm.TIME, "chrono::NaiveTime::from_hms_nano_opt({1}, {2}, {3}, {4}).expect(\"the default is a time\")")
+                .defaultForm(DefaultForm.DURATION, "chrono::TimeDelta::new({1}, {2}).expect(\"the default is a duration\")")
+                .defaultForm(DefaultForm.BYTES, "vec![{1}]")
+                .defaultForm(DefaultForm.BINARY, "vec![{1}]")
+                .defaultForm(DefaultForm.IPV4, "std::net::Ipv4Addr::new({1})")
+                .defaultForm(DefaultForm.IPV6, "std::net::Ipv6Addr::new({1})")
                 .defaultForm(DefaultForm.NULL, "None")
                 .defaultForm(DefaultForm.STRING, "String::from({0})")
                 .defaultForm(DefaultForm.ENUM_MEMBER, "{0}::{1}")

@@ -779,23 +779,23 @@ class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{vendorExtensi
      */
     public function __construct(
 {{#vendorExtensions.decided.requiredFields}}
-{{#collection}}{{#defaultText}}        {{{parameterType}}} ${{argName}} = null,
+{{#assignedInBody}}{{#defaultText}}        {{{parameterType}}} ${{argName}} = null,
 {{/defaultText}}{{^defaultText}}        {{{parameterType}}} ${{argName}},
-{{/defaultText}}{{/collection}}{{^collection}}        {{{parameterType}}} ${{argName}}{{#defaultText}} = {{{defaultText}}}{{/defaultText}},
-{{/collection}}
+{{/defaultText}}{{/assignedInBody}}{{^assignedInBody}}        {{{parameterType}}} ${{argName}}{{#defaultText}} = {{{defaultText}}}{{/defaultText}},
+{{/assignedInBody}}
 {{/vendorExtensions.decided.requiredFields}}
 {{#vendorExtensions.decided.optionalFields}}
-{{#collection}}{{#defaultText}}        {{{parameterType}}} ${{argName}} = null,
+{{#assignedInBody}}{{#defaultText}}        {{{parameterType}}} ${{argName}} = null,
 {{/defaultText}}{{^defaultText}}        {{{parameterType}}} ${{argName}} = null,
-{{/defaultText}}{{/collection}}{{^collection}}        {{{parameterType}}} ${{argName}} = {{#defaultText}}{{{defaultText}}}{{/defaultText}}{{^defaultText}}null{{/defaultText}},
-{{/collection}}
+{{/defaultText}}{{/assignedInBody}}{{^assignedInBody}}        {{{parameterType}}} ${{argName}} = {{#defaultText}}{{{defaultText}}}{{/defaultText}}{{^defaultText}}null{{/defaultText}},
+{{/assignedInBody}}
 {{/vendorExtensions.decided.optionalFields}}
 {{#vendorExtensions.decided.openProperties}}
         ?\Ds\Map $additionalProperties = null,
 {{/vendorExtensions.decided.openProperties}}
     ) {
 {{#vendorExtensions.decided.fields}}
-{{#collection}}
+{{#assignedInBody}}
 {{#defaultText}}
         /** @var {{{valueTypeText}}} ${{argName}}Default */
         ${{argName}}Default = {{{defaultText}}};
@@ -804,10 +804,10 @@ class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{vendorExtensi
 {{^defaultText}}
         $this->{{name}} = ${{argName}};
 {{/defaultText}}
-{{/collection}}
-{{^collection}}
+{{/assignedInBody}}
+{{^assignedInBody}}
         $this->{{name}} = ${{argName}};
-{{/collection}}
+{{/assignedInBody}}
 {{/vendorExtensions.decided.fields}}
 {{#vendorExtensions.decided.openProperties}}
         $this->additionalProperties = $additionalProperties ?? new \Ds\Map();

@@ -118,6 +118,7 @@ __all__ = [
     "EnumFlags",
     "Error",
     "File",
+    "FormatDefaults",
     "Freeform",
     "FulfilmentState",
     "GeoPoint",
@@ -449,6 +450,9 @@ from petstore_client.models.error import (
 )
 from petstore_client.models.file import (
     File as File,
+)
+from petstore_client.models.format_defaults import (
+    FormatDefaults as FormatDefaults,
 )
 from petstore_client.models.freeform import (
     Freeform as Freeform,

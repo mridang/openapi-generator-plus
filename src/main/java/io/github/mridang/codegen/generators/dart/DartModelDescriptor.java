@@ -92,7 +92,6 @@ public final class DartModelDescriptor {
             .scalar(ScalarKind.DATE, "DateTime")
             .scalar(ScalarKind.DATE_TIME, "DateTime")
             // A string literal is not a value of these types, so a default of one is left out.
-            .defaultlessKinds(ScalarKind.UUID, ScalarKind.BYTES, ScalarKind.BINARY, ScalarKind.DURATION)
             .scalar(ScalarKind.UUID, "UuidValue")
             .scalar(ScalarKind.URI, "String")
             .scalar(ScalarKind.BYTES, "Uint8List")
@@ -134,6 +133,10 @@ public final class DartModelDescriptor {
             // A date, date-time or decimal default is parsed from its wire text as the decoder does, so
             // the default equals a decoded value; a container default is a typed literal (D225), and a
             // model in one calls the model's const constructor with the fields it sets.
+            .defaultForm(DefaultForm.UUID, "UuidValue.fromString('{0}')")
+            .defaultForm(DefaultForm.DURATION, "Duration(microseconds: {3})")
+            .defaultForm(DefaultForm.BYTES, "Uint8List.fromList([{1}])")
+            .defaultForm(DefaultForm.BINARY, "Uint8List.fromList([{1}])")
             .defaultForm(DefaultForm.ENUM_MEMBER, "{0}.{1}")
             .defaultForm(DefaultForm.DATE, "DateTime.parse('{0}')")
             .defaultForm(DefaultForm.DATE_TIME, "DateTime.parse('{0}')")
@@ -147,7 +150,7 @@ public final class DartModelDescriptor {
             .modelFieldSeparator(", ")
             // The model constructor is const: a container, model or union default is written const, and
             // a parsed date or decimal is left to the decoder, which may call a function.
-            .constantDefaults("const ", Set.of("DateTime.parse(", "Decimal.parse("))
+            .constantDefaults("const ", Set.of("DateTime.parse(", "Decimal.parse(", "UuidValue.fromString(", "Uint8List.fromList("))
             // A format: password property prints as stars.
             .redactsSecrets(true)
             // A scalar branch is built with the union's const named constructor: Value.string('x').

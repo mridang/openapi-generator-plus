@@ -140,6 +140,11 @@ public final class SwiftModelDescriptor {
                 .literal(Literal.Kind.DECIMAL, "ExactDecimal(string: \"{0}\") ?? 0")
                 .decimalElementDefaults(false)
                 .stringEscape(ModelDescriptor.StringEscape.NEWLINES_AND_TABS)
+                .defaultForm(DefaultForm.UUID, "UUID(uuid: ({1}))")
+                .defaultForm(DefaultForm.TIME, "DateComponents(hour: {1}, minute: {2}, second: {3})")
+                .defaultForm(DefaultForm.DURATION, "Duration(secondsComponent: {1}, attosecondsComponent: {5})")
+                .defaultForm(DefaultForm.BYTES, "Data([{1}])")
+                .defaultForm(DefaultForm.BINARY, "Data([{1}])")
                 .defaultForm(DefaultForm.NULL, "nil")
                 .defaultForm(DefaultForm.ENUM_MEMBER, "{0}.{1}")
                 // A date is the year, month and day, and a date-time the instant in seconds since
@@ -172,8 +177,6 @@ public final class SwiftModelDescriptor {
                 .builtinTypes(java.util.List.of("String", "Bool", "Int", "Int64", "Float", "Double", "ExactDecimal", "DateComponents", "Date", "Duration", "UUID", "Data", "AnyCodable"))
                 .layout("Sources/{package}/Models", "{Name}.swift")
                 // These defaults are not written: their wire text is no value of the Swift type.
-                .defaultlessKinds(ScalarKind.UUID, ScalarKind.BYTES, ScalarKind.BINARY, ScalarKind.DURATION,
-                        ScalarKind.TIME)
                 // A struct is a value type, so a recursive stored property is declared @Indirect
                 // (Indirect.swift) and keeps its own type; a union holds its variants by value, so
                 // a cycle through one is boxed too. An array or dictionary of the type is already

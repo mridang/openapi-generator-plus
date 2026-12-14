@@ -130,13 +130,18 @@ public final class GoModelDescriptor {
                 .primitiveKeywords(Set.of("byte", "error"))
                 .declaresTypes(false, "{0}")
                 // A scalar enum default is the typed constant: the enum's type name then the member.
+                .defaultForm(DefaultForm.UUID, "uuid.MustParse(\"{0}\")")
+                .defaultForm(DefaultForm.DURATION, "time.Duration({4})")
+                .defaultForm(DefaultForm.BYTES, "[]byte{{1}}")
+                .defaultForm(DefaultForm.BINARY, "bytes.NewReader([]byte{{1}})")
+                .defaultForm(DefaultForm.IPV4, "netip.MustParseAddr(\"{0}\")")
+                .defaultForm(DefaultForm.IPV6, "netip.MustParseAddr(\"{0}\")")
                 .defaultForm(DefaultForm.ENUM_MEMBER, "{0}{1}")
                 .enumDefaultIsMember(true)
                 // A default written next to a $ref to a string enum is that enum's constant.
                 .refSiblingEnumDefaultIsMember(true)
                 // A date is built field by field, which one literal pattern cannot spell: the code generator
                 // spells it, in the forms below.
-                .defaultlessKinds(ScalarKind.DATE, ScalarKind.DATE_TIME)
                 .defaultForm(DefaultForm.DATE, "civil.Date{Year: {1}, Month: {2}, Day: {3}}")
                 .defaultForm(DefaultForm.DATE_TIME,
                         "DateTime(time.Date({2}, {3}, {4}, {5}, {6}, {7}, {8}, time.UTC))")

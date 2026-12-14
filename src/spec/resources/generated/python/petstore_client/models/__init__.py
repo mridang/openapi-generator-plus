@@ -65,6 +65,7 @@ from petstore_client.models.employee import Employee as Employee
 from petstore_client.models.enum_flags import EnumFlags as EnumFlags
 from petstore_client.models.error import Error as Error
 from petstore_client.models.file import File as File
+from petstore_client.models.format_defaults import FormatDefaults as FormatDefaults
 from petstore_client.models.freeform import Freeform as Freeform
 from petstore_client.models.fulfilment_state import FulfilmentState as FulfilmentState
 from petstore_client.models.geo_point import GeoPoint as GeoPoint

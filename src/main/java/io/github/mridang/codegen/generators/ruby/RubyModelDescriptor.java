@@ -156,6 +156,13 @@ public final class RubyModelDescriptor {
                 .literal(Literal.Kind.INT64, "{0}")
                 .literal(Literal.Kind.FLOAT64, "{0}")
                 .literal(Literal.Kind.DECIMAL, "{0}")
+                .defaultForm(DefaultForm.TIME, "Tod::TimeOfDay.parse('{0}').freeze")
+                .defaultForm(DefaultForm.DURATION, "ISO8601::Duration.new('{0}').freeze")
+                .defaultForm(DefaultForm.BYTES, "\"{2}\".b.freeze")
+                .defaultForm(DefaultForm.BINARY, "\"{2}\".b.freeze")
+                .defaultForm(DefaultForm.IPV4, "IPAddr.new('{0}').freeze")
+                .defaultForm(DefaultForm.IPV6, "IPAddr.new('{0}').freeze")
+                .defaultForm(DefaultForm.DECIMAL, "BigDecimal('{0}').freeze")
                 .defaultForm(DefaultForm.ENUM_MEMBER, "{0}::{1}")
                 // A date and a date-time are the values ObjectSerializer decodes, frozen.
                 .defaultForm(DefaultForm.DATE, "Date.iso8601('{0}').freeze")

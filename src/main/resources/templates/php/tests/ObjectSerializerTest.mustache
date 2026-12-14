@@ -809,6 +809,18 @@ test('applies defaults only for absent fields preserving explicit null', functio
     expect($defaults->retries)->toBe(3);
     expect($defaults->mode)->toBe(DefaultsModeEnum::MEDIUM);
     expect($defaults->label)->toBe('untitled');
+
+    // A default of a format the language types apart from its string is the typed value.
+    $formats = ObjectSerializer::serialize(ObjectSerializer::deserialize('{}', \{{invokerPackage}}\Models\FormatDefaults::class));
+    expect($formats)->toContain('"identifier":"3f2a9c1e-5b7d-4e8a-9c0d-1a2b3c4d5e6f"');
+    expect($formats)->toContain('"alarm":"08:30:15"');
+    expect($formats)->toContain('"interval":"5400s"');
+    expect($formats)->toContain('"token":"aGVsbG8="');
+    expect($formats)->toContain('"gateway":"192.0.2.1"');
+    expect($formats)->toContain('"relay":"2001:db8::1"');
+    expect($formats)->toContain('"fee":12.5');
+    expect($formats)->toContain('"total":"7.25"');
+    expect($formats)->toContain('"createdOn":"2024-01-02"');
 })->group('serializationobject025');
 
 test('a number valued enum decodes its fractional member', function (): void {

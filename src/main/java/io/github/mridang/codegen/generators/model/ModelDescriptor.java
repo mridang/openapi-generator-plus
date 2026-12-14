@@ -124,9 +124,13 @@ public final class ModelDescriptor {
         BYTES,
         /** A string default of {@code format: binary}, written as the language's stream of those characters. */
         BINARY,
+        /** A string default of {@code format: ipv4}, written as the language's address value. */
+        IPV4,
+        /** A string default of {@code format: ipv6}, written as the language's address value. */
+        IPV6,
         /** An enum-typed discriminator default; takes the enum type and the member, like {@code ENUM_MEMBER}. */
         DISCRIMINATOR_MEMBER,
-        /** A decimal element of a container default, built from its exact text (a language whose scalar default cannot be one). */
+        /** A decimal default, built from its exact text; absent, the {@code DECIMAL} literal is used. */
         DECIMAL,
         /** A union built from a branch: {@code {0}} the union's type, {@code {1}} the branch literal, {@code {2}} the branch's type name, {@code {3}} that name with a lower-case first letter. */
         UNION,
@@ -533,6 +537,7 @@ public final class ModelDescriptor {
     private final int smallestGenericTuple;
     private final int largestGenericTuple;
     private final String constantPrefix;
+    private final boolean bodyAssignsRuntimeDefaults;
     private final Set<String> runtimeCalls;
     private final Map<TypeNode.ScalarKind, String> sampleLiterals;
     @Nullable
@@ -548,7 +553,6 @@ public final class ModelDescriptor {
     private final String controlCharacterForm;
     private final boolean defaultedTakeRequiredCell;
     private final boolean freeFormObjectInContainers;
-    private final Set<TypeNode.ScalarKind> defaultlessKinds;
     private final String docNullSuffix;
     private final String copyKept;
     private final String copyReplaced;
@@ -766,6 +770,7 @@ public final class ModelDescriptor {
         this.smallestGenericTuple = b.smallestGenericTuple;
         this.largestGenericTuple = b.largestGenericTuple;
         this.constantPrefix = b.constantPrefix;
+        this.bodyAssignsRuntimeDefaults = b.bodyAssignsRuntimeDefaults;
         this.runtimeCalls = Collections.unmodifiableSet(new LinkedHashSet<>(b.runtimeCalls));
         this.sampleLiterals = Collections.unmodifiableMap(new java.util.EnumMap<>(b.sampleLiterals));
         this.sampleDefault = b.sampleDefault;
@@ -778,7 +783,6 @@ public final class ModelDescriptor {
         this.controlCharacterForm = b.controlCharacterForm;
         this.defaultedTakeRequiredCell = b.defaultedTakeRequiredCell;
         this.freeFormObjectInContainers = b.freeFormObjectInContainers;
-        this.defaultlessKinds = Collections.unmodifiableSet(new HashSet<>(b.defaultlessKinds));
         this.docNullSuffix = b.docNullSuffix;
         this.copyKept = b.copyKept;
         this.copyReplaced = b.copyReplaced;
@@ -1459,6 +1463,11 @@ public final class ModelDescriptor {
     }
 
     /** The word a language writes before a default that builds a container or a model in a constant place. */
+    public boolean bodyAssignsRuntimeDefaults() {
+        return bodyAssignsRuntimeDefaults;
+    }
+
+    /** The text that goes before a container or model default written as a constant. */
     public String constantPrefix() {
         return constantPrefix;
     }
@@ -1944,14 +1953,6 @@ public final class ModelDescriptor {
             return controlStringPattern.replace("{0}", escapeControl(value, quoteOf(controlStringPattern)));
         }
         return pattern == null ? "\"" + escapeString(value) + "\"" : pattern.replace("{0}", escapeString(value));
-    }
-
-    /**
-     * The scalar kinds whose value is a class the language cannot write as a constant, so a default of
-     * such a field is not declared (a PHP parameter default cannot be a Uuid).
-     */
-    public Set<TypeNode.ScalarKind> defaultlessKinds() {
-        return defaultlessKinds;
     }
 
     /**
@@ -2564,6 +2565,7 @@ public final class ModelDescriptor {
         private int smallestGenericTuple = 1;
         private int largestGenericTuple;
         private String constantPrefix = "";
+        private boolean bodyAssignsRuntimeDefaults;
         private Set<String> runtimeCalls = Collections.emptySet();
         private final Map<TypeNode.ScalarKind, String> sampleLiterals = new EnumMap<>(TypeNode.ScalarKind.class);
         @Nullable
@@ -2586,7 +2588,6 @@ public final class ModelDescriptor {
         @Nullable
         private String controlStringPattern;
         private boolean freeFormObjectInContainers;
-        private final Set<TypeNode.ScalarKind> defaultlessKinds = new HashSet<>();
         private boolean defaultedTakeRequiredCell;
         private String docNullSuffix = "";
         private String copyKept = "";
@@ -3252,12 +3253,6 @@ public final class ModelDescriptor {
             return this;
         }
 
-        /** Declares the scalar kinds whose default is not written (a class value, not a constant). */
-        public Builder defaultlessKinds(TypeNode.ScalarKind... kinds) {
-            defaultlessKinds.addAll(Arrays.asList(kinds));
-            return this;
-        }
-
         /** Declares that a free-form object inside a container keeps the declared free-form type. */
         public Builder freeFormObjectInContainers(boolean value) {
             this.freeFormObjectInContainers = value;
@@ -3414,6 +3409,15 @@ public final class ModelDescriptor {
         /** A tuple component has no model file of its own. */
         public Builder tuplesHaveNoModelFile(boolean none) {
             this.tuplesHaveNoModelFile = none;
+            return this;
+        }
+
+        /**
+         * Declares that a constructor takes null for a default computed at run time and assigns the
+         * default in its body.
+         */
+        public Builder bodyAssignsRuntimeDefaults(boolean assigns) {
+            this.bodyAssignsRuntimeDefaults = assigns;
             return this;
         }
 

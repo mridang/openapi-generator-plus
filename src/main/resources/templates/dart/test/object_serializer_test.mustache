@@ -398,6 +398,18 @@ void main() {
       expect(fromEmpty!.retries, equals(3));
       expect(fromEmpty.mode, equals(DefaultsModeEnum.medium));
       expect(fromEmpty.label, equals('untitled'));
+
+      // A default of a format the language types apart from its string is the typed value.
+      final formats = serialize(deserialize<FormatDefaults>('{}', FormatDefaults.fromJson)!);
+      expect(formats, contains('"identifier":"3f2a9c1e-5b7d-4e8a-9c0d-1a2b3c4d5e6f"'));
+      expect(formats, contains('"alarm":"08:30:15"'));
+      expect(formats, contains('"interval":"5400s"'));
+      expect(formats, contains('"token":"aGVsbG8="'));
+      expect(formats, contains('"gateway":"192.0.2.1"'));
+      expect(formats, contains('"relay":"2001:db8::1"'));
+      expect(formats, contains('"fee":12.5'));
+      expect(formats, contains('"total":"7.25"'));
+      expect(formats, contains('"createdOn":"2024-01-02"'));
       expect(
         fromEmpty.greeting,
         equals('it\'s "quoted" \\ back\tslash\nnext \$USD #{x} a*/b'),

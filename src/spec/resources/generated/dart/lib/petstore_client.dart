@@ -152,6 +152,7 @@ export 'src/models/edge_cases.dart';
 export 'src/models/employee.dart';
 export 'src/models/enum_flags.dart';
 export 'src/models/file.dart';
+export 'src/models/format_defaults.dart';
 export 'src/models/freeform.dart';
 export 'src/models/fulfilment_state.dart';
 export 'src/models/geo_point.dart';

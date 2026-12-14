@@ -713,11 +713,6 @@ public final class ModelRenderer {
         printed.add(type);
         String def = null;
         Literal declaredDefault = effectiveDefault(f);
-        if (declaredDefault != null && f.type() instanceof TypeNode.Scalar
-                && descriptor.defaultlessKinds().contains(((TypeNode.Scalar) f.type()).kind())
-                && temporalDefault(f) == null) {
-            declaredDefault = null;
-        }
         if (declaredDefault != null) {
             if (f.defaultValue() != null) {
                 def = temporalDefault(f);
@@ -755,7 +750,7 @@ public final class ModelRenderer {
                 equality(name, f), annotationLines(f.type()), required, nullable, absentable, obsolete,
                 guarded, f.deprecated(), f.secret() && descriptor.redactsSecrets(), enumModel)
                 .marked(marks(owner, index, f)).wireLiteral(descriptor.escapeString(f.wireName())).index(index)
-                .constantly(f.constant()).runtimeDefault(runtime).deferring(builtPerInstance(f.type()))
+                .constantly(f.constant()).runtimeDefault(runtime).bodyAssigns(descriptor.bodyAssignsRuntimeDefaults()).deferring(builtPerInstance(f.type()))
                 .stored(holdsEnum(f.type()) ? storedTypeText(f.type()) : null);
     }
 
@@ -851,7 +846,11 @@ public final class ModelRenderer {
                     cell = Presence.REQUIRED;
                 }
                 property = descriptor.fieldCell(cell).type().replace(HOLE, bare);
-                parameter = property;
+                // A default computed at run time cannot be a signature default, so the parameter
+                // takes null and the constructor assigns the default.
+                parameter = defaultText != null && descriptor.bodyAssignsRuntimeDefaults()
+                        && descriptor.runtimeCalls().stream().anyMatch(defaultText::contains)
+                        ? descriptor.fieldCell(Presence.OPTIONAL).type().replace(HOLE, bare) : property;
             }
             String suffix = descriptor.docNullSuffix();
             return new DecidedModel.Declared(property, parameter,
@@ -981,9 +980,12 @@ public final class ModelRenderer {
             }
         } else if (t instanceof TypeNode.Scalar) {
             TypeNode.Scalar scalar = (TypeNode.Scalar) t;
-            String form = scalarDefaultForm(scalar.kind(), typed.value());
+            // A number with no format is the language's number, whatever kind it is read as, so it
+            // keeps its plain literal.
+            String form = scalar.origin() == TypeNode.Origin.UNFORMATTED_NUMBER
+                    ? null : ScalarDefaults.render(descriptor, scalar.kind(), typed.value());
             if (form != null) {
-                return form;
+                return decisions.layout(form);
             }
             // A format no scalar kind names (such as email) that the language types apart from its string.
             String formatted = descriptor.stringFormatDefault(scalar.format());
@@ -1021,73 +1023,6 @@ public final class ModelRenderer {
             }
         }
         return null;
-    }
-
-    /** The default of a date, a date-time, a uri, a uuid, a time, a duration, bytes or a stream in the descriptor's form for it, or null. */
-    @Nullable
-    private String scalarDefaultForm(TypeNode.ScalarKind kind, String value) {
-        switch (kind) {
-            case DATE:
-                String dateParts = descriptor.defaultForm(ModelDescriptor.DefaultForm.DATE);
-                if (dateParts != null && dateParts.contains("{1}")) {
-                    return datePartsDefault(dateParts, value);
-                }
-                return fillOneValue(ModelDescriptor.DefaultForm.DATE, value);
-            case DATE_TIME:
-                String instantParts = descriptor.defaultForm(ModelDescriptor.DefaultForm.DATE_TIME);
-                if (instantParts != null && instantParts.contains("{1}")) {
-                    return instantPartsDefault(instantParts, value);
-                }
-                String instant;
-                try {
-                    instant = java.time.OffsetDateTime.parse(value).toString();
-                } catch (java.time.format.DateTimeParseException e) {
-                    instant = value;
-                }
-                return fillOneValue(ModelDescriptor.DefaultForm.DATE_TIME, instant);
-            case URI:
-                return fillOneValue(ModelDescriptor.DefaultForm.URI, descriptor.escapeString(value));
-            case UUID:
-                return fillOneValue(ModelDescriptor.DefaultForm.UUID, descriptor.escapeString(value));
-            case TIME:
-                return fillOneValue(ModelDescriptor.DefaultForm.TIME, descriptor.escapeString(value));
-            case DURATION:
-                return fillOneValue(ModelDescriptor.DefaultForm.DURATION, descriptor.escapeString(value));
-            case BYTES:
-                return fillOneValue(ModelDescriptor.DefaultForm.BYTES, descriptor.escapeString(value));
-            case BINARY:
-                return fillOneValue(ModelDescriptor.DefaultForm.BINARY, descriptor.escapeString(value));
-            default:
-                return null;
-        }
-    }
-
-    /** A date in a form that takes its year, month and day ({@code {1}} to {@code {3}}), or null for a value that is no date. */
-    @Nullable
-    private String datePartsDefault(String pattern, String value) {
-        try {
-            java.time.LocalDate date = java.time.LocalDate.parse(value);
-            return decisions.layout(ModelDescriptor.fill(pattern, date.toString(), Integer.toString(date.getYear()),
-                    Integer.toString(date.getMonthValue()), Integer.toString(date.getDayOfMonth())));
-        } catch (java.time.format.DateTimeParseException e) {
-            return null;
-        }
-    }
-
-    /** A date-time in a form that takes the seconds since the Unix epoch as {@code {1}}, or null for a value that is no date-time. */
-    @Nullable
-    private String instantPartsDefault(String pattern, String value) {
-        try {
-            java.time.OffsetDateTime at = java.time.OffsetDateTime.parse(value);
-            String seconds = java.math.BigDecimal.valueOf(at.toEpochSecond())
-                    .add(java.math.BigDecimal.valueOf(at.getNano(), 9)).stripTrailingZeros().toPlainString();
-            return decisions.layout(ModelDescriptor.fill(pattern, at.toString(), seconds, Integer.toString(at.getYear()),
-                    Integer.toString(at.getMonthValue()), Integer.toString(at.getDayOfMonth()),
-                    Integer.toString(at.getHour()), Integer.toString(at.getMinute()), Integer.toString(at.getSecond()),
-                    Integer.toString(at.getNano()), Integer.toString(at.getOffset().getTotalSeconds())));
-        } catch (java.time.format.DateTimeParseException e) {
-            return null;
-        }
     }
 
     /** A default form of one text part, or null when the form takes more than one part or is absent. */

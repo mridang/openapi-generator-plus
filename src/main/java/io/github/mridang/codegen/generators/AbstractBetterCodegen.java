@@ -5,6 +5,7 @@ import com.samskivert.mustache.Mustache;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import javax.annotation.Nullable;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
+import io.github.mridang.codegen.generators.model.ScalarDefaults;
 import io.github.mridang.codegen.generators.model.NamePipeline;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
@@ -3112,10 +3113,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 return literal;
             }
             final String escaped = escapeStringDefault(String.valueOf(value));
-            final ModelDescriptor.DefaultForm typedForm = stringDefaultForm(unaliased.getFormat());
-            final String typed = typedForm != null ? defaultForm(typedForm, escaped) : null;
+            final io.github.mridang.codegen.generators.model.TypeNode.ScalarKind kind =
+                    ScalarDefaults.kindOfStringFormat(unaliased.getFormat());
+            final String typed = kind == null ? null
+                    : ScalarDefaults.render(descriptor, kind, String.valueOf(unaliased.getDefault()));
             if (typed != null) {
-                return typed;
+                return expandModelLayout(typed);
             }
             final String formatted = descriptor.stringFormatDefault(unaliased.getFormat());
             if (formatted != null) {
@@ -3151,10 +3154,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             return literalOf(descriptor, Literal.Kind.FLOAT64, String.valueOf(value));
         }
         if (ModelUtils.isNumberSchema(unaliased) || ModelUtils.isDecimalSchema(unaliased)) {
-            // A format: decimal value is exact, and a language that writes no default for one writes none here.
-            if ("decimal".equals(unaliased.getFormat())
-                    && descriptor.defaultlessKinds().contains(TypeNode.ScalarKind.DECIMAL)) {
-                return null;
+            // A format: decimal value is exact, so it takes the language's decimal form.
+            if ("decimal".equals(unaliased.getFormat())) {
+                final String decimal = ScalarDefaults.render(descriptor,
+                        io.github.mridang.codegen.generators.model.TypeNode.ScalarKind.DECIMAL, String.valueOf(value));
+                if (decimal != null) {
+                    return expandModelLayout(decimal);
+                }
             }
             return literalOf(descriptor, Literal.Kind.DECIMAL, escapeText(String.valueOf(value)));
         }
@@ -3166,30 +3172,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     Boolean.parseBoolean(value.toString()) ? getTrueLiteral() : getFalseLiteral());
         }
         return null;
-    }
-
-    /** The default form of a string of this format that a language may type apart from its string, or null. */
-    @Nullable
-    static ModelDescriptor.DefaultForm stringDefaultForm(@Nullable final String format) {
-        if (format == null) {
-            return null;
-        }
-        switch (format) {
-            case "uri":
-                return ModelDescriptor.DefaultForm.URI;
-            case "uuid":
-                return ModelDescriptor.DefaultForm.UUID;
-            case "time":
-                return ModelDescriptor.DefaultForm.TIME;
-            case "duration":
-                return ModelDescriptor.DefaultForm.DURATION;
-            case "byte":
-                return ModelDescriptor.DefaultForm.BYTES;
-            case "binary":
-                return ModelDescriptor.DefaultForm.BINARY;
-            default:
-                return null;
-        }
     }
 
     /** The literal of a kind in the descriptor's pattern, or null when it declares none. */

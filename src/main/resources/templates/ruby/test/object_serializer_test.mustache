@@ -951,6 +951,19 @@ describe {{moduleName}}::ObjectSerializer do
       _(from_empty.retries).must_equal(3)
       _(from_empty.mode).must_equal('medium')
       _(from_empty.label).must_equal('untitled')
+
+      # A default of a format the language types apart from its string is the typed value.
+      formats = {{moduleName}}::ObjectSerializer.serialize({{moduleName}}::ObjectSerializer.deserialize('{}', 'FormatDefaults'))
+      formats = JSON.generate(JSON.parse(formats))
+      _(formats).must_include('"identifier":"3f2a9c1e-5b7d-4e8a-9c0d-1a2b3c4d5e6f"')
+      _(formats).must_include('"alarm":"08:30:15"')
+      _(formats).must_include('"interval":"5400s"')
+      _(formats).must_include('"token":"aGVsbG8="')
+      _(formats).must_include('"gateway":"192.0.2.1"')
+      _(formats).must_include('"relay":"2001:db8::1"')
+      _(formats).must_include('"fee":12.5')
+      _(formats).must_include('"total":"7.25"')
+      _(formats).must_include('"createdOn":"2024-01-02"')
       _(from_empty.greeting).must_equal("it's \"quoted\" \\ back\tslash\nnext $USD \#{x} a*/b")
 
       from_null = {{moduleName}}::ObjectSerializer.deserialize('{"label":null,"retries":7}', 'Defaults')

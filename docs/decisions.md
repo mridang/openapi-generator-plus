@@ -928,6 +928,12 @@ Decision D251: the generated test suite that checks the generator against the pe
 
 **Consequences.** A schema with a property named like its model compiles in C#, Swift and Dart (#308). The renamed property is documented under its new name, and its JSON key is the schema's name.
 
+## D269: A schema default is a value of the property's type
+
+**Decision.** In all twelve SDKs a schema `default` of a string format a language types apart from its string (`uuid`, `uri`, `time`, `duration`, `byte`, `binary`, `ipv4`, `ipv6`, `decimal`, `date`, `date-time`) is written as the typed value. The generator parses the declared text once and each language declares only the expression. A parameter in a query, header, path or cookie still sends nothing when the caller leaves it unset. The two language limits are listed in [types.md](types.md#defaults).
+
+**Consequences.** A property that had no default because its text was no value of the type now has one.
+
 ## Under review
 
 Nothing below is decided. Each item is an open issue, and the list can change.

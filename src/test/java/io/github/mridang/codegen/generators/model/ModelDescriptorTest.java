@@ -654,10 +654,7 @@ class ModelDescriptorTest {
     }
 
     @Test
-    void aScalarKindWithNoWritableDefaultIsListedByTheLanguage() {
-        assertTrue(java().defaultlessKinds().isEmpty());
-        assertTrue(javaBuilder().defaultlessKinds(TypeNode.ScalarKind.UUID).build().defaultlessKinds()
-                .contains(TypeNode.ScalarKind.UUID));
+    void aBuilderDeclaresNoFreeFormObjectsInContainersUnlessAsked() {
         assertFalse(java().freeFormObjectInContainers());
     }
 

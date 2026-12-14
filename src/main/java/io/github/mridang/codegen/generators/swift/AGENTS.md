@@ -516,7 +516,7 @@ The model-level `@available(*, deprecated)` and the read-only and write-only not
 | a map of dates, times or durations uses `mapValues` | `map` on a dictionary yields an array and did not compile |
 | an integer with no format is `Int64` in models, parameters and union variants (`asInt64`), not an `Int` read as 32 bits | D113: the old type refused identifiers above 2^31 |
 | a union-typed field takes its schema default (`DefaultsMeasure.fromInt64(7)`) | the old templates wrote none |
-| a `uuid`, `byte`, `binary`, `duration` or `time` schema default is not written | the wire text is no value of the Swift type, and the old templates wrote none |
+| a `uuid`, `byte`, `binary`, `duration` or `time` schema default is the typed value, computed by the generator from the wire text | a default is a value of the property type in all twelve (`ScalarDefaults`) |
 | the strict integer probe replaces only whole values written as floats (`7.0`, `1e2`) | it replaced `2.5` too, so a double-valued enum never decoded |
 | additional-property models apply optional and required defaults as plain models do, and `CodingKeys` synthesises `CaseIterable` | one code path for both |
 | `willSet` and `didSet` are reserved words, so a property of that name is escaped like any other reserved word | the keyword list the reserved words spec reads from Swift holds them |

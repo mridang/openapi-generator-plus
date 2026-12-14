@@ -15,7 +15,7 @@ import {
   reattachAdditionalProperties,
 } from '../src/object-serializer{{importFileExtension}}';
 import { {{errorPrefix}}Error, SerializationError } from '../src/errors/index{{importFileExtension}}';
-import { NativeValues, Account, BinaryVault, Category, Department, Employee, EdgeCases, ModelError, ModelResult, Separator, DryFood, WetFood, PetFood, PetPassport, Pet, PetStatusEnum, Order, OrderStatusEnum, TreeNode, Defaults, DefaultsModeEnum, StockItem, Priority, Availability, PhotoMetadata, PhotoMetadataLocation, Metadata, PetWithOwner, StrictTag, Ledger, Roster, Tag, RequiredNullable, Tier, Rank, Stage, Subscription, SubscriptionIntervalEnum, Swatch, Reading, Audit, Shipment, Parcel, Letter, Packet, EnumFlags } from '../src/models/index{{importFileExtension}}';
+import { NativeValues, Account, BinaryVault, Category, Department, Employee, EdgeCases, ModelError, ModelResult, Separator, DryFood, WetFood, PetFood, PetPassport, Pet, PetStatusEnum, Order, OrderStatusEnum, TreeNode, Defaults, DefaultsModeEnum, FormatDefaults, StockItem, Priority, Availability, PhotoMetadata, PhotoMetadataLocation, Metadata, PetWithOwner, StrictTag, Ledger, Roster, Tag, RequiredNullable, Tier, Rank, Stage, Subscription, SubscriptionIntervalEnum, Swatch, Reading, Audit, Shipment, Parcel, Letter, Packet, EnumFlags } from '../src/models/index{{importFileExtension}}';
 // SetPetAvatarThumbnailRequest is a non-discriminated oneOf rendered as a
 // bare type alias (Array<Buffer> | Buffer), so it is a type-only import.
 import type { SetPetAvatarThumbnailRequest } from '../src/models/index{{importFileExtension}}';
@@ -826,6 +826,18 @@ describe('ObjectSerializer', () => {
     expect(fromEmpty!.retries).toBe(3);
     expect(fromEmpty!.mode).toBe(DefaultsModeEnum.Medium);
     expect(fromEmpty!.label).toBe('untitled');
+
+    // A default of a format the language types apart from its string is the typed value.
+    const formats = ObjectSerializer.serialize(ObjectSerializer.deserialize({}, FormatDefaults));
+    expect(formats).toContain('"identifier":"3f2a9c1e-5b7d-4e8a-9c0d-1a2b3c4d5e6f"');
+    expect(formats).toContain('"alarm":"08:30:15"');
+    expect(formats).toContain('"interval":"5400s"');
+    expect(formats).toContain('"token":"aGVsbG8="');
+    expect(formats).toContain('"gateway":"192.0.2.1"');
+    expect(formats).toContain('"relay":"2001:db8::1"');
+    expect(formats).toContain('"fee":12.5');
+    expect(formats).toContain('"total":"7.25"');
+    expect(formats).toContain('"createdOn":"2024-01-02"');
     expect(fromEmpty!.greeting).toBe(
       'it\'s "quoted" \\ back\tslash\nnext $USD #{x} a*/b',
     );
