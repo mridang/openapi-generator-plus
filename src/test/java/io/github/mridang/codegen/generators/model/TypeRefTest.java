@@ -73,4 +73,12 @@ class TypeRefTest {
         assertEquals(Collections.singleton(PET), text.models());
         assertEquals(Collections.singleton("new"), text.identifiers());
     }
+
+    @Test
+    void aModelsOnlyReferenceNamesTheModelsAndNoIdentifier() {
+        TypeRef text = TypeRef.ofModels("Some(Kind::Pet(Pet::Calm))", List.of(PET));
+        assertEquals(Collections.singleton(PET), text.models());
+        assertTrue(text.identifiers().isEmpty());
+        assertTrue(!text.strict());
+    }
 }

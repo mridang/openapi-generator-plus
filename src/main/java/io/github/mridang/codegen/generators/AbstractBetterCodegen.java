@@ -13044,7 +13044,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     private static final java.util.regex.Pattern FIRST_WORD =
-            java.util.regex.Pattern.compile("(?<![\\w.$])[A-Za-z_$][\\w$]*");
+            java.util.regex.Pattern.compile("(?<![\\w.$])(?<!::)[A-Za-z_$][\\w$]*");
 
     /**
      * The imports of a model's file, planned from the types its template prints: the library lines and the
@@ -13061,20 +13061,48 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final Map<String, ModelId> idsByName = new HashMap<>();
         decided.values().forEach(model -> idsByName.put(model.typeName(), model.id()));
         for (final String use : templateUses(view, decided)) {
-            final List<ModelId> named = new ArrayList<>();
-            // Only the first word of a path names a model: Kind.Message is the member of an enum, not the model.
-            final java.util.regex.Matcher token = FIRST_WORD.matcher(use);
-            while (token.find()) {
-                final ModelId id = idsByName.get(token.group());
-                // The model's own file declares its inline enums, so it imports none of them.
-                if (id != null && !id.equals(view.id()) && !id.key().startsWith(view.id().key() + "#")
-                        && !named.contains(id)) {
-                    named.add(id);
-                }
-            }
-            refs.add(TypeRef.ofText(use, named, names));
+            refs.add(TypeRef.ofText(use, namedModels(use, view, idsByName), names));
+        }
+        // A default builds a value of a type the field's own type does not print: a union variant's enum.
+        for (final String use : defaultUses(view)) {
+            refs.add(TypeRef.ofModels(use, namedModels(use, view, idsByName)));
         }
         return new ImportPlanner(descriptor, runtimePackage(), targets(decided)).plan(refs);
+    }
+
+    /**
+     * The generated models a text of a model file names, other than the model itself and its inline enums,
+     * which its own file declares. Only the first word of a path names a model: {@code Kind.Message} and
+     * {@code Kind::Message} are members of an enum, not the model of that name.
+     */
+    private static List<ModelId> namedModels(
+            final String use, final DecidedModel view, final Map<String, ModelId> idsByName) {
+        final List<ModelId> named = new ArrayList<>();
+        final java.util.regex.Matcher token = FIRST_WORD.matcher(use);
+        while (token.find()) {
+            final ModelId id = idsByName.get(token.group());
+            if (id != null && !id.equals(view.id()) && !id.key().startsWith(view.id().key() + "#")
+                    && !named.contains(id)) {
+                named.add(id);
+            }
+        }
+        return named;
+    }
+
+    /**
+     * The defaults a model file writes: the text of each field's default names the types it builds
+     * (a union variant, an enum member), so those models are imports of the file whatever the field's own
+     * type prints. A model whose template writes no field (a tuple, the base of a discriminated union)
+     * writes no default either.
+     */
+    private static List<String> defaultUses(final DecidedModel view) {
+        if (!view.object() || view.positional() || view.discriminatedBase()) {
+            return List.of();
+        }
+        return view.fields().stream()
+                .map(DecidedModel.Field::defaultText)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
     }
 
     /** One identifier inside a printed type. */
