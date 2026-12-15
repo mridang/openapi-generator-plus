@@ -18,18 +18,18 @@ import type { Authenticator } from "../src/auth/authenticator.js";
 import { NO_AUTH } from "../src/auth/authenticator.js";
 import { AsyncLocalStorage } from "node:async_hooks";
 import * as http from "node:http";
-import { ApiError } from "../src/errors/api-error.js";
-import { ClientError } from "../src/errors/client-error.js";
-import { ServerError } from "../src/errors/server-error.js";
-import { BadGatewayError } from "../src/errors/bad-gateway-error.js";
-import { BadRequestError } from "../src/errors/bad-request-error.js";
-import { UnauthorizedError } from "../src/errors/unauthorized-error.js";
-import { ForbiddenError } from "../src/errors/forbidden-error.js";
-import { NotFoundError } from "../src/errors/not-found-error.js";
-import { ConflictError } from "../src/errors/conflict-error.js";
-import { UnprocessableEntityError } from "../src/errors/unprocessable-entity-error.js";
-import { TooManyRequestsError } from "../src/errors/too-many-requests-error.js";
-import { InternalServerError } from "../src/errors/internal-server-error.js";
+import { ApiException } from "../src/errors/api-exception.js";
+import { ClientException } from "../src/errors/client-exception.js";
+import { ServerException } from "../src/errors/server-exception.js";
+import { BadGatewayException } from "../src/errors/bad-gateway-exception.js";
+import { BadRequestException } from "../src/errors/bad-request-exception.js";
+import { UnauthorizedException } from "../src/errors/unauthorized-exception.js";
+import { ForbiddenException } from "../src/errors/forbidden-exception.js";
+import { NotFoundException } from "../src/errors/not-found-exception.js";
+import { ConflictException } from "../src/errors/conflict-exception.js";
+import { UnprocessableEntityException } from "../src/errors/unprocessable-entity-exception.js";
+import { TooManyRequestsException } from "../src/errors/too-many-requests-exception.js";
+import { InternalServerErrorException } from "../src/errors/internal-server-error-exception.js";
 import type {
   ApiClient,
   RequestOptions,
@@ -59,17 +59,17 @@ import {
 } from "../src/models/index.js";
 import { ObjectSerializer } from "../src/object-serializer.js";
 import {
-  OpenAPIError,
-  NetworkError,
-  NetworkTimeoutError,
-  SerializationError,
+  OpenAPIException,
+  NetworkException,
+  NetworkTimeoutException,
+  SerializationException,
 } from "../src/errors/index.js";
 import { chain } from "../src/call-hook.js";
 import type { CallHook, CallInfo, CallOutcome } from "../src/call-hook.js";
 import { TransportOptions } from "../src/transport-options.js";
 import { Paginator } from "../src/paginator.js";
 import type { Page } from "../src/paginator.js";
-import { PaginationError } from "../src/errors/pagination-error.js";
+import { PaginationException } from "../src/errors/pagination-exception.js";
 import { Temporal } from "temporal-polyfill";
 import { FakeClock } from "./fake-clock.js";
 
@@ -121,7 +121,7 @@ class TestableApi extends BaseApi {
   }
 
   /* Mirrors the generated convenience methods: a body-returning operation that
-   * decodes to no value raises an ApiError rather than returning undefined. */
+   * decodes to no value raises an ApiException rather than returning undefined. */
   async callRequired<T>(
     method: string,
     path: string,
@@ -143,7 +143,7 @@ class TestableApi extends BaseApi {
       returnType,
     );
     if (result.data == null) {
-      throw new ApiError(
+      throw new ApiException(
         result.statusCode,
         "Expected a response body but received none",
         result.headers,
@@ -287,17 +287,17 @@ beforeAll(async () => {
 }, 30_000);
 
 describe("BaseApi", () => {
-  const cases: [number, new (...args: never[]) => ApiError][] = [
-    [400, BadRequestError],
-    [401, UnauthorizedError],
-    [403, ForbiddenError],
-    [404, NotFoundError],
-    [409, ConflictError],
-    [422, UnprocessableEntityError],
-    [429, TooManyRequestsError],
-    [418, ClientError],
-    [500, InternalServerError],
-    [502, BadGatewayError],
+  const cases: [number, new (...args: never[]) => ApiException][] = [
+    [400, BadRequestException],
+    [401, UnauthorizedException],
+    [403, ForbiddenException],
+    [404, NotFoundException],
+    [409, ConflictException],
+    [422, UnprocessableEntityException],
+    [429, TooManyRequestsException],
+    [418, ClientException],
+    [500, InternalServerErrorException],
+    [502, BadGatewayException],
   ];
 
   // bhv: errors037
@@ -318,8 +318,8 @@ describe("BaseApi", () => {
       } catch (e) {
         expect(e).toBeInstanceOf(ErrorClass);
         expect((e as Error).constructor).toBe(ErrorClass);
-        expect((e as ApiError).statusCode).toBe(status);
-        expect((e as ApiError).responseBody).toBeTruthy();
+        expect((e as ApiException).statusCode).toBe(status);
+        expect((e as ApiException).responseBody).toBeTruthy();
       }
     }
   });
@@ -342,8 +342,8 @@ describe("BaseApi", () => {
         (e: unknown) => e,
       );
 
-    expect((error as Error).constructor).toBe(UnauthorizedError);
-    expect((error as ApiError).statusCode).toBe(401);
+    expect((error as Error).constructor).toBe(UnauthorizedException);
+    expect((error as ApiException).statusCode).toBe(401);
   });
 });
 
@@ -363,8 +363,8 @@ describe("BaseApi", () => {
       );
       fail("Expected error not thrown");
     } catch (e) {
-      expect(e).toBeInstanceOf(BadRequestError);
-      expect((e as BadRequestError).errorBody).not.toBeNull();
+      expect(e).toBeInstanceOf(BadRequestException);
+      expect((e as BadRequestException).errorBody).not.toBeNull();
     }
   });
 });
@@ -385,10 +385,10 @@ describe("BaseApi exception hierarchy", () => {
       );
       fail("Expected error not thrown");
     } catch (e) {
-      expect(e).toBeInstanceOf(NotFoundError);
-      expect(e).toBeInstanceOf(ClientError);
-      expect(e).toBeInstanceOf(ApiError);
-      expect(e).toBeInstanceOf(OpenAPIError);
+      expect(e).toBeInstanceOf(NotFoundException);
+      expect(e).toBeInstanceOf(ClientException);
+      expect(e).toBeInstanceOf(ApiException);
+      expect(e).toBeInstanceOf(OpenAPIException);
     }
   });
 
@@ -407,10 +407,10 @@ describe("BaseApi exception hierarchy", () => {
       );
       fail("Expected error not thrown");
     } catch (e) {
-      expect(e).toBeInstanceOf(InternalServerError);
-      expect(e).toBeInstanceOf(ServerError);
-      expect(e).toBeInstanceOf(ApiError);
-      expect(e).toBeInstanceOf(OpenAPIError);
+      expect(e).toBeInstanceOf(InternalServerErrorException);
+      expect(e).toBeInstanceOf(ServerException);
+      expect(e).toBeInstanceOf(ApiException);
+      expect(e).toBeInstanceOf(OpenAPIException);
     }
   });
 });
@@ -1087,8 +1087,8 @@ describe("BaseApi", () => {
       )
       .catch((e: unknown) => e);
 
-    expect(error).toBeInstanceOf(ApiError);
-    expect((error as ApiError).statusCode).toBe(503);
+    expect(error).toBeInstanceOf(ApiException);
+    expect((error as ApiException).statusCode).toBe(503);
     expect(requests).toBe(1);
   });
 
@@ -1230,7 +1230,7 @@ describe("BaseApi", () => {
         .catch((e: unknown) => e);
 
       expect(error).toBeInstanceOf(TypeError);
-      expect(error).not.toBeInstanceOf(ApiError);
+      expect(error).not.toBeInstanceOf(ApiException);
     });
 
     // bhv: retries008
@@ -1255,7 +1255,7 @@ describe("BaseApi", () => {
         )
         .catch((e: unknown) => e);
 
-      expect((error as Error).constructor).toBe(UnauthorizedError);
+      expect((error as Error).constructor).toBe(UnauthorizedException);
       expect(seen.filter((request) => request.url !== tokenUrl)).toHaveLength(
         2,
       );
@@ -1295,7 +1295,7 @@ describe("BaseApi", () => {
         )
         .catch((e: unknown) => e);
 
-      expect((error as Error).constructor).toBe(UnauthorizedError);
+      expect((error as Error).constructor).toBe(UnauthorizedException);
       expect(seen).toHaveLength(1);
     });
 
@@ -1327,7 +1327,7 @@ describe("BaseApi", () => {
         )
         .catch((e: unknown) => e);
 
-      expect((error as Error).constructor).toBe(UnauthorizedError);
+      expect((error as Error).constructor).toBe(UnauthorizedException);
       expect(seen.map((request) => request.url)).toEqual([
         tokenUrl,
         "https://api.example.com/items",
@@ -1362,8 +1362,8 @@ describe("BaseApi", () => {
         )
         .catch((e: unknown) => e);
 
-      expect((error as Error).constructor).toBe(UnauthorizedError);
-      expect((error as UnauthorizedError).statusCode).toBe(401);
+      expect((error as Error).constructor).toBe(UnauthorizedException);
+      expect((error as UnauthorizedException).statusCode).toBe(401);
       expect(seen.filter((request) => request.url !== tokenUrl)).toHaveLength(
         1,
       );
@@ -1419,7 +1419,7 @@ describe("BaseApi", () => {
         )
         .catch((e: unknown) => e);
 
-      expect((error as Error).constructor).toBe(UnauthorizedError);
+      expect((error as Error).constructor).toBe(UnauthorizedException);
     });
 
     // bhv: langnode027
@@ -1472,7 +1472,7 @@ describe("BaseApi", () => {
           )
           .catch((e: unknown) => e);
 
-        expect((error as Error).constructor).toBe(UnauthorizedError);
+        expect((error as Error).constructor).toBe(UnauthorizedException);
         expect(calls).toBe(1);
       }
     });
@@ -1566,7 +1566,7 @@ describe("BaseApi", () => {
         )
         .catch((e: unknown) => e);
 
-      expect((error as Error).constructor).toBe(UnauthorizedError);
+      expect((error as Error).constructor).toBe(UnauthorizedException);
       expect(refused.seen).toHaveLength(2);
     });
 
@@ -1874,7 +1874,7 @@ describe("BaseApi", () => {
         "application/json",
         null,
       ),
-    ).rejects.toThrow(SerializationError);
+    ).rejects.toThrow(SerializationException);
     expect(client.capturedUrl).toBe("");
   });
 
@@ -1967,7 +1967,7 @@ describe("BaseApi", () => {
           null,
         ),
       ).rejects.toThrow(
-        new SerializationError(
+        new SerializationException(
           "form-urlencoded field location must be a scalar or array of scalars",
         ),
       );
@@ -2170,8 +2170,8 @@ describe("BaseApi content-type deserialization guard", () => {
         "model",
       )
       .catch((e: unknown) => e);
-    expect(error).toBeInstanceOf(SerializationError);
-    expect((error as SerializationError).message).toBe(
+    expect(error).toBeInstanceOf(SerializationException);
+    expect((error as SerializationException).message).toBe(
       "Unexpected response Content-Type 'text/plain' for TestableApi.testOperation: expected a JSON body",
     );
   });
@@ -2228,8 +2228,8 @@ describe("BaseApi content-type deserialization guard", () => {
         "model",
       )
       .catch((e: unknown) => e);
-    expect(error).toBeInstanceOf(SerializationError);
-    const decode = error as SerializationError;
+    expect(error).toBeInstanceOf(SerializationException);
+    const decode = error as SerializationException;
     expect(decode.statusCode).toBe(203);
     expect(decode.responseHeaders?.get("content-type")).toBe("text/plain");
     expect(decode.responseHeaders?.get("x-request-id")).toBe("req-1");
@@ -3092,7 +3092,9 @@ describe("Container response leaves are type-checked", () => {
       client,
       new Configuration({ baseUrl: "http://localhost" }),
     );
-    await expect(storeApi.getInventory()).rejects.toThrow(SerializationError);
+    await expect(storeApi.getInventory()).rejects.toThrow(
+      SerializationException,
+    );
   });
 
   // bhv: langnode024
@@ -3113,7 +3115,7 @@ describe("Container response leaves are type-checked", () => {
 describe("TypedErrorBodyTests", () => {
   // bhv: errors029
   test("get Typed Error Body deserializes the raw body into the requested type", () => {
-    const err = new BadRequestError(
+    const err = new BadRequestException(
       "boom",
       new ResponseHeaders(),
       '{"id":42,"name":"Dogs"}',
@@ -3127,13 +3129,13 @@ describe("TypedErrorBodyTests", () => {
 
   // bhv: errors015
   test("the typed error body accessor returns null without a response body", () => {
-    const err = new BadRequestError("boom", new ResponseHeaders(), null);
+    const err = new BadRequestException("boom", new ResponseHeaders(), null);
     expect(err.getTypedErrorBody(Category)).toBeNull();
   });
 
   // bhv: errors028
   test("get typed error body returns null for empty body", () => {
-    const err = new BadRequestError("boom", new ResponseHeaders(), "");
+    const err = new BadRequestException("boom", new ResponseHeaders(), "");
     expect(err.getTypedErrorBody(Category)).toBeNull();
   });
 });
@@ -3169,7 +3171,7 @@ describe("request cancellation against the slow endpoint", () => {
     setTimeout(() => controller.abort(), 100);
     const error = await pending;
     expect((error as Error).name).toBe("AbortError");
-    expect(error).not.toBeInstanceOf(NetworkTimeoutError);
+    expect(error).not.toBeInstanceOf(NetworkTimeoutException);
   }, 15000);
 
   // bhv: auth013
@@ -3215,7 +3217,7 @@ describe("request cancellation against the slow endpoint", () => {
     setTimeout(() => controller.abort(), 100);
     const error = await pending;
     expect((error as Error).name).toBe("AbortError");
-    expect(error).not.toBeInstanceOf(NetworkTimeoutError);
+    expect(error).not.toBeInstanceOf(NetworkTimeoutException);
   }, 15000);
 
   // bhv: langnode025
@@ -3244,7 +3246,7 @@ describe("request cancellation against the slow endpoint", () => {
       Configuration.defaultConfiguration(),
     );
     const error = await slow(testApi, { signal: new AbortController().signal });
-    expect(error).toBeInstanceOf(NetworkTimeoutError);
+    expect(error).toBeInstanceOf(NetworkTimeoutException);
   }, 15000);
 });
 
@@ -3279,7 +3281,7 @@ describe("BaseApi error request context", () => {
     method: string,
     path: string,
     baseUrl = "http://localhost",
-  ): Promise<ApiError> => {
+  ): Promise<ApiException> => {
     const testApi = new TestableApi(client, new Configuration({ baseUrl }));
     try {
       await testApi.callForResult(
@@ -3293,7 +3295,7 @@ describe("BaseApi error request context", () => {
         null,
       );
     } catch (e) {
-      return e as ApiError;
+      return e as ApiException;
     }
     throw new Error("expected the call to fail");
   };
@@ -3303,7 +3305,7 @@ describe("BaseApi error request context", () => {
     const client = new RecordingApiClient();
     client.statusCode = 404;
     const err = await fail(client, "GET", "/items/7");
-    expect(err).toBeInstanceOf(NotFoundError);
+    expect(err).toBeInstanceOf(NotFoundException);
     expect(err.requestMethod).toBe("GET");
     expect(err.requestPath).toBe("/items/7");
     expect(client.url).toBe("http://localhost/items/7?page=2");
@@ -3920,7 +3922,7 @@ describe("BaseApi call hook", () => {
 
     const error = await get(hooked(client, hook)).catch((e: unknown) => e);
 
-    expect(error).toBeInstanceOf(NotFoundError);
+    expect(error).toBeInstanceOf(NotFoundException);
     expect(seen.outcomes).toHaveLength(1);
     expect(seen.outcomes[0]!.statusCode).toBe(404);
     expect(seen.outcomes[0]!.headers?.get("x-trace")).toBe("t");
@@ -3929,7 +3931,7 @@ describe("BaseApi call hook", () => {
 
   // bhv: hooks013
   test("finish gets status 0 null headers and the network error when no response arrived", async () => {
-    const failure = new NetworkError("connection refused");
+    const failure = new NetworkException("connection refused");
     const clock = new FakeClock();
     const { client } = scripted(failure);
     const { hook, seen } = recording();
@@ -3946,14 +3948,14 @@ describe("BaseApi call hook", () => {
 
   // bhv: hooks014
   test("finish gets the timeout error when the end to end budget runs out", async () => {
-    const failure = new NetworkTimeoutError("timed out");
+    const failure = new NetworkTimeoutException("timed out");
     const { client } = scripted(failure);
     const { hook, seen } = recording();
 
     await expect(get(hooked(client, hook))).rejects.toBe(failure);
 
     expect(seen.outcomes[0]!.error).toBe(failure);
-    expect(seen.outcomes[0]!.error).toBeInstanceOf(NetworkTimeoutError);
+    expect(seen.outcomes[0]!.error).toBeInstanceOf(NetworkTimeoutException);
   });
 
   // bhv: hooks015
@@ -3975,7 +3977,7 @@ describe("BaseApi call hook", () => {
     }).catch((e: unknown) => e);
 
     expect((error as Error).name).toBe("AbortError");
-    expect(error).not.toBeInstanceOf(NetworkTimeoutError);
+    expect(error).not.toBeInstanceOf(NetworkTimeoutException);
     expect(seen.outcomes).toHaveLength(1);
     expect(seen.outcomes[0]!.error).toBe(error);
     expect(seen.outcomes[0]!.statusCode).toBe(0);
@@ -3993,7 +3995,7 @@ describe("BaseApi call hook", () => {
       (j) => j,
     ).catch((e: unknown) => e);
 
-    expect(error).toBeInstanceOf(SerializationError);
+    expect(error).toBeInstanceOf(SerializationException);
     expect(seen.outcomes).toHaveLength(1);
     expect(seen.outcomes[0]!.statusCode).toBe(200);
     expect(seen.outcomes[0]!.error).toBe(error);
@@ -4017,7 +4019,7 @@ describe("BaseApi call hook", () => {
       )
       .catch((e: unknown) => e);
 
-    expect(error).toBeInstanceOf(SerializationError);
+    expect(error).toBeInstanceOf(SerializationException);
     expect(sent).toHaveLength(0);
     expect(seen.outcomes).toMatchObject([
       { statusCode: 0, headers: null, error },
@@ -4067,7 +4069,7 @@ describe("BaseApi call hook", () => {
 
     const missing = scripted({ status: 404 });
     await expect(get(hooked(missing.client, throwing))).rejects.toBeInstanceOf(
-      NotFoundError,
+      NotFoundException,
     );
   });
 
@@ -4277,7 +4279,7 @@ describe("BaseApi misc behaviours", () => {
         (json: unknown) => json,
       )
       .catch((e: unknown) => e);
-    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toBeInstanceOf(ApiException);
   });
 
   // bhv: misc019
@@ -4300,7 +4302,7 @@ describe("BaseApi misc behaviours", () => {
         null,
       )
       .catch((e: unknown) => e);
-    expect((error as ApiError).requestPath).toBe("/v1/items/7");
+    expect((error as ApiException).requestPath).toBe("/v1/items/7");
   });
 
   // bhv: misc024
@@ -4321,7 +4323,7 @@ describe("BaseApi misc behaviours", () => {
         null,
       )
       .catch((e: unknown) => e);
-    expect(error).toBeInstanceOf(NetworkError);
+    expect(error).toBeInstanceOf(NetworkException);
     expect((error as Error).cause).toBeDefined();
   });
 
@@ -4345,7 +4347,7 @@ describe("BaseApi misc behaviours", () => {
         "application/json",
         null,
       ),
-    ).rejects.toBeInstanceOf(NotFoundError);
+    ).rejects.toBeInstanceOf(NotFoundException);
   });
 
   // bhv: misc027
@@ -4367,7 +4369,9 @@ describe("BaseApi misc behaviours", () => {
       )
       .catch((e: unknown) => e);
     expect(
-      [NetworkError, NetworkTimeoutError].some((kind) => error instanceof kind),
+      [NetworkException, NetworkTimeoutException].some(
+        (kind) => error instanceof kind,
+      ),
     ).toBe(true);
     expect((error as Error).cause).toBeDefined();
   });
@@ -4396,7 +4400,7 @@ describe("BaseApi misc behaviours", () => {
     setTimeout(() => controller.abort(), 100);
     const error = await pending;
     expect((error as Error).name).toBe("AbortError");
-    expect(error).not.toBeInstanceOf(ApiError);
+    expect(error).not.toBeInstanceOf(ApiException);
   }, 15000);
 });
 
@@ -4491,7 +4495,7 @@ describe("BaseApi per-call credentials and context", () => {
         { timeout: 20 },
       ),
     ).rejects.toThrow(
-      new NetworkTimeoutError("The call timed out before it was sent"),
+      new NetworkTimeoutException("The call timed out before it was sent"),
     );
     expect(client.capturedUrl).toBe("");
   });
@@ -4906,10 +4910,10 @@ describe("BaseApi binary streams", () => {
       .stream("/items/blob")
       .catch((error: unknown) => error);
 
-    expect((failure as Error).constructor).toBe(NotFoundError);
-    expect((failure as NotFoundError).statusCode).toBe(404);
-    expect((failure as NotFoundError).responseBody).toContain("gone");
-    expect((failure as NotFoundError).requestPath).toBe("/items/blob");
+    expect((failure as Error).constructor).toBe(NotFoundException);
+    expect((failure as NotFoundException).statusCode).toBe(404);
+    expect((failure as NotFoundException).responseBody).toContain("gone");
+    expect((failure as NotFoundException).requestPath).toBe("/items/blob");
 
     const endless = { cancelled: false };
     const bounded = await streamApi({
@@ -4937,8 +4941,10 @@ describe("BaseApi binary streams", () => {
       .stream("/items/blob")
       .catch((error: unknown) => error);
 
-    expect(bounded).toBeInstanceOf(BadGatewayError);
-    expect((bounded as BadGatewayError).responseBody).toHaveLength(64 * 1024);
+    expect(bounded).toBeInstanceOf(BadGatewayException);
+    expect((bounded as BadGatewayException).responseBody).toHaveLength(
+      64 * 1024,
+    );
     expect(endless.cancelled).toBe(true);
   });
 
@@ -5039,7 +5045,7 @@ describe("BaseApi binary streams", () => {
     const failure = await streamApi(refused, new RotatingTokenAuthenticator())
       .stream("/items/blob")
       .catch((error: unknown) => error);
-    expect((failure as Error).constructor).toBe(UnauthorizedError);
+    expect((failure as Error).constructor).toBe(UnauthorizedException);
     expect(refused.streamHeaders).toHaveLength(2);
   });
 
@@ -5629,8 +5635,8 @@ describe("BaseApi paged lists", () => {
     expect(origin.seen[0]!.headers["authorization"]).toBe("Bearer secret");
     const refused = await items.next().catch((error: unknown) => error);
 
-    expect(refused).toBeInstanceOf(PaginationError);
-    expect(String((refused as PaginationError).message)).not.toContain(
+    expect(refused).toBeInstanceOf(PaginationException);
+    expect(String((refused as PaginationException).message)).not.toContain(
       "page=1",
     );
     expect(elsewhere.seen).toHaveLength(0);
@@ -5735,8 +5741,8 @@ describe("BaseApi paged lists", () => {
     expect((await items.next()).value?.name).toBe("p2");
     const failure = await items.next().catch((error: unknown) => error);
 
-    expect(failure).toBeInstanceOf(PaginationError);
-    expect((failure as PaginationError).requestPath).toBe("/pet/catalog");
+    expect(failure).toBeInstanceOf(PaginationException);
+    expect((failure as PaginationException).requestPath).toBe("/pet/catalog");
     expect(server.seen).toHaveLength(2);
     expect((await items.next()).done).toBe(true);
   });
@@ -5754,8 +5760,8 @@ describe("BaseApi paged lists", () => {
     expect((await items.next()).value?.name).toBe("p0-1");
     const failure = await items.next().catch((error: unknown) => error);
 
-    expect(failure).toBeInstanceOf(NotFoundError);
-    expect((failure as NotFoundError).statusCode).toBe(404);
+    expect(failure).toBeInstanceOf(NotFoundException);
+    expect((failure as NotFoundException).statusCode).toBe(404);
     expect((await items.next()).done).toBe(true);
     expect(server.seen).toHaveLength(2);
   });
@@ -5805,7 +5811,7 @@ describe("BaseApi paged lists", () => {
       .listPetCatalogPages(undefined, { timeout: 300 })
       .items();
     expect((await items.next()).value?.name).toBe("p0-0");
-    await expect(items.next()).rejects.toBeInstanceOf(NetworkTimeoutError);
+    await expect(items.next()).rejects.toBeInstanceOf(NetworkTimeoutException);
   });
 
   // bhv: pagination018
@@ -5861,7 +5867,7 @@ describe("BaseApi paged lists", () => {
     const failure = await settled;
 
     expect(failure).not.toBeNull();
-    expect(failure).not.toBeInstanceOf(NetworkTimeoutError);
+    expect(failure).not.toBeInstanceOf(NetworkTimeoutException);
     expect((failure as Error).name).toBe("AbortError");
   });
 
@@ -5895,7 +5901,7 @@ describe("BaseApi paged lists", () => {
 
     const items = petApi(server).listPetCatalogPages().items();
     expect((await items.next()).value?.name).toBe("p0-0");
-    await expect(items.next()).rejects.toBeInstanceOf(SerializationError);
+    await expect(items.next()).rejects.toBeInstanceOf(SerializationException);
     expect((await items.next()).done).toBe(true);
   });
 
@@ -5928,10 +5934,10 @@ describe("BaseApi paged lists", () => {
     expect((await items.next()).value?.name).toBe("f0");
     const failure = await items.next().catch((error: unknown) => error);
 
-    expect(failure).toBeInstanceOf(ApiError);
-    expect((failure as ApiError).statusCode).toBe(500);
-    expect((failure as ApiError).requestPath).toBe("/pet/feed");
-    expect(String((failure as ApiError).message)).not.toContain("s3");
+    expect(failure).toBeInstanceOf(ApiException);
+    expect((failure as ApiException).statusCode).toBe(500);
+    expect((failure as ApiException).requestPath).toBe("/pet/feed");
+    expect(String((failure as ApiException).message)).not.toContain("s3");
   });
 
   const pagedMethods = (api: object): string[] =>
@@ -6053,8 +6059,10 @@ describe("BaseApi paged lists", () => {
     expect((await items.next()).value?.name).toBe("f0");
     const refused = await items.next().catch((error: unknown) => error);
 
-    expect(refused).toBeInstanceOf(PaginationError);
-    expect(String((refused as PaginationError).message)).not.toContain("p=1");
+    expect(refused).toBeInstanceOf(PaginationException);
+    expect(String((refused as PaginationException).message)).not.toContain(
+      "p=1",
+    );
     expect(elsewhere.seen).toHaveLength(0);
   });
 
@@ -6069,8 +6077,8 @@ describe("BaseApi paged lists", () => {
 
   // bhv: pagination031
   test("a repeated cursor failure is a pagination error and is not a network error or an API error", async () => {
-    expect(Object.getPrototypeOf(PaginationError.prototype)).toBe(
-      OpenAPIError.prototype,
+    expect(Object.getPrototypeOf(PaginationException.prototype)).toBe(
+      OpenAPIException.prototype,
     );
     const server = await start(() =>
       replyOk('{"items":[],"next_cursor":"c1"}'),
@@ -6080,10 +6088,10 @@ describe("BaseApi paged lists", () => {
       petApi(server).listPetCatalogPages({ cursor: "c1" }),
     ).catch((error: unknown) => error);
 
-    expect(failure).toBeInstanceOf(PaginationError);
-    expect(failure).toBeInstanceOf(OpenAPIError);
-    expect(failure).not.toBeInstanceOf(ApiError);
-    expect(failure).not.toBeInstanceOf(NetworkError);
+    expect(failure).toBeInstanceOf(PaginationException);
+    expect(failure).toBeInstanceOf(OpenAPIException);
+    expect(failure).not.toBeInstanceOf(ApiException);
+    expect(failure).not.toBeInstanceOf(NetworkException);
   });
 
   // bhv: pagination032

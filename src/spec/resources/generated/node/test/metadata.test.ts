@@ -14,7 +14,7 @@ import {
   ObjectSerializer,
   reattachAdditionalProperties,
 } from "../src/object-serializer.js";
-import { SerializationError } from "../src/errors/index.js";
+import { SerializationException } from "../src/errors/index.js";
 import {
   Blobs,
   Category,
@@ -250,18 +250,18 @@ describe("Metadata", () => {
       expect(extras).toEqual({ s1: 3, s2: 4 });
       expect(() =>
         ObjectSerializer.deserialize({ s1: "three" }, Sensors),
-      ).toThrow(SerializationError);
+      ).toThrow(SerializationException);
     });
 
     // bhv: models025
     test("an additional property with the wrong JSON type fails the decode and extras affect equality", () => {
       for (const body of [{ a: 2.5 }, { a: "2" }, { a: 3000000000 }]) {
         expect(() => ObjectSerializer.deserialize(body, Counters)).toThrow(
-          SerializationError,
+          SerializationException,
         );
       }
       expect(() => ObjectSerializer.deserialize({ a: 3 }, Metadata)).toThrow(
-        SerializationError,
+        SerializationException,
       );
     });
 
@@ -277,13 +277,13 @@ describe("Metadata", () => {
       expect(category?.name).toBe("x");
       expect(() =>
         ObjectSerializer.deserialize({ a: { id: "x" } }, Roster),
-      ).toThrow(SerializationError);
+      ).toThrow(SerializationException);
     });
 
     // bhv: models027
     test("a null additional property value is rejected unless the value schema is nullable", () => {
       expect(() => ObjectSerializer.deserialize({ a: null }, Counters)).toThrow(
-        SerializationError,
+        SerializationException,
       );
       const sparse = ObjectSerializer.deserialize(
         { a: null },

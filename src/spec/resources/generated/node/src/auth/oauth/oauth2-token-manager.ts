@@ -9,9 +9,9 @@
 
 import type { ApiClient } from "../../api-client.js";
 import { systemClock, type Clock } from "../../clock.js";
-import { OAuth2ServerError } from "../../errors/oauth2-server-error.js";
-import { OAuth2TokenError } from "../../errors/oauth2-token-error.js";
-import { ApiError } from "../../errors/api-error.js";
+import { OAuth2ServerException } from "../../errors/oauth2-server-exception.js";
+import { OAuth2TokenException } from "../../errors/oauth2-token-exception.js";
+import { ApiException } from "../../errors/api-exception.js";
 
 /**
  * Manages OAuth2 token lifecycle including fetching, caching, and refreshing tokens.
@@ -57,7 +57,7 @@ export class OAuth2TokenManager {
   }
 
   /**
-   * Stop the token manager. Any later token request fails with an ApiError
+   * Stop the token manager. Any later token request fails with an ApiException
    * saying the manager has been stopped; stopping again does nothing.
    */
   stop(): void {
@@ -90,8 +90,8 @@ export class OAuth2TokenManager {
    * @param refreshUrl the endpoint for the refresh grant (defaults to tokenUrl)
    * @returns a valid access token
    * @throws Error if no API client has been injected
-   * @throws OAuth2ServerError if the token endpoint answers with a non-2xx status
-   * @throws OAuth2TokenError if the token endpoint answers 2xx with an unusable body
+   * @throws OAuth2ServerException if the token endpoint answers with a non-2xx status
+   * @throws OAuth2TokenException if the token endpoint answers 2xx with an unusable body
    */
   async getAccessToken(
     tokenUrl: string,
@@ -170,8 +170,8 @@ export class OAuth2TokenManager {
    *   the session is committed; when it throws, the previous session is
    *   restored. OpenID Connect uses it to validate the id_token.
    * @returns the new access token
-   * @throws OAuth2ServerError if the token endpoint answers with a non-2xx status
-   * @throws OAuth2TokenError if the token endpoint answers 2xx with an unusable body
+   * @throws OAuth2ServerException if the token endpoint answers with a non-2xx status
+   * @throws OAuth2TokenException if the token endpoint answers 2xx with an unusable body
    */
   async exchange(
     tokenUrl: string,
@@ -274,7 +274,7 @@ export class OAuth2TokenManager {
    * @param params the form parameters, in order
    * @param extraHeaders headers sent with the request
    * @returns the response body
-   * @throws OAuth2ServerError if the endpoint answers with a non-2xx status
+   * @throws OAuth2ServerException if the endpoint answers with a non-2xx status
    */
   async postForm(
     url: string,
@@ -282,7 +282,7 @@ export class OAuth2TokenManager {
     extraHeaders: Record<string, string> = {},
   ): Promise<string> {
     if (this.stopped) {
-      throw new ApiError(
+      throw new ApiException(
         0,
         "The token manager has been stopped.",
         null,
@@ -329,10 +329,10 @@ export class OAuth2TokenManager {
     if (response.statusCode < 200 || response.statusCode >= 300) {
       /* RFC 6749 §5.2: OAuth2 error responses are JSON bodies with
        * `error` (required), `error_description`, `error_uri`. Parse them
-       * into a typed OAuth2ServerError so callers can recover via
+       * into a typed OAuth2ServerException so callers can recover via
        * `instanceof`. Fall back to the raw body when the response is not
        * a valid error object. */
-      throw OAuth2TokenManager.parseOAuth2ServerError(
+      throw OAuth2TokenManager.parseOAuth2ServerException(
         response.statusCode,
         response.body,
       );
@@ -353,22 +353,22 @@ export class OAuth2TokenManager {
   ): Promise<void> {
     const responseBody = await this.postForm(tokenUrl, params, extraHeaders);
     /* A 2xx body that is not a JSON object cannot yield a token: surface it
-     * as OAuth2TokenError rather than a raw SyntaxError. */
+     * as OAuth2TokenException rather than a raw SyntaxError. */
     let parsed: unknown;
     try {
       parsed = JSON.parse(responseBody);
     } catch {
       /* The parser's message quotes part of the body, which may be a token:
        * report the failure without echoing it. */
-      throw new OAuth2TokenError("Token response is not valid JSON");
+      throw new OAuth2TokenException("Token response is not valid JSON");
     }
     if (parsed == null || typeof parsed !== "object" || Array.isArray(parsed)) {
-      throw new OAuth2TokenError("Token response is not a JSON object");
+      throw new OAuth2TokenException("Token response is not a JSON object");
     }
     const json = parsed as Record<string, unknown>;
     const accessTokenValue = json.access_token;
     if (typeof accessTokenValue !== "string" || accessTokenValue.length === 0) {
-      throw new OAuth2TokenError(
+      throw new OAuth2TokenException(
         "Token response missing or empty access_token field",
       );
     }
@@ -381,7 +381,9 @@ export class OAuth2TokenManager {
       (typeof json.token_type !== "string" ||
         json.token_type.toLowerCase() !== "bearer")
     ) {
-      throw new OAuth2TokenError("Unsupported token_type in token response");
+      throw new OAuth2TokenException(
+        "Unsupported token_type in token response",
+      );
     }
     this.accessToken = accessTokenValue;
     const idToken = json.id_token;
@@ -437,18 +439,18 @@ export class OAuth2TokenManager {
 
   /**
    * Parse an RFC 6749 §5.2 OAuth2 error response body into a typed
-   * {@link OAuth2ServerError}. Falls back to a generic error using the raw
+   * {@link OAuth2ServerException}. Falls back to a generic error using the raw
    * body when the body is not a valid OAuth2 error object.
    */
-  private static parseOAuth2ServerError(
+  private static parseOAuth2ServerException(
     statusCode: number,
     body: string,
-  ): OAuth2ServerError {
+  ): OAuth2ServerException {
     let parsed: unknown;
     try {
       parsed = JSON.parse(body);
     } catch {
-      return new OAuth2ServerError(statusCode, null, null, null, body);
+      return new OAuth2ServerException(statusCode, null, null, null, body);
     }
     if (parsed !== null && typeof parsed === "object") {
       const obj = parsed as Record<string, unknown>;
@@ -459,10 +461,16 @@ export class OAuth2TokenManager {
             ? obj.error_description
             : null;
         const uri = typeof obj.error_uri === "string" ? obj.error_uri : null;
-        return new OAuth2ServerError(statusCode, code, description, uri, body);
+        return new OAuth2ServerException(
+          statusCode,
+          code,
+          description,
+          uri,
+          body,
+        );
       }
     }
-    return new OAuth2ServerError(statusCode, null, null, null, body);
+    return new OAuth2ServerException(statusCode, null, null, null, body);
   }
 
   /**

@@ -1,4 +1,4 @@
-import { SerializationError } from "../../errors/serialization-error.js";
+import { SerializationException } from "../../errors/serialization-exception.js";
 
 import type { ResponseHeaders } from "../../response-headers.js";
 
@@ -43,7 +43,7 @@ export class PatchMemoResponseHeaders {
    *
    * @param headers the response headers, for example `ApiResult.headers`
    * @returns the headers in their declared types
-   * @throws SerializationError when a header value does not parse as its declared type
+   * @throws SerializationException when a header value does not parse as its declared type
    */
   static from(headers: ResponseHeaders): PatchMemoResponseHeaders {
     return new PatchMemoResponseHeaders(headers);
@@ -65,8 +65,8 @@ function invalidHeader(
   wireName: string,
   kind: string,
   value: string,
-): SerializationError {
-  return new SerializationError(
+): SerializationException {
+  return new SerializationException(
     `Response header '${wireName}' is not a valid ${kind}: '${value}'`,
   );
 }

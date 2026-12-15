@@ -9,11 +9,11 @@
 
 import { ResponseHeaders } from "../src/response-headers.js";
 import { OAuth2TokenManager } from "../src/auth/oauth/oauth2-token-manager.js";
-import { OAuth2ServerError } from "../src/errors/oauth2-server-error.js";
-import { OAuth2TokenError } from "../src/errors/oauth2-token-error.js";
-import { NetworkError } from "../src/errors/network-error.js";
-import { ApiError } from "../src/errors/api-error.js";
-import { OpenAPIError } from "../src/errors/open-api-error.js";
+import { OAuth2ServerException } from "../src/errors/oauth2-server-exception.js";
+import { OAuth2TokenException } from "../src/errors/oauth2-token-exception.js";
+import { NetworkException } from "../src/errors/network-exception.js";
+import { ApiException } from "../src/errors/api-exception.js";
+import { OpenAPIException } from "../src/errors/open-api-exception.js";
 import type { ApiClient, SendRequestOptions } from "../src/api-client.js";
 import type { ApiHttpResponse } from "../src/api-http-response.js";
 import { FakeClock } from "./fake-clock.js";
@@ -114,7 +114,7 @@ describe("OAuth2TokenManager", () => {
       })
       .catch((e: unknown) => e);
 
-    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toBeInstanceOf(ApiException);
     expect((error as Error).message).toBe(
       "The token manager has been stopped.",
     );
@@ -239,7 +239,7 @@ describe("OAuth2TokenManager", () => {
       })
       .catch((e: unknown) => e);
     expect((error as Error).constructor).toBe(Error);
-    expect(error).not.toBeInstanceOf(OpenAPIError);
+    expect(error).not.toBeInstanceOf(OpenAPIException);
   });
 
   // bhv: authoauthtwotokenmgr018
@@ -591,7 +591,7 @@ describe("OAuth2TokenManager", () => {
       })
       .catch((caught: unknown) => caught);
 
-    expect(error).toBeInstanceOf(OAuth2ServerError);
+    expect(error).toBeInstanceOf(OAuth2ServerException);
     expect((error as Error).message).toContain("500");
     expect((error as Error).message).toContain("upstream exploded");
   });
@@ -621,7 +621,7 @@ describe("OAuth2TokenManager", () => {
       tokenManager.getAccessToken("https://auth.example.com/token", {
         grant_type: "client_credentials",
       }),
-    ).rejects.toBeInstanceOf(OAuth2ServerError);
+    ).rejects.toBeInstanceOf(OAuth2ServerException);
   });
 
   // bhv: authoauthtwotokenmgr001
@@ -634,7 +634,7 @@ describe("OAuth2TokenManager", () => {
         grant_type: "client_credentials",
       })
       .catch((e: unknown) => e);
-    expect((error as Error).constructor).toBe(OAuth2TokenError);
+    expect((error as Error).constructor).toBe(OAuth2TokenException);
   });
 
   // bhv: authoauthtwotokenmgr041
@@ -689,7 +689,7 @@ describe("OAuth2TokenManager", () => {
           grant_type: "client_credentials",
         })
         .catch((e: unknown) => e);
-      expect((error as Error).constructor).toBe(OAuth2TokenError);
+      expect((error as Error).constructor).toBe(OAuth2TokenException);
       expect((error as Error).message).toBe(message);
       expect((error as Error).cause).toBeUndefined();
     }
@@ -847,7 +847,7 @@ describe("OAuth2TokenManager", () => {
   // bhv: authoauthtwotokenmgr036
   test("token response missing access token throws typed error", async () => {
     // A 2xx response whose body omits access_token must surface as the typed
-    // OAuth2TokenError, not silently cache an empty token.
+    // OAuth2TokenException, not silently cache an empty token.
     mockClient.responseStatus = 200;
     mockClient.responseBody = JSON.stringify({ refresh_token: "x" });
 
@@ -857,9 +857,9 @@ describe("OAuth2TokenManager", () => {
         grant_type: "client_credentials",
       },
     );
-    await expect(promise).rejects.toBeInstanceOf(OAuth2TokenError);
-    // INVARIANT: every SDK-thrown error reaches the branded OpenAPIError root.
-    await expect(promise).rejects.toBeInstanceOf(OpenAPIError);
+    await expect(promise).rejects.toBeInstanceOf(OAuth2TokenException);
+    // INVARIANT: every SDK-thrown error reaches the branded OpenAPIException root.
+    await expect(promise).rejects.toBeInstanceOf(OpenAPIException);
   });
 
   // bhv: authoauthtwotokenmgr047
@@ -873,8 +873,8 @@ describe("OAuth2TokenManager", () => {
         grant_type: "client_credentials",
       },
     );
-    await expect(promise).rejects.toBeInstanceOf(OAuth2ServerError);
-    await promise.catch((err: OAuth2ServerError) => {
+    await expect(promise).rejects.toBeInstanceOf(OAuth2ServerException);
+    await promise.catch((err: OAuth2ServerException) => {
       expect(err.message).toBe(
         "Token request failed with status 502: upstream down",
       );
@@ -885,7 +885,7 @@ describe("OAuth2TokenManager", () => {
   // bhv: authoauthtwotokenmgr032
   test("token endpoint error response parsed to typed error", async () => {
     // RFC 6749 §5.2: a 4xx response with a JSON error object must surface as a
-    // typed OAuth2ServerError carrying code/description/uri.
+    // typed OAuth2ServerException carrying code/description/uri.
     mockClient.responseStatus = 400;
     mockClient.responseBody = JSON.stringify({
       error: "invalid_grant",
@@ -899,10 +899,10 @@ describe("OAuth2TokenManager", () => {
         grant_type: "client_credentials",
       },
     );
-    await expect(promise).rejects.toBeInstanceOf(OAuth2ServerError);
-    // INVARIANT: every SDK-thrown error reaches the branded OpenAPIError root.
-    await expect(promise).rejects.toBeInstanceOf(OpenAPIError);
-    await promise.catch((err: OAuth2ServerError) => {
+    await expect(promise).rejects.toBeInstanceOf(OAuth2ServerException);
+    // INVARIANT: every SDK-thrown error reaches the branded OpenAPIException root.
+    await expect(promise).rejects.toBeInstanceOf(OpenAPIException);
+    await promise.catch((err: OAuth2ServerException) => {
       expect(err.statusCode).toBe(400);
       expect(err.code).toBe("invalid_grant");
       expect(err.description).toBe("refresh token expired");
@@ -1134,7 +1134,7 @@ describe("OAuth2TokenManager", () => {
       .getAccessToken("https://auth.example.com/refresh", refreshParams)
       .catch((e: unknown) => e);
 
-    expect((error as Error).constructor).toBe(OAuth2ServerError);
+    expect((error as Error).constructor).toBe(OAuth2ServerException);
     expect(bodies).toHaveLength(2);
   });
 
@@ -1190,7 +1190,7 @@ describe("OAuth2TokenManager", () => {
       .exchange("https://auth.example.com/token", originalParams)
       .catch((e: unknown) => e);
 
-    expect((error as Error).constructor).toBe(OAuth2ServerError);
+    expect((error as Error).constructor).toBe(OAuth2ServerException);
     expect(
       await manager.getAccessToken(
         "https://auth.example.com/token",
@@ -1281,7 +1281,7 @@ describe("OAuth2TokenManager", () => {
 
   // bhv: authoauthtwotokenmgr037
   test("token transport failure propagates network exception", async () => {
-    const failure = new NetworkError("connection refused");
+    const failure = new NetworkException("connection refused");
     const failing: ApiClient = {
       async sendRequest(): Promise<ApiHttpResponse> {
         throw failure;
@@ -1465,7 +1465,7 @@ describe("OAuth2TokenManager", () => {
       })
       .catch((e: unknown) => e);
 
-    expect((error as Error).constructor).toBe(OAuth2TokenError);
+    expect((error as Error).constructor).toBe(OAuth2TokenException);
     expect((error as Error).message).toBe(
       "Unsupported token_type in token response",
     );
@@ -1598,7 +1598,7 @@ describe("OAuth2TokenManager", () => {
       expect(mockClient.lastOptions?.noDefaultHeaders).toBe(true);
     });
 
-    /* A 3xx is a non-2xx answer, so the refusal is an OAuth2ServerError
+    /* A 3xx is a non-2xx answer, so the refusal is an OAuth2ServerException
      * carrying the status. */
     // bhv: authoauthtwotokenmgr033
     test("token endpoint redirect is rejected", async () => {
@@ -1615,14 +1615,14 @@ describe("OAuth2TokenManager", () => {
             grant_type: "client_credentials",
             client_secret: "topsecret",
           }),
-        ).rejects.toBeInstanceOf(OAuth2ServerError);
-        // INVARIANT: every SDK-thrown error reaches the branded OpenAPIError root.
+        ).rejects.toBeInstanceOf(OAuth2ServerException);
+        // INVARIANT: every SDK-thrown error reaches the branded OpenAPIException root.
         await expect(
           tokenManager.getAccessToken("https://auth.example.com/token", {
             grant_type: "client_credentials",
             client_secret: "topsecret",
           }),
-        ).rejects.toBeInstanceOf(OpenAPIError);
+        ).rejects.toBeInstanceOf(OpenAPIException);
         await expect(
           tokenManager.getAccessToken("https://auth.example.com/token", {
             grant_type: "client_credentials",
@@ -1713,8 +1713,8 @@ describe("OAuth2TokenManager", () => {
       })
       .catch((e: unknown) => e);
 
-    expect(error).toBeInstanceOf(OAuth2ServerError);
-    expect((error as OAuth2ServerError).statusCode).toBe(401);
+    expect(error).toBeInstanceOf(OAuth2ServerException);
+    expect((error as OAuth2ServerException).statusCode).toBe(401);
   });
 
   // bhv: auth027
@@ -1821,7 +1821,7 @@ describe("OAuth2TokenManager misc behaviours", () => {
         })
         .catch((e: unknown) => e);
 
-      expect((error as Error).constructor).toBe(OAuth2TokenError);
+      expect((error as Error).constructor).toBe(OAuth2TokenException);
       expect((error as Error).message).toContain("access_token");
     }
   });
@@ -1975,7 +1975,7 @@ describe("OAuth2DeviceAuthorizationAuthenticator", () => {
       const error = await authenticator([{ status: 200, body }])
         .requestDeviceAuthorization()
         .catch((e: unknown) => e);
-      expect((error as Error).constructor).toBe(OAuth2TokenError);
+      expect((error as Error).constructor).toBe(OAuth2TokenException);
       expect((error as Error).message).toBe(message);
     }
 
@@ -1984,8 +1984,8 @@ describe("OAuth2DeviceAuthorizationAuthenticator", () => {
     ])
       .requestDeviceAuthorization()
       .catch((e: unknown) => e);
-    expect((refused as Error).constructor).toBe(OAuth2ServerError);
-    expect((refused as OAuth2ServerError).code).toBe("invalid_client");
+    expect((refused as Error).constructor).toBe(OAuth2ServerException);
+    expect((refused as OAuth2ServerException).code).toBe("invalid_client");
   });
 
   // bhv: authoauthtwodevice702
@@ -2032,8 +2032,8 @@ describe("OAuth2DeviceAuthorizationAuthenticator", () => {
       const error = await auth
         .pollForToken(authorization(5))
         .catch((e: unknown) => e);
-      expect((error as Error).constructor).toBe(OAuth2ServerError);
-      expect((error as OAuth2ServerError).code).toBe(code);
+      expect((error as Error).constructor).toBe(OAuth2ServerException);
+      expect((error as OAuth2ServerException).code).toBe(code);
     }
 
     const sent: Sent[] = [];
@@ -2042,7 +2042,7 @@ describe("OAuth2DeviceAuthorizationAuthenticator", () => {
     const expired = await expiring
       .pollForToken(authorization(5, 12))
       .catch((e: unknown) => e);
-    expect((expired as Error).constructor).toBe(OAuth2TokenError);
+    expect((expired as Error).constructor).toBe(OAuth2TokenException);
     expect((expired as Error).message).toBe(
       "Device authorization expired before the user approved it",
     );

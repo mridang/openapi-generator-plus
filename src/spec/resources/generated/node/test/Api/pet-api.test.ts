@@ -53,19 +53,19 @@ import {
   SetPetAvatarThumbnailRequest,
   Swatch,
 } from "../../src/models/index.js";
-import { ApiError } from "../../src/errors/api-error.js";
+import { ApiException } from "../../src/errors/api-exception.js";
 import {
-  BadGatewayError,
-  BadRequestError,
-  ClientError,
-  ConflictError,
-  ForbiddenError,
-  InternalServerError,
-  NotFoundError,
-  UnauthorizedError,
-  UnprocessableEntityError,
+  BadGatewayException,
+  BadRequestException,
+  ClientException,
+  ConflictException,
+  ForbiddenException,
+  InternalServerErrorException,
+  NotFoundException,
+  UnauthorizedException,
+  UnprocessableEntityException,
 } from "../../src/errors/index.js";
-import { SerializationError } from "../../src/errors/serialization-error.js";
+import { SerializationException } from "../../src/errors/serialization-exception.js";
 
 const baseUrl = process.env.API_BASE_URL || "http://localhost:4010";
 const config = Configuration.builder()
@@ -765,7 +765,7 @@ describe("PetApi top-level byte responses", () => {
     );
     try {
       await expect(mockApi.getPetAvatarThumbnail(1n)).rejects.toBeInstanceOf(
-        SerializationError,
+        SerializationException,
       );
     } finally {
       close();
@@ -783,7 +783,7 @@ describe("PetApi", () => {
     );
     try {
       await expect(mockApi.getPetById(99999n)).rejects.toBeInstanceOf(
-        NotFoundError,
+        NotFoundException,
       );
     } finally {
       close();
@@ -793,8 +793,8 @@ describe("PetApi", () => {
   // bhv: misc212
   it("a 404 or 500 response raises the corresponding error through the API layer", async () => {
     for (const [status, errorClass] of [
-      [404, NotFoundError],
-      [500, InternalServerError],
+      [404, NotFoundException],
+      [500, InternalServerErrorException],
     ] as const) {
       const { api: mockApi, close } = await createMockServer(
         status,
@@ -817,7 +817,7 @@ describe("PetApi", () => {
     );
     try {
       await expect(mockApi.getPetById(1n)).rejects.toBeInstanceOf(
-        InternalServerError,
+        InternalServerErrorException,
       );
     } finally {
       close();
@@ -827,15 +827,15 @@ describe("PetApi", () => {
   // bhv: operations138
   test("an error response is thrown as the exception class for its status through the typed routes", async () => {
     for (const [status, expected] of [
-      [400, BadRequestError],
-      [401, UnauthorizedError],
-      [403, ForbiddenError],
-      [404, NotFoundError],
-      [409, ConflictError],
-      [418, ClientError],
-      [422, UnprocessableEntityError],
-      [500, InternalServerError],
-      [502, BadGatewayError],
+      [400, BadRequestException],
+      [401, UnauthorizedException],
+      [403, ForbiddenException],
+      [404, NotFoundException],
+      [409, ConflictException],
+      [418, ClientException],
+      [422, UnprocessableEntityException],
+      [500, InternalServerErrorException],
+      [502, BadGatewayException],
     ] as const) {
       const statusApi = new PetApi(
         new DefaultApiClient(TransportOptions.builder().maxRetries(0).build()),
@@ -847,7 +847,7 @@ describe("PetApi", () => {
       const error = await statusApi.getPetById(1n).catch((e: unknown) => e);
 
       expect((error as Error).constructor).toBe(expected);
-      expect((error as ClientError).statusCode).toBe(status);
+      expect((error as ClientException).statusCode).toBe(status);
     }
   });
 
@@ -908,7 +908,7 @@ describe("PetApi", () => {
   });
 
   // convenience-empty-body-handling: a body-returning operation that receives a
-  // 200 with an empty body must surface a typed ApiError from the plain
+  // 200 with an empty body must surface a typed ApiException from the plain
   // convenience method, never a silently-cast undefined.
   // bhv: operations036
   test("empty body on a body returning op throws Api Error", async () => {
@@ -918,7 +918,7 @@ describe("PetApi", () => {
       "",
     );
     try {
-      await expect(mockApi.getPetById(1n)).rejects.toBeInstanceOf(ApiError);
+      await expect(mockApi.getPetById(1n)).rejects.toBeInstanceOf(ApiException);
       await expect(mockApi.getPetById(1n)).rejects.toThrow(
         "Expected a response body for getPetById but received none",
       );
@@ -932,7 +932,7 @@ describe("PetApi", () => {
     );
     try {
       await expect(noContentApi.getPetById(1n)).rejects.toBeInstanceOf(
-        ApiError,
+        ApiException,
       );
     } finally {
       closeNoContent();
@@ -947,7 +947,7 @@ describe("PetApi", () => {
       "null",
     );
     try {
-      await expect(mockApi.getPetById(1n)).rejects.toBeInstanceOf(ApiError);
+      await expect(mockApi.getPetById(1n)).rejects.toBeInstanceOf(ApiException);
       await expect(mockApi.getPetById(1n)).rejects.toThrow(
         "Expected a response body for getPetById but received none",
       );
@@ -972,7 +972,7 @@ describe("PetApi", () => {
     try {
       // The error propagates instead of the raw string being returned.
       await expect(mockApi.getPetById(1n)).rejects.toBeInstanceOf(
-        SerializationError,
+        SerializationException,
       );
     } finally {
       close();
@@ -991,7 +991,7 @@ describe("PetApi", () => {
     );
     try {
       await expect(mockApi.getPetById(1n)).rejects.toBeInstanceOf(
-        SerializationError,
+        SerializationException,
       );
     } finally {
       close();
@@ -2324,7 +2324,7 @@ describe("PetApi against a recording client", () => {
 
   // bhv: misc005
   test("a list operation that receives a bare JSON null body raises an API error", async () => {
-    await expect(nullApi.findPetsByStatus()).rejects.toThrow(ApiError);
+    await expect(nullApi.findPetsByStatus()).rejects.toThrow(ApiException);
   });
 
   // bhv: misc006
@@ -2625,10 +2625,10 @@ async function classify(call: () => Promise<unknown>): Promise<string> {
     await call();
     return "none";
   } catch (error) {
-    if (error instanceof NotFoundError) {
+    if (error instanceof NotFoundException) {
       return "not found";
     }
-    if (error instanceof ApiError) {
+    if (error instanceof ApiException) {
       return "api error";
     }
     throw error;
@@ -2648,7 +2648,7 @@ describe("PetApi mocking", () => {
 
   // bhv: mocking004
   test("a fake raises the SDK typed error from an operation as the real client does", async () => {
-    const { fake } = fakePetApi(new NotFoundError("missing"));
+    const { fake } = fakePetApi(new NotFoundException("missing"));
     const { api: real, close } = await createMockServer(
       404,
       "application/json",
@@ -2659,7 +2659,7 @@ describe("PetApi mocking", () => {
       expect(await classify(() => lookUp(real, 1n))).toBe(
         await classify(() => lookUp(fake, 1n)),
       );
-      await expect(lookUp(fake, 1n)).rejects.toBeInstanceOf(ApiError);
+      await expect(lookUp(fake, 1n)).rejects.toBeInstanceOf(ApiException);
     } finally {
       close();
     }

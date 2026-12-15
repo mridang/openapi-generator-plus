@@ -11,7 +11,7 @@ import { ResponseHeaders } from "../src/response-headers.js";
 import * as util from "node:util";
 import { OAuth2ClientCredentialsAuthenticator } from "../src/auth/oauth/oauth2-client-credentials-authenticator.js";
 import { ClientAuthMethod } from "../src/auth/oauth/client-auth-method.js";
-import { OAuth2ServerError } from "../src/errors/oauth2-server-error.js";
+import { OAuth2ServerException } from "../src/errors/oauth2-server-exception.js";
 import type { ApiClient } from "../src/api-client.js";
 import type { ApiHttpResponse } from "../src/api-http-response.js";
 
@@ -164,7 +164,7 @@ describe("OAuth2ClientCredentialsAuthenticator", () => {
     mockClient.responseBody = JSON.stringify({ error: "invalid_client" });
 
     await expect(authenticator.getAuthHeadersAsync()).rejects.toBeInstanceOf(
-      OAuth2ServerError,
+      OAuth2ServerException,
     );
     await expect(authenticator.getAuthHeadersAsync()).rejects.toMatchObject({
       statusCode: 401,

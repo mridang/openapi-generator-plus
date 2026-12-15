@@ -13,12 +13,12 @@ import type {
   SendStreamingOptions,
 } from "./api-client.js";
 /* Through the errors barrel, which loads every status-specific error, so
- * ApiError.fromResponse knows them all. */
-import { ApiError } from "./errors/index.js";
-import { NetworkError } from "./errors/network-error.js";
-import { NetworkTimeoutError } from "./errors/network-timeout-error.js";
-import { ResponseTooLargeError } from "./errors/response-too-large-error.js";
-import { StreamError } from "./errors/stream-error.js";
+ * ApiException.fromResponse knows them all. */
+import { ApiException } from "./errors/index.js";
+import { NetworkException } from "./errors/network-exception.js";
+import { NetworkTimeoutException } from "./errors/network-timeout-exception.js";
+import { ResponseTooLargeException } from "./errors/response-too-large-exception.js";
+import { StreamException } from "./errors/stream-exception.js";
 import type { ApiHttpResponse } from "./api-http-response.js";
 import { ApiStreamResponse } from "./api-stream-response.js";
 import { ResponseHeaders } from "./response-headers.js";
@@ -171,7 +171,7 @@ export abstract class AbstractApiClient implements ApiClient {
    * Resolve the transport dispatcher (if any) to attach to every fetch on this
    * client. The Node transport returns an undici dispatcher carrying proxy /
    * TLS / CA configuration; the portable Fetch transport returns `undefined`
-   * for plain requests and throws a typed {@link ApiError} when a Node-only
+   * for plain requests and throws a typed {@link ApiException} when a Node-only
    * transport feature is requested on a runtime that cannot honour it.
    *
    * @returns a dispatcher to set on `fetch` options, or `undefined` for plain fetch
@@ -231,13 +231,13 @@ export abstract class AbstractApiClient implements ApiClient {
    * The deadline signal of a call rejects with a `DOMException` named
    * `TimeoutError`, and undici reports its own connect / headers / body
    * timeouts as a `TypeError` whose cause carries a `UND_ERR_*_TIMEOUT` code:
-   * both are a {@link NetworkTimeoutError}. Any other `TypeError` means no
+   * both are a {@link NetworkTimeoutException}. Any other `TypeError` means no
    * HTTP response arrived (connection refused, DNS failure, TLS failure,
-   * connection reset) and is a {@link NetworkError}, except a proxy that
+   * connection reset) and is a {@link NetworkException}, except a proxy that
    * refused the tunnel: that proxy answered, so the error is the one
-   * {@link ApiError.fromResponse} maps its status to (a 407 without proxy
-   * credentials is a `ClientError`). Anything else stays a plain
-   * {@link ApiError} with status 0. The original error is kept as `cause` in
+   * {@link ApiException.fromResponse} maps its status to (a 407 without proxy
+   * credentials is a `ClientException`). Anything else stays a plain
+   * {@link ApiException} with status 0. The original error is kept as `cause` in
    * every other case.
    *
    * @param error the value `fetch` or the body read rejected with
@@ -249,7 +249,7 @@ export abstract class AbstractApiClient implements ApiClient {
     error: unknown,
     method: string,
     url: string,
-  ): ApiError {
+  ): ApiException {
     /* Duck-typed rather than `instanceof`: fetch may reject with an error
      * from another realm (a test sandbox or a polyfill), whose `TypeError`
      * is not this realm's `TypeError`. */
@@ -271,17 +271,17 @@ export abstract class AbstractApiClient implements ApiClient {
       name === "TimeoutError" ||
       /^UND_ERR_(CONNECT|HEADERS|BODY)_TIMEOUT$/.test(causeCode)
     ) {
-      return new NetworkTimeoutError(message, { cause: error, ...request });
+      return new NetworkTimeoutException(message, { cause: error, ...request });
     }
     const proxyStatus = AbstractApiClient.proxyRefusalStatus(error);
     if (proxyStatus !== null) {
-      return ApiError.fromResponse(proxyStatus, null, null, {
+      return ApiException.fromResponse(proxyStatus, null, null, {
         method,
         path: request.requestPath,
       });
     }
     if (name === "TypeError") {
-      const networkError = new NetworkError(message, {
+      const networkError = new NetworkException(message, {
         cause: error,
         ...request,
       });
@@ -295,7 +295,7 @@ export abstract class AbstractApiClient implements ApiClient {
       }
       return networkError;
     }
-    return new ApiError(0, message, null, null, null, {
+    return new ApiException(0, message, null, null, null, {
       cause: error,
       ...request,
     });
@@ -326,7 +326,7 @@ export abstract class AbstractApiClient implements ApiClient {
 
   /**
    * The path of a request URL without its query string or fragment, the same
-   * value {@link ApiError.requestPath} carries for a status error.
+   * value {@link ApiException.requestPath} carries for a status error.
    *
    * @param url the request URL, absolute or relative
    * @returns the path
@@ -625,7 +625,7 @@ export abstract class AbstractApiClient implements ApiClient {
         /* The released response can no longer be returned: if the budget ends
          * during the wait, the call has timed out. */
         response = undefined;
-        failure = new NetworkTimeoutError(
+        failure = new NetworkTimeoutException(
           "Timed out waiting for the response headers",
           { requestMethod: method },
         );
@@ -873,7 +873,7 @@ export abstract class AbstractApiClient implements ApiClient {
             if (ctx.declaredLength != null && delivered < ctx.declaredLength) {
               attempt.abort();
               end();
-              throw new StreamError(
+              throw new StreamException(
                 `The response body ended after ${delivered} of ${ctx.declaredLength} declared bytes`,
                 {
                   requestMethod: ctx.method,
@@ -934,8 +934,8 @@ export abstract class AbstractApiClient implements ApiClient {
    * The error a failed read of a streaming body raises: the closed-client
    * error when the client was closed under the stream, a network timeout for
    * an idle stall or a timeout the fetch layer reported, the caller's own
-   * reason for a cancellation, an {@link ApiError} with the real status for a
-   * body that cannot be decoded, and a {@link StreamError} for a reset or a
+   * reason for a cancellation, an {@link ApiException} with the real status for a
+   * body that cannot be decoded, and a {@link StreamException} for a reset or a
    * truncation.
    */
   private static streamFailure(
@@ -958,7 +958,7 @@ export abstract class AbstractApiClient implements ApiClient {
       return new Error(CLOSED_MESSAGE);
     }
     if (idle) {
-      return new NetworkTimeoutError(
+      return new NetworkTimeoutException(
         `No data arrived for ${ctx.idleTimeout} ms while reading the response body`,
         {
           cause: error,
@@ -969,11 +969,11 @@ export abstract class AbstractApiClient implements ApiClient {
     if (AbstractApiClient.isCallerAbort(error, ctx.callerSignal)) {
       return error;
     }
-    if (error instanceof ApiError) {
+    if (error instanceof ApiException) {
       return error;
     }
     if (AbstractApiClient.isDecodeFailure(error)) {
-      return new ApiError(
+      return new ApiException(
         status,
         `Failed to decompress the response body: ${error instanceof Error ? error.message : String(error)}`,
         null,
@@ -983,10 +983,10 @@ export abstract class AbstractApiClient implements ApiClient {
       );
     }
     const mapped = AbstractApiClient.transportError(error, ctx.method, ctx.url);
-    if (mapped instanceof NetworkTimeoutError) {
+    if (mapped instanceof NetworkTimeoutException) {
       return mapped;
     }
-    return new StreamError(mapped.message, { cause: error, ...request });
+    return new StreamException(mapped.message, { cause: error, ...request });
   }
 
   /** Errors raised after the response headers arrived: a response did come, so they are never retried. */
@@ -1034,8 +1034,8 @@ export abstract class AbstractApiClient implements ApiClient {
    */
   private static isRetryableFailure(failure: unknown, method: string): boolean {
     return (
-      failure instanceof NetworkError &&
-      !(failure instanceof NetworkTimeoutError) &&
+      failure instanceof NetworkException &&
+      !(failure instanceof NetworkTimeoutException) &&
       !AbstractApiClient.afterResponse.has(failure) &&
       !AbstractApiClient.tlsFailures.has(failure) &&
       AbstractApiClient.idempotentMethods.has(method.toUpperCase())
@@ -1181,17 +1181,17 @@ export abstract class AbstractApiClient implements ApiClient {
     /* Wrap the post-headers body read in the SDK's transport error type.
      * A connection reset / read-timeout / truncated-chunked failure that
      * occurs AFTER response headers are received surfaces as the same
-     * NetworkError (statusCode 0, underlying cause preserved) as a
+     * NetworkException (statusCode 0, underlying cause preserved) as a
      * send-phase failure. A body that arrived but cannot be decompressed is
-     * a response that could not be used: an ApiError carrying the
+     * a response that could not be used: an ApiException carrying the
      * response's real status. */
     let responseBytes: Uint8Array;
     const contentEncoding = (response.headers.get("content-encoding") ?? "")
       .trim()
       .toLowerCase();
     const maxResponseBytes = this.transportOptions.maxResponseBytes;
-    const tooLarge = (): ResponseTooLargeError =>
-      new ResponseTooLargeError(
+    const tooLarge = (): ResponseTooLargeException =>
+      new ResponseTooLargeException(
         maxResponseBytes ?? 0,
         response.status,
         AbstractApiClient.collectHeaders(response),
@@ -1218,7 +1218,7 @@ export abstract class AbstractApiClient implements ApiClient {
        * the codec's signature bytes), passing those raw bytes straight
        * through would silently hand the caller corrupt/undecoded data. Decode
        * the declared encoding ourselves in that case and surface any failure
-       * as the SDK's own ApiError, so a Content-Encoding lie can never leak
+       * as the SDK's own ApiException, so a Content-Encoding lie can never leak
        * corrupted bytes -- matching java/python/ruby/go/php/rust/elixir which
        * wrap the decompression failure rather than crashing or passing it on. */
       responseBytes = await AbstractApiClient.ensureDecoded(
@@ -1235,11 +1235,11 @@ export abstract class AbstractApiClient implements ApiClient {
       if (AbstractApiClient.isCallerAbort(error, callerSignal)) {
         throw error;
       }
-      if (error instanceof ApiError) {
+      if (error instanceof ApiException) {
         throw error;
       }
       if (AbstractApiClient.isDecodeFailure(error)) {
-        throw new ApiError(
+        throw new ApiException(
           response.status,
           "Failed to decompress " +
             (response.headers.get("content-encoding") ?? "") +
@@ -1497,7 +1497,7 @@ export abstract class AbstractApiClient implements ApiClient {
     }
 
     /* The timeout and the caller's cancellation signal are merged: either one
-     * aborts the request. A timeout surfaces as NetworkTimeoutError, a
+     * aborts the request. A timeout surfaces as NetworkTimeoutException, a
      * cancellation as the signal's own reason (an AbortError by default). */
     const signals: AbortSignal[] = [...extraSignals];
     const callerSignal = options?.signal;
@@ -1518,7 +1518,7 @@ export abstract class AbstractApiClient implements ApiClient {
      * mistake. fetch reports both as a TypeError, the same type it uses for
      * a failed connection, so check them here and let the TypeError escape
      * before the transport handler below could mistake it for a
-     * NetworkError. */
+     * NetworkException. */
     new URL(url);
     new Headers(mergedHeaders);
 
@@ -1577,12 +1577,12 @@ export abstract class AbstractApiClient implements ApiClient {
           /* T-D3: a Location pointing at a non-HTTP(S) scheme
            * (file:, javascript:, data:, ...) must be refused loudly,
            * never silently surfaced as the 3xx response. Throw a typed
-           * ApiError so callers see the offending URL. */
+           * ApiException so callers see the offending URL. */
           if (
             nextParsed.protocol !== "http:" &&
             nextParsed.protocol !== "https:"
           ) {
-            throw new ApiError(
+            throw new ApiException(
               response.status,
               `Refusing to follow redirect to non-HTTP(S) URL: ${AbstractApiClient.redactUrl(nextUrl)}`,
               AbstractApiClient.collectHeaders(response),
@@ -1625,7 +1625,7 @@ export abstract class AbstractApiClient implements ApiClient {
           /* A single-use body was read by the request that was just answered:
            * it is never buffered to be sent again. */
           if (nextBody instanceof BodySource && !nextBody.replayable) {
-            throw new ApiError(
+            throw new ApiException(
               response.status,
               "Refusing to replay a streamed request body",
               AbstractApiClient.collectHeaders(response),
@@ -1651,7 +1651,7 @@ export abstract class AbstractApiClient implements ApiClient {
             currentProto === "https:" &&
             nextParsed.protocol === "http:"
           ) {
-            throw new ApiError(
+            throw new ApiException(
               response.status,
               "Refusing to replay request body across HTTPS->HTTP redirect: " +
                 `${AbstractApiClient.redactUrl(currentUrl)} -> ${AbstractApiClient.redactUrl(nextUrl)}`,
@@ -1715,7 +1715,7 @@ export abstract class AbstractApiClient implements ApiClient {
           exhaustedLocation.length > 0
         ) {
           AbstractApiClient.discardBody(response);
-          throw new ApiError(
+          throw new ApiException(
             response.status,
             `Too many redirects (exceeded ${maxRedirects})`,
             AbstractApiClient.collectHeaders(response),
@@ -1730,10 +1730,10 @@ export abstract class AbstractApiClient implements ApiClient {
       if (AbstractApiClient.isCallerAbort(error, callerSignal)) {
         throw error;
       }
-      /* ApiError already carries the response's status + message
+      /* ApiException already carries the response's status + message
        * (e.g. the HTTPS -> HTTP downgrade refusal). Propagate it
        * unchanged so callers can match on the original cause. */
-      if (error instanceof ApiError) {
+      if (error instanceof ApiException) {
         throw error;
       }
       throw AbstractApiClient.transportError(error, method, url);
@@ -1761,7 +1761,7 @@ export abstract class AbstractApiClient implements ApiClient {
     response: Response,
     method: string,
     limit: number,
-    tooLarge: () => ResponseTooLargeError,
+    tooLarge: () => ResponseTooLargeException,
   ): Promise<Uint8Array> {
     const declared = Number(response.headers.get("content-length"));
     const hasBody =
@@ -1788,7 +1788,7 @@ export abstract class AbstractApiClient implements ApiClient {
   private static async readStreamLimited(
     stream: ReadableStream<Uint8Array> | null,
     limit: number,
-    tooLarge: () => ResponseTooLargeError,
+    tooLarge: () => ResponseTooLargeException,
   ): Promise<Uint8Array> {
     if (stream == null) {
       return new Uint8Array(0);
@@ -1848,7 +1848,7 @@ export abstract class AbstractApiClient implements ApiClient {
    * would silently surface corrupt, undecoded bytes. In that case we decode the
    * gzip stream ourselves with the Web-standard `DecompressionStream` (so
    * the guard runs on every runtime) and surface any failure as an
-   * {@link ApiError}. Bodies whose declared codec was already decoded (no
+   * {@link ApiException}. Bodies whose declared codec was already decoded (no
    * signature bytes remain) and bodies with no/identity `Content-Encoding` pass
    * through unchanged.
    *
@@ -1861,7 +1861,7 @@ export abstract class AbstractApiClient implements ApiClient {
    * @param decoders the registered decoders, by lower-case encoding name; one
    *   registered under the encoding is used before any built-in codec
    * @returns the decoded bytes (or `buf` unchanged when no decode is needed)
-   * @throws ApiError carrying `statusCode` when the declared encoding cannot
+   * @throws ApiException carrying `statusCode` when the declared encoding cannot
    *   be decoded
    */
   /**
@@ -1877,7 +1877,7 @@ export abstract class AbstractApiClient implements ApiClient {
     contentEncoding: string,
     statusCode = 0,
     responseHeaders: ResponseHeaders | null = null,
-    cap?: { readonly limit: number; readonly tooLarge: () => ApiError },
+    cap?: { readonly limit: number; readonly tooLarge: () => ApiException },
     decoders: ReadonlyMap<string, ContentDecoder> = new Map(),
   ): Promise<Uint8Array> {
     /* The decoded bytes are capped like the received ones: decompression is
@@ -1919,7 +1919,7 @@ export abstract class AbstractApiClient implements ApiClient {
           new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength),
         );
       } catch (error) {
-        throw new ApiError(
+        throw new ApiException(
           statusCode,
           `Failed to decompress ${contentEncoding} response body: ` +
             (error instanceof Error ? error.message : String(error)),
@@ -1950,7 +1950,7 @@ export abstract class AbstractApiClient implements ApiClient {
       .map((token) => token.trim())
       .some((token) => token !== "" && !supportedCodings.includes(token));
     if (unsupported) {
-      throw new ApiError(
+      throw new ApiException(
         statusCode,
         `Unsupported Content-Encoding '${contentEncoding}'`,
         responseHeaders,
@@ -1971,10 +1971,10 @@ export abstract class AbstractApiClient implements ApiClient {
             .pipeThrough(new DecompressionStream("gzip"));
           return await collect(stream);
         } catch (error) {
-          if (error instanceof ApiError) {
+          if (error instanceof ApiException) {
             throw error;
           }
-          throw new ApiError(
+          throw new ApiException(
             statusCode,
             `Failed to decompress ${contentEncoding} response body: ` +
               (error instanceof Error ? error.message : String(error)),
@@ -1999,10 +1999,10 @@ export abstract class AbstractApiClient implements ApiClient {
             .pipeThrough(new DecompressionStream("deflate"));
           return await collect(stream);
         } catch (error) {
-          if (error instanceof ApiError) {
+          if (error instanceof ApiException) {
             throw error;
           }
-          throw new ApiError(
+          throw new ApiException(
             statusCode,
             "Failed to decompress deflate response body: " +
               (error instanceof Error ? error.message : String(error)),
@@ -2039,7 +2039,7 @@ export abstract class AbstractApiClient implements ApiClient {
           ) {
             throw cap.tooLarge();
           }
-          throw new ApiError(
+          throw new ApiException(
             statusCode,
             "Failed to decompress zstd response body: " +
               (error instanceof Error ? error.message : String(error)),

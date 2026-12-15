@@ -311,7 +311,7 @@ export class TransportOptions {
    * Applies only to a call that returns a stream (a binary operation): the
    * {@link TransportOptions.timeout} stops at the response headers, and this
    * value bounds the gap between two reads of the body. A stalled body raises
-   * `NetworkTimeoutError`. A buffered call is unaffected. Defaults to 60000
+   * `NetworkTimeoutException`. A buffered call is unaffected. Defaults to 60000
    * (60 seconds); `null` (or `0`) disables it.
    */
   public readonly idleTimeout: number | null;
@@ -323,7 +323,7 @@ export class TransportOptions {
    * Counts both the bytes received and the bytes after decompression, so a
    * small compressed body that inflates past the limit fails too, and
    * decompression stops as soon as the limit is passed. A body that passes it
-   * raises `ResponseTooLargeError` with the real status. A streamed body is
+   * raises `ResponseTooLargeException` with the real status. A streamed body is
    * not counted: the caller reads it piece by piece.
    */
   public readonly maxResponseBytes: number | null;
@@ -653,7 +653,7 @@ export class TransportOptionsBuilder {
   /**
    * Set the largest buffered response body the client reads, in bytes,
    * counted as received and after decompression. A body that passes it
-   * raises `ResponseTooLargeError`.
+   * raises `ResponseTooLargeException`.
    *
    * @param maxResponseBytes the limit in bytes (a positive integer), or null for no limit (the default)
    * @returns this builder

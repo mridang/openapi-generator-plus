@@ -10,7 +10,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import * as util from "node:util";
-import { OpenAPIError } from "../src/errors/index.js";
+import { OpenAPIException } from "../src/errors/index.js";
 import { TransportOptions } from "../src/transport-options.js";
 
 const directOptions = {
@@ -179,7 +179,7 @@ describe("TransportOptions", () => {
       caught = e;
     }
     expect((caught as Error).constructor).toBe(TypeError);
-    expect(caught).not.toBeInstanceOf(OpenAPIError);
+    expect(caught).not.toBeInstanceOf(OpenAPIException);
   });
 
   // bhv: options051
@@ -635,7 +635,7 @@ describe("TransportOptions misc behaviours", () => {
   test("configuration mistakes and wrong call order produce errors that are not API errors", () => {
     const configure = (): unknown => TransportOptions.builder().timeout(-1);
     expect(configure).toThrow(TypeError);
-    expect(configure).not.toThrow(OpenAPIError);
+    expect(configure).not.toThrow(OpenAPIException);
   });
 });
 

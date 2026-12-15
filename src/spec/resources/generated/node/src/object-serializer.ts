@@ -11,7 +11,7 @@ import "reflect-metadata";
 import { plainToInstance, type ClassConstructor } from "class-transformer";
 import { Temporal } from "temporal-polyfill";
 import * as models from "./models/index.js";
-import { SerializationError } from "./errors/serialization-error.js";
+import { SerializationException } from "./errors/serialization-exception.js";
 import {
   type Decimal,
   decimalFromText,
@@ -122,13 +122,13 @@ export function durationToProtoJson(d: Temporal.Duration): string {
  * Parse a protobuf-JSON duration string (see {@link durationToProtoJson})
  * back into a `Temporal.Duration`.
  *
- * @throws SerializationError if the input is not a valid protobuf-JSON
+ * @throws SerializationException if the input is not a valid protobuf-JSON
  *   duration (e.g. an ISO-8601 `"PT1H"`, a bare number, or a trailing
  *   fractional `s` with more than 9 digits).
  */
 export function durationFromProtoJson(value: string): Temporal.Duration {
   if (!PROTO_DURATION_PATTERN.test(value)) {
-    throw new SerializationError(
+    throw new SerializationException(
       `Invalid protobuf-JSON duration ${JSON.stringify(value)}: ` +
         `expected a decimal number of seconds suffixed with "s" (e.g. "3600s").`,
     );
@@ -144,7 +144,7 @@ export function durationFromProtoJson(value: string): Temporal.Duration {
     seconds > PROTO_DURATION_MAX_SECONDS ||
     (seconds === PROTO_DURATION_MAX_SECONDS && nanoseconds > 0)
   ) {
-    throw new SerializationError(
+    throw new SerializationException(
       `Invalid protobuf-JSON duration ${JSON.stringify(value)}: value is out of range.`,
     );
   }
@@ -156,9 +156,9 @@ export function durationFromProtoJson(value: string): Temporal.Duration {
   } catch (cause) {
     /*
      * Temporal rejects seconds beyond its safe-integer range with a RangeError; the wire
-     * contract is a SerializationError for every malformed or overflowing duration.
+     * contract is a SerializationException for every malformed or overflowing duration.
      */
-    throw new SerializationError(
+    throw new SerializationException(
       `Invalid protobuf-JSON duration ${JSON.stringify(value)}: value is out of range.`,
       cause as Error,
     );
@@ -180,7 +180,7 @@ const BASE64_PATTERN = /^[A-Za-z0-9+/]*={0,2}$/;
  */
 export function decodeBase64(value: string): Uint8Array {
   if (value.length % 4 !== 0 || !BASE64_PATTERN.test(value)) {
-    throw new SerializationError(
+    throw new SerializationException(
       `Invalid base64 string: ${JSON.stringify(value)}`,
     );
   }
@@ -235,12 +235,12 @@ function rawInt64(value: bigint): unknown {
   const rawJson = (JSON as unknown as { rawJSON?: (t: string) => unknown })
     .rawJSON;
   if (typeof rawJson !== "function") {
-    throw new SerializationError(
+    throw new SerializationException(
       "JSON.rawJSON is required to write an int64 bigint (Node 21 or newer)",
     );
   }
   if (value < INT64_MIN || value > INT64_MAX) {
-    throw new SerializationError(
+    throw new SerializationException(
       `${value.toString()} is outside the int64 range and cannot be written as an int64`,
     );
   }
@@ -931,7 +931,7 @@ function recordNumberSource(
  * @param obj the wire object that holds the field
  * @param wireName the field's wire name
  * @returns the Decimal, or the value itself when it is null or absent
- * @throws SerializationError when the value is not a JSON number
+ * @throws SerializationException when the value is not a JSON number
  */
 export function decodePlainNumber(obj: unknown, wireName: string): unknown {
   if (obj === null || typeof obj !== "object") {
@@ -948,13 +948,13 @@ export function decodePlainNumber(obj: unknown, wireName: string): unknown {
       ]?.get(wireName) ?? String(raw);
     const value = decimalFromText(text);
     if (value === undefined) {
-      throw new SerializationError(
+      throw new SerializationException(
         `Expected a JSON number for '${wireName}' but received ${text}`,
       );
     }
     return value;
   }
-  throw new SerializationError(
+  throw new SerializationException(
     `Expected a JSON number for '${wireName}' but received ${typeof raw === "string" ? "a quoted string" : typeof raw}`,
   );
 }
@@ -969,7 +969,7 @@ export function decodePlainNumber(obj: unknown, wireName: string): unknown {
  * @param wireName the field's wire name
  * @param nullable whether an element may be null
  * @returns the Decimals, or the value itself when it is null or absent
- * @throws SerializationError when the value is not an array of JSON numbers
+ * @throws SerializationException when the value is not an array of JSON numbers
  */
 export function decodePlainNumberArray(
   obj: unknown,
@@ -998,7 +998,7 @@ export function decodePlainNumberArray(
  * @param obj the wire object that holds the field
  * @param wireName the field's wire name
  * @returns the bigint, or the raw value when it is not an exact int64
- * @throws SerializationError when the runtime has no source-text access and the double is unsafe
+ * @throws SerializationException when the runtime has no source-text access and the double is unsafe
  */
 export function decodeInt64Field(obj: unknown, wireName: string): unknown {
   if (obj === null || typeof obj !== "object") {
@@ -1013,7 +1013,7 @@ export function decodeInt64Field(obj: unknown, wireName: string): unknown {
     return exact;
   }
   if (!JSON_SOURCE_TEXT && !Number.isSafeInteger(raw)) {
-    throw new SerializationError(
+    throw new SerializationException(
       `${wireName} cannot be read exactly: this runtime has no JSON.parse source-text access`,
     );
   }
@@ -1085,7 +1085,7 @@ function recordedSource(holder: unknown, key: string): string | undefined {
  * @param obj the wire object that holds the field
  * @param wireName the field's wire name
  * @returns the Decimal, or the value itself when it is null or absent
- * @throws SerializationError when the value is not a JSON string holding a decimal number
+ * @throws SerializationException when the value is not a JSON string holding a decimal number
  */
 export function decodeStringDecimal(obj: unknown, wireName: string): unknown {
   if (obj === null || typeof obj !== "object") {
@@ -1098,13 +1098,13 @@ export function decodeStringDecimal(obj: unknown, wireName: string): unknown {
   if (typeof raw === "string") {
     const value = decimalFromText(raw, true);
     if (value === undefined) {
-      throw new SerializationError(
+      throw new SerializationException(
         `Expected a decimal number in the JSON string '${wireName}' but received ${JSON.stringify(raw)}`,
       );
     }
     return value;
   }
-  throw new SerializationError(
+  throw new SerializationException(
     `Expected a JSON string for '${wireName}' but received ${typeof raw === "number" ? "a bare number" : typeof raw}`,
   );
 }
@@ -1233,20 +1233,20 @@ export class ObjectSerializer {
    *
    * @param text the raw JSON text
    * @returns the parsed value
-   * @throws SerializationError if the depth limit is exceeded or parsing fails
+   * @throws SerializationException if the depth limit is exceeded or parsing fails
    */
   static parseJson(text: string): unknown {
     const json = text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
     const depth = jsonMaxDepth(json);
     if (depth > MAX_JSON_DEPTH) {
-      throw new SerializationError(
+      throw new SerializationException(
         `JSON nesting depth ${depth} exceeds limit ${MAX_JSON_DEPTH}`,
       );
     }
     try {
       return JSON.parse(json, recordNumberSource);
     } catch (e) {
-      throw new SerializationError(
+      throw new SerializationException(
         `Failed to deserialize JSON: ${e instanceof Error ? e.message : String(e)}`,
         e instanceof Error ? e : undefined,
       );
@@ -1258,7 +1258,7 @@ export class ObjectSerializer {
    * so a foreign value is never serialized silently.
    *
    * @param wrapper the oneOf wrapper instance
-   * @throws SerializationError if the held value matches no variant
+   * @throws SerializationException if the held value matches no variant
    */
   private static assertOneOfVariant(wrapper: object): void {
     const union = wrapper.constructor as {
@@ -1274,7 +1274,9 @@ export class ObjectSerializer {
       );
     });
     if (!isVariant) {
-      throw new SerializationError(`value is not a variant of ${union.name}`);
+      throw new SerializationException(
+        `value is not a variant of ${union.name}`,
+      );
     }
   }
 
@@ -1283,7 +1285,7 @@ export class ObjectSerializer {
    *
    * @param obj the object to serialize
    * @returns JSON string representation, or "null" if object is null/undefined
-   * @throws SerializationError if serialization fails
+   * @throws SerializationException if serialization fails
    */
   static serialize(obj: unknown): string {
     if (obj === null || obj === undefined) {
@@ -1364,7 +1366,7 @@ export class ObjectSerializer {
          * the other SDKs (python allow_nan=False, go, rust, …).
          */
         if (typeof value === "number" && !Number.isFinite(value)) {
-          throw new SerializationError(
+          throw new SerializationException(
             `Non-finite number ${String(value)} is not permitted by RFC 8259 ` +
               `(JSON has no NaN or Infinity).`,
           );
@@ -1429,7 +1431,7 @@ export class ObjectSerializer {
         }
         if (isDecimal(original)) {
           if (!original.isFinite()) {
-            throw new SerializationError(
+            throw new SerializationException(
               `Non-finite decimal ${original.toString()} is not permitted by RFC 8259 (JSON has no NaN or Infinity).`,
             );
           }
@@ -1476,7 +1478,7 @@ export class ObjectSerializer {
               return value.toLowerCase();
             }
             if (ownUuids) {
-              throw new SerializationError(
+              throw new SerializationException(
                 `${_key} is not a canonical UUID: ${JSON.stringify(value)}`,
               );
             }
@@ -1512,7 +1514,7 @@ export class ObjectSerializer {
         return value;
       });
     } catch (e) {
-      throw new SerializationError(
+      throw new SerializationException(
         `Failed to serialize object to JSON: ${e instanceof Error ? e.message : String(e)}`,
         e instanceof Error ? e : undefined,
       );
@@ -1540,7 +1542,7 @@ export class ObjectSerializer {
     }
     const value = decodeUnionValue(json, schemas);
     if (value === NO_VARIANT_MATCH) {
-      throw new SerializationError(
+      throw new SerializationException(
         `Value does not match any of the declared schemas (${schemas.join(", ")}).`,
       );
     }
@@ -1582,7 +1584,7 @@ export class ObjectSerializer {
     const tupleItems = (cls as { TUPLE_ITEMS?: readonly string[] }).TUPLE_ITEMS;
     if (tupleItems) {
       if (!Array.isArray(json) || json.length !== tupleItems.length) {
-        throw new SerializationError(
+        throw new SerializationException(
           `Expected a tuple of ${tupleItems.length} items.`,
         );
       }
@@ -1631,7 +1633,7 @@ export class ObjectSerializer {
       ) {
         const record = json as Record<string, unknown>;
         if (!(discProp in record) && discDefault === undefined) {
-          throw new SerializationError(
+          throw new SerializationException(
             `Missing discriminator property '${discProp}' in payload.`,
           );
         }
@@ -1647,7 +1649,7 @@ export class ObjectSerializer {
               ClassConstructor<T> | undefined)
           : undefined;
         if (!targetCls) {
-          throw new SerializationError(
+          throw new SerializationException(
             `Discriminator value '${discValue}' on '${discProp}' is not listed in ` +
               `the schema mapping (allowed: ${Object.keys(discMapping).join(", ") || "<empty>"}).`,
           );
@@ -1680,7 +1682,7 @@ export class ObjectSerializer {
         if (matchedPlain.length > 0) {
           return new (cls as unknown as new (i: unknown) => T)(matchedPlain);
         }
-        throw new SerializationError(
+        throw new SerializationException(
           `Value does not match any of the declared schemas (${schemas.join(", ")}).`,
         );
       }
@@ -1732,7 +1734,7 @@ export class ObjectSerializer {
              * through; that hides spec/codegen drift. Surface it so callers
              * see a real error instead of an inexplicable null.
              */
-            throw new SerializationError(
+            throw new SerializationException(
               `Discriminator '${discProp}=${discValue}' maps to '${targetName}', ` +
                 `which is not a generated model.`,
             );
@@ -1744,7 +1746,7 @@ export class ObjectSerializer {
            * parse of an empty object. Throw so callers know the payload
            * doesn't match any declared variant.
            */
-          throw new SerializationError(
+          throw new SerializationException(
             `Discriminator value '${discValue}' on '${discProp}' is not listed in ` +
               `the schema mapping (allowed: ${Object.keys(discMapping).join(", ") || "<empty>"}).`,
           );
@@ -1755,7 +1757,7 @@ export class ObjectSerializer {
            * here; Node previously fell through to structural variant-matching
            * and could silently mis-route to the wrong variant. Throw to match.
            */
-          throw new SerializationError(
+          throw new SerializationException(
             `Missing discriminator property '${discProp}' in payload.`,
           );
         }
@@ -1834,7 +1836,7 @@ export class ObjectSerializer {
          * so the caller sees the payload matches no declared variant,
          * matching the validate-each-variant-then-throw canonical.
          */
-        throw new SerializationError(
+        throw new SerializationException(
           `Value does not match any of the declared schemas ` +
             `(${schemas.join(", ")}).`,
         );
@@ -1862,7 +1864,7 @@ export class ObjectSerializer {
       ) {
         for (const key of Object.keys(json as Record<string, unknown>)) {
           if (!strictKeys.has(key)) {
-            throw new SerializationError(
+            throw new SerializationException(
               `Unknown property '${key}' on ${cls.name} ` +
                 `(unevaluatedProperties:false).`,
             );
@@ -1901,10 +1903,10 @@ export class ObjectSerializer {
       }
       return instance;
     } catch (e) {
-      if (e instanceof SerializationError) {
+      if (e instanceof SerializationException) {
         throw e;
       }
-      throw new SerializationError(
+      throw new SerializationException(
         `Failed to deserialize JSON: ${e instanceof Error ? e.message : String(e)}`,
         e instanceof Error ? e : undefined,
       );
@@ -1923,7 +1925,7 @@ export class ObjectSerializer {
     cls: ClassConstructor<T> | ((value: unknown) => T | null),
   ): T[] {
     if (!Array.isArray(json)) {
-      throw new SerializationError(
+      throw new SerializationException(
         "Expected array but received: " + typeof json,
       );
     }
@@ -1943,7 +1945,7 @@ export class ObjectSerializer {
     if (ObjectSerializer.isClassConstructor(cls)) {
       mapped.forEach((x, index) => {
         if (x === null || x === undefined) {
-          throw new SerializationError(
+          throw new SerializationException(
             `Null element at index ${index} of an array of ${(cls as ClassConstructor<T>).name}`,
           );
         }
@@ -1964,7 +1966,7 @@ export class ObjectSerializer {
    * @param stringShaped whether the schema is a `type: string` decimal
    * @param nullable whether a null value is allowed
    * @returns the Decimal, or null for an allowed null
-   * @throws SerializationError when the value is not a decimal of that shape
+   * @throws SerializationException when the value is not a decimal of that shape
    */
   static deserializeDecimal(
     value: unknown,
@@ -1973,7 +1975,7 @@ export class ObjectSerializer {
   ): Decimal | null {
     if (value === null || value === undefined) {
       if (!nullable) {
-        throw new SerializationError(
+        throw new SerializationException(
           "Expected a decimal number but received: null",
         );
       }
@@ -1983,21 +1985,21 @@ export class ObjectSerializer {
       const parsed =
         typeof value === "string" ? decimalFromText(value, true) : undefined;
       if (parsed === undefined) {
-        throw new SerializationError(
+        throw new SerializationException(
           `Expected a decimal number in a JSON string but received ${typeof value === "string" ? JSON.stringify(value) : typeof value}`,
         );
       }
       return parsed;
     }
     if (typeof value !== "number") {
-      throw new SerializationError(
+      throw new SerializationException(
         `Expected a JSON number but received ${typeof value === "string" ? "a quoted string" : typeof value}`,
       );
     }
     const text = pendingNumberSource ?? String(value);
     const parsed = decimalFromText(text);
     if (parsed === undefined) {
-      throw new SerializationError(
+      throw new SerializationException(
         `Expected a JSON number but received ${text}`,
       );
     }
@@ -2070,7 +2072,7 @@ export class ObjectSerializer {
       return {};
     }
     if (typeof json !== "object" || Array.isArray(json)) {
-      throw new SerializationError(
+      throw new SerializationException(
         "Expected map/object but received: " +
           (Array.isArray(json) ? "array" : typeof json),
       );
@@ -2092,7 +2094,7 @@ export class ObjectSerializer {
         rejectNulls &&
         (deserialized === null || deserialized === undefined)
       ) {
-        throw new SerializationError(
+        throw new SerializationException(
           `Null value for key ${JSON.stringify(k)} of a map of ${(cls as ClassConstructor<T>).name}`,
         );
       }
@@ -2129,7 +2131,7 @@ export class ObjectSerializer {
      * Object.values() is exactly the set of wire values. */
     const members = Object.values(enumObj);
     if (!(members as readonly unknown[]).includes(value)) {
-      throw new SerializationError(
+      throw new SerializationException(
         `Unknown enum value: ${JSON.stringify(value)}. ` +
           `Expected one of [${members.map((v) => JSON.stringify(v)).join(", ")}].`,
       );
@@ -2137,7 +2139,7 @@ export class ObjectSerializer {
     return value as T;
   }
 
-  /** Decode a `format: byte` string, rejecting malformed base64 with a SerializationError. */
+  /** Decode a `format: byte` string, rejecting malformed base64 with a SerializationException. */
   static decodeBase64(value: string): Uint8Array {
     return decodeBase64(value);
   }
@@ -2199,13 +2201,13 @@ export class ObjectSerializer {
        * element unless the element schema is nullable. Date leaves keep their
        * null so a nullable timestamp container is not corrupted. */
       if (kind !== "date" && kind !== "plainDate" && !nullable) {
-        throw new SerializationError(`Expected ${kind} but received: null`);
+        throw new SerializationException(`Expected ${kind} but received: null`);
       }
       return null as T;
     }
     if (kind === "string") {
       if (typeof value !== "string") {
-        throw new SerializationError(
+        throw new SerializationException(
           `Expected string but received: ${typeof value}`,
         );
       }
@@ -2215,7 +2217,7 @@ export class ObjectSerializer {
       /* #270 — an int64 field is a bigint built from the number's exact source text (the reviver
        * records it when a double cannot hold the digits), so no digit passes through a double. */
       if (typeof value !== "number") {
-        throw new SerializationError(
+        throw new SerializationException(
           `Expected int64 but received: ${typeof value}`,
         );
       }
@@ -2224,14 +2226,14 @@ export class ObjectSerializer {
         !Number.isSafeInteger(value) &&
         !JSON_SOURCE_TEXT
       ) {
-        throw new SerializationError(
+        throw new SerializationException(
           "This runtime has no JSON.parse source-text access, so an int64 above 2^53 cannot be read exactly",
         );
       }
       const text = pendingNumberSource ?? String(value);
       const exact = int64FromText(text);
       if (exact === undefined) {
-        throw new SerializationError(
+        throw new SerializationException(
           "Expected an int64 integer within [-2^63, 2^63-1] but received: number",
         );
       }
@@ -2239,7 +2241,7 @@ export class ObjectSerializer {
     }
     if (kind === "byte") {
       if (typeof value !== "string") {
-        throw new SerializationError(
+        throw new SerializationException(
           `Expected a base64 string but received: ${typeof value}`,
         );
       }
@@ -2247,7 +2249,7 @@ export class ObjectSerializer {
     }
     if (kind === "plainDate") {
       if (typeof value !== "string" || !isPlainDate(value)) {
-        throw new SerializationError(
+        throw new SerializationException(
           `Expected a YYYY-MM-DD date but received: ${typeof value === "string" ? JSON.stringify(value) : typeof value}`,
         );
       }
@@ -2271,7 +2273,7 @@ export class ObjectSerializer {
                   /^\d{4}-\d{2}-\d{2}$/.test(value)) &&
                 !Number.isNaN(new Date(value).getTime());
     if (!valid) {
-      throw new SerializationError(
+      throw new SerializationException(
         `Expected ${kind} but received: ${typeof value}`,
       );
     }
@@ -2438,7 +2440,7 @@ export class ObjectSerializer {
    * @param json the JSON string to deserialize
    * @param candidates array of deserializer functions that accept a JSON string
    * @returns the first non-null successful result
-   * @throws SerializationError if no candidate matches the JSON — a payload
+   * @throws SerializationException if no candidate matches the JSON — a payload
    *   satisfying none of the declared variants is a contract violation and must
    *   fail loudly rather than be silently dropped to null
    */
@@ -2456,7 +2458,7 @@ export class ObjectSerializer {
         continue;
       }
     }
-    throw new SerializationError("No oneOf/anyOf variant matched the JSON");
+    throw new SerializationException("No oneOf/anyOf variant matched the JSON");
   }
 
   /**
@@ -2466,7 +2468,7 @@ export class ObjectSerializer {
    * @param json the JSON string to deserialize
    * @param candidates array of deserializer functions that accept a JSON string
    * @returns the first non-null successful result
-   * @throws SerializationError if no candidate matches the JSON
+   * @throws SerializationException if no candidate matches the JSON
    */
   static resolveAnyOf<T>(
     json: string,

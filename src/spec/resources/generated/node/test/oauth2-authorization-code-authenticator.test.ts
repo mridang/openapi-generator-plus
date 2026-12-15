@@ -15,9 +15,9 @@ import {
   pkceChallenge,
 } from "../src/auth/oauth/oauth2-authorization-code-authenticator.js";
 import type { ApiClient } from "../src/api-client.js";
-import { OpenAPIError } from "../src/errors/index.js";
+import { OpenAPIException } from "../src/errors/index.js";
 import type { ApiHttpResponse } from "../src/api-http-response.js";
-import { OAuth2ServerError } from "../src/errors/oauth2-server-error.js";
+import { OAuth2ServerException } from "../src/errors/oauth2-server-exception.js";
 import { FakeClock } from "./fake-clock.js";
 
 const testClock = new FakeClock();
@@ -317,7 +317,7 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
       .getAuthHeadersAsync()
       .catch((e: unknown) => e);
     expect((error as Error).constructor).toBe(Error);
-    expect(error).not.toBeInstanceOf(OpenAPIError);
+    expect(error).not.toBeInstanceOf(OpenAPIException);
   });
 
   // bhv: authoauthtwoauthcode030
@@ -515,8 +515,8 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
       .getAuthHeadersAsync()
       .catch((e: unknown) => e);
 
-    expect((error as Error).constructor).toBe(OAuth2ServerError);
-    expect((error as OAuth2ServerError).code).toBe("invalid_grant");
+    expect((error as Error).constructor).toBe(OAuth2ServerException);
+    expect((error as OAuth2ServerException).code).toBe("invalid_grant");
     expect(mockClient.calls).toHaveLength(2);
   });
 
@@ -580,7 +580,7 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
       .catch((e: unknown) => e);
     const headers = await authenticator.getAuthHeadersAsync();
 
-    expect((error as Error).constructor).toBe(OAuth2ServerError);
+    expect((error as Error).constructor).toBe(OAuth2ServerException);
     expect(headers["Authorization"]).toBe("Bearer tok1");
     expect(mockClient.calls).toHaveLength(2);
   });
@@ -679,7 +679,7 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
       .exchangeCode("bad-code")
       .catch((e: unknown) => e);
 
-    expect(error).toBeInstanceOf(OAuth2ServerError);
+    expect(error).toBeInstanceOf(OAuth2ServerException);
     await expect(authenticator.getAuthHeadersAsync()).rejects.toThrow(
       "Must call exchangeCode() before making API requests",
     );

@@ -19,7 +19,7 @@ export class OptionsMemoResponseHeaders {
    *
    * @param headers the response headers, for example `ApiResult.headers`
    * @returns the headers in their declared types
-   * @throws SerializationError when a header value does not parse as its declared type
+   * @throws SerializationException when a header value does not parse as its declared type
    */
   static from(headers: ResponseHeaders): OptionsMemoResponseHeaders {
     return new OptionsMemoResponseHeaders(headers);
