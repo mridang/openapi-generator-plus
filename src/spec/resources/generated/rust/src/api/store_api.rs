@@ -3372,6 +3372,197 @@ impl StoreApi {
         self.base.invoke_api_for_empty_result(params).await
     }
 
+    /// Submits a support ticket
+    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// # Errors
+    ///
+    /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
+    /// * HTTP 403: [`AccessRefusalError`](crate::errors::AccessRefusalError), a ForbiddenError with a [`AccessRefusal`](crate::models::AccessRefusal) body
+    pub async fn submit_ticket(
+        &self,
+        submit_ticket: SubmitTicket,
+        options: Option<&SubmitTicketOptions>,
+    ) -> Result<SubmitTicket, crate::Error> {
+        let result = self
+            .submit_ticket_with_http_info(submit_ticket, options)
+            .await?;
+        /* convenience-empty-body-handling: a body-returning operation that
+         * receives no decodable body must surface the SDK's typed ApiError
+         * (not a silent null / zero value), matching the other SDKs. */
+        let status_code = result.status_code();
+        let raw_body = result.raw_body().to_string();
+        let headers = result.headers().clone();
+        match result.into_data() {
+            Some(data) => Ok(data),
+            None => Err(crate::Error::from(ApiError::new(
+                status_code,
+                "Expected a response body for submit_ticket but received none".to_string(),
+                Some(headers),
+                Some(raw_body),
+            ))),
+        }
+    }
+
+    /// Performs the submit_ticket operation and returns the full API result.
+    pub async fn submit_ticket_with_http_info(
+        &self,
+        submit_ticket: SubmitTicket,
+        options: Option<&SubmitTicketOptions>,
+    ) -> Result<ApiResult<SubmitTicket>, crate::Error> {
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
+         * application/json, is the default
+         * and this operation declares no alternative to select. */
+        self.submit_ticket_invoke(submit_ticket, options, None)
+            .await
+            .map_err(crate::Error::from)
+    }
+
+    /// Shared implementation for the submit_ticket operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn submit_ticket_invoke(
+        &self,
+        submit_ticket: SubmitTicket,
+        options: Option<&SubmitTicketOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> Result<ApiResult<SubmitTicket>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+
+        let mut path = "/store/tickets".to_string();
+
+        let mut query_params: Vec<(String, String, bool)> = Vec::new();
+
+        let mut header_params: HashMap<String, String> = HashMap::new();
+        if let Some(opts) = options {
+            if let Some(ref val) = opts.x_ticket_channel {
+                if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
+                    "X-Ticket-Channel",
+                    Some(&object_serializer::stringify_param(val, "simple", false)?),
+                    None,
+                    "header",
+                    "String",
+                    "",
+                    "simple",
+                    false,
+                ) {
+                    header_params.insert("X-Ticket-Channel".to_string(), v);
+                }
+            }
+        }
+
+        self.base.validate_request_body(&submit_ticket)?;
+        let request_body = Some(object_serializer::serialize(&submit_ticket)?.into_bytes());
+        let multipart: Option<Vec<(String, MultipartValue)>> = None;
+
+        let params = InvokeApiParams {
+            operation: "StoreApi.submit_ticket",
+            method: "POST",
+            path: &path,
+            operation_id: "submitTicket",
+            url_template: "/store/tickets",
+            query_params,
+            header_params,
+            body: request_body,
+            source: None,
+            multipart,
+            accepts: vec!["application/json"],
+            content_type: request_content_type,
+            return_type: "SubmitTicket",
+            call: options.map(|o| o.call_options()).unwrap_or_default(),
+            error_schemas: &[(
+                "403",
+                crate::errors::AccessRefusalError::from_error_response
+                    as crate::errors::api_error::ErrorFactory,
+            )],
+            /* security-none suppression: this operation is declared
+             * `security: []` (explicitly unauthenticated). Pass the no-auth
+             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
+             * than falling back to the client-level authenticator, which would
+             * leak the client credential on reflect-style endpoints. */
+            auth: Some(crate::api::base_api::no_auth_sentinel()),
+        };
+
+        self.base
+            .invoke_api_for_result::<SubmitTicket>(params)
+            .await
+    }
+
+    /// Submits the last ticket again
+    /// * `options`: Options for query, header, form, and cookie parameters.
+    pub async fn submit_ticket_0(
+        &self,
+        options: Option<&SubmitTicket0Options>,
+    ) -> Result<(), crate::Error> {
+        let result = self.submit_ticket_0_with_http_info(options).await?;
+        let _ = result;
+        Ok(())
+    }
+
+    /// Performs the submit_ticket_0 operation and returns the full API result.
+    pub async fn submit_ticket_0_with_http_info(
+        &self,
+        options: Option<&SubmitTicket0Options>,
+    ) -> Result<ApiResult<()>, crate::Error> {
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
+         * application/json, is the default
+         * and this operation declares no alternative to select. */
+        self.submit_ticket_0_invoke(options, None)
+            .await
+            .map_err(crate::Error::from)
+    }
+
+    /// Shared implementation for the submit_ticket_0 operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn submit_ticket_0_invoke(
+        &self,
+        options: Option<&SubmitTicket0Options>,
+
+        request_content_type: Option<&str>,
+    ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+
+        let mut path = "/store/tickets/resubmissions".to_string();
+
+        let mut query_params: Vec<(String, String, bool)> = Vec::new();
+
+        let mut header_params: HashMap<String, String> = HashMap::new();
+
+        let request_body: Option<Vec<u8>> = None;
+        let multipart: Option<Vec<(String, MultipartValue)>> = None;
+
+        let params = InvokeApiParams {
+            operation: "StoreApi.submit_ticket_0",
+            method: "POST",
+            path: &path,
+            operation_id: "SubmitTicket",
+            url_template: "/store/tickets/resubmissions",
+            query_params,
+            header_params,
+            body: request_body,
+            source: None,
+            multipart,
+            accepts: vec![],
+            content_type: request_content_type,
+            return_type: "",
+            call: options.map(|o| o.call_options()).unwrap_or_default(),
+            error_schemas: &[],
+            /* security-none suppression: this operation is declared
+             * `security: []` (explicitly unauthenticated). Pass the no-auth
+             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
+             * than falling back to the client-level authenticator, which would
+             * leak the client credential on reflect-style endpoints. */
+            auth: Some(crate::api::base_api::no_auth_sentinel()),
+        };
+
+        self.base.invoke_api_for_empty_result(params).await
+    }
+
     /// Echoes a memo request with a TRACE request
     /// Revisions of one memo, read and changed with the less common HTTP methods.
     /// * `memo_id`: The memo whose revisions are read or changed
@@ -4020,6 +4211,24 @@ pub trait StoreApiTrait {
         allowance: Allowance,
         options: Option<&SubmitAllowanceOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
+    fn submit_ticket(
+        &self,
+        submit_ticket: SubmitTicket,
+        options: Option<&SubmitTicketOptions>,
+    ) -> impl Future<Output = Result<SubmitTicket, crate::Error>>;
+    fn submit_ticket_with_http_info(
+        &self,
+        submit_ticket: SubmitTicket,
+        options: Option<&SubmitTicketOptions>,
+    ) -> impl Future<Output = Result<ApiResult<SubmitTicket>, crate::Error>>;
+    fn submit_ticket_0(
+        &self,
+        options: Option<&SubmitTicket0Options>,
+    ) -> impl Future<Output = Result<(), crate::Error>>;
+    fn submit_ticket_0_with_http_info(
+        &self,
+        options: Option<&SubmitTicket0Options>,
+    ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
     fn trace_memo(
         &self,
         memo_id: String,
@@ -4468,6 +4677,34 @@ impl StoreApiTrait for StoreApi {
         options: Option<&SubmitAllowanceOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>> {
         StoreApi::submit_allowance_with_http_info(self, allowance, options)
+    }
+    fn submit_ticket(
+        &self,
+        submit_ticket: SubmitTicket,
+        options: Option<&SubmitTicketOptions>,
+    ) -> impl Future<Output = Result<SubmitTicket, crate::Error>> {
+        StoreApi::submit_ticket(self, submit_ticket, options)
+    }
+
+    fn submit_ticket_with_http_info(
+        &self,
+        submit_ticket: SubmitTicket,
+        options: Option<&SubmitTicketOptions>,
+    ) -> impl Future<Output = Result<ApiResult<SubmitTicket>, crate::Error>> {
+        StoreApi::submit_ticket_with_http_info(self, submit_ticket, options)
+    }
+    fn submit_ticket_0(
+        &self,
+        options: Option<&SubmitTicket0Options>,
+    ) -> impl Future<Output = Result<(), crate::Error>> {
+        StoreApi::submit_ticket_0(self, options)
+    }
+
+    fn submit_ticket_0_with_http_info(
+        &self,
+        options: Option<&SubmitTicket0Options>,
+    ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>> {
+        StoreApi::submit_ticket_0_with_http_info(self, options)
     }
     fn trace_memo(
         &self,
