@@ -3119,6 +3119,41 @@ paths:
         '204':
           description: Note stored
 
+  # An operation named like its request body schema, with an optional parameter, so the overload that
+  # leaves the parameter out takes an argument named like the method. Its 403 body is a schema that
+  # has an inline object property `error`.
+  /store/tickets:
+    post:
+      tags: [store]
+      summary: Submits a support ticket
+      operationId: submitTicket
+      security: []
+      parameters:
+        - name: X-Ticket-Channel
+          in: header
+          required: false
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubmitTicket'
+      responses:
+        '200':
+          description: The ticket as stored
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubmitTicket'
+        '403':
+          description: The caller may not submit tickets
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccessRefusal'
+
 security:
   - petStoreBasic: []
   - petStoreBearer: []
@@ -3268,6 +3303,86 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields'
+
+    SubmitTicket:
+      type: object
+      required: [subject]
+      properties:
+        subject:
+          type: string
+          example: Broken latch
+        # A default on an array of an inline enum, under a name whose wire spelling is not its
+        # type-name spelling: the default must name the enum as the enum is declared.
+        reply_channels:
+          type: array
+          items:
+            type: string
+            enum: [text, audio]
+          default: [audio]
+
+    # An error body whose inline object property `error` yields a model named like the typed error.
+    AccessRefusal:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+              example: denied
+
+    # Named like the alias a union `PetFood` takes for its variants.
+    PetFoodType:
+      type: string
+      enum: [dry, wet]
+
+    # An allOf of a reference and an inline member that declares `object`.
+    StampBase:
+      type: object
+      properties:
+        id:
+          type: string
+          example: stamp-1
+
+    StampedRecord:
+      allOf:
+        - $ref: '#/components/schemas/StampBase'
+        - type: object
+          required: [object]
+          properties:
+            object:
+              type: string
+              const: stamp
+
+    # An anyOf with a discriminator whose variants are objects and share one discriminator value.
+    JournalEntry:
+      anyOf:
+        - $ref: '#/components/schemas/TextEntry'
+        - $ref: '#/components/schemas/LinesEntry'
+      discriminator:
+        propertyName: type
+    TextEntry:
+      type: object
+      required: [type, text]
+      properties:
+        type:
+          type: string
+          const: entry
+        text:
+          type: string
+          example: checked
+    LinesEntry:
+      type: object
+      required: [type, lines]
+      properties:
+        type:
+          type: string
+          const: entry
+        lines:
+          type: array
+          items:
+            type: string
 
     Reservation:
       type: object
