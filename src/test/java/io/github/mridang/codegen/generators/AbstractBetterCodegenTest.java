@@ -4539,15 +4539,6 @@ class AbstractBetterCodegenTest {
                 () -> assertNull(java.formatUnionDefault("Level", 0, "List<String>", "x")));
     }
 
-    /** A language that declares no descriptor keeps the shared defaults of every naming hook. */
-    @Test
-    void aLanguageWithoutADescriptorKeepsTheSharedNaming() {
-        final DescriptorlessCodegen rust = new DescriptorlessCodegen();
-        assertAll(
-                () -> assertNull(rust.modelDescriptor()),
-                () -> assertEquals(Set.of(), rust.getReservedEnumMemberNames()));
-    }
-
     @Test
     void aDescriptorLanguageTakesItsEnumRawTypesFromItsDescriptor() {
         final BetterElixirCodegen codegen = new BetterElixirCodegen();
@@ -5082,15 +5073,6 @@ class AbstractBetterCodegenTest {
     void aStringDefaultIsEscapedInsideItsDefaultForm() {
         assertEquals("String::from(\"a\\\"b\")", new BetterRustCodegen().toDefaultValue(
                 new io.swagger.v3.oas.models.media.StringSchema()._default("a\"b")));
-    }
-
-    /** A language with no model descriptor: every language the generator ships has one. */
-    private static final class DescriptorlessCodegen extends BetterRustCodegen {
-        @Override
-        @SuppressWarnings("NullAway")
-        protected io.github.mridang.codegen.generators.model.ModelDescriptor modelDescriptor() {
-            return null;
-        }
     }
 
   @Test

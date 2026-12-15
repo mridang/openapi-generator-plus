@@ -152,7 +152,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Nullable
     private String descriptorLiteral(final Literal.Kind kind, final String value) {
         final ModelDescriptor descriptor = modelDescriptor();
-        final String pattern = descriptor == null ? null : descriptor.literal(kind);
+        final String pattern = descriptor.literal(kind);
         return pattern == null ? null : pattern.replace("{0}", value);
     }
 
@@ -347,10 +347,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         importMapping.clear();
         hideGenerationTimestamp = true;
         final ModelDescriptor descriptor = modelDescriptor();
-        if (descriptor != null) {
-            reservedWords = new HashSet<>(descriptor.reserved());
-            applyTypeVocabulary(descriptor);
-        }
+        reservedWords = new HashSet<>(descriptor.reserved());
+        applyTypeVocabulary(descriptor);
 
         cliOptions.add(CliOption.newString("clientClassName",
                 "Name of the generated API client class (default: Client).")
@@ -524,18 +522,14 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
-     * The declaration of how this language's models look, read by the shared model generator, or
-     * {@code null} for a language whose model decisions are not on the shared generator yet. A
-     * language that returns one takes its name casing, reserved words, reserved-word escape and
-     * shadowed built-ins from it, and declares none of them in its own class. It is called from
-     * the constructor, so it returns a constant and reads no instance state.
+     * The declaration of how this language's models look, read by the shared model generator. The
+     * language takes its name casing, reserved words, reserved-word escape and shadowed built-ins from
+     * it, and declares none of them in its own class. It is called from the constructor, so it
+     * returns a constant and reads no instance state.
      *
-     * @return the language's descriptor, or {@code null}
+     * @return the language's descriptor
      */
-    @Nullable
-    protected ModelDescriptor modelDescriptor() {
-        return null;
-    }
+    protected abstract ModelDescriptor modelDescriptor();
 
     /**
      * The openapi-generator type keys ({@link DefaultCodegen#getSchemaType} returns one for every
@@ -635,15 +629,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return pattern.replace("%", "%%").replace("{0}", argument);
     }
 
-    /** The language's descriptor, for a decision that only a migrated language takes from it. */
-    private ModelDescriptor requireModelDescriptor(final String what) {
-        final ModelDescriptor descriptor = modelDescriptor();
-        if (descriptor == null) {
-            throw new IllegalStateException(getName() + " declares no " + what + " and no model descriptor");
-        }
-        return descriptor;
-    }
-
     /**
      * Fills the layout placeholders of a descriptor pattern: {@code {package}} and
      * {@code {packageName}} (the configured package, or the descriptor's default package when none
@@ -684,7 +669,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final Object configured = additionalProperties.get("packageName");
         final ModelDescriptor descriptor = modelDescriptor();
         return configured != null ? String.valueOf(configured)
-                : descriptor == null ? "" : descriptor.packageDefault();
+                : descriptor.packageDefault();
     }
 
     /**
@@ -694,7 +679,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * takes its field casing.
      */
     protected NamingConvention getVarCasing() {
-        return requireModelDescriptor("variable casing").casing(ModelDescriptor.CasingKind.FIELD);
+        return modelDescriptor().casing(ModelDescriptor.CasingKind.FIELD);
     }
 
     /**
@@ -704,7 +689,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * takes its enum member casing.
      */
     protected NamingConvention getEnumCasing() {
-        return requireModelDescriptor("enum casing").casing(ModelDescriptor.CasingKind.ENUM_MEMBER);
+        return modelDescriptor().casing(ModelDescriptor.CasingKind.ENUM_MEMBER);
     }
 
     /**
@@ -729,10 +714,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Nullable protected String getUniqueItemsSetType() {
         final ModelDescriptor descriptor = modelDescriptor();
-        if (descriptor != null && descriptor.uniqueItemsField() != null) {
+        if (descriptor.uniqueItemsField() != null) {
             return descriptor.uniqueItemsField().replace("{0}", "$1");
         }
-        if (descriptor == null || descriptor.setPattern() == null) {
+        if (descriptor.setPattern() == null) {
             return null;
         }
         final String pattern = descriptor.setPattern();
@@ -758,9 +743,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected String getArrayContainerPattern() {
         final ModelDescriptor descriptor = modelDescriptor();
-        if (descriptor == null) {
-            return "^List<";
-        }
         if (descriptor.uniqueItemsField() == null
                 && (descriptor.setPattern() == null || closesLikeTheList(descriptor))) {
             return "^List<";
@@ -779,7 +761,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected char getQuoteChar() {
         final ModelDescriptor descriptor = modelDescriptor();
-        final String literal = descriptor == null ? null : descriptor.literal(Literal.Kind.STRING);
+        final String literal = descriptor.literal(Literal.Kind.STRING);
         // The quote is the character that opens the descriptor's string literal pattern.
         if (literal == null) {
             return '"';
@@ -2574,7 +2556,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Override
     public String escapeReservedWord(String name) {
-        return NamePipeline.escapeReserved(name, requireModelDescriptor("reserved words"));
+        return NamePipeline.escapeReserved(name, modelDescriptor());
     }
 
     /**
@@ -2615,13 +2597,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final ModelDescriptor descriptor = modelDescriptor();
         // An unformatted integer was given int64 by NormalizeIntegerWidthRule; a language that
         // splits the two (#270) prints the descriptor's unformatted-integer text for it.
-        if (descriptor != null
-                && descriptor.unformattedInteger() != null
+        if (descriptor.unformattedInteger() != null
                 && descriptor.scalarText(TypeNode.ScalarKind.INT64).equals(type)
                 && NormalizeIntegerWidthRule.isUnformattedInteger(schema)) {
             return descriptor.unformattedInteger();
         }
-        return descriptor != null && descriptor.declaresTypes()
+        return descriptor.declaresTypes()
                 ? DescriptorTypes.schemaType(schema, type, descriptor, languageSpecificPrimitives, this::toModelName)
                 : type;
     }
@@ -2640,21 +2621,21 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @SuppressWarnings("rawtypes")
     private String mappedSchemaType(Schema schema) {
         final ModelDescriptor descriptor = modelDescriptor();
-        if (descriptor != null && isDecimalNumber(schema)) {
+        if (isDecimalNumber(schema)) {
             final TypeNode.ScalarKind declared = descriptor.formatScalar("number", "decimal");
             return descriptor.scalarText(declared != null ? declared : TypeNode.ScalarKind.DECIMAL);
         }
-        if (descriptor != null && descriptor.referencesNameTheModel() && schema != null && schema.get$ref() != null) {
+        if (descriptor.referencesNameTheModel() && schema != null && schema.get$ref() != null) {
             return toModelName(ModelUtils.getSimpleRef(schema.get$ref()));
         }
         final String type = super.getSchemaType(schema);
-        if (descriptor != null && schema != null && type != null) {
+        if (schema != null && type != null) {
             final TypeNode.ScalarKind formatted = descriptor.formatScalar(type, schema.getFormat());
             if (formatted != null) {
                 return descriptor.scalarText(formatted);
             }
         }
-        if (descriptor != null && schema != null && schema.get$ref() == null
+        if (schema != null && schema.get$ref() == null
                 && "decimal".equals(schema.getFormat())
                 && (descriptor.scalarText(TypeNode.ScalarKind.FLOAT64).equals(typeMapping.get(type))
                         || "number".equals(type)) && descriptor.declaresScalar(TypeNode.ScalarKind.DECIMAL)) {
@@ -2662,7 +2643,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             // the base class types a number by its type key, not its format.
             return descriptor.scalarText(TypeNode.ScalarKind.DECIMAL);
         }
-        if (descriptor != null && schema != null && schema.get$ref() != null && type != null) {
+        if (schema != null && schema.get$ref() != null && type != null) {
             final String mapped = typeMapping.get(type);
             // A built-in the language prints under its own name (Email, the brand type) is a primitive
             // text too, yet a reference by that name still names the model.
@@ -2706,7 +2687,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Override
     public String toModelImport(String name) {
-        final ModelDescriptor descriptor = requireModelDescriptor("model imports");
+        final ModelDescriptor descriptor = modelDescriptor();
         if (descriptor.modelImport().isEmpty()) {
             return super.toModelImport(name);
         }
@@ -2720,7 +2701,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Override
     public String getTypeDeclaration(String name) {
         final ModelDescriptor descriptor = modelDescriptor();
-        if (descriptor != null && descriptor.declaresTypes() && !languageSpecificPrimitives.contains(name)) {
+        if (descriptor.declaresTypes() && !languageSpecificPrimitives.contains(name)) {
             return DescriptorTypes.modelReference(name, descriptor, modelPackage);
         }
         return super.getTypeDeclaration(name);
@@ -2738,7 +2719,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Override
     public String modelFileFolder() {
         return Path.of(outputFolder, CodeNames.modelFolder(
-                expandLayout(requireModelDescriptor("model folder").folderDir()), getSourceFolder(), modelPackage)).toString();
+                expandLayout(modelDescriptor().folderDir()), getSourceFolder(), modelPackage)).toString();
     }
 
     /**
@@ -2747,7 +2728,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Override
     public String apiFileFolder() {
-        return Path.of(outputFolder, expandLayout(requireModelDescriptor("API folder").apiDir())).toString();
+        return Path.of(outputFolder, expandLayout(modelDescriptor().apiDir())).toString();
     }
 
     /** Whether the user supplied {@code licenseId}; if not, {@code info.license.identifier} wins. */
@@ -2805,18 +2786,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Override
     public String toDefaultValue(Schema schema) {
         final ModelDescriptor descriptor = modelDescriptor();
-        if (descriptor != null) {
-            return descriptorDefault(descriptor, schema);
-        }
-        if (schema == null) {
-            return null;
-        }
-        final Schema resolved = ModelUtils.getReferencedSchema(this.openAPI, schema);
-        if (ModelUtils.isBooleanSchema(resolved) && resolved.getDefault() != null) {
-            return Boolean.parseBoolean(resolved.getDefault().toString())
-                    ? getTrueLiteral() : getFalseLiteral();
-        }
-        return null;
+        return descriptorDefault(descriptor, schema);
     }
 
     /**
@@ -2949,7 +2919,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Nullable
     private String defaultForm(final ModelDescriptor.DefaultForm form, final String... values) {
         final ModelDescriptor descriptor = modelDescriptor();
-        final String pattern = descriptor == null ? null : descriptor.defaultForm(form);
+        final String pattern = descriptor.defaultForm(form);
         return pattern == null ? null : ModelDescriptor.fill(expandModelLayout(pattern), values);
     }
 
@@ -2962,14 +2932,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected String escapeStringDefault(final String text) {
         final ModelDescriptor descriptor = modelDescriptor();
-        return descriptor != null ? descriptor.escapeString(text)
-                : text.replace("\\", "\\\\").replace("\"", "\\\"");
+        return descriptor.escapeString(text);
     }
 
     /** The separator of the elements of a container default. */
     private String defaultSeparator() {
         final ModelDescriptor descriptor = modelDescriptor();
-        return descriptor == null ? ", " : descriptor.defaultSeparator();
+        return descriptor.defaultSeparator();
     }
 
     /**
@@ -3165,8 +3134,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final ModelDescriptor leafDescriptor = modelDescriptor();
         // The copy is not the schema the integer rule rewrote, so an unformatted integer is told
         // apart again here: it keeps its 32-bit literal in a language that types it apart (#270).
-        final boolean unformattedInteger = leafDescriptor != null
-                && leafDescriptor.unformattedInteger() != null
+        final boolean unformattedInteger = leafDescriptor.unformattedInteger() != null
                 && NormalizeIntegerWidthRule.isUnformattedInteger(resolved);
         leaf.setFormat(unformattedInteger ? null : resolved.getFormat());
         leaf.setDefault(value);
@@ -3319,13 +3287,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected boolean rendersInlineEnumDefaults() {
         final ModelDescriptor descriptor = modelDescriptor();
-        return descriptor != null && descriptor.inlineEnumDefaults();
+        return descriptor.inlineEnumDefaults();
     }
 
     /** A model named in a default: its reference when the descriptor declares types, else its name. */
     private String defaultTypeReference(final String type) {
         final ModelDescriptor descriptor = modelDescriptor();
-        return descriptor != null && descriptor.declaresTypes()
+        return descriptor.declaresTypes()
                 ? DescriptorTypes.modelReference(type, descriptor, modelPackage) : type;
     }
 
@@ -3583,7 +3551,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             final String literal,
             final boolean anyOf) {
         final ModelDescriptor descriptor = modelDescriptor();
-        if (anyOf && descriptor != null && descriptor.defaultForm(ModelDescriptor.DefaultForm.INCLUSIVE_UNION) != null) {
+        if (anyOf && descriptor.defaultForm(ModelDescriptor.DefaultForm.INCLUSIVE_UNION) != null) {
             return unionForm(ModelDescriptor.DefaultForm.INCLUSIVE_UNION, unionType, branchType, literal);
         }
         return formatUnionDefault(unionType, branch, branchType, literal);
@@ -3597,7 +3565,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Nullable
     private String unionForm(final ModelDescriptor.DefaultForm form, final String unionType,
             final String branchType, final String literal) {
-        final ModelDescriptor descriptor = requireModelDescriptor("union default");
+        final ModelDescriptor descriptor = modelDescriptor();
         final String pattern = defaultForm(form);
         if (pattern == null || !DescriptorTypes.wrapsUnionDefault(descriptor, branchType)) {
             return null;
@@ -3615,8 +3583,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Nullable
     protected String formatUnionDefault(
             final String unionType, final int branch, final String branchType, final String literal) {
-        return modelDescriptor() == null ? null
-                : unionForm(ModelDescriptor.DefaultForm.UNION, unionType, branchType, literal);
+        return unionForm(ModelDescriptor.DefaultForm.UNION, unionType, branchType, literal);
     }
 
     /**
@@ -3694,8 +3661,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             fields.add(new ModelDefaultField(toVarName(key), isRequired, literal));
         }
         final ModelDescriptor descriptor = modelDescriptor();
-        if (!required.isEmpty() && descriptor != null
-                && descriptor.defaultForm(ModelDescriptor.DefaultForm.MODEL_ZERO) != null) {
+        if (!required.isEmpty() && descriptor.defaultForm(ModelDescriptor.DefaultForm.MODEL_ZERO) != null) {
             /* The constructor takes the required values in the form the field holds, so the default
              * starts from the zero value and sets every field through its setter. */
             final StringBuilder literal = new StringBuilder(defaultForm(
@@ -3721,7 +3687,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @SuppressWarnings("rawtypes")
     protected String formatDecimalDefault(final java.math.BigDecimal value) {
         final ModelDescriptor descriptor = modelDescriptor();
-        if (descriptor != null && !descriptor.decimalElementDefaults()) {
+        if (!descriptor.decimalElementDefaults()) {
             // A language whose decimal takes no element literal writes no decimal element default (D225).
             return null;
         }
@@ -3799,8 +3765,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Nullable
     protected String formatEnumDefault(final String enumType, final String member) {
         final ModelDescriptor descriptor = modelDescriptor();
-        final String spelled = descriptor != null
-                && descriptor.enumMemberSpelling() == ModelDescriptor.EnumMemberSpelling.LOWER_CASE
+        final String spelled = descriptor.enumMemberSpelling() == ModelDescriptor.EnumMemberSpelling.LOWER_CASE
                 ? member.toLowerCase(Locale.ROOT) : member;
         return defaultForm(ModelDescriptor.DefaultForm.ENUM_MEMBER, defaultTypeReference(enumType), spelled);
     }
@@ -3858,21 +3823,19 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     protected String formatModelDefault(
             final String modelType, final List<ModelDefaultField> fields) {
         final ModelDescriptor descriptor = modelDescriptor();
-        if (fields.isEmpty() && descriptor != null
-                && descriptor.defaultForm(ModelDescriptor.DefaultForm.MODEL_EMPTY) != null) {
+        if (fields.isEmpty() && descriptor.defaultForm(ModelDescriptor.DefaultForm.MODEL_EMPTY) != null) {
             return defaultForm(ModelDescriptor.DefaultForm.MODEL_EMPTY, modelType);
         }
         final List<String> setters = new ArrayList<>();
         final StringBuilder chained = new StringBuilder();
         final List<ModelDefaultField> ordered = new ArrayList<>(fields);
-        if (descriptor != null && descriptor.requiredArgumentsFirst()) {
+        if (descriptor.requiredArgumentsFirst()) {
             // A stable sort: the required fields in declared order, then the optional ones.
             ordered.sort((a, b) -> Boolean.compare(!a.required, !b.required));
         }
-        final boolean chains = descriptor != null
-                && descriptor.defaultForm(ModelDescriptor.DefaultForm.MODEL_CHAINED_FIELD) != null;
+        final boolean chains = descriptor.defaultForm(ModelDescriptor.DefaultForm.MODEL_CHAINED_FIELD) != null;
         for (final ModelDefaultField field : ordered) {
-            if (chains && descriptor != null && !field.required) {
+            if (chains && !field.required) {
                 final String bare = field.varName.startsWith(descriptor.escapeText())
                         ? field.varName.substring(descriptor.escapeText().length()) : field.varName;
                 chained.append(defaultForm(ModelDescriptor.DefaultForm.MODEL_CHAINED_FIELD, bare, field.literal));
@@ -3885,7 +3848,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             setters.add(setter);
         }
         final String model = defaultForm(ModelDescriptor.DefaultForm.MODEL, defaultTypeReference(modelType),
-                String.join(descriptor == null ? "" : descriptor.modelFieldSeparator(), setters));
+                String.join(descriptor.modelFieldSeparator(), setters));
         return model == null ? null : model + chained;
     }
 
@@ -3984,7 +3947,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Override
     public String getTypeDeclaration(Schema schema) {
         final ModelDescriptor descriptor = modelDescriptor();
-        if (descriptor == null || !descriptor.declaresTypes()) {
+        if (!descriptor.declaresTypes()) {
             return sharedTypeDeclaration(schema);
         }
         if (descriptor.erasesContainerItems() && ModelUtils.isArraySchema(schema)) {
@@ -4007,7 +3970,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final ModelDescriptor descriptor = modelDescriptor();
         if (ModelUtils.isArraySchema(schema)) {
             final Schema inner = ModelUtils.getSchemaItems(schema);
-            if (descriptor != null && descriptor.setPattern() != null
+            if (descriptor.setPattern() != null
                     && !(descriptor.setsOnlyInModels() && ModelUtils.isSet(schema))) {
                 // A descriptor that declares its set pattern spells every container from its patterns.
                 final String pattern = ModelUtils.isSet(schema) ? descriptor.setPattern() : descriptor.listPattern();
@@ -4019,7 +3982,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     Optional.ofNullable(ModelUtils.getAdditionalProperties(schema))
                             .map(this::getTypeDeclaration)
                             .orElseGet(this::getMapDefaultValueType);
-            if (descriptor != null && descriptor.setPattern() != null) {
+            if (descriptor.setPattern() != null) {
                 return descriptor.mapPattern().replace("{0}", valueType);
             }
             return formatMapType(getSchemaType(schema), getMapKeyType(), valueType);
@@ -4113,7 +4076,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected String qualifiedModelReference(final String modelName) {
         final ModelDescriptor descriptor = modelDescriptor();
-        if (descriptor == null || descriptor.qualifiedReference() == null) {
+        if (descriptor.qualifiedReference() == null) {
             return modelName;
         }
         return expandModelLayout(descriptor.qualifiedReference()).replace("{0}", modelName);
@@ -4156,7 +4119,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected String getMapKeyType() {
         final ModelDescriptor descriptor = modelDescriptor();
-        return descriptor == null || descriptor.mapKey() == null ? "String" : descriptor.mapKey();
+        return descriptor.mapKey() == null ? "String" : descriptor.mapKey();
     }
 
     /**
@@ -4166,7 +4129,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected String getMapDefaultValueType() {
         final ModelDescriptor descriptor = modelDescriptor();
-        return descriptor == null || descriptor.mapDefaultValue() == null
+        return descriptor.mapDefaultValue() == null
                 ? "Object" : descriptor.mapDefaultValue();
     }
 
@@ -4266,7 +4229,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         try {
             final CodegenModel model = buildModel(name, schema);
             final ModelDescriptor descriptor = modelDescriptor();
-            if (descriptor != null && descriptor.summaryEndsWithPeriod()) {
+            if (descriptor.summaryEndsWithPeriod()) {
                 model.description = endWithPeriod(model.description);
             }
             return model;
@@ -4471,10 +4434,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Override
     public ModelsMap postProcessModels(ModelsMap objs) {
         final ModelsMap result = postProcessModelsOfAllLanguages(objs);
-        if (modelDescriptor() != null) {
-            for (final ModelMap modelMap : result.getModels()) {
-                orderVariantsAsDeclared(modelMap.getModel());
-            }
+        for (final ModelMap modelMap : result.getModels()) {
+            orderVariantsAsDeclared(modelMap.getModel());
         }
         return result;
     }
@@ -5125,7 +5086,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     protected String getEnumDefaultValue(String defaultValue, String dataType) {
         final String matched = super.getEnumDefaultValue(defaultValue, dataType);
         final ModelDescriptor descriptor = modelDescriptor();
-        if (matched.equals(defaultValue) && !isQuotedLiteral(defaultValue) && descriptor != null && dataType != null
+        if (matched.equals(defaultValue) && !isQuotedLiteral(defaultValue) && dataType != null
                 && dataType.equals(descriptor.scalarText(TypeNode.ScalarKind.STRING))) {
             return toEnumValue(defaultValue, "String");
         }
@@ -5149,14 +5110,14 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected void fixEnumDefaultValue(CodegenProperty prop, CodegenModel model) {
         final ModelDescriptor descriptor = modelDescriptor();
-        if (descriptor != null && descriptor.refSiblingEnumDefaultIsMember() && prop.defaultValue == null
+        if (descriptor.refSiblingEnumDefaultIsMember() && prop.defaultValue == null
                 && Boolean.TRUE.equals(prop.vendorExtensions.get("siblingDefaultIsEnum"))
                 && prop.vendorExtensions.get("siblingDefaultEnumType") != null) {
             prop.defaultValue = defaultForm(ModelDescriptor.DefaultForm.ENUM_MEMBER,
                     String.valueOf(prop.vendorExtensions.get("siblingDefaultEnumType")),
                     String.valueOf(prop.vendorExtensions.get("siblingDefaultEnumVar")));
         }
-        if (descriptor != null && descriptor.rawEnumDefaults()
+        if (descriptor.rawEnumDefaults()
                 && !descriptor.enumDefaultIsMember()
                 && prop.isEnum
                 && prop.vendorExtensions.get("enumDefaultMember") instanceof String) {
@@ -5173,7 +5134,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             }
             return;
         }
-        if (descriptor != null && descriptor.inlineEnumsNamedByOwner()) {
+        if (descriptor.inlineEnumsNamedByOwner()) {
             // The base sets an enum REFERENCE ("StatusEnum.PLACED"); an inline enum is named after
             // its owner, so the member is written as the descriptor's member of OrderStatusEnum.
             if (prop.defaultValue != null && prop.isEnum && !prop.isContainer && prop.defaultValue.contains(".")
@@ -5186,10 +5147,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             }
             return;
         }
-        if (descriptor != null && descriptor.enumDefaultIsMember()) {
+        if (descriptor.enumDefaultIsMember()) {
             return;
         }
-        if (descriptor != null && descriptor.defaultForm(ModelDescriptor.DefaultForm.ENUM_MEMBER) != null) {
+        if (descriptor.defaultForm(ModelDescriptor.DefaultForm.ENUM_MEMBER) != null) {
             fixEnumDefaultMember(prop, model);
             return;
         }
@@ -5219,7 +5180,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     private void typeInlineEnumArray(final CodegenModel model, final CodegenProperty property) {
         final ModelDescriptor descriptor = modelDescriptor();
-        if (descriptor == null || !descriptor.typesInlineEnumArrays()) {
+        if (!descriptor.typesInlineEnumArrays()) {
             return;
         }
         final String enumType = markInlineEnumArray(model, property);
@@ -5478,18 +5439,14 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         typeInlineEnumArray(model, property);
 
         final ModelDescriptor descriptor = modelDescriptor();
-        if (descriptor != null) {
-            if (property.isEnum) {
-                property.vendorExtensions.put("enumBaseClause", inlineEnumClause(descriptor, property));
-            }
-            keepStringForUriSubformats(property, descriptor.scalarText(TypeNode.ScalarKind.STRING));
-            applyModelFormats(descriptor, property);
-            markDescriptorProperty(model, property, descriptor);
+        if (property.isEnum) {
+            property.vendorExtensions.put("enumBaseClause", inlineEnumClause(descriptor, property));
         }
-        if (descriptor != null) {
-            if (descriptor.inlineEnumArrays()) {
-                typeInlineEnumArray(descriptor, model, property);
-            }
+        keepStringForUriSubformats(property, descriptor.scalarText(TypeNode.ScalarKind.STRING));
+        applyModelFormats(descriptor, property);
+        markDescriptorProperty(model, property, descriptor);
+        if (descriptor.inlineEnumArrays()) {
+            typeInlineEnumArray(descriptor, model, property);
         }
     }
 
@@ -5714,11 +5671,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final String unique = uniqueModelNames.get(name);
         final String modelName = unique != null ? unique : baseModelName(name);
         final ModelDescriptor descriptor = modelDescriptor();
-        if (descriptor != null) {
-            return NamePipeline.freeForbiddenTypeName(
-                    descriptor.shadowedBuiltins().getOrDefault(modelName, modelName), descriptor);
-        }
-        return modelName;
+        return NamePipeline.freeForbiddenTypeName(
+                descriptor.shadowedBuiltins().getOrDefault(modelName, modelName), descriptor);
     }
 
     /**
@@ -5799,7 +5753,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
     /** The class name of a schema name before any numbering for a clash with another schema. */
     private String baseModelName(String name) {
-        final ModelDescriptor descriptor = requireModelDescriptor("model names");
+        final ModelDescriptor descriptor = modelDescriptor();
         return NamePipeline.typeName(NamePipeline.sanitizeTypeName(name, descriptor), descriptor,
                 new PipelineInput(this::sanitizeName, Map.of(), allSdkOwnTypeNames()));
     }
@@ -5896,9 +5850,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected Set<String> reservedMemberNames() {
         final ModelDescriptor descriptor = modelDescriptor();
-        if (descriptor == null) {
-            return Set.of();
-        }
         return new HashSet<>(descriptor.reservedMembers());
     }
 
@@ -5921,7 +5872,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
     /** The descriptor's field casing of a sanitised name ({@link NamePipeline#caseField}). */
     protected final String applyVarNameCasing(String sanitizedName) {
-        return NamePipeline.caseField(sanitizedName, requireModelDescriptor("variable casing"));
+        return NamePipeline.caseField(sanitizedName, modelDescriptor());
     }
 
     /**
@@ -6023,10 +5974,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             return value;
         }
         final ModelDescriptor descriptor = modelDescriptor();
-        if (descriptor != null && descriptor.hasControlStringPattern()) {
+        if (descriptor.hasControlStringPattern()) {
             return descriptor.stringLiteral(value);
         }
-        if (descriptor != null && descriptor.enumValuesQuotedByTemplate()) {
+        if (descriptor.enumValuesQuotedByTemplate()) {
             return descriptor.escapeString(value);
         }
         return quoteEnumValue(escapeEnumStringValue(value));
@@ -6137,17 +6088,14 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             case NUMBER:
                 final String decimal = decimalLiteral(value);
                 final ModelDescriptor descriptor = modelDescriptor();
-                return descriptor != null && descriptor.zeroFloat() != null && "0.0".equals(decimal)
+                return descriptor.zeroFloat() != null && "0.0".equals(decimal)
                         ? descriptor.zeroFloat() : decimal;
             case BOOLEAN:
-                if (modelDescriptor() != null) {
-                    return Boolean.parseBoolean(value.trim())
-                            ? modelDescriptor().trueLiteral() : modelDescriptor().falseLiteral();
-                }
-                return value.trim().toLowerCase(Locale.ROOT);
+                return Boolean.parseBoolean(value.trim())
+                        ? modelDescriptor().trueLiteral() : modelDescriptor().falseLiteral();
             case STRING:
             default:
-                if (modelDescriptor() != null && modelDescriptor().enumValuesQuotedByTemplate()) {
+                if (modelDescriptor().enumValuesQuotedByTemplate()) {
                     return modelDescriptor().stringLiteral(value);
                 }
                 return toEnumValue(value, "String");
@@ -6167,7 +6115,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             final EnumValueKind kind, final String value, final boolean isLong) {
         final String literal = formatEnumLiteral(kind, value);
         final ModelDescriptor descriptor = modelDescriptor();
-        if (descriptor != null && descriptor.typedEnumLiterals() && kind == EnumValueKind.INTEGER && isLong) {
+        if (descriptor.typedEnumLiterals() && kind == EnumValueKind.INTEGER && isLong) {
             final String pattern = descriptor.literal(Literal.Kind.INT64);
             return pattern == null ? literal : pattern.replace("{0}", literal);
         }
@@ -6224,7 +6172,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @return the raw type
      */
     protected String enumRawType(EnumValueKind kind, boolean isLong) {
-        final ModelDescriptor descriptor = requireModelDescriptor("enum raw types");
+        final ModelDescriptor descriptor = modelDescriptor();
         final Literal.Kind literal;
         switch (kind) {
             case INTEGER:
@@ -6310,10 +6258,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         property.vendorExtensions.put("enumIsString", kind == EnumValueKind.STRING);
         property.vendorExtensions.put("enumIsInteger", kind == EnumValueKind.INTEGER);
         property.vendorExtensions.put("enumIsBoolean", kind == EnumValueKind.BOOLEAN);
-        if (modelDescriptor() != null) {
-            property.vendorExtensions.put(
-                    "enumBaseClause", modelDescriptor().enumClause(literalKind(kind, property.isLong)));
-        }
+        property.vendorExtensions.put(
+                "enumBaseClause", modelDescriptor().enumClause(literalKind(kind, property.isLong)));
     }
 
     /** Resolves the kind of an enum model once, from its schema, as {@link #resolveEnumOfProperty} does. */
@@ -6331,10 +6277,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         model.vendorExtensions.put("enumIsString", kind == EnumValueKind.STRING);
         model.vendorExtensions.put("enumIsInteger", kind == EnumValueKind.INTEGER);
         model.vendorExtensions.put("enumIsBoolean", kind == EnumValueKind.BOOLEAN);
-        if (modelDescriptor() != null) {
-            model.vendorExtensions.put(
-                    "enumBaseClause", modelDescriptor().enumClause(literalKind(kind, model.isLong)));
-        }
+        model.vendorExtensions.put(
+                "enumBaseClause", modelDescriptor().enumClause(literalKind(kind, model.isLong)));
     }
 
     /**
@@ -6538,18 +6482,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected Set<String> getReservedEnumMemberNames() {
         final ModelDescriptor descriptor = modelDescriptor();
-        if (descriptor != null) {
-            return descriptor.reservedEnumMembers();
-        }
-        return Collections.emptySet();
+        return descriptor.reservedEnumMembers();
     }
 
     private void renameReservedEnumMembers(List<Map<String, Object>> enumVars) {
         final ModelDescriptor descriptor = modelDescriptor();
         final Set<String> reserved = new HashSet<>(getReservedEnumMemberNames());
-        if (descriptor != null) {
-            reserved.addAll(descriptor.taken(ModelDescriptor.CasingKind.ENUM_MEMBER));
-        }
+        reserved.addAll(descriptor.taken(ModelDescriptor.CasingKind.ENUM_MEMBER));
         if (reserved.isEmpty()) {
             return;
         }
@@ -6860,7 +6799,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * strings.
      */
     protected Set<String> getNumericDataTypes() {
-        final ModelDescriptor descriptor = requireModelDescriptor("numeric data types");
+        final ModelDescriptor descriptor = modelDescriptor();
         if (!descriptor.numericTypes().isEmpty()) {
             return descriptor.numericTypes();
         }
@@ -6891,10 +6830,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected String getArrayTypeTemplate() {
         final ModelDescriptor descriptor = modelDescriptor();
-        if (descriptor != null && descriptor.arrayTemplate() != null) {
+        if (descriptor.arrayTemplate() != null) {
             return descriptor.arrayTemplate();
         }
-        return formatTemplate(requireModelDescriptor("array type template").listPattern(), "%2$s");
+        return formatTemplate(modelDescriptor().listPattern(), "%2$s");
     }
 
     /**
@@ -6911,10 +6850,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected String getMapTypeTemplate() {
         final ModelDescriptor descriptor = modelDescriptor();
-        if (descriptor != null && descriptor.mapTemplate() != null) {
+        if (descriptor.mapTemplate() != null) {
             return descriptor.mapTemplate();
         }
-        return formatTemplate(requireModelDescriptor("map type template").mapPattern(), "%3$s");
+        return formatTemplate(modelDescriptor().mapPattern(), "%3$s");
     }
 
 
@@ -6934,7 +6873,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (declared != null) {
             return declared;
         }
-        return modelDescriptor() == null ? "null" : modelDescriptor().nullLiteral();
+        return modelDescriptor().nullLiteral();
     }
 
     /**
@@ -6942,7 +6881,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * Defaults to {@code "true"}; Python overrides to {@code "True"}.
      */
     protected String getTrueLiteral() {
-        return modelDescriptor() == null ? "true" : modelDescriptor().trueLiteral();
+        return modelDescriptor().trueLiteral();
     }
 
     /**
@@ -6950,7 +6889,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * Defaults to {@code "false"}; Python overrides to {@code "False"}.
      */
     protected String getFalseLiteral() {
-        return modelDescriptor() == null ? "false" : modelDescriptor().falseLiteral();
+        return modelDescriptor().falseLiteral();
     }
 
     // =========================================================================
@@ -6983,9 +6922,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected Set<String> sdkOwnTypeNames() {
         final ModelDescriptor descriptor = modelDescriptor();
-        if (descriptor == null) {
-            return Set.of();
-        }
         final Set<String> names = new java.util.HashSet<>(descriptor.ownTypeNames());
         names.addAll(descriptor.suffixedTypeNames());
         return names;
@@ -7003,7 +6939,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected Map<String, String> shadowableBuiltinTypes() {
         final ModelDescriptor descriptor = modelDescriptor();
-        return descriptor == null ? Map.of() : descriptor.qualifiedBuiltins();
+        return descriptor.qualifiedBuiltins();
     }
 
     /**
@@ -7016,7 +6952,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected boolean alwaysQualifyBuiltinTypes() {
         final ModelDescriptor descriptor = modelDescriptor();
-        return descriptor != null && descriptor.alwaysQualifyBuiltins();
+        return descriptor.alwaysQualifyBuiltins();
     }
 
     /**
@@ -7247,7 +7183,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected boolean sortVarsByDefaultValue() {
         final ModelDescriptor descriptor = modelDescriptor();
-        return descriptor != null && descriptor.fieldOrder() != ModelDescriptor.FieldOrder.DECLARED;
+        return descriptor.fieldOrder() != ModelDescriptor.FieldOrder.DECLARED;
     }
 
     // =========================================================================
@@ -7285,7 +7221,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected boolean filtersOneOfAnyOfPrimitives() {
         final ModelDescriptor descriptor = modelDescriptor();
-        return descriptor != null && !descriptor.primitiveUnionMembers();
+        return !descriptor.primitiveUnionMembers();
     }
 
     /**
@@ -8374,7 +8310,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected String unionVariantBaseName(final CodegenProperty variant) {
         final ModelDescriptor descriptor = modelDescriptor();
-        if (descriptor != null && descriptor.variantNaming() == ModelDescriptor.VariantNaming.TYPE_TEXT) {
+        if (descriptor.variantNaming() == ModelDescriptor.VariantNaming.TYPE_TEXT) {
             return descriptor.variantBaseName(variant.dataType == null
                     ? descriptor.scalarText(TypeNode.ScalarKind.ANY) : variant.dataType);
         }
@@ -8390,15 +8326,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 startOfWord = true;
             }
         }
-        if (descriptor != null) {
-            // A container variant names its kind, read from the declared text of its type, so
-            // [Data] is DataList and [String: Int] StringIntMap. A type that holds a map anywhere
-            // takes the map suffix, so a list of maps is a ...Map variant, as the SDKs name it.
-            if (type.contains(patternPrefix(descriptor.mapPattern()))) {
-                name.append(descriptor.variantMapSuffix());
-            } else if (type.startsWith(patternPrefix(descriptor.listPattern()))) {
-                name.append(descriptor.variantListSuffix());
-            }
+        // A container variant names its kind, read from the declared text of its type, so
+        // [Data] is DataList and [String: Int] StringIntMap. A type that holds a map anywhere
+        // takes the map suffix, so a list of maps is a ...Map variant, as the SDKs name it.
+        if (type.contains(patternPrefix(descriptor.mapPattern()))) {
+            name.append(descriptor.variantMapSuffix());
+        } else if (type.startsWith(patternPrefix(descriptor.listPattern()))) {
+            name.append(descriptor.variantListSuffix());
         }
         return name.toString();
     }
@@ -8484,12 +8418,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             variants.get(i).vendorExtensions.put("variantName", names.get(i));
             variants.get(i).vendorExtensions.put("isFreeFormVariant", isFreeFormUnionVariant(variants.get(i)));
             final ModelDescriptor descriptor = modelDescriptor();
-            if (descriptor != null) {
-                final String type = variants.get(i).dataType == null
-                        ? descriptor.scalarText(TypeNode.ScalarKind.ANY) : variants.get(i).dataType;
-                variants.get(i).vendorExtensions.put("isPlainVariant", descriptor.isPlainVariantType(type));
-                variants.get(i).vendorExtensions.put("isObjectVariant", descriptor.isAnyVariantType(type));
-            }
+            final String type = variants.get(i).dataType == null
+                    ? descriptor.scalarText(TypeNode.ScalarKind.ANY) : variants.get(i).dataType;
+            variants.get(i).vendorExtensions.put("isPlainVariant", descriptor.isPlainVariantType(type));
+            variants.get(i).vendorExtensions.put("isObjectVariant", descriptor.isAnyVariantType(type));
         }
     }
 
@@ -8559,7 +8491,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected boolean isFreeFormUnionVariant(final CodegenProperty variant) {
         final ModelDescriptor descriptor = modelDescriptor();
-        if (descriptor != null && variant.isMap && descriptor.mapPattern()
+        if (variant.isMap && descriptor.mapPattern()
                 .replace("{0}", descriptor.scalarText(TypeNode.ScalarKind.ANY)).equals(variant.dataType)) {
             // An untyped map variant has no type to decode into, so it takes the raw payload.
             return true;
@@ -11197,7 +11129,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected String enumMemberIdentifierKey() {
         final ModelDescriptor descriptor = modelDescriptor();
-        return descriptor != null && descriptor.enumMemberSpelling() == ModelDescriptor.EnumMemberSpelling.LOWER_CASE
+        return descriptor.enumMemberSpelling() == ModelDescriptor.EnumMemberSpelling.LOWER_CASE
                 ? "nameLowercase" : "name";
     }
 
@@ -11918,7 +11850,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @return the quoted literal
      */
     protected String toServerEnumLiteral(String value) {
-        if (modelDescriptor() != null && modelDescriptor().enumValuesQuotedByTemplate()) {
+        if (modelDescriptor().enumValuesQuotedByTemplate()) {
             return modelDescriptor().stringLiteral(value);
         }
         return quoteEnumValue(escapeEnumStringValue(value));
@@ -13193,7 +13125,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @throws IllegalStateException when a type names an identifier the language does not declare
      */
     protected final SortedSet<String> libraryImportsOf(final Collection<String> printedTypes) {
-        final ModelDescriptor descriptor = requireModelDescriptor("library imports");
+        final ModelDescriptor descriptor = modelDescriptor();
         final List<TypeRef> refs = printedTypes.stream()
                 .filter(Objects::nonNull)
                 .map(text -> TypeRef.of(text, List.of(), generatedModelNames()))
@@ -13213,7 +13145,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     protected final ImportPlanner.Plan planModelImports(final DecidedModel view) {
         final Map<ModelId, DecidedModel> decided =
                 Objects.requireNonNull(sharedModels(), "shared models").models();
-        final ModelDescriptor descriptor = requireModelDescriptor("model imports");
+        final ModelDescriptor descriptor = modelDescriptor();
         final List<TypeRef> refs = new ArrayList<>(view.typeRefs());
         final Set<String> names = new HashSet<>(generatedModelNames());
         decided.values().forEach(model -> names.add(model.typeName()));
@@ -13273,7 +13205,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             }
             refs.add(TypeRef.of(text, models, names));
         }
-        return new ImportPlanner(requireModelDescriptor("imports"), runtimePackage(), targets(byId)).plan(refs);
+        return new ImportPlanner(modelDescriptor(), runtimePackage(), targets(byId)).plan(refs);
     }
 
     private ImportPlanner.Targets targets(final Map<ModelId, DecidedModel> models) {
@@ -13648,7 +13580,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected boolean setsDiscriminatorParent() {
         final ModelDescriptor descriptor = modelDescriptor();
-        return descriptor != null && descriptor.parentForm() == ModelDescriptor.ParentForm.EXTENDS;
+        return descriptor.parentForm() == ModelDescriptor.ParentForm.EXTENDS;
     }
 
 
@@ -13677,7 +13609,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected boolean setsDiscriminatorDefaultOnChildren() {
         final ModelDescriptor descriptor = modelDescriptor();
-        return descriptor != null && descriptor.discriminatorOnVariant();
+        return descriptor.discriminatorOnVariant();
     }
 
     /**
@@ -13708,16 +13640,15 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     protected String discriminatorDefaultFor(CodegenProperty prop, String literal) {
         final ModelDescriptor descriptor = modelDescriptor();
         final boolean discriminatorForm =
-                descriptor != null && descriptor.defaultForm(ModelDescriptor.DefaultForm.DISCRIMINATOR_MEMBER) != null;
-        if (descriptor != null && descriptor.rawEnumDefaults()) {
+                descriptor.defaultForm(ModelDescriptor.DefaultForm.DISCRIMINATOR_MEMBER) != null;
+        if (descriptor.rawEnumDefaults()) {
             return literal;
         }
-        if (descriptor != null && descriptor.discriminatorDefaultIsLiteral()) {
+        if (descriptor.discriminatorDefaultIsLiteral()) {
             // The enum post-processing turns the literal into the member of the property's own enum.
             return literal;
         }
-        if (descriptor == null
-                || (!discriminatorForm && descriptor.defaultForm(ModelDescriptor.DefaultForm.ENUM_MEMBER) == null)
+        if ((!discriminatorForm && descriptor.defaultForm(ModelDescriptor.DefaultForm.ENUM_MEMBER) == null)
                 || (!prop.isEnum && !prop.isEnumRef)) {
             return literal;
         }
@@ -13760,7 +13691,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Nullable
     protected String discriminatorDefaultFor(CodegenModel child, CodegenProperty prop, String literal) {
         final ModelDescriptor descriptor = modelDescriptor();
-        if (descriptor == null || !descriptor.inlineEnumsNamedByOwner()) {
+        if (!descriptor.inlineEnumsNamedByOwner()) {
             return discriminatorDefaultFor(prop, literal);
         }
         // An enum-typed discriminator defaults to the member with the mapping's wire value, because
@@ -13831,7 +13762,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected boolean demotesDiscriminatorFromRequiredVars() {
         final ModelDescriptor descriptor = modelDescriptor();
-        return descriptor != null && descriptor.discriminatorDefaultOptional();
+        return descriptor.discriminatorDefaultOptional();
     }
 
     /**
@@ -13909,7 +13840,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
     /** The names outside the models, decided by the shared generator. */
     protected final CodeNames codeNames() {
-        return new CodeNames(requireModelDescriptor("names"), this::sanitizeName, this::pipelineInput);
+        return new CodeNames(modelDescriptor(), this::sanitizeName, this::pipelineInput);
     }
 
     @Nullable
@@ -13932,7 +13863,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Nullable
     protected final SharedModelGenerator.Result sharedModels() {
         final ModelDescriptor descriptor = modelDescriptor();
-        if (sharedBuilding || descriptor == null || openAPI == null
+        if (sharedBuilding || openAPI == null
                 || openAPI.getComponents() == null || openAPI.getComponents().getSchemas() == null) {
             return sharedResult;
         }
@@ -14027,7 +13958,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @SuppressWarnings("rawtypes")
     protected void attachDecidedModels(final Map<String, ModelsMap> models) {
         final ModelDescriptor descriptor = modelDescriptor();
-        if (descriptor == null || openAPI == null || openAPI.getComponents() == null
+        if (openAPI == null || openAPI.getComponents() == null
                 || openAPI.getComponents().getSchemas() == null) {
             return;
         }
@@ -14186,7 +14117,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     private void dropTupleModels(final Map<String, ModelsMap> result) {
         final ModelDescriptor descriptor = modelDescriptor();
-        if (descriptor == null || !descriptor.tuplesHaveNoModelFile()) {
+        if (!descriptor.tuplesHaveNoModelFile()) {
             return;
         }
         for (final ModelsMap modelsMap : result.values()) {
@@ -14312,7 +14243,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         additionalProperties.put("hasConstraintModels", !constraintModels.isEmpty());
         overlaySpelledDefaults(result);
         final ModelDescriptor unionDescriptor = modelDescriptor();
-        if (unionDescriptor != null && unionDescriptor.parentForm() == ModelDescriptor.ParentForm.UNION) {
+        if (unionDescriptor.parentForm() == ModelDescriptor.ParentForm.UNION) {
             for (final ModelsMap modelsMap : result.values()) {
                 for (final ModelMap modelMap : modelsMap.getModels()) {
                     final CodegenModel model = modelMap.getModel();
@@ -14323,7 +14254,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             }
         }
         final ModelDescriptor descriptor = modelDescriptor();
-        if (descriptor != null && descriptor.fieldOrder() == ModelDescriptor.FieldOrder.STRUCT_DEFAULT_LAST) {
+        if (descriptor.fieldOrder() == ModelDescriptor.FieldOrder.STRUCT_DEFAULT_LAST) {
             for (final ModelsMap modelsMap : result.values()) {
                 for (final ModelMap modelMap : modelsMap.getModels()) {
                     modelMap.getModel().vars.sort(Comparator.comparing(p -> hasStructDefault(p) ? 1 : 0));
@@ -14456,7 +14387,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     /** Whether a spelled default is the descriptor's literal for an empty list or map. */
     private boolean isEmptyCollectionDefault(@Nullable final String text) {
         final ModelDescriptor descriptor = modelDescriptor();
-        if (text == null || descriptor == null) {
+        if (text == null) {
             return false;
         }
         for (final ModelDescriptor.DefaultForm form : Arrays.asList(
@@ -14475,7 +14406,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     private boolean isImplicitContainerDefault(final CodegenProperty prop) {
         final ModelDescriptor descriptor = modelDescriptor();
-        return descriptor != null && descriptor.skipsImplicitContainerDefaults() && prop.isContainer
+        return descriptor.skipsImplicitContainerDefaults() && prop.isContainer
                 && !prop.required && !Boolean.TRUE.equals(prop.vendorExtensions.get("containerDefault"));
     }
 
@@ -14706,7 +14637,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected boolean indirectsRecursiveProperties() {
         final ModelDescriptor descriptor = modelDescriptor();
-        return descriptor != null && descriptor.boxing() == ModelDescriptor.Boxing.INDIRECTION;
+        return descriptor.boxing() == ModelDescriptor.Boxing.INDIRECTION;
     }
 
     /**
@@ -14720,7 +14651,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // A language with a descriptor that boxes recursive edges stores the property behind its
         // indirection, which the template reads as isSelfRecursive; others override.
         final ModelDescriptor descriptor = modelDescriptor();
-        if (descriptor != null && descriptor.boxing() == ModelDescriptor.Boxing.INDIRECTION) {
+        if (descriptor.boxing() == ModelDescriptor.Boxing.INDIRECTION) {
             prop.vendorExtensions.put("isSelfRecursive", true);
         }
     }
@@ -14823,7 +14754,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected boolean recursesThroughUnionVariants() {
         final ModelDescriptor descriptor = modelDescriptor();
-        return descriptor != null && descriptor.boxesUnionVariants();
+        return descriptor.boxesUnionVariants();
     }
 
     private static Set<String> unionVariantsOf(final @Nullable Set<String> variants) {
