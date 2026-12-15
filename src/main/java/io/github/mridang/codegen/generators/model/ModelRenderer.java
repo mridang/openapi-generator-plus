@@ -565,7 +565,8 @@ public final class ModelRenderer {
         byName.addAll(graph.models().keySet());
         for (ModelId declared : byName) {
             Model m = graph.models().get(declared);
-            if (!(m instanceof UnionModel) || ((UnionModel) m).discriminator() == null) {
+            if (!(m instanceof UnionModel) || ((UnionModel) m).discriminator() == null
+                    || (((UnionModel) m).inclusive() && descriptor.inclusiveUnionsStandAlone())) {
                 continue;
             }
             List<ModelId> targets = new ArrayList<>();

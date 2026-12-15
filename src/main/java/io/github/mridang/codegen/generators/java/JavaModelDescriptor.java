@@ -208,6 +208,8 @@ public final class JavaModelDescriptor {
                 .inlineEnumName("{0}Enum")
                 // A discriminated union is the base class of the variants it claims, as Jackson subtypes need.
                 .unionOwnsVariants(true)
+                // An anyOf is a class that holds its matches, so its variants do not extend it.
+                .inclusiveUnionsStandAlone(true)
                 // StatusEnum.PLACED is the Java form of an enum default.
                 .enumDefaultIsMember(true)
                 // A default written beside a $ref to an enum is that enum's member.

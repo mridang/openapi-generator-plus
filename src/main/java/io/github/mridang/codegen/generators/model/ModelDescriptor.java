@@ -545,6 +545,7 @@ public final class ModelDescriptor {
     private final String sampleDefault;
     private final boolean tuplesHaveNoModelFile;
     private final boolean unionOwnsVariants;
+    private final boolean inclusiveUnionsStandAlone;
     private final boolean anyIsNullable;
     @Nullable
     private final String inlineEnumName;
@@ -778,6 +779,7 @@ public final class ModelDescriptor {
         this.sampleDefault = b.sampleDefault;
         this.tuplesHaveNoModelFile = b.tuplesHaveNoModelFile;
         this.unionOwnsVariants = b.unionOwnsVariants;
+        this.inclusiveUnionsStandAlone = b.inclusiveUnionsStandAlone;
         this.anyIsNullable = b.anyIsNullable;
         this.inlineEnumName = b.inlineEnumName;
         this.qualifiesOwnNestedTypes = b.qualifiesOwnNestedTypes;
@@ -1457,6 +1459,14 @@ public final class ModelDescriptor {
      */
     public boolean unionOwnsVariants() {
         return unionOwnsVariants;
+    }
+
+    /**
+     * True when an {@code anyOf} is never the parent of its variants, because the language writes it as a
+     * class that holds them and a subclass could not construct it.
+     */
+    public boolean inclusiveUnionsStandAlone() {
+        return inclusiveUnionsStandAlone;
     }
 
     /** True when a tuple component has no model file: every reference to it is the positional type. */
@@ -2583,6 +2593,7 @@ public final class ModelDescriptor {
         private String sampleDefault;
         private boolean tuplesHaveNoModelFile;
         private boolean unionOwnsVariants;
+        private boolean inclusiveUnionsStandAlone;
         private boolean anyIsNullable;
         private boolean stringEscapesDollar;
         private final Map<String, String> stringReplacements = new LinkedHashMap<>();
@@ -3412,6 +3423,11 @@ public final class ModelDescriptor {
         }
 
         /** A discriminated union is the parent of its variants only when it can claim all of them. */
+        public Builder inclusiveUnionsStandAlone(boolean alone) {
+            this.inclusiveUnionsStandAlone = alone;
+            return this;
+        }
+
         public Builder unionOwnsVariants(boolean owns) {
             this.unionOwnsVariants = owns;
             return this;

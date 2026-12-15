@@ -182,6 +182,16 @@ class ModelRendererTest {
     }
 
     @Test
+    void anAnyOfThatStandsAloneIsNotExtendedByItsVariants() {
+        ObjectModel dog = new ObjectModel(ModelId.of("Dog"), null, Collections.<Model.Field>emptyList(), null, null, null);
+        UnionModel pet = new UnionModel(ModelId.of("Pet"), null, Arrays.asList(
+                new Model.Variant("Dog", "woof", new TypeNode.Ref(ModelId.of("Dog")))), "kind", true);
+        ModelDescriptor alone = io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder()
+                .unionOwnsVariants(true).inclusiveUnionsStandAlone(true).build();
+        assertFalse(render(graph(dog, pet), alone, ModelId.of("Pet")).variantsExtendIt());
+    }
+
+    @Test
     void goBoxesARecursiveOptionalFieldAsAPointer() {
         ObjectModel node = new ObjectModel(ModelId.of("Node"), null, Collections.singletonList(
                 field("child", new TypeNode.Ref(ModelId.of("Node")), Presence.OPTIONAL, null)), null, null, null);
