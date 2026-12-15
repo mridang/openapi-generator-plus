@@ -36,6 +36,26 @@ import org.openapitools.codegen.CodegenProperty;
  */
 class BetterPHPCodegenTest {
 
+    /* Case-colliding operationIds become `status` and `status_0`, so phpcs must not enforce camel caps. */
+    @Test
+    void theRenderedPhpcsRulesetExcludesCamelCapsMethodNames() throws Exception {
+        String spec = String.join(
+                "\n",
+                "openapi: 3.1.0",
+                "info: {title: t, version: '1'}",
+                "paths:",
+                "  /a: {get: {operationId: status, responses: {'200': {description: ok}}}}",
+                "  /b: {get: {operationId: Status, responses: {'200': {description: ok}}}}",
+                "");
+        Path out = Files.createTempDirectory("php-phpcs").toAbsolutePath();
+        Path file = Files.createTempFile("php-phpcs", ".yaml");
+        Files.writeString(file, spec, java.nio.charset.StandardCharsets.UTF_8);
+        ProbeGenerator.generate("php-plus", Map.of("skipFormatter", "true"), out, file.toString());
+
+        assertTrue(Files.readString(out.resolve("phpcs.xml"))
+                .contains("<exclude name=\"PSR1.Methods.CamelCapsMethodName\"/>"));
+    }
+
     @Test
     void quoteInNameIsEscaped() {
         assertEquals("'X-Api\\'Key'", BetterPHPCodegen.toPhpStringLiteral("X-Api'Key"));

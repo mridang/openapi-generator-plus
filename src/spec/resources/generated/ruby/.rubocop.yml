@@ -94,6 +94,12 @@ Lint/InterpolationCheck:
 # SDKs instead of a Ruby-only rename.
 Naming/MethodParameterName:
   Enabled: false
+
+# An operation whose name collides with another gets a numeric suffix
+# (`submit_ticket_0`), the same name the other SDKs derive, so the spec's own
+# operation names stay identical across all twelve.
+Naming/VariableNumber:
+  Enabled: false
 Lint/UnderscorePrefixedVariableName:
   Enabled: false
 

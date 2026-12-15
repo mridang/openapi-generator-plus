@@ -476,13 +476,14 @@ Each API group is exposed as a typed attribute on the client (e.g., `client.adop
 
 ## Models
 
-Models are generated as Ruby classes under the `Petstore::Client::Models` namespace.
+Models are generated as Ruby classes under the `Petstore::Client::Models` namespace; a model is copied with a changed attribute through `with`.
 
 ```ruby statements
 require 'petstore_client'
 
-model = Petstore::Client::Models::AccessRefusal.new(error: )
-model.error
+def with_same_error(model, other)
+  model.with(error: other.error)
+end
 ```
 
 Required attributes must be passed to `new`; a missing one raises `Dry::Struct::Error`.

@@ -2937,7 +2937,7 @@ describe Petstore::Client::Api::BaseApi do
   it 'a transport without a streaming method fails a stream call as unsupported buffered calls work' do
     [BufferedOnlyClient.new, SubclassedBufferedClient.new].each_case do |transport|
       api = TestableApi.new(transport, Petstore::Client::Configuration.builder.base_url('http://localhost').build)
-      refused = assert_raises(NotImplementedException) { api.stream('GET', '/items/blob') }
+      refused = assert_raises(NotImplementedError) { api.stream('GET', '/items/blob') }
       _(refused.message).must_include transport.class.name
       _(refused.message).must_include 'cannot stream'
       _(transport.sent_url).must_equal ''

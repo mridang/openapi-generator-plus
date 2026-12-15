@@ -536,7 +536,7 @@ Rule: phpcs enforces PSR-12's 120 columns on every PHP file outside `vendor/`. A
 
 - No `//` line comments in generated php (`PhpFormattingSpec`, `^\s*//`); use `/* */` or `/** */`. `rector.php` alone is exempt.
 - No HTML entities in generated code (`&amp;` and the like); write `&` and use `{{{triple}}}` or the `phpdocDescription` lambda.
-- No generated file disables a tool or sniff (`phpcs:ignoreFile` is banned); name a sniff in `phpcs.xml` with a reason (currently only `PSR1.Files.SideEffects`).
+- No generated file disables a tool or sniff (`phpcs:ignoreFile` is banned); name a sniff in `phpcs.xml` with a reason (currently `PSR1.Files.SideEffects` and `PSR1.Methods.CamelCapsMethodName`, the latter because case-colliding operationIds become `status_0`).
 - Every class must autoload under strict PSR-4, one class per file (`composer dump-autoload --optimize --strict-psr`).
 - PHPStan level 9 must pass over sources and tests; PHPDoc generics are required on every `\Ds\*` type (`missingType.generics`).
 - Formatting runs Rector, then php-cs-fixer, then phpcbf (exit 1 tolerated), and the output must pass `phpcs`, `php-cs-fixer check` and a Rector dry run unchanged.

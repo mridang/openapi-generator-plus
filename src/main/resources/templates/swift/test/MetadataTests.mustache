@@ -545,13 +545,14 @@ import Testing
         let rest = String(text[usage.upperBound...])
         let section = rest.range(of: "\n## ").map { String(rest[..<$0.lowerBound]) } ?? rest
         let fence = try #require(swiftFences(section).first)
-        var position = quickstart.startIndex
+        let squashed = quickstart.filter { !$0.isWhitespace }
+        var position = squashed.startIndex
         for line in fence.body.components(separatedBy: "\n") {
-            let trimmed = line.trimmingCharacters(in: .whitespaces)
-            if trimmed.isEmpty || trimmed.hasPrefix("import ") {
+            let trimmed = line.filter { !$0.isWhitespace }
+            if trimmed.isEmpty || trimmed.hasPrefix("import") {
                 continue
             }
-            let found = try #require(quickstart.range(of: trimmed, range: position..<quickstart.endIndex))
+            let found = try #require(squashed.range(of: trimmed, range: position..<squashed.endIndex))
             position = found.upperBound
         }
     }

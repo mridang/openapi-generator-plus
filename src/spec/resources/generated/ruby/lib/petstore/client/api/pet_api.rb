@@ -16,7 +16,7 @@ module Petstore::Client
     class GetExternalPetInfoServer
       # @return [String] the server URL
       def url
-        raise NotImplementedException
+        raise NotImplementedError
       end
     end
 
@@ -31,7 +31,7 @@ module Petstore::Client
     class GetMultiServerPetInfoServer
       # @return [String] the server URL
       def url
-        raise NotImplementedException
+        raise NotImplementedError
       end
     end
 
@@ -112,7 +112,7 @@ module Petstore::Client
     class GetPetByIdServer
       # @return [String] the server URL
       def url
-        raise NotImplementedException
+        raise NotImplementedError
       end
     end
 
@@ -127,7 +127,7 @@ module Petstore::Client
     class GetStagingPetInfoServer
       # @return [String] the server URL
       def url
-        raise NotImplementedException
+        raise NotImplementedError
       end
     end
 

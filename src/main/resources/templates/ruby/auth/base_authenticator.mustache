@@ -18,14 +18,14 @@ module {{moduleName}}
       # Subclasses must override this method.
       # @return [String]
       def host
-        raise NotImplementedException, "#{self.class}#host must be implemented"
+        raise NotImplementedError, "#{self.class}#host must be implemented"
       end
 
       # Returns the authentication headers to include in every request.
       # Subclasses must override this method.
       # @return [Hash{String => String}]
       def auth_headers
-        raise NotImplementedException, "#{self.class}#auth_headers must be implemented"
+        raise NotImplementedError, "#{self.class}#auth_headers must be implemented"
       end
 
       # Returns query parameters to include for authentication.
