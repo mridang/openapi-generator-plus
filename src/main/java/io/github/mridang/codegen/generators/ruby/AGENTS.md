@@ -195,7 +195,7 @@ Where: `api/options.mustache` (`copy_with`), `api/options_rbs.mustache` (`def co
 Test: `BetterRubyCodegenTest.aPagedOptionsCopyNamesEveryRequiredKeywordAtTheCall`; the petstore fixture `searchPetsByOwner` (a paged operation with a required `owner`), checked by `RubyTypeCheckSpec`.
 
 ### Literals, doc prose and escaping (D40, D41, D44, D45, D46, D43)
-Rule: spec strings in code are single-quoted literals with only `\\` and `\'` escaped (`toDefaultValue`, `toRubyStringLiteral`); enum string values escape only `\\` and `\'` and keep control characters raw (`escapesEnumControlCharacters`); the `escapeUnsafeCharacters` override that rewrote `#{` is removed and the gemspec description uses `lambda.stringLiteral`; enum arrays are emitted as quoted arrays, not `%w[]`; model docs use `lambda.unescapeDocComment`/`rubyDocComment` so `"` is not JSON-escaped; digit-leading names get an `n` prefix; properties keep `and`, `or`, `not`, `return` plain (`RubyModelDescriptor.PLAIN_FIELD_KEYWORDS`) while parameters escape every keyword; the model-name collision set includes `Types`.
+Rule: spec strings in code are single-quoted literals with only `\\` and `\'` escaped (`toDefaultValue`, `toRubyStringLiteral`); enum string values escape only `\\` and `\'`, and a value with a control character takes the descriptor's double-quoted `controlStringPattern`; the `escapeUnsafeCharacters` override that rewrote `#{` is removed and the gemspec description uses `lambda.stringLiteral`; enum arrays are emitted as quoted arrays, not `%w[]`; model docs use `lambda.unescapeDocComment`/`rubyDocComment` so `"` is not JSON-escaped; digit-leading names get an `n` prefix; properties keep `and`, `or`, `not`, `return` plain (`RubyModelDescriptor.PLAIN_FIELD_KEYWORDS`) while parameters escape every keyword; the model-name collision set includes `Types`.
 Why: a literal must evaluate to the spec's bytes; a keyword is legal as an attribute reader but not as a keyword argument.
 Where: `BetterRubyCodegen.java`, `reserved-words/ruby.txt`, `servers.mustache`, `gemspec.mustache`.
 Test: `RubyReservedWordsSpec`, `model_doc_test`, `readme_test`.
@@ -551,7 +551,7 @@ What `BetterRubyCodegen` still does with models, each for a reason that is not a
 - `postProcessAllModels`: records the wire name of the README's `format: byte` example property. It reads models and changes none.
 - `sdkOwnTypeNames`: the runtime fact that the generated signatures name `Array`, `Hash`, `String` and so on, which the shared naming reads so a model of that name takes the `Model` suffix.
 - `docArrayType`, `docMapType`, `docUntypedValueType`, `docLeafType`: the RBS spelling of operation parameter types (the Options classes).
-- `getAlternateQuoteEscapes`, `escapeUnsafeCharacters`, `escapeText`: literal and comment syntax.
+- `escapeUnsafeCharacters`, `escapeText`: comment syntax; the double-quote escape of a wire name is the descriptor's `controlStringPattern`.
 
 ### Differences from before the shared generator
 

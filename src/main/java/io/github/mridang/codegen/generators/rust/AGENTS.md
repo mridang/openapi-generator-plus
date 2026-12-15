@@ -246,7 +246,7 @@ Test: `RustReservedWordsSpec`.
 ### String enum literals (D46)
 Rule: enum string values are escaped in order: backslash doubling; CR, LF, TAB; then the language's enum escape table; the quote character is escaped, never stripped. The value sits inside `#[serde(rename = ...)]`, so the same escapes apply.
 Why: dropping a quote changed the wire value.
-Where: `AbstractBetterCodegen.escapeEnumStringValue`, `BetterRustCodegen.formatEnumStringLiteral`.
+Where: `ModelDescriptor.stringLiteral`, `BetterRustCodegen.toRustStringLiteral`.
 Test: the enum golden and `EdgeCases` rows.
 
 ### Object-valued query and header parameters (D47)

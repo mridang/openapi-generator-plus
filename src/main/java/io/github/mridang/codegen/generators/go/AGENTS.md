@@ -315,7 +315,7 @@ What `BetterGoCodegen` keeps that touches a model is a runtime or configuration 
 
 - `modelFileFolder` (`pkg/models`): where the model files go.
 - The descriptor leaves the FIELD kind unescaped: an exported Go field is PascalCase and never clashes with a keyword.
-- `escapeStringDefault` and `getEnumStringEscapes`: the escaping of a Go string literal (a byte order mark in a source file is a compile error).
+- `escapeStringDefault`: the escaping of a Go string literal. The byte order mark of an enum literal (a compile error in a source file) is the descriptor's `stringReplacement`.
 - `goVarName`: names the local variable that a union decode reads a variant into, so it never shadows a predeclared type.
 
 ### Differences from before the shared generator

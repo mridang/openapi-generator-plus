@@ -892,4 +892,28 @@ class ModelDescriptorTest {
         assertEquals("src/api", javaBuilder()
                 .apiLayout("src/api").build().apiDir());
     }
+
+    private static ModelDescriptor singleAndDouble() {
+        return javaBuilder().literal(Literal.Kind.STRING, "'{0}'").controlStringPattern("\"{0}\"")
+                .controlEscapesDollar(true).build();
+    }
+
+    @Test
+    void aStringBodyOfTheLanguagesOwnQuoteEscapesThatQuote() {
+        assertEquals("o\\'clock", singleAndDouble().stringBody("o'clock"));
+        assertEquals("say \"hi\"", singleAndDouble().stringBody("say \"hi\""));
+    }
+
+    @Test
+    void aStringBodyOfTheInterpolatingQuoteEscapesTheSigilAndThatQuote() {
+        assertEquals("\\$parent", singleAndDouble().stringBody("$parent", '"'));
+        assertEquals("say \\\"hi\\\"", singleAndDouble().stringBody("say \"hi\"", '"'));
+        assertEquals("a\\nb", singleAndDouble().stringBody("a\nb", '"'));
+    }
+
+    @Test
+    void aStringBodyOfAnyOtherQuoteIsEscapedByTheLanguagesPlainRule() {
+        assertEquals("o\\'clock", java().stringBody("o'clock", '\''));
+        assertEquals("say \"hi\"", java().stringBody("say \"hi\"", '\''));
+    }
 }

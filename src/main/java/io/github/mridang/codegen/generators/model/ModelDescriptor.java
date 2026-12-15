@@ -2066,6 +2066,24 @@ public final class ModelDescriptor {
     }
 
     /**
+     * The text for the inside of a string literal written with {@code quote}, so the literal evaluates to
+     * exactly {@code text}. The language's own quote escapes by its rule; the other quote of a language
+     * that has a second, interpolating form (the control string pattern) escapes by that form's rule.
+     */
+    public String stringBody(String text, char quote) {
+        if (controlStringPattern != null && quote == quoteOf(controlStringPattern)
+                && quote != quoteOf(literal(Literal.Kind.STRING))) {
+            return escapeControl(text, quote);
+        }
+        return escapeString(text, quote);
+    }
+
+    /** The text for the inside of a string literal written with the language's own quote. */
+    public String stringBody(String text) {
+        return stringBody(text, quoteOf(literal(Literal.Kind.STRING)));
+    }
+
+    /**
      * True when a free-form object held inside a container or a variant is written as the declared
      * free-form type, as it is for a field of its own, and not as a map of the any type.
      */

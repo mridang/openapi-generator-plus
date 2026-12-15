@@ -1006,12 +1006,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
 
     /** {@inheritDoc} */
     @Override
-    protected char getQuoteChar() {
-        return '\'';
-    }
-
-    /** {@inheritDoc} */
-    @Override
     protected boolean shouldEscapeQuotationMark() {
         return false;
     }

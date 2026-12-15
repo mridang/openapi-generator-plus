@@ -1067,12 +1067,6 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
 
     /** {@inheritDoc} */
     @Override
-    protected char getQuoteChar() {
-        return '\'';
-    }
-
-    /** {@inheritDoc} */
-    @Override
     protected boolean shouldEscapeQuotationMark() {
         return false;
     }
@@ -1276,16 +1270,6 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         return escapeSingleQuoted(flattened).replace("=end", "=_end").replace("=begin", "=_begin");
     }
 
-
-    /**
-     * A double-quoted Ruby literal interpolates {@code #{}}, {@code #@} and {@code #$}; the
-     * shared quote-escape helper only handles the quote itself, so the hash is escaped here
-     * when a wire name is written in double quotes.
-     */
-    @Override
-    protected List<String[]> getAlternateQuoteEscapes() {
-        return List.<String[]>of(new String[] {"#(?=[{@$])", "\\\\#"});
-    }
 
     /*
      * Overrides the base class to move {@code .rbs} type-signature

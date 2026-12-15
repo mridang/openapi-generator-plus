@@ -419,16 +419,6 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         return ElixirModelDescriptor.DESCRIPTOR;
     }
 
-    /**
-     * Neutralises the hash-brace interpolation opener of an Elixir string
-     * literal (after the shared backslash doubling), so a value such as
-     * hash-brace-x-brace stays the four characters it is on the wire.
-     */
-    @Override
-    protected List<String[]> getEnumStringEscapes() {
-        return List.<String[]>of(new String[] {"#\\{", "\\\\#{"});
-    }
-
     /** {@inheritDoc} */
     @Override
     protected String getFormatterDockerImage() {
