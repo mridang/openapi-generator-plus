@@ -202,6 +202,7 @@ public final class GoModelDescriptor {
                 .importLine("\"{0}\"")
                 .builtinTypes(java.util.List.of("string", "bool", "int", "int32", "int64", "float32", "float64", "byte", "any", "map", "netip", "time", "io", "DateTime", "Set"))
                 .layout("pkg/models", "{Name}.go")
+                .apiLayout("pkg")
                 .importFor("decimal", "github.com/shopspring/decimal")
                 .importFor("civil", "cloud.google.com/go/civil")
                 .importFor("uuid", "github.com/google/uuid")

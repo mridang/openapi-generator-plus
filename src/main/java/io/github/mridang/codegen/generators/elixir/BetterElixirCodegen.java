@@ -878,15 +878,6 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * Returns the output directory for API source files.
-     * Elixir APIs go in lib/{package_name}/api/.
-     */
-    @Override
-    public String apiFileFolder() {
-        return Path.of(outputFolder, "lib", packageName, "api").toString();
-    }
-
-    /**
      * Writes the value the decoder builds: the wall-clock time at the wire offset, in
      * {@code Etc/UTC} with the offset kept on the struct, at millisecond precision.
      */

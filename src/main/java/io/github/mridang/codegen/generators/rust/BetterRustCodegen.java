@@ -535,15 +535,6 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                         "DEV-DEPENDENCIES"));
     }
 
-    /**
-     * Returns the output directory for API source files.
-     * Rust APIs go in the {@code src/api/} subdirectory.
-     */
-    @Override
-    public String apiFileFolder() {
-        return Path.of(outputFolder, "src", "api").toString();
-    }
-
 
     /**
      * Returns {@code value} as a double-quoted Rust string literal that

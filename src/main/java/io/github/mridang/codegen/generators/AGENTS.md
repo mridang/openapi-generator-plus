@@ -868,6 +868,7 @@ A `ModelDescriptor` is an immutable record. Every field is a string, an enum con
 | `capabilities` | `equality` (`EQUALS_METHOD`, `DERIVE`, `NONE`), `hashing` (`HASH_METHOD`, `DERIVE`, `NONE`), `defaults` (`CONSTRUCTOR`, `FIELD_INITIALISER`, `DECODER`), `writesNull` (`ANNOTATION`, `ALWAYS_KEY`, `NONE`), `wireNameAnnotation` (`ALWAYS`, `WHEN_DIFFERENT`) | What the language can do, so the generator can decide. |
 | `literals` | one pattern per literal kind, `{0}` the value | Exact literal text of each kind (D61). |
 | `layout` | `package` pattern, `dir` pattern, `file` pattern, `onePerFile` | File layout. |
+| `apiLayout` | `dir` pattern of the API files, `{sourceFolder}/{apiPackagePath}` unless declared | API folder, so no language overrides `apiFileFolder` for a fixed layout. |
 | `vocabulary` | `importFor` (type text to import name), `annotations` (role to pattern, `{0}` the wire-name literal for `wireName`), `fieldWrapper` (for Python, `Field({0})`), `derives` (trait to text) | The names the imports, annotations and derives are written from. |
 
 Each annotation is a pattern with a placeholder, so the wire name can be printed. The generator renders the field's annotation strings once into `DecidedField.annotationLines` (a list, and the template loops over it; looping is not deciding). A language that wraps its keyword arguments in a call, such as Python `Field(alias='...')`, declares `annotations.wireName` as the keyword `alias='{0}'` and `fieldWrapper` as `Field({0})`. The generator joins the keyword arguments and renders `DecidedField.assignment` once (for example ` = Field(alias='foodType')`, or the empty string when there is nothing to print), and the template prints that one string. This is how `wireNameAnnotation` decides between `ALWAYS` and `WHEN_DIFFERENT` without a template branch.
@@ -1013,7 +1014,7 @@ The shared model code makes the same 30 decisions for every language. Rows 25 to
 | 8 | Enum member name | `toEnumVarName` (shared, plus overrides) and `dedupeEnumNames` | `NamePipeline` |
 | 9 | Reserved word escape | `escapeReservedWord` overrides | `names.reserved`, `names.escape` |
 | 10 | Identifier casing per kind | `getVarCasing`, `getEnumCasing`, `getFilenameCasing` | `casing` in descriptor |
-| 11 | File name and path | `toModelFilename`, `modelFileFolder` | `layout`, `NamePipeline` |
+| 11 | File name and path | `toModelFilename`, `modelFileFolder`, `apiFileFolder` (ruby and php only) | `layout`, `apiLayout`, `NamePipeline` |
 | 12 | Nullability spelling | `markWritesNull`, `getTypeDeclaration`, property post-processing | `fieldCells`, `Field.presence` |
 | 13 | Written null (D222) | `markWritesNull` and per-language encoders | `DecidedField.writesNull`, `capabilities.writesNull` |
 | 14 | Absent-able and required | property post-processing | `DecidedField.absentable` |

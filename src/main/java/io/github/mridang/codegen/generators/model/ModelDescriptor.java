@@ -502,6 +502,7 @@ public final class ModelDescriptor {
     private final Map<Literal.Kind, String> literals;
     private final Set<Literal.Kind> decimalPoint;
     private final String dir;
+    private final String apiDir;
     private final String file;
     private final Map<String, String> importFor;
     /** The form of one library import line, with {@code {0}} for the import name. */
@@ -743,6 +744,7 @@ public final class ModelDescriptor {
         this.decimalPoint = b.decimalPoint.isEmpty() ? Collections.<Literal.Kind>emptySet()
                 : Collections.unmodifiableSet(EnumSet.copyOf(b.decimalPoint));
         this.dir = b.dir;
+        this.apiDir = b.apiDir;
         this.file = b.file;
         this.importFor = Collections.unmodifiableMap(new HashMap<>(b.importFor));
         this.importLine = b.importLine;
@@ -1733,6 +1735,15 @@ public final class ModelDescriptor {
         return dir;
     }
 
+    /**
+     * The directory pattern of an API file. It names the layout placeholders
+     * {@code {sourceFolder}}, {@code {packageName}}, {@code {packagePath}} and
+     * {@code {apiPackagePath}}.
+     */
+    public String apiDir() {
+        return apiDir;
+    }
+
     /** The file name pattern; {@code {Name}} is replaced by the file name of the model. */
     public String file() {
         return file;
@@ -2553,6 +2564,7 @@ public final class ModelDescriptor {
         private final Map<Literal.Kind, String> literals = new EnumMap<>(Literal.Kind.class);
         private final Set<Literal.Kind> decimalPoint = EnumSet.noneOf(Literal.Kind.class);
         private String dir = "";
+        private String apiDir = "{sourceFolder}/{apiPackagePath}";
         private String file = "{Name}";
         private final Map<String, String> importFor = new HashMap<>();
         private String importLine = "{0}";
@@ -3140,6 +3152,11 @@ public final class ModelDescriptor {
         public Builder layout(String dir, String file) {
             this.dir = dir;
             this.file = file;
+            return this;
+        }
+
+        public Builder apiLayout(String dir) {
+            this.apiDir = dir;
             return this;
         }
 

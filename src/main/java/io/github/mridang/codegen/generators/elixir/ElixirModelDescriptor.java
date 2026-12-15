@@ -165,6 +165,7 @@ public final class ElixirModelDescriptor {
                 .discriminatorOnVariant(true)
                 .builtinTypes(java.util.List.of("String", "Decimal", "Date", "DateTime", "Time", "Duration", "MapSet", "integer", "float", "boolean", "binary", "any", "map", "nil"))
                 .layout("lib/{packageName}/models", "{Name}.ex")
+                .apiLayout("lib/{packageName}/api")
                 .capabilities(Equality.NONE, Hashing.NONE)
                 .forms(ObjectForm.STRUCT, EnumForm.CLASS_CONSTANTS, UnionForm.TAGGED_DISPATCH)
                 .build();

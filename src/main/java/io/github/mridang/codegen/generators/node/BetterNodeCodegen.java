@@ -536,15 +536,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     }
 
     /**
-     * Returns the output directory for API source files by
-     * combining the output folder with the src/api path.
-     */
-    @Override
-    public String apiFileFolder() {
-        return Path.of(outputFolder, "src", "api").toString();
-    }
-
-    /**
      * Renders {@code value} as a single-quoted TypeScript string literal
      * that evaluates to exactly that text: backslash, quote and line
      * terminators are escaped, everything else is kept verbatim.

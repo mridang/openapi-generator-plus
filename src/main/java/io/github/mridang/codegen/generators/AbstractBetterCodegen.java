@@ -758,18 +758,20 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @return the pattern with its layout placeholders filled
      */
     protected final String expandModelLayout(final String pattern) {
-        return expandModelFolder(pattern).replace("{package}", configuredPackage());
+        return expandLayout(pattern).replace("{package}", configuredPackage());
     }
 
     /**
      * Fills the placeholders of a model folder: {@link #expandModelLayout} without {@code {package}},
      * which in a descriptor's layout names the models package of the shared renderer.
      */
-    private String expandModelFolder(final String pattern) {
+    private String expandLayout(final String pattern) {
         final String pkg = configuredPackage();
         return pattern.replace("{packagePath}", pkg.replace('.', '/'))
                 .replace("{packageName}", pkg)
                 .replace("{modelPackage}", modelPackage)
+                .replace("{apiPackagePath}", apiPackage.replace('.', '/'))
+                .replace("{apiPackage}", apiPackage)
                 .replace("{sourceFolder}", getSourceFolder());
     }
 
@@ -2968,7 +2970,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (descriptor != null && !descriptor.dir().isEmpty()) {
             // A layout whose every placeholder is a known folder value is the model folder; one that
             // keeps a renderer placeholder ({package}) describes the shared renderer's path only.
-            final String folder = expandModelFolder(descriptor.dir());
+            final String folder = expandLayout(descriptor.dir());
             if (!folder.contains("{")) {
                 return Path.of(outputFolder, folder).toString();
             }
@@ -2978,15 +2980,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
-     * Returns the output directory for API source files,
-     * constructed from the output root, {@link #getSourceFolder()},
-     * and the API package (dots replaced by path separators).
-     * Languages that need a different structure override this method.
+     * Returns the output directory for API source files: the output root and the model
+     * descriptor's {@link ModelDescriptor#apiDir()} with its placeholders filled.
      */
     @Override
     public String apiFileFolder() {
-        return Path.of(outputFolder, getSourceFolder(),
-                apiPackage.replace('.', '/')).toString();
+        return Path.of(outputFolder, expandLayout(requireModelDescriptor("API folder").apiDir())).toString();
     }
 
     /** Whether the user supplied {@code licenseId}; if not, {@code info.license.identifier} wins. */

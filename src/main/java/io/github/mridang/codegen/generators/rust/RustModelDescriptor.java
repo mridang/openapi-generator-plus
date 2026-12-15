@@ -183,6 +183,7 @@ public final class RustModelDescriptor {
                 .importLine("use {0};")
                 .builtinTypes(java.util.List.of("String", "bool", "i16", "i32", "i64", "f32", "f64", "u8", "std", "crate", "chrono", "rust_decimal", "uuid", "Vec", "HashSet", "HashMap"))
                 .layout("src/models", "{Name}.rs")
+                .apiLayout("src/api")
                 .capabilities(Equality.DERIVE, Hashing.DERIVE)
                 .forms(ObjectForm.STRUCT, EnumForm.CLASS_CONSTANTS, UnionForm.ENUM_WITH_PAYLOAD)
                 .build();

@@ -1018,16 +1018,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         }
     }
 
-    /**
-     * Returns the output directory for API source files by
-     * combining the output folder and the API package
-     * converted to a directory path.
-     */
-    @Override
-    public String apiFileFolder() {
-        return Path.of(outputFolder, apiPackage.replace('.', '/')).toString();
-    }
-
     /** {@inheritDoc} */
     @Override
     protected String getSourceFolder() {

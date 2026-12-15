@@ -248,6 +248,7 @@ public final class PythonModelDescriptor {
             .importFor("Annotated", "from typing import Annotated")
 
             .layout("{packageName}/models", "{Name}.py")
+            .apiLayout("{apiPackagePath}")
             .modelImport("from {package}.{file} import {Name}")
             // A date or date-time default is parsed through the datetime module.
             .imports(ModelDescriptor.ImportRole.DATE_DEFAULT, List.of("import datetime"))

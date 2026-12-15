@@ -633,17 +633,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
     }
 
-    /**
-     * Returns the output directory for API source files by
-     * combining the output folder, source folder, package name,
-     * and API package converted to a directory path.
-     */
-    @Override
-    public String apiFileFolder() {
-        return Path.of(outputFolder, sourceFolder, packageName.replace(".", "/"), apiPackage)
-                .toString();
-    }
-
     /** {@inheritDoc} */
     @Override
     protected String getSourceFolder() {

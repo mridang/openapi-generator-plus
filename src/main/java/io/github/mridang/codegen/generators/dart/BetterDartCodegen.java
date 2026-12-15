@@ -539,15 +539,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     }
 
     /**
-     * Returns the output directory for API source files.
-     * Dart APIs go in lib/src/api/.
-     */
-    @Override
-    public String apiFileFolder() {
-        return Path.of(outputFolder, "lib", "src", "api").toString();
-    }
-
-    /**
      * Which private helpers and imports the constraint validator file needs.
      *
      * @param constraintModels the {@code constraintModels} additional property, a list of models

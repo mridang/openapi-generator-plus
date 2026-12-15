@@ -669,16 +669,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * Returns the output directory for API source files.
-     * APIs are placed in the {@code pkg/} directory alongside
-     * infrastructure types (Configuration, BaseApi, ApiClient).
-     */
-    @Override
-    public String apiFileFolder() {
-        return Path.of(getOutputDir(), "pkg").toString();
-    }
-
-    /**
      * Names the local variable that unmarshals one union variant from the variant's name. A
      * predeclared identifier such as {@code string} is never used as the name, since the local
      * would shadow the type it is declared with.

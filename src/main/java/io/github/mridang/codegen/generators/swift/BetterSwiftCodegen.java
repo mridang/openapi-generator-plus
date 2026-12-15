@@ -1046,15 +1046,6 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         return lines.length;
     }
 
-    /**
-     * Returns the output directory for API source files.
-     * Swift APIs go in Sources/{packageName}/Api/.
-     */
-    @Override
-    public String apiFileFolder() {
-        return Path.of(outputFolder, "Sources", packageName, "Api").toString();
-    }
-
     /** {@inheritDoc} */
     @Override
     protected String getSourceFolder() {

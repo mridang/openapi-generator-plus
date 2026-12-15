@@ -206,6 +206,7 @@ public final class CSharpModelDescriptor {
             .packageDefault("OpenApi")
             .builtinTypes(java.util.List.of("string", "bool", "int", "long", "float", "double", "decimal", "object", "byte", "DateOnly", "DateTimeOffset", "Guid", "Uri", "TimeOnly", "TimeSpan", "List", "HashSet", "Dictionary", "System"))
             .layout("{sourceFolder}/{packagePath}/{modelPackage}", "{Name}.cs")
+            .apiLayout("{sourceFolder}/{packagePath}/{apiPackage}")
             .capabilities(Equality.EQUALS_METHOD, Hashing.HASH_METHOD)
             .forms(ObjectForm.CLASS, EnumForm.NATIVE_ENUM, UnionForm.SEALED_INTERFACE)
             .build();
