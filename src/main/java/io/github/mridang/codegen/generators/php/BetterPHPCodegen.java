@@ -994,6 +994,11 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         }
     }
 
+    @Override
+    protected String rootPackage() {
+        return invokerPackage;
+    }
+
     /**
      * Converts a PHP namespace to a filesystem path relative
      * to the source base directory. Strips the invoker package
@@ -1014,26 +1019,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             return Path.of(base, packagePath).toString();
         }
         return packagePath;
-    }
-
-    /**
-     * Returns the output directory for model source files by
-     * combining the output folder and the model package path
-     * resolved through the source base directory.
-     */
-    @Override
-    public String modelFileFolder() {
-        return Path.of(outputFolder, toSrcPath(modelPackage)).toString();
-    }
-
-    /**
-     * Returns the output directory for API source files by
-     * combining the output folder and the API package path
-     * resolved through the source base directory.
-     */
-    @Override
-    public String apiFileFolder() {
-        return Path.of(outputFolder, toSrcPath(apiPackage)).toString();
     }
 
     /** {@inheritDoc} */
@@ -2434,7 +2419,8 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
      * folder.
      */
     private boolean isModelSourceFile(String relativePath) {
-        final String folder = toSrcPath(modelPackage).replace('\\', '/') + "/";
+        final String folder = Path.of(outputFolder).relativize(Path.of(modelFileFolder())).toString()
+                .replace('\\', '/') + "/";
         return relativePath.startsWith(folder)
                 && relativePath.endsWith(".php")
                 && relativePath.indexOf('/', folder.length()) < 0;

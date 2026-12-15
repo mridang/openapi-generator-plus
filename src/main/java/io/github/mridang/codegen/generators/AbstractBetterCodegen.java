@@ -137,7 +137,7 @@ import org.slf4j.LoggerFactory;
  * {@link #getEnumCasing},
  * {@link #getFormatterDockerImage}, {@link #getFormatterCommands})
  * and optionally overriding hook methods with defaults
- * ({@link #getFilenameCasing}, the descriptor's parameter casing,
+ * (the descriptor's file and parameter casing,
  * {@link #getUniqueItemsSetType}, {@link #getArrayContainerPattern},
  * and others). Subclasses may also override
  * {@link #formatArrayType}, {@link #formatMapType},
@@ -727,7 +727,14 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 .replace("{modelPackage}", modelPackage)
                 .replace("{apiPackagePath}", apiPackage.replace('.', '/'))
                 .replace("{apiPackage}", apiPackage)
-                .replace("{sourceFolder}", getSourceFolder());
+                .replace("{sourceFolder}", getSourceFolder())
+                .replace("{modelSubPath}", CodeNames.subPath(modelPackage, rootPackage()))
+                .replace("{apiSubPath}", CodeNames.subPath(apiPackage, rootPackage()));
+    }
+
+    /** The package the model and API packages sit under, empty when the language has none. */
+    protected String rootPackage() {
+        return Objects.toString(additionalProperties.get("invokerPackage"), "");
     }
 
     /** The configured {@code packageName}, or the descriptor's default package when none is set. */
@@ -771,19 +778,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * and executed via {@code sh -c}.
      */
     protected abstract String[] getFormatterCommands();
-
-    /**
-     * Returns the naming convention for source file names, or
-     * null if filenames match class names. Override in languages
-     * like Python (SNAKE_CASE) or TypeScript (KEBAB_CASE). A
-     * language with a model descriptor takes its file casing.
-     */
-    @Nullable protected NamingConvention getFilenameCasing() {
-        final ModelDescriptor descriptor = modelDescriptor();
-        // A file named like its class (PascalCase) needs no casing step.
-        return descriptor == null || descriptor.casing(ModelDescriptor.CasingKind.FILE) == NamingConvention.PASCAL_CASE
-                ? null : descriptor.casing(ModelDescriptor.CasingKind.FILE);
-    }
 
     /**
      * Returns the set container type prefix for unique-item
@@ -2858,17 +2852,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Override
     public String modelFileFolder() {
-        final ModelDescriptor descriptor = modelDescriptor();
-        if (descriptor != null && !descriptor.dir().isEmpty()) {
-            // A layout whose every placeholder is a known folder value is the model folder; one that
-            // keeps a renderer placeholder ({package}) describes the shared renderer's path only.
-            final String folder = expandLayout(descriptor.dir());
-            if (!folder.contains("{")) {
-                return Path.of(outputFolder, folder).toString();
-            }
-        }
-        return Path.of(outputFolder, getSourceFolder(),
-                modelPackage.replace('.', '/')).toString();
+        return Path.of(outputFolder, CodeNames.modelFolder(
+                expandLayout(requireModelDescriptor("model folder").folderDir()), getSourceFolder(), modelPackage)).toString();
     }
 
     /**
@@ -6131,17 +6116,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return codeNames().parameterName(name, this::toVarName);
     }
 
-    /**
-     * Converts a model name to its filename. If
-     * {@link #getFilenameCasing()} returns a convention, applies
-     * it to the model name; otherwise returns the model class
-     * name unchanged. Subclasses with complex filename logic
-     * (e.g. Ruby's Zeitwerk) can override this method.
-     */
+    /** The model file, named by the shared generator ({@link CodeNames#fileName}). */
     @Override
     public String toModelFilename(String name) {
-        final NamingConvention fc = getFilenameCasing();
-        return fc != null ? fc.apply(toModelName(name)) : toModelName(name);
+        return codeNames().fileName(toModelName(name));
     }
 
     /**
@@ -6163,17 +6141,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return outputDir + File.separator + toModelFilename(modelName) + suffix;
     }
 
-    /**
-     * Converts an API tag name to its filename. If
-     * {@link #getFilenameCasing()} returns a convention, applies
-     * it to the API class name; otherwise returns the API class
-     * name unchanged. Subclasses with complex filename logic
-     * can override this method.
-     */
+    /** The API file, named by the shared generator ({@link CodeNames#fileName}). */
     @Override
     public String toApiFilename(String name) {
-        final NamingConvention fc = getFilenameCasing();
-        return fc != null ? fc.apply(toApiName(name)) : toApiName(name);
+        return codeNames().fileName(toApiName(name));
     }
 
     /**
@@ -11983,8 +11954,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
             final Map<String, String> importMeta = new HashMap<>();
             importMeta.put("optionsClassName", className);
-            final NamingConvention fc = getFilenameCasing();
-            importMeta.put("optionsFileName", fc != null ? fc.apply(className) : className);
+            importMeta.put("optionsFileName", codeNames().fileName(className));
             optionsImports.add(importMeta);
 
             enrichOptionsMetadata(meta, op.operationId, className);
@@ -14359,8 +14329,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     private PipelineInput pipelineInput;
 
     /** The names outside the models, decided by the shared generator. */
-    private CodeNames codeNames() {
-        return new CodeNames(requireModelDescriptor("names"), pipelineInput());
+    protected final CodeNames codeNames() {
+        return new CodeNames(requireModelDescriptor("names"), this::sanitizeName, this::pipelineInput);
     }
 
     @Nullable

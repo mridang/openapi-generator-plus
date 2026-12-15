@@ -4601,7 +4601,7 @@ class AbstractBetterCodegenTest {
                 () -> assertEquals(Set.of("value"), dart.getReservedEnumMemberNames()),
                 () -> assertEquals(NamingConvention.CAMEL_CASE, dart.getVarCasing()),
                 () -> assertEquals(NamingConvention.CAMEL_CASE, dart.getEnumCasing()),
-                () -> assertEquals(NamingConvention.SNAKE_CASE, dart.getFilenameCasing()),
+                () -> assertEquals("pet_store", dart.toModelFilename("PetStore")),
                 () -> assertEquals("class_", dart.escapeReservedWord("class")),
                 () -> assertFalse(dart.shouldEscapeReservedVarName("type")),
                 () -> assertTrue(dart.shouldEscapeReservedVarName("class")));
@@ -4803,7 +4803,7 @@ class AbstractBetterCodegenTest {
         final BetterElixirCodegen codegen = new BetterElixirCodegen();
         assertEquals(NamingConvention.SNAKE_CASE, codegen.getVarCasing());
         assertEquals(NamingConvention.SNAKE_CASE, codegen.getEnumCasing());
-        assertEquals(NamingConvention.SNAKE_CASE, codegen.getFilenameCasing());
+        assertEquals("pet_store", codegen.toModelFilename("PetStore"));
         assertEquals("_end", codegen.escapeReservedWord("end"));
         assertEquals("nameLowercase", codegen.enumMemberIdentifierKey());
         assertEquals(Set.of("all_values", "ALL_VALUES"), codegen.getReservedEnumMemberNames());

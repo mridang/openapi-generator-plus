@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 class CodeNamesTest {
 
     private static CodeNames names(ModelDescriptor descriptor) {
-        return new CodeNames(descriptor, PipelineInput.DEFAULT);
+        return new CodeNames(descriptor, PipelineInput.DEFAULT::sanitize, () -> PipelineInput.DEFAULT);
     }
 
     @Test
@@ -45,5 +45,35 @@ class CodeNamesTest {
         assertAll(
                 () -> assertEquals("PetStoreApi", CodeNames.apiName("pet_store")),
                 () -> assertEquals("DefaultApi", CodeNames.apiName("")));
+    }
+
+    @Test
+    void aFileIsNamedInTheFileCasingOfItsLanguage() {
+        assertAll(
+                () -> assertEquals("status2xx", names(RubyModelDescriptor.DESCRIPTOR).fileName("Status2xx")),
+                () -> assertEquals("Status_2xx", names(KotlinModelDescriptor.DESCRIPTOR).fileName("Status_2xx")));
+    }
+
+    @Test
+    void aFileNameDoesNotReadTheRunInput() {
+        CodeNames names = new CodeNames(RubyModelDescriptor.DESCRIPTOR, s -> s, () -> {
+            throw new AssertionError("asked before the document is read");
+        });
+        assertEquals("pet_store", names.fileName("PetStore"));
+    }
+
+    @Test
+    void aModelFolderTakesItsLayoutOnlyWhenEveryPlaceholderIsFilled() {
+        assertAll(
+                () -> assertEquals("lib/Models", CodeNames.modelFolder("lib/Models", "src", "a.b")),
+                () -> assertEquals("src/a/b", CodeNames.modelFolder("lib/{package}", "src", "a.b")),
+                () -> assertEquals("src/a/b", CodeNames.modelFolder("", "src", "a.b")));
+    }
+
+    @Test
+    void aSubPathIsThePackageBelowTheRootPackage() {
+        assertAll(
+                () -> assertEquals("Models", CodeNames.subPath("Acme\\Client\\Models", "Acme\\Client")),
+                () -> assertEquals("a/b", CodeNames.subPath("a.b", "")));
     }
 }

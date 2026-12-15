@@ -354,7 +354,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         final String clientClassName =
                 Objects.requireNonNull(
                         (String) additionalProperties.get("clientClassName"));
-        final String clientClassFile = Objects.requireNonNull(getFilenameCasing()).apply(clientClassName);
+        final String clientClassFile = codeNames().fileName(clientClassName);
         additionalProperties.put("clientClassFile", clientClassFile);
         supportingFiles.add(
                 new SupportingFile("client.mustache", "src", clientClassFile + ".ts"));
@@ -697,7 +697,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         if (operations != null) {
             final String classname = (String) operations.get("classname");
             if (classname != null) {
-                operations.put("classFilename", Objects.requireNonNull(getFilenameCasing()).apply(classname));
+                operations.put("classFilename", codeNames().fileName(classname));
             }
             @SuppressWarnings("unchecked")
             final List<CodegenOperation> decimalOps =
@@ -2476,7 +2476,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         }
         /* The name is already a class name, so the file casing applies to it as it stands: running it
          * through toModelName again would look it up as a new schema name and number it. */
-        return "./" + Objects.requireNonNull(getFilenameCasing()).apply(importedName(importPath)) + IMPORT_EXTENSION;
+        return "./" + codeNames().fileName(importedName(importPath)) + IMPORT_EXTENSION;
     }
 
     /** Sort rank of a module: the generated models, then the packages, then the parent directory. */

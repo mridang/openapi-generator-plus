@@ -754,6 +754,14 @@ class BetterPHPCodegenTest {
         assertNull(codegen.importDelimiters("composer.json"));
     }
 
+    /* A configured model package moves the model folder with it. */
+    @Test
+    void theModelFolderFollowsAConfiguredModelPackage() {
+        BetterPHPCodegen codegen = phpModels();
+        codegen.setModelPackage("Acme\\Things\\Shapes");
+        assertNotNull(codegen.importDelimiters("lib/Things/Shapes/Pet.php"));
+    }
+
     /* PHP line comments start with two slashes, block comments with a slash and a star. */
     @Test
     void importDelimitersArePhpCommentAndQuoteTokens() {

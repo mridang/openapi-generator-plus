@@ -3,6 +3,7 @@ package io.github.mridang.codegen.generators.model;
 import io.github.mridang.codegen.generators.NamingConvention;
 import java.util.Locale;
 import java.util.Set;
+import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 import javax.annotation.Nullable;
 
@@ -14,17 +15,19 @@ import javax.annotation.Nullable;
 public final class CodeNames {
 
     private final ModelDescriptor descriptor;
-    private final PipelineInput input;
     private final UnaryOperator<String> sanitizer;
+    private final Supplier<PipelineInput> input;
 
     /**
      * @param descriptor the language's name rules
-     * @param input how this run sanitises a raw word
+     * @param sanitizer how this run sanitises a raw word
+     * @param input what the run knows about the document, asked for only by a name that depends on
+     *     it: a file name is asked for before the document is read
      */
-    public CodeNames(ModelDescriptor descriptor, PipelineInput input) {
+    public CodeNames(ModelDescriptor descriptor, UnaryOperator<String> sanitizer, Supplier<PipelineInput> input) {
         this.descriptor = descriptor;
+        this.sanitizer = sanitizer;
         this.input = input;
-        this.sanitizer = input::sanitize;
     }
 
     /**
@@ -143,7 +146,7 @@ public final class CodeNames {
      * descriptor's suffix for a name the enum type inherits.
      */
     public String enumMemberName(String value, boolean numeric) {
-        String name = NamePipeline.enumMember(value, numeric, descriptor, input);
+        String name = NamePipeline.enumMember(value, numeric, descriptor, input.get());
         return descriptor.enumMemberClashes().contains(name) ? name + descriptor.enumMemberClashSuffix() : name;
     }
 
@@ -206,5 +209,32 @@ public final class CodeNames {
     /** The error class that carries a schema: the model name and the language's error suffix. */
     public static String schemaErrorClassName(String modelName, String suffix) {
         return modelName + suffix;
+    }
+
+    /** The file of a model or API class, without its extension: the class name in the file casing. */
+    public String fileName(String className) {
+        NamingConvention casing = descriptor.casing(ModelDescriptor.CasingKind.FILE);
+        // A file named like its class keeps the class name as it is, suffixes and underscores included.
+        return casing == NamingConvention.PASCAL_CASE ? className : casing.apply(className);
+    }
+
+    /**
+     * The folder of the models: the descriptor's layout when every placeholder of it is filled, else
+     * the source folder and the model package. A layout that keeps a placeholder ({@code {package}})
+     * describes the shared renderer's path only.
+     *
+     * @param expandedLayout the descriptor's layout with the run's placeholders filled
+     */
+    public static String modelFolder(String expandedLayout, String sourceFolder, String modelPackage) {
+        if (!expandedLayout.isEmpty() && !expandedLayout.contains("{")) {
+            return expandedLayout;
+        }
+        return sourceFolder + "/" + modelPackage.replace('.', '/');
+    }
+
+    /** A package below the SDK's root package as a path: {@code Acme\\Client\\Models} under its root is {@code Models}. */
+    public static String subPath(String packageName, String rootPackage) {
+        String path = packageName.replace(rootPackage, "").replaceAll("[\\\\/.]", "/");
+        return path.startsWith("/") ? path.substring(1) : path;
     }
 }
