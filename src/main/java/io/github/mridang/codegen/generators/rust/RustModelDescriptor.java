@@ -58,7 +58,6 @@ public final class RustModelDescriptor {
                 // A keyword used as a name is a raw identifier; a few keywords cannot be one.
                 .escape(EscapeRule.PREFIX, "r#")
                 .escapeFallback(NOT_RAW, "_")
-                .typeEscapeWord("Model")
                 // A model named like a prelude item or a primitive would shadow it in its own module.
                 .shadowedBuiltin("Result", "ModelResult")
                 .shadowedBuiltin("Option", "ModelOption")

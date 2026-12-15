@@ -152,7 +152,7 @@ Where: `brand.mustache`, `object_serializer.mustache`, `value_serializer.mustach
 Test: `serializationobject410` to `413`, `serializationparam106`, `models018`, `misc088` in `test/object-serializer.test.mustache` and `test/value-serializer.test.mustache`.
 
 ### Model names that collide get the `Model` prefix (D45)
-Rule: node already prefixes colliding names (`ModelError`); the reserved set is `languageSpecificPrimitives`, and the prefix is the `PREFIX` escape `Model` of `NodeModelDescriptor`, which `AbstractBetterCodegen.getModelNameCollisionPrefix()` reads. The globals `Error`, `Result`, `Object`, `Date` and `Map` are the descriptor's shadowed built-ins.
+Rule: node already prefixes colliding names (`ModelError`); the reserved set is `languageSpecificPrimitives`, and the prefix is the `PREFIX` escape `Model` of `NodeModelDescriptor`. The globals `Error`, `Result`, `Object`, `Date` and `Map` are the descriptor's shadowed built-ins.
 Why: the shared decision adopts node's convention in all twelve.
 Where: `NodeModelDescriptor` (escape, `shadowedBuiltin`), `languageSpecificPrimitives`.
 Test: `NodeReservedWordsSpec`.

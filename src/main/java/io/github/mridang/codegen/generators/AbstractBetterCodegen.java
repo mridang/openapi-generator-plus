@@ -5782,15 +5782,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return CodeNames.apiName(name);
     }
 
-    /**
-     * Converts a schema name to a PascalCase model class name.
-     * First applies rules from {@link #getModelNameSanitizationRules} to allow
-     * language-specific pre-cleaning (e.g. PHP strips illegal
-     * characters), then sanitizes, checks for reserved-word
-     * collisions and digit-leading names, applies PascalCase,
-     * and finally checks {@link #getModelNameCollisionPrefix} (e.g.
-     * Node/TypeScript adds "Model" prefix for primitives).
-     */
+    /** The class name of a schema, as the shared generator names a type ({@link NamePipeline#typeName}). */
     @Override
     public String toModelName(String name) {
         if (name == null) {
@@ -5884,53 +5876,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         modelFileByClass = files;
     }
 
-    /**
-     * Whether a sanitised schema name is reserved for a model, in any letter case. A language with
-     * a model descriptor reads the descriptor's reserved words of the type kind, which may leave out
-     * a word only its lower-case spelling makes reserved (Go's {@code error}, whose exported
-     * {@code Error} shadows nothing).
-     */
-    private boolean isReservedTypeName(final String name) {
-        final ModelDescriptor descriptor = modelDescriptor();
-        if (descriptor != null && descriptor.declaresReserved(ModelDescriptor.CasingKind.TYPE)) {
-            return descriptor.reserved(ModelDescriptor.CasingKind.TYPE).contains(name.toLowerCase(Locale.ROOT));
-        }
-        return isReservedWord(name);
-    }
-
     /** The class name of a schema name before any numbering for a clash with another schema. */
     private String baseModelName(String name) {
-        for (final String[] rule : getModelNameSanitizationRules()) {
-            name = name.replaceAll(rule[0], rule[1]);
-        }
-        name = sanitizeName(name);
-        if (isReservedTypeName(name)) {
-            name = "model_" + name;
-        }
-        if (name.matches("^\\d.*")) {
-            name = "model_" + name;
-        }
-        String cased = NamingConvention.PASCAL_CASE.apply(name);
-        /* openapi-generator names an inline schema "_2status_value", and the casing drops the leading
-         * underscore, so the digit check on the raw name misses it. The cased name is checked again. */
-        if (!cased.isEmpty() && Character.isDigit(cased.charAt(0))) {
-            cased = "Model" + cased;
-        }
-        final ModelDescriptor descriptor = modelDescriptor();
-        if (descriptor != null) {
-            final String shadowed = descriptor.shadowedBuiltins().get(cased);
-            if (shadowed != null) {
-                return shadowed;
-            }
-        }
-        final String collisionPrefix = getModelNameCollisionPrefix();
-        if (!collisionPrefix.isEmpty() && languageSpecificPrimitives.contains(cased)) {
-            return collisionPrefix + cased;
-        }
-        if (allSdkOwnTypeNames().contains(cased)) {
-            return cased + SDK_TYPE_CLASH_SUFFIX;
-        }
-        return cased;
+        final ModelDescriptor descriptor = requireModelDescriptor("model names");
+        return NamePipeline.typeName(NamePipeline.sanitizeTypeName(name, descriptor), descriptor,
+                new PipelineInput(this::sanitizeName, Map.of(), allSdkOwnTypeNames()));
     }
 
     /**
@@ -7104,52 +7054,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     // =========================================================================
 
     /**
-     * Returns a list of regex-replacement pairs applied to the raw schema name
-     * at the start of {@link #toModelName}, before {@link #sanitizeName} runs.
-     * Each entry is a two-element array: {@code [pattern, replacement]} used
-     * with {@link String#replaceAll}. Default is an empty list (no-op).
-     *
-     * <p>PHP declares three rules to strip characters that are illegal in PHP
-     * identifiers ({@code ]}, {@code $}) and replace other non-word,
-     * non-backslash characters with underscores.
-     *
-     * @return ordered list of {@code [pattern, replacement]} pairs
-     */
-    protected List<String[]> getModelNameSanitizationRules() {
-        final ModelDescriptor descriptor = modelDescriptor();
-        if (descriptor == null) {
-            return List.of();
-        }
-        final List<String[]> rules = new ArrayList<>();
-        for (final Map.Entry<String, String> rule : descriptor.typeNameSanitizers().entrySet()) {
-            rules.add(new String[] {rule.getKey(), rule.getValue()});
-        }
-        return rules;
-    }
-
-    /**
-     * Returns the prefix to prepend when a PascalCase model name collides with
-     * a value in {@link #languageSpecificPrimitives}. Default is {@code ""} (no
-     * prefix). Node/TypeScript declares {@code "Model"} so that a schema named
-     * {@code string} becomes {@code ModelString}.
-     *
-     * @return collision prefix, or empty string for no collision handling
-     */
-    protected String getModelNameCollisionPrefix() {
-        return "";
-    }
-
-    /**
-     * The suffix a model takes when its name equals a type the SDK generates itself (issue #301).
-     * The rule is the same in all twelve languages, so the wire name and the type name stay apart
-     * in every SDK: a schema {@code ClientError} is the model {@code ClientErrorModel}.
-     */
-    static final String SDK_TYPE_CLASH_SUFFIX = "Model";
-
-    /**
      * The type names a language's SDK generates beyond the shared set, such as a configuration or a
      * base API class that the language fixes. A language overrides this and adds to the result of
-     * {@code super}; a model whose PascalCase name is in the set gets {@link #SDK_TYPE_CLASH_SUFFIX}.
+     * {@code super}; a model whose PascalCase name is in the set gets the descriptor's runtime clash suffix.
      *
      * @return the extra type names the language's SDK declares, empty by default
      */
