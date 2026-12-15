@@ -13390,6 +13390,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 .collect(Collectors.toCollection(TreeSet::new));
     }
 
+    private static final java.util.regex.Pattern FIRST_WORD =
+            java.util.regex.Pattern.compile("(?<![\\w.$])[A-Za-z_$][\\w$]*");
+
     /**
      * The imports of a model's file, planned from the types its template prints: the library lines and the
      * lines of the other models.
@@ -13397,8 +13400,28 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     protected final ImportPlanner.Plan planModelImports(final DecidedModel view) {
         final Map<ModelId, DecidedModel> decided =
                 Objects.requireNonNull(sharedModels(), "shared models").models();
-        return new ImportPlanner(requireModelDescriptor("model imports"), runtimePackage(), targets(decided))
-                .plan(view.typeRefs());
+        final ModelDescriptor descriptor = requireModelDescriptor("model imports");
+        final List<TypeRef> refs = new ArrayList<>(view.typeRefs());
+        final Set<String> names = new HashSet<>(generatedModelNames());
+        decided.values().forEach(model -> names.add(model.typeName()));
+        // What the template writes by the shape of the model, which no printed type names.
+        final Map<String, ModelId> idsByName = new HashMap<>();
+        decided.values().forEach(model -> idsByName.put(model.typeName(), model.id()));
+        for (final String use : templateUses(view, decided)) {
+            final List<ModelId> named = new ArrayList<>();
+            // Only the first word of a path names a model: Kind.Message is the member of an enum, not the model.
+            final java.util.regex.Matcher token = FIRST_WORD.matcher(use);
+            while (token.find()) {
+                final ModelId id = idsByName.get(token.group());
+                // The model's own file declares its inline enums, so it imports none of them.
+                if (id != null && !id.equals(view.id()) && !id.key().startsWith(view.id().key() + "#")
+                        && !named.contains(id)) {
+                    named.add(id);
+                }
+            }
+            refs.add(TypeRef.ofText(use, named, names));
+        }
+        return new ImportPlanner(descriptor, runtimePackage(), targets(decided)).plan(refs);
     }
 
     /**
@@ -14651,7 +14674,54 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             }
         }
         noteDocumentationFlags(result);
+        planModelFileImports(result);
         return result;
+    }
+
+    /**
+     * Whether the planner supplies the imports of every model file of this language. When it does, each
+     * model carries its planned lines in {@code vendorExtensions} ({@code importLines}, {@code libraryImportLines}
+     * and {@code modelImportLines}, with the matching {@code has...} flags) and the template prints them.
+     * Default {@code false}.
+     */
+    protected boolean plansModelImports() {
+        return false;
+    }
+
+    /**
+     * The identifiers the model template writes by the shape of the model, which no printed type names (a decorator,
+     * a codec, an error type). Each is imported as the descriptor's import table says. A language whose templates
+     * write imports of their own keeps the default.
+     *
+     * @param view the model whose file is written
+     * @param all every decided model, for a fact that lives on another model
+     * @return the text the template writes, from which identifiers are read
+     */
+    protected List<String> templateUses(final DecidedModel view, final Map<ModelId, DecidedModel> all) {
+        return Collections.emptyList();
+    }
+
+    /** Puts the planned import lines on every model of a language that {@link #plansModelImports()}. */
+    private void planModelFileImports(final Map<String, ModelsMap> result) {
+        if (!plansModelImports()) {
+            return;
+        }
+        for (final ModelsMap modelsMap : result.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                final CodegenModel model = modelMap.getModel();
+                final Object view = model.vendorExtensions.get("decided");
+                if (!(view instanceof DecidedModel)) {
+                    continue;
+                }
+                final ImportPlanner.Plan plan = planModelImports((DecidedModel) view);
+                model.vendorExtensions.put("importLines", plan.lines());
+                model.vendorExtensions.put("hasImportLines", !plan.lines().isEmpty());
+                model.vendorExtensions.put("libraryImportLines", plan.libraryLines());
+                model.vendorExtensions.put("hasLibraryImportLines", !plan.libraryLines().isEmpty());
+                model.vendorExtensions.put("modelImportLines", plan.modelLines());
+                model.vendorExtensions.put("hasModelImportLines", !plan.modelLines().isEmpty());
+            }
+        }
     }
 
     /**

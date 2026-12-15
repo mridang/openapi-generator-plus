@@ -2,7 +2,9 @@ package io.github.mridang.codegen.generators.node;
 
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.NamingConvention;
+import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.Literal;
+import io.github.mridang.codegen.generators.model.Shape;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.Container;
@@ -24,6 +26,139 @@ import io.github.mridang.codegen.generators.model.TypeNode.ScalarKind;
  * holds no logic; every value is a string, a set or an enum constant.
  */
 public final class NodeModelDescriptor {
+
+    /**
+     * What the model template writes by the shape of each field, which no printed type names: the decorators
+     * of class-transformer, the decoders a field needs and the checks of the constructor.
+     */
+    static java.util.List<String> fixedUses(
+            final DecidedModel model,
+            final java.util.Map<io.github.mridang.codegen.generators.model.ModelId, DecidedModel> all) {
+        final java.util.List<String> uses = new java.util.ArrayList<>();
+        if (!model.object() || model.positional()) {
+            return uses;
+        }
+        if (model.typedAdditionalProperties()) {
+            uses.add("ObjectSerializer");
+        }
+        for (final DecidedModel.Field field : model.fields()) {
+            final Shape s = field.shape();
+            if (s == null) {
+                continue;
+            }
+            if (field.redeclared()) {
+                uses.add("Expose");
+                decorators(s, uses);
+            }
+            checks(s, uses);
+            if (field.defaultText() != null) {
+                // A default names an enum member or a constant: ToolChoiceOptions.Auto.
+                uses.add(field.defaultText());
+            }
+        }
+        return uses;
+    }
+
+    private static void decorators(final Shape s, final java.util.List<String> uses) {
+        if (s.decimalNumber()) {
+            uses.add("Transform decodePlainNumber");
+        }
+        if (s.list() && s.item() != null && s.item().decimalNumber()) {
+            uses.add("Transform decodePlainNumberArray");
+        }
+        if (s.decimalString()) {
+            uses.add("Transform decodeStringDecimal");
+        }
+        if (s.int64()) {
+            uses.add("Transform decodeInt64Field");
+        } else if (s.holdsInt64()) {
+            uses.add("Transform decodeWithSource");
+        }
+        if (s.time()) {
+            uses.add("Transform");
+        }
+        if (s.duration()) {
+            uses.add("Transform durationFromProtoJson durationToProtoJson isTemporalValue");
+        }
+        if (s.bytes()) {
+            uses.add("Transform decodeBase64 encodeBase64");
+        }
+        if (s.dateTime()) {
+            uses.add("Type Transform");
+        }
+        if (s.union()) {
+            uses.add("Transform ObjectSerializer");
+        }
+        if (s.object()) {
+            uses.add("Type Transform reattachAdditionalProperties " + s.refName());
+        }
+        final Shape item = s.item();
+        if (s.list() && item != null) {
+            if (item.bytes()) {
+                uses.add("Transform decodeBase64 encodeBase64");
+            }
+            if (item.dateTime()) {
+                uses.add("Type");
+            }
+            if (item.union()) {
+                uses.add("Transform ObjectSerializer");
+            }
+            if (s.element() != null && s.element().object()) {
+                uses.add("Type Transform reattachAdditionalProperties " + s.element().refName());
+            }
+        }
+        if (s.map() && item != null) {
+            if (item.bytes()) {
+                uses.add("Transform decodeBase64 encodeBase64");
+            }
+            if (item.object()) {
+                uses.add("Type " + item.refName());
+            }
+        }
+    }
+
+    private static void checks(final Shape s, final java.util.List<String> uses) {
+        if (s.decimalNumber() || s.decimalString()) {
+            uses.add("Decimal");
+        }
+        if (s.ipv4()) {
+            uses.add("isIpv4Address");
+        }
+        if (s.ipv6()) {
+            uses.add("isIpv6Address");
+        }
+        if (s.bytes()) {
+            uses.add("decodeBase64");
+        }
+        if (s.time()) {
+            uses.add("isTemporalValue");
+        }
+        if (s.duration()) {
+            uses.add("durationFromProtoJson isTemporalValue");
+        }
+        if (s.date()) {
+            uses.add("plainDate");
+        }
+        final Shape item = s.item();
+        if (s.list() && item != null) {
+            if (item.ipv4()) {
+                uses.add("isIpv4Address");
+            }
+            if (item.ipv6()) {
+                uses.add("isIpv6Address");
+            }
+            if (item.bytes()) {
+                uses.add("decodeBase64");
+            }
+            if (item.date()) {
+                uses.add("plainDate");
+            }
+        }
+        if (s.map() && item != null && item.union()) {
+            uses.add("ObjectSerializer");
+        }
+    }
+
 
     /** The prefix a type name takes when it would shadow a TypeScript primitive or global (D45). */
     private static final String MODEL_PREFIX = "Model";
@@ -188,7 +323,32 @@ public final class NodeModelDescriptor {
             .casesNumericMembers(true)
             .emptyEnumMember("Empty")
             .importLine("{0}")
-            .builtinTypes(java.util.List.of("string", "number", "bigint", "boolean", "Date", "Array", "Set", "unknown", "null", "Uint8Array", "UUID", "URI", "Decimal", "Temporal", "key"))
+            // A name is imported as module#name; the model file groups the names of one module in one statement.
+            .importFor("Expose", "class-transformer#Expose")
+            .importFor("Type", "class-transformer#Type")
+            .importFor("Transform", "class-transformer#Transform")
+            .importFor("Temporal", "temporal-polyfill#Temporal")
+            .importFor("UUID", "../brand.js#UUID")
+            .importFor("URI", "../brand.js#URI")
+            .importFor("Email", "../brand.js#Email")
+            .importFor("Decimal", "../brand.js#Decimal")
+            .importFor("ObjectSerializer", "../object-serializer.js#ObjectSerializer")
+            .importFor("decodeBase64", "../object-serializer.js#decodeBase64")
+            .importFor("decodeInt64Field", "../object-serializer.js#decodeInt64Field")
+            .importFor("decodePlainNumber", "../object-serializer.js#decodePlainNumber")
+            .importFor("decodePlainNumberArray", "../object-serializer.js#decodePlainNumberArray")
+            .importFor("decodeStringDecimal", "../object-serializer.js#decodeStringDecimal")
+            .importFor("decodeWithSource", "../object-serializer.js#decodeWithSource")
+            .importFor("durationFromProtoJson", "../object-serializer.js#durationFromProtoJson")
+            .importFor("durationToProtoJson", "../object-serializer.js#durationToProtoJson")
+            .importFor("encodeBase64", "../object-serializer.js#encodeBase64")
+            .importFor("isIpv4Address", "../object-serializer.js#isIpv4Address")
+            .importFor("isIpv6Address", "../object-serializer.js#isIpv6Address")
+            .importFor("isTemporalValue", "../object-serializer.js#isTemporalValue")
+            .importFor("plainDate", "../object-serializer.js#plainDate")
+            .importFor("reattachAdditionalProperties", "../object-serializer.js#reattachAdditionalProperties")
+            .generatedImportLine("import { {name} } from './{file}.js';")
+            .builtinTypes(java.util.List.of("string", "number", "bigint", "boolean", "Date", "Array", "Set", "unknown", "null", "Uint8Array", "key", "object", "Record", "Map", "ReadonlySet", "ReadonlyArray", "never", "any", "undefined", "Readonly"))
             .layout("src/models", "{Name}.ts")
             .apiLayout("src/api")
             .capabilities(Equality.EQUALS_METHOD, Hashing.NONE)

@@ -511,6 +511,8 @@ public final class ModelDescriptor {
     /** The form of an import of a generated type, with {@code {name}} and {@code {file}}, or null when none. */
     @javax.annotation.Nullable
     private final String generatedImportLine;
+    /** Whether the import lines of generated types are ordered by the name they import, not by the line. */
+    private final boolean generatedImportsByName;
     /** Identifiers the language provides with no import line (the prelude and the namespaces its templates import). */
     private final Set<String> builtinTypes;
     private final Map<Container, String> containerNames;
@@ -775,6 +777,7 @@ public final class ModelDescriptor {
         this.importFor = Collections.unmodifiableMap(new HashMap<>(b.importFor));
         this.importLine = b.importLine;
         this.generatedImportLine = b.generatedImportLine;
+        this.generatedImportsByName = b.generatedImportsByName;
         this.builtinTypes = Collections.unmodifiableSet(new HashSet<>(b.builtinTypes));
         this.containerNames = Collections.unmodifiableMap(new EnumMap<>(b.containerNames));
         this.instantiations = Collections.unmodifiableMap(new EnumMap<>(b.instantiations));
@@ -1852,6 +1855,11 @@ public final class ModelDescriptor {
         return generatedImportLine;
     }
 
+    /** Whether the import lines of generated types are ordered by the name they import, not by the line itself. */
+    public boolean generatedImportsByName() {
+        return generatedImportsByName;
+    }
+
     /** The identifiers the language provides with no import line. */
     public Set<String> builtinTypes() {
         return builtinTypes;
@@ -2658,6 +2666,7 @@ public final class ModelDescriptor {
         private String importLine = "{0}";
         @javax.annotation.Nullable
         private String generatedImportLine;
+        private boolean generatedImportsByName;
         private final Set<String> builtinTypes = new HashSet<>();
         private final Map<Container, String> containerNames = new EnumMap<>(Container.class);
         private final Map<Container, String> instantiations = new EnumMap<>(Container.class);
@@ -3327,6 +3336,12 @@ public final class ModelDescriptor {
         /** Declares the form of an import of a generated type; {@code {name}} and {@code {file}} are its name and file. */
         public Builder generatedImportLine(String pattern) {
             this.generatedImportLine = pattern;
+            return this;
+        }
+
+        /** Orders the import lines of generated types by the name they import, as the language sorts its imports. */
+        public Builder generatedImportsByName() {
+            this.generatedImportsByName = true;
             return this;
         }
 

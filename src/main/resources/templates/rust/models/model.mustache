@@ -6,17 +6,18 @@
 {{#models}}
 {{#model}}
 {{#vendorExtensions.decided}}
-{{! `use super::*;` brings the sibling model types this model references into
-    scope. It is emitted only when this model actually names another generated
-    model, so a model built from primitives, collections or fully-qualified
-    library types does not carry an unused glob import.
+{{! The sibling model types this model names are imported one by one, from the
+    shared generator's import plan. A model built from primitives, collections or
+    fully-qualified library types carries none.
     `Serialize`/`Deserialize` are named in full inside each `derive`, because
     which of the two is derived and which is hand-rolled differs per model
     shape and a fixed import line would be unused in some of them. }}
-{{#namesModels}}
-use super::*;
+{{#vendorExtensions.hasModelImportLines}}
+{{#vendorExtensions.modelImportLines}}
+{{{.}}}
+{{/vendorExtensions.modelImportLines}}
 
-{{/namesModels}}
+{{/vendorExtensions.hasModelImportLines}}
 {{! A prefixItems tuple (D188, #85) is a native Rust tuple, not a struct: the
     public type is an alias to `(A, B, ...)`, one element per index in order, and
     serde reads and writes it as a JSON array of exactly that length. An inline

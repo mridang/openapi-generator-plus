@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.node;
 
+import io.github.mridang.codegen.generators.helpers.ModelFixtures;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.array;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.enumOf;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.map;
@@ -296,4 +297,28 @@ class NodeModelDescriptorTest {
         assertEquals("'{0}' as UUID", NodeModelDescriptor.DESCRIPTOR.defaultForm(DefaultForm.UUID));
         assertEquals(null, NodeModelDescriptor.DESCRIPTOR.stringFormatDefault("date-time"));
     }
+
+    private static List<String> usesOf(Map<String, Schema<?>> components, String name) {
+        Map<ModelId, DecidedModel> all = SharedModelGenerator.generate(components, NodeModelDescriptor.DESCRIPTOR).models();
+        return NodeModelDescriptor.fixedUses(all.get(ModelId.of(name)), all);
+    }
+
+    @Test
+    void everyFieldIsExposed() {
+        assertEquals(List.of("Expose"), usesOf(Map.of("Pet", ModelFixtures.object(Map.of("name", ModelFixtures.string(null)))), "Pet"));
+    }
+
+    @Test
+    void aDateTimeFieldNeedsTheTypeAndTransformDecorators() {
+        List<String> uses = usesOf(Map.of("Pet",
+                ModelFixtures.object(Map.of("born", ModelFixtures.string("date-time")))), "Pet");
+        assertEquals(List.of("Expose", "Type Transform"), uses);
+    }
+
+    @Test
+    void aBytesFieldNeedsTheBase64Codecs() {
+        assertTrue(usesOf(Map.of("Pet", ModelFixtures.object(Map.of("photo", ModelFixtures.string("byte")))), "Pet")
+                .contains("Transform decodeBase64 encodeBase64"));
+    }
+
 }

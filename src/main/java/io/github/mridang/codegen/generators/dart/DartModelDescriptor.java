@@ -3,6 +3,7 @@ package io.github.mridang.codegen.generators.dart;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.Literal;
+import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.ContentEquality;
@@ -23,6 +24,51 @@ import java.util.Set;
  * give the same bytes.
  */
 public final class DartModelDescriptor {
+
+    /**
+     * What the model template writes by the shape of the model: the support library in every file, the
+     * element-wise equality of a model that compares a collection, and the base64 of a byte value.
+     */
+    static java.util.List<String> fixedUses(
+            final DecidedModel model, final java.util.Map<io.github.mridang.codegen.generators.model.ModelId, DecidedModel> all) {
+        final java.util.List<String> uses = new java.util.ArrayList<>();
+        uses.add("ObjectSerializer");
+        if (model.enumeration()) {
+            return uses;
+        }
+        if (model.object()) {
+            final boolean compares = model.additionalPropertiesType() != null
+                    || model.fields().stream().anyMatch(f -> f.equality().content());
+            if (compares) {
+                uses.add("DeepCollectionEquality");
+            }
+            if (model.hasBytes() || (model.additionalShape() != null && model.additionalShape().leaf().bytes())) {
+                uses.add("base64Encode");
+            }
+            if (model.discriminatedBase()) {
+                // The base decodes its wire value into the subtype the discriminator names.
+                model.variants().forEach(v -> uses.add(v.typeText()));
+            }
+        } else {
+            for (final DecidedModel.Variant v : model.variants()) {
+                final io.github.mridang.codegen.generators.model.Shape shape = v.shape();
+                // An exclusive union tests the value against each variant; an inclusive one wraps a scalar or a
+                // free-form map, and decodes a list, a map of values or bytes without naming their type.
+                if (model.exclusiveUnion() || (shape != null && !shape.list() && !shape.bytes()
+                        && (!shape.map() || shape.freeForm()))) {
+                    uses.add(v.typeText());
+                }
+            }
+            uses.add("DeepCollectionEquality");
+            if (model.valueUnion()) {
+                // A union of plain values re-encodes the value it holds, bytes as base64.
+                uses.add("base64Encode");
+                uses.add("Uint8List");
+            }
+        }
+        return uses;
+    }
+
 
     /**
      * Core types the generated sources use unqualified. A schema named like one would shadow it in
@@ -186,6 +232,10 @@ public final class DartModelDescriptor {
             .apiLayout("lib/src/api")
             // The api template's imports loop needs the SDK import of Uint8List.
             .importFor("Uint8List", "dart:typed_data")
+            .importFor("base64Encode", "dart:convert")
+            .importFor("DeepCollectionEquality", "package:collection/collection.dart")
+            // The support library holds the serializer helpers every model file calls.
+            .importFor("ObjectSerializer", "../object_serializer.dart")
             .capabilities(Equality.EQUALS_METHOD, Hashing.HASH_METHOD)
             // A list, a map, bytes and an untyped value compare by element through DeepCollectionEquality;
             // Dart's own == on them is identity.

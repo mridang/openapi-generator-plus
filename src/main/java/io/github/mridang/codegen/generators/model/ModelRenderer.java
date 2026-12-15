@@ -263,11 +263,21 @@ public final class ModelRenderer {
             ModelId parentId = parentOf(o);
             if (parentId != null) {
                 parent = decisions.typeName(parentId);
-                types.add(importRef(id, parent, new TypeNode.Ref(parentId)));
+                if (descriptor.parentForm() != ModelDescriptor.ParentForm.UNION) {
+                    // A language that makes the parent the union of its subtypes never names it in a child.
+                    types.add(importRef(id, parent, new TypeNode.Ref(parentId)));
+                }
             }
             Set<String> taken = inheritedFields(o);
             if (o.parent() == null && o.discriminator() != null) {
-                variants.addAll(subtypes(o));
+                for (DecidedModel.Variant subtype : subtypes(o)) {
+                    variants.add(subtype);
+                    ModelId subtypeId = ModelId.of(subtype.wireName());
+                    if (descriptor.parentForm() == ModelDescriptor.ParentForm.UNION
+                            && graph.models().containsKey(subtypeId)) {
+                        types.add(importRef(id, subtype.typeText(), new TypeNode.Ref(subtypeId)));
+                    }
+                }
             }
             if (o.additionalProperties() != null) {
                 additional = typeText(o.additionalProperties());
@@ -313,7 +323,14 @@ public final class ModelRenderer {
                     continue;
                 }
                 printed.add(type);
-                types.add(importRef(id, type, v.type()));
+                TypeRef variantRef = importRef(id, type, v.type());
+                // A variant that leads back to its own alias is left out of the alias and never printed.
+                boolean leftOut = !classBacked().contains(id) && v.type() instanceof TypeNode.Ref
+                        && reachesThroughAliases(((TypeNode.Ref) v.type()).target(), id);
+                // A language that decodes a scalar member from its value prints it only where its template says so.
+                if (!leftOut && (descriptor.primitiveUnionMembers() || !variantRef.models().isEmpty())) {
+                    types.add(variantRef);
+                }
                 variants.add(new DecidedModel.Variant(decisions.variantName(id, i), v.wireName(),
                         v.discriminatorValue(), type, v.type() instanceof TypeNode.Ref, extendsUnion(id, v.type()),
                         descriptor.isPlainVariantType(type), descriptor.isAnyVariantType(type))
@@ -369,7 +386,7 @@ public final class ModelRenderer {
             defaultVariant = decisions.typeName(ModelId.of(defaultTarget));
         }
         boolean backed = rawType == null || descriptor.backedEnumType(rawType);
-        return view.codec(mapping, additionalShape, alias, aliasTypes)
+        DecidedModel done = view.codec(mapping, additionalShape, alias, aliasTypes)
                 .aliasedAs(decisions.aliasSuffix(id))
                 .referencing(modelFiles(id, m))
                 .printing(types)
@@ -386,6 +403,7 @@ public final class ModelRenderer {
                 .extras(backed, defaultVariant, m instanceof ObjectModel && ((ObjectModel) m).closed(),
                         descriptor.copyKept(), descriptor.copyReplaced())
                 .facts(decisions.defaultable(id), namesModels(m));
+        return done.printing(types);
     }
 
     /**

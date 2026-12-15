@@ -9,6 +9,7 @@ import static io.github.mridang.codegen.generators.helpers.ModelFixtures.string;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.mridang.codegen.generators.helpers.ModelFixtures;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
 import io.github.mridang.codegen.generators.model.NamePipeline;
@@ -266,4 +267,20 @@ class JavaModelDescriptorTest {
         assertEquals("Set", tags.copyKind());
         assertEquals("LinkedHashSet", tags.copyImpl());
     }
+
+    private static java.util.List<String> usesOf(Map<String, Schema<?>> components, String name) {
+        Map<ModelId, DecidedModel> all = SharedModelGenerator.generate(components, JAVA).models();
+        return JavaModelDescriptor.fixedUses(all.get(ModelId.of(name)), all);
+    }
+
+    @Test
+    void anObjectWithFieldsNamesNullable() {
+        assertTrue(usesOf(Map.of("Pet", object(Map.of("name", string(null)))), "Pet").contains("@Nullable"));
+    }
+
+    @Test
+    void aTopLevelEnumNamesNothing() {
+        assertTrue(usesOf(Map.of("Color", ModelFixtures.enumOf("red", "green")), "Color").isEmpty());
+    }
+
 }

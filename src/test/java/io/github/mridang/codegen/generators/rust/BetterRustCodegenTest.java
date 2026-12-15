@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen.EnumValueKind;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import io.github.mridang.codegen.generators.ImportDeriver;
 import io.github.mridang.codegen.generators.ProbeGenerator;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
@@ -294,242 +293,6 @@ class BetterRustCodegenTest {
         assertThat(modelled).doesNotContain("use crate::object_serializer;", "use crate::value_serializer;");
     }
 
-  private static final String MODEL_PATH = "src/models/pet.rs";
-
-  private static final Map<String, String> MODEL_TABLE =
-      Map.of(
-          "Error", "models.Error",
-          "Owner", "models.Owner",
-          "Pet", "models.Pet",
-          "Tag", "models.Tag");
-
-  private static final String NO_IMPORT_BLOCK =
-      String.join(
-          "\n",
-          "/*",
-          " * Swagger Petstore",
-          " */",
-          "",
-          "/// A pet and its owner.",
-          "#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]",
-          "pub struct Pet {",
-          "    /// The owner, when one is recorded.",
-          "    #[serde(rename = \"owner\", skip_serializing_if = \"Option::is_none\")]",
-          "    pub owner: Option<Owner>,",
-          "    /// The tags.",
-          "    #[serde(rename = \"tags\")]",
-          "    pub tags: Vec<Tag>,",
-          "}",
-          "");
-
-  @Test
-  void theImportDeriverClaimsOnlyTheModelFiles() {
-    final BetterRustCodegen codegen = new BetterRustCodegen();
-    assertThat(codegen.importDelimiters(MODEL_PATH)).isNotNull();
-    assertThat(codegen.importDelimiters("src/models/mod.rs")).isNull();
-    assertThat(codegen.importDelimiters("src/models/base64_serde.rs")).isNull();
-    assertThat(codegen.importDelimiters("src/api/pet_api.rs")).isNull();
-    assertThat(codegen.importDelimiters("tests/pet_test.rs")).isNull();
-  }
-
-  @Test
-  void aSiblingModelIsImportedWithASuperUse() {
-    assertThat(new BetterRustCodegen().formatImportLine("models.Pet"))
-        .isEqualTo("use super::Pet;");
-  }
-
-  @Test
-  void presentImportsReadsTheNamedSiblingsAndIgnoresTheGlob() {
-    final String text =
-        String.join(
-            "\n",
-            "/*",
-            " */",
-            "",
-            "use super::Owner;",
-            "use super::*;",
-            "",
-            "pub struct Pet {}",
-            "");
-    assertThat(new BetterRustCodegen().presentImports(MODEL_PATH, text))
-        .containsExactly("models.Owner");
-  }
-
-  @Test
-  void aMissingSiblingImportIsAddedAfterTheHeaderAndTheDeclaredTypeIsNot() {
-    final String expected =
-        String.join(
-            "\n",
-            "/*",
-            " * Swagger Petstore",
-            " */",
-            "",
-            "use super::Owner;",
-            "use super::Tag;",
-            "",
-            "/// A pet and its owner.",
-            "#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]",
-            "pub struct Pet {",
-            "    /// The owner, when one is recorded.",
-            "    #[serde(rename = \"owner\", skip_serializing_if = \"Option::is_none\")]",
-            "    pub owner: Option<Owner>,",
-            "    /// The tags.",
-            "    #[serde(rename = \"tags\")]",
-            "    pub tags: Vec<Tag>,",
-            "}",
-            "");
-    assertThat(rewriteDerived(MODEL_PATH, NO_IMPORT_BLOCK)).isEqualTo(expected);
-  }
-
-  @Test
-  void theGlobIsReplacedByTheNamedSiblingsItUses() {
-    final String text =
-        String.join(
-            "\n",
-            "/*",
-            " * Swagger Petstore",
-            " */",
-            "",
-            "use super::*;",
-            "",
-            "/// A pet and its owner.",
-            "pub struct Pet {",
-            "    pub owner: Option<Owner>,",
-            "}",
-            "");
-    final String expected =
-        String.join(
-            "\n",
-            "/*",
-            " * Swagger Petstore",
-            " */",
-            "",
-            "use super::Owner;",
-            "",
-            "/// A pet and its owner.",
-            "pub struct Pet {",
-            "    pub owner: Option<Owner>,",
-            "}",
-            "");
-    assertThat(rewriteDerived(MODEL_PATH, text)).isEqualTo(expected);
-  }
-
-  @Test
-  void aGlobThatNamesNoSiblingIsDropped() {
-    final String text =
-        String.join(
-            "\n",
-            "/*",
-            " * Swagger Petstore",
-            " */",
-            "",
-            "use super::*;",
-            "",
-            "/// A tag.",
-            "pub struct Tag {",
-            "    pub name: String,",
-            "}",
-            "");
-    final String expected =
-        String.join(
-            "\n",
-            "/*",
-            " * Swagger Petstore",
-            " */",
-            "",
-            "/// A tag.",
-            "pub struct Tag {",
-            "    pub name: String,",
-            "}",
-            "");
-    assertThat(rewriteDerived(MODEL_PATH, text)).isEqualTo(expected);
-  }
-
-  @Test
-  void aNameUsedOnlyAsAPathSegmentIsNotImported() {
-    final String text =
-        String.join(
-            "\n",
-            "/*",
-            " */",
-            "",
-            "/// Reads a pet.",
-            "pub struct Pet {",
-            "    pub owner: Option<Owner>,",
-            "}",
-            "",
-            "impl Pet {",
-            "    fn read<'de, D>(d: D) -> Result<Self, D::Error> {",
-            "        use serde::de::Error;",
-            "        Err(D::Error::custom(\"Error in a string\"))",
-            "    }",
-            "}",
-            "");
-    final String expected =
-        String.join(
-            "\n",
-            "/*",
-            " */",
-            "",
-            "use super::Owner;",
-            "",
-            "/// Reads a pet.",
-            "pub struct Pet {",
-            "    pub owner: Option<Owner>,",
-            "}",
-            "",
-            "impl Pet {",
-            "    fn read<'de, D>(d: D) -> Result<Self, D::Error> {",
-            "        use serde::de::Error;",
-            "        Err(D::Error::custom(\"Error in a string\"))",
-            "    }",
-            "}",
-            "");
-    assertThat(rewriteDerived(MODEL_PATH, text)).isEqualTo(expected);
-  }
-
-  /* A field's type after its colon is a bare use, so the type needs its import; only a path segment after :: is not. */
-  @Test
-  void aFieldTypeAfterAColonIsAUseOfItsImport() {
-    final String text =
-        String.join(
-            "\n",
-            "/*",
-            " */",
-            "",
-            "/// Reads a pet.",
-            "pub struct Pet {",
-            "    pub owner: Owner,",
-            "}",
-            "");
-    final String expected =
-        String.join(
-            "\n",
-            "/*",
-            " */",
-            "",
-            "use super::Owner;",
-            "",
-            "/// Reads a pet.",
-            "pub struct Pet {",
-            "    pub owner: Owner,",
-            "}",
-            "");
-    assertThat(rewriteDerived(MODEL_PATH, text)).isEqualTo(expected);
-  }
-
-  /** Derives the imports of a claimed file the way the post-process pass does, then rewrites it. */
-  private static String rewriteDerived(final String path, final String text) {
-    final BetterRustCodegen codegen = new BetterRustCodegen();
-    final ImportDeriver deriver =
-        new ImportDeriver(
-            MODEL_TABLE,
-            codegen.libraryTypeImports(),
-            codegen.neverDropImports(),
-            Objects.requireNonNull(codegen.importDelimiters(path)));
-    return codegen.rewriteImportBlock(path, text, deriver.derive(text));
-  }
-
     private static String healthApi(String name, String spec) throws IOException {
         final Path out = Path.of("target", "rust-api-imports", name).toAbsolutePath();
         final Path file = Files.createTempFile("rust-imports", ".yaml");
@@ -537,6 +300,57 @@ class BetterRustCodegenTest {
         ProbeGenerator.generate("rust-plus", Map.of("skipFormatter", "true"), out, file.toString());
         return Files.readString(out.resolve("src/api/health_api.rs"), StandardCharsets.UTF_8);
     }
+
+  private static final String SIBLING_SPEC = String.join(
+      "\n",
+      "openapi: 3.0.3",
+      "info:",
+      "  title: Probe",
+      "  version: 1.0.0",
+      "paths:",
+      "  /pet:",
+      "    get:",
+      "      operationId: getPet",
+      "      tags: [Health]",
+      "      responses:",
+      "        '200':",
+      "          description: ok",
+      "          content:",
+      "            application/json:",
+      "              schema:",
+      "                $ref: '#/components/schemas/Pet'",
+      "components:",
+      "  schemas:",
+      "    Owner:",
+      "      type: object",
+      "      properties:",
+      "        name:",
+      "          type: string",
+      "    Message:",
+      "      type: object",
+      "      properties:",
+      "        text:",
+      "          type: string",
+      "    Pet:",
+      "      type: object",
+      "      properties:",
+      "        owner:",
+      "          $ref: '#/components/schemas/Owner'",
+      "        kind:",
+      "          type: string",
+      "          enum: [Message, other]",
+      "");
+
+  @Test
+  @DisplayName("a model imports the siblings its types name, never itself and never a sibling named only by an enum variant")
+  void aModelImportsOnlyTheSiblingsItsTypesName() throws IOException {
+    final Path out = Path.of("target", "rust-sibling-imports").toAbsolutePath();
+    final Path file = Files.createTempFile("rust-sibling", ".yaml");
+    Files.writeString(file, SIBLING_SPEC, StandardCharsets.UTF_8);
+    ProbeGenerator.generate("rust-plus", Map.of("skipFormatter", "true"), out, file.toString());
+    final String pet = Files.readString(out.resolve("src/models/pet.rs"), StandardCharsets.UTF_8);
+    assertThat(pet).contains("use super::Owner;").doesNotContain("use super::Pet;", "use super::Message;");
+  }
 
   @Test
   @DisplayName("each resolved enum kind maps to this language's literal")

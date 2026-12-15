@@ -2,6 +2,7 @@ package io.github.mridang.codegen.generators.java;
 
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.NamingConvention;
+import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.Literal;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.AnnotationRole;
@@ -55,12 +56,45 @@ public final class JavaModelDescriptor {
             "List", "Set", "Map", "ArrayList", "Arrays", "LinkedHashSet", "HashMap", "LocalDate",
             "OffsetDateTime", "LocalTime", "Duration", "BigDecimal", "UUID", "URI", "InputStream",
             "JsonProperty", "JsonValue", "JsonCreator", "JsonInclude", "JsonTypeName", "JsonTypeInfo",
-            "JsonSubTypes", "BodySource", "ByteStream", "JsonLinesStream", "Paginator", "SseStream");
+            "JsonSubTypes", "Nullable", "BodySource", "ByteStream", "JsonLinesStream", "Paginator", "SseStream");
 
     /** The Java descriptor. */
     public static final ModelDescriptor DESCRIPTOR = build();
 
     private JavaModelDescriptor() {
+    }
+
+    /**
+     * The annotations the model template writes by simple name whatever the model's types: an inline enum
+     * declares its value and creator methods, a union its value method, a union of subclasses its type
+     * information, and the builder of an object marks each field nullable.
+     */
+    static List<String> fixedUses(
+            final DecidedModel model, final java.util.Map<io.github.mridang.codegen.generators.model.ModelId, DecidedModel> all) {
+        final List<String> uses = new java.util.ArrayList<>();
+        if (!model.nestedEnums().isEmpty() && !(model.exclusiveUnion() && model.variantsExtendIt())) {
+            uses.add("@JsonValue @JsonCreator");
+        }
+        if (model.exclusiveUnion()) {
+            uses.add(model.variantsExtendIt() ? "@JsonTypeInfo @JsonSubTypes" : "@JsonValue");
+        }
+        if (model.inclusiveUnion()) {
+            uses.add("@JsonValue @Nullable");
+        }
+        if (model.object() && !model.positional() && !model.discriminatedBase()
+                && (!model.fields().isEmpty() || model.closed())) {
+            uses.add("@Nullable");
+        }
+        for (final DecidedModel.Field field : model.object() ? model.fields() : List.<DecidedModel.Field>of()) {
+            uses.addAll(field.annotationLines());
+            if (!model.positional()) {
+                uses.addAll(field.annotations().values());
+            }
+            if (field.defaultText() != null) {
+                uses.add(field.defaultText());
+            }
+        }
+        return uses;
     }
 
     private static ModelDescriptor build() {
@@ -222,7 +256,8 @@ public final class JavaModelDescriptor {
                 // A password is kept out of the string form.
                 .redactsSecrets(true)
                 .importLine("import {0};")
-                .builtinTypes(java.util.List.of("String", "Boolean", "Integer", "Long", "Float", "Double", "Object", "Void", "Short", "byte"))
+                .builtinTypes(java.util.List.of("String", "Boolean", "Integer", "Long", "Float", "Double", "Object", "Void", "Short", "byte",
+                        "int", "long", "float", "double", "boolean", "short", "char"))
                 .layout("src/main/java/{package}", "{Name}.java")
                 // The runtime types of the SDK that an operation signature prints.
                 .importFor("BodySource", "{base}.BodySource")
@@ -252,6 +287,7 @@ public final class JavaModelDescriptor {
                 .importFor("JsonTypeName", "com.fasterxml.jackson.annotation.JsonTypeName")
                 .importFor("JsonTypeInfo", "com.fasterxml.jackson.annotation.JsonTypeInfo")
                 .importFor("JsonSubTypes", "com.fasterxml.jackson.annotation.JsonSubTypes")
+                .importFor("Nullable", "javax.annotation.Nullable")
                 // An array is compared by content and a decimal by value, so a model's equals cannot
                 // use Objects.equals for them; a stream is compared as the object it is.
                 .contentEquality(ScalarKind.BYTES, ContentEquality.IDENTITY)
