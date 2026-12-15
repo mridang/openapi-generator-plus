@@ -31,7 +31,7 @@ import Foundation
 ///
 /// A single-use source is read once, so it is never retried (the original error
 /// is raised unchanged), never replayed after a 401 and never followed across a
-/// 307 or 308, which raises an ``ApiError`` saying `Refusing to replay a
+/// 307 or 308, which raises an ``ApiException`` saying `Refusing to replay a
 /// streamed request body`. The SDK never buffers a body to make a replay
 /// possible:
 ///
@@ -200,7 +200,7 @@ public final class BodySource: @unchecked Sendable, CustomStringConvertible,
       return OpenedBody(data: data, stream: nil, length: data.count)
     case .file(let url):
       guard let size = BodySource.sizeOfFile(url), let stream = InputStream(url: url) else {
-        throw ConfigurationError.invalidArgument(
+        throw ConfigurationException.invalidArgument(
           "Cannot read the upload file \(url.lastPathComponent)")
       }
       return pump(StreamChunks(stream, owns: true), length: size)
@@ -213,7 +213,7 @@ public final class BodySource: @unchecked Sendable, CustomStringConvertible,
         return was
       }
       guard first else {
-        throw ConfigurationError.invalidState("A single-use BodySource can be sent only once")
+        throw ConfigurationException.invalidState("A single-use BodySource can be sent only once")
       }
       return pump(chunks, length: declaredLength)
     case .multipart(let pieces):
@@ -221,7 +221,7 @@ public final class BodySource: @unchecked Sendable, CustomStringConvertible,
         if case .source(let source) = piece, case .file(let url) = source.origin,
           BodySource.sizeOfFile(url) == nil
         {
-          throw ConfigurationError.invalidArgument(
+          throw ConfigurationException.invalidArgument(
             "Cannot read the upload file \(url.lastPathComponent)")
         }
       }
@@ -237,7 +237,7 @@ public final class BodySource: @unchecked Sendable, CustomStringConvertible,
       return DataChunks(data)
     case .file(let url):
       guard let stream = InputStream(url: url), BodySource.sizeOfFile(url) != nil else {
-        throw ConfigurationError.invalidArgument(
+        throw ConfigurationException.invalidArgument(
           "Cannot read the upload file \(url.lastPathComponent)")
       }
       return StreamChunks(stream, owns: true)
@@ -250,7 +250,7 @@ public final class BodySource: @unchecked Sendable, CustomStringConvertible,
         return was
       }
       guard first else {
-        throw ConfigurationError.invalidState("A single-use BodySource can be sent only once")
+        throw ConfigurationException.invalidState("A single-use BodySource can be sent only once")
       }
       return chunks
     case .multipart(let pieces):
@@ -272,7 +272,7 @@ public final class BodySource: @unchecked Sendable, CustomStringConvertible,
           joined.append(data)
         case .source(let source):
           guard let data = source.inMemoryData else {
-            throw ConfigurationError.invalidArgument(
+            throw ConfigurationException.invalidArgument(
               "A streamed file part can be read only when it is sent")
           }
           joined.append(data)
@@ -280,7 +280,8 @@ public final class BodySource: @unchecked Sendable, CustomStringConvertible,
       }
       return joined
     case .file, .factory, .once:
-      throw ConfigurationError.invalidArgument("A streamed body can be read only when it is sent")
+      throw ConfigurationException.invalidArgument(
+        "A streamed body can be read only when it is sent")
     }
   }
 

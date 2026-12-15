@@ -1,13 +1,13 @@
 {{>api_info}}
 
 import type { ResponseHeaders } from '../response-headers{{importFileExtension}}';
-import { ApiError } from './api-error{{importFileExtension}}';
-import type { ApiErrorOptions } from './api-error{{importFileExtension}}';
+import { ApiException } from './api-exception{{importFileExtension}}';
+import type { ApiErrorOptions } from './api-exception{{importFileExtension}}';
 
 /**
  * Exception for HTTP 5xx server errors.
  */
-export class ServerError<T = unknown> extends ApiError<T> {
+export class ServerException<T = unknown> extends ApiException<T> {
   constructor(
     statusCode: number,
     message: string,
@@ -17,13 +17,13 @@ export class ServerError<T = unknown> extends ApiError<T> {
     options?: ApiErrorOptions
   ) {
     super(statusCode, message, responseHeaders, responseBody, errorBody, options);
-    this.name = 'ServerError';
+    this.name = 'ServerException';
   }
 }
 
-ApiError.registerStatusError(
+ApiException.registerStatusError(
   5,
   (statusCode, message, headers, body, errorBody, options) =>
-    new ServerError(statusCode, message, headers, body, errorBody, options),
+    new ServerException(statusCode, message, headers, body, errorBody, options),
   true
 );

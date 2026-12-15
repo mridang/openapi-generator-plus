@@ -62,7 +62,7 @@ var _ ProblemsApiInterface = (*ProblemsApi)(nil)
 // param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries.
 //
 // Declared errors:
-//   - HTTP default: *UnexpectedFailureError, whose Body is a UnexpectedFailure
+//   - HTTP default: *UnexpectedFailureException, whose Body is a UnexpectedFailure
 //
 // GET /fallbacks/{fallbackId}
 func (a *ProblemsApi) GetFallback(ctx context.Context, fallbackId string, callOptions ...RequestOption) (*Result, error) {
@@ -71,7 +71,7 @@ func (a *ProblemsApi) GetFallback(ctx context.Context, fallbackId string, callOp
 		return nil, err
 	}
 	/* A body-returning operation that receives no decodable body must surface
-	 * a typed ApiError rather than hand back a silent nil / zero-value,
+	 * a typed ApiException rather than hand back a silent nil / zero-value,
 	 * matching the throw-on-empty canonical of the other SDKs. */
 	if result.Data == nil {
 		return nil, newEmptyBodyError("GetFallback", result.StatusCode, result.RawBody, result.Headers)
@@ -131,7 +131,7 @@ func (a *ProblemsApi) GetFallbackWithHTTPInfo(ctx context.Context, fallbackId st
 		schemes:      []string{},
 		schemeGroups: [][]string{},
 		errorFactories: map[string]errorFactory{
-			"default": NewUnexpectedFailureErrorFromResponse,
+			"default": NewUnexpectedFailureExceptionFromResponse,
 		},
 	})
 	if err != nil {
@@ -141,7 +141,7 @@ func (a *ProblemsApi) GetFallbackWithHTTPInfo(ctx context.Context, fallbackId st
 	var data Result
 	/* dataPtr stays nil when the response carried no body, so the convenience
 	 * method can distinguish "no content" from a zero-valued struct and raise
-	 * the typed empty-body ApiError (convenience-empty-body-handling). */
+	 * the typed empty-body ApiException (convenience-empty-body-handling). */
 	var dataPtr *Result
 	if response.Body != "" {
 		respContentType := response.Headers.Get("content-type")
@@ -150,7 +150,7 @@ func (a *ProblemsApi) GetFallbackWithHTTPInfo(ctx context.Context, fallbackId st
 			/* A bare JSON null is an absent body, not a value to decode: decoding
 			 * it would fabricate a default-valued model (or trip the model's
 			 * required-field check). Leave dataPtr nil so the convenience method
-			 * raises the empty-body ApiError like the other SDKs. */
+			 * raises the empty-body ApiException like the other SDKs. */
 			if isJSONNull([]byte(response.Body)) {
 				return &ApiResult[Result]{
 					StatusCode: response.StatusCode,
@@ -192,7 +192,7 @@ func (a *ProblemsApi) GetFallbackWithHTTPInfo(ctx context.Context, fallbackId st
 		} else {
 			/* Any other non-JSON Content-Type on a non-binary return type is a
 			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationError(fmt.Sprintf("unexpected response Content-Type '%s' for ProblemsApi.GetFallback: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for ProblemsApi.GetFallback: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
 		}
 		dataPtr = &data
 	}
@@ -211,7 +211,7 @@ func (a *ProblemsApi) GetFallbackWithHTTPInfo(ctx context.Context, fallbackId st
 // param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries.
 //
 // Declared errors:
-//   - HTTP 404: *MemberNotFoundError, whose Body is a MemberNotFound
+//   - HTTP 404: *MemberNotFoundException, whose Body is a MemberNotFound
 //
 // GET /members/{memberId}
 func (a *ProblemsApi) GetMember(ctx context.Context, memberId string, callOptions ...RequestOption) (*Result, error) {
@@ -220,7 +220,7 @@ func (a *ProblemsApi) GetMember(ctx context.Context, memberId string, callOption
 		return nil, err
 	}
 	/* A body-returning operation that receives no decodable body must surface
-	 * a typed ApiError rather than hand back a silent nil / zero-value,
+	 * a typed ApiException rather than hand back a silent nil / zero-value,
 	 * matching the throw-on-empty canonical of the other SDKs. */
 	if result.Data == nil {
 		return nil, newEmptyBodyError("GetMember", result.StatusCode, result.RawBody, result.Headers)
@@ -280,7 +280,7 @@ func (a *ProblemsApi) GetMemberWithHTTPInfo(ctx context.Context, memberId string
 		schemes:      []string{},
 		schemeGroups: [][]string{},
 		errorFactories: map[string]errorFactory{
-			"404": NewMemberNotFoundErrorFromResponse,
+			"404": NewMemberNotFoundExceptionFromResponse,
 		},
 	})
 	if err != nil {
@@ -290,7 +290,7 @@ func (a *ProblemsApi) GetMemberWithHTTPInfo(ctx context.Context, memberId string
 	var data Result
 	/* dataPtr stays nil when the response carried no body, so the convenience
 	 * method can distinguish "no content" from a zero-valued struct and raise
-	 * the typed empty-body ApiError (convenience-empty-body-handling). */
+	 * the typed empty-body ApiException (convenience-empty-body-handling). */
 	var dataPtr *Result
 	if response.Body != "" {
 		respContentType := response.Headers.Get("content-type")
@@ -299,7 +299,7 @@ func (a *ProblemsApi) GetMemberWithHTTPInfo(ctx context.Context, memberId string
 			/* A bare JSON null is an absent body, not a value to decode: decoding
 			 * it would fabricate a default-valued model (or trip the model's
 			 * required-field check). Leave dataPtr nil so the convenience method
-			 * raises the empty-body ApiError like the other SDKs. */
+			 * raises the empty-body ApiException like the other SDKs. */
 			if isJSONNull([]byte(response.Body)) {
 				return &ApiResult[Result]{
 					StatusCode: response.StatusCode,
@@ -341,7 +341,7 @@ func (a *ProblemsApi) GetMemberWithHTTPInfo(ctx context.Context, memberId string
 		} else {
 			/* Any other non-JSON Content-Type on a non-binary return type is a
 			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationError(fmt.Sprintf("unexpected response Content-Type '%s' for ProblemsApi.GetMember: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for ProblemsApi.GetMember: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
 		}
 		dataPtr = &data
 	}
@@ -360,7 +360,7 @@ func (a *ProblemsApi) GetMemberWithHTTPInfo(ctx context.Context, memberId string
 // param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries.
 //
 // Declared errors:
-//   - HTTP 404: *ProjectNotFoundError, whose Body is a ProjectNotFound
+//   - HTTP 404: *ProjectNotFoundException, whose Body is a ProjectNotFound
 //
 // GET /projects/{projectId}
 func (a *ProblemsApi) GetProject(ctx context.Context, projectId string, callOptions ...RequestOption) (*Result, error) {
@@ -369,7 +369,7 @@ func (a *ProblemsApi) GetProject(ctx context.Context, projectId string, callOpti
 		return nil, err
 	}
 	/* A body-returning operation that receives no decodable body must surface
-	 * a typed ApiError rather than hand back a silent nil / zero-value,
+	 * a typed ApiException rather than hand back a silent nil / zero-value,
 	 * matching the throw-on-empty canonical of the other SDKs. */
 	if result.Data == nil {
 		return nil, newEmptyBodyError("GetProject", result.StatusCode, result.RawBody, result.Headers)
@@ -429,7 +429,7 @@ func (a *ProblemsApi) GetProjectWithHTTPInfo(ctx context.Context, projectId stri
 		schemes:      []string{},
 		schemeGroups: [][]string{},
 		errorFactories: map[string]errorFactory{
-			"404": NewProjectNotFoundErrorFromResponse,
+			"404": NewProjectNotFoundExceptionFromResponse,
 		},
 	})
 	if err != nil {
@@ -439,7 +439,7 @@ func (a *ProblemsApi) GetProjectWithHTTPInfo(ctx context.Context, projectId stri
 	var data Result
 	/* dataPtr stays nil when the response carried no body, so the convenience
 	 * method can distinguish "no content" from a zero-valued struct and raise
-	 * the typed empty-body ApiError (convenience-empty-body-handling). */
+	 * the typed empty-body ApiException (convenience-empty-body-handling). */
 	var dataPtr *Result
 	if response.Body != "" {
 		respContentType := response.Headers.Get("content-type")
@@ -448,7 +448,7 @@ func (a *ProblemsApi) GetProjectWithHTTPInfo(ctx context.Context, projectId stri
 			/* A bare JSON null is an absent body, not a value to decode: decoding
 			 * it would fabricate a default-valued model (or trip the model's
 			 * required-field check). Leave dataPtr nil so the convenience method
-			 * raises the empty-body ApiError like the other SDKs. */
+			 * raises the empty-body ApiException like the other SDKs. */
 			if isJSONNull([]byte(response.Body)) {
 				return &ApiResult[Result]{
 					StatusCode: response.StatusCode,
@@ -490,7 +490,7 @@ func (a *ProblemsApi) GetProjectWithHTTPInfo(ctx context.Context, projectId stri
 		} else {
 			/* Any other non-JSON Content-Type on a non-binary return type is a
 			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationError(fmt.Sprintf("unexpected response Content-Type '%s' for ProblemsApi.GetProject: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for ProblemsApi.GetProject: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
 		}
 		dataPtr = &data
 	}
@@ -509,7 +509,7 @@ func (a *ProblemsApi) GetProjectWithHTTPInfo(ctx context.Context, projectId stri
 // param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries.
 //
 // Declared errors:
-//   - HTTP 4XX: *RejectedRequestError, whose Body is a RejectedRequest
+//   - HTTP 4XX: *RejectedRequestException, whose Body is a RejectedRequest
 //
 // GET /ranges/{rangeId}
 func (a *ProblemsApi) GetRange(ctx context.Context, rangeId string, callOptions ...RequestOption) (*Result, error) {
@@ -518,7 +518,7 @@ func (a *ProblemsApi) GetRange(ctx context.Context, rangeId string, callOptions 
 		return nil, err
 	}
 	/* A body-returning operation that receives no decodable body must surface
-	 * a typed ApiError rather than hand back a silent nil / zero-value,
+	 * a typed ApiException rather than hand back a silent nil / zero-value,
 	 * matching the throw-on-empty canonical of the other SDKs. */
 	if result.Data == nil {
 		return nil, newEmptyBodyError("GetRange", result.StatusCode, result.RawBody, result.Headers)
@@ -578,7 +578,7 @@ func (a *ProblemsApi) GetRangeWithHTTPInfo(ctx context.Context, rangeId string, 
 		schemes:      []string{},
 		schemeGroups: [][]string{},
 		errorFactories: map[string]errorFactory{
-			"4XX": NewRejectedRequestErrorFromResponse,
+			"4XX": NewRejectedRequestExceptionFromResponse,
 		},
 	})
 	if err != nil {
@@ -588,7 +588,7 @@ func (a *ProblemsApi) GetRangeWithHTTPInfo(ctx context.Context, rangeId string, 
 	var data Result
 	/* dataPtr stays nil when the response carried no body, so the convenience
 	 * method can distinguish "no content" from a zero-valued struct and raise
-	 * the typed empty-body ApiError (convenience-empty-body-handling). */
+	 * the typed empty-body ApiException (convenience-empty-body-handling). */
 	var dataPtr *Result
 	if response.Body != "" {
 		respContentType := response.Headers.Get("content-type")
@@ -597,7 +597,7 @@ func (a *ProblemsApi) GetRangeWithHTTPInfo(ctx context.Context, rangeId string, 
 			/* A bare JSON null is an absent body, not a value to decode: decoding
 			 * it would fabricate a default-valued model (or trip the model's
 			 * required-field check). Leave dataPtr nil so the convenience method
-			 * raises the empty-body ApiError like the other SDKs. */
+			 * raises the empty-body ApiException like the other SDKs. */
 			if isJSONNull([]byte(response.Body)) {
 				return &ApiResult[Result]{
 					StatusCode: response.StatusCode,
@@ -639,7 +639,7 @@ func (a *ProblemsApi) GetRangeWithHTTPInfo(ctx context.Context, rangeId string, 
 		} else {
 			/* Any other non-JSON Content-Type on a non-binary return type is a
 			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationError(fmt.Sprintf("unexpected response Content-Type '%s' for ProblemsApi.GetRange: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for ProblemsApi.GetRange: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
 		}
 		dataPtr = &data
 	}
@@ -658,7 +658,7 @@ func (a *ProblemsApi) GetRangeWithHTTPInfo(ctx context.Context, rangeId string, 
 // param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries.
 //
 // Declared errors:
-//   - HTTP 5XX: *UpstreamFailureError, whose Body is a UpstreamFailure
+//   - HTTP 5XX: *UpstreamFailureException, whose Body is a UpstreamFailure
 //
 // GET /upstreams/{upstreamId}
 func (a *ProblemsApi) GetUpstream(ctx context.Context, upstreamId string, callOptions ...RequestOption) (*Result, error) {
@@ -667,7 +667,7 @@ func (a *ProblemsApi) GetUpstream(ctx context.Context, upstreamId string, callOp
 		return nil, err
 	}
 	/* A body-returning operation that receives no decodable body must surface
-	 * a typed ApiError rather than hand back a silent nil / zero-value,
+	 * a typed ApiException rather than hand back a silent nil / zero-value,
 	 * matching the throw-on-empty canonical of the other SDKs. */
 	if result.Data == nil {
 		return nil, newEmptyBodyError("GetUpstream", result.StatusCode, result.RawBody, result.Headers)
@@ -727,7 +727,7 @@ func (a *ProblemsApi) GetUpstreamWithHTTPInfo(ctx context.Context, upstreamId st
 		schemes:      []string{},
 		schemeGroups: [][]string{},
 		errorFactories: map[string]errorFactory{
-			"5XX": NewUpstreamFailureErrorFromResponse,
+			"5XX": NewUpstreamFailureExceptionFromResponse,
 		},
 	})
 	if err != nil {
@@ -737,7 +737,7 @@ func (a *ProblemsApi) GetUpstreamWithHTTPInfo(ctx context.Context, upstreamId st
 	var data Result
 	/* dataPtr stays nil when the response carried no body, so the convenience
 	 * method can distinguish "no content" from a zero-valued struct and raise
-	 * the typed empty-body ApiError (convenience-empty-body-handling). */
+	 * the typed empty-body ApiException (convenience-empty-body-handling). */
 	var dataPtr *Result
 	if response.Body != "" {
 		respContentType := response.Headers.Get("content-type")
@@ -746,7 +746,7 @@ func (a *ProblemsApi) GetUpstreamWithHTTPInfo(ctx context.Context, upstreamId st
 			/* A bare JSON null is an absent body, not a value to decode: decoding
 			 * it would fabricate a default-valued model (or trip the model's
 			 * required-field check). Leave dataPtr nil so the convenience method
-			 * raises the empty-body ApiError like the other SDKs. */
+			 * raises the empty-body ApiException like the other SDKs. */
 			if isJSONNull([]byte(response.Body)) {
 				return &ApiResult[Result]{
 					StatusCode: response.StatusCode,
@@ -788,7 +788,7 @@ func (a *ProblemsApi) GetUpstreamWithHTTPInfo(ctx context.Context, upstreamId st
 		} else {
 			/* Any other non-JSON Content-Type on a non-binary return type is a
 			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationError(fmt.Sprintf("unexpected response Content-Type '%s' for ProblemsApi.GetUpstream: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for ProblemsApi.GetUpstream: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
 		}
 		dataPtr = &data
 	}
@@ -807,8 +807,8 @@ func (a *ProblemsApi) GetUpstreamWithHTTPInfo(ctx context.Context, upstreamId st
 // param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries.
 //
 // Declared errors:
-//   - HTTP 409: *StateConflictError, whose Body is a StateConflict
-//   - HTTP 423: *StateConflictError, whose Body is a StateConflict
+//   - HTTP 409: *StateConflictException, whose Body is a StateConflict
+//   - HTTP 423: *StateConflictException, whose Body is a StateConflict
 //
 // PUT /locks/{lockId}
 func (a *ProblemsApi) TakeLock(ctx context.Context, lockId string, callOptions ...RequestOption) (*Result, error) {
@@ -817,7 +817,7 @@ func (a *ProblemsApi) TakeLock(ctx context.Context, lockId string, callOptions .
 		return nil, err
 	}
 	/* A body-returning operation that receives no decodable body must surface
-	 * a typed ApiError rather than hand back a silent nil / zero-value,
+	 * a typed ApiException rather than hand back a silent nil / zero-value,
 	 * matching the throw-on-empty canonical of the other SDKs. */
 	if result.Data == nil {
 		return nil, newEmptyBodyError("TakeLock", result.StatusCode, result.RawBody, result.Headers)
@@ -877,8 +877,8 @@ func (a *ProblemsApi) TakeLockWithHTTPInfo(ctx context.Context, lockId string, c
 		schemes:      []string{},
 		schemeGroups: [][]string{},
 		errorFactories: map[string]errorFactory{
-			"409": NewStateConflictErrorFromResponse,
-			"423": NewStateConflictErrorFromResponse,
+			"409": NewStateConflictExceptionFromResponse,
+			"423": NewStateConflictExceptionFromResponse,
 		},
 	})
 	if err != nil {
@@ -888,7 +888,7 @@ func (a *ProblemsApi) TakeLockWithHTTPInfo(ctx context.Context, lockId string, c
 	var data Result
 	/* dataPtr stays nil when the response carried no body, so the convenience
 	 * method can distinguish "no content" from a zero-valued struct and raise
-	 * the typed empty-body ApiError (convenience-empty-body-handling). */
+	 * the typed empty-body ApiException (convenience-empty-body-handling). */
 	var dataPtr *Result
 	if response.Body != "" {
 		respContentType := response.Headers.Get("content-type")
@@ -897,7 +897,7 @@ func (a *ProblemsApi) TakeLockWithHTTPInfo(ctx context.Context, lockId string, c
 			/* A bare JSON null is an absent body, not a value to decode: decoding
 			 * it would fabricate a default-valued model (or trip the model's
 			 * required-field check). Leave dataPtr nil so the convenience method
-			 * raises the empty-body ApiError like the other SDKs. */
+			 * raises the empty-body ApiException like the other SDKs. */
 			if isJSONNull([]byte(response.Body)) {
 				return &ApiResult[Result]{
 					StatusCode: response.StatusCode,
@@ -939,7 +939,7 @@ func (a *ProblemsApi) TakeLockWithHTTPInfo(ctx context.Context, lockId string, c
 		} else {
 			/* Any other non-JSON Content-Type on a non-binary return type is a
 			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationError(fmt.Sprintf("unexpected response Content-Type '%s' for ProblemsApi.TakeLock: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "PUT", path)
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for ProblemsApi.TakeLock: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "PUT", path)
 		}
 		dataPtr = &data
 	}

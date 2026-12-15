@@ -15,11 +15,11 @@ defmodule PetstoreClient.JsonLinesStream do
   failure while reading raises.
 
   Blank lines are skipped, a line may end in LF, CR or CRLF, and a last line without a line end is
-  decoded. A line that does not decode raises `#{inspect(PetstoreClient.Errors.SerializationError)}` naming
+  decoded. A line that does not decode raises `#{inspect(PetstoreClient.Errors.SerializationException)}` naming
   its 1-based line number and ends the stream after the items before it; so does a line longer
   than `:max_event_bytes` (default 1 MiB). A reset after the headers raises
-  `#{inspect(PetstoreClient.Errors.StreamError)}` and a stall longer than `:idle_timeout` raises
-  `#{inspect(PetstoreClient.Errors.NetworkTimeoutError)}`.
+  `#{inspect(PetstoreClient.Errors.StreamException)}` and a stall longer than `:idle_timeout` raises
+  `#{inspect(PetstoreClient.Errors.NetworkTimeoutException)}`.
 
   `close/1` is idempotent and aborts the connection; call it when you stop without enumerating
   the stream to its end. Enumerating to the end, or stopping early, closes it.
@@ -37,7 +37,7 @@ defmodule PetstoreClient.JsonLinesStream do
   @rs 0x1E
 
   alias PetstoreClient.ByteStream
-  alias PetstoreClient.Errors.SerializationError
+  alias PetstoreClient.Errors.SerializationException
   alias PetstoreClient.EventStream
 
   @type t :: %__MODULE__{
@@ -188,7 +188,7 @@ defmodule PetstoreClient.JsonLinesStream do
 
   defp missing_separator(state) do
     error =
-      %SerializationError{
+      %SerializationException{
         message:
           "Record 1 of the JSON sequence response does not start with the record separator (RS, 0x1E)"
       }
@@ -201,7 +201,7 @@ defmodule PetstoreClient.JsonLinesStream do
   defp decode(line, number, decoder, unit) do
     decoder.(line)
   rescue
-    error in [SerializationError] ->
+    error in [SerializationException] ->
       reraise %{
                 error
                 | message: "#{unit} #{number} of the stream does not decode: #{error.message}"

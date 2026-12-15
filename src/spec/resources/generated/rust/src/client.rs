@@ -25,7 +25,7 @@ use crate::call_hook::CallHook;
 use crate::configuration::ConfigurationBuilder;
 use crate::credentials::Credentials;
 use crate::default_api_client::DefaultApiClient;
-use crate::errors::configuration_error::ConfigurationError;
+use crate::errors::configuration_exception::ConfigurationException;
 use crate::transport_options::TransportOptions;
 
 /// The value of the environment variable `variable`, or `None` when it is unset or empty.
@@ -36,11 +36,11 @@ fn from_environment(variable: &str) -> Option<String> {
 }
 
 /// The API host: the argument, then `SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL`.
-fn resolve_host(host: Option<&str>) -> Result<String, ConfigurationError> {
+fn resolve_host(host: Option<&str>) -> Result<String, ConfigurationException> {
     match host {
         Some(host) => Ok(host.to_string()),
         None => from_environment("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL").ok_or_else(|| {
-            ConfigurationError::InvalidArgument(
+            ConfigurationException::InvalidArgument(
                 "The API host is required: pass host or set SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL"
                     .to_string(),
             )
@@ -206,14 +206,14 @@ impl Client {
     ///
     /// # Errors
     ///
-    /// Returns [`ConfigurationError::InvalidArgument`] when `transport_options`
+    /// Returns [`ConfigurationException::InvalidArgument`] when `transport_options`
     /// sets a proxy, a CA certificate or `verify_ssl(false)`, which conflict
     /// with a client the SDK did not build.
     pub fn with_http_client(
         authenticator: Box<dyn Authenticator>,
         http_client: reqwest::Client,
         transport_options: Option<TransportOptions>,
-    ) -> Result<Self, ConfigurationError> {
+    ) -> Result<Self, ConfigurationException> {
         let api_client: Arc<dyn ApiClient> = Arc::new(DefaultApiClient::with_client(
             http_client,
             transport_options,
@@ -237,7 +237,7 @@ impl Client {
     }
 
     /// Releases the HTTP stack this client owns. Any request made afterwards
-    /// fails with `ConfigurationError::InvalidState("ApiClient has been closed and can no longer send requests")`.
+    /// fails with `ConfigurationException::InvalidState("ApiClient has been closed and can no longer send requests")`.
     /// Streams that are still open are cancelled: their next read fails with
     /// the same error. A caller-supplied `reqwest::Client` (see
     /// [`Self::with_http_client`]) is never closed: its owner keeps using it.
@@ -261,19 +261,19 @@ impl Client {
     ///
     /// # Errors
     ///
-    /// Returns [`ConfigurationError::InvalidArgument`] when the host or the
+    /// Returns [`ConfigurationException::InvalidArgument`] when the host or the
     /// token is neither passed nor set in the environment, or when the token is
     /// empty or holds a character that cannot be sent in a header.
     pub fn with_token(
         host: Option<&str>,
         access_token: Option<&str>,
         transport_options: Option<TransportOptions>,
-    ) -> Result<Self, ConfigurationError> {
+    ) -> Result<Self, ConfigurationException> {
         let host = resolve_host(host)?;
         let access_token = match access_token {
             Some(token) => token.to_string(),
             None => from_environment("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN").ok_or_else(|| {
-                ConfigurationError::InvalidArgument(
+                ConfigurationException::InvalidArgument(
                     "The access token is required: pass access_token or token_provider, or set SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN"
                         .to_string(),
                 )
@@ -292,13 +292,13 @@ impl Client {
     ///
     /// # Errors
     ///
-    /// Returns [`ConfigurationError::InvalidArgument`] when the host is neither
+    /// Returns [`ConfigurationException::InvalidArgument`] when the host is neither
     /// passed nor set in the environment.
     pub fn with_token_provider(
         host: Option<&str>,
         token_provider: TokenProvider,
         transport_options: Option<TransportOptions>,
-    ) -> Result<Self, ConfigurationError> {
+    ) -> Result<Self, ConfigurationException> {
         let host = resolve_host(host)?;
         Ok(Self::new(
             Box::new(BearerAuthenticator::with_token_provider(

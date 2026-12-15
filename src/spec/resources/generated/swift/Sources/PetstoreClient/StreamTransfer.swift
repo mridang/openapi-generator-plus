@@ -48,9 +48,9 @@ final class OpenStreams: @unchecked Sendable {
 /// is absent on Linux, so the delegate is the one path on every platform).
 ///
 /// It also keeps the transfer from outrunning its reader (the task is suspended
-/// while more than 1 MiB of the body is unread), raises ``NetworkTimeoutError``
+/// while more than 1 MiB of the body is unread), raises ``NetworkTimeoutException``
 /// when the body is silent for the idle timeout while the reader waits, raises
-/// ``StreamError`` when the connection fails or the body ends short of its
+/// ``StreamException`` when the connection fails or the body ends short of its
 /// `Content-Length` after the headers, and carries the SDK's redirect and
 /// authentication-challenge rules by handing those callbacks to the same
 /// ``SessionDelegate`` the buffered path uses.
@@ -361,7 +361,7 @@ final class StreamTransfer: NSObject, URLSessionDataDelegate, StreamFlowControl,
 
   private func idleExpired(_ idle: TimeInterval) {
     abort(
-      NetworkTimeoutError(
+      NetworkTimeoutException(
         statusCode: 0,
         message: "The response body delivered no data for \(Int(idle * 1000)) ms",
         underlyingError: URLError(.timedOut)))
@@ -409,7 +409,8 @@ final class StreamTransfer: NSObject, URLSessionDataDelegate, StreamFlowControl,
     }
     guard let http = response as? HTTPURLResponse else {
       completeHeaders(
-        .failure(NetworkError(statusCode: 0, message: "Unexpected non-HTTP response from server")))
+        .failure(
+          NetworkException(statusCode: 0, message: "Unexpected non-HTTP response from server")))
       completionHandler(.cancel)
       return
     }
@@ -463,7 +464,7 @@ final class StreamTransfer: NSObject, URLSessionDataDelegate, StreamFlowControl,
     if let urlError = error as? URLError, urlError.code == .timedOut {
       finish(
         .failed(
-          NetworkTimeoutError(
+          NetworkTimeoutException(
             statusCode: 0, message: urlError.localizedDescription, underlyingError: urlError)))
       return
     }
@@ -471,10 +472,10 @@ final class StreamTransfer: NSObject, URLSessionDataDelegate, StreamFlowControl,
       let head = lock.withLock({ responseHead })
     {
       /* The server answered but its compressed body cannot be decoded: an
-         ApiError with the real status, never a NetworkError. */
+         ApiException with the real status, never a NetworkException. */
       finish(
         .failed(
-          ApiError(
+          ApiException(
             statusCode: head.statusCode,
             message: "Failed to decode response body: \(urlError.localizedDescription)",
             responseHeaders: DefaultApiClient.lowercasedHeaders(of: head),
@@ -484,7 +485,7 @@ final class StreamTransfer: NSObject, URLSessionDataDelegate, StreamFlowControl,
     if let error = error {
       finish(
         .failed(
-          StreamError(
+          StreamException(
             statusCode: 0,
             message: "The response body failed after the headers: \(error.localizedDescription)",
             underlyingError: error)))
@@ -494,7 +495,7 @@ final class StreamTransfer: NSObject, URLSessionDataDelegate, StreamFlowControl,
     if let expected = expected, count < expected {
       finish(
         .failed(
-          StreamError(
+          StreamException(
             statusCode: 0,
             message: "The response body ended after \(count) of \(expected) bytes")))
       return

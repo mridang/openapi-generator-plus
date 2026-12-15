@@ -92,7 +92,7 @@ module Petstore::Client
     # Applies only to a call that returns a stream (a binary operation): the
     # {#timeout} stops at the response headers, and this value bounds the gap
     # between two reads of the body. A stalled body raises
-    # {Errors::NetworkTimeoutError}. A buffered call is unaffected.
+    # {Errors::NetworkTimeoutException}. A buffered call is unaffected.
     # @return [Integer, nil] the idle timeout in milliseconds, or +nil+ when it
     #   is disabled (default +60_000+)
     attr_reader :idle_timeout
@@ -101,7 +101,7 @@ module Petstore::Client
     #
     # Counts both the bytes on the wire and the decompressed bytes, for a
     # success or an error body: as soon as either passes the limit the client
-    # drops the connection and raises {Errors::ResponseTooLargeError}. A
+    # drops the connection and raises {Errors::ResponseTooLargeException}. A
     # streamed response (a binary operation) is not bounded: the caller reads
     # it.
     # @return [Integer, nil] the limit in bytes, or +nil+ for no limit (the default)
@@ -122,7 +122,7 @@ module Petstore::Client
 
     # The client-level cancellation: cancelling it aborts every call of the
     # client that is in flight, and refuses the calls that start afterwards,
-    # with {Errors::CancelledError}, never a timeout. It is merged with the
+    # with {Errors::CancelledException}, never a timeout. It is merged with the
     # per-call cancellation: either one cancels the call.
     # @return [CancellationToken, nil] the token, or +nil+ for none (the default)
     attr_reader :cancellation_token

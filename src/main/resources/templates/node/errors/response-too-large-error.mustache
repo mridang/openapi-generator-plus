@@ -1,8 +1,8 @@
 {{>api_info}}
 
 import type { ResponseHeaders } from '../response-headers{{importFileExtension}}';
-import { ApiError } from './api-error{{importFileExtension}}';
-import type { ApiErrorOptions } from './api-error{{importFileExtension}}';
+import { ApiException } from './api-exception{{importFileExtension}}';
+import type { ApiErrorOptions } from './api-exception{{importFileExtension}}';
 
 /**
  * Error for a buffered response whose body, as received or once
@@ -11,7 +11,7 @@ import type { ApiErrorOptions } from './api-error{{importFileExtension}}';
  * the body is empty because the client stopped reading it. It is never
  * retried.
  */
-export class ResponseTooLargeError extends ApiError {
+export class ResponseTooLargeException extends ApiException {
   /** The limit in bytes the body passed. */
   public readonly limit: number;
 
@@ -22,7 +22,7 @@ export class ResponseTooLargeError extends ApiError {
     options?: ApiErrorOptions
   ) {
     super(statusCode, `Response body exceeds the limit of ${limit} bytes`, responseHeaders, '', null, options);
-    this.name = 'ResponseTooLargeError';
+    this.name = 'ResponseTooLargeException';
     this.limit = limit;
   }
 

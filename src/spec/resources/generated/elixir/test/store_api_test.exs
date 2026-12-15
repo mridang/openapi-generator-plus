@@ -120,7 +120,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
   test "getting an order that is not found raises the not found error" do
     api = new_store_api_for_mock(404, "application/json", ~s({"message":"Order not found"}))
 
-    assert {:error, %PetstoreClient.Errors.NotFoundError{status_code: 404}} =
+    assert {:error, %PetstoreClient.Errors.NotFoundException{status_code: 404}} =
              PetstoreClient.Api.StoreApi.get_order_by_id(api, 99_999)
   end
 
@@ -136,7 +136,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
       complete: false
     }
 
-    assert {:error, %PetstoreClient.Errors.InternalServerError{status_code: 500}} =
+    assert {:error, %PetstoreClient.Errors.InternalServerErrorException{status_code: 500}} =
              PetstoreClient.Api.StoreApi.place_order(api, order)
   end
 
@@ -190,7 +190,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
         ~s({"receiptCode":"r-1","expiresAt":"2030-01-01T00:00:00.000+00:00"})
       )
 
-    assert_raise PetstoreClient.Errors.SerializationError, fn ->
+    assert_raise PetstoreClient.Errors.SerializationException, fn ->
       PetstoreClient.Api.StoreApi.reserve_stock(existing)
     end
   end
@@ -209,7 +209,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
     created =
       new_store_api_for_mock(201, "application/json", ~s({"reservationId":1,"quantity":2}))
 
-    assert_raise PetstoreClient.Errors.SerializationError,
+    assert_raise PetstoreClient.Errors.SerializationException,
                  ~r/Missing required field 'receiptCode'/,
                  fn ->
                    PetstoreClient.Api.StoreApi.reserve_stock(created)
@@ -222,7 +222,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
         ~s({"receiptCode":"r-1","expiresAt":"2030-01-01T00:00:00.000+00:00"})
       )
 
-    assert_raise PetstoreClient.Errors.SerializationError,
+    assert_raise PetstoreClient.Errors.SerializationException,
                  ~r/Missing required field 'reservationId'/,
                  fn ->
                    PetstoreClient.Api.StoreApi.reserve_stock(existing)
@@ -233,16 +233,18 @@ defmodule PetstoreClient.Api.StoreApiTest do
   test "a malformed 2xx JSON body propagates the deserialization error" do
     api = new_store_api_for_mock(200, "application/json", ~s({"id":))
 
-    assert_raise PetstoreClient.Errors.SerializationError, ~r/Failed to deserialize JSON/, fn ->
-      PetstoreClient.Api.StoreApi.get_order_by_id(api, 1)
-    end
+    assert_raise PetstoreClient.Errors.SerializationException,
+                 ~r/Failed to deserialize JSON/,
+                 fn ->
+                   PetstoreClient.Api.StoreApi.get_order_by_id(api, 1)
+                 end
   end
 
   @tag bhv: "operations136"
   test "a bare JSON null body from a model operation raises an API error naming the operation" do
     api = new_store_api_for_mock(200, "application/json", "null")
 
-    assert {:error, %PetstoreClient.Errors.ApiError{message: message}} =
+    assert {:error, %PetstoreClient.Errors.ApiException{message: message}} =
              PetstoreClient.Api.StoreApi.get_order_by_id(api, 1)
 
     assert message =~ "get_order_by_id"
@@ -253,7 +255,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
     api = new_store_api_for_mock(404, "application/json", ~s({"message":"Order not found"}))
 
     assert {:error,
-            %PetstoreClient.Errors.NotFoundError{
+            %PetstoreClient.Errors.NotFoundException{
               request_method: "GET",
               request_path: "/store/order/99999"
             }} =
@@ -272,13 +274,13 @@ defmodule PetstoreClient.Api.StoreApiTest do
       PetstoreClient.DefaultApiClient.new(PetstoreClient.TransportOptions.new(max_retries: 0))
 
     cases = [
-      {400, PetstoreClient.Errors.BadRequestError},
-      {401, PetstoreClient.Errors.UnauthorizedError},
-      {403, PetstoreClient.Errors.ForbiddenError},
-      {409, PetstoreClient.Errors.ConflictError},
-      {418, PetstoreClient.Errors.ClientError},
-      {422, PetstoreClient.Errors.UnprocessableEntityError},
-      {502, PetstoreClient.Errors.BadGatewayError}
+      {400, PetstoreClient.Errors.BadRequestException},
+      {401, PetstoreClient.Errors.UnauthorizedException},
+      {403, PetstoreClient.Errors.ForbiddenException},
+      {409, PetstoreClient.Errors.ConflictException},
+      {418, PetstoreClient.Errors.ClientException},
+      {422, PetstoreClient.Errors.UnprocessableEntityException},
+      {502, PetstoreClient.Errors.BadGatewayException}
     ]
 
     for {status, module} <- cases do
@@ -304,8 +306,8 @@ defmodule PetstoreClient.Api.StoreApiTest do
       PetstoreClient.DefaultApiClient.new(PetstoreClient.TransportOptions.new(max_retries: 0))
 
     cases = [
-      {404, PetstoreClient.Errors.NotFoundError},
-      {500, PetstoreClient.Errors.InternalServerError}
+      {404, PetstoreClient.Errors.NotFoundException},
+      {500, PetstoreClient.Errors.InternalServerErrorException}
     ]
 
     for {status, module} <- cases do
@@ -327,7 +329,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
   test "deleting an order that is not found raises the not found error" do
     api = new_store_api_for_mock(404, "application/json", ~s({"message":"Order not found"}))
 
-    assert {:error, %PetstoreClient.Errors.NotFoundError{status_code: 404}} =
+    assert {:error, %PetstoreClient.Errors.NotFoundException{status_code: 404}} =
              PetstoreClient.Api.StoreApi.delete_order(api, 99_999)
   end
 
@@ -674,7 +676,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
 
     options = %PetstoreClient.Api.Options.SearchStoreOptions{q: {:no, :json_form}}
 
-    assert_raise PetstoreClient.Errors.SerializationError, fn ->
+    assert_raise PetstoreClient.Errors.SerializationException, fn ->
       PetstoreClient.Api.StoreApi.search_store(api, options)
     end
 
@@ -862,7 +864,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
     config = PetstoreClient.Configuration.new(base_url: "http://localhost")
     api = PetstoreClient.Api.StoreApi.new(StubApiClient, config)
 
-    assert_raise PetstoreClient.Errors.SerializationError, fn ->
+    assert_raise PetstoreClient.Errors.SerializationException, fn ->
       PetstoreClient.Api.StoreApi.get_order_by_tracking_id(
         api,
         "not-a-uuid",
@@ -1155,7 +1157,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
   @tag bhv: "headers502"
   test "a response header that does not parse as its declared type raises a serialization error" do
     error =
-      assert_raise PetstoreClient.Errors.SerializationError, fn ->
+      assert_raise PetstoreClient.Errors.SerializationException, fn ->
         PetstoreClient.Api.ResponseHeaders.GetMemoResponseHeaders.from_headers(%{
           "x-revision" => "seven"
         })
@@ -1177,7 +1179,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
   @tag bhv: "headers801"
   test "a date-time response header that is not rfc3339 raises a serialization error" do
     error =
-      assert_raise PetstoreClient.Errors.SerializationError, fn ->
+      assert_raise PetstoreClient.Errors.SerializationException, fn ->
         PetstoreClient.Api.ResponseHeaders.GetMemoResponseHeaders.from_headers(%{
           "x-expires-at" => "soon"
         })

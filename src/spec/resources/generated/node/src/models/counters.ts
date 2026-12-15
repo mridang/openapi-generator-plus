@@ -95,7 +95,7 @@ export class Counters {
   /**
    * Internal: decodes the undeclared wire keys of this model like the elements of
    * a map of the value type, so a value of the wrong JSON type, or a null where
-   * the value schema is not nullable, fails the decode with a SerializationError.
+   * the value schema is not nullable, fails the decode with a SerializationException.
    * Read by the serializer.
    */
   static readonly __decodeAdditionalProperties = (

@@ -1,14 +1,14 @@
 {{>api_info}}
 
 import type { ResponseHeaders } from '../response-headers{{importFileExtension}}';
-import { ApiError } from './api-error{{importFileExtension}}';
-import type { ApiErrorOptions } from './api-error{{importFileExtension}}';
-import { ServerError } from './server-error{{importFileExtension}}';
+import { ApiException } from './api-exception{{importFileExtension}}';
+import type { ApiErrorOptions } from './api-exception{{importFileExtension}}';
+import { ServerException } from './server-exception{{importFileExtension}}';
 
 /**
  * Exception for HTTP 502 Bad Gateway.
  */
-export class BadGatewayError<T = unknown> extends ServerError<T> {
+export class BadGatewayException<T = unknown> extends ServerException<T> {
   constructor(
     message: string = '',
     responseHeaders: ResponseHeaders | null = null,
@@ -17,12 +17,12 @@ export class BadGatewayError<T = unknown> extends ServerError<T> {
     options?: ApiErrorOptions
   ) {
     super(502, message, responseHeaders, responseBody, errorBody, options);
-    this.name = 'BadGatewayError';
+    this.name = 'BadGatewayException';
   }
 }
 
-ApiError.registerStatusError(
+ApiException.registerStatusError(
   502,
   (_statusCode, message, headers, body, errorBody, options) =>
-    new BadGatewayError(message, headers, body, errorBody, options)
+    new BadGatewayException(message, headers, body, errorBody, options)
 );

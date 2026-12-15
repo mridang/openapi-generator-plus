@@ -36,7 +36,7 @@ This folder holds `BetterPHPCodegen` (generator name `php-plus`), which turns an
 | Composer package name `vendor/package` | default `openapi/<namespace lower-case>`; the package segment is spec-derived, the vendor is structural | Composer requires `vendor/package` |
 | Typed defaulted properties | a property with a default and a non-nullable schema is non-nullable (`int $retries = 3`); no default stays `?type = null` | spec-faithful; see D-php-defaults below |
 | OAuth2 error code | `OAuth2ServerException::$errorCode` | `\Exception` already declares `protected int $code` |
-| Error cause | the `$previous` constructor argument, `getPrevious()` | `\Throwable` chaining; `SerializationError.cause` is allowed missing |
+| Error cause | the `$previous` constructor argument, `getPrevious()` | `\Throwable` chaining; `SerializationException.cause` is allowed missing |
 | Transport injection | `Psr18ApiClient` plus a trailing client argument on `Client` factories | PSR-18 is the PHP standard HTTP client interface (S9) |
 | Concurrency | synchronous only; one `getAuthHeaders`, no lock around OIDC rediscovery | single-threaded request model |
 | Reserved words | trailing underscore (`Foo_`) and only for names PHP cannot use (`$this`, class and constant names) | a leading underscore trips the `Squiz.NamingConventions.ValidVariableName` sniff; PHP 8 allows keywords as variables, properties and named arguments |
@@ -536,7 +536,7 @@ Rule: phpcs enforces PSR-12's 120 columns on every PHP file outside `vendor/`. A
 
 - No `//` line comments in generated php (`PhpFormattingSpec`, `^\s*//`); use `/* */` or `/** */`. `rector.php` alone is exempt.
 - No HTML entities in generated code (`&amp;` and the like); write `&` and use `{{{triple}}}` or the `phpdocDescription` lambda.
-- No generated file disables a tool or sniff (`phpcs:ignoreFile` is banned); name a sniff in `phpcs.xml` with a reason (currently only `PSR1.Files.SideEffects`).
+- No generated file disables a tool or sniff (`phpcs:ignoreFile` is banned); name a sniff in `phpcs.xml` with a reason (currently `PSR1.Files.SideEffects` and `PSR1.Methods.CamelCapsMethodName`, the latter because case-colliding operationIds become `status_0`).
 - Every class must autoload under strict PSR-4, one class per file (`composer dump-autoload --optimize --strict-psr`).
 - PHPStan level 9 must pass over sources and tests; PHPDoc generics are required on every `\Ds\*` type (`missingType.generics`).
 - Formatting runs Rector, then php-cs-fixer, then phpcbf (exit 1 tolerated), and the output must pass `phpcs`, `php-cs-fixer check` and a Rector dry run unchanged.

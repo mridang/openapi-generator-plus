@@ -52,7 +52,7 @@ When it runs:
 
 1. Once per operation call, however many sends happen inside it (transport retries, the one replay after a 401) and for both variants of an operation (`op` and `opWithHttpInfo`, one call).
 2. `start` runs at the point where the code now calls `injectTraceContext`, immediately after it: the header set is then final (defaults, operation headers, per-call headers, authentication, cookies, the propagated trace context), so a hook can read and replace any of them.
-3. `finish` runs exactly once on every exit path after `start` returned: success, `ApiError`, network error, timeout, cancellation, a body that cannot be encoded, a response that cannot be decoded. The call then ends after decoding, so a decode failure is observed.
+3. `finish` runs exactly once on every exit path after `start` returned: success, `ApiException`, network error, timeout, cancellation, a body that cannot be encoded, a response that cannot be decoded. The call then ends after decoding, so a decode failure is observed.
 4. A header the hook sets is on every send of the call. Where a language rebuilds the headers for each attempt (Go, Python, see risk 3) the hook's edits are kept as a delta and reapplied; the fresh authentication headers of a 401 replay still replace a header of the same name, as they do today.
 5. An error thrown by `start` propagates unchanged, nothing is sent and `finish` is not called. An error thrown by `finish` is swallowed, so the call still returns its result or its own error.
 6. The hook never changes the result or the error of the call.
@@ -73,11 +73,11 @@ hooks008 | A call that is retried by the transport calls start once and finish o
 hooks009 | The plain and the WithHttpInfo variant of an operation call the hook once each
 hooks010 | A hook set on the configuration still fires when the caller supplied the transport
 hooks011 | finish gets the status, the lower-cased response headers and no error on a 2xx
-hooks012 | finish gets the status, the headers and the same typed ApiError the caller receives on a non-2xx
+hooks012 | finish gets the status, the headers and the same typed ApiException the caller receives on a non-2xx
 hooks013 | finish gets status 0, null headers and the network error when no response arrived
 hooks014 | finish gets the timeout error when the end-to-end budget is exhausted, never the cancellation error
 hooks015 | finish gets the cancellation and the call rethrows it, never as the timeout error
-hooks016 | finish gets the SerializationError, with the status that arrived, when the response cannot be decoded
+hooks016 | finish gets the SerializationException, with the status that arrived, when the response cannot be decoded
 hooks017 | finish is called when the request body cannot be encoded and nothing is sent
 hooks018 | An error thrown by start reaches the caller unchanged, nothing is sent and finish is not called
 hooks019 | An error thrown by finish is swallowed and the caller still gets its result or its own error

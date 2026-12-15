@@ -69,14 +69,10 @@ class ErrorResponsesTest {
     @Test
     void classNamesCarryTheLanguageSuffix() {
         assertEquals("NotFoundException", CodeNames.defaultStatusClassName("NotFound", "Exception"));
-        assertEquals("NotFoundError", CodeNames.defaultStatusClassName("NotFound", "Error"));
         assertEquals(
                 "InternalServerErrorException",
                 CodeNames.defaultStatusClassName("InternalServerError", "Exception"));
-        assertEquals(
-                "InternalServerError",
-                CodeNames.defaultStatusClassName("InternalServerError", "Error"));
-        assertEquals("ApiError", CodeNames.defaultStatusClassName("Api", "Error"));
+        assertEquals("ApiException", CodeNames.defaultStatusClassName("Api", CodeNames.ERROR_SUFFIX));
         assertEquals(
                 "ProjectNotFoundException",
                 CodeNames.schemaErrorClassName("ProjectNotFound", "Exception"));
@@ -123,7 +119,7 @@ class ErrorResponsesTest {
 
     @Test
     void anOperationWithoutErrorsHasNoRows() {
-        assertTrue(ErrorResponses.operationRows(List.of(d("200", "Ok")), "Error").isEmpty());
+        assertTrue(ErrorResponses.operationRows(List.of(d("200", "Ok")), CodeNames.ERROR_SUFFIX).isEmpty());
     }
 
     @Test
@@ -153,10 +149,10 @@ class ErrorResponsesTest {
     @Test
     void aSchemaSharedByTwoOperationsAppearsOnce() {
         final List<Map<String, Object>> a =
-                ErrorResponses.operationRows(List.of(d("404", "Shared")), "Error");
+                ErrorResponses.operationRows(List.of(d("404", "Shared")), CodeNames.ERROR_SUFFIX);
         final List<Map<String, Object>> b =
-                ErrorResponses.operationRows(List.of(d("404", "Shared")), "Error");
-        assertEquals(1, ErrorResponses.distinctSchemas(List.of(a, b), "Error").size());
+                ErrorResponses.operationRows(List.of(d("404", "Shared")), CodeNames.ERROR_SUFFIX);
+        assertEquals(1, ErrorResponses.distinctSchemas(List.of(a, b), CodeNames.ERROR_SUFFIX).size());
     }
 
     @Test
@@ -174,8 +170,8 @@ class ErrorResponsesTest {
                         List.of(
                                 ErrorResponses.operationRows(
                                         List.of(d("404", "Gone"), d("4XX", "Wide"), d("default", "Other")),
-                                        "Error")),
-                        "Error");
+                                        CodeNames.ERROR_SUFFIX)),
+                        CodeNames.ERROR_SUFFIX);
         assertEquals(false, schemas.get(0).get("parentIsFamily"));
         assertEquals(true, schemas.get(1).get("parentIsFamily"));
         assertEquals(true, schemas.get(2).get("parentIsFamily"));
@@ -189,11 +185,11 @@ class ErrorResponsesTest {
                         List.of(
                                 ErrorResponses.operationRows(
                                         List.of(d("404", "Gone"), d("5XX", "Down"), d("default", "Other")),
-                                        "Error")),
-                        "Error");
-        assertEquals(List.of("NotFoundError", "ClientError", "ApiError"), schemas.get(0).get("ancestorClassNames"));
-        assertEquals(List.of("ServerError", "ApiError"), schemas.get(1).get("ancestorClassNames"));
-        assertEquals(List.of("ApiError"), schemas.get(2).get("ancestorClassNames"));
+                                        CodeNames.ERROR_SUFFIX)),
+                        CodeNames.ERROR_SUFFIX);
+        assertEquals(List.of("NotFoundException", "ClientException", "ApiException"), schemas.get(0).get("ancestorClassNames"));
+        assertEquals(List.of("ServerException", "ApiException"), schemas.get(1).get("ancestorClassNames"));
+        assertEquals(List.of("ApiException"), schemas.get(2).get("ancestorClassNames"));
     }
 
     @Test
@@ -208,8 +204,8 @@ class ErrorResponsesTest {
                                                 d("4XX", "Wide"),
                                                 d("5XX", "Broken"),
                                                 d("default", "Other")),
-                                        "Error")),
-                        "Error");
+                                        CodeNames.ERROR_SUFFIX)),
+                        CodeNames.ERROR_SUFFIX);
         assertEquals(true, schemas.get(0).get("parentUnderClient"));
         assertEquals(false, schemas.get(0).get("parentUnderServer"));
         assertEquals(true, schemas.get(1).get("parentUnderServer"));

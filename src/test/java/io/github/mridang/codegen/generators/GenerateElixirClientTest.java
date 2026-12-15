@@ -328,8 +328,8 @@ class GenerateElixirClientTest {
         Map.of("packageName", "probe_client", "moduleName", "ProbeClient", "generateTests", "true", "skipFormatter", "true"),
         out);
 
-    assertThat(out.resolve("lib/probe_client/errors/oauth2_server_error.ex")).exists();
-    assertThat(out.resolve("lib/probe_client/errors/oauth2_token_error.ex")).exists();
+    assertThat(out.resolve("lib/probe_client/errors/oauth2_server_exception.ex")).exists();
+    assertThat(out.resolve("lib/probe_client/errors/oauth2_token_exception.ex")).exists();
     assertThat(out.resolve("test/bearer_authenticator_test.exs")).exists();
     assertThat(out.resolve("test/basic_authenticator_test.exs")).doesNotExist();
     assertThat(out.resolve("test/api_key_authenticator_test.exs")).doesNotExist();

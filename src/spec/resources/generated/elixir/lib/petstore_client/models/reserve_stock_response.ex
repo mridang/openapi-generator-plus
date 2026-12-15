@@ -103,7 +103,7 @@ defmodule PetstoreClient.Models.ReserveStockResponse do
 
       true ->
         # Raise on union no-match (see comment above).
-        raise PetstoreClient.Errors.SerializationError,
+        raise PetstoreClient.Errors.SerializationException,
           message: "JSON did not match any schema in the ReserveStockResponse oneOf union"
     end
   end

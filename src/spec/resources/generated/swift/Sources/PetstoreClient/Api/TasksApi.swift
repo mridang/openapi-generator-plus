@@ -27,7 +27,7 @@ public final class TasksApi: BaseApi, TasksApiProtocol, @unchecked Sendable {
   public func getCurrentTask(options: GetCurrentTaskOptions? = nil) async throws -> Task {
     let result = try await getCurrentTaskWithHTTPInfo(options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for getCurrentTask but received none",
         responseBody: result.rawBody,

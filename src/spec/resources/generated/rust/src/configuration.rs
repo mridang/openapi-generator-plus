@@ -13,7 +13,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use crate::call_hook::CallHook;
-use crate::errors::configuration_error::ConfigurationError;
+use crate::errors::configuration_exception::ConfigurationException;
 use crate::server_configuration::ServerConfiguration;
 
 /// API-level configuration for generated client classes.
@@ -170,7 +170,7 @@ impl ConfigurationBuilder {
     /// `exclusiveMaximum`, `multipleOf`, `minItems`, `maxItems`,
     /// `minProperties` and `maxProperties` keywords of its schema and of the
     /// models it holds. A body that breaks one is refused before anything is
-    /// sent with [`ConfigurationError::InvalidRequestBody`]. Off by default.
+    /// sent with [`ConfigurationException::InvalidRequestBody`]. Off by default.
     pub fn validate_constraints(mut self, val: bool) -> Self {
         self.validate_constraints = val;
         self
@@ -185,13 +185,13 @@ impl ConfigurationBuilder {
     ///
     /// # Errors
     ///
-    /// Returns [`ConfigurationError::InvalidServerVariable`] if a variable
+    /// Returns [`ConfigurationException::InvalidServerVariable`] if a variable
     /// override is not in the variable's enum constraint.
     pub fn server(
         mut self,
         server: &ServerConfiguration,
         variables: &HashMap<String, String>,
-    ) -> Result<Self, ConfigurationError> {
+    ) -> Result<Self, ConfigurationException> {
         self.base_url = server.url(variables)?;
         Ok(self)
     }

@@ -15,7 +15,7 @@ defmodule {{moduleName}}.StreamBody do
   opened it exits, which releases the connection. A cancellation token of the
   call (its own or the client's) covers the body for its whole life: once it is
   cancelled, the connection is aborted and the next read answers
-  `#{inspect({{moduleName}}.Errors.CancelledError)}`.
+  `#{inspect({{moduleName}}.Errors.CancelledException)}`.
 
   A body that arrives encoded with gzip or deflate is decoded as it arrives. The
   whole module is an internal detail of the transport; a custom transport
@@ -81,7 +81,7 @@ defmodule {{moduleName}}.StreamBody do
         unregister(wait.owners, owner)
 
         {:error,
-         {{moduleName}}.Errors.NetworkError.exception(
+         {{moduleName}}.Errors.NetworkException.exception(
            message: "The request stopped before the response headers arrived: #{inspect(reason)}",
            status_code: 0
          )}
@@ -136,7 +136,7 @@ defmodule {{moduleName}}.StreamBody do
 
       {:DOWN, ^monitor, :process, ^owner, _reason} ->
         {:error,
-         {{moduleName}}.Errors.StreamError.exception(
+         {{moduleName}}.Errors.StreamException.exception(
            message: "The response body is closed and can no longer be read",
            status_code: 0
          )}
@@ -248,7 +248,7 @@ defmodule {{moduleName}}.StreamBody do
         caller,
         {ref,
          {:error,
-          {{moduleName}}.Errors.NetworkError.exception(
+          {{moduleName}}.Errors.NetworkException.exception(
             message: "The request stopped before the response headers arrived: #{inspect({kind, reason})}",
             status_code: 0
           )}}
@@ -392,7 +392,7 @@ defmodule {{moduleName}}.StreamBody do
   end
 
   defp cancelled(state, ref, from) do
-    state = finish(state, {:error, {{moduleName}}.Errors.CancelledError.exception([])})
+    state = finish(state, {:error, {{moduleName}}.Errors.CancelledException.exception([])})
     send(from, {ref, state.terminal})
     serve(state)
   end
@@ -477,7 +477,7 @@ defmodule {{moduleName}}.StreamBody do
   end
 
   defp decode_error(message, state, cause) do
-    {{moduleName}}.Errors.ApiError.exception(
+    {{moduleName}}.Errors.ApiException.exception(
       message: message,
       status_code: state.status,
       response_headers: state.headers,
@@ -491,7 +491,7 @@ defmodule {{moduleName}}.StreamBody do
   defp finish_body(state) do
     if is_integer(state.declared) and state.wire < state.declared do
       truncated = "The response body ended after #{state.wire} of the #{state.declared} bytes its Content-Length declared"
-      finish(state, {:error, {{moduleName}}.Errors.StreamError.exception(message: truncated, status_code: 0)})
+      finish(state, {:error, {{moduleName}}.Errors.StreamException.exception(message: truncated, status_code: 0)})
     else
       release_decoder(state)
       %{state | terminal: :done, decoder: nil}
@@ -535,7 +535,7 @@ defmodule {{moduleName}}.StreamBody do
   end
 
   defp stream_error(state, reason) do
-    {{moduleName}}.Errors.StreamError.exception(
+    {{moduleName}}.Errors.StreamException.exception(
       message: "The response body failed after the headers: #{error_text(reason)}",
       status_code: 0,
       cause: if(is_exception(reason), do: reason),
@@ -547,7 +547,7 @@ defmodule {{moduleName}}.StreamBody do
   defp error_text(reason), do: inspect(reason)
 
   defp idle_error(state) do
-    {{moduleName}}.Errors.NetworkTimeoutError.exception(
+    {{moduleName}}.Errors.NetworkTimeoutException.exception(
       message: "The response body stayed silent for longer than the idle timeout of #{state.idle}ms",
       status_code: 0
     )

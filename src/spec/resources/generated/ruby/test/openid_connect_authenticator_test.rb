@@ -297,7 +297,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
   end
 
   # oauth-oidc-discovery-no-status-check: a non-2xx discovery response must
-  # surface as a typed ApiError, not as a downstream "invalid JSON" error.
+  # surface as a typed ApiException, not as a downstream "invalid JSON" error.
   # bhv: authoidc027
   it 'throws when discovery returns a non 2xx status' do
     client = FakeOidcClient.new([{ status: 500, body: '<html>error</html>' }])
@@ -308,11 +308,11 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
       'https://app.example.com/callback', %w[openid]
     )
     auth.api_client = client
-    assert_raises(Petstore::Client::Errors::ApiError) { auth.build_authorization_url }
+    assert_raises(Petstore::Client::Errors::ApiException) { auth.build_authorization_url }
   end
 
   # oauth-oidc-missing-endpoint-guard: a discovery document missing the
-  # required endpoints must raise a typed ApiError up front, not NPE later.
+  # required endpoints must raise a typed ApiException up front, not NPE later.
   # bhv: authoidc025
   it 'throws when discovery missing authorization endpoint' do
     client = FakeOidcClient.new([{ status: 200, body: { 'token_endpoint' => 'https://auth.example.com/token' } }])
@@ -323,7 +323,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
       'https://app.example.com/callback', %w[openid]
     )
     auth.api_client = client
-    err = assert_raises(Petstore::Client::Errors::SerializationError) { auth.build_authorization_url }
+    err = assert_raises(Petstore::Client::Errors::SerializationException) { auth.build_authorization_url }
     _(err.message).must_include "OIDC discovery document is missing 'authorization_endpoint'"
   end
 
@@ -339,7 +339,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
       'https://app.example.com/callback', %w[openid]
     )
     auth.api_client = client
-    err = assert_raises(Petstore::Client::Errors::SerializationError) { auth.build_authorization_url }
+    err = assert_raises(Petstore::Client::Errors::SerializationException) { auth.build_authorization_url }
     _(err.message).must_equal 'OIDC discovery document issuer does not match the discovery URL'
   end
 
@@ -369,7 +369,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
       'https://app.example.com/callback', %w[openid]
     )
     auth.api_client = client
-    err = assert_raises(Petstore::Client::Errors::SerializationError) { auth.build_authorization_url }
+    err = assert_raises(Petstore::Client::Errors::SerializationException) { auth.build_authorization_url }
     _(err.message).must_equal 'OIDC discovery authorization_endpoint must use https'
   end
 
@@ -384,7 +384,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
       'https://app.example.com/callback', %w[openid]
     )
     auth.api_client = client
-    err = assert_raises(Petstore::Client::Errors::SerializationError) { auth.build_authorization_url }
+    err = assert_raises(Petstore::Client::Errors::SerializationException) { auth.build_authorization_url }
     _(err.message).must_equal 'OIDC discovery token_endpoint must use https'
   end
 
@@ -398,7 +398,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
       'https://app.example.com/callback', %w[openid]
     )
     auth.api_client = client
-    assert_raises(Petstore::Client::Errors::SerializationError) { auth.build_authorization_url }
+    assert_raises(Petstore::Client::Errors::SerializationException) { auth.build_authorization_url }
   end
 
   # bhv: misc070
@@ -411,8 +411,8 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
       'https://app.example.com/callback', %w[openid]
     )
     auth.api_client = client
-    err = assert_raises(Petstore::Client::Errors::SerializationError) { auth.build_authorization_url }
-    _(err).must_be_instance_of Petstore::Client::Errors::SerializationError
+    err = assert_raises(Petstore::Client::Errors::SerializationException) { auth.build_authorization_url }
+    _(err).must_be_instance_of Petstore::Client::Errors::SerializationException
   end
 
   # bhv: authoidc016
@@ -425,15 +425,15 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
       'https://app.example.com/callback', %w[openid]
     )
     auth.api_client = client
-    err = assert_raises(Petstore::Client::Errors::SerializationError) { auth.build_authorization_url }
-    _(err).must_be_instance_of Petstore::Client::Errors::SerializationError
+    err = assert_raises(Petstore::Client::Errors::SerializationException) { auth.build_authorization_url }
+    _(err).must_be_instance_of Petstore::Client::Errors::SerializationException
   end
 
   # Discovery is an HTTP call like any other: a non-2xx answer raises the
   # same status-specific error an API call would.
   # bhv: langruby067
   it 'discovery failure with a given status raises the matching error class' do
-    { 404 => Petstore::Client::Errors::NotFoundError, 500 => Petstore::Client::Errors::InternalServerError }.each_case do |status, error_class|
+    { 404 => Petstore::Client::Errors::NotFoundException, 500 => Petstore::Client::Errors::InternalServerErrorException }.each_case do |status, error_class|
       client = FakeOidcClient.new([{ status: status, body: '{}' }])
       auth = Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator.new(
         'https://api.example.com',
@@ -453,7 +453,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
     client = FakeOidcClient.new([{ status: 404, body: '{}' }])
     auth = oidc_authenticator(client)
 
-    err = assert_raises(Petstore::Client::Errors::NotFoundError) { auth.build_authorization_url }
+    err = assert_raises(Petstore::Client::Errors::NotFoundException) { auth.build_authorization_url }
     _(err.request_method).must_equal 'GET'
     _(err.request_path).must_equal '/.well-known/openid-configuration'
   end
@@ -511,19 +511,19 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
 
   # bhv: authoidc006
   it 'discovery transport failure propagates network exception' do
-    failure = Petstore::Client::Errors::NetworkError.new(message: 'connection refused')
+    failure = Petstore::Client::Errors::NetworkException.new(message: 'connection refused')
     auth = oidc_authenticator(FailingOidcClient.new(failure))
 
-    err = assert_raises(Petstore::Client::Errors::NetworkError) { auth.build_authorization_url }
+    err = assert_raises(Petstore::Client::Errors::NetworkException) { auth.build_authorization_url }
     _(err).must_be_same_as failure
   end
 
   # bhv: misc028
   it 'a transport failure during the code exchange reaches the caller as the same error' do
-    failure = Petstore::Client::Errors::NetworkError.new(message: 'connection reset')
+    failure = Petstore::Client::Errors::NetworkException.new(message: 'connection reset')
     auth = oidc_authenticator(FailingOidcClient.new(failure, discovery: discovery_response))
 
-    err = assert_raises(Petstore::Client::Errors::NetworkError) { auth.exchange_code('oidc_code_123') }
+    err = assert_raises(Petstore::Client::Errors::NetworkException) { auth.exchange_code('oidc_code_123') }
     _(err).must_be_same_as failure
   end
 
@@ -567,7 +567,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
                                                         'token_endpoint' => 'https://auth.example.com/token' } }])
     auth = oidc_authenticator(client)
 
-    err = assert_raises(Petstore::Client::Errors::SerializationError) { auth.build_authorization_url }
+    err = assert_raises(Petstore::Client::Errors::SerializationException) { auth.build_authorization_url }
     _(err.message).must_equal 'OIDC discovery document issuer does not match the discovery URL'
   end
 
@@ -581,7 +581,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
     )
     auth.api_client = FakeOidcClient.new([{ status: 404, body: '{}' }])
 
-    err = assert_raises(Petstore::Client::Errors::NotFoundError) { auth.build_authorization_url }
+    err = assert_raises(Petstore::Client::Errors::NotFoundException) { auth.build_authorization_url }
     _(err.request_path).must_equal '/.well-known/openid-configuration'
   end
 
@@ -685,7 +685,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
     auth = oidc_authenticator(client)
 
     auth.exchange_code('oidc_code_123')
-    assert_raises(Petstore::Client::Errors::InternalServerError) { auth.auth_headers }
+    assert_raises(Petstore::Client::Errors::InternalServerErrorException) { auth.auth_headers }
     _(auth.auth_headers['Authorization']).must_equal 'Bearer oidc_tok'
     _(discovery_requests(client).length).must_equal 3
   end
@@ -720,7 +720,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
       'https://app.example.com/callback', %w[openid]
     )
     auth.api_client = client
-    err = _(-> { auth.build_authorization_url }).must_raise Petstore::Client::Errors::NotFoundError
+    err = _(-> { auth.build_authorization_url }).must_raise Petstore::Client::Errors::NotFoundException
     _(err.status_code).must_equal 404
   end
 
@@ -788,7 +788,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
   it 'an id token with a different nonce from the authorization URL is rejected' do
     auth = authenticator_returning { |nonce| id_token(claims(nonce, 'nonce' => 'replayed')) }
 
-    err = assert_raises(Petstore::Client::Errors::OAuth2TokenError) { auth.exchange_code('oidc_code_123') }
+    err = assert_raises(Petstore::Client::Errors::OAuth2TokenException) { auth.exchange_code('oidc_code_123') }
     _(err.message).must_equal 'The id_token nonce does not match the authorization request'
   end
 
@@ -796,7 +796,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
   it 'an id token with a different issuer from the discovered issuer is rejected' do
     auth = authenticator_returning { |nonce| id_token(claims(nonce, 'iss' => 'https://evil.example.com')) }
 
-    err = assert_raises(Petstore::Client::Errors::OAuth2TokenError) { auth.exchange_code('oidc_code_123') }
+    err = assert_raises(Petstore::Client::Errors::OAuth2TokenException) { auth.exchange_code('oidc_code_123') }
     _(err.message).must_equal 'The id_token issuer does not match the discovered issuer'
   end
 
@@ -804,7 +804,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
   it 'an id token whose audience lacks the client id is rejected with the OAuth2 token error' do
     auth = authenticator_returning { |nonce| id_token(claims(nonce, 'aud' => 'other_client')) }
 
-    err = assert_raises(Petstore::Client::Errors::OAuth2TokenError) { auth.exchange_code('oidc_code_123') }
+    err = assert_raises(Petstore::Client::Errors::OAuth2TokenException) { auth.exchange_code('oidc_code_123') }
     _(err.message).must_equal 'The id_token audience does not contain the client id'
   end
 
@@ -812,7 +812,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
   it 'an id token expired beyond the clock skew is rejected with the OAuth2 token error' do
     auth = authenticator_returning { |nonce| id_token(claims(nonce, 'exp' => Time.now.to_i - 120)) }
 
-    err = assert_raises(Petstore::Client::Errors::OAuth2TokenError) { auth.exchange_code('oidc_code_123') }
+    err = assert_raises(Petstore::Client::Errors::OAuth2TokenException) { auth.exchange_code('oidc_code_123') }
     _(err.message).must_equal 'The id_token has expired'
   end
 
@@ -820,14 +820,14 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
   it 'an id token that is not a decodable JWT is rejected with the OAuth2 token error' do
     auth = authenticator_returning { |_nonce| 'not-a-jwt' }
 
-    err = assert_raises(Petstore::Client::Errors::OAuth2TokenError) { auth.exchange_code('oidc_code_123') }
+    err = assert_raises(Petstore::Client::Errors::OAuth2TokenException) { auth.exchange_code('oidc_code_123') }
     _(err.message).must_equal 'The id_token is malformed'
   end
 
   # bhv: authoidc041
   it 'a rejected id token leaves no session behind' do
     auth = authenticator_returning { |nonce| id_token(claims(nonce, 'nonce' => 'replayed')) }
-    assert_raises(Petstore::Client::Errors::OAuth2TokenError) { auth.exchange_code('oidc_code_123') }
+    assert_raises(Petstore::Client::Errors::OAuth2TokenException) { auth.exchange_code('oidc_code_123') }
 
     assert_raises(RuntimeError) { auth.auth_headers }
   end

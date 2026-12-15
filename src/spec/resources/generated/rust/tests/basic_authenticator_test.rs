@@ -11,7 +11,7 @@
 
 use petstore::auth::Authenticator;
 use petstore::auth::{AdminBasicAuthenticator, BasicAuthenticator, PetStoreBasicAuthenticator};
-use petstore::ConfigurationError;
+use petstore::ConfigurationException;
 
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: authbasic011 */
@@ -26,13 +26,13 @@ async fn valid_credentials_produce_basic_header() {
 
 /// basic-auth-rust-silent-drop: malformed credentials (CR/LF/NUL in either
 /// field, or a colon in the username, per RFC 7617 §2) fail closed at
-/// construction with `ConfigurationError::InvalidArgument` — never a panic and
+/// construction with `ConfigurationException::InvalidArgument` — never a panic and
 /// never an empty header map that would send the request unauthenticated.
 fn assert_rejected_at_construction(username: &str, password: &str, expected: &str) {
     match BasicAuthenticator::new("https://api.example.com", username, password) {
-        Err(ConfigurationError::InvalidArgument(reason)) => assert_eq!(expected, reason),
+        Err(ConfigurationException::InvalidArgument(reason)) => assert_eq!(expected, reason),
         other => panic!(
-            "expected ConfigurationError::InvalidArgument for ({:?}, {:?}), got {:?}",
+            "expected ConfigurationException::InvalidArgument for ({:?}, {:?}), got {:?}",
             username, password, other
         ),
     }
@@ -181,11 +181,11 @@ async fn generated_scheme_wrapper_emits_a_basic_header_and_masks_the_password() 
     }
     assert!(matches!(
         AdminBasicAuthenticator::new(host, Some("ali:ce"), Some("s3cret")),
-        Err(ConfigurationError::InvalidArgument(_))
+        Err(ConfigurationException::InvalidArgument(_))
     ));
     assert!(matches!(
         PetStoreBasicAuthenticator::new(host, Some("alice"), Some("s3c\0ret")),
-        Err(ConfigurationError::InvalidArgument(_))
+        Err(ConfigurationException::InvalidArgument(_))
     ));
 }
 
@@ -209,11 +209,11 @@ fn a_credential_refused_at_construction_names_whether_the_username_or_password_i
 /* bhv: auth036 */
 fn a_basic_authenticator_rejects_a_username_containing_a_colon_with_an_error() {
     match BasicAuthenticator::new("https://api.example.com", "ali:ce", "s3cret") {
-        Err(ConfigurationError::InvalidArgument(reason)) => {
+        Err(ConfigurationException::InvalidArgument(reason)) => {
             assert!(reason.contains("':'"), "{}", reason)
         }
         other => panic!(
-            "expected ConfigurationError::InvalidArgument, got {:?}",
+            "expected ConfigurationException::InvalidArgument, got {:?}",
             other
         ),
     }
@@ -381,7 +381,7 @@ fn digest_credentials_are_checked_at_construction_and_the_password_is_masked() {
             username,
             password,
         ) {
-            Err(ConfigurationError::InvalidArgument(reason)) => assert_eq!(expected, reason),
+            Err(ConfigurationException::InvalidArgument(reason)) => assert_eq!(expected, reason),
             other => panic!(
                 "expected InvalidArgument for ({:?}, {:?}), got {:?}",
                 username, password, other

@@ -74,10 +74,10 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
         let client = try {{clientClassName}}(authenticator: authenticator)
         client.close()
         client.close()
-        let error = await #expect(throws: ConfigurationError.self) {
+        let error = await #expect(throws: ConfigurationException.self) {
             _ = try await client.pet.getPetById(petId: 1)
         }
-        #expect(error == ConfigurationError.invalidState("ApiClient has been closed and can no longer send requests"))
+        #expect(error == ConfigurationException.invalidState("ApiClient has been closed and can no longer send requests"))
     }
 
     /* A request after close fails before any task is created on the caller's session. */
@@ -89,10 +89,10 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
         let transport = try TransportOptionsBuilder().session(session).build()
         let client = try {{clientClassName}}(authenticator: authenticator, transportOptions: transport)
         client.close()
-        let error = await #expect(throws: ConfigurationError.self) {
+        let error = await #expect(throws: ConfigurationException.self) {
             _ = try await client.store.getInventory()
         }
-        #expect(error == ConfigurationError.invalidState("ApiClient has been closed and can no longer send requests"))
+        #expect(error == ConfigurationException.invalidState("ApiClient has been closed and can no longer send requests"))
         let tasks: [URLSessionTask] = await withCheckedContinuation { continuation in
             session.getAllTasks { continuation.resume(returning: $0) }
         }
@@ -135,12 +135,12 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
         client.close()
         #expect(Date().timeIntervalSince(started) < 5, "closing did not wait for the endless stream")
 
-        let closed = ConfigurationError.invalidState("ApiClient has been closed and can no longer send requests")
-        let cancelled = await #expect(throws: ConfigurationError.self) {
+        let closed = ConfigurationException.invalidState("ApiClient has been closed and can no longer send requests")
+        let cancelled = await #expect(throws: ConfigurationException.self) {
             _ = try await iterator.next()
         }
         #expect(cancelled == closed)
-        let refused = await #expect(throws: ConfigurationError.self) {
+        let refused = await #expect(throws: ConfigurationException.self) {
             _ = try await client.pet.getPetAvatar(petId: 1)
         }
         #expect(refused == closed)
@@ -201,23 +201,23 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     // bhv: misc298
     @Test("a malformed proxy URL fails construction with an invalid proxy URL error")
     func testAMalformedProxyURLFailsConstructionWithAnInvalidProxyURLError() {
-        #expect(throws: ConfigurationError.invalidProxy("Invalid proxy URL: not a valid url")) {
+        #expect(throws: ConfigurationException.invalidProxy("Invalid proxy URL: not a valid url")) {
             let transport = try TransportOptionsBuilder().proxy("not a valid url").build()
             _ = try {{clientClassName}}(authenticator: authenticator, transportOptions: transport)
         }
     }
 
     /* An API key sent in a header rejects CR/LF and non-ASCII characters at
-     * construction, with ConfigurationError.invalidArgument. */
+     * construction, with ConfigurationException.invalidArgument. */
     @Test(arguments: ["abc\r\nInjected: yes", "kéy"])
     // bhv: lifecycle002
     func testApiKeyHeaderRejectsCrlfAndNonAscii(apiKey: String) {
-        let error = #expect(throws: ConfigurationError.self) {
+        let error = #expect(throws: ConfigurationException.self) {
             _ = try ApiKeyAuthenticator(
                 host: "{{{basePath}}}", keyParamName: "X-API-Key", apiKey: apiKey, location: .header)
         }
         guard case .invalidArgument? = error else {
-            Issue.record("expected ConfigurationError.invalidArgument, got \(String(describing: error))")
+            Issue.record("expected ConfigurationException.invalidArgument, got \(String(describing: error))")
             return
         }
     }
@@ -234,15 +234,15 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     }
 
     /* The token convenience initializer forwards the Bearer authenticator's
-     * ConfigurationError.invalidArgument for a token that cannot be sent. */
+     * ConfigurationException.invalidArgument for a token that cannot be sent. */
     @Test(arguments: ["", "   ", "tok\r\nInjected: yes"])
     // bhv: lifecycle017
     func testWithTokenTakesATokenProviderInsteadOfAToken(token: String) {
-        let error = #expect(throws: ConfigurationError.self) {
+        let error = #expect(throws: ConfigurationException.self) {
             _ = try {{clientClassName}}(host: "{{{basePath}}}", accessToken: token)
         }
         guard case .invalidArgument? = error else {
-            Issue.record("expected ConfigurationError.invalidArgument, got \(String(describing: error))")
+            Issue.record("expected ConfigurationException.invalidArgument, got \(String(describing: error))")
             return
         }
     }
@@ -253,7 +253,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
         _ = try {{clientClassName}}.withToken(host: "{{{basePath}}}", accessToken: "abc.def-123")
         _ = try {{clientClassName}}.withToken(
             host: "{{{basePath}}}", accessToken: "abc", transportOptions: try TransportOptionsBuilder().build())
-        #expect(throws: ConfigurationError.self) {
+        #expect(throws: ConfigurationException.self) {
             _ = try {{clientClassName}}.withToken(host: "{{{basePath}}}", accessToken: "")
         }
     }
@@ -334,14 +334,14 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     // bhv: authbearer019
     @Test("an empty environment token counts as unset and construction fails naming the variable")
     func testAnEmptyEnvironmentTokenCountsAsUnsetAndConstructionFailsNamingTheVariable() {
-        #expect(throws: ConfigurationError.invalidArgument(
+        #expect(throws: ConfigurationException.invalidArgument(
             "No API host: pass host or set the {{envBaseUrlVariable}} environment variable")
         ) {
             _ = try environmentClient(environment: [
                 "{{envBaseUrlVariable}}": "", "{{envTokenVariable}}": "env-token",
             ])
         }
-        #expect(throws: ConfigurationError.invalidArgument(
+        #expect(throws: ConfigurationException.invalidArgument(
             "No credential: pass token or tokenProvider, or set the {{envTokenVariable}} environment variable")
         ) {
             _ = try environmentClient(environment: [
@@ -366,10 +366,10 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     // bhv: lifecycle026
     @Test("a client built with no credential at all is refused")
     func testAClientBuiltWithNoCredentialAtAllIsRefused() {
-        let error = #expect(throws: ConfigurationError.self) {
+        let error = #expect(throws: ConfigurationException.self) {
             _ = try environmentClient(host: "https://explicit.example.com", environment: [:])
         }
-        #expect(error == ConfigurationError.invalidArgument(
+        #expect(error == ConfigurationException.invalidArgument(
             "No credential: pass token or tokenProvider, or set the {{envTokenVariable}} environment variable"))
     }
 
@@ -377,25 +377,25 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     // bhv: auth004
     @Test("an authenticator with no credential source is refused at construction")
     func testAnAuthenticatorWithNoCredentialSourceIsRefusedAtConstruction() {
-        let error = #expect(throws: ConfigurationError.self) {
+        let error = #expect(throws: ConfigurationException.self) {
             _ = try environmentClient(
                 host: "https://explicit.example.com", token: nil, tokenProvider: nil, environment: [:])
         }
-        #expect(error == ConfigurationError.invalidArgument(
+        #expect(error == ConfigurationException.invalidArgument(
             "No credential: pass token or tokenProvider, or set the {{envTokenVariable}} environment variable"))
     }
 
     // bhv: config025
     @Test("an empty base URL or token environment value counts as unset and fails naming it")
     func testAnEmptyBaseURLOrTokenEnvironmentValueCountsAsUnsetAndFailsNamingIt() {
-        #expect(throws: ConfigurationError.invalidArgument(
+        #expect(throws: ConfigurationException.invalidArgument(
             "No API host: pass host or set the {{envBaseUrlVariable}} environment variable")
         ) {
             _ = try environmentClient(environment: [
                 "{{envBaseUrlVariable}}": "", "{{envTokenVariable}}": "env-token",
             ])
         }
-        #expect(throws: ConfigurationError.invalidArgument(
+        #expect(throws: ConfigurationException.invalidArgument(
             "No credential: pass token or tokenProvider, or set the {{envTokenVariable}} environment variable")
         ) {
             _ = try environmentClient(environment: [
@@ -407,13 +407,13 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     // bhv: lifecycle013
     @Test("fails when the client is built with no token and no variable")
     func testFailsWhenTheClientIsBuiltWithNoTokenAndNoVariable() {
-        #expect(throws: ConfigurationError.self) {
+        #expect(throws: ConfigurationException.self) {
             _ = try environmentClient(environment: [:])
         }
-        #expect(throws: ConfigurationError.self) {
+        #expect(throws: ConfigurationException.self) {
             _ = try environmentClient(host: "https://explicit.example.com", environment: [:])
         }
-        #expect(throws: ConfigurationError.self) {
+        #expect(throws: ConfigurationException.self) {
             _ = try {{clientClassName}}.fromEnvironment(host: "https://explicit.example.com")
         }
     }
@@ -470,12 +470,12 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     // bhv: misc068
     @Test("an environment credential that is set but empty counts as unset and an empty value is refused")
     func testAnEnvironmentCredentialThatIsSetButEmptyCountsAsUnsetAndAnEmptyValueIsRefused() throws {
-        #expect(throws: ConfigurationError.self) {
+        #expect(throws: ConfigurationException.self) {
             _ = try environmentClient(
                 host: "https://empty-068.example.com",
                 environment: ["{{envTokenVariable}}": ""])
         }
-        #expect(throws: ConfigurationError.self) {
+        #expect(throws: ConfigurationException.self) {
             _ = try environmentClient(
                 host: "https://empty-068.example.com", token: "",
                 environment: ["{{envTokenVariable}}": "env-token"])
@@ -536,7 +536,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     // bhv: auth040
     @Test("an environment variable that is set but empty is treated as unset")
     func testAnEnvironmentVariableThatIsSetButEmptyIsTreatedAsUnset() {
-        #expect(throws: ConfigurationError.invalidArgument(
+        #expect(throws: ConfigurationException.invalidArgument(
             "Missing the credential 'token': pass it, or set the EXAMPLE_TOKEN environment variable")) {
             _ = try BaseAuthenticator.credential(
                 nil, name: "token", variable: "EXAMPLE_TOKEN", environment: ["EXAMPLE_TOKEN": ""])
@@ -565,7 +565,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     // bhv: auth003
     @Test("an empty or unset environment variable counts as no value")
     func testAnEmptyOrUnsetEnvironmentVariableCountsAsNoValue() {
-        let missing = ConfigurationError.invalidArgument(
+        let missing = ConfigurationException.invalidArgument(
             "Missing the credential 'token': pass it, or set the EXAMPLE_TOKEN environment variable")
         #expect(throws: missing) {
             _ = try BaseAuthenticator.credential(
@@ -620,7 +620,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     @Test("the API key authenticator in header mode rejects CRLF and non ASCII characters")
     func testTheAPIKeyAuthenticatorInHeaderModeRejectsCRLFAndNonASCIICharacters() {
         for apiKey in ["abc\r\nInjected: yes", "kéy"] {
-            #expect(throws: ConfigurationError.self) {
+            #expect(throws: ConfigurationException.self) {
                 _ = try ApiKeyAuthenticator(
                     host: "{{{basePath}}}",
                     keyParamName: "X-API-Key",
@@ -638,7 +638,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
         do {
 {{#envVars}}
 {{#-first}}
-            let missing = ConfigurationError.invalidArgument(
+            let missing = ConfigurationException.invalidArgument(
                 "Missing the credential '{{field}}': pass it, or set the {{envName}} environment variable")
 {{/-first}}
 {{/envVars}}
@@ -656,7 +656,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     func test{{className}}TreatsAnEmptyVariableAsUnset() {
 {{#envVars}}
 {{#-first}}
-        let missing = ConfigurationError.invalidArgument(
+        let missing = ConfigurationException.invalidArgument(
             "Missing the credential '{{field}}': pass it, or set the {{envName}} environment variable")
 {{/-first}}
 {{/envVars}}

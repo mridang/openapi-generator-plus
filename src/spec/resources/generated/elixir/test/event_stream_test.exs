@@ -2,9 +2,9 @@ defmodule PetstoreClient.EventStreamTest do
   use ExUnit.Case, async: true
 
   alias PetstoreClient.ByteStream
-  alias PetstoreClient.Errors.ApiError
-  alias PetstoreClient.Errors.SerializationError
-  alias PetstoreClient.Errors.StreamError
+  alias PetstoreClient.Errors.ApiException
+  alias PetstoreClient.Errors.SerializationException
+  alias PetstoreClient.Errors.StreamException
   alias PetstoreClient.EventStream
   alias PetstoreClient.JsonLinesStream
   alias PetstoreClient.ServerSentEvent
@@ -80,7 +80,7 @@ defmodule PetstoreClient.EventStreamTest do
     decoder = fn line ->
       case Integer.parse(line) do
         {number, ""} -> number
-        _ -> raise SerializationError, message: "not a number"
+        _ -> raise SerializationException, message: "not a number"
       end
     end
 
@@ -88,7 +88,7 @@ defmodule PetstoreClient.EventStreamTest do
     parent = self()
 
     error =
-      assert_raise SerializationError, fn ->
+      assert_raise SerializationException, fn ->
         Enum.each(stream, fn item -> send(parent, {:item, item}) end)
       end
 
@@ -118,7 +118,7 @@ defmodule PetstoreClient.EventStreamTest do
     decoder = fn record ->
       case Integer.parse(record) do
         {number, ""} -> number
-        _ -> raise SerializationError, message: "not a number"
+        _ -> raise SerializationException, message: "not a number"
       end
     end
 
@@ -130,7 +130,7 @@ defmodule PetstoreClient.EventStreamTest do
     parent = self()
 
     error =
-      assert_raise SerializationError, fn ->
+      assert_raise SerializationException, fn ->
         Enum.each(stream, fn item -> send(parent, {:item, item}) end)
       end
 
@@ -142,7 +142,7 @@ defmodule PetstoreClient.EventStreamTest do
 
   @tag bhv: "streaming038"
   test "a JSON sequence body with no record separator is a serialization error naming record 1" do
-    error = assert_raise SerializationError, fn -> records(~s({"a":1}\n)) end
+    error = assert_raise SerializationException, fn -> records(~s({"a":1}\n)) end
     assert error.message =~ "Record 1"
   end
 
@@ -155,7 +155,7 @@ defmodule PetstoreClient.EventStreamTest do
 
     parent = self()
 
-    assert_raise SerializationError, fn ->
+    assert_raise SerializationException, fn ->
       Enum.each(lines, fn item -> send(parent, {:line, item}) end)
     end
 
@@ -168,7 +168,7 @@ defmodule PetstoreClient.EventStreamTest do
         max_event_bytes: 10
       )
 
-    assert_raise SerializationError, fn -> Enum.to_list(events) end
+    assert_raise SerializationException, fn -> Enum.to_list(events) end
   end
 
   @tag bhv: "sse001"
@@ -219,7 +219,7 @@ defmodule PetstoreClient.EventStreamTest do
     decoder = fn data ->
       case Integer.parse(data) do
         {number, ""} -> number
-        _ -> raise SerializationError, message: "not a number"
+        _ -> raise SerializationException, message: "not a number"
       end
     end
 
@@ -228,7 +228,7 @@ defmodule PetstoreClient.EventStreamTest do
 
     parent = self()
 
-    assert_raise SerializationError, fn ->
+    assert_raise SerializationException, fn ->
       Enum.each(stream, fn event -> send(parent, {:data, event.data}) end)
     end
 
@@ -251,7 +251,7 @@ defmodule PetstoreClient.EventStreamTest do
   test "an SSE GET stream stops after five failed reconnects by default and raises the last failure" do
     {stream, agent} = sse([""])
 
-    assert_raise StreamError, fn -> Enum.to_list(stream) end
+    assert_raise StreamException, fn -> Enum.to_list(stream) end
     assert length(ids(agent)) == 6, "one request and five reconnects"
   end
 
@@ -265,7 +265,7 @@ defmodule PetstoreClient.EventStreamTest do
 
     parent = self()
 
-    assert_raise StreamError, fn ->
+    assert_raise StreamException, fn ->
       Enum.each(stream, fn event -> send(parent, {:data, event.data}) end)
     end
 
@@ -280,13 +280,13 @@ defmodule PetstoreClient.EventStreamTest do
     assert data_of(none) == []
     assert length(ids(agent)) == 1
 
-    missing = ApiError.exception(message: "missing", status_code: 404, response_body: "{}")
+    missing = ApiException.exception(message: "missing", status_code: 404, response_body: "{}")
     {refused, _agent} = sse(["data: a\n\n", missing])
-    assert %{status_code: 404} = assert_raise(ApiError, fn -> Enum.to_list(refused) end)
+    assert %{status_code: 404} = assert_raise(ApiException, fn -> Enum.to_list(refused) end)
 
     html = ByteStream.new(200, %{"content-type" => "text/html"}, [])
     {wrong, agent} = sse(["data: a\n\n", html])
-    assert_raise SerializationError, fn -> Enum.to_list(wrong) end
+    assert_raise SerializationException, fn -> Enum.to_list(wrong) end
     assert length(ids(agent)) == 2, "asked once more, then refused the answer"
   end
 
@@ -376,7 +376,7 @@ defmodule PetstoreClient.EventStreamTest do
     parent = self()
 
     failure =
-      assert_raise ApiError, fn ->
+      assert_raise ApiException, fn ->
         Enum.each(stream, fn event -> send(parent, {:event, event.event}) end)
       end
 

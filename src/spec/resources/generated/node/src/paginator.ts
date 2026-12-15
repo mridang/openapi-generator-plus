@@ -9,7 +9,7 @@
 
 import type { ResponseHeaders } from "./response-headers.js";
 import type { ApiResult } from "./api-result.js";
-import { PaginationError } from "./errors/pagination-error.js";
+import { PaginationException } from "./errors/pagination-exception.js";
 import { nextLink } from "./link-header.js";
 
 /**
@@ -41,7 +41,7 @@ export interface Page<T, C> {
  * loops read the list twice. Stopping early (`break`) leaves nothing to close. A failed page request
  * raises its SDK error from the read that needed it, after the items of the earlier pages were
  * delivered, and ends that iteration; a cursor equal to the one just sent raises a
- * {@link PaginationError} from the next read, after the items of the page that repeated it.
+ * {@link PaginationException} from the next read, after the items of the page that repeated it.
  *
  * `T` is the item type and `C` is the type of the cursor request parameter (a token, an id, an
  * offset or a page number), `never` for a list that follows a next URL.
@@ -290,7 +290,7 @@ export class Paginator<T, C = never> implements AsyncIterable<T> {
         };
         /* The page itself is good: it was delivered, and the next read raises. */
         if (following === sent) {
-          throw new PaginationError(
+          throw new PaginationException(
             "The server returned the cursor that was just sent, so the list cannot advance",
             {
               requestPath,
@@ -331,7 +331,7 @@ export class Paginator<T, C = never> implements AsyncIterable<T> {
         /* The page itself is good: it was delivered, and the next read raises. */
         const target = resolveNext(baseUrl, url, next, requestPath);
         if (target === url) {
-          throw new PaginationError(
+          throw new PaginationException(
             "The server returned a next link to the page that was just read, so the list cannot advance",
             { requestPath },
           );
@@ -360,13 +360,13 @@ function resolveNext(
     base = new URL(baseUrl);
     target = new URL(link.trim(), current ?? base);
   } catch {
-    throw new PaginationError("The next link is not a valid URI", {
+    throw new PaginationException("The next link is not a valid URI", {
       requestPath,
     });
   }
   const web = target.protocol === "http:" || target.protocol === "https:";
   if (!web || target.origin !== base.origin) {
-    throw new PaginationError(
+    throw new PaginationException(
       "The next link leaves the origin of the request and was not followed",
       { requestPath },
     );

@@ -71,7 +71,7 @@ describe Petstore::Client::DefaultApiClient do
       _(off.send_request(:GET, "#{chasm_url}/test/echo", {}, nil).status_code).must_equal(200)
 
       on = Petstore::Client::DefaultApiClient.new(Petstore::Client::TransportOptions.builder.build)
-      _(proc { on.send_request(:GET, "#{chasm_url}/test/echo", {}, nil) }).must_raise Petstore::Client::Errors::NetworkError
+      _(proc { on.send_request(:GET, "#{chasm_url}/test/echo", {}, nil) }).must_raise Petstore::Client::Errors::NetworkException
     end
 
     # bhv: misc270
@@ -138,7 +138,7 @@ describe Petstore::Client::DefaultApiClient do
     # bhv: misc038
     it 'with no CA certificate configured certificates are verified against the platform store' do
       client = Petstore::Client::DefaultApiClient.new
-      err = assert_raises(Petstore::Client::Errors::NetworkError) do
+      err = assert_raises(Petstore::Client::Errors::NetworkException) do
         client.send_request(:GET, "#{ENV.fetch('CHASM_HTTPS_URL')}/test/echo", {}, nil)
       end
 
@@ -149,7 +149,7 @@ describe Petstore::Client::DefaultApiClient do
     # bhv: transport025
     it 'with certificate verification on an address the certificate does not name is rejected' do
       client = Petstore::Client::DefaultApiClient.new
-      err = assert_raises(Petstore::Client::Errors::NetworkError) do
+      err = assert_raises(Petstore::Client::Errors::NetworkException) do
         client.send_request(:GET, "#{ENV.fetch('CHASM_HTTPS_URL')}/test/echo", {}, nil)
       end
 
@@ -174,7 +174,7 @@ describe Petstore::Client::DefaultApiClient do
 
       transport = Petstore::Client::TransportOptions.builder.verify_ssl(true).ca_cert_path(file.path).build
       client = Petstore::Client::DefaultApiClient.new(transport)
-      err = assert_raises(Petstore::Client::Errors::NetworkError) do
+      err = assert_raises(Petstore::Client::Errors::NetworkException) do
         client.send_request(:GET, "#{ENV.fetch('CHASM_HTTPS_URL')}/test/echo", {}, nil)
       end
 
@@ -201,7 +201,7 @@ describe Petstore::Client::DefaultApiClient do
 
       transport = Petstore::Client::TransportOptions.builder.verify_ssl(true).ca_cert_path(file.path).build
       client = Petstore::Client::DefaultApiClient.new(transport)
-      err = assert_raises(Petstore::Client::Errors::NetworkError) do
+      err = assert_raises(Petstore::Client::Errors::NetworkException) do
         client.send_request(:GET, "#{ENV.fetch('CHASM_HTTPS_URL')}/test/echo", {}, nil)
       end
 
@@ -402,7 +402,7 @@ describe Petstore::Client::DefaultApiClient do
         .build
 
       client = Petstore::Client::DefaultApiClient.new(transport)
-      error = _ { client.send_request(:GET, "#{chasm_url}/test/slow", {}, nil) }.must_raise Petstore::Client::Errors::NetworkTimeoutError
+      error = _ { client.send_request(:GET, "#{chasm_url}/test/slow", {}, nil) }.must_raise Petstore::Client::Errors::NetworkTimeoutException
       _(error.status_code).must_equal 0
       _(error.cause).wont_be_nil
     end
@@ -416,7 +416,7 @@ describe Petstore::Client::DefaultApiClient do
         .build
 
       client = Petstore::Client::DefaultApiClient.new(transport)
-      error = _ { client.send_request(:GET, "#{chasm_url}/test/slow", {}, nil) }.must_raise Petstore::Client::Errors::NetworkTimeoutError
+      error = _ { client.send_request(:GET, "#{chasm_url}/test/slow", {}, nil) }.must_raise Petstore::Client::Errors::NetworkTimeoutException
       _(error.status_code).must_equal 0
       _(error.cause).wont_be_nil
     end
@@ -446,7 +446,7 @@ describe Petstore::Client::DefaultApiClient do
         .build
 
       client = Petstore::Client::DefaultApiClient.new(transport)
-      error = _ { client.send_request(:GET, "#{chasm_url}/test/redirect/chain/1", {}, nil) }.must_raise Petstore::Client::Errors::NetworkTimeoutError
+      error = _ { client.send_request(:GET, "#{chasm_url}/test/redirect/chain/1", {}, nil) }.must_raise Petstore::Client::Errors::NetworkTimeoutException
       _(error.status_code).must_equal 0
     end
 
@@ -460,7 +460,7 @@ describe Petstore::Client::DefaultApiClient do
         .build
 
       client = Petstore::Client::DefaultApiClient.new(transport)
-      error = _ { client.send_request(:GET, "#{chasm_url}/test/redirect/chain/1", {}, nil) }.must_raise Petstore::Client::Errors::NetworkTimeoutError
+      error = _ { client.send_request(:GET, "#{chasm_url}/test/redirect/chain/1", {}, nil) }.must_raise Petstore::Client::Errors::NetworkTimeoutException
       _(error.status_code).must_equal 0
     end
 
@@ -557,9 +557,9 @@ describe Petstore::Client::DefaultApiClient do
       conn = accepted.pop
       token.cancel
 
-      error = assert_raises(Petstore::Client::Errors::CancelledError) { worker.join(10) }
+      error = assert_raises(Petstore::Client::Errors::CancelledException) { worker.join(10) }
       _(error.message).must_equal 'The call was cancelled'
-      _(error).wont_be_kind_of Petstore::Client::Errors::NetworkTimeoutError
+      _(error).wont_be_kind_of Petstore::Client::Errors::NetworkTimeoutException
       _(peer_closed?(conn)).must_equal true
     ensure
       server&.close
@@ -624,7 +624,7 @@ describe Petstore::Client::DefaultApiClient do
     it 'a timeout still raises the network timeout error when an unused cancellation token is supplied' do
       server, _accepted, thread, url = hanging_server
       client = Petstore::Client::DefaultApiClient.new(Petstore::Client::TransportOptions.builder.timeout(500).build)
-      error = assert_raises(Petstore::Client::Errors::NetworkTimeoutError) do
+      error = assert_raises(Petstore::Client::Errors::NetworkTimeoutException) do
         Timeout.timeout(30, Class.new(StandardError)) { client.send_request(:GET, url, {}, nil) } # steep:ignore ArgumentTypeMismatch
       end
       _(error.status_code).must_equal 0
@@ -641,8 +641,8 @@ describe Petstore::Client::DefaultApiClient do
       error = assert_raises(mine) do
         Timeout.timeout(0.4, mine) { client.send_request(:GET, url, {}, nil) } # steep:ignore ArgumentTypeMismatch
       end
-      _(error).wont_be_kind_of(Petstore::Client::Errors::NetworkError)
-      _(error).wont_be_kind_of(::Petstore::Client::Errors::OpenAPIError)
+      _(error).wont_be_kind_of(Petstore::Client::Errors::NetworkException)
+      _(error).wont_be_kind_of(::Petstore::Client::Errors::OpenAPIException)
     ensure
       server&.close
       thread&.join(2)
@@ -733,7 +733,7 @@ describe Petstore::Client::DefaultApiClient do
       file.close
 
       transport = Petstore::Client::TransportOptions.builder.verify_ssl(true).ca_cert_path(file.path).build
-      error = assert_raises(Petstore::Client::Errors::NetworkError) do
+      error = assert_raises(Petstore::Client::Errors::NetworkException) do
         Petstore::Client::DefaultApiClient.new(transport).send_request(:GET, "https://127.0.0.1:#{tcp.addr[1]}/x", {}, nil)
       end
 
@@ -1110,7 +1110,7 @@ describe Petstore::Client::DefaultApiClient do
 
       # follow_redirects=true but max_redirects=0: the server still answers
       # /test/redirect/302 with a 3xx, so every redirecting request must be
-      # refused with an ApiError, while /test/echo never redirects.
+      # refused with an ApiException, while /test/echo never redirects.
       transport = Petstore::Client::TransportOptions.builder
         .follow_redirects(true)
         .max_redirects(0)
@@ -1123,7 +1123,7 @@ describe Petstore::Client::DefaultApiClient do
         Thread.new do
           client.send_request(:GET, "#{chasm_url}/test/redirect/302", {}, nil)
           nil
-        rescue Petstore::Client::Errors::ApiError => e
+        rescue Petstore::Client::Errors::ApiException => e
           e
         end
       end
@@ -1409,7 +1409,7 @@ describe Petstore::Client::DefaultApiClient do
       client = Petstore::Client::DefaultApiClient.new(transport)
       _ do
         client.send_request(:GET, "http://127.0.0.1:#{server.addr[1]}/items", {}, nil)
-      end.must_raise Petstore::Client::Errors::NetworkError
+      end.must_raise Petstore::Client::Errors::NetworkException
     ensure
       client&.close
       server&.close
@@ -1426,7 +1426,7 @@ describe Petstore::Client::DefaultApiClient do
   #          MUST proceed and follow the redirect.
   #   * 307/308: the method and body are preserved, so replaying the body
   #          across the downgrade would leak TLS-protected data — the
-  #          client MUST refuse with a typed ApiError.
+  #          client MUST refuse with a typed ApiException.
   # Node over-guarded (refused on ALL statuses, throwing where others
   # proceed); ruby already guards 307/308 only. Canonical = guard 307/308.
   # Deterministic Faraday test stubs — no network, no ENV dependency.
@@ -1447,7 +1447,7 @@ describe Petstore::Client::DefaultApiClient do
       end
       transport = Petstore::Client::TransportOptions.builder.follow_redirects(true).connection(stub_connection_n1(stubs)).build
       client = Petstore::Client::DefaultApiClient.new(transport)
-      assert_raises(Petstore::Client::Errors::ApiError) do
+      assert_raises(Petstore::Client::Errors::ApiException) do
         client.send_request(:POST, 'https://localhost/r', {}, 'secret=payload')
       end
     end
@@ -1461,7 +1461,7 @@ describe Petstore::Client::DefaultApiClient do
       end
       transport = Petstore::Client::TransportOptions.builder.follow_redirects(true).connection(stub_connection_n1(stubs)).build
       client = Petstore::Client::DefaultApiClient.new(transport)
-      err = assert_raises(Petstore::Client::Errors::ApiError) do
+      err = assert_raises(Petstore::Client::Errors::ApiException) do
         client.send_request(:POST, 'https://localhost/upload', {}, 'secret=payload')
       end
       _(err.detail_message).must_equal 'Refusing to replay request body across HTTPS->HTTP redirect: https://localhost/upload -> http://insecure.example.com/upload'
@@ -1476,7 +1476,7 @@ describe Petstore::Client::DefaultApiClient do
       end
       transport = Petstore::Client::TransportOptions.builder.follow_redirects(true).connection(stub_connection_n1(stubs)).build
       client = Petstore::Client::DefaultApiClient.new(transport)
-      err = assert_raises(Petstore::Client::Errors::ApiError) do
+      err = assert_raises(Petstore::Client::Errors::ApiException) do
         client.send_request(:POST, 'https://localhost/upload', {}, 'secret=payload')
       end
       _(err.detail_message).must_equal 'Refusing to replay request body across HTTPS->HTTP redirect: https://localhost/upload -> http://insecure.example.com/upload'
@@ -1491,7 +1491,7 @@ describe Petstore::Client::DefaultApiClient do
       end
       transport = Petstore::Client::TransportOptions.builder.follow_redirects(true).connection(stub_connection_n1(stubs)).build
       client = Petstore::Client::DefaultApiClient.new(transport)
-      err = assert_raises(Petstore::Client::Errors::ApiError) do
+      err = assert_raises(Petstore::Client::Errors::ApiException) do
         client.send_request(:POST, 'https://localhost/upload', {}, 'secret=payload')
       end
       _(err.detail_message).must_equal 'Refusing to replay request body across HTTPS->HTTP redirect: https://localhost/upload -> http://insecure.example.com/upload'
@@ -1544,7 +1544,7 @@ describe Petstore::Client::DefaultApiClient do
       end
       conn = Faraday.new { |f| f.adapter :test, stubs }
       client = Petstore::Client::DefaultApiClient.new(Petstore::Client::TransportOptions.builder.connection(conn).follow_redirects(true).build)
-      _(-> { client.send_request(:GET, 'http://localhost/start', {}, nil) }).must_raise Petstore::Client::Errors::ApiError
+      _(-> { client.send_request(:GET, 'http://localhost/start', {}, nil) }).must_raise Petstore::Client::Errors::ApiException
     end
 
     # bhv: redirects048
@@ -1585,7 +1585,7 @@ describe Petstore::Client::DefaultApiClient do
         Petstore::Client::TransportOptions.builder.connection(conn).follow_redirects(true).max_redirects(2).build
       )
       _(client.send_request(:GET, 'http://localhost/a', {}, nil).status_code).must_equal(200)
-      err = _(-> { client.send_request(:GET, 'http://localhost/loop', {}, nil) }).must_raise Petstore::Client::Errors::ApiError
+      err = _(-> { client.send_request(:GET, 'http://localhost/loop', {}, nil) }).must_raise Petstore::Client::Errors::ApiException
       _(err.message).must_include 'Too many redirects'
       _(err.status_code).must_equal 302
     end

@@ -894,4 +894,53 @@ class BetterJavaCodegenTest {
       assertFalse(model.contains("object2"), model);
     }
   }
+
+  /** A numbered operation name such as submitTicket_0 is public API, so Checkstyle must not reject it. */
+  @Test
+  void theCheckstyleSuppressionsAllowANumberedOperationName() throws IOException {
+    final String spec = String.join(
+        "\n",
+        "openapi: 3.0.3",
+        "info: {title: t, version: '1'}",
+        "paths: {}",
+        "");
+    final Path out = Files.createTempDirectory("java-suppressions").toAbsolutePath();
+    final Path file = Files.createTempFile("java-suppressions", ".yaml");
+    Files.writeString(file, spec, StandardCharsets.UTF_8);
+    ProbeGenerator.generate("java-plus", Map.of("skipFormatter", "true"), out, file.toString());
+    final String suppressions = Files.readString(out.resolve("checkstyle-suppressions.xml"), StandardCharsets.UTF_8);
+    final java.util.regex.Matcher rule = Pattern
+        .compile("<suppress checks=\"MethodName\" files=\"([^\"]*)\"/>")
+        .matcher(suppressions);
+    assertTrue(rule.find(), suppressions);
+    assertTrue(Pattern.compile(rule.group(1)).matcher("src/main/java/x/api/StoreApiInterface.java").find());
+    assertTrue(Pattern.compile(rule.group(1)).matcher("src/main/java/x/api/StoreApi.java").find());
+  }
+
+  /** The SKILLS.md model example names a type from the models package, so it must import that package. */
+  @Test
+  void theSkillsModelExampleImportsEveryModel() throws IOException {
+    final String spec = String.join(
+        "\n",
+        "openapi: 3.0.3",
+        "info: {title: t, version: '1'}",
+        "paths: {}",
+        "components:",
+        "  schemas:",
+        "    Refusal:",
+        "      type: object",
+        "      properties:",
+        "        error:",
+        "          type: object",
+        "          properties:",
+        "            code: {type: string}",
+        "");
+    final Path out = Files.createTempDirectory("java-skills-import").toAbsolutePath();
+    final Path file = Files.createTempFile("java-skills-import", ".yaml");
+    Files.writeString(file, spec, StandardCharsets.UTF_8);
+    ProbeGenerator.generate("java-plus", Map.of("skipFormatter", "true"), out, file.toString());
+    final String skills = Files.readString(out.resolve("SKILLS.md"), StandardCharsets.UTF_8);
+    assertTrue(skills.contains("changed(Refusal model, RefusalError value)"), skills);
+    assertTrue(Pattern.compile("import [\\w.]+\\.\\*;\\n\\nclass Models").matcher(skills).find(), skills);
+  }
 }

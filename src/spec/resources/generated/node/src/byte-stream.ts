@@ -21,8 +21,8 @@ import { concatBytes } from "./bytes.js";
  *
  * {@link close} is idempotent and aborts the connection instead of draining the
  * rest of the body, so close the stream when you stop early. A failure after
- * the headers surfaces from a read as a `StreamError`; a stall longer than the
- * transport's `idleTimeout` is a `NetworkTimeoutError`. Closing the client
+ * the headers surfaces from a read as a `StreamException`; a stall longer than the
+ * transport's `idleTimeout` is a `NetworkTimeoutException`. Closing the client
  * cancels the streams still open: their next read raises the closed-client
  * error.
  *

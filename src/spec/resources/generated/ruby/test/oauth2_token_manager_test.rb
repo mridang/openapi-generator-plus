@@ -151,7 +151,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2TokenManager do
     manager.stop
 
     error = _ { manager.get_access_token('https://auth.example.com/token', { 'grant_type' => 'client_credentials' }) }
-            .must_raise Petstore::Client::Errors::OAuth2TokenError
+            .must_raise Petstore::Client::Errors::OAuth2TokenException
     _(error.message).must_equal 'The token manager has been stopped.'
   end
 
@@ -209,7 +209,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2TokenManager do
     manager.api_client = client
     manager.get_access_token('https://auth.example.com/token', { 'grant_type' => 'client_credentials' })
 
-    assert_raises(Petstore::Client::Errors::OAuth2ServerError) do
+    assert_raises(Petstore::Client::Errors::OAuth2ServerException) do
       manager.get_access_token('https://auth.example.com/refresh', { 'grant_type' => 'refresh_token', 'refresh_token' => 'ref_one' })
     end
     _(client.call_count).must_equal 2
@@ -242,7 +242,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2TokenManager do
     manager.api_client = client
     manager.get_access_token('https://auth.example.com/token', { 'grant_type' => 'client_credentials' })
 
-    assert_raises(Petstore::Client::Errors::OAuth2ServerError) do
+    assert_raises(Petstore::Client::Errors::OAuth2ServerException) do
       manager.exchange('https://auth.example.com/token', { 'grant_type' => 'authorization_code', 'code' => 'bad' })
     end
     _(manager.refresh_token).must_equal 'ref_one'
@@ -319,7 +319,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2TokenManager do
       manager.get_access_token('https://auth.example.com/token', {})
     end
     _(err).must_be_instance_of RuntimeError
-    _(err).wont_be_kind_of ::Petstore::Client::Errors::OpenAPIError
+    _(err).wont_be_kind_of ::Petstore::Client::Errors::OpenAPIException
   end
 
   # bhv: authoauthtwotokenmgr027
@@ -347,17 +347,17 @@ describe Petstore::Client::Auth::OAuth::OAuth2TokenManager do
   # bhv: authoauthtwotokenmgr036
   it 'token response missing access token throws typed error' do
     # A 2xx response whose body omits access_token must surface as the typed
-    # OAuth2TokenError, not silently cache an empty token.
+    # OAuth2TokenException, not silently cache an empty token.
     client = FakeTokenClient.new([
                                    { status: 200, body: { 'refresh_token' => 'x' } }
                                  ])
     manager = Petstore::Client::Auth::OAuth::OAuth2TokenManager.new
     manager.api_client = client
 
-    err = assert_raises(Petstore::Client::Errors::OAuth2TokenError) do
+    err = assert_raises(Petstore::Client::Errors::OAuth2TokenException) do
       manager.get_access_token('https://auth.example.com/token', { 'grant_type' => 'client_credentials' })
     end
-    _(err).must_be_kind_of ::Petstore::Client::Errors::OpenAPIError
+    _(err).must_be_kind_of ::Petstore::Client::Errors::OpenAPIException
     _(err.message).must_equal 'Token response missing or empty access_token field'
   end
 
@@ -371,7 +371,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2TokenManager do
       manager = Petstore::Client::Auth::OAuth::OAuth2TokenManager.new
       manager.api_client = client
 
-      err = assert_raises(Petstore::Client::Errors::OAuth2TokenError) do
+      err = assert_raises(Petstore::Client::Errors::OAuth2TokenException) do
         manager.get_access_token('https://auth.example.com/token', { 'grant_type' => 'client_credentials' })
       end
       _(err.message).must_equal 'Token response missing or empty access_token field'
@@ -384,7 +384,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2TokenManager do
     manager = Petstore::Client::Auth::OAuth::OAuth2TokenManager.new
     manager.api_client = client
 
-    err = assert_raises(Petstore::Client::Errors::OAuth2TokenError) do
+    err = assert_raises(Petstore::Client::Errors::OAuth2TokenException) do
       manager.get_access_token('https://auth.example.com/token', { 'grant_type' => 'client_credentials' })
     end
     _(err.message).must_equal 'Token response is not a JSON object'
@@ -396,10 +396,10 @@ describe Petstore::Client::Auth::OAuth::OAuth2TokenManager do
     manager = Petstore::Client::Auth::OAuth::OAuth2TokenManager.new
     manager.api_client = client
 
-    err = assert_raises(Petstore::Client::Errors::OAuth2TokenError) do
+    err = assert_raises(Petstore::Client::Errors::OAuth2TokenException) do
       manager.get_access_token('https://auth.example.com/token', { 'grant_type' => 'client_credentials' })
     end
-    _(err).must_be_instance_of Petstore::Client::Errors::OAuth2TokenError
+    _(err).must_be_instance_of Petstore::Client::Errors::OAuth2TokenException
   end
 
   # bhv: authoauthtwotokenmgr040
@@ -408,7 +408,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2TokenManager do
     manager = Petstore::Client::Auth::OAuth::OAuth2TokenManager.new
     manager.api_client = client
 
-    err = assert_raises(Petstore::Client::Errors::OAuth2TokenError) do
+    err = assert_raises(Petstore::Client::Errors::OAuth2TokenException) do
       manager.get_access_token('https://auth.example.com/token', { 'grant_type' => 'client_credentials' })
     end
     _(err.message).must_equal 'Token response is not valid JSON'
@@ -439,7 +439,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2TokenManager do
   # bhv: authoauthtwotokenmgr032
   it 'token endpoint error response parsed to typed error' do
     # RFC 6749 §5.2: a 4xx response with a JSON error object must surface as a
-    # typed OAuth2ServerError carrying code/description/uri.
+    # typed OAuth2ServerException carrying code/description/uri.
     client = FakeTokenClient.new([
                                    {
                                      status: 400,
@@ -453,7 +453,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2TokenManager do
     manager = Petstore::Client::Auth::OAuth::OAuth2TokenManager.new
     manager.api_client = client
 
-    error = assert_raises(Petstore::Client::Errors::OAuth2ServerError) do
+    error = assert_raises(Petstore::Client::Errors::OAuth2ServerException) do
       manager.get_access_token('https://auth.example.com/token', { 'grant_type' => 'client_credentials' })
     end
     _(error.status_code).must_equal 400
@@ -468,7 +468,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2TokenManager do
     manager = Petstore::Client::Auth::OAuth::OAuth2TokenManager.new
     manager.api_client = client
 
-    error = assert_raises(Petstore::Client::Errors::OAuth2ServerError) do
+    error = assert_raises(Petstore::Client::Errors::OAuth2ServerException) do
       manager.get_access_token('https://auth.example.com/token', { 'grant_type' => 'client_credentials' })
     end
     _(error.message).must_equal 'Token request failed with status 400: invalid_grant'
@@ -752,14 +752,14 @@ describe Petstore::Client::Auth::OAuth::OAuth2TokenManager do
     manager = Petstore::Client::Auth::OAuth::OAuth2TokenManager.new
     manager.api_client = client
 
-    # A failed token request surfaces as the typed OAuth2ServerError, which
+    # A failed token request surfaces as the typed OAuth2ServerException, which
     # subclasses the SDK's branded root so a rescue on the root catches it
     # alongside every other SDK error.
-    error = assert_raises(::Petstore::Client::Errors::OpenAPIError) do
+    error = assert_raises(::Petstore::Client::Errors::OpenAPIException) do
       manager.get_access_token('https://auth.example.com/token', {})
     end
-    _(error).must_be_kind_of Petstore::Client::Errors::OAuth2ServerError
-    _(error).wont_be_kind_of Petstore::Client::Errors::ApiError
+    _(error).must_be_kind_of Petstore::Client::Errors::OAuth2ServerException
+    _(error).wont_be_kind_of Petstore::Client::Errors::ApiException
   end
 
   # bhv: authoauthtwotokenmgr034
@@ -795,7 +795,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2TokenManager do
   # manager must refuse the whole 300-399 range (302 and 307 both exercised
   # here, plus 301/303/308) rather than replaying the credential-bearing
   # POST to the redirect target. A 3xx is a non-2xx answer, so it raises
-  # OAuth2ServerError carrying the status.
+  # OAuth2ServerException carrying the status.
   # bhv: authoauthtwotokenmgr033
   it 'token endpoint redirect is rejected' do
     [301, 302, 303, 307, 308].each_case do |status|
@@ -803,7 +803,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2TokenManager do
       manager = Petstore::Client::Auth::OAuth::OAuth2TokenManager.new
       manager.api_client = client
 
-      err = assert_raises(Petstore::Client::Errors::OAuth2ServerError) do
+      err = assert_raises(Petstore::Client::Errors::OAuth2ServerException) do
         manager.get_access_token(
           'https://auth.example.com/token',
           { 'grant_type' => 'client_credentials', 'client_secret' => 'topsecret' }
@@ -936,11 +936,11 @@ describe Petstore::Client::Auth::OAuth::OAuth2TokenManager do
 
   # bhv: authoauthtwotokenmgr037
   it 'token transport failure propagates network exception' do
-    failure = Petstore::Client::Errors::NetworkError.new(message: 'connection refused')
+    failure = Petstore::Client::Errors::NetworkException.new(message: 'connection refused')
     manager = Petstore::Client::Auth::OAuth::OAuth2TokenManager.new
     manager.api_client = FailingTokenClient.new(failure)
 
-    err = assert_raises(Petstore::Client::Errors::NetworkError) do
+    err = assert_raises(Petstore::Client::Errors::NetworkException) do
       manager.get_access_token('https://auth.example.com/token', { 'grant_type' => 'client_credentials' })
     end
     _(err).must_be_same_as failure
@@ -966,7 +966,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2TokenManager do
                                  ])
     manager = Petstore::Client::Auth::OAuth::OAuth2TokenManager.new
     manager.api_client = client
-    err = assert_raises(Petstore::Client::Errors::OAuth2TokenError) do
+    err = assert_raises(Petstore::Client::Errors::OAuth2TokenException) do
       manager.get_access_token('https://auth.example.com/token', { 'grant_type' => 'client_credentials' })
     end
     _(err.message).must_equal 'Unsupported token_type in token response'
@@ -1001,7 +1001,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2TokenManager do
     manager = Petstore::Client::Auth::OAuth::OAuth2TokenManager.new
     manager.api_client = client
 
-    error = assert_raises(Petstore::Client::Errors::OAuth2ServerError) do
+    error = assert_raises(Petstore::Client::Errors::OAuth2ServerException) do
       manager.get_access_token('https://auth.example.com/token', {})
     end
     _(error.code).must_equal 'invalid_grant'
@@ -1015,7 +1015,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2TokenManager do
     manager = Petstore::Client::Auth::OAuth::OAuth2TokenManager.new
     manager.api_client = client
 
-    error = assert_raises(Petstore::Client::Errors::OAuth2ServerError) do
+    error = assert_raises(Petstore::Client::Errors::OAuth2ServerException) do
       manager.get_access_token('https://auth.example.com/token', {})
     end
     _(error.code).must_be_nil
@@ -1089,11 +1089,11 @@ describe Petstore::Client::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator d
     }
     cases.each do |body, message|
       auth, = device_authenticator(FakeTokenClient.new([{ status: 200, body: body }]))
-      err = assert_raises(Petstore::Client::Errors::OAuth2TokenError) { auth.request_device_authorization }
+      err = assert_raises(Petstore::Client::Errors::OAuth2TokenException) { auth.request_device_authorization }
       _(err.message).must_equal message
     end
     auth, = device_authenticator(FakeTokenClient.new([{ status: 400, body: { 'error' => 'invalid_client' } }]))
-    err = assert_raises(Petstore::Client::Errors::OAuth2ServerError) { auth.request_device_authorization }
+    err = assert_raises(Petstore::Client::Errors::OAuth2ServerException) { auth.request_device_authorization }
     _(err.status_code).must_equal 400
     _(err.code).must_equal 'invalid_client'
   end
@@ -1130,12 +1130,12 @@ describe Petstore::Client::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator d
   it 'any other error ends polling and so does the expiry of the device code' do
     %w[access_denied expired_token].each do |code|
       auth, = device_authenticator(FakeTokenClient.new([{ status: 400, body: { 'error' => code } }]))
-      err = assert_raises(Petstore::Client::Errors::OAuth2ServerError) { auth.poll_for_token(device_authorization) }
+      err = assert_raises(Petstore::Client::Errors::OAuth2ServerException) { auth.poll_for_token(device_authorization) }
       _(err.code).must_equal code
     end
     client = FakeTokenClient.new([{ status: 400, body: { 'error' => 'authorization_pending' } }])
     auth, pauses = device_authenticator(client)
-    err = assert_raises(Petstore::Client::Errors::OAuth2TokenError) do
+    err = assert_raises(Petstore::Client::Errors::OAuth2TokenException) do
       auth.poll_for_token(device_authorization(expires_in: 12, interval: 5))
     end
     _(err.message).must_equal 'Device authorization expired before the user approved it'

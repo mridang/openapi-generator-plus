@@ -1,12 +1,12 @@
 {{>api_info}}
 
 import { DefaultApiClient } from '../src/default-api-client{{importFileExtension}}';
-import { ApiError } from '../src/errors/api-error{{importFileExtension}}';
-import { ClientError, NetworkError, NetworkTimeoutError } from '../src/errors/index{{importFileExtension}}';
+import { ApiException } from '../src/errors/api-exception{{importFileExtension}}';
+import { ClientException, NetworkException, NetworkTimeoutException } from '../src/errors/index{{importFileExtension}}';
 import { TransportOptions } from '../src/transport-options{{importFileExtension}}';
 import { BodySource } from '../src/body-source{{importFileExtension}}';
 import { OAuth2TokenManager } from '../src/auth/oauth/oauth2-token-manager{{importFileExtension}}';
-import { OAuth2TokenError } from '../src/errors/oauth2-token-error{{importFileExtension}}';
+import { OAuth2TokenException } from '../src/errors/oauth2-token-exception{{importFileExtension}}';
 import * as dns from 'node:dns/promises';
 import * as zlib from 'node:zlib';
 import { Readable } from 'node:stream';
@@ -67,7 +67,7 @@ describe('DefaultApiClient', () => {
       const client = new DefaultApiClient(transport);
       await expect(
         client.sendRequest('GET', `${await ipHttpsUrl()}/test/echo`, {}, null)
-      ).rejects.toBeInstanceOf(NetworkError);
+      ).rejects.toBeInstanceOf(NetworkException);
     });
 
     // bhv: transport062
@@ -107,7 +107,7 @@ describe('DefaultApiClient', () => {
     try {
       await expect(
         client.sendRequest('GET', `${chasmUrl}/test/echo`, {}, null)
-      ).rejects.toBeInstanceOf(NetworkError);
+      ).rejects.toBeInstanceOf(NetworkException);
     } finally {
       await client.close();
       fs.rmSync(dir, { recursive: true, force: true });
@@ -132,7 +132,7 @@ describe('DefaultApiClient', () => {
     try {
       await expect(
         client.sendRequest('GET', `${chasmUrl}/test/echo`, {}, null)
-      ).rejects.toBeInstanceOf(NetworkError);
+      ).rejects.toBeInstanceOf(NetworkException);
     } finally {
       await client.close();
       fs.rmSync(dir, { recursive: true, force: true });
@@ -243,9 +243,9 @@ describe('DefaultApiClient', () => {
       (error: unknown) => error,
     );
 
-    /* The proxy answered, so this is the status error, not a NetworkError. */
-    expect((refused as Error).constructor).toBe(ClientError);
-    expect((refused as ClientError).statusCode).toBe(407);
+    /* The proxy answered, so this is the status error, not a NetworkException. */
+    expect((refused as Error).constructor).toBe(ClientException);
+    expect((refused as ClientException).statusCode).toBe(407);
   });
 
   // bhv: transport021
@@ -315,10 +315,10 @@ describe('DefaultApiClient', () => {
     const error = await client
       .sendRequest('GET', `${chasmUrl}/test/slow`, {}, null)
       .catch((e: unknown) => e);
-    expect(error).toBeInstanceOf(NetworkTimeoutError);
-    expect(error).toBeInstanceOf(NetworkError);
-    expect((error as NetworkTimeoutError).statusCode).toBe(0);
-    expect((error as NetworkTimeoutError).cause).toBeDefined();
+    expect(error).toBeInstanceOf(NetworkTimeoutException);
+    expect(error).toBeInstanceOf(NetworkException);
+    expect((error as NetworkTimeoutException).statusCode).toBe(0);
+    expect((error as NetworkTimeoutException).cause).toBeDefined();
   });
 
   // bhv: misc268
@@ -346,8 +346,8 @@ describe('DefaultApiClient', () => {
         .sendRequest('GET', `${chasmUrl}/test/redirect/chain/1`, {}, null)
         .catch((e: unknown) => e);
 
-      expect(error).toBeInstanceOf(NetworkTimeoutError);
-      expect((error as NetworkTimeoutError).statusCode).toBe(0);
+      expect(error).toBeInstanceOf(NetworkTimeoutException);
+      expect((error as NetworkTimeoutException).statusCode).toBe(0);
     });
 
     // bhv: redirects002
@@ -410,14 +410,14 @@ describe('DefaultApiClient', () => {
       manager.setApiClient(new DefaultApiClient(transport));
 
       /* The echo endpoint returns 200 with a JSON body that has no
-       * access_token, so the manager rejects with OAuth2TokenError —
+       * access_token, so the manager rejects with OAuth2TokenException —
        * proving the POST actually reached the server over the self-signed
        * TLS. If transport options were ignored on the auth path, the
        * request would instead reject with a certificate error before any
        * response was received. */
       await expect(
         manager.getAccessToken(`${chasmUrl}/test/echo`, { grant_type: 'client_credentials' })
-      ).rejects.toBeInstanceOf(OAuth2TokenError);
+      ).rejects.toBeInstanceOf(OAuth2TokenException);
     }, 30000);
 
     // bhv: langnode081
@@ -435,7 +435,7 @@ describe('DefaultApiClient', () => {
         .getAccessToken(`${chasmUrl}/test/echo`, { grant_type: 'client_credentials' })
         .then(() => null, (e: unknown) => e);
       expect(error).not.toBeNull();
-      expect(error).not.toBeInstanceOf(OAuth2TokenError);
+      expect(error).not.toBeInstanceOf(OAuth2TokenException);
     }, 30000);
   });
 
@@ -776,12 +776,12 @@ describe('DefaultApiClient', () => {
           const result = results[i]!;
           if (c.wantErr) {
             // A request that legitimately exceeds the cap must reject with the
-            // "too many redirects" ApiError mentioning the limit — and must do
+            // "too many redirects" ApiException mentioning the limit — and must do
             // so on ITS OWN account, not because a sibling exhausted a counter.
             expect(result.status).toBe('rejected');
             const reason = (result as PromiseRejectedResult).reason;
-            expect(reason).toBeInstanceOf(ApiError);
-            expect(String((reason as ApiError).message)).toContain(String(maxRedirects));
+            expect(reason).toBeInstanceOf(ApiException);
+            expect(String((reason as ApiException).message)).toContain(String(maxRedirects));
           } else {
             // A 1-hop request must succeed independently: the 20-hop chains
             // running alongside it must not push its hop count over the cap
@@ -1013,7 +1013,7 @@ describe('DefaultApiClient', () => {
           { 'Content-Type': 'application/x-www-form-urlencoded' },
           'grant_type=client_credentials&client_secret=topsecret',
         ),
-      ).rejects.toBeInstanceOf(ApiError);
+      ).rejects.toBeInstanceOf(ApiException);
       // The downgraded follow-up must never be sent.
       expect(call).toBe(1);
     });
@@ -1041,7 +1041,7 @@ describe('DefaultApiClient', () => {
           { 'Content-Type': 'application/x-www-form-urlencoded' },
           'grant_type=client_credentials&client_secret=topsecret',
         ),
-      ).rejects.toBeInstanceOf(ApiError);
+      ).rejects.toBeInstanceOf(ApiException);
       expect(call).toBe(1);
     });
   });
@@ -1220,7 +1220,7 @@ describe('DefaultApiClient retry misc behaviours', () => {
   test('an error that is not a network failure is never retried', async () => {
     const transport = scripted([new Error('boom'), 200]);
     const error = await clientFor(transport.fetch).sendRequest('GET', url, {}, null).catch((e: unknown) => e);
-    expect(error).not.toBeInstanceOf(NetworkError);
+    expect(error).not.toBeInstanceOf(NetworkException);
     expect(transport.methods).toHaveLength(1);
   });
 
@@ -1238,7 +1238,7 @@ describe('DefaultApiClient retry misc behaviours', () => {
       if (method === 'QUERY') {
         expect((outcome as { statusCode: number }).statusCode).toBe(200);
       } else {
-        expect(outcome).toBeInstanceOf(NetworkError);
+        expect(outcome).toBeInstanceOf(NetworkException);
       }
       expect(transport.methods).toHaveLength(attempts);
     }
@@ -1263,7 +1263,7 @@ describe('DefaultApiClient retry misc behaviours', () => {
       cause: Object.assign(new Error('unable to verify the first certificate'), { code: 'UNABLE_TO_VERIFY_LEAF_SIGNATURE' })
     });
     const transport = scripted([tlsFailure, 200]);
-    await expect(clientFor(transport.fetch).sendRequest('GET', url, {}, null)).rejects.toBeInstanceOf(NetworkError);
+    await expect(clientFor(transport.fetch).sendRequest('GET', url, {}, null)).rejects.toBeInstanceOf(NetworkException);
     expect(transport.methods).toHaveLength(1);
   });
 

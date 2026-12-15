@@ -23,15 +23,15 @@ import {
   DefaultApiClient,
   SENSITIVE_HEADER_NAMES,
 } from "../src/default-api-client.js";
-import { ApiError } from "../src/errors/api-error.js";
+import { ApiException } from "../src/errors/api-exception.js";
 import {
-  OpenAPIError,
-  NetworkError,
-  NetworkTimeoutError,
-  ResponseTooLargeError,
-  StreamError,
+  OpenAPIException,
+  NetworkException,
+  NetworkTimeoutException,
+  ResponseTooLargeException,
+  StreamException,
 } from "../src/errors/index.js";
-import { ClientError } from "../src/errors/client-error.js";
+import { ClientException } from "../src/errors/client-exception.js";
 import { TransportOptions } from "../src/transport-options.js";
 import { FakeClock } from "./fake-clock.js";
 import { Account, EdgeCases } from "../src/models/index.js";
@@ -739,7 +739,7 @@ describe("DefaultApiClient CA certificate fail-fast", () => {
       caught = e;
     }
     expect((caught as Error).constructor).toBe(TypeError);
-    expect(caught).not.toBeInstanceOf(OpenAPIError);
+    expect(caught).not.toBeInstanceOf(OpenAPIException);
     expect((caught as Error).message).toMatch(
       /^failed to read CA certificate from "\/nonexistent\/ca\.pem": \S/,
     );
@@ -806,7 +806,7 @@ describe("DefaultApiClient CA certificate fail-fast", () => {
 
 describe("DefaultApiClient transport-failure responseHeaders", () => {
   // node-transport-failure-headers-empty-not-null: a transport-phase failure
-  // produces no response headers, so the thrown ApiError must carry
+  // produces no response headers, so the thrown ApiException must carry
   // responseHeaders === null (the documented "no headers" sentinel), not an
   // empty {} that would be indistinguishable from a real header-less response.
   // bhv: langnode063
@@ -816,17 +816,17 @@ describe("DefaultApiClient transport-failure responseHeaders", () => {
     );
     // Port 1 has no listener on the loopback interface; the connect attempt
     // fails before any response is received.
-    let caught: ApiError | undefined;
+    let caught: ApiException | undefined;
     try {
       await client.sendRequest("GET", "http://127.0.0.1:1/never", {}, null);
     } catch (e) {
-      caught = e as ApiError;
+      caught = e as ApiException;
     } finally {
       await client.close();
     }
-    expect(caught!.constructor).toBe(NetworkError);
-    expect(caught).not.toBeInstanceOf(NetworkTimeoutError);
-    expect(caught).toBeInstanceOf(ApiError);
+    expect(caught!.constructor).toBe(NetworkException);
+    expect(caught).not.toBeInstanceOf(NetworkTimeoutException);
+    expect(caught).toBeInstanceOf(ApiException);
     expect(caught!.statusCode).toBe(0);
     expect(caught!.responseHeaders).toBeNull();
     expect((caught!.cause as Error).name).toBe("TypeError");
@@ -846,7 +846,7 @@ describe("DefaultApiClient transport-failure responseHeaders", () => {
     const client = new DefaultApiClient(
       TransportOptions.builder().maxRetries(0).build(),
     );
-    let caught: ApiError | undefined;
+    let caught: ApiException | undefined;
     try {
       await client.sendRequest(
         "GET",
@@ -855,11 +855,11 @@ describe("DefaultApiClient transport-failure responseHeaders", () => {
         null,
       );
     } catch (e) {
-      caught = e as ApiError;
+      caught = e as ApiException;
     } finally {
       await client.close();
     }
-    expect(caught).toBeInstanceOf(NetworkError);
+    expect(caught).toBeInstanceOf(NetworkException);
     expect(caught!.message).not.toContain("secretvalue");
     expect(
       String((caught!.cause as Error | undefined)?.message ?? ""),
@@ -872,7 +872,7 @@ describe("DefaultApiClient transport-failure responseHeaders", () => {
     const client = new DefaultApiClient(
       TransportOptions.builder().maxRetries(0).build(),
     );
-    let caught: ApiError | undefined;
+    let caught: ApiException | undefined;
     try {
       await client.sendRequest(
         "DELETE",
@@ -881,11 +881,11 @@ describe("DefaultApiClient transport-failure responseHeaders", () => {
         null,
       );
     } catch (e) {
-      caught = e as ApiError;
+      caught = e as ApiException;
     } finally {
       await client.close();
     }
-    expect(caught).toBeInstanceOf(NetworkError);
+    expect(caught).toBeInstanceOf(NetworkException);
     expect(caught!.requestMethod).toBe("DELETE");
     expect(caught!.requestPath).toBe("/items/7");
   });
@@ -917,7 +917,7 @@ describe("DefaultApiClient transport-failure responseHeaders", () => {
       slow.closeAllConnections();
       await new Promise<void>((resolve) => slow.close(() => resolve()));
     }
-    expect((caught as Error).constructor).toBe(NetworkTimeoutError);
+    expect((caught as Error).constructor).toBe(NetworkTimeoutException);
     expect(Date.now() - started).toBeLessThan(5000);
   });
 
@@ -947,7 +947,7 @@ describe("DefaultApiClient transport-failure responseHeaders", () => {
       slow.closeAllConnections();
       await new Promise<void>((resolve) => slow.close(() => resolve()));
     }
-    expect((caught as Error).constructor).toBe(NetworkTimeoutError);
+    expect((caught as Error).constructor).toBe(NetworkTimeoutException);
     expect(Date.now() - started).toBeLessThan(5000);
   });
 
@@ -964,8 +964,8 @@ describe("DefaultApiClient transport-failure responseHeaders", () => {
     } finally {
       await client.close();
     }
-    expect(caught).toBeInstanceOf(NetworkError);
-    expect(caught).not.toBeInstanceOf(NetworkTimeoutError);
+    expect(caught).toBeInstanceOf(NetworkException);
+    expect(caught).not.toBeInstanceOf(NetworkTimeoutException);
   });
 
   // bhv: transport031
@@ -974,7 +974,7 @@ describe("DefaultApiClient transport-failure responseHeaders", () => {
      * rejects with a DOMException named TimeoutError. undici times the
      * connect, headers and body phases separately and reports each as a
      * TypeError whose cause carries a UND_ERR_*_TIMEOUT code, so the same
-     * expired deadline would surface as NetworkError or NetworkTimeoutError
+     * expired deadline would surface as NetworkException or NetworkTimeoutException
      * depending on which timer fired first. It is a timeout either way. */
     const originalFetch = global.fetch;
     for (const code of [
@@ -996,9 +996,9 @@ describe("DefaultApiClient transport-failure responseHeaders", () => {
       } finally {
         await client.close();
       }
-      expect((caught as Error).constructor).toBe(NetworkTimeoutError);
-      expect(caught).toBeInstanceOf(NetworkError);
-      expect((caught as NetworkTimeoutError).statusCode).toBe(0);
+      expect((caught as Error).constructor).toBe(NetworkTimeoutException);
+      expect(caught).toBeInstanceOf(NetworkException);
+      expect((caught as NetworkTimeoutException).statusCode).toBe(0);
     }
     global.fetch = originalFetch;
   });
@@ -1029,7 +1029,7 @@ describe("DefaultApiClient transport-failure responseHeaders", () => {
       slow.closeAllConnections();
       await new Promise<void>((resolve) => slow.close(() => resolve()));
     }
-    expect((caught as Error).constructor).toBe(NetworkTimeoutError);
+    expect((caught as Error).constructor).toBe(NetworkTimeoutException);
   });
 
   // bhv: clock002
@@ -1056,7 +1056,7 @@ describe("DefaultApiClient transport-failure responseHeaders", () => {
         await Promise.race([pending, Promise.resolve("still waiting")]),
       ).toBe("still waiting");
       clock.advance(1);
-      expect(await pending).toBeInstanceOf(NetworkTimeoutError);
+      expect(await pending).toBeInstanceOf(NetworkTimeoutException);
     } finally {
       await client.close();
     }
@@ -1086,7 +1086,7 @@ describe("DefaultApiClient transport-failure responseHeaders", () => {
         await Promise.race([pending, Promise.resolve("still waiting")]),
       ).toBe("still waiting");
       clock.advance(1);
-      expect(await pending).toBeInstanceOf(NetworkTimeoutError);
+      expect(await pending).toBeInstanceOf(NetworkTimeoutException);
     } finally {
       await client.close();
     }
@@ -1216,7 +1216,7 @@ describe("DefaultApiClient transport-failure responseHeaders", () => {
       await new Promise<void>((resolve) => trickle.close(() => resolve()));
     }
     const elapsed = Date.now() - started;
-    expect((caught as Error).constructor).toBe(NetworkTimeoutError);
+    expect((caught as Error).constructor).toBe(NetworkTimeoutException);
     expect(elapsed).toBeLessThan(3000);
   });
 
@@ -1245,9 +1245,9 @@ describe("DefaultApiClient transport-failure responseHeaders", () => {
       slow.closeAllConnections();
       await new Promise<void>((resolve) => slow.close(() => resolve()));
     }
-    expect((caught as Error).constructor).toBe(NetworkTimeoutError);
-    expect(caught).toBeInstanceOf(NetworkError);
-    expect((caught as NetworkTimeoutError).statusCode).toBe(0);
+    expect((caught as Error).constructor).toBe(NetworkTimeoutException);
+    expect(caught).toBeInstanceOf(NetworkException);
+    expect((caught as NetworkTimeoutException).statusCode).toBe(0);
   });
 
   // bhv: langnode064
@@ -1262,7 +1262,7 @@ describe("DefaultApiClient transport-failure responseHeaders", () => {
       caught = e;
     }
     expect((caught as Error).constructor).toBe(Error);
-    expect(caught).not.toBeInstanceOf(OpenAPIError);
+    expect(caught).not.toBeInstanceOf(OpenAPIException);
   });
 
   // bhv: errors040
@@ -1278,8 +1278,8 @@ describe("DefaultApiClient transport-failure responseHeaders", () => {
     }
     // fetch's TypeError may come from another realm, so match it by name.
     expect((caught as Error).name).toBe("TypeError");
-    expect(caught).not.toBeInstanceOf(NetworkError);
-    expect(caught).not.toBeInstanceOf(OpenAPIError);
+    expect(caught).not.toBeInstanceOf(NetworkException);
+    expect(caught).not.toBeInstanceOf(OpenAPIException);
   });
 
   // bhv: headers031
@@ -1300,8 +1300,8 @@ describe("DefaultApiClient transport-failure responseHeaders", () => {
     }
     // fetch's TypeError may come from another realm, so match it by name.
     expect((caught as Error).name).toBe("TypeError");
-    expect(caught).not.toBeInstanceOf(NetworkError);
-    expect(caught).not.toBeInstanceOf(OpenAPIError);
+    expect(caught).not.toBeInstanceOf(NetworkException);
+    expect(caught).not.toBeInstanceOf(OpenAPIException);
   });
 
   // bhv: transport030
@@ -1317,11 +1317,11 @@ describe("DefaultApiClient transport-failure responseHeaders", () => {
     } finally {
       await client.close();
     }
-    expect((caught as Error).constructor).toBe(ApiError);
-    expect(caught).not.toBeInstanceOf(NetworkError);
-    expect((caught as ApiError).statusCode).toBe(502);
+    expect((caught as Error).constructor).toBe(ApiException);
+    expect(caught).not.toBeInstanceOf(NetworkException);
+    expect((caught as ApiException).statusCode).toBe(502);
     // A response arrived, so its headers are kept: null would mean that none did.
-    expect((caught as ApiError).responseHeaders).not.toBeNull();
+    expect((caught as ApiException).responseHeaders).not.toBeNull();
   });
 });
 
@@ -2437,7 +2437,7 @@ describe("HTTPS -> HTTP body replay guard", () => {
     const error = await client
       .sendRequest("POST", "https://secure.example/start", {}, '{"x":1}')
       .catch((caught: unknown) => caught);
-    expect((error as ApiError).statusCode).toBe(307);
+    expect((error as ApiException).statusCode).toBe(307);
   });
 
   // bhv: retries046
@@ -2520,7 +2520,7 @@ describe("HTTPS -> HTTP body replay guard", () => {
         { "Content-Type": "application/x-www-form-urlencoded" },
         "grant_type=client_credentials&client_secret=topsecret",
       ),
-    ).rejects.toBeInstanceOf(ApiError);
+    ).rejects.toBeInstanceOf(ApiException);
     expect(call).toBe(1);
   });
 
@@ -2544,11 +2544,13 @@ describe("HTTPS -> HTTP body replay guard", () => {
       )
       .catch((e: unknown) => e);
 
-    expect((error as ApiError).message).toBe(
+    expect((error as ApiException).message).toBe(
       "Refusing to replay request body across HTTPS->HTTP redirect: " +
         "https://secure.example/items -> http://evil.example/steal",
     );
-    expect((error as ApiError).responseHeaders?.get("location")).toBeDefined();
+    expect(
+      (error as ApiException).responseHeaders?.get("location"),
+    ).toBeDefined();
   });
 
   // bhv: retries016
@@ -3023,7 +3025,7 @@ describe("text/plain bodies are never decoded", () => {
 
 /*
  * T-D3: a Location pointing at a non-HTTP(S) scheme must be refused with a
- * loud, typed ApiError, never silently surfaced as the 3xx response.
+ * loud, typed ApiException, never silently surfaced as the 3xx response.
  */
 describe("redirect to non-HTTP(S) scheme is refused", () => {
   const originalFetch = global.fetch;
@@ -3043,7 +3045,7 @@ describe("redirect to non-HTTP(S) scheme is refused", () => {
     );
     await expect(
       client.sendRequest("GET", "https://api.example/start", {}, null),
-    ).rejects.toThrow(ApiError);
+    ).rejects.toThrow(ApiException);
   });
 
   // bhv: redirects020
@@ -3060,12 +3062,12 @@ describe("redirect to non-HTTP(S) scheme is refused", () => {
     const error = await client
       .sendRequest("GET", "http://api.example/start", {}, null)
       .catch((e: unknown) => e);
-    // A refused redirect is a response that could not be used: an ApiError
-    // with the 3xx status, never a NetworkError.
-    expect((error as Error).constructor).toBe(ApiError);
-    expect((error as ApiError).statusCode).toBe(302);
+    // A refused redirect is a response that could not be used: an ApiException
+    // with the 3xx status, never a NetworkException.
+    expect((error as Error).constructor).toBe(ApiException);
+    expect((error as ApiException).statusCode).toBe(302);
     // D13: a refusal keeps the real response headers, never null.
-    expect((error as ApiError).responseHeaders).not.toBeNull();
+    expect((error as ApiException).responseHeaders).not.toBeNull();
   });
 });
 
@@ -3245,8 +3247,8 @@ describe("redirect exhaustion throws", () => {
     )
       .sendRequest("GET", "http://api.example/start", {}, null)
       .catch((caught: unknown) => caught);
-    expect((error as ApiError).statusCode).toBe(302);
-    expect((error as ApiError).message).toContain(
+    expect((error as ApiException).statusCode).toBe(302);
+    expect((error as ApiException).message).toContain(
       "Too many redirects (exceeded 1)",
     );
   });
@@ -3338,7 +3340,7 @@ describe("redirect exhaustion throws", () => {
     const error = await build()
       .sendRequest("GET", "http://api.example/start", {}, null)
       .catch((caught: unknown) => caught);
-    expect((error as Error).constructor).toBe(NetworkTimeoutError);
+    expect((error as Error).constructor).toBe(NetworkTimeoutException);
   });
 
   // bhv: redirects026
@@ -3361,12 +3363,14 @@ describe("redirect exhaustion throws", () => {
     const error = await client
       .sendRequest("GET", "http://api.example/start", {}, null)
       .catch((e: unknown) => e);
-    expect((error as Error).constructor).toBe(ApiError);
-    expect((error as ApiError).statusCode).toBe(302);
-    expect((error as ApiError).message).toContain(
+    expect((error as Error).constructor).toBe(ApiException);
+    expect((error as ApiException).statusCode).toBe(302);
+    expect((error as ApiException).message).toContain(
       "Too many redirects (exceeded 3)",
     );
-    expect((error as ApiError).responseHeaders?.get("location")).toBeDefined();
+    expect(
+      (error as ApiException).responseHeaders?.get("location"),
+    ).toBeDefined();
   });
 
   // bhv: redirects023
@@ -3412,7 +3416,7 @@ describe("use-after-close", () => {
       .sendRequest("GET", "http://api.example/x", {}, null)
       .catch((e: unknown) => e);
     expect((error as Error).constructor).toBe(Error);
-    expect(error).not.toBeInstanceOf(ApiError);
+    expect(error).not.toBeInstanceOf(ApiException);
     expect((error as Error).message).toBe(
       "ApiClient has been closed and can no longer send requests",
     );
@@ -3747,7 +3751,7 @@ describe("request header and byte body handling", () => {
 /*
  * response-body-read-error-not-wrapped: a failure during the post-headers
  * body read (connection reset / truncated body) must be wrapped in the
- * uniform ApiError type, not leak the raw fetch error.
+ * uniform ApiException type, not leak the raw fetch error.
  */
 describe("body-read error is wrapped in NetworkError", () => {
   const originalFetch = global.fetch;
@@ -3770,9 +3774,11 @@ describe("body-read error is wrapped in NetworkError", () => {
     const error = await client
       .sendRequest("GET", "http://api.example/x", {}, null)
       .catch((e: unknown) => e);
-    expect((error as Error).constructor).toBe(NetworkError);
-    expect((error as NetworkError).statusCode).toBe(0);
-    expect(((error as NetworkError).cause as Error).message).toBe("terminated");
+    expect((error as Error).constructor).toBe(NetworkException);
+    expect((error as NetworkException).statusCode).toBe(0);
+    expect(((error as NetworkException).cause as Error).message).toBe(
+      "terminated",
+    );
   });
 
   describe("against a server that breaks the body after sending the headers", () => {
@@ -3808,9 +3814,9 @@ describe("body-read error is wrapped in NetworkError", () => {
         .sendRequest("GET", `${brokenUrl}/truncated`, {}, null)
         .catch((e: unknown) => e);
       await client.close();
-      expect((error as Error).constructor).toBe(NetworkError);
-      expect((error as NetworkError).statusCode).toBe(0);
-      expect((error as NetworkError).cause).toBeDefined();
+      expect((error as Error).constructor).toBe(NetworkException);
+      expect((error as NetworkException).statusCode).toBe(0);
+      expect((error as NetworkException).cause).toBeDefined();
     });
 
     // bhv: transport029
@@ -3822,8 +3828,8 @@ describe("body-read error is wrapped in NetworkError", () => {
         .sendRequest("GET", `${brokenUrl}/stalled`, {}, null)
         .catch((e: unknown) => e);
       await client.close();
-      expect((error as Error).constructor).toBe(NetworkTimeoutError);
-      expect((error as NetworkTimeoutError).statusCode).toBe(0);
+      expect((error as Error).constructor).toBe(NetworkTimeoutException);
+      expect((error as NetworkTimeoutException).statusCode).toBe(0);
     });
   });
 });
@@ -3831,17 +3837,17 @@ describe("body-read error is wrapped in NetworkError", () => {
 /*
  * Canonical scenario AL — Content-Encoding lie. A server advertises
  * `Content-Encoding: gzip` but the body is NOT a valid gzip stream. The
- * client MUST surface the SDK's ApiError (no crash, no corrupt-byte
+ * client MUST surface the SDK's ApiException (no crash, no corrupt-byte
  * passthrough), matching java/python/ruby/go/php/rust/elixir which wrap the
  * decompression failure.
  *
  * On the real-network path undici decodes Content-Encoding transparently and
- * throws on a malformed stream (already wrapped as ApiError by the body-read
+ * throws on a malformed stream (already wrapped as ApiException by the body-read
  * catch). This unit test pins the behaviour deterministically by mocking
  * `fetch` to return a body that carries the gzip magic bytes (0x1F 0x8B) --
  * so it claims AND looks like gzip -- but is not a decodable gzip stream.
  * RED before the fix (the undecoded bytes were base64'd and returned), GREEN
- * after (DefaultApiClient.ensureDecoded gunzips, fails, and throws ApiError).
+ * after (DefaultApiClient.ensureDecoded gunzips, fails, and throws ApiException).
  */
 describe("Content-Encoding lie surfaces ApiError (canonical AL)", () => {
   const originalFetch = global.fetch;
@@ -3871,9 +3877,9 @@ describe("Content-Encoding lie surfaces ApiError (canonical AL)", () => {
     const error = await client
       .sendRequest("GET", "http://api.example/lie", {}, null)
       .catch((e: unknown) => e);
-    expect((error as Error).constructor).toBe(ApiError);
-    expect(error).not.toBeInstanceOf(NetworkError);
-    expect((error as ApiError).statusCode).toBe(200);
+    expect((error as Error).constructor).toBe(ApiException);
+    expect(error).not.toBeInstanceOf(NetworkException);
+    expect((error as ApiException).statusCode).toBe(200);
   });
 
   // bhv: transport088
@@ -3904,7 +3910,7 @@ describe("Content-Encoding lie surfaces ApiError (canonical AL)", () => {
     ]);
     await expect(
       DefaultApiClient.ensureDecoded(lyingBody, "gzip"),
-    ).rejects.toThrow(ApiError);
+    ).rejects.toThrow(ApiException);
   });
 
   // bhv: misc285
@@ -3916,7 +3922,7 @@ describe("Content-Encoding lie surfaces ApiError (canonical AL)", () => {
         200,
       ),
     ).rejects.toMatchObject({
-      name: "ApiError",
+      name: "ApiException",
       message: "Unsupported Content-Encoding 'compress'",
     });
   });
@@ -3937,9 +3943,9 @@ describe("Content-Encoding lie surfaces ApiError (canonical AL)", () => {
       const error = await client
         .sendRequest("GET", `http://127.0.0.1:${port}/enc`, {}, null)
         .catch((e: unknown) => e);
-      expect(error).toBeInstanceOf(ApiError);
-      expect(error).not.toBeInstanceOf(NetworkError);
-      expect((error as ApiError).statusCode).toBe(200);
+      expect(error).toBeInstanceOf(ApiException);
+      expect(error).not.toBeInstanceOf(NetworkException);
+      expect((error as ApiException).statusCode).toBe(200);
     } finally {
       await new Promise<void>((resolve) => srv.close(() => resolve()));
     }
@@ -4298,8 +4304,8 @@ describe("SendRequestOptions.signal", () => {
     controller.abort();
     const error = await pending;
     expect((error as Error).name).toBe("AbortError");
-    expect(error).not.toBeInstanceOf(NetworkTimeoutError);
-    expect(error).not.toBeInstanceOf(NetworkError);
+    expect(error).not.toBeInstanceOf(NetworkTimeoutException);
+    expect(error).not.toBeInstanceOf(NetworkException);
     await client.close();
   });
 });
@@ -4517,12 +4523,12 @@ describe("proxy that requires credentials", () => {
         .build(),
     );
     try {
-      /* The proxy answered, so its status maps to the status error a 4xx gets: a 407 is a ClientError. */
+      /* The proxy answered, so its status maps to the status error a 4xx gets: a 407 is a ClientException. */
       const caught = await client
         .sendRequest("GET", `${baseUrl}/echo`, {}, null)
         .catch((e: unknown) => e);
-      expect(caught).toBeInstanceOf(ClientError);
-      expect((caught as ClientError).statusCode).toBe(407);
+      expect(caught).toBeInstanceOf(ClientException);
+      expect((caught as ClientException).statusCode).toBe(407);
       expect(seen).toHaveLength(1);
       expect(seen[0]).toBeUndefined();
     } finally {
@@ -4972,7 +4978,7 @@ describe("automatic retries (TransportOptions.maxRetries)", () => {
       clientPlaying([new TypeError("fetch failed")]),
     ).catch((e: unknown) => e);
 
-    expect((error as Error).constructor).toBe(NetworkError);
+    expect((error as Error).constructor).toBe(NetworkException);
     expect(calls).toHaveLength(3);
   });
 
@@ -4988,7 +4994,7 @@ describe("automatic retries (TransportOptions.maxRetries)", () => {
       (e: unknown) => e,
     );
 
-    expect((error as Error).constructor).toBe(NetworkError);
+    expect((error as Error).constructor).toBe(NetworkException);
     expect(calls).toHaveLength(1);
   });
 
@@ -5000,7 +5006,7 @@ describe("automatic retries (TransportOptions.maxRetries)", () => {
 
     const error = await send(clientPlaying([timeout])).catch((e: unknown) => e);
 
-    expect((error as Error).constructor).toBe(NetworkTimeoutError);
+    expect((error as Error).constructor).toBe(NetworkTimeoutException);
     expect(calls).toHaveLength(1);
   });
 
@@ -5545,9 +5551,9 @@ describe("automatic retries misc behaviours", () => {
     const error = await fullClient
       .sendRequest("POST", "https://api.example/start", {}, "payload")
       .catch((e: unknown) => e);
-    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toBeInstanceOf(ApiException);
     expect(
-      (error as ApiError).message.startsWith(
+      (error as ApiException).message.startsWith(
         "Refusing to replay request body across HTTPS->HTTP redirect",
       ),
     ).toBe(true);
@@ -5684,11 +5690,11 @@ describe("DefaultApiClient misc cause and redirects", () => {
     const client = new DefaultApiClient(
       TransportOptions.builder().maxRetries(0).build(),
     );
-    let caught: ApiError | undefined;
+    let caught: ApiException | undefined;
     try {
       await client.sendRequest("GET", "http://127.0.0.1:1/never", {}, null);
     } catch (e) {
-      caught = e as ApiError;
+      caught = e as ApiException;
     } finally {
       await client.close();
     }
@@ -5825,7 +5831,7 @@ describe("DefaultApiClient transport and multipart behaviours", () => {
       await client.close();
       await hung.close();
     }
-    expect((caught as Error).constructor).toBe(NetworkTimeoutError);
+    expect((caught as Error).constructor).toBe(NetworkTimeoutException);
   });
 
   // bhv: transport087
@@ -5839,7 +5845,7 @@ describe("DefaultApiClient transport and multipart behaviours", () => {
     } finally {
       await client.close();
     }
-    expect(caught).toBeInstanceOf(NetworkError);
+    expect(caught).toBeInstanceOf(NetworkException);
   });
 
   // bhv: transport089
@@ -5865,7 +5871,7 @@ describe("DefaultApiClient transport and multipart behaviours", () => {
           {},
           null,
         ),
-      ).rejects.toBeInstanceOf(ApiError);
+      ).rejects.toBeInstanceOf(ApiException);
     } finally {
       global.fetch = originalFetch;
     }
@@ -6273,7 +6279,7 @@ describe("DefaultApiClient transport misc behaviours", () => {
     controller.abort();
     const error = (await pending.catch((e: unknown) => e)) as Error;
     expect(error.name).toBe("AbortError");
-    expect(error).not.toBeInstanceOf(NetworkError);
+    expect(error).not.toBeInstanceOf(NetworkException);
   });
 
   // bhv: misc263
@@ -6308,9 +6314,9 @@ describe("DefaultApiClient transport misc behaviours", () => {
     const error = await client
       .sendRequest("GET", "https://api.example/start", {}, null)
       .catch((e: unknown) => e);
-    expect(error).toBeInstanceOf(ApiError);
-    expect(error).not.toBeInstanceOf(NetworkError);
-    expect((error as ApiError).statusCode).toBe(302);
+    expect(error).toBeInstanceOf(ApiException);
+    expect(error).not.toBeInstanceOf(NetworkException);
+    expect((error as ApiException).statusCode).toBe(302);
   });
 
   // bhv: misc266
@@ -6800,8 +6806,8 @@ describe("DefaultApiClient streaming", () => {
     const started = Date.now();
     const failure = await reader.read().catch((error: unknown) => error);
 
-    expect(failure).toBeInstanceOf(NetworkTimeoutError);
-    expect((failure as NetworkTimeoutError).statusCode).toBe(0);
+    expect(failure).toBeInstanceOf(NetworkTimeoutException);
+    expect((failure as NetworkTimeoutException).statusCode).toBe(0);
     expect(Date.now() - started).toBeLessThan(5000);
     expect(server.hits).toBe(1);
   });
@@ -6845,7 +6851,7 @@ describe("DefaultApiClient streaming", () => {
         await Promise.race([pending, Promise.resolve("still waiting")]),
       ).toBe("still waiting");
       clock.advance(1);
-      expect(await pending).toBeInstanceOf(NetworkTimeoutError);
+      expect(await pending).toBeInstanceOf(NetworkTimeoutException);
     } finally {
       await client.close();
     }
@@ -6863,7 +6869,7 @@ describe("DefaultApiClient streaming", () => {
     const response = await streamOf(server, "/items/blob");
 
     await expect(asByteStream(response).readAll()).rejects.toBeInstanceOf(
-      NetworkError,
+      NetworkException,
     );
     expect(server.hits).toBe(1);
   });
@@ -6878,7 +6884,7 @@ describe("DefaultApiClient streaming", () => {
     const response = await streamOf(server, "/items/blob");
 
     await expect(asByteStream(response).readAll()).rejects.toBeInstanceOf(
-      NetworkError,
+      NetworkException,
     );
   });
 
@@ -6916,7 +6922,7 @@ describe("DefaultApiClient streaming", () => {
     const stream = asByteStream(response);
     const reader = stream.getReader();
     expect(await readText(reader, 4)).toBe("part");
-    await expect(reader.read()).rejects.toBeInstanceOf(NetworkError);
+    await expect(reader.read()).rejects.toBeInstanceOf(NetworkException);
     await pause(300);
 
     expect(server.hits).toBe(1);
@@ -7006,7 +7012,7 @@ describe("DefaultApiClient streaming", () => {
     beforeHeaders.abort();
     const early = await within(waiting, 10000, "the call to stop");
     expect((early as Error).name).toBe("AbortError");
-    expect(early).not.toBeInstanceOf(NetworkTimeoutError);
+    expect(early).not.toBeInstanceOf(NetworkTimeoutException);
 
     const inBody = new AbortController();
     const response = await client.sendStreaming(
@@ -7023,7 +7029,7 @@ describe("DefaultApiClient streaming", () => {
     inBody.abort();
     const late = await within(pending, 10000, "the read to stop");
     expect((late as Error).name).toBe("AbortError");
-    expect(late).not.toBeInstanceOf(NetworkTimeoutError);
+    expect(late).not.toBeInstanceOf(NetworkTimeoutException);
   });
 
   // bhv: streaming800
@@ -7052,7 +7058,7 @@ describe("DefaultApiClient streaming", () => {
     const failure = await within(pending, 10000, "the read to stop");
     expect((failure as Error).constructor.name).toBe("DOMException");
     expect((failure as Error).name).toBe("AbortError");
-    expect(failure).not.toBeInstanceOf(NetworkTimeoutError);
+    expect(failure).not.toBeInstanceOf(NetworkTimeoutException);
   });
 
   // bhv: streaming022
@@ -7149,9 +7155,9 @@ describe("DefaultApiClient streaming", () => {
       const stream = asByteStream(await streamOf(server, "/items/blob"));
       const failure = await stream.readAll().catch((error: unknown) => error);
 
-      expect(failure).toBeInstanceOf(StreamError);
-      expect(failure).toBeInstanceOf(NetworkError);
-      expect((failure as StreamError).statusCode).toBe(0);
+      expect(failure).toBeInstanceOf(StreamException);
+      expect(failure).toBeInstanceOf(NetworkException);
+      expect((failure as StreamException).statusCode).toBe(0);
     }
   });
 
@@ -7261,10 +7267,10 @@ describe("DefaultApiClient streaming", () => {
     );
     const failure = await items.next().catch((error: unknown) => error);
 
-    expect(failure).toBeInstanceOf(ApiError);
-    expect(failure).not.toBeInstanceOf(NetworkError);
-    expect((failure as ApiError).statusCode).toBe(200);
-    expect((failure as ApiError).cause).toBeDefined();
+    expect(failure).toBeInstanceOf(ApiException);
+    expect(failure).not.toBeInstanceOf(NetworkException);
+    expect((failure as ApiException).statusCode).toBe(200);
+    expect((failure as ApiException).cause).toBeDefined();
     expect(server.hits).toBe(1);
   });
 
@@ -7700,7 +7706,7 @@ describe("DefaultApiClient uploads", () => {
     });
     await expect(
       put(resetting, BodySource.once(Readable.from([data]))),
-    ).rejects.toBeInstanceOf(NetworkError);
+    ).rejects.toBeInstanceOf(NetworkException);
     expect(resetting.hits).toBe(1);
   });
 
@@ -7726,11 +7732,11 @@ describe("DefaultApiClient uploads", () => {
         (error: unknown) => error,
       );
 
-      expect(refused).toBeInstanceOf(ApiError);
-      expect((refused as ApiError).message).toContain(
+      expect(refused).toBeInstanceOf(ApiException);
+      expect((refused as ApiException).message).toContain(
         "Refusing to replay a streamed request body",
       );
-      expect((refused as ApiError).statusCode).toBe(status);
+      expect((refused as ApiException).statusCode).toBe(status);
       expect(target.hits).toBe(0);
       expect(origin.hits).toBe(1);
       expect(once.destroyed).toBe(false);
@@ -7784,13 +7790,13 @@ describe("DefaultApiClient maxResponseBytes", () => {
         () => null,
         (e: unknown) => e,
       );
-      expect(error).toBeInstanceOf(ResponseTooLargeError);
-      expect((error as ResponseTooLargeError).message).toBe(
+      expect(error).toBeInstanceOf(ResponseTooLargeException);
+      expect((error as ResponseTooLargeException).message).toBe(
         "Response body exceeds the limit of 1024 bytes",
       );
-      expect((error as ResponseTooLargeError).statusCode).toBe(200);
-      expect((error as ResponseTooLargeError).limit).toBe(1024);
-      expect((error as ResponseTooLargeError).isRetryable).toBe(false);
+      expect((error as ResponseTooLargeException).statusCode).toBe(200);
+      expect((error as ResponseTooLargeException).limit).toBe(1024);
+      expect((error as ResponseTooLargeException).isRetryable).toBe(false);
       const response = await unlimited.sendRequest("GET", target.url, {}, null);
       expect(response.statusCode).toBe(200);
       expect(Buffer.from(response.body, "base64").length).toBe(4096);
@@ -7814,12 +7820,12 @@ describe("DefaultApiClient maxResponseBytes", () => {
         () => null,
         (e: unknown) => e,
       );
-      expect(error).toBeInstanceOf(ResponseTooLargeError);
-      expect((error as ResponseTooLargeError).message).toBe(
+      expect(error).toBeInstanceOf(ResponseTooLargeException);
+      expect((error as ResponseTooLargeException).message).toBe(
         "Response body exceeds the limit of 1024 bytes",
       );
-      expect((error as ResponseTooLargeError).statusCode).toBe(200);
-      expect((error as ResponseTooLargeError).limit).toBe(1024);
+      expect((error as ResponseTooLargeException).statusCode).toBe(200);
+      expect((error as ResponseTooLargeException).limit).toBe(1024);
     } finally {
       await client.close();
       await target.close();

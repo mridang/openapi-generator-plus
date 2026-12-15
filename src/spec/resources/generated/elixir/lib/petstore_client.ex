@@ -27,37 +27,37 @@ defmodule PetstoreClient do
 
   Every error this SDK raises lives under `PetstoreClient.Errors`:
 
-      PetstoreClient.Errors.OpenAPIError   # the branded grouping
-      PetstoreClient.Errors.ApiError       # an HTTP response the call could not use
-      PetstoreClient.Errors.ClientError    # 4xx grouping
-      PetstoreClient.Errors.BadRequestError
-      PetstoreClient.Errors.UnauthorizedError
-      PetstoreClient.Errors.ForbiddenError
-      PetstoreClient.Errors.NotFoundError
-      PetstoreClient.Errors.ConflictError
-      PetstoreClient.Errors.PaymentRequiredError
-      PetstoreClient.Errors.MethodNotAllowedError
-      PetstoreClient.Errors.RequestTimeoutError
-      PetstoreClient.Errors.GoneError
-      PetstoreClient.Errors.PayloadTooLargeError
-      PetstoreClient.Errors.UnsupportedMediaTypeError
-      PetstoreClient.Errors.LockedError
-      PetstoreClient.Errors.NotImplementedError
-      PetstoreClient.Errors.BadGatewayError
-      PetstoreClient.Errors.ServiceUnavailableError
-      PetstoreClient.Errors.GatewayTimeoutError
-      PetstoreClient.Errors.UnprocessableEntityError
-      PetstoreClient.Errors.TooManyRequestsError
-      PetstoreClient.Errors.ServerError    # 5xx grouping
-      PetstoreClient.Errors.InternalServerError
-      PetstoreClient.Errors.NetworkError   # no response at all
-      PetstoreClient.Errors.NetworkTimeoutError
-      PetstoreClient.Errors.StreamError
-      PetstoreClient.Errors.ResponseTooLargeError   # a buffered body past max_response_bytes
-      PetstoreClient.Errors.PaginationError   # a paged list that cannot be followed
-      PetstoreClient.Errors.SerializationError
-      PetstoreClient.Errors.OAuth2ServerError
-      PetstoreClient.Errors.OAuth2TokenError
+      PetstoreClient.Errors.OpenAPIException   # the branded grouping
+      PetstoreClient.Errors.ApiException       # an HTTP response the call could not use
+      PetstoreClient.Errors.ClientException    # 4xx grouping
+      PetstoreClient.Errors.BadRequestException
+      PetstoreClient.Errors.UnauthorizedException
+      PetstoreClient.Errors.ForbiddenException
+      PetstoreClient.Errors.NotFoundException
+      PetstoreClient.Errors.ConflictException
+      PetstoreClient.Errors.PaymentRequiredException
+      PetstoreClient.Errors.MethodNotAllowedException
+      PetstoreClient.Errors.RequestTimeoutException
+      PetstoreClient.Errors.GoneException
+      PetstoreClient.Errors.PayloadTooLargeException
+      PetstoreClient.Errors.UnsupportedMediaTypeException
+      PetstoreClient.Errors.LockedException
+      PetstoreClient.Errors.NotImplementedException
+      PetstoreClient.Errors.BadGatewayException
+      PetstoreClient.Errors.ServiceUnavailableException
+      PetstoreClient.Errors.GatewayTimeoutException
+      PetstoreClient.Errors.UnprocessableEntityException
+      PetstoreClient.Errors.TooManyRequestsException
+      PetstoreClient.Errors.ServerException    # 5xx grouping
+      PetstoreClient.Errors.InternalServerErrorException
+      PetstoreClient.Errors.NetworkException   # no response at all
+      PetstoreClient.Errors.NetworkTimeoutException
+      PetstoreClient.Errors.StreamException
+      PetstoreClient.Errors.ResponseTooLargeException   # a buffered body past max_response_bytes
+      PetstoreClient.Errors.PaginationException   # a paged list that cannot be followed
+      PetstoreClient.Errors.SerializationException
+      PetstoreClient.Errors.OAuth2ServerException
+      PetstoreClient.Errors.OAuth2TokenException
 
   `errors/0` and `error?/1` are re-exported here so the whole tree is
   reachable from the package root, as it is in the other SDKs.
@@ -71,11 +71,11 @@ defmodule PetstoreClient do
         e in PetstoreClient.errors() -> handle(e)
   """
   @spec errors() :: [module(), ...]
-  defdelegate errors(), to: PetstoreClient.Errors.OpenAPIError, as: :exceptions
+  defdelegate errors(), to: PetstoreClient.Errors.OpenAPIException, as: :exceptions
 
   @doc """
   Whether `term` is an exception raised by this SDK.
   """
   @spec error?(term()) :: boolean()
-  defdelegate error?(term), to: PetstoreClient.Errors.OpenAPIError, as: :open_api_error?
+  defdelegate error?(term), to: PetstoreClient.Errors.OpenAPIException, as: :open_api_error?
 end

@@ -71,7 +71,7 @@ import Testing
         return (Data(), 503, ["Retry-After": "0"])
       })
     let api = StoreApi(apiClient: client, config: ConfigurationBuilder().baseURL(origin).build())
-    await #expect(throws: ApiError.self) {
+    await #expect(throws: ApiException.self) {
       _ = try await api.getInventory(options: GetInventoryOptions(maxRetries: 0))
     }
     #expect(calls == 1)
@@ -84,7 +84,7 @@ import Testing
   func testClearingTheProxyWithNoValueRemovesAProxySetEarlierAndAnEmptyStringIsRefused() throws {
     let opts = try TransportOptionsBuilder().proxy("http://127.0.0.1:1").proxy(nil).build()
     #expect(opts.proxy == nil)
-    #expect(throws: ConfigurationError.self) {
+    #expect(throws: ConfigurationException.self) {
       try TransportOptionsBuilder().proxy("http://127.0.0.1:1").proxy("").build()
     }
   }
@@ -165,7 +165,7 @@ import Testing
       (Data(), 0, [:])
     }
     let stream = InputStream(data: Data("payload".utf8))
-    await #expect(throws: NetworkError.self) {
+    await #expect(throws: NetworkException.self) {
       _ = try await client.sendRequest(
         method: "POST", url: origin + "/fail", headers: [:], body: BodySource.once(stream))
     }
@@ -231,7 +231,7 @@ import Testing
       let (client, origin) = try makeClient { _ in
         (Data("payload".utf8), 200, ["Content-Encoding": "compress"])
       }
-      let error = await #expect(throws: ApiError.self) {
+      let error = await #expect(throws: ApiException.self) {
         _ = try await client.sendRequest(
           method: "GET", url: origin + "/compressed", headers: [:], body: nil)
       }
@@ -239,14 +239,14 @@ import Testing
     }
   #endif
 
-  /* An unsupported Content-Encoding surfaces as an ApiError. */
+  /* An unsupported Content-Encoding surfaces as an ApiException. */
   // bhv: errors042
   @Test("surfaces api error for an unsupported content encoding")
   func testSurfacesApiErrorForAnUnsupportedContentEncoding() async throws {
     let (client, origin) = try makeClient { _ in
       (Data("payload".utf8), 200, ["Content-Encoding": "compress"])
     }
-    let error = await #expect(throws: ApiError.self) {
+    let error = await #expect(throws: ApiException.self) {
       _ = try await client.sendRequest(
         method: "GET", url: origin + "/compressed", headers: [:], body: nil)
     }
@@ -613,7 +613,7 @@ import Testing
   @Test("multipart filename crlf rejected")
   func testMultipartFilenameCrlfRejected() {
     let formParts: [String: Any] = ["a\r\nX-Injected: yes": Data([0x01, 0x02])]
-    #expect(throws: ConfigurationError.self) {
+    #expect(throws: ConfigurationException.self) {
       _ = try DefaultApiClient.buildMultipartBody(formParts, boundary: "BOUNDARY")
     }
   }
@@ -622,7 +622,7 @@ import Testing
   @Test("a multipart field or file name with ANUL byte or line break is refused before sending")
   func testAMultipartFieldOrFileNameWithANULByteOrLineBreakIsRefusedBeforeSending() {
     let formParts: [String: Any] = ["foo\nbar": Data([0x01])]
-    #expect(throws: ConfigurationError.self) {
+    #expect(throws: ConfigurationException.self) {
       _ = try DefaultApiClient.buildMultipartBody(formParts, boundary: "BOUNDARY")
     }
   }
@@ -631,7 +631,7 @@ import Testing
   @Test("rejects multipart filename containing NUL")
   func testRejectsMultipartFilenameContainingNUL() {
     let formParts: [String: Any] = ["foo\u{0000}bar": Data([0x01])]
-    #expect(throws: ConfigurationError.self) {
+    #expect(throws: ConfigurationException.self) {
       _ = try DefaultApiClient.buildMultipartBody(formParts, boundary: "BOUNDARY")
     }
   }
@@ -1170,7 +1170,7 @@ import Testing
   // content-encoding-lie-corrupt-passthrough (Gap AL): a server that
   // advertises `Content-Encoding: gzip` AND sends a body that BEGINS WITH the
   // gzip magic bytes (0x1F 0x8B) — so it both claims and looks like gzip — but
-  // is not a decodable gzip stream must surface as the SDK's ApiError, never a
+  // is not a decodable gzip stream must surface as the SDK's ApiException, never a
   // silent corrupt passthrough. The magic-byte prefix is what tells the client
   // the body was genuinely left encoded (rather than already decompressed by
   // URLSession, which on Linux leaves the Content-Encoding header in place); on
@@ -1192,14 +1192,14 @@ import Testing
           ["Content-Type": "application/json", "Content-Encoding": "gzip"]
         )
       }
-      let error = await #expect(throws: ApiError.self) {
+      let error = await #expect(throws: ApiException.self) {
         _ = try await client.sendRequest(
           method: "GET", url: origin + "/bad-gzip", headers: [:], body: nil)
       }
       /* The response arrived, so the error carries its real status code and
-         is never a NetworkError. */
+         is never a NetworkException. */
       #expect(error?.statusCode == 200)
-      #expect(!(error is NetworkError))
+      #expect(!(error is NetworkException))
     }
   #endif
 
@@ -1238,7 +1238,7 @@ import Testing
 
   // A connection that is reset, or a deadline that passes, AFTER the response
   // headers arrived is still a transport failure: status 0 and the URLError
-  // kept as the cause, never an ApiError carrying the 200 that was received.
+  // kept as the cause, never an ApiException carrying the 200 that was received.
   // bhv: errors038
   @Test("a body truncated after the headers throws network error with status 0")
   func testABodyTruncatedAfterTheHeadersThrowsNetworkErrorWithStatus0() async throws {
@@ -1251,17 +1251,17 @@ import Testing
     defer { server.stop() }
     let client = try DefaultApiClient(
       transportOptions: TransportOptionsBuilder().maxRetries(0).build())
-    let error = await #expect(throws: NetworkError.self) {
+    let error = await #expect(throws: NetworkException.self) {
       _ = try await client.sendRequest(
         method: "GET", url: server.url("/truncated"), headers: [:], body: nil)
     }
     #expect(error?.statusCode == 0)
-    #expect(!(error is NetworkTimeoutError))
+    #expect(!(error is NetworkTimeoutException))
     #expect((error?.underlyingError as? URLError)?.code == .networkConnectionLost)
   }
 
-  /* A connect deadline that expires before any response arrives is a NetworkTimeoutError,
-     never a NetworkError, and the timeout is not retried. */
+  /* A connect deadline that expires before any response arrives is a NetworkTimeoutException,
+     never a NetworkException, and the timeout is not retried. */
   // bhv: transport031
   @Test("connect deadline raises network timeout exception")
   func testConnectDeadlineRaisesNetworkTimeoutException() async throws {
@@ -1269,7 +1269,7 @@ import Testing
     defer { server.stop() }
     let client = try DefaultApiClient(
       transportOptions: TransportOptionsBuilder().timeout(1000).maxRetries(0).build())
-    let error = await #expect(throws: NetworkTimeoutError.self) {
+    let error = await #expect(throws: NetworkTimeoutException.self) {
       _ = try await client.sendRequest(
         method: "GET", url: server.url("/connect"), headers: [:], body: nil)
     }
@@ -1278,7 +1278,7 @@ import Testing
     #expect(server.hits == 1)
   }
 
-  /* The one timeout budget expires before any response arrives: NetworkTimeoutError, status 0. */
+  /* The one timeout budget expires before any response arrives: NetworkTimeoutException, status 0. */
   // bhv: transport058
   @Test("timeout raises network timeout error")
   func testTimeoutRaisesNetworkTimeoutError() async throws {
@@ -1286,7 +1286,7 @@ import Testing
     defer { server.stop() }
     let client = try DefaultApiClient(
       transportOptions: TransportOptionsBuilder().timeout(1000).maxRetries(0).build())
-    let error = await #expect(throws: NetworkTimeoutError.self) {
+    let error = await #expect(throws: NetworkTimeoutException.self) {
       _ = try await client.sendRequest(
         method: "GET", url: server.url("/timeout"), headers: [:], body: nil)
     }
@@ -1294,8 +1294,8 @@ import Testing
     #expect(error != nil)
   }
 
-  // A body read that fails after the headers arrived is a NetworkError with
-  // status 0 and the URLError kept as the cause, never an ApiError for the 200.
+  // A body read that fails after the headers arrived is a NetworkException with
+  // status 0 and the URLError kept as the cause, never an ApiException for the 200.
   // bhv: errors043
   @Test("wraps a body read failure in network exception")
   func testWrapsABodyReadFailureInNetworkException() async throws {
@@ -1307,7 +1307,7 @@ import Testing
     defer { server.stop() }
     let client = try DefaultApiClient(
       transportOptions: TransportOptionsBuilder().timeout(1000).maxRetries(0).build())
-    let error = await #expect(throws: NetworkError.self) {
+    let error = await #expect(throws: NetworkException.self) {
       _ = try await client.sendRequest(
         method: "GET", url: server.url("/body-read"), headers: [:], body: nil)
     }
@@ -1326,7 +1326,7 @@ import Testing
     defer { server.stop() }
     let client = try DefaultApiClient(
       transportOptions: TransportOptionsBuilder().timeout(1000).build())
-    let error = await #expect(throws: NetworkTimeoutError.self) {
+    let error = await #expect(throws: NetworkTimeoutException.self) {
       _ = try await client.sendRequest(
         method: "GET", url: server.url("/stalled"), headers: [:], body: nil)
     }
@@ -1433,7 +1433,8 @@ import Testing
     #expect(try TransportOptionsBuilder().idleTimeout(2500).build().idleTimeout == 2500)
     #expect(try TransportOptionsBuilder().idleTimeout(0).build().idleTimeout == nil)
     #expect(try TransportOptionsBuilder().idleTimeout(nil).build().idleTimeout == nil)
-    #expect(throws: ConfigurationError.invalidArgument("idleTimeout must not be negative: -1")) {
+    #expect(throws: ConfigurationException.invalidArgument("idleTimeout must not be negative: -1"))
+    {
       try TransportOptionsBuilder().idleTimeout(-1).build()
     }
     let server = try RawServer { connection, _, _ in
@@ -1448,7 +1449,7 @@ import Testing
     var iterator = stream.makeAsyncIterator()
     #expect(text(try await take(2, from: &iterator)) == "ab")
     let started = Date()
-    let error = await #expect(throws: NetworkTimeoutError.self) {
+    let error = await #expect(throws: NetworkTimeoutException.self) {
       _ = try await iterator.next()
     }
     #expect(error?.statusCode == 0)
@@ -1474,7 +1475,7 @@ import Testing
     let stream = ByteStream(response: try await open(server, client: client))
     var iterator = stream.makeAsyncIterator()
     #expect(text(try await take(2, from: &iterator)) == "ab")
-    let error = await #expect(throws: NetworkTimeoutError.self) {
+    let error = await #expect(throws: NetworkTimeoutException.self) {
       _ = try await iterator.next()
     }
     #expect(error?.statusCode == 0)
@@ -1493,7 +1494,7 @@ import Testing
         ManualClock()
       ).build())
     let started = Date()
-    let error = await #expect(throws: NetworkTimeoutError.self) {
+    let error = await #expect(throws: NetworkTimeoutException.self) {
       _ = try await client.sendRequest(
         method: "GET", url: server.url("/items/blob"), headers: [:], body: nil,
         noRedirect: false, refreshHeaders: nil, timeout: nil, maxRetries: 0)
@@ -1535,7 +1536,7 @@ import Testing
     let client = try DefaultApiClient(
       transportOptions: try TransportOptionsBuilder().timeout(1500).clock(clock).build())
     let started = Date()
-    await #expect(throws: NetworkTimeoutError.self) {
+    await #expect(throws: NetworkTimeoutException.self) {
       _ = try await open(server, client: client)
     }
     #expect(clock.sleeps == [.seconds(1)])
@@ -1556,7 +1557,7 @@ import Testing
     }
     defer { server.stop() }
     let stream = ByteStream(response: try await open(server))
-    await #expect(throws: NetworkError.self) {
+    await #expect(throws: NetworkException.self) {
       _ = try await stream.readAll()
     }
     #expect(server.hits == 1, "the default of two retries does not apply to a body")
@@ -1575,7 +1576,7 @@ import Testing
     }
     defer { server.stop() }
     let stream = ByteStream(response: try await open(server))
-    await #expect(throws: NetworkError.self) {
+    await #expect(throws: NetworkException.self) {
       _ = try await stream.readAll()
     }
   }
@@ -1615,7 +1616,7 @@ import Testing
     let stream = ByteStream(response: try await open(server))
     var iterator = stream.makeAsyncIterator()
     #expect(text(try await take(4, from: &iterator)) == "part")
-    await #expect(throws: NetworkError.self) {
+    await #expect(throws: NetworkException.self) {
       _ = try await rest(of: &iterator)
     }
     try await _Concurrency.Task.sleep(nanoseconds: 300_000_000)
@@ -1674,7 +1675,7 @@ import Testing
     #expect(
       await server.waitForClientGone(),
       "the server saw the connection dropped and was not made to finish the body")
-    await #expect(throws: ConfigurationError.self) {
+    await #expect(throws: ConfigurationException.self) {
       _ = try await iterator.next()
     }
   }
@@ -1702,7 +1703,7 @@ import Testing
       return
     }
     #expect(headerFailure is CancellationError)
-    #expect(!(headerFailure is NetworkTimeoutError))
+    #expect(!(headerFailure is NetworkTimeoutException))
 
     let stream = ByteStream(response: try await open(stalled))
     let reading = _Concurrency.Task { try await stream.readAll() }
@@ -1713,7 +1714,7 @@ import Testing
       return
     }
     #expect(bodyFailure is CancellationError)
-    #expect(!(bodyFailure is NetworkTimeoutError))
+    #expect(!(bodyFailure is NetworkTimeoutException))
   }
 
   /* Cancelling the client-level token while a streamed body is open aborts the next read with CancellationError, never a timeout. */
@@ -1815,11 +1816,11 @@ import Testing
     defer { cut.stop() }
     for server in [reset, cut] {
       let stream = ByteStream(response: try await open(server))
-      let failure = await #expect(throws: StreamError.self) {
+      let failure = await #expect(throws: StreamException.self) {
         _ = try await stream.readAll()
       }
-      /* StreamError is a NetworkError, so a caught one is the network family. */
-      let network: NetworkError? = failure
+      /* StreamException is a NetworkException, so a caught one is the network family. */
+      let network: NetworkException? = failure
       #expect(network != nil)
       #expect(failure?.statusCode == 0)
     }
@@ -1858,7 +1859,7 @@ import Testing
     let stream = ByteStream(response: try await open(server))
     #expect(try await stream.readAll() == payload, "every byte, in order")
     #expect(String(describing: stream) == "ByteStream(statusCode: 200, bytesDelivered: 100000)")
-    await #expect(throws: ConfigurationError.self) {
+    await #expect(throws: ConfigurationException.self) {
       var iterator = stream.makeAsyncIterator()
       _ = try await iterator.next()
     }
@@ -2060,7 +2061,7 @@ import Testing
       defer { origin.stop() }
 
       let once = InputStream(data: payload)
-      let error = await #expect(throws: ApiError.self) {
+      let error = await #expect(throws: ApiException.self) {
         _ = try await DefaultApiClient().sendRequest(
           method: "PUT", url: origin.url("/items/blob"), headers: [:],
           body: BodySource.once(once))
@@ -2196,10 +2197,10 @@ import Testing
       defer { server.stop() }
       let items = try await jsonLines(server)
       defer { items.close() }
-      let failure = await #expect(throws: ApiError.self) {
+      let failure = await #expect(throws: ApiException.self) {
         for try await _ in items {}
       }
-      #expect(!(failure is NetworkError))
+      #expect(!(failure is NetworkException))
       #expect(failure?.statusCode == 200)
       #expect(failure?.underlyingError != nil)
       #expect(server.hits == 1, "a corrupt body is not retried")
@@ -2391,7 +2392,7 @@ import Testing
       calls += 1
       return (Data(), 0, [:])
     }
-    let error = await #expect(throws: NetworkError.self) {
+    let error = await #expect(throws: NetworkException.self) {
       _ = try await client.sendRequest(
         method: "GET", url: origin + "/down", headers: [:], body: nil)
     }
@@ -2507,7 +2508,7 @@ import Testing
     defer { server.stop() }
     let patient = try DefaultApiClient(
       transportOptions: try TransportOptionsBuilder().timeout(10000).maxRetries(0).build())
-    await #expect(throws: NetworkTimeoutError.self) {
+    await #expect(throws: NetworkTimeoutException.self) {
       _ = try await patient.sendRequest(
         method: "GET", url: server.origin + "/per-call", headers: [:], body: nil,
         noRedirect: false, refreshHeaders: nil, timeout: 500)
@@ -2539,7 +2540,7 @@ import Testing
     let client = try DefaultApiClient(
       transportOptions: try TransportOptionsBuilder().timeout(60000).maxRetries(0).build())
     let started = Date()
-    let error = await #expect(throws: NetworkTimeoutError.self) {
+    let error = await #expect(throws: NetworkTimeoutException.self) {
       _ = try await client.sendRequest(
         method: "GET", url: server.url("/items/blob"), headers: [:], body: nil,
         noRedirect: false, refreshHeaders: nil, timeout: 500, maxRetries: 0)
@@ -2548,7 +2549,7 @@ import Testing
     #expect(Date().timeIntervalSince(started) < 3.0)
   }
 
-  /* A buffered body larger than maxResponseBytes fails with ResponseTooLargeError carrying the status and the limit; without a limit it is read. */
+  /* A buffered body larger than maxResponseBytes fails with ResponseTooLargeException carrying the status and the limit; without a limit it is read. */
   // bhv: transport095
   @Test("with a response size limit a larger buffered body fails with the too large error")
   func testWithAResponseSizeLimitALargerBufferedBodyFailsWithTheTooLargeError() async throws {
@@ -2561,7 +2562,7 @@ import Testing
     defer { server.stop() }
     let limited = try DefaultApiClient(
       transportOptions: try TransportOptionsBuilder().maxResponseBytes(1024).maxRetries(0).build())
-    let error = await #expect(throws: ResponseTooLargeError.self) {
+    let error = await #expect(throws: ResponseTooLargeException.self) {
       _ = try await limited.sendRequest(
         method: "GET", url: server.url("/items/blob"), headers: [:], body: nil)
     }
@@ -2642,7 +2643,7 @@ import Testing
     return Data(out)
   }
 
-  /* A gzip body under maxResponseBytes on the wire that inflates past it fails with ResponseTooLargeError. */
+  /* A gzip body under maxResponseBytes on the wire that inflates past it fails with ResponseTooLargeException. */
   // bhv: transport096
   @Test(
     "with a response size limit a small compressed body that inflates past it fails the same way")
@@ -2660,7 +2661,7 @@ import Testing
     defer { server.stop() }
     let client = try DefaultApiClient(
       transportOptions: try TransportOptionsBuilder().maxResponseBytes(1024).maxRetries(0).build())
-    let error = await #expect(throws: ResponseTooLargeError.self) {
+    let error = await #expect(throws: ResponseTooLargeException.self) {
       _ = try await client.sendRequest(
         method: "GET", url: server.url("/items/blob"), headers: [:], body: nil)
     }
@@ -2681,7 +2682,7 @@ import Testing
     defer { server.stop() }
     let client = try DefaultApiClient(
       transportOptions: try TransportOptionsBuilder().timeout(10000).maxRetries(0).build())
-    await #expect(throws: NetworkTimeoutError.self) {
+    await #expect(throws: NetworkTimeoutException.self) {
       _ = try await client.sendRequest(
         method: "GET", url: server.origin + "/one-call", headers: [:], body: nil,
         noRedirect: false, refreshHeaders: nil, timeout: 500)
@@ -2704,7 +2705,7 @@ import Testing
       return (Data(), 200, [:])
     }
     let started = Date()
-    await #expect(throws: NetworkTimeoutError.self) {
+    await #expect(throws: NetworkTimeoutException.self) {
       _ = try await client.sendRequest(
         method: "GET", url: origin + "/per-call", headers: [:], body: nil,
         noRedirect: false, refreshHeaders: nil, timeout: 500)
@@ -2805,7 +2806,7 @@ import Testing
       calls += 1
       return (Data(), 0, [:])
     }
-    let error = await #expect(throws: NetworkError.self) {
+    let error = await #expect(throws: NetworkException.self) {
       _ = try await client.sendRequest(
         method: "GET", url: origin + "/reset", headers: [:], body: nil)
     }
@@ -2822,7 +2823,7 @@ import Testing
       Thread.sleep(forTimeInterval: 1.5)
       return (Data(), 200, [:])
     }
-    _ = await #expect(throws: NetworkTimeoutError.self) {
+    _ = await #expect(throws: NetworkTimeoutException.self) {
       _ = try await client.sendRequest(
         method: "GET", url: origin + "/slow", headers: [:], body: nil)
     }
@@ -3068,16 +3069,17 @@ import Testing
   }
 
   // A malformed or non-HTTP request URL is a caller mistake:
-  // ConfigurationError.invalidArgument, never a NetworkError.
+  // ConfigurationException.invalidArgument, never a NetworkException.
   @Test(arguments: ["http://[::1", "file:///etc/passwd"])
   // bhv: errors040
   func testMalformedRequestURLRaisesArgumentError(url: String) async throws {
     let (client, _) = try makeClient { _ in (self.body(), 200, [:]) }
-    let error = await #expect(throws: ConfigurationError.self) {
+    let error = await #expect(throws: ConfigurationException.self) {
       _ = try await client.sendRequest(method: "GET", url: url, headers: [:], body: nil)
     }
     guard case .invalidArgument? = error else {
-      Issue.record("expected ConfigurationError.invalidArgument, got \(String(describing: error))")
+      Issue.record(
+        "expected ConfigurationException.invalidArgument, got \(String(describing: error))")
       return
     }
   }
@@ -3488,13 +3490,13 @@ import Testing
   func testCallingSendAfterCloseThrowsTheInvalidStateError() async throws {
     let (client, origin) = try makeClient { _ in (self.body(), 200, [:]) }
     client.close()
-    let error = await #expect(throws: ConfigurationError.self) {
+    let error = await #expect(throws: ConfigurationException.self) {
       _ = try await client.sendRequest(
         method: "GET", url: origin, headers: [:], body: nil)
     }
     #expect(
       error
-        == ConfigurationError.invalidState(
+        == ConfigurationException.invalidState(
           "ApiClient has been closed and can no longer send requests"))
   }
 
@@ -3519,7 +3521,7 @@ import Testing
 
     #expect(client.isClosed)
     #expect(!client.isTransportReleased)
-    let error = await #expect(throws: ConfigurationError.self) {
+    let error = await #expect(throws: ConfigurationException.self) {
       _ = try await client.sendRequest(
         method: "GET", url: origin + "/next", headers: [:], body: nil)
     }
@@ -3576,7 +3578,7 @@ import Testing
     client.close()
     #expect(client.isClosed)
     #expect(client.isTransportReleased)
-    await #expect(throws: ConfigurationError.self) {
+    await #expect(throws: ConfigurationException.self) {
       _ = try await client.sendRequest(
         method: "GET", url: origin + "/twice", headers: [:], body: nil)
     }
@@ -3720,7 +3722,7 @@ import Testing
     defer { try? FileManager.default.removeItem(at: file) }
     let transport = try TransportOptionsBuilder().caCertPath(file.path).build()
     #expect(
-      throws: ConfigurationError.invalidCACertificate(
+      throws: ConfigurationException.invalidCACertificate(
         "failed to parse CA certificate from \"\(file.path)\": no PEM blocks found")
     ) {
       _ = try DefaultApiClient(transportOptions: transport)
@@ -3739,7 +3741,7 @@ import Testing
     {
       let transport = try TransportOptionsBuilder().verifySsl(false).build()
       #expect(
-        throws: ConfigurationError.invalidCACertificate(
+        throws: ConfigurationException.invalidCACertificate(
           DefaultApiClient.tlsOptionsUnsupportedMessage)
       ) {
         _ = try DefaultApiClient(transportOptions: transport)
@@ -3755,7 +3757,7 @@ import Testing
       defer { try? FileManager.default.removeItem(at: file) }
       let transport = try TransportOptionsBuilder().caCertPath(file.path).build()
       #expect(
-        throws: ConfigurationError.invalidCACertificate(
+        throws: ConfigurationException.invalidCACertificate(
           DefaultApiClient.tlsOptionsUnsupportedMessage)
       ) {
         _ = try DefaultApiClient(transportOptions: transport)
@@ -3772,7 +3774,7 @@ import Testing
   func testNonexistentCaCertPathFailsEvenWhenVerifySslIsFalse() throws {
     let transport = try TransportOptionsBuilder()
       .verifySsl(false).caCertPath("/nonexistent/ca.pem").build()
-    let error = #expect(throws: ConfigurationError.self) {
+    let error = #expect(throws: ConfigurationException.self) {
       _ = try DefaultApiClient(transportOptions: transport)
     }
     guard case .invalidCACertificate(let message)? = error else {
@@ -3791,7 +3793,7 @@ import Testing
     try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
     defer { try? FileManager.default.removeItem(at: directory) }
     let transport = try TransportOptionsBuilder().caCertPath(directory.path).build()
-    let error = #expect(throws: ConfigurationError.self) {
+    let error = #expect(throws: ConfigurationException.self) {
       _ = try DefaultApiClient(transportOptions: transport)
     }
     guard case .invalidCACertificate(let message)? = error else {
@@ -3806,11 +3808,11 @@ import Testing
   func testNonExistentCaCertPathThrowsArgumentErrorAtConstruction() throws {
     // ca-cert-fail-fast: an explicitly configured CA certificate path that
     // cannot be read or parsed must fail fast at construction with
-    // ConfigurationError rather than silently falling back to the system
+    // ConfigurationException rather than silently falling back to the system
     // trust store (security theater). It is a configuration mistake, not
-    // an ApiError.
+    // an ApiException.
     let transport = try TransportOptionsBuilder().caCertPath("/nonexistent/ca.pem").build()
-    let error = #expect(throws: ConfigurationError.self) {
+    let error = #expect(throws: ConfigurationException.self) {
       _ = try DefaultApiClient(transportOptions: transport)
     }
     guard case .invalidCACertificate(let message)? = error else {
@@ -3964,7 +3966,7 @@ import Testing
       sent += 1
       return (Data("{}".utf8), 200, [:])
     }
-    await #expect(throws: ConfigurationError.self) {
+    await #expect(throws: ConfigurationException.self) {
       _ = try await client.sendRequest(
         method: "GET", url: origin + "/headers", headers: ["X-Bad": "a\r\nInjected: yes"], body: nil
       )
@@ -4072,7 +4074,7 @@ import Testing
   @Test("ACA certificate path that does not exist fails construction naming the certificate")
   func testACACertificatePathThatDoesNotExistFailsConstructionNamingTheCertificate() throws {
     let transport = try TransportOptionsBuilder().caCertPath("/nonexistent/ca.pem").build()
-    let error = #expect(throws: ConfigurationError.self) {
+    let error = #expect(throws: ConfigurationException.self) {
       _ = try DefaultApiClient(transportOptions: transport)
     }
     guard case .invalidCACertificate(let message)? = error else {
@@ -4173,7 +4175,8 @@ import Testing
   // bhv: misc160
   @Test("an error that is not a network failure is never retried")
   func testAnErrorThatIsNotANetworkFailureIsNeverRetried() {
-    #expect(!DefaultApiClient.isRetryableError(ConfigurationError.invalidTimeout(0), method: "GET"))
+    #expect(
+      !DefaultApiClient.isRetryableError(ConfigurationException.invalidTimeout(0), method: "GET"))
   }
 
   /* A request dropped before any response, when it is idempotent, is sent again exactly once. */
@@ -4260,7 +4263,7 @@ import Testing
         return (self.body(), 503, ["Retry-After": "0"])
       })
     let api = StoreApi(apiClient: client, config: ConfigurationBuilder().baseURL(origin).build())
-    await #expect(throws: ApiError.self) {
+    await #expect(throws: ApiException.self) {
       _ = try await api.getInventory(options: GetInventoryOptions(maxRetries: 1))
     }
     #expect(calls == 2)
@@ -4295,7 +4298,7 @@ import Testing
         return (self.body(), 503, ["Retry-After": "0"])
       })
     let api = StoreApi(apiClient: client, config: ConfigurationBuilder().baseURL(origin).build())
-    await #expect(throws: ApiError.self) {
+    await #expect(throws: ApiException.self) {
       _ = try await api.getInventory(options: GetInventoryOptions(maxRetries: 2))
     }
     #expect(calls == 3)
@@ -4345,7 +4348,7 @@ import Testing
       #expect(origin.hits + plain.requests.count == 2)
 
       let sentBefore = origin.hits + plain.requests.count
-      let error = await #expect(throws: ApiError.self) {
+      let error = await #expect(throws: ApiException.self) {
         _ = try await client.sendRequest(
           method: "POST", url: origin.origin + "/start", headers: [:], body: Data("payload".utf8))
       }
@@ -4446,7 +4449,7 @@ import Testing
   {
     let (client, origin) = try makeClient { _ in (self.body("{}"), status, [:]) }
     let api = StoreApi(apiClient: client, config: ConfigurationBuilder().baseURL(origin).build())
-    await #expect(throws: ApiError.self) {
+    await #expect(throws: ApiException.self) {
       _ = try await api.getInventory()
     }
   }
@@ -4464,7 +4467,7 @@ import Testing
           /* The connection closes before any answer. */
           return (Data(), 0, [:])
         })
-      _ = await #expect(throws: NetworkError.self) {
+      _ = await #expect(throws: NetworkException.self) {
         _ = try await client.sendRequest(
           method: method, url: origin + "/write", headers: [:], body: nil, noRedirect: false)
       }
@@ -4515,7 +4518,7 @@ import Testing
   func testAMissingCACertificateFileIsRejectedEvenWhenVerificationIsOffNamingTheFile() throws {
     let transport = try TransportOptionsBuilder()
       .verifySsl(false).caCertPath("/nonexistent/ca.pem").build()
-    let error = #expect(throws: ConfigurationError.self) {
+    let error = #expect(throws: ConfigurationException.self) {
       _ = try DefaultApiClient(transportOptions: transport)
     }
     guard case .invalidCACertificate(let message)? = error else {
@@ -4574,7 +4577,7 @@ private final class CloseGate: @unchecked Sendable {
       if isHeld() { return }
       try await _Concurrency.Task.sleep(nanoseconds: 10_000_000)
     }
-    throw ConfigurationError.invalidState("the request never reached the server")
+    throw ConfigurationException.invalidState("the request never reached the server")
   }
 }
 

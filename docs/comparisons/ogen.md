@@ -64,14 +64,14 @@ Verdicts: BETTER means better than the other side for a Go user; EQUAL means com
 | Generates compilable output for every fixture schema | no: one `oneOf` produced Go that does not parse | yes, the golden builds and its tests run in a container | ours better | finding 3 |
 | Success response type | per-operation sealed interface when more than one response is declared (`GetPetByIdRes`), concrete type when only one (`GetPetByName` returns `*Pet`) | one decoded type; several 2xx with different schemas return a generated union decoded by actual status | EQUAL | ogen: `oas_interfaces_gen.go`, `oas_client_gen.go:2957`; ours: `pkg/store_api.go:76`, docs/decisions.md "Several success responses decode by status" |
 | Non-2xx declared in the spec | returned as a value with `err == nil`, one type per status | returned as an error in a status tree | DIFFERENT (see error model) | ogen: `decodeGetPetByIdResponse` (`return &GetPetByIdNotFound{}, nil`); ours: `pkg/errors/api_error.go:327` |
-| Typed body of a declared error | yes when the response has a schema (`*Problem`) | yes: one error type per (operation, status, schema) with a typed `Body()`, such as `MemberNotFoundError.Body() *models.MemberNotFound` (#117, #123) | EQUAL | ogen: `errapi` probe `404: res=*errapi.Problem`; ours: `pkg/errors/api_error.go:297` |
-| Undeclared status | `*validate.UnexpectedStatusCodeError` keeping the `*http.Response` | still the status tree (`ClientError`, `ServerError`, ...) with headers and body | ours better | ogen src: `validate/errors.go:74`; ours probe: 418 gives `ClientError` and `ApiError` |
+| Typed body of a declared error | yes when the response has a schema (`*Problem`) | yes: one error type per (operation, status, schema) with a typed `Body()`, such as `MemberNotFoundException.Body() *models.MemberNotFound` (#117, #123) | EQUAL | ogen: `errapi` probe `404: res=*errapi.Problem`; ours: `pkg/errors/api_error.go:297` |
+| Undeclared status | `*validate.UnexpectedStatusCodeError` keeping the `*http.Response` | still the status tree (`ClientException`, `ServerException`, ...) with headers and body | ours better | ogen src: `validate/errors.go:74`; ours probe: 418 gives `ClientException` and `ApiException` |
 | Typed response headers | yes: `WidgetHeaders{XRequestID OptString; Response Widget}`, `ProblemHeaders{RetryAfter OptInt}` | a typed headers type for the declared response headers on the `WithHTTPInfo` result (D168, #77) | EQUAL | ogen: `errapi/oas_schemas_gen.go:396,606`; ours: `pkg/api_result.go:18` |
 | Optional and nullable | `OptT`, `NilT`, `OptNilT` with `Set` and `Null` flags, no pointers | `*T` for nullable; an absent value and an explicit null are sent the same way | ogen better (three states) | ogen: `OptNilString{Value, Set, Null}`; docs/decisions.md "Optional and nullable are not told apart" |
 | `oneOf` | struct with a `Type` tag and one field per variant, discriminator by explicit mapping, JSON type, or unique field | struct holding an `any`, typed constructors, `As<Variant>`/`Is<Variant>`, discriminator or declaration order | ogen better on inference, ours on constructors | https://ogen.dev/docs/types/sumtype; ogen: `Shape` with `NewCircleShape`; ours: `pkg/models/pet_food.go:41-117` |
 | `anyOf` | only some forms; the rest is "complex anyOf" and fails | supported | ours better | finding 2; docs/languages/go.md type table |
 | `allOf` | merged into one flat struct (`T` has the fields of `Base` and its own) | plain `allOf` supported; `allOf` with a discriminator is a union wrapper of the subtypes that dispatches on the discriminator (#104) | EQUAL | ogen: `typesapi` `T`; docs/languages/go.md "Known limits" |
-| Enums | named type, constants, `AllValues()`, validated on decode; an unknown value in a response is an error (`validate: invalid: kind (invalid value: huge)`) | same loud failure, `SerializationError` naming the value | EQUAL | ogen: probe `200ok`; ours: probe `200enum`; docs/decisions.md "Unknown enum values fail loudly" |
+| Enums | named type, constants, `AllValues()`, validated on decode; an unknown value in a response is an error (`validate: invalid: kind (invalid value: huge)`) | same loud failure, `SerializationException` naming the value | EQUAL | ogen: probe `200ok`; ours: probe `200enum`; docs/decisions.md "Unknown enum values fail loudly" |
 | `format: date` | `time.Time` (`OptDate`) | `civil.Date`, a value that is not a real date fails the decode (D130, #126) | EQUAL | ogen: `typesapi` `Day OptDate`; docs/languages/go.md |
 | `format: time` | `time.Time` (`OptTime`) | `string` | ogen better | ogen: `OptTime`; docs/languages/go.md |
 | `format: duration` | `time.Duration`; the docs say it uses Go's duration text, not RFC 3339 | `time.Duration` (D145), protobuf-JSON `"3600s"` | SAME type; ogen wire form UNVERIFIED | ogen: `T.D time.Duration`; https://ogen.dev/docs/features ("Incompatibility"); docs/languages/go.md |
@@ -107,7 +107,7 @@ Verdicts: BETTER means better than the other side for a Go user; EQUAL means com
 
 This list is the result of the run of 2026-11-18. Most of it has since been built, and the results table above shows the current state: typed error bodies and the error hierarchy (1, #117 and #123), typed response headers (2, D168), `date`, addresses, unbounded integers and decimals (3, D130, D146, D113, D135; `time` and `uri` stay strings), OpenTelemetry spans and metrics and the trace context from the caller's context (5, D141 and #136), a call hook around every operation (6, D141), byte streams and server-sent events (7, D119, D120, D122), and the status, headers and raw body on a decode failure (11, #135). The three-state optional (4) is declined by D112, and server and webhook generation (8) stay out of scope.
 
-1. **Typed responses and typed error bodies.** A declared 404 with a schema arrives as `*Problem`, with the fields decoded; a declared 429 arrives as `*ProblemHeaders{RetryAfter: OptInt{Value: 7, Set: true}, Response: ...}`. In our SDK the same call returns an `*ApiError` whose body is `map[string]any` (probe output: `errorBody=map[code:nf message:no]`), and the caller decodes it by hand with `GetTypedErrorBody`. This is issue #117 and part of #123.
+1. **Typed responses and typed error bodies.** A declared 404 with a schema arrives as `*Problem`, with the fields decoded; a declared 429 arrives as `*ProblemHeaders{RetryAfter: OptInt{Value: 7, Set: true}, Response: ...}`. In our SDK the same call returns an `*ApiException` whose body is `map[string]any` (probe output: `errorBody=map[code:nf message:no]`), and the caller decodes it by hand with `GetTypedErrorBody`. This is issue #117 and part of #123.
 2. **Typed response headers**, declared in the spec, as fields (`WidgetHeaders.XRequestID`).
 3. **Richer scalar types**: `time.Time` for `date` and `time`, `netip.Addr`, `url.URL`, `int` for an unbounded integer, `decimal.Decimal`. Every one of these is a known gap in docs/languages/go.md.
 4. **A three-state optional type** (`OptNilString{Set, Null}`), which our decisions list as a possible later addition.
@@ -117,14 +117,14 @@ This list is the result of the run of 2026-11-18. Most of it has since been buil
 8. **Server and webhooks** from the same spec.
 9. **Discriminator inference** for `oneOf` without an explicit discriminator (JSON type, unique field).
 10. **Raw escape hatch on an undeclared status**: `UnexpectedStatusCodeError.Payload` is the `*http.Response` with its body restored (ogen src: `validate/errors.go:74-85`).
-11. **A raw body on decode failures**: `ogenerrors.DecodeBodyError{ContentType, Body, Err}`. Our `SerializationError` carries only a message and a cause (`pkg/errors/serialization_error.go`), so a 200 with a broken body loses the status, the headers and the body (probe `200bad`: `Serialization=true Api=false`).
+11. **A raw body on decode failures**: `ogenerrors.DecodeBodyError{ContentType, Body, Err}`. Our `SerializationException` carries only a message and a cause (`pkg/errors/serialization_error.go`), so a 200 with a broken body loses the status, the headers and the body (probe `200bad`: `Serialization=true Api=false`).
 
 ## What we do better
 
 1. **Transport behaviour is part of the SDK.** Retries with backoff, `Retry-After` and an end-to-end budget (ours probe: a 429 made 3 requests, `hits=3`; ogen has no retry code), per-call `WithTimeout`/`WithMaxRetries`, proxy, CA, redirect and user-agent settings, an idempotent `Close`.
 2. **Authentication.** Full OAuth 2 and OIDC authenticators with a token manager, credentials from arguments and environment, providers for rotating tokens. ogen puts a bearer token on the request and leaves everything else to a `SecuritySource` you write; `openIdConnect` and `mutualTLS` are not implemented (ogen src `gen/gen_security.go:190`).
 3. **Server variables.** The spec's `servers` with variables become validated `ServerConfiguration` values and per-operation server variants. ogen's client takes a plain URL string.
-4. **A status-class error tree.** `errors.As(err, new(*ClientError))` catches any 4xx, and `*ApiError` any HTTP failure, whatever the status and whether or not the spec declared it. ogen has no class level: a caller switches on generated types and handles `UnexpectedStatusCodeError` separately. Request method and path travel on every error (`pkg/errors/api_error.go:92-141`), which ogen errors do not carry.
+4. **A status-class error tree.** `errors.As(err, new(*ClientException))` catches any 4xx, and `*ApiException` any HTTP failure, whatever the status and whether or not the spec declared it. ogen has no class level: a caller switches on generated types and handles `UnexpectedStatusCodeError` separately. Request method and path travel on every error (`pkg/errors/api_error.go:92-141`), which ogen errors do not carry.
 5. **Coverage and robustness of generation.** `anyOf` works, every fixture operation generates and compiles, and a spec with a dangling reference is not an obstacle.
 6. **The same SDK in twelve languages**, with one error contract, one set of decisions and one set of goldens.
 7. **A finished package**: README, SKILLS.md, generated tests, a manifest, with no runtime module to depend on.
@@ -135,7 +135,7 @@ Effort: S is one template change per language, M is a shared generator change wi
 
 | Priority | Idea from ogen | Effort | Languages | Conflict with a decision? |
 |---|---|---|---|---|
-| 1 | Keep status, headers and the raw body on a decode failure (`DecodeBodyError`), so a broken 2xx is diagnosable. Today a `SerializationError` has none of them. | S | all twelve (the contract is shared) | No. Fits "Errors say which request failed". |
+| 1 | Keep status, headers and the raw body on a decode failure (`DecodeBodyError`), so a broken 2xx is diagnosable. Today a `SerializationException` has none of them. | S | all twelve (the contract is shared) | No. Fits "Errors say which request failed". |
 | 2 | Typed error bodies decoded from the declared schema, with the leaf type generated per (operation, status, schema) rather than per schema (see the error section). | M | all twelve; Go via a typed accessor on the leaf, Rust via an enum | No. It is #117 and #123 as already planned. |
 | 3 | Fix the stale `SetTraceContextPropagator` comment, then real OpenTelemetry spans and metrics with tracer and meter providers (#108). Use ogen's attribute set (`otelogen.OperationID`, `semconv` URL template) as the reference. | M | Go first; the others have their own tracing story | No. #108 is open. |
 | 4 | Typed scalars for `date`, `time`, `ipv4`/`ipv6`, `uri`, integer without format. | M | Go (listed under review in docs/languages/go.md); the other languages already have native date types (docs/types.md) | Needs agreement across languages, as the Go page already says. #126 covers `date`. |
@@ -230,14 +230,14 @@ ogen   connection refused         res=<nil> err=do request: Get "...": dial tcp 
 
 ours   404 {"code":"nf"...}       pet=<nil> err="API returned status code 404 ..."  NotFound=true Client=true Api=true  errorBody=map[code:nf message:no]
 ours   418                        err="API returned status code 418 ..."            NotFound=false Client=true Api=true
-ours   429 with Retry-After: 0    hits=3 (retried twice), then ClientError/ApiError
+ours   429 with Retry-After: 0    hits=3 (retried twice), then ClientException/ApiException
 ours   200 with broken JSON       err="failed to deserialize JSON: ..."             Serialization=true Api=false
 ours   200 with unknown enum      err="... unexpected value huge for enum PetStatusEnum"  Serialization=true
 ours   204 where a body was expected   err="expected a response body for GetPetById but received none"  Api=true status=204
-ours   connection refused         err="request failed: Get ..."                     NetworkError=true
+ours   connection refused         err="request failed: Get ..."                     NetworkException=true
 ```
 
-Two things to note. The unknown-enum behaviour is the same in both, so the settled decision "Unknown enum values fail loudly" is also ogen's behaviour. And ogen's transport failure, decode failure and validation failure are all untyped except `DecodeBodyError` and `UnexpectedStatusCodeError` (found with `errors.As`): there is no `NetworkError`, no `Timeout`, no class a caller can catch.
+Two things to note. The unknown-enum behaviour is the same in both, so the settled decision "Unknown enum values fail loudly" is also ogen's behaviour. And ogen's transport failure, decode failure and validation failure are all untyped except `DecodeBodyError` and `UnexpectedStatusCodeError` (found with `errors.As`): there is no `NetworkException`, no `Timeout`, no class a caller can catch.
 
 ### Convenient errors, and where they stop
 
@@ -260,20 +260,20 @@ so a failure is a Go error holding the typed body and the status. Operations wit
 | Aspect | ogen | status-class tree today | #123 as written |
 |---|---|---|---|
 | Is a declared failure an error? | no, a value (except the convenient `default`) | yes | yes |
-| Catch "any client error" | not possible; no class type | `errors.As(err, new(*ClientError))` | kept |
-| Catch one status | type switch on a per-operation type | `errors.As(err, new(*NotFoundError))` | kept |
+| Catch "any client error" | not possible; no class type | `errors.As(err, new(*ClientException))` | kept |
+| Catch one status | type switch on a per-operation type | `errors.As(err, new(*NotFoundException))` | kept |
 | Catch one declared schema | the type switch already does this, per operation | not possible | a leaf type per schema |
 | Body typed by the declared schema | yes | no (`any`) | yes (with #117) |
 | Undeclared status | `UnexpectedStatusCodeError` with the `*http.Response` | typed by class, headers and body present | falls back to the status type |
 | Headers on the error | typed, if declared; lost for a response without schema | map of lower-cased strings | kept |
 | Request method and path | no | yes | kept |
 | The operation says which errors it can return | yes, in the return type (`GetPetByIdRes`) | no | the signature or documentation |
-| Network, timeout, serialization | untyped Go errors | `NetworkError`, `NetworkTimeoutError`, `SerializationError` | kept |
+| Network, timeout, serialization | untyped Go errors | `NetworkException`, `NetworkTimeoutException`, `SerializationException` | kept |
 
 What this means for the plan:
 
 1. **The Go design in #123 (an error interface, embedded structs, `errors.As` at every level) is the right shape and ogen does not have it.** ogen has per-status precision and no families. The closest thing ogen has to the plan is `ProblemStatusCode`: an error that carries the status and the typed body. #123 generalises that to every declared status, and to a tree.
-2. **The leaf must be keyed by (operation, status, schema), not by schema.** ogen's `type GetWBadRequest P` and `type GetWNotFound P` exist because one schema can be declared on several statuses. If our generator names a leaf after the schema alone (the issue's example, `ProjectNotFoundError`), a schema declared for both 400 and 404 would need to be a `BadRequestError` and a `NotFoundError` at once, which an embedding tree cannot express. Name the leaf after the schema when it is declared for one status in the whole spec, and otherwise generate one leaf per status that embeds the status type and shares the body type.
+2. **The leaf must be keyed by (operation, status, schema), not by schema.** ogen's `type GetWBadRequest P` and `type GetWNotFound P` exist because one schema can be declared on several statuses. If our generator names a leaf after the schema alone (the issue's example, `ProjectNotFoundException`), a schema declared for both 400 and 404 would need to be a `BadRequestException` and a `NotFoundException` at once, which an embedding tree cannot express. Name the leaf after the schema when it is declared for one status in the whole spec, and otherwise generate one leaf per status that embeds the status type and shares the body type.
 3. **The issue's own example needs a precondition checked.** "A 404 whose body is a project-not-found error and another 404 whose body is a user-not-found error" cannot be two responses of one operation: the `responses` object is a map keyed by status code, so one operation has at most one 404 per content type. The two shapes that really occur are (a) two operations, each with its own 404 schema, and (b) one 404 whose schema is a `oneOf`, usually with a discriminator. ogen handles (a) with two per-operation types and (b) with a sum type inside one response (its `Shape` sum type with `Type` and `IsCircle()` helpers). The fixture requested in #123 ("an operation with two declared 404 schemas") should be both shapes, or the second will not be exercised. UNVERIFIED: that ogen produces a usable type for a 404 whose body is `oneOf` (the sum type was verified for a request body only, `Shape` in `errors.yaml`).
 4. **Keep failures as errors in Go.** ogen's value-returning style is visible in the measured output above: a 404 is `err == nil`. That conflicts with the error contract in AGENTS.md ("every SDK raises the same error for the same failure") and with eleven other languages, so it should not be copied. What can be copied is that the type of the failure says what the operation can return. In Go that has to be documentation (a godoc list of the error types an operation can return) because the signature stays `(T, error)`; in Rust it can be an enum per operation, which is the shape #113 and #123 already propose.
 5. **Keep what the tree already has that ogen lacks**: the class level, request method and path, headers and the raw body on every failure, retry classification by status class (`isRetryableStatus`, `pkg/base_api.go:437`), and a typed error for transport failures.

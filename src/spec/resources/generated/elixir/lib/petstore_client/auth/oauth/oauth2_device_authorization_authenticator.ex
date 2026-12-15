@@ -133,8 +133,8 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2DeviceAuthorizationAuthenticator do
   Ask the device authorization endpoint for a device code and a user code
   (RFC 8628 section 3.1).
 
-  Raises `PetstoreClient.Errors.OAuth2ServerError` when the endpoint answers
-  with a non-2xx status and `PetstoreClient.Errors.OAuth2TokenError` when it
+  Raises `PetstoreClient.Errors.OAuth2ServerException` when the endpoint answers
+  with a non-2xx status and `PetstoreClient.Errors.OAuth2TokenException` when it
   answers 2xx with an unusable body.
   """
   @spec request_device_authorization(t()) :: DeviceAuthorization.t()
@@ -154,8 +154,8 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2DeviceAuthorizationAuthenticator do
   (RFC 8628 section 3.4), then replace the session with the token it issued.
 
   `authorization_pending` keeps polling and `slow_down` adds five seconds to
-  the interval. Any other error is raised as `PetstoreClient.Errors.OAuth2ServerError`,
-  and a device code that expires first raises `PetstoreClient.Errors.OAuth2TokenError`.
+  the interval. Any other error is raised as `PetstoreClient.Errors.OAuth2ServerException`,
+  and a device code that expires first raises `PetstoreClient.Errors.OAuth2TokenException`.
   """
   @spec poll_for_token(t(), DeviceAuthorization.t()) :: t()
   def poll_for_token(%__MODULE__{} = self, %DeviceAuthorization{} = authorization) do
@@ -177,7 +177,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2DeviceAuthorizationAuthenticator do
     clock = token_clock(self)
 
     if clock.monotonic_ms() - started + interval * 1000 > authorization.expires_in * 1000 do
-      raise PetstoreClient.Errors.OAuth2TokenError,
+      raise PetstoreClient.Errors.OAuth2TokenException,
         message: "Device authorization expired before the user approved it"
     end
 
@@ -188,7 +188,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2DeviceAuthorizationAuthenticator do
         _token = OAuth2TokenManager.exchange(self.token_manager, self.token_url, params)
         :done
       rescue
-        e in PetstoreClient.Errors.OAuth2ServerError -> {:server_error, e, __STACKTRACE__}
+        e in PetstoreClient.Errors.OAuth2ServerException -> {:server_error, e, __STACKTRACE__}
       end
 
     case result do
@@ -215,11 +215,11 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2DeviceAuthorizationAuthenticator do
           map
 
         {:ok, _} ->
-          raise PetstoreClient.Errors.OAuth2TokenError,
+          raise PetstoreClient.Errors.OAuth2TokenException,
             message: "Device authorization response is not a JSON object"
 
         _ ->
-          raise PetstoreClient.Errors.OAuth2TokenError,
+          raise PetstoreClient.Errors.OAuth2TokenException,
             message: "Device authorization response is not valid JSON"
       end
 
@@ -230,7 +230,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2DeviceAuthorizationAuthenticator do
             value
 
           _ ->
-            raise PetstoreClient.Errors.OAuth2TokenError,
+            raise PetstoreClient.Errors.OAuth2TokenException,
               message: "Device authorization response missing or empty #{field} field"
         end
       end)

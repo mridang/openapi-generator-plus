@@ -65,13 +65,13 @@ public class OAuth2ImplicitAuthenticator: BaseAuthenticator, HttpAwareAuthentica
   /// only fail at the next API call via the Authorization-header concat,
   /// allowing HTTP header injection from a redirect-fragment-derived value.
   ///
-  /// - Throws: ``ConfigurationError/invalidArgument(_:)`` on invalid input;
+  /// - Throws: ``ConfigurationException/invalidArgument(_:)`` on invalid input;
   ///   the previous token is kept.
   public func setAccessToken(_ token: String) throws {
     for scalar in token.unicodeScalars {
       let v = scalar.value
       if v != 0x09 && (v < 0x20 || v >= 0x7F) {
-        throw ConfigurationError.invalidArgument(
+        throw ConfigurationException.invalidArgument(
           "Access token must contain only printable ASCII characters (RFC 7230 §3.2.6)"
         )
       }
@@ -83,11 +83,12 @@ public class OAuth2ImplicitAuthenticator: BaseAuthenticator, HttpAwareAuthentica
   ///
   /// - Parameter state: Optional state parameter for CSRF protection.
   /// - Returns: The authorization URL string.
-  /// - Throws: ``ConfigurationError/invalidArgument(_:)`` when the
+  /// - Throws: ``ConfigurationException/invalidArgument(_:)`` when the
   ///   configured authorization URL is malformed.
   public func buildAuthorizationURL(state: String = "") throws -> String {
     guard var components = URLComponents(string: authorizationURL) else {
-      throw ConfigurationError.invalidArgument("malformed authorization URL: \(authorizationURL)")
+      throw ConfigurationException.invalidArgument(
+        "malformed authorization URL: \(authorizationURL)")
     }
     /* RFC 6749 §3.1: the authorization endpoint URI MAY already include
      * a query component. Preserve existing query items instead of
@@ -115,18 +116,20 @@ public class OAuth2ImplicitAuthenticator: BaseAuthenticator, HttpAwareAuthentica
     components.percentEncodedQuery = (existing + added).filter { !$0.isEmpty }.joined(
       separator: "&")
     guard let url = components.url else {
-      throw ConfigurationError.invalidArgument("malformed authorization URL: \(authorizationURL)")
+      throw ConfigurationException.invalidArgument(
+        "malformed authorization URL: \(authorizationURL)")
     }
     return url.absoluteString
   }
 
   /// Returns the Bearer authentication header.
   ///
-  /// - Throws: ``ConfigurationError/invalidState(_:)`` when no access token
+  /// - Throws: ``ConfigurationException/invalidState(_:)`` when no access token
   ///   has been set yet.
   override public func authHeaders() async throws -> [String: String] {
     guard !accessToken.isEmpty else {
-      throw ConfigurationError.invalidState("Must set the access token before making API requests")
+      throw ConfigurationException.invalidState(
+        "Must set the access token before making API requests")
     }
     return ["Authorization": "Bearer \(accessToken)"]
   }

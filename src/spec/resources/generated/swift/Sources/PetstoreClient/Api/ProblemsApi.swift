@@ -28,14 +28,14 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
   ///   - fallbackId: The fallbackId path parameter.
   ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``UnexpectedFailureError`` on HTTP default with a ``UnexpectedFailure`` body
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``UnexpectedFailureException`` on HTTP default with a ``UnexpectedFailure`` body
   public func getFallback(fallbackId: String, options: GetFallbackOptions? = nil) async throws
     -> ModelResult
   {
     let result = try await getFallbackWithHTTPInfo(fallbackId: fallbackId, options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for getFallback but received none",
         responseBody: result.rawBody,
@@ -47,8 +47,8 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
 
   /// Performs the getFallback operation and returns the full API result.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``UnexpectedFailureError`` on HTTP default with a ``UnexpectedFailure`` body
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``UnexpectedFailureException`` on HTTP default with a ``UnexpectedFailure`` body
   public func getFallbackWithHTTPInfo(fallbackId: String, options: GetFallbackOptions? = nil)
     async throws -> ApiResult<ModelResult>
   {
@@ -85,7 +85,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
       errorSchemas: [
-        "default": UnexpectedFailureError.fromErrorResponse
+        "default": UnexpectedFailureException.fromErrorResponse
       ]
     )
 
@@ -98,14 +98,14 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
   ///   - memberId: The memberId path parameter.
   ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``MemberNotFoundError`` on HTTP 404 with a ``MemberNotFound`` body
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``MemberNotFoundException`` on HTTP 404 with a ``MemberNotFound`` body
   public func getMember(memberId: String, options: GetMemberOptions? = nil) async throws
     -> ModelResult
   {
     let result = try await getMemberWithHTTPInfo(memberId: memberId, options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for getMember but received none",
         responseBody: result.rawBody,
@@ -117,8 +117,8 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
 
   /// Performs the getMember operation and returns the full API result.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``MemberNotFoundError`` on HTTP 404 with a ``MemberNotFound`` body
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``MemberNotFoundException`` on HTTP 404 with a ``MemberNotFound`` body
   public func getMemberWithHTTPInfo(memberId: String, options: GetMemberOptions? = nil) async throws
     -> ApiResult<ModelResult>
   {
@@ -155,7 +155,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
       errorSchemas: [
-        "404": MemberNotFoundError.fromErrorResponse
+        "404": MemberNotFoundException.fromErrorResponse
       ]
     )
 
@@ -168,14 +168,14 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
   ///   - projectId: The projectId path parameter.
   ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``ProjectNotFoundError`` on HTTP 404 with a ``ProjectNotFound`` body
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``ProjectNotFoundException`` on HTTP 404 with a ``ProjectNotFound`` body
   public func getProject(projectId: String, options: GetProjectOptions? = nil) async throws
     -> ModelResult
   {
     let result = try await getProjectWithHTTPInfo(projectId: projectId, options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for getProject but received none",
         responseBody: result.rawBody,
@@ -187,8 +187,8 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
 
   /// Performs the getProject operation and returns the full API result.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``ProjectNotFoundError`` on HTTP 404 with a ``ProjectNotFound`` body
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``ProjectNotFoundException`` on HTTP 404 with a ``ProjectNotFound`` body
   public func getProjectWithHTTPInfo(projectId: String, options: GetProjectOptions? = nil)
     async throws -> ApiResult<ModelResult>
   {
@@ -225,7 +225,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
       errorSchemas: [
-        "404": ProjectNotFoundError.fromErrorResponse
+        "404": ProjectNotFoundException.fromErrorResponse
       ]
     )
 
@@ -238,13 +238,13 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
   ///   - rangeId: The rangeId path parameter.
   ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``RejectedRequestError`` on HTTP 4XX with a ``RejectedRequest`` body
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``RejectedRequestException`` on HTTP 4XX with a ``RejectedRequest`` body
   public func getRange(rangeId: String, options: GetRangeOptions? = nil) async throws -> ModelResult
   {
     let result = try await getRangeWithHTTPInfo(rangeId: rangeId, options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for getRange but received none",
         responseBody: result.rawBody,
@@ -256,8 +256,8 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
 
   /// Performs the getRange operation and returns the full API result.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``RejectedRequestError`` on HTTP 4XX with a ``RejectedRequest`` body
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``RejectedRequestException`` on HTTP 4XX with a ``RejectedRequest`` body
   public func getRangeWithHTTPInfo(rangeId: String, options: GetRangeOptions? = nil) async throws
     -> ApiResult<ModelResult>
   {
@@ -294,7 +294,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
       errorSchemas: [
-        "4XX": RejectedRequestError.fromErrorResponse
+        "4XX": RejectedRequestException.fromErrorResponse
       ]
     )
 
@@ -307,14 +307,14 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
   ///   - upstreamId: The upstreamId path parameter.
   ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``UpstreamFailureError`` on HTTP 5XX with a ``UpstreamFailure`` body
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``UpstreamFailureException`` on HTTP 5XX with a ``UpstreamFailure`` body
   public func getUpstream(upstreamId: String, options: GetUpstreamOptions? = nil) async throws
     -> ModelResult
   {
     let result = try await getUpstreamWithHTTPInfo(upstreamId: upstreamId, options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for getUpstream but received none",
         responseBody: result.rawBody,
@@ -326,8 +326,8 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
 
   /// Performs the getUpstream operation and returns the full API result.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``UpstreamFailureError`` on HTTP 5XX with a ``UpstreamFailure`` body
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``UpstreamFailureException`` on HTTP 5XX with a ``UpstreamFailure`` body
   public func getUpstreamWithHTTPInfo(upstreamId: String, options: GetUpstreamOptions? = nil)
     async throws -> ApiResult<ModelResult>
   {
@@ -364,7 +364,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
       errorSchemas: [
-        "5XX": UpstreamFailureError.fromErrorResponse
+        "5XX": UpstreamFailureException.fromErrorResponse
       ]
     )
 
@@ -377,14 +377,14 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
   ///   - lockId: The lockId path parameter.
   ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``StateConflictError`` on HTTP 409 with a ``StateConflict`` body
-  ///   - ``StateConflictError`` on HTTP 423 with a ``StateConflict`` body
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``StateConflictException`` on HTTP 409 with a ``StateConflict`` body
+  ///   - ``StateConflictException`` on HTTP 423 with a ``StateConflict`` body
   public func takeLock(lockId: String, options: TakeLockOptions? = nil) async throws -> ModelResult
   {
     let result = try await takeLockWithHTTPInfo(lockId: lockId, options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for takeLock but received none",
         responseBody: result.rawBody,
@@ -396,9 +396,9 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
 
   /// Performs the takeLock operation and returns the full API result.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``StateConflictError`` on HTTP 409 with a ``StateConflict`` body
-  ///   - ``StateConflictError`` on HTTP 423 with a ``StateConflict`` body
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``StateConflictException`` on HTTP 409 with a ``StateConflict`` body
+  ///   - ``StateConflictException`` on HTTP 423 with a ``StateConflict`` body
   public func takeLockWithHTTPInfo(lockId: String, options: TakeLockOptions? = nil) async throws
     -> ApiResult<ModelResult>
   {
@@ -435,8 +435,8 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
       errorSchemas: [
-        "409": StateConflictError.fromErrorResponse,
-        "423": StateConflictError.fromErrorResponse,
+        "409": StateConflictException.fromErrorResponse,
+        "423": StateConflictException.fromErrorResponse,
       ]
     )
 

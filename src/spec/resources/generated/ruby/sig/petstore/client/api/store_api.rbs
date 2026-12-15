@@ -65,6 +65,10 @@ module Petstore::Client
       def search_store_with_http_info: (?Options::SearchStoreOptions? options) -> ::Petstore::Client::ApiResult[Array[Models::Order]]
       def submit_allowance: (Models::Allowance allowance, ?Options::SubmitAllowanceOptions? options) -> void
       def submit_allowance_with_http_info: (Models::Allowance allowance, ?Options::SubmitAllowanceOptions? options) -> ::Petstore::Client::ApiResult[nil]
+      def submit_ticket: (Models::SubmitTicket submit_ticket, ?Options::SubmitTicketOptions? options) -> Models::SubmitTicket
+      def submit_ticket_with_http_info: (Models::SubmitTicket submit_ticket, ?Options::SubmitTicketOptions? options) -> ::Petstore::Client::ApiResult[Models::SubmitTicket]
+      def submit_ticket_0: (?Options::SubmitTicket0Options? options) -> void
+      def submit_ticket_0_with_http_info: (?Options::SubmitTicket0Options? options) -> ::Petstore::Client::ApiResult[nil]
       def trace_memo: (String memo_id, ?Options::TraceMemoOptions? options) -> void
       def trace_memo_with_http_info: (String memo_id, ?Options::TraceMemoOptions? options) -> ::Petstore::Client::ApiResult[nil]
       def watch_notices_stream: (?Options::WatchNoticesOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::SseStream
@@ -130,6 +134,10 @@ module Petstore::Client
       def search_store_with_http_info: (?Options::SearchStoreOptions? options) -> ::Petstore::Client::ApiResult[Array[Models::Order]]
       def submit_allowance: (Models::Allowance allowance, ?Options::SubmitAllowanceOptions? options) -> void
       def submit_allowance_with_http_info: (Models::Allowance allowance, ?Options::SubmitAllowanceOptions? options) -> ::Petstore::Client::ApiResult[nil]
+      def submit_ticket: (Models::SubmitTicket submit_ticket, ?Options::SubmitTicketOptions? options) -> Models::SubmitTicket
+      def submit_ticket_with_http_info: (Models::SubmitTicket submit_ticket, ?Options::SubmitTicketOptions? options) -> ::Petstore::Client::ApiResult[Models::SubmitTicket]
+      def submit_ticket_0: (?Options::SubmitTicket0Options? options) -> void
+      def submit_ticket_0_with_http_info: (?Options::SubmitTicket0Options? options) -> ::Petstore::Client::ApiResult[nil]
       def trace_memo: (String memo_id, ?Options::TraceMemoOptions? options) -> void
       def trace_memo_with_http_info: (String memo_id, ?Options::TraceMemoOptions? options) -> ::Petstore::Client::ApiResult[nil]
       def watch_notices_stream: (?Options::WatchNoticesOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::SseStream

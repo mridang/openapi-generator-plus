@@ -20,6 +20,8 @@ AccessRefusalError.static readonly __requiredNullableFields: ReadonlySet<string>
 AccessRefusalError.static readonly __stringDecimalFields: ReadonlySet<string>
 AccessRefusalError.static readonly __uuidFields: ReadonlySet<string>
 AccessRefusalError.with(patch: Partial<AccessRefusalError>): AccessRefusalError
+AccessRefusalException.constructor(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: AccessRefusal | null, options?: ApiErrorOptions)
+AccessRefusalException.static fromErrorResponse(statusCode: number, responseHeaders: ResponseHeaders | null, responseBody: string | null, request?: { readonly method: string; readonly path: string; readonly clock?: Clock; }): ApiException
 Account.__validate(): void
 Account.constructor(data?: Partial<Account>)
 Account.equals(other: unknown): boolean
@@ -182,22 +184,22 @@ AllowanceTier.static readonly __uuidFields: ReadonlySet<string>
 AllowanceTier.with(patch: Partial<AllowanceTier>): AllowanceTier
 ApiClient.readonly clock?: Clock | undefined
 ApiClient.sendRequest(method: string, url: string, headers: Record<string, string>, body: string | Uint8Array | Record<string, unknown> | BodySource | null, options?: SendRequestOptions): Promise<ApiHttpResponse>
-ApiError.constructor<T = unknown>(statusCode: number, message: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
-ApiError.get isRetryable: boolean
-ApiError.get requestId: string | null
-ApiError.getTypedErrorBody<U>(clazz: ClassConstructor<U>): U | null [uses class-transformer:ClassConstructor]
-ApiError.readonly errorBody: T | null
-ApiError.readonly requestMethod: string | null
-ApiError.readonly requestPath: string | null
-ApiError.readonly responseBody: string | null
-ApiError.readonly responseHeaders: ResponseHeaders | null
-ApiError.readonly statusCode: number
-ApiError.static fromResponse(statusCode: number, responseHeaders: ResponseHeaders | null, responseBody: string | null, request?: { readonly method: string; readonly path: string; readonly clock?: Clock; }, errorSchemas?: ErrorSchemas): ApiError
-ApiError.toString(): string
 ApiErrorOptions.readonly cause?: unknown
 ApiErrorOptions.readonly clock?: Clock | undefined
 ApiErrorOptions.readonly requestMethod?: string | undefined
 ApiErrorOptions.readonly requestPath?: string | undefined
+ApiException.constructor<T = unknown>(statusCode: number, message: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
+ApiException.get isRetryable: boolean
+ApiException.get requestId: string | null
+ApiException.getTypedErrorBody<U>(clazz: ClassConstructor<U>): U | null [uses class-transformer:ClassConstructor]
+ApiException.readonly errorBody: T | null
+ApiException.readonly requestMethod: string | null
+ApiException.readonly requestPath: string | null
+ApiException.readonly responseBody: string | null
+ApiException.readonly responseHeaders: ResponseHeaders | null
+ApiException.readonly statusCode: number
+ApiException.static fromResponse(statusCode: number, responseHeaders: ResponseHeaders | null, responseBody: string | null, request?: { readonly method: string; readonly path: string; readonly clock?: Clock; }, errorSchemas?: ErrorSchemas): ApiException
+ApiException.toString(): string
 ApiKeyAuthenticator.constructor(host: string, keyParamName: string, apiKey: string | undefined, location: ApiKeyLocation)
 ApiKeyAuthenticator.getAuthHeaders(): Record<string, string>
 ApiKeyAuthenticator.getAuthHeadersAsync(): Promise<Record<string, string>>
@@ -296,8 +298,8 @@ Authenticator.getAuthHeadersAsync(): Promise<Record<string, string>>
 Authenticator.getCookieParams(): Record<string, string>
 Authenticator.getHost(): string
 Authenticator.getQueryParams(): Record<string, string>
-BadGatewayError.constructor<T = unknown>(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
-BadRequestError.constructor<T = unknown>(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
+BadGatewayException.constructor<T = unknown>(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
+BadRequestException.constructor<T = unknown>(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
 BasicAuthenticator.constructor(host: string, username: string | undefined, password: string | undefined)
 BasicAuthenticator.getAuthHeaders(): Record<string, string>
 BasicAuthenticator.getAuthHeadersAsync(): Promise<Record<string, string>>
@@ -428,7 +430,6 @@ Client.static withAuthenticator(authenticator: Authenticator, transportOptions?:
 Client.static withToken(host: string, accessToken?: string | CredentialProvider, transportOptions?: TransportOptions, clientOptions?: ClientOptions): Client
 ClientAuthMethod.Basic = "basic"
 ClientAuthMethod.Body = "body"
-ClientError.constructor<T = unknown>(statusCode: number, message: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
 ClientErrorModel.__validate(): void
 ClientErrorModel.constructor(data?: Partial<ClientErrorModel>)
 ClientErrorModel.equals(other: unknown): boolean
@@ -440,6 +441,7 @@ ClientErrorModel.static readonly __requiredNullableFields: ReadonlySet<string>
 ClientErrorModel.static readonly __stringDecimalFields: ReadonlySet<string>
 ClientErrorModel.static readonly __uuidFields: ReadonlySet<string>
 ClientErrorModel.with(patch: Partial<ClientErrorModel>): ClientErrorModel
+ClientException.constructor<T = unknown>(statusCode: number, message: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
 ClientInterface.close(): Promise<void>
 ClientInterface.readonly adoptions: AdoptionsApiInterface
 ClientInterface.readonly documents: DocumentsApiInterface
@@ -470,7 +472,6 @@ ConfigurationBuilder.defaultHeader(name: string, value: string): this
 ConfigurationBuilder.defaultHeaders(headers: Record<string, string>): this
 ConfigurationBuilder.server(serverConfig: ServerConfiguration, variables?: Record<string, string>): this
 ConfigurationBuilder.validateConstraints(validate: boolean): this
-ConflictError.constructor<T = unknown>(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
 ConflictErrorModel.__validate(): void
 ConflictErrorModel.constructor(data?: Partial<ConflictErrorModel>)
 ConflictErrorModel.equals(other: unknown): boolean
@@ -482,6 +483,7 @@ ConflictErrorModel.static readonly __requiredNullableFields: ReadonlySet<string>
 ConflictErrorModel.static readonly __stringDecimalFields: ReadonlySet<string>
 ConflictErrorModel.static readonly __uuidFields: ReadonlySet<string>
 ConflictErrorModel.with(patch: Partial<ConflictErrorModel>): ConflictErrorModel
+ConflictException.constructor<T = unknown>(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
 ConstChildA.__validate(): void
 ConstChildA.constructor(data?: Partial<ConstChildA>)
 ConstChildA.equals(other: unknown): boolean
@@ -556,7 +558,7 @@ DefaultApiClient.protected prepareDispatcher(): Promise<unknown>
 DefaultApiClient.protected readonly transportOptions: TransportOptions
 DefaultApiClient.protected releaseTransport(): Promise<void>
 DefaultApiClient.protected static isDecodeFailure(error: unknown): boolean
-DefaultApiClient.protected static transportError(error: unknown, method: string, url: string): ApiError
+DefaultApiClient.protected static transportError(error: unknown, method: string, url: string): ApiException
 DefaultApiClient.protected supportedEncodings(): string
 DefaultApiClient.readonly clock: Clock
 DefaultApiClient.readonly jitter: boolean
@@ -566,7 +568,7 @@ DefaultApiClient.static buildContentDisposition(name: string, filename: string):
 DefaultApiClient.static buildDispatcher(transportOptions: TransportOptions): ProxyAgent | Agent | undefined [uses undici:Agent, undici:ProxyAgent]
 DefaultApiClient.static collectHeaders(response: Response): ResponseHeaders
 DefaultApiClient.static decodeBody(buf: Uint8Array, contentType?: string): string
-DefaultApiClient.static ensureDecoded(buf: Uint8Array, contentEncoding: string, statusCode?: number, responseHeaders?: ResponseHeaders | null, cap?: { readonly limit: number; readonly tooLarge: () => ApiError; }, decoders?: ReadonlyMap<string, ContentDecoder>): Promise<Uint8Array>
+DefaultApiClient.static ensureDecoded(buf: Uint8Array, contentEncoding: string, statusCode?: number, responseHeaders?: ResponseHeaders | null, cap?: { readonly limit: number; readonly tooLarge: () => ApiException; }, decoders?: ReadonlyMap<string, ContentDecoder>): Promise<Uint8Array>
 DefaultApiClient.static isReplayableRequestBody(body: unknown): boolean
 DefaultApiClient.static mimeTypeForFilename(filename: string): string
 DefaultApiClient.static redactUrl(url: string): string
@@ -767,7 +769,7 @@ FindPetsByStatusOptions.readonly filter?: { [key: string]: string; } | undefined
 FindPetsByStatusOptions.readonly n2ndPage?: number | undefined
 FindPetsByStatusOptions.readonly reportDate?: string | Date | undefined
 FindPetsByStatusOptions.readonly status?: string | undefined
-ForbiddenError.constructor<T = unknown>(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
+ForbiddenException.constructor<T = unknown>(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
 FormatDefaults.__validate(): void
 FormatDefaults.constructor(data?: Partial<FormatDefaults>)
 FormatDefaults.equals(other: unknown): boolean
@@ -805,7 +807,7 @@ Freeform.static readonly __requiredNullableFields: ReadonlySet<string>
 Freeform.static readonly __stringDecimalFields: ReadonlySet<string>
 Freeform.static readonly __uuidFields: ReadonlySet<string>
 Freeform.with(patch: Partial<Freeform>): Freeform
-GatewayTimeoutError.constructor<T = unknown>(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
+GatewayTimeoutException.constructor<T = unknown>(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
 GetAdoptionOptions.readonly maxFee?: number | undefined
 GetAdoptionOptions.readonly minFee?: number | undefined
 GetBySwatchOptions.readonly preferredSwatch?: Swatch | undefined
@@ -864,7 +866,7 @@ GetStagingPetInfoServerStagingServer.getUrl(): string
 GetStagingPetInfoServerStagingServer.readonly environment: GetStagingPetInfoServerEnvironment
 GetStagingPetInfoServerStagingServer.readonly version: GetStagingPetInfoServerVersion
 GetStockItemOptions.readonly asOf?: Date | undefined
-GoneError.constructor<T = unknown>(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
+GoneException.constructor<T = unknown>(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
 HeadMemoResponseHeaders.readonly xRevision: number | undefined
 HeadMemoResponseHeaders.static from(headers: ResponseHeaders): HeadMemoResponseHeaders
 HealthApi.constructor(apiClient?: ApiClient, config?: Configuration, authenticator?: Authenticator | null, schemeAuthenticators?: Readonly<Record<string, Authenticator>> | null)
@@ -890,7 +892,7 @@ HealthApiInterface.probeHealth(probe: ProbeHealthProbeParameter, requestOptions?
 HealthApiInterface.probeHealthWithHttpInfo(probe: ProbeHealthProbeParameter, requestOptions?: RequestOptions): Promise<ApiResult<string>>
 HttpAwareAuthenticator.setApiClient(apiClient: ApiClient): void
 InternalApiKeyAuthenticator.constructor(host: string, apiKey?: string)
-InternalServerError.constructor<T = unknown>(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
+InternalServerErrorException.constructor<T = unknown>(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
 JournalEntry.asLinesEntry(): LinesEntry | null
 JournalEntry.asTextEntry(): TextEntry | null
 JournalEntry.constructor(instance: JournalEntryType | JournalEntryType[])
@@ -1006,7 +1008,7 @@ ListPetPageNumbersOptions.readonly page?: number | undefined
 ListPetPageNumbersOptions.readonly perPage?: number | undefined
 ListPetsAfterOptions.readonly limit?: number | undefined
 ListPetsAfterOptions.readonly startingAfter?: string | undefined
-LockedError.constructor<T = unknown>(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
+LockedException.constructor<T = unknown>(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
 MachineAuthClientCredentialsAuthenticator.constructor(host: string, clientId?: string, clientSecret?: string)
 MachineAuthClientCredentialsAuthenticator.static readonly METADATA_URL: "https://auth.example.com/.well-known/oauth-authorization-server"
 Measurement.__validate(): void
@@ -1045,8 +1047,8 @@ MemberNotFound.static readonly __requiredNullableFields: ReadonlySet<string>
 MemberNotFound.static readonly __stringDecimalFields: ReadonlySet<string>
 MemberNotFound.static readonly __uuidFields: ReadonlySet<string>
 MemberNotFound.with(patch: Partial<MemberNotFound>): MemberNotFound
-MemberNotFoundError.constructor(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: MemberNotFound | null, options?: ApiErrorOptions)
-MemberNotFoundError.static fromErrorResponse(statusCode: number, responseHeaders: ResponseHeaders | null, responseBody: string | null, request?: { readonly method: string; readonly path: string; readonly clock?: Clock; }): ApiError
+MemberNotFoundException.constructor(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: MemberNotFound | null, options?: ApiErrorOptions)
+MemberNotFoundException.static fromErrorResponse(statusCode: number, responseHeaders: ResponseHeaders | null, responseBody: string | null, request?: { readonly method: string; readonly path: string; readonly clock?: Clock; }): ApiException
 Memo.__validate(): void
 Memo.constructor(data?: Partial<Memo>)
 Memo.equals(other: unknown): boolean
@@ -1076,7 +1078,7 @@ Metadata.static readonly __requiredNullableFields: ReadonlySet<string>
 Metadata.static readonly __stringDecimalFields: ReadonlySet<string>
 Metadata.static readonly __uuidFields: ReadonlySet<string>
 Metadata.with(patch: Partial<Metadata>): Metadata
-MethodNotAllowedError.constructor<T = unknown>(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
+MethodNotAllowedException.constructor<T = unknown>(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
 Model2faSettingsValueValue.asNote(): Note | null
 Model2faSettingsValueValue.asTagged(): Tagged | null
 Model2faSettingsValueValue.constructor(instance: Model2faSettingsValueValueType | Model2faSettingsValueValueType[])
@@ -1160,10 +1162,10 @@ NestedMapHolder.static readonly __requiredNullableFields: ReadonlySet<string>
 NestedMapHolder.static readonly __stringDecimalFields: ReadonlySet<string>
 NestedMapHolder.static readonly __uuidFields: ReadonlySet<string>
 NestedMapHolder.with(patch: Partial<NestedMapHolder>): NestedMapHolder
-NetworkError.constructor(message: string, options?: ApiErrorOptions)
-NetworkTimeoutError.constructor(message: string, options?: ApiErrorOptions)
-NotFoundError.constructor<T = unknown>(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
-NotImplementedError.constructor<T = unknown>(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
+NetworkException.constructor(message: string, options?: ApiErrorOptions)
+NetworkTimeoutException.constructor(message: string, options?: ApiErrorOptions)
+NotFoundException.constructor<T = unknown>(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
+NotImplementedException.constructor<T = unknown>(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
 Note.__validate(): void
 Note.constructor(data?: Partial<Note>)
 Note.equals(other: unknown): boolean
@@ -1250,14 +1252,14 @@ OAuth2PasswordAuthenticator.getQueryParams(): Record<string, string>
 OAuth2PasswordAuthenticator.invalidateAccessToken(): void
 OAuth2PasswordAuthenticator.setApiClient(apiClient: ApiClient): void
 OAuth2PasswordAuthenticator.toJSON(): Record<string, string>
-OAuth2ServerError.constructor(statusCode: number, code: string | null, description: string | null, uri: string | null, rawBody: string)
-OAuth2ServerError.readonly code: string | null
-OAuth2ServerError.readonly description: string | null
-OAuth2ServerError.readonly rawBody: string
-OAuth2ServerError.readonly statusCode: number
-OAuth2ServerError.readonly uri: string | null
-OAuth2TokenError.constructor(message: string)
-OpenAPIError.constructor(message: string, options?: { cause?: unknown; })
+OAuth2ServerException.constructor(statusCode: number, code: string | null, description: string | null, uri: string | null, rawBody: string)
+OAuth2ServerException.readonly code: string | null
+OAuth2ServerException.readonly description: string | null
+OAuth2ServerException.readonly rawBody: string
+OAuth2ServerException.readonly statusCode: number
+OAuth2ServerException.readonly uri: string | null
+OAuth2TokenException.constructor(message: string)
+OpenAPIException.constructor(message: string, options?: { cause?: unknown; })
 OpenIdConnectAuthenticator.buildAuthorizationUrl(state?: string): Promise<string>
 OpenIdConnectAuthenticator.constructor(host: string, openIdConnectUrl: string, clientId: string, clientSecret: string, redirectUri: string, scopes: string[])
 OpenIdConnectAuthenticator.exchangeCode(code: string): Promise<void>
@@ -1307,8 +1309,8 @@ Packet.with(patch: Partial<Packet>): Packet
 Page.readonly items: readonly T[]
 Page.readonly nextCursor: C | null
 Page.readonly result: ApiResult<unknown>
-PaginationError.constructor(message: string, options?: { requestPath?: string | null; cause?: unknown; })
-PaginationError.readonly requestPath: string | null
+PaginationException.constructor(message: string, options?: { requestPath?: string | null; cause?: unknown; })
+PaginationException.readonly requestPath: string | null
 Paginator.items(): AsyncGenerator<T, void, undefined>
 Paginator.pages(): AsyncGenerator<Page<T, C>, void, undefined>
 Paginator.static ofCursor<T, C extends string | number, B>(start: C | null | undefined, fetch: (cursor: C | undefined) => Promise<ApiResult<B>>, items: (page: B) => readonly T[] | null | undefined, next: (page: B) => C | null | undefined, requestPath: string): Paginator<T, C>
@@ -1333,8 +1335,8 @@ PatchMemoResponseHeaders.readonly xExpiresAt: Date | undefined
 PatchMemoResponseHeaders.readonly xLabels: string[] | undefined
 PatchMemoResponseHeaders.readonly xRevision: number | undefined
 PatchMemoResponseHeaders.static from(headers: ResponseHeaders): PatchMemoResponseHeaders
-PayloadTooLargeError.constructor<T = unknown>(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
-PaymentRequiredError.constructor<T = unknown>(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
+PayloadTooLargeException.constructor<T = unknown>(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
+PaymentRequiredException.constructor<T = unknown>(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
 Pet.__validate(): void
 Pet.constructor(data?: Partial<Pet>)
 Pet.equals(other: unknown): boolean
@@ -1936,8 +1938,8 @@ ProjectNotFound.static readonly __requiredNullableFields: ReadonlySet<string>
 ProjectNotFound.static readonly __stringDecimalFields: ReadonlySet<string>
 ProjectNotFound.static readonly __uuidFields: ReadonlySet<string>
 ProjectNotFound.with(patch: Partial<ProjectNotFound>): ProjectNotFound
-ProjectNotFoundError.constructor(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: ProjectNotFound | null, options?: ApiErrorOptions)
-ProjectNotFoundError.static fromErrorResponse(statusCode: number, responseHeaders: ResponseHeaders | null, responseBody: string | null, request?: { readonly method: string; readonly path: string; readonly clock?: Clock; }): ApiError
+ProjectNotFoundException.constructor(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: ProjectNotFound | null, options?: ApiErrorOptions)
+ProjectNotFoundException.static fromErrorResponse(statusCode: number, responseHeaders: ResponseHeaders | null, responseBody: string | null, request?: { readonly method: string; readonly path: string; readonly clock?: Clock; }): ApiException
 Reading.__validate(): void
 Reading.constructor(data?: Partial<Reading>)
 Reading.equals(other: unknown): boolean
@@ -2012,14 +2014,14 @@ RejectedRequest.static readonly __requiredNullableFields: ReadonlySet<string>
 RejectedRequest.static readonly __stringDecimalFields: ReadonlySet<string>
 RejectedRequest.static readonly __uuidFields: ReadonlySet<string>
 RejectedRequest.with(patch: Partial<RejectedRequest>): RejectedRequest
-RejectedRequestError.constructor(statusCode: number, message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: RejectedRequest | null, options?: ApiErrorOptions)
-RejectedRequestError.static fromErrorResponse(statusCode: number, responseHeaders: ResponseHeaders | null, responseBody: string | null, request?: { readonly method: string; readonly path: string; readonly clock?: Clock; }): ApiError
+RejectedRequestException.constructor(statusCode: number, message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: RejectedRequest | null, options?: ApiErrorOptions)
+RejectedRequestException.static fromErrorResponse(statusCode: number, responseHeaders: ResponseHeaders | null, responseBody: string | null, request?: { readonly method: string; readonly path: string; readonly clock?: Clock; }): ApiException
 RequestOptions.readonly headers?: Readonly<Record<string, string>> | undefined
 RequestOptions.readonly maxRetries?: number | undefined
 RequestOptions.readonly rawQuery?: string | undefined
 RequestOptions.readonly signal?: AbortSignal | undefined
 RequestOptions.readonly timeout?: number | null | undefined
-RequestTimeoutError.constructor<T = unknown>(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
+RequestTimeoutException.constructor<T = unknown>(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
 RequiredNullable.__validate(): void
 RequiredNullable.constructor(data?: Partial<RequiredNullable>)
 RequiredNullable.equals(other: unknown): boolean
@@ -2092,9 +2094,9 @@ ResponseHeaders.get(name: string): string | undefined
 ResponseHeaders.getAll(name: string): string[]
 ResponseHeaders.names(): string[]
 ResponseHeaders.without(names: readonly string[]): ResponseHeaders
-ResponseTooLargeError.constructor(limit: number, statusCode: number, responseHeaders?: ResponseHeaders | null, options?: ApiErrorOptions)
-ResponseTooLargeError.get isRetryable: boolean
-ResponseTooLargeError.readonly limit: number
+ResponseTooLargeException.constructor(limit: number, statusCode: number, responseHeaders?: ResponseHeaders | null, options?: ApiErrorOptions)
+ResponseTooLargeException.get isRetryable: boolean
+ResponseTooLargeException.readonly limit: number
 Roster.[key: string]: unknown
 Roster.__validate(): void
 Roster.constructor(data?: Partial<Roster>)
@@ -2149,26 +2151,26 @@ Sensors.static readonly __requiredNullableFields: ReadonlySet<string>
 Sensors.static readonly __stringDecimalFields: ReadonlySet<string>
 Sensors.static readonly __uuidFields: ReadonlySet<string>
 Sensors.with(patch: Partial<Sensors>): Sensors
-SerializationError.constructor(message: string, cause?: Error, response?: SerializationErrorResponse)
-SerializationError.readonly cause?: Error | undefined
-SerializationError.readonly requestMethod: string | null
-SerializationError.readonly requestPath: string | null
-SerializationError.readonly responseBody: string | null
-SerializationError.readonly responseHeaders: ResponseHeaders | null
-SerializationError.readonly statusCode: number | null
-SerializationError.withResponse(response: SerializationErrorResponse): SerializationError
 SerializationErrorResponse.readonly requestMethod: string
 SerializationErrorResponse.readonly requestPath: string
 SerializationErrorResponse.readonly responseBody: string | null
 SerializationErrorResponse.readonly responseHeaders: ResponseHeaders | null
 SerializationErrorResponse.readonly statusCode: number
+SerializationException.constructor(message: string, cause?: Error, response?: SerializationErrorResponse)
+SerializationException.readonly cause?: Error | undefined
+SerializationException.readonly requestMethod: string | null
+SerializationException.readonly requestPath: string | null
+SerializationException.readonly responseBody: string | null
+SerializationException.readonly responseHeaders: ResponseHeaders | null
+SerializationException.readonly statusCode: number | null
+SerializationException.withResponse(response: SerializationErrorResponse): SerializationException
 ServerConfiguration.constructor(urlTemplate: string, description?: string | null, variables?: Record<string, ServerVariable>, name?: string | null)
 ServerConfiguration.getUrl(overrides?: Record<string, string>): string
 ServerConfiguration.readonly description: string | null
 ServerConfiguration.readonly name: string | null
 ServerConfiguration.readonly urlTemplate: string
 ServerConfiguration.readonly variables: Readonly<Record<string, ServerVariable>>
-ServerError.constructor<T = unknown>(statusCode: number, message: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
+ServerException.constructor<T = unknown>(statusCode: number, message: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
 ServerSentEvent.readonly data: T
 ServerSentEvent.readonly event: string
 ServerSentEvent.readonly id: string | null
@@ -2184,7 +2186,7 @@ Servers.static readonly SERVER_0: ServerConfiguration
 Servers.static readonly SERVER_1: ServerConfiguration
 Servers.static readonly SERVER_2: ServerConfiguration
 ServiceTokenAuthenticator.constructor(host: string, token?: string | CredentialProvider)
-ServiceUnavailableError.constructor<T = unknown>(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
+ServiceUnavailableException.constructor<T = unknown>(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
 SessionCookieAuthenticator.constructor(host: string, apiKey?: string)
 SetPetAvatarRequest.__validate(): void
 SetPetAvatarRequest.constructor(data?: Partial<SetPetAvatarRequest>)
@@ -2358,8 +2360,8 @@ StateConflict.static readonly __requiredNullableFields: ReadonlySet<string>
 StateConflict.static readonly __stringDecimalFields: ReadonlySet<string>
 StateConflict.static readonly __uuidFields: ReadonlySet<string>
 StateConflict.with(patch: Partial<StateConflict>): StateConflict
-StateConflictError.constructor(statusCode: number, message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: StateConflict | null, options?: ApiErrorOptions)
-StateConflictError.static fromErrorResponse(statusCode: number, responseHeaders: ResponseHeaders | null, responseBody: string | null, request?: { readonly method: string; readonly path: string; readonly clock?: Clock; }): ApiError
+StateConflictException.constructor(statusCode: number, message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: StateConflict | null, options?: ApiErrorOptions)
+StateConflictException.static fromErrorResponse(statusCode: number, responseHeaders: ResponseHeaders | null, responseBody: string | null, request?: { readonly method: string; readonly path: string; readonly clock?: Clock; }): ApiException
 StockItem.__validate(): void
 StockItem.constructor(data?: Partial<StockItem>)
 StockItem.equals(other: unknown): boolean
@@ -2445,8 +2447,8 @@ StoreApi.submitAllowance(allowance: DeepInput<Allowance>, requestOptions?: Reque
 StoreApi.submitAllowanceWithHttpInfo(allowance: DeepInput<Allowance>, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 StoreApi.submitTicket(submitTicket: DeepInput<SubmitTicket>, options?: SubmitTicketOptions, requestOptions?: RequestOptions): Promise<SubmitTicket>
 StoreApi.submitTicketWithHttpInfo(submitTicket: DeepInput<SubmitTicket>, options?: SubmitTicketOptions, requestOptions?: RequestOptions): Promise<ApiResult<SubmitTicket>>
-StoreApi.submitTicket_1(requestOptions?: RequestOptions): Promise<void>
-StoreApi.submitTicket_1WithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<void>>
+StoreApi.submitTicket_0(requestOptions?: RequestOptions): Promise<void>
+StoreApi.submitTicket_0WithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<void>>
 StoreApi.traceMemo(memoId: string, requestOptions?: RequestOptions): Promise<void>
 StoreApi.traceMemoWithHttpInfo(memoId: string, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 StoreApi.watchNoticesStream(streamOptions?: StreamOptions): Promise<SseStream<string>>
@@ -2511,14 +2513,14 @@ StoreApiInterface.submitAllowance(allowance: DeepInput<Allowance>, requestOption
 StoreApiInterface.submitAllowanceWithHttpInfo(allowance: DeepInput<Allowance>, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 StoreApiInterface.submitTicket(submitTicket: DeepInput<SubmitTicket>, options?: SubmitTicketOptions, requestOptions?: RequestOptions): Promise<SubmitTicket>
 StoreApiInterface.submitTicketWithHttpInfo(submitTicket: DeepInput<SubmitTicket>, options?: SubmitTicketOptions, requestOptions?: RequestOptions): Promise<ApiResult<SubmitTicket>>
-StoreApiInterface.submitTicket_1(requestOptions?: RequestOptions): Promise<void>
-StoreApiInterface.submitTicket_1WithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<void>>
+StoreApiInterface.submitTicket_0(requestOptions?: RequestOptions): Promise<void>
+StoreApiInterface.submitTicket_0WithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<void>>
 StoreApiInterface.traceMemo(memoId: string, requestOptions?: RequestOptions): Promise<void>
 StoreApiInterface.traceMemoWithHttpInfo(memoId: string, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 StoreApiInterface.watchNoticesStream(streamOptions?: StreamOptions): Promise<SseStream<string>>
 StoreApiInterface.watchOrderEnvelopesStream(streamOptions?: StreamOptions): Promise<SseStream<Order>>
 StoreApiInterface.watchOrdersStream(options?: WatchOrdersOptions, streamOptions?: StreamOptions): Promise<SseStream<Order>>
-StreamError.constructor(message: string, options?: ApiErrorOptions)
+StreamException.constructor(message: string, options?: ApiErrorOptions)
 StreamOptions.readonly idleTimeout?: number | null | undefined
 StreamOptions.readonly lastEventId?: string | undefined
 StreamOptions.readonly maxEventBytes?: number | undefined
@@ -2681,8 +2683,8 @@ Token.static readonly __requiredNullableFields: ReadonlySet<string>
 Token.static readonly __stringDecimalFields: ReadonlySet<string>
 Token.static readonly __uuidFields: ReadonlySet<string>
 Token.with(patch: Partial<Token>): Token
-TooManyRequestsError.constructor<T = unknown>(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
-TooManyRequestsError.get retryAfter: number | null
+TooManyRequestsException.constructor<T = unknown>(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
+TooManyRequestsException.get retryAfter: number | null
 TracingConfiguration2.__validate(): void
 TracingConfiguration2.constructor(data?: Partial<TracingConfiguration2>)
 TracingConfiguration2.equals(other: unknown): boolean
@@ -2778,7 +2780,7 @@ Truck.static readonly __requiredNullableFields: ReadonlySet<string>
 Truck.static readonly __stringDecimalFields: ReadonlySet<string>
 Truck.static readonly __uuidFields: ReadonlySet<string>
 Truck.with(patch: Partial<Truck>): Truck
-UnauthorizedError.constructor<T = unknown>(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
+UnauthorizedException.constructor<T = unknown>(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
 UnexpectedFailure.__validate(): void
 UnexpectedFailure.constructor(data?: Partial<UnexpectedFailure>)
 UnexpectedFailure.equals(other: unknown): boolean
@@ -2791,8 +2793,8 @@ UnexpectedFailure.static readonly __requiredNullableFields: ReadonlySet<string>
 UnexpectedFailure.static readonly __stringDecimalFields: ReadonlySet<string>
 UnexpectedFailure.static readonly __uuidFields: ReadonlySet<string>
 UnexpectedFailure.with(patch: Partial<UnexpectedFailure>): UnexpectedFailure
-UnexpectedFailureError.constructor(statusCode: number, message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: UnexpectedFailure | null, options?: ApiErrorOptions)
-UnexpectedFailureError.static fromErrorResponse(statusCode: number, responseHeaders: ResponseHeaders | null, responseBody: string | null, request?: { readonly method: string; readonly path: string; readonly clock?: Clock; }): ApiError
+UnexpectedFailureException.constructor(statusCode: number, message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: UnexpectedFailure | null, options?: ApiErrorOptions)
+UnexpectedFailureException.static fromErrorResponse(statusCode: number, responseHeaders: ResponseHeaders | null, responseBody: string | null, request?: { readonly method: string; readonly path: string; readonly clock?: Clock; }): ApiException
 UniqueRanking.__validate(): void
 UniqueRanking.constructor(data?: Partial<UniqueRanking>)
 UniqueRanking.equals(other: unknown): boolean
@@ -2805,8 +2807,8 @@ UniqueRanking.static readonly __requiredNullableFields: ReadonlySet<string>
 UniqueRanking.static readonly __stringDecimalFields: ReadonlySet<string>
 UniqueRanking.static readonly __uuidFields: ReadonlySet<string>
 UniqueRanking.with(patch: Partial<UniqueRanking>): UniqueRanking
-UnprocessableEntityError.constructor<T = unknown>(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
-UnsupportedMediaTypeError.constructor<T = unknown>(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
+UnprocessableEntityException.constructor<T = unknown>(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
+UnsupportedMediaTypeException.constructor<T = unknown>(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
 UploadPetCertificateOptions.readonly file: BodySource
 UploadPetCertificateRequest.__validate(): void
 UploadPetCertificateRequest.constructor(data?: Partial<UploadPetCertificateRequest>)
@@ -2855,8 +2857,8 @@ UpstreamFailure.static readonly __requiredNullableFields: ReadonlySet<string>
 UpstreamFailure.static readonly __stringDecimalFields: ReadonlySet<string>
 UpstreamFailure.static readonly __uuidFields: ReadonlySet<string>
 UpstreamFailure.with(patch: Partial<UpstreamFailure>): UpstreamFailure
-UpstreamFailureError.constructor(statusCode: number, message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: UpstreamFailure | null, options?: ApiErrorOptions)
-UpstreamFailureError.static fromErrorResponse(statusCode: number, responseHeaders: ResponseHeaders | null, responseBody: string | null, request?: { readonly method: string; readonly path: string; readonly clock?: Clock; }): ApiError
+UpstreamFailureException.constructor(statusCode: number, message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: UpstreamFailure | null, options?: ApiErrorOptions)
+UpstreamFailureException.static fromErrorResponse(statusCode: number, responseHeaders: ResponseHeaders | null, responseBody: string | null, request?: { readonly method: string; readonly path: string; readonly clock?: Clock; }): ApiException
 UserAuthAuthorizationCodeAuthenticator.constructor(host: string, clientId?: string, clientSecret?: string, redirectUri?: string)
 Vehicle.__validate(): void
 Vehicle.constructor(data?: Partial<Vehicle>)
@@ -2930,6 +2932,7 @@ abstract class GetPetByIdServer
 abstract class GetStagingPetInfoServer
 class AccessRefusal
 class AccessRefusalError
+class AccessRefusalException extends ForbiddenException<AccessRefusal>
 class Account
 class AddPetPhotosRequest
 class AdminBasicAuthenticator extends BasicAuthenticator
@@ -2942,7 +2945,7 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface
 class AliasContainers
 class Allowance
 class AllowanceTier
-class ApiError<T = unknown> extends OpenAPIError
+class ApiException<T = unknown> extends OpenAPIException
 class ApiKeyAuthenticator extends BaseAuthenticator
 class ApiKeyHeaderAuthenticator extends ApiKeyAuthenticator
 class ApiKeyQueryAuthenticator extends ApiKeyAuthenticator
@@ -2954,8 +2957,8 @@ class ApprovedAdoption
 class ArchiveDigestAuthenticator extends DigestAuthenticator
 class AttachPetFilesRequest
 class Audit
-class BadGatewayError<T = unknown> extends ServerError<T>
-class BadRequestError<T = unknown> extends ClientError<T>
+class BadGatewayException<T = unknown> extends ServerException<T>
+class BadRequestException<T = unknown> extends ClientException<T>
 class BasicAuthenticator extends BaseAuthenticator
 class BearerAuthenticator extends BaseAuthenticator
 class BinaryVault
@@ -2967,12 +2970,12 @@ class Car extends Vehicle
 class Category
 class Circle extends Shape
 class Client implements ClientInterface
-class ClientError<T = unknown> extends ApiError<T>
 class ClientErrorModel
+class ClientException<T = unknown> extends ApiException<T>
 class Configuration
 class ConfigurationBuilder
-class ConflictError<T = unknown> extends ClientError<T>
 class ConflictErrorModel
+class ConflictException<T = unknown> extends ClientException<T>
 class ConstChildA
 class ConstChildB
 class ConstUnion
@@ -2992,10 +2995,10 @@ class EdgeCases
 class Employee
 class EnumFlags
 class File
-class ForbiddenError<T = unknown> extends ClientError<T>
+class ForbiddenException<T = unknown> extends ClientException<T>
 class FormatDefaults
 class Freeform
-class GatewayTimeoutError<T = unknown> extends ServerError<T>
+class GatewayTimeoutException<T = unknown> extends ServerException<T>
 class GetExternalPetInfoServerServer0 extends GetExternalPetInfoServer
 class GetMemoResponseHeaders
 class GetMemoServerMemos extends GetMemoServer
@@ -3004,11 +3007,11 @@ class GetMultiServerPetInfoServerPrimary extends GetMultiServerPetInfoServer
 class GetMultiServerPetInfoServerRegional extends GetMultiServerPetInfoServer
 class GetPetByIdServerCDNBackedReadEndpointForPetDetails extends GetPetByIdServer
 class GetStagingPetInfoServerStagingServer extends GetStagingPetInfoServer
-class GoneError<T = unknown> extends ClientError<T>
+class GoneException<T = unknown> extends ClientException<T>
 class HeadMemoResponseHeaders
 class HealthApi extends BaseApi implements HealthApiInterface
 class InternalApiKeyAuthenticator extends ApiKeyAuthenticator
-class InternalServerError<T = unknown> extends ServerError<T>
+class InternalServerErrorException<T = unknown> extends ServerException<T>
 class JournalEntry
 class JsonLinesStream<T> implements AsyncIterableIterator<T>, AsyncDisposable
 class Label
@@ -3020,25 +3023,25 @@ class LegacyAuthPasswordAuthenticator extends OAuth2PasswordAuthenticator
 class Letter
 class LinesEntry
 class ListPetFeedResponseHeaders
-class LockedError<T = unknown> extends ClientError<T>
+class LockedException<T = unknown> extends ClientException<T>
 class MachineAuthClientCredentialsAuthenticator extends OAuth2ClientCredentialsAuthenticator
 class Measurement
 class Medication
 class MemberNotFound
-class MemberNotFoundError extends NotFoundError<MemberNotFound>
+class MemberNotFoundException extends NotFoundException<MemberNotFound>
 class Memo
 class Metadata
-class MethodNotAllowedError<T = unknown> extends ClientError<T>
+class MethodNotAllowedException<T = unknown> extends ClientException<T>
 class Model2faSettingsValueValue
 class ModelError
 class ModelResult
 class Moments
 class NativeValues
 class NestedMapHolder
-class NetworkError extends ApiError
-class NetworkTimeoutError extends NetworkError
-class NotFoundError<T = unknown> extends ClientError<T>
-class NotImplementedError<T = unknown> extends ServerError<T>
+class NetworkException extends ApiException
+class NetworkTimeoutException extends NetworkException
+class NotFoundException<T = unknown> extends ClientException<T>
+class NotImplementedException<T = unknown> extends ServerException<T>
 class Note
 class NullableContainers
 class NumberChoice
@@ -3047,19 +3050,19 @@ class OAuth2ClientCredentialsAuthenticator implements HttpAwareAuthenticator
 class OAuth2DeviceAuthorizationAuthenticator implements HttpAwareAuthenticator
 class OAuth2ImplicitAuthenticator implements HttpAwareAuthenticator
 class OAuth2PasswordAuthenticator implements HttpAwareAuthenticator
-class OAuth2ServerError extends OpenAPIError
-class OAuth2TokenError extends OpenAPIError
-class OpenAPIError extends Error
+class OAuth2ServerException extends OpenAPIException
+class OAuth2TokenException extends OpenAPIException
+class OpenAPIException extends Error
 class OpenIdConnectAuthenticator implements HttpAwareAuthenticator
 class OptionsMemoResponseHeaders
 class Order
 class Packet
-class PaginationError extends OpenAPIError
+class PaginationException extends OpenAPIException
 class Paginator<T, C = never> implements AsyncIterable<T>
 class Parcel
 class PatchMemoResponseHeaders
-class PayloadTooLargeError<T = unknown> extends ClientError<T>
-class PaymentRequiredError<T = unknown> extends ClientError<T>
+class PayloadTooLargeException<T = unknown> extends ClientException<T>
+class PaymentRequiredException<T = unknown> extends ClientException<T>
 class Pet
 class PetAfterPage
 class PetApi extends BaseApi implements PetApiInterface
@@ -3090,7 +3093,7 @@ class PostNoteRequest
 class PriceBounds
 class ProblemsApi extends BaseApi implements ProblemsApiInterface
 class ProjectNotFound
-class ProjectNotFoundError extends NotFoundError<ProjectNotFound>
+class ProjectNotFoundException extends NotFoundException<ProjectNotFound>
 class Reading
 class ReadingInlineLevel
 class ReadingLevel
@@ -3098,8 +3101,8 @@ class ReadingShape
 class RegisterPetWebhookRequest
 class RejectedAdoption
 class RejectedRequest
-class RejectedRequestError extends ClientError<RejectedRequest>
-class RequestTimeoutError<T = unknown> extends ClientError<T>
+class RejectedRequestException extends ClientException<RejectedRequest>
+class RequestTimeoutException<T = unknown> extends ClientException<T>
 class RequiredNullable
 class Reservation
 class ReservationReceipt
@@ -3107,16 +3110,16 @@ class ReserveStockResponse
 class ReservedWordFields
 class ReservedWordRequired
 class ResponseHeaders
-class ResponseTooLargeError extends ApiError
+class ResponseTooLargeException extends ApiException
 class Roster
 class Sensors
-class SerializationError extends OpenAPIError
+class SerializationException extends OpenAPIException
 class ServerConfiguration
-class ServerError<T = unknown> extends ApiError<T>
+class ServerException<T = unknown> extends ApiException<T>
 class ServerVariable
 class Servers
 class ServiceTokenAuthenticator extends BearerAuthenticator
-class ServiceUnavailableError<T = unknown> extends ServerError<T>
+class ServiceUnavailableException<T = unknown> extends ServerException<T>
 class SessionCookieAuthenticator extends ApiKeyAuthenticator
 class SetPetAvatarRequest
 class SetPetPreferencesRequest
@@ -3132,10 +3135,10 @@ class SsoAuthAuthenticator extends OpenIdConnectAuthenticator
 class StampBase
 class StampedRecord
 class StateConflict
-class StateConflictError extends ClientError<StateConflict>
+class StateConflictException extends ClientException<StateConflict>
 class StockItem
 class StoreApi extends BaseApi implements StoreApiInterface
-class StreamError extends NetworkError
+class StreamException extends NetworkException
 class StrictTag
 class SubmitTicket
 class Subscription
@@ -3149,7 +3152,7 @@ class TextEntry
 class TitledDiscriminatedMembers
 class TitledMembers
 class Token
-class TooManyRequestsError<T = unknown> extends ClientError<T>
+class TooManyRequestsException<T = unknown> extends ClientException<T>
 class TracingConfiguration2
 class TransportOptions
 class TransportOptionsBuilder
@@ -3157,16 +3160,16 @@ class TreatmentChoice
 class TreatmentRecord
 class TreeNode
 class Truck extends Vehicle
-class UnauthorizedError<T = unknown> extends ClientError<T>
+class UnauthorizedException<T = unknown> extends ClientException<T>
 class UnexpectedFailure
-class UnexpectedFailureError extends ApiError<UnexpectedFailure>
+class UnexpectedFailureException extends ApiException<UnexpectedFailure>
 class UniqueRanking
-class UnprocessableEntityError<T = unknown> extends ClientError<T>
-class UnsupportedMediaTypeError<T = unknown> extends ClientError<T>
+class UnprocessableEntityException<T = unknown> extends ClientException<T>
+class UnsupportedMediaTypeException<T = unknown> extends ClientException<T>
 class UploadPetCertificateRequest
 class UploadPetDocumentRequest
 class UpstreamFailure
-class UpstreamFailureError extends ServerError<UpstreamFailure>
+class UpstreamFailureException extends ServerException<UpstreamFailure>
 class UserAuthAuthorizationCodeAuthenticator extends OAuth2AuthorizationCodeAuthenticator
 class Vehicle
 class WetFood
@@ -3347,7 +3350,7 @@ type EdgeCasesPhaseEnum = (typeof EdgeCasesPhaseEnum)[keyof typeof EdgeCasesPhas
 type Email = string & { readonly __brand: "Email" }
 type EnumFlagsFlagEnum = (typeof EnumFlagsFlagEnum)[keyof typeof EnumFlagsFlagEnum]
 type EnumFlagsRatioEnum = (typeof EnumFlagsRatioEnum)[keyof typeof EnumFlagsRatioEnum]
-type ErrorSchemaFactory = (statusCode: number, responseHeaders: ResponseHeaders | null, responseBody: string | null, request?: { readonly method: string; readonly path: string; readonly clock?: Clock; },) => ApiError
+type ErrorSchemaFactory = (statusCode: number, responseHeaders: ResponseHeaders | null, responseBody: string | null, request?: { readonly method: string; readonly path: string; readonly clock?: Clock; },) => ApiException
 type ErrorSchemas = Readonly< Partial<Record<string, ErrorSchemaFactory>> >
 type FindPetsByStatusStatusEnum = (typeof FindPetsByStatusStatusEnum)[keyof typeof FindPetsByStatusStatusEnum]
 type FulfilmentState = (typeof FulfilmentState)[keyof typeof FulfilmentState]
@@ -3388,7 +3391,7 @@ type SlotChoice2Type = SlotChoice | object
 type SlotChoiceType = TextChoice | NumberChoice
 type Stage = (typeof Stage)[keyof typeof Stage]
 type StampedRecordObjectEnum = (typeof StampedRecordObjectEnum)[keyof typeof StampedRecordObjectEnum]
-type StatusErrorFactory = (statusCode: number, message: string, responseHeaders: ResponseHeaders | null, responseBody: string | null, errorBody: unknown, options?: ApiErrorOptions,) => ApiError
+type StatusErrorFactory = (statusCode: number, message: string, responseHeaders: ResponseHeaders | null, responseBody: string | null, errorBody: unknown, options?: ApiErrorOptions,) => ApiException
 type SubmitTicketReplyChannelsEnum = (typeof SubmitTicketReplyChannelsEnum)[keyof typeof SubmitTicketReplyChannelsEnum]
 type SubscriptionIntervalEnum = (typeof SubscriptionIntervalEnum)[keyof typeof SubscriptionIntervalEnum]
 type Swatch = (typeof Swatch)[keyof typeof Swatch]

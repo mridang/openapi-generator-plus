@@ -342,7 +342,7 @@ defmodule {{moduleName}}.Auth.OAuth.OAuth2AuthorizationCodeAuthenticatorTest do
       auth = {{moduleName}}.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator.exchange_code(auth, "auth-code-xyz")
 
       error =
-        assert_raise {{moduleName}}.Errors.OAuth2ServerError, fn ->
+        assert_raise {{moduleName}}.Errors.OAuth2ServerException, fn ->
           {{moduleName}}.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator.auth_headers(auth)
         end
 
@@ -416,7 +416,7 @@ defmodule {{moduleName}}.Auth.OAuth.OAuth2AuthorizationCodeAuthenticatorTest do
       auth = {{moduleName}}.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator.set_api_client(auth, fake_client)
       auth = {{moduleName}}.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator.exchange_code(auth, "a")
 
-      assert_raise {{moduleName}}.Errors.OAuth2ServerError, fn ->
+      assert_raise {{moduleName}}.Errors.OAuth2ServerException, fn ->
         {{moduleName}}.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator.exchange_code(auth, "bad")
       end
 
@@ -860,7 +860,7 @@ defmodule {{moduleName}}.Auth.OAuth.OAuth2AuthorizationCodeAuthenticatorTest do
       auth = {{moduleName}}.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator.set_api_client(auth, fake_client)
 
       error =
-        assert_raise {{moduleName}}.Errors.OAuth2ServerError, fn ->
+        assert_raise {{moduleName}}.Errors.OAuth2ServerException, fn ->
           {{moduleName}}.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator.exchange_code(auth, "auth-code-xyz")
         end
 
@@ -901,7 +901,7 @@ defmodule {{moduleName}}.Auth.OAuth.OAuth2AuthorizationCodeAuthenticatorTest do
         {{moduleName}}.DefaultApiClient.new()
       )
 
-    assert_raise {{moduleName}}.Errors.NetworkError, fn ->
+    assert_raise {{moduleName}}.Errors.NetworkException, fn ->
       {{moduleName}}.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator.exchange_code(auth, "auth-code-xyz")
     end
   end

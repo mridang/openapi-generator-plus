@@ -741,7 +741,7 @@ defmodule {{moduleName}}.Api.PetApiTest do
     config = {{moduleName}}.Configuration.new(base_url: "http://localhost")
     api = {{moduleName}}.Api.PetApi.new(StubResponseApiClient, config)
 
-    assert_raise {{moduleName}}.Errors.SerializationError, fn ->
+    assert_raise {{moduleName}}.Errors.SerializationException, fn ->
       {{moduleName}}.Api.PetApi.get_pet_avatar_thumbnail(api, 5)
     end
 
@@ -774,7 +774,7 @@ defmodule {{moduleName}}.Api.PetApiTest do
     api = new_pet_api_for_mock(200, "text/plain", "hello plain text")
 
     error =
-      assert_raise {{moduleName}}.Errors.SerializationError, fn ->
+      assert_raise {{moduleName}}.Errors.SerializationException, fn ->
         {{moduleName}}.Api.PetApi.get_pet_by_id(api, 1)
       end
 
@@ -840,7 +840,7 @@ defmodule {{moduleName}}.Api.PetApiTest do
   @tag bhv: "operations037"
   test "error handling returns a not found error for a missing pet" do
     api = new_pet_api_for_mock(404, "application/json", ~s({"message":"Pet not found"}))
-    assert {:error, %{{moduleName}}.Errors.NotFoundError{status_code: 404}} =
+    assert {:error, %{{moduleName}}.Errors.NotFoundException{status_code: 404}} =
              {{moduleName}}.Api.PetApi.get_pet_by_id(api, 99_999)
   end
 
@@ -848,7 +848,7 @@ defmodule {{moduleName}}.Api.PetApiTest do
   test "a 404 error names the request that failed" do
     api = new_pet_api_for_mock(404, "application/json", ~s({"message":"Pet not found"}))
 
-    assert {:error, %{{moduleName}}.Errors.NotFoundError{request_method: "GET", request_path: "/pet/99999"}} =
+    assert {:error, %{{moduleName}}.Errors.NotFoundException{request_method: "GET", request_path: "/pet/99999"}} =
              {{moduleName}}.Api.PetApi.get_pet_by_id(api, 99_999)
   end
 
@@ -1002,7 +1002,7 @@ defmodule {{moduleName}}.Api.PetApiTest do
   @tag bhv: "operations038"
   test "error handling raises the server error for a failing pet call" do
     api = new_pet_api_for_mock(500, "application/json", ~s({"message":"Internal server error"}))
-    assert {:error, %{{moduleName}}.Errors.InternalServerError{status_code: 500}} =
+    assert {:error, %{{moduleName}}.Errors.InternalServerErrorException{status_code: 500}} =
              {{moduleName}}.Api.PetApi.get_pet_by_id(api, :rand.uniform(1_000_000_000))
   end
 
@@ -1024,13 +1024,13 @@ defmodule {{moduleName}}.Api.PetApiTest do
   end
 
   # convenience-empty-body-handling: a body-returning operation that comes
-  # back with an empty body must surface a typed ApiError from the plain
+  # back with an empty body must surface a typed ApiException from the plain
   # (non-_with_http_info) convenience method, not a silent nil.
   @tag bhv: "operations036"
   test "empty body on a body returning op throws Api Error" do
     api = new_pet_api_for_mock(200, "application/json", "")
 
-    assert {:error, %{{moduleName}}.Errors.ApiError{} = error} =
+    assert {:error, %{{moduleName}}.Errors.ApiException{} = error} =
              {{moduleName}}.Api.PetApi.get_pet_by_id(api, 1)
 
     assert error.status_code == 200
@@ -2023,7 +2023,7 @@ defmodule {{moduleName}}.Api.PetApiTest do
         )
       end
 
-    refute {{moduleName}}.Errors.{{errorPrefix}}Error.{{errorPrefixSnake}}_error?(err)
+    refute {{moduleName}}.Errors.{{errorPrefix}}Exception.{{errorPrefixSnake}}_error?(err)
     assert PathCapturingApiClient.captured_url(name) == ""
     Agent.stop(name)
   end
@@ -2166,7 +2166,7 @@ defmodule {{moduleName}}.Api.PetApiTest do
 
     bang_api = new_pet_api_for_mock(200, "application/json", "")
 
-    assert_raise {{moduleName}}.Errors.ApiError, fn ->
+    assert_raise {{moduleName}}.Errors.ApiException, fn ->
       {{moduleName}}.Api.PetApi.get_pet_by_id!(bang_api, 1)
     end
   end
@@ -2234,8 +2234,8 @@ defmodule {{moduleName}}.Api.PetApiTest do
   # Code under test: it takes the group module, never the generated one.
   defp look_up(group, api, pet_id), do: group.get_pet_by_id(api, pet_id)
 
-  defp classify({:error, %{{moduleName}}.Errors.NotFoundError{}}), do: :not_found
-  defp classify({:error, %{{moduleName}}.Errors.ApiError{}}), do: :api_error
+  defp classify({:error, %{{moduleName}}.Errors.NotFoundException{}}), do: :not_found
+  defp classify({:error, %{{moduleName}}.Errors.ApiException{}}), do: :api_error
   defp classify({:error, _}), do: :other
   defp classify({:ok, _}), do: :none
 
@@ -2255,7 +2255,7 @@ defmodule {{moduleName}}.Api.PetApiTest do
 
     assert from_fake == :not_found
     assert from_real == from_fake
-    assert_raise {{moduleName}}.Errors.NotFoundError, fn -> FakePetApi.get_pet_by_id!(:api, 1) end
+    assert_raise {{moduleName}}.Errors.NotFoundException, fn -> FakePetApi.get_pet_by_id!(:api, 1) end
   end
 
   @tag bhv: "mocking005"
@@ -2345,7 +2345,7 @@ defmodule {{moduleName}}.Api.PetApiTest do
   test "a list operation that receives a bare JSON null body raises an API error" do
     api = new_pet_api_for_mock(200, "application/json", "null")
 
-    assert {:error, %{{moduleName}}.Errors.ApiError{}} = {{moduleName}}.Api.PetApi.find_pets_by_status(api)
+    assert {:error, %{{moduleName}}.Errors.ApiException{}} = {{moduleName}}.Api.PetApi.find_pets_by_status(api)
   end
 
   @tag bhv: "misc006"
@@ -2414,14 +2414,14 @@ defmodule {{moduleName}}.Api.PetApiTest do
   test "a success response with a literal null body for an operation that must return one raises an error" do
     api = new_pet_api_for_mock(200, "application/json", "null")
 
-    assert {:error, %{{moduleName}}.Errors.ApiError{}} = {{moduleName}}.Api.PetApi.find_pets_by_status(api)
+    assert {:error, %{{moduleName}}.Errors.ApiException{}} = {{moduleName}}.Api.PetApi.find_pets_by_status(api)
   end
 
   @tag bhv: "misc025"
   test "a typed operation call fails when the server answers with a client error status" do
     api = new_pet_api_for_mock(401, "application/json", ~s({"code":7}))
 
-    assert {:error, %{{moduleName}}.Errors.UnauthorizedError{status_code: 401}} =
+    assert {:error, %{{moduleName}}.Errors.UnauthorizedException{status_code: 401}} =
              {{moduleName}}.Api.PetApi.find_pets_by_status(api)
   end
 
@@ -2436,7 +2436,7 @@ defmodule {{moduleName}}.Api.PetApiTest do
         {{moduleName}}.Api.PetApi.get_pet_summary_with_http_info(api, nil, ~D[2024-01-02], nil)
       end
 
-    refute {{moduleName}}.Errors.ApiError.api_error?(error)
+    refute {{moduleName}}.Errors.ApiException.api_error?(error)
     Agent.stop(name)
   end
 

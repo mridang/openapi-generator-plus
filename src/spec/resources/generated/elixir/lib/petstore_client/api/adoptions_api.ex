@@ -154,7 +154,7 @@ defmodule PetstoreClient.Api.AdoptionsApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   ## Returns
 
@@ -173,12 +173,12 @@ defmodule PetstoreClient.Api.AdoptionsApi do
   def create_adoption(%__MODULE__{} = api, adoption, options \\ nil, opts \\ []) do
     case create_adoption_with_http_info(api, adoption, options, opts) do
       # convenience-empty-body-handling: a body-returning operation that
-      # comes back with no decodable body surfaces a typed ApiError rather
+      # comes back with no decodable body surfaces a typed ApiException rather
       # than silently handing back nil, so callers never get a silent
       # null for a declared-non-null return.
       {:ok, %{data: nil} = result} ->
         {:error,
-         PetstoreClient.Errors.ApiError.exception(
+         PetstoreClient.Errors.ApiException.exception(
            message: "Expected a response body for create_adoption but received none",
            status_code: result.status_code,
            response_body: result.raw_body,
@@ -281,7 +281,7 @@ defmodule PetstoreClient.Api.AdoptionsApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   ## Returns
 
@@ -291,9 +291,9 @@ defmodule PetstoreClient.Api.AdoptionsApi do
   ## Errors
 
   The failure is one of these errors, by the status of the response. A status that is not listed
-  gives the error of its status class, such as `PetstoreClient.Errors.ClientError`.
+  gives the error of its status class, such as `PetstoreClient.Errors.ClientException`.
 
-    * HTTP 404: `PetstoreClient.Errors.NotFoundError`
+    * HTTP 404: `PetstoreClient.Errors.NotFoundException`
 
   """
   @spec get_adoption(
@@ -307,12 +307,12 @@ defmodule PetstoreClient.Api.AdoptionsApi do
   def get_adoption(%__MODULE__{} = api, adoption_id, options \\ nil, opts \\ []) do
     case get_adoption_with_http_info(api, adoption_id, options, opts) do
       # convenience-empty-body-handling: a body-returning operation that
-      # comes back with no decodable body surfaces a typed ApiError rather
+      # comes back with no decodable body surfaces a typed ApiException rather
       # than silently handing back nil, so callers never get a silent
       # null for a declared-non-null return.
       {:ok, %{data: nil} = result} ->
         {:error,
-         PetstoreClient.Errors.ApiError.exception(
+         PetstoreClient.Errors.ApiException.exception(
            message: "Expected a response body for get_adoption but received none",
            status_code: result.status_code,
            response_body: result.raw_body,
@@ -474,7 +474,7 @@ defmodule PetstoreClient.Api.AdoptionsApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   ## Returns
 
@@ -484,9 +484,9 @@ defmodule PetstoreClient.Api.AdoptionsApi do
   ## Errors
 
   The failure is one of these errors, by the status of the response. A status that is not listed
-  gives the error of its status class, such as `PetstoreClient.Errors.ClientError`.
+  gives the error of its status class, such as `PetstoreClient.Errors.ClientException`.
 
-    * HTTP 404: `PetstoreClient.Errors.NotFoundError`
+    * HTTP 404: `PetstoreClient.Errors.NotFoundException`
 
   """
   @spec upload_adoption_contract(

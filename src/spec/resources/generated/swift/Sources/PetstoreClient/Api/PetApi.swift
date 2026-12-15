@@ -172,12 +172,12 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///   - pet: Create a new pet in the store
   ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``BadRequestError`` on HTTP 400
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``BadRequestException`` on HTTP 400
   public func addPet(pet: Pet, options: AddPetOptions? = nil) async throws -> Pet {
     let result = try await addPetWithHTTPInfo(pet: pet, options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for addPet but received none",
         responseBody: result.rawBody,
@@ -189,8 +189,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
 
   /// Performs the addPet operation and returns the full API result.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``BadRequestError`` on HTTP 400
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``BadRequestException`` on HTTP 400
   public func addPetWithHTTPInfo(pet: Pet, options: AddPetOptions? = nil) async throws -> ApiResult<
     Pet
   > {
@@ -232,8 +232,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///   - petLabel: The request body.
   ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``NotFoundError`` on HTTP 404
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundException`` on HTTP 404
   public func addPetLabel(petId: Int64, petLabel: PetLabel, options: AddPetLabelOptions? = nil)
     async throws
   {
@@ -244,8 +244,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
 
   /// Performs the addPetLabel operation and returns the full API result.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``NotFoundError`` on HTTP 404
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundException`` on HTTP 404
   public func addPetLabelWithHTTPInfo(
     petId: Int64, petLabel: PetLabel, options: AddPetLabelOptions? = nil
   ) async throws -> ApiResult<Void> {
@@ -291,8 +291,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///   - petId: The petId path parameter.
   ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``NotFoundError`` on HTTP 404
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundException`` on HTTP 404
   public func addPetLabelForm(petId: Int64, options: AddPetLabelFormOptions) async throws {
     let result = try await addPetLabelFormWithHTTPInfo(petId: petId, options: options)
     _ = result
@@ -300,13 +300,13 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
 
   /// Performs the addPetLabelForm operation and returns the full API result.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``NotFoundError`` on HTTP 404
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundException`` on HTTP 404
   public func addPetLabelFormWithHTTPInfo(petId: Int64, options: AddPetLabelFormOptions)
     async throws -> ApiResult<Void>
   {
     guard !options.label.isEmpty else {
-      throw ConfigurationError.invalidArgument(
+      throw ConfigurationException.invalidArgument(
         "Missing the required parameter 'label' when calling PetApi.addPetLabelForm")
     }
 
@@ -359,12 +359,12 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///   - petId: The petId path parameter.
   ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``NotFoundError`` on HTTP 404
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundException`` on HTTP 404
   public func addPetPhotos(petId: Int64, options: AddPetPhotosOptions) async throws -> [Photo] {
     let result = try await addPetPhotosWithHTTPInfo(petId: petId, options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for addPetPhotos but received none",
         responseBody: result.rawBody,
@@ -376,8 +376,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
 
   /// Performs the addPetPhotos operation and returns the full API result.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``NotFoundError`` on HTTP 404
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundException`` on HTTP 404
   public func addPetPhotosWithHTTPInfo(petId: Int64, options: AddPetPhotosOptions) async throws
     -> ApiResult<[Photo]>
   {
@@ -438,7 +438,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let result = try await addPetTreatmentWithHTTPInfo(
       petId: petId, petTreatment: petTreatment, options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for addPetTreatment but received none",
         responseBody: result.rawBody,
@@ -560,7 +560,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   {
     let result = try await attachPetFilesWithHTTPInfo(petId: petId, options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for attachPetFiles but received none",
         responseBody: result.rawBody,
@@ -633,7 +633,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   {
     let result = try await createAdoptionWithHTTPInfo(adoption: adoption, options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for createAdoption but received none",
         responseBody: result.rawBody,
@@ -684,8 +684,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///   - petId: Pet id to delete
   ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``BadRequestError`` on HTTP 400
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``BadRequestException`` on HTTP 400
   public func deletePet(petId: Int64, options: DeletePetOptions? = nil) async throws {
     let result = try await deletePetWithHTTPInfo(petId: petId, options: options)
     _ = result
@@ -693,8 +693,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
 
   /// Performs the deletePet operation and returns the full API result.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``BadRequestError`` on HTTP 400
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``BadRequestException`` on HTTP 400
   public func deletePetWithHTTPInfo(petId: Int64, options: DeletePetOptions? = nil) async throws
     -> ApiResult<Void>
   {
@@ -713,7 +713,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     /* Operation-level cookie params are interpolated straight into the
      * Cookie request header. A value made only of RFC 6265 cookie-octets
      * goes out as it is, never encoded by the SDK; any other value fails
-     * with ConfigurationError.invalidArgument before a request is sent, and
+     * with ConfigurationException.invalidArgument before a request is sent, and
      * the caller pre-encodes it. This also stops a value holding CR, LF or
      * another control character from smuggling extra header lines into the
      * request (header injection). A `content:` cookie is a typed value the
@@ -722,7 +722,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       let apiKeyCookieValue =
         "\(ValueSerializer.serializeStyled("api_key", value: val, location: "cookie", schemaType: "String", collectionFormat: "", style: "form", explode: true) ?? "")"
       if !BaseApi.isValidCookieValue(apiKeyCookieValue) {
-        throw ConfigurationError.invalidArgument(
+        throw ConfigurationException.invalidArgument(
           "Cookie value for 'api_key' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it"
         )
       }
@@ -763,15 +763,15 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///   - documentId: The documentId path parameter.
   ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``NotFoundError`` on HTTP 404
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundException`` on HTTP 404
   public func downloadPetDocument(
     petId: Int64, documentId: Int64, options: DownloadPetDocumentOptions? = nil
   ) async throws -> ByteStream {
     let result = try await downloadPetDocumentWithHTTPInfo(
       petId: petId, documentId: documentId, options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for downloadPetDocument but received none",
         responseBody: result.rawBody,
@@ -783,8 +783,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
 
   /// Performs the downloadPetDocument operation and returns the full API result.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``NotFoundError`` on HTTP 404
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundException`` on HTTP 404
   public func downloadPetDocumentWithHTTPInfo(
     petId: Int64, documentId: Int64, options: DownloadPetDocumentOptions? = nil
   ) async throws -> ApiResult<ByteStream> {
@@ -838,7 +838,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   {
     let result = try await findPetsBornOnWithHTTPInfo(bornOn: bornOn, options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for findPetsBornOn but received none",
         responseBody: result.rawBody,
@@ -894,8 +894,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``BadRequestError`` on HTTP 400
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``BadRequestException`` on HTTP 400
   ///
   /// ### `status` — Available only
   /// Show only pets currently in stock
@@ -912,7 +912,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   public func findPetsByStatus(options: FindPetsByStatusOptions? = nil) async throws -> [Pet] {
     let result = try await findPetsByStatusWithHTTPInfo(options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for findPetsByStatus but received none",
         responseBody: result.rawBody,
@@ -924,8 +924,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
 
   /// Performs the findPetsByStatus operation and returns the full API result.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``BadRequestError`` on HTTP 400
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``BadRequestException`` on HTTP 400
   @available(*, deprecated, message: "This operation is deprecated.")
   public func findPetsByStatusWithHTTPInfo(options: FindPetsByStatusOptions? = nil) async throws
     -> ApiResult<[Pet]>
@@ -1003,7 +1003,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let result = try await getExternalPetInfoWithHTTPInfo(
       petId: petId, server: server, options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for getExternalPetInfo but received none",
         responseBody: result.rawBody,
@@ -1072,7 +1072,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let result = try await getMultiServerPetInfoWithHTTPInfo(
       petId: petId, server: server, options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for getMultiServerPetInfo but received none",
         responseBody: result.rawBody,
@@ -1135,14 +1135,14 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///   - petId: The petId path parameter.
   ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``NotFoundError`` on HTTP 404
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundException`` on HTTP 404
   public func getPetAvatar(petId: Int64, options: GetPetAvatarOptions? = nil) async throws
     -> ByteStream
   {
     let result = try await getPetAvatarWithHTTPInfo(petId: petId, options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for getPetAvatar but received none",
         responseBody: result.rawBody,
@@ -1154,8 +1154,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
 
   /// Performs the getPetAvatar operation and returns the full API result.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``NotFoundError`` on HTTP 404
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundException`` on HTTP 404
   public func getPetAvatarWithHTTPInfo(petId: Int64, options: GetPetAvatarOptions? = nil)
     async throws -> ApiResult<ByteStream>
   {
@@ -1201,14 +1201,14 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///   - petId: The petId path parameter.
   ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``NotFoundError`` on HTTP 404
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundException`` on HTTP 404
   public func getPetAvatarThumbnail(petId: Int64, options: GetPetAvatarThumbnailOptions? = nil)
     async throws -> Data
   {
     let result = try await getPetAvatarThumbnailWithHTTPInfo(petId: petId, options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for getPetAvatarThumbnail but received none",
         responseBody: result.rawBody,
@@ -1220,8 +1220,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
 
   /// Performs the getPetAvatarThumbnail operation and returns the full API result.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``NotFoundError`` on HTTP 404
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundException`` on HTTP 404
   public func getPetAvatarThumbnailWithHTTPInfo(
     petId: Int64, options: GetPetAvatarThumbnailOptions? = nil
   ) async throws -> ApiResult<Data> {
@@ -1268,9 +1268,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///   - server: Optional per-operation server override.
   ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``BadRequestError`` on HTTP 400
-  ///   - ``NotFoundError`` on HTTP 404
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``BadRequestException`` on HTTP 400
+  ///   - ``NotFoundException`` on HTTP 404
   ///
   /// ### `petId` — Small breed ID
   /// A common small-breed pet identifier
@@ -1289,7 +1289,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ) async throws -> Pet {
     let result = try await getPetByIdWithHTTPInfo(petId: petId, server: server, options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for getPetById but received none",
         responseBody: result.rawBody,
@@ -1301,9 +1301,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
 
   /// Performs the getPetById operation and returns the full API result.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``BadRequestError`` on HTTP 400
-  ///   - ``NotFoundError`` on HTTP 404
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``BadRequestException`` on HTTP 400
+  ///   - ``NotFoundException`` on HTTP 404
   @available(*, deprecated, message: "This operation is deprecated.")
   public func getPetByIdWithHTTPInfo(
     petId: Int64, server: (any GetPetByIdServer)? = nil, options: GetPetByIdOptions? = nil
@@ -1357,7 +1357,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   public func getPetByName(name: String, options: GetPetByNameOptions) async throws -> Pet {
     let result = try await getPetByNameWithHTTPInfo(name: name, options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for getPetByName but received none",
         responseBody: result.rawBody,
@@ -1374,11 +1374,11 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     try ValueSerializer.requirePathParam(
       "name", name, style: "simple", operation: "PetApi.getPetByName")
     guard !options.category.isEmpty else {
-      throw ConfigurationError.invalidArgument(
+      throw ConfigurationException.invalidArgument(
         "Missing the required parameter 'category' when calling PetApi.getPetByName")
     }
     guard !options.xCorrelationId.isEmpty else {
-      throw ConfigurationError.invalidArgument(
+      throw ConfigurationException.invalidArgument(
         "Missing the required parameter 'xCorrelationId' when calling PetApi.getPetByName")
     }
 
@@ -1434,7 +1434,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   public func getPetByNote(options: GetPetByNoteOptions) async throws -> Pet {
     let result = try await getPetByNoteWithHTTPInfo(options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for getPetByNote but received none",
         responseBody: result.rawBody,
@@ -1448,7 +1448,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   public func getPetByNoteWithHTTPInfo(options: GetPetByNoteOptions) async throws -> ApiResult<Pet>
   {
     guard options.note?.isEmpty != true else {
-      throw ConfigurationError.invalidArgument(
+      throw ConfigurationException.invalidArgument(
         "Missing the required parameter 'note' when calling PetApi.getPetByNote")
     }
 
@@ -1504,14 +1504,14 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///   - petId: The petId path parameter.
   ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``NotFoundError`` on HTTP 404
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundException`` on HTTP 404
   public func getPetPassport(petId: Int64, options: GetPetPassportOptions? = nil) async throws
     -> PetPassport
   {
     let result = try await getPetPassportWithHTTPInfo(petId: petId, options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for getPetPassport but received none",
         responseBody: result.rawBody,
@@ -1523,8 +1523,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
 
   /// Performs the getPetPassport operation and returns the full API result.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``NotFoundError`` on HTTP 404
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundException`` on HTTP 404
   public func getPetPassportWithHTTPInfo(petId: Int64, options: GetPetPassportOptions? = nil)
     async throws -> ApiResult<PetPassport>
   {
@@ -1571,14 +1571,14 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///   - photoId: The photoId path parameter.
   ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``NotFoundError`` on HTTP 404
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundException`` on HTTP 404
   public func getPetPhoto(petId: Int64, photoId: Int64, options: GetPetPhotoOptions? = nil)
     async throws -> ByteStream
   {
     let result = try await getPetPhotoWithHTTPInfo(petId: petId, photoId: photoId, options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for getPetPhoto but received none",
         responseBody: result.rawBody,
@@ -1590,8 +1590,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
 
   /// Performs the getPetPhoto operation and returns the full API result.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``NotFoundError`` on HTTP 404
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundException`` on HTTP 404
   public func getPetPhotoWithHTTPInfo(
     petId: Int64, photoId: Int64, options: GetPetPhotoOptions? = nil
   ) async throws -> ApiResult<ByteStream> {
@@ -1643,8 +1643,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///   - asOf: Summary date, sent as a matrix-style path segment
   ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``NotFoundError`` on HTTP 404
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundException`` on HTTP 404
   ///
   /// Response 200 example: Example
   /// ```json
@@ -1655,7 +1655,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   {
     let result = try await getPetSummaryWithHTTPInfo(petId: petId, asOf: asOf, options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for getPetSummary but received none",
         responseBody: result.rawBody,
@@ -1667,14 +1667,14 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
 
   /// Performs the getPetSummary operation and returns the full API result.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``NotFoundError`` on HTTP 404
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundException`` on HTTP 404
   public func getPetSummaryWithHTTPInfo(
     petId: Int64, asOf: DateComponents, options: GetPetSummaryOptions
   ) async throws -> ApiResult<String> {
     try ValueSerializer.requirePathParam("asOf", asOf, operation: "PetApi.getPetSummary")
     guard !options.session.isEmpty else {
-      throw ConfigurationError.invalidArgument(
+      throw ConfigurationException.invalidArgument(
         "Missing the required parameter 'session' when calling PetApi.getPetSummary")
     }
 
@@ -1703,7 +1703,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     /* Operation-level cookie params are interpolated straight into the
      * Cookie request header. A value made only of RFC 6265 cookie-octets
      * goes out as it is, never encoded by the SDK; any other value fails
-     * with ConfigurationError.invalidArgument before a request is sent, and
+     * with ConfigurationException.invalidArgument before a request is sent, and
      * the caller pre-encodes it. This also stops a value holding CR, LF or
      * another control character from smuggling extra header lines into the
      * request (header injection). A `content:` cookie is a typed value the
@@ -1711,7 +1711,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let sessionCookieValue =
       "\(ValueSerializer.serializeStyled("session", value: options.session, location: "cookie", schemaType: "String", collectionFormat: "", style: "form", explode: true) ?? "")"
     if !BaseApi.isValidCookieValue(sessionCookieValue) {
-      throw ConfigurationError.invalidArgument(
+      throw ConfigurationException.invalidArgument(
         "Cookie value for 'session' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it"
       )
     }
@@ -1754,7 +1754,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   {
     let result = try await getPetTagWithHTTPInfo(petId: petId, tagName: tagName, options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for getPetTag but received none",
         responseBody: result.rawBody,
@@ -1883,7 +1883,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let result = try await getStagingPetInfoWithHTTPInfo(
       petId: petId, server: server, options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for getStagingPetInfo but received none",
         responseBody: result.rawBody,
@@ -1946,7 +1946,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   public func listPetArchive(options: ListPetArchiveOptions? = nil) async throws -> PetArchivePage {
     let result = try await listPetArchiveWithHTTPInfo(options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for listPetArchive but received none",
         responseBody: result.rawBody,
@@ -2003,7 +2003,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   public func listPetCatalog(options: ListPetCatalogOptions? = nil) async throws -> PetCatalogPage {
     let result = try await listPetCatalogWithHTTPInfo(options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for listPetCatalog but received none",
         responseBody: result.rawBody,
@@ -2092,7 +2092,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   public func listPetEvents(options: ListPetEventsOptions? = nil) async throws -> PetEventPage {
     let result = try await listPetEventsWithHTTPInfo(options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for listPetEvents but received none",
         responseBody: result.rawBody,
@@ -2170,7 +2170,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   public func listPetFeed(options: ListPetFeedOptions? = nil) async throws -> [Pet] {
     let result = try await listPetFeedWithHTTPInfo(options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for listPetFeed but received none",
         responseBody: result.rawBody,
@@ -2251,7 +2251,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   public func listPetMatches(options: ListPetMatchesOptions? = nil) async throws -> PetMatchPage {
     let result = try await listPetMatchesWithHTTPInfo(options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for listPetMatches but received none",
         responseBody: result.rawBody,
@@ -2308,7 +2308,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   public func listPetNextUrl(options: ListPetNextUrlOptions? = nil) async throws -> PetNextUrlPage {
     let result = try await listPetNextUrlWithHTTPInfo(options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for listPetNextUrl but received none",
         responseBody: result.rawBody,
@@ -2390,7 +2390,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   public func listPetNotes(options: ListPetNotesOptions? = nil) async throws -> PetNotePage {
     let result = try await listPetNotesWithHTTPInfo(options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for listPetNotes but received none",
         responseBody: result.rawBody,
@@ -2467,7 +2467,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   public func listPetOffsets(options: ListPetOffsetsOptions? = nil) async throws -> PetOffsetPage {
     let result = try await listPetOffsetsWithHTTPInfo(options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for listPetOffsets but received none",
         responseBody: result.rawBody,
@@ -2553,7 +2553,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   {
     let result = try await listPetPageNumbersWithHTTPInfo(options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for listPetPageNumbers but received none",
         responseBody: result.rawBody,
@@ -2639,7 +2639,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   public func listPetsAfter(options: ListPetsAfterOptions? = nil) async throws -> PetAfterPage {
     let result = try await listPetsAfterWithHTTPInfo(options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for listPetsAfter but received none",
         responseBody: result.rawBody,
@@ -2818,14 +2818,14 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///   - petId: The petId path parameter.
   ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``NotFoundError`` on HTTP 404
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundException`` on HTTP 404
   public func readPetAsMachine(petId: Int64, options: ReadPetAsMachineOptions? = nil) async throws
     -> Pet
   {
     let result = try await readPetAsMachineWithHTTPInfo(petId: petId, options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for readPetAsMachine but received none",
         responseBody: result.rawBody,
@@ -2837,8 +2837,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
 
   /// Performs the readPetAsMachine operation and returns the full API result.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``NotFoundError`` on HTTP 404
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundException`` on HTTP 404
   public func readPetAsMachineWithHTTPInfo(petId: Int64, options: ReadPetAsMachineOptions? = nil)
     async throws -> ApiResult<Pet>
   {
@@ -2955,11 +2955,11 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     async throws -> ApiResult<Void>
   {
     guard !options.callbackUri.isEmpty else {
-      throw ConfigurationError.invalidArgument(
+      throw ConfigurationException.invalidArgument(
         "Missing the required parameter 'callbackUri' when calling PetApi.registerPetWebhook")
     }
     guard !options.url.isEmpty else {
-      throw ConfigurationError.invalidArgument(
+      throw ConfigurationException.invalidArgument(
         "Missing the required parameter 'url' when calling PetApi.registerPetWebhook")
     }
 
@@ -3025,8 +3025,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///   - petLabel: The request body.
   ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``NotFoundError`` on HTTP 404
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundException`` on HTTP 404
   public func schedulePetReminder(
     petId: Int64, options: SchedulePetReminderOptions, petLabel: PetLabel? = nil
   ) async throws {
@@ -3037,13 +3037,13 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
 
   /// Performs the schedulePetReminder operation and returns the full API result.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``NotFoundError`` on HTTP 404
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundException`` on HTTP 404
   public func schedulePetReminderWithHTTPInfo(
     petId: Int64, options: SchedulePetReminderOptions, petLabel: PetLabel? = nil
   ) async throws -> ApiResult<Void> {
     guard !options.channel.isEmpty else {
-      throw ConfigurationError.invalidArgument(
+      throw ConfigurationException.invalidArgument(
         "Missing the required parameter 'channel' when calling PetApi.schedulePetReminder")
     }
 
@@ -3119,7 +3119,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   public func searchPetsByOwner(options: SearchPetsByOwnerOptions) async throws -> PetNotePage {
     let result = try await searchPetsByOwnerWithHTTPInfo(options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for searchPetsByOwner but received none",
         responseBody: result.rawBody,
@@ -3134,7 +3134,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     -> ApiResult<PetNotePage>
   {
     guard !options.owner.isEmpty else {
-      throw ConfigurationError.invalidArgument(
+      throw ConfigurationException.invalidArgument(
         "Missing the required parameter 'owner' when calling PetApi.searchPetsByOwner")
     }
 
@@ -3226,8 +3226,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///   - setPetAvatarRequest: The request body.
   ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``NotFoundError`` on HTTP 404
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundException`` on HTTP 404
   public func setPetAvatar(
     petId: Int64, setPetAvatarRequest: SetPetAvatarRequest, options: SetPetAvatarOptions? = nil
   ) async throws {
@@ -3238,8 +3238,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
 
   /// Performs the setPetAvatar operation and returns the full API result.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``NotFoundError`` on HTTP 404
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundException`` on HTTP 404
   public func setPetAvatarWithHTTPInfo(
     petId: Int64, setPetAvatarRequest: SetPetAvatarRequest, options: SetPetAvatarOptions? = nil
   ) async throws -> ApiResult<Void> {
@@ -3286,8 +3286,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///   - body: The request body.
   ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``NotFoundError`` on HTTP 404
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundException`` on HTTP 404
   public func setPetAvatarJpeg(
     petId: Int64, body: BodySource, options: SetPetAvatarJpegOptions? = nil
   ) async throws {
@@ -3297,8 +3297,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
 
   /// Performs the setPetAvatarJpeg operation and returns the full API result.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``NotFoundError`` on HTTP 404
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundException`` on HTTP 404
   public func setPetAvatarJpegWithHTTPInfo(
     petId: Int64, body: BodySource, options: SetPetAvatarJpegOptions? = nil
   ) async throws -> ApiResult<Void> {
@@ -3346,8 +3346,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///   - body: The request body.
   ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``NotFoundError`` on HTTP 404
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundException`` on HTTP 404
   public func setPetAvatarPng(
     petId: Int64, body: BodySource, options: SetPetAvatarPngOptions? = nil
   ) async throws {
@@ -3357,8 +3357,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
 
   /// Performs the setPetAvatarPng operation and returns the full API result.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``NotFoundError`` on HTTP 404
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundException`` on HTTP 404
   public func setPetAvatarPngWithHTTPInfo(
     petId: Int64, body: BodySource, options: SetPetAvatarPngOptions? = nil
   ) async throws -> ApiResult<Void> {
@@ -3406,8 +3406,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///   - setPetAvatarThumbnailRequest: The request body.
   ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``NotFoundError`` on HTTP 404
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundException`` on HTTP 404
   public func setPetAvatarThumbnail(
     petId: Int64, setPetAvatarThumbnailRequest: SetPetAvatarThumbnailRequest,
     options: SetPetAvatarThumbnailOptions? = nil
@@ -3419,8 +3419,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
 
   /// Performs the setPetAvatarThumbnail operation and returns the full API result.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``NotFoundError`` on HTTP 404
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundException`` on HTTP 404
   public func setPetAvatarThumbnailWithHTTPInfo(
     petId: Int64, setPetAvatarThumbnailRequest: SetPetAvatarThumbnailRequest,
     options: SetPetAvatarThumbnailOptions? = nil
@@ -3467,14 +3467,14 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///   - petId: The petId path parameter.
   ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``NotFoundError`` on HTTP 404
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundException`` on HTTP 404
   public func setPetPreferences(petId: Int64, options: SetPetPreferencesOptions) async throws
     -> ApiResponse
   {
     let result = try await setPetPreferencesWithHTTPInfo(petId: petId, options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for setPetPreferences but received none",
         responseBody: result.rawBody,
@@ -3486,13 +3486,13 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
 
   /// Performs the setPetPreferences operation and returns the full API result.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``NotFoundError`` on HTTP 404
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundException`` on HTTP 404
   public func setPetPreferencesWithHTTPInfo(petId: Int64, options: SetPetPreferencesOptions)
     async throws -> ApiResult<ApiResponse>
   {
     guard !options.nickname.isEmpty else {
-      throw ConfigurationError.invalidArgument(
+      throw ConfigurationException.invalidArgument(
         "Missing the required parameter 'nickname' when calling PetApi.setPetPreferences")
     }
 
@@ -3577,15 +3577,15 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///   - pet: Pet object that needs to be updated
   ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``BadRequestError`` on HTTP 400
-  ///   - ``NotFoundError`` on HTTP 404
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``BadRequestException`` on HTTP 400
+  ///   - ``NotFoundException`` on HTTP 404
   public func updatePet(petId: Int64, pet: Pet, options: UpdatePetOptions? = nil) async throws
     -> Pet
   {
     let result = try await updatePetWithHTTPInfo(petId: petId, pet: pet, options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for updatePet but received none",
         responseBody: result.rawBody,
@@ -3597,9 +3597,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
 
   /// Performs the updatePet operation and returns the full API result.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``BadRequestError`` on HTTP 400
-  ///   - ``NotFoundError`` on HTTP 404
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``BadRequestException`` on HTTP 400
+  ///   - ``NotFoundException`` on HTTP 404
   public func updatePetWithHTTPInfo(petId: Int64, pet: Pet, options: UpdatePetOptions? = nil)
     async throws -> ApiResult<Pet>
   {
@@ -3645,14 +3645,14 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///   - petId: The petId path parameter.
   ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``NotFoundError`` on HTTP 404
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundException`` on HTTP 404
   public func uploadPetCertificate(petId: Int64, options: UploadPetCertificateOptions) async throws
     -> ApiResponse
   {
     let result = try await uploadPetCertificateWithHTTPInfo(petId: petId, options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for uploadPetCertificate but received none",
         responseBody: result.rawBody,
@@ -3664,8 +3664,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
 
   /// Performs the uploadPetCertificate operation and returns the full API result.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``NotFoundError`` on HTTP 404
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundException`` on HTTP 404
   public func uploadPetCertificateWithHTTPInfo(petId: Int64, options: UploadPetCertificateOptions)
     async throws -> ApiResult<ApiResponse>
   {
@@ -3719,14 +3719,14 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///   - petId: The petId path parameter.
   ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``NotFoundError`` on HTTP 404
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundException`` on HTTP 404
   public func uploadPetDocument(petId: Int64, options: UploadPetDocumentOptions) async throws
     -> ApiResponse
   {
     let result = try await uploadPetDocumentWithHTTPInfo(petId: petId, options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for uploadPetDocument but received none",
         responseBody: result.rawBody,
@@ -3738,8 +3738,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
 
   /// Performs the uploadPetDocument operation and returns the full API result.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``NotFoundError`` on HTTP 404
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundException`` on HTTP 404
   public func uploadPetDocumentWithHTTPInfo(petId: Int64, options: UploadPetDocumentOptions)
     async throws -> ApiResult<ApiResponse>
   {
@@ -3812,15 +3812,15 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///   - body: The request body.
   ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``NotFoundError`` on HTTP 404
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundException`` on HTTP 404
   public func uploadPetDocumentOctet(
     petId: Int64, body: BodySource, options: UploadPetDocumentOctetOptions? = nil
   ) async throws -> ApiResponse {
     let result = try await uploadPetDocumentOctetWithHTTPInfo(
       petId: petId, body: body, options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for uploadPetDocumentOctet but received none",
         responseBody: result.rawBody,
@@ -3832,8 +3832,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
 
   /// Performs the uploadPetDocumentOctet operation and returns the full API result.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``NotFoundError`` on HTTP 404
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundException`` on HTTP 404
   public func uploadPetDocumentOctetWithHTTPInfo(
     petId: Int64, body: BodySource, options: UploadPetDocumentOctetOptions? = nil
   ) async throws -> ApiResult<ApiResponse> {
@@ -3880,10 +3880,10 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///   - petId: The petId path parameter.
   ///   - body: The request body.
   ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
-  ///   - requestContentType: Optional request Content-Type, chosen from the declared types (image/*). Defaults to the first declared type (application/octet-stream) when nil; an unrecognized value throws `ConfigurationError.invalidArgument`.
+  ///   - requestContentType: Optional request Content-Type, chosen from the declared types (image/*). Defaults to the first declared type (application/octet-stream) when nil; an unrecognized value throws `ConfigurationException.invalidArgument`.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``NotFoundError`` on HTTP 404
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundException`` on HTTP 404
   public func uploadPetScan(
     petId: Int64, body: BodySource, options: UploadPetScanOptions? = nil,
     requestContentType: String? = nil
@@ -3891,7 +3891,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let result = try await uploadPetScanWithHTTPInfo(
       petId: petId, body: body, options: options, requestContentType: requestContentType)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for uploadPetScan but received none",
         responseBody: result.rawBody,
@@ -3903,8 +3903,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
 
   /// Performs the uploadPetScan operation and returns the full API result.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``NotFoundError`` on HTTP 404
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundException`` on HTTP 404
   public func uploadPetScanWithHTTPInfo(
     petId: Int64, body: BodySource, options: UploadPetScanOptions? = nil,
     requestContentType: String? = nil
@@ -3942,7 +3942,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       guard !requestContentType.contains("*"),
         declaredRequestContentTypes.contains(requestContentType) || inDeclaredRange
       else {
-        throw ConfigurationError.invalidArgument(
+        throw ConfigurationException.invalidArgument(
           "Unsupported request content-type '\(requestContentType)' for uploadPetScan; declared types are [\(declaredRequestContentTypes.joined(separator: ", "))]"
         )
       }

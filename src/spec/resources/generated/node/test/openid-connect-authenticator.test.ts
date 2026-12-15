@@ -11,11 +11,14 @@ import { ResponseHeaders } from "../src/response-headers.js";
 import { createHash } from "node:crypto";
 import * as util from "node:util";
 import { OpenIdConnectAuthenticator } from "../src/auth/oauth/openid-connect-authenticator.js";
-import { InternalServerError, NotFoundError } from "../src/errors/index.js";
-import { ApiError } from "../src/errors/api-error.js";
-import { NetworkError } from "../src/errors/network-error.js";
-import { OAuth2TokenError } from "../src/errors/oauth2-token-error.js";
-import { SerializationError } from "../src/errors/serialization-error.js";
+import {
+  InternalServerErrorException,
+  NotFoundException,
+} from "../src/errors/index.js";
+import { ApiException } from "../src/errors/api-exception.js";
+import { NetworkException } from "../src/errors/network-exception.js";
+import { OAuth2TokenException } from "../src/errors/oauth2-token-exception.js";
+import { SerializationException } from "../src/errors/serialization-exception.js";
 import type { ApiClient } from "../src/api-client.js";
 import type { ApiHttpResponse } from "../src/api-http-response.js";
 import { FakeClock } from "./fake-clock.js";
@@ -163,7 +166,7 @@ describe("OpenIdConnectAuthenticator", () => {
       .buildAuthorizationUrl()
       .catch((e: unknown) => e);
 
-    expect((error as Error).constructor).toBe(NotFoundError);
+    expect((error as Error).constructor).toBe(NotFoundException);
   });
 
   // bhv: authoidc032
@@ -183,7 +186,7 @@ describe("OpenIdConnectAuthenticator", () => {
       .buildAuthorizationUrl()
       .catch((e: unknown) => e);
 
-    expect(error).toBeInstanceOf(SerializationError);
+    expect(error).toBeInstanceOf(SerializationException);
     expect((error as Error).message).toBe(
       "OIDC discovery document field must be an https URL: token_endpoint",
     );
@@ -212,7 +215,7 @@ describe("OpenIdConnectAuthenticator", () => {
       .buildAuthorizationUrl()
       .catch((e: unknown) => e);
 
-    expect((error as ApiError).requestPath).toBe(
+    expect((error as ApiException).requestPath).toBe(
       "/.well-known/openid-configuration",
     );
   });
@@ -230,8 +233,8 @@ describe("OpenIdConnectAuthenticator", () => {
       .buildAuthorizationUrl()
       .catch((e: unknown) => e);
 
-    expect((error as ApiError).requestMethod).toBe("GET");
-    expect((error as ApiError).requestPath).toBe(
+    expect((error as ApiException).requestMethod).toBe("GET");
+    expect((error as ApiException).requestPath).toBe(
       "/.well-known/openid-configuration",
     );
   });
@@ -250,7 +253,7 @@ describe("OpenIdConnectAuthenticator", () => {
       .buildAuthorizationUrl()
       .catch((e: unknown) => e);
 
-    expect((error as Error).constructor).toBe(InternalServerError);
+    expect((error as Error).constructor).toBe(InternalServerErrorException);
   });
 
   // bhv: authoauthtwoauthcode018
@@ -518,8 +521,8 @@ describe("OpenIdConnectAuthenticator", () => {
   // bhv: langnode096
   test("a non 2xx discovery response raises an error rather than being parsed", async () => {
     for (const [status, errorClass] of [
-      [404, NotFoundError],
-      [500, InternalServerError],
+      [404, NotFoundException],
+      [500, InternalServerErrorException],
     ] as const) {
       mockClient.callCount = 0;
       // oauth-oidc-discovery-no-status-check: a non-2xx answer (e.g. a 500
@@ -537,7 +540,7 @@ describe("OpenIdConnectAuthenticator", () => {
         .buildAuthorizationUrl()
         .catch((e: unknown) => e);
       expect((error as Error).constructor).toBe(errorClass);
-      expect((error as NotFoundError).statusCode).toBe(status);
+      expect((error as NotFoundException).statusCode).toBe(status);
     }
   });
 
@@ -554,7 +557,7 @@ describe("OpenIdConnectAuthenticator", () => {
     const error = await authenticator
       .buildAuthorizationUrl()
       .catch((e: unknown) => e);
-    expect((error as Error).constructor).toBe(SerializationError);
+    expect((error as Error).constructor).toBe(SerializationException);
   });
 
   // bhv: authoauthtwotokenmgr030
@@ -599,7 +602,7 @@ describe("OpenIdConnectAuthenticator", () => {
 
   // bhv: authoidc006
   test("discovery transport failure propagates network exception", async () => {
-    const failure = new NetworkError("connection refused");
+    const failure = new NetworkException("connection refused");
     const failing: ApiClient = {
       async sendRequest(): Promise<ApiHttpResponse> {
         throw failure;
@@ -721,7 +724,7 @@ describe("OpenIdConnectAuthenticator", () => {
         .catch((e: unknown) => e);
       const headers = await authenticator.getAuthHeadersAsync();
 
-      expect((error as Error).constructor).toBe(InternalServerError);
+      expect((error as Error).constructor).toBe(InternalServerErrorException);
       expect(headers["Authorization"]).toBe("Bearer session-token");
       expect(mockClient.callCount).toBe(4);
     });
@@ -819,7 +822,7 @@ describe("OpenIdConnectAuthenticator", () => {
       "OIDC discovery document is missing 'authorization_endpoint'",
     );
     await expect(authenticator.buildAuthorizationUrl()).rejects.toBeInstanceOf(
-      SerializationError,
+      SerializationException,
     );
   });
 
@@ -842,7 +845,7 @@ describe("OpenIdConnectAuthenticator", () => {
       "OIDC discovery document is missing 'token_endpoint'",
     );
     await expect(authenticator.buildAuthorizationUrl()).rejects.toBeInstanceOf(
-      SerializationError,
+      SerializationException,
     );
   });
 
@@ -872,7 +875,7 @@ describe("OpenIdConnectAuthenticator", () => {
       const error = await authenticator
         .buildAuthorizationUrl()
         .catch((e: unknown) => e);
-      expect(error).toBeInstanceOf(SerializationError);
+      expect(error).toBeInstanceOf(SerializationException);
       expect((error as Error).message).toBe(
         "OIDC discovery document issuer does not match the discovery URL",
       );
@@ -940,7 +943,7 @@ describe("OpenIdConnectAuthenticator", () => {
       const error = await fresh
         .buildAuthorizationUrl()
         .catch((e: unknown) => e);
-      expect(error).toBeInstanceOf(SerializationError);
+      expect(error).toBeInstanceOf(SerializationException);
       expect((error as Error).message).toBe(
         `OIDC discovery document field must be an https URL: ${field}`,
       );
@@ -1028,7 +1031,7 @@ describe("OpenIdConnectAuthenticator discovery document", () => {
 
     const error = await auth.buildAuthorizationUrl().catch((e: unknown) => e);
 
-    expect(error).toBeInstanceOf(SerializationError);
+    expect(error).toBeInstanceOf(SerializationException);
     expect((error as Error).message).toBe(
       "OIDC discovery document is not a JSON object",
     );
@@ -1147,7 +1150,7 @@ describe("OpenIdConnectAuthenticator id_token validation", () => {
 
     const error = await auth.exchangeCode("oidc-code").catch((e: unknown) => e);
 
-    expect(error).toBeInstanceOf(OAuth2TokenError);
+    expect(error).toBeInstanceOf(OAuth2TokenException);
     expect((error as Error).message).toBe(
       "The id_token nonce does not match the authorization request",
     );
@@ -1161,7 +1164,7 @@ describe("OpenIdConnectAuthenticator id_token validation", () => {
 
     const error = await auth.exchangeCode("oidc-code").catch((e: unknown) => e);
 
-    expect(error).toBeInstanceOf(OAuth2TokenError);
+    expect(error).toBeInstanceOf(OAuth2TokenException);
     expect((error as Error).message).toBe(
       "The id_token issuer does not match the discovered issuer",
     );
@@ -1175,7 +1178,7 @@ describe("OpenIdConnectAuthenticator id_token validation", () => {
 
     const error = await auth.exchangeCode("oidc-code").catch((e: unknown) => e);
 
-    expect(error).toBeInstanceOf(OAuth2TokenError);
+    expect(error).toBeInstanceOf(OAuth2TokenException);
     expect((error as Error).message).toBe(
       "The id_token audience does not contain the client id",
     );
@@ -1189,7 +1192,7 @@ describe("OpenIdConnectAuthenticator id_token validation", () => {
 
     const error = await auth.exchangeCode("oidc-code").catch((e: unknown) => e);
 
-    expect(error).toBeInstanceOf(OAuth2TokenError);
+    expect(error).toBeInstanceOf(OAuth2TokenException);
     expect((error as Error).message).toBe("The id_token has expired");
   });
 
@@ -1199,7 +1202,7 @@ describe("OpenIdConnectAuthenticator id_token validation", () => {
 
     const error = await auth.exchangeCode("oidc-code").catch((e: unknown) => e);
 
-    expect(error).toBeInstanceOf(OAuth2TokenError);
+    expect(error).toBeInstanceOf(OAuth2TokenException);
     expect((error as Error).message).toBe("The id_token is malformed");
   });
 
@@ -1209,7 +1212,7 @@ describe("OpenIdConnectAuthenticator id_token validation", () => {
       idToken(claims(nonce, { nonce: "replayed" })),
     );
     await expect(auth.exchangeCode("oidc-code")).rejects.toBeInstanceOf(
-      OAuth2TokenError,
+      OAuth2TokenException,
     );
 
     await expect(auth.getAuthHeadersAsync()).rejects.toThrow(

@@ -14,7 +14,7 @@ import Testing
 
 /* Bearer token handling is validated here. Negative scenarios
  * (empty/whitespace token, CR/LF and non-ASCII characters) throw
- * ConfigurationError.invalidArgument from BearerAuthenticator.init. The
+ * ConfigurationException.invalidArgument from BearerAuthenticator.init. The
  * positive paths lock in the "Bearer " prefix-dedupe contract and the
  * redaction guarantee. */
 @Suite final class BearerAuthenticatorTests {
@@ -82,15 +82,16 @@ import Testing
   /* An empty or whitespace-only token would emit a bare
    * `Authorization: Bearer ` header, and CR/LF or non-ASCII bytes would
    * inject or mangle it: each is rejected at construction with
-   * ConfigurationError.invalidArgument, never a trap. */
+   * ConfigurationException.invalidArgument, never a trap. */
   @Test(arguments: ["", "   ", "tok\r\nInjected: yes", "ñoño"])
   // bhv: authbearer005
   func testEmptyTokenIsRejectedAtConstruction(token: String) {
-    let error = #expect(throws: ConfigurationError.self) {
+    let error = #expect(throws: ConfigurationException.self) {
       _ = try BearerAuthenticator(host: "https://api.example.com", token: token)
     }
     guard case .invalidArgument(let message)? = error else {
-      Issue.record("expected ConfigurationError.invalidArgument, got \(String(describing: error))")
+      Issue.record(
+        "expected ConfigurationException.invalidArgument, got \(String(describing: error))")
       return
     }
     if token.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
@@ -102,7 +103,7 @@ import Testing
   // bhv: auth009
   @Test("an empty or control character key or token is refused however it is supplied")
   func testAnEmptyOrControlCharacterKeyOrTokenIsRefusedHoweverItIsSupplied() {
-    #expect(throws: ConfigurationError.self) {
+    #expect(throws: ConfigurationException.self) {
       _ = try BearerAuthenticator(host: "https://api.example.com", token: "tok\u{0}en")
     }
   }
@@ -125,7 +126,7 @@ import Testing
   ])
   // bhv: authbearer012
   func testRejectsAnEmptyOrNonPrintableBearerTokenAtConstruction(token: String, message: String) {
-    #expect(throws: ConfigurationError.invalidArgument(message)) {
+    #expect(throws: ConfigurationException.invalidArgument(message)) {
       _ = try BearerAuthenticator(host: "https://api.example.com", token: token)
     }
   }
@@ -155,7 +156,7 @@ import Testing
     #expect(
       String(describing: auth)
         == "\(scheme)Authenticator(host: https://api.example.com, token: ***)")
-    #expect(throws: ConfigurationError.invalidArgument("Bearer token must not be empty")) {
+    #expect(throws: ConfigurationException.invalidArgument("Bearer token must not be empty")) {
       _ = try Self.schemeWrapper(scheme, token: "")
     }
   }
@@ -202,11 +203,12 @@ import Testing
   @Test("a provider result is validated like a fixed token")
   func testAProviderResultIsValidatedLikeAFixedToken() async throws {
     let empty = BearerAuthenticator(host: "https://api.example.com", tokenProvider: { "  " })
-    await #expect(throws: ConfigurationError.invalidArgument("Bearer token must not be empty")) {
+    await #expect(throws: ConfigurationException.invalidArgument("Bearer token must not be empty"))
+    {
       _ = try await empty.authHeaders()
     }
     let injected = BearerAuthenticator(host: "https://api.example.com", tokenProvider: { "a\r\nb" })
-    await #expect(throws: ConfigurationError.self) {
+    await #expect(throws: ConfigurationException.self) {
       _ = try await injected.authHeaders()
     }
   }
@@ -340,7 +342,7 @@ import Testing
   @Test("a bearer token containing CRLF is rejected at construction")
   func testABearerTokenContainingCRLFIsRejectedAtConstruction() {
     #expect(
-      throws: ConfigurationError.invalidArgument(
+      throws: ConfigurationException.invalidArgument(
         "Bearer token must contain only printable ASCII characters (RFC 7230 \u{A7}3.2.6)")
     ) {
       _ = try BearerAuthenticator(host: "https://api.example.com", token: "abc\r\nX-Forwarded: yes")
@@ -351,7 +353,7 @@ import Testing
   @Test("rejects CRLF and non ASCII characters per RFC 7230")
   func testRejectsCRLFAndNonASCIICharactersPerRFC7230() {
     #expect(
-      throws: ConfigurationError.invalidArgument(
+      throws: ConfigurationException.invalidArgument(
         "Bearer token must contain only printable ASCII characters (RFC 7230 \u{A7}3.2.6)")
     ) {
       _ = try BearerAuthenticator(host: "https://api.example.com", token: "tok\r\nInjected: yes")
@@ -385,7 +387,7 @@ import Testing
   @Test("unicode space is not blank so the printable ascii check rejects it")
   func testUnicodeSpaceIsNotBlankSoThePrintableAsciiCheckRejectsIt() {
     #expect(
-      throws: ConfigurationError.invalidArgument(
+      throws: ConfigurationException.invalidArgument(
         "Bearer token must contain only printable ASCII characters (RFC 7230 \u{A7}3.2.6)")
     ) {
       _ = try BearerAuthenticator(host: "https://api.example.com", token: "\u{2003}")
@@ -395,7 +397,7 @@ import Testing
   // bhv: authbearer017
   @Test("whitespace only token is rejected at construction")
   func testWhitespaceOnlyTokenIsRejectedAtConstruction() {
-    #expect(throws: ConfigurationError.invalidArgument("Bearer token must not be empty")) {
+    #expect(throws: ConfigurationException.invalidArgument("Bearer token must not be empty")) {
       _ = try BearerAuthenticator(host: "https://api.example.com", token: "   ")
     }
   }
@@ -405,7 +407,7 @@ import Testing
   @Test("a bearer authenticator rejects a non ASCII token at construction")
   func testABearerAuthenticatorRejectsANonASCIITokenAtConstruction() {
     #expect(
-      throws: ConfigurationError.invalidArgument(
+      throws: ConfigurationException.invalidArgument(
         "Bearer token must contain only printable ASCII characters (RFC 7230 \u{A7}3.2.6)")
     ) {
       _ = try BearerAuthenticator(host: "https://api.example.com", token: "caf\u{E9}-token")
@@ -416,7 +418,7 @@ import Testing
   // bhv: authbearer027
   @Test("a bearer authenticator rejects a whitespace only token")
   func testABearerAuthenticatorRejectsAWhitespaceOnlyToken() {
-    #expect(throws: ConfigurationError.invalidArgument("Bearer token must not be empty")) {
+    #expect(throws: ConfigurationException.invalidArgument("Bearer token must not be empty")) {
       _ = try BearerAuthenticator(host: "https://api.example.com", token: " \t\n ")
     }
   }
@@ -425,7 +427,7 @@ import Testing
   @Test("the bearer authenticator rejects CRLF and non ASCII characters per RFC 7230")
   func testTheBearerAuthenticatorRejectsCRLFAndNonASCIICharactersPerRFC7230() {
     #expect(
-      throws: ConfigurationError.invalidArgument(
+      throws: ConfigurationException.invalidArgument(
         "Bearer token must contain only printable ASCII characters (RFC 7230 \u{A7}3.2.6)")
     ) {
       _ = try BearerAuthenticator(host: "https://api.example.com", token: "ñoño")
@@ -437,11 +439,12 @@ import Testing
   @Test("a construction error for rejected credentials never includes the rejected value")
   func testAConstructionErrorForRejectedCredentialsNeverIncludesTheRejectedValue() {
     let secret = "bad-token-value-42"
-    let error = #expect(throws: ConfigurationError.self) {
+    let error = #expect(throws: ConfigurationException.self) {
       _ = try BearerAuthenticator(host: "https://api.example.com", token: "bad\n" + secret)
     }
     guard case .invalidArgument(let message)? = error else {
-      Issue.record("expected ConfigurationError.invalidArgument, got \(String(describing: error))")
+      Issue.record(
+        "expected ConfigurationException.invalidArgument, got \(String(describing: error))")
       return
     }
     #expect(!message.contains(secret))
@@ -461,7 +464,7 @@ import Testing
   @Test(
     "a client built without a required host or token fails at once with a missing credential error")
   func testAClientBuiltWithoutARequiredHostOrTokenFailsAtOnceWithAMissingCredentialError() {
-    #expect(throws: ConfigurationError.self) {
+    #expect(throws: ConfigurationException.self) {
       _ = try BaseAuthenticator.credential(
         nil, name: "host", variable: "EXAMPLE_HOST", environment: [:])
     }
@@ -495,7 +498,7 @@ import Testing
     "an environment variable set to an empty value is treated as unset by the implicit authenticator"
   )
   func testAnEnvironmentVariableSetToAnEmptyValueIsTreatedAsUnsetByTheImplicitAuthenticator() {
-    #expect(throws: ConfigurationError.self) {
+    #expect(throws: ConfigurationException.self) {
       _ = try BaseAuthenticator.credential(
         nil, name: "token", variable: "EXAMPLE_TOKEN", environment: ["EXAMPLE_TOKEN": ""])
     }
@@ -514,17 +517,17 @@ import Testing
   @Test("a whitespace only token from a token provider is rejected when the request is made")
   func testAWhitespaceOnlyTokenFromATokenProviderIsRejectedWhenTheRequestIsMade() async throws {
     let auth = BearerAuthenticator(host: "https://api.example.com", tokenProvider: { "   " })
-    let error = await #expect(throws: ConfigurationError.self) {
+    let error = await #expect(throws: ConfigurationException.self) {
       _ = try await auth.authHeaders()
     }
-    #expect(error == ConfigurationError.invalidArgument("Bearer token must not be empty"))
+    #expect(error == ConfigurationException.invalidArgument("Bearer token must not be empty"))
   }
 
   /* A scheme wrapper with no token from its argument or environment fails with an error. */
   // bhv: misc196
   @Test("a scheme wrapper with no token from its argument or environment fails with an error")
   func testASchemeWrapperWithNoTokenFromItsArgumentOrEnvironmentFailsWithAnError() {
-    #expect(throws: ConfigurationError.self) {
+    #expect(throws: ConfigurationException.self) {
       _ = try PetStoreBearerAuthenticator(
         host: "https://api.example.com", token: nil, environment: [:])
     }

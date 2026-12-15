@@ -46,14 +46,14 @@ public enum Servers {
     ///
     /// - Parameter name: The server name.
     /// - Returns: The server with that name.
-    /// - Throws: ``ConfigurationError/invalidArgument(_:)`` if no server has that
+    /// - Throws: ``ConfigurationException/invalidArgument(_:)`` if no server has that
     ///   name; the message lists the known names.
     public static func byName(_ name: String) throws -> ServerConfiguration {
         if let server = all.first(where: { !$0.name.isEmpty && $0.name == name }) {
             return server
         }
         let known = all.map(\.name).filter { !$0.isEmpty }
-        throw ConfigurationError.invalidArgument(
+        throw ConfigurationException.invalidArgument(
             "Unknown server name '\(name)'. Known names: [\(known.joined(separator: ", "))]")
     }
 }

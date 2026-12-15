@@ -59,7 +59,7 @@ func (h *PatchMemoResponseHeaders) XExpiresAt() *models.DateTime {
 // sent, an integer is base 10 with an optional sign, a number is a decimal
 // float, a boolean is exactly true or false, a date-time is RFC 3339 with an
 // offset, and an array is split on commas with each item trimmed. A value that does not parse is a
-// *errors.SerializationError naming the header.
+// *errors.SerializationException naming the header.
 func NewPatchMemoResponseHeadersFrom(headers pkgerrors.ResponseHeaders) (*PatchMemoResponseHeaders, error) {
 	result := &PatchMemoResponseHeaders{}
 	if lines := headers.Values("x-revision"); lines != nil {
@@ -105,7 +105,7 @@ func NewPatchMemoResponseHeadersFrom(headers pkgerrors.ResponseHeaders) (*PatchM
 func parsePatchMemoResponseHeadersXRevision(raw string) (int32, error) {
 	value, err := strconv.ParseInt(raw, 10, 32)
 	if err != nil {
-		return 0, pkgerrors.NewSerializationError(fmt.Sprintf("Response header '%s' is not a valid %s: '%s'", "X-Revision", "integer", raw), nil)
+		return 0, pkgerrors.NewSerializationException(fmt.Sprintf("Response header '%s' is not a valid %s: '%s'", "X-Revision", "integer", raw), nil)
 	}
 	return int32(value), nil
 }
@@ -118,14 +118,14 @@ func parsePatchMemoResponseHeadersXArchived(raw string) (bool, error) {
 	case "false":
 		return false, nil
 	}
-	return false, pkgerrors.NewSerializationError(fmt.Sprintf("Response header '%s' is not a valid %s: '%s'", "X-Archived", "boolean", raw), nil)
+	return false, pkgerrors.NewSerializationException(fmt.Sprintf("Response header '%s' is not a valid %s: '%s'", "X-Archived", "boolean", raw), nil)
 }
 
 // parsePatchMemoResponseHeadersXExpiresAt reads one date-time value of the X-Expires-At header.
 func parsePatchMemoResponseHeadersXExpiresAt(raw string) (models.DateTime, error) {
 	var value models.DateTime
 	if err := value.UnmarshalText([]byte(raw)); err != nil {
-		return value, pkgerrors.NewSerializationError(fmt.Sprintf("Response header '%s' is not a valid %s: '%s'", "X-Expires-At", "date-time", raw), nil)
+		return value, pkgerrors.NewSerializationException(fmt.Sprintf("Response header '%s' is not a valid %s: '%s'", "X-Expires-At", "date-time", raw), nil)
 	}
 	return value, nil
 }

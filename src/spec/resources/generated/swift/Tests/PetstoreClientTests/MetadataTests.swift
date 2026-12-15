@@ -114,7 +114,7 @@ import Testing
         Data("{\"site\":\"north\",\"s1\":3,\"s2\":4}".utf8), as: Sensors.self))
     let extras: [String: Int] = sensors.additionalProperties
     #expect(extras == ["s1": 3, "s2": 4])
-    #expect(throws: SerializationError.self) {
+    #expect(throws: SerializationException.self) {
       try ObjectSerializer.deserialize(Data("{\"s1\":\"three\"}".utf8), as: Sensors.self)
     }
   }
@@ -125,11 +125,11 @@ import Testing
     "an additional property with the wrong JSON type fails the decode and extras affect equality")
   func testAnAdditionalPropertyWithTheWrongJSONTypeFailsTheDecodeAndExtrasAffectEquality() {
     for body in ["{\"a\":2.5}", "{\"a\":\"2\"}"] {
-      #expect(throws: SerializationError.self) {
+      #expect(throws: SerializationException.self) {
         try ObjectSerializer.deserialize(Data(body.utf8), as: Counters.self)
       }
     }
-    #expect(throws: SerializationError.self) {
+    #expect(throws: SerializationException.self) {
       try ObjectSerializer.deserialize(Data("{\"a\":3}".utf8), as: Metadata.self)
     }
   }
@@ -143,7 +143,7 @@ import Testing
     let category: Category? = roster.additionalProperties["a"]
     #expect(category?.id == 1)
     #expect(category?.name == "x")
-    #expect(throws: SerializationError.self) {
+    #expect(throws: SerializationException.self) {
       try ObjectSerializer.deserialize(Data("{\"a\":{\"id\":\"x\"}}".utf8), as: Roster.self)
     }
   }
@@ -152,7 +152,7 @@ import Testing
   // bhv: models027
   @Test("a null additional property value is rejected unless the value schema is nullable")
   func testANullAdditionalPropertyValueIsRejectedUnlessTheValueSchemaIsNullable() throws {
-    #expect(throws: SerializationError.self) {
+    #expect(throws: SerializationException.self) {
       try ObjectSerializer.deserialize(Data("{\"a\":null}".utf8), as: Counters.self)
     }
     let sparse = try #require(
@@ -367,7 +367,7 @@ import Testing
   // bhv: misc140
   @Test("building a model without a required property fails with an error naming it")
   func testBuildingAModelWithoutARequiredPropertyFailsWithAnErrorNamingIt() {
-    let error = #expect(throws: SerializationError.self) {
+    let error = #expect(throws: SerializationException.self) {
       _ = try ObjectSerializer.deserialize("{\"photoUrls\":[]}", as: Pet.self)
     }
     #expect(String(describing: error).contains("name"))
@@ -505,10 +505,10 @@ import Testing
     "the skills guide names the root error and the error types that are siblings of the API error")
   func testTheSkillsGuideNamesTheRootErrorAndTheErrorTypesThatAreSiblingsOfTheAPIError() throws {
     let text = try skillsGuide()
-    #expect(text.contains("- `OpenAPIError` (root)"))
-    #expect(text.contains("  - `SerializationError`"))
-    #expect(text.contains("  - `OAuth2ServerError`"))
-    #expect(text.contains("  - `OAuth2TokenError`"))
+    #expect(text.contains("- `OpenAPIException` (root)"))
+    #expect(text.contains("  - `SerializationException`"))
+    #expect(text.contains("  - `OAuth2ServerException`"))
+    #expect(text.contains("  - `OAuth2TokenException`"))
   }
 
   // bhv: skills002
@@ -597,13 +597,14 @@ import Testing
     let rest = String(text[usage.upperBound...])
     let section = rest.range(of: "\n## ").map { String(rest[..<$0.lowerBound]) } ?? rest
     let fence = try #require(swiftFences(section).first)
-    var position = quickstart.startIndex
+    let squashed = quickstart.filter { !$0.isWhitespace }
+    var position = squashed.startIndex
     for line in fence.body.components(separatedBy: "\n") {
-      let trimmed = line.trimmingCharacters(in: .whitespaces)
-      if trimmed.isEmpty || trimmed.hasPrefix("import ") {
+      let trimmed = line.filter { !$0.isWhitespace }
+      if trimmed.isEmpty || trimmed.hasPrefix("import") {
         continue
       }
-      let found = try #require(quickstart.range(of: trimmed, range: position..<quickstart.endIndex))
+      let found = try #require(squashed.range(of: trimmed, range: position..<squashed.endIndex))
       position = found.upperBound
     }
   }

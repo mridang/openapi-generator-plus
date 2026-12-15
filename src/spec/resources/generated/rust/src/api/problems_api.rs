@@ -21,7 +21,7 @@ use crate::api_client::MultipartValue;
 use crate::api_result::ApiResult;
 use crate::auth::Authenticator;
 use crate::configuration::Configuration;
-use crate::errors::api_error::ApiError;
+use crate::errors::api_exception::ApiException;
 use crate::models::*;
 use crate::object_serializer;
 use crate::value_serializer;
@@ -79,7 +79,7 @@ impl ProblemsApi {
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
-    /// * HTTP default: [`UnexpectedFailureError`](crate::errors::UnexpectedFailureError), a ApiError with a [`UnexpectedFailure`](crate::models::UnexpectedFailure) body
+    /// * HTTP default: [`UnexpectedFailureException`](crate::errors::UnexpectedFailureException), a ApiException with a [`UnexpectedFailure`](crate::models::UnexpectedFailure) body
     pub async fn get_fallback(
         &self,
         fallback_id: String,
@@ -89,14 +89,14 @@ impl ProblemsApi {
             .get_fallback_with_http_info(fallback_id, options)
             .await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for get_fallback but received none".to_string(),
                 Some(headers),
@@ -134,20 +134,21 @@ impl ProblemsApi {
         let request_content_type = request_content_type.unwrap_or("application/json");
         if fallback_id.is_empty() {
             return Err(Box::new(
-                crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
-                    "Missing the required parameter '{}' when calling ProblemsApi.get_fallback",
-                    "fallback_id"
-                )),
+                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
+                    format!(
+                        "Missing the required parameter '{}' when calling ProblemsApi.get_fallback",
+                        "fallback_id"
+                    ),
+                ),
             ));
         }
         /* A `.` or `..` segment is path navigation (RFC 3986 section 5.2.4): the
          * URL parser would collapse it and silently re-route the request. */
         if fallback_id == "." || fallback_id == ".." {
             return Err(Box::new(
-                crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
-                    "Path parameter '{}' must not be '.' or '..'",
-                    "fallbackId"
-                )),
+                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
+                    format!("Path parameter '{}' must not be '.' or '..'", "fallbackId"),
+                ),
             ));
         }
 
@@ -197,8 +198,8 @@ impl ProblemsApi {
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[(
                 "default",
-                crate::errors::UnexpectedFailureError::from_error_response
-                    as crate::errors::api_error::ErrorFactory,
+                crate::errors::UnexpectedFailureException::from_error_response
+                    as crate::errors::api_exception::ErrorFactory,
             )],
             /* security-none suppression: this operation is declared
              * `security: []` (explicitly unauthenticated). Pass the no-auth
@@ -216,7 +217,7 @@ impl ProblemsApi {
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
-    /// * HTTP 404: [`MemberNotFoundError`](crate::errors::MemberNotFoundError), a NotFoundError with a [`MemberNotFound`](crate::models::MemberNotFound) body
+    /// * HTTP 404: [`MemberNotFoundException`](crate::errors::MemberNotFoundException), a NotFoundException with a [`MemberNotFound`](crate::models::MemberNotFound) body
     pub async fn get_member(
         &self,
         member_id: String,
@@ -224,14 +225,14 @@ impl ProblemsApi {
     ) -> Result<ModelResult, crate::Error> {
         let result = self.get_member_with_http_info(member_id, options).await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for get_member but received none".to_string(),
                 Some(headers),
@@ -269,20 +270,21 @@ impl ProblemsApi {
         let request_content_type = request_content_type.unwrap_or("application/json");
         if member_id.is_empty() {
             return Err(Box::new(
-                crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
-                    "Missing the required parameter '{}' when calling ProblemsApi.get_member",
-                    "member_id"
-                )),
+                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
+                    format!(
+                        "Missing the required parameter '{}' when calling ProblemsApi.get_member",
+                        "member_id"
+                    ),
+                ),
             ));
         }
         /* A `.` or `..` segment is path navigation (RFC 3986 section 5.2.4): the
          * URL parser would collapse it and silently re-route the request. */
         if member_id == "." || member_id == ".." {
             return Err(Box::new(
-                crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
-                    "Path parameter '{}' must not be '.' or '..'",
-                    "memberId"
-                )),
+                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
+                    format!("Path parameter '{}' must not be '.' or '..'", "memberId"),
+                ),
             ));
         }
 
@@ -330,8 +332,8 @@ impl ProblemsApi {
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[(
                 "404",
-                crate::errors::MemberNotFoundError::from_error_response
-                    as crate::errors::api_error::ErrorFactory,
+                crate::errors::MemberNotFoundException::from_error_response
+                    as crate::errors::api_exception::ErrorFactory,
             )],
             /* security-none suppression: this operation is declared
              * `security: []` (explicitly unauthenticated). Pass the no-auth
@@ -349,7 +351,7 @@ impl ProblemsApi {
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
-    /// * HTTP 404: [`ProjectNotFoundError`](crate::errors::ProjectNotFoundError), a NotFoundError with a [`ProjectNotFound`](crate::models::ProjectNotFound) body
+    /// * HTTP 404: [`ProjectNotFoundException`](crate::errors::ProjectNotFoundException), a NotFoundException with a [`ProjectNotFound`](crate::models::ProjectNotFound) body
     pub async fn get_project(
         &self,
         project_id: String,
@@ -357,14 +359,14 @@ impl ProblemsApi {
     ) -> Result<ModelResult, crate::Error> {
         let result = self.get_project_with_http_info(project_id, options).await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for get_project but received none".to_string(),
                 Some(headers),
@@ -402,20 +404,21 @@ impl ProblemsApi {
         let request_content_type = request_content_type.unwrap_or("application/json");
         if project_id.is_empty() {
             return Err(Box::new(
-                crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
-                    "Missing the required parameter '{}' when calling ProblemsApi.get_project",
-                    "project_id"
-                )),
+                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
+                    format!(
+                        "Missing the required parameter '{}' when calling ProblemsApi.get_project",
+                        "project_id"
+                    ),
+                ),
             ));
         }
         /* A `.` or `..` segment is path navigation (RFC 3986 section 5.2.4): the
          * URL parser would collapse it and silently re-route the request. */
         if project_id == "." || project_id == ".." {
             return Err(Box::new(
-                crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
-                    "Path parameter '{}' must not be '.' or '..'",
-                    "projectId"
-                )),
+                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
+                    format!("Path parameter '{}' must not be '.' or '..'", "projectId"),
+                ),
             ));
         }
 
@@ -465,8 +468,8 @@ impl ProblemsApi {
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[(
                 "404",
-                crate::errors::ProjectNotFoundError::from_error_response
-                    as crate::errors::api_error::ErrorFactory,
+                crate::errors::ProjectNotFoundException::from_error_response
+                    as crate::errors::api_exception::ErrorFactory,
             )],
             /* security-none suppression: this operation is declared
              * `security: []` (explicitly unauthenticated). Pass the no-auth
@@ -484,7 +487,7 @@ impl ProblemsApi {
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
-    /// * HTTP 4XX: [`RejectedRequestError`](crate::errors::RejectedRequestError), a ClientError with a [`RejectedRequest`](crate::models::RejectedRequest) body
+    /// * HTTP 4XX: [`RejectedRequestException`](crate::errors::RejectedRequestException), a ClientException with a [`RejectedRequest`](crate::models::RejectedRequest) body
     pub async fn get_range(
         &self,
         range_id: String,
@@ -492,14 +495,14 @@ impl ProblemsApi {
     ) -> Result<ModelResult, crate::Error> {
         let result = self.get_range_with_http_info(range_id, options).await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for get_range but received none".to_string(),
                 Some(headers),
@@ -537,20 +540,21 @@ impl ProblemsApi {
         let request_content_type = request_content_type.unwrap_or("application/json");
         if range_id.is_empty() {
             return Err(Box::new(
-                crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
-                    "Missing the required parameter '{}' when calling ProblemsApi.get_range",
-                    "range_id"
-                )),
+                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
+                    format!(
+                        "Missing the required parameter '{}' when calling ProblemsApi.get_range",
+                        "range_id"
+                    ),
+                ),
             ));
         }
         /* A `.` or `..` segment is path navigation (RFC 3986 section 5.2.4): the
          * URL parser would collapse it and silently re-route the request. */
         if range_id == "." || range_id == ".." {
             return Err(Box::new(
-                crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
-                    "Path parameter '{}' must not be '.' or '..'",
-                    "rangeId"
-                )),
+                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
+                    format!("Path parameter '{}' must not be '.' or '..'", "rangeId"),
+                ),
             ));
         }
 
@@ -598,8 +602,8 @@ impl ProblemsApi {
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[(
                 "4XX",
-                crate::errors::RejectedRequestError::from_error_response
-                    as crate::errors::api_error::ErrorFactory,
+                crate::errors::RejectedRequestException::from_error_response
+                    as crate::errors::api_exception::ErrorFactory,
             )],
             /* security-none suppression: this operation is declared
              * `security: []` (explicitly unauthenticated). Pass the no-auth
@@ -617,7 +621,7 @@ impl ProblemsApi {
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
-    /// * HTTP 5XX: [`UpstreamFailureError`](crate::errors::UpstreamFailureError), a ServerError with a [`UpstreamFailure`](crate::models::UpstreamFailure) body
+    /// * HTTP 5XX: [`UpstreamFailureException`](crate::errors::UpstreamFailureException), a ServerException with a [`UpstreamFailure`](crate::models::UpstreamFailure) body
     pub async fn get_upstream(
         &self,
         upstream_id: String,
@@ -627,14 +631,14 @@ impl ProblemsApi {
             .get_upstream_with_http_info(upstream_id, options)
             .await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for get_upstream but received none".to_string(),
                 Some(headers),
@@ -672,20 +676,21 @@ impl ProblemsApi {
         let request_content_type = request_content_type.unwrap_or("application/json");
         if upstream_id.is_empty() {
             return Err(Box::new(
-                crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
-                    "Missing the required parameter '{}' when calling ProblemsApi.get_upstream",
-                    "upstream_id"
-                )),
+                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
+                    format!(
+                        "Missing the required parameter '{}' when calling ProblemsApi.get_upstream",
+                        "upstream_id"
+                    ),
+                ),
             ));
         }
         /* A `.` or `..` segment is path navigation (RFC 3986 section 5.2.4): the
          * URL parser would collapse it and silently re-route the request. */
         if upstream_id == "." || upstream_id == ".." {
             return Err(Box::new(
-                crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
-                    "Path parameter '{}' must not be '.' or '..'",
-                    "upstreamId"
-                )),
+                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
+                    format!("Path parameter '{}' must not be '.' or '..'", "upstreamId"),
+                ),
             ));
         }
 
@@ -735,8 +740,8 @@ impl ProblemsApi {
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[(
                 "5XX",
-                crate::errors::UpstreamFailureError::from_error_response
-                    as crate::errors::api_error::ErrorFactory,
+                crate::errors::UpstreamFailureException::from_error_response
+                    as crate::errors::api_exception::ErrorFactory,
             )],
             /* security-none suppression: this operation is declared
              * `security: []` (explicitly unauthenticated). Pass the no-auth
@@ -754,8 +759,8 @@ impl ProblemsApi {
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
-    /// * HTTP 409: [`StateConflictError`](crate::errors::StateConflictError), a ConflictError with a [`StateConflict`](crate::models::StateConflict) body
-    /// * HTTP 423: [`StateConflictError`](crate::errors::StateConflictError), a LockedError with a [`StateConflict`](crate::models::StateConflict) body
+    /// * HTTP 409: [`StateConflictException`](crate::errors::StateConflictException), a ConflictException with a [`StateConflict`](crate::models::StateConflict) body
+    /// * HTTP 423: [`StateConflictException`](crate::errors::StateConflictException), a LockedException with a [`StateConflict`](crate::models::StateConflict) body
     pub async fn take_lock(
         &self,
         lock_id: String,
@@ -763,14 +768,14 @@ impl ProblemsApi {
     ) -> Result<ModelResult, crate::Error> {
         let result = self.take_lock_with_http_info(lock_id, options).await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for take_lock but received none".to_string(),
                 Some(headers),
@@ -808,20 +813,21 @@ impl ProblemsApi {
         let request_content_type = request_content_type.unwrap_or("application/json");
         if lock_id.is_empty() {
             return Err(Box::new(
-                crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
-                    "Missing the required parameter '{}' when calling ProblemsApi.take_lock",
-                    "lock_id"
-                )),
+                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
+                    format!(
+                        "Missing the required parameter '{}' when calling ProblemsApi.take_lock",
+                        "lock_id"
+                    ),
+                ),
             ));
         }
         /* A `.` or `..` segment is path navigation (RFC 3986 section 5.2.4): the
          * URL parser would collapse it and silently re-route the request. */
         if lock_id == "." || lock_id == ".." {
             return Err(Box::new(
-                crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
-                    "Path parameter '{}' must not be '.' or '..'",
-                    "lockId"
-                )),
+                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
+                    format!("Path parameter '{}' must not be '.' or '..'", "lockId"),
+                ),
             ));
         }
 
@@ -870,13 +876,13 @@ impl ProblemsApi {
             error_schemas: &[
                 (
                     "409",
-                    crate::errors::StateConflictError::from_error_response
-                        as crate::errors::api_error::ErrorFactory,
+                    crate::errors::StateConflictException::from_error_response
+                        as crate::errors::api_exception::ErrorFactory,
                 ),
                 (
                     "423",
-                    crate::errors::StateConflictError::from_error_response
-                        as crate::errors::api_error::ErrorFactory,
+                    crate::errors::StateConflictException::from_error_response
+                        as crate::errors::api_exception::ErrorFactory,
                 ),
             ],
             /* security-none suppression: this operation is declared

@@ -59,11 +59,6 @@ import org.slf4j.LoggerFactory;
 @SuppressWarnings("unused")
 public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFileEmitter {
 
-    @Override
-    protected String errorSuffix() {
-        return "Error";
-    }
-
     private static final Logger LOGGER = LoggerFactory.getLogger(BetterRustCodegen.class);
 
     private static final String OPTION_REPOSITORY_URL = "repositoryUrl";
@@ -375,89 +370,89 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                 new SupportingFileSpec(
                         "errors/configuration_error.mustache",
                         "src/errors",
-                        "configuration_error.rs"),
+                        "configuration_exception.rs"),
                 new SupportingFileSpec(
                         "transport_options.mustache", "src", "transport_options.rs"),
                 new SupportingFileSpec(
                         "server_configuration.mustache", "src", "server_configuration.rs"),
                 new SupportingFileSpec("servers.mustache", "src", "servers.rs"),
-                new SupportingFileSpec("errors/api_error.mustache", "src/errors", "api_error.rs"),
+                new SupportingFileSpec("errors/api_error.mustache", "src/errors", "api_exception.rs"),
                 new SupportingFileSpec(
                         "errors/serialization_error.mustache",
                         "src/errors",
-                        "serialization_error.rs"),
+                        "serialization_exception.rs"),
                 new SupportingFileSpec(
                         "errors/oauth2_server_error.mustache",
                         "src/errors",
-                        "oauth2_server_error.rs"),
+                        "oauth2_server_exception.rs"),
                 new SupportingFileSpec(
                         "errors/oauth2_token_error.mustache",
                         "src/errors",
-                        "oauth2_token_error.rs"),
+                        "oauth2_token_exception.rs"),
                 new SupportingFileSpec(
                         "errors/oauth2_authorization_code_error.mustache",
                         "src/errors",
-                        "oauth2_authorization_code_error.rs"),
+                        "oauth2_authorization_code_exception.rs"),
                 new SupportingFileSpec(
-                        "errors/root_error.mustache", "src/errors", errorPrefixSnake() + "_error.rs"),
+                        "errors/root_error.mustache", "src/errors", errorPrefixSnake() + "_exception.rs"),
                 new SupportingFileSpec(
-                        "errors/client_error.mustache", "src/errors", "client_error.rs"),
+                        "errors/client_error.mustache", "src/errors", "client_exception.rs"),
                 new SupportingFileSpec(
-                        "errors/server_error.mustache", "src/errors", "server_error.rs"),
+                        "errors/server_error.mustache", "src/errors", "server_exception.rs"),
                 new SupportingFileSpec(
                         "errors/bad_request_error.mustache",
                         "src/errors",
-                        "bad_request_error.rs"),
+                        "bad_request_exception.rs"),
                 new SupportingFileSpec(
                         "errors/unauthorized_error.mustache",
                         "src/errors",
-                        "unauthorized_error.rs"),
+                        "unauthorized_exception.rs"),
                 new SupportingFileSpec(
-                        "errors/forbidden_error.mustache", "src/errors", "forbidden_error.rs"),
+                        "errors/forbidden_error.mustache", "src/errors", "forbidden_exception.rs"),
                 new SupportingFileSpec(
-                        "errors/not_found_error.mustache", "src/errors", "not_found_error.rs"),
+                        "errors/not_found_error.mustache", "src/errors", "not_found_exception.rs"),
                 new SupportingFileSpec(
-                        "errors/conflict_error.mustache", "src/errors", "conflict_error.rs"),
+                        "errors/conflict_error.mustache", "src/errors", "conflict_exception.rs"),
                 new SupportingFileSpec(
-                        "errors/payment_required_error.mustache", "src/errors", "payment_required_error.rs"),
+                        "errors/payment_required_error.mustache", "src/errors", "payment_required_exception.rs"),
                 new SupportingFileSpec(
-                        "errors/method_not_allowed_error.mustache", "src/errors", "method_not_allowed_error.rs"),
+                        "errors/method_not_allowed_error.mustache", "src/errors", "method_not_allowed_exception.rs"),
                 new SupportingFileSpec(
-                        "errors/request_timeout_error.mustache", "src/errors", "request_timeout_error.rs"),
+                        "errors/request_timeout_error.mustache", "src/errors", "request_timeout_exception.rs"),
                 new SupportingFileSpec(
-                        "errors/gone_error.mustache", "src/errors", "gone_error.rs"),
+                        "errors/gone_error.mustache", "src/errors", "gone_exception.rs"),
                 new SupportingFileSpec(
-                        "errors/payload_too_large_error.mustache", "src/errors", "payload_too_large_error.rs"),
+                        "errors/payload_too_large_error.mustache", "src/errors", "payload_too_large_exception.rs"),
                 new SupportingFileSpec(
-                        "errors/unsupported_media_type_error.mustache", "src/errors", "unsupported_media_type_error.rs"),
+                        "errors/unsupported_media_type_error.mustache", "src/errors", "unsupported_media_type_exception.rs"),
                 new SupportingFileSpec(
-                        "errors/locked_error.mustache", "src/errors", "locked_error.rs"),
+                        "errors/locked_error.mustache", "src/errors", "locked_exception.rs"),
                 new SupportingFileSpec(
-                        "errors/not_implemented_error.mustache", "src/errors", "not_implemented_error.rs"),
+                        "errors/not_implemented_error.mustache", "src/errors", "not_implemented_exception.rs"),
                 new SupportingFileSpec(
-                        "errors/bad_gateway_error.mustache", "src/errors", "bad_gateway_error.rs"),
+                        "errors/bad_gateway_error.mustache", "src/errors", "bad_gateway_exception.rs"),
                 new SupportingFileSpec(
-                        "errors/service_unavailable_error.mustache", "src/errors", "service_unavailable_error.rs"),
+                        "errors/service_unavailable_error.mustache", "src/errors", "service_unavailable_exception.rs"),
                 new SupportingFileSpec(
-                        "errors/gateway_timeout_error.mustache", "src/errors", "gateway_timeout_error.rs"),
+                        "errors/gateway_timeout_error.mustache", "src/errors", "gateway_timeout_exception.rs"),
                 new SupportingFileSpec(
                         "errors/unprocessable_entity_error.mustache",
                         "src/errors",
-                        "unprocessable_entity_error.rs"),
+                        "unprocessable_entity_exception.rs"),
                 new SupportingFileSpec(
                         "errors/too_many_requests_error.mustache",
                         "src/errors",
-                        "too_many_requests_error.rs"),
+                        "too_many_requests_exception.rs"),
                 new SupportingFileSpec(
                         "errors/internal_server_error.mustache",
                         "src/errors",
-                        "internal_server_error.rs"),
+                        "internal_server_error_exception.rs"),
                 new SupportingFileSpec(
-                        "errors/network_error.mustache", "src/errors", "network_error.rs"),
+                        "errors/network_error.mustache", "src/errors", "network_exception.rs"),
                 new SupportingFileSpec(
                         "errors/network_timeout_error.mustache",
                         "src/errors",
-                        "network_timeout_error.rs"),
+                        "network_timeout_exception.rs"),
                 new SupportingFileSpec("errors/mod.mustache", "src/errors", "mod.rs"),
                 new SupportingFileSpec(
                         "models/base64_serde.mustache", "src/models", "base64_serde.rs"),
@@ -498,15 +493,15 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                         "json_lines_stream.mustache", "src", "json_lines_stream.rs"),
                 new SupportingFileSpec("sse_stream.mustache", "src", "sse_stream.rs"),
                 new SupportingFileSpec(
-                        "errors/stream_error.mustache", "src/errors", "stream_error.rs"),
+                        "errors/stream_error.mustache", "src/errors", "stream_exception.rs"),
                 new SupportingFileSpec(
-                        "errors/cancelled_error.mustache", "src/errors", "cancelled_error.rs"),
+                        "errors/cancelled_error.mustache", "src/errors", "cancelled_exception.rs"),
                 new SupportingFileSpec(
                         "errors/response_too_large_error.mustache",
                         "src/errors",
-                        "response_too_large_error.rs"),
+                        "response_too_large_exception.rs"),
                 new SupportingFileSpec(
-                        "errors/pagination_error.mustache", "src/errors", "pagination_error.rs"),
+                        "errors/pagination_error.mustache", "src/errors", "pagination_exception.rs"),
                 new SupportingFileSpec("paginator.mustache", "src", "paginator.rs"),
                 new SupportingFileSpec("link_header.mustache", "src", "link_header.rs"),
                 new SupportingFileSpec("api_client.mustache", "src", "api_client.rs"),
@@ -1074,7 +1069,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         final Map<String, Object> ctx = baseSchemeContext(spec);
         /* Each credential field that has a shared environment variable becomes an optional
          * argument: the argument wins, then the variable, and a missing one is a
-         * ConfigurationError (F862). Fields without a variable stay required. */
+         * ConfigurationException (F862). Fields without a variable stay required. */
         final List<Map<String, String>> credentialParams = new ArrayList<>();
         final List<Map<String, String>> envParams = new ArrayList<>();
         @SuppressWarnings("unchecked")
@@ -1194,7 +1189,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         // the wrapper module must import that enum; other base classes do not
         // (an unconditional import would be dead under -D warnings).
         ctx.put("needsApiKeyLocation", "ApiKeyAuthenticator".equals(spec.baseClass()));
-        // The wrapper always returns Result: a missing credential is a ConfigurationError.
+        // The wrapper always returns Result: a missing credential is a ConfigurationException.
         // Basic, Bearer, API-key and Digest bases are themselves fallible; the OAuth bases are not.
         ctx.put("fallible", java.util.Set.of(
                 "BasicAuthenticator", "BearerAuthenticator", "ApiKeyAuthenticator", "DigestAuthenticator")

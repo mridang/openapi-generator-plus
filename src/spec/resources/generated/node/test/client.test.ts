@@ -1219,17 +1219,17 @@ describe("generated documentation", () => {
     expect(call?.[2]).toBe("createAdoption");
     expect(call?.[3]).not.toBe("");
     expect(call?.[3]).not.toContain("/*");
-    expect(skills).toContain("} else if (error instanceof ApiError) {");
+    expect(skills).toContain("} else if (error instanceof ApiException) {");
   });
 
   // bhv: skills001
   test("the skills guide names the root error and the error types that are siblings of the API error", () => {
     for (const name of [
-      "`OpenAPIError` (root)",
-      "`SerializationError`",
-      "`OAuth2ServerError`",
-      "`OAuth2TokenError`",
-      "} else if (error instanceof OpenAPIError) {",
+      "`OpenAPIException` (root)",
+      "`SerializationException`",
+      "`OAuth2ServerException`",
+      "`OAuth2TokenException`",
+      "} else if (error instanceof OpenAPIException) {",
     ]) {
       expect(skills).toContain(name);
     }
@@ -1278,7 +1278,7 @@ describe("generated documentation", () => {
     expect(readme).toContain("## Usage");
     expect(readme).toContain("npm install petstore-client");
     expect(readme).toContain(
-      "Every error the SDK raises derives from `OpenAPIError`",
+      "Every error the SDK raises derives from `OpenAPIException`",
     );
     expect(readme).toContain("[SKILLS.md](SKILLS.md)");
   });
@@ -1674,8 +1674,8 @@ describe("mockable client", () => {
       "submitAllowanceWithHttpInfo",
       "submitTicket",
       "submitTicketWithHttpInfo",
-      "submitTicket_1",
-      "submitTicket_1WithHttpInfo",
+      "submitTicket_0",
+      "submitTicket_0WithHttpInfo",
       "traceMemo",
       "traceMemoWithHttpInfo",
       "watchNoticesStream",
@@ -1931,8 +1931,8 @@ describe("mockable client", () => {
         "submitAllowanceWithHttpInfo",
         "submitTicket",
         "submitTicketWithHttpInfo",
-        "submitTicket_1",
-        "submitTicket_1WithHttpInfo",
+        "submitTicket_0",
+        "submitTicket_0WithHttpInfo",
         "traceMemo",
         "traceMemoWithHttpInfo",
         "watchNoticesStream",

@@ -17,11 +17,12 @@ use futures_core::Stream;
 
 use crate::api_http_response::ResponseHeaders;
 use crate::byte_stream::ByteStream;
-use crate::errors::serialization_error::SerializationError;
+use crate::errors::serialization_exception::SerializationException;
 use crate::event_stream::LineSplitter;
 
 /// Decodes one line of a JSON Lines response into an item.
-pub(crate) type LineDecoder<T> = Box<dyn Fn(&str) -> Result<T, SerializationError> + Send + Sync>;
+pub(crate) type LineDecoder<T> =
+    Box<dyn Fn(&str) -> Result<T, SerializationException> + Send + Sync>;
 
 /// The record separator of RFC 7464.
 const RECORD_SEPARATOR: &str = "\u{1e}";
@@ -32,7 +33,7 @@ const MISSING_RECORD_SEPARATOR: &str =
 
 /// The items of a JSON Lines response, decoded one per line as they arrive.
 /// Blank lines are skipped, and a last line without a newline counts. A line that
-/// does not decode is a [`SerializationError`] that names its 1-based line number
+/// does not decode is a [`SerializationException`] that names its 1-based line number
 /// and ends the stream, as does a line over `max_event_bytes`.
 ///
 /// With `with_record_separator` the same class reads
@@ -175,7 +176,7 @@ impl<T> JsonLinesStream<T> {
         cause: Option<Box<dyn std::error::Error + Send + Sync>>,
     ) -> Box<dyn std::error::Error + Send + Sync> {
         Box::new(
-            SerializationError::new(message, cause)
+            SerializationException::new(message, cause)
                 .with_response(self.source.status_code(), self.source.headers(), "")
                 .with_request(&self.method, &self.path),
         )
@@ -352,8 +353,9 @@ mod tests {
     /* bhv: streaming004 */
     async fn a_json_lines_line_that_does_not_decode_raises_a_serialization_error_naming_its_line() {
         let decoder: LineDecoder<i64> = Box::new(|line| {
-            line.parse::<i64>()
-                .map_err(|e| SerializationError::new("not a number".to_string(), Some(Box::new(e))))
+            line.parse::<i64>().map_err(|e| {
+                SerializationException::new("not a number".to_string(), Some(Box::new(e)))
+            })
         });
         let mut stream =
             JsonLinesStream::new(bytes("1\n2\nnope\n4\n"), decoder, 1024, "GET", "/items");
@@ -365,7 +367,7 @@ mod tests {
             .expect("the failure")
             .expect_err("line 3 does not decode");
         let failure = failure
-            .downcast::<SerializationError>()
+            .downcast::<SerializationException>()
             .expect("a serialization error");
         assert!(failure.to_string().contains("Line 3"), "{}", failure);
         assert_eq!(Some(200), failure.status_code());
@@ -409,9 +411,9 @@ mod tests {
     async fn a_json_sequence_record_that_does_not_decode_names_its_record_number_and_ends_the_stream(
     ) {
         let decoder: LineDecoder<i64> = Box::new(|record| {
-            record
-                .parse::<i64>()
-                .map_err(|e| SerializationError::new("not a number".to_string(), Some(Box::new(e))))
+            record.parse::<i64>().map_err(|e| {
+                SerializationException::new("not a number".to_string(), Some(Box::new(e)))
+            })
         });
         let mut stream = JsonLinesStream::new(
             bytes("\u{1e}1\n\u{1e}2\n\u{1e}nope\n\u{1e}4\n"),
@@ -429,7 +431,7 @@ mod tests {
             .expect("the failure")
             .expect_err("record 3 does not decode");
         let failure = failure
-            .downcast::<SerializationError>()
+            .downcast::<SerializationException>()
             .expect("a serialization error");
         assert!(failure.to_string().contains("Record 3"), "{}", failure);
         assert!(
@@ -449,7 +451,7 @@ mod tests {
             .expect("the failure")
             .expect_err("no record separator");
         let failure = failure
-            .downcast::<SerializationError>()
+            .downcast::<SerializationException>()
             .expect("a serialization error");
         assert!(failure.to_string().contains("Record 1"), "{}", failure);
     }

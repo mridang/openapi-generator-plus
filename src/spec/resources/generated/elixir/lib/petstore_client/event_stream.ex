@@ -16,7 +16,7 @@ defmodule PetstoreClient.EventStream do
   Both are pure and incremental: bytes go in as they arrive, whole lines and events come out.
   A line ends in LF, CR or CRLF (a CR at the end of one chunk and an LF at the start of the
   next is one line end), a leading byte order mark is dropped, and a line or an event longer
-  than the limit raises `#{inspect(PetstoreClient.Errors.SerializationError)}`.
+  than the limit raises `#{inspect(PetstoreClient.Errors.SerializationException)}`.
 
   The event grammar is the WHATWG one: a blank line dispatches, an event with an empty data
   buffer is not delivered but its id is kept, a line that starts with `:` is a comment, one
@@ -105,7 +105,7 @@ defmodule PetstoreClient.EventStream do
   defp strip_bom(line), do: line
 
   defp too_long(what, max) do
-    PetstoreClient.Errors.SerializationError.exception(
+    PetstoreClient.Errors.SerializationException.exception(
       message: "#{what} of the stream is longer than #{max} bytes"
     )
   end

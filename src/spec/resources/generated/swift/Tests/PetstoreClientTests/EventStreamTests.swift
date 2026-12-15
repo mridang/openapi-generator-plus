@@ -58,7 +58,7 @@ import Testing
 
   private func number(_ text: String) throws -> Int {
     guard let value = Int(text) else {
-      throw SerializationError(message: "not a number")
+      throw SerializationException(message: "not a number")
     }
     return value
   }
@@ -147,7 +147,7 @@ import Testing
       method: "GET", path: "/items")
     #expect(try await nextElement(of: stream) == 1)
     #expect(try await nextElement(of: stream) == 2)
-    let failure = await #expect(throws: SerializationError.self) {
+    let failure = await #expect(throws: SerializationException.self) {
       _ = try await nextElement(of: stream)
     }
     #expect(failure?.message.contains("Line 3") == true)
@@ -197,7 +197,7 @@ import Testing
       maxLineBytes: 1024, method: "GET", path: "/items", recordSeparated: true)
     #expect(try await nextElement(of: stream) == 1)
     #expect(try await nextElement(of: stream) == 2)
-    let failure = await #expect(throws: SerializationError.self) {
+    let failure = await #expect(throws: SerializationException.self) {
       _ = try await nextElement(of: stream)
     }
     #expect(failure?.message.contains("Record 3") == true)
@@ -209,7 +209,7 @@ import Testing
   @Test("a JSON sequence body with no record separator is a serialization error naming record 1")
   func testAJSONSequenceBodyWithNoRecordSeparatorIsASerializationErrorNamingRecordOne() async throws
   {
-    let failure = await #expect(throws: SerializationError.self) {
+    let failure = await #expect(throws: SerializationException.self) {
       _ = try await records("{\"a\":1}\n")
     }
     #expect(failure?.message.contains("Record 1") == true)
@@ -223,7 +223,7 @@ import Testing
       source: bytes("ok\n\(String(repeating: "x", count: 50))\nlater\n"),
       decode: { (line: String) -> String in line }, maxLineBytes: 10, method: "GET", path: "/items")
     #expect(try await nextElement(of: lineStream) == "ok")
-    await #expect(throws: SerializationError.self) {
+    await #expect(throws: SerializationException.self) {
       _ = try await nextElement(of: lineStream)
     }
     #expect(try await nextElement(of: lineStream) == nil)
@@ -231,7 +231,7 @@ import Testing
     let events = try await sse(
       Script([.body("data: \(String(repeating: "y", count: 50))\n\n")]),
       StreamOptions(maxEventBytes: 10))
-    await #expect(throws: SerializationError.self) {
+    await #expect(throws: SerializationException.self) {
       _ = try await nextElement(of: events)
     }
     #expect(try await nextElement(of: events) == nil)
@@ -299,7 +299,7 @@ import Testing
       opener: { try await script.open($0) }, decode: { [self] in try number($0) },
       options: EventStreamTests.fast, method: "GET", path: "/events")
     #expect(try await nextElement(of: stream)?.data == 1)
-    await #expect(throws: SerializationError.self) {
+    await #expect(throws: SerializationException.self) {
       _ = try await nextElement(of: stream)
     }
     #expect(try await nextElement(of: stream) == nil)
@@ -331,7 +331,7 @@ import Testing
   {
     let script = Script([.body("")])
     let stream = try await sse(script)
-    await #expect(throws: StreamError.self) {
+    await #expect(throws: StreamException.self) {
       _ = try await self.data(of: stream)
     }
     #expect(script.lastIds.count == 6, "one request and five reconnects")
@@ -346,7 +346,7 @@ import Testing
     ])
     let stream = try await sse(script, StreamOptions(maxReconnects: 1, reconnectDelay: 1))
     var seen: [String] = []
-    await #expect(throws: StreamError.self) {
+    await #expect(throws: StreamException.self) {
       for try await event in stream {
         seen.append(event.data)
       }
@@ -364,9 +364,9 @@ import Testing
 
     let refused = Script([
       .body("data: a\n\n"),
-      .failure(ApiError(statusCode: 404, message: "missing", responseBody: "{}")),
+      .failure(ApiException(statusCode: 404, message: "missing", responseBody: "{}")),
     ])
-    let missing = await #expect(throws: ApiError.self) {
+    let missing = await #expect(throws: ApiException.self) {
       _ = try await self.data(of: try await self.sse(refused))
     }
     #expect(missing?.statusCode == 404)
@@ -378,7 +378,7 @@ import Testing
           response: stubStreamResponse(
             status: 200, headers: ["content-type": "text/html"], body: Data()))),
     ])
-    await #expect(throws: SerializationError.self) {
+    await #expect(throws: SerializationException.self) {
       _ = try await self.data(of: try await self.sse(wrongType))
     }
     #expect(wrongType.lastIds.count == 2, "asked once more, then refused the answer")
@@ -459,7 +459,7 @@ import Testing
     ])
     let stream = try await sse(script)
     #expect(try await nextElement(of: stream)?.event == "update")
-    let failure = await #expect(throws: ApiError.self) {
+    let failure = await #expect(throws: ApiException.self) {
       _ = try await nextElement(of: stream)
     }
     #expect(failure?.statusCode == 200)

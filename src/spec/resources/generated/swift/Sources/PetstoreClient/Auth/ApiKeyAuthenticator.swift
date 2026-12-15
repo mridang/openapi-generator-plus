@@ -25,7 +25,7 @@ public class ApiKeyAuthenticator: BaseAuthenticator, @unchecked Sendable {
   ///   - keyParamName: The name of the header, query parameter, or cookie carrying the key.
   ///   - apiKey: The API key value.
   ///   - location: Where the API key is sent on each request.
-  /// - Throws: ``ConfigurationError/invalidArgument(_:)`` when the key
+  /// - Throws: ``ConfigurationException/invalidArgument(_:)`` when the key
   ///   cannot be sent safely.
   public init(host: String, keyParamName: String, apiKey: String, location: ApiKeyLocation) throws {
     /* Validation applies to ALL locations: empty/whitespace API keys
@@ -35,14 +35,14 @@ public class ApiKeyAuthenticator: BaseAuthenticator, @unchecked Sendable {
      * a Unicode space such as U+00A0 is a valid key character. */
     if apiKey.unicodeScalars.allSatisfy({ [0x20, 0x09, 0x0A, 0x0D, 0x0C, 0x0B].contains($0.value) })
     {
-      throw ConfigurationError.invalidArgument(
+      throw ConfigurationException.invalidArgument(
         "API key value for '\(keyParamName)' must not be empty"
       )
     }
     if apiKey.unicodeScalars.contains(where: { s in
       s.value == 0x0D || s.value == 0x0A || s.value == 0x00
     }) {
-      throw ConfigurationError.invalidArgument(
+      throw ConfigurationException.invalidArgument(
         "API key value for '\(keyParamName)' contains forbidden control characters (CR/LF/NUL)"
       )
     }
@@ -51,7 +51,7 @@ public class ApiKeyAuthenticator: BaseAuthenticator, @unchecked Sendable {
         s.value != 0x09 && (s.value < 0x20 || s.value >= 0x7F)
       })
     {
-      throw ConfigurationError.invalidArgument(
+      throw ConfigurationException.invalidArgument(
         "API key for header '\(keyParamName)' must contain only printable ASCII characters (RFC 7230 §3.2.6)"
       )
     }

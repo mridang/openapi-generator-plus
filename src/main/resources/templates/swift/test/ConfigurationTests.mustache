@@ -241,7 +241,7 @@ import Testing
         )
 
         #expect(
-            throws: ConfigurationError.invalidServerVariable(
+            throws: ConfigurationException.invalidServerVariable(
                 variable: "env", value: "invalid", allowed: ["api", "staging"])
         ) {
             try ConfigurationBuilder().server(server, variables: ["env": "invalid"]).build()

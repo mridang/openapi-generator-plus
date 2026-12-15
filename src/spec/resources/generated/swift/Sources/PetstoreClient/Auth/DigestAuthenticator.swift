@@ -47,22 +47,23 @@ public class DigestAuthenticator: BaseAuthenticator, ChallengeAuthenticating, @u
   ///   - host: The base URL of the API.
   ///   - username: The Digest user name.
   ///   - password: The Digest password.
-  /// - Throws: ``ConfigurationError/invalidArgument(_:)`` when the username
+  /// - Throws: ``ConfigurationException/invalidArgument(_:)`` when the username
   ///   is empty, either field carries CR, LF or NUL, or the username carries
   ///   a double quote: each would corrupt the Authorization header.
   public init(host: String, username: String, password: String) throws {
     if username.isEmpty {
-      throw ConfigurationError.invalidArgument("Digest username must not be empty")
+      throw ConfigurationException.invalidArgument("Digest username must not be empty")
     }
     let forbidden: Set<Unicode.Scalar> = ["\r", "\n", "\0"]
     if username.unicodeScalars.contains(where: forbidden.contains)
       || password.unicodeScalars.contains(where: forbidden.contains)
     {
-      throw ConfigurationError.invalidArgument(
+      throw ConfigurationException.invalidArgument(
         "Digest credentials must not contain a line break or NUL")
     }
     if username.contains("\"") {
-      throw ConfigurationError.invalidArgument("Digest username must not contain a double quote")
+      throw ConfigurationException.invalidArgument(
+        "Digest username must not contain a double quote")
     }
     self._host = host
     self.username = username

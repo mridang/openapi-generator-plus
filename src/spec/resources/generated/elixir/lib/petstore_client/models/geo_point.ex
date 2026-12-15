@@ -36,7 +36,7 @@ defmodule PetstoreClient.Models.GeoPoint do
   end
 
   @doc """
-  Decodes a JSON array into the tuple. An array of any other length raises `SerializationError`, and so does a value that is not an array.
+  Decodes a JSON array into the tuple. An array of any other length raises `SerializationException`, and so does a value that is not an array.
   """
   @spec build(term()) :: t()
   def build(data) when is_list(data) and length(data) == 3 do
@@ -49,17 +49,17 @@ defmodule PetstoreClient.Models.GeoPoint do
   end
 
   def build(data) when is_list(data) do
-    raise PetstoreClient.Errors.SerializationError,
+    raise PetstoreClient.Errors.SerializationException,
       message: "Expected a JSON array of 3 elements for GeoPoint, got #{length(data)} elements"
   end
 
   def build(data) do
-    raise PetstoreClient.Errors.SerializationError,
+    raise PetstoreClient.Errors.SerializationException,
       message: "Expected a JSON array for GeoPoint, got #{inspect(data)}"
   end
 
   @doc """
-  Encodes the tuple as a JSON array of its elements in index order. A tuple of any other arity raises `SerializationError`.
+  Encodes the tuple as a JSON array of its elements in index order. A tuple of any other arity raises `SerializationException`.
   """
   @spec serialize(t()) :: [term()]
   def serialize(value) when is_tuple(value) and tuple_size(value) == 3 do
@@ -70,7 +70,7 @@ defmodule PetstoreClient.Models.GeoPoint do
   end
 
   def serialize(value) do
-    raise PetstoreClient.Errors.SerializationError,
+    raise PetstoreClient.Errors.SerializationException,
       message: "Expected a 3-element tuple for GeoPoint, got #{inspect(value)}"
   end
 end

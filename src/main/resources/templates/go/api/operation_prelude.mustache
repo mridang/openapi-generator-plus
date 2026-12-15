@@ -167,7 +167,7 @@
 	if options != nil && options.{{nameInPascalCase}} != nil {
 		/* The same serializer as request bodies (no HTML escaping, canonical
 		 * date-times, wire names); a failure is returned as a
-		 * *SerializationError before any request is sent. */
+		 * *SerializationException before any request is sent. */
 		jsonBytes, err := serialize(options.{{nameInPascalCase}})
 		if err != nil {
 			return nil, err

@@ -121,7 +121,7 @@ public final class ConfigurationBuilder {
   /// `exclusiveMaximum`, `multipleOf`, `minItems`, `maxItems`,
   /// `minProperties` and `maxProperties` keywords of its schema and of the
   /// models it holds. A body that breaks one is refused before anything is
-  /// sent with ``ConfigurationError/invalidRequestBody(_:)``. Off by default.
+  /// sent with ``ConfigurationException/invalidRequestBody(_:)``. Off by default.
   @discardableResult
   public func validateConstraints(_ val: Bool) -> ConfigurationBuilder {
     self.validateConstraints = val
@@ -138,7 +138,7 @@ public final class ConfigurationBuilder {
   /// - Parameters:
   ///   - server: The server configuration to use.
   ///   - variables: Variable overrides (may be nil for defaults).
-  /// - Throws: ``ConfigurationError/invalidServerVariable(variable:value:allowed:)`` if a variable override is not in the allowed enum values.
+  /// - Throws: ``ConfigurationException/invalidServerVariable(variable:value:allowed:)`` if a variable override is not in the allowed enum values.
   @discardableResult
   public func server(_ server: ServerConfiguration, variables: [String: String]? = nil) throws
     -> ConfigurationBuilder
@@ -160,9 +160,9 @@ public final class ConfigurationBuilder {
 
 extension Configuration: CustomStringConvertible, CustomDebugStringConvertible {
   /// The configuration with every credential-bearing default header shown as `***`
-  /// (the same rule ``ApiError`` applies to response headers).
+  /// (the same rule ``ApiException`` applies to response headers).
   public var description: String {
-    let headers = ApiError.compactJson(ApiError.maskingSecrets(defaultHeaders))
+    let headers = ApiException.compactJson(ApiException.maskingSecrets(defaultHeaders))
     return "\(type(of: self))(baseURL: \(baseURL), defaultHeaders: \(headers))"
   }
 

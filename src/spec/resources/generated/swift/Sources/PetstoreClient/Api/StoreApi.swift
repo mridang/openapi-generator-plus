@@ -49,7 +49,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   {
     let result = try await createAccountWithHTTPInfo(account: account, options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for createAccount but received none",
         responseBody: result.rawBody,
@@ -99,9 +99,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   ///   - orderId: ID of the order to delete
   ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``BadRequestError`` on HTTP 400
-  ///   - ``NotFoundError`` on HTTP 404
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``BadRequestException`` on HTTP 400
+  ///   - ``NotFoundException`` on HTTP 404
   public func deleteOrder(orderId: Int64, options: DeleteOrderOptions? = nil) async throws {
     let result = try await deleteOrderWithHTTPInfo(orderId: orderId, options: options)
     _ = result
@@ -109,9 +109,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
 
   /// Performs the deleteOrder operation and returns the full API result.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``BadRequestError`` on HTTP 400
-  ///   - ``NotFoundError`` on HTTP 404
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``BadRequestException`` on HTTP 400
+  ///   - ``NotFoundException`` on HTTP 404
   public func deleteOrderWithHTTPInfo(orderId: Int64, options: DeleteOrderOptions? = nil)
     async throws -> ApiResult<Void>
   {
@@ -279,7 +279,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   public func getAuditTrail(options: GetAuditTrailOptions? = nil) async throws -> ApiResponse {
     let result = try await getAuditTrailWithHTTPInfo(options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for getAuditTrail but received none",
         responseBody: result.rawBody,
@@ -333,7 +333,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   {
     let result = try await getBySwatchWithHTTPInfo(pathSwatch: pathSwatch, options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for getBySwatch but received none",
         responseBody: result.rawBody,
@@ -401,7 +401,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   public func getDefaults(options: GetDefaultsOptions? = nil) async throws -> Defaults {
     let result = try await getDefaultsWithHTTPInfo(options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for getDefaults but received none",
         responseBody: result.rawBody,
@@ -452,7 +452,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   public func getDepartment(options: GetDepartmentOptions? = nil) async throws -> Department {
     let result = try await getDepartmentWithHTTPInfo(options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for getDepartment but received none",
         responseBody: result.rawBody,
@@ -505,7 +505,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   {
     let result = try await getGroupedCategoriesWithHTTPInfo(options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for getGroupedCategories but received none",
         responseBody: result.rawBody,
@@ -556,7 +556,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   public func getInventory(options: GetInventoryOptions? = nil) async throws -> [String: Int] {
     let result = try await getInventoryWithHTTPInfo(options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for getInventory but received none",
         responseBody: result.rawBody,
@@ -607,7 +607,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   public func getMatrix(options: GetMatrixOptions? = nil) async throws -> [[Int]] {
     let result = try await getMatrixWithHTTPInfo(options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for getMatrix but received none",
         responseBody: result.rawBody,
@@ -675,7 +675,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   ) async throws -> Memo {
     let result = try await getMemoWithHTTPInfo(memoId: memoId, server: server, options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for getMemo but received none",
         responseBody: result.rawBody,
@@ -739,7 +739,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   public func getNativeAmount(options: GetNativeAmountOptions? = nil) async throws -> ExactDecimal {
     let result = try await getNativeAmountWithHTTPInfo(options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for getNativeAmount but received none",
         responseBody: result.rawBody,
@@ -790,7 +790,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   public func getNativeValues(options: GetNativeValuesOptions? = nil) async throws -> NativeValues {
     let result = try await getNativeValuesWithHTTPInfo(options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for getNativeValues but received none",
         responseBody: result.rawBody,
@@ -876,15 +876,15 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   ///   - orderId: ID of order to return
   ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``BadRequestError`` on HTTP 400
-  ///   - ``NotFoundError`` on HTTP 404
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``BadRequestException`` on HTTP 400
+  ///   - ``NotFoundException`` on HTTP 404
   public func getOrderById(orderId: Int64, options: GetOrderByIdOptions? = nil) async throws
     -> Order
   {
     let result = try await getOrderByIdWithHTTPInfo(orderId: orderId, options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for getOrderById but received none",
         responseBody: result.rawBody,
@@ -896,9 +896,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
 
   /// Performs the getOrderById operation and returns the full API result.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``BadRequestError`` on HTTP 400
-  ///   - ``NotFoundError`` on HTTP 404
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``BadRequestException`` on HTTP 400
+  ///   - ``NotFoundException`` on HTTP 404
   public func getOrderByIdWithHTTPInfo(orderId: Int64, options: GetOrderByIdOptions? = nil)
     async throws -> ApiResult<Order>
   {
@@ -948,7 +948,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let result = try await getOrderByTrackingIdWithHTTPInfo(
       trackingId: trackingId, options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for getOrderByTrackingId but received none",
         responseBody: result.rawBody,
@@ -1020,7 +1020,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   public func getStockItem(options: GetStockItemOptions? = nil) async throws -> StockItem {
     let result = try await getStockItemWithHTTPInfo(options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for getStockItem but received none",
         responseBody: result.rawBody,
@@ -1077,7 +1077,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   public func getSwatch(options: GetSwatchOptions? = nil) async throws -> Swatch {
     let result = try await getSwatchWithHTTPInfo(options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for getSwatch but received none",
         responseBody: result.rawBody,
@@ -1130,7 +1130,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   {
     let result = try await getSwatchGroupsWithHTTPInfo(options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for getSwatchGroups but received none",
         responseBody: result.rawBody,
@@ -1183,7 +1183,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   {
     let result = try await getTimestampGroupsWithHTTPInfo(options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for getTimestampGroups but received none",
         responseBody: result.rawBody,
@@ -1234,7 +1234,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   public func getTree(options: GetTreeOptions? = nil) async throws -> TreeNode {
     let result = try await getTreeWithHTTPInfo(options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for getTree but received none",
         responseBody: result.rawBody,
@@ -1345,7 +1345,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   {
     let result = try await listNativeAmountsWithHTTPInfo(options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for listNativeAmounts but received none",
         responseBody: result.rawBody,
@@ -1478,7 +1478,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   {
     let result = try await patchMemoWithHTTPInfo(memoId: memoId, memo: memo, options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for patchMemo but received none",
         responseBody: result.rawBody,
@@ -1535,14 +1535,14 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   ///   - order: The request body.
   ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``BadRequestError`` on HTTP 400
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``BadRequestException`` on HTTP 400
   public func placeOrder(order: Order? = nil, options: PlaceOrderOptions? = nil) async throws
     -> Order
   {
     let result = try await placeOrderWithHTTPInfo(order: order, options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for placeOrder but received none",
         responseBody: result.rawBody,
@@ -1554,8 +1554,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
 
   /// Performs the placeOrder operation and returns the full API result.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``BadRequestError`` on HTTP 400
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``BadRequestException`` on HTTP 400
   public func placeOrderWithHTTPInfo(order: Order? = nil, options: PlaceOrderOptions? = nil)
     async throws -> ApiResult<Order>
   {
@@ -1595,13 +1595,13 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``BadRequestError`` on HTTP 400
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``BadRequestException`` on HTTP 400
   public func reserveStock(options: ReserveStockOptions? = nil) async throws -> ReserveStockResponse
   {
     let result = try await reserveStockWithHTTPInfo(options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for reserveStock but received none",
         responseBody: result.rawBody,
@@ -1613,8 +1613,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
 
   /// Performs the reserveStock operation and returns the full API result.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``BadRequestError`` on HTTP 400
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``BadRequestException`` on HTTP 400
   public func reserveStockWithHTTPInfo(options: ReserveStockOptions? = nil) async throws
     -> ApiResult<ReserveStockResponse>
   {
@@ -1689,7 +1689,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   public func searchStore(options: SearchStoreOptions? = nil) async throws -> [Order] {
     let result = try await searchStoreWithHTTPInfo(options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for searchStore but received none",
         responseBody: result.rawBody,
@@ -1807,14 +1807,14 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   ///   - submitTicket: The request body.
   ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``AccessRefusalError`` on HTTP 403 with a ``AccessRefusal`` body
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``AccessRefusalException`` on HTTP 403 with a ``AccessRefusal`` body
   public func submitTicket(submitTicket: SubmitTicket, options: SubmitTicketOptions? = nil)
     async throws -> SubmitTicket
   {
     let result = try await submitTicketWithHTTPInfo(submitTicket: submitTicket, options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for submitTicket but received none",
         responseBody: result.rawBody,
@@ -1826,8 +1826,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
 
   /// Performs the submitTicket operation and returns the full API result.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``AccessRefusalError`` on HTTP 403 with a ``AccessRefusal`` body
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``AccessRefusalException`` on HTTP 403 with a ``AccessRefusal`` body
   public func submitTicketWithHTTPInfo(
     submitTicket: SubmitTicket, options: SubmitTicketOptions? = nil
   ) async throws -> ApiResult<SubmitTicket> {
@@ -1863,7 +1863,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
       errorSchemas: [
-        "403": AccessRefusalError.fromErrorResponse
+        "403": AccessRefusalException.fromErrorResponse
       ]
     )
 

@@ -11,7 +11,7 @@
 
 use std::collections::HashMap;
 
-use petstore::{ConfigurationBuilder, ConfigurationError, ServerConfiguration, ServerVariable};
+use petstore::{ConfigurationBuilder, ConfigurationException, ServerConfiguration, ServerVariable};
 
 fn server_with_vars() -> ServerConfiguration {
     let mut variables = HashMap::new();
@@ -94,7 +94,10 @@ fn rejects_override_value_outside_the_variable_enum() {
 
     let result = server.url(&overrides);
     assert!(
-        matches!(result, Err(ConfigurationError::InvalidServerVariable(_))),
+        matches!(
+            result,
+            Err(ConfigurationException::InvalidServerVariable(_))
+        ),
         "expected InvalidServerVariable, got {:?}",
         result
     );
@@ -186,7 +189,7 @@ fn looking_up_a_server_by_a_name_that_no_server_has_fails_listing_the_known_name
 
     assert_eq!(
         result.err(),
-        Some(ConfigurationError::InvalidArgument(
+        Some(ConfigurationException::InvalidArgument(
             "Unknown server name 'missing'. Known names: []".to_string()
         ))
     );
@@ -202,7 +205,7 @@ fn the_rejection_names_the_value_the_variable_and_the_allowed_values() {
 
     assert_eq!(
         server.url(&overrides),
-        Err(ConfigurationError::InvalidServerVariable(
+        Err(ConfigurationException::InvalidServerVariable(
             "Invalid value 'invalid' for server variable 'env'. Allowed values: [api, staging]"
                 .to_string()
         ))
@@ -229,7 +232,7 @@ fn default_value_outside_the_enum_is_rejected() {
 
     assert_eq!(
         server.url(&HashMap::new()),
-        Err(ConfigurationError::InvalidServerVariable(
+        Err(ConfigurationException::InvalidServerVariable(
             "Invalid value 'dev' for server variable 'env'. Allowed values: [api, staging]"
                 .to_string()
         ))
@@ -480,7 +483,7 @@ fn a_server_url_with_an_unset_enum_variable_is_refused_naming_the_variable_and_i
         variables,
     );
     match server.url(&HashMap::new()) {
-        Err(ConfigurationError::InvalidServerVariable(message)) => {
+        Err(ConfigurationException::InvalidServerVariable(message)) => {
             assert!(message.contains("'region'"), "{message}")
         }
         other => panic!("expected InvalidServerVariable, got {other:?}"),
@@ -695,7 +698,10 @@ fn a_value_outside_a_server_variables_declared_enum_values_is_rejected_with_an_e
 
     let result = ConfigurationBuilder::new().server(&server, &overrides);
     assert!(
-        matches!(result, Err(ConfigurationError::InvalidServerVariable(_))),
+        matches!(
+            result,
+            Err(ConfigurationException::InvalidServerVariable(_))
+        ),
         "expected InvalidServerVariable, got {:?}",
         result.map(|b| b.build().base_url().to_string())
     );

@@ -13,7 +13,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use crate::clock::{Clock, SystemClock};
-use crate::errors::configuration_error::ConfigurationError;
+use crate::errors::configuration_exception::ConfigurationException;
 
 /// Decodes a response body sent with one `Content-Encoding`.
 ///
@@ -43,7 +43,7 @@ pub type ContentDecoder = Arc<dyn Fn(&[u8]) -> std::io::Result<Vec<u8>> + Send +
 ///     .timeout(Some(5000))
 ///     .user_agent("MyApp/1.0")
 ///     .build()?;
-/// # Ok::<(), petstore::ConfigurationError>(())
+/// # Ok::<(), petstore::ConfigurationException>(())
 /// ```
 #[derive(Clone)]
 pub struct TransportOptions {
@@ -123,7 +123,7 @@ pub struct TransportOptions {
     /// Applies only to a call that returns a stream (a binary operation): the
     /// `timeout` stops at the response headers, and this value bounds the gap
     /// between two reads of the body. A stalled body fails with
-    /// `NetworkTimeoutError`. A buffered call is unaffected. `None` disables
+    /// `NetworkTimeoutException`. A buffered call is unaffected. `None` disables
     /// it; defaults to 60000.
     idle_timeout: Option<i64>,
 
@@ -131,7 +131,7 @@ pub struct TransportOptions {
     ///
     /// Counts both the bytes on the wire and the bytes after decompression
     /// (gzip, deflate, br, zstd), so a small compressed body that inflates past
-    /// it fails too, with `ResponseTooLargeError`. A streamed response is not
+    /// it fails too, with `ResponseTooLargeException`. A streamed response is not
     /// affected. `None` (the default) means no limit.
     max_response_bytes: Option<u64>,
 
@@ -140,7 +140,7 @@ pub struct TransportOptions {
     content_decoders: Vec<(String, ContentDecoder)>,
     /// The client-level cancellation: cancelling it cancels every call of the
     /// client that is in flight, and refuses the calls that start afterwards,
-    /// with `CancelledError`, never a timeout. It is merged with the per-call
+    /// with `CancelledException`, never a timeout. It is merged with the per-call
     /// token of `RequestOptions`. `None` (the default) sets none.
     cancellation_token: Option<tokio_util::sync::CancellationToken>,
     /// The source of time the SDK reads and waits on: the wall clock, the
@@ -312,7 +312,7 @@ impl TransportOptions {
 
     /// The most bytes the client reads for the body of a buffered response, or
     /// `None` for no limit (the default). A body that passes it, on the wire or
-    /// after decompression, fails the call with `ResponseTooLargeError`, which
+    /// after decompression, fails the call with `ResponseTooLargeException`, which
     /// carries the response's status and headers and is never retried; the
     /// connection is dropped. A streamed response is not affected.
     pub fn max_response_bytes(&self) -> Option<u64> {
@@ -363,7 +363,7 @@ pub struct TransportOptionsBuilder {
     verify_ssl: bool,
     ca_cert_path: Option<String>,
     proxy: Option<String>,
-    proxy_error: Option<ConfigurationError>,
+    proxy_error: Option<ConfigurationException>,
     timeout: Option<i64>,
     follow_redirects: bool,
     max_redirects: Option<usize>,
@@ -374,7 +374,7 @@ pub struct TransportOptionsBuilder {
     idle_timeout: Option<i64>,
     max_response_bytes: Option<u64>,
     content_decoders: Vec<(String, ContentDecoder)>,
-    content_decoder_error: Option<ConfigurationError>,
+    content_decoder_error: Option<ConfigurationException>,
     cancellation_token: Option<tokio_util::sync::CancellationToken>,
     clock: Arc<dyn Clock>,
     jitter: bool,
@@ -421,7 +421,7 @@ impl TransportOptionsBuilder {
     }
 
     /// Sets the HTTP/HTTPS proxy URL (e.g. `"http://proxy:3128"`). An invalid URL is reported by
-    /// [`build`](Self::build) as [`ConfigurationError::InvalidProxy`].
+    /// [`build`](Self::build) as [`ConfigurationException::InvalidProxy`].
     ///
     /// Only HTTP and HTTPS proxy URLs are supported.
     pub fn proxy(mut self, val: &str) -> Self {
@@ -433,25 +433,25 @@ impl TransportOptionsBuilder {
         let shown = mask_userinfo(val);
         match reqwest::Url::parse(val) {
             Err(e) if e.to_string() == "empty host" => {
-                self.proxy_error = Some(ConfigurationError::InvalidProxy(format!(
+                self.proxy_error = Some(ConfigurationException::InvalidProxy(format!(
                     "Invalid proxy URL (missing host): {}",
                     shown
                 )));
             }
             Err(_) => {
-                self.proxy_error = Some(ConfigurationError::InvalidProxy(format!(
+                self.proxy_error = Some(ConfigurationException::InvalidProxy(format!(
                     "Invalid proxy URL: {}",
                     shown
                 )));
             }
             Ok(parsed) if parsed.scheme() != "http" && parsed.scheme() != "https" => {
-                self.proxy_error = Some(ConfigurationError::InvalidProxy(format!(
+                self.proxy_error = Some(ConfigurationException::InvalidProxy(format!(
                     "Invalid proxy URL (must use http or https scheme): {}",
                     shown
                 )));
             }
             Ok(parsed) if parsed.host_str().unwrap_or("").is_empty() => {
-                self.proxy_error = Some(ConfigurationError::InvalidProxy(format!(
+                self.proxy_error = Some(ConfigurationException::InvalidProxy(format!(
                     "Invalid proxy URL (missing host): {}",
                     shown
                 )));
@@ -463,7 +463,7 @@ impl TransportOptionsBuilder {
 
     /// Sets the end-to-end request timeout in milliseconds, or `None` for no
     /// timeout. A zero or negative value is reported by [`build`](Self::build) as
-    /// [`ConfigurationError::InvalidTimeout`].
+    /// [`ConfigurationException::InvalidTimeout`].
     pub fn timeout(mut self, val: Option<i64>) -> Self {
         self.timeout = val;
         self
@@ -525,7 +525,7 @@ impl TransportOptionsBuilder {
     /// Sets the longest a streamed response body may stay silent, in
     /// milliseconds; `Some(0)` or `None` disables it. The default is
     /// `Some(60000)`. A negative value is reported by [`build`](Self::build) as
-    /// [`ConfigurationError::InvalidArgument`].
+    /// [`ConfigurationException::InvalidArgument`].
     pub fn idle_timeout(mut self, val: Option<i64>) -> Self {
         self.idle_timeout = val;
         self
@@ -534,7 +534,7 @@ impl TransportOptionsBuilder {
     /// Sets the most bytes the client reads for the body of a buffered
     /// response, or `None` for no limit (the default). See
     /// [`TransportOptions::max_response_bytes`]. Zero is reported by
-    /// [`build`](Self::build) as [`ConfigurationError::InvalidMaxResponseBytes`].
+    /// [`build`](Self::build) as [`ConfigurationException::InvalidMaxResponseBytes`].
     pub fn max_response_bytes(mut self, val: Option<u64>) -> Self {
         self.max_response_bytes = val;
         self
@@ -545,16 +545,16 @@ impl TransportOptionsBuilder {
     /// matched without regard to case; registering a name again replaces its
     /// decoder. A name that is not an HTTP token, or is `identity`, is reported
     /// by [`build`](Self::build) as
-    /// [`ConfigurationError::InvalidContentDecoderName`].
+    /// [`ConfigurationException::InvalidContentDecoderName`].
     pub fn content_decoder<F>(mut self, encoding: &str, decoder: F) -> Self
     where
         F: Fn(&[u8]) -> std::io::Result<Vec<u8>> + Send + Sync + 'static,
     {
         if !is_content_decoder_name(encoding) {
             if self.content_decoder_error.is_none() {
-                self.content_decoder_error = Some(ConfigurationError::InvalidContentDecoderName(
-                    encoding.to_string(),
-                ));
+                self.content_decoder_error = Some(
+                    ConfigurationException::InvalidContentDecoderName(encoding.to_string()),
+                );
             }
             return self;
         }
@@ -597,32 +597,32 @@ impl TransportOptionsBuilder {
     ///
     /// # Errors
     ///
-    /// Returns [`ConfigurationError::InvalidProxy`] when the proxy URL is
-    /// invalid, [`ConfigurationError::InvalidCaCertificate`] when the CA
+    /// Returns [`ConfigurationException::InvalidProxy`] when the proxy URL is
+    /// invalid, [`ConfigurationException::InvalidCaCertificate`] when the CA
     /// certificate file cannot be read or parsed, and
-    /// [`ConfigurationError::InvalidTimeout`] when the timeout is zero or negative,
-    /// [`ConfigurationError::InvalidMaxResponseBytes`] when the response size
-    /// limit is zero, [`ConfigurationError::InvalidContentDecoderName`] when a
+    /// [`ConfigurationException::InvalidTimeout`] when the timeout is zero or negative,
+    /// [`ConfigurationException::InvalidMaxResponseBytes`] when the response size
+    /// limit is zero, [`ConfigurationException::InvalidContentDecoderName`] when a
     /// content decoder name is not an HTTP token or is `identity`, and
-    /// [`ConfigurationError::InvalidArgument`] when the idle timeout is negative.
-    pub fn build(self) -> Result<TransportOptions, ConfigurationError> {
+    /// [`ConfigurationException::InvalidArgument`] when the idle timeout is negative.
+    pub fn build(self) -> Result<TransportOptions, ConfigurationException> {
         if let Some(e) = self.proxy_error {
             return Err(e);
         }
         if let Some(ms) = self.timeout {
             if ms <= 0 {
-                return Err(ConfigurationError::InvalidTimeout(ms));
+                return Err(ConfigurationException::InvalidTimeout(ms));
             }
         }
         if self.max_response_bytes == Some(0) {
-            return Err(ConfigurationError::InvalidMaxResponseBytes(0));
+            return Err(ConfigurationException::InvalidMaxResponseBytes(0));
         }
         if let Some(e) = self.content_decoder_error {
             return Err(e);
         }
         if let Some(ms) = self.idle_timeout {
             if ms < 0 {
-                return Err(ConfigurationError::InvalidArgument(format!(
+                return Err(ConfigurationException::InvalidArgument(format!(
                     "Invalid idle_timeout: must not be negative (got {})",
                     ms
                 )));
@@ -632,7 +632,7 @@ impl TransportOptionsBuilder {
             None => None,
             Some(path) => {
                 let pem = std::fs::read(path).map_err(|e| {
-                    ConfigurationError::InvalidCaCertificate(format!(
+                    ConfigurationException::InvalidCaCertificate(format!(
                         "failed to read CA certificate from {:?}: {}",
                         path, e
                     ))
@@ -642,13 +642,13 @@ impl TransportOptionsBuilder {
                  * certificate would be silently ignored and a corrupt one would
                  * panic when the client is built. */
                 validate_ca_pem(&pem).map_err(|reason| {
-                    ConfigurationError::InvalidCaCertificate(format!(
+                    ConfigurationException::InvalidCaCertificate(format!(
                         "failed to parse CA certificate from {:?}: {}",
                         path, reason
                     ))
                 })?;
                 let certs = reqwest::Certificate::from_pem_bundle(&pem).map_err(|e| {
-                    ConfigurationError::InvalidCaCertificate(format!(
+                    ConfigurationException::InvalidCaCertificate(format!(
                         "failed to parse CA certificate from {:?}: {}",
                         path, e
                     ))
@@ -660,7 +660,7 @@ impl TransportOptionsBuilder {
                     .tls_certs_only(certs)
                     .build()
                     .map_err(|e| {
-                        ConfigurationError::InvalidCaCertificate(format!(
+                        ConfigurationException::InvalidCaCertificate(format!(
                             "failed to parse CA certificate from {:?}: {}",
                             path, e
                         ))

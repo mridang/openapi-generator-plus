@@ -160,7 +160,7 @@ func TestEventStream_AJSONLinesLineThatDoesNotDecodeRaisesASerializationErrorNam
 	decode := func(line string) (int, error) {
 		number, err := strconv.Atoi(line)
 		if err != nil {
-			return 0, newSerializationError("not a number", err)
+			return 0, newSerializationException("not a number", err)
 		}
 		return number, nil
 	}
@@ -179,9 +179,9 @@ func TestEventStream_AJSONLinesLineThatDoesNotDecodeRaisesASerializationErrorNam
 	if len(items) != 2 || items[0] != 1 || items[1] != 2 {
 		t.Errorf("expected the items before the bad line, got %v", items)
 	}
-	var serialization *pkgerrors.SerializationError
+	var serialization *pkgerrors.SerializationException
 	if !errors.As(failure, &serialization) || !strings.Contains(failure.Error(), "line 3") {
-		t.Errorf("expected a *SerializationError naming line 3, got %v", failure)
+		t.Errorf("expected a *SerializationException naming line 3, got %v", failure)
 	}
 }
 
@@ -209,7 +209,7 @@ func TestEventStream_AJSONSequenceRecordThatDoesNotDecodeNamesItsRecordNumberAnd
 	decode := func(record string) (int, error) {
 		number, err := strconv.Atoi(record)
 		if err != nil {
-			return 0, newSerializationError("not a number", err)
+			return 0, newSerializationException("not a number", err)
 		}
 		return number, nil
 	}
@@ -229,9 +229,9 @@ func TestEventStream_AJSONSequenceRecordThatDoesNotDecodeNamesItsRecordNumberAnd
 	if len(items) != 2 || items[0] != 1 || items[1] != 2 {
 		t.Errorf("expected the items before the bad record, got %v", items)
 	}
-	var serialization *pkgerrors.SerializationError
+	var serialization *pkgerrors.SerializationException
 	if !errors.As(failure, &serialization) || !strings.Contains(failure.Error(), "record 3") {
-		t.Errorf("expected a *SerializationError naming record 3, got %v", failure)
+		t.Errorf("expected a *SerializationException naming record 3, got %v", failure)
 	}
 }
 
@@ -247,9 +247,9 @@ func TestEventStream_AJSONSequenceBodyWithNoRecordSeparatorIsASerializationError
 			failure = err
 		}
 	}
-	var serialization *pkgerrors.SerializationError
+	var serialization *pkgerrors.SerializationException
 	if !errors.As(failure, &serialization) || !strings.Contains(failure.Error(), "record 1") {
-		t.Errorf("expected a *SerializationError naming record 1, got %v", failure)
+		t.Errorf("expected a *SerializationException naming record 1, got %v", failure)
 	}
 }
 
@@ -266,9 +266,9 @@ func TestEventStream_ALineOrEventLongerThanTheLimitRaisesASerializationErrorAndE
 		}
 		items = append(items, item)
 	}
-	var serialization *pkgerrors.SerializationError
+	var serialization *pkgerrors.SerializationException
 	if !errors.As(lineFailure, &serialization) {
-		t.Errorf("expected a *SerializationError for a long line, got %v", lineFailure)
+		t.Errorf("expected a *SerializationException for a long line, got %v", lineFailure)
 	}
 	wantStrings(t, items, "ok")
 
@@ -276,7 +276,7 @@ func TestEventStream_ALineOrEventLongerThanTheLimitRaisesASerializationErrorAndE
 	events := sseOf(t, scripted("data: "+strings.Repeat("y", 50)+"\n\n").open, &callSettings{maxEventBytes: &limit})
 	data, eventFailure := dataOf(events)
 	if !errors.As(eventFailure, &serialization) || len(data) != 0 {
-		t.Errorf("expected a *SerializationError for a long event, got %v (%q)", eventFailure, data)
+		t.Errorf("expected a *SerializationException for a long event, got %v (%q)", eventFailure, data)
 	}
 }
 
@@ -350,7 +350,7 @@ func TestEventStream_AnSSEDataPayloadThatDoesNotDecodeRaisesASerializationErrorA
 	number := func(data string) (int, error) {
 		parsed, err := strconv.Atoi(data)
 		if err != nil {
-			return 0, newSerializationError("not a number", err)
+			return 0, newSerializationException("not a number", err)
 		}
 		return parsed, nil
 	}
@@ -372,9 +372,9 @@ func TestEventStream_AnSSEDataPayloadThatDoesNotDecodeRaisesASerializationErrorA
 	if len(items) != 1 || items[0] != 1 {
 		t.Errorf("expected only the first payload, got %v", items)
 	}
-	var serialization *pkgerrors.SerializationError
+	var serialization *pkgerrors.SerializationException
 	if !errors.As(failure, &serialization) {
-		t.Errorf("expected a *SerializationError, got %v", failure)
+		t.Errorf("expected a *SerializationException, got %v", failure)
 	}
 }
 
@@ -411,9 +411,9 @@ func TestEventStream_AnSSEGETStreamStopsAfterFiveFailedReconnectsByDefaultAndRai
 
 	_, err := dataOf(stream)
 
-	var network *pkgerrors.NetworkError
+	var network *pkgerrors.NetworkException
 	if !errors.As(err, &network) {
-		t.Errorf("expected a *NetworkError, got %v", err)
+		t.Errorf("expected a *NetworkException, got %v", err)
 	}
 	if len(script.lastIDs) != 6 {
 		t.Errorf("expected one request and five reconnects, got %d requests", len(script.lastIDs))
@@ -428,7 +428,7 @@ func TestEventStream_AnSSEReconnectCounterResetsAfterAnEventIsReceived(t *testin
 
 	data, err := dataOf(stream)
 
-	var network *pkgerrors.NetworkError
+	var network *pkgerrors.NetworkException
 	if !errors.As(err, &network) {
 		t.Errorf("expected the end to be raised after the last event, got %v", err)
 	}
@@ -443,18 +443,18 @@ func TestEventStream_AnSSEStreamDoesNotReconnectAfterA204A4xxOrANonEventStreamRe
 		t.Errorf("expected an empty end after one request, got %q (%v) after %d", data, err, len(none.lastIDs))
 	}
 
-	refused := scripted("data: a\n\n", pkgerrors.NewApiError(404, "missing", "{}", NewResponseHeaders(nil), nil, nil))
+	refused := scripted("data: a\n\n", pkgerrors.NewApiException(404, "missing", "{}", NewResponseHeaders(nil), nil, nil))
 	_, err := dataOf(sseOf(t, refused.open, fast()))
-	var api *pkgerrors.ApiError
+	var api *pkgerrors.ApiException
 	if !errors.As(err, &api) || api.StatusCode() != 404 {
 		t.Errorf("expected the 404 to be raised, got %v", err)
 	}
 
 	wrongType := scripted("data: a\n\n", NewApiStreamResponse(200, NewResponseHeaders(map[string][]string{"content-type": {"text/html"}}), io.NopCloser(strings.NewReader(""))))
 	_, err = dataOf(sseOf(t, wrongType.open, fast()))
-	var serialization *pkgerrors.SerializationError
+	var serialization *pkgerrors.SerializationException
 	if !errors.As(err, &serialization) || len(wrongType.lastIDs) != 2 {
-		t.Errorf("expected a *SerializationError after one more request, got %v after %d", err, len(wrongType.lastIDs))
+		t.Errorf("expected a *SerializationException after one more request, got %v after %d", err, len(wrongType.lastIDs))
 	}
 }
 
@@ -566,7 +566,7 @@ func TestEventStream_AnSSEErrorEventRaisesTheAPIErrorWithTheStatusAndDataAndIsNo
 	}
 
 	wantStrings(t, names, "update")
-	var api *pkgerrors.ApiError
+	var api *pkgerrors.ApiException
 	if !errors.As(failure, &api) || api.StatusCode() != 200 || api.ResponseBody() != "{\"why\":\"bad\"}" {
 		t.Fatalf("expected the API error with the status and the data, got %v", failure)
 	}

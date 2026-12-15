@@ -1,16 +1,16 @@
 {{>api_info}}
 
-import { {{errorPrefix}}Error } from './{{errorPrefixKebab}}-error{{importFileExtension}}';
+import { {{errorPrefix}}Exception } from './{{errorPrefixKebab}}-exception{{importFileExtension}}';
 
 /**
  * Raised when a paged list cannot be followed safely: the server returned the
  * cursor that was just sent, so asking again would loop forever, or a `Link`
  * header pointed to another origin, so following it would send the credentials
  * there. It is not a network error and not an API error: it is a direct child of
- * {@link {{errorPrefix}}Error}, and the items already delivered are complete and
+ * {@link {{errorPrefix}}Exception}, and the items already delivered are complete and
  * correct. A failed page request raises the SDK error of that failure instead.
  */
-export class PaginationError extends {{errorPrefix}}Error {
+export class PaginationException extends {{errorPrefix}}Exception {
   /** The path of the request whose response could not be followed, without its query, or `null`. */
   readonly requestPath: string | null;
 
@@ -22,7 +22,7 @@ export class PaginationError extends {{errorPrefix}}Error {
    */
   constructor(message: string, options?: { requestPath?: string | null; cause?: unknown }) {
     super(message, options?.cause === undefined ? undefined : { cause: options.cause });
-    this.name = 'PaginationError';
+    this.name = 'PaginationException';
     this.requestPath = options?.requestPath ?? null;
   }
 }

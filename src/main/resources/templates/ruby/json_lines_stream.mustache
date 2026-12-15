@@ -5,7 +5,7 @@
 module {{moduleName}}
   # The items of a JSON Lines response, decoded one per line as they arrive.
   # Blank lines are skipped, and a last line without a newline counts. A line
-  # that does not decode raises an {Errors::SerializationError} that names its
+  # that does not decode raises an {Errors::SerializationException} that names its
   # 1-based line number and ends the stream, as does a line over
   # +max_event_bytes+.
   #
@@ -61,9 +61,9 @@ module {{moduleName}}
     #
     # @yieldparam item [Object] the next item
     # @return [Enumerator, self] an enumerator without a block, else the stream
-    # @raise [Errors::SerializationError] for a line that does not decode or is too long
-    # @raise [Errors::StreamError] if the connection fails after the headers
-    # @raise [Errors::NetworkTimeoutError] if the body stays silent for the idle timeout
+    # @raise [Errors::SerializationException] for a line that does not decode or is too long
+    # @raise [Errors::StreamException] if the connection fails after the headers
+    # @raise [Errors::NetworkTimeoutException] if the body stays silent for the idle timeout
     def each
       return enum_for(:each) unless block_given?
 
@@ -160,7 +160,7 @@ module {{moduleName}}
       return nil if text.strip.empty?
 
       [@decoder ? @decoder.call(text) : text]
-    rescue Errors::SerializationError => e
+    rescue Errors::SerializationException => e
       raise failure("Record #{number} of the JSON sequence response does not decode: #{e.message}", e)
     end
 
@@ -172,12 +172,12 @@ module {{moduleName}}
       return line unless @decoder
 
       @decoder.call(line)
-    rescue Errors::SerializationError => e
+    rescue Errors::SerializationException => e
       raise failure("Line #{@line_number} of the JSON Lines response does not decode: #{e.message}", e)
     end
 
     def failure(message, cause)
-      Errors::SerializationError.new(message, cause).with_response(
+      Errors::SerializationException.new(message, cause).with_response(
         status_code: status_code, headers: headers, body: nil, request_method: @method, request_path: @path
       )
     end

@@ -254,15 +254,15 @@ The rows below were brought up to date on 2026-11-29 where the Rust SDK has chan
 | 4 | Multiple RESPONSE media types, caller chooses | first JSON wins, others raw | not offered | defer #73 |
 | 5 | Optional request body | impossible (method.rs:126) | optional bodies handled | already-covered |
 | 6 | Error with undecodable success body | `InvalidResponsePayload(Bytes, err)` keeps the raw bytes, not status or headers | #135 is open for exactly this | adopt-in-subset: keep status, headers and raw body (#135), as progenitor keeps the bytes |
-| 7 | Error body when the spec declares no schema | body discarded (`value: ()`, observed) | `ApiError.response_body()` keeps the raw text | already-covered (we are ahead) |
-| 8 | Undeclared status | `UnexpectedResponse(reqwest::Response)` raw | ApiError with status and raw body | already-covered |
+| 7 | Error body when the spec declares no schema | body discarded (`value: ()`, observed) | `ApiException.response_body()` keeps the raw text | already-covered (we are ahead) |
+| 8 | Undeclared status | `UnexpectedResponse(reqwest::Response)` raw | ApiException with status and raw body | already-covered |
 | 9 | Retry | none; `is_retryable()` only (observed: 1 request for a 503) | max_retries 2, backoff, Retry-After | already-covered; recipe-only for an `is_retryable`-style helper on `ApiErrorKind` (docs, no new API) |
 | 10 | Timeout | fixed 15 s connect and total in `Client::new`, observed 15.0067 s; Display hides "timeout" | `TransportOptions` timeout; per call: #116 | already-covered; per-call timeout stays #116 |
 | 11 | User agent | none sent (observed) | configurable `user_agent`, none by default | already-covered |
 | 12 | Version header | sends `api-version: <info.version>` on every request (observed) | none | decline (vendor-specific convention, not in the spec; one fixed API shape) |
 | 13 | Request/response hooks | runtime `pre`/`exec`/`post` via trait on the client with operation id | a call hook around every operation (D141), and the `ApiClient` trait | built (D141); was adopt: #158 (one hook around every call, include operation id) and the recipe #140; progenitor confirms the minimal shape (operation id only) |
 | 14 | Error type returned vs thrown | `Result<_, Error<E>>`, a single enum | `Result<T, Error>` with a typed error enum, typed per status and schema (D136) | already-covered (#113 built) |
-| 15 | Cause chain in Display | `{:#}` appends sources | `with_source` on ApiError | recipe-only (document how to print the chain) |
+| 15 | Cause chain in Display | `{:#}` appends sources | `with_source` on ApiException | recipe-only (document how to print the chain) |
 | 16 | Streaming responses | `ByteStream` for every non-JSON response | `ByteStream` for a binary response (D119, D125) | already-covered (#114 built) |
 | 17 | oneOf with discriminator | `untagged`, discriminator ignored | hand-written deserialisation | already-covered; ambiguous oneOf warning #138 |
 | 18 | anyOf, allOf | untagged enum, flattened struct | struct of Options; allOf with a discriminator is an enum of the subtypes | already-covered (#104 built) |

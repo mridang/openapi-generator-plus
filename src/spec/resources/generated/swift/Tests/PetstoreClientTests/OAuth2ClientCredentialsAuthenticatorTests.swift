@@ -162,7 +162,7 @@ import Testing
     } catch {
       caught = error
     }
-    let serverError = try #require(caught as? OAuth2ServerError)
+    let serverError = try #require(caught as? OAuth2ServerException)
     #expect("\(serverError)".contains("403"))
     #expect("\(serverError)".contains("denied by policy"))
   }
@@ -348,7 +348,7 @@ import Testing
     let auth = createAuthenticator()
     auth.setApiClient(client)
 
-    let error = await #expect(throws: OAuth2ServerError.self) {
+    let error = await #expect(throws: OAuth2ServerException.self) {
       _ = try await auth.authHeaders()
     }
     #expect(error?.statusCode == 500)

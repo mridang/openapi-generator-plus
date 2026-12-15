@@ -150,7 +150,7 @@ describe Petstore::Client::Api::PetApi do
     it 'a list operation that receives a bare JSON null body raises an API error' do
       api, server, thread, = capture_wire_request('null')
       begin
-        _(-> { api.find_pets_by_status }).must_raise Petstore::Client::Errors::ApiError
+        _(-> { api.find_pets_by_status }).must_raise Petstore::Client::Errors::ApiException
       ensure
         server.close
         thread.join(2)
@@ -266,7 +266,7 @@ describe Petstore::Client::Api::PetApi do
     it 'get Pet Avatar Thumbnail rejects malformed base64 with a Serialization Error' do
       api, server, thread, captured = capture_wire_request('"not*base64*!"')
       begin
-        _(-> { api.get_pet_avatar_thumbnail(1) }).must_raise Petstore::Client::Errors::SerializationError
+        _(-> { api.get_pet_avatar_thumbnail(1) }).must_raise Petstore::Client::Errors::SerializationException
         captured.pop
       ensure
         server.close
@@ -1265,7 +1265,7 @@ describe Petstore::Client::Api::PetApi do
     it 'error handling returns a not found error for a missing pet' do
       api, server, thread = new_pet_api_for_mock(404, 'application/json', '{"message":"Pet not found"}')
       begin
-        _(-> { api.get_pet_by_id(99_999) }).must_raise Petstore::Client::Errors::NotFoundError
+        _(-> { api.get_pet_by_id(99_999) }).must_raise Petstore::Client::Errors::NotFoundException
       ensure
         server.close
         thread.join(2)
@@ -1274,12 +1274,12 @@ describe Petstore::Client::Api::PetApi do
 
     # bhv: mocking004
     it 'a fake raises the SDK typed error from an operation as the real client does' do
-      fake = new_fake_pet_api(fail_with: Petstore::Client::Errors::NotFoundError.new(message: 'missing'))
+      fake = new_fake_pet_api(fail_with: Petstore::Client::Errors::NotFoundException.new(message: 'missing'))
       real, server, thread = new_pet_api_for_mock(404, 'application/json', '{"message":"Pet not found"}')
       begin
         _(classify { look_up(fake, 1) }).must_equal 'not found'
         _(classify { look_up(real, 1) }).must_equal(classify { look_up(fake, 1) })
-        _(-> { look_up(fake, 1) }).must_raise Petstore::Client::Errors::ApiError
+        _(-> { look_up(fake, 1) }).must_raise Petstore::Client::Errors::ApiException
       ensure
         server.close
         thread.join(2)
@@ -1290,7 +1290,7 @@ describe Petstore::Client::Api::PetApi do
     it 'error handling raises the server error for a failing pet call' do
       api, server, thread = new_pet_api_for_mock(500, 'application/json', '{"message":"Internal server error"}')
       begin
-        _(-> { api.get_pet_by_id(1) }).must_raise Petstore::Client::Errors::InternalServerError
+        _(-> { api.get_pet_by_id(1) }).must_raise Petstore::Client::Errors::InternalServerErrorException
       ensure
         server.close
         thread.join(2)
@@ -1328,7 +1328,7 @@ describe Petstore::Client::Api::PetApi do
     it 'a bare JSON null body from a model operation raises an API error naming the operation' do
       api, server, thread = new_pet_api_for_mock(200, 'application/json', 'null')
       begin
-        err = assert_raises(Petstore::Client::Errors::ApiError) do
+        err = assert_raises(Petstore::Client::Errors::ApiException) do
           api.get_pet_by_id(1)
         end
         _(err.status_code).must_equal 200
@@ -1340,13 +1340,13 @@ describe Petstore::Client::Api::PetApi do
     end
 
     # convenience-empty-body-handling: a body-returning operation that
-    # receives an empty 200 body must raise a typed ApiError from the
+    # receives an empty 200 body must raise a typed ApiException from the
     # unwrapped convenience method, never return a silent nil.
     # bhv: operations036
     it 'empty body on a body returning op throws Api Error' do
       api, server, thread = new_pet_api_for_mock(200, 'application/json', '')
       begin
-        err = assert_raises(Petstore::Client::Errors::ApiError) do
+        err = assert_raises(Petstore::Client::Errors::ApiException) do
           api.get_pet_by_id(1)
         end
         _(err.status_code).must_equal 200
@@ -1361,7 +1361,7 @@ describe Petstore::Client::Api::PetApi do
     it 'a malformed 2xx body fails with a serialization error instead of returning the raw string' do
       api, server, thread = new_pet_api_for_mock(200, 'application/json', '{not valid json')
       begin
-        _(-> { api.get_pet_by_id(1) }).must_raise Petstore::Client::Errors::SerializationError
+        _(-> { api.get_pet_by_id(1) }).must_raise Petstore::Client::Errors::SerializationException
       ensure
         server.close
         thread.join(2)
@@ -1372,7 +1372,7 @@ describe Petstore::Client::Api::PetApi do
     it 'an error response is thrown as the exception class for its status through the typed routes' do
       api, server, thread = new_pet_api_for_mock(400, 'application/json', '{"message":"Bad request"}')
       begin
-        _(-> { api.get_pet_by_id(1) }).must_raise Petstore::Client::Errors::BadRequestError
+        _(-> { api.get_pet_by_id(1) }).must_raise Petstore::Client::Errors::BadRequestException
       ensure
         server.close
         thread.join(2)
@@ -1382,13 +1382,13 @@ describe Petstore::Client::Api::PetApi do
     # malformed-2xx-body-fails-loud (canonical 11): a 200 response whose body
     # is present but NOT valid JSON for the declared model must propagate the
     # deserialize failure, never return the raw string or a silent nil. The
-    # SDK wraps the parse error as SerializationError; the convenience method
+    # SDK wraps the parse error as SerializationException; the convenience method
     # must let it surface so a corrupt-upstream bug is loud at the call site.
     # bhv: operations130
     it 'a malformed 2xx JSON body propagates the deserialization error' do
       api, server, thread = new_pet_api_for_mock(200, 'application/json', '{"id":1,"name":')
       begin
-        _(-> { api.get_pet_by_id(1) }).must_raise Petstore::Client::Errors::SerializationError
+        _(-> { api.get_pet_by_id(1) }).must_raise Petstore::Client::Errors::SerializationException
       ensure
         server.close
         thread.join(2)
@@ -2021,7 +2021,7 @@ describe Petstore::Client::Api::PetApi do
       _(block).must_include '# @param options [FindPetsByStatusOptions] ' \
                             'per-call options: the optional timeout, headers and max_retries, ' \
                             'plus the query, header, form and cookie parameters'
-      _(block).must_include '# @raise [ApiError] if fails to make API call'
+      _(block).must_include '# @raise [ApiException] if fails to make API call'
     end
 
     # F1155: the deprecation marker sits on the data method and on its
@@ -2242,9 +2242,9 @@ describe Petstore::Client::Api::PetApi do
   def classify
     yield
     'none'
-  rescue Petstore::Client::Errors::NotFoundError
+  rescue Petstore::Client::Errors::NotFoundException
     'not found'
-  rescue Petstore::Client::Errors::ApiError
+  rescue Petstore::Client::Errors::ApiException
     'api error'
   end
 
@@ -2484,7 +2484,7 @@ describe Petstore::Client::Api::PetApi do
         PagedReply.ok("[#{pet_json('f0')}]", { 'Link' => "<#{elsewhere.url}/pet/feed?page=1>; rel=\"next\"" })
       end
       api = pet_api_for(origin, headers: { 'Authorization' => 'Bearer secret' })
-      delivered, refused = read_until_error(api.list_pet_feed_pages, Petstore::Client::Errors::PaginationError)
+      delivered, refused = read_until_error(api.list_pet_feed_pages, Petstore::Client::Errors::PaginationException)
       _(delivered).must_equal ['f0']
       _(origin.seen.first.headers['authorization']).must_equal 'Bearer secret'
       _(refused.message).wont_include 'page=1'
@@ -2567,7 +2567,7 @@ describe Petstore::Client::Api::PetApi do
     # bhv: pagination014
     it 'a repeated cursor or an offset that does not advance raises a pagination error not a loop' do
       server = PagedServer.new { |_request, number| PagedReply.ok(%({"items":[#{pet_json("p#{number}")}],"next_cursor":"c1"})) }
-      delivered, failure = read_until_error(pet_api_for(server).list_pet_catalog_pages, Petstore::Client::Errors::PaginationError)
+      delivered, failure = read_until_error(pet_api_for(server).list_pet_catalog_pages, Petstore::Client::Errors::PaginationException)
       _(delivered).must_equal %w[p1 p2]
       _(failure.request_path).must_equal '/pet/catalog'
       _(server.seen.length).must_equal 2
@@ -2580,7 +2580,7 @@ describe Petstore::Client::Api::PetApi do
       server = PagedServer.new do |request, _number|
         request.param('cursor').nil? ? PagedReply.ok(catalog_body(0, 2, 3)) : PagedReply.new(404, '{}', {}, 0)
       end
-      delivered, failure = read_until_error(pet_api_for(server).list_pet_catalog_pages, Petstore::Client::Errors::NotFoundError)
+      delivered, failure = read_until_error(pet_api_for(server).list_pet_catalog_pages, Petstore::Client::Errors::NotFoundException)
       _(delivered).must_equal %w[p0-0 p0-1]
       _(failure.status_code).must_equal 404
       _(server.seen.length).must_equal 2
@@ -2616,7 +2616,7 @@ describe Petstore::Client::Api::PetApi do
         request.param('cursor').nil? ? reply : reply.after(1.5)
       end
       delivered, = read_until_error(
-        pet_api_for(slow).list_pet_catalog_pages(catalog_options(timeout: 300)), Petstore::Client::Errors::NetworkTimeoutError
+        pet_api_for(slow).list_pet_catalog_pages(catalog_options(timeout: 300)), Petstore::Client::Errors::NetworkTimeoutException
       )
       _(delivered).must_equal ['p0-0']
     ensure
@@ -2656,7 +2656,7 @@ describe Petstore::Client::Api::PetApi do
       reader.join(5)
       _(reader.alive?).must_equal false
       _(failure).must_be_instance_of cancelled
-      _(failure).wont_be_kind_of Petstore::Client::Errors::NetworkTimeoutError
+      _(failure).wont_be_kind_of Petstore::Client::Errors::NetworkTimeoutException
     ensure
       server&.close
     end
@@ -2677,7 +2677,7 @@ describe Petstore::Client::Api::PetApi do
       server = PagedServer.new do |_request, number|
         PagedReply.ok(number == 1 ? catalog_body(0, 1, 2) : '{"items":[{"id":"not a number","name":"x","photoUrls":[]}]}')
       end
-      delivered, = read_until_error(pet_api_for(server).list_pet_catalog_pages, Petstore::Client::Errors::SerializationError)
+      delivered, = read_until_error(pet_api_for(server).list_pet_catalog_pages, Petstore::Client::Errors::SerializationException)
       _(delivered).must_equal ['p0-0']
     ensure
       server&.close
@@ -2703,7 +2703,7 @@ describe Petstore::Client::Api::PetApi do
           PagedReply.ok("[#{pet_json('f0')}]", { 'Link' => '</pet/feed?page=1&secret=s3>; rel="next"' })
         end
       end
-      delivered, failure = read_until_error(pet_api_for(server).list_pet_feed_pages, Petstore::Client::Errors::ApiError)
+      delivered, failure = read_until_error(pet_api_for(server).list_pet_feed_pages, Petstore::Client::Errors::ApiException)
       _(delivered).must_equal ['f0']
       _(failure.status_code).must_equal 500
       _(failure.request_path).must_equal '/pet/feed'
@@ -2780,7 +2780,7 @@ describe Petstore::Client::Api::PetApi do
         PagedReply.ok(%({"items":[#{pet_json('f0')}],"next_url":"#{elsewhere.url}/pet/next?p=1"}))
       end
       api = pet_api_for(origin, headers: { 'Authorization' => 'Bearer secret' })
-      delivered, refused = read_until_error(api.list_pet_next_url_pages, Petstore::Client::Errors::PaginationError)
+      delivered, refused = read_until_error(api.list_pet_next_url_pages, Petstore::Client::Errors::PaginationException)
       _(delivered).must_equal ['f0']
       _(origin.seen.first.headers['authorization']).must_equal 'Bearer secret'
       _(refused.message).wont_include 'p=1'
@@ -2798,11 +2798,11 @@ describe Petstore::Client::Api::PetApi do
 
     # bhv: pagination031
     it 'a repeated cursor failure is a pagination error and is not a network error or an API error' do
-      error_class = Petstore::Client::Errors::PaginationError
-      _(error_class.superclass).must_equal ::Petstore::Client::Errors::OpenAPIError
+      error_class = Petstore::Client::Errors::PaginationException
+      _(error_class.superclass).must_equal ::Petstore::Client::Errors::OpenAPIException
       server = PagedServer.new { |_request, _number| PagedReply.ok('{"items":[],"next_cursor":"c1"}') }
       failure = assert_raises(error_class) { names(pet_api_for(server).list_pet_catalog_pages(catalog_options(cursor: 'c1'))) }
-      _(failure).wont_be_kind_of Petstore::Client::Errors::ApiError
+      _(failure).wont_be_kind_of Petstore::Client::Errors::ApiException
     ensure
       server&.close
     end

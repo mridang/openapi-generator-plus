@@ -150,7 +150,7 @@ module Petstore::Client
           # oneOf branch for the cross-lang rationale (5 of 12 SDKs
           # already throw; we promote the rest to the same strict
           # behaviour).
-          raise ::Petstore::Client::Errors::SerializationError, 'JSON did not match any schema in the DefaultsMeasure anyOf union'
+          raise ::Petstore::Client::Errors::SerializationException, 'JSON did not match any schema in the DefaultsMeasure anyOf union'
         end
       end
     end

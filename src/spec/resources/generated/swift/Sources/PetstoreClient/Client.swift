@@ -62,7 +62,7 @@ public final class Client: ClientProtocol, Sendable {
   ///   - transportOptions: HTTP transport configuration (proxy, TLS, timeouts, etc.);
   ///     default transport settings when omitted.
   ///   - callHook: Hook called around every operation call (see ``CallHook``); none when omitted.
-  /// - Throws: ``ConfigurationError`` if a configured custom CA certificate cannot
+  /// - Throws: ``ConfigurationException`` if a configured custom CA certificate cannot
   ///   be read or parsed.
   public convenience init(
     authenticator: Authenticator, transportOptions: TransportOptions? = nil,
@@ -106,7 +106,7 @@ public final class Client: ClientProtocol, Sendable {
   ///   - transportOptions: HTTP transport configuration (proxy, TLS, timeouts, etc.);
   ///     default transport settings when omitted.
   ///   - callHook: Hook called around every operation call (see ``CallHook``); none when omitted.
-  /// - Throws: ``ConfigurationError`` if a configured custom CA certificate cannot
+  /// - Throws: ``ConfigurationException`` if a configured custom CA certificate cannot
   ///   be read or parsed.
   public convenience init(
     host: String,
@@ -246,7 +246,7 @@ public final class Client: ClientProtocol, Sendable {
   /// Closes the client. It is graceful and idempotent: a request already in flight
   /// finishes, the HTTP stack this client built is released when the last of them
   /// completes, and a request made afterwards throws
-  /// ``ConfigurationError/invalidState(_:)`` (`ApiClient has been closed and can no
+  /// ``ConfigurationException/invalidState(_:)`` (`ApiClient has been closed and can no
   /// longer send requests`). A second call does nothing. A `URLSession` supplied
   /// through ``TransportOptionsBuilder/session(_:)`` belongs to the caller and is
   /// never invalidated.
@@ -261,7 +261,7 @@ public final class Client: ClientProtocol, Sendable {
   ///   - accessToken: Bearer token.
   ///   - transportOptions: Optional HTTP transport configuration (proxy, TLS, timeouts, etc.).
   ///   - callHook: Hook called around every operation call (see ``CallHook``); none when omitted.
-  /// - Throws: ``ConfigurationError`` if a configured custom CA certificate cannot
+  /// - Throws: ``ConfigurationException`` if a configured custom CA certificate cannot
   ///   be read or parsed.
   public convenience init(
     host: String, accessToken: String, transportOptions: TransportOptions? = nil,
@@ -287,7 +287,7 @@ public final class Client: ClientProtocol, Sendable {
   ///   - tokenProvider: Returns the current bearer token before each request.
   ///   - transportOptions: Optional HTTP transport configuration (proxy, TLS, timeouts, etc.).
   ///   - callHook: Hook called around every operation call (see ``CallHook``); none when omitted.
-  /// - Throws: ``ConfigurationError/invalidArgument(_:)`` when no host or no credential
+  /// - Throws: ``ConfigurationException/invalidArgument(_:)`` when no host or no credential
   ///   is available, or the token is not valid.
   public static func fromEnvironment(
     host: String? = nil,
@@ -322,12 +322,12 @@ public final class Client: ClientProtocol, Sendable {
       return nil
     }
     guard let resolvedHost = firstSet(host, "SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL") else {
-      throw ConfigurationError.invalidArgument(
+      throw ConfigurationException.invalidArgument(
         "No API host: pass host or set the SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL environment variable"
       )
     }
     if let token = token, token.isEmpty {
-      throw ConfigurationError.invalidArgument(
+      throw ConfigurationException.invalidArgument(
         "The token passed is empty: pass a non-empty token, or leave it out to read the SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN environment variable"
       )
     }
@@ -337,7 +337,7 @@ public final class Client: ClientProtocol, Sendable {
         transportOptions: transportOptions, callHook: callHook)
     }
     guard let resolvedToken = firstSet(token, "SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN") else {
-      throw ConfigurationError.invalidArgument(
+      throw ConfigurationException.invalidArgument(
         "No credential: pass token or tokenProvider, or set the SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN environment variable"
       )
     }

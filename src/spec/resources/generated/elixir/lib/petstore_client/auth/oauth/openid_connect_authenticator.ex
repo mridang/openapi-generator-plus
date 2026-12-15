@@ -342,13 +342,13 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator do
       end
 
     # Discovery is an HTTP call like any other: a transport failure is
-    # already a NetworkError or NetworkTimeoutError and propagates as is, and
-    # a non-2xx status is the typed ApiError for that status. Guarding the
+    # already a NetworkException or NetworkTimeoutException and propagates as is, and
+    # a non-2xx status is the typed ApiException for that status. Guarding the
     # status before parsing keeps a 500-HTML / 404 body from surfacing as a
     # confusing "invalid JSON" error.
     if response.status_code < 200 or response.status_code >= 300 do
-      raise PetstoreClient.Errors.ApiError.with_request(
-              PetstoreClient.Errors.ApiError.from_response(
+      raise PetstoreClient.Errors.ApiException.with_request(
+              PetstoreClient.Errors.ApiException.from_response(
                 response.status_code,
                 response.headers,
                 response.body
@@ -358,14 +358,14 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator do
             )
     end
 
-    # An unparseable or incomplete document is a SerializationError.
+    # An unparseable or incomplete document is a SerializationException.
     discovery =
       case Jason.decode(response.body || "") do
         {:ok, %{} = map} ->
           map
 
         _ ->
-          raise PetstoreClient.Errors.SerializationError,
+          raise PetstoreClient.Errors.SerializationException,
             message: "OIDC discovery document is not a JSON object"
       end
 
@@ -377,12 +377,12 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator do
     # delegate with empty/nil endpoint URLs and fail much later with an
     # opaque error.
     if not is_binary(authorization_endpoint) or String.trim(authorization_endpoint) == "" do
-      raise PetstoreClient.Errors.SerializationError,
+      raise PetstoreClient.Errors.SerializationException,
         message: "OIDC discovery document is missing 'authorization_endpoint'"
     end
 
     if not is_binary(token_endpoint) or String.trim(token_endpoint) == "" do
-      raise PetstoreClient.Errors.SerializationError,
+      raise PetstoreClient.Errors.SerializationException,
         message: "OIDC discovery document is missing 'token_endpoint'"
     end
 
@@ -483,7 +483,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator do
 
   @spec raise_id_token_error(String.t()) :: no_return()
   defp raise_id_token_error(message) do
-    raise PetstoreClient.Errors.OAuth2TokenError, message: message
+    raise PetstoreClient.Errors.OAuth2TokenException, message: message
   end
 
   @well_known_suffix "/.well-known/openid-configuration"
@@ -497,7 +497,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator do
 
       unless is_binary(issuer) and
                String.trim_trailing(issuer, "/") == String.trim_trailing(expected, "/") do
-        raise PetstoreClient.Errors.SerializationError,
+        raise PetstoreClient.Errors.SerializationException,
           message: "OIDC discovery document 'issuer' does not match the discovery URL"
       end
     end
@@ -516,7 +516,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator do
         :ok
 
       _ ->
-        raise PetstoreClient.Errors.SerializationError,
+        raise PetstoreClient.Errors.SerializationException,
           message: "OIDC discovery document '#{name}' must be an https URL"
     end
   end

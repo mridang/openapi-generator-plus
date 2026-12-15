@@ -35,9 +35,9 @@ import type {
   CallOutcome,
 } from "./call-hook.js";
 import {
-  NetworkError,
-  NetworkTimeoutError,
-  SerializationError,
+  NetworkException,
+  NetworkTimeoutException,
+  SerializationException,
 } from "./errors/index.js";
 
 /** The instrumentation scope: the published package name. */
@@ -156,13 +156,13 @@ function errorTypeOf(outcome: CallOutcome): string | null {
   if (error === null || error === undefined) {
     return null;
   }
-  if (error instanceof NetworkTimeoutError) {
+  if (error instanceof NetworkTimeoutException) {
     return "timeout";
   }
-  if (error instanceof NetworkError) {
+  if (error instanceof NetworkException) {
     return "network_error";
   }
-  if (error instanceof SerializationError) {
+  if (error instanceof SerializationException) {
     return "serialization_error";
   }
   if (

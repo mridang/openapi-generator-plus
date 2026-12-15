@@ -311,9 +311,9 @@ func TestTransportOptions_InvalidProxyURLThrowsError(t *testing.T) {
 		if !errors.Is(err, petstore.ErrInvalidProxyURL) {
 			t.Errorf("expected ErrInvalidProxyURL for %q, got %v", proxy, err)
 		}
-		var root apierrors.OpenAPIError
+		var root apierrors.OpenAPIException
 		if errors.As(err, &root) {
-			t.Errorf("a bad proxy URL must not be a OpenAPIError, got %T", err)
+			t.Errorf("a bad proxy URL must not be a OpenAPIException, got %T", err)
 		}
 		if opts != nil {
 			t.Errorf("expected nil TransportOptions for %q", proxy)
@@ -336,9 +336,9 @@ func TestTransportOptions_AnUnreadableCACertificatePathFailsAtConstructionWithAn
 	if !errors.Is(err, os.ErrNotExist) {
 		t.Errorf("expected the read failure to stay reachable as the cause, got %v", err)
 	}
-	var root apierrors.OpenAPIError
+	var root apierrors.OpenAPIException
 	if errors.As(err, &root) {
-		t.Errorf("a missing CA file must not be a OpenAPIError, got %T", err)
+		t.Errorf("a missing CA file must not be a OpenAPIException, got %T", err)
 	}
 	if opts != nil {
 		t.Error("expected nil TransportOptions")
@@ -617,9 +617,9 @@ func TestTransportOptions_GarbagePEMCaCertPathThrowsArgumentErrorAtConstruction(
 	if err.Error() != want {
 		t.Errorf("expected message %q, got %q", want, err.Error())
 	}
-	var root apierrors.OpenAPIError
+	var root apierrors.OpenAPIException
 	if errors.As(err, &root) {
-		t.Errorf("a garbage CA file must not be a OpenAPIError, got %T", err)
+		t.Errorf("a garbage CA file must not be a OpenAPIException, got %T", err)
 	}
 	if opts != nil {
 		t.Error("expected nil TransportOptions")

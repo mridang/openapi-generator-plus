@@ -26,8 +26,8 @@ use crate::byte_stream::ByteStream;
 use crate::call_hook::{CallInfo, CallScope};
 use crate::clock::Clock;
 use crate::configuration::Configuration;
-use crate::errors::api_error::ApiError;
-use crate::errors::configuration_error::ConfigurationError;
+use crate::errors::api_exception::ApiException;
+use crate::errors::configuration_exception::ConfigurationException;
 use crate::header_selector::HeaderSelector;
 use crate::json_lines_stream::JsonLinesStream;
 use crate::sse_stream::{EventOpener, SseStream};
@@ -247,9 +247,9 @@ pub(crate) struct InvokeApiParams<'a> {
     /// operation's options struct.
     pub call: CallOptions,
     /// The operation's own error factories by declared status (`"404"`,
-    /// `"4XX"`, `"default"`), see [`ApiError::from_response_with`]. Empty when
+    /// `"4XX"`, `"default"`), see [`ApiException::from_response_with`]. Empty when
     /// the operation declares no error schema.
-    pub error_schemas: &'static [(&'static str, crate::errors::api_error::ErrorFactory)],
+    pub error_schemas: &'static [(&'static str, crate::errors::api_exception::ErrorFactory)],
 }
 
 /// The credential of a call, owned so that a reconnect can use it again.
@@ -280,7 +280,7 @@ struct StreamCall {
     return_type: String,
     auth: OwnedAuth,
     call: CallOptions,
-    error_schemas: &'static [(&'static str, crate::errors::api_error::ErrorFactory)],
+    error_schemas: &'static [(&'static str, crate::errors::api_exception::ErrorFactory)],
 }
 
 impl StreamCall {
@@ -348,21 +348,23 @@ impl StreamCall {
 fn item_decoder<T>(
     raw: bool,
 ) -> Box<
-    dyn Fn(&str) -> Result<T, crate::errors::serialization_error::SerializationError> + Send + Sync,
+    dyn Fn(&str) -> Result<T, crate::errors::serialization_exception::SerializationException>
+        + Send
+        + Sync,
 >
 where
     T: DeserializeOwned,
 {
-    use crate::errors::serialization_error::SerializationError;
+    use crate::errors::serialization_exception::SerializationException;
     if raw {
         return Box::new(|text| {
             serde_json::from_value(serde_json::Value::String(text.to_string()))
-                .map_err(|e| SerializationError::new(e.to_string(), Some(Box::new(e))))
+                .map_err(|e| SerializationException::new(e.to_string(), Some(Box::new(e))))
         });
     }
     Box::new(|text| {
         crate::object_serializer::deserialize::<T>(text.as_bytes())?.ok_or_else(|| {
-            SerializationError::new("The value decoded to nothing".to_string(), None)
+            SerializationException::new("The value decoded to nothing".to_string(), None)
         })
     })
 }
@@ -373,7 +375,7 @@ where
 #[derive(Debug, Clone, Default)]
 pub(crate) struct CallOptions {
     /// Replaces the client's end-to-end timeout for this call. Zero is refused
-    /// with `ConfigurationError::InvalidTimeout`.
+    /// with `ConfigurationException::InvalidTimeout`.
     pub timeout: Option<std::time::Duration>,
     /// Replaces the client's retry budget for this call; `Some(0)` turns the
     /// retries off.
@@ -383,7 +385,7 @@ pub(crate) struct CallOptions {
     /// authentication headers are applied after them.
     pub headers: HashMap<String, String>,
     /// Query text appended after the encoded query parameters exactly as
-    /// written. Refused with `ConfigurationError::InvalidRawQuery` unless it holds
+    /// written. Refused with `ConfigurationException::InvalidRawQuery` unless it holds
     /// only URL query characters and complete percent-encodings.
     pub raw_query: Option<String>,
     /// Replaces the idle timeout of the stream this call opens; zero disables
@@ -515,7 +517,7 @@ impl BaseApi {
 
     /// Invokes an API operation and returns the raw HTTP response, after
     /// building the URL, selecting headers, applying authentication, and
-    /// serializing the body. A non-2xx status is returned as an `ApiError`, and
+    /// serializing the body. A non-2xx status is returned as an `ApiException`, and
     /// an error with no response (network failure, timeout) carries the method
     /// and path of the request, never its query string.
     pub async fn invoke_api(
@@ -552,12 +554,12 @@ impl BaseApi {
     ) -> Result<Delivered, Box<dyn std::error::Error + Send + Sync>> {
         let method = params.method;
         let request_path =
-            crate::errors::api_error::request_path_of(&self.request_url_of(params.path));
+            crate::errors::api_exception::request_path_of(&self.request_url_of(params.path));
         /* Read on the first poll, in the caller's task, before any await. */
         let trace = trace_context_util::TraceContext::capture();
         self.invoke_api_inner(params, &request_path, &trace, scope, stream)
             .await
-            .map_err(|err| crate::errors::api_error::attach_request(err, method, &request_path))
+            .map_err(|err| crate::errors::api_exception::attach_request(err, method, &request_path))
     }
 
     async fn invoke_api_inner(
@@ -570,7 +572,7 @@ impl BaseApi {
     ) -> Result<Delivered, Box<dyn std::error::Error + Send + Sync>> {
         if let Some(timeout) = params.call.timeout {
             if timeout.as_millis() == 0 {
-                return Err(Box::new(ConfigurationError::InvalidTimeout(0)));
+                return Err(Box::new(ConfigurationException::InvalidTimeout(0)));
             }
         }
         if params
@@ -579,7 +581,7 @@ impl BaseApi {
             .as_deref()
             .is_some_and(|raw| !is_raw_query(raw))
         {
-            return Err(Box::new(ConfigurationError::InvalidRawQuery));
+            return Err(Box::new(ConfigurationException::InvalidRawQuery));
         }
         /* A header value with a CR or LF would split the request head; refuse it before anything is sent. */
         for (name, value) in params
@@ -588,7 +590,7 @@ impl BaseApi {
             .chain(params.call.headers.iter())
         {
             if value.contains(['\r', '\n']) {
-                return Err(Box::new(ConfigurationError::InvalidArgument(format!(
+                return Err(Box::new(ConfigurationException::InvalidArgument(format!(
                     "header '{}' must not contain CR or LF characters",
                     name
                 ))));
@@ -689,7 +691,7 @@ impl BaseApi {
              * most cookie parsers do not URL-decode, so `=` (base64 padding)
              * would arrive as literal `%3D` and break JWT/session cookies.
              * Validate and pass through raw instead. Invalid input is a caller
-             * mistake, reported as ConfigurationError::InvalidArgument. */
+             * mistake, reported as ConfigurationException::InvalidArgument. */
             let cookies = auth.cookie_params();
             if !cookies.is_empty() {
                 /* A map has no order, so the cookies are written sorted by
@@ -699,13 +701,13 @@ impl BaseApi {
                 let mut cookie_parts: Vec<String> = Vec::with_capacity(cookies.len());
                 for (k, v) in ordered {
                     if !is_valid_cookie_name(k) {
-                        return Err(Box::new(ConfigurationError::InvalidArgument(format!(
+                        return Err(Box::new(ConfigurationException::InvalidArgument(format!(
                             "Cookie name '{}' contains characters forbidden by RFC 6265",
                             k
                         ))));
                     }
                     if !is_valid_cookie_value(v) {
-                        return Err(Box::new(ConfigurationError::InvalidArgument(format!(
+                        return Err(Box::new(ConfigurationException::InvalidArgument(format!(
                             "Cookie value for '{}' contains characters forbidden by RFC 6265",
                             k
                         ))));
@@ -943,7 +945,7 @@ impl BaseApi {
          * and no stream is ever returned for it. */
         if response.status_code() < 200 || response.status_code() >= 300 {
             let (status, headers, body) = response.into_error_parts().await;
-            return Err(ApiError::from_response_with(
+            return Err(ApiException::from_response_with(
                 status,
                 &headers,
                 &body,
@@ -1003,7 +1005,7 @@ impl BaseApi {
             .unwrap_or(1024 * 1024);
         let method = params.method.to_string();
         let request_path =
-            crate::errors::api_error::request_path_of(&self.request_url_of(params.path));
+            crate::errors::api_exception::request_path_of(&self.request_url_of(params.path));
         let mut scope = CallScope::new();
         let result = match self.invoke_scoped_for(params, &mut scope, true).await {
             Ok(Delivered::Streamed(response)) => Ok(response),
@@ -1068,7 +1070,7 @@ impl BaseApi {
             .is_some_and(|source| !source.is_replayable());
         let method = params.method.to_string();
         let request_path =
-            crate::errors::api_error::request_path_of(&self.request_url_of(params.path));
+            crate::errors::api_exception::request_path_of(&self.request_url_of(params.path));
         let call = StreamCall::of(params, credential);
         let base = self.clone();
         let call = Arc::new(call);
@@ -1128,7 +1130,7 @@ impl BaseApi {
         let operation = params.operation;
         let method = params.method;
         let request_path =
-            crate::errors::api_error::request_path_of(&self.request_url_of(params.path));
+            crate::errors::api_exception::request_path_of(&self.request_url_of(params.path));
         let mut scope = CallScope::new();
         let result = match self.invoke_scoped(params, &mut scope).await {
             Ok(response) => decode_response(&response, is_binary_return, operation)
@@ -1153,12 +1155,14 @@ impl BaseApi {
         F: FnOnce(
             u16,
             &[u8],
-        )
-            -> Result<Option<T>, crate::errors::serialization_error::SerializationError>,
+        ) -> Result<
+            Option<T>,
+            crate::errors::serialization_exception::SerializationException,
+        >,
     {
         let method = params.method;
         let request_path =
-            crate::errors::api_error::request_path_of(&self.request_url_of(params.path));
+            crate::errors::api_exception::request_path_of(&self.request_url_of(params.path));
         let mut scope = CallScope::new();
         let result = match self.invoke_scoped(params, &mut scope).await {
             Ok(response) => {
@@ -1215,7 +1219,7 @@ fn attach_response(
     method: &str,
     request_path: &str,
 ) -> Box<dyn std::error::Error + Send + Sync> {
-    match err.downcast::<crate::errors::serialization_error::SerializationError>() {
+    match err.downcast::<crate::errors::serialization_exception::SerializationException>() {
         Ok(serialization) => Box::new(
             serialization
                 .with_response(response.status_code(), response.headers(), response.body())
@@ -1261,7 +1265,7 @@ fn decode_response<T: DeserializeOwned>(
                     Ok(serde_json::Value::String(s)) => base64::engine::general_purpose::STANDARD
                         .decode(s.as_bytes())
                         .map_err(|e| {
-                            crate::errors::serialization_error::SerializationError::new(
+                            crate::errors::serialization_exception::SerializationException::new(
                                 format!("Invalid base64 value for a format: byte response: {e}"),
                                 Some(Box::new(e)),
                             )
@@ -1306,7 +1310,7 @@ fn decode_response<T: DeserializeOwned>(
                 let bytes = base64::engine::general_purpose::STANDARD
                     .decode(response.body().as_bytes())
                     .map_err(|e| {
-                        crate::errors::serialization_error::SerializationError::new(
+                        crate::errors::serialization_exception::SerializationException::new(
                             format!("Invalid base64 value for a non-JSON response body: {e}"),
                             Some(Box::new(e)),
                         )
@@ -1314,12 +1318,12 @@ fn decode_response<T: DeserializeOwned>(
                 String::from_utf8_lossy(&bytes).into_owned()
             };
             /* D32: a String return takes the text; any other return type is a
-             * SerializationError naming the Content-Type, never a silent None. */
+             * SerializationException naming the Content-Type, never a silent None. */
             match serde_json::from_value(serde_json::Value::String(text)) {
                 Ok(value) => Some(value),
                 Err(_) => {
                     return Err(Box::new(
-                        crate::errors::serialization_error::SerializationError::new(
+                        crate::errors::serialization_exception::SerializationException::new(
                             format!(
                                 "Unexpected response Content-Type '{}' for {}",
                                 resp_content_type.as_deref().unwrap_or(""),
@@ -1351,15 +1355,18 @@ const RETRY_AFTER_CAP_MS: u64 = 60_000;
 
 /// Whether a response status is worth sending the request again for.
 pub(crate) fn is_retryable_status(status: u16) -> bool {
-    crate::errors::api_error::is_retryable_status(status)
+    crate::errors::api_exception::is_retryable_status(status)
 }
 
 /// Whether a transport error happened before a response and may be retried: a
-/// [`NetworkError`](crate::errors::NetworkError) whose cause is not a failure
+/// [`NetworkException`](crate::errors::NetworkException) whose cause is not a failure
 /// to read a body that had already started to arrive. A timeout has used up
 /// the end-to-end budget and is never retried.
 pub(crate) fn is_retryable_error(err: &(dyn std::error::Error + Send + Sync + 'static)) -> bool {
-    if err.downcast_ref::<crate::errors::NetworkError>().is_none() {
+    if err
+        .downcast_ref::<crate::errors::NetworkException>()
+        .is_none()
+    {
         return false;
     }
     let mut cause = err.source();
@@ -1702,23 +1709,25 @@ enum FormPair {
 /// through unquoted, numbers/booleans use their natural rendering and null
 /// becomes empty. An object or nested array has no defined form encoding (the
 /// generator does not emit an OAS `encoding` style), so it is rejected with a
-/// `SerializationError` rather than guessed at.
+/// `SerializationException` rather than guessed at.
 fn form_scalar_to_string(
     key: &str,
     value: &serde_json::Value,
-) -> Result<String, crate::errors::serialization_error::SerializationError> {
+) -> Result<String, crate::errors::serialization_exception::SerializationException> {
     match value {
         serde_json::Value::String(s) => Ok(s.clone()),
         serde_json::Value::Bool(b) => Ok(b.to_string()),
         serde_json::Value::Number(n) => Ok(n.to_string()),
         serde_json::Value::Null => Ok(String::new()),
-        _ => Err(crate::errors::serialization_error::SerializationError::new(
-            format!(
-                "form-urlencoded field {} must be a scalar or array of scalars",
-                key
+        _ => Err(
+            crate::errors::serialization_exception::SerializationException::new(
+                format!(
+                    "form-urlencoded field {} must be a scalar or array of scalars",
+                    key
+                ),
+                None,
             ),
-            None,
-        )),
+        ),
     }
 }
 
@@ -2167,9 +2176,9 @@ mod tests {
             .expect_err("a request past the timeout must fail");
 
         assert!(
-            err.downcast_ref::<crate::errors::NetworkTimeoutError>()
+            err.downcast_ref::<crate::errors::NetworkTimeoutException>()
                 .is_some(),
-            "expected a NetworkTimeoutError, got: {err}"
+            "expected a NetworkTimeoutException, got: {err}"
         );
         tokio::time::sleep(std::time::Duration::from_millis(500)).await;
         assert_eq!(
@@ -2369,12 +2378,9 @@ mod tests {
             let outcome: Result<ApiHttpResponse, Box<dyn std::error::Error + Send + Sync>> =
                 if self.network_failure {
                     Err(Box::new(
-                        crate::errors::NetworkError::try_from(crate::errors::ApiError::new(
-                            0,
-                            "refused".to_string(),
-                            None,
-                            None,
-                        ))
+                        crate::errors::NetworkException::try_from(
+                            crate::errors::ApiException::new(0, "refused".to_string(), None, None),
+                        )
                         .expect("status 0"),
                     ))
                 } else {
@@ -2544,8 +2550,8 @@ mod tests {
             .expect_err("a body that does not match the type must fail");
 
         let decode = err
-            .downcast_ref::<crate::errors::SerializationError>()
-            .expect("the failure is a SerializationError");
+            .downcast_ref::<crate::errors::SerializationException>()
+            .expect("the failure is a SerializationException");
         assert_eq!(decode.status_code(), Some(200));
         assert_eq!(decode.response_body(), Some(r#"{"count":"many"}"#));
         let headers = decode.response_headers().expect("the headers are kept");
@@ -2619,8 +2625,8 @@ mod tests {
             .expect_err("a refused connection must fail");
 
         let network = err
-            .downcast_ref::<crate::errors::NetworkError>()
-            .expect("the failure stays a NetworkError");
+            .downcast_ref::<crate::errors::NetworkException>()
+            .expect("the failure stays a NetworkException");
         assert_eq!(network.api_error().request_method(), Some("GET"));
         assert_eq!(network.api_error().request_path(), Some("/items/7"));
     }
@@ -2711,7 +2717,8 @@ mod tests {
             .expect_err("every attempt fails");
 
         assert!(
-            err.downcast_ref::<crate::errors::NetworkError>().is_some(),
+            err.downcast_ref::<crate::errors::NetworkException>()
+                .is_some(),
             "{err}"
         );
         assert_eq!(3, client.calls());
@@ -2762,7 +2769,8 @@ mod tests {
                 .expect_err("a dropped request fails the call");
 
             assert!(
-                err.downcast_ref::<crate::errors::NetworkError>().is_some(),
+                err.downcast_ref::<crate::errors::NetworkException>()
+                    .is_some(),
                 "{err}"
             );
             assert_eq!(1, client.calls(), "{method} must be sent exactly once");
@@ -2773,13 +2781,14 @@ mod tests {
     #[test]
     /* bhv: misc170 */
     fn a_tls_or_certificate_failure_is_a_network_error_on_the_first_attempt_and_is_never_retried() {
-        let tls = crate::errors::NetworkError::try_from(crate::errors::ApiError::transport(
-            crate::errors::api_error::TransportFailure::Network,
-            "error sending request".to_string(),
-            Arc::new(TlsCause),
-        ))
-        .expect("status 0");
-        let refused = crate::errors::NetworkError::try_from(crate::errors::ApiError::new(
+        let tls =
+            crate::errors::NetworkException::try_from(crate::errors::ApiException::transport(
+                crate::errors::api_exception::TransportFailure::Network,
+                "error sending request".to_string(),
+                Arc::new(TlsCause),
+            ))
+            .expect("status 0");
+        let refused = crate::errors::NetworkException::try_from(crate::errors::ApiException::new(
             0,
             "refused".to_string(),
             None,
@@ -3185,7 +3194,7 @@ mod tests {
     }
 
     /* A nested object has no defined form encoding: it is rejected with a
-     * SerializationError instead of being written as compact JSON text. */
+     * SerializationException instead of being written as compact JSON text. */
     #[test]
     /* bhv: serializationwire014 */
     fn form_urlencoded_body_rejects_a_nested_object_field() {
@@ -3193,8 +3202,8 @@ mod tests {
         let err = serialize_body(Some(json_bytes), "application/x-www-form-urlencoded")
             .expect_err("a nested object must be rejected");
         let ser = err
-            .downcast_ref::<crate::errors::serialization_error::SerializationError>()
-            .expect("error must be a SerializationError");
+            .downcast_ref::<crate::errors::serialization_exception::SerializationException>()
+            .expect("error must be a SerializationException");
         assert_eq!(
             ser.message(),
             "form-urlencoded field location must be a scalar or array of scalars"
@@ -3317,10 +3326,11 @@ mod tests {
                 if first {
                     Ok(HashMap::new())
                 } else {
-                    Err(Box::new(crate::errors::ConfigurationError::InvalidState(
-                        "no token can be obtained".to_string(),
-                    ))
-                        as Box<dyn std::error::Error + Send + Sync>)
+                    Err(
+                        Box::new(crate::errors::ConfigurationException::InvalidState(
+                            "no token can be obtained".to_string(),
+                        )) as Box<dyn std::error::Error + Send + Sync>,
+                    )
                 }
             })
         }
@@ -3351,7 +3361,7 @@ mod tests {
             .expect_err("a 401 that cannot be renewed is an error");
 
         assert!(
-            err.downcast_ref::<crate::errors::UnauthorizedError>()
+            err.downcast_ref::<crate::errors::UnauthorizedException>()
                 .is_some(),
             "the 401 must be the error of the call, got: {}",
             err
@@ -3752,7 +3762,7 @@ mod tests {
         assert!(seen.finished[0].1.is_none());
         assert_eq!(err.to_string(), seen.finished[0].2);
         assert!(err
-            .downcast_ref::<crate::errors::SerializationError>()
+            .downcast_ref::<crate::errors::SerializationException>()
             .is_some());
     }
 
@@ -3828,13 +3838,13 @@ mod tests {
         )
     }
 
-    /* The status code of the `ApiError` found in the source chain of `err`. */
+    /* The status code of the `ApiException` found in the source chain of `err`. */
     fn status_of(err: &(dyn std::error::Error + Send + Sync + 'static)) -> u16 {
         std::iter::successors(Some(err as &(dyn std::error::Error + 'static)), |e| {
             e.source()
         })
-        .find_map(|e| e.downcast_ref::<crate::errors::api_error::ApiError>())
-        .expect("an ApiError in the chain")
+        .find_map(|e| e.downcast_ref::<crate::errors::api_exception::ApiException>())
+        .expect("an ApiException in the chain")
         .status_code()
     }
 

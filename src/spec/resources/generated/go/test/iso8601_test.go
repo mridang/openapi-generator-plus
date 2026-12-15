@@ -111,9 +111,9 @@ func TestIso8601_AMalformedTimeOrDurationStringIsRefusedWithASerializationErrorN
 	cases := []string{"", "3600", "s", "1.2345678901s", "1,5s", "PT1H"}
 	for _, c := range cases {
 		_, err := petstore.UnmarshalDurationProtoJSON(c)
-		var serErr *petstore.SerializationError
+		var serErr *petstore.SerializationException
 		if !errors.As(err, &serErr) {
-			t.Errorf("expected *SerializationError for %q, got %T: %v", c, err, err)
+			t.Errorf("expected *SerializationException for %q, got %T: %v", c, err, err)
 		}
 	}
 }
@@ -126,9 +126,9 @@ func TestIso8601_Iso8601UnmarshalDurationProtoJsonRejectsOverflow(t *testing.T) 
 	cases := []string{"9223372037s", "-9223372037s", "9223372036.854775808s", "99999999999999999999s"}
 	for _, c := range cases {
 		_, err := petstore.UnmarshalDurationProtoJSON(c)
-		var serErr *petstore.SerializationError
+		var serErr *petstore.SerializationException
 		if !errors.As(err, &serErr) {
-			t.Errorf("expected *SerializationError for %q, got %T: %v", c, err, err)
+			t.Errorf("expected *SerializationException for %q, got %T: %v", c, err, err)
 		}
 	}
 }
@@ -138,9 +138,9 @@ func TestIso8601_ADurationTooLargeForA64BitNanosecondCountRoundTripsAndAnOutOfRa
 	t.Parallel()
 	for _, wire := range []string{"9223372037s", "-9223372037s"} {
 		_, err := petstore.UnmarshalDurationProtoJSON(wire)
-		var serErr *petstore.SerializationError
+		var serErr *petstore.SerializationException
 		if !errors.As(err, &serErr) {
-			t.Errorf("expected *SerializationError for out-of-range %q, got %T: %v", wire, err, err)
+			t.Errorf("expected *SerializationException for out-of-range %q, got %T: %v", wire, err, err)
 		}
 	}
 	for _, orig := range []time.Duration{math.MaxInt64, -math.MaxInt64} {
@@ -264,9 +264,9 @@ func TestIso8601_Iso8601ParseTimeOfDayWithFraction(t *testing.T) {
 func TestIso8601_Iso8601ParseTimeOfDayInvalid(t *testing.T) {
 	t.Parallel()
 	_, err := petstore.ParseTimeOfDay("not a time")
-	var serErr *petstore.SerializationError
+	var serErr *petstore.SerializationException
 	if !errors.As(err, &serErr) {
-		t.Fatalf("expected *SerializationError for invalid time string, got %T: %v", err, err)
+		t.Fatalf("expected *SerializationException for invalid time string, got %T: %v", err, err)
 	}
 }
 

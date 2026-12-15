@@ -89,7 +89,7 @@ defmodule {{moduleName}}.ValueSerializer do
 
   # D47: an object-valued parameter is written by its wire names, in
   # declaration order for a model and in key order for a map. An unset property
-  # is left out; a nested object or array is a SerializationError, because
+  # is left out; a nested object or array is a SerializationException, because
   # there is no one wire form for it.
   @doc false
   @spec object_pairs(map()) :: [{String.t(), String.t()}]
@@ -119,7 +119,7 @@ defmodule {{moduleName}}.ValueSerializer do
 
   defp object_leaf!(key, value) do
     if is_list(value) or is_object(value) do
-      raise {{moduleName}}.Errors.SerializationError,
+      raise {{moduleName}}.Errors.SerializationException,
         message: "Property '#{key}' of an object parameter is itself an object or an array and cannot be serialized"
     end
 

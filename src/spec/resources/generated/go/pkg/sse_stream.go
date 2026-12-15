@@ -47,7 +47,7 @@ const maxReconnectDelay = 30 * time.Second
 // for a request with a body; -1 is unlimited). It never reconnects after a 204,
 // a status other than 408, 429 and 5xx, a response that is not
 // text/event-stream, a cancellation or the close of the client. An event named
-// error returns the *ApiError of the response status with the data as its body.
+// error returns the *ApiException of the response status with the data as its body.
 //
 // Close is idempotent, and closing the client cancels the stream.
 //
@@ -166,7 +166,7 @@ func (s *SseStream[T]) connect() (*ApiStreamResponse, error) {
 }
 
 func (s *SseStream[T]) serializationFailure(response *ApiStreamResponse, message string, cause error) error {
-	failure := newSerializationError(message, cause)
+	failure := newSerializationException(message, cause)
 	failure.AttachResponse(response.StatusCode, response.Headers, "", s.method, s.path)
 	return failure
 }
@@ -202,7 +202,7 @@ func (s *SseStream[T]) advance() (*ServerSentEvent[T], error) {
 				s.done = true
 				return nil, s.serializationFailure(s.current, "an event of the stream is too long: "+tooLong.message, tooLong)
 			}
-			var network *errors_pkg.NetworkError
+			var network *errors_pkg.NetworkException
 			switch {
 			case errors.Is(err, io.ErrClosedPipe):
 				s.done = true
@@ -243,7 +243,7 @@ func (s *SseStream[T]) advance() (*ServerSentEvent[T], error) {
 // deliver turns a dispatched event into an item; nil ends the stream.
 func (s *SseStream[T]) deliver(raw *rawEvent) (*ServerSentEvent[T], error) {
 	if raw.event == "error" {
-		failure := errors_pkg.NewApiError(s.current.StatusCode, "the server sent an error event", raw.data, s.current.Headers, nil, nil)
+		failure := errors_pkg.NewApiException(s.current.StatusCode, "the server sent an error event", raw.data, s.current.Headers, nil, nil)
 		attachRequestContext(failure, s.method, s.path)
 		return nil, failure
 	}
@@ -274,7 +274,7 @@ func (s *SseStream[T]) reconnect(failure error) (bool, error) {
 			if cause != nil {
 				return false, cause
 			}
-			ended := errors_pkg.NewStreamError(fmt.Sprintf("the event stream ended and was not re-established after %d reconnects", s.maxReconnects), io.ErrUnexpectedEOF)
+			ended := errors_pkg.NewStreamException(fmt.Sprintf("the event stream ended and was not re-established after %d reconnects", s.maxReconnects), io.ErrUnexpectedEOF)
 			attachRequestContext(ended, s.method, s.path)
 			return false, ended
 		}
@@ -293,8 +293,8 @@ func (s *SseStream[T]) reconnect(failure error) (bool, error) {
 			s.parser = newSseParser(next.Body, s.maxEventBytes, s.lastEventID)
 			return next.StatusCode != http.StatusNoContent, nil
 		}
-		var network *errors_pkg.NetworkError
-		var api *errors_pkg.ApiError
+		var network *errors_pkg.NetworkException
+		var api *errors_pkg.ApiException
 		switch {
 		case errors.As(err, &network):
 			cause = err
@@ -308,8 +308,8 @@ func (s *SseStream[T]) reconnect(failure error) (bool, error) {
 
 // retryAfterOf is the wait a 429, 502, 503 or 504 asked for with Retry-After.
 func retryAfterOf(failure error, now time.Time) *time.Duration {
-	var network *errors_pkg.NetworkError
-	var api *errors_pkg.ApiError
+	var network *errors_pkg.NetworkException
+	var api *errors_pkg.ApiException
 	if failure == nil || errors.As(failure, &network) || !errors.As(failure, &api) {
 		return nil
 	}

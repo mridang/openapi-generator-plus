@@ -320,7 +320,7 @@ import Testing
         error = caught
       }
       #expect(error is CancellationError)
-      #expect(!(error is NetworkTimeoutError))
+      #expect(!(error is NetworkTimeoutException))
     }
   }
 
@@ -648,7 +648,7 @@ import Testing
       return
     }
     #expect(failure is CancellationError)
-    #expect(!(failure is NetworkTimeoutError))
+    #expect(!(failure is NetworkTimeoutException))
     #expect(token.isCancelled)
     #expect(Date().timeIntervalSince(cancelledAt) < 5)
     #expect(await server.waitForClientGone(), "the request was stopped")
@@ -705,7 +705,7 @@ import Testing
         return
       }
       #expect(failure is CancellationError, "cancelled by the token: \(byToken)")
-      #expect(!(failure is NetworkTimeoutError))
+      #expect(!(failure is NetworkTimeoutException))
       #expect(token.isCancelled == byToken)
       #expect(Date().timeIntervalSince(cancelledAt) < 5)
       #expect(await server.waitForClientGone(), "the request was stopped")
@@ -729,7 +729,7 @@ import Testing
       try await client.sendRequest(
         method: "GET", url: server.url("/slow"), headers: [:], body: nil)
     }
-    await #expect(throws: NetworkTimeoutError.self) {
+    await #expect(throws: NetworkTimeoutException.self) {
       _ = try await task.value
     }
   }
@@ -744,7 +744,7 @@ import Testing
     defer { server.stop() }
     let client = try DefaultApiClient(transportOptions: nil)
     let started = Date()
-    await #expect(throws: NetworkTimeoutError.self) {
+    await #expect(throws: NetworkTimeoutException.self) {
       _ = try await client.sendRequest(
         method: "GET", url: server.url("/slow"), headers: [:], body: nil,
         noRedirect: false, refreshHeaders: nil, timeout: 500)
@@ -959,14 +959,14 @@ private final class HopCounter: @unchecked Sendable {
 
   /* With TLS verification on (the default, or set explicitly) a server whose
      certificate the platform trust store does not know is refused: the request
-     fails as a NetworkError with status 0 before any HTTP response. The mock's
+     fails as a NetworkException with status 0 before any HTTP response. The mock's
      certificate is signed by the fixture CA, which no system trusts. */
   @Test(arguments: [false, true])
   // bhv: transport023
   func testTheDefaultTransportRejectsACertificateFromAnUntrustedCA(explicit: Bool) async throws {
     let client = try DefaultApiClient(
       transportOptions: explicit ? TransportOptionsBuilder().verifySsl(true).build() : nil)
-    let error = await #expect(throws: NetworkError.self) {
+    let error = await #expect(throws: NetworkException.self) {
       _ = try await client.sendRequest(
         method: "GET", url: chasmHttpsUrl + "/test/echo", headers: [:], body: nil)
     }
@@ -993,7 +993,7 @@ private final class HopCounter: @unchecked Sendable {
     _ = try await client.sendRequest(
       method: "GET", url: server.origin + "/x", headers: [:], body: nil)
     #expect(server.requests.first?.header("User-Agent") == "Custom/1.0")
-    await #expect(throws: NetworkTimeoutError.self) {
+    await #expect(throws: NetworkTimeoutException.self) {
       _ = try await client.sendRequest(
         method: "GET", url: server.origin + "/slow", headers: [:], body: nil)
     }
@@ -1025,7 +1025,7 @@ private final class HopCounter: @unchecked Sendable {
     async throws
   {
     let client = try DefaultApiClient(transportOptions: TransportOptionsBuilder().build())
-    let error = await #expect(throws: NetworkError.self) {
+    let error = await #expect(throws: NetworkException.self) {
       _ = try await client.sendRequest(
         method: "GET", url: chasmHttpsUrl + "/test/echo", headers: [:], body: nil)
     }
@@ -1055,7 +1055,7 @@ private final class HopCounter: @unchecked Sendable {
   func testTimesOutOnSlowEndpoint() async throws {
     let transport = try TransportOptionsBuilder().timeout(1000).build()
     let client = try DefaultApiClient(transportOptions: transport)
-    let error = await #expect(throws: NetworkTimeoutError.self) {
+    let error = await #expect(throws: NetworkTimeoutException.self) {
       _ = try await client.sendRequest(
         method: "GET", url: chasmHttpUrl + "/test/slow", headers: [:], body: nil)
     }
@@ -1073,7 +1073,7 @@ private final class HopCounter: @unchecked Sendable {
     let client = try DefaultApiClient(
       transportOptions: TransportOptionsBuilder().maxRetries(2).build())
     let started = Date()
-    let error = await #expect(throws: NetworkError.self) {
+    let error = await #expect(throws: NetworkException.self) {
       _ = try await client.sendRequest(
         method: "GET", url: chasmHttpsUrl + "/test/echo", headers: [:], body: nil)
     }
@@ -1185,7 +1185,7 @@ private final class HopCounter: @unchecked Sendable {
   func testThrowsApiExceptionWhenMaxRedirectsIsExceeded() async throws {
     let tight = try TransportOptionsBuilder().followRedirects(true).maxRedirects(1).build()
     let tightClient = try DefaultApiClient(transportOptions: tight)
-    let error = await #expect(throws: ApiError.self) {
+    let error = await #expect(throws: ApiException.self) {
       _ = try await tightClient.sendRequest(
         method: "GET", url: chasmHttpUrl + "/test/redirect/chain/1", headers: [:], body: nil)
     }
@@ -1232,12 +1232,12 @@ private final class HopCounter: @unchecked Sendable {
     let client = DefaultApiClient()
     client.close()
     client.close()
-    let error = await #expect(throws: ConfigurationError.self) {
+    let error = await #expect(throws: ConfigurationException.self) {
       _ = try await client.sendRequest(
         method: "GET", url: chasmHttpUrl + "/test/echo", headers: [:], body: nil)
     }
     guard case .invalidState(let reason)? = error else {
-      Issue.record("expected ConfigurationError.invalidState, got \(String(describing: error))")
+      Issue.record("expected ConfigurationException.invalidState, got \(String(describing: error))")
       return
     }
     #expect(reason.contains("closed"))
@@ -1264,7 +1264,7 @@ private final class HopCounter: @unchecked Sendable {
     let address = try #require(components.string)
     let client = try DefaultApiClient(
       transportOptions: TransportOptionsBuilder().verifySsl(true).build())
-    let error = await #expect(throws: NetworkError.self) {
+    let error = await #expect(throws: NetworkException.self) {
       _ = try await client.sendRequest(
         method: "GET", url: address + "/test/echo", headers: [:], body: nil)
     }
@@ -1277,12 +1277,12 @@ private final class HopCounter: @unchecked Sendable {
   func testConnectionRefusedRaisesNetworkError() async throws {
     let transport = try TransportOptionsBuilder().maxRetries(0).build()
     let client = try DefaultApiClient(transportOptions: transport)
-    let error = await #expect(throws: NetworkError.self) {
+    let error = await #expect(throws: NetworkException.self) {
       _ = try await client.sendRequest(
         method: "GET", url: "http://127.0.0.1:1/refused", headers: [:], body: nil)
     }
     #expect(error?.statusCode == 0)
-    #expect(!(error is NetworkTimeoutError))
+    #expect(!(error is NetworkTimeoutException))
   }
 
   // bhv: transport034
@@ -1301,7 +1301,7 @@ private final class HopCounter: @unchecked Sendable {
   @Test("a request target shown in an error is reduced to its path without query or fragment")
   func testARequestTargetShownInAnErrorIsReducedToItsPathWithoutQueryOrFragment() async throws {
     let client = DefaultApiClient()
-    let error = await #expect(throws: NetworkError.self) {
+    let error = await #expect(throws: NetworkException.self) {
       _ = try await client.sendRequest(
         method: "GET", url: "http://127.0.0.1:9/items/7?token=secret", headers: [:], body: nil)
     }
@@ -1314,7 +1314,7 @@ private final class HopCounter: @unchecked Sendable {
   @Test("a transport failure keeps the underlying transport error reachable as its cause")
   func testATransportFailureKeepsTheUnderlyingTransportErrorReachableAsItsCause() async throws {
     let client = DefaultApiClient()
-    let error = await #expect(throws: NetworkError.self) {
+    let error = await #expect(throws: NetworkException.self) {
       _ = try await client.sendRequest(
         method: "GET", url: "http://127.0.0.1:9/items/7", headers: [:], body: nil)
     }
@@ -1341,7 +1341,7 @@ private final class HopCounter: @unchecked Sendable {
     }
   }
 
-  /* A cancellation the caller makes surfaces as CancellationError and is never wrapped in the SDK's ApiError. */
+  /* A cancellation the caller makes surfaces as CancellationError and is never wrapped in the SDK's ApiException. */
   // bhv: misc029
   @Test("a cancellation or deadline set by the caller surfaces as the callers own error")
   func testACancellationOrDeadlineSetByTheCallerSurfacesAsTheCallersOwnError() async throws {
@@ -1371,7 +1371,7 @@ private final class HopCounter: @unchecked Sendable {
     let address = try #require(components.string)
     let client = try DefaultApiClient(
       transportOptions: TransportOptionsBuilder().verifySsl(true).build())
-    let error = await #expect(throws: NetworkError.self) {
+    let error = await #expect(throws: NetworkException.self) {
       _ = try await client.sendRequest(
         method: "GET", url: address + "/test/echo", headers: [:], body: nil)
     }
@@ -1626,7 +1626,7 @@ private final class HopCounter: @unchecked Sendable {
   /* What the redirect delegate decides for one hop, and the refusal it recorded. */
   private struct Decision {
     let followUp: URLRequest?
-    let refusal: ApiError?
+    let refusal: ApiException?
   }
 
   /* Puts one proposed redirect to the SDK's redirect delegate: the request the hop was sent as, the response that
@@ -2036,7 +2036,7 @@ private final class HopCounter: @unchecked Sendable {
     let within = try await client(follow().maxRedirects(3)).sendRequest(
       method: "GET", url: server.origin + "/hop/0", headers: [:], body: nil)
     #expect(within.statusCode == 200)
-    let error = await #expect(throws: ApiError.self) {
+    let error = await #expect(throws: ApiException.self) {
       _ = try await client(follow().maxRedirects(2)).sendRequest(
         method: "GET", url: server.origin + "/hop/0", headers: [:], body: nil)
     }
@@ -2044,13 +2044,13 @@ private final class HopCounter: @unchecked Sendable {
     #expect(error?.message == DefaultApiClient.tooManyRedirectsMessage(limit: 2))
   }
 
-  /* Exceeding maxRedirects raises a typed ApiError instead of returning the last 3xx. */
+  /* Exceeding maxRedirects raises a typed ApiException instead of returning the last 3xx. */
   // bhv: redirects018
   @Test("raises api error when the redirect budget is exhausted")
   func testRaisesApiErrorWhenTheRedirectBudgetIsExhausted() async throws {
     let server = try LoopbackServer { _, _ in .redirect(302, to: "/loop") }
     defer { server.stop() }
-    let error = await #expect(throws: ApiError.self) {
+    let error = await #expect(throws: ApiException.self) {
       _ = try await client(follow().maxRedirects(2)).sendRequest(
         method: "GET", url: server.origin + "/start", headers: [:], body: nil)
     }
@@ -2058,13 +2058,13 @@ private final class HopCounter: @unchecked Sendable {
     #expect(error?.message == DefaultApiClient.tooManyRedirectsMessage(limit: 2))
   }
 
-  /* A Location that is not http or https is refused with a typed ApiError carrying the redirect status. */
+  /* A Location that is not http or https is refused with a typed ApiException carrying the redirect status. */
   // bhv: redirects020
   @Test("a redirect to a non http or https scheme raises an API exception")
   func testARedirectToANonHttpOrHttpsSchemeRaisesAnAPIException() async throws {
     let server = try LoopbackServer { _, _ in .redirect(302, to: "ftp://files.example.org/data") }
     defer { server.stop() }
-    let error = await #expect(throws: ApiError.self) {
+    let error = await #expect(throws: ApiException.self) {
       _ = try await client().sendRequest(
         method: "GET", url: server.origin + "/start", headers: [:], body: nil)
     }
@@ -2081,7 +2081,7 @@ private final class HopCounter: @unchecked Sendable {
     defer { server.stop() }
     let session = URLSession(configuration: .ephemeral)
     defer { session.invalidateAndCancel() }
-    let error = await #expect(throws: ApiError.self) {
+    let error = await #expect(throws: ApiException.self) {
       _ = try await client(follow().session(session)).sendRequest(
         method: "GET", url: server.origin + "/start", headers: [:], body: nil)
     }
@@ -2095,12 +2095,12 @@ private final class HopCounter: @unchecked Sendable {
   func testARedirectToANonHTTPSchemeSurfacesAsAnAPIErrorCarryingTheRedirectStatus() async throws {
     let server = try LoopbackServer { _, _ in .redirect(302, to: "ftp://files.example.org/data") }
     defer { server.stop() }
-    let error = await #expect(throws: ApiError.self) {
+    let error = await #expect(throws: ApiException.self) {
       _ = try await client().sendRequest(
         method: "GET", url: server.origin + "/start", headers: [:], body: nil)
     }
     #expect(error?.statusCode == 302)
-    #expect(!(error is NetworkError))
+    #expect(!(error is NetworkException))
   }
 
   /* Redirect counting is scoped to one request: an over-limit request neither saves nor poisons the others. */
@@ -2117,7 +2117,7 @@ private final class HopCounter: @unchecked Sendable {
     let origin = server.origin
     for _ in 0..<10 {
       async let loop: Void = {
-        await #expect(throws: ApiError.self) {
+        await #expect(throws: ApiException.self) {
           _ = try await shared.sendRequest(
             method: "GET", url: origin + "/loop/start", headers: [:], body: nil)
         }
@@ -2154,7 +2154,7 @@ private final class HopCounter: @unchecked Sendable {
             let response = try await shared.sendRequest(
               method: "GET", url: origin + path, headers: [:], body: nil)
             return (path, response.statusCode)
-          } catch is ApiError {
+          } catch is ApiException {
             return (path, -1)
           }
         }
@@ -2188,7 +2188,7 @@ private final class HopCounter: @unchecked Sendable {
   func testANetworkFailureAfterTheConnectionDropsKeepsTheTransportErrorAsItsCause() async throws {
     let server = try LoopbackServer { _, _ in .dropped }
     defer { server.stop() }
-    let error = await #expect(throws: NetworkError.self) {
+    let error = await #expect(throws: NetworkException.self) {
       _ = try await client(TransportOptionsBuilder().maxRetries(0)).sendRequest(
         method: "GET", url: server.origin + "/dropped", headers: [:], body: nil)
     }

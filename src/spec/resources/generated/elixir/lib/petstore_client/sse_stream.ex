@@ -22,10 +22,10 @@ defmodule PetstoreClient.SseStream do
   that carries the last event id in `Last-Event-ID`. It waits the server's `retry` value, else
   `Retry-After` (429, 502, 503, 504), else `:reconnect_delay` doubling to 30 seconds with jitter,
   and gives up after `:max_reconnects` consecutive failures without an event by raising the last
-  failure (a clean end counts as a failure; `#{inspect(PetstoreClient.Errors.StreamError)}` is raised
+  failure (a clean end counts as a failure; `#{inspect(PetstoreClient.Errors.StreamException)}` is raised
   when it was the end). It never reconnects after a 204, a status other than 408, 429 and 5xx, a
   response that is not `text/event-stream`, a cancellation or the closing of the client. An event
-  named `error` raises `#{inspect(PetstoreClient.Errors.ApiError)}` with the response status and the
+  named `error` raises `#{inspect(PetstoreClient.Errors.ApiException)}` with the response status and the
   data as its body.
 
   The settings are the keys of the `opts` of the operation: `:max_reconnects` (default 5; 0 for
@@ -37,10 +37,10 @@ defmodule PetstoreClient.SseStream do
   """
 
   alias PetstoreClient.ByteStream
-  alias PetstoreClient.Errors.ApiError
-  alias PetstoreClient.Errors.NetworkError
-  alias PetstoreClient.Errors.SerializationError
-  alias PetstoreClient.Errors.StreamError
+  alias PetstoreClient.Errors.ApiException
+  alias PetstoreClient.Errors.NetworkException
+  alias PetstoreClient.Errors.SerializationException
+  alias PetstoreClient.Errors.StreamException
   alias PetstoreClient.EventStream
   alias PetstoreClient.ServerSentEvent
 
@@ -144,7 +144,7 @@ defmodule PetstoreClient.SseStream do
       bare = type |> String.split(";") |> hd() |> String.trim()
 
       {:error,
-       SerializationError.exception(
+       SerializationException.exception(
          message: "Unexpected response Content-Type '#{bare}': expected text/event-stream",
          status_code: stream.status_code,
          response_headers: stream.headers
@@ -237,7 +237,11 @@ defmodule PetstoreClient.SseStream do
       _finished -> :eof
     end
   rescue
-    exception in [NetworkError, PetstoreClient.Errors.NetworkTimeoutError, StreamError] ->
+    exception in [
+      NetworkException,
+      PetstoreClient.Errors.NetworkTimeoutException,
+      StreamException
+    ] ->
       {:lost, exception}
   end
 
@@ -249,7 +253,7 @@ defmodule PetstoreClient.SseStream do
 
     cond do
       event.event == "error" ->
-        raise ApiError.exception(
+        raise ApiException.exception(
                 message: "The server sent an error event",
                 status_code: state.connection.status_code,
                 response_headers: state.connection.headers,
@@ -279,7 +283,7 @@ defmodule PetstoreClient.SseStream do
       try do
         decoder.(raw.data)
       rescue
-        error in [SerializationError] ->
+        error in [SerializationException] ->
           reraise %{error | message: "The data of an event does not decode: #{error.message}"},
                   __STACKTRACE__
       end
@@ -348,7 +352,7 @@ defmodule PetstoreClient.SseStream do
     }
 
   defp exhausted(count) do
-    StreamError.exception(
+    StreamException.exception(
       message: "The event stream ended and was not re-established after #{count} reconnects",
       status_code: 0
     )
@@ -356,10 +360,10 @@ defmodule PetstoreClient.SseStream do
 
   defp retryable?(%{__struct__: _} = exception) do
     cond do
-      NetworkError.network_error?(exception) ->
+      NetworkException.network_error?(exception) ->
         true
 
-      ApiError.api_error?(exception) ->
+      ApiException.api_error?(exception) ->
         exception.status_code in [408, 429] or exception.status_code in 500..599
 
       true ->

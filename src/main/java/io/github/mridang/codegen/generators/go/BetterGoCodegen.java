@@ -58,11 +58,6 @@ import org.slf4j.LoggerFactory;
 public class BetterGoCodegen extends AbstractBetterCodegen {
 
     @Override
-    protected String errorSuffix() {
-        return "Error";
-    }
-
-    @Override
     protected String errorSchemaTemplate() {
         return "errors/schema_error.mustache";
     }
@@ -474,86 +469,86 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                         "server_configuration.mustache", "pkg", "server_configuration.go"),
                 new SupportingFileSpec("servers.mustache", "pkg", "servers.go"),
                 new SupportingFileSpec(
-                        "errors/root_error.mustache", "pkg/errors", errorPrefixSnake() + "_error.go"),
-                new SupportingFileSpec("api_error.mustache", "pkg/errors", "api_error.go"),
+                        "errors/root_error.mustache", "pkg/errors", errorPrefixSnake() + "_exception.go"),
+                new SupportingFileSpec("api_error.mustache", "pkg/errors", "api_exception.go"),
                 new SupportingFileSpec(
-                        "errors/client_error.mustache", "pkg/errors", "client_error.go"),
+                        "errors/client_error.mustache", "pkg/errors", "client_exception.go"),
                 new SupportingFileSpec(
-                        "errors/server_error.mustache", "pkg/errors", "server_error.go"),
+                        "errors/server_error.mustache", "pkg/errors", "server_exception.go"),
                 new SupportingFileSpec(
                         "errors/bad_request_error.mustache",
                         "pkg/errors",
-                        "bad_request_error.go"),
+                        "bad_request_exception.go"),
                 new SupportingFileSpec(
                         "errors/unauthorized_error.mustache",
                         "pkg/errors",
-                        "unauthorized_error.go"),
+                        "unauthorized_exception.go"),
                 new SupportingFileSpec(
-                        "errors/forbidden_error.mustache", "pkg/errors", "forbidden_error.go"),
+                        "errors/forbidden_error.mustache", "pkg/errors", "forbidden_exception.go"),
                 new SupportingFileSpec(
-                        "errors/not_found_error.mustache", "pkg/errors", "not_found_error.go"),
+                        "errors/not_found_error.mustache", "pkg/errors", "not_found_exception.go"),
                 new SupportingFileSpec(
-                        "errors/conflict_error.mustache", "pkg/errors", "conflict_error.go"),
+                        "errors/conflict_error.mustache", "pkg/errors", "conflict_exception.go"),
                 new SupportingFileSpec(
-                        "errors/payment_required_error.mustache", "pkg/errors", "payment_required_error.go"),
+                        "errors/payment_required_error.mustache", "pkg/errors", "payment_required_exception.go"),
                 new SupportingFileSpec(
-                        "errors/method_not_allowed_error.mustache", "pkg/errors", "method_not_allowed_error.go"),
+                        "errors/method_not_allowed_error.mustache", "pkg/errors", "method_not_allowed_exception.go"),
                 new SupportingFileSpec(
-                        "errors/request_timeout_error.mustache", "pkg/errors", "request_timeout_error.go"),
+                        "errors/request_timeout_error.mustache", "pkg/errors", "request_timeout_exception.go"),
                 new SupportingFileSpec(
-                        "errors/gone_error.mustache", "pkg/errors", "gone_error.go"),
+                        "errors/gone_error.mustache", "pkg/errors", "gone_exception.go"),
                 new SupportingFileSpec(
-                        "errors/payload_too_large_error.mustache", "pkg/errors", "payload_too_large_error.go"),
+                        "errors/payload_too_large_error.mustache", "pkg/errors", "payload_too_large_exception.go"),
                 new SupportingFileSpec(
-                        "errors/unsupported_media_type_error.mustache", "pkg/errors", "unsupported_media_type_error.go"),
+                        "errors/unsupported_media_type_error.mustache", "pkg/errors", "unsupported_media_type_exception.go"),
                 new SupportingFileSpec(
-                        "errors/locked_error.mustache", "pkg/errors", "locked_error.go"),
+                        "errors/locked_error.mustache", "pkg/errors", "locked_exception.go"),
                 new SupportingFileSpec(
-                        "errors/not_implemented_error.mustache", "pkg/errors", "not_implemented_error.go"),
+                        "errors/not_implemented_error.mustache", "pkg/errors", "not_implemented_exception.go"),
                 new SupportingFileSpec(
-                        "errors/bad_gateway_error.mustache", "pkg/errors", "bad_gateway_error.go"),
+                        "errors/bad_gateway_error.mustache", "pkg/errors", "bad_gateway_exception.go"),
                 new SupportingFileSpec(
-                        "errors/service_unavailable_error.mustache", "pkg/errors", "service_unavailable_error.go"),
+                        "errors/service_unavailable_error.mustache", "pkg/errors", "service_unavailable_exception.go"),
                 new SupportingFileSpec(
-                        "errors/gateway_timeout_error.mustache", "pkg/errors", "gateway_timeout_error.go"),
+                        "errors/gateway_timeout_error.mustache", "pkg/errors", "gateway_timeout_exception.go"),
                 new SupportingFileSpec(
                         "errors/unprocessable_entity_error.mustache",
                         "pkg/errors",
-                        "unprocessable_entity_error.go"),
+                        "unprocessable_entity_exception.go"),
                 new SupportingFileSpec(
                         "errors/too_many_requests_error.mustache",
                         "pkg/errors",
-                        "too_many_requests_error.go"),
+                        "too_many_requests_exception.go"),
                 new SupportingFileSpec(
                         "errors/internal_server_error.mustache",
                         "pkg/errors",
-                        "internal_server_error.go"),
+                        "internal_server_error_exception.go"),
                 new SupportingFileSpec(
-                        "errors/network_error.mustache", "pkg/errors", "network_error.go"),
+                        "errors/network_error.mustache", "pkg/errors", "network_exception.go"),
                 new SupportingFileSpec(
                         "errors/network_timeout_error.mustache",
                         "pkg/errors",
-                        "network_timeout_error.go"),
+                        "network_timeout_exception.go"),
                 new SupportingFileSpec(
-                        "errors/stream_error.mustache", "pkg/errors", "stream_error.go"),
+                        "errors/stream_error.mustache", "pkg/errors", "stream_exception.go"),
                 new SupportingFileSpec(
                         "errors/response_too_large_error.mustache",
                         "pkg/errors",
-                        "response_too_large_error.go"),
+                        "response_too_large_exception.go"),
                 new SupportingFileSpec(
-                        "errors/pagination_error.mustache", "pkg/errors", "pagination_error.go"),
+                        "errors/pagination_error.mustache", "pkg/errors", "pagination_exception.go"),
                 new SupportingFileSpec(
                         "errors/serialization_error.mustache",
                         "pkg/errors",
-                        "serialization_error.go"),
+                        "serialization_exception.go"),
                 new SupportingFileSpec(
                         "errors/oauth2_server_error.mustache",
                         "pkg/errors",
-                        "oauth2_server_error.go"),
+                        "oauth2_server_exception.go"),
                 new SupportingFileSpec(
                         "errors/oauth2_token_error.mustache",
                         "pkg/errors",
-                        "oauth2_token_error.go"),
+                        "oauth2_token_exception.go"),
                 new SupportingFileSpec("errors_exports.mustache", "pkg", "errors.go"),
                 new SupportingFileSpec("header_selector.mustache", "pkg", "header_selector.go"),
                 new SupportingFileSpec(

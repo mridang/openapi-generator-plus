@@ -10,7 +10,7 @@
 import type { ResponseHeaders } from "./response-headers.js";
 import type { ByteStream } from "./byte-stream.js";
 import { LineReader, TooLongError } from "./event-stream.js";
-import { SerializationError } from "./errors/serialization-error.js";
+import { SerializationException } from "./errors/serialization-exception.js";
 
 /** What ends the iteration, distinct from any item a line can decode to. */
 const END = Symbol("end");
@@ -21,7 +21,7 @@ const RECORD_SEPARATOR = "\u001e";
 /**
  * The items of a JSON Lines response, decoded one per line as they arrive.
  * Blank lines are skipped, and a last line without a newline counts. A line
- * that does not decode raises a `SerializationError` that names its 1-based
+ * that does not decode raises a `SerializationException` that names its 1-based
  * line number and ends the stream, as does a line over `maxEventBytes`.
  *
  * It is an `AsyncIterable` (`for await`), and {@link close} is idempotent and
@@ -52,7 +52,7 @@ export class JsonLinesStream<T>
    * Wraps an open response body.
    *
    * @param source the open body; this stream closes it
-   * @param decoder decodes one line into an item; a failure is raised as a `SerializationError`
+   * @param decoder decodes one line into an item; a failure is raised as a `SerializationException`
    * @param maxLineBytes the longest a line may be
    * @param method the HTTP method of the request, for errors
    * @param path the path of the request, for errors
@@ -129,7 +129,7 @@ export class JsonLinesStream<T>
         const unit = this.recordSeparated
           ? `Record ${this.recordNumber + 1} of the JSON sequence`
           : `Line ${this.lineNumber + 1} of the JSON Lines`;
-        throw new SerializationError(
+        throw new SerializationException(
           `${unit} response is too long: ${error.message}`,
           error,
           this.response(),
@@ -189,7 +189,7 @@ export class JsonLinesStream<T>
       return this.decoder(text);
     } catch (error) {
       const cause = error instanceof Error ? error : new Error(String(error));
-      throw new SerializationError(
+      throw new SerializationException(
         `Record ${number} of the JSON sequence response does not decode: ${cause.message}`,
         cause,
         this.response(),
@@ -197,8 +197,8 @@ export class JsonLinesStream<T>
     }
   }
 
-  private missingSeparator(): SerializationError {
-    return new SerializationError(
+  private missingSeparator(): SerializationException {
+    return new SerializationException(
       "Record 1 of the JSON sequence response does not start with the record separator (RS, 0x1E)",
       undefined,
       this.response(),
@@ -219,7 +219,7 @@ export class JsonLinesStream<T>
         return this.decoder(line);
       } catch (error) {
         const cause = error instanceof Error ? error : new Error(String(error));
-        throw new SerializationError(
+        throw new SerializationException(
           `Line ${this.lineNumber} of the JSON Lines response does not decode: ${cause.message}`,
           cause,
           this.response(),

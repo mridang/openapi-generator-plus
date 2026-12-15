@@ -22,12 +22,12 @@ use futures_util::StreamExt as _;
 use crate::api_http_response::ResponseHeaders;
 use crate::api_stream_response::{ApiStreamResponse, BodyStream};
 use crate::clock::Clock;
-use crate::errors::api_error::{ApiError, TransportFailure};
 use crate::errors::api_error_of;
-use crate::errors::network_error::NetworkError;
-use crate::errors::network_timeout_error::NetworkTimeoutError;
-use crate::errors::serialization_error::SerializationError;
-use crate::errors::stream_error::StreamError;
+use crate::errors::api_exception::{ApiException, TransportFailure};
+use crate::errors::network_exception::NetworkException;
+use crate::errors::network_timeout_exception::NetworkTimeoutException;
+use crate::errors::serialization_exception::SerializationException;
+use crate::errors::stream_exception::StreamException;
 use crate::event_stream::{RawEvent, SseParser};
 use crate::server_sent_event::ServerSentEvent;
 use crate::stream_options::StreamOptions;
@@ -44,7 +44,8 @@ pub(crate) type EventOpener = Box<
 >;
 
 /// Decodes the `data` field of an event.
-pub(crate) type DataDecoder<T> = Box<dyn Fn(&str) -> Result<T, SerializationError> + Send + Sync>;
+pub(crate) type DataDecoder<T> =
+    Box<dyn Fn(&str) -> Result<T, SerializationException> + Send + Sync>;
 
 const MAX_RECONNECT_DELAY: Duration = Duration::from_secs(30);
 
@@ -72,7 +73,7 @@ struct Info {
 /// an event by raising the last failure. It never reconnects after a `204`, a
 /// status other than 408, 429 and 5xx, a response that is not
 /// `text/event-stream`, a cancellation or the closing of the client. An event
-/// named `error` is an `ApiError` with the response status and the data as its
+/// named `error` is an `ApiException` with the response status and the data as its
 /// body. A failure is the last item. The `Debug` and `Display` forms show the
 /// status code, the events delivered and the last event id, never the data.
 pub struct SseStream<T> {
@@ -271,7 +272,7 @@ impl<T> Engine<T> {
                     .trim()
                     .to_string();
                 return Err(Box::new(
-                    SerializationError::new(
+                    SerializationException::new(
                         format!(
                             "Unexpected response Content-Type '{}' for {}: expected text/event-stream",
                             bare, self.path
@@ -325,7 +326,7 @@ impl<T> Engine<T> {
             if let Some(message) = self.too_long.take() {
                 self.finish();
                 return Some(Err(Box::new(
-                    SerializationError::new(
+                    SerializationException::new(
                         format!("An event of the stream is too long: {}", message),
                         None,
                     )
@@ -379,7 +380,7 @@ impl<T> Engine<T> {
     fn deliver(&mut self, raw: RawEvent) -> Delivered<T> {
         if raw.event == "error" {
             return Delivered::Failed(Box::new(
-                ApiError::new(
+                ApiException::new(
                     self.status_code,
                     "The server sent an error event".to_string(),
                     Some(self.headers.clone()),
@@ -395,7 +396,7 @@ impl<T> Engine<T> {
             Ok(data) => data,
             Err(failure) => {
                 return Delivered::Failed(Box::new(
-                    SerializationError::new(
+                    SerializationException::new(
                         format!("The data of an event does not decode: {}", failure),
                         Some(Box::new(failure)),
                     )
@@ -459,7 +460,7 @@ impl<T> Engine<T> {
 
     fn ended_failure(&self) -> Failure {
         let cause = std::io::Error::new(std::io::ErrorKind::UnexpectedEof, "end of stream");
-        let api_error = ApiError::transport(
+        let api_error = ApiException::transport(
             TransportFailure::Network,
             format!(
                 "The event stream ended and was not re-established after {} reconnects",
@@ -467,9 +468,9 @@ impl<T> Engine<T> {
             ),
             Arc::new(cause),
         );
-        match NetworkError::try_from(api_error) {
+        match NetworkException::try_from(api_error) {
             Ok(network) => {
-                Box::new(StreamError::from(network).with_request(&self.method, &self.path))
+                Box::new(StreamException::from(network).with_request(&self.method, &self.path))
             }
             Err(other) => Box::new(other),
         }
@@ -479,9 +480,9 @@ impl<T> Engine<T> {
 /// Whether an error is a lost connection: a failure of the transport, a failure
 /// of the body or a stall past the idle timeout.
 fn is_connection_failure(failure: &(dyn std::error::Error + Send + Sync + 'static)) -> bool {
-    failure.is::<NetworkError>()
-        || failure.is::<StreamError>()
-        || failure.is::<NetworkTimeoutError>()
+    failure.is::<NetworkException>()
+        || failure.is::<StreamException>()
+        || failure.is::<NetworkTimeoutException>()
 }
 
 /// Whether an error is a status a reconnect may get over: 408, 429 or 5xx.
@@ -561,18 +562,18 @@ mod tests {
 
     fn lost() -> Failure {
         let cause = std::io::Error::new(std::io::ErrorKind::ConnectionReset, "reset");
-        let api_error = ApiError::transport(
+        let api_error = ApiException::transport(
             TransportFailure::Network,
             "reset".to_string(),
             Arc::new(cause),
         );
-        Box::new(StreamError::from(
-            NetworkError::try_from(api_error).expect("a network error"),
+        Box::new(StreamException::from(
+            NetworkException::try_from(api_error).expect("a network error"),
         ))
     }
 
     fn missing() -> Failure {
-        Box::new(ApiError::new(
+        Box::new(ApiException::new(
             404,
             "missing".to_string(),
             None,
@@ -704,7 +705,7 @@ mod tests {
             .await
             .expect("the failure")
             .expect_err("line 2 is too long");
-        assert!(failure.is::<SerializationError>());
+        assert!(failure.is::<SerializationException>());
         assert!(lines.next().await.is_none());
 
         let (opener, _) = script(vec![Connection::Text(
@@ -717,7 +718,7 @@ mod tests {
             .await
             .expect("the failure")
             .expect_err("the event is too long");
-        assert!(failure.is::<SerializationError>());
+        assert!(failure.is::<SerializationException>());
         assert!(events.next().await.is_none());
     }
 
@@ -729,8 +730,9 @@ mod tests {
             "data: 1\n\ndata: oops\n\ndata: 3\n\n",
         )]);
         let decoder: DataDecoder<i64> = Box::new(|data| {
-            data.parse::<i64>()
-                .map_err(|e| SerializationError::new("not a number".to_string(), Some(Box::new(e))))
+            data.parse::<i64>().map_err(|e| {
+                SerializationException::new("not a number".to_string(), Some(Box::new(e)))
+            })
         });
         let mut stream = SseStream::open(
             opener,
@@ -755,7 +757,7 @@ mod tests {
             .await
             .expect("the failure")
             .expect_err("oops does not decode");
-        assert!(failure.is::<SerializationError>());
+        assert!(failure.is::<SerializationException>());
         assert!(stream.next().await.is_none());
     }
 
@@ -803,7 +805,7 @@ mod tests {
         let failure = data_of(sse(opener, fast()).await)
             .await
             .expect_err("the feed never comes back");
-        assert!(failure.is::<StreamError>());
+        assert!(failure.is::<StreamException>());
         assert_eq!(
             6,
             ids.lock().expect("ids").len(),
@@ -828,7 +830,7 @@ mod tests {
                 Err(failure) => break failure,
             }
         };
-        assert!(failure.is::<StreamError>());
+        assert!(failure.is::<StreamException>());
         assert_eq!(
             vec!["a", "b", "c"],
             seen,
@@ -865,7 +867,7 @@ mod tests {
         let failure = data_of(sse(wrong, fast()).await)
             .await
             .expect_err("html is refused");
-        assert!(failure.is::<SerializationError>());
+        assert!(failure.is::<SerializationException>());
         assert_eq!(
             2,
             ids.lock().expect("ids").len(),
@@ -1009,7 +1011,9 @@ mod tests {
             .await
             .expect("the failure")
             .expect_err("the error event");
-        let api_error = failure.downcast_ref::<ApiError>().expect("an api error");
+        let api_error = failure
+            .downcast_ref::<ApiException>()
+            .expect("an api error");
         assert_eq!(200, api_error.status_code());
         assert_eq!(Some("{\"why\":\"bad\"}"), api_error.response_body());
         assert_eq!(

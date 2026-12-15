@@ -876,7 +876,7 @@ defmodule PetstoreClient.ValueSerializerTest do
     @tag bhv: "serializationparam108"
     test "a nested object leaf in a styled parameter is rejected with a serialization error" do
       for leaf <- [%{"x" => 1}, [1, 2]] do
-        assert_raise PetstoreClient.Errors.SerializationError, fn ->
+        assert_raise PetstoreClient.Errors.SerializationException, fn ->
           PetstoreClient.ValueSerializer.serialize_styled(
             "criteria",
             %{"a" => leaf},
@@ -963,7 +963,7 @@ defmodule PetstoreClient.ValueSerializerTest do
     @tag bhv: "serialization018"
     test "a nested object or array inside an object valued parameter is refused with a serialization error" do
       for nested <- [%{"c" => 1}, [1, 2]] do
-        assert_raise PetstoreClient.Errors.SerializationError, fn ->
+        assert_raise PetstoreClient.Errors.SerializationException, fn ->
           PetstoreClient.ValueSerializer.object_pairs(%{"a" => nested})
         end
       end

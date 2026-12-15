@@ -10,8 +10,8 @@
 import type { ApiClient } from "../../api-client.js";
 import { systemClock, type Clock } from "../../clock.js";
 import type { HttpAwareAuthenticator } from "../http-aware-authenticator.js";
-import { OAuth2ServerError } from "../../errors/oauth2-server-error.js";
-import { OAuth2TokenError } from "../../errors/oauth2-token-error.js";
+import { OAuth2ServerException } from "../../errors/oauth2-server-exception.js";
+import { OAuth2TokenException } from "../../errors/oauth2-token-exception.js";
 import { OAuth2TokenManager } from "./oauth2-token-manager.js";
 
 /** The grant type of a device access token request (RFC 8628 section 3.4). */
@@ -109,8 +109,8 @@ export class OAuth2DeviceAuthorizationAuthenticator implements HttpAwareAuthenti
    * Ask the device authorization endpoint for a device code and a user code.
    *
    * @returns the codes and the verification URI to show to the user
-   * @throws OAuth2ServerError if the endpoint answers with a non-2xx status
-   * @throws OAuth2TokenError if the endpoint answers 2xx with an unusable body
+   * @throws OAuth2ServerException if the endpoint answers with a non-2xx status
+   * @throws OAuth2TokenException if the endpoint answers 2xx with an unusable body
    */
   async requestDeviceAuthorization(): Promise<DeviceAuthorization> {
     const params: Record<string, string> = { client_id: this.clientId };
@@ -125,12 +125,12 @@ export class OAuth2DeviceAuthorizationAuthenticator implements HttpAwareAuthenti
     try {
       parsed = JSON.parse(body);
     } catch {
-      throw new OAuth2TokenError(
+      throw new OAuth2TokenException(
         "Device authorization response is not valid JSON",
       );
     }
     if (parsed == null || typeof parsed !== "object" || Array.isArray(parsed)) {
-      throw new OAuth2TokenError(
+      throw new OAuth2TokenException(
         "Device authorization response is not a JSON object",
       );
     }
@@ -138,7 +138,7 @@ export class OAuth2DeviceAuthorizationAuthenticator implements HttpAwareAuthenti
     const required = (field: string): string => {
       const value = json[field];
       if (typeof value !== "string" || value.length === 0) {
-        throw new OAuth2TokenError(
+        throw new OAuth2TokenException(
           `Device authorization response missing or empty ${field} field`,
         );
       }
@@ -170,8 +170,8 @@ export class OAuth2DeviceAuthorizationAuthenticator implements HttpAwareAuthenti
    * keeps polling and `slow_down` adds five seconds to the interval.
    *
    * @param authorization the value returned by {@link requestDeviceAuthorization}
-   * @throws OAuth2ServerError if the server refuses the grant (e.g. access_denied, expired_token)
-   * @throws OAuth2TokenError if the device code expires before the user approves it
+   * @throws OAuth2ServerException if the server refuses the grant (e.g. access_denied, expired_token)
+   * @throws OAuth2TokenException if the device code expires before the user approves it
    */
   async pollForToken(authorization: DeviceAuthorization): Promise<void> {
     const started = this.clock.monotonic();
@@ -179,7 +179,7 @@ export class OAuth2DeviceAuthorizationAuthenticator implements HttpAwareAuthenti
     for (;;) {
       const elapsedSeconds = (this.clock.monotonic() - started) / 1000;
       if (elapsedSeconds + interval > authorization.expiresIn) {
-        throw new OAuth2TokenError(
+        throw new OAuth2TokenException(
           "Device authorization expired before the user approved it",
         );
       }
@@ -193,12 +193,15 @@ export class OAuth2DeviceAuthorizationAuthenticator implements HttpAwareAuthenti
         return;
       } catch (error) {
         if (
-          error instanceof OAuth2ServerError &&
+          error instanceof OAuth2ServerException &&
           error.code === "authorization_pending"
         ) {
           continue;
         }
-        if (error instanceof OAuth2ServerError && error.code === "slow_down") {
+        if (
+          error instanceof OAuth2ServerException &&
+          error.code === "slow_down"
+        ) {
           interval += SLOW_DOWN_SECONDS;
           continue;
         }

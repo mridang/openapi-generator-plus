@@ -108,7 +108,7 @@ fn a_malformed_duration_or_one_that_overflows_raises_the_sdk_serialization_excep
     assert!(proto_duration::parse("s").is_err());
     assert!(proto_duration::parse("1.2345678901s").is_err());
     let err = proto_duration::parse("PT1H").expect_err("an ISO-8601 duration must be rejected");
-    let _: &petstore::SerializationError = &err;
+    let _: &petstore::SerializationException = &err;
     assert!(proto_duration::parse("315576000000s").is_ok());
     assert!(proto_duration::parse("-315576000000s").is_ok());
     assert!(proto_duration::parse("315576000001s").is_err());

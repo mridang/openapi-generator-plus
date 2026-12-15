@@ -259,6 +259,38 @@ class BetterKotlinCodegenTest {
         assertEquals(0, codegen.maxLineLength());
     }
 
+    /* A colliding operation name such as status_0 is public API in all twelve SDKs, so ktlint must not reject it. */
+    @Test
+    void theGeneratedProjectSwitchesKtlintFunctionNamingOff() {
+        BetterKotlinCodegen codegen = new BetterKotlinCodegen();
+        codegen.processOpts();
+
+        assertEquals("disabled", codegen.additionalProperties().get("ktlintFunctionNaming"));
+    }
+
+    /* The rendered .editorconfig is what ktlint reads, so it must carry the rule switch. */
+    @Test
+    void theRenderedEditorconfigSwitchesFunctionNamingOff() throws Exception {
+        String spec = String.join(
+                "\n",
+                "openapi: 3.1.0",
+                "info: {title: t, version: '1'}",
+                "paths:",
+                "  /a: {get: {operationId: status, responses: {'200': {description: ok}}}}",
+                "  /b: {get: {operationId: Status, responses: {'200': {description: ok}}}}",
+                "");
+        Path out = Files.createTempDirectory("kotlin-editorconfig").toAbsolutePath();
+        Path file = Files.createTempFile("kotlin-editorconfig", ".yaml");
+        Files.writeString(file, spec, java.nio.charset.StandardCharsets.UTF_8);
+        ProbeGenerator.generate("kotlin-plus", Map.of("skipFormatter", "true"), out, file.toString());
+
+        String config = Files.readString(out.resolve(".editorconfig"));
+
+        assertTrue(config.contains("\nktlint_standard_function-naming = disabled\n"));
+        assertTrue(config.contains("\nktlint_standard_max-line-length = disabled\n"));
+        assertTrue(Files.readString(out.resolve("detekt.yml")).contains("\n  FunctionNaming:\n    active: false\n"));
+    }
+
     /* F827: every operation takes an Options object, even one with no parameter and no security. */
     @Test
     void everyOperationGetsAnOptionsObject() {
@@ -499,6 +531,18 @@ class BetterKotlinCodegenTest {
         assertFalse(template.contains(": {{modelPackage}}."));
         assertFalse(template.contains("as {{modelPackage}}."));
         assertTrue(template.contains("import {{modelPackage}}.{{classname}}"));
+    }
+
+    /* The Kotlin compiler runs inside the Gradle JVM, and 2 GB of heap runs out compiling the SDK generated from the OpenAI specification (measured: 2g fails, 3g passes). */
+    @Test
+    void theGradleHeapIsLargeEnoughToCompileASpecificationWithThousandsOfModels() throws IOException {
+        final String properties = Files.readString(
+                Path.of("src/main/resources/templates/kotlin/gradle_properties.mustache"));
+        final java.util.regex.Matcher heap = java.util.regex.Pattern.compile("(?m)^org\\.gradle\\.jvmargs=.*-Xmx(\\d+)g\\b").matcher(properties);
+        assertTrue(heap.find());
+        assertTrue(Integer.parseInt(heap.group(1)) >= 4);
+        assertTrue(properties.contains("\nkotlin.compiler.execution.strategy=in-process\n"));
+        assertTrue(properties.contains("\norg.gradle.daemon=false\n"));
     }
 
     /* A wrapper that retained several variants is written whole by its own serializer; unwrapping it keeps one variant and drops the rest. */

@@ -46,6 +46,11 @@
        lowercase letters. -->
   <suppress checks="MethodName|ParameterName" files="[\\/]api[\\/]options[\\/][^\\/]*(Options|ResponseHeaders)\.java$"/>
 
+  <!-- Operation names are identical in all twelve SDKs, and two operationIds that
+       collide (status and Status, or a repeated id) get a numbered name such as
+       submitTicket_0, so a method of an API file may carry an underscore. -->
+  <suppress checks="MethodName" files="[\\/]api[\\/][^\\/]*Api(Interface)?\.java$"/>
+
   <!-- A generated API file is operation-major: each operation's overloads and
        its private *Internal helper form one block, as in every other SDK.
        Grouping by method name instead would interleave unrelated operations. -->

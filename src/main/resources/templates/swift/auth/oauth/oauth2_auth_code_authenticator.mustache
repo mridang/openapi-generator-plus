@@ -105,11 +105,11 @@ public class OAuth2AuthorizationCodeAuthenticator: BaseAuthenticator, HttpAwareA
     /// - Parameter state: Optional state parameter for CSRF protection.
     /// - Returns: The authorization URL string.
     ///
-    /// - Throws: ``ConfigurationError/invalidArgument(_:)`` when the
+    /// - Throws: ``ConfigurationException/invalidArgument(_:)`` when the
     ///   configured authorization URL is malformed.
     public func buildAuthorizationURL(state: String = "") throws -> String {
         guard var components = URLComponents(string: authorizationURL) else {
-            throw ConfigurationError.invalidArgument("malformed authorization URL: \(authorizationURL)")
+            throw ConfigurationException.invalidArgument("malformed authorization URL: \(authorizationURL)")
         }
         /* RFC 6749 §3.1: the authorization endpoint URI MAY already include
          * a query component (e.g. tenant-scoped Auth0 URLs like
@@ -142,7 +142,7 @@ public class OAuth2AuthorizationCodeAuthenticator: BaseAuthenticator, HttpAwareA
             return "\(name)=\(encoded)"
         }.joined(separator: "&")
         guard let url = components.url else {
-            throw ConfigurationError.invalidArgument("malformed authorization URL: \(authorizationURL)")
+            throw ConfigurationException.invalidArgument("malformed authorization URL: \(authorizationURL)")
         }
         return url.absoluteString
     }
@@ -160,7 +160,7 @@ public class OAuth2AuthorizationCodeAuthenticator: BaseAuthenticator, HttpAwareA
          * mistake that would otherwise surface as a confusing server-side
          * `invalid_grant` error. */
         guard !code.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-            throw OAuth2AuthorizationCodeError.emptyCode
+            throw OAuth2AuthorizationCodeException.emptyCode
         }
         var params: [String: String] = [
             "grant_type": "authorization_code",
@@ -193,12 +193,12 @@ public class OAuth2AuthorizationCodeAuthenticator: BaseAuthenticator, HttpAwareA
     /// Equivalent to ``authHeaders()``.
     public func authHeadersOrThrow() async throws -> [String: String] {
         guard tokenExchanged else {
-            throw OAuth2AuthorizationCodeError.codeNotExchanged
+            throw OAuth2AuthorizationCodeException.codeNotExchanged
         }
 
         /* RFC 6749 section 6: the refresh grant is authenticated the same way
          * as the code exchange. The manager posts a refresh grant exactly
-         * once, so a rejected refresh surfaces as OAuth2ServerError. */
+         * once, so a rejected refresh surfaces as OAuth2ServerException. */
         let params: [String: String] = [
             "grant_type": "refresh_token",
             "refresh_token": tokenManager.refreshToken,
@@ -212,7 +212,7 @@ public class OAuth2AuthorizationCodeAuthenticator: BaseAuthenticator, HttpAwareA
 
     /// Returns the Bearer authentication header with a valid access token.
     ///
-    /// Throws ``OAuth2AuthorizationCodeError/codeNotExchanged`` if
+    /// Throws ``OAuth2AuthorizationCodeException/codeNotExchanged`` if
     /// ``exchangeCode(_:)`` has not been called yet, and rethrows a token
     /// refresh failure, so the request is never sent unauthenticated.
     override public func authHeaders() async throws -> [String: String] {

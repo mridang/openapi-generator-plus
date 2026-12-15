@@ -171,9 +171,9 @@ fn is_cookie_octets(value: &str) -> bool {
 ///
 /// # Errors
 ///
-/// Returns `ConfigurationError::InvalidArgument` naming the parameter when a
+/// Returns `ConfigurationException::InvalidArgument` naming the parameter when a
 /// value, item, key or property value holds a character outside the RFC 6265
-/// cookie-octet set, and a `SerializationError` when a property of an object
+/// cookie-octet set, and a `SerializationException` when a property of an object
 /// is itself a nested value.
 pub fn cookie_pairs<T: serde::Serialize + 'static>(
     name: &str,
@@ -188,9 +188,9 @@ pub fn cookie_pairs<T: serde::Serialize + 'static>(
             Ok(())
         } else {
             Err(Box::new(
-                crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
-                    "Cookie value for '{name}' contains characters forbidden by RFC 6265"
-                )),
+                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
+                    format!("Cookie value for '{name}' contains characters forbidden by RFC 6265"),
+                ),
             ))
         }
     };
@@ -306,7 +306,7 @@ pub fn serialize_array_value(
 ///
 /// # Errors
 ///
-/// Returns a `SerializationError` when a property of an object is itself a
+/// Returns a `SerializationException` when a property of an object is itself a
 /// nested value.
 pub fn styled_form_pairs<T: serde::Serialize + 'static>(
     name: &str,
@@ -314,7 +314,7 @@ pub fn styled_form_pairs<T: serde::Serialize + 'static>(
     items: Option<&[String]>,
     style: &str,
     explode: bool,
-) -> Result<Vec<(String, String)>, crate::errors::serialization_error::SerializationError> {
+) -> Result<Vec<(String, String)>, crate::errors::serialization_exception::SerializationException> {
     let text = if items.is_some() {
         None
     } else {
@@ -386,7 +386,7 @@ pub fn serialize_styled(
     explode: bool,
 ) -> Option<SerializedValue> {
     /* An empty required path value is rejected at the OPERATION layer: the
-     * generated API method returns Err(ConfigurationError::InvalidArgument)
+     * generated API method returns Err(ConfigurationException::InvalidArgument)
      * before ever calling this function. Per the SDK error contract a caller
      * mistake must surface as a typed Err, never a panic, so this serializer
      * does not panic on an empty path — it serializes gracefully and leaves
@@ -609,7 +609,7 @@ pub fn serialize_styled(
 /// text is returned unencoded; the query builder percent-encodes it once.
 pub fn serialize_query_content<T: serde::Serialize>(
     value: &T,
-) -> Result<String, crate::errors::serialization_error::SerializationError> {
+) -> Result<String, crate::errors::serialization_exception::SerializationException> {
     crate::object_serializer::serialize(value)
 }
 
@@ -723,9 +723,10 @@ mod tests {
         ];
         for err in errors {
             assert!(
-                err.downcast_ref::<crate::errors::configuration_error::ConfigurationError>()
-                    .is_some(),
-                "expected a ConfigurationError, got: {err}"
+                err.downcast_ref::<crate::errors::configuration_exception::ConfigurationException>(
+                )
+                .is_some(),
+                "expected a ConfigurationException, got: {err}"
             );
             assert!(
                 err.to_string().contains("'region'"),
@@ -1931,7 +1932,7 @@ mod tests {
     /* The value serializer must NEVER panic on an empty path value (error
      * contract: a caller mistake is a typed Err at the call site, never a
      * panic). An empty required path is rejected at the operation layer (the
-     * generated API method returns ConfigurationError::InvalidArgument before
+     * generated API method returns ConfigurationException::InvalidArgument before
      * reaching here); the serializer itself simply produces the empty segment
      * without panicking. */
     #[test]

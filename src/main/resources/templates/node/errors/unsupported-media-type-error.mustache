@@ -1,14 +1,14 @@
 {{>api_info}}
 
 import type { ResponseHeaders } from '../response-headers{{importFileExtension}}';
-import { ApiError } from './api-error{{importFileExtension}}';
-import type { ApiErrorOptions } from './api-error{{importFileExtension}}';
-import { ClientError } from './client-error{{importFileExtension}}';
+import { ApiException } from './api-exception{{importFileExtension}}';
+import type { ApiErrorOptions } from './api-exception{{importFileExtension}}';
+import { ClientException } from './client-exception{{importFileExtension}}';
 
 /**
  * Exception for HTTP 415 Unsupported Media Type.
  */
-export class UnsupportedMediaTypeError<T = unknown> extends ClientError<T> {
+export class UnsupportedMediaTypeException<T = unknown> extends ClientException<T> {
   constructor(
     message: string = '',
     responseHeaders: ResponseHeaders | null = null,
@@ -17,12 +17,12 @@ export class UnsupportedMediaTypeError<T = unknown> extends ClientError<T> {
     options?: ApiErrorOptions
   ) {
     super(415, message, responseHeaders, responseBody, errorBody, options);
-    this.name = 'UnsupportedMediaTypeError';
+    this.name = 'UnsupportedMediaTypeException';
   }
 }
 
-ApiError.registerStatusError(
+ApiException.registerStatusError(
   415,
   (_statusCode, message, headers, body, errorBody, options) =>
-    new UnsupportedMediaTypeError(message, headers, body, errorBody, options)
+    new UnsupportedMediaTypeException(message, headers, body, errorBody, options)
 );

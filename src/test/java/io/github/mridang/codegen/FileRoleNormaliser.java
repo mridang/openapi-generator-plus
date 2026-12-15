@@ -100,6 +100,12 @@ final class FileRoleNormaliser {
         // written component already has that name, the inline one takes the suffix 2 (D255)
         for (Map.Entry<String, JsonNode> property :
             root.path("components").path("schemas").path(schema).path("properties").properties()) {
+          // an inline object property with members of its own becomes a model named after the
+          // schema and the property (AccessRefusal.error is AccessRefusalError)
+          if (property.getValue().path("type").asText("").equals("object")
+              && property.getValue().path("properties").isObject()) {
+            names.schemas.add(roleName(schema + property.getKey()));
+          }
           if (property.getValue().has("anyOf") || property.getValue().has("oneOf")
               || property.getValue().has("allOf") || property.getValue().has("prefixItems")) {
             String inline = roleName(schema + property.getKey());
@@ -122,7 +128,11 @@ final class FileRoleNormaliser {
         for (JsonNode operation : path) {
           if (operation.isObject() && operation.has("operationId")) {
             String operationId = roleName(operation.get("operationId").asText());
-            names.operations.add(operationId);
+            // an operation identifier that differs from an earlier one only in case takes the
+            // number 0, so its options file is <operation>0Options
+            if (!names.operations.add(operationId)) {
+              names.operations.add(operationId + "0");
+            }
             // inline request and response bodies become models named after the operation
             names.schemas.add(operationId + "request");
             names.schemas.add(operationId + "response");

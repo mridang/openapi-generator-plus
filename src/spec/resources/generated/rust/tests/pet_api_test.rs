@@ -260,8 +260,8 @@ async fn a_missing_required_options_object_or_body_names_the_first_required_fiel
         .await
         .expect_err("a missing multipart body must be rejected");
     assert_eq!(
-        photos.downcast_ref::<ConfigurationError>(),
-        Some(&ConfigurationError::InvalidArgument(
+        photos.downcast_ref::<ConfigurationException>(),
+        Some(&ConfigurationException::InvalidArgument(
             "Missing the required parameter 'files' when calling PetApi.add_pet_photos".to_string()
         ))
     );
@@ -270,8 +270,8 @@ async fn a_missing_required_options_object_or_body_names_the_first_required_fiel
         .await
         .expect_err("a missing multipart body must be rejected");
     assert_eq!(
-        certificate.downcast_ref::<ConfigurationError>(),
-        Some(&ConfigurationError::InvalidArgument(
+        certificate.downcast_ref::<ConfigurationException>(),
+        Some(&ConfigurationException::InvalidArgument(
             "Missing the required parameter 'file' when calling PetApi.upload_pet_certificate"
                 .to_string()
         ))
@@ -292,8 +292,8 @@ async fn delete_pet_cookie_param_with_a_character_outside_cookie_octet_fails_bef
             .await
             .expect_err("a cookie value holding a forbidden character must be rejected");
         assert_eq!(
-            err.downcast_ref::<ConfigurationError>(),
-            Some(&ConfigurationError::InvalidArgument(
+            err.downcast_ref::<ConfigurationException>(),
+            Some(&ConfigurationException::InvalidArgument(
                 "Cookie value for 'api_key' contains characters forbidden by RFC 6265".to_string()
             )),
             "cookie value {:?}",
@@ -316,8 +316,8 @@ async fn delete_pet_cookie_param_with_crlf_fails_closed() {
             .await
             .expect_err("a cookie value holding CR or LF must be rejected before sending");
         assert_eq!(
-            err.downcast_ref::<ConfigurationError>(),
-            Some(&ConfigurationError::InvalidArgument(
+            err.downcast_ref::<ConfigurationException>(),
+            Some(&ConfigurationException::InvalidArgument(
                 "Cookie value for 'api_key' contains characters forbidden by RFC 6265".to_string()
             )),
             "cookie value {:?}",
@@ -626,14 +626,14 @@ async fn get_pet_avatar_thumbnail_rejects_malformed_base64_with_a_serialization_
         .await
         .expect_err("malformed base64 must be an error, not empty bytes");
     assert!(
-        err.downcast_ref::<petstore::errors::serialization_error::SerializationError>()
+        err.downcast_ref::<petstore::errors::serialization_exception::SerializationException>()
             .is_some(),
-        "expected a SerializationError, got {err}"
+        "expected a SerializationException, got {err}"
     );
 }
 
 /* A 2xx body that is valid JSON but breaks the declared model fails loud with a
- * SerializationError; the partial object is never returned. */
+ * SerializationException; the partial object is never returned. */
 #[tokio::test]
 /* bhv: operations127 */
 async fn a_malformed_2xx_body_fails_with_a_serialization_error_instead_of_returning_the_raw_string()
@@ -644,8 +644,8 @@ async fn a_malformed_2xx_body_fails_with_a_serialization_error_instead_of_return
         .await
         .expect_err("a 2xx body missing the required fields must fail loud");
     assert!(
-        err.downcast_ref::<SerializationError>().is_some(),
-        "expected a SerializationError, got {err}"
+        err.downcast_ref::<SerializationException>().is_some(),
+        "expected a SerializationException, got {err}"
     );
 }
 
@@ -659,13 +659,13 @@ async fn a_malformed_2xx_json_body_propagates_the_deserialization_error() {
         .await
         .expect_err("malformed JSON in a 2xx body must fail");
     assert!(
-        err.downcast_ref::<SerializationError>().is_some(),
-        "expected a SerializationError, got {err}"
+        err.downcast_ref::<SerializationException>().is_some(),
+        "expected a SerializationException, got {err}"
     );
 }
 
 /* An error status is thrown as the class of that status through the typed
- * route, not as a generic ApiError. */
+ * route, not as a generic ApiException. */
 #[tokio::test]
 /* bhv: operations138 */
 async fn an_error_response_is_thrown_as_the_exception_class_for_its_status_through_the_typed_routes(
@@ -676,8 +676,8 @@ async fn an_error_response_is_thrown_as_the_exception_class_for_its_status_throu
         .await
         .expect_err("a 500 must fail");
     assert!(
-        err.downcast_ref::<InternalServerError>().is_some(),
-        "a 500 must be an InternalServerError, got {err}"
+        err.downcast_ref::<InternalServerErrorException>().is_some(),
+        "a 500 must be an InternalServerErrorException, got {err}"
     );
 
     let (api, _) = new_pet_api_for_mock(404, "application/json", r#"{"message":"gone"}"#);
@@ -686,8 +686,8 @@ async fn an_error_response_is_thrown_as_the_exception_class_for_its_status_throu
         .await
         .expect_err("a 404 must fail");
     assert!(
-        err.downcast_ref::<NotFoundError>().is_some(),
-        "a 404 must be a NotFoundError, got {err}"
+        err.downcast_ref::<NotFoundException>().is_some(),
+        "a 404 must be a NotFoundException, got {err}"
     );
 }
 
@@ -939,14 +939,14 @@ async fn error_handling_returns_a_not_found_error_for_a_missing_pet() {
         .await
         .expect_err("expected error for non-existent pet");
     let not_found = err
-        .downcast_ref::<NotFoundError>()
-        .unwrap_or_else(|| panic!("a 404 must be a NotFoundError, got: {}", err));
+        .downcast_ref::<NotFoundException>()
+        .unwrap_or_else(|| panic!("a 404 must be a NotFoundException, got: {}", err));
     assert_eq!(not_found.client_error().api_error().status_code(), 404);
 }
 
 /// convenience-empty-body-handling: when a body-returning operation
 /// (get_pet_by_id -> Pet) receives a 200 with an EMPTY body, the convenience
-/// method must return the SDK's typed ApiError, not a silent null/zero value
+/// method must return the SDK's typed ApiException, not a silent null/zero value
 /// and not a bare string error. The `with_http_info` variant still surfaces
 /// the empty result with `data == None`.
 #[tokio::test]
@@ -961,8 +961,13 @@ async fn empty_body_on_a_body_returning_op_throws_api_error() {
     );
     let err = result.unwrap_err();
     let api_err = err
-        .downcast_ref::<petstore::ApiError>()
-        .unwrap_or_else(|| panic!("empty-body error must be the typed ApiError, got: {}", err));
+        .downcast_ref::<petstore::ApiException>()
+        .unwrap_or_else(|| {
+            panic!(
+                "empty-body error must be the typed ApiException, got: {}",
+                err
+            )
+        });
     assert!(
         api_err
             .message()
@@ -973,7 +978,7 @@ async fn empty_body_on_a_body_returning_op_throws_api_error() {
 }
 
 /// A bare JSON `null` body is an absent body: the convenience method raises the
-/// same typed ApiError as for an empty body rather than a SerializationError,
+/// same typed ApiException as for an empty body rather than a SerializationException,
 /// and `with_http_info` reports no data.
 #[tokio::test]
 /* bhv: operations136 */
@@ -982,8 +987,13 @@ async fn a_bare_json_null_body_from_a_model_operation_raises_an_api_error_naming
 
     let err = api.get_pet_by_id(1, None, None).await.unwrap_err();
     let api_err = err
-        .downcast_ref::<petstore::ApiError>()
-        .unwrap_or_else(|| panic!("null-body error must be the typed ApiError, got: {}", err));
+        .downcast_ref::<petstore::ApiException>()
+        .unwrap_or_else(|| {
+            panic!(
+                "null-body error must be the typed ApiException, got: {}",
+                err
+            )
+        });
     assert!(
         api_err
             .message()
@@ -1281,8 +1291,8 @@ async fn pet_api_upload_pet_scan_sends_the_chosen_type_inside_the_declared_media
             .await
             .expect_err("a type outside the declared range must be rejected");
         assert_eq!(
-            err.downcast_ref::<ConfigurationError>(),
-            Some(&ConfigurationError::InvalidArgument(format!(
+            err.downcast_ref::<ConfigurationException>(),
+            Some(&ConfigurationException::InvalidArgument(format!(
                 "Unsupported request content-type '{}' for upload_pet_scan; declared types are [image/*]",
                 refused
             )))
@@ -1456,7 +1466,7 @@ async fn a_nil_required_query_parameter_raises_the_languages_argument_error_nami
         "expected an error when the required query parameter 'category' is missing"
     );
     let msg = result.unwrap_err().to_string();
-    // rust's ConfigurationError Display prepends "invalid argument: "; assert the
+    // rust's ConfigurationException Display prepends "invalid argument: "; assert the
     // canonical cross-SDK clause is present rather than requiring an exact match.
     assert!(
         msg.contains(
@@ -1547,8 +1557,8 @@ async fn get_pet_by_name_throws_when_required_path_param_is_empty() {
         .await
         .expect_err("an empty required path parameter must be rejected");
     assert_eq!(
-        err.downcast_ref::<ConfigurationError>(),
-        Some(&ConfigurationError::InvalidArgument(
+        err.downcast_ref::<ConfigurationException>(),
+        Some(&ConfigurationException::InvalidArgument(
             "Missing the required parameter 'name' when calling PetApi.get_pet_by_name".to_string()
         ))
     );
@@ -1687,8 +1697,8 @@ async fn get_pet_by_name_refuses_an_empty_required_header_before_sending() {
         .await
         .expect_err("an empty required header must be rejected");
     assert_eq!(
-        err.downcast_ref::<ConfigurationError>(),
-        Some(&ConfigurationError::InvalidArgument(
+        err.downcast_ref::<ConfigurationException>(),
+        Some(&ConfigurationException::InvalidArgument(
             "Missing the required parameter 'X-Correlation-Id' when calling PetApi.get_pet_by_name"
                 .to_string()
         ))
@@ -1711,8 +1721,8 @@ async fn get_pet_summary_refuses_an_empty_required_cookie_before_sending() {
         .await
         .expect_err("an empty required cookie must be rejected");
     assert_eq!(
-        empty.downcast_ref::<ConfigurationError>(),
-        Some(&ConfigurationError::InvalidArgument(
+        empty.downcast_ref::<ConfigurationException>(),
+        Some(&ConfigurationException::InvalidArgument(
             "Missing the required parameter 'session' when calling PetApi.get_pet_summary"
                 .to_string()
         ))
@@ -1727,8 +1737,8 @@ async fn get_pet_summary_refuses_an_empty_required_cookie_before_sending() {
         .await
         .expect_err("a cookie value holding a semicolon must be rejected");
     assert_eq!(
-        forbidden.downcast_ref::<ConfigurationError>(),
-        Some(&ConfigurationError::InvalidArgument(
+        forbidden.downcast_ref::<ConfigurationException>(),
+        Some(&ConfigurationException::InvalidArgument(
             "Cookie value for 'session' contains characters forbidden by RFC 6265".to_string()
         ))
     );
@@ -1825,7 +1835,7 @@ async fn add_pet_treatment_sends_the_chosen_any_of_variant_as_the_body() {
 /// A path parameter of exactly `.` or `..` is a dot segment the URL parser
 /// would collapse, re-routing the request. It is rejected before dispatch: the
 /// client points at a closed port, so any request would fail with a network
-/// error instead of this ConfigurationError.
+/// error instead of this ConfigurationException.
 #[tokio::test]
 /* bhv: operations051 */
 async fn get_pet_by_name_rejects_a_dot_segment_before_dispatch() {
@@ -1840,8 +1850,8 @@ async fn get_pet_by_name_rejects_a_dot_segment_before_dispatch() {
             .await
             .expect_err("a dot-segment path parameter must be rejected");
         assert_eq!(
-            err.downcast_ref::<ConfigurationError>(),
-            Some(&ConfigurationError::InvalidArgument(
+            err.downcast_ref::<ConfigurationException>(),
+            Some(&ConfigurationException::InvalidArgument(
                 "Path parameter 'name' must not be '.' or '..'".to_string()
             )),
             "path value {:?}",
@@ -1864,8 +1874,8 @@ async fn dot_segment_path_values_raise_argument_error() {
             .await
             .expect_err("a dot-segment path parameter must be rejected");
         assert_eq!(
-            err.downcast_ref::<ConfigurationError>(),
-            Some(&ConfigurationError::InvalidArgument(
+            err.downcast_ref::<ConfigurationException>(),
+            Some(&ConfigurationException::InvalidArgument(
                 "Path parameter 'name' must not be '.' or '..'".to_string()
             )),
             "path value {:?}",
@@ -2040,8 +2050,13 @@ async fn error_handling_raises_the_server_error_for_a_failing_pet_call() {
         .await
         .expect_err("expected error for server error response");
     let server_error = err
-        .downcast_ref::<InternalServerError>()
-        .unwrap_or_else(|| panic!("a 500 must be an InternalServerError, got: {}", err));
+        .downcast_ref::<InternalServerErrorException>()
+        .unwrap_or_else(|| {
+            panic!(
+                "a 500 must be an InternalServerErrorException, got: {}",
+                err
+            )
+        });
     assert_eq!(server_error.server_error().api_error().status_code(), 500);
 }
 
@@ -2398,8 +2413,8 @@ async fn pet_api_a_raw_query_with_a_character_not_allowed_in_a_query_is_refused(
             .expect_err("the raw query is refused");
 
         assert_eq!(
-            Some(&ConfigurationError::InvalidRawQuery),
-            err.downcast_ref::<ConfigurationError>(),
+            Some(&ConfigurationException::InvalidRawQuery),
+            err.downcast_ref::<ConfigurationException>(),
             "{raw_query}"
         );
         assert_eq!(
@@ -2782,12 +2797,16 @@ impl FakePetApi {
     }
 
     fn fresh_failure() -> petstore::Error {
-        let api_error =
-            petstore::errors::api_error::ApiError::new(404, "missing".to_string(), None, None);
-        let client_error = petstore::errors::client_error::ClientError::try_from(api_error)
+        let api_error = petstore::errors::api_exception::ApiException::new(
+            404,
+            "missing".to_string(),
+            None,
+            None,
+        );
+        let client_error = petstore::errors::client_exception::ClientException::try_from(api_error)
             .expect("a 404 is a client error");
         petstore::Error::from(
-            petstore::errors::not_found_error::NotFoundError::try_from(client_error)
+            petstore::errors::not_found_exception::NotFoundException::try_from(client_error)
                 .expect("a 404 is not found"),
         )
     }
@@ -4291,10 +4310,10 @@ async fn look_up<A: PetApiTrait>(group: &A, pet_id: i64) -> Result<Pet, petstore
 }
 
 fn classify(err: &(dyn std::error::Error + Send + Sync + 'static)) -> &'static str {
-    if err.downcast_ref::<NotFoundError>().is_some() {
+    if err.downcast_ref::<NotFoundException>().is_some() {
         "not found"
     } else if err
-        .downcast_ref::<petstore::errors::api_error::ApiError>()
+        .downcast_ref::<petstore::errors::api_exception::ApiException>()
         .is_some()
     {
         "api error"
@@ -4588,7 +4607,7 @@ async fn a_list_operation_that_receives_a_bare_json_null_body_raises_an_api_erro
     let (api, _) = new_pet_api_for_mock(200, "application/json", "null");
     let err = api.find_pets_by_status(None).await.unwrap_err();
     assert!(
-        err.downcast_ref::<petstore::ApiError>().is_some(),
+        err.downcast_ref::<petstore::ApiException>().is_some(),
         "got: {}",
         err
     );
@@ -4633,8 +4652,8 @@ async fn a_success_response_with_a_literal_null_body_for_an_operation_that_must_
         .await
         .expect_err("a null body for a required return must raise");
     assert!(
-        err.downcast_ref::<ApiError>().is_some(),
-        "must be the typed ApiError, got: {}",
+        err.downcast_ref::<ApiException>().is_some(),
+        "must be the typed ApiException, got: {}",
         err
     );
 }
@@ -4675,8 +4694,8 @@ async fn the_request_path_an_error_reports_keeps_the_base_url_path_prefix_and_dr
         Some(err.as_ref() as &(dyn std::error::Error + 'static)),
         |e| e.source(),
     )
-    .find_map(|e| e.downcast_ref::<ApiError>())
-    .expect("every HTTP error chains to an ApiError");
+    .find_map(|e| e.downcast_ref::<ApiException>())
+    .expect("every HTTP error chains to an ApiException");
     assert_eq!(api_err.request_path(), Some("/v1/pet/1"));
 }
 
@@ -4689,8 +4708,8 @@ async fn a_typed_operation_call_fails_when_the_server_answers_with_a_client_erro
         .await
         .expect_err("a client error status must fail the typed call");
     assert!(
-        err.downcast_ref::<NotFoundError>().is_some(),
-        "expected NotFoundError, got: {}",
+        err.downcast_ref::<NotFoundException>().is_some(),
+        "expected NotFoundException, got: {}",
         err
     );
 }

@@ -13,9 +13,9 @@ use std::fmt;
 /// client or access token is set).
 ///
 /// This is a programming error, not an API failure, so it is deliberately not
-/// part of the SDK error hierarchy rooted at `{{errorPrefix}}Error`.
+/// part of the SDK error hierarchy rooted at `{{errorPrefix}}Exception`.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub enum ConfigurationError {
+pub enum ConfigurationException {
     /// The proxy URL does not parse, is not http(s), or has no host. Holds the full
     /// message, with any userinfo shown as `***@`.
     InvalidProxy(String),
@@ -48,7 +48,7 @@ pub enum ConfigurationError {
     InvalidState(String),
 }
 
-impl fmt::Display for ConfigurationError {
+impl fmt::Display for ConfigurationException {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::InvalidProxy(reason) => f.write_str(reason),
@@ -79,4 +79,4 @@ impl fmt::Display for ConfigurationError {
     }
 }
 
-impl std::error::Error for ConfigurationError {}
+impl std::error::Error for ConfigurationException {}

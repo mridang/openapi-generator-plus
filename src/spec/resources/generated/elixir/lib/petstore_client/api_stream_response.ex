@@ -15,9 +15,9 @@ defmodule PetstoreClient.ApiStreamResponse do
   `send_streaming/6` of an `#{inspect(PetstoreClient.ApiClient)}` returns.
 
   `body` is an `Enumerable` of binaries (decoded when the server compressed
-  them); reading it raises `#{inspect(PetstoreClient.Errors.StreamError)}` when the
+  them); reading it raises `#{inspect(PetstoreClient.Errors.StreamException)}` when the
   connection fails after the headers and
-  `#{inspect(PetstoreClient.Errors.NetworkTimeoutError)}` when it stays silent for
+  `#{inspect(PetstoreClient.Errors.NetworkTimeoutException)}` when it stays silent for
   longer than the transport's `idle_timeout`. The caller owns the body and must
   close it with `close/1`; closing aborts the connection instead of draining it.
 

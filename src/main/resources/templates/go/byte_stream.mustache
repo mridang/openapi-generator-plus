@@ -17,8 +17,8 @@ import (
 //
 // Close is idempotent and aborts the connection instead of draining the rest of
 // the body, so close the stream (defer stream.Close()) when you stop early. A
-// failure after the headers surfaces from Read as a *StreamError; a stall longer
-// than the transport's IdleTimeout is a *NetworkTimeoutError; cancelling the
+// failure after the headers surfaces from Read as a *StreamException; a stall longer
+// than the transport's IdleTimeout is a *NetworkTimeoutException; cancelling the
 // call context returns an error satisfying errors.Is(err, context.Canceled).
 // Closing the client cancels the streams that are still open: their next read
 // returns ErrClientClosed.

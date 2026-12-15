@@ -124,26 +124,26 @@ final class PetApiTests {
   // MARK: - Transport failures
 
   /* A request that gets no HTTP response (connection refused) is a
-     NetworkError: an ApiError with status 0 in the OpenAPIError hierarchy. */
+     NetworkException: an ApiException with status 0 in the OpenAPIException hierarchy. */
   // bhv: transport087
   @Test("a connection that cannot be established raises the SD ks network error")
   func testAConnectionThatCannotBeEstablishedRaisesTheSDKsNetworkError() async throws {
     let client = DefaultApiClient()
-    let error = await #expect(throws: NetworkError.self) {
+    let error = await #expect(throws: NetworkException.self) {
       _ = try await client.sendRequest(
         method: "GET", url: "http://127.0.0.1:1/unreachable", headers: [:], body: nil)
     }
     guard let error else { return }
-    #expect(!(error is NetworkTimeoutError))
-    /* Compile-time proof that a NetworkError is an ApiError and an
-       OpenAPIError. */
-    let apiError: ApiError = error
-    let _: any OpenAPIError = error
+    #expect(!(error is NetworkTimeoutException))
+    /* Compile-time proof that a NetworkException is an ApiException and an
+       OpenAPIException. */
+    let apiError: ApiException = error
+    let _: any OpenAPIException = error
     #expect(apiError.statusCode == 0)
   }
 
-  /* A request that exceeds the configured timeout is a NetworkTimeoutError,
-     which is a NetworkError with status 0. */
+  /* A request that exceeds the configured timeout is a NetworkTimeoutException,
+     which is a NetworkException with status 0. */
   // bhv: transport072
   @Test(
     "a deadline that expires during connection or body send raises the timeout error not a connection error"
@@ -153,13 +153,13 @@ final class PetApiTests {
   {
     let transport = try TransportOptionsBuilder().timeout(1000).build()
     let client = try DefaultApiClient(transportOptions: transport)
-    let error = await #expect(throws: NetworkTimeoutError.self) {
+    let error = await #expect(throws: NetworkTimeoutException.self) {
       _ = try await client.sendRequest(
         method: "GET", url: "\(chasmHttpUrl)/test/slow", headers: [:], body: nil)
     }
     guard let error else { return }
-    /* Compile-time proof that a NetworkTimeoutError is a NetworkError. */
-    let networkError: NetworkError = error
+    /* Compile-time proof that a NetworkTimeoutException is a NetworkException. */
+    let networkError: NetworkException = error
     #expect(networkError.statusCode == 0)
   }
 
@@ -387,13 +387,13 @@ final class PetApiTests {
       apiClient: MockApiClient(),
       config: ConfigurationBuilder().baseURL("https://example.com").build())
     for refused in ["text/plain", "image/*"] {
-      let error = await #expect(throws: ConfigurationError.self) {
+      let error = await #expect(throws: ConfigurationException.self) {
         _ = try await api.uploadPetScan(
           petId: 1, body: BodySource.of(payload), requestContentType: refused)
       }
       guard case .invalidArgument(let message)? = error else {
         Issue.record(
-          "expected ConfigurationError.invalidArgument, got \(String(describing: error))")
+          "expected ConfigurationException.invalidArgument, got \(String(describing: error))")
         return
       }
       #expect(
@@ -877,7 +877,7 @@ final class PetApiTests {
   func testGetPetAvatarThumbnailRejectsMalformedBase64WithASerializationError() async throws {
     let mockApi = petApiForMock(
       statusCode: 200, body: "\"!!not-base64!!\"", contentType: "application/json")
-    await #expect(throws: SerializationError.self) {
+    await #expect(throws: SerializationException.self) {
       _ = try await mockApi.getPetAvatarThumbnail(petId: 1)
     }
   }
@@ -903,7 +903,7 @@ final class PetApiTests {
   @Test("error handling returns a not found error for a missing pet")
   func testErrorHandlingReturnsANotFoundErrorForAMissingPet() async throws {
     let mockApi = petApiForMock(statusCode: 404, body: "{\"message\":\"Pet not found\"}")
-    let error = await #expect(throws: NotFoundError.self) {
+    let error = await #expect(throws: NotFoundException.self) {
       _ = try await mockApi.getPetById(petId: 99999)
     }
     #expect(error?.statusCode == 404)
@@ -913,7 +913,7 @@ final class PetApiTests {
   @Test("error handling raises the server error for a failing pet call")
   func testErrorHandlingRaisesTheServerErrorForAFailingPetCall() async throws {
     let mockApi = petApiForMock(statusCode: 500, body: "{\"message\":\"Internal server error\"}")
-    let error = await #expect(throws: InternalServerError.self) {
+    let error = await #expect(throws: InternalServerErrorException.self) {
       _ = try await mockApi.getPetById(petId: 1)
     }
     #expect(error?.statusCode == 500)
@@ -1004,7 +1004,7 @@ final class PetApiTests {
       mockClient.responseHeaders = ["Content-Type": "application/json"]
       let config = ConfigurationBuilder().baseURL("https://example.com").build()
       let api = PetApi(apiClient: mockClient, config: config)
-      await #expect(throws: ApiError.self) {
+      await #expect(throws: ApiException.self) {
         _ = try await api.getPetById(petId: 7)
       }
     }
@@ -1040,21 +1040,21 @@ final class PetApiTests {
 
   // convenience-empty-body-handling: a body-returning operation that
   // receives a 2xx with an empty/undecodable body must throw a typed
-  // ApiError from the plain (non-WithHTTPInfo) convenience method rather
+  // ApiException from the plain (non-WithHTTPInfo) convenience method rather
   // than returning a silent nil or crashing — Swift is the canonical
   // throwing side and this pins that contract.
   // bhv: operations036
   @Test("empty body on a body returning op throws api error")
   func testEmptyBodyOnABodyReturningOpThrowsApiError() async {
     let mockApi = petApiForMock(statusCode: 200, body: "")
-    var caught: ApiError? = nil
+    var caught: ApiException? = nil
     do {
       _ = try await mockApi.getPetById(petId: 1)
-      Issue.record("expected ApiError for an empty body on a body-returning op")
-    } catch let error as ApiError {
+      Issue.record("expected ApiException for an empty body on a body-returning op")
+    } catch let error as ApiException {
       caught = error
     } catch {
-      Issue.record("expected ApiError, got \(error)")
+      Issue.record("expected ApiException, got \(error)")
     }
     #expect(caught?.statusCode == 200)
     #expect(
@@ -1069,17 +1069,17 @@ final class PetApiTests {
     async throws
   {
     let mockApi = petApiForMock(statusCode: 200, body: "{not valid json")
-    await #expect(throws: SerializationError.self) {
+    await #expect(throws: SerializationException.self) {
       _ = try await mockApi.getPetById(petId: 1)
     }
   }
 
-  /* A bare JSON null body from a model operation is an ApiError that names the operation. */
+  /* A bare JSON null body from a model operation is an ApiException that names the operation. */
   // bhv: operations136
   @Test("a bare JSON null body from a model operation raises an API error naming the operation")
   func testABareJSONNullBodyFromAModelOperationRaisesAnAPIErrorNamingTheOperation() async throws {
     let mockApi = petApiForMock(statusCode: 200, body: "null")
-    let error = await #expect(throws: ApiError.self) {
+    let error = await #expect(throws: ApiException.self) {
       _ = try await mockApi.getPetById(petId: 1)
     }
     #expect(error?.message.contains("getPetById") == true)
@@ -1093,7 +1093,7 @@ final class PetApiTests {
     async throws
   {
     let mockApi = petApiForMock(statusCode: 404, body: "{\"message\":\"Item not found\"}")
-    let error = await #expect(throws: NotFoundError.self) {
+    let error = await #expect(throws: NotFoundException.self) {
       _ = try await mockApi.getPetById(petId: 1)
     }
     #expect(error?.statusCode == 404)
@@ -1110,12 +1110,13 @@ final class PetApiTests {
     let config = ConfigurationBuilder().baseURL("https://example.com").build()
     let api = PetApi(apiClient: mockClient, config: config)
 
-    let error = await #expect(throws: ConfigurationError.self) {
+    let error = await #expect(throws: ConfigurationException.self) {
       _ = try await api.getPetByName(
         name: "item", options: GetPetByNameOptions(category: "", xCorrelationId: ""))
     }
     guard case .invalidArgument(let message)? = error else {
-      Issue.record("expected ConfigurationError.invalidArgument, got \(String(describing: error))")
+      Issue.record(
+        "expected ConfigurationException.invalidArgument, got \(String(describing: error))")
       return
     }
     #expect(message == "Missing the required parameter 'category' when calling PetApi.getPetByName")
@@ -1427,7 +1428,7 @@ final class PetApiTests {
 
   // required-nested-param-validation: a missing (empty) REQUIRED path, query,
   // header, form or cookie param must be rejected before the request goes
-  // out with ConfigurationError.invalidArgument. getPetByName.name is a
+  // out with ConfigurationException.invalidArgument. getPetByName.name is a
   // required string path param and getPetByName.category a required string
   // query param; an empty value for either must throw and never reach the
   // transport.
@@ -1443,12 +1444,13 @@ final class PetApiTests {
     let config = ConfigurationBuilder().baseURL("https://example.com").build()
     let api = PetApi(apiClient: mockClient, config: config)
 
-    let error = await #expect(throws: ConfigurationError.self) {
+    let error = await #expect(throws: ConfigurationException.self) {
       _ = try await api.getPetByName(
         name: name, options: GetPetByNameOptions(category: category, xCorrelationId: "c-1"))
     }
     guard case .invalidArgument(let message)? = error else {
-      Issue.record("expected ConfigurationError.invalidArgument, got \(String(describing: error))")
+      Issue.record(
+        "expected ConfigurationException.invalidArgument, got \(String(describing: error))")
       return
     }
     #expect(
@@ -1473,7 +1475,7 @@ final class PetApiTests {
     let mockClient = MockApiClient()
     let api = PetApi(
       apiClient: mockClient, config: ConfigurationBuilder().baseURL("https://example.com").build())
-    let error = await #expect(throws: ConfigurationError.self) {
+    let error = await #expect(throws: ConfigurationException.self) {
       _ = try await api.findPetsBornOn(bornOn: DateComponents())
     }
     guard case .invalidArgument(let message)? = error else {
@@ -1493,7 +1495,7 @@ final class PetApiTests {
     let mockClient = MockApiClient()
     let api = PetApi(
       apiClient: mockClient, config: ConfigurationBuilder().baseURL("https://example.com").build())
-    await #expect(throws: ConfigurationError.self) {
+    await #expect(throws: ConfigurationException.self) {
       _ = try await api.findPetsBornOn(bornOn: DateComponents())
     }
     #expect(mockClient.lastURL.isEmpty)
@@ -1509,7 +1511,7 @@ final class PetApiTests {
     let mockClient = MockApiClient()
     let api = PetApi(
       apiClient: mockClient, config: ConfigurationBuilder().baseURL("https://example.com").build())
-    let error = await #expect(throws: ConfigurationError.self) {
+    let error = await #expect(throws: ConfigurationException.self) {
       _ = try await api.getPetByName(
         name: "x", options: GetPetByNameOptions(category: "dog", xCorrelationId: ""))
     }
@@ -1526,7 +1528,7 @@ final class PetApiTests {
     let mockClient = MockApiClient()
     let api = PetApi(
       apiClient: mockClient, config: ConfigurationBuilder().baseURL("https://example.com").build())
-    await #expect(throws: ConfigurationError.self) {
+    await #expect(throws: ConfigurationException.self) {
       _ = try await api.getPetByName(
         name: "x", options: GetPetByNameOptions(category: "dog", xCorrelationId: ""))
     }
@@ -1543,11 +1545,12 @@ final class PetApiTests {
     let config = ConfigurationBuilder().baseURL("https://example.com").build()
     let api = PetApi(apiClient: mockClient, config: config)
 
-    let error = await #expect(throws: ConfigurationError.self) {
+    let error = await #expect(throws: ConfigurationException.self) {
       _ = try await api.findPetsBornOn(bornOn: DateComponents())
     }
     guard case .invalidArgument(let message)? = error else {
-      Issue.record("expected ConfigurationError.invalidArgument, got \(String(describing: error))")
+      Issue.record(
+        "expected ConfigurationException.invalidArgument, got \(String(describing: error))")
       return
     }
     #expect(
@@ -1572,12 +1575,13 @@ final class PetApiTests {
     let config = ConfigurationBuilder().baseURL("https://example.com").build()
     let api = PetApi(apiClient: mockClient, config: config)
 
-    let error = await #expect(throws: ConfigurationError.self) {
+    let error = await #expect(throws: ConfigurationException.self) {
       _ = try await api.getPetByName(
         name: "item-1", options: GetPetByNameOptions(category: "", xCorrelationId: "c-1"))
     }
     guard case .invalidArgument(let message)? = error else {
-      Issue.record("expected ConfigurationError.invalidArgument, got \(String(describing: error))")
+      Issue.record(
+        "expected ConfigurationException.invalidArgument, got \(String(describing: error))")
       return
     }
     #expect(message == "Missing the required parameter 'category' when calling PetApi.getPetByName")
@@ -1629,12 +1633,13 @@ final class PetApiTests {
     let config = ConfigurationBuilder().baseURL("https://example.com").build()
     let api = PetApi(apiClient: mockClient, config: config)
 
-    let error = await #expect(throws: ConfigurationError.self) {
+    let error = await #expect(throws: ConfigurationException.self) {
       _ = try await api.getPetByName(
         name: name, options: GetPetByNameOptions(category: "dog", xCorrelationId: "c-1"))
     }
     guard case .invalidArgument(let message)? = error else {
-      Issue.record("expected ConfigurationError.invalidArgument, got \(String(describing: error))")
+      Issue.record(
+        "expected ConfigurationException.invalidArgument, got \(String(describing: error))")
       return
     }
     #expect(message == "Path parameter 'name' must not be '.' or '..'")
@@ -1748,12 +1753,13 @@ final class PetApiTests {
     let config = ConfigurationBuilder().baseURL("https://example.com").build()
     let api = PetApi(apiClient: mockClient, config: config)
 
-    let error = await #expect(throws: ConfigurationError.self) {
+    let error = await #expect(throws: ConfigurationException.self) {
       _ = try await api.getPetByName(
         name: "x", options: GetPetByNameOptions(category: "dog", xCorrelationId: ""))
     }
     guard case .invalidArgument(let message)? = error else {
-      Issue.record("expected ConfigurationError.invalidArgument, got \(String(describing: error))")
+      Issue.record(
+        "expected ConfigurationException.invalidArgument, got \(String(describing: error))")
       return
     }
     #expect(
@@ -1768,13 +1774,14 @@ final class PetApiTests {
     let config = ConfigurationBuilder().baseURL("https://example.com").build()
     let api = PetApi(apiClient: mockClient, config: config)
 
-    let error = await #expect(throws: ConfigurationError.self) {
+    let error = await #expect(throws: ConfigurationException.self) {
       _ = try await api.getPetSummary(
         petId: 5, asOf: DateComponents(year: 2024, month: 1, day: 15),
         options: GetPetSummaryOptions(session: ""))
     }
     guard case .invalidArgument(let message)? = error else {
-      Issue.record("expected ConfigurationError.invalidArgument, got \(String(describing: error))")
+      Issue.record(
+        "expected ConfigurationException.invalidArgument, got \(String(describing: error))")
       return
     }
     #expect(message == "Missing the required parameter 'session' when calling PetApi.getPetSummary")
@@ -1810,13 +1817,14 @@ final class PetApiTests {
     let config = ConfigurationBuilder().baseURL("https://example.com").build()
     let api = PetApi(apiClient: mockClient, config: config)
 
-    let error = await #expect(throws: ConfigurationError.self) {
+    let error = await #expect(throws: ConfigurationException.self) {
       _ = try await api.getPetSummary(
         petId: 5, asOf: DateComponents(year: 2024, month: 1, day: 15),
         options: GetPetSummaryOptions(session: value))
     }
     guard case .invalidArgument(let message)? = error else {
-      Issue.record("expected ConfigurationError.invalidArgument, got \(String(describing: error))")
+      Issue.record(
+        "expected ConfigurationException.invalidArgument, got \(String(describing: error))")
       return
     }
     #expect(
@@ -1880,13 +1888,15 @@ final class PetApiTests {
   /* The typed status routes answer with the named status and a JSON object,
      which the SDK maps to the error type of that status. */
   @Test(arguments: [
-    ("pet/1", 400, "BadRequestError"), ("pet/1", 401, "UnauthorizedError"),
-    ("pet/1", 403, "ForbiddenError"), ("pet/1", 404, "NotFoundError"),
-    ("pet/1", 409, "ConflictError"), ("pet/1", 418, "ClientError"),
-    ("pet/1", 422, "UnprocessableEntityError"), ("pet/1", 500, "InternalServerError"),
-    ("pet/1", 502, "BadGatewayError"),
-    ("store/order/1", 404, "NotFoundError"), ("store/order/1", 422, "UnprocessableEntityError"),
-    ("store/order/1", 500, "InternalServerError"), ("store/order/1", 502, "BadGatewayError"),
+    ("pet/1", 400, "BadRequestException"), ("pet/1", 401, "UnauthorizedException"),
+    ("pet/1", 403, "ForbiddenException"), ("pet/1", 404, "NotFoundException"),
+    ("pet/1", 409, "ConflictException"), ("pet/1", 418, "ClientException"),
+    ("pet/1", 422, "UnprocessableEntityException"), ("pet/1", 500, "InternalServerErrorException"),
+    ("pet/1", 502, "BadGatewayException"),
+    ("store/order/1", 404, "NotFoundException"),
+    ("store/order/1", 422, "UnprocessableEntityException"),
+    ("store/order/1", 500, "InternalServerErrorException"),
+    ("store/order/1", 502, "BadGatewayException"),
   ])
   // bhv: operations110
   func testGetOrderByIdPicksTheStatusSpecificErrorClassForEachTypedStatusRoute(
@@ -1896,7 +1906,7 @@ final class PetApiTests {
     let response = try await client.sendRequest(
       method: "GET", url: "\(chasmHttpUrl)/test/status/\(status)/\(route)", headers: [:], body: nil)
     #expect(response.statusCode == status)
-    let error = ApiError.fromResponse(
+    let error = ApiException.fromResponse(
       statusCode: response.statusCode, headers: response.headers, body: response.body)
     #expect(String(describing: type(of: error)) == typeName)
     #expect(error.errorBody is [String: Any])
@@ -1928,7 +1938,7 @@ final class PetApiTests {
   {
     let transport = try TransportOptionsBuilder().timeout(1200).build()
     let client = try DefaultApiClient(transportOptions: transport)
-    let error = await #expect(throws: NetworkTimeoutError.self) {
+    let error = await #expect(throws: NetworkTimeoutException.self) {
       _ = try await client.sendRequest(
         method: "GET", url: "\(chasmHttpUrl)/test/redirect/chain/1", headers: [:], body: nil)
     }
@@ -2278,7 +2288,7 @@ final class PetApiTests {
   @Test("a list operation that receives a bare JSON null body raises an API error")
   func testAListOperationThatReceivesABareJSONNullBodyRaisesAnAPIError() async throws {
     let mockApi = petApiForMock(statusCode: 200, body: "null")
-    await #expect(throws: ApiError.self) {
+    await #expect(throws: ApiException.self) {
       _ = try await mockApi.findPetsByStatus()
     }
   }
@@ -2303,12 +2313,13 @@ final class PetApiTests {
     mockClient.responseHeaders = ["Content-Type": "application/json"]
     let config = ConfigurationBuilder().baseURL("https://example.com").build()
     let api = PetApi(apiClient: mockClient, config: config)
-    let error = await #expect(throws: ConfigurationError.self) {
+    let error = await #expect(throws: ConfigurationException.self) {
       _ = try await api.getPetSummary(
         petId: 5, asOf: DateComponents(), options: GetPetSummaryOptions(session: "abc", days: nil))
     }
     guard case .invalidArgument(let message)? = error else {
-      Issue.record("expected ConfigurationError.invalidArgument, got \(String(describing: error))")
+      Issue.record(
+        "expected ConfigurationException.invalidArgument, got \(String(describing: error))")
       return
     }
     #expect(message.contains("'asOf'"))
@@ -2345,7 +2356,7 @@ final class PetApiTests {
     #expect(mockClient.lastHeaders["X-Call-Id"] == nil)
   }
 
-  /* A call to an operation whose success body is the literal null, and which must return a body, is an ApiError. */
+  /* A call to an operation whose success body is the literal null, and which must return a body, is an ApiException. */
   // bhv: misc014
   @Test(
     "a success response with a literal null body for an operation that must return one raises an error"
@@ -2354,7 +2365,7 @@ final class PetApiTests {
     async throws
   {
     let mockApi = petApiForMock(statusCode: 200, body: "null")
-    await #expect(throws: ApiError.self) {
+    await #expect(throws: ApiException.self) {
       _ = try await mockApi.getPetById(petId: 1)
     }
   }
@@ -2364,7 +2375,7 @@ final class PetApiTests {
   @Test("a typed operation call fails when the server answers with a client error status")
   func testATypedOperationCallFailsWhenTheServerAnswersWithAClientErrorStatus() async throws {
     let mockApi = petApiForMock(statusCode: 404, body: "{}")
-    await #expect(throws: ApiError.self) {
+    await #expect(throws: ApiException.self) {
       _ = try await mockApi.getPetById(petId: 1)
     }
   }
@@ -2379,7 +2390,7 @@ final class PetApiTests {
     mockClient.responseHeaders = ["Content-Type": "application/json"]
     let config = ConfigurationBuilder().baseURL("https://example.com/v1").build()
     let api = PetApi(apiClient: mockClient, config: config)
-    let error = await #expect(throws: ApiError.self) {
+    let error = await #expect(throws: ApiException.self) {
       _ = try await api.getPetById(petId: 1)
     }
     #expect(error?.requestPath == "/v1/pet/1")
@@ -2440,7 +2451,7 @@ final class PetApiTests {
     let api = PetApi(
       apiClient: try DefaultApiClient(transportOptions: transport),
       config: ConfigurationBuilder().baseURL(server.origin).build())
-    let error = await #expect(throws: ApiError.self) {
+    let error = await #expect(throws: ApiException.self) {
       try await api.attachPetFiles(
         petId: 1,
         options: AttachPetFilesOptions(
@@ -2460,7 +2471,7 @@ final class PetApiTests {
     let api = PetApi(
       apiClient: try DefaultApiClient(transportOptions: transport),
       config: ConfigurationBuilder().baseURL(server.origin).build())
-    let error = await #expect(throws: ApiError.self) {
+    let error = await #expect(throws: ApiException.self) {
       try await api.setPetAvatarJpeg(
         petId: 1, body: BodySource.once(InputStream(data: Data("payload".utf8))))
     }
@@ -2483,7 +2494,7 @@ final class PetApiTests {
       apiClient: try DefaultApiClient(transportOptions: transport),
       config: ConfigurationBuilder().baseURL(server.origin).build(),
       authenticator: TokenDroppingAuth())
-    let error = await #expect(throws: ApiError.self) {
+    let error = await #expect(throws: ApiException.self) {
       try await api.setPetAvatarJpeg(
         petId: 1, body: BodySource.once(InputStream(data: Data("payload".utf8))))
     }
@@ -2522,7 +2533,7 @@ final class PetApiTests {
     async throws
   {
     let (api, mockClient) = rawQueryApi()
-    let error = await #expect(throws: ConfigurationError.self) {
+    let error = await #expect(throws: ConfigurationException.self) {
       _ = try await api.findPetsByStatus(
         options: FindPetsByStatusOptions(status: "sold", rawQuery: rawQuery))
     }
@@ -2628,7 +2639,7 @@ final class PetApiTests {
     status: Int
   ) async throws {
     let mockApi = petApiForMock(statusCode: status, body: "{}")
-    let error = await #expect(throws: ApiError.self) {
+    let error = await #expect(throws: ApiException.self) {
       _ = try await mockApi.getPetById(petId: 1)
     }
     #expect(error?.statusCode == status)
@@ -2644,7 +2655,7 @@ final class PetApiTests {
     mockClient.responseHeaders = ["Content-Type": "application/json", "x-trace": "abc"]
     let config = ConfigurationBuilder().baseURL("https://example.com").build()
     let api = PetApi(apiClient: mockClient, config: config)
-    let error = await #expect(throws: ApiError.self) {
+    let error = await #expect(throws: ApiException.self) {
       _ = try await api.getPetById(petId: 1)
     }
     #expect(error?.responseHeaders?.value(forName: "x-trace") == "abc")
@@ -2659,7 +2670,7 @@ final class PetApiTests {
     status: Int
   ) async throws {
     let mockApi = petApiForMock(statusCode: status, body: "{}")
-    let error = await #expect(throws: ApiError.self) {
+    let error = await #expect(throws: ApiException.self) {
       _ = try await mockApi.getPetById(petId: 1)
     }
     #expect(error?.statusCode == status)
@@ -2808,7 +2819,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "addPet(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func addPetWithHTTPInfo(pet: Pet, options: AddPetOptions?) async throws -> ApiResult<Pet> {
@@ -2816,7 +2827,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "addPetWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func addPetLabel(petId: Int64, petLabel: PetLabel, options: AddPetLabelOptions?)
@@ -2828,7 +2839,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "addPetLabel(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func addPetLabelWithHTTPInfo(
@@ -2840,7 +2851,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "addPetLabelWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func addPetLabelForm(petId: Int64, options: AddPetLabelFormOptions) async throws {
@@ -2850,7 +2861,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "addPetLabelForm(" + parts.joined(separator: ",") + ")"
     call += " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func addPetLabelFormWithHTTPInfo(petId: Int64, options: AddPetLabelFormOptions)
@@ -2862,7 +2873,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "addPetLabelFormWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func addPetPhotos(petId: Int64, options: AddPetPhotosOptions) async throws -> [Photo] {
@@ -2872,7 +2883,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "addPetPhotos(" + parts.joined(separator: ",") + ")"
     call += " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func addPetPhotosWithHTTPInfo(petId: Int64, options: AddPetPhotosOptions) async throws
@@ -2884,7 +2895,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "addPetPhotosWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func addPetTreatment(
@@ -2896,7 +2907,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "addPetTreatment(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func addPetTreatmentWithHTTPInfo(
@@ -2908,7 +2919,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "addPetTreatmentWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func appendPetNote(petId: Int64, options: AppendPetNoteOptions?) async throws {
@@ -2918,7 +2929,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "appendPetNote(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func appendPetNoteWithHTTPInfo(petId: Int64, options: AppendPetNoteOptions?) async throws
@@ -2930,7 +2941,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "appendPetNoteWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func attachPetFiles(petId: Int64, options: AttachPetFilesOptions) async throws
@@ -2942,7 +2953,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "attachPetFiles(" + parts.joined(separator: ",") + ")"
     call += " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func attachPetFilesWithHTTPInfo(petId: Int64, options: AttachPetFilesOptions) async throws
@@ -2954,7 +2965,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "attachPetFilesWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func createAdoption(adoption: Adoption, options: CreateAdoptionOptions?) async throws
@@ -2964,7 +2975,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "createAdoption(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func createAdoptionWithHTTPInfo(adoption: Adoption, options: CreateAdoptionOptions?)
@@ -2974,7 +2985,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "createAdoptionWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func deletePet(petId: Int64, options: DeletePetOptions?) async throws {
@@ -2984,7 +2995,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "deletePet(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func deletePetWithHTTPInfo(petId: Int64, options: DeletePetOptions?) async throws
@@ -2996,7 +3007,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "deletePetWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func downloadPetDocument(
@@ -3009,7 +3020,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "downloadPetDocument(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func downloadPetDocumentWithHTTPInfo(
@@ -3022,7 +3033,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "downloadPetDocumentWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func findPetsBornOn(bornOn: DateComponents, options: FindPetsBornOnOptions?) async throws
@@ -3034,7 +3045,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "findPetsBornOn(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func findPetsBornOnWithHTTPInfo(bornOn: DateComponents, options: FindPetsBornOnOptions?)
@@ -3046,7 +3057,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "findPetsBornOnWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   @available(*, deprecated, message: "This operation is deprecated.")
@@ -3055,7 +3066,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "findPetsByStatus(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   @available(*, deprecated, message: "This operation is deprecated.")
@@ -3066,7 +3077,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "findPetsByStatusWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func getExternalPetInfo(
@@ -3078,7 +3089,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "getExternalPetInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func getExternalPetInfoWithHTTPInfo(
@@ -3090,7 +3101,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "getExternalPetInfoWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func getMultiServerPetInfo(
@@ -3102,7 +3113,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "getMultiServerPetInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func getMultiServerPetInfoWithHTTPInfo(
@@ -3114,7 +3125,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "getMultiServerPetInfoWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func getPetAvatar(petId: Int64, options: GetPetAvatarOptions?) async throws -> ByteStream {
@@ -3124,7 +3135,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "getPetAvatar(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func getPetAvatarWithHTTPInfo(petId: Int64, options: GetPetAvatarOptions?) async throws
@@ -3136,7 +3147,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "getPetAvatarWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func getPetAvatarThumbnail(petId: Int64, options: GetPetAvatarThumbnailOptions?)
@@ -3148,7 +3159,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "getPetAvatarThumbnail(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func getPetAvatarThumbnailWithHTTPInfo(
@@ -3160,7 +3171,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "getPetAvatarThumbnailWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   @available(*, deprecated, message: "This operation is deprecated.")
@@ -3173,7 +3184,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "getPetById(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   @available(*, deprecated, message: "This operation is deprecated.")
@@ -3186,7 +3197,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "getPetByIdWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func getPetByName(name: String, options: GetPetByNameOptions) async throws -> Pet {
@@ -3196,7 +3207,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "getPetByName(" + parts.joined(separator: ",") + ")"
     call += " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func getPetByNameWithHTTPInfo(name: String, options: GetPetByNameOptions) async throws
@@ -3208,7 +3219,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "getPetByNameWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func getPetByNote(options: GetPetByNoteOptions) async throws -> Pet {
@@ -3216,7 +3227,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "getPetByNote(" + parts.joined(separator: ",") + ")"
     call += " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func getPetByNoteWithHTTPInfo(options: GetPetByNoteOptions) async throws -> ApiResult<Pet>
@@ -3225,7 +3236,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "getPetByNoteWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func getPetPassport(petId: Int64, options: GetPetPassportOptions?) async throws
@@ -3237,7 +3248,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "getPetPassport(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func getPetPassportWithHTTPInfo(petId: Int64, options: GetPetPassportOptions?) async throws
@@ -3249,7 +3260,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "getPetPassportWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func getPetPhoto(petId: Int64, photoId: Int64, options: GetPetPhotoOptions?) async throws
@@ -3262,7 +3273,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "getPetPhoto(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func getPetPhotoWithHTTPInfo(petId: Int64, photoId: Int64, options: GetPetPhotoOptions?)
@@ -3275,7 +3286,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "getPetPhotoWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func getPetSummary(petId: Int64, asOf: DateComponents, options: GetPetSummaryOptions)
@@ -3288,7 +3299,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "getPetSummary(" + parts.joined(separator: ",") + ")"
     call += " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func getPetSummaryWithHTTPInfo(
@@ -3301,7 +3312,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "getPetSummaryWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func getPetTag(petId: Int64, tagName: String, options: GetPetTagOptions?) async throws
@@ -3314,7 +3325,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "getPetTag(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func getPetTagWithHTTPInfo(petId: Int64, tagName: String, options: GetPetTagOptions?)
@@ -3327,7 +3338,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "getPetTagWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func getStagingPetInfo(
@@ -3339,7 +3350,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "getStagingPetInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func getStagingPetInfoWithHTTPInfo(
@@ -3351,7 +3362,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "getStagingPetInfoWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func listPetArchive(options: ListPetArchiveOptions?) async throws -> PetArchivePage {
@@ -3359,7 +3370,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "listPetArchive(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func listPetArchiveWithHTTPInfo(options: ListPetArchiveOptions?) async throws -> ApiResult<
@@ -3369,7 +3380,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "listPetArchiveWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func listPetCatalog(options: ListPetCatalogOptions?) async throws -> PetCatalogPage {
@@ -3377,7 +3388,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "listPetCatalog(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func listPetCatalogWithHTTPInfo(options: ListPetCatalogOptions?) async throws -> ApiResult<
@@ -3387,7 +3398,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "listPetCatalogWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func listPetCatalogPages(options: ListPetCatalogOptions?) -> Paginator<Pet, String> {
@@ -3395,7 +3406,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     return Paginator<Pet, String>.ofCursor(
       start: nil, requestPath: "",
       fetch: { (_: String?) async throws -> ApiResult<PetCatalogPage> in
-        throw NotFoundError(message: "missing")
+        throw NotFoundException(message: "missing")
       },
       items: { _ in nil }, next: { _ in nil })
   }
@@ -3405,7 +3416,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "listPetEvents(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func listPetEventsWithHTTPInfo(options: ListPetEventsOptions?) async throws -> ApiResult<
@@ -3415,7 +3426,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "listPetEventsWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func listPetEventsPages(options: ListPetEventsOptions?) -> Paginator<String, String> {
@@ -3423,7 +3434,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     return Paginator<String, String>.ofCursor(
       start: nil, requestPath: "",
       fetch: { (_: String?) async throws -> ApiResult<PetEventPage> in
-        throw NotFoundError(message: "missing")
+        throw NotFoundException(message: "missing")
       },
       items: { _ in nil }, next: { _ in nil })
   }
@@ -3433,7 +3444,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "listPetFeed(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func listPetFeedWithHTTPInfo(options: ListPetFeedOptions?) async throws -> ApiResult<[Pet]>
@@ -3442,7 +3453,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "listPetFeedWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func listPetFeedPages(options: ListPetFeedOptions?) -> Paginator<Pet, Void> {
@@ -3450,7 +3461,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     return Paginator<Pet, Void>.ofLink(
       baseURL: "", requestPath: "",
       fetch: { (_: String?) async throws -> ApiResult<[Pet]> in
-        throw NotFoundError(message: "missing")
+        throw NotFoundException(message: "missing")
       },
       items: { _ in nil })
   }
@@ -3460,7 +3471,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "listPetMatches(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func listPetMatchesWithHTTPInfo(options: ListPetMatchesOptions?) async throws -> ApiResult<
@@ -3470,7 +3481,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "listPetMatchesWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func listPetNextUrl(options: ListPetNextUrlOptions?) async throws -> PetNextUrlPage {
@@ -3478,7 +3489,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "listPetNextUrl(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func listPetNextUrlWithHTTPInfo(options: ListPetNextUrlOptions?) async throws -> ApiResult<
@@ -3488,7 +3499,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "listPetNextUrlWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func listPetNextUrlPages(options: ListPetNextUrlOptions?) -> Paginator<Pet, Void> {
@@ -3496,7 +3507,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     return Paginator<Pet, Void>.ofNextUrl(
       baseURL: "", requestPath: "",
       fetch: { (_: String?) async throws -> ApiResult<PetNextUrlPage> in
-        throw NotFoundError(message: "missing")
+        throw NotFoundException(message: "missing")
       },
       items: { _ in nil }, next: { _ in nil })
   }
@@ -3506,7 +3517,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "listPetNotes(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func listPetNotesWithHTTPInfo(options: ListPetNotesOptions?) async throws -> ApiResult<
@@ -3516,7 +3527,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "listPetNotesWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func listPetNotesPages(options: ListPetNotesOptions?) -> Paginator<String, String> {
@@ -3524,7 +3535,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     return Paginator<String, String>.ofCursor(
       start: nil, requestPath: "",
       fetch: { (_: String?) async throws -> ApiResult<PetNotePage> in
-        throw NotFoundError(message: "missing")
+        throw NotFoundException(message: "missing")
       },
       items: { _ in nil }, next: { _ in nil })
   }
@@ -3534,7 +3545,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "listPetOffsets(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func listPetOffsetsWithHTTPInfo(options: ListPetOffsetsOptions?) async throws -> ApiResult<
@@ -3544,7 +3555,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "listPetOffsetsWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func listPetOffsetsPages(options: ListPetOffsetsOptions?) -> Paginator<Pet, Int> {
@@ -3552,7 +3563,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     return Paginator<Pet, Int>.ofOffset(
       start: nil, requestPath: "",
       fetch: { (_: Int?) async throws -> ApiResult<PetOffsetPage> in
-        throw NotFoundError(message: "missing")
+        throw NotFoundException(message: "missing")
       },
       items: { _ in nil })
   }
@@ -3564,7 +3575,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "listPetPageNumbers(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func listPetPageNumbersWithHTTPInfo(options: ListPetPageNumbersOptions?) async throws
@@ -3574,7 +3585,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "listPetPageNumbersWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func listPetPageNumbersPages(options: ListPetPageNumbersOptions?) -> Paginator<Pet, Int> {
@@ -3582,7 +3593,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     return Paginator<Pet, Int>.ofPage(
       start: nil, requestPath: "",
       fetch: { (_: Int?) async throws -> ApiResult<PetPageNumberPage> in
-        throw NotFoundError(message: "missing")
+        throw NotFoundException(message: "missing")
       },
       items: { _ in nil })
   }
@@ -3592,7 +3603,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "listPetsAfter(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func listPetsAfterWithHTTPInfo(options: ListPetsAfterOptions?) async throws -> ApiResult<
@@ -3602,7 +3613,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "listPetsAfterWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func listPetsAfterPages(options: ListPetsAfterOptions?) -> Paginator<Pet, String> {
@@ -3610,7 +3621,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     return Paginator<Pet, String>.ofCursor(
       start: nil, requestPath: "",
       fetch: { (_: String?) async throws -> ApiResult<PetAfterPage> in
-        throw NotFoundError(message: "missing")
+        throw NotFoundException(message: "missing")
       },
       items: { _ in nil }, next: { _ in nil }, hasMore: { _ in nil })
   }
@@ -3620,7 +3631,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "postNote(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func postNoteWithHTTPInfo(postNoteRequest: PostNoteRequest, options: PostNoteOptions?)
@@ -3630,7 +3641,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "postNoteWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func postNoteXml(postNoteRequest: PostNoteRequest, options: PostNoteXmlOptions?)
@@ -3640,7 +3651,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "postNoteXml(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func postNoteXmlWithHTTPInfo(
@@ -3650,7 +3661,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "postNoteXmlWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func readPetAsMachine(petId: Int64, options: ReadPetAsMachineOptions?) async throws -> Pet
@@ -3661,7 +3672,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "readPetAsMachine(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func readPetAsMachineWithHTTPInfo(petId: Int64, options: ReadPetAsMachineOptions?)
@@ -3673,7 +3684,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "readPetAsMachineWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func recordPetCatalogEntry(
@@ -3688,7 +3699,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "recordPetCatalogEntry(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func recordPetCatalogEntryWithHTTPInfo(
@@ -3703,7 +3714,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "recordPetCatalogEntryWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func registerPetWebhook(petId: Int64, options: RegisterPetWebhookOptions) async throws {
@@ -3713,7 +3724,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "registerPetWebhook(" + parts.joined(separator: ",") + ")"
     call += " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func registerPetWebhookWithHTTPInfo(petId: Int64, options: RegisterPetWebhookOptions)
@@ -3725,7 +3736,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "registerPetWebhookWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func schedulePetReminder(
@@ -3737,7 +3748,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "schedulePetReminder(" + parts.joined(separator: ",") + ")"
     call += " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func schedulePetReminderWithHTTPInfo(
@@ -3749,7 +3760,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "schedulePetReminderWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func searchPetsByOwner(options: SearchPetsByOwnerOptions) async throws -> PetNotePage {
@@ -3757,7 +3768,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "searchPetsByOwner(" + parts.joined(separator: ",") + ")"
     call += " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func searchPetsByOwnerWithHTTPInfo(options: SearchPetsByOwnerOptions) async throws
@@ -3767,7 +3778,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "searchPetsByOwnerWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func searchPetsByOwnerPages(options: SearchPetsByOwnerOptions) -> Paginator<String, String>
@@ -3776,7 +3787,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     return Paginator<String, String>.ofCursor(
       start: nil, requestPath: "",
       fetch: { (_: String?) async throws -> ApiResult<PetNotePage> in
-        throw NotFoundError(message: "missing")
+        throw NotFoundException(message: "missing")
       },
       items: { _ in nil }, next: { _ in nil })
   }
@@ -3790,7 +3801,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "setPetAvatar(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func setPetAvatarWithHTTPInfo(
@@ -3802,7 +3813,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "setPetAvatarWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func setPetAvatarJpeg(petId: Int64, body: BodySource, options: SetPetAvatarJpegOptions?)
@@ -3814,7 +3825,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "setPetAvatarJpeg(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func setPetAvatarJpegWithHTTPInfo(
@@ -3826,7 +3837,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "setPetAvatarJpegWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func setPetAvatarPng(petId: Int64, body: BodySource, options: SetPetAvatarPngOptions?)
@@ -3838,7 +3849,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "setPetAvatarPng(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func setPetAvatarPngWithHTTPInfo(
@@ -3850,7 +3861,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "setPetAvatarPngWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func setPetAvatarThumbnail(
@@ -3863,7 +3874,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "setPetAvatarThumbnail(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func setPetAvatarThumbnailWithHTTPInfo(
@@ -3876,7 +3887,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "setPetAvatarThumbnailWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func setPetPreferences(petId: Int64, options: SetPetPreferencesOptions) async throws
@@ -3888,7 +3899,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "setPetPreferences(" + parts.joined(separator: ",") + ")"
     call += " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func setPetPreferencesWithHTTPInfo(petId: Int64, options: SetPetPreferencesOptions)
@@ -3900,7 +3911,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "setPetPreferencesWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func updatePet(petId: Int64, pet: Pet, options: UpdatePetOptions?) async throws -> Pet {
@@ -3910,7 +3921,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "updatePet(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func updatePetWithHTTPInfo(petId: Int64, pet: Pet, options: UpdatePetOptions?) async throws
@@ -3922,7 +3933,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "updatePetWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func uploadPetCertificate(petId: Int64, options: UploadPetCertificateOptions) async throws
@@ -3934,7 +3945,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "uploadPetCertificate(" + parts.joined(separator: ",") + ")"
     call += " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func uploadPetCertificateWithHTTPInfo(petId: Int64, options: UploadPetCertificateOptions)
@@ -3946,7 +3957,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "uploadPetCertificateWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func uploadPetDocument(petId: Int64, options: UploadPetDocumentOptions) async throws
@@ -3958,7 +3969,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "uploadPetDocument(" + parts.joined(separator: ",") + ")"
     call += " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func uploadPetDocumentWithHTTPInfo(petId: Int64, options: UploadPetDocumentOptions)
@@ -3970,7 +3981,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "uploadPetDocumentWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func uploadPetDocumentOctet(
@@ -3982,7 +3993,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "uploadPetDocumentOctet(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func uploadPetDocumentOctetWithHTTPInfo(
@@ -3994,7 +4005,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "uploadPetDocumentOctetWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func uploadPetScan(
@@ -4006,7 +4017,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "uploadPetScan(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 
   public func uploadPetScanWithHTTPInfo(
@@ -4018,7 +4029,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     var call = "uploadPetScanWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
-    throw NotFoundError(message: "missing")
+    throw NotFoundException(message: "missing")
   }
 }
 
@@ -4031,9 +4042,9 @@ private func classify(_ call: () async throws -> Void) async -> String {
   do {
     try await call()
     return "none"
-  } catch is NotFoundError {
+  } catch is NotFoundException {
     return "not found"
-  } catch is ApiError {
+  } catch is ApiException {
     return "api error"
   } catch {
     return "other"

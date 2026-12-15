@@ -103,11 +103,11 @@ defmodule PetstoreClient.CallHookRecipeTest do
 
     defp error_type(%{status_code: status}) when status >= 400, do: Integer.to_string(status)
     defp error_type(%{error: nil}), do: nil
-    defp error_type(%{error: %PetstoreClient.Errors.NetworkTimeoutError{}}), do: "timeout"
-    defp error_type(%{error: %PetstoreClient.Errors.NetworkError{}}), do: "network_error"
-    defp error_type(%{error: %PetstoreClient.Errors.StreamError{}}), do: "network_error"
+    defp error_type(%{error: %PetstoreClient.Errors.NetworkTimeoutException{}}), do: "timeout"
+    defp error_type(%{error: %PetstoreClient.Errors.NetworkException{}}), do: "network_error"
+    defp error_type(%{error: %PetstoreClient.Errors.StreamException{}}), do: "network_error"
 
-    defp error_type(%{error: %PetstoreClient.Errors.SerializationError{}}),
+    defp error_type(%{error: %PetstoreClient.Errors.SerializationException{}}),
       do: "serialization_error"
 
     defp error_type(%{error: {:exit, _reason}}), do: "cancelled"
@@ -377,14 +377,14 @@ defmodule PetstoreClient.CallHookRecipeTest do
   test "the error type is timeout network error serialization error cancelled or OTHER as matched" do
     timeout = transport_state_client([fn -> %Req.TransportError{reason: :timeout} end])
 
-    assert {:error, %PetstoreClient.Errors.NetworkTimeoutError{}} =
+    assert {:error, %PetstoreClient.Errors.NetworkTimeoutException{}} =
              call(timeout, template("t004"))
 
     assert next_span().attributes["error.type"] == "timeout"
 
     refused = transport_state_client([fn -> %Req.TransportError{reason: :econnrefused} end])
 
-    assert {:error, %PetstoreClient.Errors.NetworkError{}} =
+    assert {:error, %PetstoreClient.Errors.NetworkException{}} =
              call(refused, template("t004"), max_retries: 0)
 
     assert next_span().attributes["error.type"] == "network_error"
@@ -398,7 +398,7 @@ defmodule PetstoreClient.CallHookRecipeTest do
         }
       end)
 
-    assert_raise PetstoreClient.Errors.SerializationError, fn ->
+    assert_raise PetstoreClient.Errors.SerializationException, fn ->
       PetstoreClient.Api.BaseApi.invoke_api(
         %{
           config:

@@ -127,8 +127,8 @@ module {{moduleName}}
       # @param idle_timeout [Numeric, nil] for a stream call, the longest silence in the body in
       #   milliseconds (+0+ disables it); nil keeps the transport's
       # @return [ApiResult] ApiResult containing deserialized data, status code, raw body, and headers
-      # @raise [Errors::ApiError] if the API call fails
-      # @raise [Errors::SerializationError] if the response body cannot be decoded; the error
+      # @raise [Errors::ApiException] if the API call fails
+      # @raise [Errors::SerializationException] if the response body cannot be decoded; the error
       #   carries the response status, headers and raw body and the request method and path
       def invoke_api_for_result(
         method, path, query_params, header_params, body,
@@ -267,7 +267,7 @@ module {{moduleName}}
           elsif response.body && !response.body.empty?
             begin
               data = decode_success_data(response, return_type, operation_id)
-            rescue ::{{moduleName}}::Errors::SerializationError => e
+            rescue ::{{moduleName}}::Errors::SerializationException => e
               # The error learns which response and request it belongs to.
               raise e.with_response(
                 status_code: response.status_code, headers: response.headers, body: response.body,
@@ -316,7 +316,7 @@ module {{moduleName}}
       # @param spec_operation_id [String, nil] the operation id exactly as the spec writes it
       # @param url_template [String, nil] the spec path template of the operation
       # @return [ApiResult] the result whose data is the open {ByteStream}; its raw body is empty
-      # @raise [Errors::ApiError] if the API call fails
+      # @raise [Errors::ApiException] if the API call fails
       def invoke_api_for_stream(
         method, path, query_params, header_params, body,
         accepts, content_type, auth = nil, raw_body: false, operation_id: nil, request_options: nil,
@@ -351,7 +351,7 @@ module {{moduleName}}
       # @param url_template [String, nil] the spec path template of the operation
       # @param record_separated [Boolean] true when the body is a JSON text sequence (RFC 7464)
       # @return [JsonLinesStream] the open stream of items
-      # @raise [Errors::ApiError] if the call fails
+      # @raise [Errors::ApiException] if the call fails
       def invoke_api_for_json_lines(
         method, path, query_params, header_params, body,
         accepts, content_type, auth = nil, item_type: nil, stream_options: nil, raw_body: false, operation_id: nil,
@@ -396,7 +396,7 @@ module {{moduleName}}
       # @param spec_operation_id [String, nil] the operation id exactly as the spec writes it
       # @param url_template [String, nil] the spec path template of the operation
       # @return [SseStream] the open stream of events
-      # @raise [Errors::ApiError] if the first request fails
+      # @raise [Errors::ApiException] if the first request fails
       def invoke_api_for_sse(
         method, path, query_params, header_params, body,
         accepts, content_type, auth = nil, item_type: nil, terminator: nil, stream_options: nil, raw_body: false,
@@ -446,7 +446,7 @@ module {{moduleName}}
       #   scheme the operation names.
       # @param operation_id [String, nil] the calling operation as +Class.operation+
       # @return [Object, nil] deserialized response or nil
-      # @raise [Errors::ApiError] if the API call fails
+      # @raise [Errors::ApiException] if the API call fails
       def invoke_api(
         method, path, query_params, header_params, body,
         accepts, content_type, return_type, auth = nil, operation_id: nil
@@ -586,7 +586,7 @@ module {{moduleName}}
         end
 
         @api_client.send_request(method, url, headers, body, retry_headers: fresh_headers, **call_options)
-      rescue ::{{moduleName}}::Errors::ApiError => e
+      rescue ::{{moduleName}}::Errors::ApiException => e
         # A failure that carries no request yet (the network, a refused redirect,
         # an undecodable body) learns which request it belongs to.
         e.instance_variable_set(:@request_method, method.to_s.upcase) if e.request_method.nil?
@@ -627,7 +627,7 @@ module {{moduleName}}
         end
 
         @api_client.send_streaming(method, url, headers, body, retry_headers: fresh_headers, **call_options)
-      rescue ::{{moduleName}}::Errors::ApiError => e
+      rescue ::{{moduleName}}::Errors::ApiException => e
         e.instance_variable_set(:@request_method, method.to_s.upcase) if e.request_method.nil?
         e.instance_variable_set(:@request_path, request_path_of(url)) if e.request_path.nil?
         raise
@@ -652,7 +652,7 @@ module {{moduleName}}
       # @param decode_type [String] the type name to decode the body into
       # @param operation_id [String, nil] the calling operation, named in a serialization error
       # @return [Object, nil] the decoded body
-      # @raise [Errors::SerializationError] if the body cannot be decoded
+      # @raise [Errors::SerializationException] if the body cannot be decoded
       def decode_success_body(response, decode_type, operation_id)
         # @type var resp_content_type: String?
         content_type = response.headers.get('content-type')
@@ -682,20 +682,20 @@ module {{moduleName}}
           # return type (the transport base64-encodes binary types);
           # anything else would be a raw string typed as a model, so
           # refuse it and name the Content-Type.
-          raise ::{{moduleName}}::Errors::SerializationError.new(
+          raise ::{{moduleName}}::Errors::SerializationException.new(
             "Unexpected response Content-Type '#{resp_content_type}' for " \
             "#{operation_id || self.class.name.to_s.split('::').last}: expected a JSON body", nil
           )
         end
       end
 
-      # Raises the error ApiError.from_response maps the response to, carrying
+      # Raises the error ApiException.from_response maps the response to, carrying
       # the method and the path (never the query string) of the request. The
       # body is parsed as JSON where possible so that structured error data
       # (e.g. from a +default+ response schema) is available via
-      # {Errors::ApiError#error_body}.
+      # {Errors::ApiException#error_body}.
       def throw_api_error(response, method, url, error_schemas = nil)
-        raise ::{{moduleName}}::Errors::ApiError.from_response(
+        raise ::{{moduleName}}::Errors::ApiException.from_response(
           response.status_code, response.headers, response.body,
           request_method: method.to_s, request_path: request_path_of(url), error_schemas: error_schemas
         )
@@ -748,7 +748,7 @@ module {{moduleName}}
 
         elapsed_ms = ((::{{moduleName}}.clock_of(@api_client).monotonic - started_at) * 1000).floor
         if elapsed_ms >= timeout
-          raise ::{{moduleName}}::Errors::NetworkTimeoutError.new(message: 'The call timed out before it was sent')
+          raise ::{{moduleName}}::Errors::NetworkTimeoutException.new(message: 'The call timed out before it was sent')
         end
 
         call_options.merge(timeout: timeout - elapsed_ms)
@@ -857,7 +857,7 @@ module {{moduleName}}
               # generator does not emit the OAS encoding style), so refuse it
               # rather than putting its to_s on the wire.
               if item.is_a?(Hash) || item.is_a?(Struct) || item.is_a?(Array) || item.respond_to?(:to_hash)
-                raise ::{{moduleName}}::Errors::SerializationError,
+                raise ::{{moduleName}}::Errors::SerializationException,
                       "form-urlencoded field #{key} must be a scalar or array of scalars"
               end
 
@@ -935,7 +935,7 @@ module {{moduleName}}
         last_error = nil
         return_type.values.uniq.each do |type|
           return decode_success_body(response, type, operation_id)
-        rescue ::{{moduleName}}::Errors::SerializationError => e
+        rescue ::{{moduleName}}::Errors::SerializationException => e
           last_error = e
         end
         raise last_error if last_error

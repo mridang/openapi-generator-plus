@@ -6,6 +6,7 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
+import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 
 /**
@@ -106,6 +107,24 @@ public final class CodeNames {
     }
 
     /**
+     * An identifier whose first letter was lower-cased in front of an acronym: the parent generator
+     * camel-cases an operation id with a lower-case first letter before it asks for its name, which
+     * turns {@code STATUSR153} into {@code sTATUSR153}.
+     */
+    private static final Pattern LOWERED_ACRONYM = Pattern.compile("^[a-z][A-Z]{2,}.*");
+
+    /**
+     * Gives an acronym back the capital the parent generator lowered, so {@code sTATUSR153} is read
+     * as the word {@code STATUSR153} and not as the word {@code s} followed by {@code TATUSR153}.
+     * Every other casing already reads the acronym whole, so only snake case differs: it split the
+     * word after its first letter ({@code s_tatusr153}).
+     */
+    static String restoreLoweredAcronym(String id) {
+        return LOWERED_ACRONYM.matcher(id).matches()
+                ? Character.toUpperCase(id.charAt(0)) + id.substring(1) : id;
+    }
+
+    /**
      * The method name of a sanitised operation id. A reserved or digit-leading id takes the
      * descriptor's prefix when it has one; otherwise a leading digit takes {@code n} and a reserved
      * word is escaped once cased.
@@ -113,10 +132,11 @@ public final class CodeNames {
     public String methodName(String sanitizedId) {
         NamingConvention casing = descriptor.operationCasing();
         String prefix = descriptor.operationPrefix();
-        if (prefix != null && (reserved(sanitizedId) || sanitizedId.matches("^\\d.*"))) {
-            return casing.apply(prefix + sanitizedId);
+        String id = restoreLoweredAcronym(sanitizedId);
+        if (prefix != null && (reserved(id) || id.matches("^\\d.*"))) {
+            return casing.apply(prefix + id);
         }
-        String cased = casing.apply(digitLeadingFallback(sanitizedId));
+        String cased = casing.apply(digitLeadingFallback(id));
         if (!reserved(cased) && !descriptor.reservedOperationNames().contains(cased)) {
             return cased;
         }
@@ -200,14 +220,11 @@ public final class CodeNames {
         return prefix + suffix;
     }
 
-    /**
-     * The class of a status error: the stem and the error suffix, or {@code InternalServerError}
-     * alone when the suffix is {@code Error}.
-     */
+    /** The suffix of every SDK error class in all twelve languages. */
+    public static final String ERROR_SUFFIX = "Exception";
+
+    /** The class of a status error: the stem and the error suffix, so {@code InternalServerErrorException}. */
     public static String defaultStatusClassName(String stem, String suffix) {
-        if ("InternalServerError".equals(stem) && "Error".equals(suffix)) {
-            return stem;
-        }
         return stem + suffix;
     }
 
@@ -297,6 +314,23 @@ public final class CodeNames {
             return owner + enumName;
         }
         return enumName;
+    }
+
+    /**
+     * The inline enum type a default names, from the type the model declares for the field. An enum
+     * nested in its owner is named through the owner outside the model's own body, unless the
+     * declared type already carries the owner ({@code qualifiesOwnNestedTypes}) or the language
+     * names it bare in its owner.
+     *
+     * @param owner the owning model's class name
+     * @param declared the enum type as the model's field prints it
+     */
+    public String declaredInlineEnumType(String owner, String declared) {
+        if (descriptor.nestsInlineEnums() && !descriptor.nestedEnumsBareInOwner()
+                && !descriptor.qualifiesOwnNestedTypes()) {
+            return owner + descriptor.nestingSeparator() + declared;
+        }
+        return declared;
     }
 
     /**

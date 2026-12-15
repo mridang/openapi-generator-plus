@@ -166,9 +166,10 @@ class OperationDecoratorTest {
 
     @Test
     @SuppressWarnings("unchecked")
-    void errorSuffixFollowsTheLanguageConvention() {
+    void errorSuffixIsExceptionInEveryLanguage() {
         assertEquals("Exception", ((AbstractBetterCodegen) new BetterJavaCodegen()).errorSuffix());
-        assertEquals("Error", ((AbstractBetterCodegen) new io.github.mridang.codegen.generators.ruby.BetterRubyCodegen()).errorSuffix());
+        assertEquals("Exception", ((AbstractBetterCodegen) new io.github.mridang.codegen.generators.ruby.BetterRubyCodegen()).errorSuffix());
+        assertEquals("Exception", ((AbstractBetterCodegen) new io.github.mridang.codegen.generators.go.BetterGoCodegen()).errorSuffix());
     }
 
     @Test

@@ -21,7 +21,7 @@ module Petstore::Client
   module Models
     # Tuple model for GeoPoint: a JSON array of exactly 3 elements, read and written in index order.
     # A value is immutable and is built positionally or by name. Decoding a shorter or longer array raises
-    # Errors::SerializationError.
+    # Errors::SerializationException.
     GeoPoint = Data.define(:item0, :item1, :item2)
 
     # Element types and formats of GeoPoint, in index order (read by ObjectSerializer#deserialize_tuple).

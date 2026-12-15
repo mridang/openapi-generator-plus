@@ -145,7 +145,7 @@ describe {{moduleName}}::Api::StoreApi do
       begin
         query = {{moduleName}}::Models::PhotoMetadata.new(caption: 'c', location: { 'lat' => Float::NAN })
         _ { api.search_store({{moduleName}}::Api::Options::SearchStoreOptions.new(q: query)) }
-          .must_raise({{moduleName}}::Errors::SerializationError)
+          .must_raise({{moduleName}}::Errors::SerializationException)
         _(captured.empty?).must_equal(true)
       ensure
         server.close
@@ -224,7 +224,7 @@ describe {{moduleName}}::Api::StoreApi do
         options = {{moduleName}}::Api::Options::GetOrderByTrackingIdOptions.new(
           session_id: '1B9D6BCD-BBFD-4B2D-9B5D-AB8DFBBD4BED', since: Time.utc(2026, 1, 1)
         )
-        err = _ { api.get_order_by_tracking_id('not-a-uuid', options) }.must_raise({{moduleName}}::Errors::SerializationError)
+        err = _ { api.get_order_by_tracking_id('not-a-uuid', options) }.must_raise({{moduleName}}::Errors::SerializationException)
         _(err.message).must_equal('Invalid UUID for format: uuid: "not-a-uuid"')
         _(captured.empty?).must_equal(true)
       ensure
@@ -239,7 +239,7 @@ describe {{moduleName}}::Api::StoreApi do
     it 'the response status selects which declared variant decodes a response and a misfit is refused' do
       api, server, thread, _captured = capture_wire_request('{"receiptCode":"rcpt","expiresAt":"2030-01-01T00:00:00Z"}')
       begin
-        _ { api.reserve_stock }.must_raise({{moduleName}}::Errors::SerializationError)
+        _ { api.reserve_stock }.must_raise({{moduleName}}::Errors::SerializationException)
       ensure
         server.close
         thread.join(2)
@@ -293,7 +293,7 @@ describe {{moduleName}}::Api::StoreApi do
     it 'a success response with a literal null body for an operation that must return one raises an error' do
       api, server, thread, = capture_wire_request('null')
       begin
-        _(-> { api.get_inventory }).must_raise {{moduleName}}::Errors::ApiError
+        _(-> { api.get_inventory }).must_raise {{moduleName}}::Errors::ApiException
       ensure
         server.close
         thread.join(2)
@@ -568,7 +568,7 @@ describe {{moduleName}}::Api::StoreApi do
     it 'getting an order that is not found raises the not found error' do
       api, server, thread = new_store_api_for_mock(404, 'application/json', '{"message":"Order not found"}')
       begin
-        _(-> { api.get_order_by_id(99_999) }).must_raise {{moduleName}}::Errors::NotFoundError
+        _(-> { api.get_order_by_id(99_999) }).must_raise {{moduleName}}::Errors::NotFoundException
       ensure
         server.close
         thread.join(2)
@@ -579,7 +579,7 @@ describe {{moduleName}}::Api::StoreApi do
     it 'get Order By Id picks the status specific error class for each typed status route' do
       api, server, thread = new_store_api_for_mock(400, 'application/json', '{"message":"Bad request"}')
       begin
-        _(-> { api.get_order_by_id(1) }).must_raise {{moduleName}}::Errors::BadRequestError
+        _(-> { api.get_order_by_id(1) }).must_raise {{moduleName}}::Errors::BadRequestException
       ensure
         server.close
         thread.join(2)
@@ -597,7 +597,7 @@ describe {{moduleName}}::Api::StoreApi do
           status: 'placed',
           complete: false
         )
-        _(-> { api.place_order(order) }).must_raise {{moduleName}}::Errors::InternalServerError
+        _(-> { api.place_order(order) }).must_raise {{moduleName}}::Errors::InternalServerErrorException
       ensure
         server.close
         thread.join(2)
@@ -608,7 +608,7 @@ describe {{moduleName}}::Api::StoreApi do
     it 'deleting an order that is not found raises the not found error' do
       api, server, thread = new_store_api_for_mock(404, 'application/json', '{"message":"Order not found"}')
       begin
-        _(-> { api.delete_order(99_999) }).must_raise {{moduleName}}::Errors::NotFoundError
+        _(-> { api.delete_order(99_999) }).must_raise {{moduleName}}::Errors::NotFoundException
       ensure
         server.close
         thread.join(2)
@@ -631,7 +631,7 @@ describe {{moduleName}}::Api::StoreApi do
       block = doc_block('get_stock_item')
       _(block.first).must_equal '# Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.'
       _(block.grep(/\A# @param options \[GetStockItemOptions\]/).size).must_equal 1
-      _(block).must_include '# @raise [ApiError] if fails to make API call'
+      _(block).must_include '# @raise [ApiException] if fails to make API call'
     end
   end
 
@@ -819,7 +819,7 @@ describe {{moduleName}}::Api::StoreApi do
     it 'a response body is checked only against the schema of its own status code' do
       api, server, thread, = capture_wire_request('{"reservationId":31,"quantity":4}', status_line: '201 Created')
       begin
-        _ { api.reserve_stock }.must_raise({{moduleName}}::Errors::SerializationError)
+        _ { api.reserve_stock }.must_raise({{moduleName}}::Errors::SerializationException)
       ensure
         server.close
         thread.join(2)
@@ -962,7 +962,7 @@ describe {{moduleName}}::Api::StoreApi do
     # bhv: headers502
     it 'a response header that does not parse as its declared type raises a serialization error' do
       err = _ { {{moduleName}}::Api::Options::GetMemoResponseHeaders.from_headers({ 'x-revision' => 'seven' }) }
-            .must_raise({{moduleName}}::Errors::SerializationError)
+            .must_raise({{moduleName}}::Errors::SerializationException)
 
       _(err.message).must_equal "Response header 'X-Revision' is not a valid integer: 'seven'"
     end
@@ -979,7 +979,7 @@ describe {{moduleName}}::Api::StoreApi do
     # bhv: headers801
     it 'a date-time response header that is not rfc3339 raises a serialization error' do
       err = _ { {{moduleName}}::Api::Options::GetMemoResponseHeaders.from_headers({ 'x-expires-at' => 'soon' }) }
-            .must_raise({{moduleName}}::Errors::SerializationError)
+            .must_raise({{moduleName}}::Errors::SerializationException)
 
       _(err.message).must_equal "Response header 'X-Expires-At' is not a valid date-time: 'soon'"
     end

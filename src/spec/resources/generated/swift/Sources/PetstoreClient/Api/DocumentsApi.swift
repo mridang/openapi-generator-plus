@@ -28,7 +28,7 @@ public final class DocumentsApi: BaseApi, DocumentsApiProtocol, @unchecked Senda
   {
     let result = try await searchDocumentsWithHTTPInfo(options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for searchDocuments but received none",
         responseBody: result.rawBody,

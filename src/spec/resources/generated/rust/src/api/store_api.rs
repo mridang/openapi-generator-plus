@@ -21,7 +21,7 @@ use crate::api_client::MultipartValue;
 use crate::api_result::ApiResult;
 use crate::auth::Authenticator;
 use crate::configuration::Configuration;
-use crate::errors::api_error::ApiError;
+use crate::errors::api_exception::ApiException;
 use crate::json_lines_stream::JsonLinesStream;
 use crate::models::*;
 use crate::object_serializer;
@@ -102,14 +102,14 @@ impl StoreApi {
     ) -> Result<Account, crate::Error> {
         let result = self.create_account_with_http_info(account, options).await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for create_account but received none".to_string(),
                 Some(headers),
@@ -189,8 +189,8 @@ impl StoreApi {
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
-    /// * HTTP 400: [`BadRequestError`](crate::errors::BadRequestError)
-    /// * HTTP 404: [`NotFoundError`](crate::errors::NotFoundError)
+    /// * HTTP 400: [`BadRequestException`](crate::errors::BadRequestException)
+    /// * HTTP 404: [`NotFoundException`](crate::errors::NotFoundException)
     pub async fn delete_order(
         &self,
         order_id: i64,
@@ -505,14 +505,14 @@ impl StoreApi {
     ) -> Result<ApiResponse, crate::Error> {
         let result = self.get_audit_trail_with_http_info(options).await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for get_audit_trail but received none".to_string(),
                 Some(headers),
@@ -600,14 +600,14 @@ impl StoreApi {
             .get_by_swatch_with_http_info(path_swatch, options)
             .await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for get_by_swatch but received none".to_string(),
                 Some(headers),
@@ -754,14 +754,14 @@ impl StoreApi {
     ) -> Result<Defaults, crate::Error> {
         let result = self.get_defaults_with_http_info(options).await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for get_defaults but received none".to_string(),
                 Some(headers),
@@ -840,14 +840,14 @@ impl StoreApi {
     ) -> Result<Department, crate::Error> {
         let result = self.get_department_with_http_info(options).await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for get_department but received none".to_string(),
                 Some(headers),
@@ -926,14 +926,14 @@ impl StoreApi {
     ) -> Result<Vec<std::collections::HashMap<String, Category>>, crate::Error> {
         let result = self.get_grouped_categories_with_http_info(options).await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for get_grouped_categories but received none".to_string(),
                 Some(headers),
@@ -1017,14 +1017,14 @@ impl StoreApi {
     ) -> Result<std::collections::HashMap<String, i32>, crate::Error> {
         let result = self.get_inventory_with_http_info(options).await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for get_inventory but received none".to_string(),
                 Some(headers),
@@ -1108,14 +1108,14 @@ impl StoreApi {
     ) -> Result<Vec<Vec<i32>>, crate::Error> {
         let result = self.get_matrix_with_http_info(options).await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for get_matrix but received none".to_string(),
                 Some(headers),
@@ -1213,14 +1213,14 @@ impl StoreApi {
             .get_memo_with_http_info(memo_id, server, options)
             .await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for get_memo but received none".to_string(),
                 Some(headers),
@@ -1260,20 +1260,21 @@ impl StoreApi {
         let request_content_type = request_content_type.unwrap_or("application/json");
         if memo_id.is_empty() {
             return Err(Box::new(
-                crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
-                    "Missing the required parameter '{}' when calling StoreApi.get_memo",
-                    "memo_id"
-                )),
+                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
+                    format!(
+                        "Missing the required parameter '{}' when calling StoreApi.get_memo",
+                        "memo_id"
+                    ),
+                ),
             ));
         }
         /* A `.` or `..` segment is path navigation (RFC 3986 section 5.2.4): the
          * URL parser would collapse it and silently re-route the request. */
         if memo_id == "." || memo_id == ".." {
             return Err(Box::new(
-                crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
-                    "Path parameter '{}' must not be '.' or '..'",
-                    "memoId"
-                )),
+                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
+                    format!("Path parameter '{}' must not be '.' or '..'", "memoId"),
+                ),
             ));
         }
 
@@ -1345,14 +1346,14 @@ impl StoreApi {
     ) -> Result<rust_decimal::Decimal, crate::Error> {
         let result = self.get_native_amount_with_http_info(options).await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for get_native_amount but received none".to_string(),
                 Some(headers),
@@ -1433,14 +1434,14 @@ impl StoreApi {
     ) -> Result<NativeValues, crate::Error> {
         let result = self.get_native_values_with_http_info(options).await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for get_native_values but received none".to_string(),
                 Some(headers),
@@ -1685,8 +1686,8 @@ impl StoreApi {
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
-    /// * HTTP 400: [`BadRequestError`](crate::errors::BadRequestError)
-    /// * HTTP 404: [`NotFoundError`](crate::errors::NotFoundError)
+    /// * HTTP 400: [`BadRequestException`](crate::errors::BadRequestException)
+    /// * HTTP 404: [`NotFoundException`](crate::errors::NotFoundException)
     pub async fn get_order_by_id(
         &self,
         order_id: i64,
@@ -1696,14 +1697,14 @@ impl StoreApi {
             .get_order_by_id_with_http_info(order_id, options)
             .await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for get_order_by_id but received none".to_string(),
                 Some(headers),
@@ -1802,14 +1803,14 @@ impl StoreApi {
             .get_order_by_tracking_id_with_http_info(tracking_id, options)
             .await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for get_order_by_tracking_id but received none"
                     .to_string(),
@@ -1874,7 +1875,7 @@ impl StoreApi {
          * missing Options is a programming error and is rejected up front,
          * matching the required-param validation the other SDKs perform. */
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
-            Box::new(crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!("Missing the required parameter '{}' when calling StoreApi.get_order_by_tracking_id", "sessionId")))
+            Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling StoreApi.get_order_by_tracking_id", "sessionId")))
         })?;
         /* An object-valued parameter in form style with explode=true becomes one
          * `name=value` pair per property, in declaration order (D47). */
@@ -1912,7 +1913,7 @@ impl StoreApi {
          * missing Options is a programming error and is rejected up front,
          * matching the required-param validation the other SDKs perform. */
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
-            Box::new(crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!("Missing the required parameter '{}' when calling StoreApi.get_order_by_tracking_id", "since")))
+            Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling StoreApi.get_order_by_tracking_id", "since")))
         })?;
         /* An object-valued parameter in form style with explode=true becomes one
          * `name=value` pair per property, in declaration order (D47). */
@@ -1988,14 +1989,14 @@ impl StoreApi {
     ) -> Result<StockItem, crate::Error> {
         let result = self.get_stock_item_with_http_info(options).await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for get_stock_item but received none".to_string(),
                 Some(headers),
@@ -2104,14 +2105,14 @@ impl StoreApi {
     ) -> Result<Swatch, crate::Error> {
         let result = self.get_swatch_with_http_info(options).await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for get_swatch but received none".to_string(),
                 Some(headers),
@@ -2190,14 +2191,14 @@ impl StoreApi {
     ) -> Result<Vec<std::collections::HashMap<String, Swatch>>, crate::Error> {
         let result = self.get_swatch_groups_with_http_info(options).await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for get_swatch_groups but received none".to_string(),
                 Some(headers),
@@ -2282,14 +2283,14 @@ impl StoreApi {
     {
         let result = self.get_timestamp_groups_with_http_info(options).await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for get_timestamp_groups but received none".to_string(),
                 Some(headers),
@@ -2374,14 +2375,14 @@ impl StoreApi {
     ) -> Result<TreeNode, crate::Error> {
         let result = self.get_tree_with_http_info(options).await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for get_tree but received none".to_string(),
                 Some(headers),
@@ -2500,20 +2501,21 @@ impl StoreApi {
         let request_content_type = request_content_type.unwrap_or("application/json");
         if memo_id.is_empty() {
             return Err(Box::new(
-                crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
-                    "Missing the required parameter '{}' when calling StoreApi.head_memo",
-                    "memo_id"
-                )),
+                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
+                    format!(
+                        "Missing the required parameter '{}' when calling StoreApi.head_memo",
+                        "memo_id"
+                    ),
+                ),
             ));
         }
         /* A `.` or `..` segment is path navigation (RFC 3986 section 5.2.4): the
          * URL parser would collapse it and silently re-route the request. */
         if memo_id == "." || memo_id == ".." {
             return Err(Box::new(
-                crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
-                    "Path parameter '{}' must not be '.' or '..'",
-                    "memoId"
-                )),
+                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
+                    format!("Path parameter '{}' must not be '.' or '..'", "memoId"),
+                ),
             ));
         }
 
@@ -2579,14 +2581,14 @@ impl StoreApi {
     ) -> Result<Vec<rust_decimal::Decimal>, crate::Error> {
         let result = self.list_native_amounts_with_http_info(options).await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for list_native_amounts but received none".to_string(),
                 Some(headers),
@@ -2708,20 +2710,21 @@ impl StoreApi {
         let request_content_type = request_content_type.unwrap_or("application/json");
         if memo_id.is_empty() {
             return Err(Box::new(
-                crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
-                    "Missing the required parameter '{}' when calling StoreApi.options_memo",
-                    "memo_id"
-                )),
+                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
+                    format!(
+                        "Missing the required parameter '{}' when calling StoreApi.options_memo",
+                        "memo_id"
+                    ),
+                ),
             ));
         }
         /* A `.` or `..` segment is path navigation (RFC 3986 section 5.2.4): the
          * URL parser would collapse it and silently re-route the request. */
         if memo_id == "." || memo_id == ".." {
             return Err(Box::new(
-                crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
-                    "Path parameter '{}' must not be '.' or '..'",
-                    "memoId"
-                )),
+                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
+                    format!("Path parameter '{}' must not be '.' or '..'", "memoId"),
+                ),
             ));
         }
 
@@ -2812,14 +2815,14 @@ impl StoreApi {
             .patch_memo_with_http_info(memo_id, memo, options)
             .await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for patch_memo but received none".to_string(),
                 Some(headers),
@@ -2859,20 +2862,21 @@ impl StoreApi {
         let request_content_type = request_content_type.unwrap_or("application/json");
         if memo_id.is_empty() {
             return Err(Box::new(
-                crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
-                    "Missing the required parameter '{}' when calling StoreApi.patch_memo",
-                    "memo_id"
-                )),
+                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
+                    format!(
+                        "Missing the required parameter '{}' when calling StoreApi.patch_memo",
+                        "memo_id"
+                    ),
+                ),
             ));
         }
         /* A `.` or `..` segment is path navigation (RFC 3986 section 5.2.4): the
          * URL parser would collapse it and silently re-route the request. */
         if memo_id == "." || memo_id == ".." {
             return Err(Box::new(
-                crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
-                    "Path parameter '{}' must not be '.' or '..'",
-                    "memoId"
-                )),
+                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
+                    format!("Path parameter '{}' must not be '.' or '..'", "memoId"),
+                ),
             ));
         }
 
@@ -2936,7 +2940,7 @@ impl StoreApi {
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
-    /// * HTTP 400: [`BadRequestError`](crate::errors::BadRequestError)
+    /// * HTTP 400: [`BadRequestException`](crate::errors::BadRequestException)
     pub async fn place_order(
         &self,
         order: Option<Order>,
@@ -2944,14 +2948,14 @@ impl StoreApi {
     ) -> Result<Order, crate::Error> {
         let result = self.place_order_with_http_info(order, options).await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for place_order but received none".to_string(),
                 Some(headers),
@@ -3036,21 +3040,21 @@ impl StoreApi {
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
-    /// * HTTP 400: [`BadRequestError`](crate::errors::BadRequestError)
+    /// * HTTP 400: [`BadRequestException`](crate::errors::BadRequestException)
     pub async fn reserve_stock(
         &self,
         options: Option<&ReserveStockOptions>,
     ) -> Result<ReserveStockResponse, crate::Error> {
         let result = self.reserve_stock_with_http_info(options).await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for reserve_stock but received none".to_string(),
                 Some(headers),
@@ -3143,14 +3147,14 @@ impl StoreApi {
     ) -> Result<Vec<Order>, crate::Error> {
         let result = self.search_store_with_http_info(options).await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for search_store but received none".to_string(),
                 Some(headers),
@@ -3377,7 +3381,7 @@ impl StoreApi {
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
-    /// * HTTP 403: [`AccessRefusalError`](crate::errors::AccessRefusalError), a ForbiddenError with a [`AccessRefusal`](crate::models::AccessRefusal) body
+    /// * HTTP 403: [`AccessRefusalException`](crate::errors::AccessRefusalException), a ForbiddenException with a [`AccessRefusal`](crate::models::AccessRefusal) body
     pub async fn submit_ticket(
         &self,
         submit_ticket: SubmitTicket,
@@ -3387,14 +3391,14 @@ impl StoreApi {
             .submit_ticket_with_http_info(submit_ticket, options)
             .await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for submit_ticket but received none".to_string(),
                 Some(headers),
@@ -3474,8 +3478,8 @@ impl StoreApi {
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[(
                 "403",
-                crate::errors::AccessRefusalError::from_error_response
-                    as crate::errors::api_error::ErrorFactory,
+                crate::errors::AccessRefusalException::from_error_response
+                    as crate::errors::api_exception::ErrorFactory,
             )],
             /* security-none suppression: this operation is declared
              * `security: []` (explicitly unauthenticated). Pass the no-auth
@@ -3611,20 +3615,21 @@ impl StoreApi {
         let request_content_type = request_content_type.unwrap_or("application/json");
         if memo_id.is_empty() {
             return Err(Box::new(
-                crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
-                    "Missing the required parameter '{}' when calling StoreApi.trace_memo",
-                    "memo_id"
-                )),
+                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
+                    format!(
+                        "Missing the required parameter '{}' when calling StoreApi.trace_memo",
+                        "memo_id"
+                    ),
+                ),
             ));
         }
         /* A `.` or `..` segment is path navigation (RFC 3986 section 5.2.4): the
          * URL parser would collapse it and silently re-route the request. */
         if memo_id == "." || memo_id == ".." {
             return Err(Box::new(
-                crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
-                    "Path parameter '{}' must not be '.' or '..'",
-                    "memoId"
-                )),
+                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
+                    format!("Path parameter '{}' must not be '.' or '..'", "memoId"),
+                ),
             ));
         }
 

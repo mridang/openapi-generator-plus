@@ -8,7 +8,7 @@ import { Configuration } from '../../src/configuration{{importFileExtension}}';
 import { DefaultApiClient } from '../../src/default-api-client{{importFileExtension}}';
 import { TransportOptions } from '../../src/transport-options{{importFileExtension}}';
 import { Account, Availability, Defaults, DefaultsModeEnum, Order, OrderStatusEnum, Category, PhotoMetadata, PhotoMetadataLocation, Priority, ReservationReceipt, ReserveStockResponse, Swatch, TreeNode } from '../../src/models/index{{importFileExtension}}';
-import { BadGatewayError, BadRequestError, ClientError, ConflictError, ForbiddenError, InternalServerError, NotFoundError, SerializationError, UnauthorizedError, UnprocessableEntityError } from '../../src/errors/index{{importFileExtension}}';
+import { BadGatewayException, BadRequestException, ClientException, ConflictException, ForbiddenException, InternalServerErrorException, NotFoundException, SerializationException, UnauthorizedException, UnprocessableEntityException } from '../../src/errors/index{{importFileExtension}}';
 
 import { uuid, type UUID } from '../../src/brand{{importFileExtension}}';
 import { Temporal } from 'temporal-polyfill';
@@ -50,8 +50,8 @@ describe('StoreApi', () => {
       failure = error;
     }
 
-    expect(failure).toBeInstanceOf(SerializationError);
-    expect((failure as SerializationError).message).toBe("Response header 'X-Revision' is not a valid integer: 'seven'");
+    expect(failure).toBeInstanceOf(SerializationException);
+    expect((failure as SerializationException).message).toBe("Response header 'X-Revision' is not a valid integer: 'seven'");
   });
 
   // bhv: headers800
@@ -70,8 +70,8 @@ describe('StoreApi', () => {
       failure = error;
     }
 
-    expect(failure).toBeInstanceOf(SerializationError);
-    expect((failure as SerializationError).message).toBe("Response header 'X-Expires-At' is not a valid date-time: 'soon'");
+    expect(failure).toBeInstanceOf(SerializationException);
+    expect((failure as SerializationException).message).toBe("Response header 'X-Expires-At' is not a valid date-time: 'soon'");
   });
 
   // bhv: operations102
@@ -231,7 +231,7 @@ describe('StoreApi nested container deserialization', () => {
   ] as const) {
       const { api: mockApi, close } = await createMockServer(200, 'application/json', body);
       try {
-        await expect(mockApi.getMatrix()).rejects.toBeInstanceOf(SerializationError);
+        await expect(mockApi.getMatrix()).rejects.toBeInstanceOf(SerializationException);
       } finally {
         close();
       }
@@ -247,7 +247,7 @@ describe('StoreApi nested container deserialization', () => {
   ] as const) {
       const { api: mockApi, close } = await createMockServer(200, 'application/json', body);
       try {
-        await expect(mockApi.getInventory()).rejects.toBeInstanceOf(SerializationError);
+        await expect(mockApi.getInventory()).rejects.toBeInstanceOf(SerializationException);
       } finally {
         close();
       }
@@ -370,7 +370,7 @@ describe('StoreApi response shapes', () => {
   test('a response body is checked only against the schema of its own status code', async () => {
     const { api: mockApi, close } = await createMockServer(201, 'application/json', '{"reservationId":31,"quantity":4}');
     try {
-      await expect(mockApi.reserveStock()).rejects.toThrow(SerializationError);
+      await expect(mockApi.reserveStock()).rejects.toThrow(SerializationException);
     } finally {
       close();
     }
@@ -380,7 +380,7 @@ describe('StoreApi response shapes', () => {
   test('the response status selects which declared variant decodes a response and a misfit is refused', async () => {
     const { api: mockApi, close } = await createMockServer(200, 'application/json', '{"receiptCode":"R-1","expiresAt":"2030-01-01T00:00:00Z"}');
     try {
-      await expect(mockApi.reserveStock()).rejects.toThrow(SerializationError);
+      await expect(mockApi.reserveStock()).rejects.toThrow(SerializationException);
     } finally {
       close();
     }
@@ -422,7 +422,7 @@ describe('StoreApi response shapes', () => {
       '{"receiptCode":"R-1","expiresAt":"2030-01-01T00:00:00Z"}',
     );
     try {
-      await expect(mockApi.reserveStock()).rejects.toThrow(SerializationError);
+      await expect(mockApi.reserveStock()).rejects.toThrow(SerializationException);
     } finally {
       close();
     }
@@ -613,7 +613,7 @@ describe('StoreApi content-encoded query parameters', () => {
       s.searchStore({ q: new PhotoMetadata({ location: new PhotoMetadataLocation({ lng: Number.POSITIVE_INFINITY }) }) }),
     );
 
-    await expect(call).rejects.toBeInstanceOf(SerializationError);
+    await expect(call).rejects.toBeInstanceOf(SerializationException);
     expect(hits).toBe(0);
   });
 
@@ -624,7 +624,7 @@ describe('StoreApi content-encoded query parameters', () => {
       s.searchStore({ q: new PhotoMetadata({ location: new PhotoMetadataLocation({ lat: Number.NaN }) }) }),
     );
 
-    await expect(call).rejects.toBeInstanceOf(SerializationError);
+    await expect(call).rejects.toBeInstanceOf(SerializationException);
     expect(hits).toBe(0);
   });
 
@@ -757,15 +757,15 @@ describe('StoreApi error dispatch through the typed status routes', () => {
   // bhv: operations110
   test('get Order By Id picks the status specific error class for each typed status route', async () => {
     for (const [status, expected] of [
-    [400, BadRequestError],
-    [401, UnauthorizedError],
-    [403, ForbiddenError],
-    [404, NotFoundError],
-    [409, ConflictError],
-    [418, ClientError],
-    [422, UnprocessableEntityError],
-    [500, InternalServerError],
-    [502, BadGatewayError],
+    [400, BadRequestException],
+    [401, UnauthorizedException],
+    [403, ForbiddenException],
+    [404, NotFoundException],
+    [409, ConflictException],
+    [418, ClientException],
+    [422, UnprocessableEntityException],
+    [500, InternalServerErrorException],
+    [502, BadGatewayException],
   ] as const) {
       const statusApi = new StoreApi(
         new DefaultApiClient(TransportOptions.builder().maxRetries(0).build()),
@@ -775,7 +775,7 @@ describe('StoreApi error dispatch through the typed status routes', () => {
       const error = await statusApi.getOrderById(1n).catch((e: unknown) => e);
 
       expect((error as Error).constructor).toBe(expected);
-      expect((error as ClientError).statusCode).toBe(status);
+      expect((error as ClientException).statusCode).toBe(status);
     }
   });
 
@@ -786,7 +786,7 @@ describe('StoreApi', () => {
   test('getting an order that is not found raises the not found error', async () => {
     const { api: mockApi, close } = await createMockServer(404, 'application/json', '{"message":"Order not found"}');
     try {
-      await expect(mockApi.getOrderById(99999n)).rejects.toBeInstanceOf(NotFoundError);
+      await expect(mockApi.getOrderById(99999n)).rejects.toBeInstanceOf(NotFoundException);
     } finally {
       close();
     }
@@ -804,7 +804,7 @@ describe('StoreApi', () => {
         status: OrderStatusEnum.Placed,
         complete: false,
       });
-      await expect(mockApi.placeOrder(order)).rejects.toBeInstanceOf(InternalServerError);
+      await expect(mockApi.placeOrder(order)).rejects.toBeInstanceOf(InternalServerErrorException);
     } finally {
       close();
     }
@@ -814,7 +814,7 @@ describe('StoreApi', () => {
   test('deleting an order that is not found raises the not found error', async () => {
     const { api: mockApi, close } = await createMockServer(404, 'application/json', '{"message":"Order not found"}');
     try {
-      await expect(mockApi.deleteOrder(99999n)).rejects.toBeInstanceOf(NotFoundError);
+      await expect(mockApi.deleteOrder(99999n)).rejects.toBeInstanceOf(NotFoundException);
     } finally {
       close();
     }
@@ -839,7 +839,7 @@ describe('StoreApi operation without parameters or security', () => {
       );
 
       await expect(mockApi.getInventory({ headers: { 'X-Call': '1' }, maxRetries: 0 })).rejects.toBeInstanceOf(
-        InternalServerError,
+        InternalServerErrorException,
       );
       expect(seen).toEqual(['1']);
     } finally {

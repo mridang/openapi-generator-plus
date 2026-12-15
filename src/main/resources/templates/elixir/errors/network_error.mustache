@@ -1,13 +1,13 @@
 {{>api_info}}
 
-defmodule {{moduleName}}.Errors.NetworkError do
+defmodule {{moduleName}}.Errors.NetworkException do
   @moduledoc """
   Exception for a request that received no HTTP response: connection refused,
   DNS failure, TLS failure, or connection reset. The status code is always 0
   and the underlying transport exception is kept as the `cause`.
   """
 
-  alias {{moduleName}}.Errors.ApiError
+  alias {{moduleName}}.Errors.ApiException
 
   defexception [
     :message,
@@ -50,17 +50,17 @@ defmodule {{moduleName}}.Errors.NetworkError do
   def exception(msg) when is_binary(msg), do: %__MODULE__{message: msg, status_code: 0}
 
   @impl true
-  def message(%__MODULE__{} = error), do: ApiError.message(struct(ApiError, Map.from_struct(error)))
+  def message(%__MODULE__{} = error), do: ApiException.message(struct(ApiException, Map.from_struct(error)))
 
   @family [
-    {{moduleName}}.Errors.NetworkError,
-    {{moduleName}}.Errors.NetworkTimeoutError,
-    {{moduleName}}.Errors.StreamError
+    {{moduleName}}.Errors.NetworkException,
+    {{moduleName}}.Errors.NetworkTimeoutException,
+    {{moduleName}}.Errors.StreamException
   ]
 
   @doc """
-  Returns `true` if `term` is a `NetworkError` or one of the errors that
-  specialise it (`NetworkTimeoutError` and `StreamError`), `false` otherwise.
+  Returns `true` if `term` is a `NetworkException` or one of the errors that
+  specialise it (`NetworkTimeoutException` and `StreamException`), `false` otherwise.
   """
   @spec network_error?(term()) :: boolean()
   def network_error?(%module{}), do: module in @family

@@ -1289,7 +1289,7 @@ func TestPetApi_GetPetAvatarThumbnailDecodesAJSONStringLiteralAsBase64Bytes(t *t
 	}
 }
 
-// A JSON string literal that is not valid base64 is a SerializationError.
+// A JSON string literal that is not valid base64 is a SerializationException.
 // bhv: operations063
 func TestPetApi_GetPetAvatarThumbnailRejectsMalformedBase64WithASerializationError(t *testing.T) {
 	t.Parallel()
@@ -1302,9 +1302,9 @@ func TestPetApi_GetPetAvatarThumbnailRejectsMalformedBase64WithASerializationErr
 	api := newPetApiForMock(t, server)
 
 	_, err := api.GetPetAvatarThumbnail(context.Background(), int64(1))
-	var serErr *pkgerrors.SerializationError
+	var serErr *pkgerrors.SerializationException
 	if !errors.As(err, &serErr) {
-		t.Fatalf("expected *SerializationError, got %T: %v", err, err)
+		t.Fatalf("expected *SerializationException, got %T: %v", err, err)
 	}
 }
 
@@ -1475,9 +1475,9 @@ func TestPetApi_ANonNullRequiredNullableQueryParameterIsSentWithItsValue(t *test
 		defer func() { _ = client.Close() }()
 
 		_, err = client.Pet.GetPetById(context.Background(), int64(1), nil)
-		var apiErr *pkgerrors.ApiError
+		var apiErr *pkgerrors.ApiException
 		if !errors.As(err, &apiErr) {
-			t.Fatalf("expected a typed *ApiError for an empty success body, got %T: %v", err, err)
+			t.Fatalf("expected a typed *ApiException for an empty success body, got %T: %v", err, err)
 		}
 	})
 }
@@ -1928,16 +1928,16 @@ func TestPetApi_ErrorHandlingReturnsANotFoundErrorForAMissingPet(t *testing.T) {
 	if err == nil {
 		t.Fatal("expected error for non-existent pet")
 	}
-	var notFound *pkgerrors.NotFoundError
+	var notFound *pkgerrors.NotFoundException
 	if !errors.As(err, &notFound) {
-		t.Fatalf("expected *NotFoundError, got %T: %v", err, err)
+		t.Fatalf("expected *NotFoundException, got %T: %v", err, err)
 	}
 	if notFound.StatusCode() != 404 {
 		t.Errorf("expected status 404, got %d", notFound.StatusCode())
 	}
 }
 
-// A 500 response is a typed InternalServerError that carries its status code.
+// A 500 response is a typed InternalServerErrorException that carries its status code.
 // bhv: operations038
 func TestPetApi_ErrorHandlingRaisesTheServerErrorForAFailingPetCall(t *testing.T) {
 	t.Parallel()
@@ -1950,9 +1950,9 @@ func TestPetApi_ErrorHandlingRaisesTheServerErrorForAFailingPetCall(t *testing.T
 	api := newPetApiForMock(t, server)
 
 	_, err := api.GetPetById(context.Background(), int64(1), nil)
-	var serverErr *pkgerrors.InternalServerError
+	var serverErr *pkgerrors.InternalServerErrorException
 	if !errors.As(err, &serverErr) {
-		t.Fatalf("expected *InternalServerError, got %T: %v", err, err)
+		t.Fatalf("expected *InternalServerErrorException, got %T: %v", err, err)
 	}
 	if serverErr.StatusCode() != 500 {
 		t.Errorf("expected status 500, got %d", serverErr.StatusCode())
@@ -1960,7 +1960,7 @@ func TestPetApi_ErrorHandlingRaisesTheServerErrorForAFailingPetCall(t *testing.T
 }
 
 // convenience-empty-body-handling: a 2xx response with an empty body for a
-// body-returning operation must surface a typed ApiError from the convenience
+// body-returning operation must surface a typed ApiException from the convenience
 // method (not a silent nil / zero-valued struct), while WithHTTPInfo reports
 // nil Data.
 // bhv: operations036
@@ -1977,11 +1977,11 @@ func TestPetApi_EmptyBodyOnABodyReturningOpThrowsApiError(t *testing.T) {
 
 	_, err := api.GetPetById(context.Background(), int64(1), nil)
 	if err == nil {
-		t.Fatal("expected a typed ApiError when the body-returning operation receives an empty body")
+		t.Fatal("expected a typed ApiException when the body-returning operation receives an empty body")
 	}
-	var apiErr *pkgerrors.ApiError
+	var apiErr *pkgerrors.ApiException
 	if !errors.As(err, &apiErr) {
-		t.Fatalf("expected *ApiError, got %T: %v", err, err)
+		t.Fatalf("expected *ApiException, got %T: %v", err, err)
 	}
 	if !strings.Contains(err.Error(), "expected a response body for GetPetById but received none") {
 		t.Errorf("expected the empty-body message naming the operation, got %q", err.Error())
@@ -2508,13 +2508,13 @@ func TestPetApi_AMalformed2xxBodyFailsWithASerializationErrorInsteadOfReturningT
 	if err == nil {
 		t.Fatal("expected a deserialization error to propagate for a malformed 2xx body, got nil")
 	}
-	var serErr *pkgerrors.SerializationError
+	var serErr *pkgerrors.SerializationException
 	if !errors.As(err, &serErr) {
-		t.Fatalf("expected *SerializationError, got %T: %v", err, err)
+		t.Fatalf("expected *SerializationException, got %T: %v", err, err)
 	}
-	var apiErr *pkgerrors.ApiError
+	var apiErr *pkgerrors.ApiException
 	if errors.As(err, &apiErr) {
-		t.Errorf("a malformed 2xx body must not surface as an *ApiError, got %v", err)
+		t.Errorf("a malformed 2xx body must not surface as an *ApiException, got %v", err)
 	}
 }
 
@@ -2719,9 +2719,9 @@ func TestPetApi_AMalformed2xxJSONBodyPropagatesTheDeserializationError(t *testin
 	defer server.Close()
 
 	_, err := newPetApiForMock(t, server).GetPetById(context.Background(), int64(1), nil)
-	var serErr *pkgerrors.SerializationError
+	var serErr *pkgerrors.SerializationException
 	if !errors.As(err, &serErr) {
-		t.Fatalf("expected the deserialization error to propagate as *SerializationError, got %T: %v", err, err)
+		t.Fatalf("expected the deserialization error to propagate as *SerializationException, got %T: %v", err, err)
 	}
 }
 
@@ -2732,13 +2732,13 @@ func TestPetApi_AnErrorResponseIsThrownAsTheExceptionClassForItsStatusThroughThe
 		status int
 		match  func(error) bool
 	}{
-		{400, func(err error) bool { var e *pkgerrors.BadRequestError; return errors.As(err, &e) }},
-		{401, func(err error) bool { var e *pkgerrors.UnauthorizedError; return errors.As(err, &e) }},
-		{403, func(err error) bool { var e *pkgerrors.ForbiddenError; return errors.As(err, &e) }},
-		{409, func(err error) bool { var e *pkgerrors.ConflictError; return errors.As(err, &e) }},
-		{418, func(err error) bool { var e *pkgerrors.ClientError; return errors.As(err, &e) }},
-		{422, func(err error) bool { var e *pkgerrors.UnprocessableEntityError; return errors.As(err, &e) }},
-		{502, func(err error) bool { var e *pkgerrors.ServerError; return errors.As(err, &e) }},
+		{400, func(err error) bool { var e *pkgerrors.BadRequestException; return errors.As(err, &e) }},
+		{401, func(err error) bool { var e *pkgerrors.UnauthorizedException; return errors.As(err, &e) }},
+		{403, func(err error) bool { var e *pkgerrors.ForbiddenException; return errors.As(err, &e) }},
+		{409, func(err error) bool { var e *pkgerrors.ConflictException; return errors.As(err, &e) }},
+		{418, func(err error) bool { var e *pkgerrors.ClientException; return errors.As(err, &e) }},
+		{422, func(err error) bool { var e *pkgerrors.UnprocessableEntityException; return errors.As(err, &e) }},
+		{502, func(err error) bool { var e *pkgerrors.ServerException; return errors.As(err, &e) }},
 	}
 	for _, tc := range cases {
 		config := petstore.NewConfigurationBuilder().
@@ -2870,11 +2870,11 @@ func lookupPet(api petstore.PetApiInterface, id int64) (*models.Pet, error) {
 
 // classifyLookupError is the handler a caller writes once for the typed error.
 func classifyLookupError(err error) string {
-	var notFound *pkgerrors.NotFoundError
+	var notFound *pkgerrors.NotFoundException
 	if errors.As(err, &notFound) {
 		return "not found"
 	}
-	var apiErr *pkgerrors.ApiError
+	var apiErr *pkgerrors.ApiException
 	if errors.As(err, &apiErr) {
 		return "api error"
 	}
@@ -2899,7 +2899,7 @@ func TestPetApi_AHandWrittenFakeOfAGroupIsAcceptedWhereverTheGroupInterfaceIs(t 
 // bhv: mocking004
 func TestPetApi_AFakeRaisesTheSDKTypedErrorFromAnOperationAsTheRealClientDoes(t *testing.T) {
 	t.Parallel()
-	typed := &pkgerrors.NotFoundError{ClientError: pkgerrors.ClientError{ApiError: *pkgerrors.NewApiError(404, "not found", "", petstore.NewResponseHeaders(nil), nil, nil)}}
+	typed := &pkgerrors.NotFoundException{ClientException: pkgerrors.ClientException{ApiException: *pkgerrors.NewApiException(404, "not found", "", petstore.NewResponseHeaders(nil), nil, nil)}}
 	fake := &recordingPetApi{err: typed}
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -2917,9 +2917,9 @@ func TestPetApi_AFakeRaisesTheSDKTypedErrorFromAnOperationAsTheRealClientDoes(t 
 	if classifyLookupError(fakeErr) != classifyLookupError(realErr) {
 		t.Errorf("expected the fake and the real client to be handled the same way, got %q and %q", classifyLookupError(fakeErr), classifyLookupError(realErr))
 	}
-	var apiErr *pkgerrors.ApiError
+	var apiErr *pkgerrors.ApiException
 	if !errors.As(fakeErr, &apiErr) {
-		t.Errorf("expected the base ApiError handler to catch the fake's error")
+		t.Errorf("expected the base ApiException handler to catch the fake's error")
 	}
 }
 
@@ -3478,9 +3478,9 @@ func TestPetApi_AListOperationThatReceivesABareJSONNullBodyRaisesAnAPIError(t *t
 	defer func() { _ = client.Close() }()
 
 	_, err = client.Pet.FindPetsByStatus(context.Background(), nil)
-	var apiErr *pkgerrors.ApiError
+	var apiErr *pkgerrors.ApiException
 	if !errors.As(err, &apiErr) {
-		t.Errorf("expected an ApiError for a bare null list body, got %T: %v", err, err)
+		t.Errorf("expected an ApiException for a bare null list body, got %T: %v", err, err)
 	}
 }
 
@@ -3500,9 +3500,9 @@ func TestStore_ASuccessResponseWithALiteralNullBodyForAnOperationThatMustReturnO
 	defer func() { _ = client.Close() }()
 
 	inventory, err := client.Store.GetInventory(context.Background())
-	var apiErr *pkgerrors.ApiError
+	var apiErr *pkgerrors.ApiException
 	if !errors.As(err, &apiErr) || inventory != nil {
-		t.Errorf("expected an ApiError and no value, got %v %v", inventory, err)
+		t.Errorf("expected an ApiException and no value, got %v %v", inventory, err)
 	}
 }
 

@@ -22,16 +22,16 @@ module Petstore::Client
       #
       # @param options [GetCurrentTaskOptions] per-call options: the optional timeout, headers and max_retries
       # @return [Task]
-      # @raise [ApiError] if fails to make API call
+      # @raise [ApiException] if fails to make API call
       def get_current_task(options = nil)
         result = get_current_task_with_http_info(options)
         # This operation declares a non-void return type. When the server
         # responds with an empty/undecodable body (204, empty 200), the
         # unwrapped convenience method has no value to return. Surface this
-        # loudly as a typed ApiError instead of handing back a silent nil,
+        # loudly as a typed ApiException instead of handing back a silent nil,
         # so callers see the same catchable error across all SDKs.
         if result.data.nil?
-          raise ::Petstore::Client::Errors::ApiError.new(
+          raise ::Petstore::Client::Errors::ApiException.new(
             message: 'Expected a response body for get_current_task but received none',
             status_code: result.status_code,
             response_headers: result.headers,
@@ -42,7 +42,7 @@ module Petstore::Client
       end
 
       # @return [ApiResult]
-      # @raise [ApiError] if fails to make API call
+      # @raise [ApiException] if fails to make API call
       def get_current_task_with_http_info(options = nil)
         path = '/tasks/current'
         # @type var query_params: Hash[String, untyped]

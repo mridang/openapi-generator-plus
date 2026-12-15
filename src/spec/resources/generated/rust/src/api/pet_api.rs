@@ -23,7 +23,7 @@ use crate::auth::Authenticator;
 use crate::body_source::BodySource;
 use crate::byte_stream::ByteStream;
 use crate::configuration::Configuration;
-use crate::errors::api_error::ApiError;
+use crate::errors::api_exception::ApiException;
 use crate::models::*;
 use crate::object_serializer;
 use crate::paginator::CursorOf;
@@ -279,7 +279,7 @@ impl PetApi {
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
-    /// * HTTP 400: [`BadRequestError`](crate::errors::BadRequestError)
+    /// * HTTP 400: [`BadRequestException`](crate::errors::BadRequestException)
     pub async fn add_pet(
         &self,
         pet: Pet,
@@ -287,14 +287,14 @@ impl PetApi {
     ) -> Result<Pet, crate::Error> {
         let result = self.add_pet_with_http_info(pet, options).await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for add_pet but received none".to_string(),
                 Some(headers),
@@ -380,7 +380,7 @@ impl PetApi {
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
-    /// * HTTP 404: [`NotFoundError`](crate::errors::NotFoundError)
+    /// * HTTP 404: [`NotFoundException`](crate::errors::NotFoundException)
     pub async fn add_pet_label(
         &self,
         pet_id: i64,
@@ -483,7 +483,7 @@ impl PetApi {
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
-    /// * HTTP 404: [`NotFoundError`](crate::errors::NotFoundError)
+    /// * HTTP 404: [`NotFoundException`](crate::errors::NotFoundException)
     pub async fn add_pet_label_form(
         &self,
         pet_id: i64,
@@ -558,7 +558,7 @@ impl PetApi {
         let mut form_pairs: Vec<(String, serde_json::Value, bool)> = Vec::new();
         if let Some(opts) = options {
             if opts.label.is_empty() {
-                return Err(Box::new(crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!("Missing the required parameter '{}' when calling PetApi.add_pet_label_form", "label"))));
+                return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling PetApi.add_pet_label_form", "label"))));
             }
             form_pairs.push((
                 "label".to_string(),
@@ -599,7 +599,7 @@ impl PetApi {
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
-    /// * HTTP 404: [`NotFoundError`](crate::errors::NotFoundError)
+    /// * HTTP 404: [`NotFoundException`](crate::errors::NotFoundException)
     pub async fn add_pet_photos(
         &self,
         pet_id: i64,
@@ -607,14 +607,14 @@ impl PetApi {
     ) -> Result<Vec<Photo>, crate::Error> {
         let result = self.add_pet_photos_with_http_info(pet_id, options).await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for add_pet_photos but received none".to_string(),
                 Some(headers),
@@ -695,10 +695,12 @@ impl PetApi {
          * instead of silently sending an empty body. */
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
             Box::new(
-                crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
-                    "Missing the required parameter '{}' when calling PetApi.add_pet_photos",
-                    "files"
-                )),
+                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
+                    format!(
+                        "Missing the required parameter '{}' when calling PetApi.add_pet_photos",
+                        "files"
+                    ),
+                ),
             )
         })?;
         multipart.push((
@@ -757,14 +759,14 @@ impl PetApi {
             .add_pet_treatment_with_http_info(pet_id, pet_treatment, options)
             .await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for add_pet_treatment but received none".to_string(),
                 Some(headers),
@@ -983,14 +985,14 @@ impl PetApi {
             .attach_pet_files_with_http_info(pet_id, options)
             .await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for attach_pet_files but received none".to_string(),
                 Some(headers),
@@ -1071,10 +1073,12 @@ impl PetApi {
          * instead of silently sending an empty body. */
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
             Box::new(
-                crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
-                    "Missing the required parameter '{}' when calling PetApi.attach_pet_files",
-                    "file"
-                )),
+                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
+                    format!(
+                        "Missing the required parameter '{}' when calling PetApi.attach_pet_files",
+                        "file"
+                    ),
+                ),
             )
         })?;
         multipart.push(("file".to_string(), MultipartValue::File(opts.file.clone())));
@@ -1127,14 +1131,14 @@ impl PetApi {
             .create_adoption_with_http_info(adoption, options)
             .await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for create_adoption but received none".to_string(),
                 Some(headers),
@@ -1222,7 +1226,7 @@ impl PetApi {
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
-    /// * HTTP 400: [`BadRequestError`](crate::errors::BadRequestError)
+    /// * HTTP 400: [`BadRequestException`](crate::errors::BadRequestException)
     pub async fn delete_pet(
         &self,
         pet_id: i64,
@@ -1309,7 +1313,7 @@ impl PetApi {
                      * above. The serialized value is interpolated raw into the
                      * Cookie header (no percent-encoding per RFC 6265), so a
                      * CR/LF/control-char value is rejected here, failing closed
-                     * with crate::errors::configuration_error::ConfigurationError::InvalidArgument and mirroring
+                     * with crate::errors::configuration_exception::ConfigurationException::InvalidArgument and mirroring
                      * the auth-cookie RFC 6265 check in BaseApi.
                      * cookie-octet is %x21 / %x23-2B / %x2D-3A / %x3C-5B / %x5D-7E. */
                     let cookie_value_valid = v.chars().all(|c| {
@@ -1321,14 +1325,10 @@ impl PetApi {
                             || (0x5D..=0x7E).contains(&o)
                     });
                     if !cookie_value_valid {
-                        return Err(Box::new(
-                            crate::errors::configuration_error::ConfigurationError::InvalidArgument(
-                                format!(
+                        return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!(
                             "Cookie value for '{}' contains characters forbidden by RFC 6265",
                             "api_key"
-                        ),
-                            ),
-                        ));
+                        ))));
                     }
                     cookie_parts.push(format!("api_key={}", v));
                 }
@@ -1372,7 +1372,7 @@ impl PetApi {
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
-    /// * HTTP 404: [`NotFoundError`](crate::errors::NotFoundError)
+    /// * HTTP 404: [`NotFoundException`](crate::errors::NotFoundException)
     pub async fn download_pet_document(
         &self,
         pet_id: i64,
@@ -1383,14 +1383,14 @@ impl PetApi {
             .download_pet_document_with_http_info(pet_id, document_id, options)
             .await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for download_pet_document but received none".to_string(),
                 Some(headers),
@@ -1514,14 +1514,14 @@ impl PetApi {
             .find_pets_born_on_with_http_info(born_on, options)
             .await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for find_pets_born_on but received none".to_string(),
                 Some(headers),
@@ -1620,7 +1620,7 @@ impl PetApi {
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
-    /// * HTTP 400: [`BadRequestError`](crate::errors::BadRequestError)
+    /// * HTTP 400: [`BadRequestException`](crate::errors::BadRequestException)
     /// ### `status` — Available only
     /// Show only pets currently in stock
     /// ```json
@@ -1637,14 +1637,14 @@ impl PetApi {
     ) -> Result<Vec<Pet>, crate::Error> {
         let result = self.find_pets_by_status_with_http_info(options).await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for find_pets_by_status but received none".to_string(),
                 Some(headers),
@@ -1833,14 +1833,14 @@ impl PetApi {
             .get_external_pet_info_with_http_info(pet_id, server, options)
             .await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for get_external_pet_info but received none".to_string(),
                 Some(headers),
@@ -1948,14 +1948,14 @@ impl PetApi {
             .get_multi_server_pet_info_with_http_info(pet_id, server, options)
             .await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for get_multi_server_pet_info but received none"
                     .to_string(),
@@ -2058,7 +2058,7 @@ impl PetApi {
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
-    /// * HTTP 404: [`NotFoundError`](crate::errors::NotFoundError)
+    /// * HTTP 404: [`NotFoundException`](crate::errors::NotFoundException)
     pub async fn get_pet_avatar(
         &self,
         pet_id: i64,
@@ -2066,14 +2066,14 @@ impl PetApi {
     ) -> Result<ByteStream, crate::Error> {
         let result = self.get_pet_avatar_with_http_info(pet_id, options).await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for get_pet_avatar but received none".to_string(),
                 Some(headers),
@@ -2169,7 +2169,7 @@ impl PetApi {
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
-    /// * HTTP 404: [`NotFoundError`](crate::errors::NotFoundError)
+    /// * HTTP 404: [`NotFoundException`](crate::errors::NotFoundException)
     pub async fn get_pet_avatar_thumbnail(
         &self,
         pet_id: i64,
@@ -2179,14 +2179,14 @@ impl PetApi {
             .get_pet_avatar_thumbnail_with_http_info(pet_id, options)
             .await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for get_pet_avatar_thumbnail but received none"
                     .to_string(),
@@ -2283,8 +2283,8 @@ impl PetApi {
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
-    /// * HTTP 400: [`BadRequestError`](crate::errors::BadRequestError)
-    /// * HTTP 404: [`NotFoundError`](crate::errors::NotFoundError)
+    /// * HTTP 400: [`BadRequestException`](crate::errors::BadRequestException)
+    /// * HTTP 404: [`NotFoundException`](crate::errors::NotFoundException)
     /// ### `pet_id` — Small breed ID
     /// A common small-breed pet identifier
     /// ```json
@@ -2305,14 +2305,14 @@ impl PetApi {
             .get_pet_by_id_with_http_info(pet_id, server, options)
             .await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for get_pet_by_id but received none".to_string(),
                 Some(headers),
@@ -2418,14 +2418,14 @@ impl PetApi {
     ) -> Result<Pet, crate::Error> {
         let result = self.get_pet_by_name_with_http_info(name, options).await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for get_pet_by_name but received none".to_string(),
                 Some(headers),
@@ -2463,20 +2463,21 @@ impl PetApi {
         let request_content_type = request_content_type.unwrap_or("application/json");
         if name.is_empty() {
             return Err(Box::new(
-                crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
-                    "Missing the required parameter '{}' when calling PetApi.get_pet_by_name",
-                    "name"
-                )),
+                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
+                    format!(
+                        "Missing the required parameter '{}' when calling PetApi.get_pet_by_name",
+                        "name"
+                    ),
+                ),
             ));
         }
         /* A `.` or `..` segment is path navigation (RFC 3986 section 5.2.4): the
          * URL parser would collapse it and silently re-route the request. */
         if name == "." || name == ".." {
             return Err(Box::new(
-                crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
-                    "Path parameter '{}' must not be '.' or '..'",
-                    "name"
-                )),
+                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
+                    format!("Path parameter '{}' must not be '.' or '..'", "name"),
+                ),
             ));
         }
 
@@ -2504,20 +2505,24 @@ impl PetApi {
          * matching the required-param validation the other SDKs perform. */
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
             Box::new(
-                crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
-                    "Missing the required parameter '{}' when calling PetApi.get_pet_by_name",
-                    "category"
-                )),
+                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
+                    format!(
+                        "Missing the required parameter '{}' when calling PetApi.get_pet_by_name",
+                        "category"
+                    ),
+                ),
             )
         })?;
         /* A required string must not be empty: an empty string is not a present
          * value for a required parameter, so reject it like the other SDKs. */
         if opts.category.is_empty() {
             return Err(Box::new(
-                crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
-                    "Missing the required parameter '{}' when calling PetApi.get_pet_by_name",
-                    "category"
-                )),
+                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
+                    format!(
+                        "Missing the required parameter '{}' when calling PetApi.get_pet_by_name",
+                        "category"
+                    ),
+                ),
             ));
         }
         /* An object-valued parameter in form style with explode=true becomes one
@@ -2557,19 +2562,23 @@ impl PetApi {
         /* Required header parameter: a missing Options is a programming error. */
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
             Box::new(
-                crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
-                    "Missing the required parameter '{}' when calling PetApi.get_pet_by_name",
-                    "X-Correlation-Id"
-                )),
+                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
+                    format!(
+                        "Missing the required parameter '{}' when calling PetApi.get_pet_by_name",
+                        "X-Correlation-Id"
+                    ),
+                ),
             )
         })?;
         /* A required string must not be empty: reject it like the other SDKs. */
         if opts.x_correlation_id.is_empty() {
             return Err(Box::new(
-                crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
-                    "Missing the required parameter '{}' when calling PetApi.get_pet_by_name",
-                    "X-Correlation-Id"
-                )),
+                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
+                    format!(
+                        "Missing the required parameter '{}' when calling PetApi.get_pet_by_name",
+                        "X-Correlation-Id"
+                    ),
+                ),
             ));
         }
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -2624,14 +2633,14 @@ impl PetApi {
     ) -> Result<Pet, crate::Error> {
         let result = self.get_pet_by_note_with_http_info(options).await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for get_pet_by_note but received none".to_string(),
                 Some(headers),
@@ -2674,10 +2683,12 @@ impl PetApi {
          * an empty value so the required key is always on the wire. */
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
             Box::new(
-                crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
-                    "Missing the required parameter '{}' when calling PetApi.get_pet_by_note",
-                    "note"
-                )),
+                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
+                    format!(
+                        "Missing the required parameter '{}' when calling PetApi.get_pet_by_note",
+                        "note"
+                    ),
+                ),
             )
         })?;
         match opts.note {
@@ -2685,7 +2696,7 @@ impl PetApi {
             Some(ref val) => {
                 /* A required string must not be empty, even when nullable. */
                 if val.is_empty() {
-                    return Err(Box::new(crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!("Missing the required parameter '{}' when calling PetApi.get_pet_by_note", "note"))));
+                    return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling PetApi.get_pet_by_note", "note"))));
                 }
                 let object_pairs = object_serializer::object_query_pairs(val, "form", true)?;
                 if let Some(pairs) = object_pairs {
@@ -2720,10 +2731,12 @@ impl PetApi {
          * an empty value so the required key is always on the wire. */
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
             Box::new(
-                crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
-                    "Missing the required parameter '{}' when calling PetApi.get_pet_by_note",
-                    "rank"
-                )),
+                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
+                    format!(
+                        "Missing the required parameter '{}' when calling PetApi.get_pet_by_note",
+                        "rank"
+                    ),
+                ),
             )
         })?;
         match opts.rank {
@@ -2793,7 +2806,7 @@ impl PetApi {
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
-    /// * HTTP 404: [`NotFoundError`](crate::errors::NotFoundError)
+    /// * HTTP 404: [`NotFoundException`](crate::errors::NotFoundException)
     pub async fn get_pet_passport(
         &self,
         pet_id: i64,
@@ -2803,14 +2816,14 @@ impl PetApi {
             .get_pet_passport_with_http_info(pet_id, options)
             .await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for get_pet_passport but received none".to_string(),
                 Some(headers),
@@ -2904,7 +2917,7 @@ impl PetApi {
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
-    /// * HTTP 404: [`NotFoundError`](crate::errors::NotFoundError)
+    /// * HTTP 404: [`NotFoundException`](crate::errors::NotFoundException)
     pub async fn get_pet_photo(
         &self,
         pet_id: i64,
@@ -2915,14 +2928,14 @@ impl PetApi {
             .get_pet_photo_with_http_info(pet_id, photo_id, options)
             .await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for get_pet_photo but received none".to_string(),
                 Some(headers),
@@ -3041,7 +3054,7 @@ impl PetApi {
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
-    /// * HTTP 404: [`NotFoundError`](crate::errors::NotFoundError)
+    /// * HTTP 404: [`NotFoundException`](crate::errors::NotFoundException)
     ///
     /// Response 200 example: Example
     /// ```json
@@ -3057,14 +3070,14 @@ impl PetApi {
             .get_pet_summary_with_http_info(pet_id, as_of, options)
             .await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for get_pet_summary but received none".to_string(),
                 Some(headers),
@@ -3179,19 +3192,23 @@ impl PetApi {
         /* Required cookie parameter: a missing Options is a programming error. */
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
             Box::new(
-                crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
-                    "Missing the required parameter '{}' when calling PetApi.get_pet_summary",
-                    "session"
-                )),
+                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
+                    format!(
+                        "Missing the required parameter '{}' when calling PetApi.get_pet_summary",
+                        "session"
+                    ),
+                ),
             )
         })?;
         /* A required string must not be empty: reject it like the other SDKs. */
         if opts.session.is_empty() {
             return Err(Box::new(
-                crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
-                    "Missing the required parameter '{}' when calling PetApi.get_pet_summary",
-                    "session"
-                )),
+                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
+                    format!(
+                        "Missing the required parameter '{}' when calling PetApi.get_pet_summary",
+                        "session"
+                    ),
+                ),
             ));
         }
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -3209,7 +3226,7 @@ impl PetApi {
              * encoding it), so a CR/LF/control-char value would otherwise split
              * the header and inject arbitrary ones. Reject anything outside the
              * RFC 6265 cookie-octet set, failing closed with
-             * crate::errors::configuration_error::ConfigurationError::InvalidArgument — the same RFC 6265 rejection
+             * crate::errors::configuration_exception::ConfigurationException::InvalidArgument — the same RFC 6265 rejection
              * the auth-cookie path performs in BaseApi.
              * cookie-octet is %x21 / %x23-2B / %x2D-3A / %x3C-5B / %x5D-7E. */
             let cookie_value_valid = v.chars().all(|c| {
@@ -3222,7 +3239,7 @@ impl PetApi {
             });
             if !cookie_value_valid {
                 return Err(Box::new(
-                    crate::errors::configuration_error::ConfigurationError::InvalidArgument(
+                    crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
                         format!(
                             "Cookie value for '{}' contains characters forbidden by RFC 6265",
                             "session"
@@ -3278,14 +3295,14 @@ impl PetApi {
             .get_pet_tag_with_http_info(pet_id, tag_name, options)
             .await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for get_pet_tag but received none".to_string(),
                 Some(headers),
@@ -3325,20 +3342,21 @@ impl PetApi {
         let request_content_type = request_content_type.unwrap_or("application/json");
         if tag_name.is_empty() {
             return Err(Box::new(
-                crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
-                    "Missing the required parameter '{}' when calling PetApi.get_pet_tag",
-                    "tag_name"
-                )),
+                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
+                    format!(
+                        "Missing the required parameter '{}' when calling PetApi.get_pet_tag",
+                        "tag_name"
+                    ),
+                ),
             ));
         }
         /* A `.` or `..` segment is path navigation (RFC 3986 section 5.2.4): the
          * URL parser would collapse it and silently re-route the request. */
         if tag_name == "." || tag_name == ".." {
             return Err(Box::new(
-                crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
-                    "Path parameter '{}' must not be '.' or '..'",
-                    "tagName"
-                )),
+                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
+                    format!("Path parameter '{}' must not be '.' or '..'", "tagName"),
+                ),
             ));
         }
 
@@ -3669,14 +3687,14 @@ impl PetApi {
             .get_staging_pet_info_with_http_info(pet_id, server, options)
             .await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for get_staging_pet_info but received none".to_string(),
                 Some(headers),
@@ -3780,14 +3798,14 @@ impl PetApi {
     ) -> Result<PetArchivePage, crate::Error> {
         let result = self.list_pet_archive_with_http_info(options).await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for list_pet_archive but received none".to_string(),
                 Some(headers),
@@ -3907,14 +3925,14 @@ impl PetApi {
     ) -> Result<PetCatalogPage, crate::Error> {
         let result = self.list_pet_catalog_with_http_info(options).await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for list_pet_catalog but received none".to_string(),
                 Some(headers),
@@ -4129,14 +4147,14 @@ impl PetApi {
     ) -> Result<PetEventPage, crate::Error> {
         let result = self.list_pet_events_with_http_info(options).await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for list_pet_events but received none".to_string(),
                 Some(headers),
@@ -4292,14 +4310,14 @@ impl PetApi {
     ) -> Result<Vec<Pet>, crate::Error> {
         let result = self.list_pet_feed_with_http_info(options).await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for list_pet_feed but received none".to_string(),
                 Some(headers),
@@ -4455,14 +4473,14 @@ impl PetApi {
     ) -> Result<PetMatchPage, crate::Error> {
         let result = self.list_pet_matches_with_http_info(options).await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for list_pet_matches but received none".to_string(),
                 Some(headers),
@@ -4580,14 +4598,14 @@ impl PetApi {
     ) -> Result<PetNextUrlPage, crate::Error> {
         let result = self.list_pet_next_url_with_http_info(options).await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for list_pet_next_url but received none".to_string(),
                 Some(headers),
@@ -4745,14 +4763,14 @@ impl PetApi {
     ) -> Result<PetNotePage, crate::Error> {
         let result = self.list_pet_notes_with_http_info(options).await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for list_pet_notes but received none".to_string(),
                 Some(headers),
@@ -4907,14 +4925,14 @@ impl PetApi {
     ) -> Result<PetOffsetPage, crate::Error> {
         let result = self.list_pet_offsets_with_http_info(options).await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for list_pet_offsets but received none".to_string(),
                 Some(headers),
@@ -5105,14 +5123,14 @@ impl PetApi {
     ) -> Result<PetPageNumberPage, crate::Error> {
         let result = self.list_pet_page_numbers_with_http_info(options).await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for list_pet_page_numbers but received none".to_string(),
                 Some(headers),
@@ -5303,14 +5321,14 @@ impl PetApi {
     ) -> Result<PetAfterPage, crate::Error> {
         let result = self.list_pets_after_with_http_info(options).await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for list_pets_after but received none".to_string(),
                 Some(headers),
@@ -5653,7 +5671,7 @@ impl PetApi {
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
-    /// * HTTP 404: [`NotFoundError`](crate::errors::NotFoundError)
+    /// * HTTP 404: [`NotFoundException`](crate::errors::NotFoundException)
     pub async fn read_pet_as_machine(
         &self,
         pet_id: i64,
@@ -5663,14 +5681,14 @@ impl PetApi {
             .read_pet_as_machine_with_http_info(pet_id, options)
             .await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for read_pet_as_machine but received none".to_string(),
                 Some(headers),
@@ -5941,22 +5959,12 @@ impl PetApi {
          * missing Options is a programming error and is rejected up front,
          * matching the required-param validation the other SDKs perform. */
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
-            Box::new(
-                crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
-                    "Missing the required parameter '{}' when calling PetApi.register_pet_webhook",
-                    "callbackUri"
-                )),
-            )
+            Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling PetApi.register_pet_webhook", "callbackUri")))
         })?;
         /* A required string must not be empty: an empty string is not a present
          * value for a required parameter, so reject it like the other SDKs. */
         if opts.callback_uri.is_empty() {
-            return Err(Box::new(
-                crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
-                    "Missing the required parameter '{}' when calling PetApi.register_pet_webhook",
-                    "callbackUri"
-                )),
-            ));
+            return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling PetApi.register_pet_webhook", "callbackUri"))));
         }
         /* An object-valued parameter in form style with explode=true becomes one
          * `name=value` pair per property, in declaration order (D47). */
@@ -6032,7 +6040,7 @@ impl PetApi {
         let mut form_pairs: Vec<(String, serde_json::Value, bool)> = Vec::new();
         if let Some(opts) = options {
             if opts.url.is_empty() {
-                return Err(Box::new(crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!("Missing the required parameter '{}' when calling PetApi.register_pet_webhook", "Url"))));
+                return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling PetApi.register_pet_webhook", "Url"))));
             }
             form_pairs.push(("Url".to_string(), serde_json::to_value(&opts.url)?, false));
         }
@@ -6068,7 +6076,7 @@ impl PetApi {
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
-    /// * HTTP 404: [`NotFoundError`](crate::errors::NotFoundError)
+    /// * HTTP 404: [`NotFoundException`](crate::errors::NotFoundException)
     pub async fn schedule_pet_reminder(
         &self,
         pet_id: i64,
@@ -6167,22 +6175,12 @@ impl PetApi {
          * missing Options is a programming error and is rejected up front,
          * matching the required-param validation the other SDKs perform. */
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
-            Box::new(
-                crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
-                    "Missing the required parameter '{}' when calling PetApi.schedule_pet_reminder",
-                    "channel"
-                )),
-            )
+            Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling PetApi.schedule_pet_reminder", "channel")))
         })?;
         /* A required string must not be empty: an empty string is not a present
          * value for a required parameter, so reject it like the other SDKs. */
         if opts.channel.is_empty() {
-            return Err(Box::new(
-                crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
-                    "Missing the required parameter '{}' when calling PetApi.schedule_pet_reminder",
-                    "channel"
-                )),
-            ));
+            return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling PetApi.schedule_pet_reminder", "channel"))));
         }
         /* An object-valued parameter in form style with explode=true becomes one
          * `name=value` pair per property, in declaration order (D47). */
@@ -6282,14 +6280,14 @@ impl PetApi {
     ) -> Result<PetNotePage, crate::Error> {
         let result = self.search_pets_by_owner_with_http_info(options).await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for search_pets_by_owner but received none".to_string(),
                 Some(headers),
@@ -6339,22 +6337,12 @@ impl PetApi {
          * missing Options is a programming error and is rejected up front,
          * matching the required-param validation the other SDKs perform. */
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
-            Box::new(
-                crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
-                    "Missing the required parameter '{}' when calling PetApi.search_pets_by_owner",
-                    "owner"
-                )),
-            )
+            Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling PetApi.search_pets_by_owner", "owner")))
         })?;
         /* A required string must not be empty: an empty string is not a present
          * value for a required parameter, so reject it like the other SDKs. */
         if opts.owner.is_empty() {
-            return Err(Box::new(
-                crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
-                    "Missing the required parameter '{}' when calling PetApi.search_pets_by_owner",
-                    "owner"
-                )),
-            ));
+            return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling PetApi.search_pets_by_owner", "owner"))));
         }
         /* An object-valued parameter in form style with explode=true becomes one
          * `name=value` pair per property, in declaration order (D47). */
@@ -6584,7 +6572,7 @@ impl PetApi {
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
-    /// * HTTP 404: [`NotFoundError`](crate::errors::NotFoundError)
+    /// * HTTP 404: [`NotFoundException`](crate::errors::NotFoundException)
     pub async fn set_pet_avatar(
         &self,
         pet_id: i64,
@@ -6687,7 +6675,7 @@ impl PetApi {
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
-    /// * HTTP 404: [`NotFoundError`](crate::errors::NotFoundError)
+    /// * HTTP 404: [`NotFoundException`](crate::errors::NotFoundException)
     pub async fn set_pet_avatar_jpeg(
         &self,
         pet_id: i64,
@@ -6796,7 +6784,7 @@ impl PetApi {
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
-    /// * HTTP 404: [`NotFoundError`](crate::errors::NotFoundError)
+    /// * HTTP 404: [`NotFoundException`](crate::errors::NotFoundException)
     pub async fn set_pet_avatar_png(
         &self,
         pet_id: i64,
@@ -6905,7 +6893,7 @@ impl PetApi {
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
-    /// * HTTP 404: [`NotFoundError`](crate::errors::NotFoundError)
+    /// * HTTP 404: [`NotFoundException`](crate::errors::NotFoundException)
     pub async fn set_pet_avatar_thumbnail(
         &self,
         pet_id: i64,
@@ -7018,7 +7006,7 @@ impl PetApi {
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
-    /// * HTTP 404: [`NotFoundError`](crate::errors::NotFoundError)
+    /// * HTTP 404: [`NotFoundException`](crate::errors::NotFoundException)
     pub async fn set_pet_preferences(
         &self,
         pet_id: i64,
@@ -7028,14 +7016,14 @@ impl PetApi {
             .set_pet_preferences_with_http_info(pet_id, options)
             .await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for set_pet_preferences but received none".to_string(),
                 Some(headers),
@@ -7106,7 +7094,7 @@ impl PetApi {
         let mut form_pairs: Vec<(String, serde_json::Value, bool)> = Vec::new();
         if let Some(opts) = options {
             if opts.nickname.is_empty() {
-                return Err(Box::new(crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!("Missing the required parameter '{}' when calling PetApi.set_pet_preferences", "nickname"))));
+                return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling PetApi.set_pet_preferences", "nickname"))));
             }
             form_pairs.push((
                 "nickname".to_string(),
@@ -7192,8 +7180,8 @@ impl PetApi {
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
-    /// * HTTP 400: [`BadRequestError`](crate::errors::BadRequestError)
-    /// * HTTP 404: [`NotFoundError`](crate::errors::NotFoundError)
+    /// * HTTP 400: [`BadRequestException`](crate::errors::BadRequestException)
+    /// * HTTP 404: [`NotFoundException`](crate::errors::NotFoundException)
     pub async fn update_pet(
         &self,
         pet_id: i64,
@@ -7202,14 +7190,14 @@ impl PetApi {
     ) -> Result<Pet, crate::Error> {
         let result = self.update_pet_with_http_info(pet_id, pet, options).await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for update_pet but received none".to_string(),
                 Some(headers),
@@ -7306,7 +7294,7 @@ impl PetApi {
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
-    /// * HTTP 404: [`NotFoundError`](crate::errors::NotFoundError)
+    /// * HTTP 404: [`NotFoundException`](crate::errors::NotFoundException)
     pub async fn upload_pet_certificate(
         &self,
         pet_id: i64,
@@ -7316,14 +7304,14 @@ impl PetApi {
             .upload_pet_certificate_with_http_info(pet_id, options)
             .await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for upload_pet_certificate but received none".to_string(),
                 Some(headers),
@@ -7403,7 +7391,7 @@ impl PetApi {
          * up front (matching the required path/query/header param validation)
          * instead of silently sending an empty body. */
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
-            Box::new(crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!("Missing the required parameter '{}' when calling PetApi.upload_pet_certificate", "file")))
+            Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling PetApi.upload_pet_certificate", "file")))
         })?;
         multipart.push(("file".to_string(), MultipartValue::File(opts.file.clone())));
         let request_body: Option<Vec<u8>> = None;
@@ -7439,7 +7427,7 @@ impl PetApi {
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
-    /// * HTTP 404: [`NotFoundError`](crate::errors::NotFoundError)
+    /// * HTTP 404: [`NotFoundException`](crate::errors::NotFoundException)
     pub async fn upload_pet_document(
         &self,
         pet_id: i64,
@@ -7449,14 +7437,14 @@ impl PetApi {
             .upload_pet_document_with_http_info(pet_id, options)
             .await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for upload_pet_document but received none".to_string(),
                 Some(headers),
@@ -7536,12 +7524,7 @@ impl PetApi {
          * up front (matching the required path/query/header param validation)
          * instead of silently sending an empty body. */
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
-            Box::new(
-                crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
-                    "Missing the required parameter '{}' when calling PetApi.upload_pet_document",
-                    "file"
-                )),
-            )
+            Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling PetApi.upload_pet_document", "file")))
         })?;
         multipart.push(("file".to_string(), MultipartValue::File(opts.file.clone())));
         if let Some(ref val) = opts.document_type {
@@ -7613,7 +7596,7 @@ impl PetApi {
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
-    /// * HTTP 404: [`NotFoundError`](crate::errors::NotFoundError)
+    /// * HTTP 404: [`NotFoundException`](crate::errors::NotFoundException)
     pub async fn upload_pet_document_octet(
         &self,
         pet_id: i64,
@@ -7624,14 +7607,14 @@ impl PetApi {
             .upload_pet_document_octet_with_http_info(pet_id, body, options)
             .await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for upload_pet_document_octet but received none"
                     .to_string(),
@@ -7739,7 +7722,7 @@ impl PetApi {
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
-    /// * HTTP 404: [`NotFoundError`](crate::errors::NotFoundError)
+    /// * HTTP 404: [`NotFoundException`](crate::errors::NotFoundException)
     pub async fn upload_pet_scan(
         &self,
         pet_id: i64,
@@ -7752,14 +7735,14 @@ impl PetApi {
             .upload_pet_scan_with_http_info(pet_id, body, options, request_content_type)
             .await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for upload_pet_scan but received none".to_string(),
                 Some(headers),
@@ -7823,7 +7806,7 @@ impl PetApi {
                 || (!DECLARED_CONSUMES.contains(&request_content_type) && !in_declared_range)
             {
                 return Err(Box::new(
-                crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
+                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!(
                     "Unsupported request content-type '{}' for upload_pet_scan; declared types are [{}]",
                     request_content_type,
                     DECLARED_CONSUMES.join(", ")

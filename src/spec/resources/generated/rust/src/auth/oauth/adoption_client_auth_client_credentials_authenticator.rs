@@ -29,14 +29,14 @@ impl AdoptionClientAuthClientCredentialsAuthenticator {
     ///
     /// # Errors
     ///
-    /// Returns [`ConfigurationError::InvalidArgument`](crate::errors::configuration_error::ConfigurationError)
+    /// Returns [`ConfigurationException::InvalidArgument`](crate::errors::configuration_exception::ConfigurationException)
     /// naming the variable when a credential is neither passed nor set in the
     /// environment, or when the [`OAuth2ClientCredentialsAuthenticator`] rejects a credential.
     pub fn new(
         host: &str,
         client_id: Option<&str>,
         client_secret: Option<&str>,
-    ) -> Result<Self, crate::errors::configuration_error::ConfigurationError> {
+    ) -> Result<Self, crate::errors::configuration_exception::ConfigurationException> {
         let client_id = crate::auth::resolve_credential(
             client_id,
             "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_ID",

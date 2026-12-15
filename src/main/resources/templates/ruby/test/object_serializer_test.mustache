@@ -234,7 +234,7 @@ describe {{moduleName}}::ObjectSerializer do
     # bhv: serialization103
     it 'a body that is not well formed JSON is rejected with an error describing the document' do
       err = _ { {{moduleName}}::ObjectSerializer.deserialize('{"name": ', 'Time') }
-        .must_raise({{moduleName}}::Errors::SerializationError)
+        .must_raise({{moduleName}}::Errors::SerializationException)
       _(err.message).must_include 'Failed to deserialize JSON'
     end
 
@@ -243,7 +243,7 @@ describe {{moduleName}}::ObjectSerializer do
       depth = {{moduleName}}::ObjectSerializer::MAX_JSON_DEPTH + 1
       deep = ('[' * depth) + (']' * depth)
       err = _ { {{moduleName}}::ObjectSerializer.deserialize(deep, 'Time') }
-        .must_raise({{moduleName}}::Errors::SerializationError)
+        .must_raise({{moduleName}}::Errors::SerializationException)
       _(err.message).must_include 'exceeds limit'
     end
 
@@ -251,20 +251,20 @@ describe {{moduleName}}::ObjectSerializer do
     it 'a date time that is not RFC 3339 is rejected' do
       ['2024-01-01T10:00:00', '01/02/2024 10:00', 'tomorrow', '10:00', '1700000000', '2024-01-01'].each_case do |text|
         _ { {{moduleName}}::ObjectSerializer.deserialize(JSON.generate(text), 'Time') }
-          .must_raise({{moduleName}}::Errors::SerializationError)
+          .must_raise({{moduleName}}::Errors::SerializationException)
       end
     end
 
     # bhv: serializationobject003
     it 'a date time without an offset is rejected' do
       _ { {{moduleName}}::ObjectSerializer.deserialize('"2024-01-01T10:00:00"', 'Time') }
-        .must_raise({{moduleName}}::Errors::SerializationError)
+        .must_raise({{moduleName}}::Errors::SerializationException)
     end
 
     # bhv: langruby048
     it 'a bare epoch number is rejected as a date time' do
       _ { {{moduleName}}::ObjectSerializer.deserialize('1700000000', 'Time') }
-        .must_raise({{moduleName}}::Errors::SerializationError)
+        .must_raise({{moduleName}}::Errors::SerializationException)
     end
 
     # bhv: serialization085
@@ -290,7 +290,7 @@ describe {{moduleName}}::ObjectSerializer do
     # bhv: serializationobject102
     it 'malformed date time throws Serialization Exception' do
       _ { {{moduleName}}::ObjectSerializer.deserialize('"not-a-date"', 'Time') }
-        .must_raise({{moduleName}}::Errors::SerializationError)
+        .must_raise({{moduleName}}::Errors::SerializationException)
     end
   end
 
@@ -318,21 +318,21 @@ describe {{moduleName}}::ObjectSerializer do
     # bhv: serializationobject121
     it 'rejects a null element in an array of models' do
       _ { {{moduleName}}::ObjectSerializer.deserialize('[null,{"name":"a","photoUrls":[]}]', 'Array<Pet>') }
-        .must_raise({{moduleName}}::Errors::SerializationError)
+        .must_raise({{moduleName}}::Errors::SerializationException)
     end
 
     # bhv: serializationobject123
     it 'rejects a null value in a map of models' do
       _ { {{moduleName}}::ObjectSerializer.deserialize('{"a":null,"b":{"name":"a","photoUrls":[]}}', 'Hash<String, Pet>') }
-        .must_raise({{moduleName}}::Errors::SerializationError)
+        .must_raise({{moduleName}}::Errors::SerializationException)
     end
 
     # bhv: serializationobject122
     it 'a null element of a map of int32 or of a nested int32 array is rejected' do
       _ { {{moduleName}}::ObjectSerializer.deserialize('{"a":1,"b":null}', 'Hash<String, Integer>') }
-        .must_raise({{moduleName}}::Errors::SerializationError)
+        .must_raise({{moduleName}}::Errors::SerializationException)
       _ { {{moduleName}}::ObjectSerializer.deserialize('[[1,null]]', 'Array<Array<Integer>>') }
-        .must_raise({{moduleName}}::Errors::SerializationError)
+        .must_raise({{moduleName}}::Errors::SerializationException)
     end
 
     # bhv: serialization065
@@ -367,7 +367,7 @@ describe {{moduleName}}::ObjectSerializer do
     # bhv: serializationobject008
     it 'a URI format model field rejects a relative reference' do
       ['/relative', 'not a uri', ''].each_case do |text|
-        _ { decode_uri(text) }.must_raise({{moduleName}}::Errors::SerializationError)
+        _ { decode_uri(text) }.must_raise({{moduleName}}::Errors::SerializationException)
       end
     end
   end
@@ -394,7 +394,7 @@ describe {{moduleName}}::ObjectSerializer do
 
   describe 'DeserializationErrorWrapping' do
     # The error contract: every wire-shape failure raises exactly
-    # SerializationError (no subclass, no library error), and that is an
+    # SerializationException (no subclass, no library error), and that is an
     # instance of the SDK root so one rescue catches it.
     # bhv: serializationobject077
     it 'every wire shape failure is a Serialization Error' do
@@ -410,8 +410,8 @@ describe {{moduleName}}::ObjectSerializer do
         type = args.fetch(1)
         err = _(proc {
           {{moduleName}}::ObjectSerializer.deserialize(json, type)
-        }).must_raise({{moduleName}}::Errors::SerializationError)
-        _(err).must_be_instance_of({{moduleName}}::Errors::SerializationError)
+        }).must_raise({{moduleName}}::Errors::SerializationException)
+        _(err).must_be_instance_of({{moduleName}}::Errors::SerializationException)
         _(err).must_be_kind_of({{apiErrorParent}})
       end
     end
@@ -420,42 +420,42 @@ describe {{moduleName}}::ObjectSerializer do
     it 'deserialize Raw invalid JSON' do
       _(proc {
         {{moduleName}}::ObjectSerializer.deserialize('not json', 'Category')
-      }).must_raise({{moduleName}}::Errors::SerializationError)
+      }).must_raise({{moduleName}}::Errors::SerializationException)
     end
 
     # bhv: serializationobject095
     it 'invalid json structure throws Serialization Exception' do
       _(proc {
         {{moduleName}}::ObjectSerializer.deserialize('{"name" "doggie","photoUrls":[]}', 'Pet')
-      }).must_raise({{moduleName}}::Errors::SerializationError)
+      }).must_raise({{moduleName}}::Errors::SerializationException)
     end
 
     # bhv: serializationobject180
     it 'wrong primitive type throws Serialization Exception' do
       _(proc {
         {{moduleName}}::ObjectSerializer.deserialize('{"name":"doggie","photoUrls":[],"id":true}', 'Pet')
-      }).must_raise({{moduleName}}::Errors::SerializationError)
+      }).must_raise({{moduleName}}::Errors::SerializationException)
     end
 
     # bhv: serializationobject170
     it 'truncated JSON raises Serialization Error' do
       _(proc {
         {{moduleName}}::ObjectSerializer.deserialize('{', 'Category')
-      }).must_raise({{moduleName}}::Errors::SerializationError)
+      }).must_raise({{moduleName}}::Errors::SerializationException)
     end
 
     # bhv: serializationobject089
     it 'incomplete JSON object raises Serialization Error' do
       _(proc {
         {{moduleName}}::ObjectSerializer.deserialize('{"name":', 'Category')
-      }).must_raise({{moduleName}}::Errors::SerializationError)
+      }).must_raise({{moduleName}}::Errors::SerializationException)
     end
 
     # bhv: serializationobject162
     it 'thrown Serialization Error has a cause referencing original error' do
       {{moduleName}}::ObjectSerializer.deserialize('{', 'Category')
-      flunk 'Expected SerializationError to be raised'
-    rescue {{moduleName}}::Errors::SerializationError => e
+      flunk 'Expected SerializationException to be raised'
+    rescue {{moduleName}}::Errors::SerializationException => e
       _(e.cause).wont_be_nil
     end
   end
@@ -496,7 +496,7 @@ describe {{moduleName}}::ObjectSerializer do
       body = JSON.generate(['"2024-01-15T10:00:00Z"'])
       _(proc {
         {{moduleName}}::ObjectSerializer.deserialize(body, 'Array<Time>')
-      }).must_raise({{moduleName}}::Errors::SerializationError)
+      }).must_raise({{moduleName}}::Errors::SerializationException)
     end
 
     # bhv: misc230
@@ -515,7 +515,7 @@ describe {{moduleName}}::ObjectSerializer do
       _(built.name).must_equal 123
       _(proc {
         {{moduleName}}::ObjectSerializer.deserialize('{"name":123}', 'Category')
-      }).must_raise({{moduleName}}::Errors::SerializationError)
+      }).must_raise({{moduleName}}::Errors::SerializationException)
     end
 
     # bhv: misc087
@@ -866,7 +866,7 @@ describe {{moduleName}}::ObjectSerializer do
     it 'a JSON value of the wrong kind for a model list or map is refused with a serialization error' do
       err = _(proc {
         {{moduleName}}::ObjectSerializer.deserialize('"oops"', 'Pet')
-      }).must_raise({{moduleName}}::Errors::SerializationError)
+      }).must_raise({{moduleName}}::Errors::SerializationException)
       _(err.message).must_include('Expected a JSON object for {{moduleName}}::Models::Pet, got String')
     end
 
@@ -874,7 +874,7 @@ describe {{moduleName}}::ObjectSerializer do
     it 'an array body where an object model is expected raises a serialization error' do
       err = _(proc {
         {{moduleName}}::ObjectSerializer.deserialize('[1,2]', 'Pet')
-      }).must_raise({{moduleName}}::Errors::SerializationError)
+      }).must_raise({{moduleName}}::Errors::SerializationException)
       _(err.message).must_include('Expected a JSON object for {{moduleName}}::Models::Pet, got Array')
     end
 
@@ -882,7 +882,7 @@ describe {{moduleName}}::ObjectSerializer do
     it 'a value whose JSON type does not match the schema raises an error and is never coerced' do
       err = _(proc {
         {{moduleName}}::ObjectSerializer.deserialize('{"name":"x","photoUrls":[],"category":5}', 'Pet')
-      }).must_raise({{moduleName}}::Errors::SerializationError)
+      }).must_raise({{moduleName}}::Errors::SerializationException)
       _(err.message).must_include('Expected a JSON object for {{moduleName}}::Models::Category, got Integer')
     end
 
@@ -890,7 +890,7 @@ describe {{moduleName}}::ObjectSerializer do
     it 'raises Serialization Error for a scalar where a nested model is expected' do
       err = _(proc {
         {{moduleName}}::ObjectSerializer.deserialize('{"name":"x","photoUrls":[],"category":5}', 'Pet')
-      }).must_raise({{moduleName}}::Errors::SerializationError)
+      }).must_raise({{moduleName}}::Errors::SerializationException)
       _(err.message).must_include('Expected a JSON object for {{moduleName}}::Models::Category, got Integer')
     end
 
@@ -898,7 +898,7 @@ describe {{moduleName}}::ObjectSerializer do
     it 'an array where a nested model is expected raises a serialization error' do
       err = _(proc {
         {{moduleName}}::ObjectSerializer.deserialize('{"name":"x","photoUrls":[],"category":[1,2]}', 'Pet')
-      }).must_raise({{moduleName}}::Errors::SerializationError)
+      }).must_raise({{moduleName}}::Errors::SerializationException)
       _(err.message).must_include('Expected a JSON object for {{moduleName}}::Models::Category, got Array')
     end
 
@@ -1223,7 +1223,7 @@ describe {{moduleName}}::ObjectSerializer do
       json = '{"id":1,"photoUrls":["http://example.com/p.jpg"]}'
       _(proc {
         {{moduleName}}::ObjectSerializer.deserialize(json, 'Pet')
-      }).must_raise({{moduleName}}::Errors::SerializationError)
+      }).must_raise({{moduleName}}::Errors::SerializationException)
     end
 
     # bhv: serializationobject083
@@ -1232,7 +1232,7 @@ describe {{moduleName}}::ObjectSerializer do
       json = '{"id":1,"photoUrls":["http://example.com/p.jpg"]}'
       _(proc {
         {{moduleName}}::ObjectSerializer.deserialize(json, 'Pet')
-      }).must_raise({{moduleName}}::Errors::SerializationError)
+      }).must_raise({{moduleName}}::Errors::SerializationException)
     end
 
     # bhv: serializationobject063
@@ -1241,7 +1241,7 @@ describe {{moduleName}}::ObjectSerializer do
       json = '{"id":1,"name":"doggie"}'
       _(proc {
         {{moduleName}}::ObjectSerializer.deserialize(json, 'Pet')
-      }).must_raise({{moduleName}}::Errors::SerializationError)
+      }).must_raise({{moduleName}}::Errors::SerializationException)
     end
 
     # bhv: serializationobject084
@@ -1249,14 +1249,14 @@ describe {{moduleName}}::ObjectSerializer do
       json = '{"id":1,"name":null,"photoUrls":["http://example.com/p.jpg"]}'
       _(proc {
         {{moduleName}}::ObjectSerializer.deserialize(json, 'Pet')
-      }).must_raise({{moduleName}}::Errors::SerializationError)
+      }).must_raise({{moduleName}}::Errors::SerializationException)
     end
 
     # bhv: serializationobject062
     it 'deserialize throws when a required container field is explicitly null' do
       _(proc {
         {{moduleName}}::ObjectSerializer.deserialize('{"name":"doggie","photoUrls":null}', 'Pet')
-      }).must_raise({{moduleName}}::Errors::SerializationError)
+      }).must_raise({{moduleName}}::Errors::SerializationException)
     end
 
     # bhv: serialization100
@@ -1346,10 +1346,10 @@ describe {{moduleName}}::ObjectSerializer do
     it 'a serialization error can be caught as the librarys error type with a non empty message' do
       # An unknown standalone-enum value is a schema-validation failure, the
       # same class as a missing required field or a strict type mismatch.
-      # deserialize wraps all of them uniformly as SerializationError so a
+      # deserialize wraps all of them uniformly as SerializationException so a
       # caller can catch every bad-payload case with one rescue, rather than
       # this path leaking a raw stdlib ArgumentError.
-      assert_raises({{moduleName}}::Errors::SerializationError) do
+      assert_raises({{moduleName}}::Errors::SerializationException) do
         {{moduleName}}::ObjectSerializer.deserialize('"shipped"', 'TestStatusEnumDeserialize')
       end
     end
@@ -1358,17 +1358,17 @@ describe {{moduleName}}::ObjectSerializer do
     it 'unknown enum value raises Serialization Error' do
       # An unknown standalone-enum value is a schema-validation failure, the
       # same class as a missing required field or a strict type mismatch.
-      # deserialize wraps all of them uniformly as SerializationError so a
+      # deserialize wraps all of them uniformly as SerializationException so a
       # caller can catch every bad-payload case with one rescue, rather than
       # this path leaking a raw stdlib ArgumentError.
-      assert_raises({{moduleName}}::Errors::SerializationError) do
+      assert_raises({{moduleName}}::Errors::SerializationException) do
         {{moduleName}}::ObjectSerializer.deserialize('"shipped"', 'TestStatusEnumDeserialize')
       end
     end
 
     # bhv: serializationobject192
     it 'an unknown enum string fails at decode' do
-      assert_raises({{moduleName}}::Errors::SerializationError) do
+      assert_raises({{moduleName}}::Errors::SerializationException) do
         {{moduleName}}::ObjectSerializer.deserialize('"banana"', 'TestStatusEnumDeserialize')
       end
     end
@@ -1395,7 +1395,7 @@ describe {{moduleName}}::ObjectSerializer do
       json = '{"name":"doggie","photoUrls":["http://x/p.jpg"],"status":"banana"}'
       _(proc {
         {{moduleName}}::ObjectSerializer.deserialize(json, 'Pet')
-      }).must_raise({{moduleName}}::Errors::SerializationError)
+      }).must_raise({{moduleName}}::Errors::SerializationException)
     end
 
     # bhv: serializationobject182
@@ -1403,14 +1403,14 @@ describe {{moduleName}}::ObjectSerializer do
       json = '{"name":"doggie","photoUrls":["http://x/p.jpg"],"status":"banana"}'
       _(proc {
         {{moduleName}}::ObjectSerializer.deserialize(json, 'Pet')
-      }).must_raise({{moduleName}}::Errors::SerializationError)
+      }).must_raise({{moduleName}}::Errors::SerializationException)
     end
 
     # bhv: serializationobject024
     it 'an unknown inline enum value is rejected' do
       json = '{"name":"doggie","photoUrls":["http://x/p.jpg"],"status":"banana"}'
       error = _(proc { {{moduleName}}::ObjectSerializer.deserialize(json, 'Pet') }).must_raise(
-        {{moduleName}}::Errors::SerializationError
+        {{moduleName}}::Errors::SerializationException
       )
       _(error.message).must_include 'Unknown enum value for Pet::StatusEnum: "banana"'
     end
@@ -1498,22 +1498,22 @@ describe {{moduleName}}::ObjectSerializer do
   describe 'NaN/Infinity rejection' do
     # bhv: serializationobject153
     it 'serializing a non finite double throws Serialization Exception' do
-      # ObjectSerializer wraps JSON::GeneratorError as SerializationError.
-      assert_raises({{moduleName}}::Errors::SerializationError) do
+      # ObjectSerializer wraps JSON::GeneratorError as SerializationException.
+      assert_raises({{moduleName}}::Errors::SerializationException) do
         {{moduleName}}::ObjectSerializer.serialize({ 'val' => Float::NAN })
       end
     end
 
     # bhv: langruby057
     it 'serializing positive infinity raises' do
-      assert_raises({{moduleName}}::Errors::SerializationError) do
+      assert_raises({{moduleName}}::Errors::SerializationException) do
         {{moduleName}}::ObjectSerializer.serialize({ 'val' => Float::INFINITY })
       end
     end
 
     # bhv: langruby058
     it 'serializing negative infinity raises' do
-      assert_raises({{moduleName}}::Errors::SerializationError) do
+      assert_raises({{moduleName}}::Errors::SerializationException) do
         {{moduleName}}::ObjectSerializer.serialize({ 'val' => -Float::INFINITY })
       end
     end
@@ -1521,14 +1521,14 @@ describe {{moduleName}}::ObjectSerializer do
     # bhv: serializationobject200
     it 'a serialize failure carries the canonical prefix and names the detail' do
       error = _ { {{moduleName}}::ObjectSerializer.serialize({ 'val' => Float::NAN }) }
-        .must_raise({{moduleName}}::Errors::SerializationError)
+        .must_raise({{moduleName}}::Errors::SerializationException)
       _(error.message).must_match(/\AFailed to serialize object to JSON: /)
       _(error.message).must_include('NaN')
     end
 
     # bhv: serialization035
     it 'the non standard Na N and Infinity literals are refused when a payload is decoded' do
-      assert_raises({{moduleName}}::Errors::SerializationError) do
+      assert_raises({{moduleName}}::Errors::SerializationException) do
         {{moduleName}}::ObjectSerializer.deserialize('{"val": NaN}', 'Object')
       end
     end
@@ -1536,7 +1536,7 @@ describe {{moduleName}}::ObjectSerializer do
     # bhv: serializationobject057
     it 'deserialize raises on a double literal that overflows to Infinity' do
       error = _ { {{moduleName}}::ObjectSerializer.deserialize('{"lat":1e400}', 'PhotoMetadataLocation') }
-              .must_raise {{moduleName}}::Errors::SerializationError
+              .must_raise {{moduleName}}::Errors::SerializationException
 
       _(error.message).must_include('Expected a finite number')
     end
@@ -1593,14 +1593,14 @@ describe {{moduleName}}::ObjectSerializer do
     it 'base64 byte values decode only as strict RFC 4648 text including inside arrays and maps' do
       _(proc {
         {{moduleName}}::ObjectSerializer.deserialize('{"blob":"-_8="}', 'TestFormatModel')
-      }).must_raise({{moduleName}}::Errors::SerializationError)
+      }).must_raise({{moduleName}}::Errors::SerializationException)
     end
 
     # bhv: serializationobject207
     it 'a non standard base64 value is rejected on decode' do
       _(proc {
         {{moduleName}}::ObjectSerializer.deserialize('{"blob":"-_8="}', 'TestFormatModel')
-      }).must_raise({{moduleName}}::Errors::SerializationError)
+      }).must_raise({{moduleName}}::Errors::SerializationException)
     end
 
     # bhv: serializationobject094
@@ -1608,7 +1608,7 @@ describe {{moduleName}}::ObjectSerializer do
       json = '{"blob":"not valid base64!!!"}'
       _(proc {
         {{moduleName}}::ObjectSerializer.deserialize(json, 'TestFormatModel')
-      }).must_raise({{moduleName}}::Errors::SerializationError)
+      }).must_raise({{moduleName}}::Errors::SerializationException)
     end
 
   end
@@ -1621,7 +1621,7 @@ describe {{moduleName}}::ObjectSerializer do
       json = '{"id":1,"name":"Dogs","rogue":"x"}'
       _(proc {
         {{moduleName}}::ObjectSerializer.deserialize(json, 'StrictTag')
-      }).must_raise({{moduleName}}::Errors::SerializationError)
+      }).must_raise({{moduleName}}::Errors::SerializationException)
     end
 
     # bhv: serializationobject154
@@ -1629,7 +1629,7 @@ describe {{moduleName}}::ObjectSerializer do
       json = '{"id":1,"name":"Dogs","rogue":"x"}'
       _(proc {
         {{moduleName}}::ObjectSerializer.deserialize(json, 'StrictTag')
-      }).must_raise({{moduleName}}::Errors::SerializationError)
+      }).must_raise({{moduleName}}::Errors::SerializationException)
     end
 
     # bhv: serializationobject052
@@ -1642,7 +1642,7 @@ describe {{moduleName}}::ObjectSerializer do
     # bhv: serializationobject058
     it 'deserialize rejects an undeclared key on a model that forbids unevaluated properties' do
       _ { {{moduleName}}::ObjectSerializer.deserialize('{"rogue":"x"}', 'StrictTag') }
-        .must_raise({{moduleName}}::Errors::SerializationError)
+        .must_raise({{moduleName}}::Errors::SerializationException)
     end
 
     # bhv: serializationobject047
@@ -1669,7 +1669,7 @@ describe {{moduleName}}::ObjectSerializer do
       json = '{"identifier":"not-a-uuid"}'
       _(proc {
         {{moduleName}}::ObjectSerializer.deserialize(json, 'TestFormatModel')
-      }).must_raise({{moduleName}}::Errors::SerializationError)
+      }).must_raise({{moduleName}}::Errors::SerializationException)
     end
 
     # bhv: serializationobject080
@@ -1677,7 +1677,7 @@ describe {{moduleName}}::ObjectSerializer do
       model = {{moduleName}}::Models::TestFormatModel.new(identifier: 'bogus')
       _(proc {
         {{moduleName}}::ObjectSerializer.serialize(model)
-      }).must_raise({{moduleName}}::Errors::SerializationError)
+      }).must_raise({{moduleName}}::Errors::SerializationException)
     end
 
     # bhv: serializationobject065
@@ -1712,7 +1712,7 @@ describe {{moduleName}}::ObjectSerializer do
 
     # bhv: misc085
     it 'a UUID not in canonical form is refused with a type error when built or as a parameter' do
-      err = assert_raises({{moduleName}}::Errors::SerializationError) do
+      err = assert_raises({{moduleName}}::Errors::SerializationException) do
         {{moduleName}}::ObjectSerializer.deserialize('{"trackingId":"not-a-uuid"}', '{{moduleName}}::Models::Order')
       end
       _(err.message).must_equal('Invalid UUID for format: uuid: "not-a-uuid"')
@@ -1720,7 +1720,7 @@ describe {{moduleName}}::ObjectSerializer do
 
     # bhv: serializationobject048
     it 'decode rejects a malformed uuid' do
-      err = assert_raises({{moduleName}}::Errors::SerializationError) do
+      err = assert_raises({{moduleName}}::Errors::SerializationException) do
         {{moduleName}}::ObjectSerializer.deserialize('{"trackingId":"not-a-uuid"}', '{{moduleName}}::Models::Order')
       end
       _(err.message).must_equal('Invalid UUID for format: uuid: "not-a-uuid"')
@@ -1746,7 +1746,7 @@ describe {{moduleName}}::ObjectSerializer do
 
     # bhv: serializationobject050
     it 'decoding a payload without the property gives the default' do
-      assert_raises({{moduleName}}::Errors::SerializationError) do
+      assert_raises({{moduleName}}::Errors::SerializationException) do
         {{moduleName}}::ObjectSerializer.deserialize('{}', '{{moduleName}}::Models::RequiredNullable')
       end
     end
@@ -1754,7 +1754,7 @@ describe {{moduleName}}::ObjectSerializer do
     # bhv: serializationobject126
     it 'required nullable property rejects a missing key' do
       _ { {{moduleName}}::ObjectSerializer.deserialize('{}', '{{moduleName}}::Models::RequiredNullable') }
-        .must_raise({{moduleName}}::Errors::SerializationError)
+        .must_raise({{moduleName}}::Errors::SerializationException)
     end
 
     # bhv: serializationobject218
@@ -1828,7 +1828,7 @@ describe {{moduleName}}::ObjectSerializer do
       ['315576000001s', '-315576000001s', '315576000000.000000001s'].each do |text|
         _(proc {
           {{moduleName}}::ObjectSerializer.deserialize(%({"retryAfter":"#{text}"}), 'EdgeCases')
-        }).must_raise({{moduleName}}::Errors::SerializationError)
+        }).must_raise({{moduleName}}::Errors::SerializationException)
       end
     end
 
@@ -1839,7 +1839,7 @@ describe {{moduleName}}::ObjectSerializer do
       ['315576000001s', '-315576000001s', '315576000000.000000001s'].each do |text|
         _(proc {
           {{moduleName}}::ObjectSerializer.deserialize(%({"retryAfter":"#{text}"}), 'EdgeCases')
-        }).must_raise({{moduleName}}::Errors::SerializationError)
+        }).must_raise({{moduleName}}::Errors::SerializationException)
       end
     end
 
@@ -2345,7 +2345,7 @@ describe {{moduleName}}::ObjectSerializer do
 
     # bhv: serializationobject184
     it 'iso8601 duration string rejected' do
-      assert_raises({{moduleName}}::Errors::SerializationError) do
+      assert_raises({{moduleName}}::Errors::SerializationException) do
         {{moduleName}}::ObjectSerializer.convert_to_type('PT1H', 'ISO8601::Duration')
       end
     end
@@ -2430,7 +2430,7 @@ describe {{moduleName}}::ObjectSerializer do
       json = '{"name":null,"photoUrls":["u"]}'
       _(proc {
         {{moduleName}}::ObjectSerializer.deserialize(json, 'Pet')
-      }).must_raise({{moduleName}}::Errors::SerializationError)
+      }).must_raise({{moduleName}}::Errors::SerializationException)
     end
   end
 
@@ -2441,7 +2441,7 @@ describe {{moduleName}}::ObjectSerializer do
   # With no discriminator value there is no subtype to route to, so the
   # SDK MUST throw rather than wrap the raw dict in a union container.
   # Buggy before the fix in python/php; ruby is already strict —
-  # PetFood.build raises SerializationError on a nil discriminator value.
+  # PetFood.build raises SerializationException on a nil discriminator value.
   # Canonical = throw.
   describe 'Gap AU-residual — missing discriminator property' do
     # bhv: serializationobject085
@@ -2449,7 +2449,7 @@ describe {{moduleName}}::ObjectSerializer do
       json = '{"weightKg":5.0}'
       _(proc {
         {{moduleName}}::ObjectSerializer.deserialize(json, 'PetFood')
-      }).must_raise({{moduleName}}::Errors::SerializationError)
+      }).must_raise({{moduleName}}::Errors::SerializationException)
     end
   end
 
@@ -2481,7 +2481,7 @@ describe {{moduleName}}::ObjectSerializer do
     it 'an unknown integer enum value is rejected on decode' do
       _(proc {
         {{moduleName}}::ObjectSerializer.deserialize('99', 'Priority')
-      }).must_raise({{moduleName}}::Errors::SerializationError)
+      }).must_raise({{moduleName}}::Errors::SerializationException)
     end
 
     # bhv: serializationobject176
@@ -2530,7 +2530,7 @@ describe {{moduleName}}::ObjectSerializer do
     it 'deserialize rejects an unknown availability wire value' do
       _(proc {
         {{moduleName}}::ObjectSerializer.deserialize('"available"', 'Availability')
-      }).must_raise({{moduleName}}::Errors::SerializationError)
+      }).must_raise({{moduleName}}::Errors::SerializationException)
     end
   end
 
@@ -2546,7 +2546,7 @@ describe {{moduleName}}::ObjectSerializer do
       json = '{"priority":1,"availability":"liquidated"}'
       _(proc {
         {{moduleName}}::ObjectSerializer.deserialize(json, 'StockItem')
-      }).must_raise({{moduleName}}::Errors::SerializationError)
+      }).must_raise({{moduleName}}::Errors::SerializationException)
     end
 
     # bhv: serializationobject196
@@ -2697,7 +2697,7 @@ describe {{moduleName}}::ObjectSerializer do
       _({{moduleName}}::ObjectSerializer.deserialize(within, 'Object')).wont_be_nil
 
       beyond = ('[' * 1500) + (']' * 1500)
-      err = assert_raises({{moduleName}}::Errors::SerializationError) do
+      err = assert_raises({{moduleName}}::Errors::SerializationException) do
         {{moduleName}}::ObjectSerializer.deserialize(beyond, 'Object')
       end
       _(err.message).must_equal('JSON nesting depth 1500 exceeds limit 1000')
@@ -2705,7 +2705,7 @@ describe {{moduleName}}::ObjectSerializer do
 
     # bhv: serializationobject004
     it 'a deserialize failure carries the canonical message with the parser detail' do
-      err = assert_raises({{moduleName}}::Errors::SerializationError) do
+      err = assert_raises({{moduleName}}::Errors::SerializationException) do
         {{moduleName}}::ObjectSerializer.deserialize('{"id":', 'Object')
       end
       _(err.message).must_match(/\AFailed to deserialize JSON: ./)
@@ -2714,7 +2714,7 @@ describe {{moduleName}}::ObjectSerializer do
 
     # bhv: serialization130
     it 'a failed serialize reports its detail under the canonical serialize message prefix' do
-      err = assert_raises({{moduleName}}::Errors::SerializationError) do
+      err = assert_raises({{moduleName}}::Errors::SerializationException) do
         {{moduleName}}::ObjectSerializer.serialize(Float::NAN)
       end
       _(err.message).must_match(/\AFailed to serialize object to JSON: ./)
@@ -2726,7 +2726,7 @@ describe {{moduleName}}::ObjectSerializer do
   describe 'integer properties' do
     # bhv: serializationobject120
     it 'rejects a fractional number for an int32 field' do
-      err = assert_raises({{moduleName}}::Errors::SerializationError) do
+      err = assert_raises({{moduleName}}::Errors::SerializationException) do
         {{moduleName}}::ObjectSerializer.deserialize('{"quantity":1.5}', '{{moduleName}}::Models::Order')
       end
       _(err.message).must_equal('Failed to deserialize JSON: Expected Integer, got Float: 1.5')
@@ -2739,7 +2739,7 @@ describe {{moduleName}}::ObjectSerializer do
         _(order.quantity).must_equal(Integer(wire))
       end
       %w[2147483648 -2147483649 1.5].each do |wire|
-        assert_raises({{moduleName}}::Errors::SerializationError) do
+        assert_raises({{moduleName}}::Errors::SerializationException) do
           {{moduleName}}::ObjectSerializer.deserialize("{\"quantity\":#{wire}}", '{{moduleName}}::Models::Order')
         end
       end
@@ -2747,7 +2747,7 @@ describe {{moduleName}}::ObjectSerializer do
 
     # bhv: serialization029
     it 'a JSON value of the wrong kind for a scalar or enum such as a quoted number is refused' do
-      err = assert_raises({{moduleName}}::Errors::SerializationError) do
+      err = assert_raises({{moduleName}}::Errors::SerializationException) do
         {{moduleName}}::ObjectSerializer.deserialize('{"id":"7"}', '{{moduleName}}::Models::Order')
       end
       _(err.message).must_equal('Failed to deserialize JSON: Expected Integer, got String: "7"')
@@ -2819,7 +2819,7 @@ describe {{moduleName}}::ObjectSerializer do
       [['address4', '01.2.3.4'], ['address4', '192.0.2.1/24'], ['address4', ' 192.0.2.1'], ['address4', '[::1]'],
        ['address4', '2001:db8::1'], ['address6', 'fe80::1%eth0'], ['address6', '[::1]'],
        ['address6', '2001:db8::/64'], ['address6', ' ::1'], ['address6', '192.0.2.1']].each do |field, text|
-        assert_raises({{moduleName}}::Errors::SerializationError, "#{field} #{text}") do
+        assert_raises({{moduleName}}::Errors::SerializationException, "#{field} #{text}") do
           decode(%({"#{field}":"#{text}"}))
         end
       end
@@ -2882,7 +2882,7 @@ describe {{moduleName}}::ObjectSerializer do
 
       _(model.ledger).must_equal(BigDecimal('12.5'))
       _(encode(model)).must_equal('{"ledger":"12.50"}')
-      assert_raises({{moduleName}}::Errors::SerializationError) { decode('{"ledger":12.50}') }
+      assert_raises({{moduleName}}::Errors::SerializationException) { decode('{"ledger":12.50}') }
     end
 
     # bhv: serializationobject412
@@ -2988,14 +2988,14 @@ describe {{moduleName}}::ObjectSerializer do
     it 'encoding writes the wire value and decoding rejects a name with a serialization error' do
       _(JSON.parse({{moduleName}}::ObjectSerializer.serialize({{moduleName}}::Models::Tier::MEDIUM))).must_equal('m')
       error = _ { deserialize.call('{"rank":1,"tier":"Medium"}') }
-              .must_raise({{moduleName}}::Errors::SerializationError)
+              .must_raise({{moduleName}}::Errors::SerializationException)
       _(error.message).must_include('Medium')
     end
 
     # bhv: enums012
     it 'an enum value the spec does not list fails decoding and the message names it' do
       error = _ { deserialize.call('{"rank":1,"tier":"xl"}') }
-              .must_raise({{moduleName}}::Errors::SerializationError)
+              .must_raise({{moduleName}}::Errors::SerializationException)
       _(error.message).must_include('xl')
       _(error.message).must_include('Tier')
     end
@@ -3033,7 +3033,7 @@ describe {{moduleName}}::ObjectSerializer, 'wire contract for scalars, container
 
     _(proc {
       {{moduleName}}::ObjectSerializer.serialize(cycle)
-    }).must_raise({{moduleName}}::Errors::SerializationError)
+    }).must_raise({{moduleName}}::Errors::SerializationException)
   end
 
   # bhv: serialization012
@@ -3086,7 +3086,7 @@ describe {{moduleName}}::ObjectSerializer, 'wire contract for scalars, container
   it 'a payload that is not well formed JSON including trailing content fails with a serialization error' do
     _(proc {
       {{moduleName}}::ObjectSerializer.deserialize('{"a":1} trailing', 'Object')
-    }).must_raise({{moduleName}}::Errors::SerializationError)
+    }).must_raise({{moduleName}}::Errors::SerializationException)
   end
 
   # bhv: serialization024
@@ -3125,7 +3125,7 @@ describe {{moduleName}}::ObjectSerializer, 'wire contract for scalars, container
     %w[5 true [1]].each do |payload|
       _(proc {
         {{moduleName}}::ObjectSerializer.deserialize(payload, 'Time')
-      }).must_raise({{moduleName}}::Errors::SerializationError)
+      }).must_raise({{moduleName}}::Errors::SerializationException)
     end
   end
 
@@ -3144,18 +3144,18 @@ describe {{moduleName}}::ObjectSerializer, 'wire contract for scalars, container
 
   # bhv: serialization032
   it 'an integer field refuses any number written with a fraction or an exponent even when whole' do
-    _(proc { {{moduleName}}::ObjectSerializer.deserialize('1.0', 'Integer') }).must_raise({{moduleName}}::Errors::SerializationError)
-    _(proc { {{moduleName}}::ObjectSerializer.deserialize('1e2', 'Integer') }).must_raise({{moduleName}}::Errors::SerializationError)
+    _(proc { {{moduleName}}::ObjectSerializer.deserialize('1.0', 'Integer') }).must_raise({{moduleName}}::Errors::SerializationException)
+    _(proc { {{moduleName}}::ObjectSerializer.deserialize('1e2', 'Integer') }).must_raise({{moduleName}}::Errors::SerializationException)
   end
 
   # bhv: serialization033
   it 'each leaf of an integer map or nested integer array must be a plain integer in range' do
     _(proc {
       {{moduleName}}::ObjectSerializer.deserialize('{"a":1,"b":1.5}', 'Hash<String, Integer>')
-    }).must_raise({{moduleName}}::Errors::SerializationError)
+    }).must_raise({{moduleName}}::Errors::SerializationException)
     _(proc {
       {{moduleName}}::ObjectSerializer.deserialize('[[1,2],[3,"x"]]', 'Array<Array<Integer>>')
-    }).must_raise({{moduleName}}::Errors::SerializationError)
+    }).must_raise({{moduleName}}::Errors::SerializationException)
   end
 
   # bhv: serialization036
@@ -3181,7 +3181,7 @@ describe {{moduleName}}::ObjectSerializer, 'wire contract for scalars, container
     _({{moduleName}}::ObjectSerializer.apply_format_on_deserialize('https://example.com/a', 'uri')).must_equal('https://example.com/a')
     _(proc {
       {{moduleName}}::ObjectSerializer.apply_format_on_deserialize('relative/path', 'uri')
-    }).must_raise({{moduleName}}::Errors::SerializationError)
+    }).must_raise({{moduleName}}::Errors::SerializationException)
   end
 
   # bhv: serialization072
@@ -3303,7 +3303,7 @@ describe {{moduleName}}::ObjectSerializer, 'wire contract for scalars, container
   it 'a UUID string with the wrong segment lengths is rejected' do
     _(proc {
       {{moduleName}}::ObjectSerializer.deserialize('{"identifier":"1234-5678-1234-5678-1234567890"}', 'TestFormatModel')
-    }).must_raise({{moduleName}}::Errors::SerializationError)
+    }).must_raise({{moduleName}}::Errors::SerializationException)
   end
 
   # bhv: misc248
@@ -3322,7 +3322,7 @@ describe {{moduleName}}::ObjectSerializer, 'wire contract for scalars, container
   it 'a duration string with a day designator is rejected' do
     _(proc {
       {{moduleName}}::ObjectSerializer.deserialize('{"retryAfter":"1d"}', 'EdgeCases')
-    }).must_raise({{moduleName}}::Errors::SerializationError)
+    }).must_raise({{moduleName}}::Errors::SerializationException)
   end
 
   # bhv: misc252
@@ -3408,7 +3408,7 @@ describe {{moduleName}}::ObjectSerializer, 'schema defaults, nullable values, du
   it 'an out of range duration string is refused' do
     _(proc {
       {{moduleName}}::ObjectSerializer.deserialize('{"retryAfter":"315576000001s"}', 'EdgeCases')
-    }).must_raise({{moduleName}}::Errors::SerializationError)
+    }).must_raise({{moduleName}}::Errors::SerializationException)
   end
 
   # bhv: serialization048
@@ -3442,14 +3442,14 @@ describe {{moduleName}}::ObjectSerializer, 'schema defaults, nullable values, du
   it 'decoding an object validates its nested objects with the same rules as the outer object' do
     _(proc {
       {{moduleName}}::ObjectSerializer.deserialize('{"name":"x","photoUrls":[],"category":{"id":"bad"}}', 'Pet')
-    }).must_raise {{moduleName}}::Errors::SerializationError
+    }).must_raise {{moduleName}}::Errors::SerializationException
   end
 
   # bhv: misc110
   it 'a list of dates is refused with a type error when any element is not a calendar date' do
     _(proc {
       {{moduleName}}::ObjectSerializer.convert_to_type(%w[2020-01-01 nope], 'Array<Date>')
-    }).must_raise {{moduleName}}::Errors::SerializationError
+    }).must_raise {{moduleName}}::Errors::SerializationException
   end
 
   # bhv: misc111
@@ -3526,7 +3526,7 @@ describe {{moduleName}}::ObjectSerializer, 'schema defaults, nullable values, du
     error = nil
     begin
       {{moduleName}}::ObjectSerializer.deserialize('{"id":1}', 'Account')
-    rescue {{moduleName}}::Errors::SerializationError => e
+    rescue {{moduleName}}::Errors::SerializationException => e
       error = e
     end
     _(error).wont_be_nil
@@ -3550,7 +3550,7 @@ describe {{moduleName}}::ObjectSerializer, 'schema defaults, nullable values, du
   # bhv: misc144
   it 'validating a model refuses a string given for a numeric field' do
     _ { {{moduleName}}::ObjectSerializer.deserialize('{"retries":"3"}', 'TestDefaultsModel') }
-      .must_raise {{moduleName}}::Errors::SerializationError
+      .must_raise {{moduleName}}::Errors::SerializationException
   end
 
   # bhv: misc145
@@ -3581,14 +3581,14 @@ describe {{moduleName}}::ObjectSerializer, 'tuple models' do
   it 'a tuple array with fewer elements than the tuple is refused as a serialization error' do
     _(proc {
       {{moduleName}}::ObjectSerializer.deserialize('[1.5,-2.25]', 'TestTupleModel')
-    }).must_raise {{moduleName}}::Errors::SerializationError
+    }).must_raise {{moduleName}}::Errors::SerializationException
   end
 
   # bhv: serializationobject012
   it 'a tuple array with more elements than the tuple is refused as a serialization error' do
     _(proc {
       {{moduleName}}::ObjectSerializer.deserialize('[1.5,-2.25,"north",true]', 'TestTupleModel')
-    }).must_raise {{moduleName}}::Errors::SerializationError
+    }).must_raise {{moduleName}}::Errors::SerializationException
   end
 end
 

@@ -55,7 +55,7 @@ type RequestOptions struct {
 
 	/* Context is the per-call context. Cancelling it aborts the request; the
 	 * error then satisfies errors.Is(err, context.Canceled) and is never a
-	 * *NetworkTimeoutError. A nil Context means context.Background(). It is
+	 * *NetworkTimeoutException. A nil Context means context.Background(). It is
 	 * merged with the client's base context, which Close cancels. */
 	Context context.Context
 

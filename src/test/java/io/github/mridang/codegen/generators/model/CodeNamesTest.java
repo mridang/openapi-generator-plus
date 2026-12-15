@@ -3,15 +3,30 @@ package io.github.mridang.codegen.generators.model;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import io.github.mridang.codegen.generators.csharp.CSharpModelDescriptor;
+import io.github.mridang.codegen.generators.elixir.ElixirModelDescriptor;
 import io.github.mridang.codegen.generators.go.GoModelDescriptor;
 import io.github.mridang.codegen.generators.kotlin.KotlinModelDescriptor;
+import io.github.mridang.codegen.generators.python.PythonModelDescriptor;
 import io.github.mridang.codegen.generators.ruby.RubyModelDescriptor;
+import io.github.mridang.codegen.generators.rust.RustModelDescriptor;
 import org.junit.jupiter.api.Test;
 
 class CodeNamesTest {
 
     private static CodeNames names(ModelDescriptor descriptor) {
         return new CodeNames(descriptor, PipelineInput.DEFAULT::sanitize, () -> PipelineInput.DEFAULT);
+    }
+
+    @Test
+    void aDeclaredInlineEnumIsNamedThroughItsOwnerOnlyOnce() {
+        assertAll(
+                () -> assertEquals("Defaults::ModesEnum",
+                        names(RubyModelDescriptor.DESCRIPTOR).declaredInlineEnumType("Defaults", "Defaults::ModesEnum")),
+                () -> assertEquals("ModesEnum",
+                        names(KotlinModelDescriptor.DESCRIPTOR).declaredInlineEnumType("Defaults", "ModesEnum")),
+                () -> assertEquals("Defaults.ModesEnum",
+                        names(CSharpModelDescriptor.DESCRIPTOR).declaredInlineEnumType("Defaults", "ModesEnum")));
     }
 
     @Test
@@ -22,6 +37,30 @@ class CodeNamesTest {
     @Test
     void aReservedMethodNameTakesTheSuffixOfItsLanguage() {
         assertEquals("whenValue", names(KotlinModelDescriptor.DESCRIPTOR).methodName("when"));
+    }
+
+    @Test
+    void anAcronymWhoseFirstLetterTheParentLoweredIsOneWordInEverySnakeCaseLanguage() {
+        for (ModelDescriptor descriptor : new ModelDescriptor[] {
+            RubyModelDescriptor.DESCRIPTOR, PythonModelDescriptor.DESCRIPTOR,
+            RustModelDescriptor.DESCRIPTOR, ElixirModelDescriptor.DESCRIPTOR}) {
+            CodeNames names = names(descriptor);
+            assertAll(
+                    () -> assertEquals("statusr153", names.methodName("sTATUSR153")),
+                    () -> assertEquals("api_key", names.methodName("aPIKey")),
+                    () -> assertEquals("statusr153", names.methodName("STATUSr153")));
+        }
+    }
+
+    @Test
+    void anOperationNameThatIsNotALoweredAcronymKeepsItsWordBoundaries() {
+        CodeNames python = names(PythonModelDescriptor.DESCRIPTOR);
+        assertAll(
+                () -> assertEquals("get_user", python.methodName("getUser")),
+                () -> assertEquals("x_axis", python.methodName("xAxis")),
+                () -> assertEquals("status_0", python.methodName("status_0")),
+                () -> assertEquals("STATUSR153", names(GoModelDescriptor.DESCRIPTOR).methodName("sTATUSR153")),
+                () -> assertEquals("statusr153", names(KotlinModelDescriptor.DESCRIPTOR).methodName("sTATUSR153")));
     }
 
     @Test

@@ -418,7 +418,7 @@ func TestPaginator_ALinkNextURLOnAnotherOriginIsRefusedAndNoCredentialsAreSentTo
 	if len(names) != 1 || names[0] != "f0" {
 		t.Errorf("expected the page before the foreign link to be delivered, got %v", names)
 	}
-	var refused *pkgerrors.PaginationError
+	var refused *pkgerrors.PaginationException
 	if !errors.As(err, &refused) {
 		t.Fatalf("expected the link to another origin to be refused, got %T: %v", err, err)
 	}
@@ -558,9 +558,9 @@ func TestPaginator_ARepeatedCursorOrAnOffsetThatDoesNotAdvanceRaisesAPaginationE
 	if len(names) != 2 || names[0] != "p1" || names[1] != "p2" {
 		t.Errorf("expected the page that repeated the cursor to be delivered, got %v", names)
 	}
-	var repeated *pkgerrors.PaginationError
+	var repeated *pkgerrors.PaginationException
 	if !errors.As(err, &repeated) {
-		t.Fatalf("expected a *PaginationError, got %T: %v", err, err)
+		t.Fatalf("expected a *PaginationException, got %T: %v", err, err)
 	}
 	if repeated.RequestPath() != "/pet/catalog" {
 		t.Errorf("expected the request path, got %q", repeated.RequestPath())
@@ -591,9 +591,9 @@ func TestPaginator_AnErrorOnALaterPageIsRaisedAfterTheEarlierItemsAreDeliveredAn
 	}
 
 	wantNames(t, names, nil, "p0-0", "p0-1")
-	var notFound *pkgerrors.NotFoundError
+	var notFound *pkgerrors.NotFoundException
 	if len(failures) != 1 || !errors.As(failures[0], &notFound) || notFound.StatusCode() != 404 {
-		t.Fatalf("expected one *NotFoundError and the end of the iteration, got %v", failures)
+		t.Fatalf("expected one *NotFoundException and the end of the iteration, got %v", failures)
 	}
 	if got := server.count(); got != 2 {
 		t.Errorf("expected two requests, got %d", got)
@@ -658,7 +658,7 @@ func TestPaginator_ThePerCallTimeoutHeadersAndRetryCountApplyToEachPageRequest(t
 	if len(names) != 1 || names[0] != "p0-0" {
 		t.Errorf("expected the first page to answer within its own budget, got %v", names)
 	}
-	var timeout *pkgerrors.NetworkTimeoutError
+	var timeout *pkgerrors.NetworkTimeoutException
 	if !errors.As(err, &timeout) {
 		t.Errorf("expected the second page to time out, got %T: %v", err, err)
 	}
@@ -728,7 +728,7 @@ func TestPaginator_CancellingMidIterationAbortsTheInFlightPageRequestAndIsNotATi
 
 	select {
 	case err := <-failed:
-		var timeout *pkgerrors.NetworkTimeoutError
+		var timeout *pkgerrors.NetworkTimeoutException
 		if !errors.Is(err, context.Canceled) || errors.As(err, &timeout) {
 			t.Errorf("expected a cancellation that is not a timeout, got %T: %v", err, err)
 		}
@@ -764,9 +764,9 @@ func TestPaginator_APageThatDoesNotDecodeFailsWithASerializationErrorAfterTheEar
 	names, err := petNames(petApiFor(t, server, 0, nil).ListPetCatalogPages(context.Background(), nil).Items())
 
 	wantNamesPrefix(t, names, "p0-0")
-	var serialization *pkgerrors.SerializationError
+	var serialization *pkgerrors.SerializationException
 	if !errors.As(err, &serialization) {
-		t.Errorf("expected a *SerializationError, got %T: %v", err, err)
+		t.Errorf("expected a *SerializationException, got %T: %v", err, err)
 	}
 }
 
@@ -817,9 +817,9 @@ func TestPaginator_AnErrorFromALinkDrivenPageRequestCarriesThePathWithoutTheQuer
 	names, err := petNames(petApiFor(t, server, 0, nil).ListPetFeedPages(context.Background(), nil).Items())
 
 	wantNamesPrefix(t, names, "f0")
-	var failure *pkgerrors.ApiError
+	var failure *pkgerrors.ApiException
 	if !errors.As(err, &failure) || failure.StatusCode() != 500 {
-		t.Fatalf("expected the 500 as an *ApiError, got %T: %v", err, err)
+		t.Fatalf("expected the 500 as an *ApiException, got %T: %v", err, err)
 	}
 	if failure.RequestPath() != "/pet/feed" || strings.Contains(err.Error(), "s3") {
 		t.Errorf("expected the path without the query, got %q in %q", failure.RequestPath(), err.Error())
@@ -958,7 +958,7 @@ func TestPaginator_ANextURLInTheBodyIsFollowedAndANextURLOnAnotherOriginIsRefuse
 	if len(names) != 1 || names[0] != "f0" {
 		t.Errorf("expected the page before the foreign URL to be delivered, got %v", names)
 	}
-	var refused *pkgerrors.PaginationError
+	var refused *pkgerrors.PaginationException
 	if !errors.As(err, &refused) {
 		t.Fatalf("expected the URL on another origin to be refused, got %T: %v", err, err)
 	}
@@ -992,12 +992,12 @@ func TestPaginator_ARepeatedCursorFailureIsAPaginationErrorAndIsNotANetworkError
 
 	_, err := petNames(petApiFor(t, server, 0, nil).ListPetCatalogPages(context.Background(), &opts.ListPetCatalogOptions{Cursor: pagedPtr("c1")}).Items())
 
-	var repeated *pkgerrors.PaginationError
-	var root pkgerrors.OpenAPIError
-	var api *pkgerrors.ApiError
-	var network *pkgerrors.NetworkError
+	var repeated *pkgerrors.PaginationException
+	var root pkgerrors.OpenAPIException
+	var api *pkgerrors.ApiException
+	var network *pkgerrors.NetworkException
 	if !errors.As(err, &repeated) || !errors.As(err, &root) {
-		t.Fatalf("expected a *PaginationError that is a root error, got %T: %v", err, err)
+		t.Fatalf("expected a *PaginationException that is a root error, got %T: %v", err, err)
 	}
 	if errors.As(err, &api) || errors.As(err, &network) {
 		t.Errorf("expected neither an API error nor a network error, got %T", err)

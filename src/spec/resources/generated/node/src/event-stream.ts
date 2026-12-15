@@ -10,7 +10,7 @@
 import { utf8ByteLength } from "./bytes.js";
 
 import { AbstractApiClient } from "./abstract-api-client.js";
-import { ApiError } from "./errors/api-error.js";
+import { ApiException } from "./errors/api-exception.js";
 
 /** The longest an SSE reconnect wait grows to, in milliseconds. */
 const MAX_RECONNECT_DELAY_MILLIS = 30_000;
@@ -276,7 +276,7 @@ export function reconnectWaitMillis(
  * @returns the wait the server asked for, or null
  */
 export function retryAfterOf(failure: unknown, now: number): number | null {
-  if (!(failure instanceof ApiError)) {
+  if (!(failure instanceof ApiException)) {
     return null;
   }
   const status = failure.statusCode;

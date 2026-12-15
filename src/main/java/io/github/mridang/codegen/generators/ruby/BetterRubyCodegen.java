@@ -51,11 +51,6 @@ import org.slf4j.LoggerFactory;
 @SuppressWarnings("unused")
 public class BetterRubyCodegen extends AbstractBetterCodegen implements WithTypeSignatureSupport {
 
-    @Override
-    protected String errorSuffix() {
-        return "Error";
-    }
-
     private static final Logger LOGGER = LoggerFactory.getLogger(BetterRubyCodegen.class);
 
     private static final String DEFAULT_GEM_VERSION = "1.0.0";
@@ -106,11 +101,11 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         cliOptions.add(CliOption.newString("issueTrackerUrl",
                 "Issue tracker URL, written to the gemspec as bug_tracker_uri."));
         cliOptions.add(CliOption.newString("apiErrorParent",
-                "Fully-qualified superclass for the generated ApiError, and the SDK-wide "
+                "Fully-qualified superclass for the generated ApiException, and the SDK-wide "
                         + "error base under which all serialization/HTTP errors are rooted. "
                         + "Set this to a hand-written base so a single `rescue <base>` "
                         + "catches every SDK error. Defaults to a generated "
-                        + "<moduleName>::<errorPrefix>Error root.")
+                        + "<moduleName>::<errorPrefix>Exception root.")
                 .defaultValue(DEFAULT_API_ERROR_PARENT));
     }
 
@@ -236,38 +231,38 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             new SupportingFileSpec("server_configuration.mustache", libPath, "server_configuration.rb"),
             new SupportingFileSpec("server_variable.mustache", libPath, "server_variable.rb"),
             new SupportingFileSpec("servers.mustache", libPath, "servers.rb"),
-            new SupportingFileSpec("errors/api_error.mustache", errorsPath, "api_error.rb"),
-            new SupportingFileSpec("errors/client_error.mustache", errorsPath, "client_error.rb"),
-            new SupportingFileSpec("errors/server_error.mustache", errorsPath, "server_error.rb"),
-            new SupportingFileSpec("errors/bad_request_error.mustache", errorsPath, "bad_request_error.rb"),
-            new SupportingFileSpec("errors/unauthorized_error.mustache", errorsPath, "unauthorized_error.rb"),
-            new SupportingFileSpec("errors/forbidden_error.mustache", errorsPath, "forbidden_error.rb"),
-            new SupportingFileSpec("errors/not_found_error.mustache", errorsPath, "not_found_error.rb"),
-            new SupportingFileSpec("errors/conflict_error.mustache", errorsPath, "conflict_error.rb"),
-            new SupportingFileSpec("errors/payment_required_error.mustache", errorsPath, "payment_required_error.rb"),
-            new SupportingFileSpec("errors/method_not_allowed_error.mustache", errorsPath, "method_not_allowed_error.rb"),
-            new SupportingFileSpec("errors/request_timeout_error.mustache", errorsPath, "request_timeout_error.rb"),
-            new SupportingFileSpec("errors/gone_error.mustache", errorsPath, "gone_error.rb"),
-            new SupportingFileSpec("errors/payload_too_large_error.mustache", errorsPath, "payload_too_large_error.rb"),
-            new SupportingFileSpec("errors/unsupported_media_type_error.mustache", errorsPath, "unsupported_media_type_error.rb"),
-            new SupportingFileSpec("errors/locked_error.mustache", errorsPath, "locked_error.rb"),
-            new SupportingFileSpec("errors/not_implemented_error.mustache", errorsPath, "not_implemented_error.rb"),
-            new SupportingFileSpec("errors/bad_gateway_error.mustache", errorsPath, "bad_gateway_error.rb"),
-            new SupportingFileSpec("errors/service_unavailable_error.mustache", errorsPath, "service_unavailable_error.rb"),
-            new SupportingFileSpec("errors/gateway_timeout_error.mustache", errorsPath, "gateway_timeout_error.rb"),
-            new SupportingFileSpec("errors/unprocessable_entity_error.mustache", errorsPath, "unprocessable_entity_error.rb"),
-            new SupportingFileSpec("errors/too_many_requests_error.mustache", errorsPath, "too_many_requests_error.rb"),
-            new SupportingFileSpec("errors/internal_server_error.mustache", errorsPath, "internal_server_error.rb"),
-            new SupportingFileSpec("errors/network_error.mustache", errorsPath, "network_error.rb"),
-            new SupportingFileSpec("errors/network_timeout_error.mustache", errorsPath, "network_timeout_error.rb"),
-            new SupportingFileSpec("errors/stream_error.mustache", errorsPath, "stream_error.rb"),
+            new SupportingFileSpec("errors/api_error.mustache", errorsPath, "api_exception.rb"),
+            new SupportingFileSpec("errors/client_error.mustache", errorsPath, "client_exception.rb"),
+            new SupportingFileSpec("errors/server_error.mustache", errorsPath, "server_exception.rb"),
+            new SupportingFileSpec("errors/bad_request_error.mustache", errorsPath, "bad_request_exception.rb"),
+            new SupportingFileSpec("errors/unauthorized_error.mustache", errorsPath, "unauthorized_exception.rb"),
+            new SupportingFileSpec("errors/forbidden_error.mustache", errorsPath, "forbidden_exception.rb"),
+            new SupportingFileSpec("errors/not_found_error.mustache", errorsPath, "not_found_exception.rb"),
+            new SupportingFileSpec("errors/conflict_error.mustache", errorsPath, "conflict_exception.rb"),
+            new SupportingFileSpec("errors/payment_required_error.mustache", errorsPath, "payment_required_exception.rb"),
+            new SupportingFileSpec("errors/method_not_allowed_error.mustache", errorsPath, "method_not_allowed_exception.rb"),
+            new SupportingFileSpec("errors/request_timeout_error.mustache", errorsPath, "request_timeout_exception.rb"),
+            new SupportingFileSpec("errors/gone_error.mustache", errorsPath, "gone_exception.rb"),
+            new SupportingFileSpec("errors/payload_too_large_error.mustache", errorsPath, "payload_too_large_exception.rb"),
+            new SupportingFileSpec("errors/unsupported_media_type_error.mustache", errorsPath, "unsupported_media_type_exception.rb"),
+            new SupportingFileSpec("errors/locked_error.mustache", errorsPath, "locked_exception.rb"),
+            new SupportingFileSpec("errors/not_implemented_error.mustache", errorsPath, "not_implemented_exception.rb"),
+            new SupportingFileSpec("errors/bad_gateway_error.mustache", errorsPath, "bad_gateway_exception.rb"),
+            new SupportingFileSpec("errors/service_unavailable_error.mustache", errorsPath, "service_unavailable_exception.rb"),
+            new SupportingFileSpec("errors/gateway_timeout_error.mustache", errorsPath, "gateway_timeout_exception.rb"),
+            new SupportingFileSpec("errors/unprocessable_entity_error.mustache", errorsPath, "unprocessable_entity_exception.rb"),
+            new SupportingFileSpec("errors/too_many_requests_error.mustache", errorsPath, "too_many_requests_exception.rb"),
+            new SupportingFileSpec("errors/internal_server_error.mustache", errorsPath, "internal_server_error_exception.rb"),
+            new SupportingFileSpec("errors/network_error.mustache", errorsPath, "network_exception.rb"),
+            new SupportingFileSpec("errors/network_timeout_error.mustache", errorsPath, "network_timeout_exception.rb"),
+            new SupportingFileSpec("errors/stream_error.mustache", errorsPath, "stream_exception.rb"),
             new SupportingFileSpec(
-                    "errors/cancelled_error.mustache", errorsPath, "cancelled_error.rb"),
-            new SupportingFileSpec("errors/response_too_large_error.mustache", errorsPath, "response_too_large_error.rb"),
-            new SupportingFileSpec("errors/pagination_error.mustache", errorsPath, "pagination_error.rb"),
-            new SupportingFileSpec("errors/serialization_error.mustache", errorsPath, "serialization_error.rb"),
-            new SupportingFileSpec("errors/oauth2_server_error.mustache", errorsPath, "oauth2_server_error.rb"),
-            new SupportingFileSpec("errors/oauth2_token_error.mustache", errorsPath, "oauth2_token_error.rb"),
+                    "errors/cancelled_error.mustache", errorsPath, "cancelled_exception.rb"),
+            new SupportingFileSpec("errors/response_too_large_error.mustache", errorsPath, "response_too_large_exception.rb"),
+            new SupportingFileSpec("errors/pagination_error.mustache", errorsPath, "pagination_exception.rb"),
+            new SupportingFileSpec("errors/serialization_error.mustache", errorsPath, "serialization_exception.rb"),
+            new SupportingFileSpec("errors/oauth2_server_error.mustache", errorsPath, "oauth2_server_exception.rb"),
+            new SupportingFileSpec("errors/oauth2_token_error.mustache", errorsPath, "oauth2_token_exception.rb"),
             new SupportingFileSpec("version.mustache", libPath, "version.rb"),
             new SupportingFileSpec("types.mustache", libPath, "types.rb"),
             new SupportingFileSpec("header_selector.mustache", libPath, "header_selector.rb"),
@@ -418,12 +413,12 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         // authenticators are rendered, after the options are processed.
         additionalProperties.put("schemeEnvironmentEntries", schemeEnvironmentEntries);
 
-        // SDK-wide error base. ApiError (and through it the whole HTTP/OAuth
+        // SDK-wide error base. ApiException (and through it the whole HTTP/OAuth
         // error tree) and the serializer errors all subclass this, so a single
         // `rescue <apiErrorParent>` catches every SDK error. When unset, the
         // generator emits its own branded root
-        // `<moduleName>::<errorPrefix>Error < StandardError` unconditionally and
-        // roots the whole error tree (ApiError, SerializationError,
+        // `<moduleName>::<errorPrefix>Exception < StandardError` unconditionally and
+        // roots the whole error tree (ApiException, SerializationException,
         // SchemaMismatchError, OAuth) under it — so callers can rescue that one
         // class to catch HTTP *and* serialization failures, under the same name
         // every other SDK gives its root. An SDK with a hand-written base points
@@ -440,17 +435,17 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             // lexically and finds the client class `Zitadel::Client::Zitadel`
             // when clientClassName repeats the top-level module's name.
             apiErrorParent =
-                    "::" + moduleName + "::Errors::" + additionalProperties.get("errorPrefix") + "Error";
+                    "::" + moduleName + "::Errors::" + additionalProperties.get("errorPrefix") + errorSuffix();
         }
         additionalProperties.put("apiErrorParent", apiErrorParent);
 
-        // The error base (whether our branded `<moduleName>::<errorPrefix>Error` or a custom
+        // The error base (whether our branded `<moduleName>::<errorPrefix>Exception` or a custom
         // hand-written class) lives outside the entrypoint's fixed-order requires,
-        // so api_error.rb must load it before evaluating `class ApiError < <parent>`.
+        // so api_error.rb must load it before evaluating `class ApiException < <parent>`.
         // Make api_error.rb self-sufficient with a `require_relative`. The base
         // lives in the same dir as api_error.rb, so the relative file name is the
         // snake_case of the parent's unqualified class name (Zitadel::Client::
-        // ZitadelError -> zitadel_error; PetstoreClient::OpenAPIError ->
+        // ZitadelError -> zitadel_error; PetstoreClient::OpenAPIException ->
         // open_api_error).
         final int sep = apiErrorParent.lastIndexOf("::");
         final String parentSimpleName =
@@ -518,9 +513,9 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                 new SupportingFile("client.mustache", libPath, clientClassFile + ".rb"));
 
         // The generator owns the SDK-wide error base file in both cases: the
-        // branded default `<moduleName>::<errorPrefix>Error` and a custom
+        // branded default `<moduleName>::<errorPrefix>Exception` and a custom
         // hand-written base (e.g. ZitadelError). Emitting it unconditionally guarantees a single
-        // branded root the whole error tree (ApiError, SerializationError,
+        // branded root the whole error tree (ApiException, SerializationException,
         // SchemaMismatchError, OAuth) parents under, so one `rescue` catches
         // every SDK error.
         supportingFiles.add(

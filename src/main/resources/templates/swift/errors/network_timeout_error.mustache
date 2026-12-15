@@ -3,5 +3,5 @@ import Foundation
 
 /// Error for a request that timed out before an HTTP response arrived. The
 /// status code is always 0 and the underlying transport error is kept as
-/// ``ApiError/underlyingError``.
-public class NetworkTimeoutError: NetworkError, @unchecked Sendable {}
+/// ``ApiException/underlyingError``.
+public class NetworkTimeoutException: NetworkException, @unchecked Sendable {}

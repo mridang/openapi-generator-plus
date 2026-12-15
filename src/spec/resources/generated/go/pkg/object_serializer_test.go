@@ -34,11 +34,11 @@ import (
 	"petstore/pkg/models"
 )
 
-// Compile-time proof that the *SerializationError re-exported by this (main)
-// package satisfies the branded OpenAPIError root declared in the errors
-// package. If SerializationError stops implementing it, the test package fails
+// Compile-time proof that the *SerializationException re-exported by this (main)
+// package satisfies the branded OpenAPIException root declared in the errors
+// package. If SerializationException stops implementing it, the test package fails
 // to compile.
-var _ apierrors.OpenAPIError = (*SerializationError)(nil)
+var _ apierrors.OpenAPIException = (*SerializationException)(nil)
 
 // bhv: serializationparam104
 func TestObjectSerializer_AContentCookieKeepsOnlyUnreservedCharactersLiteralAndEncodesTheDotToo(t *testing.T) {
@@ -779,9 +779,9 @@ func TestObjectSerializer_ADateTimeWithoutAnOffsetIsRejected(t *testing.T) {
 	} {
 		var model models.EdgeCases
 		err := deserialize([]byte(`{"expiresAt":`+wire+`}`), &model)
-		var serErr *SerializationError
+		var serErr *SerializationException
 		if !errors.As(err, &serErr) {
-			t.Errorf("expected *SerializationError for %s, got %T: %v", wire, err, err)
+			t.Errorf("expected *SerializationException for %s, got %T: %v", wire, err, err)
 		}
 	}
 }
@@ -1743,8 +1743,8 @@ func TestObjectSerializer_TruncatedJSONRaisesSerializationError(t *testing.T) {
 	if err == nil {
 		t.Fatal("expected error for truncated JSON")
 	}
-	if _, ok := err.(*SerializationError); !ok {
-		t.Errorf("expected *SerializationError, got %T: %v", err, err)
+	if _, ok := err.(*SerializationException); !ok {
+		t.Errorf("expected *SerializationException, got %T: %v", err, err)
 	}
 }
 
@@ -1756,8 +1756,8 @@ func TestObjectSerializer_InvalidJsonStructureThrowsSerializationException(t *te
 	if err == nil {
 		t.Fatal("expected error for invalid JSON for map target")
 	}
-	if _, ok := err.(*SerializationError); !ok {
-		t.Errorf("expected *SerializationError, got %T: %v", err, err)
+	if _, ok := err.(*SerializationException); !ok {
+		t.Errorf("expected *SerializationException, got %T: %v", err, err)
 	}
 }
 
@@ -1769,16 +1769,16 @@ func TestObjectSerializer_ThrownSerializationErrorHasACauseReferencingOriginalEr
 	if err == nil {
 		t.Fatal("expected error for truncated JSON")
 	}
-	serErr, ok := err.(*SerializationError)
+	serErr, ok := err.(*SerializationException)
 	if !ok {
-		t.Fatalf("expected *SerializationError, got %T", err)
+		t.Fatalf("expected *SerializationException, got %T", err)
 	}
 	if serErr.Cause() == nil {
-		t.Error("SerializationError should have a non-nil Cause")
+		t.Error("SerializationException should have a non-nil Cause")
 	}
 }
 
-// SerializationError must be exported so callers in other packages can
+// SerializationException must be exported so callers in other packages can
 // identify a serialization failure by type via errors.As. A package-private
 // type would be uncatchable across the package boundary, breaking parity with
 // the other SDKs whose serialization error type is public.
@@ -1790,19 +1790,19 @@ func TestObjectSerializer_ObjectSerializerSerializationErrorIsCatchableViaErrors
 	if err == nil {
 		t.Fatal("expected error for invalid JSON")
 	}
-	var serErr *SerializationError
+	var serErr *SerializationException
 	if !errors.As(err, &serErr) {
-		t.Fatalf("expected error to be identifiable as *SerializationError via errors.As, got %T", err)
+		t.Fatalf("expected error to be identifiable as *SerializationException via errors.As, got %T", err)
 	}
 	if serErr.Error() == "" {
-		t.Error("SerializationError should report a non-empty message via Error()")
+		t.Error("SerializationException should report a non-empty message via Error()")
 	}
 }
 
 // TestObjectSerializer_SerializationError_SatisfiesOpenAPIError confirms a real
-// *SerializationError resolves to the branded OpenAPIError root at runtime via
+// *SerializationException resolves to the branded OpenAPIException root at runtime via
 // errors.As, so callers can treat a serialization failure uniformly alongside
-// ApiError and the typed HTTP errors as "an error this SDK threw".
+// ApiException and the typed HTTP errors as "an error this SDK threw".
 // bhv: errors094
 func TestObjectSerializer_OpenAPIEverySDKErrorIncludingSerializationNetworkAndOAuthErrorsIsTheRootError(t *testing.T) {
 	t.Parallel()
@@ -1812,13 +1812,13 @@ func TestObjectSerializer_OpenAPIEverySDKErrorIncludingSerializationNetworkAndOA
 		t.Fatal("expected error for invalid JSON")
 	}
 
-	if _, ok := err.(apierrors.OpenAPIError); !ok {
-		t.Errorf("expected *SerializationError to satisfy OpenAPIError, got %T", err)
+	if _, ok := err.(apierrors.OpenAPIException); !ok {
+		t.Errorf("expected *SerializationException to satisfy OpenAPIException, got %T", err)
 	}
 
-	var ze apierrors.OpenAPIError
+	var ze apierrors.OpenAPIException
 	if !errors.As(err, &ze) {
-		t.Error("expected errors.As to match *SerializationError against OpenAPIError")
+		t.Error("expected errors.As to match *SerializationException against OpenAPIException")
 	}
 }
 
@@ -1913,7 +1913,7 @@ func TestObjectSerializer_SerializeEmitsTheProtobufJSONDurationStringInsideAHash
 	}
 }
 
-// A malformed or out-of-range duration is a *SerializationError, like any
+// A malformed or out-of-range duration is a *SerializationException, like any
 // other wire-shape failure.
 // bhv: serializationobject080
 func TestObjectSerializer_AMalformedDurationOrOneThatOverflowsRaisesTheSDKSerializationException(t *testing.T) {
@@ -1921,22 +1921,22 @@ func TestObjectSerializer_AMalformedDurationOrOneThatOverflowsRaisesTheSDKSerial
 	for _, wire := range []string{`"PT1H"`, `"3600"`, `3600`, `"9223372037s"`, `"-9223372037s"`} {
 		var result models.EdgeCases
 		err := deserialize([]byte(`{"retryAfter":`+wire+`}`), &result)
-		var serErr *SerializationError
+		var serErr *SerializationException
 		if !errors.As(err, &serErr) {
-			t.Errorf("expected *SerializationError for %s, got %T: %v", wire, err, err)
+			t.Errorf("expected *SerializationException for %s, got %T: %v", wire, err, err)
 		}
 	}
 }
 
-// A malformed uuid string is a *SerializationError on decode, not a silent zero.
+// A malformed uuid string is a *SerializationException on decode, not a silent zero.
 // bhv: serializationobject103
 func TestObjectSerializer_MalformedUUIDStringRaisesSerializationExceptionOnDecode(t *testing.T) {
 	t.Parallel()
 	var order models.Order
 	err := deserialize([]byte(`{"trackingId":"not-a-uuid"}`), &order)
-	var serErr *SerializationError
+	var serErr *SerializationException
 	if !errors.As(err, &serErr) {
-		t.Errorf("expected *SerializationError, got %T: %v", err, err)
+		t.Errorf("expected *SerializationException, got %T: %v", err, err)
 	}
 }
 
@@ -1947,9 +1947,9 @@ func TestObjectSerializer_ReferencedEnumFieldRejectsAnUnknownWireValue(t *testin
 	t.Parallel()
 	var item models.StockItem
 	err := deserialize([]byte(`{"priority":1,"availability":"banana"}`), &item)
-	var serErr *SerializationError
+	var serErr *SerializationException
 	if !errors.As(err, &serErr) {
-		t.Errorf("expected *SerializationError, got %T: %v", err, err)
+		t.Errorf("expected *SerializationException, got %T: %v", err, err)
 	}
 }
 
@@ -1959,9 +1959,9 @@ func TestObjectSerializer_RejectsAFractionalNumberForAnInt32Field(t *testing.T) 
 	t.Parallel()
 	var result models.Error
 	err := deserialize([]byte(`{"code":1.5}`), &result)
-	var serErr *SerializationError
+	var serErr *SerializationException
 	if !errors.As(err, &serErr) {
-		t.Errorf("expected *SerializationError, got %T: %v", err, err)
+		t.Errorf("expected *SerializationException, got %T: %v", err, err)
 	}
 }
 
@@ -2012,9 +2012,9 @@ func TestObjectSerializer_StrictModelRejectsAnUndeclaredKeyThroughDeserialize(t 
 	t.Parallel()
 	var tag models.StrictTag
 	err := deserialize([]byte(`{"id":1,"extra":true}`), &tag)
-	var serErr *SerializationError
+	var serErr *SerializationException
 	if !errors.As(err, &serErr) {
-		t.Errorf("expected *SerializationError, got %T: %v", err, err)
+		t.Errorf("expected *SerializationException, got %T: %v", err, err)
 	}
 }
 
@@ -2109,20 +2109,20 @@ func TestObjectSerializer_AKilogramWeightSurvivesASerializeAndDeserializeRoundTr
 	}
 }
 
-// A value of the wrong primitive type is a *SerializationError.
+// A value of the wrong primitive type is a *SerializationException.
 // bhv: serializationobject180
 func TestObjectSerializer_WrongPrimitiveTypeThrowsSerializationException(t *testing.T) {
 	t.Parallel()
 	var pet models.Pet
 	err := deserialize([]byte(`{"name":7,"photoUrls":[]}`), &pet)
-	var serErr *SerializationError
+	var serErr *SerializationException
 	if !errors.As(err, &serErr) {
-		t.Errorf("expected *SerializationError, got %T: %v", err, err)
+		t.Errorf("expected *SerializationException, got %T: %v", err, err)
 	}
 }
 
-// Every wire-shape failure is a *SerializationError and satisfies the
-// OpenAPIError root: a wrong primitive type, an unknown enum value, a
+// Every wire-shape failure is a *SerializationException and satisfies the
+// OpenAPIException root: a wrong primitive type, an unknown enum value, a
 // missing or null required field and a malformed date-time.
 // bhv: serializationobject077
 func TestObjectSerializer_EveryWireShapeFailureIsASerializationError(t *testing.T) {
@@ -2139,14 +2139,14 @@ func TestObjectSerializer_EveryWireShapeFailureIsASerializationError(t *testing.
 	}
 	for name, c := range cases {
 		err := deserialize([]byte(c.wire), c.target())
-		var serErr *SerializationError
+		var serErr *SerializationException
 		if !errors.As(err, &serErr) {
-			t.Errorf("%s: expected *SerializationError, got %T: %v", name, err, err)
+			t.Errorf("%s: expected *SerializationException, got %T: %v", name, err, err)
 			continue
 		}
-		var root apierrors.OpenAPIError
+		var root apierrors.OpenAPIException
 		if !errors.As(err, &root) {
-			t.Errorf("%s: expected *SerializationError to satisfy OpenAPIError", name)
+			t.Errorf("%s: expected *SerializationException to satisfy OpenAPIException", name)
 		}
 	}
 }
@@ -2848,9 +2848,9 @@ func TestObjectSerializer_AUUIDNotInCanonicalFormIsRefusedWithATypeErrorWhenBuil
 	} {
 		var order models.Order
 		err := deserialize([]byte(`{"trackingId":"`+text+`"}`), &order)
-		var serErr *SerializationError
+		var serErr *SerializationException
 		if !errors.As(err, &serErr) {
-			t.Errorf("%q: expected *SerializationError, got %T: %v", text, err, err)
+			t.Errorf("%q: expected *SerializationException, got %T: %v", text, err, err)
 		}
 	}
 	var ok models.Order
@@ -2904,16 +2904,16 @@ func TestObjectSerializer_AnInputObjectWithNoFieldsIsFilledWithEveryDeclaredDefa
 }
 
 // F1111: unevaluatedProperties:false refuses an undeclared key as a
-// *SerializationError, still decodes the declared keys, and does not leak onto
+// *SerializationException, still decodes the declared keys, and does not leak onto
 // a model that does not declare it.
 // bhv: serializationobject047
 func TestObjectSerializer_DeclaredKeysDecode(t *testing.T) {
 	t.Parallel()
 	var strict models.StrictTag
 	err := deserialize([]byte(`{"id":1,"name":"a","extra":2}`), &strict)
-	var serErr *SerializationError
+	var serErr *SerializationException
 	if !errors.As(err, &serErr) {
-		t.Fatalf("expected *SerializationError, got %T: %v", err, err)
+		t.Fatalf("expected *SerializationException, got %T: %v", err, err)
 	}
 	if !strings.Contains(err.Error(), "unknown property 'extra' on StrictTag") {
 		t.Errorf("expected the undeclared key to be named, got %v", err)
@@ -3102,7 +3102,7 @@ func TestObjectSerializer_NestedArrayOfArrayDeepRoundTripsToTypedIntLeaves(t *te
 
 // ── canonical serde behaviours (cross-SDK) ──
 
-// A non-finite float (NaN, ±Inf) must reject on ENCODE as a *SerializationError,
+// A non-finite float (NaN, ±Inf) must reject on ENCODE as a *SerializationException,
 // matching the other SDKs. encoding/json's Marshal returns an
 // UnsupportedValueError for a non-finite float, which serialize wraps (RFC 8259
 // §6 has no NaN/Infinity token).
@@ -3111,9 +3111,9 @@ func TestObjectSerializer_SerializingANonFiniteDoubleThrowsSerializationExceptio
 	t.Parallel()
 	for _, v := range []float64{math.NaN(), math.Inf(1), math.Inf(-1)} {
 		_, err := serialize(v)
-		var serErr *SerializationError
+		var serErr *SerializationException
 		if !errors.As(err, &serErr) {
-			t.Errorf("expected *SerializationError for %v, got %T: %v", v, err, err)
+			t.Errorf("expected *SerializationException for %v, got %T: %v", v, err, err)
 		}
 	}
 }
@@ -3167,7 +3167,7 @@ func TestObjectSerializer_ObjectSerializerIsJsonnull(t *testing.T) {
 }
 
 // A format:byte field accepts only strict RFC 4648 base64 (standard alphabet,
-// padded, no whitespace); anything else is a *SerializationError at decode
+// padded, no whitespace); anything else is a *SerializationException at decode
 // time, in a scalar, an array and a map field alike.
 // bhv: serializationobject094
 func TestObjectSerializer_InvalidBase64InAByteFieldThrowsSerializationException(t *testing.T) {
@@ -3180,16 +3180,16 @@ func TestObjectSerializer_InvalidBase64InAByteFieldThrowsSerializationException(
 		} {
 			var passport models.PetPassport
 			err := deserialize([]byte(wire), &passport)
-			var serErr *SerializationError
+			var serErr *SerializationException
 			if !errors.As(err, &serErr) {
-				t.Errorf("%s: expected *SerializationError, got %T: %v", wire, err, err)
+				t.Errorf("%s: expected *SerializationException, got %T: %v", wire, err, err)
 			}
 		}
 		var vault models.BinaryVault
 		err := deserialize([]byte(`{"labels":{"a":"`+value+`"}}`), &vault)
-		var serErr *SerializationError
+		var serErr *SerializationException
 		if !errors.As(err, &serErr) {
-			t.Errorf("labels %q: expected *SerializationError, got %T: %v", value, err, err)
+			t.Errorf("labels %q: expected *SerializationException, got %T: %v", value, err, err)
 		}
 	}
 
@@ -3259,7 +3259,7 @@ func TestObjectSerializer_EqualityComparesByteArraysByContentAsBareValuesListsAn
 
 // A format:uri field accepts any absolute URI, whatever its scheme, and keeps
 // its text byte-for-byte; a relative reference, free text or an empty string
-// is a *SerializationError. A format:uri-reference field stays a plain string.
+// is a *SerializationException. A format:uri-reference field stays a plain string.
 // bhv: serializationobject021
 func TestObjectSerializer_AnAbsoluteURIIsAcceptedVerbatim(t *testing.T) {
 	t.Parallel()
@@ -3284,9 +3284,9 @@ func TestObjectSerializer_AnAbsoluteURIIsAcceptedVerbatim(t *testing.T) {
 		var pet models.Pet
 		wire := `{"name":"x","photoUrls":[],"homepageUrl":"` + value + `"}`
 		err := deserialize([]byte(wire), &pet)
-		var serErr *SerializationError
+		var serErr *SerializationException
 		if !errors.As(err, &serErr) {
-			t.Errorf("%q: expected *SerializationError, got %T: %v", value, err, err)
+			t.Errorf("%q: expected *SerializationException, got %T: %v", value, err, err)
 		}
 	}
 	var pet models.Pet
@@ -3296,7 +3296,7 @@ func TestObjectSerializer_AnAbsoluteURIIsAcceptedVerbatim(t *testing.T) {
 }
 
 // A payload within the 1000-deep nesting cap decodes; one past it is rejected as
-// a *SerializationError (the jsonMaxDepth pre-flight guard).
+// a *SerializationException (the jsonMaxDepth pre-flight guard).
 // bhv: serializationobject051
 func TestObjectSerializer_DeepJSONWithinTheDepthCapDecodesButPastItIsRejected(t *testing.T) {
 	t.Parallel()
@@ -3309,15 +3309,15 @@ func TestObjectSerializer_DeepJSONWithinTheDepthCapDecodesButPastItIsRejected(t 
 	beyond := []byte(strings.Repeat("[", 1500) + strings.Repeat("]", 1500))
 	var deep any
 	err := deserialize(beyond, &deep)
-	var serErr *SerializationError
+	var serErr *SerializationException
 	if !errors.As(err, &serErr) {
-		t.Errorf("expected *SerializationError for an over-deep payload, got %T: %v", err, err)
+		t.Errorf("expected *SerializationException for an over-deep payload, got %T: %v", err, err)
 	}
 }
 
 // A oneOf payload that names no usable variant is a decode failure like any
-// other: through the SDK's deserializer it is a *SerializationError that
-// satisfies the OpenAPIError root, never a bare error or a silently empty union.
+// other: through the SDK's deserializer it is a *SerializationException that
+// satisfies the OpenAPIException root, never a bare error or a silently empty union.
 // bhv: unions033
 func TestObjectSerializer_AnUnknownMissingOrEmptyDiscriminatorFailsWithTheSDKsSerializationError(t *testing.T) {
 	t.Parallel()
@@ -3333,14 +3333,14 @@ func TestObjectSerializer_AnUnknownMissingOrEmptyDiscriminatorFailsWithTheSDKsSe
 	for _, tc := range cases {
 		var food models.PetFood
 		err := deserialize([]byte(tc.wire), &food)
-		var serErr *SerializationError
+		var serErr *SerializationException
 		if !errors.As(err, &serErr) {
-			t.Errorf("%s: expected *SerializationError, got %T: %v", tc.name, err, err)
+			t.Errorf("%s: expected *SerializationException, got %T: %v", tc.name, err, err)
 			continue
 		}
-		var root apierrors.OpenAPIError
+		var root apierrors.OpenAPIException
 		if !errors.As(err, &root) {
-			t.Errorf("%s: expected the error to satisfy OpenAPIError", tc.name)
+			t.Errorf("%s: expected the error to satisfy OpenAPIException", tc.name)
 		}
 		if !strings.Contains(err.Error(), tc.want) {
 			t.Errorf("%s: expected the message to mention %q, got %v", tc.name, tc.want, err)
@@ -3367,7 +3367,7 @@ func TestObjectSerializer_AnInt64Above253KeepsEveryDigitWhenDecoded(t *testing.T
 }
 
 // Integer formats are enforced when decoding: a value outside int32 or a
-// fraction in an integer field is refused as a *SerializationError rather than
+// fraction in an integer field is refused as a *SerializationException rather than
 // truncated, and an int64 beyond 2^53 survives exactly.
 // bhv: serializationobject030
 func TestObjectSerializer_BuildsAModelWithAnOutOfRangeIntegerAndRejectsItWhenDecoded(t *testing.T) {
@@ -3383,9 +3383,9 @@ func TestObjectSerializer_BuildsAModelWithAnOutOfRangeIntegerAndRejectsItWhenDec
 	for name, wire := range rejected {
 		var order models.Order
 		err := deserialize([]byte(wire), &order)
-		var serErr *SerializationError
+		var serErr *SerializationException
 		if !errors.As(err, &serErr) {
-			t.Errorf("%s: expected *SerializationError, got %T: %v", name, err, err)
+			t.Errorf("%s: expected *SerializationException, got %T: %v", name, err, err)
 		}
 	}
 
@@ -3407,9 +3407,9 @@ func TestObjectSerializer_AnUnknownEnumStringFailsAtDecode(t *testing.T) {
 	t.Parallel()
 	var a models.Availability
 	err := deserialize([]byte("\"teleported\""), &a)
-	var serErr *SerializationError
+	var serErr *SerializationException
 	if !errors.As(err, &serErr) {
-		t.Fatalf("expected *SerializationError, got %T: %v", err, err)
+		t.Fatalf("expected *SerializationException, got %T: %v", err, err)
 	}
 }
 
@@ -3586,9 +3586,9 @@ func TestObjectSerializer_MalformedDateTimeThrowsSerializationException(t *testi
 	t.Parallel()
 	var model models.EdgeCases
 	err := deserialize([]byte(`{"expiresAt":"not-a-date"}`), &model)
-	var serErr *SerializationError
+	var serErr *SerializationException
 	if !errors.As(err, &serErr) {
-		t.Errorf("expected *SerializationError for a malformed date-time, got %T: %v", err, err)
+		t.Errorf("expected *SerializationException for a malformed date-time, got %T: %v", err, err)
 	}
 }
 
@@ -3671,16 +3671,16 @@ func TestObjectSerializer_JoinsArrayWithTabForTsv(t *testing.T) {
 	}
 }
 
-// A deserialize failure is a *SerializationError whose message is the canonical
+// A deserialize failure is a *SerializationException whose message is the canonical
 // wording followed by the parser detail.
 // bhv: serializationobject004
 func TestObjectSerializer_ADeserializeFailureCarriesTheCanonicalMessageWithTheParserDetail(t *testing.T) {
 	t.Parallel()
 	var pet models.Pet
 	err := deserialize([]byte(`{"name":`), &pet)
-	var serErr *SerializationError
+	var serErr *SerializationException
 	if !errors.As(err, &serErr) {
-		t.Fatalf("expected *SerializationError, got %T: %v", err, err)
+		t.Fatalf("expected *SerializationException, got %T: %v", err, err)
 	}
 	if !strings.HasPrefix(serErr.Message(), "failed to deserialize JSON: ") {
 		t.Errorf("expected the canonical message prefix, got %q", serErr.Message())
@@ -3710,9 +3710,9 @@ func TestObjectSerializer_AURIFormatModelFieldRejectsARelativeReference(t *testi
 		var pet models.Pet
 		wire := `{"name":"x","photoUrls":[],"homepageUrl":"` + value + `"}`
 		err := deserialize([]byte(wire), &pet)
-		var serErr *SerializationError
+		var serErr *SerializationException
 		if !errors.As(err, &serErr) {
-			t.Errorf("%q: expected *SerializationError, got %T: %v", value, err, err)
+			t.Errorf("%q: expected *SerializationException, got %T: %v", value, err, err)
 		}
 	}
 }
@@ -3730,16 +3730,16 @@ func TestObjectSerializer_AListOfByteArraysIsNotEqualToAMapOfThem(t *testing.T) 
 }
 
 // A date-time that is not RFC 3339 (an RFC 2822 date, a basic ISO 8601 stamp)
-// is a *SerializationError.
+// is a *SerializationException.
 // bhv: serializationobject011
 func TestObjectSerializer_ADateTimeThatIsNotRFC3339IsRejected(t *testing.T) {
 	t.Parallel()
 	for _, wire := range []string{`"Mon, 01 Jan 2024 10:00:00 GMT"`, `"20240101T100000Z"`} {
 		var model models.EdgeCases
 		err := deserialize([]byte(`{"expiresAt":`+wire+`}`), &model)
-		var serErr *SerializationError
+		var serErr *SerializationException
 		if !errors.As(err, &serErr) {
-			t.Errorf("%s: expected *SerializationError, got %T: %v", wire, err, err)
+			t.Errorf("%s: expected *SerializationException, got %T: %v", wire, err, err)
 		}
 	}
 }
@@ -3798,9 +3798,9 @@ func TestObjectSerializer_AnUnknownInlineEnumValueIsRejected(t *testing.T) {
 	t.Parallel()
 	var model models.EdgeCases
 	err := deserialize([]byte(`{"phase":"Gone"}`), &model)
-	var serErr *SerializationError
+	var serErr *SerializationException
 	if !errors.As(err, &serErr) {
-		t.Errorf("expected *SerializationError, got %T: %v", err, err)
+		t.Errorf("expected *SerializationException, got %T: %v", err, err)
 	}
 }
 
@@ -3864,15 +3864,15 @@ func TestObjectSerializer_ADateTimeModelFieldKeepsItsSubSecondPrecision(t *testi
 	}
 }
 
-// A uuid that is not well formed is a *SerializationError.
+// A uuid that is not well formed is a *SerializationException.
 // bhv: serializationobject048
 func TestObjectSerializer_DecodeRejectsAMalformedUuid(t *testing.T) {
 	t.Parallel()
 	var order models.Order
 	err := deserialize([]byte(`{"trackingId":"not-a-uuid"}`), &order)
-	var serErr *SerializationError
+	var serErr *SerializationException
 	if !errors.As(err, &serErr) {
-		t.Errorf("expected *SerializationError, got %T: %v", err, err)
+		t.Errorf("expected *SerializationException, got %T: %v", err, err)
 	}
 }
 
@@ -3889,15 +3889,15 @@ func TestObjectSerializer_DeserializeDurationParsesFractionalProtobufSeconds(t *
 	}
 }
 
-// A double literal that overflows to infinity is a *SerializationError.
+// A double literal that overflows to infinity is a *SerializationException.
 // bhv: serializationobject057
 func TestObjectSerializer_DeserializeRaisesOnADoubleLiteralThatOverflowsToInfinity(t *testing.T) {
 	t.Parallel()
 	var pet models.Pet
 	err := deserialize([]byte(`{"name":"x","photoUrls":[],"weightKg":1e400}`), &pet)
-	var serErr *SerializationError
+	var serErr *SerializationException
 	if !errors.As(err, &serErr) {
-		t.Errorf("expected *SerializationError, got %T: %v", err, err)
+		t.Errorf("expected *SerializationException, got %T: %v", err, err)
 	}
 }
 
@@ -3907,9 +3907,9 @@ func TestObjectSerializer_DeserializeRejectsAnUndeclaredKeyOnAModelThatForbidsUn
 	t.Parallel()
 	var strict models.StrictTag
 	err := deserialize([]byte(`{"id":1,"extra":2}`), &strict)
-	var serErr *SerializationError
+	var serErr *SerializationException
 	if !errors.As(err, &serErr) {
-		t.Errorf("expected *SerializationError, got %T: %v", err, err)
+		t.Errorf("expected *SerializationException, got %T: %v", err, err)
 	}
 }
 
@@ -3971,62 +3971,62 @@ func TestObjectSerializer_FormatProtobufDurationEmitsWholeSeconds(t *testing.T) 
 	}
 }
 
-// A required property that is absent from the payload is a *SerializationError.
+// A required property that is absent from the payload is a *SerializationException.
 // bhv: serializationobject083
 func TestObjectSerializer_FromJsonThrowsWhenARequiredFieldIsAbsent(t *testing.T) {
 	t.Parallel()
 	var pet models.Pet
 	err := deserialize([]byte(`{"name":"Rex"}`), &pet)
-	var serErr *SerializationError
+	var serErr *SerializationException
 	if !errors.As(err, &serErr) {
-		t.Errorf("expected *SerializationError, got %T: %v", err, err)
+		t.Errorf("expected *SerializationException, got %T: %v", err, err)
 	}
 }
 
 // A required non-nullable string property sent as an explicit null is a
-// *SerializationError.
+// *SerializationException.
 // bhv: serializationobject084
 func TestObjectSerializer_FromJsonThrowsWhenARequiredFieldIsExplicitlyNull(t *testing.T) {
 	t.Parallel()
 	var pet models.Pet
 	err := deserialize([]byte(`{"name":null,"photoUrls":["u"]}`), &pet)
-	var serErr *SerializationError
+	var serErr *SerializationException
 	if !errors.As(err, &serErr) {
-		t.Errorf("expected *SerializationError, got %T: %v", err, err)
+		t.Errorf("expected *SerializationException, got %T: %v", err, err)
 	}
 }
 
-// A required array property sent as an explicit null is a *SerializationError.
+// A required array property sent as an explicit null is a *SerializationException.
 // bhv: serializationobject086
 func TestObjectSerializer_ANullOnARequiredNonNullableFieldThrows(t *testing.T) {
 	t.Parallel()
 	var pet models.Pet
 	err := deserialize([]byte(`{"name":"Rex","photoUrls":null}`), &pet)
-	var serErr *SerializationError
+	var serErr *SerializationException
 	if !errors.As(err, &serErr) {
-		t.Errorf("expected *SerializationError, got %T: %v", err, err)
+		t.Errorf("expected *SerializationException, got %T: %v", err, err)
 	}
 }
 
-// A JSON object cut off before its closing brace is a *SerializationError.
+// A JSON object cut off before its closing brace is a *SerializationException.
 // bhv: serializationobject089
 func TestObjectSerializer_IncompleteJSONObjectRaisesSerializationError(t *testing.T) {
 	t.Parallel()
 	var pet models.Pet
 	err := deserialize([]byte(`{"name":"Rex"`), &pet)
-	var serErr *SerializationError
+	var serErr *SerializationException
 	if !errors.As(err, &serErr) {
-		t.Errorf("expected *SerializationError, got %T: %v", err, err)
+		t.Errorf("expected *SerializationException, got %T: %v", err, err)
 	}
 }
 
-/* requireNullElementError checks that err is the *SerializationError a null
+/* requireNullElementError checks that err is the *SerializationException a null
  * element of a non-nullable container produces. */
 func requireNullElementError(t *testing.T, err error) {
 	t.Helper()
-	var serErr *SerializationError
+	var serErr *SerializationException
 	if !errors.As(err, &serErr) {
-		t.Fatalf("expected a *SerializationError for a null element, got %T: %v", err, err)
+		t.Fatalf("expected a *SerializationException for a null element, got %T: %v", err, err)
 	}
 }
 
@@ -4200,9 +4200,9 @@ func TestObjectSerializer_ANonStandardBase64ValueIsRejectedOnDecode(t *testing.T
 	for _, text := range []string{"dGVzdA", "dGVz dA==", "-_8=", "!!!!"} {
 		var vault models.BinaryVault
 		err := deserialize([]byte(`{"seal":"`+text+`"}`), &vault)
-		var serErr *SerializationError
+		var serErr *SerializationException
 		if !errors.As(err, &serErr) {
-			t.Errorf("%q: expected *SerializationError, got %T: %v", text, err, err)
+			t.Errorf("%q: expected *SerializationException, got %T: %v", text, err, err)
 		}
 	}
 }
@@ -4494,9 +4494,9 @@ func TestObjectSerializer_BracketsInsideJSONStringsNeverCountTowardTheNestingDep
 
 	beyond := []byte(strings.Repeat("[", 1001) + strings.Repeat("]", 1001))
 	var deep any
-	var serErr *SerializationError
+	var serErr *SerializationException
 	if err := deserialize(beyond, &deep); !errors.As(err, &serErr) {
-		t.Errorf("expected *SerializationError for nesting past the limit, got %T: %v", err, err)
+		t.Errorf("expected *SerializationException for nesting past the limit, got %T: %v", err, err)
 	}
 }
 
@@ -4506,9 +4506,9 @@ func TestObjectSerializer_ADateTimeFieldAcceptsOnlyAStringSoANumberBooleanOrArra
 	t.Parallel()
 	for _, wire := range []string{`123`, `true`, `[]`} {
 		var got models.DateTime
-		var serErr *SerializationError
+		var serErr *SerializationException
 		if err := deserialize([]byte(wire), &got); !errors.As(err, &serErr) {
-			t.Errorf("expected *SerializationError for %s, got %T: %v", wire, err, err)
+			t.Errorf("expected *SerializationException for %s, got %T: %v", wire, err, err)
 		}
 	}
 }
@@ -4517,18 +4517,18 @@ func TestObjectSerializer_ADateTimeFieldAcceptsOnlyAStringSoANumberBooleanOrArra
 // bhv: serialization033
 func TestObjectSerializer_EachLeafOfAnIntegerMapOrNestedIntegerArrayMustBeAPlainIntegerInRange(t *testing.T) {
 	t.Parallel()
-	var serErr *SerializationError
+	var serErr *SerializationException
 	var fraction map[string]int32
 	if err := deserialize([]byte(`{"a":1.5}`), &fraction); !errors.As(err, &serErr) {
-		t.Errorf("expected *SerializationError for a fractional leaf, got %T: %v", err, err)
+		t.Errorf("expected *SerializationException for a fractional leaf, got %T: %v", err, err)
 	}
 	var overflow map[string]int32
 	if err := deserialize([]byte(`{"a":3000000000}`), &overflow); !errors.As(err, &serErr) {
-		t.Errorf("expected *SerializationError for an out-of-range leaf, got %T: %v", err, err)
+		t.Errorf("expected *SerializationException for an out-of-range leaf, got %T: %v", err, err)
 	}
 	var nested [][]int32
 	if err := deserialize([]byte(`[[1,"x"]]`), &nested); !errors.As(err, &serErr) {
-		t.Errorf("expected *SerializationError for a non-integer nested leaf, got %T: %v", err, err)
+		t.Errorf("expected *SerializationException for a non-integer nested leaf, got %T: %v", err, err)
 	}
 }
 
@@ -4611,7 +4611,7 @@ func TestObjectSerializer_JSONNestedDeeperThanTheAllowedDepthIsRefusedBeforePars
 	beyond := []byte(strings.Repeat("[", 1001) + strings.Repeat("]", 1001))
 	var deep any
 	err := deserialize(beyond, &deep)
-	var serErr *SerializationError
+	var serErr *SerializationException
 	if !errors.As(err, &serErr) || !strings.Contains(err.Error(), "JSON nesting depth 1001 exceeds limit 1000") {
 		t.Errorf("expected the fixed depth error, got %T: %v", err, err)
 	}
@@ -4651,9 +4651,9 @@ func TestModel_DecodingAUnionValueThatMatchesNoneOfItsCandidatesRaisesASerializa
 	t.Parallel()
 	var shape models.Shape
 	err := deserialize([]byte(`{"notAShape":true}`), &shape)
-	var serErr *SerializationError
+	var serErr *SerializationException
 	if !errors.As(err, &serErr) {
-		t.Errorf("expected a *SerializationError for a value matching no candidate, got %T: %v", err, err)
+		t.Errorf("expected a *SerializationException for a value matching no candidate, got %T: %v", err, err)
 	}
 }
 
@@ -4674,9 +4674,9 @@ func TestObjectSerializer_ASerializationErrorCanBeCaughtAsTheLibrarysErrorTypeWi
 	t.Parallel()
 	var item models.StockItem
 	err := deserialize([]byte(`{"priority":`), &item)
-	var serErr *SerializationError
+	var serErr *SerializationException
 	if !errors.As(err, &serErr) || serErr.Error() == "" {
-		t.Errorf("expected a catchable *SerializationError with a message, got %T: %v", err, err)
+		t.Errorf("expected a catchable *SerializationException with a message, got %T: %v", err, err)
 	}
 }
 
@@ -4955,9 +4955,9 @@ func TestObjectSerializer_AnEnumValueOutsideTheDeclaredMembersIncludingAWrongCas
 	for _, payload := range []string{`{"priority":1,"availability":"sold"}`, `{"priority":1,"availability":"not-a-member"}`} {
 		var item models.StockItem
 		err := deserialize([]byte(payload), &item)
-		var serErr *SerializationError
+		var serErr *SerializationException
 		if !errors.As(err, &serErr) {
-			t.Errorf("%s: expected a *SerializationError, got %T: %v", payload, err, err)
+			t.Errorf("%s: expected a *SerializationException, got %T: %v", payload, err, err)
 		}
 	}
 }
@@ -5216,9 +5216,9 @@ func TestObjectSerializer_AnIpv4OrIpv6ValueWithALeadingZeroPrefixZoneBracketsOrS
 		{"address6", "192.0.2.1"},
 	} {
 		_, err := decodeNativeValues(t, `{"`+row[0]+`":"`+row[1]+`"}`)
-		var serErr *SerializationError
+		var serErr *SerializationException
 		if !errors.As(err, &serErr) {
-			t.Errorf("%s %q: expected a *SerializationError, got %T: %v", row[0], row[1], err, err)
+			t.Errorf("%s %q: expected a *SerializationException, got %T: %v", row[0], row[1], err, err)
 		}
 	}
 }
@@ -5337,9 +5337,9 @@ func TestObjectSerializer_ADecimalStringFieldDecodesAQuotedNumberAndRejectsABare
 		t.Errorf("expected the string kept as written, got %s", got)
 	}
 	_, err = decodeNativeValues(t, `{"ledger":12.50}`)
-	var serErr *SerializationError
+	var serErr *SerializationException
 	if !errors.As(err, &serErr) {
-		t.Errorf("expected a *SerializationError for a bare number, got %T: %v", err, err)
+		t.Errorf("expected a *SerializationException for a bare number, got %T: %v", err, err)
 	}
 }
 
@@ -5508,9 +5508,9 @@ func TestObjectSerializer_EncodingWritesTheWireValueAndDecodingRejectsANameWithA
 	}
 	var item models.Subscription
 	err = deserialize([]byte(`{"rank":1,"tier":"Medium"}`), &item)
-	var serializationError *SerializationError
+	var serializationError *SerializationException
 	if !errors.As(err, &serializationError) || !strings.Contains(err.Error(), "Medium") {
-		t.Errorf("expected a SerializationError naming Medium, got %v", err)
+		t.Errorf("expected a SerializationException naming Medium, got %v", err)
 	}
 }
 
@@ -5519,10 +5519,10 @@ func TestObjectSerializer_AnEnumValueTheSpecDoesNotListFailsDecodingAndTheMessag
 	t.Parallel()
 	var item models.Subscription
 	err := deserialize([]byte(`{"rank":1,"tier":"xl"}`), &item)
-	var serializationError *SerializationError
+	var serializationError *SerializationException
 	if !errors.As(err, &serializationError) || !strings.Contains(err.Error(), "xl") ||
 		!strings.Contains(err.Error(), "Tier") {
-		t.Errorf("expected a SerializationError naming the enum and xl, got %v", err)
+		t.Errorf("expected a SerializationException naming the enum and xl, got %v", err)
 	}
 }
 
@@ -5601,9 +5601,9 @@ func TestObjectSerializer_DecodingAnObjectValidatesItsNestedObjectsWithTheSameRu
 	t.Parallel()
 	var model models.EdgeCases
 	err := deserialize([]byte(`{"lastError":{"code":3000000000}}`), &model)
-	var serErr *SerializationError
+	var serErr *SerializationException
 	if !errors.As(err, &serErr) {
-		t.Errorf("expected *SerializationError for an out-of-range nested code, got %T: %v", err, err)
+		t.Errorf("expected *SerializationException for an out-of-range nested code, got %T: %v", err, err)
 	}
 }
 
@@ -5613,9 +5613,9 @@ func TestObjectSerializer_AListOfDatesIsRefusedWithATypeErrorWhenAnyElementIsNot
 	t.Parallel()
 	var dates []models.DateTime
 	err := deserialize([]byte(`["2024-01-01T00:00:00Z","not-a-date"]`), &dates)
-	var serErr *SerializationError
+	var serErr *SerializationException
 	if !errors.As(err, &serErr) {
-		t.Errorf("expected *SerializationError for a non-date element, got %T: %v", err, err)
+		t.Errorf("expected *SerializationException for a non-date element, got %T: %v", err, err)
 	}
 }
 
@@ -5684,9 +5684,9 @@ func TestObjectSerializer_AnInt32FieldAcceptsExactlyItsRangeAndRefusesOverflowAn
 	for _, wire := range []string{"2147483648", "-2147483649", "3000000000", "1.5", "1.0", "1e2"} {
 		var order models.Order
 		err := deserialize([]byte(`{"quantity":`+wire+`}`), &order)
-		var serErr *SerializationError
+		var serErr *SerializationException
 		if !errors.As(err, &serErr) {
-			t.Errorf("expected *SerializationError for %s, got %T: %v", wire, err, err)
+			t.Errorf("expected *SerializationException for %s, got %T: %v", wire, err, err)
 		}
 	}
 }
