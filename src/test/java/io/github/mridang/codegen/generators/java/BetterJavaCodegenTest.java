@@ -1008,4 +1008,38 @@ class BetterJavaCodegenTest {
         assertEquals("Deserializer3",
                 BetterJavaCodegen.nestedName(name, "Deserializer", Set.of("Deserializer", "Deserializer2")));
     }
+
+  @Test
+  void aPropertyNamedObjectOfAnAllOfModelIsNotNumbered(@TempDir final Path dir) throws IOException {
+    final Path file = dir.resolve("openapi.yaml");
+    Files.writeString(file, String.join("\n",
+        "openapi: 3.1.0",
+        "info:",
+        "  title: Probe",
+        "  version: '1'",
+        "paths: {}",
+        "components:",
+        "  schemas:",
+        "    Base:",
+        "      type: object",
+        "      properties:",
+        "        id:",
+        "          type: string",
+        "    Stamped:",
+        "      allOf:",
+        "        - $ref: '#/components/schemas/Base'",
+        "        - type: object",
+        "          properties:",
+        "            object:",
+        "              type: string",
+        ""), StandardCharsets.UTF_8);
+    final Path out = dir.resolve("out");
+    ProbeGenerator.generate("java-plus", Map.of("skipFormatter", "true"), out, file.toString());
+
+    try (java.util.stream.Stream<Path> files = Files.walk(out)) {
+      final String model = Files.readString(
+          files.filter(f -> f.endsWith("Stamped.java")).findFirst().orElseThrow());
+      assertFalse(model.contains("object2"), model);
+    }
+  }
 }

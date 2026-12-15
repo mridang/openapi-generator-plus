@@ -14977,7 +14977,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                         final DecidedModel.Field field = byWire.get(prop.baseName);
                         if (field != null) {
                             prop.vendorExtensions.put("decided", field);
-                            prop.name = propertyName(prop.name, field.name(), model.allOf.isEmpty());
+                            prop.name = field.name();
                             if (descriptor.decidedDefaults() && field.defaultText() != null) {
                                 prop.defaultValue = field.defaultText();
                             }
@@ -15025,19 +15025,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
         final String prefixed = decided.startsWith(owner) ? owner + written : written;
         return literal.replace(prefixed, decided).replace(written, decided);
-    }
-
-    /**
-     * The name a property of a model keeps. The base numbers a property named {@code object} of an allOf model
-     * against the word it gives the inline member, which is no member of the generated class, so the field was
-     * declared as {@code object2} while the constructor and equality used the shared name.
-     *
-     * @param written the name the base gave the property
-     * @param decided the name the shared model generator decided
-     * @param plain true when the model composes nothing with allOf
-     */
-    static String propertyName(final String written, final String decided, final boolean plain) {
-        return !plain && "object".equals(decided) ? decided : written;
     }
 
     /** Collects the components a schema composes through {@code oneOf} and {@code anyOf}, looking through {@code allOf} and its references. */

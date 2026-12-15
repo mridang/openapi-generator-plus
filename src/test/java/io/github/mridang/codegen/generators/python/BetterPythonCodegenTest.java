@@ -526,6 +526,17 @@ class BetterPythonCodegenTest {
         assertEquals(1, model.split("json_schema_extra=", -1).length - 1, model);
     }
 
+    /** The constraint check reads a property by the name the model declares it under, or the check is skipped. */
+    @Test
+    void theConstraintCheckReadsAPropertyByItsDeclaredName(@TempDir Path tmp) throws IOException {
+        final String validator = pythonModel(
+                tmp,
+                "    Holder:\n      type: object\n      properties:\n"
+                        + "        Optional:\n          type: string\n          maxLength: 3\n",
+                "_constraint_validator.py");
+        assertTrue(validator.contains("getattr(value, 'optional', None)"), validator);
+    }
+
     private static String lineHolding(Path out, String marker) throws IOException {
         try (Stream<Path> files = Files.walk(out)) {
             for (final Path file : files.filter(Files::isRegularFile).collect(java.util.stream.Collectors.toList())) {

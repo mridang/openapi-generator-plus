@@ -880,4 +880,20 @@ class BetterKotlinCodegenTest {
           text.matches("(?s).*@[\\w.]*WritesNull\\s+val tags:.*= listOf\\(\\).*"), text);
     }
   }
+
+  @Test
+  void aPropertyDocCommentNamesThePropertyAsDeclared(@TempDir final Path dir) throws IOException {
+    final Path file = dir.resolve("openapi.yaml");
+    Files.writeString(file, "openapi: 3.1.0\ninfo:\n  title: Probe\n  version: '1'\npaths: {}\n"
+        + "components:\n  schemas:\n    Holder:\n      type: object\n      properties:\n"
+        + "        TypeOf:\n          type: string\n");
+    final Path out = dir.resolve("out");
+    ProbeGenerator.generate("kotlin-plus", Map.of("skipFormatter", "true"), out, file.toString());
+
+    try (java.util.stream.Stream<Path> files = Files.walk(out)) {
+      final String model = Files.readString(
+          files.filter(f -> f.endsWith("Holder.kt")).findFirst().orElseThrow());
+      assertFalse(model.contains("_typeOf"), model);
+    }
+  }
 }
