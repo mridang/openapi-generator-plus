@@ -327,7 +327,10 @@ fn invalid_server_variable_enum_value_throws() {
 
     let result = ConfigurationBuilder::new().server(&server, &overrides);
     assert!(
-        matches!(result, Err(ConfigurationError::InvalidServerVariable(_))),
+        matches!(
+            result,
+            Err(ConfigurationException::InvalidServerVariable(_))
+        ),
         "expected InvalidServerVariable, got {:?}",
         result.map(|b| b.build().base_url().to_string())
     );

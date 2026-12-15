@@ -54,9 +54,9 @@ Every operation is an `async` method on a typed API group, for example
 `Result<T, petstore::Error>`, a `#[non_exhaustive]` enum with one variant
 per kind of error, such as `Error::NotFound`, `Error::Network` and
 `Error::TooManyRequests`, and `Error::Other` for anything else. It implements
-`std::error::Error`, so `?` works, and `api_error()` returns the `ApiError` of
-any HTTP failure. `NetworkError` and `NetworkTimeoutError` mean no HTTP
-response arrived, and `TooManyRequestsError` is HTTP 429. See
+`std::error::Error`, so `?` works, and `api_error()` returns the `ApiException` of
+any HTTP failure. `NetworkException` and `NetworkTimeoutException` mean no HTTP
+response arrived, and `TooManyRequestsException` is HTTP 429. See
 [SKILLS.md](SKILLS.md) for authentication, servers and error handling.
 
 ### Raw responses
@@ -73,9 +73,9 @@ declared types.
 
 `TransportOptions::builder().timeout(Some(5000))` sets one end-to-end budget in
 milliseconds for the whole call, redirects and retries included. A call that
-exceeds it fails with `NetworkTimeoutError`. The default is 60000 ms.
+exceeds it fails with `NetworkTimeoutException`. The default is 60000 ms.
 
-`TransportOptions::builder().max_response_bytes(Some(n))` bounds a buffered response body to `n` bytes (off by default): a body that passes it, on the wire or once decompressed, fails with `ResponseTooLargeError` and is never retried. A streamed response is not bounded by it.
+`TransportOptions::builder().max_response_bytes(Some(n))` bounds a buffered response body to `n` bytes (off by default): a body that passes it, on the wire or once decompressed, fails with `ResponseTooLargeException` and is never retried. A streamed response is not bounded by it.
 
 ### Automatic retries
 
@@ -98,7 +98,7 @@ apply to the generated operations; a request sent straight through
 
 When an OAuth2 or OpenID Connect call is answered with 401, the cached access
 token is dropped (the refresh token is kept) and the request is sent once more
-with fresh headers. A second 401 is reported as `UnauthorizedError`. A single-use
+with fresh headers. A second 401 is reported as `UnauthorizedException`. A single-use
 or multipart body with a single-use file part is not replayed, and API key, basic and bearer authenticators never replay.
 
 ### Request id
@@ -114,13 +114,13 @@ A call is cancelled the way every async Rust call is, by dropping its future, or
 by wrapping it in `tokio::time::timeout` or `tokio::select!`. A
 `CancellationToken` (re-exported from tokio-util) set with
 `TransportOptionsBuilder::cancellation_token` cancels every call of the client:
-a call in flight fails with `CancelledError` ("The call was cancelled") and a
+a call in flight fails with `CancelledException` ("The call was cancelled") and a
 call that starts after the cancel sends nothing. It covers a streamed body for
 its whole life: cancelling it while the body is open aborts the connection, and
 the next read raises the same error. To bound how long a call can take
 without that, set the request timeout on `TransportOptions`; a call that
-exceeds it fails with `NetworkTimeoutError`. Cancellation is never reported as
-`NetworkTimeoutError`.
+exceeds it fails with `NetworkTimeoutException`. Cancellation is never reported as
+`NetworkTimeoutException`.
 
 ### Streaming
 
@@ -146,11 +146,11 @@ async fn download(
 }
 ```
 
-The call `timeout` covers the wait for the response headers and stops there. `idle_timeout` (in `TransportOptions`, default 60 seconds, `Some(0)` or `None` disables it) bounds the gap between two reads of the body and raises `NetworkTimeoutError`. Retries, redirects, token refresh and the error contract apply up to the headers exactly as for a buffered call; a request is never retried after the first body byte, and a non-2xx status raises the usual typed error with its body read up to 64 KiB and never returns a stream. A connection reset, or a body that ends before its declared `Content-Length`, raises `StreamError`, a `NetworkError` with status 0. `client.close()` cancels the streams that are still open, and their next read raises the closed-client error. A custom transport that does not implement `send_streaming` fails a stream call with the `Unsupported` I/O error naming it, and its buffered calls keep working.
+The call `timeout` covers the wait for the response headers and stops there. `idle_timeout` (in `TransportOptions`, default 60 seconds, `Some(0)` or `None` disables it) bounds the gap between two reads of the body and raises `NetworkTimeoutException`. Retries, redirects, token refresh and the error contract apply up to the headers exactly as for a buffered call; a request is never retried after the first body byte, and a non-2xx status raises the usual typed error with its body read up to 64 KiB and never returns a stream. A connection reset, or a body that ends before its declared `Content-Length`, raises `StreamException`, a `NetworkException` with status 0. `client.close()` cancels the streams that are still open, and their next read raises the closed-client error. A custom transport that does not implement `send_streaming` fails a stream call with the `Unsupported` I/O error naming it, and its buffered calls keep working.
 
 An operation whose request body is raw binary (`type: string, format: binary`) takes a `BodySource` instead of buffering the bytes, so a large upload never has to fit in memory. A `BodySource` is replayable, made with `BodySource::from_bytes(bytes)`, `BodySource::from_path(path)` or `BodySource::from_factory(factory)` (a factory that opens a fresh stream each time), or single use, made with `BodySource::once(stream)`. The body is sent as it is read: a known length (bytes, a file, or a length you pass) goes out as `Content-Length` and an unknown length is sent chunked. A replayable body is read again for a retry after a 5xx, a 429 or a network error and for a 307 or 308 redirect. A single-use body is never retried, so the original error is raised unchanged, and a 307 or 308 is refused with `Refusing to replay a streamed request body`; it is never buffered to make a replay possible. The SDK never closes a stream you pass to `once` and closes the streams it opens itself from a file or a factory. A 401 that refreshes the token follows the same rule, and an event stream request with a single-use body is never reconnected. A multipart file part is a `BodySource` too, and it is streamed: the parts are sent in order and each file part is read from its source as the body is sent, never held whole in memory, with `Content-Length` when every part's length is known and chunked otherwise. A multipart body is sent again for a retry, a redirect or a token refresh only when every file part is replayable.
 
-An operation whose success response is JSON Lines (`application/x-ndjson`, `application/jsonl`, `application/jsonlines`), a JSON text sequence (`application/json-seq`, or a `+json-seq` type such as `application/geo+json-seq`) or server-sent events (`text/event-stream`) has no buffered method. It has a `<operation>_stream` method that takes the operation's parameters, its options object and a trailing `StreamOptions`, and returns a `JsonLinesStream<T>` of the schema type or an `SseStream<T>` of `ServerSentEvent<T>` (`id`, `event`, `data`, `retry` and the raw `data` text; `T` is the schema of the `data`, or a string). Iterate it, and close it when you stop early. A JSON Lines line or JSON sequence record that does not decode, and a line or event longer than `max_event_bytes` (1 MiB), raise `SerializationError` and end the stream. A JSON sequence record starts with the RS byte (0x1E) and may span lines; a body with no RS byte is an error naming record 1.
+An operation whose success response is JSON Lines (`application/x-ndjson`, `application/jsonl`, `application/jsonlines`), a JSON text sequence (`application/json-seq`, or a `+json-seq` type such as `application/geo+json-seq`) or server-sent events (`text/event-stream`) has no buffered method. It has a `<operation>_stream` method that takes the operation's parameters, its options object and a trailing `StreamOptions`, and returns a `JsonLinesStream<T>` of the schema type or an `SseStream<T>` of `ServerSentEvent<T>` (`id`, `event`, `data`, `retry` and the raw `data` text; `T` is the schema of the `data`, or a string). Iterate it, and close it when you stop early. A JSON Lines line or JSON sequence record that does not decode, and a line or event longer than `max_event_bytes` (1 MiB), raise `SerializationException` and end the stream. A JSON sequence record starts with the RS byte (0x1E) and may span lines; a body with no RS byte is an error naming record 1.
 
 ```rust file
 use futures_util::StreamExt as _;
@@ -184,7 +184,7 @@ async fn read_events(
 }
 ```
 
-An event stream reconnects when the connection ends, fails or stays silent for the idle timeout: it asks again with fresh headers and `Last-Event-ID`, waits the server's `retry` value or `reconnect_delay` (1 second, doubling to 30 seconds with jitter), and raises the last failure after `max_reconnects` failures in a row without an event (5; 0 for a request with a body; `-1` is unlimited). It never reconnects after a 204, a status other than 408, 429 and 5xx, a response that is not `text/event-stream`, a cancellation or `client.close()`. An event named `error` raises `ApiError` with the response status and the data as its body, and a comment line such as a heartbeat counts as activity for the idle timeout. The generator option `sseTerminator` names a data value (such as `[DONE]`) that ends the stream and is not delivered. `StreamOptions` also takes `idle_timeout` and `last_event_id`.
+An event stream reconnects when the connection ends, fails or stays silent for the idle timeout: it asks again with fresh headers and `Last-Event-ID`, waits the server's `retry` value or `reconnect_delay` (1 second, doubling to 30 seconds with jitter), and raises the last failure after `max_reconnects` failures in a row without an event (5; 0 for a request with a body; `-1` is unlimited). It never reconnects after a 204, a status other than 408, 429 and 5xx, a response that is not `text/event-stream`, a cancellation or `client.close()`. An event named `error` raises `ApiException` with the response status and the data as its body, and a comment line such as a heartbeat counts as activity for the idle timeout. The generator option `sseTerminator` names a data value (such as `[DONE]`) that ends the stream and is not delivered. `StreamOptions` also takes `idle_timeout` and `last_event_id`.
 
 ### Pagination
 
@@ -212,13 +212,13 @@ async fn read_everything(
 }
 ```
 
-The cursor you pass to the method is the starting position, and the next cursor of a page resumes the list: pass it as the starting cursor of a new call. The page size and every other parameter, option and header are repeated unchanged on each page request, and each page is an ordinary call with its own retries, timeout, redirects, authentication and redaction. An error on a later page is raised from the read that needed it, after the items of the earlier pages were delivered, and ends the iteration; the SDK never skips a page. A list ends when the next cursor is absent, `null` or empty, and an empty page with a next cursor continues. A page that returns the cursor that was just sent raises `PaginationError`, a direct child of `OpenAPIError`, after its items were delivered, instead of looping. There is no total limit and no collect-all: use `StreamExt::take`.
+The cursor you pass to the method is the starting position, and the next cursor of a page resumes the list: pass it as the starting cursor of a new call. The page size and every other parameter, option and header are repeated unchanged on each page request, and each page is an ordinary call with its own retries, timeout, redirects, authentication and redaction. An error on a later page is raised from the read that needed it, after the items of the earlier pages were delivered, and ends the iteration; the SDK never skips a page. A list ends when the next cursor is absent, `null` or empty, and an empty page with a next cursor continues. A page that returns the cursor that was just sent raises `PaginationException`, a direct child of `OpenAPIException`, after its items were delivered, instead of looping. There is no total limit and no collect-all: use `StreamExt::take`.
 
-How each style ends and resumes: an id list passes the `last_id` or `next_cursor` of each page as the starting cursor of the next request and ends when a declared `has_more` is false. An offset list starts at the offset you pass, sends the offset past the items it received on each next request, and ends on an empty page or when a declared `has_more` is false. A page-number list sends the page you pass, or none, and then asks for the page after each one, and ends on an empty page or when a declared `has_more` is false. A next URL list takes the URL in the body of each page, follows it only within the origin of the client, and ends when the property is absent, `null` or empty. A cursor, offset or page that does not advance raises `PaginationError` as a token cursor does.
+How each style ends and resumes: an id list passes the `last_id` or `next_cursor` of each page as the starting cursor of the next request and ends when a declared `has_more` is false. An offset list starts at the offset you pass, sends the offset past the items it received on each next request, and ends on an empty page or when a declared `has_more` is false. A page-number list sends the page you pass, or none, and then asks for the page after each one, and ends on an empty page or when a declared `has_more` is false. A next URL list takes the URL in the body of each page, follows it only within the origin of the client, and ends when the property is absent, `null` or empty. A cursor, offset or page that does not advance raises `PaginationException` as a token cursor does.
 
-A list that is followed by a `Link` header (`rel="next"`, RFC 8288) takes the next URL from the header of each response. A next URL that leaves the scheme, host or port of the client is refused with `PaginationError` and nothing, no credentials either, is sent to it; such a method has no starting cursor, so it cannot resume.
+A list that is followed by a `Link` header (`rel="next"`, RFC 8288) takes the next URL from the header of each response. A next URL that leaves the scheme, host or port of the client is refused with `PaginationException` and nothing, no credentials either, is sent to it; such a method has no starting cursor, so it cannot resume.
 
-A list whose page body carries the next URL in a property (a next URL list) is followed in the same way as a `Link` list: the URL is taken from the body of each response, a next URL that leaves the scheme, host or port of the client is refused with `PaginationError`, nothing is sent to it, and such a method cannot resume from a saved position.
+A list whose page body carries the next URL in a property (a next URL list) is followed in the same way as a `Link` list: the URL is taken from the body of each response, a next URL that leaves the scheme, host or port of the client is refused with `PaginationException`, nothing is sent to it, and such a method cannot resume from a saved position.
 
 The generator finds a paged operation by its names and shape. The operation must be a GET with one JSON 2xx response, and it must match exactly one of these styles. A token cursor is one query parameter among `cursor`, `after`, `page_token`, `next_token`, `continuation_token` and `marker`, paired with a next-cursor property among `next_cursor`, `next_page_token`, `next_token`, `next_marker`, `next_continuation_token`, `continuation_token` and `next` of the same type. An id cursor is one query parameter among `starting_after`, `after_id` and `after`, paired with a boolean `has_more` and a string `last_id` or `next_cursor` property. A `Link` list has a `Link` header declared on the response. An offset list has an `offset` query parameter with a `limit`, and a page-number list has a `page` query parameter with one of `per_page`, `page_size`, `size` or `limit`. A next URL list has no cursor parameter and a string property with `format: uri` or `uri-reference`, or one named `next_url`, `next_uri`, `nextlink` or `next_link`, that is optional or nullable. An operation that matches more than one style is ambiguous, and one that is streamed is never paged; either keeps only its plain method, and the generation log names it and says why. The `x-fern-pagination` and `x-speakeasy-pagination` (cursor type) extensions are read as hints. The generator option `paginationOverrides` (a JSON object that maps an operation id to `none` or to `{style, requestParam, responseProperty, itemsProperty, hasMoreProperty}`, where the style is `token`, `link`, `id`, `offset`, `page` or `body`) wins over a hint and over inference, and `pagination=off` switches the feature off.
 
@@ -232,7 +232,7 @@ top. Build the client with `reqwest::redirect::Policy::none()` so the SDK's own
 redirect handling stays in charge. You own the client's lifecycle: the SDK never
 shuts it down. Setting a proxy, a CA certificate or `verify_ssl(false)` on
 `TransportOptions` together with a supplied client fails with
-`ConfigurationError::InvalidArgument`, because those belong to the client you
+`ConfigurationException::InvalidArgument`, because those belong to the client you
 built.
 
 ### Testing your code
@@ -369,7 +369,7 @@ values as `Option<&str>`. The value you pass wins; when you pass `None` the
 client reads the environment variable once, while it is built:
 `SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL` for the host and `SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN` for the token. An
 empty variable counts as unset. A value that is neither passed nor set fails
-the constructor with `ConfigurationError::InvalidArgument`, so a missing
+the constructor with `ConfigurationException::InvalidArgument`, so a missing
 credential never surfaces on the first request.
 
 To renew a token without rebuilding the client, pass a callback instead:
@@ -384,7 +384,7 @@ its own credentials. Every credential is an `Option<&str>` argument: the value
 you pass wins, even an empty one (the underlying authenticator then rejects it);
 when you pass `None` the variable below is read once, while the authenticator
 is built, and an empty variable counts as unset. A credential that is neither
-passed nor set fails `new` with `ConfigurationError::InvalidArgument` naming the
+passed nor set fails `new` with `ConfigurationException::InvalidArgument` naming the
 variable, so the failure comes before the client exists. A Bearer scheme's
 authenticator also has `with_token_provider(host, provider)`, which takes the
 token from a callback instead and reads no variable.
@@ -438,7 +438,7 @@ HTTP Digest schemes get a DigestAuthenticator built from a username and a passwo
 Every operation takes an `options` argument (`Option<&...Options>`), including an
 operation with no parameters and no security. Besides the operation's own
 optional parameters it carries four settings for that one call: `timeout(Duration)` replaces the client's end-to-end timeout (zero is
-refused with `ConfigurationError::InvalidTimeout`), `max_retries(u32)` replaces
+refused with `ConfigurationException::InvalidTimeout`), `max_retries(u32)` replaces
 its retry budget (`0` turns retries off), `header(name, value)` adds a header
 that wins over the client's default headers and the operation's header
 parameters, and `raw_query(&str)` sets query text for the call. Authentication headers are applied after the headers.
@@ -451,7 +451,7 @@ One optional hook runs around every operation call. It can edit the request head
 ```rust file
 use std::collections::HashMap;
 use std::sync::Arc;
-use petstore::{CallHook, CallInfo, CallObserver, CallOutcome, ConfigurationError};
+use petstore::{CallHook, CallInfo, CallObserver, CallOutcome, ConfigurationException};
 use petstore::Client;
 
 struct Timing;
@@ -472,7 +472,7 @@ impl CallObserver for Finish {
     }
 }
 
-fn timed_client() -> Result<Client, ConfigurationError> {
+fn timed_client() -> Result<Client, ConfigurationException> {
     let client = Client::with_token(Some("https://api.example.com"), Some("token"), None)?
         .with_call_hook(Arc::new(Timing));
     Ok(client)
@@ -486,9 +486,9 @@ fn timed_client() -> Result<Client, ConfigurationError> {
 ```rust file
 use std::sync::Arc;
 use petstore::Client;
-use petstore::ConfigurationError;
+use petstore::ConfigurationException;
 
-fn traced_client() -> Result<Client, ConfigurationError> {
+fn traced_client() -> Result<Client, ConfigurationException> {
     let client = Client::with_token(Some("https://api.example.com"), Some("token"), None)?
         .with_call_hook(Arc::new(petstore::OpenTelemetryCallHook::new()));
     Ok(client)
@@ -499,9 +499,9 @@ The span is named with the operation id, has kind client and carries `http.reque
 
 ### Errors
 
-`ApiError` carries `request_method()` and `request_path()`, and so does the
-`ApiErrorFields` of `ApiErrorKind`; the status wrappers (`NotFoundError`,
-`ServerError`, `NetworkError`, ...) reach them through `api_error()`. The path
+`ApiException` carries `request_method()` and `request_path()`, and so does the
+`ApiErrorFields` of `ApiErrorKind`; the status wrappers (`NotFoundException`,
+`ServerException`, `NetworkException`, ...) reach them through `api_error()`. The path
 is the operation path without scheme, host, query string or fragment, so a
 credential in a query string never reaches an error. The message names them:
 `API returned status code 404 for GET /items/7`.
@@ -532,7 +532,7 @@ the inner type and stores `Some(value)`.
   A required nullable query parameter is kept the same way: when its value is `None` the key is still sent, with an empty value (`?key=`).
 - **Unknown values fail loudly.** A string that is not one of an enum's values,
   and a discriminator value that is not in the mapping, make decoding fail with a
-  `SerializationError` that names the value; they are never replaced by a
+  `SerializationException` that names the value; they are never replaced by a
   default.
 - **Repeated response headers.** `ApiResult::headers()` is a `ResponseHeaders` keyed by lower-cased name. Every value of a header the server sent more than once is kept as its own value, in wire order, and nothing is joined. `get(name)` returns the first value, and `get_all(name)` returns every value as a `Vec<String>`, empty when the header is absent. Names match without regard to case, and a `Set-Cookie` whose `Expires` contains a comma comes back intact through `get_all`. A declared `Set-Cookie` header in a `<Operation>ResponseHeaders` type is a list read through `get_all`.
 - **`Configuration` and `TransportOptions` are separate on purpose.**
@@ -609,7 +609,7 @@ The digits are read from the JSON text, never through an `f64`, and
 written back exactly: a `type: number` decimal as a bare JSON number in
 plain notation, a `type: string` decimal as a JSON string that keeps
 its scale (`"12.50"`). A value with more than 28 significant digits,
-the most a `Decimal` holds, fails with `SerializationError` instead of
+the most a `Decimal` holds, fails with `SerializationException` instead of
 being rounded. Add `rust_decimal` to your own `Cargo.toml` to build
 these values.
 

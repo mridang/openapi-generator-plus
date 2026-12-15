@@ -121,11 +121,11 @@ defmodule PetstoreClient.Models.Vehicle do
   Decodes a payload of this allOf base into the subtype its discriminator names.
 
   A missing discriminator, or a value the mapping does not list, raises
-  `SerializationError` and the message names the value.
+  `SerializationException` and the message names the value.
   """
   @spec build(map() | list() | nil) :: term()
   def build(data) when not is_map(data) do
-    raise PetstoreClient.Errors.SerializationError,
+    raise PetstoreClient.Errors.SerializationException,
       message: "Expected a JSON object for Vehicle, got #{inspect(data)}"
   end
 
@@ -133,14 +133,14 @@ defmodule PetstoreClient.Models.Vehicle do
     discriminator_value = data[to_string(openapi_discriminator_name())]
 
     if is_nil(discriminator_value) do
-      raise PetstoreClient.Errors.SerializationError,
+      raise PetstoreClient.Errors.SerializationException,
         message: "Missing discriminator '#{openapi_discriminator_name()}' for Vehicle"
     end
 
     klass_name = Map.get(openapi_discriminator_mapping(), to_string(discriminator_value))
 
     if is_nil(klass_name) do
-      raise PetstoreClient.Errors.SerializationError,
+      raise PetstoreClient.Errors.SerializationException,
         message: "Unknown discriminator value for Vehicle: '#{discriminator_value}'"
     end
 

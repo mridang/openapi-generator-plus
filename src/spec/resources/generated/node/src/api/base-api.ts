@@ -21,12 +21,12 @@ import { isHttpAwareAuthenticator } from "../auth/http-aware-authenticator.js";
 import { isChallengeAuthenticator } from "../auth/digest-authenticator.js";
 import type { ChallengeAuthenticator } from "../auth/digest-authenticator.js";
 /* Imported through the errors barrel, which loads every status-specific
- * error, so ApiError.fromResponse knows them all. */
+ * error, so ApiException.fromResponse knows them all. */
 import {
-  ApiError,
-  NetworkTimeoutError,
-  SerializationError,
-  OpenAPIError,
+  ApiException,
+  NetworkTimeoutException,
+  SerializationException,
+  OpenAPIException,
 } from "../errors/index.js";
 import type { ErrorSchemas } from "../errors/index.js";
 import { AbstractApiClient } from "../abstract-api-client.js";
@@ -735,9 +735,12 @@ export abstract class BaseApi {
       typeof callTimeout === "number" &&
       this.clockOf().monotonic() - callStart >= callTimeout
     ) {
-      throw new NetworkTimeoutError("The call timed out before it was sent", {
-        requestMethod: method.toUpperCase(),
-      });
+      throw new NetworkTimeoutException(
+        "The call timed out before it was sent",
+        {
+          requestMethod: method.toUpperCase(),
+        },
+      );
     }
     injectTraceContext(headers);
 
@@ -806,7 +809,7 @@ export abstract class BaseApi {
           const failedBytes = await opened.readBounded(
             BaseApi.STREAM_ERROR_BODY_LIMIT,
           );
-          this.throwApiError(
+          this.throwApiException(
             {
               statusCode: opened.statusCode,
               headers: opened.headers,
@@ -864,7 +867,7 @@ export abstract class BaseApi {
             signal,
           );
         } catch (error) {
-          if (!(error instanceof OpenAPIError)) {
+          if (!(error instanceof OpenAPIException)) {
             throw error;
           }
           freshAuthHeaders = null;
@@ -917,7 +920,7 @@ export abstract class BaseApi {
       }
 
       if (response.statusCode < 200 || response.statusCode >= 300) {
-        this.throwApiError(response, method, url, errorSchemas);
+        this.throwApiException(response, method, url, errorSchemas);
       }
 
       let data: T | undefined;
@@ -934,7 +937,7 @@ export abstract class BaseApi {
         } catch (error) {
           /* A body that cannot be decoded is raised with the response it came
            * from: its status, headers and raw body, and the request. */
-          if (error instanceof SerializationError) {
+          if (error instanceof SerializationException) {
             throw error.withResponse({
               statusCode: response.statusCode,
               responseHeaders: response.headers,
@@ -1101,7 +1104,7 @@ export abstract class BaseApi {
           signal,
         );
       } catch (error) {
-        if (!(error instanceof OpenAPIError)) {
+        if (!(error instanceof OpenAPIException)) {
           throw error;
         }
         freshAuthHeaders = null;
@@ -1294,7 +1297,7 @@ export abstract class BaseApi {
    * @param returnKind how a non-JSON success body is read
    * @param operationName the operation name, used in error messages
    * @returns the decoded value
-   * @throws SerializationError if the body cannot be decoded
+   * @throws SerializationException if the body cannot be decoded
    */
   private decodeResponseBody<T>(
     statusCode: number,
@@ -1336,7 +1339,7 @@ export abstract class BaseApi {
        * application/javascript, *+xml) verbatim; a binary return
        * base64-decodes the payload to a Uint8Array so the caller receives the
        * actual bytes. Any other non-JSON body for a model return is a
-       * SerializationError, never a raw string typed as the model.
+       * SerializationException, never a raw string typed as the model.
        * JSON/+json content is already handled by the else branch.
        * rawBody keeps the original (still-encoded) string. */
       const mediaType = respContentType.split(";")[0].trim().toLowerCase();
@@ -1350,7 +1353,7 @@ export abstract class BaseApi {
       } else if (returnKind !== "model") {
         return base64Decode(body) as unknown as T;
       } else {
-        throw new SerializationError(
+        throw new SerializationException(
           `Unexpected response Content-Type '${mediaType}' for ${this.constructor.name}${operationName ? "." + operationName : ""}: expected a JSON body`,
         );
       }
@@ -1365,7 +1368,7 @@ export abstract class BaseApi {
        * 100k-deep payloads before V8 stack-overflows. */
       const json = ObjectSerializer.parseJson(cleaned);
       /* A bare JSON null is no data: the HTTP-info variant keeps the raw body
-       * and returns no value, and the convenience method raises the ApiError. */
+       * and returns no value, and the convenience method raises the ApiException. */
       if (json === null) {
         return null as unknown as T;
       }
@@ -1379,12 +1382,12 @@ export abstract class BaseApi {
   }
 
   /**
-   * Throw the error {@link ApiError.fromResponse} maps the response to. The
+   * Throw the error {@link ApiException.fromResponse} maps the response to. The
    * body is parsed as JSON where possible so that structured error data
    * (e.g. from a `default` response schema) is available via
-   * {@link ApiError.errorBody}.
+   * {@link ApiException.errorBody}.
    */
-  private throwApiError(
+  private throwApiException(
     response: {
       statusCode: number;
       body: string | null;
@@ -1394,7 +1397,7 @@ export abstract class BaseApi {
     url: string,
     errorSchemas?: ErrorSchemas,
   ): never {
-    throw ApiError.fromResponse(
+    throw ApiException.fromResponse(
       response.statusCode,
       response.headers,
       response.body,
@@ -1642,7 +1645,7 @@ export abstract class BaseApi {
           value !== null &&
           !isScalarObject(value)
         ) {
-          throw new SerializationError(
+          throw new SerializationException(
             `form-urlencoded field ${key} must be a scalar or array of scalars`,
           );
         }

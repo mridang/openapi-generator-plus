@@ -12,7 +12,7 @@ import {
   ExplodedObject,
   ValueSerializer,
 } from "../src/value-serializer.js";
-import { SerializationError } from "../src/errors/serialization-error.js";
+import { SerializationException } from "../src/errors/serialization-exception.js";
 import { ObjectSerializer } from "../src/object-serializer.js";
 import { Decimal } from "../src/brand.js";
 import { Temporal } from "temporal-polyfill";
@@ -974,7 +974,7 @@ describe("ValueSerializer", () => {
         }
       })();
 
-      expect(error).toBeInstanceOf(SerializationError);
+      expect(error).toBeInstanceOf(SerializationException);
       expect((error as Error).message).toBe(
         "Parameter 'criteria' has a nested value under 'inner', which cannot be written in this style",
       );
@@ -984,7 +984,7 @@ describe("ValueSerializer", () => {
     test("a nested object or array inside an object valued parameter is refused with a serialization error", () => {
       expect(() =>
         ValueSerializer.toWireMap("criteria", { tags: ["a"] }),
-      ).toThrow(SerializationError);
+      ).toThrow(SerializationException);
     });
 
     // bhv: serialization015
@@ -1177,7 +1177,7 @@ describe("ValueSerializer", () => {
         ValueSerializer.serializeDeepObject("criteria", {
           inner: { deeper: 1 },
         }),
-      ).toThrow(SerializationError);
+      ).toThrow(SerializationException);
     });
   });
 

@@ -154,8 +154,8 @@ module Petstore::Client
         #
         # @return [OAuth2AuthorizationCodeAuthenticator]
         # @raise [RuntimeError] if the API client has not been injected
-        # @raise [::Petstore::Client::Errors::ApiError] if the discovery request fails with a non-2xx status
-        # @raise [::Petstore::Client::Errors::SerializationError] if the discovery document is unusable
+        # @raise [::Petstore::Client::Errors::ApiException] if the discovery request fails with a non-2xx status
+        # @raise [::Petstore::Client::Errors::SerializationException] if the discovery document is unusable
         def resolve_delegate
           @discovery_mutex.synchronize { discover_delegate }
         end
@@ -188,9 +188,9 @@ module Petstore::Client
           # same typed error an API call with that status raises.
           status = response.status_code.to_i
           if status < 200 || status >= 300
-            raise ::Petstore::Client::Errors::ApiError.from_response(status, response.headers, response.body,
-                                                                     request_method: 'GET',
-                                                                     request_path: URI.parse(@openid_connect_url).path)
+            raise ::Petstore::Client::Errors::ApiException.from_response(status, response.headers, response.body,
+                                                                         request_method: 'GET',
+                                                                         request_path: URI.parse(@openid_connect_url).path)
           end
 
           discovery = parse_discovery(response.body)
@@ -199,8 +199,8 @@ module Petstore::Client
           # Guard against a discovery document that omits the required
           # endpoints: building a delegate with nil/empty endpoint URLs would
           # otherwise NPE far away at the first authorize/token call.
-          raise ::Petstore::Client::Errors::SerializationError, "OIDC discovery document is missing 'authorization_endpoint'" if authorization_endpoint.nil? || authorization_endpoint.to_s.strip.empty?
-          raise ::Petstore::Client::Errors::SerializationError, "OIDC discovery document is missing 'token_endpoint'" if token_endpoint.nil? || token_endpoint.to_s.strip.empty?
+          raise ::Petstore::Client::Errors::SerializationException, "OIDC discovery document is missing 'authorization_endpoint'" if authorization_endpoint.nil? || authorization_endpoint.to_s.strip.empty?
+          raise ::Petstore::Client::Errors::SerializationException, "OIDC discovery document is missing 'token_endpoint'" if token_endpoint.nil? || token_endpoint.to_s.strip.empty?
 
           validate_discovery!(discovery, authorization_endpoint, token_endpoint)
           delegate = OAuth2AuthorizationCodeAuthenticator.new(
@@ -224,17 +224,17 @@ module Petstore::Client
         # well-known suffix. The endpoints must be https, except on a loopback
         # host (RFC 8252 section 8.3), so credentials never cross cleartext.
         #
-        # @raise [::Petstore::Client::Errors::SerializationError] if the document fails either check
+        # @raise [::Petstore::Client::Errors::SerializationException] if the document fails either check
         def validate_discovery!(discovery, authorization_endpoint, token_endpoint)
           issuer = discovery['issuer']
           if issuer.is_a?(String)
             expected = @openid_connect_url.sub(%r{/\.well-known/openid-configuration\z}, '').chomp('/')
-            raise ::Petstore::Client::Errors::SerializationError, 'OIDC discovery document issuer does not match the discovery URL' if issuer.chomp('/') != expected
+            raise ::Petstore::Client::Errors::SerializationException, 'OIDC discovery document issuer does not match the discovery URL' if issuer.chomp('/') != expected
           end
           { 'authorization_endpoint' => authorization_endpoint, 'token_endpoint' => token_endpoint }.each do |name, url|
             next if secure_endpoint?(url.to_s)
 
-            raise ::Petstore::Client::Errors::SerializationError, "OIDC discovery #{name} must use https"
+            raise ::Petstore::Client::Errors::SerializationException, "OIDC discovery #{name} must use https"
           end
         end
 
@@ -249,14 +249,14 @@ module Petstore::Client
         end
 
         # @return [Hash] the discovery document
-        # @raise [::Petstore::Client::Errors::SerializationError] if the body is not a JSON object
+        # @raise [::Petstore::Client::Errors::SerializationException] if the body is not a JSON object
         def parse_discovery(body)
           parsed = JSON.parse(body.to_s)
-          raise ::Petstore::Client::Errors::SerializationError, 'OIDC discovery document is not a JSON object' unless parsed.is_a?(Hash)
+          raise ::Petstore::Client::Errors::SerializationException, 'OIDC discovery document is not a JSON object' unless parsed.is_a?(Hash)
 
           parsed
         rescue JSON::ParserError => e
-          raise ::Petstore::Client::Errors::SerializationError.new("OIDC discovery document is not valid JSON: #{e.message}", e)
+          raise ::Petstore::Client::Errors::SerializationException.new("OIDC discovery document is not valid JSON: #{e.message}", e)
         end
 
         # Validate the claims of the id_token of a code exchange (OpenID Connect
@@ -265,37 +265,37 @@ module Petstore::Client
         # A response without an id_token is not checked. The payload is decoded
         # without verifying the signature.
         #
-        # @raise [::Petstore::Client::Errors::OAuth2TokenError] if a claim does not hold
+        # @raise [::Petstore::Client::Errors::OAuth2TokenException] if a claim does not hold
         def validate_id_token(id_token, nonce, issuer)
           return if id_token.nil?
 
           claims = decode_id_token(id_token)
-          raise ::Petstore::Client::Errors::OAuth2TokenError, 'The id_token nonce does not match the authorization request' if nonce && claims['nonce'] != nonce
+          raise ::Petstore::Client::Errors::OAuth2TokenException, 'The id_token nonce does not match the authorization request' if nonce && claims['nonce'] != nonce
 
           iss = claims['iss']
-          raise ::Petstore::Client::Errors::OAuth2TokenError, 'The id_token issuer does not match the discovered issuer' if issuer.nil? || !iss.is_a?(String) || iss != issuer
-          raise ::Petstore::Client::Errors::OAuth2TokenError, 'The id_token audience does not contain the client id' unless audience_contains?(claims['aud'])
+          raise ::Petstore::Client::Errors::OAuth2TokenException, 'The id_token issuer does not match the discovered issuer' if issuer.nil? || !iss.is_a?(String) || iss != issuer
+          raise ::Petstore::Client::Errors::OAuth2TokenException, 'The id_token audience does not contain the client id' unless audience_contains?(claims['aud'])
 
           exp = claims['exp']
-          raise ::Petstore::Client::Errors::OAuth2TokenError, 'The id_token is malformed' unless exp.is_a?(Numeric)
+          raise ::Petstore::Client::Errors::OAuth2TokenException, 'The id_token is malformed' unless exp.is_a?(Numeric)
           return if @clock.now.to_f < exp + ID_TOKEN_CLOCK_SKEW_SECONDS
 
-          raise ::Petstore::Client::Errors::OAuth2TokenError, 'The id_token has expired'
+          raise ::Petstore::Client::Errors::OAuth2TokenException, 'The id_token has expired'
         end
 
         # @return [Hash] the claims of a compact JWS: the second segment, base64url-decoded JSON
-        # @raise [::Petstore::Client::Errors::OAuth2TokenError] if the id_token is not a decodable JWT
+        # @raise [::Petstore::Client::Errors::OAuth2TokenException] if the id_token is not a decodable JWT
         def decode_id_token(id_token)
           parts = id_token.split('.', -1)
-          raise ::Petstore::Client::Errors::OAuth2TokenError, 'The id_token is malformed' unless parts.length == 3
+          raise ::Petstore::Client::Errors::OAuth2TokenException, 'The id_token is malformed' unless parts.length == 3
 
           payload = parts[1].to_s
           claims = JSON.parse(Base64.urlsafe_decode64(payload + ('=' * (-payload.length % 4))))
-          raise ::Petstore::Client::Errors::OAuth2TokenError, 'The id_token is malformed' unless claims.is_a?(Hash)
+          raise ::Petstore::Client::Errors::OAuth2TokenException, 'The id_token is malformed' unless claims.is_a?(Hash)
 
           claims
         rescue ArgumentError, JSON::ParserError
-          raise ::Petstore::Client::Errors::OAuth2TokenError, 'The id_token is malformed'
+          raise ::Petstore::Client::Errors::OAuth2TokenException, 'The id_token is malformed'
         end
 
         # @return [Boolean] true when the aud claim is the client id or a list holding it

@@ -18,7 +18,7 @@ use opentelemetry::{global, Context, InstrumentationScope, KeyValue};
 
 use crate::api_client::{insert_header, remove_header};
 use crate::call_hook::{CallCancelled, CallHook, CallInfo, CallObserver, CallOutcome};
-use crate::errors::{NetworkError, NetworkTimeoutError, SerializationError};
+use crate::errors::{NetworkException, NetworkTimeoutException, SerializationException};
 
 /// A [`CallHook`] that records one span, one request count and one duration
 /// histogram per call with the OpenTelemetry API.
@@ -204,11 +204,11 @@ fn error_type_of(outcome: &CallOutcome<'_>) -> Option<String> {
         return Some(outcome.status_code.to_string());
     }
     let error = outcome.error?;
-    let token = if error.downcast_ref::<NetworkTimeoutError>().is_some() {
+    let token = if error.downcast_ref::<NetworkTimeoutException>().is_some() {
         "timeout"
-    } else if error.downcast_ref::<NetworkError>().is_some() {
+    } else if error.downcast_ref::<NetworkException>().is_some() {
         "network_error"
-    } else if error.downcast_ref::<SerializationError>().is_some() {
+    } else if error.downcast_ref::<SerializationException>().is_some() {
         "serialization_error"
     } else if error.downcast_ref::<CallCancelled>().is_some() {
         "cancelled"
@@ -229,7 +229,7 @@ mod tests {
     use crate::api_http_response::{ApiHttpResponse, ResponseHeaders};
     use crate::call_hook::CallScope;
     use crate::clock::{Clock, SystemClock};
-    use crate::errors::ApiError;
+    use crate::errors::ApiException;
     use crate::ConfigurationBuilder;
     use opentelemetry::trace::Span as _;
     use opentelemetry_sdk::metrics::data::{AggregatedMetrics, MetricData};
@@ -364,7 +364,7 @@ mod tests {
 
     fn network_error() -> Box<dyn std::error::Error + Send + Sync> {
         Box::new(
-            NetworkError::try_from(ApiError::new(0, "refused".to_string(), None, None))
+            NetworkException::try_from(ApiException::new(0, "refused".to_string(), None, None))
                 .expect("status 0"),
         )
     }
@@ -481,7 +481,7 @@ mod tests {
     {
         for status in [404u16, 503] {
             let h = harness();
-            let failure = ApiError::new(status, "failed".to_string(), None, None);
+            let failure = ApiException::new(status, "failed".to_string(), None, None);
             run(&h, status, Some(&failure));
 
             let span = &finished(&h)[0];
@@ -499,13 +499,14 @@ mod tests {
     #[test]
     /* bhv: telemetry004 */
     fn the_error_type_is_timeout_network_error_serialization_error_cancelled_or_other_as_matched() {
-        let timeout = NetworkTimeoutError::from(
-            NetworkError::try_from(ApiError::new(0, "timed out".to_string(), None, None))
+        let timeout = NetworkTimeoutException::from(
+            NetworkException::try_from(ApiException::new(0, "timed out".to_string(), None, None))
                 .expect("status 0"),
         );
-        let network = NetworkError::try_from(ApiError::new(0, "refused".to_string(), None, None))
-            .expect("status 0");
-        let decode = SerializationError::new("bad body".to_string(), None);
+        let network =
+            NetworkException::try_from(ApiException::new(0, "refused".to_string(), None, None))
+                .expect("status 0");
+        let decode = SerializationException::new("bad body".to_string(), None);
         let other = std::io::Error::other("something else");
         let cases: Vec<(&str, &(dyn std::error::Error + 'static))> = vec![
             ("timeout", &timeout),

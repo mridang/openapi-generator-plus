@@ -749,7 +749,7 @@ describe 'DefaultApiClientUnit' do
     end
     io = StringIO.new('payload')
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), single_attempt))
-    assert_raises(Petstore::Client::Errors::NetworkError) do
+    assert_raises(Petstore::Client::Errors::NetworkException) do
       client.send_request('POST', 'http://localhost/upload', {}, { 'file' => Petstore::Client::BodySource.once(io) })
     end
     _(io.closed?).must_equal false
@@ -1451,13 +1451,13 @@ describe 'DefaultApiClientUnit' do
     end
     transport = Petstore::Client::TransportOptions.builder.follow_redirects(true).build
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
-    err = assert_raises(Petstore::Client::Errors::ApiError) do
+    err = assert_raises(Petstore::Client::Errors::ApiException) do
       client.send_request(:POST, 'https://localhost/upload', {}, 'secret=payload')
     end
     _(err.detail_message).must_equal 'Refusing to replay request body across HTTPS->HTTP redirect: https://localhost/upload -> http://insecure.example.com/upload'
     # A refused redirect is a response that could not be used: an
-    # ApiError with the 3xx status, never a NetworkError.
-    _(err).must_be_instance_of Petstore::Client::Errors::ApiError
+    # ApiException with the 3xx status, never a NetworkException.
+    _(err).must_be_instance_of Petstore::Client::Errors::ApiException
     _(err.status_code).must_equal 307
     _(call_count).must_equal 1
   end
@@ -1666,7 +1666,7 @@ describe 'DefaultApiClientUnit' do
   # bhv: redirects018
   it 'raises Api Error when the redirect budget is exhausted' do
     # The server keeps returning 302s forever. After max_redirects hops
-    # the client MUST raise an ApiError rather than silently returning the
+    # the client MUST raise an ApiException rather than silently returning the
     # last 3xx response as if it were the final answer.
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.get('/loop') do
@@ -1678,13 +1678,13 @@ describe 'DefaultApiClientUnit' do
       .max_redirects(2)
       .build
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
-    err = assert_raises(Petstore::Client::Errors::ApiError) do
+    err = assert_raises(Petstore::Client::Errors::ApiException) do
       client.send_request(:GET, 'http://localhost/loop', {}, nil)
     end
     _(err.detail_message).must_equal 'Too many redirects (exceeded 2)'
     # A refused redirect is a response that could not be used: an
-    # ApiError with the 3xx status, never a NetworkError.
-    _(err).must_be_instance_of Petstore::Client::Errors::ApiError
+    # ApiException with the 3xx status, never a NetworkException.
+    _(err).must_be_instance_of Petstore::Client::Errors::ApiException
     _(err.status_code).must_equal 302
   end
 
@@ -1743,7 +1743,7 @@ describe 'DefaultApiClientUnit' do
   it 'a redirect to a non http or https scheme raises an API exception' do
     # A Location header pointing at file:/javascript:/data: is an SSRF /
     # local-file exfiltration vector. The client MUST refuse loudly with
-    # an ApiError instead of silently returning the 3xx response.
+    # an ApiException instead of silently returning the 3xx response.
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.get('/evil') do
         [302, { 'location' => 'file:///etc/passwd' }, '']
@@ -1751,13 +1751,13 @@ describe 'DefaultApiClientUnit' do
     end
     transport = Petstore::Client::TransportOptions.builder.follow_redirects(true).build
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
-    err = assert_raises(Petstore::Client::Errors::ApiError) do
+    err = assert_raises(Petstore::Client::Errors::ApiException) do
       client.send_request(:GET, 'http://localhost/evil', {}, nil)
     end
     _(err.detail_message).must_equal 'Refusing to follow redirect to non-HTTP(S) URL: file:///etc/passwd'
     # A refused redirect is a response that could not be used: an
-    # ApiError with the 3xx status, never a NetworkError.
-    _(err).must_be_instance_of Petstore::Client::Errors::ApiError
+    # ApiException with the 3xx status, never a NetworkException.
+    _(err).must_be_instance_of Petstore::Client::Errors::ApiException
     _(err.status_code).must_equal 302
   end
 
@@ -1775,7 +1775,7 @@ describe 'DefaultApiClientUnit' do
       client.send_request(:GET, 'http://localhost/echo', {}, nil)
     end
     _(err).must_be_instance_of RuntimeError
-    _(err).wont_be_kind_of ::Petstore::Client::Errors::OpenAPIError
+    _(err).wont_be_kind_of ::Petstore::Client::Errors::OpenAPIException
     _(err.message).must_equal 'ApiClient has been closed and can no longer send requests'
   end
 
@@ -1997,7 +1997,7 @@ describe 'DefaultApiClientUnit' do
       Petstore::Client::DefaultApiClient.new(transport)
     end
     _(err).must_be_instance_of ArgumentError
-    _(err).wont_be_kind_of ::Petstore::Client::Errors::OpenAPIError
+    _(err).wont_be_kind_of ::Petstore::Client::Errors::OpenAPIException
   end
 
   # bhv: transport048
@@ -2134,8 +2134,8 @@ describe 'DefaultApiClientUnit' do
     _(ssl.cert_store).must_be_nil
   end
 
-  # A request that gets no HTTP response raises NetworkError, and one that
-  # times out raises NetworkTimeoutError, both with status 0 and the Faraday
+  # A request that gets no HTTP response raises NetworkException, and one that
+  # times out raises NetworkTimeoutException, both with status 0 and the Faraday
   # error kept as the cause.
   # bhv: transport058
   it 'timeout raises Network Timeout Error' do
@@ -2143,12 +2143,12 @@ describe 'DefaultApiClientUnit' do
       stub.get('/slow') { raise Faraday::TimeoutError, 'execution expired' }
     end
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), single_attempt))
-    err = assert_raises(Petstore::Client::Errors::NetworkTimeoutError) do
+    err = assert_raises(Petstore::Client::Errors::NetworkTimeoutException) do
       client.send_request('GET', 'http://localhost/slow', {}, nil)
     end
-    _(err).must_be_instance_of Petstore::Client::Errors::NetworkTimeoutError
-    _(err).must_be_kind_of Petstore::Client::Errors::NetworkError
-    _(err).must_be_kind_of Petstore::Client::Errors::ApiError
+    _(err).must_be_instance_of Petstore::Client::Errors::NetworkTimeoutException
+    _(err).must_be_kind_of Petstore::Client::Errors::NetworkException
+    _(err).must_be_kind_of Petstore::Client::Errors::ApiException
     _(err.status_code).must_equal 0
     _(err.cause).must_be_kind_of Faraday::TimeoutError
   end
@@ -2164,7 +2164,7 @@ describe 'DefaultApiClientUnit' do
       end
     end
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), single_attempt))
-    err = assert_raises(Petstore::Client::Errors::NetworkTimeoutError) do
+    err = assert_raises(Petstore::Client::Errors::NetworkTimeoutException) do
       client.send_request('GET', 'http://localhost/connect-timeout', {}, nil)
     end
     _(err.status_code).must_equal 0
@@ -2183,11 +2183,11 @@ describe 'DefaultApiClientUnit' do
       end
     end
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), single_attempt))
-    err = assert_raises(Petstore::Client::Errors::NetworkTimeoutError) do
+    err = assert_raises(Petstore::Client::Errors::NetworkTimeoutException) do
       client.send_request('POST', 'http://localhost/write-timeout', {}, 'body')
     end
-    _(err).must_be_instance_of Petstore::Client::Errors::NetworkTimeoutError
-    _(err).must_be_kind_of Petstore::Client::Errors::NetworkError
+    _(err).must_be_instance_of Petstore::Client::Errors::NetworkTimeoutException
+    _(err).must_be_kind_of Petstore::Client::Errors::NetworkException
     _(err.status_code).must_equal 0
   end
 
@@ -2195,18 +2195,18 @@ describe 'DefaultApiClientUnit' do
   it 'connection refused raises Network Error' do
     # Nothing listens on port 1, so the connect is refused for real.
     client = Petstore::Client::DefaultApiClient.new(single_attempt)
-    err = assert_raises(Petstore::Client::Errors::NetworkError) do
+    err = assert_raises(Petstore::Client::Errors::NetworkException) do
       client.send_request('GET', 'http://127.0.0.1:1/refused', {}, nil)
     end
-    _(err).must_be_instance_of Petstore::Client::Errors::NetworkError
-    _(err).must_be_kind_of Petstore::Client::Errors::ApiError
+    _(err).must_be_instance_of Petstore::Client::Errors::NetworkException
+    _(err).must_be_kind_of Petstore::Client::Errors::ApiException
     _(err.status_code).must_equal 0
     _(err.cause).must_be_kind_of Faraday::ConnectionFailed
   end
 
   # ── decompression-error-not-wrapped ──
   # A response that advertises Content-Encoding: gzip but carries a malformed
-  # (non-gzip) body must surface as the SDK's typed ApiError, not a raw
+  # (non-gzip) body must surface as the SDK's typed ApiException, not a raw
   # Zlib::GzipFile::Error leaking from inside the client. Before the fix the
   # decompress ran AFTER the rescue block, so the Zlib error escaped.
   # bhv: errors043
@@ -2217,13 +2217,13 @@ describe 'DefaultApiClientUnit' do
       end
     end
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), single_attempt))
-    err = assert_raises(Petstore::Client::Errors::ApiError) do
+    err = assert_raises(Petstore::Client::Errors::ApiException) do
       client.send_request('GET', 'http://localhost/gz', {}, nil)
     end
-    # A response arrived, so this is an ApiError with that response's
-    # status, never a NetworkError with status 0.
-    _(err).must_be_instance_of Petstore::Client::Errors::ApiError
-    _(err).wont_be_kind_of Petstore::Client::Errors::NetworkError
+    # A response arrived, so this is an ApiException with that response's
+    # status, never a NetworkException with status 0.
+    _(err).must_be_instance_of Petstore::Client::Errors::ApiException
+    _(err).wont_be_kind_of Petstore::Client::Errors::NetworkException
     _(err.status_code).must_equal 502
     refute_kind_of Zlib::Error, err
     stubs.verify_stubbed_calls
@@ -2233,10 +2233,10 @@ describe 'DefaultApiClientUnit' do
   #
   # Canonical cross-SDK scenario: a server advertises
   # `Content-Encoding: gzip` but sends a plain (non-gzip) body. The client
-  # MUST surface the SDK's typed ApiError — no crash (dart) and no silent
+  # MUST surface the SDK's typed ApiException — no crash (dart) and no silent
   # corrupt passthrough (csharp/kotlin/node/swift/elixir). Buggy before
-  # the fix in those six; ruby already wraps the Zlib failure as ApiError.
-  # Canonical = wrap as ApiError. Mirrors the malformed-Content-Encoding
+  # the fix in those six; ruby already wraps the Zlib failure as ApiException.
+  # Canonical = wrap as ApiException. Mirrors the malformed-Content-Encoding
   # harness above, asserting the exact canonical input/expected pair.
   # bhv: transport030
   it 'a gzip content encoding over a plaintext body surfaces an API error' do
@@ -2246,7 +2246,7 @@ describe 'DefaultApiClientUnit' do
       end
     end
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
-    err = assert_raises(Petstore::Client::Errors::ApiError) do
+    err = assert_raises(Petstore::Client::Errors::ApiException) do
       client.send_request('GET', 'http://localhost/gz', {}, nil)
     end
     refute_kind_of Zlib::Error, err
@@ -2255,8 +2255,8 @@ describe 'DefaultApiClientUnit' do
 
   # ── unsupported Content-Encoding (unrecognised coding) ──
   # An unrecognised Content-Encoding the client cannot decode hits the
-  # decompressor's default branch and must surface as the SDK's typed ApiError
-  # carrying the response status, never a NetworkError and never the body
+  # decompressor's default branch and must surface as the SDK's typed ApiException
+  # carrying the response status, never a NetworkException and never the body
   # handed back still encoded.
   # bhv: errors042
   it 'surfaces Api Error for an unsupported Content Encoding' do
@@ -2266,11 +2266,11 @@ describe 'DefaultApiClientUnit' do
       end
     end
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
-    err = assert_raises(Petstore::Client::Errors::ApiError) do
+    err = assert_raises(Petstore::Client::Errors::ApiException) do
       client.send_request('GET', 'http://localhost/enc', {}, nil)
     end
-    _(err).must_be_instance_of Petstore::Client::Errors::ApiError
-    _(err).wont_be_kind_of Petstore::Client::Errors::NetworkError
+    _(err).must_be_instance_of Petstore::Client::Errors::ApiException
+    _(err).wont_be_kind_of Petstore::Client::Errors::NetworkException
     _(err.status_code).must_equal 200
     stubs.verify_stubbed_calls
   end
@@ -2347,7 +2347,7 @@ describe 'DefaultApiClientUnit' do
       stub.get('/drop') { raise Faraday::ConnectionFailed, 'connection reset' }
     end
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), single_attempt))
-    err = assert_raises(Petstore::Client::Errors::NetworkError) do
+    err = assert_raises(Petstore::Client::Errors::NetworkException) do
       client.send_request('GET', 'http://localhost/drop', {}, nil)
     end
     _(err.cause).must_be_kind_of Faraday::ConnectionFailed
@@ -2361,7 +2361,7 @@ describe 'DefaultApiClientUnit' do
       end
     end
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
-    err = assert_raises(Petstore::Client::Errors::ApiError) do
+    err = assert_raises(Petstore::Client::Errors::ApiException) do
       client.send_request('GET', 'http://localhost/enc', {}, nil)
     end
     _(err.message).must_include "Unsupported Content-Encoding 'made-up-codec'"
@@ -2598,10 +2598,10 @@ describe 'DefaultApiClientUnit' do
       end
     end
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
-    err = assert_raises(Petstore::Client::Errors::ApiError) do
+    err = assert_raises(Petstore::Client::Errors::ApiException) do
       client.send_request('GET', 'http://localhost/deflate', {}, nil)
     end
-    _(err).wont_be_kind_of Petstore::Client::Errors::NetworkError
+    _(err).wont_be_kind_of Petstore::Client::Errors::NetworkException
     _(err.status_code).must_equal 200
     refute_kind_of Zlib::Error, err
     stubs.verify_stubbed_calls
@@ -2667,10 +2667,10 @@ describe 'DefaultApiClientUnit' do
                    "Transfer-Encoding: chunked\r\nConnection: close\r\n\r\n5\r\n{\"a\":\r\n")
     end
 
-    err = assert_raises(Petstore::Client::Errors::NetworkError) do
+    err = assert_raises(Petstore::Client::Errors::NetworkException) do
       Petstore::Client::DefaultApiClient.new(single_attempt).send_request('GET', "http://127.0.0.1:#{port}/truncated", {}, nil)
     end
-    _(err).must_be_instance_of Petstore::Client::Errors::NetworkError
+    _(err).must_be_instance_of Petstore::Client::Errors::NetworkException
     _(err.status_code).must_equal 0
     _(err.cause).must_be_kind_of Faraday::ConnectionFailed
     thread.join
@@ -2683,7 +2683,7 @@ describe 'DefaultApiClientUnit' do
                    "Connection: close\r\n\r\n{\"a\":")
     end
 
-    err = assert_raises(Petstore::Client::Errors::NetworkError) do
+    err = assert_raises(Petstore::Client::Errors::NetworkException) do
       Petstore::Client::DefaultApiClient.new(single_attempt).send_request('GET', "http://127.0.0.1:#{port}/short", {}, nil)
     end
     _(err.status_code).must_equal 0
@@ -2698,10 +2698,10 @@ describe 'DefaultApiClientUnit' do
     end
     transport = Petstore::Client::TransportOptions.builder.timeout(300).build
 
-    err = assert_raises(Petstore::Client::Errors::NetworkTimeoutError) do
+    err = assert_raises(Petstore::Client::Errors::NetworkTimeoutException) do
       Petstore::Client::DefaultApiClient.new(transport).send_request('GET', "http://127.0.0.1:#{port}/stalled", {}, nil)
     end
-    _(err).must_be_instance_of Petstore::Client::Errors::NetworkTimeoutError
+    _(err).must_be_instance_of Petstore::Client::Errors::NetworkTimeoutException
     _(err.status_code).must_equal 0
     _(err.cause).must_be_kind_of Faraday::TimeoutError
     thread.join
@@ -2715,7 +2715,7 @@ describe 'DefaultApiClientUnit' do
     transport = Petstore::Client::TransportOptions.builder.timeout(60_000).build
     client = Petstore::Client::DefaultApiClient.new(transport)
 
-    err = assert_raises(Petstore::Client::Errors::NetworkTimeoutError) do
+    err = assert_raises(Petstore::Client::Errors::NetworkTimeoutException) do
       client.send_request('GET', "http://127.0.0.1:#{port}/stalled", {}, nil, timeout: 300, max_retries: 0)
     end
     _(err.status_code).must_equal 0
@@ -2740,7 +2740,7 @@ describe 'DefaultApiClientUnit' do
     options = Petstore::Client::TransportOptions.builder.timeout(1_000).build
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), options), clock: clock)
 
-    error = assert_raises(Petstore::Client::Errors::NetworkTimeoutError) do
+    error = assert_raises(Petstore::Client::Errors::NetworkTimeoutException) do
       client.send_request(:GET, 'http://localhost/r', {}, nil)
     end
     _(error.status_code).must_equal 0
@@ -2780,12 +2780,12 @@ describe 'DefaultApiClientUnit' do
     client = Petstore::Client::DefaultApiClient.new(transport)
 
     started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-    err = assert_raises(Petstore::Client::Errors::NetworkTimeoutError) do
+    err = assert_raises(Petstore::Client::Errors::NetworkTimeoutException) do
       client.send_request('GET', "http://127.0.0.1:#{port}/trickle", {}, nil, timeout: 500, max_retries: 0)
     end
     elapsed = Process.clock_gettime(Process::CLOCK_MONOTONIC) - started
 
-    _(err).must_be_instance_of Petstore::Client::Errors::NetworkTimeoutError
+    _(err).must_be_instance_of Petstore::Client::Errors::NetworkTimeoutException
     _(err.status_code).must_equal 0
     _(elapsed).must_be :<, 3.0
     thread.kill
@@ -2819,7 +2819,7 @@ describe 'DefaultApiClientUnit' do
       client.send_request(verb, 'http://localhost/r', headers, body, retry_headers: retry_headers,
                                                                      max_retries: call_max_retries,
                                                                      timeout: call_timeout)
-    rescue Petstore::Client::Errors::NetworkError => e
+    rescue Petstore::Client::Errors::NetworkException => e
       e
     end
     [outcome, envs, delays]
@@ -2864,7 +2864,7 @@ describe 'DefaultApiClientUnit' do
     %i[post patch].each do |verb|
       outcome, envs, delays = run_retry_probe(verb: verb) { raise Faraday::ConnectionFailed, 'reset' }
 
-      _(outcome).must_be_instance_of Petstore::Client::Errors::NetworkError
+      _(outcome).must_be_instance_of Petstore::Client::Errors::NetworkException
       _(envs.length).must_equal 1
       _(delays).must_be_empty
     end
@@ -2996,7 +2996,7 @@ describe 'DefaultApiClientUnit' do
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), Petstore::Client::TransportOptions.builder.follow_redirects(true).build))
     outcome = begin
       client.send_request(:POST, 'https://localhost/start', {}, body)
-    rescue Petstore::Client::Errors::ApiError => e
+    rescue Petstore::Client::Errors::ApiException => e
       e
     end
     [outcome, envs]
@@ -3009,7 +3009,7 @@ describe 'DefaultApiClientUnit' do
     _(envs.length).must_equal 2
 
     refused, envs = downgrade_redirect_probe('payload')
-    _(refused).must_be_kind_of Petstore::Client::Errors::ApiError
+    _(refused).must_be_kind_of Petstore::Client::Errors::ApiException
     _(refused.message).must_match(/\ARefusing to replay request body across HTTPS->HTTP redirect/)
     _(envs.length).must_equal 1
   end
@@ -3219,10 +3219,10 @@ describe 'DefaultApiClientUnit' do
       end
     end
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
-    err = assert_raises(Petstore::Client::Errors::ApiError) do
+    err = assert_raises(Petstore::Client::Errors::ApiException) do
       client.send_request('GET', 'http://localhost/bad-gzip', {}, nil)
     end
-    _(err).must_be_kind_of Petstore::Client::Errors::ApiError
+    _(err).must_be_kind_of Petstore::Client::Errors::ApiException
   end
 
   # bhv: retries041
@@ -3455,7 +3455,7 @@ describe 'DefaultApiClientUnit' do
   it 'the last network error is reported once the retries are spent' do
     outcome, envs, delays = run_retry_probe { raise Faraday::ConnectionFailed, 'down' }
 
-    _(outcome).must_be_instance_of Petstore::Client::Errors::NetworkError
+    _(outcome).must_be_instance_of Petstore::Client::Errors::NetworkException
     _(outcome.status_code).must_equal 0
     _(envs.length).must_equal 3
     _(delays.length).must_equal 2
@@ -3465,14 +3465,14 @@ describe 'DefaultApiClientUnit' do
   it 'a TLS or certificate failure is a network error on the first attempt and is never retried' do
     outcome, envs, = run_retry_probe { raise Faraday::SSLError, 'bad certificate' }
 
-    _(outcome).must_be_instance_of Petstore::Client::Errors::NetworkError
+    _(outcome).must_be_instance_of Petstore::Client::Errors::NetworkException
     _(envs.length).must_equal 1
 
     outcome, envs, = run_retry_probe do
       raise Faraday::ConnectionFailed, OpenSSL::SSL::SSLError.new('certificate verify failed')
     end
 
-    _(outcome).must_be_instance_of Petstore::Client::Errors::NetworkError
+    _(outcome).must_be_instance_of Petstore::Client::Errors::NetworkException
     _(envs.length).must_equal 1
   end
 
@@ -3480,7 +3480,7 @@ describe 'DefaultApiClientUnit' do
   it 'a timeout is not retried' do
     outcome, envs, delays = run_retry_probe { raise Faraday::TimeoutError, 'timed out' }
 
-    _(outcome).must_be_instance_of Petstore::Client::Errors::NetworkTimeoutError
+    _(outcome).must_be_instance_of Petstore::Client::Errors::NetworkTimeoutException
     _(envs.length).must_equal 1
     _(delays).must_be_empty
   end
@@ -3533,7 +3533,7 @@ describe 'DefaultApiClientUnit' do
     options = Petstore::Client::TransportOptions.builder.timeout(100).build
     outcome, envs, delays = run_retry_probe(options: options) { raise Faraday::ConnectionFailed, 'down' }
 
-    _(outcome).must_be_kind_of Petstore::Client::Errors::NetworkError
+    _(outcome).must_be_kind_of Petstore::Client::Errors::NetworkException
     _(envs.length).must_equal 1
     _(delays).must_be_empty
   end
@@ -3559,7 +3559,7 @@ describe 'DefaultApiClientUnit' do
 
   # bhv: retries024
   it 'stops after max retries and returns the last response' do
-    broken = -> { raise Petstore::Client::Errors::OAuth2TokenError, 'no token' }
+    broken = -> { raise Petstore::Client::Errors::OAuth2TokenException, 'no token' }
     outcome, envs, delays = run_retry_probe(retry_headers: broken) { [503, {}, 'busy'] }
 
     _(outcome.status_code).must_equal 503
@@ -3615,7 +3615,7 @@ describe 'DefaultApiClientUnit' do
     end
     transport = Petstore::Client::TransportOptions.builder.follow_redirects(true).max_redirects(2).build
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
-    err = assert_raises(Petstore::Client::Errors::ApiError) do
+    err = assert_raises(Petstore::Client::Errors::ApiException) do
       client.send_request(:GET, 'http://localhost/loop', {}, nil)
     end
     _(err.detail_message).must_equal 'Too many redirects (exceeded 2)'
@@ -3631,7 +3631,7 @@ describe 'DefaultApiClientUnit' do
     end
     transport = Petstore::Client::TransportOptions.builder.follow_redirects(true).build
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
-    err = assert_raises(Petstore::Client::Errors::ApiError) do
+    err = assert_raises(Petstore::Client::Errors::ApiException) do
       client.send_request(:POST, 'https://localhost/upload', {}, 'secret=payload')
     end
     _(err.detail_message).must_equal 'Refusing to replay request body across HTTPS->HTTP redirect: https://localhost/upload -> http://insecure.example.com/upload'
@@ -3661,7 +3661,7 @@ describe 'DefaultApiClientUnit' do
       end
     end
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), single_attempt))
-    err = assert_raises(Petstore::Client::Errors::NetworkError) do
+    err = assert_raises(Petstore::Client::Errors::NetworkException) do
       client.send_request(:GET, 'http://localhost/v1/items', {}, nil)
     end
     _(err.message).must_include 'https://api.example.test:8443/v1/items'
@@ -3679,7 +3679,7 @@ describe 'DefaultApiClientUnit' do
       stub.get('/v1/items') { raise Faraday::ConnectionFailed, cause }
     end
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), single_attempt))
-    err = assert_raises(Petstore::Client::Errors::NetworkError) do
+    err = assert_raises(Petstore::Client::Errors::NetworkException) do
       client.send_request(:GET, 'http://localhost/v1/items', {}, nil)
     end
     _(err.message).must_include 'https://api.example.test/v1/items'
@@ -3857,7 +3857,7 @@ describe 'DefaultApiClientUnit' do
       end
     end
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), single_attempt))
-    err = assert_raises(Petstore::Client::Errors::ApiError) do
+    err = assert_raises(Petstore::Client::Errors::ApiException) do
       client.send_request('GET', 'http://localhost/corrupt', {}, nil)
     end
     _(err.status_code).must_equal 200
@@ -3872,7 +3872,7 @@ describe 'DefaultApiClientUnit' do
       end
     end
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), single_attempt))
-    err = assert_raises(Petstore::Client::Errors::ApiError) do
+    err = assert_raises(Petstore::Client::Errors::ApiException) do
       client.send_request('GET', 'http://localhost/br', {}, nil)
     end
     _(err.status_code).must_equal 200
@@ -3992,7 +3992,7 @@ describe 'DefaultApiClientUnit' do
       client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
       _(proc {
         client.send_request(:POST, 'https://localhost/r', {}, 'k=v')
-      }).must_raise Petstore::Client::Errors::ApiError
+      }).must_raise Petstore::Client::Errors::ApiException
     end
   end
 
@@ -4196,7 +4196,7 @@ describe 'DefaultApiClientUnit' do
     response = stream_of(server, '/items/blob', client)
     _(response.body.read(2)).must_equal 'ab'
     started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-    error = assert_raises(Petstore::Client::Errors::NetworkTimeoutError) { response.body.read(1) }
+    error = assert_raises(Petstore::Client::Errors::NetworkTimeoutException) { response.body.read(1) }
     _(error.status_code).must_equal 0
     _(Process.clock_gettime(Process::CLOCK_MONOTONIC) - started).must_be :<, 5
     _(server.hits).must_equal 1
@@ -4218,7 +4218,7 @@ describe 'DefaultApiClientUnit' do
     _(response.body.read(2)).must_equal 'ab'
 
     reading = Thread.new { response.body.read(1) }
-    error = assert_raises(Petstore::Client::Errors::NetworkTimeoutError) do
+    error = assert_raises(Petstore::Client::Errors::NetworkTimeoutException) do
       clock.advance(0.5) until reading.join(0.01)
     end
     _(error.status_code).must_equal 0
@@ -4237,7 +4237,7 @@ describe 'DefaultApiClientUnit' do
                                                     clock: clock)
     waiting = Thread.new { stream_of(server, '/items/blob', client) }
 
-    error = assert_raises(Petstore::Client::Errors::NetworkTimeoutError) do
+    error = assert_raises(Petstore::Client::Errors::NetworkTimeoutException) do
       clock.advance(0.5) until waiting.join(0.01)
     end
     _(error.status_code).must_equal 0
@@ -4254,7 +4254,7 @@ describe 'DefaultApiClientUnit' do
       RawHttp.reset(socket)
     end
     response = stream_of(server, '/items/blob')
-    assert_raises(Petstore::Client::Errors::NetworkError) { drain(response.body) }
+    assert_raises(Petstore::Client::Errors::NetworkException) { drain(response.body) }
     _(server.hits).must_equal 1
   ensure
     server&.close
@@ -4267,7 +4267,7 @@ describe 'DefaultApiClientUnit' do
       socket.write('abcd')
     end
     response = stream_of(server, '/items/blob')
-    assert_raises(Petstore::Client::Errors::NetworkError) { drain(response.body) }
+    assert_raises(Petstore::Client::Errors::NetworkException) { drain(response.body) }
   ensure
     server&.close
   end
@@ -4301,7 +4301,7 @@ describe 'DefaultApiClientUnit' do
     end
     response = stream_of(server, '/items/blob')
     _(response.body.read(4)).must_equal 'part'
-    assert_raises(Petstore::Client::Errors::NetworkError) { drain(response.body) }
+    assert_raises(Petstore::Client::Errors::NetworkException) { drain(response.body) }
     sleep 0.3
     _(server.hits).must_equal 1
   ensure
@@ -4378,7 +4378,7 @@ describe 'DefaultApiClientUnit' do
     reading.raise(cancelled.new)
     reading.join(10)
     _(in_body).must_be_instance_of cancelled
-    _(in_body).wont_be_kind_of Petstore::Client::Errors::NetworkTimeoutError
+    _(in_body).wont_be_kind_of Petstore::Client::Errors::NetworkTimeoutException
   ensure
     silent&.close
     stalled&.close
@@ -4427,10 +4427,10 @@ describe 'DefaultApiClientUnit' do
     _(response.body.read(4)).must_equal 'tick'
     token.cancel
     started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-    error = assert_raises(Petstore::Client::Errors::CancelledError) { response.body.read(4) }
-    _(error).must_be_instance_of Petstore::Client::Errors::CancelledError
+    error = assert_raises(Petstore::Client::Errors::CancelledException) { response.body.read(4) }
+    _(error).must_be_instance_of Petstore::Client::Errors::CancelledException
     _(error.message).must_equal 'The call was cancelled'
-    _(error).wont_be_kind_of Petstore::Client::Errors::NetworkTimeoutError
+    _(error).wont_be_kind_of Petstore::Client::Errors::NetworkTimeoutException
     _(Process.clock_gettime(Process::CLOCK_MONOTONIC) - started).must_be :<, 2
   ensure
     server&.close
@@ -4450,8 +4450,8 @@ describe 'DefaultApiClientUnit' do
     end
     [reset, cut].each_case do |server|
       stream = byte_stream_of(stream_of(server, '/items/blob'))
-      failure = assert_raises(Petstore::Client::Errors::StreamError) { stream.read_all }
-      _(failure).must_be_kind_of Petstore::Client::Errors::NetworkError
+      failure = assert_raises(Petstore::Client::Errors::StreamException) { stream.read_all }
+      _(failure).must_be_kind_of Petstore::Client::Errors::NetworkException
       _(failure.status_code).must_equal 0
     end
   ensure
@@ -4580,7 +4580,7 @@ describe 'DefaultApiClientUnit' do
     [307, 308].each_case do |status|
       server, received = upload_server(status, 204, location: '/final')
       begin
-        error = assert_raises(Petstore::Client::Errors::ApiError) do
+        error = assert_raises(Petstore::Client::Errors::ApiException) do
           upload(uploading_client(follow_redirects: true), server, Petstore::Client::BodySource.once(StringIO.new('once')))
         end
         _(error.message).must_include 'Refusing to replay a streamed request body'
@@ -4666,8 +4666,8 @@ describe 'DefaultApiClientUnit' do
     end
     items = Petstore::Client::JsonLinesStream.new(source: byte_stream_of(stream_of(server, '/items/export')), decoder: nil,
                                                   max_line_bytes: 1024, method: 'GET', path: '/items/export')
-    failure = assert_raises(Petstore::Client::Errors::ApiError) { items.to_a }
-    _(failure).wont_be_kind_of Petstore::Client::Errors::NetworkError
+    failure = assert_raises(Petstore::Client::Errors::ApiException) { items.to_a }
+    _(failure).wont_be_kind_of Petstore::Client::Errors::NetworkException
     _(failure.status_code).must_equal 200
     _(failure.cause).wont_be_nil
     _(server.hits).must_equal 1
@@ -4745,10 +4745,10 @@ describe 'DefaultApiClientUnit' do
       RawHttp.finish(socket)
     end
     client = Petstore::Client::DefaultApiClient.new(Petstore::Client::TransportOptions.builder.max_response_bytes(1024).build)
-    error = assert_raises(Petstore::Client::Errors::ResponseTooLargeError) do
+    error = assert_raises(Petstore::Client::Errors::ResponseTooLargeException) do
       client.send_request('GET', server.url('/items/blob'), {}, nil)
     end
-    _(error.class).must_equal Petstore::Client::Errors::ResponseTooLargeError
+    _(error.class).must_equal Petstore::Client::Errors::ResponseTooLargeException
     _(error.status_code).must_equal 200
     _(error.limit).must_equal 1024
     _(error.detail_message).must_equal 'Response body exceeds the limit of 1024 bytes'
@@ -4769,10 +4769,10 @@ describe 'DefaultApiClientUnit' do
       socket.write(payload)
     end
     client = Petstore::Client::DefaultApiClient.new(Petstore::Client::TransportOptions.builder.max_response_bytes(1024).build)
-    error = assert_raises(Petstore::Client::Errors::ResponseTooLargeError) do
+    error = assert_raises(Petstore::Client::Errors::ResponseTooLargeException) do
       client.send_request('GET', server.url('/items/blob'), {}, nil)
     end
-    _(error.class).must_equal Petstore::Client::Errors::ResponseTooLargeError
+    _(error.class).must_equal Petstore::Client::Errors::ResponseTooLargeException
     _(error.status_code).must_equal 200
     _(error.limit).must_equal 1024
   ensure

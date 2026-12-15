@@ -651,4 +651,27 @@ class BetterPythonCodegenTest {
         org.junit.jupiter.api.Assertions.assertTrue(text.contains("[SubmitTicketReplyChannelsEnum.AUDIO]"), text);
         org.junit.jupiter.api.Assertions.assertFalse(text.contains("Reply_channelsEnum"), text);
     }
+
+    /** A required field that holds a model gets a typed value and its import, so the SKILLS.md example type-checks. */
+    @Test
+    void theSkillsModelExampleBuildsARequiredModelField(@TempDir Path tmp) throws IOException {
+        final Path spec = tmp.resolve("spec.yaml");
+        Files.writeString(
+                spec,
+                "openapi: 3.0.3\n"
+                        + "info: {title: t, version: '1'}\n"
+                        + "paths: {}\n"
+                        + "components:\n  schemas:\n"
+                        + "    Refusal:\n      type: object\n      required: [error]\n      properties:\n"
+                        + "        error:\n          type: object\n          properties:\n"
+                        + "            code: {type: string}\n");
+        final Path out = tmp.resolve("out");
+        ProbeGenerator.generate(
+                "python-plus", Map.of("packageName", "labels", "skipFormatter", "true"), out, spec.toString());
+        final String skills = Files.readString(out.resolve("SKILLS.md"));
+        assertTrue(skills.contains("from labels.models import RefusalError"), skills);
+        assertTrue(skills.contains("Refusal(error=RefusalError())"), skills);
+        assertFalse(skills.contains("model_construct("), skills);
+        assertFalse(skills.contains("Refusal(error=None)"), skills);
+    }
 }

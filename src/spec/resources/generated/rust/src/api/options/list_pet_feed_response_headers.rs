@@ -1,5 +1,5 @@
 use crate::api_http_response::ResponseHeaders;
-use crate::errors::SerializationError;
+use crate::errors::SerializationException;
 
 /// The headers the success response of the list_pet_feed operation declares,
 /// read in their declared types.
@@ -13,9 +13,9 @@ impl ListPetFeedResponseHeaders {
     /// Reads the declared headers from the response headers, as
     /// `ApiResult::headers()` returns them; names are compared without case. A
     /// header that is absent is left `None`, and a value that does not parse as
-    /// its declared type is a `SerializationError`. A `Set-Cookie` header is read
+    /// its declared type is a `SerializationException`. A `Set-Cookie` header is read
     /// line by line, since a cookie may contain a comma.
-    pub fn from_headers(headers: &ResponseHeaders) -> Result<Self, SerializationError> {
+    pub fn from_headers(headers: &ResponseHeaders) -> Result<Self, SerializationException> {
         Ok(Self {
             link: headers.get("Link"),
         })

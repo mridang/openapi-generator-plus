@@ -21,8 +21,9 @@ use petstore::auth::oauth::{OpenIdConnectAuthenticator, SsoAuthAuthenticator};
 use petstore::auth::Authenticator;
 use petstore::auth::HttpAwareAuthenticator;
 use petstore::{
-    ApiError, ConfigurationError, InternalServerError, NetworkError, NetworkTimeoutError,
-    NotFoundError, OAuth2AuthorizationCodeError, OAuth2TokenError, SerializationError,
+    ApiException, ConfigurationException, InternalServerErrorException, NetworkException,
+    NetworkTimeoutException, NotFoundException, OAuth2AuthorizationCodeException,
+    OAuth2TokenException, SerializationException,
 };
 use petstore::{Clock, SystemClock};
 
@@ -376,12 +377,12 @@ async fn throws_when_discovery_returns_a_non_2xx_status() {
         .await
         .expect_err("a 500 discovery response must produce an error");
     let internal = err
-        .downcast_ref::<InternalServerError>()
-        .unwrap_or_else(|| panic!("expected InternalServerError, got: {}", err));
+        .downcast_ref::<InternalServerErrorException>()
+        .unwrap_or_else(|| panic!("expected InternalServerErrorException, got: {}", err));
     assert_eq!(internal.server_error().api_error().status_code(), 500);
 }
 
-/// A 404 from discovery is a `NotFoundError`.
+/// A 404 from discovery is a `NotFoundException`.
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: authoidc007 */
 async fn discovery404_raises_not_found_exception() {
@@ -394,13 +395,13 @@ async fn discovery404_raises_not_found_exception() {
         .await
         .expect_err("a 404 discovery response must produce an error");
     assert!(
-        err.downcast_ref::<NotFoundError>().is_some(),
-        "expected NotFoundError, got: {}",
+        err.downcast_ref::<NotFoundException>().is_some(),
+        "expected NotFoundException, got: {}",
         err
     );
 }
 
-/// An unparseable discovery document is a `SerializationError`.
+/// An unparseable discovery document is a `SerializationException`.
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: authoidc016 */
 async fn malformed_discovery_document_raises_serialization_exception() {
@@ -413,14 +414,14 @@ async fn malformed_discovery_document_raises_serialization_exception() {
         .await
         .expect_err("malformed discovery must fail");
     assert!(
-        err.downcast_ref::<SerializationError>().is_some(),
-        "expected SerializationError, got: {}",
+        err.downcast_ref::<SerializationException>().is_some(),
+        "expected SerializationException, got: {}",
         err
     );
 }
 
 /// A transport failure during the authorization code exchange reaches the caller
-/// as the same `NetworkError`, with its message intact.
+/// as the same `NetworkException`, with its message intact.
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: misc028 */
 async fn a_transport_failure_during_the_code_exchange_reaches_the_caller_as_the_same_error() {
@@ -430,8 +431,13 @@ async fn a_transport_failure_during_the_code_exchange_reaches_the_caller_as_the_
         200,
     );
     client.enqueue_error(Box::new(
-        NetworkError::try_from(ApiError::new(0, "connection reset".to_string(), None, None))
-            .expect("status 0"),
+        NetworkException::try_from(ApiException::new(
+            0,
+            "connection reset".to_string(),
+            None,
+            None,
+        ))
+        .expect("status 0"),
     ));
     let mut auth = create_authenticator();
     auth.set_api_client(client.clone());
@@ -443,19 +449,19 @@ async fn a_transport_failure_during_the_code_exchange_reaches_the_caller_as_the_
         .await
         .expect_err("a failed exchange must fail");
     let network = err
-        .downcast_ref::<NetworkError>()
-        .unwrap_or_else(|| panic!("expected NetworkError, got: {}", err));
+        .downcast_ref::<NetworkException>()
+        .unwrap_or_else(|| panic!("expected NetworkException, got: {}", err));
     assert_eq!(network.api_error().message(), "connection reset");
 }
 
-/// A discovery transport failure passes through as the `NetworkError` or
-/// `NetworkTimeoutError` it already is.
+/// A discovery transport failure passes through as the `NetworkException` or
+/// `NetworkTimeoutException` it already is.
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: authoidc006 */
 async fn discovery_transport_failure_propagates_network_exception() {
     let client = Arc::new(FakeApiClient::new());
     client.enqueue_error(Box::new(
-        NetworkError::try_from(ApiError::new(
+        NetworkException::try_from(ApiException::new(
             0,
             "connection refused".to_string(),
             None,
@@ -470,13 +476,13 @@ async fn discovery_transport_failure_propagates_network_exception() {
         .await
         .expect_err("refused discovery must fail");
     let network = err
-        .downcast_ref::<NetworkError>()
-        .unwrap_or_else(|| panic!("expected NetworkError, got: {}", err));
+        .downcast_ref::<NetworkException>()
+        .unwrap_or_else(|| panic!("expected NetworkException, got: {}", err));
     assert_eq!(network.api_error().status_code(), 0);
 
     let client = Arc::new(FakeApiClient::new());
-    client.enqueue_error(Box::new(NetworkTimeoutError::from(
-        NetworkError::try_from(ApiError::new(0, "timed out".to_string(), None, None))
+    client.enqueue_error(Box::new(NetworkTimeoutException::from(
+        NetworkException::try_from(ApiException::new(0, "timed out".to_string(), None, None))
             .expect("status 0"),
     )));
     let mut auth = create_authenticator();
@@ -486,8 +492,8 @@ async fn discovery_transport_failure_propagates_network_exception() {
         .await
         .expect_err("timed-out discovery must fail");
     assert!(
-        err.downcast_ref::<NetworkTimeoutError>().is_some(),
-        "expected NetworkTimeoutError, got: {}",
+        err.downcast_ref::<NetworkTimeoutException>().is_some(),
+        "expected NetworkTimeoutException, got: {}",
         err
     );
 }
@@ -566,12 +572,14 @@ async fn throws_when_discovery_missing_authorization_endpoint() {
         .build_authorization_url("")
         .await
         .expect_err("a discovery document missing authorization_endpoint must produce an error");
-    let serialization_error = err.downcast_ref::<SerializationError>().unwrap_or_else(|| {
-        panic!(
-            "an incomplete discovery document is a SerializationError, got: {}",
-            err
-        )
-    });
+    let serialization_error = err
+        .downcast_ref::<SerializationException>()
+        .unwrap_or_else(|| {
+            panic!(
+                "an incomplete discovery document is a SerializationException, got: {}",
+                err
+            )
+        });
     assert!(
         serialization_error
             .message()
@@ -598,8 +606,8 @@ async fn throws_when_discovery_missing_token_endpoint() {
         .await
         .expect_err("a discovery document missing token_endpoint must produce an error");
     assert!(
-        err.downcast_ref::<SerializationError>().is_some(),
-        "an incomplete discovery document is a SerializationError, got: {}",
+        err.downcast_ref::<SerializationException>().is_some(),
+        "an incomplete discovery document is a SerializationException, got: {}",
         err
     );
 }
@@ -615,10 +623,10 @@ async fn throws_when_no_api_client_injected() {
         .expect_err("discovery without an injected ApiClient must fail");
     assert!(
         matches!(
-            err.downcast_ref::<ConfigurationError>(),
-            Some(ConfigurationError::InvalidState(_))
+            err.downcast_ref::<ConfigurationException>(),
+            Some(ConfigurationException::InvalidState(_))
         ),
-        "expected ConfigurationError::InvalidState, got: {}",
+        "expected ConfigurationException::InvalidState, got: {}",
         err
     );
 }
@@ -800,8 +808,8 @@ async fn a_call_made_during_a_code_exchange_reuses_the_discovered_configuration(
     assert!(url.starts_with("https://auth.example.com/authorize?"));
     let err = headers.expect_err("the code is not exchanged yet");
     assert_eq!(
-        err.downcast_ref::<OAuth2AuthorizationCodeError>(),
-        Some(&OAuth2AuthorizationCodeError::CodeNotExchanged)
+        err.downcast_ref::<OAuth2AuthorizationCodeException>(),
+        Some(&OAuth2AuthorizationCodeException::CodeNotExchanged)
     );
     assert_eq!(1, client.get_count());
 }
@@ -894,7 +902,7 @@ async fn failed_rediscovery_keeps_the_old_delegate() {
     let headers = auth.try_auth_headers().await.expect("the retry succeeds");
 
     assert!(
-        err.downcast_ref::<InternalServerError>().is_some(),
+        err.downcast_ref::<InternalServerErrorException>().is_some(),
         "got: {}",
         err
     );
@@ -1104,8 +1112,8 @@ async fn throws_when_discovery_issuer_does_not_match_the_discovery_url() {
         if !accepted {
             let err = result.unwrap_err();
             let serialization = err
-                .downcast_ref::<SerializationError>()
-                .expect("a SerializationError");
+                .downcast_ref::<SerializationException>()
+                .expect("a SerializationException");
             assert_eq!(
                 "OIDC discovery issuer 'https://evil.example.com' does not match 'https://auth.example.com'",
                 serialization.message()
@@ -1206,8 +1214,8 @@ async fn a_discovered_endpoint_that_is_not_https_is_rejected() {
         .await
         .expect_err("a clear-text token endpoint must be refused");
     let serialization_error = err
-        .downcast_ref::<SerializationError>()
-        .unwrap_or_else(|| panic!("expected SerializationError, got: {}", err));
+        .downcast_ref::<SerializationException>()
+        .unwrap_or_else(|| panic!("expected SerializationException, got: {}", err));
     assert!(
         serialization_error.message().contains(
             "OIDC discovery token_endpoint 'http://auth.example.com/token' must use https"
@@ -1231,8 +1239,8 @@ async fn a_failed_discovery_request_reports_its_method_and_path_in_the_error() {
         .await
         .expect_err("a 500 discovery response must produce an error");
     let internal = err
-        .downcast_ref::<InternalServerError>()
-        .unwrap_or_else(|| panic!("expected InternalServerError, got: {}", err));
+        .downcast_ref::<InternalServerErrorException>()
+        .unwrap_or_else(|| panic!("expected InternalServerErrorException, got: {}", err));
     assert_eq!(
         "API returned status code 500 for GET /.well-known/openid-configuration",
         internal.server_error().api_error().message()
@@ -1308,7 +1316,7 @@ async fn a_discovery_document_that_is_not_a_json_object_raises_a_serialization_e
         .expect_err("a discovery document that is not an object must fail");
 
     assert!(
-        err.downcast_ref::<SerializationError>().is_some(),
+        err.downcast_ref::<SerializationException>().is_some(),
         "{}",
         err
     );
@@ -1424,8 +1432,8 @@ async fn a_discovery_document_whose_issuer_names_another_server_is_rejected() {
         if !accepted {
             let err = result.unwrap_err();
             let serialization = err
-                .downcast_ref::<SerializationError>()
-                .expect("a SerializationError");
+                .downcast_ref::<SerializationException>()
+                .expect("a SerializationException");
             assert_eq!(
                 "OIDC discovery issuer 'https://evil.example.com' does not match 'https://auth.example.com'",
                 serialization.message()
@@ -1448,8 +1456,8 @@ async fn a_failed_oidc_discovery_request_reports_its_request_path_without_the_qu
         .await
         .expect_err("a 500 discovery response must produce an error");
     let internal = err
-        .downcast_ref::<InternalServerError>()
-        .unwrap_or_else(|| panic!("expected InternalServerError, got: {}", err));
+        .downcast_ref::<InternalServerErrorException>()
+        .unwrap_or_else(|| panic!("expected InternalServerErrorException, got: {}", err));
     assert_eq!(
         "API returned status code 500 for GET /.well-known/openid-configuration",
         internal.server_error().api_error().message()
@@ -1522,8 +1530,8 @@ async fn authenticator_returning(
 
 fn token_error_message(error: &BoxError) -> String {
     error
-        .downcast_ref::<OAuth2TokenError>()
-        .expect("an OAuth2TokenError")
+        .downcast_ref::<OAuth2TokenException>()
+        .expect("an OAuth2TokenException")
         .message()
         .to_string()
 }
@@ -1692,7 +1700,7 @@ async fn a_rejected_id_token_leaves_no_session_behind() {
 
     assert!(
         error
-            .downcast_ref::<OAuth2AuthorizationCodeError>()
+            .downcast_ref::<OAuth2AuthorizationCodeException>()
             .is_some(),
         "{}",
         error

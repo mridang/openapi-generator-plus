@@ -1,17 +1,17 @@
 Petstore::Client.clock_of(api_client) [doc param api_client: Object; return: #now, #monotonic, #sleep]
-Petstore::Client::Api::AdoptionsApi#create_adoption(adoption, options = ?) [doc param adoption: Adoption; param options: CreateAdoptionOptions; raise: ApiError; return: Adoption]
-Petstore::Client::Api::AdoptionsApi#create_adoption_with_http_info(adoption, options = ?) [doc raise: ApiError; return: ApiResult]
-Petstore::Client::Api::AdoptionsApi#get_adoption(adoption_id, options = ?) [doc param adoption_id: String; param options: GetAdoptionOptions; raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: AdoptionResult]
-Petstore::Client::Api::AdoptionsApi#get_adoption_with_http_info(adoption_id, options = ?) [doc raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: ApiResult]
-Petstore::Client::Api::AdoptionsApi#upload_adoption_contract(adoption_id, body, options = ?) [doc param adoption_id: String; param body: BodySource; param options: UploadAdoptionContractOptions; raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: nil]
-Petstore::Client::Api::AdoptionsApi#upload_adoption_contract_with_http_info(adoption_id, body, options = ?) [doc raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: ApiResult]
+Petstore::Client::Api::AdoptionsApi#create_adoption(adoption, options = ?) [doc param adoption: Adoption; param options: CreateAdoptionOptions; raise: ApiException; return: Adoption]
+Petstore::Client::Api::AdoptionsApi#create_adoption_with_http_info(adoption, options = ?) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::AdoptionsApi#get_adoption(adoption_id, options = ?) [doc param adoption_id: String; param options: GetAdoptionOptions; raise: ApiException; raise: ::Petstore::Client::Errors::NotFoundException; return: AdoptionResult]
+Petstore::Client::Api::AdoptionsApi#get_adoption_with_http_info(adoption_id, options = ?) [doc raise: ApiException; raise: ::Petstore::Client::Errors::NotFoundException; return: ApiResult]
+Petstore::Client::Api::AdoptionsApi#upload_adoption_contract(adoption_id, body, options = ?) [doc param adoption_id: String; param body: BodySource; param options: UploadAdoptionContractOptions; raise: ApiException; raise: ::Petstore::Client::Errors::NotFoundException; return: nil]
+Petstore::Client::Api::AdoptionsApi#upload_adoption_contract_with_http_info(adoption_id, body, options = ?) [doc raise: ApiException; raise: ::Petstore::Client::Errors::NotFoundException; return: ApiResult]
 Petstore::Client::Api::AdoptionsApi.new(api_client = ?, config = ?, authenticator = ?, scheme_authenticators = ?) [doc return: AdoptionsApi]
 Petstore::Client::Api::BaseApi#config() [doc return: Configuration]
 Petstore::Client::Api::BaseApi.new(api_client = ?, config = ?, authenticator = ?, scheme_authenticators = ?) [doc param api_client: ApiClient, nil; param config: Configuration; param authenticator: Authenticator, nil; param scheme_authenticators: Hash{String => Authenticator}; return: BaseApi]
 Petstore::Client::Api::BaseApi::NO_AUTH = Object
 Petstore::Client::Api::BaseApi::STREAM_ERROR_BODY_LIMIT = 65536
-Petstore::Client::Api::DocumentsApi#search_documents(options = ?) [doc param options: SearchDocumentsOptions; raise: ApiError; return: DocumentShapes]
-Petstore::Client::Api::DocumentsApi#search_documents_with_http_info(options = ?) [doc raise: ApiError; return: ApiResult]
+Petstore::Client::Api::DocumentsApi#search_documents(options = ?) [doc param options: SearchDocumentsOptions; raise: ApiException; return: DocumentShapes]
+Petstore::Client::Api::DocumentsApi#search_documents_with_http_info(options = ?) [doc raise: ApiException; return: ApiResult]
 Petstore::Client::Api::DocumentsApi.new(api_client = ?, config = ?, authenticator = ?, scheme_authenticators = ?) [doc return: DocumentsApi]
 Petstore::Client::Api::GetExternalPetInfoServer#url() [doc raise: NotImplementedError; return: String]
 Petstore::Client::Api::GetExternalPetInfoServerServer0#url()
@@ -44,10 +44,10 @@ Petstore::Client::Api::GetStagingPetInfoServerStagingServer#version()
 Petstore::Client::Api::GetStagingPetInfoServerStagingServer.new(environment:, version:) [doc raise: ArgumentError; return: GetStagingPetInfoServerStagingServer]
 Petstore::Client::Api::GetStagingPetInfoServerVersion::V2 = "v2"
 Petstore::Client::Api::GetStagingPetInfoServerVersion::V3 = "v3"
-Petstore::Client::Api::HealthApi#ping_health(options = ?) [doc param options: PingHealthOptions; raise: ApiError; return: String]
-Petstore::Client::Api::HealthApi#ping_health_with_http_info(options = ?) [doc raise: ApiError; return: ApiResult]
-Petstore::Client::Api::HealthApi#probe_health(probe, options = ?) [doc param probe: ProbeHealthProbeParameter; param options: ProbeHealthOptions; raise: ApiError; return: String]
-Petstore::Client::Api::HealthApi#probe_health_with_http_info(probe, options = ?) [doc raise: ApiError; return: ApiResult]
+Petstore::Client::Api::HealthApi#ping_health(options = ?) [doc param options: PingHealthOptions; raise: ApiException; return: String]
+Petstore::Client::Api::HealthApi#ping_health_with_http_info(options = ?) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::HealthApi#probe_health(probe, options = ?) [doc param probe: ProbeHealthProbeParameter; param options: ProbeHealthOptions; raise: ApiException; return: String]
+Petstore::Client::Api::HealthApi#probe_health_with_http_info(probe, options = ?) [doc raise: ApiException; return: ApiResult]
 Petstore::Client::Api::HealthApi.new(api_client = ?, config = ?, authenticator = ?, scheme_authenticators = ?) [doc return: HealthApi]
 Petstore::Client::Api::Options::AddPetLabelFormOptions#headers()
 Petstore::Client::Api::Options::AddPetLabelFormOptions#label()
@@ -220,7 +220,7 @@ Petstore::Client::Api::Options::GetMemoResponseHeaders#x_archived() [doc return:
 Petstore::Client::Api::Options::GetMemoResponseHeaders#x_expires_at() [doc return: Time, nil]
 Petstore::Client::Api::Options::GetMemoResponseHeaders#x_labels() [doc return: Array<String>, nil]
 Petstore::Client::Api::Options::GetMemoResponseHeaders#x_revision() [doc return: Integer, nil]
-Petstore::Client::Api::Options::GetMemoResponseHeaders.from_headers(headers) [doc param headers: ResponseHeaders, Hash{String => String}; raise: Petstore::Client::Errors::SerializationError; return: GetMemoResponseHeaders]
+Petstore::Client::Api::Options::GetMemoResponseHeaders.from_headers(headers) [doc param headers: ResponseHeaders, Hash{String => String}; raise: Petstore::Client::Errors::SerializationException; return: GetMemoResponseHeaders]
 Petstore::Client::Api::Options::GetMemoResponseHeaders.new(x_revision: ?, x_labels: ?, x_archived: ?, x_expires_at: ?) [doc return: GetMemoResponseHeaders]
 Petstore::Client::Api::Options::GetMultiServerPetInfoOptions#headers()
 Petstore::Client::Api::Options::GetMultiServerPetInfoOptions#max_retries()
@@ -368,7 +368,7 @@ Petstore::Client::Api::Options::HeadMemoOptions#raw_query()
 Petstore::Client::Api::Options::HeadMemoOptions#timeout()
 Petstore::Client::Api::Options::HeadMemoOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: HeadMemoOptions]
 Petstore::Client::Api::Options::HeadMemoResponseHeaders#x_revision() [doc return: Integer, nil]
-Petstore::Client::Api::Options::HeadMemoResponseHeaders.from_headers(headers) [doc param headers: ResponseHeaders, Hash{String => String}; raise: Petstore::Client::Errors::SerializationError; return: HeadMemoResponseHeaders]
+Petstore::Client::Api::Options::HeadMemoResponseHeaders.from_headers(headers) [doc param headers: ResponseHeaders, Hash{String => String}; raise: Petstore::Client::Errors::SerializationException; return: HeadMemoResponseHeaders]
 Petstore::Client::Api::Options::HeadMemoResponseHeaders.new(x_revision: ?) [doc return: HeadMemoResponseHeaders]
 Petstore::Client::Api::Options::ListNativeAmountsOptions#headers()
 Petstore::Client::Api::Options::ListNativeAmountsOptions#max_retries()
@@ -405,7 +405,7 @@ Petstore::Client::Api::Options::ListPetFeedOptions#raw_query()
 Petstore::Client::Api::Options::ListPetFeedOptions#timeout()
 Petstore::Client::Api::Options::ListPetFeedOptions.new(limit: ?, timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: ListPetFeedOptions]
 Petstore::Client::Api::Options::ListPetFeedResponseHeaders#link() [doc return: String, nil]
-Petstore::Client::Api::Options::ListPetFeedResponseHeaders.from_headers(headers) [doc param headers: ResponseHeaders, Hash{String => String}; raise: Petstore::Client::Errors::SerializationError; return: ListPetFeedResponseHeaders]
+Petstore::Client::Api::Options::ListPetFeedResponseHeaders.from_headers(headers) [doc param headers: ResponseHeaders, Hash{String => String}; raise: Petstore::Client::Errors::SerializationException; return: ListPetFeedResponseHeaders]
 Petstore::Client::Api::Options::ListPetFeedResponseHeaders.new(link: ?) [doc return: ListPetFeedResponseHeaders]
 Petstore::Client::Api::Options::ListPetMatchesOptions#cursor()
 Petstore::Client::Api::Options::ListPetMatchesOptions#headers()
@@ -457,7 +457,7 @@ Petstore::Client::Api::Options::OptionsMemoOptions#raw_query()
 Petstore::Client::Api::Options::OptionsMemoOptions#timeout()
 Petstore::Client::Api::Options::OptionsMemoOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: OptionsMemoOptions]
 Petstore::Client::Api::Options::OptionsMemoResponseHeaders#allow() [doc return: String, nil]
-Petstore::Client::Api::Options::OptionsMemoResponseHeaders.from_headers(headers) [doc param headers: ResponseHeaders, Hash{String => String}; raise: Petstore::Client::Errors::SerializationError; return: OptionsMemoResponseHeaders]
+Petstore::Client::Api::Options::OptionsMemoResponseHeaders.from_headers(headers) [doc param headers: ResponseHeaders, Hash{String => String}; raise: Petstore::Client::Errors::SerializationException; return: OptionsMemoResponseHeaders]
 Petstore::Client::Api::Options::OptionsMemoResponseHeaders.new(allow: ?) [doc return: OptionsMemoResponseHeaders]
 Petstore::Client::Api::Options::PatchMemoOptions#headers()
 Petstore::Client::Api::Options::PatchMemoOptions#max_retries()
@@ -468,7 +468,7 @@ Petstore::Client::Api::Options::PatchMemoResponseHeaders#x_archived() [doc retur
 Petstore::Client::Api::Options::PatchMemoResponseHeaders#x_expires_at() [doc return: Time, nil]
 Petstore::Client::Api::Options::PatchMemoResponseHeaders#x_labels() [doc return: Array<String>, nil]
 Petstore::Client::Api::Options::PatchMemoResponseHeaders#x_revision() [doc return: Integer, nil]
-Petstore::Client::Api::Options::PatchMemoResponseHeaders.from_headers(headers) [doc param headers: ResponseHeaders, Hash{String => String}; raise: Petstore::Client::Errors::SerializationError; return: PatchMemoResponseHeaders]
+Petstore::Client::Api::Options::PatchMemoResponseHeaders.from_headers(headers) [doc param headers: ResponseHeaders, Hash{String => String}; raise: Petstore::Client::Errors::SerializationException; return: PatchMemoResponseHeaders]
 Petstore::Client::Api::Options::PatchMemoResponseHeaders.new(x_revision: ?, x_labels: ?, x_archived: ?, x_expires_at: ?) [doc return: PatchMemoResponseHeaders]
 Petstore::Client::Api::Options::PingHealthOptions#headers()
 Petstore::Client::Api::Options::PingHealthOptions#max_retries()
@@ -592,6 +592,17 @@ Petstore::Client::Api::Options::SubmitAllowanceOptions#max_retries()
 Petstore::Client::Api::Options::SubmitAllowanceOptions#raw_query()
 Petstore::Client::Api::Options::SubmitAllowanceOptions#timeout()
 Petstore::Client::Api::Options::SubmitAllowanceOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: SubmitAllowanceOptions]
+Petstore::Client::Api::Options::SubmitTicket0Options#headers()
+Petstore::Client::Api::Options::SubmitTicket0Options#max_retries()
+Petstore::Client::Api::Options::SubmitTicket0Options#raw_query()
+Petstore::Client::Api::Options::SubmitTicket0Options#timeout()
+Petstore::Client::Api::Options::SubmitTicket0Options.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: SubmitTicket0Options]
+Petstore::Client::Api::Options::SubmitTicketOptions#headers()
+Petstore::Client::Api::Options::SubmitTicketOptions#max_retries()
+Petstore::Client::Api::Options::SubmitTicketOptions#raw_query()
+Petstore::Client::Api::Options::SubmitTicketOptions#timeout()
+Petstore::Client::Api::Options::SubmitTicketOptions#x_ticket_channel()
+Petstore::Client::Api::Options::SubmitTicketOptions.new(x_ticket_channel: ?, timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: SubmitTicketOptions]
 Petstore::Client::Api::Options::TakeLockOptions#headers()
 Petstore::Client::Api::Options::TakeLockOptions#max_retries()
 Petstore::Client::Api::Options::TakeLockOptions#raw_query()
@@ -656,196 +667,200 @@ Petstore::Client::Api::Options::WatchOrdersOptions#raw_query()
 Petstore::Client::Api::Options::WatchOrdersOptions#status()
 Petstore::Client::Api::Options::WatchOrdersOptions#timeout()
 Petstore::Client::Api::Options::WatchOrdersOptions.new(status: ?, timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: WatchOrdersOptions]
-Petstore::Client::Api::PetApi#add_pet(pet, options = ?) [doc param pet: Pet; param options: AddPetOptions; raise: ApiError; raise: ::Petstore::Client::Errors::BadRequestError; return: Pet]
-Petstore::Client::Api::PetApi#add_pet_label(pet_id, pet_label, options = ?) [doc param pet_id: Integer; param pet_label: PetLabel; param options: AddPetLabelOptions; raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: nil]
-Petstore::Client::Api::PetApi#add_pet_label_form(pet_id, options) [doc param pet_id: Integer; param options: AddPetLabelFormOptions; raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: nil]
-Petstore::Client::Api::PetApi#add_pet_label_form_with_http_info(pet_id, options) [doc raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: ApiResult]
-Petstore::Client::Api::PetApi#add_pet_label_with_http_info(pet_id, pet_label, options = ?) [doc raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: ApiResult]
-Petstore::Client::Api::PetApi#add_pet_photos(pet_id, options) [doc param pet_id: Integer; param options: AddPetPhotosOptions; raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: Array<Photo>]
-Petstore::Client::Api::PetApi#add_pet_photos_with_http_info(pet_id, options) [doc raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: ApiResult]
-Petstore::Client::Api::PetApi#add_pet_treatment(pet_id, pet_treatment, options = ?) [doc param pet_id: Integer; param pet_treatment: PetTreatment; param options: AddPetTreatmentOptions; raise: ApiError; return: PetTreatment]
-Petstore::Client::Api::PetApi#add_pet_treatment_with_http_info(pet_id, pet_treatment, options = ?) [doc raise: ApiError; return: ApiResult]
-Petstore::Client::Api::PetApi#add_pet_with_http_info(pet, options = ?) [doc raise: ApiError; raise: ::Petstore::Client::Errors::BadRequestError; return: ApiResult]
-Petstore::Client::Api::PetApi#append_pet_note(pet_id, options = ?) [doc param pet_id: Integer; param options: AppendPetNoteOptions; raise: ApiError; return: nil]
-Petstore::Client::Api::PetApi#append_pet_note_with_http_info(pet_id, options = ?) [doc raise: ApiError; return: ApiResult]
-Petstore::Client::Api::PetApi#attach_pet_files(pet_id, options) [doc param pet_id: Integer; param options: AttachPetFilesOptions; raise: ApiError; return: ApiResponse]
-Petstore::Client::Api::PetApi#attach_pet_files_with_http_info(pet_id, options) [doc raise: ApiError; return: ApiResult]
-Petstore::Client::Api::PetApi#create_adoption(adoption, options = ?) [doc param adoption: Adoption; param options: CreateAdoptionOptions; raise: ApiError; return: Adoption]
-Petstore::Client::Api::PetApi#create_adoption_with_http_info(adoption, options = ?) [doc raise: ApiError; return: ApiResult]
-Petstore::Client::Api::PetApi#delete_pet(pet_id, options = ?) [doc param pet_id: Integer; param options: DeletePetOptions; raise: ApiError; raise: ::Petstore::Client::Errors::BadRequestError; return: nil]
-Petstore::Client::Api::PetApi#delete_pet_with_http_info(pet_id, options = ?) [doc raise: ApiError; raise: ::Petstore::Client::Errors::BadRequestError; return: ApiResult]
-Petstore::Client::Api::PetApi#download_pet_document(pet_id, document_id, options = ?) [doc param pet_id: Integer; param document_id: Integer; param options: DownloadPetDocumentOptions; raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: ByteStream]
-Petstore::Client::Api::PetApi#download_pet_document_with_http_info(pet_id, document_id, options = ?) [doc raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: ApiResult]
-Petstore::Client::Api::PetApi#find_pets_born_on(born_on, options = ?) [doc param born_on: Date; param options: FindPetsBornOnOptions; raise: ApiError; return: Array<Pet>]
-Petstore::Client::Api::PetApi#find_pets_born_on_with_http_info(born_on, options = ?) [doc raise: ApiError; return: ApiResult]
-Petstore::Client::Api::PetApi#find_pets_by_status(options = ?) [doc param options: FindPetsByStatusOptions; raise: ApiError; raise: ::Petstore::Client::Errors::BadRequestError; return: Array<Pet>]
-Petstore::Client::Api::PetApi#find_pets_by_status_with_http_info(options = ?) [doc raise: ApiError; raise: ::Petstore::Client::Errors::BadRequestError; return: ApiResult]
-Petstore::Client::Api::PetApi#get_external_pet_info(pet_id, options = ?, server: ?) [doc param pet_id: Integer; param options: GetExternalPetInfoOptions; raise: ApiError; return: Pet]
-Petstore::Client::Api::PetApi#get_external_pet_info_with_http_info(pet_id, options = ?, server: ?) [doc raise: ApiError; return: ApiResult]
-Petstore::Client::Api::PetApi#get_multi_server_pet_info(pet_id, options = ?, server: ?) [doc param pet_id: Integer; param options: GetMultiServerPetInfoOptions; raise: ApiError; return: Pet]
-Petstore::Client::Api::PetApi#get_multi_server_pet_info_with_http_info(pet_id, options = ?, server: ?) [doc raise: ApiError; return: ApiResult]
-Petstore::Client::Api::PetApi#get_pet_avatar(pet_id, options = ?) [doc param pet_id: Integer; param options: GetPetAvatarOptions; raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: ByteStream]
-Petstore::Client::Api::PetApi#get_pet_avatar_thumbnail(pet_id, options = ?) [doc param pet_id: Integer; param options: GetPetAvatarThumbnailOptions; raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: String]
-Petstore::Client::Api::PetApi#get_pet_avatar_thumbnail_with_http_info(pet_id, options = ?) [doc raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: ApiResult]
-Petstore::Client::Api::PetApi#get_pet_avatar_with_http_info(pet_id, options = ?) [doc raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: ApiResult]
-Petstore::Client::Api::PetApi#get_pet_by_id(pet_id, options = ?, server: ?) [doc param pet_id: Integer; param options: GetPetByIdOptions; raise: ApiError; raise: ::Petstore::Client::Errors::BadRequestError; raise: ::Petstore::Client::Errors::NotFoundError; return: Pet]
-Petstore::Client::Api::PetApi#get_pet_by_id_with_http_info(pet_id, options = ?, server: ?) [doc raise: ApiError; raise: ::Petstore::Client::Errors::BadRequestError; raise: ::Petstore::Client::Errors::NotFoundError; return: ApiResult]
-Petstore::Client::Api::PetApi#get_pet_by_name(name, options) [doc param name: String; param options: GetPetByNameOptions; raise: ApiError; return: Pet]
-Petstore::Client::Api::PetApi#get_pet_by_name_with_http_info(name, options) [doc raise: ApiError; return: ApiResult]
-Petstore::Client::Api::PetApi#get_pet_by_note(options) [doc param options: GetPetByNoteOptions; raise: ApiError; return: Pet]
-Petstore::Client::Api::PetApi#get_pet_by_note_with_http_info(options) [doc raise: ApiError; return: ApiResult]
-Petstore::Client::Api::PetApi#get_pet_passport(pet_id, options = ?) [doc param pet_id: Integer; param options: GetPetPassportOptions; raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: PetPassport]
-Petstore::Client::Api::PetApi#get_pet_passport_with_http_info(pet_id, options = ?) [doc raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: ApiResult]
-Petstore::Client::Api::PetApi#get_pet_photo(pet_id, photo_id, options = ?) [doc param pet_id: Integer; param photo_id: Integer; param options: GetPetPhotoOptions; raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: ByteStream]
-Petstore::Client::Api::PetApi#get_pet_photo_with_http_info(pet_id, photo_id, options = ?) [doc raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: ApiResult]
-Petstore::Client::Api::PetApi#get_pet_summary(pet_id, as_of, options) [doc param pet_id: Integer; param as_of: Date; param options: GetPetSummaryOptions; raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: String]
-Petstore::Client::Api::PetApi#get_pet_summary_with_http_info(pet_id, as_of, options) [doc raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: ApiResult]
-Petstore::Client::Api::PetApi#get_pet_tag(pet_id, tag_name, options = ?) [doc param pet_id: Integer; param tag_name: String; param options: GetPetTagOptions; raise: ApiError; return: Pet]
-Petstore::Client::Api::PetApi#get_pet_tag_with_http_info(pet_id, tag_name, options = ?) [doc raise: ApiError; return: ApiResult]
-Petstore::Client::Api::PetApi#get_staging_pet_info(pet_id, options = ?, server: ?) [doc param pet_id: Integer; param options: GetStagingPetInfoOptions; raise: ApiError; return: Pet]
-Petstore::Client::Api::PetApi#get_staging_pet_info_with_http_info(pet_id, options = ?, server: ?) [doc raise: ApiError; return: ApiResult]
-Petstore::Client::Api::PetApi#list_pet_archive(options = ?) [doc param options: ListPetArchiveOptions; raise: ApiError; return: PetArchivePage]
-Petstore::Client::Api::PetApi#list_pet_archive_with_http_info(options = ?) [doc raise: ApiError; return: ApiResult]
-Petstore::Client::Api::PetApi#list_pet_catalog(options = ?) [doc param options: ListPetCatalogOptions; raise: ApiError; return: PetCatalogPage]
+Petstore::Client::Api::PetApi#add_pet(pet, options = ?) [doc param pet: Pet; param options: AddPetOptions; raise: ApiException; raise: ::Petstore::Client::Errors::BadRequestException; return: Pet]
+Petstore::Client::Api::PetApi#add_pet_label(pet_id, pet_label, options = ?) [doc param pet_id: Integer; param pet_label: PetLabel; param options: AddPetLabelOptions; raise: ApiException; raise: ::Petstore::Client::Errors::NotFoundException; return: nil]
+Petstore::Client::Api::PetApi#add_pet_label_form(pet_id, options) [doc param pet_id: Integer; param options: AddPetLabelFormOptions; raise: ApiException; raise: ::Petstore::Client::Errors::NotFoundException; return: nil]
+Petstore::Client::Api::PetApi#add_pet_label_form_with_http_info(pet_id, options) [doc raise: ApiException; raise: ::Petstore::Client::Errors::NotFoundException; return: ApiResult]
+Petstore::Client::Api::PetApi#add_pet_label_with_http_info(pet_id, pet_label, options = ?) [doc raise: ApiException; raise: ::Petstore::Client::Errors::NotFoundException; return: ApiResult]
+Petstore::Client::Api::PetApi#add_pet_photos(pet_id, options) [doc param pet_id: Integer; param options: AddPetPhotosOptions; raise: ApiException; raise: ::Petstore::Client::Errors::NotFoundException; return: Array<Photo>]
+Petstore::Client::Api::PetApi#add_pet_photos_with_http_info(pet_id, options) [doc raise: ApiException; raise: ::Petstore::Client::Errors::NotFoundException; return: ApiResult]
+Petstore::Client::Api::PetApi#add_pet_treatment(pet_id, pet_treatment, options = ?) [doc param pet_id: Integer; param pet_treatment: PetTreatment; param options: AddPetTreatmentOptions; raise: ApiException; return: PetTreatment]
+Petstore::Client::Api::PetApi#add_pet_treatment_with_http_info(pet_id, pet_treatment, options = ?) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::PetApi#add_pet_with_http_info(pet, options = ?) [doc raise: ApiException; raise: ::Petstore::Client::Errors::BadRequestException; return: ApiResult]
+Petstore::Client::Api::PetApi#append_pet_note(pet_id, options = ?) [doc param pet_id: Integer; param options: AppendPetNoteOptions; raise: ApiException; return: nil]
+Petstore::Client::Api::PetApi#append_pet_note_with_http_info(pet_id, options = ?) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::PetApi#attach_pet_files(pet_id, options) [doc param pet_id: Integer; param options: AttachPetFilesOptions; raise: ApiException; return: ApiResponse]
+Petstore::Client::Api::PetApi#attach_pet_files_with_http_info(pet_id, options) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::PetApi#create_adoption(adoption, options = ?) [doc param adoption: Adoption; param options: CreateAdoptionOptions; raise: ApiException; return: Adoption]
+Petstore::Client::Api::PetApi#create_adoption_with_http_info(adoption, options = ?) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::PetApi#delete_pet(pet_id, options = ?) [doc param pet_id: Integer; param options: DeletePetOptions; raise: ApiException; raise: ::Petstore::Client::Errors::BadRequestException; return: nil]
+Petstore::Client::Api::PetApi#delete_pet_with_http_info(pet_id, options = ?) [doc raise: ApiException; raise: ::Petstore::Client::Errors::BadRequestException; return: ApiResult]
+Petstore::Client::Api::PetApi#download_pet_document(pet_id, document_id, options = ?) [doc param pet_id: Integer; param document_id: Integer; param options: DownloadPetDocumentOptions; raise: ApiException; raise: ::Petstore::Client::Errors::NotFoundException; return: ByteStream]
+Petstore::Client::Api::PetApi#download_pet_document_with_http_info(pet_id, document_id, options = ?) [doc raise: ApiException; raise: ::Petstore::Client::Errors::NotFoundException; return: ApiResult]
+Petstore::Client::Api::PetApi#find_pets_born_on(born_on, options = ?) [doc param born_on: Date; param options: FindPetsBornOnOptions; raise: ApiException; return: Array<Pet>]
+Petstore::Client::Api::PetApi#find_pets_born_on_with_http_info(born_on, options = ?) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::PetApi#find_pets_by_status(options = ?) [doc param options: FindPetsByStatusOptions; raise: ApiException; raise: ::Petstore::Client::Errors::BadRequestException; return: Array<Pet>]
+Petstore::Client::Api::PetApi#find_pets_by_status_with_http_info(options = ?) [doc raise: ApiException; raise: ::Petstore::Client::Errors::BadRequestException; return: ApiResult]
+Petstore::Client::Api::PetApi#get_external_pet_info(pet_id, options = ?, server: ?) [doc param pet_id: Integer; param options: GetExternalPetInfoOptions; raise: ApiException; return: Pet]
+Petstore::Client::Api::PetApi#get_external_pet_info_with_http_info(pet_id, options = ?, server: ?) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::PetApi#get_multi_server_pet_info(pet_id, options = ?, server: ?) [doc param pet_id: Integer; param options: GetMultiServerPetInfoOptions; raise: ApiException; return: Pet]
+Petstore::Client::Api::PetApi#get_multi_server_pet_info_with_http_info(pet_id, options = ?, server: ?) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::PetApi#get_pet_avatar(pet_id, options = ?) [doc param pet_id: Integer; param options: GetPetAvatarOptions; raise: ApiException; raise: ::Petstore::Client::Errors::NotFoundException; return: ByteStream]
+Petstore::Client::Api::PetApi#get_pet_avatar_thumbnail(pet_id, options = ?) [doc param pet_id: Integer; param options: GetPetAvatarThumbnailOptions; raise: ApiException; raise: ::Petstore::Client::Errors::NotFoundException; return: String]
+Petstore::Client::Api::PetApi#get_pet_avatar_thumbnail_with_http_info(pet_id, options = ?) [doc raise: ApiException; raise: ::Petstore::Client::Errors::NotFoundException; return: ApiResult]
+Petstore::Client::Api::PetApi#get_pet_avatar_with_http_info(pet_id, options = ?) [doc raise: ApiException; raise: ::Petstore::Client::Errors::NotFoundException; return: ApiResult]
+Petstore::Client::Api::PetApi#get_pet_by_id(pet_id, options = ?, server: ?) [doc param pet_id: Integer; param options: GetPetByIdOptions; raise: ApiException; raise: ::Petstore::Client::Errors::BadRequestException; raise: ::Petstore::Client::Errors::NotFoundException; return: Pet]
+Petstore::Client::Api::PetApi#get_pet_by_id_with_http_info(pet_id, options = ?, server: ?) [doc raise: ApiException; raise: ::Petstore::Client::Errors::BadRequestException; raise: ::Petstore::Client::Errors::NotFoundException; return: ApiResult]
+Petstore::Client::Api::PetApi#get_pet_by_name(name, options) [doc param name: String; param options: GetPetByNameOptions; raise: ApiException; return: Pet]
+Petstore::Client::Api::PetApi#get_pet_by_name_with_http_info(name, options) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::PetApi#get_pet_by_note(options) [doc param options: GetPetByNoteOptions; raise: ApiException; return: Pet]
+Petstore::Client::Api::PetApi#get_pet_by_note_with_http_info(options) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::PetApi#get_pet_passport(pet_id, options = ?) [doc param pet_id: Integer; param options: GetPetPassportOptions; raise: ApiException; raise: ::Petstore::Client::Errors::NotFoundException; return: PetPassport]
+Petstore::Client::Api::PetApi#get_pet_passport_with_http_info(pet_id, options = ?) [doc raise: ApiException; raise: ::Petstore::Client::Errors::NotFoundException; return: ApiResult]
+Petstore::Client::Api::PetApi#get_pet_photo(pet_id, photo_id, options = ?) [doc param pet_id: Integer; param photo_id: Integer; param options: GetPetPhotoOptions; raise: ApiException; raise: ::Petstore::Client::Errors::NotFoundException; return: ByteStream]
+Petstore::Client::Api::PetApi#get_pet_photo_with_http_info(pet_id, photo_id, options = ?) [doc raise: ApiException; raise: ::Petstore::Client::Errors::NotFoundException; return: ApiResult]
+Petstore::Client::Api::PetApi#get_pet_summary(pet_id, as_of, options) [doc param pet_id: Integer; param as_of: Date; param options: GetPetSummaryOptions; raise: ApiException; raise: ::Petstore::Client::Errors::NotFoundException; return: String]
+Petstore::Client::Api::PetApi#get_pet_summary_with_http_info(pet_id, as_of, options) [doc raise: ApiException; raise: ::Petstore::Client::Errors::NotFoundException; return: ApiResult]
+Petstore::Client::Api::PetApi#get_pet_tag(pet_id, tag_name, options = ?) [doc param pet_id: Integer; param tag_name: String; param options: GetPetTagOptions; raise: ApiException; return: Pet]
+Petstore::Client::Api::PetApi#get_pet_tag_with_http_info(pet_id, tag_name, options = ?) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::PetApi#get_staging_pet_info(pet_id, options = ?, server: ?) [doc param pet_id: Integer; param options: GetStagingPetInfoOptions; raise: ApiException; return: Pet]
+Petstore::Client::Api::PetApi#get_staging_pet_info_with_http_info(pet_id, options = ?, server: ?) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::PetApi#list_pet_archive(options = ?) [doc param options: ListPetArchiveOptions; raise: ApiException; return: PetArchivePage]
+Petstore::Client::Api::PetApi#list_pet_archive_with_http_info(options = ?) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::PetApi#list_pet_catalog(options = ?) [doc param options: ListPetCatalogOptions; raise: ApiException; return: PetCatalogPage]
 Petstore::Client::Api::PetApi#list_pet_catalog_pages(options = ?) [doc param options: ListPetCatalogOptions; return: Paginator]
-Petstore::Client::Api::PetApi#list_pet_catalog_with_http_info(options = ?) [doc raise: ApiError; return: ApiResult]
-Petstore::Client::Api::PetApi#list_pet_events(options = ?) [doc param options: ListPetEventsOptions; raise: ApiError; return: PetEventPage]
+Petstore::Client::Api::PetApi#list_pet_catalog_with_http_info(options = ?) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::PetApi#list_pet_events(options = ?) [doc param options: ListPetEventsOptions; raise: ApiException; return: PetEventPage]
 Petstore::Client::Api::PetApi#list_pet_events_pages(options = ?) [doc param options: ListPetEventsOptions; return: Paginator]
-Petstore::Client::Api::PetApi#list_pet_events_with_http_info(options = ?) [doc raise: ApiError; return: ApiResult]
-Petstore::Client::Api::PetApi#list_pet_feed(options = ?) [doc param options: ListPetFeedOptions; raise: ApiError; return: Array<Pet>]
+Petstore::Client::Api::PetApi#list_pet_events_with_http_info(options = ?) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::PetApi#list_pet_feed(options = ?) [doc param options: ListPetFeedOptions; raise: ApiException; return: Array<Pet>]
 Petstore::Client::Api::PetApi#list_pet_feed_pages(options = ?) [doc param options: ListPetFeedOptions; return: Paginator]
-Petstore::Client::Api::PetApi#list_pet_feed_with_http_info(options = ?) [doc raise: ApiError; return: ApiResult]
-Petstore::Client::Api::PetApi#list_pet_matches(options = ?) [doc param options: ListPetMatchesOptions; raise: ApiError; return: PetMatchPage]
-Petstore::Client::Api::PetApi#list_pet_matches_with_http_info(options = ?) [doc raise: ApiError; return: ApiResult]
-Petstore::Client::Api::PetApi#list_pet_next_url(options = ?) [doc param options: ListPetNextUrlOptions; raise: ApiError; return: PetNextUrlPage]
+Petstore::Client::Api::PetApi#list_pet_feed_with_http_info(options = ?) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::PetApi#list_pet_matches(options = ?) [doc param options: ListPetMatchesOptions; raise: ApiException; return: PetMatchPage]
+Petstore::Client::Api::PetApi#list_pet_matches_with_http_info(options = ?) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::PetApi#list_pet_next_url(options = ?) [doc param options: ListPetNextUrlOptions; raise: ApiException; return: PetNextUrlPage]
 Petstore::Client::Api::PetApi#list_pet_next_url_pages(options = ?) [doc param options: ListPetNextUrlOptions; return: Paginator]
-Petstore::Client::Api::PetApi#list_pet_next_url_with_http_info(options = ?) [doc raise: ApiError; return: ApiResult]
-Petstore::Client::Api::PetApi#list_pet_notes(options = ?) [doc param options: ListPetNotesOptions; raise: ApiError; return: PetNotePage]
+Petstore::Client::Api::PetApi#list_pet_next_url_with_http_info(options = ?) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::PetApi#list_pet_notes(options = ?) [doc param options: ListPetNotesOptions; raise: ApiException; return: PetNotePage]
 Petstore::Client::Api::PetApi#list_pet_notes_pages(options = ?) [doc param options: ListPetNotesOptions; return: Paginator]
-Petstore::Client::Api::PetApi#list_pet_notes_with_http_info(options = ?) [doc raise: ApiError; return: ApiResult]
-Petstore::Client::Api::PetApi#list_pet_offsets(options = ?) [doc param options: ListPetOffsetsOptions; raise: ApiError; return: PetOffsetPage]
+Petstore::Client::Api::PetApi#list_pet_notes_with_http_info(options = ?) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::PetApi#list_pet_offsets(options = ?) [doc param options: ListPetOffsetsOptions; raise: ApiException; return: PetOffsetPage]
 Petstore::Client::Api::PetApi#list_pet_offsets_pages(options = ?) [doc param options: ListPetOffsetsOptions; return: Paginator]
-Petstore::Client::Api::PetApi#list_pet_offsets_with_http_info(options = ?) [doc raise: ApiError; return: ApiResult]
-Petstore::Client::Api::PetApi#list_pet_page_numbers(options = ?) [doc param options: ListPetPageNumbersOptions; raise: ApiError; return: PetPageNumberPage]
+Petstore::Client::Api::PetApi#list_pet_offsets_with_http_info(options = ?) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::PetApi#list_pet_page_numbers(options = ?) [doc param options: ListPetPageNumbersOptions; raise: ApiException; return: PetPageNumberPage]
 Petstore::Client::Api::PetApi#list_pet_page_numbers_pages(options = ?) [doc param options: ListPetPageNumbersOptions; return: Paginator]
-Petstore::Client::Api::PetApi#list_pet_page_numbers_with_http_info(options = ?) [doc raise: ApiError; return: ApiResult]
-Petstore::Client::Api::PetApi#list_pets_after(options = ?) [doc param options: ListPetsAfterOptions; raise: ApiError; return: PetAfterPage]
+Petstore::Client::Api::PetApi#list_pet_page_numbers_with_http_info(options = ?) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::PetApi#list_pets_after(options = ?) [doc param options: ListPetsAfterOptions; raise: ApiException; return: PetAfterPage]
 Petstore::Client::Api::PetApi#list_pets_after_pages(options = ?) [doc param options: ListPetsAfterOptions; return: Paginator]
-Petstore::Client::Api::PetApi#list_pets_after_with_http_info(options = ?) [doc raise: ApiError; return: ApiResult]
-Petstore::Client::Api::PetApi#post_note(post_note_request, options = ?) [doc param post_note_request: PostNoteRequest; param options: PostNoteOptions; raise: ApiError; return: nil]
-Petstore::Client::Api::PetApi#post_note_with_http_info(post_note_request, options = ?) [doc raise: ApiError; return: ApiResult]
-Petstore::Client::Api::PetApi#post_note_xml(post_note_request, options = ?) [doc param post_note_request: PostNoteRequest; param options: PostNoteXmlOptions; raise: ApiError; return: nil]
-Petstore::Client::Api::PetApi#post_note_xml_with_http_info(post_note_request, options = ?) [doc raise: ApiError; return: ApiResult]
-Petstore::Client::Api::PetApi#read_pet_as_machine(pet_id, options = ?) [doc param pet_id: Integer; param options: ReadPetAsMachineOptions; raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: Pet]
-Petstore::Client::Api::PetApi#read_pet_as_machine_with_http_info(pet_id, options = ?) [doc raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: ApiResult]
-Petstore::Client::Api::PetApi#record_pet_catalog_entry(pet_id, pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields, options = ?) [doc param pet_id: Integer; param pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields: PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields; param options: RecordPetCatalogEntryOptions; raise: ApiError; return: nil]
-Petstore::Client::Api::PetApi#record_pet_catalog_entry_with_http_info(pet_id, pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields, options = ?) [doc raise: ApiError; return: ApiResult]
-Petstore::Client::Api::PetApi#register_pet_webhook(pet_id, options) [doc param pet_id: Integer; param options: RegisterPetWebhookOptions; raise: ApiError; return: nil]
-Petstore::Client::Api::PetApi#register_pet_webhook_with_http_info(pet_id, options) [doc raise: ApiError; return: ApiResult]
-Petstore::Client::Api::PetApi#schedule_pet_reminder(pet_id, options, pet_label = ?) [doc param pet_id: Integer; param pet_label: PetLabel; param options: SchedulePetReminderOptions; raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: nil]
-Petstore::Client::Api::PetApi#schedule_pet_reminder_with_http_info(pet_id, options, pet_label = ?) [doc raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: ApiResult]
-Petstore::Client::Api::PetApi#search_pets_by_owner(options) [doc param options: SearchPetsByOwnerOptions; raise: ApiError; return: PetNotePage]
+Petstore::Client::Api::PetApi#list_pets_after_with_http_info(options = ?) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::PetApi#post_note(post_note_request, options = ?) [doc param post_note_request: PostNoteRequest; param options: PostNoteOptions; raise: ApiException; return: nil]
+Petstore::Client::Api::PetApi#post_note_with_http_info(post_note_request, options = ?) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::PetApi#post_note_xml(post_note_request, options = ?) [doc param post_note_request: PostNoteRequest; param options: PostNoteXmlOptions; raise: ApiException; return: nil]
+Petstore::Client::Api::PetApi#post_note_xml_with_http_info(post_note_request, options = ?) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::PetApi#read_pet_as_machine(pet_id, options = ?) [doc param pet_id: Integer; param options: ReadPetAsMachineOptions; raise: ApiException; raise: ::Petstore::Client::Errors::NotFoundException; return: Pet]
+Petstore::Client::Api::PetApi#read_pet_as_machine_with_http_info(pet_id, options = ?) [doc raise: ApiException; raise: ::Petstore::Client::Errors::NotFoundException; return: ApiResult]
+Petstore::Client::Api::PetApi#record_pet_catalog_entry(pet_id, pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields, options = ?) [doc param pet_id: Integer; param pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields: PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields; param options: RecordPetCatalogEntryOptions; raise: ApiException; return: nil]
+Petstore::Client::Api::PetApi#record_pet_catalog_entry_with_http_info(pet_id, pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields, options = ?) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::PetApi#register_pet_webhook(pet_id, options) [doc param pet_id: Integer; param options: RegisterPetWebhookOptions; raise: ApiException; return: nil]
+Petstore::Client::Api::PetApi#register_pet_webhook_with_http_info(pet_id, options) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::PetApi#schedule_pet_reminder(pet_id, options, pet_label = ?) [doc param pet_id: Integer; param pet_label: PetLabel; param options: SchedulePetReminderOptions; raise: ApiException; raise: ::Petstore::Client::Errors::NotFoundException; return: nil]
+Petstore::Client::Api::PetApi#schedule_pet_reminder_with_http_info(pet_id, options, pet_label = ?) [doc raise: ApiException; raise: ::Petstore::Client::Errors::NotFoundException; return: ApiResult]
+Petstore::Client::Api::PetApi#search_pets_by_owner(options) [doc param options: SearchPetsByOwnerOptions; raise: ApiException; return: PetNotePage]
 Petstore::Client::Api::PetApi#search_pets_by_owner_pages(options) [doc param options: SearchPetsByOwnerOptions; return: Paginator]
-Petstore::Client::Api::PetApi#search_pets_by_owner_with_http_info(options) [doc raise: ApiError; return: ApiResult]
-Petstore::Client::Api::PetApi#set_pet_avatar(pet_id, set_pet_avatar_request, options = ?) [doc param pet_id: Integer; param set_pet_avatar_request: SetPetAvatarRequest; param options: SetPetAvatarOptions; raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: nil]
-Petstore::Client::Api::PetApi#set_pet_avatar_jpeg(pet_id, body, options = ?) [doc param pet_id: Integer; param body: BodySource; param options: SetPetAvatarJpegOptions; raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: nil]
-Petstore::Client::Api::PetApi#set_pet_avatar_jpeg_with_http_info(pet_id, body, options = ?) [doc raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: ApiResult]
-Petstore::Client::Api::PetApi#set_pet_avatar_png(pet_id, body, options = ?) [doc param pet_id: Integer; param body: BodySource; param options: SetPetAvatarPngOptions; raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: nil]
-Petstore::Client::Api::PetApi#set_pet_avatar_png_with_http_info(pet_id, body, options = ?) [doc raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: ApiResult]
-Petstore::Client::Api::PetApi#set_pet_avatar_thumbnail(pet_id, set_pet_avatar_thumbnail_request, options = ?) [doc param pet_id: Integer; param set_pet_avatar_thumbnail_request: SetPetAvatarThumbnailRequest; param options: SetPetAvatarThumbnailOptions; raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: nil]
-Petstore::Client::Api::PetApi#set_pet_avatar_thumbnail_with_http_info(pet_id, set_pet_avatar_thumbnail_request, options = ?) [doc raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: ApiResult]
-Petstore::Client::Api::PetApi#set_pet_avatar_with_http_info(pet_id, set_pet_avatar_request, options = ?) [doc raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: ApiResult]
-Petstore::Client::Api::PetApi#set_pet_preferences(pet_id, options) [doc param pet_id: Integer; param options: SetPetPreferencesOptions; raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: ApiResponse]
-Petstore::Client::Api::PetApi#set_pet_preferences_with_http_info(pet_id, options) [doc raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: ApiResult]
-Petstore::Client::Api::PetApi#update_pet(pet_id, pet, options = ?) [doc param pet_id: Integer; param pet: Pet; param options: UpdatePetOptions; raise: ApiError; raise: ::Petstore::Client::Errors::BadRequestError; raise: ::Petstore::Client::Errors::NotFoundError; return: Pet]
-Petstore::Client::Api::PetApi#update_pet_with_http_info(pet_id, pet, options = ?) [doc raise: ApiError; raise: ::Petstore::Client::Errors::BadRequestError; raise: ::Petstore::Client::Errors::NotFoundError; return: ApiResult]
-Petstore::Client::Api::PetApi#upload_pet_certificate(pet_id, options) [doc param pet_id: Integer; param options: UploadPetCertificateOptions; raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: ApiResponse]
-Petstore::Client::Api::PetApi#upload_pet_certificate_with_http_info(pet_id, options) [doc raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: ApiResult]
-Petstore::Client::Api::PetApi#upload_pet_document(pet_id, options) [doc param pet_id: Integer; param options: UploadPetDocumentOptions; raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: ApiResponse]
-Petstore::Client::Api::PetApi#upload_pet_document_octet(pet_id, body, options = ?) [doc param pet_id: Integer; param body: BodySource; param options: UploadPetDocumentOctetOptions; raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: ApiResponse]
-Petstore::Client::Api::PetApi#upload_pet_document_octet_with_http_info(pet_id, body, options = ?) [doc raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: ApiResult]
-Petstore::Client::Api::PetApi#upload_pet_document_with_http_info(pet_id, options) [doc raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: ApiResult]
-Petstore::Client::Api::PetApi#upload_pet_scan(pet_id, body, options = ?, request_content_type: ?) [doc param pet_id: Integer; param body: BodySource; param options: UploadPetScanOptions; param request_content_type: String, nil; raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: ByteStream]
-Petstore::Client::Api::PetApi#upload_pet_scan_with_http_info(pet_id, body, options = ?, request_content_type: ?) [doc raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: ApiResult]
+Petstore::Client::Api::PetApi#search_pets_by_owner_with_http_info(options) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::PetApi#set_pet_avatar(pet_id, set_pet_avatar_request, options = ?) [doc param pet_id: Integer; param set_pet_avatar_request: SetPetAvatarRequest; param options: SetPetAvatarOptions; raise: ApiException; raise: ::Petstore::Client::Errors::NotFoundException; return: nil]
+Petstore::Client::Api::PetApi#set_pet_avatar_jpeg(pet_id, body, options = ?) [doc param pet_id: Integer; param body: BodySource; param options: SetPetAvatarJpegOptions; raise: ApiException; raise: ::Petstore::Client::Errors::NotFoundException; return: nil]
+Petstore::Client::Api::PetApi#set_pet_avatar_jpeg_with_http_info(pet_id, body, options = ?) [doc raise: ApiException; raise: ::Petstore::Client::Errors::NotFoundException; return: ApiResult]
+Petstore::Client::Api::PetApi#set_pet_avatar_png(pet_id, body, options = ?) [doc param pet_id: Integer; param body: BodySource; param options: SetPetAvatarPngOptions; raise: ApiException; raise: ::Petstore::Client::Errors::NotFoundException; return: nil]
+Petstore::Client::Api::PetApi#set_pet_avatar_png_with_http_info(pet_id, body, options = ?) [doc raise: ApiException; raise: ::Petstore::Client::Errors::NotFoundException; return: ApiResult]
+Petstore::Client::Api::PetApi#set_pet_avatar_thumbnail(pet_id, set_pet_avatar_thumbnail_request, options = ?) [doc param pet_id: Integer; param set_pet_avatar_thumbnail_request: SetPetAvatarThumbnailRequest; param options: SetPetAvatarThumbnailOptions; raise: ApiException; raise: ::Petstore::Client::Errors::NotFoundException; return: nil]
+Petstore::Client::Api::PetApi#set_pet_avatar_thumbnail_with_http_info(pet_id, set_pet_avatar_thumbnail_request, options = ?) [doc raise: ApiException; raise: ::Petstore::Client::Errors::NotFoundException; return: ApiResult]
+Petstore::Client::Api::PetApi#set_pet_avatar_with_http_info(pet_id, set_pet_avatar_request, options = ?) [doc raise: ApiException; raise: ::Petstore::Client::Errors::NotFoundException; return: ApiResult]
+Petstore::Client::Api::PetApi#set_pet_preferences(pet_id, options) [doc param pet_id: Integer; param options: SetPetPreferencesOptions; raise: ApiException; raise: ::Petstore::Client::Errors::NotFoundException; return: ApiResponse]
+Petstore::Client::Api::PetApi#set_pet_preferences_with_http_info(pet_id, options) [doc raise: ApiException; raise: ::Petstore::Client::Errors::NotFoundException; return: ApiResult]
+Petstore::Client::Api::PetApi#update_pet(pet_id, pet, options = ?) [doc param pet_id: Integer; param pet: Pet; param options: UpdatePetOptions; raise: ApiException; raise: ::Petstore::Client::Errors::BadRequestException; raise: ::Petstore::Client::Errors::NotFoundException; return: Pet]
+Petstore::Client::Api::PetApi#update_pet_with_http_info(pet_id, pet, options = ?) [doc raise: ApiException; raise: ::Petstore::Client::Errors::BadRequestException; raise: ::Petstore::Client::Errors::NotFoundException; return: ApiResult]
+Petstore::Client::Api::PetApi#upload_pet_certificate(pet_id, options) [doc param pet_id: Integer; param options: UploadPetCertificateOptions; raise: ApiException; raise: ::Petstore::Client::Errors::NotFoundException; return: ApiResponse]
+Petstore::Client::Api::PetApi#upload_pet_certificate_with_http_info(pet_id, options) [doc raise: ApiException; raise: ::Petstore::Client::Errors::NotFoundException; return: ApiResult]
+Petstore::Client::Api::PetApi#upload_pet_document(pet_id, options) [doc param pet_id: Integer; param options: UploadPetDocumentOptions; raise: ApiException; raise: ::Petstore::Client::Errors::NotFoundException; return: ApiResponse]
+Petstore::Client::Api::PetApi#upload_pet_document_octet(pet_id, body, options = ?) [doc param pet_id: Integer; param body: BodySource; param options: UploadPetDocumentOctetOptions; raise: ApiException; raise: ::Petstore::Client::Errors::NotFoundException; return: ApiResponse]
+Petstore::Client::Api::PetApi#upload_pet_document_octet_with_http_info(pet_id, body, options = ?) [doc raise: ApiException; raise: ::Petstore::Client::Errors::NotFoundException; return: ApiResult]
+Petstore::Client::Api::PetApi#upload_pet_document_with_http_info(pet_id, options) [doc raise: ApiException; raise: ::Petstore::Client::Errors::NotFoundException; return: ApiResult]
+Petstore::Client::Api::PetApi#upload_pet_scan(pet_id, body, options = ?, request_content_type: ?) [doc param pet_id: Integer; param body: BodySource; param options: UploadPetScanOptions; param request_content_type: String, nil; raise: ApiException; raise: ::Petstore::Client::Errors::NotFoundException; return: ByteStream]
+Petstore::Client::Api::PetApi#upload_pet_scan_with_http_info(pet_id, body, options = ?, request_content_type: ?) [doc raise: ApiException; raise: ::Petstore::Client::Errors::NotFoundException; return: ApiResult]
 Petstore::Client::Api::PetApi.new(api_client = ?, config = ?, authenticator = ?, scheme_authenticators = ?) [doc return: PetApi]
-Petstore::Client::Api::ProblemsApi#get_fallback(fallback_id, options = ?) [doc param fallback_id: String; param options: GetFallbackOptions; raise: ApiError; raise: ::Petstore::Client::Errors::UnexpectedFailureError; return: Result]
-Petstore::Client::Api::ProblemsApi#get_fallback_with_http_info(fallback_id, options = ?) [doc raise: ApiError; raise: ::Petstore::Client::Errors::UnexpectedFailureError; return: ApiResult]
-Petstore::Client::Api::ProblemsApi#get_member(member_id, options = ?) [doc param member_id: String; param options: GetMemberOptions; raise: ApiError; raise: ::Petstore::Client::Errors::MemberNotFoundError; return: Result]
-Petstore::Client::Api::ProblemsApi#get_member_with_http_info(member_id, options = ?) [doc raise: ApiError; raise: ::Petstore::Client::Errors::MemberNotFoundError; return: ApiResult]
-Petstore::Client::Api::ProblemsApi#get_project(project_id, options = ?) [doc param project_id: String; param options: GetProjectOptions; raise: ApiError; raise: ::Petstore::Client::Errors::ProjectNotFoundError; return: Result]
-Petstore::Client::Api::ProblemsApi#get_project_with_http_info(project_id, options = ?) [doc raise: ApiError; raise: ::Petstore::Client::Errors::ProjectNotFoundError; return: ApiResult]
-Petstore::Client::Api::ProblemsApi#get_range(range_id, options = ?) [doc param range_id: String; param options: GetRangeOptions; raise: ApiError; raise: ::Petstore::Client::Errors::RejectedRequestError; return: Result]
-Petstore::Client::Api::ProblemsApi#get_range_with_http_info(range_id, options = ?) [doc raise: ApiError; raise: ::Petstore::Client::Errors::RejectedRequestError; return: ApiResult]
-Petstore::Client::Api::ProblemsApi#get_upstream(upstream_id, options = ?) [doc param upstream_id: String; param options: GetUpstreamOptions; raise: ApiError; raise: ::Petstore::Client::Errors::UpstreamFailureError; return: Result]
-Petstore::Client::Api::ProblemsApi#get_upstream_with_http_info(upstream_id, options = ?) [doc raise: ApiError; raise: ::Petstore::Client::Errors::UpstreamFailureError; return: ApiResult]
-Petstore::Client::Api::ProblemsApi#take_lock(lock_id, options = ?) [doc param lock_id: String; param options: TakeLockOptions; raise: ApiError; raise: ::Petstore::Client::Errors::StateConflictError; raise: ::Petstore::Client::Errors::StateConflictError; return: Result]
-Petstore::Client::Api::ProblemsApi#take_lock_with_http_info(lock_id, options = ?) [doc raise: ApiError; raise: ::Petstore::Client::Errors::StateConflictError; raise: ::Petstore::Client::Errors::StateConflictError; return: ApiResult]
+Petstore::Client::Api::ProblemsApi#get_fallback(fallback_id, options = ?) [doc param fallback_id: String; param options: GetFallbackOptions; raise: ApiException; raise: ::Petstore::Client::Errors::UnexpectedFailureException; return: Result]
+Petstore::Client::Api::ProblemsApi#get_fallback_with_http_info(fallback_id, options = ?) [doc raise: ApiException; raise: ::Petstore::Client::Errors::UnexpectedFailureException; return: ApiResult]
+Petstore::Client::Api::ProblemsApi#get_member(member_id, options = ?) [doc param member_id: String; param options: GetMemberOptions; raise: ApiException; raise: ::Petstore::Client::Errors::MemberNotFoundException; return: Result]
+Petstore::Client::Api::ProblemsApi#get_member_with_http_info(member_id, options = ?) [doc raise: ApiException; raise: ::Petstore::Client::Errors::MemberNotFoundException; return: ApiResult]
+Petstore::Client::Api::ProblemsApi#get_project(project_id, options = ?) [doc param project_id: String; param options: GetProjectOptions; raise: ApiException; raise: ::Petstore::Client::Errors::ProjectNotFoundException; return: Result]
+Petstore::Client::Api::ProblemsApi#get_project_with_http_info(project_id, options = ?) [doc raise: ApiException; raise: ::Petstore::Client::Errors::ProjectNotFoundException; return: ApiResult]
+Petstore::Client::Api::ProblemsApi#get_range(range_id, options = ?) [doc param range_id: String; param options: GetRangeOptions; raise: ApiException; raise: ::Petstore::Client::Errors::RejectedRequestException; return: Result]
+Petstore::Client::Api::ProblemsApi#get_range_with_http_info(range_id, options = ?) [doc raise: ApiException; raise: ::Petstore::Client::Errors::RejectedRequestException; return: ApiResult]
+Petstore::Client::Api::ProblemsApi#get_upstream(upstream_id, options = ?) [doc param upstream_id: String; param options: GetUpstreamOptions; raise: ApiException; raise: ::Petstore::Client::Errors::UpstreamFailureException; return: Result]
+Petstore::Client::Api::ProblemsApi#get_upstream_with_http_info(upstream_id, options = ?) [doc raise: ApiException; raise: ::Petstore::Client::Errors::UpstreamFailureException; return: ApiResult]
+Petstore::Client::Api::ProblemsApi#take_lock(lock_id, options = ?) [doc param lock_id: String; param options: TakeLockOptions; raise: ApiException; raise: ::Petstore::Client::Errors::StateConflictException; raise: ::Petstore::Client::Errors::StateConflictException; return: Result]
+Petstore::Client::Api::ProblemsApi#take_lock_with_http_info(lock_id, options = ?) [doc raise: ApiException; raise: ::Petstore::Client::Errors::StateConflictException; raise: ::Petstore::Client::Errors::StateConflictException; return: ApiResult]
 Petstore::Client::Api::ProblemsApi.new(api_client = ?, config = ?, authenticator = ?, scheme_authenticators = ?) [doc return: ProblemsApi]
-Petstore::Client::Api::StoreApi#create_account(account, options = ?) [doc param account: Account; param options: CreateAccountOptions; raise: ApiError; return: Account]
-Petstore::Client::Api::StoreApi#create_account_with_http_info(account, options = ?) [doc raise: ApiError; return: ApiResult]
-Petstore::Client::Api::StoreApi#delete_order(order_id, options = ?) [doc param order_id: Integer; param options: DeleteOrderOptions; raise: ApiError; raise: ::Petstore::Client::Errors::BadRequestError; raise: ::Petstore::Client::Errors::NotFoundError; return: nil]
-Petstore::Client::Api::StoreApi#delete_order_with_http_info(order_id, options = ?) [doc raise: ApiError; raise: ::Petstore::Client::Errors::BadRequestError; raise: ::Petstore::Client::Errors::NotFoundError; return: ApiResult]
-Petstore::Client::Api::StoreApi#export_order_lines_stream(options = ?, stream_options = ?) [doc param options: ExportOrderLinesOptions; param stream_options: StreamOptions, nil; raise: ApiError; return: JsonLinesStream]
-Petstore::Client::Api::StoreApi#export_orders_sequence_stream(options = ?, stream_options = ?) [doc param options: ExportOrdersSequenceOptions; param stream_options: StreamOptions, nil; raise: ApiError; return: JsonLinesStream]
-Petstore::Client::Api::StoreApi#export_orders_stream(options = ?, stream_options = ?) [doc param options: ExportOrdersOptions; param stream_options: StreamOptions, nil; raise: ApiError; return: JsonLinesStream]
-Petstore::Client::Api::StoreApi#get_audit_trail(options = ?) [doc param options: GetAuditTrailOptions; raise: ApiError; return: ApiResponse]
-Petstore::Client::Api::StoreApi#get_audit_trail_with_http_info(options = ?) [doc raise: ApiError; return: ApiResult]
-Petstore::Client::Api::StoreApi#get_by_swatch(path_swatch, options = ?) [doc param path_swatch: Swatch; param options: GetBySwatchOptions; raise: ApiError; return: Category]
-Petstore::Client::Api::StoreApi#get_by_swatch_with_http_info(path_swatch, options = ?) [doc raise: ApiError; return: ApiResult]
-Petstore::Client::Api::StoreApi#get_defaults(options = ?) [doc param options: GetDefaultsOptions; raise: ApiError; return: Defaults]
-Petstore::Client::Api::StoreApi#get_defaults_with_http_info(options = ?) [doc raise: ApiError; return: ApiResult]
-Petstore::Client::Api::StoreApi#get_department(options = ?) [doc param options: GetDepartmentOptions; raise: ApiError; return: Department]
-Petstore::Client::Api::StoreApi#get_department_with_http_info(options = ?) [doc raise: ApiError; return: ApiResult]
-Petstore::Client::Api::StoreApi#get_grouped_categories(options = ?) [doc param options: GetGroupedCategoriesOptions; raise: ApiError; return: Array<Hash<String, Category>>]
-Petstore::Client::Api::StoreApi#get_grouped_categories_with_http_info(options = ?) [doc raise: ApiError; return: ApiResult]
-Petstore::Client::Api::StoreApi#get_inventory(options = ?) [doc param options: GetInventoryOptions; raise: ApiError; return: Hash<String, Integer>]
-Petstore::Client::Api::StoreApi#get_inventory_with_http_info(options = ?) [doc raise: ApiError; return: ApiResult]
-Petstore::Client::Api::StoreApi#get_matrix(options = ?) [doc param options: GetMatrixOptions; raise: ApiError; return: Array<Array<Integer>>]
-Petstore::Client::Api::StoreApi#get_matrix_with_http_info(options = ?) [doc raise: ApiError; return: ApiResult]
-Petstore::Client::Api::StoreApi#get_memo(memo_id, options = ?, server: ?) [doc param memo_id: String; param options: GetMemoOptions; raise: ApiError; return: Memo]
-Petstore::Client::Api::StoreApi#get_memo_with_http_info(memo_id, options = ?, server: ?) [doc raise: ApiError; return: ApiResult]
-Petstore::Client::Api::StoreApi#get_native_amount(options = ?) [doc param options: GetNativeAmountOptions; raise: ApiError; return: BigDecimal]
-Petstore::Client::Api::StoreApi#get_native_amount_with_http_info(options = ?) [doc raise: ApiError; return: ApiResult]
-Petstore::Client::Api::StoreApi#get_native_values(options = ?) [doc param options: GetNativeValuesOptions; raise: ApiError; return: NativeValues]
-Petstore::Client::Api::StoreApi#get_native_values_with_http_info(options = ?) [doc raise: ApiError; return: ApiResult]
-Petstore::Client::Api::StoreApi#get_order_by_id(order_id, options = ?) [doc param order_id: Integer; param options: GetOrderByIdOptions; raise: ApiError; raise: ::Petstore::Client::Errors::BadRequestError; raise: ::Petstore::Client::Errors::NotFoundError; return: Order]
-Petstore::Client::Api::StoreApi#get_order_by_id_with_http_info(order_id, options = ?) [doc raise: ApiError; raise: ::Petstore::Client::Errors::BadRequestError; raise: ::Petstore::Client::Errors::NotFoundError; return: ApiResult]
-Petstore::Client::Api::StoreApi#get_order_by_tracking_id(tracking_id, options) [doc param tracking_id: String; param options: GetOrderByTrackingIdOptions; raise: ApiError; return: Order]
-Petstore::Client::Api::StoreApi#get_order_by_tracking_id_with_http_info(tracking_id, options) [doc raise: ApiError; return: ApiResult]
-Petstore::Client::Api::StoreApi#get_stock_item(options = ?) [doc param options: GetStockItemOptions; raise: ApiError; return: StockItem]
-Petstore::Client::Api::StoreApi#get_stock_item_with_http_info(options = ?) [doc raise: ApiError; return: ApiResult]
-Petstore::Client::Api::StoreApi#get_swatch(options = ?) [doc param options: GetSwatchOptions; raise: ApiError; return: Swatch]
-Petstore::Client::Api::StoreApi#get_swatch_groups(options = ?) [doc param options: GetSwatchGroupsOptions; raise: ApiError; return: Array<Hash<String, Swatch>>]
-Petstore::Client::Api::StoreApi#get_swatch_groups_with_http_info(options = ?) [doc raise: ApiError; return: ApiResult]
-Petstore::Client::Api::StoreApi#get_swatch_with_http_info(options = ?) [doc raise: ApiError; return: ApiResult]
-Petstore::Client::Api::StoreApi#get_timestamp_groups(options = ?) [doc param options: GetTimestampGroupsOptions; raise: ApiError; return: Array<Hash<String, Time>>]
-Petstore::Client::Api::StoreApi#get_timestamp_groups_with_http_info(options = ?) [doc raise: ApiError; return: ApiResult]
-Petstore::Client::Api::StoreApi#get_tree(options = ?) [doc param options: GetTreeOptions; raise: ApiError; return: TreeNode]
-Petstore::Client::Api::StoreApi#get_tree_with_http_info(options = ?) [doc raise: ApiError; return: ApiResult]
-Petstore::Client::Api::StoreApi#head_memo(memo_id, options = ?) [doc param memo_id: String; param options: HeadMemoOptions; raise: ApiError; return: nil]
-Petstore::Client::Api::StoreApi#head_memo_with_http_info(memo_id, options = ?) [doc raise: ApiError; return: ApiResult]
-Petstore::Client::Api::StoreApi#list_native_amounts(options = ?) [doc param options: ListNativeAmountsOptions; raise: ApiError; return: Array<BigDecimal>]
-Petstore::Client::Api::StoreApi#list_native_amounts_with_http_info(options = ?) [doc raise: ApiError; return: ApiResult]
-Petstore::Client::Api::StoreApi#options_memo(memo_id, options = ?) [doc param memo_id: String; param options: OptionsMemoOptions; raise: ApiError; return: nil]
-Petstore::Client::Api::StoreApi#options_memo_with_http_info(memo_id, options = ?) [doc raise: ApiError; return: ApiResult]
-Petstore::Client::Api::StoreApi#patch_memo(memo_id, memo, options = ?) [doc param memo_id: String; param memo: Memo; param options: PatchMemoOptions; raise: ApiError; return: Memo]
-Petstore::Client::Api::StoreApi#patch_memo_with_http_info(memo_id, memo, options = ?) [doc raise: ApiError; return: ApiResult]
-Petstore::Client::Api::StoreApi#place_order(order = ?, options = ?) [doc param order: Order; param options: PlaceOrderOptions; raise: ApiError; raise: ::Petstore::Client::Errors::BadRequestError; return: Order]
-Petstore::Client::Api::StoreApi#place_order_with_http_info(order = ?, options = ?) [doc raise: ApiError; raise: ::Petstore::Client::Errors::BadRequestError; return: ApiResult]
-Petstore::Client::Api::StoreApi#reserve_stock(options = ?) [doc param options: ReserveStockOptions; raise: ApiError; raise: ::Petstore::Client::Errors::BadRequestError; return: ReserveStockResponse]
-Petstore::Client::Api::StoreApi#reserve_stock_with_http_info(options = ?) [doc raise: ApiError; raise: ::Petstore::Client::Errors::BadRequestError; return: ApiResult]
-Petstore::Client::Api::StoreApi#search_store(options = ?) [doc param options: SearchStoreOptions; raise: ApiError; return: Array<Order>]
-Petstore::Client::Api::StoreApi#search_store_with_http_info(options = ?) [doc raise: ApiError; return: ApiResult]
-Petstore::Client::Api::StoreApi#submit_allowance(allowance, options = ?) [doc param allowance: Allowance; param options: SubmitAllowanceOptions; raise: ApiError; return: nil]
-Petstore::Client::Api::StoreApi#submit_allowance_with_http_info(allowance, options = ?) [doc raise: ApiError; return: ApiResult]
-Petstore::Client::Api::StoreApi#trace_memo(memo_id, options = ?) [doc param memo_id: String; param options: TraceMemoOptions; raise: ApiError; return: nil]
-Petstore::Client::Api::StoreApi#trace_memo_with_http_info(memo_id, options = ?) [doc raise: ApiError; return: ApiResult]
-Petstore::Client::Api::StoreApi#watch_notices_stream(options = ?, stream_options = ?) [doc param options: WatchNoticesOptions; param stream_options: StreamOptions, nil; raise: ApiError; return: SseStream]
-Petstore::Client::Api::StoreApi#watch_order_envelopes_stream(options = ?, stream_options = ?) [doc param options: WatchOrderEnvelopesOptions; param stream_options: StreamOptions, nil; raise: ApiError; return: SseStream]
-Petstore::Client::Api::StoreApi#watch_orders_stream(options = ?, stream_options = ?) [doc param options: WatchOrdersOptions; param stream_options: StreamOptions, nil; raise: ApiError; return: SseStream]
+Petstore::Client::Api::StoreApi#create_account(account, options = ?) [doc param account: Account; param options: CreateAccountOptions; raise: ApiException; return: Account]
+Petstore::Client::Api::StoreApi#create_account_with_http_info(account, options = ?) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::StoreApi#delete_order(order_id, options = ?) [doc param order_id: Integer; param options: DeleteOrderOptions; raise: ApiException; raise: ::Petstore::Client::Errors::BadRequestException; raise: ::Petstore::Client::Errors::NotFoundException; return: nil]
+Petstore::Client::Api::StoreApi#delete_order_with_http_info(order_id, options = ?) [doc raise: ApiException; raise: ::Petstore::Client::Errors::BadRequestException; raise: ::Petstore::Client::Errors::NotFoundException; return: ApiResult]
+Petstore::Client::Api::StoreApi#export_order_lines_stream(options = ?, stream_options = ?) [doc param options: ExportOrderLinesOptions; param stream_options: StreamOptions, nil; raise: ApiException; return: JsonLinesStream]
+Petstore::Client::Api::StoreApi#export_orders_sequence_stream(options = ?, stream_options = ?) [doc param options: ExportOrdersSequenceOptions; param stream_options: StreamOptions, nil; raise: ApiException; return: JsonLinesStream]
+Petstore::Client::Api::StoreApi#export_orders_stream(options = ?, stream_options = ?) [doc param options: ExportOrdersOptions; param stream_options: StreamOptions, nil; raise: ApiException; return: JsonLinesStream]
+Petstore::Client::Api::StoreApi#get_audit_trail(options = ?) [doc param options: GetAuditTrailOptions; raise: ApiException; return: ApiResponse]
+Petstore::Client::Api::StoreApi#get_audit_trail_with_http_info(options = ?) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::StoreApi#get_by_swatch(path_swatch, options = ?) [doc param path_swatch: Swatch; param options: GetBySwatchOptions; raise: ApiException; return: Category]
+Petstore::Client::Api::StoreApi#get_by_swatch_with_http_info(path_swatch, options = ?) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::StoreApi#get_defaults(options = ?) [doc param options: GetDefaultsOptions; raise: ApiException; return: Defaults]
+Petstore::Client::Api::StoreApi#get_defaults_with_http_info(options = ?) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::StoreApi#get_department(options = ?) [doc param options: GetDepartmentOptions; raise: ApiException; return: Department]
+Petstore::Client::Api::StoreApi#get_department_with_http_info(options = ?) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::StoreApi#get_grouped_categories(options = ?) [doc param options: GetGroupedCategoriesOptions; raise: ApiException; return: Array<Hash<String, Category>>]
+Petstore::Client::Api::StoreApi#get_grouped_categories_with_http_info(options = ?) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::StoreApi#get_inventory(options = ?) [doc param options: GetInventoryOptions; raise: ApiException; return: Hash<String, Integer>]
+Petstore::Client::Api::StoreApi#get_inventory_with_http_info(options = ?) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::StoreApi#get_matrix(options = ?) [doc param options: GetMatrixOptions; raise: ApiException; return: Array<Array<Integer>>]
+Petstore::Client::Api::StoreApi#get_matrix_with_http_info(options = ?) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::StoreApi#get_memo(memo_id, options = ?, server: ?) [doc param memo_id: String; param options: GetMemoOptions; raise: ApiException; return: Memo]
+Petstore::Client::Api::StoreApi#get_memo_with_http_info(memo_id, options = ?, server: ?) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::StoreApi#get_native_amount(options = ?) [doc param options: GetNativeAmountOptions; raise: ApiException; return: BigDecimal]
+Petstore::Client::Api::StoreApi#get_native_amount_with_http_info(options = ?) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::StoreApi#get_native_values(options = ?) [doc param options: GetNativeValuesOptions; raise: ApiException; return: NativeValues]
+Petstore::Client::Api::StoreApi#get_native_values_with_http_info(options = ?) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::StoreApi#get_order_by_id(order_id, options = ?) [doc param order_id: Integer; param options: GetOrderByIdOptions; raise: ApiException; raise: ::Petstore::Client::Errors::BadRequestException; raise: ::Petstore::Client::Errors::NotFoundException; return: Order]
+Petstore::Client::Api::StoreApi#get_order_by_id_with_http_info(order_id, options = ?) [doc raise: ApiException; raise: ::Petstore::Client::Errors::BadRequestException; raise: ::Petstore::Client::Errors::NotFoundException; return: ApiResult]
+Petstore::Client::Api::StoreApi#get_order_by_tracking_id(tracking_id, options) [doc param tracking_id: String; param options: GetOrderByTrackingIdOptions; raise: ApiException; return: Order]
+Petstore::Client::Api::StoreApi#get_order_by_tracking_id_with_http_info(tracking_id, options) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::StoreApi#get_stock_item(options = ?) [doc param options: GetStockItemOptions; raise: ApiException; return: StockItem]
+Petstore::Client::Api::StoreApi#get_stock_item_with_http_info(options = ?) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::StoreApi#get_swatch(options = ?) [doc param options: GetSwatchOptions; raise: ApiException; return: Swatch]
+Petstore::Client::Api::StoreApi#get_swatch_groups(options = ?) [doc param options: GetSwatchGroupsOptions; raise: ApiException; return: Array<Hash<String, Swatch>>]
+Petstore::Client::Api::StoreApi#get_swatch_groups_with_http_info(options = ?) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::StoreApi#get_swatch_with_http_info(options = ?) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::StoreApi#get_timestamp_groups(options = ?) [doc param options: GetTimestampGroupsOptions; raise: ApiException; return: Array<Hash<String, Time>>]
+Petstore::Client::Api::StoreApi#get_timestamp_groups_with_http_info(options = ?) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::StoreApi#get_tree(options = ?) [doc param options: GetTreeOptions; raise: ApiException; return: TreeNode]
+Petstore::Client::Api::StoreApi#get_tree_with_http_info(options = ?) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::StoreApi#head_memo(memo_id, options = ?) [doc param memo_id: String; param options: HeadMemoOptions; raise: ApiException; return: nil]
+Petstore::Client::Api::StoreApi#head_memo_with_http_info(memo_id, options = ?) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::StoreApi#list_native_amounts(options = ?) [doc param options: ListNativeAmountsOptions; raise: ApiException; return: Array<BigDecimal>]
+Petstore::Client::Api::StoreApi#list_native_amounts_with_http_info(options = ?) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::StoreApi#options_memo(memo_id, options = ?) [doc param memo_id: String; param options: OptionsMemoOptions; raise: ApiException; return: nil]
+Petstore::Client::Api::StoreApi#options_memo_with_http_info(memo_id, options = ?) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::StoreApi#patch_memo(memo_id, memo, options = ?) [doc param memo_id: String; param memo: Memo; param options: PatchMemoOptions; raise: ApiException; return: Memo]
+Petstore::Client::Api::StoreApi#patch_memo_with_http_info(memo_id, memo, options = ?) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::StoreApi#place_order(order = ?, options = ?) [doc param order: Order; param options: PlaceOrderOptions; raise: ApiException; raise: ::Petstore::Client::Errors::BadRequestException; return: Order]
+Petstore::Client::Api::StoreApi#place_order_with_http_info(order = ?, options = ?) [doc raise: ApiException; raise: ::Petstore::Client::Errors::BadRequestException; return: ApiResult]
+Petstore::Client::Api::StoreApi#reserve_stock(options = ?) [doc param options: ReserveStockOptions; raise: ApiException; raise: ::Petstore::Client::Errors::BadRequestException; return: ReserveStockResponse]
+Petstore::Client::Api::StoreApi#reserve_stock_with_http_info(options = ?) [doc raise: ApiException; raise: ::Petstore::Client::Errors::BadRequestException; return: ApiResult]
+Petstore::Client::Api::StoreApi#search_store(options = ?) [doc param options: SearchStoreOptions; raise: ApiException; return: Array<Order>]
+Petstore::Client::Api::StoreApi#search_store_with_http_info(options = ?) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::StoreApi#submit_allowance(allowance, options = ?) [doc param allowance: Allowance; param options: SubmitAllowanceOptions; raise: ApiException; return: nil]
+Petstore::Client::Api::StoreApi#submit_allowance_with_http_info(allowance, options = ?) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::StoreApi#submit_ticket(submit_ticket, options = ?) [doc param submit_ticket: SubmitTicket; param options: SubmitTicketOptions; raise: ApiException; raise: ::Petstore::Client::Errors::AccessRefusalException; return: SubmitTicket]
+Petstore::Client::Api::StoreApi#submit_ticket_0(options = ?) [doc param options: SubmitTicket0Options; raise: ApiException; return: nil]
+Petstore::Client::Api::StoreApi#submit_ticket_0_with_http_info(options = ?) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::StoreApi#submit_ticket_with_http_info(submit_ticket, options = ?) [doc raise: ApiException; raise: ::Petstore::Client::Errors::AccessRefusalException; return: ApiResult]
+Petstore::Client::Api::StoreApi#trace_memo(memo_id, options = ?) [doc param memo_id: String; param options: TraceMemoOptions; raise: ApiException; return: nil]
+Petstore::Client::Api::StoreApi#trace_memo_with_http_info(memo_id, options = ?) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::StoreApi#watch_notices_stream(options = ?, stream_options = ?) [doc param options: WatchNoticesOptions; param stream_options: StreamOptions, nil; raise: ApiException; return: SseStream]
+Petstore::Client::Api::StoreApi#watch_order_envelopes_stream(options = ?, stream_options = ?) [doc param options: WatchOrderEnvelopesOptions; param stream_options: StreamOptions, nil; raise: ApiException; return: SseStream]
+Petstore::Client::Api::StoreApi#watch_orders_stream(options = ?, stream_options = ?) [doc param options: WatchOrdersOptions; param stream_options: StreamOptions, nil; raise: ApiException; return: SseStream]
 Petstore::Client::Api::StoreApi.new(api_client = ?, config = ?, authenticator = ?, scheme_authenticators = ?) [doc return: StoreApi]
-Petstore::Client::Api::TasksApi#get_current_task(options = ?) [doc param options: GetCurrentTaskOptions; raise: ApiError; return: Task]
-Petstore::Client::Api::TasksApi#get_current_task_with_http_info(options = ?) [doc raise: ApiError; return: ApiResult]
+Petstore::Client::Api::TasksApi#get_current_task(options = ?) [doc param options: GetCurrentTaskOptions; raise: ApiException; return: Task]
+Petstore::Client::Api::TasksApi#get_current_task_with_http_info(options = ?) [doc raise: ApiException; return: ApiResult]
 Petstore::Client::Api::TasksApi.new(api_client = ?, config = ?, authenticator = ?, scheme_authenticators = ?) [doc return: TasksApi]
 Petstore::Client::ApiClient#close() [doc return: void]
 Petstore::Client::ApiClient#send_request(method, url, headers, body, no_redirect: ?) [doc param method: String; param url: String; param headers: Hash; param body: Object, nil; param no_redirect: Boolean; raise: NotImplementedError; return: ApiHttpResponse]
@@ -947,8 +962,8 @@ Petstore::Client::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator#auth_heade
 Petstore::Client::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator#host() [doc return: String]
 Petstore::Client::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator#inspect() [doc return: String]
 Petstore::Client::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator#invalidate_access_token() [doc return: void]
-Petstore::Client::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator#poll_for_token(authorization) [doc param authorization: DeviceAuthorization; raise: ::Petstore::Client::Errors::OAuth2ServerError; raise: ::Petstore::Client::Errors::OAuth2TokenError; return: void]
-Petstore::Client::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator#request_device_authorization() [doc raise: ::Petstore::Client::Errors::OAuth2ServerError; raise: ::Petstore::Client::Errors::OAuth2TokenError; return: DeviceAuthorization]
+Petstore::Client::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator#poll_for_token(authorization) [doc param authorization: DeviceAuthorization; raise: ::Petstore::Client::Errors::OAuth2ServerException; raise: ::Petstore::Client::Errors::OAuth2TokenException; return: void]
+Petstore::Client::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator#request_device_authorization() [doc raise: ::Petstore::Client::Errors::OAuth2ServerException; raise: ::Petstore::Client::Errors::OAuth2TokenException; return: DeviceAuthorization]
 Petstore::Client::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator#to_s() [doc return: String]
 Petstore::Client::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator.new(host, client_id, device_authorization_url, token_url, scopes, refresh_url: ?) [doc param host: String; param client_id: String; param device_authorization_url: String; param token_url: String; param scopes: Array<String>; param refresh_url: String, nil; return: OAuth2DeviceAuthorizationAuthenticator]
 Petstore::Client::Auth::OAuth::OAuth2ImplicitAuthenticator#access_token=(token) [doc param token: String; raise: ArgumentError; return: String]
@@ -970,7 +985,7 @@ Petstore::Client::Auth::OAuth::OAuth2TokenManager#access_token=(token) [doc para
 Petstore::Client::Auth::OAuth::OAuth2TokenManager#api_client=(value) [doc param value: ApiClient; return: void]
 Petstore::Client::Auth::OAuth::OAuth2TokenManager#exchange(token_url, params, extra_headers = ?, &id_token_check) [doc param token_url: String; param params: Hash{String => String}; return: String; yieldparam id_token: String, nil]
 Petstore::Client::Auth::OAuth::OAuth2TokenManager#exchanged?() [doc return: Boolean]
-Petstore::Client::Auth::OAuth::OAuth2TokenManager#get_access_token(token_url, params, extra_headers = ?, refresh_url: ?) [doc param token_url: String; param params: Hash{String => String}; param refresh_url: String, nil; raise: RuntimeError; raise: ::Petstore::Client::Errors::OAuth2ServerError; raise: ::Petstore::Client::Errors::OAuth2TokenError; return: String]
+Petstore::Client::Auth::OAuth::OAuth2TokenManager#get_access_token(token_url, params, extra_headers = ?, refresh_url: ?) [doc param token_url: String; param params: Hash{String => String}; param refresh_url: String, nil; raise: RuntimeError; raise: ::Petstore::Client::Errors::OAuth2ServerException; raise: ::Petstore::Client::Errors::OAuth2TokenException; return: String]
 Petstore::Client::Auth::OAuth::OAuth2TokenManager#invalidate_access_token() [doc return: void]
 Petstore::Client::Auth::OAuth::OAuth2TokenManager#mark_exchanged() [doc return: void]
 Petstore::Client::Auth::OAuth::OAuth2TokenManager#refresh_token() [doc return: String, nil]
@@ -1000,7 +1015,7 @@ Petstore::Client::ByteStream#closed?() [doc return: Boolean]
 Petstore::Client::ByteStream#each(chunk_size = ?) [doc param chunk_size: Integer; return: Enumerator, self; yieldparam chunk: String]
 Petstore::Client::ByteStream#headers() [doc return: ResponseHeaders]
 Petstore::Client::ByteStream#inspect() [doc return: String]
-Petstore::Client::ByteStream#read(length = ?, outbuf = ?) [doc param length: Integer, nil; param outbuf: String, nil; raise: IOError; raise: Errors::StreamError; raise: Errors::NetworkTimeoutError; return: String, nil]
+Petstore::Client::ByteStream#read(length = ?, outbuf = ?) [doc param length: Integer, nil; param outbuf: String, nil; raise: IOError; raise: Errors::StreamException; raise: Errors::NetworkTimeoutException; return: String, nil]
 Petstore::Client::ByteStream#read_all() [doc raise: IOError; return: String]
 Petstore::Client::ByteStream#read_partial(max = ?) [doc param max: Integer; raise: IOError; return: String, nil]
 Petstore::Client::ByteStream#status_code() [doc return: Integer]
@@ -1049,7 +1064,7 @@ Petstore::Client::DefaultApiClient#clock() [doc return: #now, #monotonic, #sleep
 Petstore::Client::DefaultApiClient#close()
 Petstore::Client::DefaultApiClient#jitter() [doc return: Boolean]
 Petstore::Client::DefaultApiClient#send_request(method, url, headers, body, no_redirect: ?, retry_headers: ?, no_default_headers: ?, timeout: ?, max_retries: ?) [doc param method: Symbol; param url: String; param headers: Hash{String => String}; param body: Object, nil; param no_redirect: Boolean; param retry_headers: Proc, nil; param timeout: Numeric, nil; param max_retries: Integer, nil; param no_default_headers: Boolean; return: ApiHttpResponse]
-Petstore::Client::DefaultApiClient#send_streaming(method, url, headers, body, no_redirect: ?, retry_headers: ?, no_default_headers: ?, timeout: ?, max_retries: ?, idle_timeout: ?) [doc param method: Symbol, String; param url: String; param headers: Hash{String => String}; param body: Object, nil; param no_redirect: Boolean; param retry_headers: Proc, nil; param no_default_headers: Boolean; param timeout: Numeric, false, nil; param max_retries: Integer, nil; param idle_timeout: Numeric, nil; raise: Errors::NetworkError; return: ApiStreamResponse]
+Petstore::Client::DefaultApiClient#send_streaming(method, url, headers, body, no_redirect: ?, retry_headers: ?, no_default_headers: ?, timeout: ?, max_retries: ?, idle_timeout: ?) [doc param method: Symbol, String; param url: String; param headers: Hash{String => String}; param body: Object, nil; param no_redirect: Boolean; param retry_headers: Proc, nil; param no_default_headers: Boolean; param timeout: Numeric, false, nil; param max_retries: Integer, nil; param idle_timeout: Numeric, nil; raise: Errors::NetworkException; return: ApiStreamResponse]
 Petstore::Client::DefaultApiClient.new(transport_options = ?, clock: ?) [doc return: DefaultApiClient]
 Petstore::Client::DefaultApiClient.supported_encodings() [doc return: String]
 Petstore::Client::DefaultApiClient::EXTRA_SENSITIVE_HEADER_NAMES = ["x-api-key", "x-internal-key", "x-legacy-key"]
@@ -1058,75 +1073,94 @@ Petstore::Client::DefaultApiClient::QueryParamsEncoder.decode(query)
 Petstore::Client::DefaultApiClient::QueryParamsEncoder.encode(params)
 Petstore::Client::DefaultApiClient::QueryParamsEncoder::RAW_QUERY_KEY = "__raw_query__"
 Petstore::Client::DefaultApiClient::STANDARD_METHODS = [:get, :post, :put, :delete, :head, :patch, :options, :trace]
-Petstore::Client::Errors::ApiError#detail_message() [doc return: String]
-Petstore::Client::Errors::ApiError#error_body()
-Petstore::Client::Errors::ApiError#message()
-Petstore::Client::Errors::ApiError#request_id() [doc return: String, nil]
-Petstore::Client::Errors::ApiError#request_method()
-Petstore::Client::Errors::ApiError#request_path()
-Petstore::Client::Errors::ApiError#response_body()
-Petstore::Client::Errors::ApiError#response_headers()
-Petstore::Client::Errors::ApiError#retryable?() [doc return: Boolean]
-Petstore::Client::Errors::ApiError#status_code()
-Petstore::Client::Errors::ApiError#to_s()
-Petstore::Client::Errors::ApiError#typed_error_body(klass) [doc param klass: String; return: Object, nil]
-Petstore::Client::Errors::ApiError.from_response(status_code, headers, body, request_method: ?, request_path: ?, error_schemas: ?) [doc param status_code: Integer; param headers: ResponseHeaders, Hash{String => String}, nil; param body: String, nil; param request_method: String, nil; param request_path: String, nil; param error_schemas: Hash{String => Class}, nil; return: ApiError]
-Petstore::Client::Errors::ApiError.new(arg = ?) [doc return: ApiError]
-Petstore::Client::Errors::ApiError.status_fallback(status_code, headers, body, cause, request_method: ?, request_path: ?) [doc param status_code: Integer; param headers: ResponseHeaders, nil; param body: String, nil; param cause: Exception; param request_method: String, nil; param request_path: String, nil; return: ApiError]
-Petstore::Client::Errors::BadGatewayError.new(message: ?, response_body: ?, response_headers: ?, error_body: ?, request_method: ?, request_path: ?) [doc return: BadGatewayError]
-Petstore::Client::Errors::BadRequestError.new(message: ?, response_body: ?, response_headers: ?, error_body: ?, request_method: ?, request_path: ?) [doc return: BadRequestError]
-Petstore::Client::Errors::CancelledError.new(message = ?) [doc return: CancelledError]
-Petstore::Client::Errors::ConflictError.new(message: ?, response_body: ?, response_headers: ?, error_body: ?, request_method: ?, request_path: ?) [doc return: ConflictError]
-Petstore::Client::Errors::ForbiddenError.new(message: ?, response_body: ?, response_headers: ?, error_body: ?, request_method: ?, request_path: ?) [doc return: ForbiddenError]
-Petstore::Client::Errors::GatewayTimeoutError.new(message: ?, response_body: ?, response_headers: ?, error_body: ?, request_method: ?, request_path: ?) [doc return: GatewayTimeoutError]
-Petstore::Client::Errors::GoneError.new(message: ?, response_body: ?, response_headers: ?, error_body: ?, request_method: ?, request_path: ?) [doc return: GoneError]
-Petstore::Client::Errors::InternalServerError.new(message: ?, response_body: ?, response_headers: ?, error_body: ?, request_method: ?, request_path: ?) [doc return: InternalServerError]
-Petstore::Client::Errors::LockedError.new(message: ?, response_body: ?, response_headers: ?, error_body: ?, request_method: ?, request_path: ?) [doc return: LockedError]
-Petstore::Client::Errors::MemberNotFoundError.from_error_response(status_code, headers, body, request_method: ?, request_path: ?) [doc param status_code: Integer; param headers: ResponseHeaders, nil; param body: String, nil; param request_method: String, nil; param request_path: String, nil; return: ApiError]
-Petstore::Client::Errors::MethodNotAllowedError.new(message: ?, response_body: ?, response_headers: ?, error_body: ?, request_method: ?, request_path: ?) [doc return: MethodNotAllowedError]
-Petstore::Client::Errors::NetworkError.new(message: ?, request_method: ?, request_path: ?) [doc return: NetworkError]
-Petstore::Client::Errors::NotFoundError.new(message: ?, response_body: ?, response_headers: ?, error_body: ?, request_method: ?, request_path: ?) [doc return: NotFoundError]
-Petstore::Client::Errors::NotImplementedError.new(message: ?, response_body: ?, response_headers: ?, error_body: ?, request_method: ?, request_path: ?) [doc return: NotImplementedError]
-Petstore::Client::Errors::OAuth2ServerError#code()
-Petstore::Client::Errors::OAuth2ServerError#description()
-Petstore::Client::Errors::OAuth2ServerError#raw_body()
-Petstore::Client::Errors::OAuth2ServerError#status_code()
-Petstore::Client::Errors::OAuth2ServerError#uri()
-Petstore::Client::Errors::OAuth2ServerError.new(status_code, code, description, uri, raw_body) [doc return: OAuth2ServerError]
-Petstore::Client::Errors::PaginationError#request_path() [doc return: String, nil]
-Petstore::Client::Errors::PaginationError.new(message, request_path = ?) [doc param message: String; param request_path: String, nil; return: PaginationError]
-Petstore::Client::Errors::PayloadTooLargeError.new(message: ?, response_body: ?, response_headers: ?, error_body: ?, request_method: ?, request_path: ?) [doc return: PayloadTooLargeError]
-Petstore::Client::Errors::PaymentRequiredError.new(message: ?, response_body: ?, response_headers: ?, error_body: ?, request_method: ?, request_path: ?) [doc return: PaymentRequiredError]
-Petstore::Client::Errors::ProjectNotFoundError.from_error_response(status_code, headers, body, request_method: ?, request_path: ?) [doc param status_code: Integer; param headers: ResponseHeaders, nil; param body: String, nil; param request_method: String, nil; param request_path: String, nil; return: ApiError]
-Petstore::Client::Errors::RejectedRequestError.from_error_response(status_code, headers, body, request_method: ?, request_path: ?) [doc param status_code: Integer; param headers: ResponseHeaders, nil; param body: String, nil; param request_method: String, nil; param request_path: String, nil; return: ApiError]
-Petstore::Client::Errors::RequestTimeoutError.new(message: ?, response_body: ?, response_headers: ?, error_body: ?, request_method: ?, request_path: ?) [doc return: RequestTimeoutError]
-Petstore::Client::Errors::ResponseTooLargeError#limit() [doc return: Integer]
-Petstore::Client::Errors::ResponseTooLargeError#retryable?() [doc return: Boolean]
-Petstore::Client::Errors::ResponseTooLargeError.new(limit:, status_code: ?, response_headers: ?, request_method: ?, request_path: ?) [doc param limit: Integer; param status_code: Integer; param response_headers: ResponseHeaders, Hash{String => String}, nil; param request_method: String, nil; param request_path: String, nil; return: ResponseTooLargeError]
-Petstore::Client::Errors::SerializationError#cause()
-Petstore::Client::Errors::SerializationError#request_method()
-Petstore::Client::Errors::SerializationError#request_path()
-Petstore::Client::Errors::SerializationError#response_body()
-Petstore::Client::Errors::SerializationError#response_headers()
-Petstore::Client::Errors::SerializationError#status_code()
-Petstore::Client::Errors::SerializationError#with_response(status_code:, headers:, body:, request_method:, request_path:) [doc param status_code: Integer; param headers: ResponseHeaders, nil; param body: String, nil; param request_method: String, nil; param request_path: String, nil; return: SerializationError]
-Petstore::Client::Errors::SerializationError.new(message, cause = ?) [doc return: SerializationError]
-Petstore::Client::Errors::ServiceUnavailableError.new(message: ?, response_body: ?, response_headers: ?, error_body: ?, request_method: ?, request_path: ?) [doc return: ServiceUnavailableError]
-Petstore::Client::Errors::StateConflictError.from_error_response(status_code, headers, body, request_method: ?, request_path: ?) [doc param status_code: Integer; param headers: ResponseHeaders, nil; param body: String, nil; param request_method: String, nil; param request_path: String, nil; return: ApiError]
-Petstore::Client::Errors::TooManyRequestsError.new(message: ?, response_body: ?, response_headers: ?, error_body: ?, request_method: ?, request_path: ?) [doc return: TooManyRequestsError]
-Petstore::Client::Errors::UnauthorizedError.new(message: ?, response_body: ?, response_headers: ?, error_body: ?, request_method: ?, request_path: ?) [doc return: UnauthorizedError]
-Petstore::Client::Errors::UnexpectedFailureError.from_error_response(status_code, headers, body, request_method: ?, request_path: ?) [doc param status_code: Integer; param headers: ResponseHeaders, nil; param body: String, nil; param request_method: String, nil; param request_path: String, nil; return: ApiError]
-Petstore::Client::Errors::UnprocessableEntityError.new(message: ?, response_body: ?, response_headers: ?, error_body: ?, request_method: ?, request_path: ?) [doc return: UnprocessableEntityError]
-Petstore::Client::Errors::UnsupportedMediaTypeError.new(message: ?, response_body: ?, response_headers: ?, error_body: ?, request_method: ?, request_path: ?) [doc return: UnsupportedMediaTypeError]
-Petstore::Client::Errors::UpstreamFailureError.from_error_response(status_code, headers, body, request_method: ?, request_path: ?) [doc param status_code: Integer; param headers: ResponseHeaders, nil; param body: String, nil; param request_method: String, nil; param request_path: String, nil; return: ApiError]
+Petstore::Client::Errors::AccessRefusalException.from_error_response(status_code, headers, body, request_method: ?, request_path: ?) [doc param status_code: Integer; param headers: ResponseHeaders, nil; param body: String, nil; param request_method: String, nil; param request_path: String, nil; return: ApiException]
+Petstore::Client::Errors::ApiException#detail_message() [doc return: String]
+Petstore::Client::Errors::ApiException#error_body()
+Petstore::Client::Errors::ApiException#message()
+Petstore::Client::Errors::ApiException#request_id() [doc return: String, nil]
+Petstore::Client::Errors::ApiException#request_method()
+Petstore::Client::Errors::ApiException#request_path()
+Petstore::Client::Errors::ApiException#response_body()
+Petstore::Client::Errors::ApiException#response_headers()
+Petstore::Client::Errors::ApiException#retryable?() [doc return: Boolean]
+Petstore::Client::Errors::ApiException#status_code()
+Petstore::Client::Errors::ApiException#to_s()
+Petstore::Client::Errors::ApiException#typed_error_body(klass) [doc param klass: String; return: Object, nil]
+Petstore::Client::Errors::ApiException.from_response(status_code, headers, body, request_method: ?, request_path: ?, error_schemas: ?) [doc param status_code: Integer; param headers: ResponseHeaders, Hash{String => String}, nil; param body: String, nil; param request_method: String, nil; param request_path: String, nil; param error_schemas: Hash{String => Class}, nil; return: ApiException]
+Petstore::Client::Errors::ApiException.new(arg = ?) [doc return: ApiException]
+Petstore::Client::Errors::ApiException.status_fallback(status_code, headers, body, cause, request_method: ?, request_path: ?) [doc param status_code: Integer; param headers: ResponseHeaders, nil; param body: String, nil; param cause: Exception; param request_method: String, nil; param request_path: String, nil; return: ApiException]
+Petstore::Client::Errors::BadGatewayException.new(message: ?, response_body: ?, response_headers: ?, error_body: ?, request_method: ?, request_path: ?) [doc return: BadGatewayException]
+Petstore::Client::Errors::BadRequestException.new(message: ?, response_body: ?, response_headers: ?, error_body: ?, request_method: ?, request_path: ?) [doc return: BadRequestException]
+Petstore::Client::Errors::CancelledException.new(message = ?) [doc return: CancelledException]
+Petstore::Client::Errors::ConflictException.new(message: ?, response_body: ?, response_headers: ?, error_body: ?, request_method: ?, request_path: ?) [doc return: ConflictException]
+Petstore::Client::Errors::ForbiddenException.new(message: ?, response_body: ?, response_headers: ?, error_body: ?, request_method: ?, request_path: ?) [doc return: ForbiddenException]
+Petstore::Client::Errors::GatewayTimeoutException.new(message: ?, response_body: ?, response_headers: ?, error_body: ?, request_method: ?, request_path: ?) [doc return: GatewayTimeoutException]
+Petstore::Client::Errors::GoneException.new(message: ?, response_body: ?, response_headers: ?, error_body: ?, request_method: ?, request_path: ?) [doc return: GoneException]
+Petstore::Client::Errors::InternalServerErrorException.new(message: ?, response_body: ?, response_headers: ?, error_body: ?, request_method: ?, request_path: ?) [doc return: InternalServerErrorException]
+Petstore::Client::Errors::LockedException.new(message: ?, response_body: ?, response_headers: ?, error_body: ?, request_method: ?, request_path: ?) [doc return: LockedException]
+Petstore::Client::Errors::MemberNotFoundException.from_error_response(status_code, headers, body, request_method: ?, request_path: ?) [doc param status_code: Integer; param headers: ResponseHeaders, nil; param body: String, nil; param request_method: String, nil; param request_path: String, nil; return: ApiException]
+Petstore::Client::Errors::MethodNotAllowedException.new(message: ?, response_body: ?, response_headers: ?, error_body: ?, request_method: ?, request_path: ?) [doc return: MethodNotAllowedException]
+Petstore::Client::Errors::NetworkException.new(message: ?, request_method: ?, request_path: ?) [doc return: NetworkException]
+Petstore::Client::Errors::NotFoundException.new(message: ?, response_body: ?, response_headers: ?, error_body: ?, request_method: ?, request_path: ?) [doc return: NotFoundException]
+Petstore::Client::Errors::NotImplementedException.new(message: ?, response_body: ?, response_headers: ?, error_body: ?, request_method: ?, request_path: ?) [doc return: NotImplementedException]
+Petstore::Client::Errors::OAuth2ServerException#code()
+Petstore::Client::Errors::OAuth2ServerException#description()
+Petstore::Client::Errors::OAuth2ServerException#raw_body()
+Petstore::Client::Errors::OAuth2ServerException#status_code()
+Petstore::Client::Errors::OAuth2ServerException#uri()
+Petstore::Client::Errors::OAuth2ServerException.new(status_code, code, description, uri, raw_body) [doc return: OAuth2ServerException]
+Petstore::Client::Errors::PaginationException#request_path() [doc return: String, nil]
+Petstore::Client::Errors::PaginationException.new(message, request_path = ?) [doc param message: String; param request_path: String, nil; return: PaginationException]
+Petstore::Client::Errors::PayloadTooLargeException.new(message: ?, response_body: ?, response_headers: ?, error_body: ?, request_method: ?, request_path: ?) [doc return: PayloadTooLargeException]
+Petstore::Client::Errors::PaymentRequiredException.new(message: ?, response_body: ?, response_headers: ?, error_body: ?, request_method: ?, request_path: ?) [doc return: PaymentRequiredException]
+Petstore::Client::Errors::ProjectNotFoundException.from_error_response(status_code, headers, body, request_method: ?, request_path: ?) [doc param status_code: Integer; param headers: ResponseHeaders, nil; param body: String, nil; param request_method: String, nil; param request_path: String, nil; return: ApiException]
+Petstore::Client::Errors::RejectedRequestException.from_error_response(status_code, headers, body, request_method: ?, request_path: ?) [doc param status_code: Integer; param headers: ResponseHeaders, nil; param body: String, nil; param request_method: String, nil; param request_path: String, nil; return: ApiException]
+Petstore::Client::Errors::RequestTimeoutException.new(message: ?, response_body: ?, response_headers: ?, error_body: ?, request_method: ?, request_path: ?) [doc return: RequestTimeoutException]
+Petstore::Client::Errors::ResponseTooLargeException#limit() [doc return: Integer]
+Petstore::Client::Errors::ResponseTooLargeException#retryable?() [doc return: Boolean]
+Petstore::Client::Errors::ResponseTooLargeException.new(limit:, status_code: ?, response_headers: ?, request_method: ?, request_path: ?) [doc param limit: Integer; param status_code: Integer; param response_headers: ResponseHeaders, Hash{String => String}, nil; param request_method: String, nil; param request_path: String, nil; return: ResponseTooLargeException]
+Petstore::Client::Errors::SerializationException#cause()
+Petstore::Client::Errors::SerializationException#request_method()
+Petstore::Client::Errors::SerializationException#request_path()
+Petstore::Client::Errors::SerializationException#response_body()
+Petstore::Client::Errors::SerializationException#response_headers()
+Petstore::Client::Errors::SerializationException#status_code()
+Petstore::Client::Errors::SerializationException#with_response(status_code:, headers:, body:, request_method:, request_path:) [doc param status_code: Integer; param headers: ResponseHeaders, nil; param body: String, nil; param request_method: String, nil; param request_path: String, nil; return: SerializationException]
+Petstore::Client::Errors::SerializationException.new(message, cause = ?) [doc return: SerializationException]
+Petstore::Client::Errors::ServiceUnavailableException.new(message: ?, response_body: ?, response_headers: ?, error_body: ?, request_method: ?, request_path: ?) [doc return: ServiceUnavailableException]
+Petstore::Client::Errors::StateConflictException.from_error_response(status_code, headers, body, request_method: ?, request_path: ?) [doc param status_code: Integer; param headers: ResponseHeaders, nil; param body: String, nil; param request_method: String, nil; param request_path: String, nil; return: ApiException]
+Petstore::Client::Errors::TooManyRequestsException.new(message: ?, response_body: ?, response_headers: ?, error_body: ?, request_method: ?, request_path: ?) [doc return: TooManyRequestsException]
+Petstore::Client::Errors::UnauthorizedException.new(message: ?, response_body: ?, response_headers: ?, error_body: ?, request_method: ?, request_path: ?) [doc return: UnauthorizedException]
+Petstore::Client::Errors::UnexpectedFailureException.from_error_response(status_code, headers, body, request_method: ?, request_path: ?) [doc param status_code: Integer; param headers: ResponseHeaders, nil; param body: String, nil; param request_method: String, nil; param request_path: String, nil; return: ApiException]
+Petstore::Client::Errors::UnprocessableEntityException.new(message: ?, response_body: ?, response_headers: ?, error_body: ?, request_method: ?, request_path: ?) [doc return: UnprocessableEntityException]
+Petstore::Client::Errors::UnsupportedMediaTypeException.new(message: ?, response_body: ?, response_headers: ?, error_body: ?, request_method: ?, request_path: ?) [doc return: UnsupportedMediaTypeException]
+Petstore::Client::Errors::UpstreamFailureException.from_error_response(status_code, headers, body, request_method: ?, request_path: ?) [doc param status_code: Integer; param headers: ResponseHeaders, nil; param body: String, nil; param request_method: String, nil; param request_path: String, nil; return: ApiException]
 Petstore::Client::JsonLinesStream#close() [doc return: void]
-Petstore::Client::JsonLinesStream#each() [doc raise: Errors::SerializationError; raise: Errors::StreamError; raise: Errors::NetworkTimeoutError; return: Enumerator, self; yieldparam item: Object]
+Petstore::Client::JsonLinesStream#each() [doc raise: Errors::SerializationException; raise: Errors::StreamException; raise: Errors::NetworkTimeoutException; return: Enumerator, self; yieldparam item: Object]
 Petstore::Client::JsonLinesStream#headers() [doc return: ResponseHeaders]
 Petstore::Client::JsonLinesStream#inspect() [doc return: String]
 Petstore::Client::JsonLinesStream#status_code() [doc return: Integer]
 Petstore::Client::JsonLinesStream#to_s() [doc return: String]
 Petstore::Client::JsonLinesStream.new(source:, decoder:, max_line_bytes:, method:, path:, record_separated: ?) [doc param source: ByteStream; param decoder: #call, nil; param max_line_bytes: Integer; param method: String; param path: String; param record_separated: Boolean; return: JsonLinesStream]
 Petstore::Client::JsonLinesStream::RECORD_SEPARATOR = "\u001E"
+Petstore::Client::Models::AccessRefusal#attribute error: AccessRefusalError
+Petstore::Client::Models::AccessRefusal#inspect() [doc return: String]
+Petstore::Client::Models::AccessRefusal#to_s()
+Petstore::Client::Models::AccessRefusal#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: AccessRefusal]
+Petstore::Client::Models::AccessRefusal::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::AccessRefusal::JSON_KEY_MAP = Hash
+Petstore::Client::Models::AccessRefusal::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::AccessRefusal::OPENAPI_TYPES = Hash
+Petstore::Client::Models::AccessRefusal::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::AccessRefusalError#attribute code?: String
+Petstore::Client::Models::AccessRefusalError#inspect() [doc return: String]
+Petstore::Client::Models::AccessRefusalError#to_s()
+Petstore::Client::Models::AccessRefusalError#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: AccessRefusalError]
+Petstore::Client::Models::AccessRefusalError::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::AccessRefusalError::JSON_KEY_MAP = Hash
+Petstore::Client::Models::AccessRefusalError::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::AccessRefusalError::OPENAPI_TYPES = Hash
+Petstore::Client::Models::AccessRefusalError::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::Account#attribute id?: Integer
 Petstore::Client::Models::Account#attribute password?: String
 Petstore::Client::Models::Account#attribute username: String
@@ -1216,7 +1250,7 @@ Petstore::Client::Models::AliasContainers::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::AliasContainers::OPENAPI_TYPES = Hash
 Petstore::Client::Models::AliasContainers::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::AliasOfUnion.as_note(value) [doc param value: Object; return: Note, nil]
-Petstore::Client::Models::AliasOfUnion.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationError; return: Object]
+Petstore::Client::Models::AliasOfUnion.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationException; return: Object]
 Petstore::Client::Models::AliasOfUnion.from_note(variant) [doc param variant: Note; raise: ArgumentError; return: Note]
 Petstore::Client::Models::AliasOfUnion.note_variant?(value) [doc param value: Object; return: Boolean]
 Petstore::Client::Models::AliasOfUnion.openapi_one_of()
@@ -1554,7 +1588,7 @@ Petstore::Client::Models::Defaults::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::Defaults::OPENAPI_TYPES = Hash
 Petstore::Client::Models::Defaults::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::DefaultsMeasure.actual_instance(value) [doc param value: Object; return: Object, nil]
-Petstore::Client::Models::DefaultsMeasure.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationError; return: Object]
+Petstore::Client::Models::DefaultsMeasure.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationException; return: Object]
 Petstore::Client::Models::DefaultsMeasure.matched_instances(value) [doc param value: Object; return: Array<Object>]
 Petstore::Client::Models::DefaultsMeasure.openapi_any_of()
 Petstore::Client::Models::DefaultsMeasure::Composite#==(other)
@@ -1739,9 +1773,25 @@ Petstore::Client::Models::GeoPoint.members()
 Petstore::Client::Models::GeoPoint.new(*)
 Petstore::Client::Models::GeoPoint::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::GeoPoint::TUPLE_TYPES = ["Float", "Float", "String"]
-Petstore::Client::Models::IdOrCode.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationError; return: Object]
+Petstore::Client::Models::IdOrCode.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationException; return: Object]
 Petstore::Client::Models::IdOrCode.openapi_one_of()
 Petstore::Client::Models::IdOrCode.serialize_oneof(value)
+Petstore::Client::Models::JournalEntry.actual_instance(value) [doc param value: Object; return: Object, nil]
+Petstore::Client::Models::JournalEntry.as_lines_entry(value) [doc param value: Object; return: LinesEntry, nil]
+Petstore::Client::Models::JournalEntry.as_text_entry(value) [doc param value: Object; return: TextEntry, nil]
+Petstore::Client::Models::JournalEntry.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationException; return: Object]
+Petstore::Client::Models::JournalEntry.from_lines_entry(variant) [doc param variant: LinesEntry; raise: ArgumentError; return: LinesEntry]
+Petstore::Client::Models::JournalEntry.from_text_entry(variant) [doc param variant: TextEntry; raise: ArgumentError; return: TextEntry]
+Petstore::Client::Models::JournalEntry.lines_entry_variant?(value) [doc param value: Object; return: Boolean]
+Petstore::Client::Models::JournalEntry.matched_instances(value) [doc param value: Object; return: Array<Object>]
+Petstore::Client::Models::JournalEntry.openapi_any_of()
+Petstore::Client::Models::JournalEntry.text_entry_variant?(value) [doc param value: Object; return: Boolean]
+Petstore::Client::Models::JournalEntry::Composite#==(other)
+Petstore::Client::Models::JournalEntry::Composite#anyof_matched_instances()
+Petstore::Client::Models::JournalEntry::Composite#eql?(other)
+Petstore::Client::Models::JournalEntry::Composite#hash()
+Petstore::Client::Models::JournalEntry::Composite#method_missing(name, *args, &&)
+Petstore::Client::Models::JournalEntry::Composite.new(instances) [doc param instances: Array<Object>; return: Composite]
 Petstore::Client::Models::Label#attribute text?: String
 Petstore::Client::Models::Label#inspect() [doc return: String]
 Petstore::Client::Models::Label#to_s()
@@ -1753,7 +1803,7 @@ Petstore::Client::Models::Label::OPENAPI_TYPES = Hash
 Petstore::Client::Models::Label::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::LabelFilter.as_label_match(value) [doc param value: Object; return: LabelMatch, nil]
 Petstore::Client::Models::LabelFilter.as_label_not(value) [doc param value: Object; return: LabelNot, nil]
-Petstore::Client::Models::LabelFilter.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationError; return: Object]
+Petstore::Client::Models::LabelFilter.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationException; return: Object]
 Petstore::Client::Models::LabelFilter.from_label_match(variant) [doc param variant: LabelMatch; raise: ArgumentError; return: LabelMatch]
 Petstore::Client::Models::LabelFilter.from_label_not(variant) [doc param variant: LabelNot; raise: ArgumentError; return: LabelNot]
 Petstore::Client::Models::LabelFilter.label_match_variant?(value) [doc param value: Object; return: Boolean]
@@ -1779,7 +1829,7 @@ Petstore::Client::Models::LabelNot::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::LabelNot::OPENAPI_TYPES = Hash
 Petstore::Client::Models::LabelNot::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::LabelOrNote.as_note(value) [doc param value: Object; return: Note, nil]
-Petstore::Client::Models::LabelOrNote.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationError; return: Object]
+Petstore::Client::Models::LabelOrNote.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationException; return: Object]
 Petstore::Client::Models::LabelOrNote.from_note(variant) [doc param variant: Note; raise: ArgumentError; return: Note]
 Petstore::Client::Models::LabelOrNote.note_variant?(value) [doc param value: Object; return: Boolean]
 Petstore::Client::Models::LabelOrNote.openapi_one_of()
@@ -1813,6 +1863,20 @@ Petstore::Client::Models::LetterRoute.members()
 Petstore::Client::Models::LetterRoute.new(*)
 Petstore::Client::Models::LetterRoute::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::LetterRoute::TUPLE_TYPES = ["String", "Integer"]
+Petstore::Client::Models::LinesEntry#attribute lines: Array<String>
+Petstore::Client::Models::LinesEntry#attribute type: LinesEntry::TypeEnum
+Petstore::Client::Models::LinesEntry#inspect() [doc return: String]
+Petstore::Client::Models::LinesEntry#to_s()
+Petstore::Client::Models::LinesEntry#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: LinesEntry]
+Petstore::Client::Models::LinesEntry::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::LinesEntry::JSON_KEY_MAP = Hash
+Petstore::Client::Models::LinesEntry::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::LinesEntry::OPENAPI_TYPES = Hash
+Petstore::Client::Models::LinesEntry::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::LinesEntry::TypeEnum.all_vars()
+Petstore::Client::Models::LinesEntry::TypeEnum.validate!(value) [doc param value: Object; raise: ArgumentError; return: Object]
+Petstore::Client::Models::LinesEntry::TypeEnum::ENTRY = "entry"
+Petstore::Client::Models::LinesEntry::TypeEnum::VALUES = ["entry"]
 Petstore::Client::Models::Measurement#attribute value?: BigDecimal
 Petstore::Client::Models::Measurement#inspect() [doc return: String]
 Petstore::Client::Models::Measurement#to_s()
@@ -1868,7 +1932,7 @@ Petstore::Client::Models::Metadata::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::Model2faSettingsValueValue.actual_instance(value) [doc param value: Object; return: Object, nil]
 Petstore::Client::Models::Model2faSettingsValueValue.as_note(value) [doc param value: Object; return: Note, nil]
 Petstore::Client::Models::Model2faSettingsValueValue.as_tagged(value) [doc param value: Object; return: Tagged, nil]
-Petstore::Client::Models::Model2faSettingsValueValue.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationError; return: Object]
+Petstore::Client::Models::Model2faSettingsValueValue.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationException; return: Object]
 Petstore::Client::Models::Model2faSettingsValueValue.from_note(variant) [doc param variant: Note; raise: ArgumentError; return: Note]
 Petstore::Client::Models::Model2faSettingsValueValue.from_tagged(variant) [doc param variant: Tagged; raise: ArgumentError; return: Tagged]
 Petstore::Client::Models::Model2faSettingsValueValue.matched_instances(value) [doc param value: Object; return: Array<Object>]
@@ -2083,6 +2147,11 @@ Petstore::Client::Models::PetFood.openapi_discriminator_name()
 Petstore::Client::Models::PetFood.openapi_one_of()
 Petstore::Client::Models::PetFood.serialize_oneof(value)
 Petstore::Client::Models::PetFood.wet_food_variant?(value) [doc param value: Object; return: Boolean]
+Petstore::Client::Models::PetFoodType.all_vars()
+Petstore::Client::Models::PetFoodType.validate!(value) [doc param value: Object; raise: ArgumentError; return: Object]
+Petstore::Client::Models::PetFoodType::DRY = "dry"
+Petstore::Client::Models::PetFoodType::VALUES = ["dry", "wet"]
+Petstore::Client::Models::PetFoodType::WET = "wet"
 Petstore::Client::Models::PetLabel#attribute label: String
 Petstore::Client::Models::PetLabel#inspect() [doc return: String]
 Petstore::Client::Models::PetLabel#to_s()
@@ -2178,7 +2247,7 @@ Petstore::Client::Models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailR
 Petstore::Client::Models::PetTreatment.actual_instance(value) [doc param value: Object; return: Object, nil]
 Petstore::Client::Models::PetTreatment.as_medication(value) [doc param value: Object; return: Medication, nil]
 Petstore::Client::Models::PetTreatment.as_surgery(value) [doc param value: Object; return: Surgery, nil]
-Petstore::Client::Models::PetTreatment.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationError; return: Object]
+Petstore::Client::Models::PetTreatment.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationException; return: Object]
 Petstore::Client::Models::PetTreatment.from_medication(variant) [doc param variant: Medication; raise: ArgumentError; return: Medication]
 Petstore::Client::Models::PetTreatment.from_surgery(variant) [doc param variant: Surgery; raise: ArgumentError; return: Surgery]
 Petstore::Client::Models::PetTreatment.matched_instances(value) [doc param value: Object; return: Array<Object>]
@@ -2292,7 +2361,7 @@ Petstore::Client::Models::Priority::NUMBER_1 = 1
 Petstore::Client::Models::Priority::NUMBER_2 = 2
 Petstore::Client::Models::Priority::NUMBER_3 = 3
 Petstore::Client::Models::Priority::VALUES = [1, 2, 3]
-Petstore::Client::Models::ProbeHealthProbeParameter.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationError; return: Object]
+Petstore::Client::Models::ProbeHealthProbeParameter.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationException; return: Object]
 Petstore::Client::Models::ProbeHealthProbeParameter.openapi_one_of()
 Petstore::Client::Models::ProbeHealthProbeParameter.serialize_oneof(value)
 Petstore::Client::Models::ProjectNotFound#attribute code?: Integer
@@ -2324,7 +2393,7 @@ Petstore::Client::Models::Reading::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::Reading::OPENAPI_TYPES = Hash
 Petstore::Client::Models::Reading::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::ReadingInlineLevel.actual_instance(value) [doc param value: Object; return: Object, nil]
-Petstore::Client::Models::ReadingInlineLevel.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationError; return: Object]
+Petstore::Client::Models::ReadingInlineLevel.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationException; return: Object]
 Petstore::Client::Models::ReadingInlineLevel.matched_instances(value) [doc param value: Object; return: Array<Object>]
 Petstore::Client::Models::ReadingInlineLevel.openapi_any_of()
 Petstore::Client::Models::ReadingInlineLevel::Composite#==(other)
@@ -2334,7 +2403,7 @@ Petstore::Client::Models::ReadingInlineLevel::Composite#hash()
 Petstore::Client::Models::ReadingInlineLevel::Composite#method_missing(name, *args, &&)
 Petstore::Client::Models::ReadingInlineLevel::Composite.new(instances) [doc param instances: Array<Object>; return: Composite]
 Petstore::Client::Models::ReadingLevel.actual_instance(value) [doc param value: Object; return: Object, nil]
-Petstore::Client::Models::ReadingLevel.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationError; return: Object]
+Petstore::Client::Models::ReadingLevel.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationException; return: Object]
 Petstore::Client::Models::ReadingLevel.matched_instances(value) [doc param value: Object; return: Array<Object>]
 Petstore::Client::Models::ReadingLevel.openapi_any_of()
 Petstore::Client::Models::ReadingLevel::Composite#==(other)
@@ -2344,7 +2413,7 @@ Petstore::Client::Models::ReadingLevel::Composite#hash()
 Petstore::Client::Models::ReadingLevel::Composite#method_missing(name, *args, &&)
 Petstore::Client::Models::ReadingLevel::Composite.new(instances) [doc param instances: Array<Object>; return: Composite]
 Petstore::Client::Models::ReadingShape.actual_instance(value) [doc param value: Object; return: Object, nil]
-Petstore::Client::Models::ReadingShape.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationError; return: Object]
+Petstore::Client::Models::ReadingShape.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationException; return: Object]
 Petstore::Client::Models::ReadingShape.matched_instances(value) [doc param value: Object; return: Array<Object>]
 Petstore::Client::Models::ReadingShape.openapi_any_of()
 Petstore::Client::Models::ReadingShape::Composite#==(other)
@@ -2353,7 +2422,7 @@ Petstore::Client::Models::ReadingShape::Composite#eql?(other)
 Petstore::Client::Models::ReadingShape::Composite#hash()
 Petstore::Client::Models::ReadingShape::Composite#method_missing(name, *args, &&)
 Petstore::Client::Models::ReadingShape::Composite.new(instances) [doc param instances: Array<Object>; return: Composite]
-Petstore::Client::Models::Reference.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationError; return: Object]
+Petstore::Client::Models::Reference.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationException; return: Object]
 Petstore::Client::Models::Reference.openapi_one_of()
 Petstore::Client::Models::Reference.serialize_oneof(value)
 Petstore::Client::Models::RegisterPetWebhookRequest#attribute url: String
@@ -2418,7 +2487,7 @@ Petstore::Client::Models::ReservationReceipt::OPENAPI_TYPES = Hash
 Petstore::Client::Models::ReservationReceipt::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::ReserveStockResponse.as_reservation(value) [doc param value: Object; return: Reservation, nil]
 Petstore::Client::Models::ReserveStockResponse.as_reservation_receipt(value) [doc param value: Object; return: ReservationReceipt, nil]
-Petstore::Client::Models::ReserveStockResponse.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationError; return: Object]
+Petstore::Client::Models::ReserveStockResponse.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationException; return: Object]
 Petstore::Client::Models::ReserveStockResponse.from_reservation(variant) [doc param variant: Reservation; raise: ArgumentError; return: Reservation]
 Petstore::Client::Models::ReserveStockResponse.from_reservation_receipt(variant) [doc param variant: ReservationReceipt; raise: ArgumentError; return: ReservationReceipt]
 Petstore::Client::Models::ReserveStockResponse.openapi_one_of()
@@ -2453,7 +2522,7 @@ Petstore::Client::Models::Result::JSON_KEY_MAP = Hash
 Petstore::Client::Models::Result::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::Result::OPENAPI_TYPES = Hash
 Petstore::Client::Models::Result::REQUIRED_NULLABLE = Hash
-Petstore::Client::Models::RetentionLength.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationError; return: Object]
+Petstore::Client::Models::RetentionLength.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationException; return: Object]
 Petstore::Client::Models::RetentionLength.openapi_one_of()
 Petstore::Client::Models::RetentionLength.serialize_oneof(value)
 Petstore::Client::Models::Roster#attribute additional_properties?: untyped
@@ -2497,7 +2566,7 @@ Petstore::Client::Models::SetPetAvatarRequest::JSON_KEY_MAP = Hash
 Petstore::Client::Models::SetPetAvatarRequest::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::SetPetAvatarRequest::OPENAPI_TYPES = Hash
 Petstore::Client::Models::SetPetAvatarRequest::REQUIRED_NULLABLE = Hash
-Petstore::Client::Models::SetPetAvatarThumbnailRequest.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationError; return: Object]
+Petstore::Client::Models::SetPetAvatarThumbnailRequest.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationException; return: Object]
 Petstore::Client::Models::SetPetAvatarThumbnailRequest.openapi_one_of()
 Petstore::Client::Models::SetPetAvatarThumbnailRequest.serialize_oneof(value)
 Petstore::Client::Models::SetPetPreferencesRequest#attribute aliases?: Array<String>
@@ -2524,7 +2593,7 @@ Petstore::Client::Models::Shape#attribute shape_type: String
 Petstore::Client::Models::Shape#inspect() [doc return: String]
 Petstore::Client::Models::Shape#to_s()
 Petstore::Client::Models::Shape#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: Shape]
-Petstore::Client::Models::Shape.build_subtype(data) [doc param data: Object; raise: Errors::SerializationError; return: Shape]
+Petstore::Client::Models::Shape.build_subtype(data) [doc param data: Object; raise: Errors::SerializationException; return: Shape]
 Petstore::Client::Models::Shape::ATTRIBUTE_MAP = Hash
 Petstore::Client::Models::Shape::JSON_KEY_MAP = Hash
 Petstore::Client::Models::Shape::OPENAPI_DISCRIMINATOR_MAPPING = Hash
@@ -2554,7 +2623,7 @@ Petstore::Client::Models::Slot::OPENAPI_TYPES = Hash
 Petstore::Client::Models::Slot::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::SlotChoice.as_number_choice(value) [doc param value: Object; return: NumberChoice, nil]
 Petstore::Client::Models::SlotChoice.as_text_choice(value) [doc param value: Object; return: TextChoice, nil]
-Petstore::Client::Models::SlotChoice.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationError; return: Object]
+Petstore::Client::Models::SlotChoice.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationException; return: Object]
 Petstore::Client::Models::SlotChoice.from_number_choice(variant) [doc param variant: NumberChoice; raise: ArgumentError; return: NumberChoice]
 Petstore::Client::Models::SlotChoice.from_text_choice(variant) [doc param variant: TextChoice; raise: ArgumentError; return: TextChoice]
 Petstore::Client::Models::SlotChoice.number_choice_variant?(value) [doc param value: Object; return: Boolean]
@@ -2563,7 +2632,7 @@ Petstore::Client::Models::SlotChoice.serialize_oneof(value)
 Petstore::Client::Models::SlotChoice.text_choice_variant?(value) [doc param value: Object; return: Boolean]
 Petstore::Client::Models::SlotChoice2.actual_instance(value) [doc param value: Object; return: Object, nil]
 Petstore::Client::Models::SlotChoice2.as_slot_choice(value) [doc param value: Object; return: SlotChoice, nil]
-Petstore::Client::Models::SlotChoice2.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationError; return: Object]
+Petstore::Client::Models::SlotChoice2.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationException; return: Object]
 Petstore::Client::Models::SlotChoice2.from_slot_choice(variant) [doc param variant: SlotChoice; raise: ArgumentError; return: SlotChoice]
 Petstore::Client::Models::SlotChoice2.matched_instances(value) [doc param value: Object; return: Array<Object>]
 Petstore::Client::Models::SlotChoice2.openapi_any_of()
@@ -2604,6 +2673,29 @@ Petstore::Client::Models::Stage::ACTIVE = "active"
 Petstore::Client::Models::Stage::ACTIVE2 = "live"
 Petstore::Client::Models::Stage::ON_HOLD = "paused"
 Petstore::Client::Models::Stage::VALUES = ["paused", "active", "live"]
+Petstore::Client::Models::StampBase#attribute id?: String
+Petstore::Client::Models::StampBase#inspect() [doc return: String]
+Petstore::Client::Models::StampBase#to_s()
+Petstore::Client::Models::StampBase#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: StampBase]
+Petstore::Client::Models::StampBase::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::StampBase::JSON_KEY_MAP = Hash
+Petstore::Client::Models::StampBase::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::StampBase::OPENAPI_TYPES = Hash
+Petstore::Client::Models::StampBase::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::StampedRecord#attribute id?: String
+Petstore::Client::Models::StampedRecord#attribute object: StampedRecord::ObjectEnum
+Petstore::Client::Models::StampedRecord#inspect() [doc return: String]
+Petstore::Client::Models::StampedRecord#to_s()
+Petstore::Client::Models::StampedRecord#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: StampedRecord]
+Petstore::Client::Models::StampedRecord::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::StampedRecord::JSON_KEY_MAP = Hash
+Petstore::Client::Models::StampedRecord::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::StampedRecord::OPENAPI_TYPES = Hash
+Petstore::Client::Models::StampedRecord::ObjectEnum.all_vars()
+Petstore::Client::Models::StampedRecord::ObjectEnum.validate!(value) [doc param value: Object; raise: ArgumentError; return: Object]
+Petstore::Client::Models::StampedRecord::ObjectEnum::STAMP = "stamp"
+Petstore::Client::Models::StampedRecord::ObjectEnum::VALUES = ["stamp"]
+Petstore::Client::Models::StampedRecord::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::StateConflict#attribute code?: Integer
 Petstore::Client::Models::StateConflict#attribute message?: String
 Petstore::Client::Models::StateConflict#inspect() [doc return: String]
@@ -2635,6 +2727,21 @@ Petstore::Client::Models::StrictTag::JSON_KEY_MAP = Hash
 Petstore::Client::Models::StrictTag::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::StrictTag::OPENAPI_TYPES = Hash
 Petstore::Client::Models::StrictTag::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::SubmitTicket#attribute reply_channels?: Array<SubmitTicket::ReplyChannelsEnum>
+Petstore::Client::Models::SubmitTicket#attribute subject: String
+Petstore::Client::Models::SubmitTicket#inspect() [doc return: String]
+Petstore::Client::Models::SubmitTicket#to_s()
+Petstore::Client::Models::SubmitTicket#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: SubmitTicket]
+Petstore::Client::Models::SubmitTicket::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::SubmitTicket::JSON_KEY_MAP = Hash
+Petstore::Client::Models::SubmitTicket::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::SubmitTicket::OPENAPI_TYPES = Hash
+Petstore::Client::Models::SubmitTicket::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::SubmitTicket::ReplyChannelsEnum.all_vars()
+Petstore::Client::Models::SubmitTicket::ReplyChannelsEnum.validate!(value) [doc param value: Object; raise: ArgumentError; return: Object]
+Petstore::Client::Models::SubmitTicket::ReplyChannelsEnum::AUDIO = "audio"
+Petstore::Client::Models::SubmitTicket::ReplyChannelsEnum::TEXT = "text"
+Petstore::Client::Models::SubmitTicket::ReplyChannelsEnum::VALUES = ["text", "audio"]
 Petstore::Client::Models::Subscription#attribute bucket?: Bucket
 Petstore::Client::Models::Subscription#attribute interval?: Subscription::IntervalEnum
 Petstore::Client::Models::Subscription#attribute rank: Rank
@@ -2695,7 +2802,7 @@ Petstore::Client::Models::Tagged::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::Tagged::OPENAPI_TYPES = Hash
 Petstore::Client::Models::Tagged::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::Tally.as_medication(value) [doc param value: Object; return: Medication, nil]
-Petstore::Client::Models::Tally.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationError; return: Object]
+Petstore::Client::Models::Tally.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationException; return: Object]
 Petstore::Client::Models::Tally.from_medication(variant) [doc param variant: Medication; raise: ArgumentError; return: Medication]
 Petstore::Client::Models::Tally.medication_variant?(value) [doc param value: Object; return: Boolean]
 Petstore::Client::Models::Tally.openapi_one_of()
@@ -2718,6 +2825,20 @@ Petstore::Client::Models::TextChoice::JSON_KEY_MAP = Hash
 Petstore::Client::Models::TextChoice::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::TextChoice::OPENAPI_TYPES = Hash
 Petstore::Client::Models::TextChoice::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::TextEntry#attribute text: String
+Petstore::Client::Models::TextEntry#attribute type: TextEntry::TypeEnum
+Petstore::Client::Models::TextEntry#inspect() [doc return: String]
+Petstore::Client::Models::TextEntry#to_s()
+Petstore::Client::Models::TextEntry#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: TextEntry]
+Petstore::Client::Models::TextEntry::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::TextEntry::JSON_KEY_MAP = Hash
+Petstore::Client::Models::TextEntry::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::TextEntry::OPENAPI_TYPES = Hash
+Petstore::Client::Models::TextEntry::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::TextEntry::TypeEnum.all_vars()
+Petstore::Client::Models::TextEntry::TypeEnum.validate!(value) [doc param value: Object; raise: ArgumentError; return: Object]
+Petstore::Client::Models::TextEntry::TypeEnum::ENTRY = "entry"
+Petstore::Client::Models::TextEntry::TypeEnum::VALUES = ["entry"]
 Petstore::Client::Models::Tier.all_vars()
 Petstore::Client::Models::Tier.validate!(value) [doc param value: Object; raise: ArgumentError; return: Object]
 Petstore::Client::Models::Tier::LARGE = "l"
@@ -2726,7 +2847,7 @@ Petstore::Client::Models::Tier::SMALL = "s"
 Petstore::Client::Models::Tier::VALUES = ["s", "m", "l"]
 Petstore::Client::Models::TitledDiscriminatedMembers.as_dry_food(value) [doc param value: Object; return: DryFood, nil]
 Petstore::Client::Models::TitledDiscriminatedMembers.as_wet_food(value) [doc param value: Object; return: WetFood, nil]
-Petstore::Client::Models::TitledDiscriminatedMembers.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationError; return: Object]
+Petstore::Client::Models::TitledDiscriminatedMembers.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationException; return: Object]
 Petstore::Client::Models::TitledDiscriminatedMembers.dry_food_variant?(value) [doc param value: Object; return: Boolean]
 Petstore::Client::Models::TitledDiscriminatedMembers.from_dry_food(variant) [doc param variant: DryFood; raise: ArgumentError; return: DryFood]
 Petstore::Client::Models::TitledDiscriminatedMembers.from_wet_food(variant) [doc param variant: WetFood; raise: ArgumentError; return: WetFood]
@@ -2736,7 +2857,7 @@ Petstore::Client::Models::TitledDiscriminatedMembers.serialize_oneof(value)
 Petstore::Client::Models::TitledDiscriminatedMembers.wet_food_variant?(value) [doc param value: Object; return: Boolean]
 Petstore::Client::Models::TitledMembers.as_note(value) [doc param value: Object; return: Note, nil]
 Petstore::Client::Models::TitledMembers.as_tagged(value) [doc param value: Object; return: Tagged, nil]
-Petstore::Client::Models::TitledMembers.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationError; return: Object]
+Petstore::Client::Models::TitledMembers.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationException; return: Object]
 Petstore::Client::Models::TitledMembers.from_note(variant) [doc param variant: Note; raise: ArgumentError; return: Note]
 Petstore::Client::Models::TitledMembers.from_tagged(variant) [doc param variant: Tagged; raise: ArgumentError; return: Tagged]
 Petstore::Client::Models::TitledMembers.note_variant?(value) [doc param value: Object; return: Boolean]
@@ -2753,7 +2874,7 @@ Petstore::Client::Models::Token::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::Token::OPENAPI_TYPES = Hash
 Petstore::Client::Models::Token::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::TracingConfiguration.as_tracing_configuration2(value) [doc param value: Object; return: TracingConfiguration2, nil]
-Petstore::Client::Models::TracingConfiguration.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationError; return: Object]
+Petstore::Client::Models::TracingConfiguration.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationException; return: Object]
 Petstore::Client::Models::TracingConfiguration.from_tracing_configuration2(variant) [doc param variant: TracingConfiguration2; raise: ArgumentError; return: TracingConfiguration2]
 Petstore::Client::Models::TracingConfiguration.openapi_one_of()
 Petstore::Client::Models::TracingConfiguration.serialize_oneof(value)
@@ -2770,7 +2891,7 @@ Petstore::Client::Models::TracingConfiguration2::OPENAPI_TYPES = Hash
 Petstore::Client::Models::TracingConfiguration2::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::TreatmentChoice.as_medication(value) [doc param value: Object; return: Medication, nil]
 Petstore::Client::Models::TreatmentChoice.as_surgery(value) [doc param value: Object; return: Surgery, nil]
-Petstore::Client::Models::TreatmentChoice.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationError; return: Object]
+Petstore::Client::Models::TreatmentChoice.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationException; return: Object]
 Petstore::Client::Models::TreatmentChoice.from_medication(variant) [doc param variant: Medication; raise: ArgumentError; return: Medication]
 Petstore::Client::Models::TreatmentChoice.from_surgery(variant) [doc param variant: Surgery; raise: ArgumentError; return: Surgery]
 Petstore::Client::Models::TreatmentChoice.medication_variant?(value) [doc param value: Object; return: Boolean]
@@ -2780,7 +2901,7 @@ Petstore::Client::Models::TreatmentChoice.surgery_variant?(value) [doc param val
 Petstore::Client::Models::TreatmentRecord.actual_instance(value) [doc param value: Object; return: Object, nil]
 Petstore::Client::Models::TreatmentRecord.as_medication(value) [doc param value: Object; return: Medication, nil]
 Petstore::Client::Models::TreatmentRecord.as_surgery(value) [doc param value: Object; return: Surgery, nil]
-Petstore::Client::Models::TreatmentRecord.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationError; return: Object]
+Petstore::Client::Models::TreatmentRecord.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationException; return: Object]
 Petstore::Client::Models::TreatmentRecord.from_medication(variant) [doc param variant: Medication; raise: ArgumentError; return: Medication]
 Petstore::Client::Models::TreatmentRecord.from_surgery(variant) [doc param variant: Surgery; raise: ArgumentError; return: Surgery]
 Petstore::Client::Models::TreatmentRecord.matched_instances(value) [doc param value: Object; return: Array<Object>]
@@ -2879,7 +3000,7 @@ Petstore::Client::Models::Vehicle#attribute vehicle_type: String
 Petstore::Client::Models::Vehicle#inspect() [doc return: String]
 Petstore::Client::Models::Vehicle#to_s()
 Petstore::Client::Models::Vehicle#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: Vehicle]
-Petstore::Client::Models::Vehicle.build_subtype(data) [doc param data: Object; raise: Errors::SerializationError; return: Vehicle]
+Petstore::Client::Models::Vehicle.build_subtype(data) [doc param data: Object; raise: Errors::SerializationException; return: Vehicle]
 Petstore::Client::Models::Vehicle::ATTRIBUTE_MAP = Hash
 Petstore::Client::Models::Vehicle::JSON_KEY_MAP = Hash
 Petstore::Client::Models::Vehicle::OPENAPI_DISCRIMINATOR_MAPPING = Hash
@@ -2993,7 +3114,7 @@ Petstore::Client::Servers::SERVER_0 = Petstore::Client::ServerConfiguration
 Petstore::Client::Servers::SERVER_1 = Petstore::Client::ServerConfiguration
 Petstore::Client::Servers::SERVER_2 = Petstore::Client::ServerConfiguration
 Petstore::Client::SseStream#close() [doc return: void]
-Petstore::Client::SseStream#each() [doc raise: Errors::SerializationError; raise: Errors::ApiError; raise: Errors::NetworkError; return: Enumerator, self; yieldparam event: ServerSentEvent]
+Petstore::Client::SseStream#each() [doc raise: Errors::SerializationException; raise: Errors::ApiException; raise: Errors::NetworkException; return: Enumerator, self; yieldparam event: ServerSentEvent]
 Petstore::Client::SseStream#headers() [doc return: ResponseHeaders]
 Petstore::Client::SseStream#inspect() [doc return: String]
 Petstore::Client::SseStream#status_code() [doc return: Integer]
@@ -3163,6 +3284,8 @@ class Petstore::Client::Api::Options::SetPetAvatarPngOptions
 class Petstore::Client::Api::Options::SetPetAvatarThumbnailOptions
 class Petstore::Client::Api::Options::SetPetPreferencesOptions
 class Petstore::Client::Api::Options::SubmitAllowanceOptions
+class Petstore::Client::Api::Options::SubmitTicket0Options
+class Petstore::Client::Api::Options::SubmitTicketOptions
 class Petstore::Client::Api::Options::TakeLockOptions
 class Petstore::Client::Api::Options::TraceMemoOptions
 class Petstore::Client::Api::Options::UpdatePetOptions
@@ -3206,45 +3329,48 @@ class Petstore::Client::CancellationToken
 class Petstore::Client::Configuration
 class Petstore::Client::Configuration::Builder
 class Petstore::Client::DefaultApiClient < Petstore::Client::ApiClient
-class Petstore::Client::Errors::ApiError < Petstore::Client::Errors::OpenAPIError
-class Petstore::Client::Errors::BadGatewayError < Petstore::Client::Errors::ServerError
-class Petstore::Client::Errors::BadRequestError < Petstore::Client::Errors::ClientError
-class Petstore::Client::Errors::CancelledError < StandardError
-class Petstore::Client::Errors::ClientError < Petstore::Client::Errors::ApiError
-class Petstore::Client::Errors::ConflictError < Petstore::Client::Errors::ClientError
-class Petstore::Client::Errors::ForbiddenError < Petstore::Client::Errors::ClientError
-class Petstore::Client::Errors::GatewayTimeoutError < Petstore::Client::Errors::ServerError
-class Petstore::Client::Errors::GoneError < Petstore::Client::Errors::ClientError
-class Petstore::Client::Errors::InternalServerError < Petstore::Client::Errors::ServerError
-class Petstore::Client::Errors::LockedError < Petstore::Client::Errors::ClientError
-class Petstore::Client::Errors::MemberNotFoundError < Petstore::Client::Errors::NotFoundError
-class Petstore::Client::Errors::MethodNotAllowedError < Petstore::Client::Errors::ClientError
-class Petstore::Client::Errors::NetworkError < Petstore::Client::Errors::ApiError
-class Petstore::Client::Errors::NetworkTimeoutError < Petstore::Client::Errors::NetworkError
-class Petstore::Client::Errors::NotFoundError < Petstore::Client::Errors::ClientError
-class Petstore::Client::Errors::NotImplementedError < Petstore::Client::Errors::ServerError
-class Petstore::Client::Errors::OAuth2ServerError < Petstore::Client::Errors::OpenAPIError
-class Petstore::Client::Errors::OAuth2TokenError < Petstore::Client::Errors::OpenAPIError
-class Petstore::Client::Errors::OpenAPIError < StandardError
-class Petstore::Client::Errors::PaginationError < Petstore::Client::Errors::OpenAPIError
-class Petstore::Client::Errors::PayloadTooLargeError < Petstore::Client::Errors::ClientError
-class Petstore::Client::Errors::PaymentRequiredError < Petstore::Client::Errors::ClientError
-class Petstore::Client::Errors::ProjectNotFoundError < Petstore::Client::Errors::NotFoundError
-class Petstore::Client::Errors::RejectedRequestError < Petstore::Client::Errors::ClientError
-class Petstore::Client::Errors::RequestTimeoutError < Petstore::Client::Errors::ClientError
-class Petstore::Client::Errors::ResponseTooLargeError < Petstore::Client::Errors::ApiError
-class Petstore::Client::Errors::SerializationError < Petstore::Client::Errors::OpenAPIError
-class Petstore::Client::Errors::ServerError < Petstore::Client::Errors::ApiError
-class Petstore::Client::Errors::ServiceUnavailableError < Petstore::Client::Errors::ServerError
-class Petstore::Client::Errors::StateConflictError < Petstore::Client::Errors::ClientError
-class Petstore::Client::Errors::StreamError < Petstore::Client::Errors::NetworkError
-class Petstore::Client::Errors::TooManyRequestsError < Petstore::Client::Errors::ClientError
-class Petstore::Client::Errors::UnauthorizedError < Petstore::Client::Errors::ClientError
-class Petstore::Client::Errors::UnexpectedFailureError < Petstore::Client::Errors::ApiError
-class Petstore::Client::Errors::UnprocessableEntityError < Petstore::Client::Errors::ClientError
-class Petstore::Client::Errors::UnsupportedMediaTypeError < Petstore::Client::Errors::ClientError
-class Petstore::Client::Errors::UpstreamFailureError < Petstore::Client::Errors::ServerError
+class Petstore::Client::Errors::AccessRefusalException < Petstore::Client::Errors::ForbiddenException
+class Petstore::Client::Errors::ApiException < Petstore::Client::Errors::OpenAPIException
+class Petstore::Client::Errors::BadGatewayException < Petstore::Client::Errors::ServerException
+class Petstore::Client::Errors::BadRequestException < Petstore::Client::Errors::ClientException
+class Petstore::Client::Errors::CancelledException < StandardError
+class Petstore::Client::Errors::ClientException < Petstore::Client::Errors::ApiException
+class Petstore::Client::Errors::ConflictException < Petstore::Client::Errors::ClientException
+class Petstore::Client::Errors::ForbiddenException < Petstore::Client::Errors::ClientException
+class Petstore::Client::Errors::GatewayTimeoutException < Petstore::Client::Errors::ServerException
+class Petstore::Client::Errors::GoneException < Petstore::Client::Errors::ClientException
+class Petstore::Client::Errors::InternalServerErrorException < Petstore::Client::Errors::ServerException
+class Petstore::Client::Errors::LockedException < Petstore::Client::Errors::ClientException
+class Petstore::Client::Errors::MemberNotFoundException < Petstore::Client::Errors::NotFoundException
+class Petstore::Client::Errors::MethodNotAllowedException < Petstore::Client::Errors::ClientException
+class Petstore::Client::Errors::NetworkException < Petstore::Client::Errors::ApiException
+class Petstore::Client::Errors::NetworkTimeoutException < Petstore::Client::Errors::NetworkException
+class Petstore::Client::Errors::NotFoundException < Petstore::Client::Errors::ClientException
+class Petstore::Client::Errors::NotImplementedException < Petstore::Client::Errors::ServerException
+class Petstore::Client::Errors::OAuth2ServerException < Petstore::Client::Errors::OpenAPIException
+class Petstore::Client::Errors::OAuth2TokenException < Petstore::Client::Errors::OpenAPIException
+class Petstore::Client::Errors::OpenAPIException < StandardError
+class Petstore::Client::Errors::PaginationException < Petstore::Client::Errors::OpenAPIException
+class Petstore::Client::Errors::PayloadTooLargeException < Petstore::Client::Errors::ClientException
+class Petstore::Client::Errors::PaymentRequiredException < Petstore::Client::Errors::ClientException
+class Petstore::Client::Errors::ProjectNotFoundException < Petstore::Client::Errors::NotFoundException
+class Petstore::Client::Errors::RejectedRequestException < Petstore::Client::Errors::ClientException
+class Petstore::Client::Errors::RequestTimeoutException < Petstore::Client::Errors::ClientException
+class Petstore::Client::Errors::ResponseTooLargeException < Petstore::Client::Errors::ApiException
+class Petstore::Client::Errors::SerializationException < Petstore::Client::Errors::OpenAPIException
+class Petstore::Client::Errors::ServerException < Petstore::Client::Errors::ApiException
+class Petstore::Client::Errors::ServiceUnavailableException < Petstore::Client::Errors::ServerException
+class Petstore::Client::Errors::StateConflictException < Petstore::Client::Errors::ClientException
+class Petstore::Client::Errors::StreamException < Petstore::Client::Errors::NetworkException
+class Petstore::Client::Errors::TooManyRequestsException < Petstore::Client::Errors::ClientException
+class Petstore::Client::Errors::UnauthorizedException < Petstore::Client::Errors::ClientException
+class Petstore::Client::Errors::UnexpectedFailureException < Petstore::Client::Errors::ApiException
+class Petstore::Client::Errors::UnprocessableEntityException < Petstore::Client::Errors::ClientException
+class Petstore::Client::Errors::UnsupportedMediaTypeException < Petstore::Client::Errors::ClientException
+class Petstore::Client::Errors::UpstreamFailureException < Petstore::Client::Errors::ServerException
 class Petstore::Client::JsonLinesStream include Enumerable
+class Petstore::Client::Models::AccessRefusal < Dry::Struct
+class Petstore::Client::Models::AccessRefusalError < Dry::Struct
 class Petstore::Client::Models::Account < Dry::Struct
 class Petstore::Client::Models::AddPetPhotosRequest < Dry::Struct
 class Petstore::Client::Models::Adoption < Dry::Struct
@@ -3303,12 +3429,15 @@ class Petstore::Client::Models::FormatDefaults < Dry::Struct
 class Petstore::Client::Models::Freeform < Dry::Struct
 class Petstore::Client::Models::FulfilmentState
 class Petstore::Client::Models::GeoPoint < Data
+class Petstore::Client::Models::JournalEntry::Composite
 class Petstore::Client::Models::Label < Dry::Struct
 class Petstore::Client::Models::LabelMatch < Dry::Struct
 class Petstore::Client::Models::LabelNot < Dry::Struct
 class Petstore::Client::Models::Ledger < Dry::Struct
 class Petstore::Client::Models::Letter < Dry::Struct
 class Petstore::Client::Models::LetterRoute < Data
+class Petstore::Client::Models::LinesEntry < Dry::Struct
+class Petstore::Client::Models::LinesEntry::TypeEnum
 class Petstore::Client::Models::Measurement < Dry::Struct
 class Petstore::Client::Models::Medication < Dry::Struct
 class Petstore::Client::Models::MemberNotFound < Dry::Struct
@@ -3331,6 +3460,7 @@ class Petstore::Client::Models::PetArchivePage < Dry::Struct
 class Petstore::Client::Models::PetCatalogPage < Dry::Struct
 class Petstore::Client::Models::PetCriteria < Dry::Struct
 class Petstore::Client::Models::PetEventPage < Dry::Struct
+class Petstore::Client::Models::PetFoodType
 class Petstore::Client::Models::PetLabel < Dry::Struct
 class Petstore::Client::Models::PetMatchPage < Dry::Struct
 class Petstore::Client::Models::PetNextUrlPage < Dry::Struct
@@ -3378,9 +3508,14 @@ class Petstore::Client::Models::SlotChoice2::Composite
 class Petstore::Client::Models::Sparse < Dry::Struct
 class Petstore::Client::Models::Square < Petstore::Client::Models::Shape
 class Petstore::Client::Models::Stage
+class Petstore::Client::Models::StampBase < Dry::Struct
+class Petstore::Client::Models::StampedRecord < Dry::Struct
+class Petstore::Client::Models::StampedRecord::ObjectEnum
 class Petstore::Client::Models::StateConflict < Dry::Struct
 class Petstore::Client::Models::StockItem < Dry::Struct
 class Petstore::Client::Models::StrictTag < Dry::Struct
+class Petstore::Client::Models::SubmitTicket < Dry::Struct
+class Petstore::Client::Models::SubmitTicket::ReplyChannelsEnum
 class Petstore::Client::Models::Subscription < Dry::Struct
 class Petstore::Client::Models::Subscription::IntervalEnum
 class Petstore::Client::Models::Surgery < Dry::Struct
@@ -3390,6 +3525,8 @@ class Petstore::Client::Models::Tagged < Dry::Struct
 class Petstore::Client::Models::Tagged::ModesEnum
 class Petstore::Client::Models::Task < Dry::Struct
 class Petstore::Client::Models::TextChoice < Dry::Struct
+class Petstore::Client::Models::TextEntry < Dry::Struct
+class Petstore::Client::Models::TextEntry::TypeEnum
 class Petstore::Client::Models::Tier
 class Petstore::Client::Models::Token < Dry::Struct
 class Petstore::Client::Models::TracingConfiguration2 < Dry::Struct
@@ -3443,6 +3580,7 @@ module Petstore::Client::Models::AliasOfUnion
 module Petstore::Client::Models::ConstUnion
 module Petstore::Client::Models::DefaultsMeasure
 module Petstore::Client::Models::IdOrCode
+module Petstore::Client::Models::JournalEntry
 module Petstore::Client::Models::LabelFilter
 module Petstore::Client::Models::LabelOrNote
 module Petstore::Client::Models::Model2faSettingsValueValue
@@ -3467,11 +3605,11 @@ module Petstore::Client::Models::TreatmentChoice
 module Petstore::Client::Models::TreatmentRecord
 module Petstore::Client::Servers
 module Petstore::Client::Types include Petstore::Client::Types::Builder
-protected Petstore::Client::Api::BaseApi#invoke_api(method, path, query_params, header_params, body, accepts, content_type, return_type, auth = ?, operation_id: ?) [doc param method: String; param path: String; param query_params: Hash; param header_params: Hash; param body: Object, nil; param accepts: Array<String>; param content_type: String, nil; param return_type: String, nil; param auth: Object, nil; param operation_id: String, nil; raise: Errors::ApiError; return: Object, nil]
-protected Petstore::Client::Api::BaseApi#invoke_api_for_json_lines(method, path, query_params, header_params, body, accepts, content_type, auth = ?, item_type: ?, stream_options: ?, raw_body: ?, operation_id: ?, request_options: ?, error_schemas: ?, spec_operation_id: ?, url_template: ?, record_separated: ?) [doc param method: String; param path: String; param query_params: Hash; param header_params: Hash; param body: Object, nil; param accepts: Array<String>; param content_type: String, nil; param auth: Object, nil; param item_type: String, nil; param stream_options: StreamOptions, nil; param operation_id: String, nil; param request_options: Object, nil; param error_schemas: Hash{String => Class}, nil; param spec_operation_id: String, nil; param url_template: String, nil; param record_separated: Boolean; raise: Errors::ApiError; return: JsonLinesStream]
-protected Petstore::Client::Api::BaseApi#invoke_api_for_result(method, path, query_params, header_params, body, accepts, content_type, return_type, auth = ?, raw_body: ?, operation_id: ?, request_options: ?, error_schemas: ?, spec_operation_id: ?, url_template: ?, stream: ?, idle_timeout: ?) [doc param method: String; param path: String; param query_params: Hash; param header_params: Hash; param body: Object, nil; param accepts: Array<String>; param content_type: String, nil; param return_type: String, Hash{Integer, String => String}, nil; param auth: Object, nil; param operation_id: String, nil; param request_options: Object, nil; param error_schemas: Hash{String => Class}, nil; param spec_operation_id: String, nil; param url_template: String, nil; param stream: Boolean; param idle_timeout: Numeric, nil; raise: Errors::ApiError; raise: Errors::SerializationError; return: ApiResult]
-protected Petstore::Client::Api::BaseApi#invoke_api_for_sse(method, path, query_params, header_params, body, accepts, content_type, auth = ?, item_type: ?, terminator: ?, stream_options: ?, raw_body: ?, operation_id: ?, request_options: ?, error_schemas: ?, spec_operation_id: ?, url_template: ?) [doc param method: String; param path: String; param query_params: Hash; param header_params: Hash; param body: Object, nil; param accepts: Array<String>; param content_type: String, nil; param auth: Object, nil; param item_type: String, nil; param terminator: String, nil; param stream_options: StreamOptions, nil; param operation_id: String, nil; param request_options: Object, nil; param error_schemas: Hash{String => Class}, nil; param spec_operation_id: String, nil; param url_template: String, nil; raise: Errors::ApiError; return: SseStream]
-protected Petstore::Client::Api::BaseApi#invoke_api_for_stream(method, path, query_params, header_params, body, accepts, content_type, auth = ?, raw_body: ?, operation_id: ?, request_options: ?, error_schemas: ?, spec_operation_id: ?, url_template: ?) [doc param method: String; param path: String; param query_params: Hash; param header_params: Hash; param body: Object, nil; param accepts: Array<String>; param content_type: String, nil; param auth: Object, nil; param operation_id: String, nil; param request_options: Object, nil; param error_schemas: Hash{String => Class}, nil; param spec_operation_id: String, nil; param url_template: String, nil; raise: Errors::ApiError; return: ApiResult]
+protected Petstore::Client::Api::BaseApi#invoke_api(method, path, query_params, header_params, body, accepts, content_type, return_type, auth = ?, operation_id: ?) [doc param method: String; param path: String; param query_params: Hash; param header_params: Hash; param body: Object, nil; param accepts: Array<String>; param content_type: String, nil; param return_type: String, nil; param auth: Object, nil; param operation_id: String, nil; raise: Errors::ApiException; return: Object, nil]
+protected Petstore::Client::Api::BaseApi#invoke_api_for_json_lines(method, path, query_params, header_params, body, accepts, content_type, auth = ?, item_type: ?, stream_options: ?, raw_body: ?, operation_id: ?, request_options: ?, error_schemas: ?, spec_operation_id: ?, url_template: ?, record_separated: ?) [doc param method: String; param path: String; param query_params: Hash; param header_params: Hash; param body: Object, nil; param accepts: Array<String>; param content_type: String, nil; param auth: Object, nil; param item_type: String, nil; param stream_options: StreamOptions, nil; param operation_id: String, nil; param request_options: Object, nil; param error_schemas: Hash{String => Class}, nil; param spec_operation_id: String, nil; param url_template: String, nil; param record_separated: Boolean; raise: Errors::ApiException; return: JsonLinesStream]
+protected Petstore::Client::Api::BaseApi#invoke_api_for_result(method, path, query_params, header_params, body, accepts, content_type, return_type, auth = ?, raw_body: ?, operation_id: ?, request_options: ?, error_schemas: ?, spec_operation_id: ?, url_template: ?, stream: ?, idle_timeout: ?) [doc param method: String; param path: String; param query_params: Hash; param header_params: Hash; param body: Object, nil; param accepts: Array<String>; param content_type: String, nil; param return_type: String, Hash{Integer, String => String}, nil; param auth: Object, nil; param operation_id: String, nil; param request_options: Object, nil; param error_schemas: Hash{String => Class}, nil; param spec_operation_id: String, nil; param url_template: String, nil; param stream: Boolean; param idle_timeout: Numeric, nil; raise: Errors::ApiException; raise: Errors::SerializationException; return: ApiResult]
+protected Petstore::Client::Api::BaseApi#invoke_api_for_sse(method, path, query_params, header_params, body, accepts, content_type, auth = ?, item_type: ?, terminator: ?, stream_options: ?, raw_body: ?, operation_id: ?, request_options: ?, error_schemas: ?, spec_operation_id: ?, url_template: ?) [doc param method: String; param path: String; param query_params: Hash; param header_params: Hash; param body: Object, nil; param accepts: Array<String>; param content_type: String, nil; param auth: Object, nil; param item_type: String, nil; param terminator: String, nil; param stream_options: StreamOptions, nil; param operation_id: String, nil; param request_options: Object, nil; param error_schemas: Hash{String => Class}, nil; param spec_operation_id: String, nil; param url_template: String, nil; raise: Errors::ApiException; return: SseStream]
+protected Petstore::Client::Api::BaseApi#invoke_api_for_stream(method, path, query_params, header_params, body, accepts, content_type, auth = ?, raw_body: ?, operation_id: ?, request_options: ?, error_schemas: ?, spec_operation_id: ?, url_template: ?) [doc param method: String; param path: String; param query_params: Hash; param header_params: Hash; param body: Object, nil; param accepts: Array<String>; param content_type: String, nil; param auth: Object, nil; param operation_id: String, nil; param request_options: Object, nil; param error_schemas: Hash{String => Class}, nil; param spec_operation_id: String, nil; param url_template: String, nil; raise: Errors::ApiException; return: ApiResult]
 protected Petstore::Client::Api::BaseApi#requirement_authenticator(*groups) [doc param groups: Array<Array<String>>; return: Authenticator, nil]
 protected Petstore::Client::Api::BaseApi#scheme_authenticator(*names) [doc param names: Array<String>; return: Authenticator, nil]
 protected Petstore::Client::Auth::AllOfAuthenticator#parts()

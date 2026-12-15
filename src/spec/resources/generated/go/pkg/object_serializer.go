@@ -40,9 +40,9 @@ func stringifyDate(value civil.Date) string {
 	return value.String()
 }
 
-// newSerializationError constructs a SerializationError with fixed state.
-func newSerializationError(message string, cause error) *SerializationError {
-	return errors_pkg.NewSerializationError(message, cause)
+// newSerializationException constructs a SerializationException with fixed state.
+func newSerializationException(message string, cause error) *SerializationException {
+	return errors_pkg.NewSerializationException(message, cause)
 }
 
 // oneOfUnwrapper is implemented by oneOf/anyOf wrapper types.
@@ -53,7 +53,7 @@ type oneOfUnwrapper interface {
 // serialize serializes an object to a JSON byte slice.
 //
 // Unwraps oneOf/anyOf wrapper types before serialization. Returns a
-// *SerializationError if serialization fails.
+// *SerializationException if serialization fails.
 func serialize(object any) ([]byte, error) {
 	if wrapper, ok := object.(oneOfUnwrapper); ok {
 		object = wrapper.GetActualInstance()
@@ -67,7 +67,7 @@ func serialize(object any) ([]byte, error) {
 	enc := json.NewEncoder(&buf)
 	enc.SetEscapeHTML(false)
 	if err := enc.Encode(withWireScalars(object)); err != nil {
-		return nil, newSerializationError(
+		return nil, newSerializationException(
 			fmt.Sprintf("failed to serialize object to JSON: %v", err),
 			err,
 		)
@@ -222,7 +222,7 @@ const maxJSONDepth = 1000
 
 // deserialize parses a JSON byte slice into the target value.
 //
-// An empty slice leaves the target untouched. Returns a *SerializationError if
+// An empty slice leaves the target untouched. Returns a *SerializationException if
 // the nesting depth limit is exceeded or parsing fails.
 func deserialize(data []byte, target any) error {
 	if len(data) == 0 {
@@ -238,7 +238,7 @@ func deserialize(data []byte, target any) error {
 	}
 
 	if depth := jsonMaxDepth(data); depth > maxJSONDepth {
-		return newSerializationError(
+		return newSerializationException(
 			fmt.Sprintf("JSON nesting depth %d exceeds limit %d", depth, maxJSONDepth),
 			nil,
 		)
@@ -250,14 +250,14 @@ func deserialize(data []byte, target any) error {
 
 	if holdsBytes(reflect.TypeOf(target)) {
 		if err := checkStrictBase64(data); err != nil {
-			return newSerializationError(fmt.Sprintf("failed to deserialize JSON: %v", err), err)
+			return newSerializationException(fmt.Sprintf("failed to deserialize JSON: %v", err), err)
 		}
 	}
 
 	if holdsDuration(reflect.TypeOf(target)) {
 		decoded, err := protoduration.DecodeJSON(data)
 		if err != nil {
-			return newSerializationError(
+			return newSerializationException(
 				fmt.Sprintf("failed to deserialize JSON: %v", err),
 				err,
 			)
@@ -266,7 +266,7 @@ func deserialize(data []byte, target any) error {
 	}
 
 	if err := json.Unmarshal(data, target); err != nil {
-		return newSerializationError(
+		return newSerializationException(
 			fmt.Sprintf("failed to deserialize JSON: %v", err),
 			err,
 		)
@@ -352,7 +352,7 @@ func checkBase64Value(value any) error {
 	return nil
 }
 
-/* checkNullElements fails with a *SerializationError when the target is a slice,
+/* checkNullElements fails with a *SerializationException when the target is a slice,
  * array or map whose element type cannot hold nil and the JSON carries a null
  * for one of its elements. encoding/json decodes such a null as the element's
  * zero value without an error, which the other SDKs reject. A null container
@@ -404,7 +404,7 @@ func checkNullElement(item json.RawMessage, elem reflect.Type, where string) err
 		case reflect.Pointer, reflect.Interface:
 			return nil
 		}
-		return newSerializationError(
+		return newSerializationException(
 			fmt.Sprintf("failed to deserialize JSON: null element %s", where),
 			nil,
 		)
@@ -650,7 +650,7 @@ func toFormValue(value any) string {
 // resolveOneOf resolves a oneOf schema by trying each candidate deserializer in order.
 //
 // Each candidate receives parsed JSON (map/slice/primitive) and returns a deserialized
-// value or an error. Returns the first successful result, or a *SerializationError if no
+// value or an error. Returns the first successful result, or a *SerializationException if no
 // candidate matches the JSON — a payload satisfying none of the declared variants is a
 // contract violation and must fail loudly rather than be silently dropped to nil.
 func resolveOneOf(data any, candidates []func(any) (any, error)) (any, error) {
@@ -660,13 +660,13 @@ func resolveOneOf(data any, candidates []func(any) (any, error)) (any, error) {
 			return result, nil
 		}
 	}
-	return nil, newSerializationError("No oneOf/anyOf variant matched the JSON", nil)
+	return nil, newSerializationException("No oneOf/anyOf variant matched the JSON", nil)
 }
 
 // resolveAnyOf resolves an anyOf schema by trying each candidate deserializer in order.
 // Delegates to resolveOneOf.
 //
-// Returns the first successful result, or a *SerializationError if no candidate matches
+// Returns the first successful result, or a *SerializationException if no candidate matches
 // the JSON.
 func resolveAnyOf(data any, candidates []func(any) (any, error)) (any, error) {
 	return resolveOneOf(data, candidates)

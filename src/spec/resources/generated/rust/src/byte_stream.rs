@@ -31,11 +31,11 @@ use crate::api_stream_response::BodyStream;
 /// [`close`](Self::close) is idempotent and aborts the connection instead of
 /// draining the rest of the body; dropping the stream does the same, so stopping
 /// early never leaves a connection busy. A failure after the headers is the last
-/// item, a [`StreamError`](crate::errors::StreamError); a stall longer than the
+/// item, a [`StreamException`](crate::errors::StreamException); a stall longer than the
 /// transport's `idle_timeout` is a
-/// [`NetworkTimeoutError`](crate::errors::NetworkTimeoutError). Closing the
+/// [`NetworkTimeoutException`](crate::errors::NetworkTimeoutException). Closing the
 /// client cancels the streams still open: their next read is a
-/// [`ConfigurationError::InvalidState`](crate::errors::ConfigurationError::InvalidState).
+/// [`ConfigurationException::InvalidState`](crate::errors::ConfigurationException::InvalidState).
 ///
 /// The `Debug` and `Display` forms show the status code and the number of bytes
 /// delivered, never the headers, the URL or the content.

@@ -81,7 +81,7 @@ defmodule PetstoreClient.Models.TitledDiscriminatedMembers do
   # The discriminator is read by key, which only a JSON object supports; any
   # other non-nil value is a wire-shape failure, not a raw Access error.
   def build(data) when not is_map(data) and not is_nil(data) do
-    raise PetstoreClient.Errors.SerializationError,
+    raise PetstoreClient.Errors.SerializationException,
       message: "Expected a JSON object for TitledDiscriminatedMembers, got #{inspect(data)}"
   end
 
@@ -92,7 +92,7 @@ defmodule PetstoreClient.Models.TitledDiscriminatedMembers do
     # which throw on union no-match (5 of 12 SDKs already strict;
     # we promote Elixir to the same behaviour here).
     if is_nil(discriminator_value) do
-      raise PetstoreClient.Errors.SerializationError,
+      raise PetstoreClient.Errors.SerializationException,
         message:
           "Missing discriminator '#{openapi_discriminator_name()}' for TitledDiscriminatedMembers"
     end

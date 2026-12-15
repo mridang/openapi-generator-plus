@@ -26,7 +26,7 @@ module Petstore::Client
   # nothing to close. A failed page request raises its SDK error from the read
   # that needed it, after the items of the earlier pages were delivered, and
   # ends that iteration; a cursor equal to the one just sent raises a
-  # {Errors::PaginationError} from the next read, after the items of the page
+  # {Errors::PaginationException} from the next read, after the items of the page
   # that repeated it.
   class Paginator
     include Enumerable
@@ -210,7 +210,7 @@ module Petstore::Client
       end
 
       def repeated_error
-        Errors::PaginationError.new(
+        Errors::PaginationException.new(
           'The server returned the cursor that was just sent, so the list cannot advance', @request_path
         )
       end
@@ -253,7 +253,7 @@ module Petstore::Client
             raise repeated_error if target == @url
 
             @url = target
-          rescue Errors::PaginationError => e
+          rescue Errors::PaginationException => e
             @repeated = e
           end
         end
@@ -277,7 +277,7 @@ module Petstore::Client
       end
 
       def repeated_error
-        Errors::PaginationError.new(
+        Errors::PaginationException.new(
           'The server returned a next link to the page that was just read, so the list cannot advance',
           @request_path
         )
@@ -288,13 +288,13 @@ module Petstore::Client
         base = URI.parse(@base_url)
         target = URI.parse(@url || @base_url).merge(URI.parse(link.strip))
         unless same_origin?(base, target)
-          raise Errors::PaginationError.new(
+          raise Errors::PaginationException.new(
             'The next link leaves the origin of the request and was not followed', @request_path
           )
         end
         target.to_s
       rescue URI::Error
-        raise Errors::PaginationError.new('The next link is not a valid URI', @request_path)
+        raise Errors::PaginationException.new('The next link is not a valid URI', @request_path)
       end
 
       def same_origin?(left, right)

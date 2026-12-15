@@ -52,9 +52,9 @@ func TestDefaultApiClient_TheTimeoutIsOneBudgetForEveryRedirectHop(t *testing.T)
 		return NewDefaultApiClient(transport).SendRequest("GET", chasmHTTPURL+"/test/redirect/chain/1", map[string]string{}, nil)
 	}
 	_, err := send(1200)
-	var timeoutErr *pkgerrors.NetworkTimeoutError
+	var timeoutErr *pkgerrors.NetworkTimeoutException
 	if !errors.As(err, &timeoutErr) {
-		t.Fatalf("expected *NetworkTimeoutError under a 1200 ms budget, got %T: %v", err, err)
+		t.Fatalf("expected *NetworkTimeoutException under a 1200 ms budget, got %T: %v", err, err)
 	}
 	resp, err := send(5000)
 	if err != nil {
@@ -253,9 +253,9 @@ func TestDefaultApiClient_TimesOutOnSlowEndpoint(t *testing.T) {
 	}
 	client := NewDefaultApiClient(transport)
 	_, err := client.SendRequest("GET", chasmHTTPURL+"/test/slow", map[string]string{}, nil)
-	var timeoutErr *pkgerrors.NetworkTimeoutError
+	var timeoutErr *pkgerrors.NetworkTimeoutException
 	if !errors.As(err, &timeoutErr) {
-		t.Fatalf("expected *NetworkTimeoutError, got %T: %v", err, err)
+		t.Fatalf("expected *NetworkTimeoutException, got %T: %v", err, err)
 	}
 }
 
@@ -430,9 +430,9 @@ func TestDefaultApiClient_ConnectDeadlineRaisesNetworkTimeoutException(t *testin
 		t.Fatal(err)
 	}
 	_, err = NewDefaultApiClient(transport).SendRequest("GET", "http://203.0.113.1/", map[string]string{}, nil)
-	var timeout *pkgerrors.NetworkTimeoutError
+	var timeout *pkgerrors.NetworkTimeoutException
 	if !errors.As(err, &timeout) {
-		t.Fatalf("expected *NetworkTimeoutError, got %T: %v", err, err)
+		t.Fatalf("expected *NetworkTimeoutException, got %T: %v", err, err)
 	}
 }
 
@@ -1048,9 +1048,9 @@ func TestDefaultApiClient_CloseReleasesUnderlyingClient(t *testing.T) {
 	if !errors.Is(err, ErrClientClosed) {
 		t.Errorf("expected ErrClientClosed, got %v", err)
 	}
-	var root pkgerrors.OpenAPIError
+	var root pkgerrors.OpenAPIException
 	if errors.As(err, &root) {
-		t.Errorf("use after close is a caller mistake and must not be a OpenAPIError, got %T", err)
+		t.Errorf("use after close is a caller mistake and must not be a OpenAPIException, got %T", err)
 	}
 }
 
@@ -1113,18 +1113,18 @@ func TestDefaultApiClient_A308FromHttpsToHttpWithABodyRaisesAnErrorSinceTheBodyI
 				t.Errorf("expected downgrade-refusal message for %d, got %q", status, err.Error())
 			}
 			// A refused redirect is a response that arrived but cannot be
-			// used: an *ApiError with the redirect's real status, never a
-			// *NetworkError.
-			var apiErr *pkgerrors.ApiError
+			// used: an *ApiException with the redirect's real status, never a
+			// *NetworkException.
+			var apiErr *pkgerrors.ApiException
 			if !errors.As(err, &apiErr) {
-				t.Fatalf("expected *ApiError for a refused %d redirect, got %T: %v", status, err, err)
+				t.Fatalf("expected *ApiException for a refused %d redirect, got %T: %v", status, err, err)
 			}
 			if apiErr.StatusCode() != status {
 				t.Errorf("expected StatusCode %d, got %d", status, apiErr.StatusCode())
 			}
-			var netErr *pkgerrors.NetworkError
+			var netErr *pkgerrors.NetworkException
 			if errors.As(err, &netErr) {
-				t.Errorf("a refused redirect must not be a *NetworkError, got %v", err)
+				t.Errorf("a refused redirect must not be a *NetworkException, got %v", err)
 			}
 		})
 	}
@@ -1385,9 +1385,9 @@ func TestDefaultApiClient_ConcurrentRequestsDoNotShareTheirRedirectBudget(t *tes
 			if !strings.Contains(errs[i].Error(), strconv.Itoa(maxRedirects)) {
 				t.Errorf("case %d (%d hops): expected limit error mentioning %d, got %q", i, c.hops, maxRedirects, errs[i].Error())
 			}
-			var apiErr *pkgerrors.ApiError
+			var apiErr *pkgerrors.ApiException
 			if !errors.As(errs[i], &apiErr) || apiErr.StatusCode() != http.StatusFound {
-				t.Errorf("case %d (%d hops): expected *ApiError with status 302, got %T: %v", i, c.hops, errs[i], errs[i])
+				t.Errorf("case %d (%d hops): expected *ApiException with status 302, got %T: %v", i, c.hops, errs[i], errs[i])
 			}
 		} else {
 			// A shallow request stays well under the limit and must succeed —
@@ -1476,7 +1476,7 @@ func TestDefaultApiClient_CancellingAnInFlightCallAbortsTheRequestWithoutReporti
 	if !errors.Is(err, context.Canceled) {
 		t.Fatalf("expected an error satisfying errors.Is(err, context.Canceled), got %T: %v", err, err)
 	}
-	var timeoutErr *pkgerrors.NetworkTimeoutError
+	var timeoutErr *pkgerrors.NetworkTimeoutException
 	if errors.As(err, &timeoutErr) {
 		t.Fatalf("a cancellation must not be reported as a timeout: %v", err)
 	}
@@ -2328,7 +2328,7 @@ func TestDefaultApiClient_ASingleConfiguredTimeoutAppliesToEveryTimedPhaseOfAReq
 		t.Fatal(err)
 	}
 	_, err = NewDefaultApiClient(transport).SendRequest("GET", server.URL+"/slow", map[string]string{}, nil)
-	var timeoutErr *pkgerrors.NetworkTimeoutError
+	var timeoutErr *pkgerrors.NetworkTimeoutException
 	if !errors.As(err, &timeoutErr) {
 		t.Fatalf("expected the single timeout to end the slow response, got %T: %v", err, err)
 	}
@@ -2353,18 +2353,18 @@ func TestDefaultApiClient_ADeadlineThatExpiresDuringConnectionOrBodySendRaisesTh
 		t.Fatal(err)
 	}
 	_, err = NewDefaultApiClient(transport).SendRequest("POST", server.URL+"/slow", map[string]string{}, []byte("payload"))
-	var timeoutErr *pkgerrors.NetworkTimeoutError
+	var timeoutErr *pkgerrors.NetworkTimeoutException
 	if !errors.As(err, &timeoutErr) {
-		t.Fatalf("expected *NetworkTimeoutError for an expired deadline, got %T: %v", err, err)
+		t.Fatalf("expected *NetworkTimeoutException for an expired deadline, got %T: %v", err, err)
 	}
 
 	closed := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {}))
 	closedURL := closed.URL
 	closed.Close()
 	_, err = NewDefaultApiClient(nil).SendRequest("GET", closedURL+"/gone", map[string]string{}, nil)
-	var netErr *pkgerrors.NetworkError
+	var netErr *pkgerrors.NetworkException
 	if !errors.As(err, &netErr) {
-		t.Fatalf("expected *NetworkError for a refused connection, got %T: %v", err, err)
+		t.Fatalf("expected *NetworkException for a refused connection, got %T: %v", err, err)
 	}
 	if errors.As(err, &timeoutErr) {
 		t.Errorf("an unrelated connection failure must not be a timeout, got %v", err)
@@ -2382,9 +2382,9 @@ func TestDefaultApiClient_AResponseClaimingACompressionEncodingWithACorruptStrea
 	defer server.Close()
 
 	resp, err := NewDefaultApiClient(nil).SendRequest("GET", server.URL+"/corrupt", map[string]string{}, nil)
-	var apiErr *pkgerrors.ApiError
+	var apiErr *pkgerrors.ApiException
 	if !errors.As(err, &apiErr) {
-		t.Fatalf("expected *ApiError for a corrupt gzip body, got %T: %v", err, err)
+		t.Fatalf("expected *ApiException for a corrupt gzip body, got %T: %v", err, err)
 	}
 	if apiErr.StatusCode() != http.StatusOK {
 		t.Errorf("expected the response status 200 on the error, got %d", apiErr.StatusCode())
@@ -2405,9 +2405,9 @@ func TestDefaultApiClient_AResponseCompressedWithAnUninstalledCodecRaisesAnError
 	defer server.Close()
 
 	resp, err := NewDefaultApiClient(nil).SendRequest("GET", server.URL+"/codec", map[string]string{}, nil)
-	var apiErr *pkgerrors.ApiError
+	var apiErr *pkgerrors.ApiException
 	if !errors.As(err, &apiErr) {
-		t.Fatalf("expected *ApiError for an unsupported codec, got %T: %v", err, err)
+		t.Fatalf("expected *ApiException for an unsupported codec, got %T: %v", err, err)
 	}
 	if resp != nil {
 		t.Errorf("expected no response with the still-encoded body, got %q", resp.Body)
@@ -3004,9 +3004,9 @@ func TestDefaultApiClient_ARedirectChainPastTheTimeoutBudgetFailsWithATimeoutErr
 	defer func() { _ = client.Close() }()
 
 	_, err = client.SendRequest("GET", server.URL+"/hop1", nil, nil)
-	var timeoutErr *pkgerrors.NetworkTimeoutError
+	var timeoutErr *pkgerrors.NetworkTimeoutException
 	if !errors.As(err, &timeoutErr) {
-		t.Errorf("expected a NetworkTimeoutError once the shared budget is spent, got %T: %v", err, err)
+		t.Errorf("expected a NetworkTimeoutException once the shared budget is spent, got %T: %v", err, err)
 	}
 }
 
@@ -3023,7 +3023,7 @@ func TestDefaultApiClient_ARequestWithABodyFailsWithStatus307WhenARedirectDowngr
 	defer func() { _ = client.Close() }()
 
 	_, err = client.SendRequest("POST", "https://api.example.com/start", map[string]string{"Content-Type": "text/plain"}, []byte("payload"))
-	var apiErr *pkgerrors.ApiError
+	var apiErr *pkgerrors.ApiException
 	if !errors.As(err, &apiErr) || apiErr.StatusCode() != 307 || !strings.Contains(err.Error(), "refusing to replay request body across HTTPS->HTTP redirect") {
 		t.Errorf("expected a 307 refusal to replay the body, got %T: %v", err, err)
 	}
@@ -3072,9 +3072,9 @@ func TestDefaultApiClient_AResponseWhoseContentEncodingDoesNotMatchItsBodyRaises
 	defer func() { _ = client.Close() }()
 
 	_, err = client.SendRequest("GET", server.URL, nil, nil)
-	var apiErr *pkgerrors.ApiError
+	var apiErr *pkgerrors.ApiException
 	if !errors.As(err, &apiErr) {
-		t.Errorf("expected an ApiError for the mismatched encoding, got %T: %v", err, err)
+		t.Errorf("expected an ApiException for the mismatched encoding, got %T: %v", err, err)
 	}
 }
 

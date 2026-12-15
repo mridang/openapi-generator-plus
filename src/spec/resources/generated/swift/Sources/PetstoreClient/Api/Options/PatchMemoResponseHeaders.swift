@@ -29,7 +29,7 @@ public struct PatchMemoResponseHeaders: Sendable {
   ///
   /// - Parameter headers: The response headers, as `ApiResult.headers` gives them.
   /// - Returns: The declared headers in their declared types.
-  /// - Throws: `SerializationError` when a header value does not parse as its
+  /// - Throws: `SerializationException` when a header value does not parse as its
   ///   declared type.
   public static func from(_ headers: ResponseHeaders) throws -> PatchMemoResponseHeaders {
     return PatchMemoResponseHeaders(
@@ -66,7 +66,7 @@ public struct PatchMemoResponseHeaders: Sendable {
     _ raw: String, _ name: String, _ kind: String, _ convert: (String) -> T?
   ) throws -> T {
     guard let value = convert(raw) else {
-      throw SerializationError(
+      throw SerializationException(
         message: "Response header '\(name)' is not a valid \(kind): '\(raw)'")
     }
     return value

@@ -115,23 +115,23 @@ module Petstore::Client
       #
       # @param data [Object] the parsed payload
       # @return [Vehicle] the subtype instance
-      # @raise [Errors::SerializationError] if the payload is not an object, the
+      # @raise [Errors::SerializationException] if the payload is not an object, the
       #   discriminator is missing, or its value is not in the mapping
       def self.build_subtype(data)
         unless data.is_a?(Hash)
-          raise ::Petstore::Client::Errors::SerializationError,
+          raise ::Petstore::Client::Errors::SerializationException,
                 "Expected a JSON object for Vehicle, got #{data.class}: #{data.inspect}"
         end
 
         discriminator_value = data.transform_keys(&:to_s)[OPENAPI_DISCRIMINATOR_NAME]
         if discriminator_value.nil?
-          raise ::Petstore::Client::Errors::SerializationError,
+          raise ::Petstore::Client::Errors::SerializationException,
                 "Missing discriminator '#{OPENAPI_DISCRIMINATOR_NAME}' for Vehicle"
         end
 
         klass_name = OPENAPI_DISCRIMINATOR_MAPPING[discriminator_value.to_s]
         unless klass_name
-          raise ::Petstore::Client::Errors::SerializationError,
+          raise ::Petstore::Client::Errors::SerializationException,
                 "Unknown discriminator value for Vehicle: '#{discriminator_value}'"
         end
 

@@ -33,7 +33,7 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
   {
     let result = try await createAdoptionWithHTTPInfo(adoption: adoption, options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for createAdoption but received none",
         responseBody: result.rawBody,
@@ -84,14 +84,14 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
   ///   - adoptionId: The adoptionId path parameter.
   ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``NotFoundError`` on HTTP 404
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundException`` on HTTP 404
   public func getAdoption(adoptionId: UUID, options: GetAdoptionOptions? = nil) async throws
     -> AdoptionResult
   {
     let result = try await getAdoptionWithHTTPInfo(adoptionId: adoptionId, options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for getAdoption but received none",
         responseBody: result.rawBody,
@@ -103,8 +103,8 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
 
   /// Performs the getAdoption operation and returns the full API result.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``NotFoundError`` on HTTP 404
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundException`` on HTTP 404
   public func getAdoptionWithHTTPInfo(adoptionId: UUID, options: GetAdoptionOptions? = nil)
     async throws -> ApiResult<AdoptionResult>
   {
@@ -164,8 +164,8 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
   ///   - body: The request body.
   ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``NotFoundError`` on HTTP 404
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundException`` on HTTP 404
   public func uploadAdoptionContract(
     adoptionId: UUID, body: BodySource, options: UploadAdoptionContractOptions? = nil
   ) async throws {
@@ -176,8 +176,8 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
 
   /// Performs the uploadAdoptionContract operation and returns the full API result.
   ///
-  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
-  ///   - ``NotFoundError`` on HTTP 404
+  /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundException`` on HTTP 404
   public func uploadAdoptionContractWithHTTPInfo(
     adoptionId: UUID, body: BodySource, options: UploadAdoptionContractOptions? = nil
   ) async throws -> ApiResult<Void> {

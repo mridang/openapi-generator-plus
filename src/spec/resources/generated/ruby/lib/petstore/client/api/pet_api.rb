@@ -182,17 +182,17 @@ module Petstore::Client
       # @param pet [Pet] Create a new pet in the store
       # @param options [AddPetOptions] per-call options: the optional timeout, headers and max_retries
       # @return [Pet]
-      # @raise [ApiError] if fails to make API call
-      # @raise [::Petstore::Client::Errors::BadRequestError] on HTTP 400
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
       def add_pet(pet, options = nil)
         result = add_pet_with_http_info(pet, options)
         # This operation declares a non-void return type. When the server
         # responds with an empty/undecodable body (204, empty 200), the
         # unwrapped convenience method has no value to return. Surface this
-        # loudly as a typed ApiError instead of handing back a silent nil,
+        # loudly as a typed ApiException instead of handing back a silent nil,
         # so callers see the same catchable error across all SDKs.
         if result.data.nil?
-          raise ::Petstore::Client::Errors::ApiError.new(
+          raise ::Petstore::Client::Errors::ApiException.new(
             message: 'Expected a response body for add_pet but received none',
             status_code: result.status_code,
             response_headers: result.headers,
@@ -203,8 +203,8 @@ module Petstore::Client
       end
 
       # @return [ApiResult]
-      # @raise [ApiError] if fails to make API call
-      # @raise [::Petstore::Client::Errors::BadRequestError] on HTTP 400
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
       def add_pet_with_http_info(pet, options = nil)
         if pet.nil?
           raise ArgumentError,
@@ -242,15 +242,15 @@ module Petstore::Client
       # @param pet_label [PetLabel]
       # @param options [AddPetLabelOptions] per-call options: the optional timeout, headers and max_retries
       # @return [nil]
-      # @raise [ApiError] if fails to make API call
-      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def add_pet_label(pet_id, pet_label, options = nil)
         add_pet_label_with_http_info(pet_id, pet_label, options).data
       end
 
       # @return [ApiResult]
-      # @raise [ApiError] if fails to make API call
-      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def add_pet_label_with_http_info(pet_id, pet_label, options = nil)
         if pet_id.nil?
           raise ArgumentError,
@@ -293,15 +293,15 @@ module Petstore::Client
       # @param pet_id [Integer]
       # @param options [AddPetLabelFormOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
       # @return [nil]
-      # @raise [ApiError] if fails to make API call
-      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def add_pet_label_form(pet_id, options)
         add_pet_label_form_with_http_info(pet_id, options).data
       end
 
       # @return [ApiResult]
-      # @raise [ApiError] if fails to make API call
-      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def add_pet_label_form_with_http_info(pet_id, options)
         if pet_id.nil?
           raise ArgumentError,
@@ -345,17 +345,17 @@ module Petstore::Client
       # @param pet_id [Integer]
       # @param options [AddPetPhotosOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
       # @return [Array<Photo>]
-      # @raise [ApiError] if fails to make API call
-      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def add_pet_photos(pet_id, options)
         result = add_pet_photos_with_http_info(pet_id, options)
         # This operation declares a non-void return type. When the server
         # responds with an empty/undecodable body (204, empty 200), the
         # unwrapped convenience method has no value to return. Surface this
-        # loudly as a typed ApiError instead of handing back a silent nil,
+        # loudly as a typed ApiException instead of handing back a silent nil,
         # so callers see the same catchable error across all SDKs.
         if result.data.nil?
-          raise ::Petstore::Client::Errors::ApiError.new(
+          raise ::Petstore::Client::Errors::ApiException.new(
             message: 'Expected a response body for add_pet_photos but received none',
             status_code: result.status_code,
             response_headers: result.headers,
@@ -366,8 +366,8 @@ module Petstore::Client
       end
 
       # @return [ApiResult]
-      # @raise [ApiError] if fails to make API call
-      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def add_pet_photos_with_http_info(pet_id, options)
         if pet_id.nil?
           raise ArgumentError,
@@ -412,16 +412,16 @@ module Petstore::Client
       # @param pet_treatment [PetTreatment]
       # @param options [AddPetTreatmentOptions] per-call options: the optional timeout, headers and max_retries
       # @return [PetTreatment]
-      # @raise [ApiError] if fails to make API call
+      # @raise [ApiException] if fails to make API call
       def add_pet_treatment(pet_id, pet_treatment, options = nil)
         result = add_pet_treatment_with_http_info(pet_id, pet_treatment, options)
         # This operation declares a non-void return type. When the server
         # responds with an empty/undecodable body (204, empty 200), the
         # unwrapped convenience method has no value to return. Surface this
-        # loudly as a typed ApiError instead of handing back a silent nil,
+        # loudly as a typed ApiException instead of handing back a silent nil,
         # so callers see the same catchable error across all SDKs.
         if result.data.nil?
-          raise ::Petstore::Client::Errors::ApiError.new(
+          raise ::Petstore::Client::Errors::ApiException.new(
             message: 'Expected a response body for add_pet_treatment but received none',
             status_code: result.status_code,
             response_headers: result.headers,
@@ -432,7 +432,7 @@ module Petstore::Client
       end
 
       # @return [ApiResult]
-      # @raise [ApiError] if fails to make API call
+      # @raise [ApiException] if fails to make API call
       def add_pet_treatment_with_http_info(pet_id, pet_treatment, options = nil)
         if pet_id.nil?
           raise ArgumentError,
@@ -474,13 +474,13 @@ module Petstore::Client
       # @param pet_id [Integer]
       # @param options [AppendPetNoteOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
       # @return [nil]
-      # @raise [ApiError] if fails to make API call
+      # @raise [ApiException] if fails to make API call
       def append_pet_note(pet_id, options = nil)
         append_pet_note_with_http_info(pet_id, options).data
       end
 
       # @return [ApiResult]
-      # @raise [ApiError] if fails to make API call
+      # @raise [ApiException] if fails to make API call
       def append_pet_note_with_http_info(pet_id, options = nil)
         if pet_id.nil?
           raise ArgumentError,
@@ -515,16 +515,16 @@ module Petstore::Client
       # @param pet_id [Integer]
       # @param options [AttachPetFilesOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
       # @return [ApiResponse]
-      # @raise [ApiError] if fails to make API call
+      # @raise [ApiException] if fails to make API call
       def attach_pet_files(pet_id, options)
         result = attach_pet_files_with_http_info(pet_id, options)
         # This operation declares a non-void return type. When the server
         # responds with an empty/undecodable body (204, empty 200), the
         # unwrapped convenience method has no value to return. Surface this
-        # loudly as a typed ApiError instead of handing back a silent nil,
+        # loudly as a typed ApiException instead of handing back a silent nil,
         # so callers see the same catchable error across all SDKs.
         if result.data.nil?
-          raise ::Petstore::Client::Errors::ApiError.new(
+          raise ::Petstore::Client::Errors::ApiException.new(
             message: 'Expected a response body for attach_pet_files but received none',
             status_code: result.status_code,
             response_headers: result.headers,
@@ -535,7 +535,7 @@ module Petstore::Client
       end
 
       # @return [ApiResult]
-      # @raise [ApiError] if fails to make API call
+      # @raise [ApiException] if fails to make API call
       def attach_pet_files_with_http_info(pet_id, options)
         if pet_id.nil?
           raise ArgumentError,
@@ -575,16 +575,16 @@ module Petstore::Client
       # @param adoption [Adoption]
       # @param options [CreateAdoptionOptions] per-call options: the optional timeout, headers and max_retries
       # @return [Adoption]
-      # @raise [ApiError] if fails to make API call
+      # @raise [ApiException] if fails to make API call
       def create_adoption(adoption, options = nil)
         result = create_adoption_with_http_info(adoption, options)
         # This operation declares a non-void return type. When the server
         # responds with an empty/undecodable body (204, empty 200), the
         # unwrapped convenience method has no value to return. Surface this
-        # loudly as a typed ApiError instead of handing back a silent nil,
+        # loudly as a typed ApiException instead of handing back a silent nil,
         # so callers see the same catchable error across all SDKs.
         if result.data.nil?
-          raise ::Petstore::Client::Errors::ApiError.new(
+          raise ::Petstore::Client::Errors::ApiException.new(
             message: 'Expected a response body for create_adoption but received none',
             status_code: result.status_code,
             response_headers: result.headers,
@@ -595,7 +595,7 @@ module Petstore::Client
       end
 
       # @return [ApiResult]
-      # @raise [ApiError] if fails to make API call
+      # @raise [ApiException] if fails to make API call
       def create_adoption_with_http_info(adoption, options = nil)
         if adoption.nil?
           raise ArgumentError,
@@ -632,15 +632,15 @@ module Petstore::Client
       # @param pet_id [Integer] Pet id to delete
       # @param options [DeletePetOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
       # @return [nil]
-      # @raise [ApiError] if fails to make API call
-      # @raise [::Petstore::Client::Errors::BadRequestError] on HTTP 400
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
       def delete_pet(pet_id, options = nil)
         delete_pet_with_http_info(pet_id, options).data
       end
 
       # @return [ApiResult]
-      # @raise [ApiError] if fails to make API call
-      # @raise [::Petstore::Client::Errors::BadRequestError] on HTTP 400
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
       def delete_pet_with_http_info(pet_id, options = nil)
         if pet_id.nil?
           raise ArgumentError,
@@ -686,17 +686,17 @@ module Petstore::Client
       # @param document_id [Integer]
       # @param options [DownloadPetDocumentOptions] per-call options: the optional timeout, headers and max_retries
       # @return [ByteStream]
-      # @raise [ApiError] if fails to make API call
-      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def download_pet_document(pet_id, document_id, options = nil)
         result = download_pet_document_with_http_info(pet_id, document_id, options)
         # This operation declares a non-void return type. When the server
         # responds with an empty/undecodable body (204, empty 200), the
         # unwrapped convenience method has no value to return. Surface this
-        # loudly as a typed ApiError instead of handing back a silent nil,
+        # loudly as a typed ApiException instead of handing back a silent nil,
         # so callers see the same catchable error across all SDKs.
         if result.data.nil?
-          raise ::Petstore::Client::Errors::ApiError.new(
+          raise ::Petstore::Client::Errors::ApiException.new(
             message: 'Expected a response body for download_pet_document but received none',
             status_code: result.status_code,
             response_headers: result.headers,
@@ -707,8 +707,8 @@ module Petstore::Client
       end
 
       # @return [ApiResult]
-      # @raise [ApiError] if fails to make API call
-      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def download_pet_document_with_http_info(pet_id, document_id, options = nil)
         if pet_id.nil?
           raise ArgumentError,
@@ -744,16 +744,16 @@ module Petstore::Client
       # @param born_on [Date] Date of birth to match
       # @param options [FindPetsBornOnOptions] per-call options: the optional timeout, headers and max_retries
       # @return [Array<Pet>]
-      # @raise [ApiError] if fails to make API call
+      # @raise [ApiException] if fails to make API call
       def find_pets_born_on(born_on, options = nil)
         result = find_pets_born_on_with_http_info(born_on, options)
         # This operation declares a non-void return type. When the server
         # responds with an empty/undecodable body (204, empty 200), the
         # unwrapped convenience method has no value to return. Surface this
-        # loudly as a typed ApiError instead of handing back a silent nil,
+        # loudly as a typed ApiException instead of handing back a silent nil,
         # so callers see the same catchable error across all SDKs.
         if result.data.nil?
-          raise ::Petstore::Client::Errors::ApiError.new(
+          raise ::Petstore::Client::Errors::ApiException.new(
             message: 'Expected a response body for find_pets_born_on but received none',
             status_code: result.status_code,
             response_headers: result.headers,
@@ -764,7 +764,7 @@ module Petstore::Client
       end
 
       # @return [ApiResult]
-      # @raise [ApiError] if fails to make API call
+      # @raise [ApiException] if fails to make API call
       def find_pets_born_on_with_http_info(born_on, options = nil)
         if born_on.nil?
           raise ArgumentError,
@@ -794,8 +794,8 @@ module Petstore::Client
       # Finds Pets by status
       # @param options [FindPetsByStatusOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
       # @return [Array<Pet>]
-      # @raise [ApiError] if fails to make API call
-      # @raise [::Petstore::Client::Errors::BadRequestError] on HTTP 400
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
       # @deprecated This operation is deprecated.
       # @see https://example.com/docs/filtering Find out more about filtering
       def find_pets_by_status(options = nil)
@@ -803,10 +803,10 @@ module Petstore::Client
         # This operation declares a non-void return type. When the server
         # responds with an empty/undecodable body (204, empty 200), the
         # unwrapped convenience method has no value to return. Surface this
-        # loudly as a typed ApiError instead of handing back a silent nil,
+        # loudly as a typed ApiException instead of handing back a silent nil,
         # so callers see the same catchable error across all SDKs.
         if result.data.nil?
-          raise ::Petstore::Client::Errors::ApiError.new(
+          raise ::Petstore::Client::Errors::ApiException.new(
             message: 'Expected a response body for find_pets_by_status but received none',
             status_code: result.status_code,
             response_headers: result.headers,
@@ -817,8 +817,8 @@ module Petstore::Client
       end
 
       # @return [ApiResult]
-      # @raise [ApiError] if fails to make API call
-      # @raise [::Petstore::Client::Errors::BadRequestError] on HTTP 400
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
       # @deprecated This operation is deprecated.
       def find_pets_by_status_with_http_info(options = nil)
         path = '/pet/findByStatus'
@@ -870,16 +870,16 @@ module Petstore::Client
       # @param pet_id [Integer]
       # @param options [GetExternalPetInfoOptions] per-call options: the optional timeout, headers and max_retries
       # @return [Pet]
-      # @raise [ApiError] if fails to make API call
+      # @raise [ApiException] if fails to make API call
       def get_external_pet_info(pet_id, options = nil, server: nil)
         result = get_external_pet_info_with_http_info(pet_id, options, server: server)
         # This operation declares a non-void return type. When the server
         # responds with an empty/undecodable body (204, empty 200), the
         # unwrapped convenience method has no value to return. Surface this
-        # loudly as a typed ApiError instead of handing back a silent nil,
+        # loudly as a typed ApiException instead of handing back a silent nil,
         # so callers see the same catchable error across all SDKs.
         if result.data.nil?
-          raise ::Petstore::Client::Errors::ApiError.new(
+          raise ::Petstore::Client::Errors::ApiException.new(
             message: 'Expected a response body for get_external_pet_info but received none',
             status_code: result.status_code,
             response_headers: result.headers,
@@ -890,7 +890,7 @@ module Petstore::Client
       end
 
       # @return [ApiResult]
-      # @raise [ApiError] if fails to make API call
+      # @raise [ApiException] if fails to make API call
       def get_external_pet_info_with_http_info(pet_id, options = nil, server: nil)
         if pet_id.nil?
           raise ArgumentError,
@@ -925,16 +925,16 @@ module Petstore::Client
       # @param pet_id [Integer]
       # @param options [GetMultiServerPetInfoOptions] per-call options: the optional timeout, headers and max_retries
       # @return [Pet]
-      # @raise [ApiError] if fails to make API call
+      # @raise [ApiException] if fails to make API call
       def get_multi_server_pet_info(pet_id, options = nil, server: nil)
         result = get_multi_server_pet_info_with_http_info(pet_id, options, server: server)
         # This operation declares a non-void return type. When the server
         # responds with an empty/undecodable body (204, empty 200), the
         # unwrapped convenience method has no value to return. Surface this
-        # loudly as a typed ApiError instead of handing back a silent nil,
+        # loudly as a typed ApiException instead of handing back a silent nil,
         # so callers see the same catchable error across all SDKs.
         if result.data.nil?
-          raise ::Petstore::Client::Errors::ApiError.new(
+          raise ::Petstore::Client::Errors::ApiException.new(
             message: 'Expected a response body for get_multi_server_pet_info but received none',
             status_code: result.status_code,
             response_headers: result.headers,
@@ -945,7 +945,7 @@ module Petstore::Client
       end
 
       # @return [ApiResult]
-      # @raise [ApiError] if fails to make API call
+      # @raise [ApiException] if fails to make API call
       def get_multi_server_pet_info_with_http_info(pet_id, options = nil, server: nil)
         if pet_id.nil?
           raise ArgumentError,
@@ -981,17 +981,17 @@ module Petstore::Client
       # @param pet_id [Integer]
       # @param options [GetPetAvatarOptions] per-call options: the optional timeout, headers and max_retries
       # @return [ByteStream]
-      # @raise [ApiError] if fails to make API call
-      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def get_pet_avatar(pet_id, options = nil)
         result = get_pet_avatar_with_http_info(pet_id, options)
         # This operation declares a non-void return type. When the server
         # responds with an empty/undecodable body (204, empty 200), the
         # unwrapped convenience method has no value to return. Surface this
-        # loudly as a typed ApiError instead of handing back a silent nil,
+        # loudly as a typed ApiException instead of handing back a silent nil,
         # so callers see the same catchable error across all SDKs.
         if result.data.nil?
-          raise ::Petstore::Client::Errors::ApiError.new(
+          raise ::Petstore::Client::Errors::ApiException.new(
             message: 'Expected a response body for get_pet_avatar but received none',
             status_code: result.status_code,
             response_headers: result.headers,
@@ -1002,8 +1002,8 @@ module Petstore::Client
       end
 
       # @return [ApiResult]
-      # @raise [ApiError] if fails to make API call
-      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def get_pet_avatar_with_http_info(pet_id, options = nil)
         if pet_id.nil?
           raise ArgumentError,
@@ -1034,17 +1034,17 @@ module Petstore::Client
       # @param pet_id [Integer]
       # @param options [GetPetAvatarThumbnailOptions] per-call options: the optional timeout, headers and max_retries
       # @return [String]
-      # @raise [ApiError] if fails to make API call
-      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def get_pet_avatar_thumbnail(pet_id, options = nil)
         result = get_pet_avatar_thumbnail_with_http_info(pet_id, options)
         # This operation declares a non-void return type. When the server
         # responds with an empty/undecodable body (204, empty 200), the
         # unwrapped convenience method has no value to return. Surface this
-        # loudly as a typed ApiError instead of handing back a silent nil,
+        # loudly as a typed ApiException instead of handing back a silent nil,
         # so callers see the same catchable error across all SDKs.
         if result.data.nil?
-          raise ::Petstore::Client::Errors::ApiError.new(
+          raise ::Petstore::Client::Errors::ApiException.new(
             message: 'Expected a response body for get_pet_avatar_thumbnail but received none',
             status_code: result.status_code,
             response_headers: result.headers,
@@ -1055,8 +1055,8 @@ module Petstore::Client
       end
 
       # @return [ApiResult]
-      # @raise [ApiError] if fails to make API call
-      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def get_pet_avatar_thumbnail_with_http_info(pet_id, options = nil)
         if pet_id.nil?
           raise ArgumentError,
@@ -1090,19 +1090,19 @@ module Petstore::Client
       # Example for +pet_id+ — Large breed ID: 42
       # @param options [GetPetByIdOptions] per-call options: the optional timeout, headers and max_retries
       # @return [Pet]
-      # @raise [ApiError] if fails to make API call
-      # @raise [::Petstore::Client::Errors::BadRequestError] on HTTP 400
-      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       # @deprecated This operation is deprecated.
       def get_pet_by_id(pet_id, options = nil, server: nil)
         result = get_pet_by_id_with_http_info(pet_id, options, server: server)
         # This operation declares a non-void return type. When the server
         # responds with an empty/undecodable body (204, empty 200), the
         # unwrapped convenience method has no value to return. Surface this
-        # loudly as a typed ApiError instead of handing back a silent nil,
+        # loudly as a typed ApiException instead of handing back a silent nil,
         # so callers see the same catchable error across all SDKs.
         if result.data.nil?
-          raise ::Petstore::Client::Errors::ApiError.new(
+          raise ::Petstore::Client::Errors::ApiException.new(
             message: 'Expected a response body for get_pet_by_id but received none',
             status_code: result.status_code,
             response_headers: result.headers,
@@ -1113,9 +1113,9 @@ module Petstore::Client
       end
 
       # @return [ApiResult]
-      # @raise [ApiError] if fails to make API call
-      # @raise [::Petstore::Client::Errors::BadRequestError] on HTTP 400
-      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       # @deprecated This operation is deprecated.
       def get_pet_by_id_with_http_info(pet_id, options = nil, server: nil)
         if pet_id.nil?
@@ -1151,16 +1151,16 @@ module Petstore::Client
       # @param name [String]
       # @param options [GetPetByNameOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
       # @return [Pet]
-      # @raise [ApiError] if fails to make API call
+      # @raise [ApiException] if fails to make API call
       def get_pet_by_name(name, options)
         result = get_pet_by_name_with_http_info(name, options)
         # This operation declares a non-void return type. When the server
         # responds with an empty/undecodable body (204, empty 200), the
         # unwrapped convenience method has no value to return. Surface this
-        # loudly as a typed ApiError instead of handing back a silent nil,
+        # loudly as a typed ApiException instead of handing back a silent nil,
         # so callers see the same catchable error across all SDKs.
         if result.data.nil?
-          raise ::Petstore::Client::Errors::ApiError.new(
+          raise ::Petstore::Client::Errors::ApiException.new(
             message: 'Expected a response body for get_pet_by_name but received none',
             status_code: result.status_code,
             response_headers: result.headers,
@@ -1171,7 +1171,7 @@ module Petstore::Client
       end
 
       # @return [ApiResult]
-      # @raise [ApiError] if fails to make API call
+      # @raise [ApiException] if fails to make API call
       def get_pet_by_name_with_http_info(name, options)
         if name.nil?
           raise ArgumentError,
@@ -1235,16 +1235,16 @@ module Petstore::Client
       # Look up a pet by note (required query parameters whose value may be null)
       # @param options [GetPetByNoteOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
       # @return [Pet]
-      # @raise [ApiError] if fails to make API call
+      # @raise [ApiException] if fails to make API call
       def get_pet_by_note(options)
         result = get_pet_by_note_with_http_info(options)
         # This operation declares a non-void return type. When the server
         # responds with an empty/undecodable body (204, empty 200), the
         # unwrapped convenience method has no value to return. Surface this
-        # loudly as a typed ApiError instead of handing back a silent nil,
+        # loudly as a typed ApiException instead of handing back a silent nil,
         # so callers see the same catchable error across all SDKs.
         if result.data.nil?
-          raise ::Petstore::Client::Errors::ApiError.new(
+          raise ::Petstore::Client::Errors::ApiException.new(
             message: 'Expected a response body for get_pet_by_note but received none',
             status_code: result.status_code,
             response_headers: result.headers,
@@ -1255,7 +1255,7 @@ module Petstore::Client
       end
 
       # @return [ApiResult]
-      # @raise [ApiError] if fails to make API call
+      # @raise [ApiException] if fails to make API call
       def get_pet_by_note_with_http_info(options)
         if options.nil?
           raise ArgumentError,
@@ -1316,17 +1316,17 @@ module Petstore::Client
       # @param pet_id [Integer]
       # @param options [GetPetPassportOptions] per-call options: the optional timeout, headers and max_retries
       # @return [PetPassport]
-      # @raise [ApiError] if fails to make API call
-      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def get_pet_passport(pet_id, options = nil)
         result = get_pet_passport_with_http_info(pet_id, options)
         # This operation declares a non-void return type. When the server
         # responds with an empty/undecodable body (204, empty 200), the
         # unwrapped convenience method has no value to return. Surface this
-        # loudly as a typed ApiError instead of handing back a silent nil,
+        # loudly as a typed ApiException instead of handing back a silent nil,
         # so callers see the same catchable error across all SDKs.
         if result.data.nil?
-          raise ::Petstore::Client::Errors::ApiError.new(
+          raise ::Petstore::Client::Errors::ApiException.new(
             message: 'Expected a response body for get_pet_passport but received none',
             status_code: result.status_code,
             response_headers: result.headers,
@@ -1337,8 +1337,8 @@ module Petstore::Client
       end
 
       # @return [ApiResult]
-      # @raise [ApiError] if fails to make API call
-      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def get_pet_passport_with_http_info(pet_id, options = nil)
         if pet_id.nil?
           raise ArgumentError,
@@ -1371,17 +1371,17 @@ module Petstore::Client
       # @param photo_id [Integer]
       # @param options [GetPetPhotoOptions] per-call options: the optional timeout, headers and max_retries
       # @return [ByteStream]
-      # @raise [ApiError] if fails to make API call
-      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def get_pet_photo(pet_id, photo_id, options = nil)
         result = get_pet_photo_with_http_info(pet_id, photo_id, options)
         # This operation declares a non-void return type. When the server
         # responds with an empty/undecodable body (204, empty 200), the
         # unwrapped convenience method has no value to return. Surface this
-        # loudly as a typed ApiError instead of handing back a silent nil,
+        # loudly as a typed ApiException instead of handing back a silent nil,
         # so callers see the same catchable error across all SDKs.
         if result.data.nil?
-          raise ::Petstore::Client::Errors::ApiError.new(
+          raise ::Petstore::Client::Errors::ApiException.new(
             message: 'Expected a response body for get_pet_photo but received none',
             status_code: result.status_code,
             response_headers: result.headers,
@@ -1392,8 +1392,8 @@ module Petstore::Client
       end
 
       # @return [ApiResult]
-      # @raise [ApiError] if fails to make API call
-      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def get_pet_photo_with_http_info(pet_id, photo_id, options = nil)
         if pet_id.nil?
           raise ArgumentError,
@@ -1434,17 +1434,17 @@ module Petstore::Client
       # Response 200 example: Example
       # hello
       # @return [String]
-      # @raise [ApiError] if fails to make API call
-      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def get_pet_summary(pet_id, as_of, options)
         result = get_pet_summary_with_http_info(pet_id, as_of, options)
         # This operation declares a non-void return type. When the server
         # responds with an empty/undecodable body (204, empty 200), the
         # unwrapped convenience method has no value to return. Surface this
-        # loudly as a typed ApiError instead of handing back a silent nil,
+        # loudly as a typed ApiException instead of handing back a silent nil,
         # so callers see the same catchable error across all SDKs.
         if result.data.nil?
-          raise ::Petstore::Client::Errors::ApiError.new(
+          raise ::Petstore::Client::Errors::ApiException.new(
             message: 'Expected a response body for get_pet_summary but received none',
             status_code: result.status_code,
             response_headers: result.headers,
@@ -1455,8 +1455,8 @@ module Petstore::Client
       end
 
       # @return [ApiResult]
-      # @raise [ApiError] if fails to make API call
-      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def get_pet_summary_with_http_info(pet_id, as_of, options)
         if pet_id.nil?
           raise ArgumentError,
@@ -1525,16 +1525,16 @@ module Petstore::Client
       # @param tag_name [String]
       # @param options [GetPetTagOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
       # @return [Pet]
-      # @raise [ApiError] if fails to make API call
+      # @raise [ApiException] if fails to make API call
       def get_pet_tag(pet_id, tag_name, options = nil)
         result = get_pet_tag_with_http_info(pet_id, tag_name, options)
         # This operation declares a non-void return type. When the server
         # responds with an empty/undecodable body (204, empty 200), the
         # unwrapped convenience method has no value to return. Surface this
-        # loudly as a typed ApiError instead of handing back a silent nil,
+        # loudly as a typed ApiException instead of handing back a silent nil,
         # so callers see the same catchable error across all SDKs.
         if result.data.nil?
-          raise ::Petstore::Client::Errors::ApiError.new(
+          raise ::Petstore::Client::Errors::ApiException.new(
             message: 'Expected a response body for get_pet_tag but received none',
             status_code: result.status_code,
             response_headers: result.headers,
@@ -1545,7 +1545,7 @@ module Petstore::Client
       end
 
       # @return [ApiResult]
-      # @raise [ApiError] if fails to make API call
+      # @raise [ApiException] if fails to make API call
       def get_pet_tag_with_http_info(pet_id, tag_name, options = nil)
         if pet_id.nil?
           raise ArgumentError,
@@ -1646,16 +1646,16 @@ module Petstore::Client
       # @param pet_id [Integer]
       # @param options [GetStagingPetInfoOptions] per-call options: the optional timeout, headers and max_retries
       # @return [Pet]
-      # @raise [ApiError] if fails to make API call
+      # @raise [ApiException] if fails to make API call
       def get_staging_pet_info(pet_id, options = nil, server: nil)
         result = get_staging_pet_info_with_http_info(pet_id, options, server: server)
         # This operation declares a non-void return type. When the server
         # responds with an empty/undecodable body (204, empty 200), the
         # unwrapped convenience method has no value to return. Surface this
-        # loudly as a typed ApiError instead of handing back a silent nil,
+        # loudly as a typed ApiException instead of handing back a silent nil,
         # so callers see the same catchable error across all SDKs.
         if result.data.nil?
-          raise ::Petstore::Client::Errors::ApiError.new(
+          raise ::Petstore::Client::Errors::ApiException.new(
             message: 'Expected a response body for get_staging_pet_info but received none',
             status_code: result.status_code,
             response_headers: result.headers,
@@ -1666,7 +1666,7 @@ module Petstore::Client
       end
 
       # @return [ApiResult]
-      # @raise [ApiError] if fails to make API call
+      # @raise [ApiException] if fails to make API call
       def get_staging_pet_info_with_http_info(pet_id, options = nil, server: nil)
         if pet_id.nil?
           raise ArgumentError,
@@ -1700,16 +1700,16 @@ module Petstore::Client
       # Lists archived pets; it looks paged, and the generator option says it is not
       # @param options [ListPetArchiveOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
       # @return [PetArchivePage]
-      # @raise [ApiError] if fails to make API call
+      # @raise [ApiException] if fails to make API call
       def list_pet_archive(options = nil)
         result = list_pet_archive_with_http_info(options)
         # This operation declares a non-void return type. When the server
         # responds with an empty/undecodable body (204, empty 200), the
         # unwrapped convenience method has no value to return. Surface this
-        # loudly as a typed ApiError instead of handing back a silent nil,
+        # loudly as a typed ApiException instead of handing back a silent nil,
         # so callers see the same catchable error across all SDKs.
         if result.data.nil?
-          raise ::Petstore::Client::Errors::ApiError.new(
+          raise ::Petstore::Client::Errors::ApiException.new(
             message: 'Expected a response body for list_pet_archive but received none',
             status_code: result.status_code,
             response_headers: result.headers,
@@ -1720,7 +1720,7 @@ module Petstore::Client
       end
 
       # @return [ApiResult]
-      # @raise [ApiError] if fails to make API call
+      # @raise [ApiException] if fails to make API call
       def list_pet_archive_with_http_info(options = nil)
         path = '/pet/archive'
         # @type var query_params: Hash[String, untyped]
@@ -1752,16 +1752,16 @@ module Petstore::Client
       # Lists the pet catalog one page at a time with a next-cursor token
       # @param options [ListPetCatalogOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
       # @return [PetCatalogPage]
-      # @raise [ApiError] if fails to make API call
+      # @raise [ApiException] if fails to make API call
       def list_pet_catalog(options = nil)
         result = list_pet_catalog_with_http_info(options)
         # This operation declares a non-void return type. When the server
         # responds with an empty/undecodable body (204, empty 200), the
         # unwrapped convenience method has no value to return. Surface this
-        # loudly as a typed ApiError instead of handing back a silent nil,
+        # loudly as a typed ApiException instead of handing back a silent nil,
         # so callers see the same catchable error across all SDKs.
         if result.data.nil?
-          raise ::Petstore::Client::Errors::ApiError.new(
+          raise ::Petstore::Client::Errors::ApiException.new(
             message: 'Expected a response body for list_pet_catalog but received none',
             status_code: result.status_code,
             response_headers: result.headers,
@@ -1772,7 +1772,7 @@ module Petstore::Client
       end
 
       # @return [ApiResult]
-      # @raise [ApiError] if fails to make API call
+      # @raise [ApiException] if fails to make API call
       def list_pet_catalog_with_http_info(options = nil)
         path = '/pet/catalog'
         # @type var query_params: Hash[String, untyped]
@@ -1841,16 +1841,16 @@ module Petstore::Client
       # Lists pet events; only the generator option says it is paged
       # @param options [ListPetEventsOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
       # @return [PetEventPage]
-      # @raise [ApiError] if fails to make API call
+      # @raise [ApiException] if fails to make API call
       def list_pet_events(options = nil)
         result = list_pet_events_with_http_info(options)
         # This operation declares a non-void return type. When the server
         # responds with an empty/undecodable body (204, empty 200), the
         # unwrapped convenience method has no value to return. Surface this
-        # loudly as a typed ApiError instead of handing back a silent nil,
+        # loudly as a typed ApiException instead of handing back a silent nil,
         # so callers see the same catchable error across all SDKs.
         if result.data.nil?
-          raise ::Petstore::Client::Errors::ApiError.new(
+          raise ::Petstore::Client::Errors::ApiException.new(
             message: 'Expected a response body for list_pet_events but received none',
             status_code: result.status_code,
             response_headers: result.headers,
@@ -1861,7 +1861,7 @@ module Petstore::Client
       end
 
       # @return [ApiResult]
-      # @raise [ApiError] if fails to make API call
+      # @raise [ApiException] if fails to make API call
       def list_pet_events_with_http_info(options = nil)
         path = '/pet/events'
         # @type var query_params: Hash[String, untyped]
@@ -1914,16 +1914,16 @@ module Petstore::Client
       # Lists the pet feed one page at a time with a Link header
       # @param options [ListPetFeedOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
       # @return [Array<Pet>]
-      # @raise [ApiError] if fails to make API call
+      # @raise [ApiException] if fails to make API call
       def list_pet_feed(options = nil)
         result = list_pet_feed_with_http_info(options)
         # This operation declares a non-void return type. When the server
         # responds with an empty/undecodable body (204, empty 200), the
         # unwrapped convenience method has no value to return. Surface this
-        # loudly as a typed ApiError instead of handing back a silent nil,
+        # loudly as a typed ApiException instead of handing back a silent nil,
         # so callers see the same catchable error across all SDKs.
         if result.data.nil?
-          raise ::Petstore::Client::Errors::ApiError.new(
+          raise ::Petstore::Client::Errors::ApiException.new(
             message: 'Expected a response body for list_pet_feed but received none',
             status_code: result.status_code,
             response_headers: result.headers,
@@ -1934,7 +1934,7 @@ module Petstore::Client
       end
 
       # @return [ApiResult]
-      # @raise [ApiError] if fails to make API call
+      # @raise [ApiException] if fails to make API call
       def list_pet_feed_with_http_info(options = nil)
         list_pet_feed_page(options)
       end
@@ -1998,16 +1998,16 @@ module Petstore::Client
       # Finds pets and their owners; two lists make it ambiguous, so it is not paged
       # @param options [ListPetMatchesOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
       # @return [PetMatchPage]
-      # @raise [ApiError] if fails to make API call
+      # @raise [ApiException] if fails to make API call
       def list_pet_matches(options = nil)
         result = list_pet_matches_with_http_info(options)
         # This operation declares a non-void return type. When the server
         # responds with an empty/undecodable body (204, empty 200), the
         # unwrapped convenience method has no value to return. Surface this
-        # loudly as a typed ApiError instead of handing back a silent nil,
+        # loudly as a typed ApiException instead of handing back a silent nil,
         # so callers see the same catchable error across all SDKs.
         if result.data.nil?
-          raise ::Petstore::Client::Errors::ApiError.new(
+          raise ::Petstore::Client::Errors::ApiException.new(
             message: 'Expected a response body for list_pet_matches but received none',
             status_code: result.status_code,
             response_headers: result.headers,
@@ -2018,7 +2018,7 @@ module Petstore::Client
       end
 
       # @return [ApiResult]
-      # @raise [ApiError] if fails to make API call
+      # @raise [ApiException] if fails to make API call
       def list_pet_matches_with_http_info(options = nil)
         path = '/pet/matches'
         # @type var query_params: Hash[String, untyped]
@@ -2050,16 +2050,16 @@ module Petstore::Client
       # Lists pets with the URL of the next page in the body
       # @param options [ListPetNextUrlOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
       # @return [PetNextUrlPage]
-      # @raise [ApiError] if fails to make API call
+      # @raise [ApiException] if fails to make API call
       def list_pet_next_url(options = nil)
         result = list_pet_next_url_with_http_info(options)
         # This operation declares a non-void return type. When the server
         # responds with an empty/undecodable body (204, empty 200), the
         # unwrapped convenience method has no value to return. Surface this
-        # loudly as a typed ApiError instead of handing back a silent nil,
+        # loudly as a typed ApiException instead of handing back a silent nil,
         # so callers see the same catchable error across all SDKs.
         if result.data.nil?
-          raise ::Petstore::Client::Errors::ApiError.new(
+          raise ::Petstore::Client::Errors::ApiException.new(
             message: 'Expected a response body for list_pet_next_url but received none',
             status_code: result.status_code,
             response_headers: result.headers,
@@ -2070,7 +2070,7 @@ module Petstore::Client
       end
 
       # @return [ApiResult]
-      # @raise [ApiError] if fails to make API call
+      # @raise [ApiException] if fails to make API call
       def list_pet_next_url_with_http_info(options = nil)
         list_pet_next_url_page(options)
       end
@@ -2135,16 +2135,16 @@ module Petstore::Client
       # Lists pet notes; the names are not a known cursor, a vendor hint says it is paged
       # @param options [ListPetNotesOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
       # @return [PetNotePage]
-      # @raise [ApiError] if fails to make API call
+      # @raise [ApiException] if fails to make API call
       def list_pet_notes(options = nil)
         result = list_pet_notes_with_http_info(options)
         # This operation declares a non-void return type. When the server
         # responds with an empty/undecodable body (204, empty 200), the
         # unwrapped convenience method has no value to return. Surface this
-        # loudly as a typed ApiError instead of handing back a silent nil,
+        # loudly as a typed ApiException instead of handing back a silent nil,
         # so callers see the same catchable error across all SDKs.
         if result.data.nil?
-          raise ::Petstore::Client::Errors::ApiError.new(
+          raise ::Petstore::Client::Errors::ApiException.new(
             message: 'Expected a response body for list_pet_notes but received none',
             status_code: result.status_code,
             response_headers: result.headers,
@@ -2155,7 +2155,7 @@ module Petstore::Client
       end
 
       # @return [ApiResult]
-      # @raise [ApiError] if fails to make API call
+      # @raise [ApiException] if fails to make API call
       def list_pet_notes_with_http_info(options = nil)
         path = '/pet/notes'
         # @type var query_params: Hash[String, untyped]
@@ -2208,16 +2208,16 @@ module Petstore::Client
       # Lists pets by offset and limit; the list ends on an empty page
       # @param options [ListPetOffsetsOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
       # @return [PetOffsetPage]
-      # @raise [ApiError] if fails to make API call
+      # @raise [ApiException] if fails to make API call
       def list_pet_offsets(options = nil)
         result = list_pet_offsets_with_http_info(options)
         # This operation declares a non-void return type. When the server
         # responds with an empty/undecodable body (204, empty 200), the
         # unwrapped convenience method has no value to return. Surface this
-        # loudly as a typed ApiError instead of handing back a silent nil,
+        # loudly as a typed ApiException instead of handing back a silent nil,
         # so callers see the same catchable error across all SDKs.
         if result.data.nil?
-          raise ::Petstore::Client::Errors::ApiError.new(
+          raise ::Petstore::Client::Errors::ApiException.new(
             message: 'Expected a response body for list_pet_offsets but received none',
             status_code: result.status_code,
             response_headers: result.headers,
@@ -2228,7 +2228,7 @@ module Petstore::Client
       end
 
       # @return [ApiResult]
-      # @raise [ApiError] if fails to make API call
+      # @raise [ApiException] if fails to make API call
       def list_pet_offsets_with_http_info(options = nil)
         path = '/pet/offsets'
         # @type var query_params: Hash[String, untyped]
@@ -2289,16 +2289,16 @@ module Petstore::Client
       # Lists pets one numbered page at a time; the list ends on an empty page
       # @param options [ListPetPageNumbersOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
       # @return [PetPageNumberPage]
-      # @raise [ApiError] if fails to make API call
+      # @raise [ApiException] if fails to make API call
       def list_pet_page_numbers(options = nil)
         result = list_pet_page_numbers_with_http_info(options)
         # This operation declares a non-void return type. When the server
         # responds with an empty/undecodable body (204, empty 200), the
         # unwrapped convenience method has no value to return. Surface this
-        # loudly as a typed ApiError instead of handing back a silent nil,
+        # loudly as a typed ApiException instead of handing back a silent nil,
         # so callers see the same catchable error across all SDKs.
         if result.data.nil?
-          raise ::Petstore::Client::Errors::ApiError.new(
+          raise ::Petstore::Client::Errors::ApiException.new(
             message: 'Expected a response body for list_pet_page_numbers but received none',
             status_code: result.status_code,
             response_headers: result.headers,
@@ -2309,7 +2309,7 @@ module Petstore::Client
       end
 
       # @return [ApiResult]
-      # @raise [ApiError] if fails to make API call
+      # @raise [ApiException] if fails to make API call
       def list_pet_page_numbers_with_http_info(options = nil)
         path = '/pet/pages'
         # @type var query_params: Hash[String, untyped]
@@ -2370,16 +2370,16 @@ module Petstore::Client
       # Lists pets after the id of the last one; the has_more flag says when the list ends
       # @param options [ListPetsAfterOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
       # @return [PetAfterPage]
-      # @raise [ApiError] if fails to make API call
+      # @raise [ApiException] if fails to make API call
       def list_pets_after(options = nil)
         result = list_pets_after_with_http_info(options)
         # This operation declares a non-void return type. When the server
         # responds with an empty/undecodable body (204, empty 200), the
         # unwrapped convenience method has no value to return. Surface this
-        # loudly as a typed ApiError instead of handing back a silent nil,
+        # loudly as a typed ApiException instead of handing back a silent nil,
         # so callers see the same catchable error across all SDKs.
         if result.data.nil?
-          raise ::Petstore::Client::Errors::ApiError.new(
+          raise ::Petstore::Client::Errors::ApiException.new(
             message: 'Expected a response body for list_pets_after but received none',
             status_code: result.status_code,
             response_headers: result.headers,
@@ -2390,7 +2390,7 @@ module Petstore::Client
       end
 
       # @return [ApiResult]
-      # @raise [ApiError] if fails to make API call
+      # @raise [ApiException] if fails to make API call
       def list_pets_after_with_http_info(options = nil)
         path = '/pet/after'
         # @type var query_params: Hash[String, untyped]
@@ -2453,13 +2453,13 @@ module Petstore::Client
       # @param post_note_request [PostNoteRequest]
       # @param options [PostNoteOptions] per-call options: the optional timeout, headers and max_retries
       # @return [nil]
-      # @raise [ApiError] if fails to make API call
+      # @raise [ApiException] if fails to make API call
       def post_note(post_note_request, options = nil)
         post_note_with_http_info(post_note_request, options).data
       end
 
       # @return [ApiResult]
-      # @raise [ApiError] if fails to make API call
+      # @raise [ApiException] if fails to make API call
       def post_note_with_http_info(post_note_request, options = nil)
         if post_note_request.nil?
           raise ArgumentError,
@@ -2495,13 +2495,13 @@ module Petstore::Client
       # @param post_note_request [PostNoteRequest]
       # @param options [PostNoteXmlOptions] per-call options: the optional timeout, headers and max_retries
       # @return [nil]
-      # @raise [ApiError] if fails to make API call
+      # @raise [ApiException] if fails to make API call
       def post_note_xml(post_note_request, options = nil)
         post_note_xml_with_http_info(post_note_request, options).data
       end
 
       # @return [ApiResult]
-      # @raise [ApiError] if fails to make API call
+      # @raise [ApiException] if fails to make API call
       def post_note_xml_with_http_info(post_note_request, options = nil)
         if post_note_request.nil?
           raise ArgumentError,
@@ -2539,17 +2539,17 @@ module Petstore::Client
       # @param pet_id [Integer]
       # @param options [ReadPetAsMachineOptions] per-call options: the optional timeout, headers and max_retries
       # @return [Pet]
-      # @raise [ApiError] if fails to make API call
-      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def read_pet_as_machine(pet_id, options = nil)
         result = read_pet_as_machine_with_http_info(pet_id, options)
         # This operation declares a non-void return type. When the server
         # responds with an empty/undecodable body (204, empty 200), the
         # unwrapped convenience method has no value to return. Surface this
-        # loudly as a typed ApiError instead of handing back a silent nil,
+        # loudly as a typed ApiException instead of handing back a silent nil,
         # so callers see the same catchable error across all SDKs.
         if result.data.nil?
-          raise ::Petstore::Client::Errors::ApiError.new(
+          raise ::Petstore::Client::Errors::ApiException.new(
             message: 'Expected a response body for read_pet_as_machine but received none',
             status_code: result.status_code,
             response_headers: result.headers,
@@ -2560,8 +2560,8 @@ module Petstore::Client
       end
 
       # @return [ApiResult]
-      # @raise [ApiError] if fails to make API call
-      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def read_pet_as_machine_with_http_info(pet_id, options = nil)
         if pet_id.nil?
           raise ArgumentError,
@@ -2593,13 +2593,13 @@ module Petstore::Client
       # @param pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields [PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields]
       # @param options [RecordPetCatalogEntryOptions] per-call options: the optional timeout, headers and max_retries
       # @return [nil]
-      # @raise [ApiError] if fails to make API call
+      # @raise [ApiException] if fails to make API call
       def record_pet_catalog_entry(pet_id, pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields, options = nil)
         record_pet_catalog_entry_with_http_info(pet_id, pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields, options).data
       end
 
       # @return [ApiResult]
-      # @raise [ApiError] if fails to make API call
+      # @raise [ApiException] if fails to make API call
       def record_pet_catalog_entry_with_http_info(pet_id, pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields, options = nil)
         if pet_id.nil?
           raise ArgumentError,
@@ -2641,13 +2641,13 @@ module Petstore::Client
       # @param pet_id [Integer]
       # @param options [RegisterPetWebhookOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
       # @return [nil]
-      # @raise [ApiError] if fails to make API call
+      # @raise [ApiException] if fails to make API call
       def register_pet_webhook(pet_id, options)
         register_pet_webhook_with_http_info(pet_id, options).data
       end
 
       # @return [ApiResult]
-      # @raise [ApiError] if fails to make API call
+      # @raise [ApiException] if fails to make API call
       def register_pet_webhook_with_http_info(pet_id, options)
         if pet_id.nil?
           raise ArgumentError,
@@ -2717,15 +2717,15 @@ module Petstore::Client
       # @param pet_label [PetLabel]
       # @param options [SchedulePetReminderOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
       # @return [nil]
-      # @raise [ApiError] if fails to make API call
-      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def schedule_pet_reminder(pet_id, options, pet_label = nil)
         schedule_pet_reminder_with_http_info(pet_id, options, pet_label).data
       end
 
       # @return [ApiResult]
-      # @raise [ApiError] if fails to make API call
-      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def schedule_pet_reminder_with_http_info(pet_id, options, pet_label = nil)
         if pet_id.nil?
           raise ArgumentError,
@@ -2787,16 +2787,16 @@ module Petstore::Client
       # Searches pets by owner; a required query sits beside optional array filters, and the list is paged
       # @param options [SearchPetsByOwnerOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
       # @return [PetNotePage]
-      # @raise [ApiError] if fails to make API call
+      # @raise [ApiException] if fails to make API call
       def search_pets_by_owner(options)
         result = search_pets_by_owner_with_http_info(options)
         # This operation declares a non-void return type. When the server
         # responds with an empty/undecodable body (204, empty 200), the
         # unwrapped convenience method has no value to return. Surface this
-        # loudly as a typed ApiError instead of handing back a silent nil,
+        # loudly as a typed ApiException instead of handing back a silent nil,
         # so callers see the same catchable error across all SDKs.
         if result.data.nil?
-          raise ::Petstore::Client::Errors::ApiError.new(
+          raise ::Petstore::Client::Errors::ApiException.new(
             message: 'Expected a response body for search_pets_by_owner but received none',
             status_code: result.status_code,
             response_headers: result.headers,
@@ -2807,7 +2807,7 @@ module Petstore::Client
       end
 
       # @return [ApiResult]
-      # @raise [ApiError] if fails to make API call
+      # @raise [ApiException] if fails to make API call
       def search_pets_by_owner_with_http_info(options)
         if options.nil? || options.owner.nil?
           raise ArgumentError,
@@ -2905,15 +2905,15 @@ module Petstore::Client
       # @param set_pet_avatar_request [SetPetAvatarRequest]
       # @param options [SetPetAvatarOptions] per-call options: the optional timeout, headers and max_retries
       # @return [nil]
-      # @raise [ApiError] if fails to make API call
-      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def set_pet_avatar(pet_id, set_pet_avatar_request, options = nil)
         set_pet_avatar_with_http_info(pet_id, set_pet_avatar_request, options).data
       end
 
       # @return [ApiResult]
-      # @raise [ApiError] if fails to make API call
-      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def set_pet_avatar_with_http_info(pet_id, set_pet_avatar_request, options = nil)
         if pet_id.nil?
           raise ArgumentError,
@@ -2957,15 +2957,15 @@ module Petstore::Client
       # @param body [BodySource]
       # @param options [SetPetAvatarJpegOptions] per-call options: the optional timeout, headers and max_retries
       # @return [nil]
-      # @raise [ApiError] if fails to make API call
-      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def set_pet_avatar_jpeg(pet_id, body, options = nil)
         set_pet_avatar_jpeg_with_http_info(pet_id, body, options).data
       end
 
       # @return [ApiResult]
-      # @raise [ApiError] if fails to make API call
-      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def set_pet_avatar_jpeg_with_http_info(pet_id, body, options = nil)
         if pet_id.nil?
           raise ArgumentError,
@@ -3010,15 +3010,15 @@ module Petstore::Client
       # @param body [BodySource]
       # @param options [SetPetAvatarPngOptions] per-call options: the optional timeout, headers and max_retries
       # @return [nil]
-      # @raise [ApiError] if fails to make API call
-      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def set_pet_avatar_png(pet_id, body, options = nil)
         set_pet_avatar_png_with_http_info(pet_id, body, options).data
       end
 
       # @return [ApiResult]
-      # @raise [ApiError] if fails to make API call
-      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def set_pet_avatar_png_with_http_info(pet_id, body, options = nil)
         if pet_id.nil?
           raise ArgumentError,
@@ -3063,15 +3063,15 @@ module Petstore::Client
       # @param set_pet_avatar_thumbnail_request [SetPetAvatarThumbnailRequest]
       # @param options [SetPetAvatarThumbnailOptions] per-call options: the optional timeout, headers and max_retries
       # @return [nil]
-      # @raise [ApiError] if fails to make API call
-      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def set_pet_avatar_thumbnail(pet_id, set_pet_avatar_thumbnail_request, options = nil)
         set_pet_avatar_thumbnail_with_http_info(pet_id, set_pet_avatar_thumbnail_request, options).data
       end
 
       # @return [ApiResult]
-      # @raise [ApiError] if fails to make API call
-      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def set_pet_avatar_thumbnail_with_http_info(pet_id, set_pet_avatar_thumbnail_request, options = nil)
         if pet_id.nil?
           raise ArgumentError,
@@ -3114,17 +3114,17 @@ module Petstore::Client
       # @param pet_id [Integer]
       # @param options [SetPetPreferencesOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
       # @return [ApiResponse]
-      # @raise [ApiError] if fails to make API call
-      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def set_pet_preferences(pet_id, options)
         result = set_pet_preferences_with_http_info(pet_id, options)
         # This operation declares a non-void return type. When the server
         # responds with an empty/undecodable body (204, empty 200), the
         # unwrapped convenience method has no value to return. Surface this
-        # loudly as a typed ApiError instead of handing back a silent nil,
+        # loudly as a typed ApiException instead of handing back a silent nil,
         # so callers see the same catchable error across all SDKs.
         if result.data.nil?
-          raise ::Petstore::Client::Errors::ApiError.new(
+          raise ::Petstore::Client::Errors::ApiException.new(
             message: 'Expected a response body for set_pet_preferences but received none',
             status_code: result.status_code,
             response_headers: result.headers,
@@ -3135,8 +3135,8 @@ module Petstore::Client
       end
 
       # @return [ApiResult]
-      # @raise [ApiError] if fails to make API call
-      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def set_pet_preferences_with_http_info(pet_id, options)
         if pet_id.nil?
           raise ArgumentError,
@@ -3199,18 +3199,18 @@ module Petstore::Client
       # @param pet [Pet] Pet object that needs to be updated
       # @param options [UpdatePetOptions] per-call options: the optional timeout, headers and max_retries
       # @return [Pet]
-      # @raise [ApiError] if fails to make API call
-      # @raise [::Petstore::Client::Errors::BadRequestError] on HTTP 400
-      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def update_pet(pet_id, pet, options = nil)
         result = update_pet_with_http_info(pet_id, pet, options)
         # This operation declares a non-void return type. When the server
         # responds with an empty/undecodable body (204, empty 200), the
         # unwrapped convenience method has no value to return. Surface this
-        # loudly as a typed ApiError instead of handing back a silent nil,
+        # loudly as a typed ApiException instead of handing back a silent nil,
         # so callers see the same catchable error across all SDKs.
         if result.data.nil?
-          raise ::Petstore::Client::Errors::ApiError.new(
+          raise ::Petstore::Client::Errors::ApiException.new(
             message: 'Expected a response body for update_pet but received none',
             status_code: result.status_code,
             response_headers: result.headers,
@@ -3221,9 +3221,9 @@ module Petstore::Client
       end
 
       # @return [ApiResult]
-      # @raise [ApiError] if fails to make API call
-      # @raise [::Petstore::Client::Errors::BadRequestError] on HTTP 400
-      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def update_pet_with_http_info(pet_id, pet, options = nil)
         if pet_id.nil?
           raise ArgumentError,
@@ -3266,17 +3266,17 @@ module Petstore::Client
       # @param pet_id [Integer]
       # @param options [UploadPetCertificateOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
       # @return [ApiResponse]
-      # @raise [ApiError] if fails to make API call
-      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def upload_pet_certificate(pet_id, options)
         result = upload_pet_certificate_with_http_info(pet_id, options)
         # This operation declares a non-void return type. When the server
         # responds with an empty/undecodable body (204, empty 200), the
         # unwrapped convenience method has no value to return. Surface this
-        # loudly as a typed ApiError instead of handing back a silent nil,
+        # loudly as a typed ApiException instead of handing back a silent nil,
         # so callers see the same catchable error across all SDKs.
         if result.data.nil?
-          raise ::Petstore::Client::Errors::ApiError.new(
+          raise ::Petstore::Client::Errors::ApiException.new(
             message: 'Expected a response body for upload_pet_certificate but received none',
             status_code: result.status_code,
             response_headers: result.headers,
@@ -3287,8 +3287,8 @@ module Petstore::Client
       end
 
       # @return [ApiResult]
-      # @raise [ApiError] if fails to make API call
-      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def upload_pet_certificate_with_http_info(pet_id, options)
         if pet_id.nil?
           raise ArgumentError,
@@ -3327,17 +3327,17 @@ module Petstore::Client
       # @param pet_id [Integer]
       # @param options [UploadPetDocumentOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
       # @return [ApiResponse]
-      # @raise [ApiError] if fails to make API call
-      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def upload_pet_document(pet_id, options)
         result = upload_pet_document_with_http_info(pet_id, options)
         # This operation declares a non-void return type. When the server
         # responds with an empty/undecodable body (204, empty 200), the
         # unwrapped convenience method has no value to return. Surface this
-        # loudly as a typed ApiError instead of handing back a silent nil,
+        # loudly as a typed ApiException instead of handing back a silent nil,
         # so callers see the same catchable error across all SDKs.
         if result.data.nil?
-          raise ::Petstore::Client::Errors::ApiError.new(
+          raise ::Petstore::Client::Errors::ApiException.new(
             message: 'Expected a response body for upload_pet_document but received none',
             status_code: result.status_code,
             response_headers: result.headers,
@@ -3348,8 +3348,8 @@ module Petstore::Client
       end
 
       # @return [ApiResult]
-      # @raise [ApiError] if fails to make API call
-      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def upload_pet_document_with_http_info(pet_id, options)
         if pet_id.nil?
           raise ArgumentError,
@@ -3395,17 +3395,17 @@ module Petstore::Client
       # @param body [BodySource]
       # @param options [UploadPetDocumentOctetOptions] per-call options: the optional timeout, headers and max_retries
       # @return [ApiResponse]
-      # @raise [ApiError] if fails to make API call
-      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def upload_pet_document_octet(pet_id, body, options = nil)
         result = upload_pet_document_octet_with_http_info(pet_id, body, options)
         # This operation declares a non-void return type. When the server
         # responds with an empty/undecodable body (204, empty 200), the
         # unwrapped convenience method has no value to return. Surface this
-        # loudly as a typed ApiError instead of handing back a silent nil,
+        # loudly as a typed ApiException instead of handing back a silent nil,
         # so callers see the same catchable error across all SDKs.
         if result.data.nil?
-          raise ::Petstore::Client::Errors::ApiError.new(
+          raise ::Petstore::Client::Errors::ApiException.new(
             message: 'Expected a response body for upload_pet_document_octet but received none',
             status_code: result.status_code,
             response_headers: result.headers,
@@ -3416,8 +3416,8 @@ module Petstore::Client
       end
 
       # @return [ApiResult]
-      # @raise [ApiError] if fails to make API call
-      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def upload_pet_document_octet_with_http_info(pet_id, body, options = nil)
         if pet_id.nil?
           raise ArgumentError,
@@ -3463,17 +3463,17 @@ module Petstore::Client
       # @param options [UploadPetScanOptions] per-call options: the optional timeout, headers and max_retries
       # @param request_content_type [String, nil] selects the request Content-Type among the declared types (image/*); defaults to 'application/octet-stream' when nil
       # @return [ByteStream]
-      # @raise [ApiError] if fails to make API call
-      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def upload_pet_scan(pet_id, body, options = nil, request_content_type: nil)
         result = upload_pet_scan_with_http_info(pet_id, body, options, request_content_type: request_content_type)
         # This operation declares a non-void return type. When the server
         # responds with an empty/undecodable body (204, empty 200), the
         # unwrapped convenience method has no value to return. Surface this
-        # loudly as a typed ApiError instead of handing back a silent nil,
+        # loudly as a typed ApiException instead of handing back a silent nil,
         # so callers see the same catchable error across all SDKs.
         if result.data.nil?
-          raise ::Petstore::Client::Errors::ApiError.new(
+          raise ::Petstore::Client::Errors::ApiException.new(
             message: 'Expected a response body for upload_pet_scan but received none',
             status_code: result.status_code,
             response_headers: result.headers,
@@ -3484,8 +3484,8 @@ module Petstore::Client
       end
 
       # @return [ApiResult]
-      # @raise [ApiError] if fails to make API call
-      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def upload_pet_scan_with_http_info(pet_id, body, options = nil, request_content_type: nil)
         if pet_id.nil?
           raise ArgumentError,

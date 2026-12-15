@@ -230,7 +230,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2AuthorizationCodeAuthenticator do
     auth.api_client = client
 
     auth.exchange_code('auth_code_123')
-    err = assert_raises(Petstore::Client::Errors::OAuth2ServerError) { auth.auth_headers }
+    err = assert_raises(Petstore::Client::Errors::OAuth2ServerException) { auth.auth_headers }
     _(err.code).must_equal 'invalid_grant'
     _(client.urls.length).must_equal 2
   end
@@ -290,7 +290,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2AuthorizationCodeAuthenticator do
     auth.api_client = client
 
     auth.exchange_code('a')
-    assert_raises(Petstore::Client::Errors::OAuth2ServerError) { auth.exchange_code('bad') }
+    assert_raises(Petstore::Client::Errors::OAuth2ServerException) { auth.exchange_code('bad') }
     _(auth.auth_headers['Authorization']).must_equal 'Bearer tok_one'
   end
 
@@ -302,7 +302,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2AuthorizationCodeAuthenticator do
       auth.auth_headers
     end
     _(error).must_be_instance_of RuntimeError
-    _(error).wont_be_kind_of ::Petstore::Client::Errors::OpenAPIError
+    _(error).wont_be_kind_of ::Petstore::Client::Errors::OpenAPIException
   end
 
   # bhv: authoauthtwoauthcode014
@@ -347,7 +347,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2AuthorizationCodeAuthenticator do
     auth.api_client = FakeAuthCodeClient.new([
                                                { status: 400, body: { 'error' => 'invalid_grant', 'error_description' => 'code expired' } }
                                              ])
-    err = _(-> { auth.exchange_code('a') }).must_raise Petstore::Client::Errors::OAuth2ServerError
+    err = _(-> { auth.exchange_code('a') }).must_raise Petstore::Client::Errors::OAuth2ServerException
     _(err.message).must_include '400'
     _(err.message).must_include 'invalid_grant'
   end
@@ -539,7 +539,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2AuthorizationCodeAuthenticator do
     client = FakeAuthCodeClient.new([{ status: 400, body: { 'error' => 'invalid_grant' } }])
     auth.api_client = client
 
-    assert_raises(Petstore::Client::Errors::OAuth2ServerError) { auth.exchange_code('bad') }
+    assert_raises(Petstore::Client::Errors::OAuth2ServerException) { auth.exchange_code('bad') }
     _(auth.token_manager.exchanged?).must_equal false
     err = _(-> { auth.auth_headers }).must_raise RuntimeError
     _(err.message).must_equal 'Must call exchange_code() before making API requests'

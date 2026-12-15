@@ -163,7 +163,7 @@ import Testing
     let auth = createAuthenticator()
     auth.setApiClient(client)
 
-    let error = await #expect(throws: SerializationError.self) {
+    let error = await #expect(throws: SerializationException.self) {
       _ = try await auth.buildAuthorizationURL()
     }
     #expect(
@@ -206,7 +206,7 @@ import Testing
       let url = try await auth.buildAuthorizationURL()
       #expect(url.hasPrefix("https://auth.example.com/authorize?"))
     } else {
-      let error = await #expect(throws: SerializationError.self) {
+      let error = await #expect(throws: SerializationException.self) {
         _ = try await auth.buildAuthorizationURL()
       }
       #expect(error?.message.contains("'token_endpoint' must be an https URL") == true)
@@ -270,19 +270,19 @@ import Testing
   func testThrowsWhenNoApiClientInjected() async {
     let auth = createAuthenticator()
 
-    let error = await #expect(throws: ConfigurationError.self) {
+    let error = await #expect(throws: ConfigurationException.self) {
       _ = try await auth.buildAuthorizationURL()
     }
     guard case .invalidState? = error else {
-      Issue.record("expected ConfigurationError.invalidState, got \(String(describing: error))")
+      Issue.record("expected ConfigurationException.invalidState, got \(String(describing: error))")
       return
     }
   }
 
-  /* OIDC discovery is an HTTP call like any other: a 404 is a NotFoundError,
-   * a transport failure passes through as the NetworkError /
-   * NetworkTimeoutError it already is, and an unparseable document is a
-   * SerializationError. */
+  /* OIDC discovery is an HTTP call like any other: a 404 is a NotFoundException,
+   * a transport failure passes through as the NetworkException /
+   * NetworkTimeoutException it already is, and an unparseable document is a
+   * SerializationException. */
   // bhv: authoidc006
   @Test("discovery transport failure propagates network exception")
   func testDiscoveryTransportFailurePropagatesNetworkException() async {
@@ -290,24 +290,26 @@ import Testing
     notFound.responses.append(.success(makeResponse(body: "missing", statusCode: 404)))
     var auth = createAuthenticator()
     auth.setApiClient(notFound)
-    await #expect(throws: NotFoundError.self) {
+    await #expect(throws: NotFoundException.self) {
       _ = try await auth.buildAuthorizationURL()
     }
 
     let refused = MockApiClient()
-    refused.responses.append(.failure(NetworkError(statusCode: 0, message: "connection refused")))
+    refused.responses.append(
+      .failure(NetworkException(statusCode: 0, message: "connection refused")))
     auth = createAuthenticator()
     auth.setApiClient(refused)
-    let network = await #expect(throws: NetworkError.self) {
+    let network = await #expect(throws: NetworkException.self) {
       _ = try await auth.buildAuthorizationURL()
     }
     #expect(network?.statusCode == 0)
 
     let timedOut = MockApiClient()
-    timedOut.responses.append(.failure(NetworkTimeoutError(statusCode: 0, message: "timed out")))
+    timedOut.responses.append(
+      .failure(NetworkTimeoutException(statusCode: 0, message: "timed out")))
     auth = createAuthenticator()
     auth.setApiClient(timedOut)
-    await #expect(throws: NetworkTimeoutError.self) {
+    await #expect(throws: NetworkTimeoutException.self) {
       _ = try await auth.authHeaders()
     }
 
@@ -315,7 +317,7 @@ import Testing
     malformed.responses.append(.success(makeResponse(body: "{not json")))
     auth = createAuthenticator()
     auth.setApiClient(malformed)
-    await #expect(throws: SerializationError.self) {
+    await #expect(throws: SerializationException.self) {
       _ = try await auth.buildAuthorizationURL()
     }
   }
@@ -338,7 +340,7 @@ import Testing
     let auth = createAuthenticator()
     auth.setApiClient(client)
 
-    let error = await #expect(throws: InternalServerError.self) {
+    let error = await #expect(throws: InternalServerErrorException.self) {
       _ = try await auth.buildAuthorizationURL()
     }
     #expect(error?.statusCode == 500)
@@ -358,8 +360,8 @@ import Testing
     let auth = createAuthenticator()
     auth.setApiClient(client)
 
-    /* An incomplete discovery document is a SerializationError. */
-    let error = await #expect(throws: SerializationError.self) {
+    /* An incomplete discovery document is a SerializationException. */
+    let error = await #expect(throws: SerializationException.self) {
       _ = try await auth.buildAuthorizationURL()
     }
     #expect(
@@ -379,8 +381,8 @@ import Testing
     let auth = createAuthenticator()
     auth.setApiClient(client)
 
-    /* An incomplete discovery document is a SerializationError. */
-    await #expect(throws: SerializationError.self) {
+    /* An incomplete discovery document is a SerializationException. */
+    await #expect(throws: SerializationException.self) {
       _ = try await auth.buildAuthorizationURL()
     }
   }
@@ -564,7 +566,7 @@ import Testing
     let auth = createAuthenticator()
     auth.setApiClient(client)
 
-    let error = await #expect(throws: SerializationError.self) {
+    let error = await #expect(throws: SerializationException.self) {
       _ = try await auth.buildAuthorizationURL()
     }
     #expect(error?.message.contains("'token_endpoint' must be an https URL") == true)
@@ -578,7 +580,7 @@ import Testing
     let auth = createAuthenticator()
     auth.setApiClient(client)
 
-    let error = await #expect(throws: NotFoundError.self) {
+    let error = await #expect(throws: NotFoundException.self) {
       _ = try await auth.buildAuthorizationURL()
     }
     #expect(error?.requestMethod == "GET")
@@ -662,7 +664,7 @@ import Testing
     let auth = createAuthenticator()
     auth.setApiClient(client)
 
-    let error = await #expect(throws: NotFoundError.self) {
+    let error = await #expect(throws: NotFoundException.self) {
       _ = try await auth.buildAuthorizationURL()
     }
     #expect(error?.requestMethod == "GET")
@@ -679,7 +681,7 @@ import Testing
       scopes: []
     )
     tenant.setApiClient(tenantClient)
-    let tenantError = await #expect(throws: NotFoundError.self) {
+    let tenantError = await #expect(throws: NotFoundException.self) {
       _ = try await tenant.buildAuthorizationURL(state: "my-state")
     }
     #expect(tenantError?.requestPath == "/tenant/.well-known/openid-configuration")
@@ -736,7 +738,7 @@ import Testing
     auth.setApiClient(client)
 
     try await auth.exchangeCode("the-code")
-    await #expect(throws: InternalServerError.self) {
+    await #expect(throws: InternalServerErrorException.self) {
       _ = try await auth.authHeaders()
     }
     let headers = try await auth.authHeaders()
@@ -781,7 +783,7 @@ import Testing
     let auth = createAuthenticator()
     auth.setApiClient(client)
 
-    let error = await #expect(throws: SerializationError.self) {
+    let error = await #expect(throws: SerializationException.self) {
       _ = try await auth.buildAuthorizationURL()
     }
     #expect(error?.message == "OIDC discovery document is not a JSON object")
@@ -799,7 +801,7 @@ import Testing
     let auth = createAuthenticator()
     auth.setApiClient(client)
 
-    let error = await #expect(throws: SerializationError.self) {
+    let error = await #expect(throws: SerializationException.self) {
       _ = try await auth.buildAuthorizationURL()
     }
     #expect(error?.message == "OIDC discovery document is not a JSON object")
@@ -946,7 +948,7 @@ import Testing
     let auth = createAuthenticator()
     auth.setApiClient(client)
 
-    let error = await #expect(throws: SerializationError.self) {
+    let error = await #expect(throws: SerializationException.self) {
       _ = try await auth.buildAuthorizationURL()
     }
     #expect(
@@ -971,7 +973,7 @@ import Testing
     )
     auth.setApiClient(client)
 
-    let error = await #expect(throws: NotFoundError.self) {
+    let error = await #expect(throws: NotFoundException.self) {
       _ = try await auth.buildAuthorizationURL()
     }
     #expect(error?.requestPath == "/.well-known/openid-configuration")
@@ -1063,7 +1065,7 @@ import Testing
       Self.idToken(Self.claims(nonce: $0, replacing: "nonce", with: "\"replayed\""))
     }
 
-    let error = await #expect(throws: OAuth2TokenError.self) {
+    let error = await #expect(throws: OAuth2TokenException.self) {
       try await auth.exchangeCode("oidc-code")
     }
     #expect(
@@ -1077,7 +1079,7 @@ import Testing
       Self.idToken(Self.claims(nonce: $0, replacing: "iss", with: "\"https://evil.example.com\""))
     }
 
-    let error = await #expect(throws: OAuth2TokenError.self) {
+    let error = await #expect(throws: OAuth2TokenException.self) {
       try await auth.exchangeCode("oidc-code")
     }
     #expect(error == .invalidResponse("The id_token issuer does not match the discovered issuer"))
@@ -1090,7 +1092,7 @@ import Testing
       Self.idToken(Self.claims(nonce: $0, replacing: "aud", with: "\"other-client\""))
     }
 
-    let error = await #expect(throws: OAuth2TokenError.self) {
+    let error = await #expect(throws: OAuth2TokenException.self) {
       try await auth.exchangeCode("oidc-code")
     }
     #expect(error == .invalidResponse("The id_token audience does not contain the client id"))
@@ -1104,7 +1106,7 @@ import Testing
       Self.idToken(Self.claims(nonce: $0, replacing: "exp", with: expired))
     }
 
-    let error = await #expect(throws: OAuth2TokenError.self) {
+    let error = await #expect(throws: OAuth2TokenException.self) {
       try await auth.exchangeCode("oidc-code")
     }
     #expect(error == .invalidResponse("The id_token has expired"))
@@ -1121,7 +1123,7 @@ import Testing
         : "not-a-jwt"
     }
 
-    let error = await #expect(throws: OAuth2TokenError.self) {
+    let error = await #expect(throws: OAuth2TokenException.self) {
       try await auth.exchangeCode("oidc-code")
     }
     #expect(error == .invalidResponse("The id_token is malformed"))
@@ -1133,11 +1135,11 @@ import Testing
     let (auth, _) = try await authenticatorReturning {
       Self.idToken(Self.claims(nonce: $0, replacing: "nonce", with: "\"replayed\""))
     }
-    await #expect(throws: OAuth2TokenError.self) {
+    await #expect(throws: OAuth2TokenException.self) {
       try await auth.exchangeCode("oidc-code")
     }
 
-    await #expect(throws: OAuth2AuthorizationCodeError.codeNotExchanged) {
+    await #expect(throws: OAuth2AuthorizationCodeException.codeNotExchanged) {
       _ = try await auth.authHeaders()
     }
   }

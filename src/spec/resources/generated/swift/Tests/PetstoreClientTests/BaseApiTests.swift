@@ -382,7 +382,7 @@ import Testing
   func testAnAuthCookieWithACharacterRFC6265ForbidsRaisesAnArgumentErrorNotAnAPIError(
     cookies: [String: String]
   ) {
-    #expect(throws: ConfigurationError.self) {
+    #expect(throws: ConfigurationException.self) {
       _ = try BaseApi.cookieHeaderValue(cookies)
     }
   }
@@ -418,7 +418,7 @@ import Testing
     )
       async throws -> ApiHttpResponse
     {
-      throw NetworkError(statusCode: 0, message: "connection refused")
+      throw NetworkException(statusCode: 0, message: "connection refused")
     }
   }
 
@@ -429,12 +429,12 @@ import Testing
     let api = StoreApi(apiClient: RefusingApiClient(), config: config)
     do {
       _ = try await api.getInventory()
-      Issue.record("expected NetworkError")
-    } catch let error as NetworkError {
+      Issue.record("expected NetworkException")
+    } catch let error as NetworkException {
       #expect(error.requestMethod == "GET")
       #expect(error.requestPath == "/store/inventory")
     } catch {
-      Issue.record("expected NetworkError, got \(error)")
+      Issue.record("expected NetworkException, got \(error)")
     }
   }
 
@@ -451,7 +451,7 @@ import Testing
     do {
       _ = try await api.getPetById(petId: 1)
       Issue.record("Expected error for status 401")
-    } catch is UnauthorizedError {
+    } catch is UnauthorizedException {
       // Expected
     }
   }
@@ -471,7 +471,7 @@ import Testing
     do {
       _ = try await api.getPetById(petId: 1)
       Issue.record("Expected error for status 400")
-    } catch let error as BadRequestError {
+    } catch let error as BadRequestException {
       #expect(error.errorBody != nil, "errorBody should not be nil for JSON responses")
     }
   }
@@ -491,9 +491,9 @@ import Testing
     do {
       _ = try await api.getPetById(petId: 1)
       Issue.record("Expected error")
-    } catch let error as NotFoundError {
-      let _: ClientError = error
-      let _: ApiError = error
+    } catch let error as NotFoundException {
+      let _: ClientException = error
+      let _: ApiException = error
     }
   }
 
@@ -510,9 +510,9 @@ import Testing
     do {
       _ = try await api.getPetById(petId: 1)
       Issue.record("Expected error")
-    } catch let error as InternalServerError {
-      let _: ServerError = error
-      let _: ApiError = error
+    } catch let error as InternalServerErrorException {
+      let _: ServerException = error
+      let _: ApiException = error
     }
   }
 
@@ -547,8 +547,8 @@ import Testing
 
     do {
       _ = try await api.getPetByIdWithHTTPInfo(petId: 1)
-      Issue.record("expected a SerializationError")
-    } catch let error as SerializationError {
+      Issue.record("expected a SerializationException")
+    } catch let error as SerializationException {
       #expect(
         error.message
           == "Unexpected response Content-Type 'text/plain' for PetApi.getPetById: expected a JSON body"
@@ -570,8 +570,8 @@ import Testing
 
     do {
       _ = try await api.getPetByIdWithHTTPInfo(petId: 1)
-      Issue.record("expected a SerializationError")
-    } catch let error as SerializationError {
+      Issue.record("expected a SerializationException")
+    } catch let error as SerializationException {
       #expect(
         error.message
           == "Unexpected response Content-Type 'application/pdf' for PetApi.getPetById: expected a JSON body"
@@ -687,7 +687,7 @@ import Testing
       return
     }
     #expect(failure is CancellationError)
-    #expect(!(failure is NetworkTimeoutError))
+    #expect(!(failure is NetworkTimeoutException))
     #expect(
       await silent.waitForClientGone(),
       "the caller's cancellation stopped the authenticator's request")
@@ -896,7 +896,7 @@ import Testing
 
     let rejecting = DigestChallengeApiClient(statuses: [401])
     let api = try digestApi(rejecting)
-    await #expect(throws: UnauthorizedError.self) {
+    await #expect(throws: UnauthorizedException.self) {
       _ = try await api.getPetById(petId: 7)
     }
     #expect(rejecting.seenAuthorization.count == 2)
@@ -930,7 +930,7 @@ import Testing
     let config = ConfigurationBuilder().baseURL("https://example.com").build()
     let api = PetApi(apiClient: client, config: config, authenticator: auth)
 
-    await #expect(throws: UnauthorizedError.self) {
+    await #expect(throws: UnauthorizedException.self) {
       _ = try await api.getPetById(petId: 1)
     }
     #expect(client.seenAuthorization.count == 2)
@@ -946,7 +946,7 @@ import Testing
     let config = ConfigurationBuilder().baseURL("https://example.com").build()
     let api = PetApi(apiClient: client, config: config, authenticator: auth)
 
-    await #expect(throws: UnauthorizedError.self) {
+    await #expect(throws: UnauthorizedException.self) {
       _ = try await api.getPetById(petId: 1)
     }
     #expect(auth.renewalFailed)
@@ -962,7 +962,7 @@ import Testing
     let config = ConfigurationBuilder().baseURL("https://example.com").build()
     let api = PetApi(apiClient: client, config: config, authenticator: auth)
 
-    await #expect(throws: UnauthorizedError.self) {
+    await #expect(throws: UnauthorizedException.self) {
       _ = try await api.getPetById(petId: 1)
     }
     #expect(client.seenAuthorization.count == 1)
@@ -982,7 +982,7 @@ import Testing
       continuation.finish()
     }
 
-    await #expect(throws: UnauthorizedError.self) {
+    await #expect(throws: UnauthorizedException.self) {
       _ = try await api.addPetPhotos(
         petId: 1,
         options: AddPetPhotosOptions(
@@ -1194,12 +1194,12 @@ import Testing
 
     do {
       _ = try await hookedApi(hook, transport: transport).getPetById(petId: 7)
-      Issue.record("Expected NotFoundError")
-    } catch let thrown as NotFoundError {
+      Issue.record("Expected NotFoundException")
+    } catch let thrown as NotFoundException {
       let outcome = try #require(hook.outcomes.first)
       #expect(outcome.statusCode == 404)
       #expect(outcome.headers?.value(forName: "x-reason") == "gone")
-      #expect((outcome.error as? NotFoundError) === thrown)
+      #expect((outcome.error as? NotFoundException) === thrown)
     }
     #expect(hook.outcomes.count == 1)
   }
@@ -1208,35 +1208,35 @@ import Testing
   @Test("finish gets status 0 null headers and the network error when no response arrived")
   func testFinishGetsStatus0NullHeadersAndTheNetworkErrorWhenNoResponseArrived() async throws {
     let hook = RecordingHook()
-    let failure = NetworkError(statusCode: 0, message: "connection refused")
+    let failure = NetworkException(statusCode: 0, message: "connection refused")
     let transport = ScriptedTransport([.fail(failure)])
 
     do {
       _ = try await hookedApi(hook, transport: transport).getPetById(petId: 7)
-      Issue.record("Expected NetworkError")
-    } catch let thrown as NetworkError {
+      Issue.record("Expected NetworkException")
+    } catch let thrown as NetworkException {
       #expect(thrown === failure)
     }
 
     let outcome = try #require(hook.outcomes.first)
     #expect(outcome.statusCode == 0)
     #expect(outcome.headers == nil)
-    #expect((outcome.error as? NetworkError) === failure)
+    #expect((outcome.error as? NetworkException) === failure)
   }
 
   // bhv: hooks014
   @Test("finish gets the timeout error when the end to end budget runs out")
   func testFinishGetsTheTimeoutErrorWhenTheEndToEndBudgetRunsOut() async throws {
     let hook = RecordingHook()
-    let failure = NetworkTimeoutError(statusCode: 0, message: "Request timed out after 10 ms")
+    let failure = NetworkTimeoutException(statusCode: 0, message: "Request timed out after 10 ms")
     let transport = ScriptedTransport([.fail(failure)])
 
-    await #expect(throws: NetworkTimeoutError.self) {
+    await #expect(throws: NetworkTimeoutException.self) {
       _ = try await hookedApi(hook, transport: transport).getPetById(petId: 7)
     }
 
     let outcome = try #require(hook.outcomes.first)
-    #expect((outcome.error as? NetworkTimeoutError) === failure)
+    #expect((outcome.error as? NetworkTimeoutException) === failure)
     #expect(!(outcome.error is CancellationError))
   }
 
@@ -1252,7 +1252,7 @@ import Testing
 
     let outcome = try #require(hook.outcomes.first)
     #expect(outcome.error is CancellationError)
-    #expect(!(outcome.error is NetworkTimeoutError))
+    #expect(!(outcome.error is NetworkTimeoutException))
     #expect(outcome.statusCode == 0)
     #expect(outcome.headers == nil)
   }
@@ -1263,7 +1263,7 @@ import Testing
     let hook = RecordingHook()
     let transport = ScriptedTransport([.status(200, headers: ["X-Seen": "1"], body: "not json")])
 
-    await #expect(throws: SerializationError.self) {
+    await #expect(throws: SerializationException.self) {
       _ = try await hookedApi(hook, transport: transport).getPetById(petId: 7)
     }
 
@@ -1271,7 +1271,7 @@ import Testing
     #expect(hook.outcomes.count == 1)
     #expect(outcome.statusCode == 200)
     #expect(outcome.headers?.value(forName: "x-seen") == "1")
-    #expect(outcome.error is SerializationError)
+    #expect(outcome.error is SerializationException)
   }
 
   // bhv: hooks017
@@ -1286,13 +1286,13 @@ import Testing
       contentType: "application/x-www-form-urlencoded", returnType: "String",
       auth: BaseApi.noAuthSentinel, operationId: "createItem", urlTemplate: "/items")
 
-    await #expect(throws: SerializationError.self) {
+    await #expect(throws: SerializationException.self) {
       _ = try await api.invokeAPI(params)
     }
 
     #expect(hook.infos.count == 1)
     #expect(hook.outcomes.count == 1)
-    #expect(hook.outcomes.first?.error is SerializationError)
+    #expect(hook.outcomes.first?.error is SerializationException)
     #expect(transport.sent.isEmpty)
   }
 
@@ -1321,7 +1321,7 @@ import Testing
       petId: 7)
     #expect(pet.name == "x")
 
-    await #expect(throws: NotFoundError.self) {
+    await #expect(throws: NotFoundException.self) {
       _ = try await hookedApi(hook, transport: ScriptedTransport([.status(404, body: "{}")]))
         .getPetById(petId: 7)
     }
@@ -1478,7 +1478,7 @@ import Testing
     var message: String?
     do {
       _ = try BaseApi.serializeBody(params, contentType: "application/x-www-form-urlencoded")
-    } catch let error as SerializationError {
+    } catch let error as SerializationException {
       message = error.message
     } catch {
       message = nil
@@ -1526,7 +1526,7 @@ import Testing
     do {
       _ = try await api.getPetById(petId: 1)
       Issue.record("Expected error for status 418")
-    } catch let error as ClientError {
+    } catch let error as ClientException {
       #expect(error.statusCode == 418)
     }
   }
@@ -1551,7 +1551,7 @@ import Testing
   }
 
   /* An authenticator cookie holding characters RFC 6265 forbids is a caller
-   * mistake: ConfigurationError.invalidArgument before any request is sent. */
+   * mistake: ConfigurationException.invalidArgument before any request is sent. */
   // bhv: authintegration019
   @Test("an invalid auth cookie fails the call before any request is sent")
   func testAnInvalidAuthCookieFailsTheCallBeforeAnyRequestIsSent() async throws {
@@ -1561,11 +1561,12 @@ import Testing
     let api = PetApi(apiClient: mockClient, config: config, authenticator: auth)
 
     let pet = Pet(name: "TestPet", photoUrls: [])
-    let error = await #expect(throws: ConfigurationError.self) {
+    let error = await #expect(throws: ConfigurationException.self) {
       _ = try await api.addPet(pet: pet)
     }
     guard case .invalidArgument? = error else {
-      Issue.record("expected ConfigurationError.invalidArgument, got \(String(describing: error))")
+      Issue.record(
+        "expected ConfigurationException.invalidArgument, got \(String(describing: error))")
       return
     }
     #expect(mockClient.lastURL.isEmpty, "transport must NOT be called")
@@ -1582,12 +1583,12 @@ import Testing
     return StoreApi(apiClient: client, config: config)
   }
 
-  /// Checks that a call threw ConfigurationError.invalidRequestBody with the
+  /// Checks that a call threw ConfigurationException.invalidRequestBody with the
   /// exact message and that nothing reached the transport.
   private func expectConstraintRefused(
     _ client: MockApiClient, _ allowance: Allowance, _ message: String
   ) async {
-    let error = await #expect(throws: ConfigurationError.self) {
+    let error = await #expect(throws: ConfigurationException.self) {
       try await self.constraintApi(client, validate: true).submitAllowance(allowance: allowance)
     }
     #expect(error == .invalidRequestBody(message))
@@ -2340,7 +2341,7 @@ import Testing
     )
     let api = PetApi(apiClient: mockClient, config: config, authenticator: auth)
     let pet = Pet(name: "TestPet", photoUrls: [])
-    await #expect(throws: OAuth2AuthorizationCodeError.codeNotExchanged) {
+    await #expect(throws: OAuth2AuthorizationCodeException.codeNotExchanged) {
       _ = try await api.addPet(pet: pet)
     }
     #expect(
@@ -2436,7 +2437,7 @@ import Testing
     fields["file"] = BodySource.ofFile(missing)
     let body = try BaseApi.buildMultipartSource(ordered: fields, boundary: "b")
     /* The transport opens the body when it sends it: a file part that cannot be read fails there. */
-    #expect(throws: ConfigurationError.self) {
+    #expect(throws: ConfigurationException.self) {
       _ = try body.open()
     }
   }
@@ -2731,8 +2732,8 @@ import Testing
     }
     do {
       _ = try await api.getPetById(petId: 1)
-      Issue.record("Expected NotFoundError")
-    } catch let err as NotFoundError {
+      Issue.record("Expected NotFoundException")
+    } catch let err as NotFoundException {
       let payload = try err.getTypedErrorBody(ApiErrorPayload.self)
       #expect(payload?.message == "missing")
     }
@@ -2741,7 +2742,7 @@ import Testing
   // bhv: errors028
   @Test("get typed error body returns null for empty body")
   func testGetTypedErrorBodyReturnsNullForEmptyBody() {
-    let err = ApiError(statusCode: 500, message: "boom", responseBody: nil)
+    let err = ApiException(statusCode: 500, message: "boom", responseBody: nil)
     struct Empty: Codable, Sendable {}
     #expect((try? err.getTypedErrorBody(Empty.self)) == nil)
   }
@@ -2770,7 +2771,7 @@ import Testing
   /// a request through the credentialed proxy is asserted separately, on the
   /// Apple platforms only: URLSession on Linux has no
   /// `connectionProxyDictionary`, so the SDK refuses a proxy there (see
-  /// ``ConfigurationError/invalidProxy(_:)``).
+  /// ``ConfigurationException/invalidProxy(_:)``).
   // bhv: transport001
   @Test("proxy URL with embedded basic auth credentials routes through proxy")
   func testProxyURLWithEmbeddedBasicAuthCredentialsRoutesThroughProxy() throws {
@@ -2801,7 +2802,7 @@ import Testing
   // interpolated straight into the Cookie request header. A value carrying
   // CR/LF, NUL or any control char would smuggle extra header lines (header
   // injection), so the operation must FAIL CLOSED with the same
-  // ConfigurationError.invalidArgument the auth-cookie validation path
+  // ConfigurationException.invalidArgument the auth-cookie validation path
   // raises — and the transport must never be reached. Mirrors how
   // BaseApi.isValidCookieValue guards the auth-provided cookies.
   @Test(arguments: ["abc\r\nInjected: yes", "abc\u{0000}def"])
@@ -2811,11 +2812,12 @@ import Testing
     let config = ConfigurationBuilder().baseURL("https://example.com").build()
     let api = PetApi(apiClient: mockClient, config: config)
 
-    let error = await #expect(throws: ConfigurationError.self) {
+    let error = await #expect(throws: ConfigurationException.self) {
       try await api.deletePet(petId: 1, options: DeletePetOptions(apiKey: value))
     }
     guard case .invalidArgument(let reason)? = error else {
-      Issue.record("expected ConfigurationError.invalidArgument, got \(String(describing: error))")
+      Issue.record(
+        "expected ConfigurationException.invalidArgument, got \(String(describing: error))")
       return
     }
     #expect(reason.contains("6265"), "error must cite RFC 6265, got: \(reason)")
@@ -2844,7 +2846,7 @@ import Testing
 
   // malformed-2xx-body-fails-loud: a 2xx response whose JSON body is
   // syntactically broken must propagate the deserialize error (the SDK's
-  // SerializationError, surfaced through the throwing call) rather than
+  // SerializationException, surfaced through the throwing call) rather than
   // swallowing it and returning the raw string. invokeAPIForResult routes the
   // body through ObjectSerializer.deserialize, which throws on malformed JSON.
   // bhv: serialization103
@@ -2862,12 +2864,12 @@ import Testing
     do {
       _ = try await api.getPetByIdWithHTTPInfo(petId: 1)
       Issue.record("expected a deserialize error to propagate for a malformed 2xx body")
-    } catch is SerializationError {
+    } catch is SerializationException {
       // Expected: the deserialize failure surfaces loudly.
     } catch {
       // Any thrown error is acceptable as long as the malformed body did
-      // not silently succeed; SerializationError is the specific contract.
-      Issue.record("expected SerializationError, got \(error)")
+      // not silently succeed; SerializationException is the specific contract.
+      Issue.record("expected SerializationException, got \(error)")
     }
   }
 
@@ -2916,8 +2918,8 @@ import Testing
 
     do {
       _ = try await api.getPetById(petId: 7)
-      Issue.record("Expected NotFoundError")
-    } catch let error as NotFoundError {
+      Issue.record("Expected NotFoundException")
+    } catch let error as NotFoundException {
       #expect(error.requestMethod == "GET")
       #expect(error.requestPath == "/v2/pet/7")
       #expect(error.message == "API returned status code 404 for GET /v2/pet/7")
@@ -2939,8 +2941,8 @@ import Testing
 
     do {
       _ = try await api.invokeAPI(params)
-      Issue.record("Expected ServerError")
-    } catch let error as ServerError {
+      Issue.record("Expected ServerException")
+    } catch let error as ServerException {
       #expect(error.requestMethod == "POST")
       #expect(error.requestPath == "/items")
       #expect(!error.message.contains("secret-value"))
@@ -2966,8 +2968,8 @@ import Testing
 
     do {
       _ = try await api.invokeAPIForResult(params, as: [String: String].self)
-      Issue.record("expected a SerializationError")
-    } catch let error as SerializationError {
+      Issue.record("expected a SerializationException")
+    } catch let error as SerializationException {
       #expect(error.statusCode == 200)
       #expect(error.responseHeaders?.value(forName: "X-Request-Id") == "req-9")
       #expect(error.responseBody == "[1, 2")
@@ -2987,8 +2989,8 @@ import Testing
 
     do {
       _ = try await api.getPetById(petId: 3)
-      Issue.record("Expected NetworkError")
-    } catch let error as NetworkError {
+      Issue.record("Expected NetworkException")
+    } catch let error as NetworkException {
       #expect(error.requestMethod == "GET")
       #expect(error.requestPath == "/pet/3")
       #expect(error.message == "connection reset for GET /pet/3")
@@ -3035,7 +3037,7 @@ import Testing
     let config = ConfigurationBuilder().baseURL("https://example.com").build()
     let api = PetApi(apiClient: mockClient, config: config, authenticator: DeadlineSpendingAuth())
 
-    let error = await #expect(throws: NetworkTimeoutError.self) {
+    let error = await #expect(throws: NetworkTimeoutException.self) {
       _ = try await api.addPet(
         pet: Pet(name: "test", photoUrls: []), options: AddPetOptions(timeout: 20))
     }
@@ -3050,7 +3052,7 @@ import Testing
     let config = ConfigurationBuilder().baseURL("https://example.com").build()
     let api = PetApi(apiClient: mockClient, config: config)
 
-    await #expect(throws: ConfigurationError.invalidTimeout(0)) {
+    await #expect(throws: ConfigurationException.invalidTimeout(0)) {
       _ = try await api.addPet(
         pet: Pet(name: "test", photoUrls: []), options: AddPetOptions(timeout: 0))
     }
@@ -3064,8 +3066,9 @@ import Testing
     let config = ConfigurationBuilder().baseURL("https://example.com").build()
     let api = PetApi(apiClient: mockClient, config: config)
 
-    await #expect(throws: ConfigurationError.invalidArgument("maxRetries must not be negative: -1"))
-    {
+    await #expect(
+      throws: ConfigurationException.invalidArgument("maxRetries must not be negative: -1")
+    ) {
       _ = try await api.addPet(
         pet: Pet(name: "test", photoUrls: []), options: AddPetOptions(maxRetries: -1))
     }
@@ -3094,11 +3097,12 @@ import Testing
     let config = ConfigurationBuilder().baseURL("https://example.com").build()
     let api = StoreApi(apiClient: mockClient, config: config)
 
-    await #expect(throws: ConfigurationError.invalidTimeout(0)) {
+    await #expect(throws: ConfigurationException.invalidTimeout(0)) {
       _ = try await api.getInventory(options: GetInventoryOptions(timeout: 0))
     }
-    await #expect(throws: ConfigurationError.invalidArgument("maxRetries must not be negative: -1"))
-    {
+    await #expect(
+      throws: ConfigurationException.invalidArgument("maxRetries must not be negative: -1")
+    ) {
       _ = try await api.getInventory(options: GetInventoryOptions(maxRetries: -1))
     }
     #expect(mockClient.lastURL.isEmpty)
@@ -3111,11 +3115,12 @@ import Testing
     let config = ConfigurationBuilder().baseURL("https://example.com").build()
     let api = StoreApi(apiClient: mockClient, config: config)
 
-    await #expect(throws: ConfigurationError.invalidTimeout(0)) {
+    await #expect(throws: ConfigurationException.invalidTimeout(0)) {
       _ = try await api.getInventory(options: GetInventoryOptions(timeout: 0))
     }
-    await #expect(throws: ConfigurationError.invalidArgument("maxRetries must not be negative: -1"))
-    {
+    await #expect(
+      throws: ConfigurationException.invalidArgument("maxRetries must not be negative: -1")
+    ) {
       _ = try await api.getInventory(options: GetInventoryOptions(maxRetries: -1))
     }
     #expect(mockClient.lastURL.isEmpty)
@@ -3159,7 +3164,7 @@ import Testing
     let config = ConfigurationBuilder().baseURL("https://example.com").build()
     let api = StoreApi(apiClient: mockClient, config: config)
 
-    await #expect(throws: SerializationError.self) {
+    await #expect(throws: SerializationException.self) {
       _ = try await api.reserveStockWithHTTPInfo()
     }
   }
@@ -3190,7 +3195,7 @@ import Testing
     let config = ConfigurationBuilder().baseURL("https://example.com").build()
     let api = StoreApi(apiClient: mockClient, config: config)
 
-    await #expect(throws: SerializationError.self) {
+    await #expect(throws: SerializationException.self) {
       _ = try await api.reserveStockWithHTTPInfo()
     }
   }
@@ -3215,7 +3220,7 @@ import Testing
     "a value that cannot be serialized raises the serialization error before any output is produced"
   )
   func testAValueThatCannotBeSerializedRaisesTheSerializationErrorBeforeAnyOutputIsProduced() {
-    #expect(throws: SerializationError.self) {
+    #expect(throws: SerializationException.self) {
       _ = try ObjectSerializer.serialize(Double.nan)
     }
   }
@@ -3290,7 +3295,7 @@ import Testing
     let config = ConfigurationBuilder().baseURL("https://example.com").build()
     let api = StoreApi(apiClient: mockClient, config: config)
 
-    await #expect(throws: ConfigurationError.invalidTimeout(-1)) {
+    await #expect(throws: ConfigurationException.invalidTimeout(-1)) {
       _ = try await api.getInventory(options: GetInventoryOptions(timeout: -1))
     }
     #expect(mockClient.lastURL.isEmpty)
@@ -3320,7 +3325,7 @@ import Testing
     let client = UnauthorizedOnceApiClient()
     let config = ConfigurationBuilder().baseURL("https://example.com").build()
     let api = StoreApi(apiClient: client, config: config)
-    await #expect(throws: UnauthorizedError.self) {
+    await #expect(throws: UnauthorizedException.self) {
       _ = try await api.getInventory()
     }
     #expect(client.requests == 1)
@@ -3602,7 +3607,7 @@ import Testing
   func testANon2xxStreamingCallRaisesTheTypedErrorWithTheStatusAndBodyNeverAStream() async throws {
     let client = ScriptedStreamingClient(
       contentType: "application/json", body: Data("{\"message\":\"gone\"}".utf8), statuses: [404])
-    let failure = await #expect(throws: NotFoundError.self) {
+    let failure = await #expect(throws: NotFoundException.self) {
       _ = try await self.hookedBase(nil, transport: client).invokeAPIForStream(self.streamParams())
     }
     #expect(failure?.statusCode == 404)
@@ -3612,7 +3617,7 @@ import Testing
 
     let large = ScriptedStreamingClient(
       contentType: "text/plain", body: Data(count: 200_000), statuses: [502])
-    let bounded = await #expect(throws: BadGatewayError.self) {
+    let bounded = await #expect(throws: BadGatewayException.self) {
       _ = try await self.hookedBase(nil, transport: large).invokeAPIForStream(self.streamParams())
     }
     #expect(bounded?.responseBody?.count == 64 * 1024, "the error body is bounded")
@@ -3676,7 +3681,7 @@ import Testing
 
     let refused = ScriptedStreamingClient(
       contentType: "application/octet-stream", body: Data(), statuses: [401])
-    await #expect(throws: UnauthorizedError.self) {
+    await #expect(throws: UnauthorizedException.self) {
       _ = try await self.hookedBase(nil, transport: refused).invokeAPIForStream(
         self.streamParams(auth: RotatingAuth()))
     }
@@ -3827,7 +3832,7 @@ import Testing
     async throws
   {
     let transport = BufferedOnlyClient()
-    let refused = await #expect(throws: ConfigurationError.self) {
+    let refused = await #expect(throws: ConfigurationException.self) {
       _ = try await self.hookedBase(nil, transport: transport).invokeAPIForStream(
         self.streamParams())
     }
@@ -4239,7 +4244,7 @@ extension TraceContextUtilTests {
     var items = api.listPetFeedPages().items().makeAsyncIterator()
     #expect(try await items.next()?.name == "f0", "the page before the foreign link is delivered")
     #expect(PagedRequest(head: origin.heads[0]).headers["authorization"] == "Bearer secret")
-    let error = await #expect(throws: PaginationError.self) { _ = try await items.next() }
+    let error = await #expect(throws: PaginationException.self) { _ = try await items.next() }
     #expect(error?.message.contains("page=1") == false)
     #expect(elsewhere.hits == 0, "nothing was sent to the other origin")
     #expect(origin.hits == 1)
@@ -4344,7 +4349,7 @@ extension TraceContextUtilTests {
     #expect(paramsSeen(server, "cursor") == [nil, "c1", "c2"])
   }
 
-  /* A cursor equal to the one just sent, or an offset that did not advance, raises a PaginationError instead of looping. */
+  /* A cursor equal to the one just sent, or an offset that did not advance, raises a PaginationException instead of looping. */
   // bhv: pagination014
   @Test("a repeated cursor or an offset that does not advance raises a pagination error not a loop")
   func testARepeatedCursorOrAnOffsetThatDoesNotAdvanceRaisesAPaginationErrorNotALoop() async throws
@@ -4357,7 +4362,7 @@ extension TraceContextUtilTests {
     #expect(try await items.next()?.name == "p1")
     #expect(
       try await items.next()?.name == "p2", "the page that repeated the cursor is still delivered")
-    let error = await #expect(throws: PaginationError.self) { _ = try await items.next() }
+    let error = await #expect(throws: PaginationException.self) { _ = try await items.next() }
     #expect(error?.requestPath == "/pet/catalog")
     #expect(server.hits == 2, "nothing was asked for after the repeat")
     #expect(try await items.next() == nil, "the iteration is finished")
@@ -4377,7 +4382,7 @@ extension TraceContextUtilTests {
     var items = try pagedPetApi(server).listPetCatalogPages().items().makeAsyncIterator()
     #expect(try await items.next()?.name == "p0-0")
     #expect(try await items.next()?.name == "p0-1")
-    let error = await #expect(throws: NotFoundError.self) { _ = try await items.next() }
+    let error = await #expect(throws: NotFoundException.self) { _ = try await items.next() }
     #expect(error?.statusCode == 404)
     #expect(try await items.next() == nil, "the iteration ended with the error")
     #expect(server.hits == 2)
@@ -4431,7 +4436,7 @@ extension TraceContextUtilTests {
       .makeAsyncIterator()
     #expect(try await items.next()?.name == "p0-0")
     #expect(try await items.next()?.name == "p1-0")
-    await #expect(throws: NetworkTimeoutError.self) { _ = try await items.next() }
+    await #expect(throws: NetworkTimeoutException.self) { _ = try await items.next() }
     #expect(slow.hits == 3)
   }
 
@@ -4489,7 +4494,7 @@ extension TraceContextUtilTests {
     call.cancel()
     let error = await call.value
     #expect(error is CancellationError, "got \(String(describing: error))")
-    #expect(!(error is NetworkTimeoutError))
+    #expect(!(error is NetworkTimeoutException))
     #expect(Date().timeIntervalSince(started) < 5)
   }
 
@@ -4519,7 +4524,7 @@ extension TraceContextUtilTests {
     defer { server.stop() }
     var items = try pagedPetApi(server).listPetCatalogPages().items().makeAsyncIterator()
     #expect(try await items.next()?.name == "p0-0")
-    await #expect(throws: SerializationError.self) { _ = try await items.next() }
+    await #expect(throws: SerializationException.self) { _ = try await items.next() }
     #expect(try await items.next() == nil)
   }
 
@@ -4548,7 +4553,7 @@ extension TraceContextUtilTests {
     defer { server.stop() }
     var items = try pagedPetApi(server).listPetFeedPages().items().makeAsyncIterator()
     #expect(try await items.next()?.name == "f0")
-    let error = await #expect(throws: ApiError.self) { _ = try await items.next() }
+    let error = await #expect(throws: ApiException.self) { _ = try await items.next() }
     #expect(error?.statusCode == 500)
     #expect(error?.requestPath == "/pet/feed")
     #expect(error?.message.contains("s3") == false)
@@ -4679,7 +4684,7 @@ extension TraceContextUtilTests {
     var items = try pagedPetApi(origin, headers: ["Authorization": "Bearer secret"])
       .listPetNextUrlPages().items().makeAsyncIterator()
     #expect(try await items.next()?.name == "f0", "the page before the foreign URL is delivered")
-    let error = await #expect(throws: PaginationError.self) { _ = try await items.next() }
+    let error = await #expect(throws: PaginationException.self) { _ = try await items.next() }
     #expect(error?.message.contains("p=1") == false)
     #expect(elsewhere.hits == 0, "nothing was sent to the other origin")
   }
@@ -4701,7 +4706,7 @@ extension TraceContextUtilTests {
     #expect(paramsSeen(server, "pos") == [nil, "n1"])
   }
 
-  /* The repeated-cursor failure is a PaginationError and is not a network error or an API error. */
+  /* The repeated-cursor failure is a PaginationException and is not a network error or an API error. */
   // bhv: pagination031
   @Test(
     "a repeated cursor failure is a pagination error and is not a network error or an API error")
@@ -4709,18 +4714,18 @@ extension TraceContextUtilTests {
   {
     let server = try pagedServer { _, _ in .ok("{\"items\":[],\"next_cursor\":\"c1\"}") }
     defer { server.stop() }
-    let root: any OpenAPIError = PaginationError(message: "x")
-    #expect(root is PaginationError)
+    let root: any OpenAPIException = PaginationException(message: "x")
+    #expect(root is PaginationException)
     do {
       _ = try await names(
         try pagedPetApi(server).listPetCatalogPages(options: ListPetCatalogOptions(cursor: "c1"))
           .items())
       Issue.record("the repeated cursor must raise")
     } catch let error {
-      #expect(error is PaginationError)
-      #expect(error is any OpenAPIError)
-      #expect(!(error is ApiError))
-      #expect(!(error is NetworkError))
+      #expect(error is PaginationException)
+      #expect(error is any OpenAPIException)
+      #expect(!(error is ApiException))
+      #expect(!(error is NetworkException))
     }
   }
 
@@ -4748,7 +4753,7 @@ private final class FailingApiClient: ApiClient, @unchecked Sendable {
   )
     async throws -> ApiHttpResponse
   {
-    throw NetworkError(statusCode: 0, message: "connection reset")
+    throw NetworkException(statusCode: 0, message: "connection reset")
   }
 }
 

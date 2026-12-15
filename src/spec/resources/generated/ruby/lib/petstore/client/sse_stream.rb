@@ -27,7 +27,7 @@ module Petstore::Client
   # failures without an event by raising the last failure. It never reconnects
   # after a 204, a status other than 408, 429 and 5xx, a response that is not
   # +text/event-stream+, a cancellation or the closing of the client. An event
-  # named +error+ raises an {Errors::ApiError} with the response status and the
+  # named +error+ raises an {Errors::ApiException} with the response status and the
   # data as its body. {#inspect} and {#to_s} show the status code, the events
   # delivered and the last event id, never the data.
   class SseStream
@@ -79,7 +79,7 @@ module Petstore::Client
       type = stream.headers.get('content-type').to_s
       unless type.downcase.start_with?('text/event-stream')
         stream.close
-        raise Errors::SerializationError.new(
+        raise Errors::SerializationException.new(
           "Unexpected response Content-Type '#{type.split(';').first.to_s.strip}' for #{path}: " \
           'expected text/event-stream'
         ).with_response(status_code: stream.status_code, headers: stream.headers, body: nil, request_method: method,
@@ -146,9 +146,9 @@ module Petstore::Client
     #
     # @yieldparam event [ServerSentEvent] the next event
     # @return [Enumerator, self] an enumerator without a block, else the stream
-    # @raise [Errors::SerializationError] for data that does not decode or an event that is too long
-    # @raise [Errors::ApiError] for an event named +error+, or a status that is not tried again
-    # @raise [Errors::NetworkError] with the last failure once +max_reconnects+ is used up
+    # @raise [Errors::SerializationException] for data that does not decode or an event that is too long
+    # @raise [Errors::ApiException] for an event named +error+, or a status that is not tried again
+    # @raise [Errors::NetworkException] with the last failure once +max_reconnects+ is used up
     def each
       return enum_for(:each) unless block_given?
 
@@ -202,7 +202,7 @@ module Petstore::Client
           raise serialization_error("An event of the stream is too long: #{e.message}", e)
         rescue IOError
           return nil
-        rescue Errors::NetworkError => e
+        rescue Errors::NetworkException => e
           lost = e
         end
         @last_event_id = @parser.last_event_id
@@ -219,7 +219,7 @@ module Petstore::Client
 
     def deliver(raw)
       if raw.event == 'error'
-        raise Errors::ApiError.new(
+        raise Errors::ApiException.new(
           status_code: @current.status_code, message: 'The server sent an error event',
           response_headers: @current.headers, response_body: raw.data, request_method: @method, request_path: @path
         )
@@ -234,7 +234,7 @@ module Petstore::Client
       return data unless @decoder
 
       @decoder.call(data)
-    rescue Errors::SerializationError => e
+    rescue Errors::SerializationException => e
       raise serialization_error("The data of an event does not decode: #{e.message}", e)
     end
 
@@ -259,9 +259,9 @@ module Petstore::Client
           @current = self.class.connect_to(@opener, @last_event_id, @method, @path)
           @parser = EventStream::SseParser.new(@current, @max_event_bytes, @last_event_id)
           return @current.status_code != 204
-        rescue Errors::NetworkError => e
+        rescue Errors::NetworkException => e
           cause = e
-        rescue Errors::ApiError => e
+        rescue Errors::ApiException => e
           raise unless RECONNECTABLE_STATUSES.include?(e.status_code)
 
           cause = e
@@ -274,7 +274,7 @@ module Petstore::Client
     def exhausted(cause)
       return cause if cause
 
-      Errors::StreamError.new(
+      Errors::StreamException.new(
         message: "The event stream ended and was not re-established after #{@max_reconnects} reconnects",
         request_method: @method, request_path: @path
       )
@@ -282,7 +282,7 @@ module Petstore::Client
 
     # The +Retry-After+ of a failed status, in milliseconds, or nil.
     def retry_after_of(failure)
-      return nil unless failure.is_a?(Errors::ApiError) && !failure.is_a?(Errors::NetworkError)
+      return nil unless failure.is_a?(Errors::ApiException) && !failure.is_a?(Errors::NetworkException)
       return nil unless [429, 502, 503, 504].include?(failure.status_code)
 
       value = failure.response_headers&.get('retry-after').to_s.strip
@@ -306,7 +306,7 @@ module Petstore::Client
     end
 
     def serialization_error(message, cause)
-      Errors::SerializationError.new(message, cause).with_response(
+      Errors::SerializationException.new(message, cause).with_response(
         status_code: @current.status_code, headers: @current.headers, body: nil, request_method: @method,
         request_path: @path
       )

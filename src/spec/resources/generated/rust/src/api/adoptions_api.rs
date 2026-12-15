@@ -22,7 +22,7 @@ use crate::api_result::ApiResult;
 use crate::auth::Authenticator;
 use crate::body_source::BodySource;
 use crate::configuration::Configuration;
-use crate::errors::api_error::ApiError;
+use crate::errors::api_exception::ApiException;
 use crate::models::*;
 use crate::object_serializer;
 use crate::value_serializer;
@@ -87,14 +87,14 @@ impl AdoptionsApi {
             .create_adoption_with_http_info(adoption, options)
             .await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for create_adoption but received none".to_string(),
                 Some(headers),
@@ -181,7 +181,7 @@ impl AdoptionsApi {
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
-    /// * HTTP 404: [`NotFoundError`](crate::errors::NotFoundError)
+    /// * HTTP 404: [`NotFoundException`](crate::errors::NotFoundException)
     pub async fn get_adoption(
         &self,
         adoption_id: uuid::Uuid,
@@ -191,14 +191,14 @@ impl AdoptionsApi {
             .get_adoption_with_http_info(adoption_id, options)
             .await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for get_adoption but received none".to_string(),
                 Some(headers),
@@ -364,7 +364,7 @@ impl AdoptionsApi {
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
-    /// * HTTP 404: [`NotFoundError`](crate::errors::NotFoundError)
+    /// * HTTP 404: [`NotFoundException`](crate::errors::NotFoundException)
     pub async fn upload_adoption_contract(
         &self,
         adoption_id: uuid::Uuid,

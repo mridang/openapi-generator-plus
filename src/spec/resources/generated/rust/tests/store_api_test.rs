@@ -175,7 +175,7 @@ async fn content_json_query_param_is_the_object_serializer_output() {
     );
 }
 
-/// A content query value the serializer refuses surfaces as SerializationError
+/// A content query value the serializer refuses surfaces as SerializationException
 /// and no request is sent (never an empty `q=` value).
 #[tokio::test]
 /* bhv: operations128 */
@@ -198,9 +198,9 @@ async fn a_content_query_parameter_that_cannot_be_serialized_raises_a_serializat
         .await
         .expect_err("a non-finite float must fail serialization");
     assert!(
-        err.downcast_ref::<petstore::errors::serialization_error::SerializationError>()
+        err.downcast_ref::<petstore::errors::serialization_exception::SerializationException>()
             .is_some(),
-        "expected a SerializationError, got: {}",
+        "expected a SerializationException, got: {}",
         err
     );
     assert!(
@@ -325,8 +325,8 @@ async fn getting_an_order_that_is_not_found_raises_the_not_found_error() {
         .await
         .expect_err("expected error for non-existent order");
     let not_found = err
-        .downcast_ref::<NotFoundError>()
-        .unwrap_or_else(|| panic!("a 404 must be a NotFoundError, got: {}", err));
+        .downcast_ref::<NotFoundException>()
+        .unwrap_or_else(|| panic!("a 404 must be a NotFoundException, got: {}", err));
     assert_eq!(not_found.client_error().api_error().status_code(), 404);
 }
 
@@ -366,9 +366,9 @@ async fn get_order_by_id_picks_the_status_specific_error_class_for_each_typed_st
                     | (403, ApiErrorKind::Forbidden(_))
                     | (404, ApiErrorKind::NotFound(_))
                     | (409, ApiErrorKind::Conflict(_))
-                    | (418, ApiErrorKind::ClientError(_))
+                    | (418, ApiErrorKind::ClientException(_))
                     | (422, ApiErrorKind::UnprocessableEntity(_))
-                    | (500, ApiErrorKind::InternalServerError(_))
+                    | (500, ApiErrorKind::InternalServerErrorException(_))
                     | (502, ApiErrorKind::BadGateway(_))
             ),
             "status {}: unexpected kind {:?}",
@@ -393,8 +393,13 @@ async fn placing_an_order_that_fails_with_a_server_error_raises_the_server_error
         .await
         .expect_err("expected error for server error response");
     let server_error = err
-        .downcast_ref::<InternalServerError>()
-        .unwrap_or_else(|| panic!("a 500 must be an InternalServerError, got: {}", err));
+        .downcast_ref::<InternalServerErrorException>()
+        .unwrap_or_else(|| {
+            panic!(
+                "a 500 must be an InternalServerErrorException, got: {}",
+                err
+            )
+        });
     assert_eq!(server_error.server_error().api_error().status_code(), 500);
 }
 
@@ -408,8 +413,8 @@ async fn deleting_an_order_that_is_not_found_raises_the_not_found_error() {
         .await
         .expect_err("expected error for deleting non-existent order");
     let not_found = err
-        .downcast_ref::<NotFoundError>()
-        .unwrap_or_else(|| panic!("a 404 must be a NotFoundError, got: {}", err));
+        .downcast_ref::<NotFoundException>()
+        .unwrap_or_else(|| panic!("a 404 must be a NotFoundException, got: {}", err));
     assert_eq!(not_found.client_error().api_error().status_code(), 404);
 }
 
@@ -567,8 +572,8 @@ async fn get_order_by_tracking_id_rejects_a_malformed_uuid_before_sending_a_requ
         .await
         .expect_err("a malformed 2xx body must fail loud, not return the raw string");
     assert!(
-        err.downcast_ref::<SerializationError>().is_some(),
-        "a malformed 2xx body must be a SerializationError, got: {}",
+        err.downcast_ref::<SerializationException>().is_some(),
+        "a malformed 2xx body must be a SerializationException, got: {}",
         err
     );
 }
@@ -1147,7 +1152,7 @@ fn typed_response_headers_read_each_declared_header_in_its_type_leaving_absent_o
     );
 }
 
-/* a declared response header that does not parse is a SerializationError. */
+/* a declared response header that does not parse is a SerializationException. */
 #[test]
 /* bhv: headers502 */
 fn a_response_header_that_does_not_parse_as_its_declared_type_raises_a_serialization_error() {
@@ -1183,7 +1188,7 @@ fn a_date_time_response_header_is_read_into_the_date_time_type() {
     );
 }
 
-/* a date-time response header that is not RFC 3339 is a SerializationError. */
+/* a date-time response header that is not RFC 3339 is a SerializationException. */
 #[test]
 /* bhv: headers801 */
 fn a_date_time_response_header_that_is_not_rfc3339_raises_a_serialization_error() {
@@ -1221,7 +1226,7 @@ async fn a_call_whose_cancellation_has_already_happened_raises_the_cancellation_
 }
 
 /* A 200 answer to reserveStock is checked against the 200 schema only, so a body that fits only
- * the 201 receipt is refused with a SerializationError. */
+ * the 201 receipt is refused with a SerializationException. */
 #[tokio::test]
 /* bhv: operations154 */
 async fn a_response_body_is_checked_only_against_the_schema_of_its_own_status_code() {
@@ -1234,14 +1239,14 @@ async fn a_response_body_is_checked_only_against_the_schema_of_its_own_status_co
     .await
     .expect_err("a 200 body that matches only the 201 schema must be refused");
     assert!(
-        err.downcast_ref::<SerializationError>().is_some(),
+        err.downcast_ref::<SerializationException>().is_some(),
         "got: {}",
         err
     );
 }
 
 /* The status code picks the variant, not the shape of the body: a 201 body that fits only the 200
- * reservation is refused with a SerializationError. */
+ * reservation is refused with a SerializationException. */
 #[tokio::test]
 /* bhv: unions036 */
 async fn the_response_status_selects_which_declared_variant_decodes_a_response_and_a_misfit_is_refused(
@@ -1255,7 +1260,7 @@ async fn the_response_status_selects_which_declared_variant_decodes_a_response_a
     .await
     .expect_err("a 201 body that matches only the 200 schema must be refused");
     assert!(
-        err.downcast_ref::<SerializationError>().is_some(),
+        err.downcast_ref::<SerializationException>().is_some(),
         "got: {}",
         err
     );
@@ -1377,7 +1382,7 @@ async fn a_response_body_is_decoded_with_the_schema_of_its_own_status_code_so_ot
     .expect_err("a 200 body that matches only the 201 schema must be refused");
 
     assert!(
-        err.downcast_ref::<SerializationError>().is_some(),
+        err.downcast_ref::<SerializationException>().is_some(),
         "{}",
         err
     );

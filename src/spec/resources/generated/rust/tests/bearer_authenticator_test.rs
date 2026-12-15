@@ -11,7 +11,7 @@
 
 use petstore::auth::Authenticator;
 use petstore::auth::{BearerAuthenticator, ServiceTokenAuthenticator};
-use petstore::ConfigurationError;
+use petstore::ConfigurationException;
 
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: authbearer009 */
@@ -57,14 +57,14 @@ async fn mixed_case_bearer_prefix_is_stripped() {
     );
 }
 
-/// An empty bearer token fails closed with `ConfigurationError::InvalidArgument`
+/// An empty bearer token fails closed with `ConfigurationException::InvalidArgument`
 /// at construction, never a panic, so no bare `Authorization: Bearer ` header
 /// is emitted (bearer-no-empty-token-guard).
 #[test]
 /* bhv: authbearer005 */
 fn empty_token_is_rejected_at_construction() {
     match BearerAuthenticator::new("https://api.example.com", "") {
-        Err(ConfigurationError::InvalidArgument(reason)) => {
+        Err(ConfigurationException::InvalidArgument(reason)) => {
             assert!(
                 reason.contains("Bearer token must not be empty"),
                 "{}",
@@ -72,7 +72,7 @@ fn empty_token_is_rejected_at_construction() {
             )
         }
         other => panic!(
-            "expected ConfigurationError::InvalidArgument for an empty token, got {:?}",
+            "expected ConfigurationException::InvalidArgument for an empty token, got {:?}",
             other
         ),
     }
@@ -84,9 +84,9 @@ fn empty_token_is_rejected_at_construction() {
 /* bhv: authbearer028 */
 fn a_bearer_token_containing_crlf_is_rejected_at_construction() {
     match BearerAuthenticator::new("https://api.example.com", "tok\r\nInjected: yes") {
-        Err(ConfigurationError::InvalidArgument(_)) => {}
+        Err(ConfigurationException::InvalidArgument(_)) => {}
         other => panic!(
-            "expected ConfigurationError::InvalidArgument, got {:?}",
+            "expected ConfigurationException::InvalidArgument, got {:?}",
             other
         ),
     }
@@ -94,17 +94,17 @@ fn a_bearer_token_containing_crlf_is_rejected_at_construction() {
 
 /// Bearer tokens with CR/LF would CRLF-inject the Authorization header and
 /// non-ASCII bytes are mangled, so both fail closed with
-/// `ConfigurationError::InvalidArgument` (RFC 7230 section 3.2.6).
+/// `ConfigurationException::InvalidArgument` (RFC 7230 section 3.2.6).
 #[test]
 /* bhv: authbearer012 */
 fn rejects_cr_lf_and_non_ascii_characters_per_rfc_7230() {
     for token in ["tok\r\nInjected: yes", "ñoño"] {
         match BearerAuthenticator::new("https://api.example.com", token) {
-            Err(ConfigurationError::InvalidArgument(reason)) => {
+            Err(ConfigurationException::InvalidArgument(reason)) => {
                 assert!(reason.contains("printable ASCII"), "{}", reason)
             }
             other => panic!(
-                "expected ConfigurationError::InvalidArgument for {:?}, got {:?}",
+                "expected ConfigurationException::InvalidArgument for {:?}, got {:?}",
                 token, other
             ),
         }
@@ -117,7 +117,7 @@ fn rejects_cr_lf_and_non_ascii_characters_per_rfc_7230() {
 /* bhv: authbearer017 */
 fn whitespace_only_token_is_rejected_at_construction() {
     match BearerAuthenticator::new("https://api.example.com", "   ") {
-        Err(ConfigurationError::InvalidArgument(reason)) => {
+        Err(ConfigurationException::InvalidArgument(reason)) => {
             assert!(
                 reason.contains("Bearer token must not be empty"),
                 "{}",
@@ -125,7 +125,7 @@ fn whitespace_only_token_is_rejected_at_construction() {
             )
         }
         other => panic!(
-            "expected ConfigurationError::InvalidArgument for a whitespace token, got {:?}",
+            "expected ConfigurationException::InvalidArgument for a whitespace token, got {:?}",
             other
         ),
     }
@@ -138,12 +138,12 @@ fn whitespace_only_token_is_rejected_at_construction() {
 fn unicode_space_is_not_blank_so_the_printable_ascii_check_rejects_it() {
     for token in ["\u{00A0}", "\u{2003}", " \u{00A0} "] {
         match BearerAuthenticator::new("https://api.example.com", token) {
-            Err(ConfigurationError::InvalidArgument(reason)) => {
+            Err(ConfigurationException::InvalidArgument(reason)) => {
                 assert!(reason.contains("printable ASCII"), "{}", reason);
                 assert!(!reason.contains("must not be empty"), "{}", reason);
             }
             other => panic!(
-                "expected ConfigurationError::InvalidArgument for {:?}, got {:?}",
+                "expected ConfigurationException::InvalidArgument for {:?}, got {:?}",
                 token, other
             ),
         }
@@ -208,11 +208,11 @@ fn the_bearer_authenticator_names_itself_with_the_token_masked() {
 /* bhv: authbearer022 */
 fn a_bearer_authenticator_rejects_a_non_ascii_token_at_construction() {
     match BearerAuthenticator::new("https://api.example.com", "tökén") {
-        Err(ConfigurationError::InvalidArgument(reason)) => {
+        Err(ConfigurationException::InvalidArgument(reason)) => {
             assert!(reason.contains("printable ASCII"), "{}", reason)
         }
         other => panic!(
-            "expected ConfigurationError::InvalidArgument, got {:?}",
+            "expected ConfigurationException::InvalidArgument, got {:?}",
             other.map(|_| ())
         ),
     }
@@ -223,11 +223,11 @@ fn a_bearer_authenticator_rejects_a_non_ascii_token_at_construction() {
 /* bhv: authbearer027 */
 fn a_bearer_authenticator_rejects_a_whitespace_only_token() {
     match BearerAuthenticator::new("https://api.example.com", "   ") {
-        Err(ConfigurationError::InvalidArgument(reason)) => {
+        Err(ConfigurationException::InvalidArgument(reason)) => {
             assert!(reason.contains("must not be empty"), "{}", reason)
         }
         other => panic!(
-            "expected ConfigurationError::InvalidArgument, got {:?}",
+            "expected ConfigurationException::InvalidArgument, got {:?}",
             other.map(|_| ())
         ),
     }
@@ -261,11 +261,11 @@ async fn generated_scheme_wrapper_emits_a_bearer_header_and_masks_the_token() {
     );
     assert!(matches!(
         ServiceTokenAuthenticator::new(host, Some("")),
-        Err(ConfigurationError::InvalidArgument(_))
+        Err(ConfigurationException::InvalidArgument(_))
     ));
     assert!(matches!(
         ServiceTokenAuthenticator::new(host, Some("tok\r\nInjected: yes")),
-        Err(ConfigurationError::InvalidArgument(_))
+        Err(ConfigurationException::InvalidArgument(_))
     ));
 }
 
@@ -321,11 +321,11 @@ async fn a_provider_result_is_validated_like_a_fixed_token() {
 fn bearer_rejects_empty_token() {
     for token in ["", " \t "] {
         match BearerAuthenticator::new("https://api.example.com", token) {
-            Err(ConfigurationError::InvalidArgument(reason)) => {
+            Err(ConfigurationException::InvalidArgument(reason)) => {
                 assert!(reason.contains("must not be empty"), "{}", reason)
             }
             other => panic!(
-                "expected ConfigurationError::InvalidArgument for {:?}, got {:?}",
+                "expected ConfigurationException::InvalidArgument for {:?}, got {:?}",
                 token, other
             ),
         }
@@ -337,11 +337,11 @@ fn bearer_rejects_empty_token() {
 fn the_bearer_authenticator_rejects_cr_lf_and_non_ascii_characters_per_rfc_7230() {
     for token in ["tok\r\n", "tokén"] {
         match BearerAuthenticator::new("https://api.example.com", token) {
-            Err(ConfigurationError::InvalidArgument(reason)) => {
+            Err(ConfigurationException::InvalidArgument(reason)) => {
                 assert!(reason.contains("printable ASCII"), "{}", reason)
             }
             other => panic!(
-                "expected ConfigurationError::InvalidArgument for {:?}, got {:?}",
+                "expected ConfigurationException::InvalidArgument for {:?}, got {:?}",
                 token, other
             ),
         }
@@ -384,7 +384,7 @@ fn each_rejected_credential_raises_a_message_that_states_why_it_was_refused() {
         ("ñoño", "printable ASCII"),
     ] {
         match BearerAuthenticator::new("https://api.example.com", token) {
-            Err(ConfigurationError::InvalidArgument(text)) => {
+            Err(ConfigurationException::InvalidArgument(text)) => {
                 assert!(text.contains(reason), "{:?}: {}", token, text)
             }
             other => panic!("expected InvalidArgument for {:?}, got {:?}", token, other),
@@ -543,11 +543,11 @@ async fn a_token_from_a_token_provider_is_sent_under_the_same_bearer_prefix_rule
 /* bhv: misc196 */
 fn a_scheme_wrapper_with_no_token_from_its_argument_or_environment_fails_with_an_error() {
     match ServiceTokenAuthenticator::new("https://api.example.com", None) {
-        Err(ConfigurationError::InvalidArgument(reason)) => {
+        Err(ConfigurationException::InvalidArgument(reason)) => {
             assert!(reason.contains("The credential is required"), "{}", reason)
         }
         other => panic!(
-            "expected ConfigurationError::InvalidArgument, got {:?}",
+            "expected ConfigurationException::InvalidArgument, got {:?}",
             other.err()
         ),
     }

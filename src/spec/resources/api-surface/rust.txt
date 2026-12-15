@@ -221,8 +221,8 @@ enum petstore::api_client::RequestBody
 enum petstore::auth::ApiKeyLocation
 enum petstore::auth::oauth::ClientAuthMethod
 enum petstore::errors::ApiErrorKind
-enum petstore::errors::ConfigurationError
-enum petstore::errors::OAuth2AuthorizationCodeError
+enum petstore::errors::ConfigurationException
+enum petstore::errors::OAuth2AuthorizationCodeException
 enum petstore::models::AdoptionClassEnum
 enum petstore::models::AdoptionResult
 enum petstore::models::AdoptionStatusEnum
@@ -1270,9 +1270,9 @@ fn petstore::Client::new(Box<dyn petstore::Authenticator>, Option<petstore::Tran
 fn petstore::Client::with_authenticator(Box<dyn petstore::Authenticator>, Option<petstore::TransportOptions>) -> Self
 fn petstore::Client::with_call_hook(self, Arc<dyn petstore::CallHook>) -> Self
 fn petstore::Client::with_credentials(&str, petstore::Credentials, Option<petstore::TransportOptions>) -> Self
-fn petstore::Client::with_http_client(Box<dyn petstore::Authenticator>, reqwest::Client, Option<petstore::TransportOptions>) -> Result<Self, petstore::errors::ConfigurationError>
-fn petstore::Client::with_token(Option<&str>, Option<&str>, Option<petstore::TransportOptions>) -> Result<Self, petstore::errors::ConfigurationError>
-fn petstore::Client::with_token_provider(Option<&str>, petstore::auth::TokenProvider, Option<petstore::TransportOptions>) -> Result<Self, petstore::errors::ConfigurationError>
+fn petstore::Client::with_http_client(Box<dyn petstore::Authenticator>, reqwest::Client, Option<petstore::TransportOptions>) -> Result<Self, petstore::errors::ConfigurationException>
+fn petstore::Client::with_token(Option<&str>, Option<&str>, Option<petstore::TransportOptions>) -> Result<Self, petstore::errors::ConfigurationException>
+fn petstore::Client::with_token_provider(Option<&str>, petstore::auth::TokenProvider, Option<petstore::TransportOptions>) -> Result<Self, petstore::errors::ConfigurationException>
 fn petstore::ClientTrait::adoptions(&self) -> &<Self as petstore::ClientTrait>::Adoptions
 fn petstore::ClientTrait::close(&self)
 fn petstore::ClientTrait::documents(&self) -> &<Self as petstore::ClientTrait>::Documents
@@ -1296,7 +1296,7 @@ fn petstore::ConfigurationBuilder::call_hook(self, Arc<dyn petstore::CallHook>) 
 fn petstore::ConfigurationBuilder::default_header(self, &str, &str) -> Self
 fn petstore::ConfigurationBuilder::default_headers(self, HashMap<String, String>) -> Self
 fn petstore::ConfigurationBuilder::new() -> Self
-fn petstore::ConfigurationBuilder::server(self, &petstore::ServerConfiguration, &HashMap<String, String>) -> Result<Self, petstore::errors::ConfigurationError>
+fn petstore::ConfigurationBuilder::server(self, &petstore::ServerConfiguration, &HashMap<String, String>) -> Result<Self, petstore::errors::ConfigurationException>
 fn petstore::ConfigurationBuilder::validate_constraints(self, bool) -> Self
 fn petstore::Credentials::new() -> Self
 fn petstore::Credentials::with_admin_basic(self, impl petstore::Authenticator + 'static) -> Self
@@ -1321,7 +1321,7 @@ fn petstore::Credentials::with_user_auth(self, impl petstore::Authenticator + 's
 fn petstore::DefaultApiClient::close(&self)
 fn petstore::DefaultApiClient::is_closed(&self) -> bool
 fn petstore::DefaultApiClient::new(Option<petstore::TransportOptions>) -> Self
-fn petstore::DefaultApiClient::with_client(reqwest::Client, Option<petstore::TransportOptions>) -> Result<Self, petstore::errors::ConfigurationError>
+fn petstore::DefaultApiClient::with_client(reqwest::Client, Option<petstore::TransportOptions>) -> Result<Self, petstore::errors::ConfigurationException>
 fn petstore::JsonLinesStream<T>::close(&mut self)
 fn petstore::JsonLinesStream<T>::headers(&self) -> &petstore::ResponseHeaders
 fn petstore::JsonLinesStream<T>::lines_read(&self) -> u64
@@ -1356,7 +1356,7 @@ fn petstore::ResponseHeaders::iter(&self) -> impl Iterator<Item = (&str, &[Strin
 fn petstore::ServerConfiguration::description(&self) -> &str
 fn petstore::ServerConfiguration::name(&self) -> &str
 fn petstore::ServerConfiguration::new(String, String, HashMap<String, petstore::ServerVariable>) -> Self
-fn petstore::ServerConfiguration::url(&self, &HashMap<String, String>) -> Result<String, petstore::errors::ConfigurationError>
+fn petstore::ServerConfiguration::url(&self, &HashMap<String, String>) -> Result<String, petstore::errors::ConfigurationException>
 fn petstore::ServerConfiguration::url_template(&self) -> &str
 fn petstore::ServerConfiguration::variables(&self) -> &HashMap<String, petstore::ServerVariable>
 fn petstore::ServerConfiguration::with_name(self, String) -> Self
@@ -1397,7 +1397,7 @@ fn petstore::TransportOptions::proxy(&self) -> Option<&str>
 fn petstore::TransportOptions::timeout(&self) -> Option<i64>
 fn petstore::TransportOptions::user_agent(&self) -> Option<&str>
 fn petstore::TransportOptions::verify_ssl(&self) -> bool
-fn petstore::TransportOptionsBuilder::build(self) -> Result<petstore::TransportOptions, petstore::errors::ConfigurationError>
+fn petstore::TransportOptionsBuilder::build(self) -> Result<petstore::TransportOptions, petstore::errors::ConfigurationException>
 fn petstore::TransportOptionsBuilder::ca_cert_path(self, &str) -> Self
 fn petstore::TransportOptionsBuilder::cancellation_token(self, Option<tokio_util::CancellationToken>) -> Self
 fn petstore::TransportOptionsBuilder::clock(self, Arc<dyn petstore::Clock>) -> Self
@@ -1809,7 +1809,7 @@ fn petstore::api::options::GetMemoOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::GetMemoOptions::new() -> Self
 fn petstore::api::options::GetMemoOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::GetMemoOptions::timeout(self, Duration) -> Self
-fn petstore::api::options::GetMemoResponseHeaders::from_headers(&petstore::ResponseHeaders) -> Result<Self, petstore::errors::SerializationError>
+fn petstore::api::options::GetMemoResponseHeaders::from_headers(&petstore::ResponseHeaders) -> Result<Self, petstore::errors::SerializationException>
 fn petstore::api::options::GetMemoResponseHeaders::x_archived(&self) -> Option<bool>
 fn petstore::api::options::GetMemoResponseHeaders::x_expires_at(&self) -> Option<petstore::date_time::DateTime>
 fn petstore::api::options::GetMemoResponseHeaders::x_labels(&self) -> Option<&[String]>
@@ -1952,7 +1952,7 @@ fn petstore::api::options::HeadMemoOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::HeadMemoOptions::new() -> Self
 fn petstore::api::options::HeadMemoOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::HeadMemoOptions::timeout(self, Duration) -> Self
-fn petstore::api::options::HeadMemoResponseHeaders::from_headers(&petstore::ResponseHeaders) -> Result<Self, petstore::errors::SerializationError>
+fn petstore::api::options::HeadMemoResponseHeaders::from_headers(&petstore::ResponseHeaders) -> Result<Self, petstore::errors::SerializationException>
 fn petstore::api::options::HeadMemoResponseHeaders::x_revision(&self) -> Option<i32>
 fn petstore::api::options::ListNativeAmountsOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::ListNativeAmountsOptions::max_retries(self, u32) -> Self
@@ -1985,7 +1985,7 @@ fn petstore::api::options::ListPetFeedOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::ListPetFeedOptions::new() -> Self
 fn petstore::api::options::ListPetFeedOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::ListPetFeedOptions::timeout(self, Duration) -> Self
-fn petstore::api::options::ListPetFeedResponseHeaders::from_headers(&petstore::ResponseHeaders) -> Result<Self, petstore::errors::SerializationError>
+fn petstore::api::options::ListPetFeedResponseHeaders::from_headers(&petstore::ResponseHeaders) -> Result<Self, petstore::errors::SerializationException>
 fn petstore::api::options::ListPetFeedResponseHeaders::link(&self) -> Option<&str>
 fn petstore::api::options::ListPetMatchesOptions::cursor(self, String) -> Self
 fn petstore::api::options::ListPetMatchesOptions::header(self, &str, &str) -> Self
@@ -2032,13 +2032,13 @@ fn petstore::api::options::OptionsMemoOptions::new() -> Self
 fn petstore::api::options::OptionsMemoOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::OptionsMemoOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::OptionsMemoResponseHeaders::allow(&self) -> Option<&str>
-fn petstore::api::options::OptionsMemoResponseHeaders::from_headers(&petstore::ResponseHeaders) -> Result<Self, petstore::errors::SerializationError>
+fn petstore::api::options::OptionsMemoResponseHeaders::from_headers(&petstore::ResponseHeaders) -> Result<Self, petstore::errors::SerializationException>
 fn petstore::api::options::PatchMemoOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::PatchMemoOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::PatchMemoOptions::new() -> Self
 fn petstore::api::options::PatchMemoOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::PatchMemoOptions::timeout(self, Duration) -> Self
-fn petstore::api::options::PatchMemoResponseHeaders::from_headers(&petstore::ResponseHeaders) -> Result<Self, petstore::errors::SerializationError>
+fn petstore::api::options::PatchMemoResponseHeaders::from_headers(&petstore::ResponseHeaders) -> Result<Self, petstore::errors::SerializationException>
 fn petstore::api::options::PatchMemoResponseHeaders::x_archived(&self) -> Option<bool>
 fn petstore::api::options::PatchMemoResponseHeaders::x_expires_at(&self) -> Option<petstore::date_time::DateTime>
 fn petstore::api::options::PatchMemoResponseHeaders::x_labels(&self) -> Option<&[String]>
@@ -2238,31 +2238,31 @@ fn petstore::api_client::RequestOptions::deadline(self, Option<Instant>) -> Self
 fn petstore::api_client::RequestOptions::idle_timeout(self, Option<Duration>) -> Self
 fn petstore::api_client::RequestOptions::new() -> Self
 fn petstore::api_client::RequestOptions::no_redirect(self, bool) -> Self
-fn petstore::auth::AdminBasicAuthenticator::new(&str, Option<&str>, Option<&str>) -> Result<Self, petstore::errors::ConfigurationError>
-fn petstore::auth::ApiKeyAuthenticator::new(&str, &str, &str, petstore::auth::ApiKeyLocation) -> Result<Self, petstore::errors::ConfigurationError>
-fn petstore::auth::ApiKeyHeaderAuthenticator::new(&str, Option<&str>) -> Result<Self, petstore::errors::ConfigurationError>
-fn petstore::auth::ApiKeyQueryAuthenticator::new(&str, Option<&str>) -> Result<Self, petstore::errors::ConfigurationError>
-fn petstore::auth::ApiKeySchemeAuthenticator::new(&str, Option<&str>) -> Result<Self, petstore::errors::ConfigurationError>
-fn petstore::auth::ArchiveDigestAuthenticator::new(&str, Option<&str>, Option<&str>) -> Result<Self, petstore::errors::ConfigurationError>
-fn petstore::auth::BasicAuthenticator::new(&str, &str, &str) -> Result<Self, petstore::errors::ConfigurationError>
-fn petstore::auth::BearerAuthenticator::new(&str, &str) -> Result<Self, petstore::errors::ConfigurationError>
+fn petstore::auth::AdminBasicAuthenticator::new(&str, Option<&str>, Option<&str>) -> Result<Self, petstore::errors::ConfigurationException>
+fn petstore::auth::ApiKeyAuthenticator::new(&str, &str, &str, petstore::auth::ApiKeyLocation) -> Result<Self, petstore::errors::ConfigurationException>
+fn petstore::auth::ApiKeyHeaderAuthenticator::new(&str, Option<&str>) -> Result<Self, petstore::errors::ConfigurationException>
+fn petstore::auth::ApiKeyQueryAuthenticator::new(&str, Option<&str>) -> Result<Self, petstore::errors::ConfigurationException>
+fn petstore::auth::ApiKeySchemeAuthenticator::new(&str, Option<&str>) -> Result<Self, petstore::errors::ConfigurationException>
+fn petstore::auth::ArchiveDigestAuthenticator::new(&str, Option<&str>, Option<&str>) -> Result<Self, petstore::errors::ConfigurationException>
+fn petstore::auth::BasicAuthenticator::new(&str, &str, &str) -> Result<Self, petstore::errors::ConfigurationException>
+fn petstore::auth::BearerAuthenticator::new(&str, &str) -> Result<Self, petstore::errors::ConfigurationException>
 fn petstore::auth::BearerAuthenticator::with_token_provider(&str, petstore::auth::TokenProvider) -> Self
-fn petstore::auth::DigestAuthenticator::new(&str, &str, &str) -> Result<Self, petstore::errors::ConfigurationError>
+fn petstore::auth::DigestAuthenticator::new(&str, &str, &str) -> Result<Self, petstore::errors::ConfigurationException>
 fn petstore::auth::DigestAuthenticator::with_cnonce(self, &str) -> Self
 fn petstore::auth::HttpAwareAuthenticator::set_api_client(&mut self, Arc<dyn petstore::ApiClient>)
-fn petstore::auth::InternalApiKeyAuthenticator::new(&str, Option<&str>) -> Result<Self, petstore::errors::ConfigurationError>
-fn petstore::auth::PetStoreBasicAuthenticator::new(&str, Option<&str>, Option<&str>) -> Result<Self, petstore::errors::ConfigurationError>
-fn petstore::auth::PetStoreBearerAuthenticator::new(&str, Option<&str>) -> Result<Self, petstore::errors::ConfigurationError>
+fn petstore::auth::InternalApiKeyAuthenticator::new(&str, Option<&str>) -> Result<Self, petstore::errors::ConfigurationException>
+fn petstore::auth::PetStoreBasicAuthenticator::new(&str, Option<&str>, Option<&str>) -> Result<Self, petstore::errors::ConfigurationException>
+fn petstore::auth::PetStoreBearerAuthenticator::new(&str, Option<&str>) -> Result<Self, petstore::errors::ConfigurationException>
 fn petstore::auth::PetStoreBearerAuthenticator::with_token_provider(&str, petstore::auth::TokenProvider) -> Self
-fn petstore::auth::ServiceTokenAuthenticator::new(&str, Option<&str>) -> Result<Self, petstore::errors::ConfigurationError>
+fn petstore::auth::ServiceTokenAuthenticator::new(&str, Option<&str>) -> Result<Self, petstore::errors::ConfigurationException>
 fn petstore::auth::ServiceTokenAuthenticator::with_token_provider(&str, petstore::auth::TokenProvider) -> Self
-fn petstore::auth::SessionCookieAuthenticator::new(&str, Option<&str>) -> Result<Self, petstore::errors::ConfigurationError>
-fn petstore::auth::oauth::AdoptionAuthAuthorizationCodeAuthenticator::new(&str, Option<&str>, Option<&str>, Option<&str>) -> Result<Self, petstore::errors::ConfigurationError>
-fn petstore::auth::oauth::AdoptionClientAuthClientCredentialsAuthenticator::new(&str, Option<&str>, Option<&str>) -> Result<Self, petstore::errors::ConfigurationError>
-fn petstore::auth::oauth::BrowserAuthImplicitAuthenticator::new(&str, Option<&str>) -> Result<Self, petstore::errors::ConfigurationError>
-fn petstore::auth::oauth::DeviceAuthDeviceAuthorizationAuthenticator::new(&str, Option<&str>) -> Result<Self, petstore::errors::ConfigurationError>
-fn petstore::auth::oauth::LegacyAuthPasswordAuthenticator::new(&str, Option<&str>, Option<&str>, Option<&str>, Option<&str>) -> Result<Self, petstore::errors::ConfigurationError>
-fn petstore::auth::oauth::MachineAuthClientCredentialsAuthenticator::new(&str, Option<&str>, Option<&str>) -> Result<Self, petstore::errors::ConfigurationError>
+fn petstore::auth::SessionCookieAuthenticator::new(&str, Option<&str>) -> Result<Self, petstore::errors::ConfigurationException>
+fn petstore::auth::oauth::AdoptionAuthAuthorizationCodeAuthenticator::new(&str, Option<&str>, Option<&str>, Option<&str>) -> Result<Self, petstore::errors::ConfigurationException>
+fn petstore::auth::oauth::AdoptionClientAuthClientCredentialsAuthenticator::new(&str, Option<&str>, Option<&str>) -> Result<Self, petstore::errors::ConfigurationException>
+fn petstore::auth::oauth::BrowserAuthImplicitAuthenticator::new(&str, Option<&str>) -> Result<Self, petstore::errors::ConfigurationException>
+fn petstore::auth::oauth::DeviceAuthDeviceAuthorizationAuthenticator::new(&str, Option<&str>) -> Result<Self, petstore::errors::ConfigurationException>
+fn petstore::auth::oauth::LegacyAuthPasswordAuthenticator::new(&str, Option<&str>, Option<&str>, Option<&str>, Option<&str>) -> Result<Self, petstore::errors::ConfigurationException>
+fn petstore::auth::oauth::MachineAuthClientCredentialsAuthenticator::new(&str, Option<&str>, Option<&str>) -> Result<Self, petstore::errors::ConfigurationException>
 fn petstore::auth::oauth::OAuth2AuthorizationCodeAuthenticator::build_authorization_url(&self, &str) -> String
 fn petstore::auth::oauth::OAuth2AuthorizationCodeAuthenticator::new(&str, &str, &str, &str, &str, &str, Vec<String>, &str) -> Self
 fn petstore::auth::oauth::OAuth2ClientCredentialsAuthenticator::new(&str, &str, &str, &str, Vec<String>) -> Self
@@ -2270,7 +2270,7 @@ fn petstore::auth::oauth::OAuth2ClientCredentialsAuthenticator::with_client_auth
 fn petstore::auth::oauth::OAuth2DeviceAuthorizationAuthenticator::new(&str, &str, &str, &str, Vec<String>, &str) -> Self
 fn petstore::auth::oauth::OAuth2ImplicitAuthenticator::build_authorization_url(&self, &str) -> String
 fn petstore::auth::oauth::OAuth2ImplicitAuthenticator::new(&str, &str, &str, Vec<String>) -> Self
-fn petstore::auth::oauth::OAuth2ImplicitAuthenticator::set_access_token(&self, &str) -> Result<(), petstore::errors::ConfigurationError>
+fn petstore::auth::oauth::OAuth2ImplicitAuthenticator::set_access_token(&self, &str) -> Result<(), petstore::errors::ConfigurationException>
 fn petstore::auth::oauth::OAuth2PasswordAuthenticator::new(&str, &str, &str, &str, &str, &str, Vec<String>, &str) -> Self
 fn petstore::auth::oauth::OAuth2PasswordAuthenticator::with_client_auth_method(self, petstore::auth::oauth::ClientAuthMethod) -> Self
 fn petstore::auth::oauth::OAuth2TokenManager::ensure_api_client(&self, Arc<dyn petstore::ApiClient>)
@@ -2279,31 +2279,16 @@ fn petstore::auth::oauth::OAuth2TokenManager::new() -> Self
 fn petstore::auth::oauth::OAuth2TokenManager::set_api_client(&self, Arc<dyn petstore::ApiClient>)
 fn petstore::auth::oauth::OAuth2TokenManager::stop(&self)
 fn petstore::auth::oauth::OpenIdConnectAuthenticator::new(&str, &str, &str, &str, &str, Vec<String>) -> Self
-fn petstore::auth::oauth::PkceAuthAuthorizationCodeAuthenticator::new(&str, Option<&str>, Option<&str>, Option<&str>) -> Result<Self, petstore::errors::ConfigurationError>
-fn petstore::auth::oauth::PkceAuthImplicitAuthenticator::new(&str, Option<&str>) -> Result<Self, petstore::errors::ConfigurationError>
-fn petstore::auth::oauth::SsoAuthAuthenticator::new(&str, Option<&str>, Option<&str>, Option<&str>) -> Result<Self, petstore::errors::ConfigurationError>
-fn petstore::auth::oauth::UserAuthAuthorizationCodeAuthenticator::new(&str, Option<&str>, Option<&str>, Option<&str>) -> Result<Self, petstore::errors::ConfigurationError>
+fn petstore::auth::oauth::PkceAuthAuthorizationCodeAuthenticator::new(&str, Option<&str>, Option<&str>, Option<&str>) -> Result<Self, petstore::errors::ConfigurationException>
+fn petstore::auth::oauth::PkceAuthImplicitAuthenticator::new(&str, Option<&str>) -> Result<Self, petstore::errors::ConfigurationException>
+fn petstore::auth::oauth::SsoAuthAuthenticator::new(&str, Option<&str>, Option<&str>, Option<&str>) -> Result<Self, petstore::errors::ConfigurationException>
+fn petstore::auth::oauth::UserAuthAuthorizationCodeAuthenticator::new(&str, Option<&str>, Option<&str>, Option<&str>) -> Result<Self, petstore::errors::ConfigurationException>
 fn petstore::call_hook::chain(Vec<Arc<dyn petstore::CallHook>>) -> Arc<dyn petstore::CallHook>
 fn petstore::date_time::DateTime::into_inner(self) -> chrono::DateTime<chrono::FixedOffset>
 fn petstore::date_time::DateTime::new(chrono::DateTime<chrono::FixedOffset>) -> Self
-fn petstore::errors::AccessRefusalError::error_body(&self) -> &petstore::models::AccessRefusal
-fn petstore::errors::AccessRefusalError::from_error_response(u16, &petstore::ResponseHeaders, &str, Option<&str>, Option<&str>) -> Box<dyn Error + Send + Sync>
-fn petstore::errors::AccessRefusalError::status_error(&self) -> &petstore::errors::ForbiddenError
-fn petstore::errors::ApiError::error_body(&self) -> Option<petstore::JsonValue>
-fn petstore::errors::ApiError::from_response(u16, &petstore::ResponseHeaders, &str, Option<&str>, Option<&str>) -> Box<dyn Error + Send + Sync>
-fn petstore::errors::ApiError::from_response_with(u16, &petstore::ResponseHeaders, &str, Option<&str>, Option<&str>, &[(&str, petstore::errors::ErrorFactory)]) -> Box<dyn Error + Send + Sync>
-fn petstore::errors::ApiError::is_retryable(&self) -> bool
-fn petstore::errors::ApiError::message(&self) -> &str
-fn petstore::errors::ApiError::new(u16, String, Option<petstore::ResponseHeaders>, Option<String>) -> Self
-fn petstore::errors::ApiError::request_id(&self) -> Option<String>
-fn petstore::errors::ApiError::request_method(&self) -> Option<&str>
-fn petstore::errors::ApiError::request_path(&self) -> Option<&str>
-fn petstore::errors::ApiError::response_body(&self) -> Option<&str>
-fn petstore::errors::ApiError::response_headers(&self) -> Option<&petstore::ResponseHeaders>
-fn petstore::errors::ApiError::status_code(&self) -> u16
-fn petstore::errors::ApiError::typed_error_body<T: serde::DeserializeOwned>(&self) -> Result<Option<T>, petstore::errors::SerializationError>
-fn petstore::errors::ApiError::with_request(self, &str, &str) -> Self
-fn petstore::errors::ApiError::with_source(u16, String, Option<String>, Option<petstore::ResponseHeaders>, Arc<dyn Error + Send + Sync>) -> Self
+fn petstore::errors::AccessRefusalException::error_body(&self) -> &petstore::models::AccessRefusal
+fn petstore::errors::AccessRefusalException::from_error_response(u16, &petstore::ResponseHeaders, &str, Option<&str>, Option<&str>) -> Box<dyn Error + Send + Sync>
+fn petstore::errors::AccessRefusalException::status_error(&self) -> &petstore::errors::ForbiddenException
 fn petstore::errors::ApiErrorFields::error_body(&self) -> Option<petstore::JsonValue>
 fn petstore::errors::ApiErrorFields::is_retryable(&self) -> bool
 fn petstore::errors::ApiErrorFields::message(&self) -> &str
@@ -2313,8 +2298,8 @@ fn petstore::errors::ApiErrorFields::request_path(&self) -> Option<&str>
 fn petstore::errors::ApiErrorFields::response_body(&self) -> Option<&str>
 fn petstore::errors::ApiErrorFields::response_headers(&self) -> Option<&petstore::ResponseHeaders>
 fn petstore::errors::ApiErrorFields::status_code(&self) -> u16
-fn petstore::errors::ApiErrorFields::typed_error_body<T: serde::DeserializeOwned>(&self) -> Result<Option<T>, petstore::errors::SerializationError>
-fn petstore::errors::ApiErrorInfo::api_error(&self) -> &petstore::errors::ApiError
+fn petstore::errors::ApiErrorFields::typed_error_body<T: serde::DeserializeOwned>(&self) -> Result<Option<T>, petstore::errors::SerializationException>
+fn petstore::errors::ApiErrorInfo::api_error(&self) -> &petstore::errors::ApiException
 fn petstore::errors::ApiErrorInfo::is_retryable(&self) -> bool (provided)
 fn petstore::errors::ApiErrorInfo::request_id(&self) -> Option<String> (provided)
 fn petstore::errors::ApiErrorInfo::request_method(&self) -> Option<&str> (provided)
@@ -2324,76 +2309,91 @@ fn petstore::errors::ApiErrorInfo::response_headers(&self) -> Option<&petstore::
 fn petstore::errors::ApiErrorInfo::status_code(&self) -> u16 (provided)
 fn petstore::errors::ApiErrorKind::fields(&self) -> Option<&petstore::errors::ApiErrorFields>
 fn petstore::errors::ApiErrorKind::status_code(&self) -> u16
-fn petstore::errors::BadGatewayError::server_error(&self) -> &petstore::errors::ServerError
-fn petstore::errors::BadRequestError::client_error(&self) -> &petstore::errors::ClientError
-fn petstore::errors::CancelledError::new() -> Self
-fn petstore::errors::ClientError::api_error(&self) -> &petstore::errors::ApiError
-fn petstore::errors::ConflictError::client_error(&self) -> &petstore::errors::ClientError
-fn petstore::errors::Error::api_error(&self) -> Option<&petstore::errors::ApiError>
+fn petstore::errors::ApiException::error_body(&self) -> Option<petstore::JsonValue>
+fn petstore::errors::ApiException::from_response(u16, &petstore::ResponseHeaders, &str, Option<&str>, Option<&str>) -> Box<dyn Error + Send + Sync>
+fn petstore::errors::ApiException::from_response_with(u16, &petstore::ResponseHeaders, &str, Option<&str>, Option<&str>, &[(&str, petstore::errors::ErrorFactory)]) -> Box<dyn Error + Send + Sync>
+fn petstore::errors::ApiException::is_retryable(&self) -> bool
+fn petstore::errors::ApiException::message(&self) -> &str
+fn petstore::errors::ApiException::new(u16, String, Option<petstore::ResponseHeaders>, Option<String>) -> Self
+fn petstore::errors::ApiException::request_id(&self) -> Option<String>
+fn petstore::errors::ApiException::request_method(&self) -> Option<&str>
+fn petstore::errors::ApiException::request_path(&self) -> Option<&str>
+fn petstore::errors::ApiException::response_body(&self) -> Option<&str>
+fn petstore::errors::ApiException::response_headers(&self) -> Option<&petstore::ResponseHeaders>
+fn petstore::errors::ApiException::status_code(&self) -> u16
+fn petstore::errors::ApiException::typed_error_body<T: serde::DeserializeOwned>(&self) -> Result<Option<T>, petstore::errors::SerializationException>
+fn petstore::errors::ApiException::with_request(self, &str, &str) -> Self
+fn petstore::errors::ApiException::with_source(u16, String, Option<String>, Option<petstore::ResponseHeaders>, Arc<dyn Error + Send + Sync>) -> Self
+fn petstore::errors::BadGatewayException::server_error(&self) -> &petstore::errors::ServerException
+fn petstore::errors::BadRequestException::client_error(&self) -> &petstore::errors::ClientException
+fn petstore::errors::CancelledException::new() -> Self
+fn petstore::errors::ClientException::api_error(&self) -> &petstore::errors::ApiException
+fn petstore::errors::ConflictException::client_error(&self) -> &petstore::errors::ClientException
+fn petstore::errors::Error::api_error(&self) -> Option<&petstore::errors::ApiException>
 fn petstore::errors::Error::api_error_kind(&self) -> Option<petstore::errors::ApiErrorKind>
 fn petstore::errors::Error::downcast_ref<T: Error + 'static>(&self) -> Option<&T>
 fn petstore::errors::Error::is<T: Error + 'static>(&self) -> bool
-fn petstore::errors::ForbiddenError::client_error(&self) -> &petstore::errors::ClientError
-fn petstore::errors::GatewayTimeoutError::server_error(&self) -> &petstore::errors::ServerError
-fn petstore::errors::GoneError::client_error(&self) -> &petstore::errors::ClientError
-fn petstore::errors::InternalServerError::server_error(&self) -> &petstore::errors::ServerError
-fn petstore::errors::LockedError::client_error(&self) -> &petstore::errors::ClientError
-fn petstore::errors::MemberNotFoundError::error_body(&self) -> &petstore::models::MemberNotFound
-fn petstore::errors::MemberNotFoundError::from_error_response(u16, &petstore::ResponseHeaders, &str, Option<&str>, Option<&str>) -> Box<dyn Error + Send + Sync>
-fn petstore::errors::MemberNotFoundError::status_error(&self) -> &petstore::errors::NotFoundError
-fn petstore::errors::MethodNotAllowedError::client_error(&self) -> &petstore::errors::ClientError
-fn petstore::errors::NetworkError::api_error(&self) -> &petstore::errors::ApiError
-fn petstore::errors::NetworkTimeoutError::network_error(&self) -> &petstore::errors::NetworkError
-fn petstore::errors::NotFoundError::client_error(&self) -> &petstore::errors::ClientError
-fn petstore::errors::NotImplementedError::server_error(&self) -> &petstore::errors::ServerError
-fn petstore::errors::OAuth2ServerError::code(&self) -> Option<&str>
-fn petstore::errors::OAuth2ServerError::description(&self) -> Option<&str>
-fn petstore::errors::OAuth2ServerError::new(u16, Option<String>, Option<String>, Option<String>, String) -> Self
-fn petstore::errors::OAuth2ServerError::raw_body(&self) -> &str
-fn petstore::errors::OAuth2ServerError::status_code(&self) -> u16
-fn petstore::errors::OAuth2ServerError::uri(&self) -> Option<&str>
-fn petstore::errors::OAuth2TokenError::message(&self) -> &str
-fn petstore::errors::OAuth2TokenError::new(String) -> Self
-fn petstore::errors::PaginationError::message(&self) -> &str
-fn petstore::errors::PaginationError::new(impl Into<String>, Option<String>) -> Self
-fn petstore::errors::PaginationError::request_path(&self) -> Option<&str>
-fn petstore::errors::PayloadTooLargeError::client_error(&self) -> &petstore::errors::ClientError
-fn petstore::errors::PaymentRequiredError::client_error(&self) -> &petstore::errors::ClientError
-fn petstore::errors::ProjectNotFoundError::error_body(&self) -> &petstore::models::ProjectNotFound
-fn petstore::errors::ProjectNotFoundError::from_error_response(u16, &petstore::ResponseHeaders, &str, Option<&str>, Option<&str>) -> Box<dyn Error + Send + Sync>
-fn petstore::errors::ProjectNotFoundError::status_error(&self) -> &petstore::errors::NotFoundError
-fn petstore::errors::RejectedRequestError::error_body(&self) -> &petstore::models::RejectedRequest
-fn petstore::errors::RejectedRequestError::from_error_response(u16, &petstore::ResponseHeaders, &str, Option<&str>, Option<&str>) -> Box<dyn Error + Send + Sync>
-fn petstore::errors::RejectedRequestError::status_error(&self) -> &petstore::errors::ClientError
-fn petstore::errors::RequestTimeoutError::client_error(&self) -> &petstore::errors::ClientError
-fn petstore::errors::ResponseTooLargeError::api_error(&self) -> &petstore::errors::ApiError
-fn petstore::errors::ResponseTooLargeError::is_retryable(&self) -> bool
-fn petstore::errors::ResponseTooLargeError::limit(&self) -> u64
-fn petstore::errors::ResponseTooLargeError::new(u16, petstore::ResponseHeaders, u64) -> Self
-fn petstore::errors::SerializationError::cause(&self) -> Option<&dyn Error + Send + Sync>
-fn petstore::errors::SerializationError::message(&self) -> &str
-fn petstore::errors::SerializationError::new(String, Option<Box<dyn Error + Send + Sync>>) -> Self
-fn petstore::errors::SerializationError::request_method(&self) -> Option<&str>
-fn petstore::errors::SerializationError::request_path(&self) -> Option<&str>
-fn petstore::errors::SerializationError::response_body(&self) -> Option<&str>
-fn petstore::errors::SerializationError::response_headers(&self) -> Option<&petstore::ResponseHeaders>
-fn petstore::errors::SerializationError::status_code(&self) -> Option<u16>
-fn petstore::errors::ServerError::api_error(&self) -> &petstore::errors::ApiError
-fn petstore::errors::ServiceUnavailableError::server_error(&self) -> &petstore::errors::ServerError
-fn petstore::errors::StateConflictError::error_body(&self) -> &petstore::models::StateConflict
-fn petstore::errors::StateConflictError::from_error_response(u16, &petstore::ResponseHeaders, &str, Option<&str>, Option<&str>) -> Box<dyn Error + Send + Sync>
-fn petstore::errors::StateConflictError::status_error(&self) -> &petstore::errors::ClientError
-fn petstore::errors::StreamError::network_error(&self) -> &petstore::errors::NetworkError
-fn petstore::errors::TooManyRequestsError::client_error(&self) -> &petstore::errors::ClientError
-fn petstore::errors::UnauthorizedError::client_error(&self) -> &petstore::errors::ClientError
-fn petstore::errors::UnexpectedFailureError::error_body(&self) -> &petstore::models::UnexpectedFailure
-fn petstore::errors::UnexpectedFailureError::from_error_response(u16, &petstore::ResponseHeaders, &str, Option<&str>, Option<&str>) -> Box<dyn Error + Send + Sync>
-fn petstore::errors::UnexpectedFailureError::status_error(&self) -> &petstore::errors::ApiError
-fn petstore::errors::UnprocessableEntityError::client_error(&self) -> &petstore::errors::ClientError
-fn petstore::errors::UnsupportedMediaTypeError::client_error(&self) -> &petstore::errors::ClientError
-fn petstore::errors::UpstreamFailureError::error_body(&self) -> &petstore::models::UpstreamFailure
-fn petstore::errors::UpstreamFailureError::from_error_response(u16, &petstore::ResponseHeaders, &str, Option<&str>, Option<&str>) -> Box<dyn Error + Send + Sync>
-fn petstore::errors::UpstreamFailureError::status_error(&self) -> &petstore::errors::ServerError
+fn petstore::errors::ForbiddenException::client_error(&self) -> &petstore::errors::ClientException
+fn petstore::errors::GatewayTimeoutException::server_error(&self) -> &petstore::errors::ServerException
+fn petstore::errors::GoneException::client_error(&self) -> &petstore::errors::ClientException
+fn petstore::errors::InternalServerErrorException::server_error(&self) -> &petstore::errors::ServerException
+fn petstore::errors::LockedException::client_error(&self) -> &petstore::errors::ClientException
+fn petstore::errors::MemberNotFoundException::error_body(&self) -> &petstore::models::MemberNotFound
+fn petstore::errors::MemberNotFoundException::from_error_response(u16, &petstore::ResponseHeaders, &str, Option<&str>, Option<&str>) -> Box<dyn Error + Send + Sync>
+fn petstore::errors::MemberNotFoundException::status_error(&self) -> &petstore::errors::NotFoundException
+fn petstore::errors::MethodNotAllowedException::client_error(&self) -> &petstore::errors::ClientException
+fn petstore::errors::NetworkException::api_error(&self) -> &petstore::errors::ApiException
+fn petstore::errors::NetworkTimeoutException::network_error(&self) -> &petstore::errors::NetworkException
+fn petstore::errors::NotFoundException::client_error(&self) -> &petstore::errors::ClientException
+fn petstore::errors::NotImplementedException::server_error(&self) -> &petstore::errors::ServerException
+fn petstore::errors::OAuth2ServerException::code(&self) -> Option<&str>
+fn petstore::errors::OAuth2ServerException::description(&self) -> Option<&str>
+fn petstore::errors::OAuth2ServerException::new(u16, Option<String>, Option<String>, Option<String>, String) -> Self
+fn petstore::errors::OAuth2ServerException::raw_body(&self) -> &str
+fn petstore::errors::OAuth2ServerException::status_code(&self) -> u16
+fn petstore::errors::OAuth2ServerException::uri(&self) -> Option<&str>
+fn petstore::errors::OAuth2TokenException::message(&self) -> &str
+fn petstore::errors::OAuth2TokenException::new(String) -> Self
+fn petstore::errors::PaginationException::message(&self) -> &str
+fn petstore::errors::PaginationException::new(impl Into<String>, Option<String>) -> Self
+fn petstore::errors::PaginationException::request_path(&self) -> Option<&str>
+fn petstore::errors::PayloadTooLargeException::client_error(&self) -> &petstore::errors::ClientException
+fn petstore::errors::PaymentRequiredException::client_error(&self) -> &petstore::errors::ClientException
+fn petstore::errors::ProjectNotFoundException::error_body(&self) -> &petstore::models::ProjectNotFound
+fn petstore::errors::ProjectNotFoundException::from_error_response(u16, &petstore::ResponseHeaders, &str, Option<&str>, Option<&str>) -> Box<dyn Error + Send + Sync>
+fn petstore::errors::ProjectNotFoundException::status_error(&self) -> &petstore::errors::NotFoundException
+fn petstore::errors::RejectedRequestException::error_body(&self) -> &petstore::models::RejectedRequest
+fn petstore::errors::RejectedRequestException::from_error_response(u16, &petstore::ResponseHeaders, &str, Option<&str>, Option<&str>) -> Box<dyn Error + Send + Sync>
+fn petstore::errors::RejectedRequestException::status_error(&self) -> &petstore::errors::ClientException
+fn petstore::errors::RequestTimeoutException::client_error(&self) -> &petstore::errors::ClientException
+fn petstore::errors::ResponseTooLargeException::api_error(&self) -> &petstore::errors::ApiException
+fn petstore::errors::ResponseTooLargeException::is_retryable(&self) -> bool
+fn petstore::errors::ResponseTooLargeException::limit(&self) -> u64
+fn petstore::errors::ResponseTooLargeException::new(u16, petstore::ResponseHeaders, u64) -> Self
+fn petstore::errors::SerializationException::cause(&self) -> Option<&dyn Error + Send + Sync>
+fn petstore::errors::SerializationException::message(&self) -> &str
+fn petstore::errors::SerializationException::new(String, Option<Box<dyn Error + Send + Sync>>) -> Self
+fn petstore::errors::SerializationException::request_method(&self) -> Option<&str>
+fn petstore::errors::SerializationException::request_path(&self) -> Option<&str>
+fn petstore::errors::SerializationException::response_body(&self) -> Option<&str>
+fn petstore::errors::SerializationException::response_headers(&self) -> Option<&petstore::ResponseHeaders>
+fn petstore::errors::SerializationException::status_code(&self) -> Option<u16>
+fn petstore::errors::ServerException::api_error(&self) -> &petstore::errors::ApiException
+fn petstore::errors::ServiceUnavailableException::server_error(&self) -> &petstore::errors::ServerException
+fn petstore::errors::StateConflictException::error_body(&self) -> &petstore::models::StateConflict
+fn petstore::errors::StateConflictException::from_error_response(u16, &petstore::ResponseHeaders, &str, Option<&str>, Option<&str>) -> Box<dyn Error + Send + Sync>
+fn petstore::errors::StateConflictException::status_error(&self) -> &petstore::errors::ClientException
+fn petstore::errors::StreamException::network_error(&self) -> &petstore::errors::NetworkException
+fn petstore::errors::TooManyRequestsException::client_error(&self) -> &petstore::errors::ClientException
+fn petstore::errors::UnauthorizedException::client_error(&self) -> &petstore::errors::ClientException
+fn petstore::errors::UnexpectedFailureException::error_body(&self) -> &petstore::models::UnexpectedFailure
+fn petstore::errors::UnexpectedFailureException::from_error_response(u16, &petstore::ResponseHeaders, &str, Option<&str>, Option<&str>) -> Box<dyn Error + Send + Sync>
+fn petstore::errors::UnexpectedFailureException::status_error(&self) -> &petstore::errors::ApiException
+fn petstore::errors::UnprocessableEntityException::client_error(&self) -> &petstore::errors::ClientException
+fn petstore::errors::UnsupportedMediaTypeException::client_error(&self) -> &petstore::errors::ClientException
+fn petstore::errors::UpstreamFailureException::error_body(&self) -> &petstore::models::UpstreamFailure
+fn petstore::errors::UpstreamFailureException::from_error_response(u16, &petstore::ResponseHeaders, &str, Option<&str>, Option<&str>) -> Box<dyn Error + Send + Sync>
+fn petstore::errors::UpstreamFailureException::status_error(&self) -> &petstore::errors::ServerException
 fn petstore::models::AccessRefusal::new(petstore::models::AccessRefusalError) -> Self
 fn petstore::models::AccessRefusal::with_error(self, petstore::models::AccessRefusalError) -> Self
 fn petstore::models::AccessRefusalError::new() -> Self
@@ -2942,10 +2942,10 @@ fn petstore::proto_duration::deserialize<'de, D: serde::Deserializer<'de>>(D) ->
 fn petstore::proto_duration::format(&chrono::TimeDelta) -> String
 fn petstore::proto_duration::option::deserialize<'de, D: serde::Deserializer<'de>>(D) -> Result<Option<chrono::TimeDelta>, <D as serde::Deserializer>::Error>
 fn petstore::proto_duration::option::serialize<S: serde::Serializer>(&Option<chrono::TimeDelta>, S) -> Result<<S as serde::Serializer>::Ok, <S as serde::Serializer>::Error>
-fn petstore::proto_duration::parse(&str) -> Result<chrono::TimeDelta, petstore::errors::SerializationError>
+fn petstore::proto_duration::parse(&str) -> Result<chrono::TimeDelta, petstore::errors::SerializationException>
 fn petstore::proto_duration::serialize<S: serde::Serializer>(&chrono::TimeDelta, S) -> Result<<S as serde::Serializer>::Ok, <S as serde::Serializer>::Error>
 fn petstore::servers::all_servers() -> Vec<petstore::ServerConfiguration>
-fn petstore::servers::by_name(&str) -> Result<petstore::ServerConfiguration, petstore::errors::ConfigurationError>
+fn petstore::servers::by_name(&str) -> Result<petstore::ServerConfiguration, petstore::errors::ConfigurationException>
 fn petstore::servers::server_0() -> petstore::ServerConfiguration
 fn petstore::servers::server_1() -> petstore::ServerConfiguration
 fn petstore::servers::server_2() -> petstore::ServerConfiguration
@@ -3094,44 +3094,44 @@ impl Clone for petstore::auth::ApiKeyLocation
 impl Clone for petstore::auth::oauth::ClientAuthMethod
 impl Clone for petstore::auth::oauth::DeviceAuthorization
 impl Clone for petstore::date_time::DateTime
-impl Clone for petstore::errors::AccessRefusalError
-impl Clone for petstore::errors::ApiError
+impl Clone for petstore::errors::AccessRefusalException
 impl Clone for petstore::errors::ApiErrorFields
-impl Clone for petstore::errors::BadGatewayError
-impl Clone for petstore::errors::BadRequestError
-impl Clone for petstore::errors::CancelledError
-impl Clone for petstore::errors::ClientError
-impl Clone for petstore::errors::ConfigurationError
-impl Clone for petstore::errors::ConflictError
-impl Clone for petstore::errors::ForbiddenError
-impl Clone for petstore::errors::GatewayTimeoutError
-impl Clone for petstore::errors::GoneError
-impl Clone for petstore::errors::InternalServerError
-impl Clone for petstore::errors::LockedError
-impl Clone for petstore::errors::MemberNotFoundError
-impl Clone for petstore::errors::MethodNotAllowedError
-impl Clone for petstore::errors::NetworkError
-impl Clone for petstore::errors::NetworkTimeoutError
-impl Clone for petstore::errors::NotFoundError
-impl Clone for petstore::errors::NotImplementedError
-impl Clone for petstore::errors::OAuth2AuthorizationCodeError
-impl Clone for petstore::errors::PaginationError
-impl Clone for petstore::errors::PayloadTooLargeError
-impl Clone for petstore::errors::PaymentRequiredError
-impl Clone for petstore::errors::ProjectNotFoundError
-impl Clone for petstore::errors::RejectedRequestError
-impl Clone for petstore::errors::RequestTimeoutError
-impl Clone for petstore::errors::ResponseTooLargeError
-impl Clone for petstore::errors::ServerError
-impl Clone for petstore::errors::ServiceUnavailableError
-impl Clone for petstore::errors::StateConflictError
-impl Clone for petstore::errors::StreamError
-impl Clone for petstore::errors::TooManyRequestsError
-impl Clone for petstore::errors::UnauthorizedError
-impl Clone for petstore::errors::UnexpectedFailureError
-impl Clone for petstore::errors::UnprocessableEntityError
-impl Clone for petstore::errors::UnsupportedMediaTypeError
-impl Clone for petstore::errors::UpstreamFailureError
+impl Clone for petstore::errors::ApiException
+impl Clone for petstore::errors::BadGatewayException
+impl Clone for petstore::errors::BadRequestException
+impl Clone for petstore::errors::CancelledException
+impl Clone for petstore::errors::ClientException
+impl Clone for petstore::errors::ConfigurationException
+impl Clone for petstore::errors::ConflictException
+impl Clone for petstore::errors::ForbiddenException
+impl Clone for petstore::errors::GatewayTimeoutException
+impl Clone for petstore::errors::GoneException
+impl Clone for petstore::errors::InternalServerErrorException
+impl Clone for petstore::errors::LockedException
+impl Clone for petstore::errors::MemberNotFoundException
+impl Clone for petstore::errors::MethodNotAllowedException
+impl Clone for petstore::errors::NetworkException
+impl Clone for petstore::errors::NetworkTimeoutException
+impl Clone for petstore::errors::NotFoundException
+impl Clone for petstore::errors::NotImplementedException
+impl Clone for petstore::errors::OAuth2AuthorizationCodeException
+impl Clone for petstore::errors::PaginationException
+impl Clone for petstore::errors::PayloadTooLargeException
+impl Clone for petstore::errors::PaymentRequiredException
+impl Clone for petstore::errors::ProjectNotFoundException
+impl Clone for petstore::errors::RejectedRequestException
+impl Clone for petstore::errors::RequestTimeoutException
+impl Clone for petstore::errors::ResponseTooLargeException
+impl Clone for petstore::errors::ServerException
+impl Clone for petstore::errors::ServiceUnavailableException
+impl Clone for petstore::errors::StateConflictException
+impl Clone for petstore::errors::StreamException
+impl Clone for petstore::errors::TooManyRequestsException
+impl Clone for petstore::errors::UnauthorizedException
+impl Clone for petstore::errors::UnexpectedFailureException
+impl Clone for petstore::errors::UnprocessableEntityException
+impl Clone for petstore::errors::UnsupportedMediaTypeException
+impl Clone for petstore::errors::UpstreamFailureException
 impl Clone for petstore::models::AccessRefusal
 impl Clone for petstore::models::AccessRefusalError
 impl Clone for petstore::models::Account
@@ -3330,7 +3330,7 @@ impl Copy for petstore::SystemClock
 impl Copy for petstore::auth::ApiKeyLocation
 impl Copy for petstore::auth::oauth::ClientAuthMethod
 impl Copy for petstore::date_time::DateTime
-impl Copy for petstore::errors::OAuth2AuthorizationCodeError
+impl Copy for petstore::errors::OAuth2AuthorizationCodeException
 impl Copy for petstore::models::AllowanceGradeEnum
 impl Copy for petstore::models::AllowanceOffsetEnum
 impl Copy for petstore::models::Bucket
@@ -3503,49 +3503,49 @@ impl Debug for petstore::auth::oauth::PkceAuthImplicitAuthenticator
 impl Debug for petstore::auth::oauth::SsoAuthAuthenticator
 impl Debug for petstore::auth::oauth::UserAuthAuthorizationCodeAuthenticator
 impl Debug for petstore::date_time::DateTime
-impl Debug for petstore::errors::AccessRefusalError
-impl Debug for petstore::errors::ApiError
+impl Debug for petstore::errors::AccessRefusalException
 impl Debug for petstore::errors::ApiErrorFields
 impl Debug for petstore::errors::ApiErrorKind
-impl Debug for petstore::errors::BadGatewayError
-impl Debug for petstore::errors::BadRequestError
-impl Debug for petstore::errors::CancelledError
-impl Debug for petstore::errors::ClientError
-impl Debug for petstore::errors::ConfigurationError
-impl Debug for petstore::errors::ConflictError
+impl Debug for petstore::errors::ApiException
+impl Debug for petstore::errors::BadGatewayException
+impl Debug for petstore::errors::BadRequestException
+impl Debug for petstore::errors::CancelledException
+impl Debug for petstore::errors::ClientException
+impl Debug for petstore::errors::ConfigurationException
+impl Debug for petstore::errors::ConflictException
 impl Debug for petstore::errors::Error
-impl Debug for petstore::errors::ForbiddenError
-impl Debug for petstore::errors::GatewayTimeoutError
-impl Debug for petstore::errors::GoneError
-impl Debug for petstore::errors::InternalServerError
-impl Debug for petstore::errors::LockedError
-impl Debug for petstore::errors::MemberNotFoundError
-impl Debug for petstore::errors::MethodNotAllowedError
-impl Debug for petstore::errors::NetworkError
-impl Debug for petstore::errors::NetworkTimeoutError
-impl Debug for petstore::errors::NotFoundError
-impl Debug for petstore::errors::NotImplementedError
-impl Debug for petstore::errors::OAuth2AuthorizationCodeError
-impl Debug for petstore::errors::OAuth2ServerError
-impl Debug for petstore::errors::OAuth2TokenError
-impl Debug for petstore::errors::PaginationError
-impl Debug for petstore::errors::PayloadTooLargeError
-impl Debug for petstore::errors::PaymentRequiredError
-impl Debug for petstore::errors::ProjectNotFoundError
-impl Debug for petstore::errors::RejectedRequestError
-impl Debug for petstore::errors::RequestTimeoutError
-impl Debug for petstore::errors::ResponseTooLargeError
-impl Debug for petstore::errors::SerializationError
-impl Debug for petstore::errors::ServerError
-impl Debug for petstore::errors::ServiceUnavailableError
-impl Debug for petstore::errors::StateConflictError
-impl Debug for petstore::errors::StreamError
-impl Debug for petstore::errors::TooManyRequestsError
-impl Debug for petstore::errors::UnauthorizedError
-impl Debug for petstore::errors::UnexpectedFailureError
-impl Debug for petstore::errors::UnprocessableEntityError
-impl Debug for petstore::errors::UnsupportedMediaTypeError
-impl Debug for petstore::errors::UpstreamFailureError
+impl Debug for petstore::errors::ForbiddenException
+impl Debug for petstore::errors::GatewayTimeoutException
+impl Debug for petstore::errors::GoneException
+impl Debug for petstore::errors::InternalServerErrorException
+impl Debug for petstore::errors::LockedException
+impl Debug for petstore::errors::MemberNotFoundException
+impl Debug for petstore::errors::MethodNotAllowedException
+impl Debug for petstore::errors::NetworkException
+impl Debug for petstore::errors::NetworkTimeoutException
+impl Debug for petstore::errors::NotFoundException
+impl Debug for petstore::errors::NotImplementedException
+impl Debug for petstore::errors::OAuth2AuthorizationCodeException
+impl Debug for petstore::errors::OAuth2ServerException
+impl Debug for petstore::errors::OAuth2TokenException
+impl Debug for petstore::errors::PaginationException
+impl Debug for petstore::errors::PayloadTooLargeException
+impl Debug for petstore::errors::PaymentRequiredException
+impl Debug for petstore::errors::ProjectNotFoundException
+impl Debug for petstore::errors::RejectedRequestException
+impl Debug for petstore::errors::RequestTimeoutException
+impl Debug for petstore::errors::ResponseTooLargeException
+impl Debug for petstore::errors::SerializationException
+impl Debug for petstore::errors::ServerException
+impl Debug for petstore::errors::ServiceUnavailableException
+impl Debug for petstore::errors::StateConflictException
+impl Debug for petstore::errors::StreamException
+impl Debug for petstore::errors::TooManyRequestsException
+impl Debug for petstore::errors::UnauthorizedException
+impl Debug for petstore::errors::UnexpectedFailureException
+impl Debug for petstore::errors::UnprocessableEntityException
+impl Debug for petstore::errors::UnsupportedMediaTypeException
+impl Debug for petstore::errors::UpstreamFailureException
 impl Debug for petstore::models::AccessRefusal
 impl Debug for petstore::models::AccessRefusalError
 impl Debug for petstore::models::Account
@@ -3852,7 +3852,7 @@ impl Default for petstore::api_client::RequestOptions
 impl Default for petstore::auth::oauth::ClientAuthMethod
 impl Default for petstore::auth::oauth::OAuth2TokenManager
 impl Default for petstore::date_time::DateTime
-impl Default for petstore::errors::CancelledError
+impl Default for petstore::errors::CancelledException
 impl Default for petstore::models::AccessRefusal
 impl Default for petstore::models::AccessRefusalError
 impl Default for petstore::models::Account
@@ -4046,48 +4046,48 @@ impl Deref for petstore::date_time::DateTime
 impl Display for petstore::ByteStream
 impl Display for petstore::CallCancelled
 impl Display for petstore::date_time::DateTime
-impl Display for petstore::errors::AccessRefusalError
-impl Display for petstore::errors::ApiError
+impl Display for petstore::errors::AccessRefusalException
 impl Display for petstore::errors::ApiErrorKind
-impl Display for petstore::errors::BadGatewayError
-impl Display for petstore::errors::BadRequestError
-impl Display for petstore::errors::CancelledError
-impl Display for petstore::errors::ClientError
-impl Display for petstore::errors::ConfigurationError
-impl Display for petstore::errors::ConflictError
+impl Display for petstore::errors::ApiException
+impl Display for petstore::errors::BadGatewayException
+impl Display for petstore::errors::BadRequestException
+impl Display for petstore::errors::CancelledException
+impl Display for petstore::errors::ClientException
+impl Display for petstore::errors::ConfigurationException
+impl Display for petstore::errors::ConflictException
 impl Display for petstore::errors::Error
-impl Display for petstore::errors::ForbiddenError
-impl Display for petstore::errors::GatewayTimeoutError
-impl Display for petstore::errors::GoneError
-impl Display for petstore::errors::InternalServerError
-impl Display for petstore::errors::LockedError
-impl Display for petstore::errors::MemberNotFoundError
-impl Display for petstore::errors::MethodNotAllowedError
-impl Display for petstore::errors::NetworkError
-impl Display for petstore::errors::NetworkTimeoutError
-impl Display for petstore::errors::NotFoundError
-impl Display for petstore::errors::NotImplementedError
-impl Display for petstore::errors::OAuth2AuthorizationCodeError
-impl Display for petstore::errors::OAuth2ServerError
-impl Display for petstore::errors::OAuth2TokenError
-impl Display for petstore::errors::PaginationError
-impl Display for petstore::errors::PayloadTooLargeError
-impl Display for petstore::errors::PaymentRequiredError
-impl Display for petstore::errors::ProjectNotFoundError
-impl Display for petstore::errors::RejectedRequestError
-impl Display for petstore::errors::RequestTimeoutError
-impl Display for petstore::errors::ResponseTooLargeError
-impl Display for petstore::errors::SerializationError
-impl Display for petstore::errors::ServerError
-impl Display for petstore::errors::ServiceUnavailableError
-impl Display for petstore::errors::StateConflictError
-impl Display for petstore::errors::StreamError
-impl Display for petstore::errors::TooManyRequestsError
-impl Display for petstore::errors::UnauthorizedError
-impl Display for petstore::errors::UnexpectedFailureError
-impl Display for petstore::errors::UnprocessableEntityError
-impl Display for petstore::errors::UnsupportedMediaTypeError
-impl Display for petstore::errors::UpstreamFailureError
+impl Display for petstore::errors::ForbiddenException
+impl Display for petstore::errors::GatewayTimeoutException
+impl Display for petstore::errors::GoneException
+impl Display for petstore::errors::InternalServerErrorException
+impl Display for petstore::errors::LockedException
+impl Display for petstore::errors::MemberNotFoundException
+impl Display for petstore::errors::MethodNotAllowedException
+impl Display for petstore::errors::NetworkException
+impl Display for petstore::errors::NetworkTimeoutException
+impl Display for petstore::errors::NotFoundException
+impl Display for petstore::errors::NotImplementedException
+impl Display for petstore::errors::OAuth2AuthorizationCodeException
+impl Display for petstore::errors::OAuth2ServerException
+impl Display for petstore::errors::OAuth2TokenException
+impl Display for petstore::errors::PaginationException
+impl Display for petstore::errors::PayloadTooLargeException
+impl Display for petstore::errors::PaymentRequiredException
+impl Display for petstore::errors::ProjectNotFoundException
+impl Display for petstore::errors::RejectedRequestException
+impl Display for petstore::errors::RequestTimeoutException
+impl Display for petstore::errors::ResponseTooLargeException
+impl Display for petstore::errors::SerializationException
+impl Display for petstore::errors::ServerException
+impl Display for petstore::errors::ServiceUnavailableException
+impl Display for petstore::errors::StateConflictException
+impl Display for petstore::errors::StreamException
+impl Display for petstore::errors::TooManyRequestsException
+impl Display for petstore::errors::UnauthorizedException
+impl Display for petstore::errors::UnexpectedFailureException
+impl Display for petstore::errors::UnprocessableEntityException
+impl Display for petstore::errors::UnsupportedMediaTypeException
+impl Display for petstore::errors::UpstreamFailureException
 impl Display for petstore::models::AdoptionClassEnum
 impl Display for petstore::models::AdoptionStatusEnum
 impl Display for petstore::models::Availability
@@ -4128,10 +4128,10 @@ impl Eq for petstore::auth::ApiKeyLocation
 impl Eq for petstore::auth::oauth::ClientAuthMethod
 impl Eq for petstore::auth::oauth::DeviceAuthorization
 impl Eq for petstore::date_time::DateTime
-impl Eq for petstore::errors::CancelledError
-impl Eq for petstore::errors::ConfigurationError
-impl Eq for petstore::errors::OAuth2AuthorizationCodeError
-impl Eq for petstore::errors::PaginationError
+impl Eq for petstore::errors::CancelledException
+impl Eq for petstore::errors::ConfigurationException
+impl Eq for petstore::errors::OAuth2AuthorizationCodeException
+impl Eq for petstore::errors::PaginationException
 impl Eq for petstore::models::AccessRefusal
 impl Eq for petstore::models::AccessRefusalError
 impl Eq for petstore::models::Account
@@ -4278,48 +4278,48 @@ impl Eq for petstore::models::Wrapper
 impl Eq for petstore::models::WrapperInner
 impl Eq for petstore::models::WrapperInnerModesEnum
 impl Error for petstore::CallCancelled
-impl Error for petstore::errors::AccessRefusalError
-impl Error for petstore::errors::ApiError
+impl Error for petstore::errors::AccessRefusalException
 impl Error for petstore::errors::ApiErrorKind
-impl Error for petstore::errors::BadGatewayError
-impl Error for petstore::errors::BadRequestError
-impl Error for petstore::errors::CancelledError
-impl Error for petstore::errors::ClientError
-impl Error for petstore::errors::ConfigurationError
-impl Error for petstore::errors::ConflictError
+impl Error for petstore::errors::ApiException
+impl Error for petstore::errors::BadGatewayException
+impl Error for petstore::errors::BadRequestException
+impl Error for petstore::errors::CancelledException
+impl Error for petstore::errors::ClientException
+impl Error for petstore::errors::ConfigurationException
+impl Error for petstore::errors::ConflictException
 impl Error for petstore::errors::Error
-impl Error for petstore::errors::ForbiddenError
-impl Error for petstore::errors::GatewayTimeoutError
-impl Error for petstore::errors::GoneError
-impl Error for petstore::errors::InternalServerError
-impl Error for petstore::errors::LockedError
-impl Error for petstore::errors::MemberNotFoundError
-impl Error for petstore::errors::MethodNotAllowedError
-impl Error for petstore::errors::NetworkError
-impl Error for petstore::errors::NetworkTimeoutError
-impl Error for petstore::errors::NotFoundError
-impl Error for petstore::errors::NotImplementedError
-impl Error for petstore::errors::OAuth2AuthorizationCodeError
-impl Error for petstore::errors::OAuth2ServerError
-impl Error for petstore::errors::OAuth2TokenError
-impl Error for petstore::errors::PaginationError
-impl Error for petstore::errors::PayloadTooLargeError
-impl Error for petstore::errors::PaymentRequiredError
-impl Error for petstore::errors::ProjectNotFoundError
-impl Error for petstore::errors::RejectedRequestError
-impl Error for petstore::errors::RequestTimeoutError
-impl Error for petstore::errors::ResponseTooLargeError
-impl Error for petstore::errors::SerializationError
-impl Error for petstore::errors::ServerError
-impl Error for petstore::errors::ServiceUnavailableError
-impl Error for petstore::errors::StateConflictError
-impl Error for petstore::errors::StreamError
-impl Error for petstore::errors::TooManyRequestsError
-impl Error for petstore::errors::UnauthorizedError
-impl Error for petstore::errors::UnexpectedFailureError
-impl Error for petstore::errors::UnprocessableEntityError
-impl Error for petstore::errors::UnsupportedMediaTypeError
-impl Error for petstore::errors::UpstreamFailureError
+impl Error for petstore::errors::ForbiddenException
+impl Error for petstore::errors::GatewayTimeoutException
+impl Error for petstore::errors::GoneException
+impl Error for petstore::errors::InternalServerErrorException
+impl Error for petstore::errors::LockedException
+impl Error for petstore::errors::MemberNotFoundException
+impl Error for petstore::errors::MethodNotAllowedException
+impl Error for petstore::errors::NetworkException
+impl Error for petstore::errors::NetworkTimeoutException
+impl Error for petstore::errors::NotFoundException
+impl Error for petstore::errors::NotImplementedException
+impl Error for petstore::errors::OAuth2AuthorizationCodeException
+impl Error for petstore::errors::OAuth2ServerException
+impl Error for petstore::errors::OAuth2TokenException
+impl Error for petstore::errors::PaginationException
+impl Error for petstore::errors::PayloadTooLargeException
+impl Error for petstore::errors::PaymentRequiredException
+impl Error for petstore::errors::ProjectNotFoundException
+impl Error for petstore::errors::RejectedRequestException
+impl Error for petstore::errors::RequestTimeoutException
+impl Error for petstore::errors::ResponseTooLargeException
+impl Error for petstore::errors::SerializationException
+impl Error for petstore::errors::ServerException
+impl Error for petstore::errors::ServiceUnavailableException
+impl Error for petstore::errors::StateConflictException
+impl Error for petstore::errors::StreamException
+impl Error for petstore::errors::TooManyRequestsException
+impl Error for petstore::errors::UnauthorizedException
+impl Error for petstore::errors::UnexpectedFailureException
+impl Error for petstore::errors::UnprocessableEntityException
+impl Error for petstore::errors::UnsupportedMediaTypeException
+impl Error for petstore::errors::UpstreamFailureException
 impl From<Box<dyn Error + Sync + Send>> for petstore::errors::Error
 impl From<HashMap<String, String>> for petstore::ResponseHeaders
 impl From<Vec<u8>> for petstore::BodySource
@@ -4329,49 +4329,49 @@ impl From<chrono::DateTime<chrono::Utc>> for petstore::date_time::DateTime
 impl From<petstore::JsonValue> for serde_json::Value
 impl From<petstore::date_time::DateTime> for chrono::DateTime<chrono::FixedOffset>
 impl From<petstore::date_time::DateTime> for chrono::DateTime<chrono::Utc>
-impl From<petstore::errors::AccessRefusalError> for petstore::errors::Error
-impl From<petstore::errors::ApiError> for petstore::errors::ApiErrorFields
-impl From<petstore::errors::ApiError> for petstore::errors::ApiErrorKind
-impl From<petstore::errors::ApiError> for petstore::errors::Error
-impl From<petstore::errors::BadGatewayError> for petstore::errors::Error
-impl From<petstore::errors::BadRequestError> for petstore::errors::Error
-impl From<petstore::errors::ClientError> for petstore::errors::Error
-impl From<petstore::errors::ConfigurationError> for petstore::errors::Error
-impl From<petstore::errors::ConflictError> for petstore::errors::Error
-impl From<petstore::errors::ForbiddenError> for petstore::errors::Error
-impl From<petstore::errors::GatewayTimeoutError> for petstore::errors::Error
-impl From<petstore::errors::GoneError> for petstore::errors::Error
-impl From<petstore::errors::InternalServerError> for petstore::errors::Error
-impl From<petstore::errors::LockedError> for petstore::errors::Error
-impl From<petstore::errors::MemberNotFoundError> for petstore::errors::Error
-impl From<petstore::errors::MethodNotAllowedError> for petstore::errors::Error
-impl From<petstore::errors::NetworkError> for petstore::errors::Error
-impl From<petstore::errors::NetworkError> for petstore::errors::NetworkTimeoutError
-impl From<petstore::errors::NetworkError> for petstore::errors::StreamError
-impl From<petstore::errors::NetworkTimeoutError> for petstore::errors::Error
-impl From<petstore::errors::NotFoundError> for petstore::errors::Error
-impl From<petstore::errors::NotImplementedError> for petstore::errors::Error
-impl From<petstore::errors::OAuth2AuthorizationCodeError> for petstore::errors::Error
-impl From<petstore::errors::OAuth2ServerError> for petstore::errors::Error
-impl From<petstore::errors::OAuth2TokenError> for petstore::errors::Error
-impl From<petstore::errors::PaginationError> for petstore::errors::Error
-impl From<petstore::errors::PayloadTooLargeError> for petstore::errors::Error
-impl From<petstore::errors::PaymentRequiredError> for petstore::errors::Error
-impl From<petstore::errors::ProjectNotFoundError> for petstore::errors::Error
-impl From<petstore::errors::RejectedRequestError> for petstore::errors::Error
-impl From<petstore::errors::RequestTimeoutError> for petstore::errors::Error
-impl From<petstore::errors::ResponseTooLargeError> for petstore::errors::Error
-impl From<petstore::errors::SerializationError> for petstore::errors::Error
-impl From<petstore::errors::ServerError> for petstore::errors::Error
-impl From<petstore::errors::ServiceUnavailableError> for petstore::errors::Error
-impl From<petstore::errors::StateConflictError> for petstore::errors::Error
-impl From<petstore::errors::StreamError> for petstore::errors::Error
-impl From<petstore::errors::TooManyRequestsError> for petstore::errors::Error
-impl From<petstore::errors::UnauthorizedError> for petstore::errors::Error
-impl From<petstore::errors::UnexpectedFailureError> for petstore::errors::Error
-impl From<petstore::errors::UnprocessableEntityError> for petstore::errors::Error
-impl From<petstore::errors::UnsupportedMediaTypeError> for petstore::errors::Error
-impl From<petstore::errors::UpstreamFailureError> for petstore::errors::Error
+impl From<petstore::errors::AccessRefusalException> for petstore::errors::Error
+impl From<petstore::errors::ApiException> for petstore::errors::ApiErrorFields
+impl From<petstore::errors::ApiException> for petstore::errors::ApiErrorKind
+impl From<petstore::errors::ApiException> for petstore::errors::Error
+impl From<petstore::errors::BadGatewayException> for petstore::errors::Error
+impl From<petstore::errors::BadRequestException> for petstore::errors::Error
+impl From<petstore::errors::ClientException> for petstore::errors::Error
+impl From<petstore::errors::ConfigurationException> for petstore::errors::Error
+impl From<petstore::errors::ConflictException> for petstore::errors::Error
+impl From<petstore::errors::ForbiddenException> for petstore::errors::Error
+impl From<petstore::errors::GatewayTimeoutException> for petstore::errors::Error
+impl From<petstore::errors::GoneException> for petstore::errors::Error
+impl From<petstore::errors::InternalServerErrorException> for petstore::errors::Error
+impl From<petstore::errors::LockedException> for petstore::errors::Error
+impl From<petstore::errors::MemberNotFoundException> for petstore::errors::Error
+impl From<petstore::errors::MethodNotAllowedException> for petstore::errors::Error
+impl From<petstore::errors::NetworkException> for petstore::errors::Error
+impl From<petstore::errors::NetworkException> for petstore::errors::NetworkTimeoutException
+impl From<petstore::errors::NetworkException> for petstore::errors::StreamException
+impl From<petstore::errors::NetworkTimeoutException> for petstore::errors::Error
+impl From<petstore::errors::NotFoundException> for petstore::errors::Error
+impl From<petstore::errors::NotImplementedException> for petstore::errors::Error
+impl From<petstore::errors::OAuth2AuthorizationCodeException> for petstore::errors::Error
+impl From<petstore::errors::OAuth2ServerException> for petstore::errors::Error
+impl From<petstore::errors::OAuth2TokenException> for petstore::errors::Error
+impl From<petstore::errors::PaginationException> for petstore::errors::Error
+impl From<petstore::errors::PayloadTooLargeException> for petstore::errors::Error
+impl From<petstore::errors::PaymentRequiredException> for petstore::errors::Error
+impl From<petstore::errors::ProjectNotFoundException> for petstore::errors::Error
+impl From<petstore::errors::RejectedRequestException> for petstore::errors::Error
+impl From<petstore::errors::RequestTimeoutException> for petstore::errors::Error
+impl From<petstore::errors::ResponseTooLargeException> for petstore::errors::Error
+impl From<petstore::errors::SerializationException> for petstore::errors::Error
+impl From<petstore::errors::ServerException> for petstore::errors::Error
+impl From<petstore::errors::ServiceUnavailableException> for petstore::errors::Error
+impl From<petstore::errors::StateConflictException> for petstore::errors::Error
+impl From<petstore::errors::StreamException> for petstore::errors::Error
+impl From<petstore::errors::TooManyRequestsException> for petstore::errors::Error
+impl From<petstore::errors::UnauthorizedException> for petstore::errors::Error
+impl From<petstore::errors::UnexpectedFailureException> for petstore::errors::Error
+impl From<petstore::errors::UnprocessableEntityException> for petstore::errors::Error
+impl From<petstore::errors::UnsupportedMediaTypeException> for petstore::errors::Error
+impl From<petstore::errors::UpstreamFailureException> for petstore::errors::Error
 impl From<serde_json::Value> for petstore::JsonValue
 impl FromStr for petstore::date_time::DateTime
 impl Hash for petstore::date_time::DateTime
@@ -4536,10 +4536,10 @@ impl PartialEq for petstore::auth::ApiKeyLocation
 impl PartialEq for petstore::auth::oauth::ClientAuthMethod
 impl PartialEq for petstore::auth::oauth::DeviceAuthorization
 impl PartialEq for petstore::date_time::DateTime
-impl PartialEq for petstore::errors::CancelledError
-impl PartialEq for petstore::errors::ConfigurationError
-impl PartialEq for petstore::errors::OAuth2AuthorizationCodeError
-impl PartialEq for petstore::errors::PaginationError
+impl PartialEq for petstore::errors::CancelledException
+impl PartialEq for petstore::errors::ConfigurationException
+impl PartialEq for petstore::errors::OAuth2AuthorizationCodeException
+impl PartialEq for petstore::errors::PaginationException
 impl PartialEq for petstore::models::AccessRefusal
 impl PartialEq for petstore::models::AccessRefusalError
 impl PartialEq for petstore::models::Account
@@ -4748,10 +4748,10 @@ impl StructuralPartialEq for petstore::auth::ApiKeyLocation
 impl StructuralPartialEq for petstore::auth::oauth::ClientAuthMethod
 impl StructuralPartialEq for petstore::auth::oauth::DeviceAuthorization
 impl StructuralPartialEq for petstore::date_time::DateTime
-impl StructuralPartialEq for petstore::errors::CancelledError
-impl StructuralPartialEq for petstore::errors::ConfigurationError
-impl StructuralPartialEq for petstore::errors::OAuth2AuthorizationCodeError
-impl StructuralPartialEq for petstore::errors::PaginationError
+impl StructuralPartialEq for petstore::errors::CancelledException
+impl StructuralPartialEq for petstore::errors::ConfigurationException
+impl StructuralPartialEq for petstore::errors::OAuth2AuthorizationCodeException
+impl StructuralPartialEq for petstore::errors::PaginationException
 impl StructuralPartialEq for petstore::models::AccessRefusal
 impl StructuralPartialEq for petstore::models::AccessRefusalError
 impl StructuralPartialEq for petstore::models::Account
@@ -4950,34 +4950,34 @@ impl TrivialClone for petstore::SystemClock
 impl TrivialClone for petstore::auth::ApiKeyLocation
 impl TrivialClone for petstore::auth::oauth::ClientAuthMethod
 impl TrivialClone for petstore::date_time::DateTime
-impl TrivialClone for petstore::errors::OAuth2AuthorizationCodeError
+impl TrivialClone for petstore::errors::OAuth2AuthorizationCodeException
 impl TrivialClone for petstore::models::AllowanceGradeEnum
 impl TrivialClone for petstore::models::AllowanceOffsetEnum
 impl TrivialClone for petstore::models::Bucket
 impl TrivialClone for petstore::models::Priority
 impl TrivialClone for petstore::models::Rank
-impl TryFrom<petstore::errors::ApiError> for petstore::errors::ClientError
-impl TryFrom<petstore::errors::ApiError> for petstore::errors::NetworkError
-impl TryFrom<petstore::errors::ApiError> for petstore::errors::ServerError
-impl TryFrom<petstore::errors::ClientError> for petstore::errors::BadRequestError
-impl TryFrom<petstore::errors::ClientError> for petstore::errors::ConflictError
-impl TryFrom<petstore::errors::ClientError> for petstore::errors::ForbiddenError
-impl TryFrom<petstore::errors::ClientError> for petstore::errors::GoneError
-impl TryFrom<petstore::errors::ClientError> for petstore::errors::LockedError
-impl TryFrom<petstore::errors::ClientError> for petstore::errors::MethodNotAllowedError
-impl TryFrom<petstore::errors::ClientError> for petstore::errors::NotFoundError
-impl TryFrom<petstore::errors::ClientError> for petstore::errors::PayloadTooLargeError
-impl TryFrom<petstore::errors::ClientError> for petstore::errors::PaymentRequiredError
-impl TryFrom<petstore::errors::ClientError> for petstore::errors::RequestTimeoutError
-impl TryFrom<petstore::errors::ClientError> for petstore::errors::TooManyRequestsError
-impl TryFrom<petstore::errors::ClientError> for petstore::errors::UnauthorizedError
-impl TryFrom<petstore::errors::ClientError> for petstore::errors::UnprocessableEntityError
-impl TryFrom<petstore::errors::ClientError> for petstore::errors::UnsupportedMediaTypeError
-impl TryFrom<petstore::errors::ServerError> for petstore::errors::BadGatewayError
-impl TryFrom<petstore::errors::ServerError> for petstore::errors::GatewayTimeoutError
-impl TryFrom<petstore::errors::ServerError> for petstore::errors::InternalServerError
-impl TryFrom<petstore::errors::ServerError> for petstore::errors::NotImplementedError
-impl TryFrom<petstore::errors::ServerError> for petstore::errors::ServiceUnavailableError
+impl TryFrom<petstore::errors::ApiException> for petstore::errors::ClientException
+impl TryFrom<petstore::errors::ApiException> for petstore::errors::NetworkException
+impl TryFrom<petstore::errors::ApiException> for petstore::errors::ServerException
+impl TryFrom<petstore::errors::ClientException> for petstore::errors::BadRequestException
+impl TryFrom<petstore::errors::ClientException> for petstore::errors::ConflictException
+impl TryFrom<petstore::errors::ClientException> for petstore::errors::ForbiddenException
+impl TryFrom<petstore::errors::ClientException> for petstore::errors::GoneException
+impl TryFrom<petstore::errors::ClientException> for petstore::errors::LockedException
+impl TryFrom<petstore::errors::ClientException> for petstore::errors::MethodNotAllowedException
+impl TryFrom<petstore::errors::ClientException> for petstore::errors::NotFoundException
+impl TryFrom<petstore::errors::ClientException> for petstore::errors::PayloadTooLargeException
+impl TryFrom<petstore::errors::ClientException> for petstore::errors::PaymentRequiredException
+impl TryFrom<petstore::errors::ClientException> for petstore::errors::RequestTimeoutException
+impl TryFrom<petstore::errors::ClientException> for petstore::errors::TooManyRequestsException
+impl TryFrom<petstore::errors::ClientException> for petstore::errors::UnauthorizedException
+impl TryFrom<petstore::errors::ClientException> for petstore::errors::UnprocessableEntityException
+impl TryFrom<petstore::errors::ClientException> for petstore::errors::UnsupportedMediaTypeException
+impl TryFrom<petstore::errors::ServerException> for petstore::errors::BadGatewayException
+impl TryFrom<petstore::errors::ServerException> for petstore::errors::GatewayTimeoutException
+impl TryFrom<petstore::errors::ServerException> for petstore::errors::InternalServerErrorException
+impl TryFrom<petstore::errors::ServerException> for petstore::errors::NotImplementedException
+impl TryFrom<petstore::errors::ServerException> for petstore::errors::ServiceUnavailableException
 impl futures_core::Stream for petstore::ByteStream
 impl petstore::ApiClient for petstore::DefaultApiClient
 impl petstore::Authenticator for petstore::auth::AdminBasicAuthenticator
@@ -5051,78 +5051,78 @@ impl petstore::constraint_validator::Validated(private) for petstore::models::Pe
 impl petstore::constraint_validator::Validated(private) for petstore::models::PetWithOwner
 impl petstore::constraint_validator::Validated(private) for petstore::models::PriceBounds
 impl petstore::constraint_validator::Validated(private) for petstore::models::WireNameShapes
-impl petstore::errors::ApiErrorInfo for petstore::errors::AccessRefusalError
-impl petstore::errors::ApiErrorInfo for petstore::errors::ApiError
-impl petstore::errors::ApiErrorInfo for petstore::errors::BadGatewayError
-impl petstore::errors::ApiErrorInfo for petstore::errors::BadRequestError
-impl petstore::errors::ApiErrorInfo for petstore::errors::ClientError
-impl petstore::errors::ApiErrorInfo for petstore::errors::ConflictError
-impl petstore::errors::ApiErrorInfo for petstore::errors::ForbiddenError
-impl petstore::errors::ApiErrorInfo for petstore::errors::GatewayTimeoutError
-impl petstore::errors::ApiErrorInfo for petstore::errors::GoneError
-impl petstore::errors::ApiErrorInfo for petstore::errors::InternalServerError
-impl petstore::errors::ApiErrorInfo for petstore::errors::LockedError
-impl petstore::errors::ApiErrorInfo for petstore::errors::MemberNotFoundError
-impl petstore::errors::ApiErrorInfo for petstore::errors::MethodNotAllowedError
-impl petstore::errors::ApiErrorInfo for petstore::errors::NetworkError
-impl petstore::errors::ApiErrorInfo for petstore::errors::NetworkTimeoutError
-impl petstore::errors::ApiErrorInfo for petstore::errors::NotFoundError
-impl petstore::errors::ApiErrorInfo for petstore::errors::NotImplementedError
-impl petstore::errors::ApiErrorInfo for petstore::errors::PayloadTooLargeError
-impl petstore::errors::ApiErrorInfo for petstore::errors::PaymentRequiredError
-impl petstore::errors::ApiErrorInfo for petstore::errors::ProjectNotFoundError
-impl petstore::errors::ApiErrorInfo for petstore::errors::RejectedRequestError
-impl petstore::errors::ApiErrorInfo for petstore::errors::RequestTimeoutError
-impl petstore::errors::ApiErrorInfo for petstore::errors::ResponseTooLargeError
-impl petstore::errors::ApiErrorInfo for petstore::errors::ServerError
-impl petstore::errors::ApiErrorInfo for petstore::errors::ServiceUnavailableError
-impl petstore::errors::ApiErrorInfo for petstore::errors::StateConflictError
-impl petstore::errors::ApiErrorInfo for petstore::errors::StreamError
-impl petstore::errors::ApiErrorInfo for petstore::errors::TooManyRequestsError
-impl petstore::errors::ApiErrorInfo for petstore::errors::UnauthorizedError
-impl petstore::errors::ApiErrorInfo for petstore::errors::UnexpectedFailureError
-impl petstore::errors::ApiErrorInfo for petstore::errors::UnprocessableEntityError
-impl petstore::errors::ApiErrorInfo for petstore::errors::UnsupportedMediaTypeError
-impl petstore::errors::ApiErrorInfo for petstore::errors::UpstreamFailureError
-impl petstore::errors::OpenAPIError for petstore::errors::AccessRefusalError
-impl petstore::errors::OpenAPIError for petstore::errors::ApiError
-impl petstore::errors::OpenAPIError for petstore::errors::ApiErrorKind
-impl petstore::errors::OpenAPIError for petstore::errors::BadGatewayError
-impl petstore::errors::OpenAPIError for petstore::errors::BadRequestError
-impl petstore::errors::OpenAPIError for petstore::errors::ClientError
-impl petstore::errors::OpenAPIError for petstore::errors::ConflictError
-impl petstore::errors::OpenAPIError for petstore::errors::Error
-impl petstore::errors::OpenAPIError for petstore::errors::ForbiddenError
-impl petstore::errors::OpenAPIError for petstore::errors::GatewayTimeoutError
-impl petstore::errors::OpenAPIError for petstore::errors::GoneError
-impl petstore::errors::OpenAPIError for petstore::errors::InternalServerError
-impl petstore::errors::OpenAPIError for petstore::errors::LockedError
-impl petstore::errors::OpenAPIError for petstore::errors::MemberNotFoundError
-impl petstore::errors::OpenAPIError for petstore::errors::MethodNotAllowedError
-impl petstore::errors::OpenAPIError for petstore::errors::NetworkError
-impl petstore::errors::OpenAPIError for petstore::errors::NetworkTimeoutError
-impl petstore::errors::OpenAPIError for petstore::errors::NotFoundError
-impl petstore::errors::OpenAPIError for petstore::errors::NotImplementedError
-impl petstore::errors::OpenAPIError for petstore::errors::OAuth2ServerError
-impl petstore::errors::OpenAPIError for petstore::errors::OAuth2TokenError
-impl petstore::errors::OpenAPIError for petstore::errors::PaginationError
-impl petstore::errors::OpenAPIError for petstore::errors::PayloadTooLargeError
-impl petstore::errors::OpenAPIError for petstore::errors::PaymentRequiredError
-impl petstore::errors::OpenAPIError for petstore::errors::ProjectNotFoundError
-impl petstore::errors::OpenAPIError for petstore::errors::RejectedRequestError
-impl petstore::errors::OpenAPIError for petstore::errors::RequestTimeoutError
-impl petstore::errors::OpenAPIError for petstore::errors::ResponseTooLargeError
-impl petstore::errors::OpenAPIError for petstore::errors::SerializationError
-impl petstore::errors::OpenAPIError for petstore::errors::ServerError
-impl petstore::errors::OpenAPIError for petstore::errors::ServiceUnavailableError
-impl petstore::errors::OpenAPIError for petstore::errors::StateConflictError
-impl petstore::errors::OpenAPIError for petstore::errors::StreamError
-impl petstore::errors::OpenAPIError for petstore::errors::TooManyRequestsError
-impl petstore::errors::OpenAPIError for petstore::errors::UnauthorizedError
-impl petstore::errors::OpenAPIError for petstore::errors::UnexpectedFailureError
-impl petstore::errors::OpenAPIError for petstore::errors::UnprocessableEntityError
-impl petstore::errors::OpenAPIError for petstore::errors::UnsupportedMediaTypeError
-impl petstore::errors::OpenAPIError for petstore::errors::UpstreamFailureError
+impl petstore::errors::ApiErrorInfo for petstore::errors::AccessRefusalException
+impl petstore::errors::ApiErrorInfo for petstore::errors::ApiException
+impl petstore::errors::ApiErrorInfo for petstore::errors::BadGatewayException
+impl petstore::errors::ApiErrorInfo for petstore::errors::BadRequestException
+impl petstore::errors::ApiErrorInfo for petstore::errors::ClientException
+impl petstore::errors::ApiErrorInfo for petstore::errors::ConflictException
+impl petstore::errors::ApiErrorInfo for petstore::errors::ForbiddenException
+impl petstore::errors::ApiErrorInfo for petstore::errors::GatewayTimeoutException
+impl petstore::errors::ApiErrorInfo for petstore::errors::GoneException
+impl petstore::errors::ApiErrorInfo for petstore::errors::InternalServerErrorException
+impl petstore::errors::ApiErrorInfo for petstore::errors::LockedException
+impl petstore::errors::ApiErrorInfo for petstore::errors::MemberNotFoundException
+impl petstore::errors::ApiErrorInfo for petstore::errors::MethodNotAllowedException
+impl petstore::errors::ApiErrorInfo for petstore::errors::NetworkException
+impl petstore::errors::ApiErrorInfo for petstore::errors::NetworkTimeoutException
+impl petstore::errors::ApiErrorInfo for petstore::errors::NotFoundException
+impl petstore::errors::ApiErrorInfo for petstore::errors::NotImplementedException
+impl petstore::errors::ApiErrorInfo for petstore::errors::PayloadTooLargeException
+impl petstore::errors::ApiErrorInfo for petstore::errors::PaymentRequiredException
+impl petstore::errors::ApiErrorInfo for petstore::errors::ProjectNotFoundException
+impl petstore::errors::ApiErrorInfo for petstore::errors::RejectedRequestException
+impl petstore::errors::ApiErrorInfo for petstore::errors::RequestTimeoutException
+impl petstore::errors::ApiErrorInfo for petstore::errors::ResponseTooLargeException
+impl petstore::errors::ApiErrorInfo for petstore::errors::ServerException
+impl petstore::errors::ApiErrorInfo for petstore::errors::ServiceUnavailableException
+impl petstore::errors::ApiErrorInfo for petstore::errors::StateConflictException
+impl petstore::errors::ApiErrorInfo for petstore::errors::StreamException
+impl petstore::errors::ApiErrorInfo for petstore::errors::TooManyRequestsException
+impl petstore::errors::ApiErrorInfo for petstore::errors::UnauthorizedException
+impl petstore::errors::ApiErrorInfo for petstore::errors::UnexpectedFailureException
+impl petstore::errors::ApiErrorInfo for petstore::errors::UnprocessableEntityException
+impl petstore::errors::ApiErrorInfo for petstore::errors::UnsupportedMediaTypeException
+impl petstore::errors::ApiErrorInfo for petstore::errors::UpstreamFailureException
+impl petstore::errors::OpenAPIException for petstore::errors::AccessRefusalException
+impl petstore::errors::OpenAPIException for petstore::errors::ApiErrorKind
+impl petstore::errors::OpenAPIException for petstore::errors::ApiException
+impl petstore::errors::OpenAPIException for petstore::errors::BadGatewayException
+impl petstore::errors::OpenAPIException for petstore::errors::BadRequestException
+impl petstore::errors::OpenAPIException for petstore::errors::ClientException
+impl petstore::errors::OpenAPIException for petstore::errors::ConflictException
+impl petstore::errors::OpenAPIException for petstore::errors::Error
+impl petstore::errors::OpenAPIException for petstore::errors::ForbiddenException
+impl petstore::errors::OpenAPIException for petstore::errors::GatewayTimeoutException
+impl petstore::errors::OpenAPIException for petstore::errors::GoneException
+impl petstore::errors::OpenAPIException for petstore::errors::InternalServerErrorException
+impl petstore::errors::OpenAPIException for petstore::errors::LockedException
+impl petstore::errors::OpenAPIException for petstore::errors::MemberNotFoundException
+impl petstore::errors::OpenAPIException for petstore::errors::MethodNotAllowedException
+impl petstore::errors::OpenAPIException for petstore::errors::NetworkException
+impl petstore::errors::OpenAPIException for petstore::errors::NetworkTimeoutException
+impl petstore::errors::OpenAPIException for petstore::errors::NotFoundException
+impl petstore::errors::OpenAPIException for petstore::errors::NotImplementedException
+impl petstore::errors::OpenAPIException for petstore::errors::OAuth2ServerException
+impl petstore::errors::OpenAPIException for petstore::errors::OAuth2TokenException
+impl petstore::errors::OpenAPIException for petstore::errors::PaginationException
+impl petstore::errors::OpenAPIException for petstore::errors::PayloadTooLargeException
+impl petstore::errors::OpenAPIException for petstore::errors::PaymentRequiredException
+impl petstore::errors::OpenAPIException for petstore::errors::ProjectNotFoundException
+impl petstore::errors::OpenAPIException for petstore::errors::RejectedRequestException
+impl petstore::errors::OpenAPIException for petstore::errors::RequestTimeoutException
+impl petstore::errors::OpenAPIException for petstore::errors::ResponseTooLargeException
+impl petstore::errors::OpenAPIException for petstore::errors::SerializationException
+impl petstore::errors::OpenAPIException for petstore::errors::ServerException
+impl petstore::errors::OpenAPIException for petstore::errors::ServiceUnavailableException
+impl petstore::errors::OpenAPIException for petstore::errors::StateConflictException
+impl petstore::errors::OpenAPIException for petstore::errors::StreamException
+impl petstore::errors::OpenAPIException for petstore::errors::TooManyRequestsException
+impl petstore::errors::OpenAPIException for petstore::errors::UnauthorizedException
+impl petstore::errors::OpenAPIException for petstore::errors::UnexpectedFailureException
+impl petstore::errors::OpenAPIException for petstore::errors::UnprocessableEntityException
+impl petstore::errors::OpenAPIException for petstore::errors::UnsupportedMediaTypeException
+impl petstore::errors::OpenAPIException for petstore::errors::UpstreamFailureException
 impl serde::Serialize for petstore::JsonValue
 impl serde::Serialize for petstore::date_time::DateTime
 impl serde::Serialize for petstore::models::AccessRefusal
@@ -5533,11 +5533,11 @@ impl<T> Display for petstore::SseStream<T>
 impl<T> StructuralPartialEq for petstore::ServerSentEvent<T>
 impl<T> futures_core::Stream for petstore::JsonLinesStream<T>
 mod petstore
-mod petstore::access_refusal_error
+mod petstore::access_refusal_exception
 mod petstore::api
 mod petstore::api::options
 mod petstore::api_client
-mod petstore::api_error
+mod petstore::api_exception
 mod petstore::api_http_response
 mod petstore::api_result
 mod petstore::api_stream_response
@@ -5566,72 +5566,72 @@ mod petstore::auth::pet_store_basic_authenticator
 mod petstore::auth::pet_store_bearer_authenticator
 mod petstore::auth::service_token_authenticator
 mod petstore::auth::session_cookie_authenticator
-mod petstore::bad_gateway_error
-mod petstore::bad_request_error
+mod petstore::bad_gateway_exception
+mod petstore::bad_request_exception
 mod petstore::body_source
 mod petstore::byte_stream
 mod petstore::call_hook
-mod petstore::cancelled_error
+mod petstore::cancelled_exception
 mod petstore::client
-mod petstore::client_error
+mod petstore::client_exception
 mod petstore::clock
 mod petstore::configuration
-mod petstore::configuration_error
-mod petstore::conflict_error
+mod petstore::configuration_exception
+mod petstore::conflict_exception
 mod petstore::credentials
 mod petstore::date_time
 mod petstore::errors
-mod petstore::forbidden_error
-mod petstore::gateway_timeout_error
-mod petstore::gone_error
-mod petstore::internal_server_error
+mod petstore::forbidden_exception
+mod petstore::gateway_timeout_exception
+mod petstore::gone_exception
+mod petstore::internal_server_error_exception
 mod petstore::json_lines_stream
 mod petstore::json_value
-mod petstore::locked_error
-mod petstore::member_not_found_error
-mod petstore::method_not_allowed_error
+mod petstore::locked_exception
+mod petstore::member_not_found_exception
+mod petstore::method_not_allowed_exception
 mod petstore::models
 mod petstore::models::map
 mod petstore::models::map_option
 mod petstore::models::option
 mod petstore::models::vec
 mod petstore::models::vec_option
-mod petstore::network_error
-mod petstore::network_timeout_error
-mod petstore::not_found_error
-mod petstore::not_implemented_error
-mod petstore::oauth2_authorization_code_error
-mod petstore::oauth2_server_error
-mod petstore::oauth2_token_error
-mod petstore::open_api_error
+mod petstore::network_exception
+mod petstore::network_timeout_exception
+mod petstore::not_found_exception
+mod petstore::not_implemented_exception
+mod petstore::oauth2_authorization_code_exception
+mod petstore::oauth2_server_exception
+mod petstore::oauth2_token_exception
+mod petstore::open_api_exception
 mod petstore::open_telemetry_call_hook
-mod petstore::pagination_error
+mod petstore::pagination_exception
 mod petstore::paginator
-mod petstore::payload_too_large_error
-mod petstore::payment_required_error
-mod petstore::project_not_found_error
+mod petstore::payload_too_large_exception
+mod petstore::payment_required_exception
+mod petstore::project_not_found_exception
 mod petstore::proto_duration
 mod petstore::proto_duration::option
-mod petstore::rejected_request_error
-mod petstore::request_timeout_error
-mod petstore::response_too_large_error
-mod petstore::serialization_error
+mod petstore::rejected_request_exception
+mod petstore::request_timeout_exception
+mod petstore::response_too_large_exception
+mod petstore::serialization_exception
 mod petstore::server_configuration
-mod petstore::server_error
+mod petstore::server_exception
 mod petstore::server_sent_event
 mod petstore::servers
-mod petstore::service_unavailable_error
+mod petstore::service_unavailable_exception
 mod petstore::sse_stream
-mod petstore::state_conflict_error
-mod petstore::stream_error
+mod petstore::state_conflict_exception
+mod petstore::stream_exception
 mod petstore::stream_options
-mod petstore::too_many_requests_error
+mod petstore::too_many_requests_exception
 mod petstore::transport_options
-mod petstore::unauthorized_error
-mod petstore::unexpected_failure_error
-mod petstore::unprocessable_entity_error
-mod petstore::unsupported_media_type_error
-mod petstore::upstream_failure_error
+mod petstore::unauthorized_exception
+mod petstore::unexpected_failure_exception
+mod petstore::unprocessable_entity_exception
+mod petstore::unsupported_media_type_exception
+mod petstore::upstream_failure_exception
 mod petstore::utils
 mod petstore::utils::form_url_encode
 struct petstore::ApiHttpResponse
@@ -5811,45 +5811,45 @@ struct petstore::auth::oauth::PkceAuthImplicitAuthenticator(_)
 struct petstore::auth::oauth::SsoAuthAuthenticator(_)
 struct petstore::auth::oauth::UserAuthAuthorizationCodeAuthenticator(_)
 struct petstore::date_time::DateTime(_)
-struct petstore::errors::AccessRefusalError
-struct petstore::errors::ApiError
+struct petstore::errors::AccessRefusalException
 struct petstore::errors::ApiErrorFields
-struct petstore::errors::BadGatewayError
-struct petstore::errors::BadRequestError
-struct petstore::errors::CancelledError
-struct petstore::errors::ClientError
-struct petstore::errors::ConflictError
-struct petstore::errors::ForbiddenError
-struct petstore::errors::GatewayTimeoutError
-struct petstore::errors::GoneError
-struct petstore::errors::InternalServerError
-struct petstore::errors::LockedError
-struct petstore::errors::MemberNotFoundError
-struct petstore::errors::MethodNotAllowedError
-struct petstore::errors::NetworkError
-struct petstore::errors::NetworkTimeoutError
-struct petstore::errors::NotFoundError
-struct petstore::errors::NotImplementedError
-struct petstore::errors::OAuth2ServerError
-struct petstore::errors::OAuth2TokenError
-struct petstore::errors::PaginationError
-struct petstore::errors::PayloadTooLargeError
-struct petstore::errors::PaymentRequiredError
-struct petstore::errors::ProjectNotFoundError
-struct petstore::errors::RejectedRequestError
-struct petstore::errors::RequestTimeoutError
-struct petstore::errors::ResponseTooLargeError
-struct petstore::errors::SerializationError
-struct petstore::errors::ServerError
-struct petstore::errors::ServiceUnavailableError
-struct petstore::errors::StateConflictError
-struct petstore::errors::StreamError
-struct petstore::errors::TooManyRequestsError
-struct petstore::errors::UnauthorizedError
-struct petstore::errors::UnexpectedFailureError
-struct petstore::errors::UnprocessableEntityError
-struct petstore::errors::UnsupportedMediaTypeError
-struct petstore::errors::UpstreamFailureError
+struct petstore::errors::ApiException
+struct petstore::errors::BadGatewayException
+struct petstore::errors::BadRequestException
+struct petstore::errors::CancelledException
+struct petstore::errors::ClientException
+struct petstore::errors::ConflictException
+struct petstore::errors::ForbiddenException
+struct petstore::errors::GatewayTimeoutException
+struct petstore::errors::GoneException
+struct petstore::errors::InternalServerErrorException
+struct petstore::errors::LockedException
+struct petstore::errors::MemberNotFoundException
+struct petstore::errors::MethodNotAllowedException
+struct petstore::errors::NetworkException
+struct petstore::errors::NetworkTimeoutException
+struct petstore::errors::NotFoundException
+struct petstore::errors::NotImplementedException
+struct petstore::errors::OAuth2ServerException
+struct petstore::errors::OAuth2TokenException
+struct petstore::errors::PaginationException
+struct petstore::errors::PayloadTooLargeException
+struct petstore::errors::PaymentRequiredException
+struct petstore::errors::ProjectNotFoundException
+struct petstore::errors::RejectedRequestException
+struct petstore::errors::RequestTimeoutException
+struct petstore::errors::ResponseTooLargeException
+struct petstore::errors::SerializationException
+struct petstore::errors::ServerException
+struct petstore::errors::ServiceUnavailableException
+struct petstore::errors::StateConflictException
+struct petstore::errors::StreamException
+struct petstore::errors::TooManyRequestsException
+struct petstore::errors::UnauthorizedException
+struct petstore::errors::UnexpectedFailureException
+struct petstore::errors::UnprocessableEntityException
+struct petstore::errors::UnsupportedMediaTypeException
+struct petstore::errors::UpstreamFailureException
 struct petstore::models::AccessRefusal
 struct petstore::models::AccessRefusalError
 struct petstore::models::Account
@@ -6002,7 +6002,7 @@ trait petstore::api::StoreApiTrait
 trait petstore::api::TasksApiTrait
 trait petstore::auth::HttpAwareAuthenticator: petstore::Authenticator
 trait petstore::errors::ApiErrorInfo
-trait petstore::errors::OpenAPIError: Error + Send + Sync
+trait petstore::errors::OpenAPIException: Error + Send + Sync
 trait petstore::paginator::CursorOf<C>
 trait petstore::paginator::CursorValue: Clone + PartialEq + Send + Sync + 'static
 trait petstore::paginator::ItemsOf<T>
@@ -6050,12 +6050,12 @@ variant petstore::auth::oauth::ClientAuthMethod::Basic
 variant petstore::auth::oauth::ClientAuthMethod::Body
 variant petstore::errors::ApiErrorKind::BadGateway(petstore::errors::ApiErrorFields)
 variant petstore::errors::ApiErrorKind::BadRequest(petstore::errors::ApiErrorFields)
-variant petstore::errors::ApiErrorKind::ClientError(petstore::errors::ApiErrorFields)
+variant petstore::errors::ApiErrorKind::ClientException(petstore::errors::ApiErrorFields)
 variant petstore::errors::ApiErrorKind::Conflict(petstore::errors::ApiErrorFields)
 variant petstore::errors::ApiErrorKind::Forbidden(petstore::errors::ApiErrorFields)
 variant petstore::errors::ApiErrorKind::GatewayTimeout(petstore::errors::ApiErrorFields)
 variant petstore::errors::ApiErrorKind::Gone(petstore::errors::ApiErrorFields)
-variant petstore::errors::ApiErrorKind::InternalServerError(petstore::errors::ApiErrorFields)
+variant petstore::errors::ApiErrorKind::InternalServerErrorException(petstore::errors::ApiErrorFields)
 variant petstore::errors::ApiErrorKind::Locked(petstore::errors::ApiErrorFields)
 variant petstore::errors::ApiErrorKind::MethodNotAllowed(petstore::errors::ApiErrorFields)
 variant petstore::errors::ApiErrorKind::Network(petstore::errors::ApiErrorFields)
@@ -6066,66 +6066,66 @@ variant petstore::errors::ApiErrorKind::Other(u16, String)
 variant petstore::errors::ApiErrorKind::PayloadTooLarge(petstore::errors::ApiErrorFields)
 variant petstore::errors::ApiErrorKind::PaymentRequired(petstore::errors::ApiErrorFields)
 variant petstore::errors::ApiErrorKind::RequestTimeout(petstore::errors::ApiErrorFields)
-variant petstore::errors::ApiErrorKind::ServerError(petstore::errors::ApiErrorFields)
+variant petstore::errors::ApiErrorKind::ServerException(petstore::errors::ApiErrorFields)
 variant petstore::errors::ApiErrorKind::ServiceUnavailable(petstore::errors::ApiErrorFields)
 variant petstore::errors::ApiErrorKind::TooManyRequests(petstore::errors::ApiErrorFields)
 variant petstore::errors::ApiErrorKind::Unauthorized(petstore::errors::ApiErrorFields)
 variant petstore::errors::ApiErrorKind::UnprocessableEntity(petstore::errors::ApiErrorFields)
 variant petstore::errors::ApiErrorKind::UnsupportedMediaType(petstore::errors::ApiErrorFields)
-variant petstore::errors::ConfigurationError::InvalidArgument(String)
-variant petstore::errors::ConfigurationError::InvalidCaCertificate(String)
-variant petstore::errors::ConfigurationError::InvalidContentDecoderName(String)
-variant petstore::errors::ConfigurationError::InvalidMaxResponseBytes(u64)
-variant petstore::errors::ConfigurationError::InvalidProxy(String)
-variant petstore::errors::ConfigurationError::InvalidRawQuery
-variant petstore::errors::ConfigurationError::InvalidRequestBody(String)
-variant petstore::errors::ConfigurationError::InvalidServerVariable(String)
-variant petstore::errors::ConfigurationError::InvalidState(String)
-variant petstore::errors::ConfigurationError::InvalidTimeout(i64)
-variant petstore::errors::Error::AccessRefusalError(Box<petstore::errors::AccessRefusalError>)
-variant petstore::errors::Error::Api(Box<petstore::errors::ApiError>)
-variant petstore::errors::Error::BadGateway(Box<petstore::errors::BadGatewayError>)
-variant petstore::errors::Error::BadRequest(Box<petstore::errors::BadRequestError>)
-variant petstore::errors::Error::Client(Box<petstore::errors::ClientError>)
-variant petstore::errors::Error::Configuration(Box<petstore::errors::ConfigurationError>)
-variant petstore::errors::Error::Conflict(Box<petstore::errors::ConflictError>)
-variant petstore::errors::Error::Forbidden(Box<petstore::errors::ForbiddenError>)
-variant petstore::errors::Error::GatewayTimeout(Box<petstore::errors::GatewayTimeoutError>)
-variant petstore::errors::Error::Gone(Box<petstore::errors::GoneError>)
-variant petstore::errors::Error::InternalServerError(Box<petstore::errors::InternalServerError>)
-variant petstore::errors::Error::Locked(Box<petstore::errors::LockedError>)
-variant petstore::errors::Error::MemberNotFoundError(Box<petstore::errors::MemberNotFoundError>)
-variant petstore::errors::Error::MethodNotAllowed(Box<petstore::errors::MethodNotAllowedError>)
-variant petstore::errors::Error::Network(Box<petstore::errors::NetworkError>)
-variant petstore::errors::Error::NetworkTimeout(Box<petstore::errors::NetworkTimeoutError>)
-variant petstore::errors::Error::NotFound(Box<petstore::errors::NotFoundError>)
-variant petstore::errors::Error::NotImplemented(Box<petstore::errors::NotImplementedError>)
-variant petstore::errors::Error::OAuth2AuthorizationCode(Box<petstore::errors::OAuth2AuthorizationCodeError>)
-variant petstore::errors::Error::OAuth2Server(Box<petstore::errors::OAuth2ServerError>)
-variant petstore::errors::Error::OAuth2Token(Box<petstore::errors::OAuth2TokenError>)
+variant petstore::errors::ConfigurationException::InvalidArgument(String)
+variant petstore::errors::ConfigurationException::InvalidCaCertificate(String)
+variant petstore::errors::ConfigurationException::InvalidContentDecoderName(String)
+variant petstore::errors::ConfigurationException::InvalidMaxResponseBytes(u64)
+variant petstore::errors::ConfigurationException::InvalidProxy(String)
+variant petstore::errors::ConfigurationException::InvalidRawQuery
+variant petstore::errors::ConfigurationException::InvalidRequestBody(String)
+variant petstore::errors::ConfigurationException::InvalidServerVariable(String)
+variant petstore::errors::ConfigurationException::InvalidState(String)
+variant petstore::errors::ConfigurationException::InvalidTimeout(i64)
+variant petstore::errors::Error::AccessRefusalException(Box<petstore::errors::AccessRefusalException>)
+variant petstore::errors::Error::Api(Box<petstore::errors::ApiException>)
+variant petstore::errors::Error::BadGateway(Box<petstore::errors::BadGatewayException>)
+variant petstore::errors::Error::BadRequest(Box<petstore::errors::BadRequestException>)
+variant petstore::errors::Error::Client(Box<petstore::errors::ClientException>)
+variant petstore::errors::Error::Configuration(Box<petstore::errors::ConfigurationException>)
+variant petstore::errors::Error::Conflict(Box<petstore::errors::ConflictException>)
+variant petstore::errors::Error::Forbidden(Box<petstore::errors::ForbiddenException>)
+variant petstore::errors::Error::GatewayTimeout(Box<petstore::errors::GatewayTimeoutException>)
+variant petstore::errors::Error::Gone(Box<petstore::errors::GoneException>)
+variant petstore::errors::Error::InternalServerErrorException(Box<petstore::errors::InternalServerErrorException>)
+variant petstore::errors::Error::Locked(Box<petstore::errors::LockedException>)
+variant petstore::errors::Error::MemberNotFoundException(Box<petstore::errors::MemberNotFoundException>)
+variant petstore::errors::Error::MethodNotAllowed(Box<petstore::errors::MethodNotAllowedException>)
+variant petstore::errors::Error::Network(Box<petstore::errors::NetworkException>)
+variant petstore::errors::Error::NetworkTimeout(Box<petstore::errors::NetworkTimeoutException>)
+variant petstore::errors::Error::NotFound(Box<petstore::errors::NotFoundException>)
+variant petstore::errors::Error::NotImplemented(Box<petstore::errors::NotImplementedException>)
+variant petstore::errors::Error::OAuth2AuthorizationCode(Box<petstore::errors::OAuth2AuthorizationCodeException>)
+variant petstore::errors::Error::OAuth2Server(Box<petstore::errors::OAuth2ServerException>)
+variant petstore::errors::Error::OAuth2Token(Box<petstore::errors::OAuth2TokenException>)
 variant petstore::errors::Error::Other(Box<dyn Error + Send + Sync>)
-variant petstore::errors::Error::Pagination(Box<petstore::errors::PaginationError>)
-variant petstore::errors::Error::PayloadTooLarge(Box<petstore::errors::PayloadTooLargeError>)
-variant petstore::errors::Error::PaymentRequired(Box<petstore::errors::PaymentRequiredError>)
-variant petstore::errors::Error::ProjectNotFoundError(Box<petstore::errors::ProjectNotFoundError>)
-variant petstore::errors::Error::RejectedRequestError(Box<petstore::errors::RejectedRequestError>)
-variant petstore::errors::Error::RequestTimeout(Box<petstore::errors::RequestTimeoutError>)
-variant petstore::errors::Error::ResponseTooLarge(Box<petstore::errors::ResponseTooLargeError>)
-variant petstore::errors::Error::Serialization(Box<petstore::errors::SerializationError>)
-variant petstore::errors::Error::Server(Box<petstore::errors::ServerError>)
-variant petstore::errors::Error::ServiceUnavailable(Box<petstore::errors::ServiceUnavailableError>)
-variant petstore::errors::Error::StateConflictError(Box<petstore::errors::StateConflictError>)
-variant petstore::errors::Error::Stream(Box<petstore::errors::StreamError>)
-variant petstore::errors::Error::TooManyRequests(Box<petstore::errors::TooManyRequestsError>)
-variant petstore::errors::Error::Unauthorized(Box<petstore::errors::UnauthorizedError>)
-variant petstore::errors::Error::UnexpectedFailureError(Box<petstore::errors::UnexpectedFailureError>)
-variant petstore::errors::Error::UnprocessableEntity(Box<petstore::errors::UnprocessableEntityError>)
-variant petstore::errors::Error::UnsupportedMediaType(Box<petstore::errors::UnsupportedMediaTypeError>)
-variant petstore::errors::Error::UpstreamFailureError(Box<petstore::errors::UpstreamFailureError>)
-variant petstore::errors::OAuth2AuthorizationCodeError::CodeNotExchanged
-variant petstore::errors::OAuth2AuthorizationCodeError::DeviceTokenNotPolled
-variant petstore::errors::OAuth2AuthorizationCodeError::EmptyCode
-variant petstore::errors::OAuth2AuthorizationCodeError::NoRefreshToken
+variant petstore::errors::Error::Pagination(Box<petstore::errors::PaginationException>)
+variant petstore::errors::Error::PayloadTooLarge(Box<petstore::errors::PayloadTooLargeException>)
+variant petstore::errors::Error::PaymentRequired(Box<petstore::errors::PaymentRequiredException>)
+variant petstore::errors::Error::ProjectNotFoundException(Box<petstore::errors::ProjectNotFoundException>)
+variant petstore::errors::Error::RejectedRequestException(Box<petstore::errors::RejectedRequestException>)
+variant petstore::errors::Error::RequestTimeout(Box<petstore::errors::RequestTimeoutException>)
+variant petstore::errors::Error::ResponseTooLarge(Box<petstore::errors::ResponseTooLargeException>)
+variant petstore::errors::Error::Serialization(Box<petstore::errors::SerializationException>)
+variant petstore::errors::Error::Server(Box<petstore::errors::ServerException>)
+variant petstore::errors::Error::ServiceUnavailable(Box<petstore::errors::ServiceUnavailableException>)
+variant petstore::errors::Error::StateConflictException(Box<petstore::errors::StateConflictException>)
+variant petstore::errors::Error::Stream(Box<petstore::errors::StreamException>)
+variant petstore::errors::Error::TooManyRequests(Box<petstore::errors::TooManyRequestsException>)
+variant petstore::errors::Error::Unauthorized(Box<petstore::errors::UnauthorizedException>)
+variant petstore::errors::Error::UnexpectedFailureException(Box<petstore::errors::UnexpectedFailureException>)
+variant petstore::errors::Error::UnprocessableEntity(Box<petstore::errors::UnprocessableEntityException>)
+variant petstore::errors::Error::UnsupportedMediaType(Box<petstore::errors::UnsupportedMediaTypeException>)
+variant petstore::errors::Error::UpstreamFailureException(Box<petstore::errors::UpstreamFailureException>)
+variant petstore::errors::OAuth2AuthorizationCodeException::CodeNotExchanged
+variant petstore::errors::OAuth2AuthorizationCodeException::DeviceTokenNotPolled
+variant petstore::errors::OAuth2AuthorizationCodeException::EmptyCode
+variant petstore::errors::OAuth2AuthorizationCodeException::NoRefreshToken
 variant petstore::models::AdoptionClassEnum::Business
 variant petstore::models::AdoptionClassEnum::Economy
 variant petstore::models::AdoptionResult::ApprovedAdoption(petstore::models::ApprovedAdoption)

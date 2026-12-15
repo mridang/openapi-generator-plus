@@ -11,7 +11,7 @@
 
 use petstore::auth::Authenticator;
 use petstore::auth::BearerAuthenticator;
-use petstore::ConfigurationError;
+use petstore::ConfigurationException;
 
 /* F862: every per-scheme authenticator reads its credentials from the
  * environment when an argument is not passed. The tests share the process
@@ -42,9 +42,9 @@ fn with_variables<R>(variables: &[(&str, Option<&str>)], body: impl FnOnce() -> 
     result
 }
 
-fn invalid_argument_text<T>(result: Result<T, ConfigurationError>) -> String {
+fn invalid_argument_text<T>(result: Result<T, ConfigurationException>) -> String {
     match result {
-        Err(ConfigurationError::InvalidArgument(text)) => text,
+        Err(ConfigurationException::InvalidArgument(text)) => text,
         Err(other) => panic!("expected InvalidArgument, got {:?}", other),
         Ok(_) => panic!("expected InvalidArgument, got an authenticator"),
     }

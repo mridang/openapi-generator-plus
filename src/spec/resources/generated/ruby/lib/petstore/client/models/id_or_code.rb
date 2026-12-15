@@ -79,7 +79,7 @@ module Petstore::Client
 
           # Raise on union no-match (see comment above for cross-lang
           # rationale). Avoids silent nil that masks data-shape bugs.
-          raise ::Petstore::Client::Errors::SerializationError, 'JSON did not match any schema in the IdOrCode oneOf union'
+          raise ::Petstore::Client::Errors::SerializationException, 'JSON did not match any schema in the IdOrCode oneOf union'
         end
       end
     end

@@ -27,13 +27,13 @@ impl PetStoreBearerAuthenticator {
     ///
     /// # Errors
     ///
-    /// Returns [`ConfigurationError::InvalidArgument`](crate::errors::configuration_error::ConfigurationError)
+    /// Returns [`ConfigurationException::InvalidArgument`](crate::errors::configuration_exception::ConfigurationException)
     /// naming the variable when a credential is neither passed nor set in the
     /// environment, or when the [`BearerAuthenticator`] rejects a credential.
     pub fn new(
         host: &str,
         token: Option<&str>,
-    ) -> Result<Self, crate::errors::configuration_error::ConfigurationError> {
+    ) -> Result<Self, crate::errors::configuration_exception::ConfigurationException> {
         let token = crate::auth::resolve_credential(
             token,
             "SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BEARER_TOKEN",

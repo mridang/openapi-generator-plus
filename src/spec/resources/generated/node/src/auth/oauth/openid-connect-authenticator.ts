@@ -10,9 +10,9 @@
 import type { ApiClient } from "../../api-client.js";
 import { systemClock, type Clock } from "../../clock.js";
 import {
-  ApiError,
-  OAuth2TokenError,
-  SerializationError,
+  ApiException,
+  OAuth2TokenException,
+  SerializationException,
 } from "../../errors/index.js";
 import type { HttpAwareAuthenticator } from "../http-aware-authenticator.js";
 import type { ResponseHeaders } from "../../response-headers.js";
@@ -131,9 +131,9 @@ export class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
    *
    * @returns the delegate authorization code authenticator
    * @throws Error if the API client has not been injected
-   * @throws ApiError if the discovery request answers with a non-2xx status
+   * @throws ApiException if the discovery request answers with a non-2xx status
    *   (the status-specific subclass where there is one)
-   * @throws SerializationError if the discovery document is unusable
+   * @throws SerializationException if the discovery document is unusable
    */
   private async getDelegate(): Promise<OAuth2AuthorizationCodeAuthenticator> {
     if (this.delegate && this.now() < this.discoveryExpiry) {
@@ -183,7 +183,7 @@ export class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
      * Discovery is an HTTP call like any other, so it throws the same typed
      * error an API call with that status would. */
     if (response.statusCode < 200 || response.statusCode >= 300) {
-      throw ApiError.fromResponse(
+      throw ApiException.fromResponse(
         response.statusCode,
         response.headers,
         response.body,
@@ -197,13 +197,13 @@ export class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
     try {
       parsed = JSON.parse(response.body);
     } catch (error) {
-      throw new SerializationError(
+      throw new SerializationException(
         `OIDC discovery document is not valid JSON: ${(error as Error).message}`,
         error as Error,
       );
     }
     if (parsed == null || typeof parsed !== "object" || Array.isArray(parsed)) {
-      throw new SerializationError(
+      throw new SerializationException(
         "OIDC discovery document is not a JSON object",
       );
     }
@@ -219,13 +219,13 @@ export class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
       typeof authorizationEndpoint !== "string" ||
       authorizationEndpoint.length === 0
     ) {
-      throw new SerializationError(
+      throw new SerializationException(
         "OIDC discovery document is missing 'authorization_endpoint'",
       );
     }
     const tokenEndpoint = discovery.token_endpoint;
     if (typeof tokenEndpoint !== "string" || tokenEndpoint.length === 0) {
-      throw new SerializationError(
+      throw new SerializationException(
         "OIDC discovery document is missing 'token_endpoint'",
       );
     }
@@ -234,7 +234,7 @@ export class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
       ["token_endpoint", tokenEndpoint],
     ]) {
       if (!OpenIdConnectAuthenticator.isSecureOrLoopback(endpoint)) {
-        throw new SerializationError(
+        throw new SerializationException(
           `OIDC discovery document field must be an https URL: ${field}`,
         );
       }
@@ -268,7 +268,7 @@ export class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
    * without a string issuer, or a discovery URL of another shape, is not
    * checked.
    *
-   * @throws SerializationError if the issuer does not match
+   * @throws SerializationException if the issuer does not match
    */
   private requireMatchingIssuer(discovery: Record<string, unknown>): void {
     const suffix = "/.well-known/openid-configuration";
@@ -281,7 +281,7 @@ export class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
       this.openIdConnectUrl.length - suffix.length,
     );
     if (issuer.replace(/\/$/, "") !== expected.replace(/\/$/, "")) {
-      throw new SerializationError(
+      throw new SerializationException(
         "OIDC discovery document issuer does not match the discovery URL",
       );
     }
@@ -373,7 +373,7 @@ export class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
    * response without an id_token is not checked. The payload is decoded
    * without verifying the signature.
    *
-   * @throws OAuth2TokenError if a claim does not hold
+   * @throws OAuth2TokenException if a claim does not hold
    */
   private validateIdToken(
     idToken: string | null,
@@ -385,7 +385,7 @@ export class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
     }
     const claims = OpenIdConnectAuthenticator.decodeIdToken(idToken);
     if (nonce !== null && claims.nonce !== nonce) {
-      throw new OAuth2TokenError(
+      throw new OAuth2TokenException(
         "The id_token nonce does not match the authorization request",
       );
     }
@@ -394,7 +394,7 @@ export class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
       typeof claims.iss !== "string" ||
       claims.iss !== issuer
     ) {
-      throw new OAuth2TokenError(
+      throw new OAuth2TokenException(
         "The id_token issuer does not match the discovered issuer",
       );
     }
@@ -403,31 +403,31 @@ export class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
       aud === this.clientId ||
       (Array.isArray(aud) && aud.some((entry) => entry === this.clientId));
     if (!audienceMatches) {
-      throw new OAuth2TokenError(
+      throw new OAuth2TokenException(
         "The id_token audience does not contain the client id",
       );
     }
     const exp = claims.exp;
     if (typeof exp !== "number" || !Number.isFinite(exp)) {
-      throw new OAuth2TokenError("The id_token is malformed");
+      throw new OAuth2TokenException("The id_token is malformed");
     }
     if (
       this.now() / 1000 >=
       exp + OpenIdConnectAuthenticator.ID_TOKEN_CLOCK_SKEW_SECONDS
     ) {
-      throw new OAuth2TokenError("The id_token has expired");
+      throw new OAuth2TokenException("The id_token has expired");
     }
   }
 
   /**
    * The claims of a compact JWS: the second segment, base64url-decoded JSON.
    *
-   * @throws OAuth2TokenError if the id_token is not a decodable JWT
+   * @throws OAuth2TokenException if the id_token is not a decodable JWT
    */
   private static decodeIdToken(idToken: string): Record<string, unknown> {
     const parts = idToken.split(".");
     if (parts.length !== 3 || !/^[A-Za-z0-9_-]*$/.test(parts[1])) {
-      throw new OAuth2TokenError("The id_token is malformed");
+      throw new OAuth2TokenException("The id_token is malformed");
     }
     let claims: unknown;
     try {
@@ -437,10 +437,10 @@ export class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
         ),
       );
     } catch {
-      throw new OAuth2TokenError("The id_token is malformed");
+      throw new OAuth2TokenException("The id_token is malformed");
     }
     if (claims == null || typeof claims !== "object" || Array.isArray(claims)) {
-      throw new OAuth2TokenError("The id_token is malformed");
+      throw new OAuth2TokenException("The id_token is malformed");
     }
     return claims as Record<string, unknown>;
   }

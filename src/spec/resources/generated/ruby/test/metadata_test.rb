@@ -76,7 +76,7 @@ describe 'Metadata' do
     _(roster.additional_properties['a']).must_be_kind_of(Petstore::Client::Models::Category)
     _(roster.additional_properties['a'].id).must_equal(1)
     _(roster.additional_properties['a'].name).must_equal('x')
-    _ { Petstore::Client::ObjectSerializer.deserialize('{"a":{"id":"x"}}', 'Roster') }.must_raise Petstore::Client::Errors::SerializationError
+    _ { Petstore::Client::ObjectSerializer.deserialize('{"a":{"id":"x"}}', 'Roster') }.must_raise Petstore::Client::Errors::SerializationException
   end
 
   # bhv: models001
@@ -111,7 +111,7 @@ describe 'Metadata', 'typed additional properties' do
   parallelize_me!
 
   serializer = Petstore::Client::ObjectSerializer
-  failure = Petstore::Client::Errors::SerializationError
+  failure = Petstore::Client::Errors::SerializationException
 
   # bhv: models009
   it 'additional properties with a declared value type are exposed as a string keyed map of it' do

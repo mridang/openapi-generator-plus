@@ -26,8 +26,8 @@ fn petstore::ApiStreamResponse::new(u16, petstore::ResponseHeaders, impl futures
 fn petstore::BodySource::from_bytes(impl Into<bytes::Bytes>) -> Self | streaming bodies use the futures Stream and bytes Bytes types, the ecosystem's standard ones
 fn petstore::BodySource::from_factory<F, S>(F) -> Self where F: Fn() -> S + Send + Sync + 'static, S: futures_core::Stream<Item = Result<bytes::Bytes>> + Send + 'static | streaming bodies use the futures Stream and bytes Bytes types, the ecosystem's standard ones
 fn petstore::BodySource::once<S>(S) -> Self where S: futures_core::Stream<Item = Result<bytes::Bytes>> + Send + 'static | streaming bodies use the futures Stream and bytes Bytes types, the ecosystem's standard ones
-fn petstore::Client::with_http_client(Box<dyn petstore::Authenticator>, reqwest::Client, Option<petstore::TransportOptions>) -> Result<Self, petstore::errors::ConfigurationError> | the caller may supply its own reqwest::Client as the transport
-fn petstore::DefaultApiClient::with_client(reqwest::Client, Option<petstore::TransportOptions>) -> Result<Self, petstore::errors::ConfigurationError> | the caller may supply its own reqwest::Client as the transport
+fn petstore::Client::with_http_client(Box<dyn petstore::Authenticator>, reqwest::Client, Option<petstore::TransportOptions>) -> Result<Self, petstore::errors::ConfigurationException> | the caller may supply its own reqwest::Client as the transport
+fn petstore::DefaultApiClient::with_client(reqwest::Client, Option<petstore::TransportOptions>) -> Result<Self, petstore::errors::ConfigurationException> | the caller may supply its own reqwest::Client as the transport
 fn petstore::JsonValue::from_json_str(&str) -> Result<Self, serde_json::Error> | JsonValue wraps a serde_json::Value and converts to and from it on request
 fn petstore::JsonValue::new(serde_json::Value) -> Self | JsonValue wraps a serde_json::Value and converts to and from it on request
 fn petstore::JsonValue::to_json_string(&self) -> Result<String, serde_json::Error> | JsonValue wraps a serde_json::Value and converts to and from it on request
@@ -52,8 +52,8 @@ fn petstore::api::options::SetPetPreferencesOptions::renewal_date(self, chrono::
 fn petstore::api::options::SetPetPreferencesOptions::snooze(self, chrono::TimeDelta) -> Self | format: date, time, date-time and duration map to chrono types
 fn petstore::date_time::DateTime::into_inner(self) -> chrono::DateTime<chrono::FixedOffset> | format: date, time, date-time and duration map to chrono types
 fn petstore::date_time::DateTime::new(chrono::DateTime<chrono::FixedOffset>) -> Self | format: date, time, date-time and duration map to chrono types
-fn petstore::errors::ApiError::typed_error_body<T: serde::DeserializeOwned>(&self) -> Result<Option<T>, petstore::errors::SerializationError> | typed_error_body decodes into any serde-deserialisable type the caller names
-fn petstore::errors::ApiErrorFields::typed_error_body<T: serde::DeserializeOwned>(&self) -> Result<Option<T>, petstore::errors::SerializationError> | typed_error_body decodes into any serde-deserialisable type the caller names
+fn petstore::errors::ApiException::typed_error_body<T: serde::DeserializeOwned>(&self) -> Result<Option<T>, petstore::errors::SerializationException> | typed_error_body decodes into any serde-deserialisable type the caller names
+fn petstore::errors::ApiErrorFields::typed_error_body<T: serde::DeserializeOwned>(&self) -> Result<Option<T>, petstore::errors::SerializationException> | typed_error_body decodes into any serde-deserialisable type the caller names
 fn petstore::models::EdgeCases::with_cutoff(self, chrono::NaiveTime) -> Self | format: date, time, date-time and duration map to chrono types
 fn petstore::models::EdgeCases::with_retry_after(self, chrono::TimeDelta) -> Self | format: date, time, date-time and duration map to chrono types
 fn petstore::models::NativeValues::with_amount(self, rust_decimal::Decimal) -> Self | format: decimal maps to rust_decimal::Decimal
@@ -79,7 +79,7 @@ fn petstore::proto_duration::deserialize<'de, D: serde::Deserializer<'de>>(D) ->
 fn petstore::proto_duration::format(&chrono::TimeDelta) -> String | format: date, time, date-time and duration map to chrono types
 fn petstore::proto_duration::option::deserialize<'de, D: serde::Deserializer<'de>>(D) -> Result<Option<chrono::TimeDelta>, <D as serde::Deserializer>::Error> | a #[serde(with)] helper module, public so generated models can name it; names serde's Serializer and Deserializer
 fn petstore::proto_duration::option::serialize<S: serde::Serializer>(&Option<chrono::TimeDelta>, S) -> Result<<S as serde::Serializer>::Ok, <S as serde::Serializer>::Error> | a #[serde(with)] helper module, public so generated models can name it; names serde's Serializer and Deserializer
-fn petstore::proto_duration::parse(&str) -> Result<chrono::TimeDelta, petstore::errors::SerializationError> | format: date, time, date-time and duration map to chrono types
+fn petstore::proto_duration::parse(&str) -> Result<chrono::TimeDelta, petstore::errors::SerializationException> | format: date, time, date-time and duration map to chrono types
 fn petstore::proto_duration::serialize<S: serde::Serializer>(&chrono::TimeDelta, S) -> Result<<S as serde::Serializer>::Ok, <S as serde::Serializer>::Error> | a #[serde(with)] helper module, public so generated models can name it; names serde's Serializer and Deserializer
 type petstore::BodyStream = Pin<Box<dyn futures_core::Stream<Item = Result<bytes::Bytes, Box<dyn Error + Send + Sync>>> + Send>> | streaming bodies use the futures Stream and bytes Bytes types, the ecosystem's standard ones
 type petstore::body_source::BodyChunks = Pin<Box<dyn futures_core::Stream<Item = Result<bytes::Bytes>> + Send>> | streaming bodies use the futures Stream and bytes Bytes types, the ecosystem's standard ones

@@ -34,7 +34,7 @@ use petstore::auth::api_key_authenticator::ApiKeyAuthenticator;
 use petstore::auth::api_key_location::ApiKeyLocation;
 use petstore::auth::Authenticator;
 use petstore::auth::{BearerAuthenticator, TokenProvider};
-use petstore::ConfigurationError;
+use petstore::ConfigurationException;
 use petstore::TransportOptionsBuilder;
 
 #[test]
@@ -74,14 +74,14 @@ fn construct_with_authenticator_and_transport_options() {
 }
 
 /// Gap AC and bearer-no-empty-token-guard: `with_token` forwards the Bearer
-/// constructor's `ConfigurationError::InvalidArgument` for a CR/LF, non-ASCII,
+/// constructor's `ConfigurationException::InvalidArgument` for a CR/LF, non-ASCII,
 /// empty or whitespace-only token instead of panicking.
 #[test]
 /* bhv: lifecycle017 */
 fn with_token_takes_a_token_provider_instead_of_a_token() {
     for token in ["tok\r\nInjected: yes", "ñoño", "", "   "] {
         match Client::with_token(Some("/api/v3"), Some(token), None) {
-            Err(ConfigurationError::InvalidArgument(_)) => {}
+            Err(ConfigurationException::InvalidArgument(_)) => {}
             Err(other) => panic!("expected InvalidArgument for {:?}, got {:?}", token, other),
             Ok(_) => panic!("expected InvalidArgument for {:?}, got a client", token),
         }
@@ -91,14 +91,14 @@ fn with_token_takes_a_token_provider_instead_of_a_token() {
 
 /// RFC 7230 §3.2.6 — ApiKeyAuthenticator's Header location rejects anything
 /// outside printable ASCII + TAB (header injection via CR/LF, silent UTF-8
-/// mangling) with `ConfigurationError::InvalidArgument`.
+/// mangling) with `ConfigurationException::InvalidArgument`.
 #[test]
 /* bhv: lifecycle002 */
 fn api_key_header_rejects_crlf_and_non_ascii() {
     for key in ["abc\r\nInjected: yes", "kéy"] {
         let result = ApiKeyAuthenticator::new("/api/v3", "X-Api-Key", key, ApiKeyLocation::Header);
         assert!(
-            matches!(result, Err(ConfigurationError::InvalidArgument(_))),
+            matches!(result, Err(ConfigurationException::InvalidArgument(_))),
             "expected InvalidArgument for {:?}, got {:?}",
             key,
             result
@@ -192,9 +192,9 @@ fn with_environment<R>(
     result
 }
 
-fn invalid_argument_text<T>(result: Result<T, ConfigurationError>) -> String {
+fn invalid_argument_text<T>(result: Result<T, ConfigurationException>) -> String {
     match result {
-        Err(ConfigurationError::InvalidArgument(text)) => text,
+        Err(ConfigurationException::InvalidArgument(text)) => text,
         Err(other) => panic!("expected InvalidArgument, got {:?}", other),
         Ok(_) => panic!("expected InvalidArgument, got a client"),
     }
@@ -331,14 +331,14 @@ fn with_token_fails_when_no_token_provider_or_environment_variable_gives_one() {
 }
 
 /// RFC 7230 §3.2.6: the Header location refuses a bare CR and a non-ASCII key
-/// with `ConfigurationError::InvalidArgument`.
+/// with `ConfigurationException::InvalidArgument`.
 #[test]
 /* bhv: lifecycle004 */
 fn the_api_key_authenticator_in_header_mode_rejects_cr_lf_and_non_ascii_characters() {
     for key in ["abc\rdef", "naïve"] {
         let result = ApiKeyAuthenticator::new("/api/v3", "X-Api-Key", key, ApiKeyLocation::Header);
         assert!(
-            matches!(result, Err(ConfigurationError::InvalidArgument(_))),
+            matches!(result, Err(ConfigurationException::InvalidArgument(_))),
             "expected InvalidArgument for {:?}, got {:?}",
             key,
             result
@@ -586,12 +586,16 @@ impl FakeAdoptionsApi {
     }
 
     fn fresh_failure() -> petstore::Error {
-        let api_error =
-            petstore::errors::api_error::ApiError::new(404, "missing".to_string(), None, None);
-        let client_error = petstore::errors::client_error::ClientError::try_from(api_error)
+        let api_error = petstore::errors::api_exception::ApiException::new(
+            404,
+            "missing".to_string(),
+            None,
+            None,
+        );
+        let client_error = petstore::errors::client_exception::ClientException::try_from(api_error)
             .expect("a 404 is a client error");
         petstore::Error::from(
-            petstore::errors::not_found_error::NotFoundError::try_from(client_error)
+            petstore::errors::not_found_exception::NotFoundException::try_from(client_error)
                 .expect("a 404 is not found"),
         )
     }
@@ -700,12 +704,16 @@ impl FakeDocumentsApi {
     }
 
     fn fresh_failure() -> petstore::Error {
-        let api_error =
-            petstore::errors::api_error::ApiError::new(404, "missing".to_string(), None, None);
-        let client_error = petstore::errors::client_error::ClientError::try_from(api_error)
+        let api_error = petstore::errors::api_exception::ApiException::new(
+            404,
+            "missing".to_string(),
+            None,
+            None,
+        );
+        let client_error = petstore::errors::client_exception::ClientException::try_from(api_error)
             .expect("a 404 is a client error");
         petstore::Error::from(
-            petstore::errors::not_found_error::NotFoundError::try_from(client_error)
+            petstore::errors::not_found_exception::NotFoundException::try_from(client_error)
                 .expect("a 404 is not found"),
         )
     }
@@ -756,12 +764,16 @@ impl FakeHealthApi {
     }
 
     fn fresh_failure() -> petstore::Error {
-        let api_error =
-            petstore::errors::api_error::ApiError::new(404, "missing".to_string(), None, None);
-        let client_error = petstore::errors::client_error::ClientError::try_from(api_error)
+        let api_error = petstore::errors::api_exception::ApiException::new(
+            404,
+            "missing".to_string(),
+            None,
+            None,
+        );
+        let client_error = petstore::errors::client_exception::ClientException::try_from(api_error)
             .expect("a 404 is a client error");
         petstore::Error::from(
-            petstore::errors::not_found_error::NotFoundError::try_from(client_error)
+            petstore::errors::not_found_exception::NotFoundException::try_from(client_error)
                 .expect("a 404 is not found"),
         )
     }
@@ -839,12 +851,16 @@ impl FakePetApi {
     }
 
     fn fresh_failure() -> petstore::Error {
-        let api_error =
-            petstore::errors::api_error::ApiError::new(404, "missing".to_string(), None, None);
-        let client_error = petstore::errors::client_error::ClientError::try_from(api_error)
+        let api_error = petstore::errors::api_exception::ApiException::new(
+            404,
+            "missing".to_string(),
+            None,
+            None,
+        );
+        let client_error = petstore::errors::client_exception::ClientException::try_from(api_error)
             .expect("a 404 is a client error");
         petstore::Error::from(
-            petstore::errors::not_found_error::NotFoundError::try_from(client_error)
+            petstore::errors::not_found_exception::NotFoundException::try_from(client_error)
                 .expect("a 404 is not found"),
         )
     }
@@ -2360,12 +2376,16 @@ impl FakeProblemsApi {
     }
 
     fn fresh_failure() -> petstore::Error {
-        let api_error =
-            petstore::errors::api_error::ApiError::new(404, "missing".to_string(), None, None);
-        let client_error = petstore::errors::client_error::ClientError::try_from(api_error)
+        let api_error = petstore::errors::api_exception::ApiException::new(
+            404,
+            "missing".to_string(),
+            None,
+            None,
+        );
+        let client_error = petstore::errors::client_exception::ClientException::try_from(api_error)
             .expect("a 404 is a client error");
         petstore::Error::from(
-            petstore::errors::not_found_error::NotFoundError::try_from(client_error)
+            petstore::errors::not_found_exception::NotFoundException::try_from(client_error)
                 .expect("a 404 is not found"),
         )
     }
@@ -2555,12 +2575,16 @@ impl FakeStoreApi {
     }
 
     fn fresh_failure() -> petstore::Error {
-        let api_error =
-            petstore::errors::api_error::ApiError::new(404, "missing".to_string(), None, None);
-        let client_error = petstore::errors::client_error::ClientError::try_from(api_error)
+        let api_error = petstore::errors::api_exception::ApiException::new(
+            404,
+            "missing".to_string(),
+            None,
+            None,
+        );
+        let client_error = petstore::errors::client_exception::ClientException::try_from(api_error)
             .expect("a 404 is a client error");
         petstore::Error::from(
-            petstore::errors::not_found_error::NotFoundError::try_from(client_error)
+            petstore::errors::not_found_exception::NotFoundException::try_from(client_error)
                 .expect("a 404 is not found"),
         )
     }
@@ -3424,12 +3448,16 @@ impl FakeTasksApi {
     }
 
     fn fresh_failure() -> petstore::Error {
-        let api_error =
-            petstore::errors::api_error::ApiError::new(404, "missing".to_string(), None, None);
-        let client_error = petstore::errors::client_error::ClientError::try_from(api_error)
+        let api_error = petstore::errors::api_exception::ApiException::new(
+            404,
+            "missing".to_string(),
+            None,
+            None,
+        );
+        let client_error = petstore::errors::client_exception::ClientException::try_from(api_error)
             .expect("a 404 is a client error");
         petstore::Error::from(
-            petstore::errors::not_found_error::NotFoundError::try_from(client_error)
+            petstore::errors::not_found_exception::NotFoundException::try_from(client_error)
                 .expect("a 404 is not found"),
         )
     }

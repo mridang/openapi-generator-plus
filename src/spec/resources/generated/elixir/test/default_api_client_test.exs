@@ -181,7 +181,7 @@ defmodule PetstoreClient.DefaultApiClientTest do
     client = PetstoreClient.DefaultApiClient.new(transport)
 
     err =
-      assert_raise PetstoreClient.Errors.NetworkError, fn ->
+      assert_raise PetstoreClient.Errors.NetworkException, fn ->
         PetstoreClient.DefaultApiClient.send_request(
           client,
           :get,
@@ -200,7 +200,7 @@ defmodule PetstoreClient.DefaultApiClientTest do
     client = PetstoreClient.DefaultApiClient.new(PetstoreClient.TransportOptions.new())
 
     err =
-      assert_raise PetstoreClient.Errors.NetworkError, fn ->
+      assert_raise PetstoreClient.Errors.NetworkException, fn ->
         PetstoreClient.DefaultApiClient.send_request(
           client,
           :get,
@@ -227,7 +227,7 @@ defmodule PetstoreClient.DefaultApiClientTest do
 
     client = PetstoreClient.DefaultApiClient.new(transport)
 
-    assert_raise PetstoreClient.Errors.NetworkError, fn ->
+    assert_raise PetstoreClient.Errors.NetworkException, fn ->
       PetstoreClient.DefaultApiClient.send_request(client, :get, "#{ip_url}/test/echo", %{}, nil)
     end
   end
@@ -250,7 +250,7 @@ defmodule PetstoreClient.DefaultApiClientTest do
     on =
       PetstoreClient.DefaultApiClient.new(PetstoreClient.TransportOptions.new(verify_ssl: true))
 
-    assert_raise PetstoreClient.Errors.NetworkError, fn ->
+    assert_raise PetstoreClient.Errors.NetworkException, fn ->
       PetstoreClient.DefaultApiClient.send_request(on, :get, "#{chasm_url}/test/echo", %{}, nil)
     end
   end
@@ -261,7 +261,7 @@ defmodule PetstoreClient.DefaultApiClientTest do
     client = PetstoreClient.DefaultApiClient.new(PetstoreClient.TransportOptions.new())
 
     err =
-      assert_raise PetstoreClient.Errors.NetworkError, fn ->
+      assert_raise PetstoreClient.Errors.NetworkException, fn ->
         PetstoreClient.DefaultApiClient.send_request(
           client,
           :get,
@@ -383,7 +383,7 @@ defmodule PetstoreClient.DefaultApiClientTest do
     client = PetstoreClient.DefaultApiClient.new(transport)
 
     try do
-      assert_raise PetstoreClient.Errors.NetworkTimeoutError, fn ->
+      assert_raise PetstoreClient.Errors.NetworkTimeoutException, fn ->
         PetstoreClient.DefaultApiClient.send_request(
           client,
           :get,
@@ -428,7 +428,7 @@ defmodule PetstoreClient.DefaultApiClientTest do
     transport = PetstoreClient.TransportOptions.new(timeout: 1000)
     client = PetstoreClient.DefaultApiClient.new(transport)
 
-    assert_raise PetstoreClient.Errors.NetworkTimeoutError, fn ->
+    assert_raise PetstoreClient.Errors.NetworkTimeoutException, fn ->
       PetstoreClient.DefaultApiClient.send_request(
         client,
         :get,
@@ -447,7 +447,7 @@ defmodule PetstoreClient.DefaultApiClientTest do
     tight =
       PetstoreClient.DefaultApiClient.new(PetstoreClient.TransportOptions.new(timeout: 1200))
 
-    assert_raise PetstoreClient.Errors.NetworkTimeoutError, fn ->
+    assert_raise PetstoreClient.Errors.NetworkTimeoutException, fn ->
       PetstoreClient.DefaultApiClient.send_request(tight, :get, chain, %{}, nil)
     end
 
@@ -905,7 +905,7 @@ defmodule PetstoreClient.DefaultApiClientTest do
     assert length(received_hops()) == 2
 
     error =
-      assert_raise PetstoreClient.Errors.ApiError, fn ->
+      assert_raise PetstoreClient.Errors.ApiException, fn ->
         PetstoreClient.DefaultApiClient.send_request(
           client,
           :post,
@@ -1212,7 +1212,7 @@ defmodule PetstoreClient.DefaultApiClientTest do
            nil
          )}
       rescue
-        e in PetstoreClient.Errors.ApiError -> {:error, e}
+        e in PetstoreClient.Errors.ApiException -> {:error, e}
       end
     end
 
@@ -1250,7 +1250,7 @@ defmodule PetstoreClient.DefaultApiClientTest do
     # Every refusing request — and ONLY those — got its own "too many
     # redirects" error. The refusal did not leak onto A or B above.
     Enum.each(refuse_results, fn result ->
-      assert {:error, %PetstoreClient.Errors.ApiError{message: message, status_code: status}} =
+      assert {:error, %PetstoreClient.Errors.ApiException{message: message, status_code: status}} =
                result
 
       assert message == "Too many redirects (exceeded 0)"
@@ -1391,7 +1391,7 @@ defmodule PetstoreClient.DefaultApiClientTest do
       end
 
     assert err.message == "ApiClient has been closed and can no longer send requests"
-    refute PetstoreClient.Errors.OpenAPIError.open_api_error?(err)
+    refute PetstoreClient.Errors.OpenAPIException.open_api_error?(err)
   end
 
   # Gap F-W5-2: Req/Finch's `:receive_timeout` is per-chunk inactivity
@@ -1421,7 +1421,7 @@ defmodule PetstoreClient.DefaultApiClientTest do
 
         :no_raise
       rescue
-        e in PetstoreClient.Errors.NetworkTimeoutError ->
+        e in PetstoreClient.Errors.NetworkTimeoutException ->
           assert e.status_code == 0
           :timeout
       end
@@ -1433,7 +1433,7 @@ defmodule PetstoreClient.DefaultApiClientTest do
            "expected wall-clock timeout to fire well before the slow endpoint completes, " <>
              "got elapsed=#{elapsed}ms result=#{inspect(result)}"
 
-    assert result == :timeout, "expected a NetworkTimeoutError to be raised"
+    assert result == :timeout, "expected a NetworkTimeoutException to be raised"
   end
 
   # Regression: POST/PUT/PATCH with body == nil must emit an explicit
@@ -1465,7 +1465,7 @@ defmodule PetstoreClient.DefaultApiClientTest do
     chasm_url = System.fetch_env!("CHASM_HTTPS_URL")
     client = PetstoreClient.DefaultApiClient.new(PetstoreClient.TransportOptions.new())
 
-    assert_raise PetstoreClient.Errors.NetworkError, fn ->
+    assert_raise PetstoreClient.Errors.NetworkException, fn ->
       PetstoreClient.DefaultApiClient.send_request(
         client,
         :get,

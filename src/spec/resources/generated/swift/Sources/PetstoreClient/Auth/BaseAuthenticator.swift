@@ -50,7 +50,7 @@ extension BaseAuthenticator {
   ///   - name: The credential's name, for the error message.
   ///   - variable: The environment variable that supplies it when none was passed.
   ///   - environment: The environment to read.
-  /// - Throws: ``ConfigurationError/invalidArgument(_:)`` when neither supplies it.
+  /// - Throws: ``ConfigurationException/invalidArgument(_:)`` when neither supplies it.
   static func credential(
     _ explicit: String?,
     name: String,
@@ -63,7 +63,7 @@ extension BaseAuthenticator {
     if let value = environment[variable], !value.isEmpty {
       return value
     }
-    throw ConfigurationError.invalidArgument(
+    throw ConfigurationException.invalidArgument(
       "Missing the credential '\(name)': pass it, or set the \(variable) environment variable")
   }
 }

@@ -25,7 +25,7 @@ import Foundation
 /// `CancellationError`. A failed page request raises its SDK error from the
 /// read that needed it, after the items of the earlier pages were delivered,
 /// and ends that loop; a cursor equal to the one just sent raises a
-/// ``PaginationError`` after the items of the page that repeated it.
+/// ``PaginationException`` after the items of the page that repeated it.
 ///
 /// `C` is the type of the request parameter that starts the next page (a cursor,
 /// an offset or a page number), and `Void` for a list whose next page is a URL,
@@ -302,7 +302,7 @@ final class CursorWalker<T: Sendable, C: Sendable & Equatable, B: Sendable>: Pag
       /* The page itself was good and was delivered: this read raises. */
       repeated = false
       finished = true
-      throw PaginationError(
+      throw PaginationException(
         message: "The server returned the cursor that was just sent, so the list cannot advance",
         requestPath: requestPath)
     }
@@ -391,7 +391,7 @@ final class LinkWalker<T: Sendable, B: Sendable>: PageWalker<T, Void> {
   private let nextLink: @Sendable (ApiResult<B>) -> String?
   private var url: String?
   private var finished = false
-  private var refused: PaginationError?
+  private var refused: PaginationException?
 
   init(
     baseURL: String, requestPath: String,
@@ -430,13 +430,13 @@ final class LinkWalker<T: Sendable, B: Sendable>: PageWalker<T, Void> {
     do {
       let target = try resolve(link)
       if target == url {
-        throw PaginationError(
+        throw PaginationException(
           message:
             "The server returned a next link to the page that was just read, so the list cannot advance",
           requestPath: requestPath)
       }
       url = target
-    } catch let failure as PaginationError {
+    } catch let failure as PaginationException {
       refused = failure
     }
     return Page(items: list, nextCursor: nil, result: Self.erased(result))
@@ -446,17 +446,19 @@ final class LinkWalker<T: Sendable, B: Sendable>: PageWalker<T, Void> {
   /// or port other than the client's.
   private func resolve(_ link: String) throws -> String {
     guard let base = URL(string: baseURL) else {
-      throw PaginationError(message: "The next link is not a valid URI", requestPath: requestPath)
+      throw PaginationException(
+        message: "The next link is not a valid URI", requestPath: requestPath)
     }
     let current = url.flatMap { URL(string: $0) } ?? base
     guard
       let target = URL(string: link.trimmingCharacters(in: .whitespaces), relativeTo: current)?
         .absoluteURL
     else {
-      throw PaginationError(message: "The next link is not a valid URI", requestPath: requestPath)
+      throw PaginationException(
+        message: "The next link is not a valid URI", requestPath: requestPath)
     }
     guard DefaultApiClient.sameOrigin(base, target) else {
-      throw PaginationError(
+      throw PaginationException(
         message: "The next link leaves the origin of the request and was not followed",
         requestPath: requestPath)
     }

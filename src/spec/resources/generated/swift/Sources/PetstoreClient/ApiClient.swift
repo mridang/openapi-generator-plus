@@ -33,7 +33,7 @@ public protocol ApiClient: Sendable {
   ///     ``BodySource`` for a binary body that is sent as it is read, or
   ///     `[String: Any]` for multipart form data; may be nil)
   /// - Returns: ``ApiHttpResponse`` containing status code, body, and headers.
-  /// - Throws: ``ApiError`` if the request fails.
+  /// - Throws: ``ApiException`` if the request fails.
   func sendRequest(method: String, url: String, headers: [String: String], body: Any?) async throws
     -> ApiHttpResponse
 
@@ -57,7 +57,7 @@ public protocol ApiClient: Sendable {
   ///   - body: Request body (may be nil)
   ///   - noRedirect: When true, do not follow 3xx responses
   /// - Returns: ``ApiHttpResponse`` containing status code, body, and headers.
-  /// - Throws: ``ApiError`` if the request fails.
+  /// - Throws: ``ApiException`` if the request fails.
   func sendRequest(
     method: String, url: String, headers: [String: String], body: Any?, noRedirect: Bool
   ) async throws -> ApiHttpResponse
@@ -72,7 +72,7 @@ public protocol ApiClient: Sendable {
   /// been handed to the caller. A non-2xx response is returned like any
   /// other, with its body open.
   ///
-  /// The default implementation throws ``ConfigurationError/unsupported(_:)``:
+  /// The default implementation throws ``ConfigurationException/unsupported(_:)``:
   /// a transport that was written before streaming keeps working for every
   /// buffered call, and a call that needs a stream fails clearly instead of
   /// falling back to buffering (a buffered fallback would never end on an
@@ -89,8 +89,8 @@ public protocol ApiClient: Sendable {
   ///     disable it, or nil for the transport's setting
   /// - Returns: ``ApiStreamResponse`` with the status, the lower-cased headers
   ///   and the open body.
-  /// - Throws: ``ConfigurationError/unsupported(_:)`` if this transport cannot
-  ///   stream, ``ApiError`` if the request fails.
+  /// - Throws: ``ConfigurationException/unsupported(_:)`` if this transport cannot
+  ///   stream, ``ApiException`` if the request fails.
   func sendStreaming(
     method: String, url: String, headers: [String: String], body: Any?,
     timeout: Int?, maxRetries: Int?, idleTimeout: Int?
@@ -114,7 +114,7 @@ extension ApiClient {
     method: String, url: String, headers: [String: String], body: Any?,
     timeout: Int?, maxRetries: Int?, idleTimeout: Int?
   ) async throws -> ApiStreamResponse {
-    throw ConfigurationError.unsupported(
+    throw ConfigurationException.unsupported(
       "\(type(of: self)) cannot stream: it does not implement sendStreaming, so an operation"
         + " that returns a stream cannot be called through it")
   }

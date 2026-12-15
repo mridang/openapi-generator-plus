@@ -9,10 +9,10 @@
 
 import type { ResponseHeaders } from "./response-headers.js";
 import type { ByteStream } from "./byte-stream.js";
-import { ApiError } from "./errors/api-error.js";
-import { NetworkError } from "./errors/network-error.js";
-import { SerializationError } from "./errors/serialization-error.js";
-import { StreamError } from "./errors/stream-error.js";
+import { ApiException } from "./errors/api-exception.js";
+import { NetworkException } from "./errors/network-exception.js";
+import { SerializationException } from "./errors/serialization-exception.js";
+import { StreamException } from "./errors/stream-exception.js";
 import {
   SseParser,
   TooLongError,
@@ -43,7 +43,7 @@ const END = Symbol("end");
  * an event by raising the last failure. It never reconnects after a `204`, a
  * status other than 408, 429 and 5xx, a response that is not
  * `text/event-stream`, a cancellation or the closing of the client. An event
- * named `error` raises an `ApiError` with the response status and the data as
+ * named `error` raises an `ApiException` with the response status and the data as
  * its body. The string form shows the status code, the events delivered and the
  * last event id, never the data.
  */
@@ -164,7 +164,7 @@ export class SseStream<T>
     const type = stream.headers.get("content-type") ?? "";
     if (!type.toLowerCase().startsWith("text/event-stream")) {
       await stream.close();
-      throw new SerializationError(
+      throw new SerializationException(
         `Unexpected response Content-Type '${type.split(";")[0]!.trim()}' for ${path}: expected text/event-stream`,
         undefined,
         {
@@ -231,13 +231,13 @@ export class SseStream<T>
           return END;
         }
         if (error instanceof TooLongError) {
-          throw new SerializationError(
+          throw new SerializationException(
             `An event of the stream is too long: ${error.message}`,
             error,
             this.response(),
           );
         }
-        if (!(error instanceof NetworkError)) {
+        if (!(error instanceof NetworkException)) {
           throw error;
         }
         lost = error;
@@ -260,7 +260,7 @@ export class SseStream<T>
 
   private deliver(raw: RawEvent): ServerSentEvent<T> | typeof END {
     if (raw.event === "error") {
-      throw new ApiError(
+      throw new ApiException(
         this.current.statusCode,
         "The server sent an error event",
         this.current.headers,
@@ -283,7 +283,7 @@ export class SseStream<T>
         data = this.decoder(raw.data);
       } catch (error) {
         const cause = error instanceof Error ? error : new Error(String(error));
-        throw new SerializationError(
+        throw new SerializationException(
           `The data of an event does not decode: ${cause.message}`,
           cause,
           this.response(),
@@ -320,7 +320,7 @@ export class SseStream<T>
         if (cause !== null) {
           throw cause;
         }
-        throw new StreamError(
+        throw new StreamException(
           `The event stream ended and was not re-established after ${this.maxReconnects} reconnects`,
           {
             cause: new Error("end of stream"),
@@ -357,10 +357,10 @@ export class SseStream<T>
         );
         return next.statusCode !== 204;
       } catch (error) {
-        if (error instanceof NetworkError) {
+        if (error instanceof NetworkException) {
           cause = error;
         } else if (
-          error instanceof ApiError &&
+          error instanceof ApiException &&
           (error.statusCode === 408 ||
             error.statusCode === 429 ||
             (error.statusCode >= 500 && error.statusCode <= 599))

@@ -152,8 +152,8 @@ func (a *OAuth2DeviceAuthorizationAuthenticator) InvalidateAccessToken() {
 // device code and a user code (RFC 8628 section 3.1). Showing the user code
 // and the verification URI to the user is the caller's job.
 //
-// A non-2xx answer is an *OAuth2ServerError; a 2xx answer that cannot be used
-// is an *OAuth2TokenError.
+// A non-2xx answer is an *OAuth2ServerException; a 2xx answer that cannot be used
+// is an *OAuth2TokenException.
 func (a *OAuth2DeviceAuthorizationAuthenticator) RequestDeviceAuthorization() (*DeviceAuthorization, error) {
 	client := a.tokenManager.client()
 	if client == nil {
@@ -176,7 +176,7 @@ func (a *OAuth2DeviceAuthorizationAuthenticator) RequestDeviceAuthorization() (*
 		return nil, err
 	}
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return nil, parseOAuth2ServerError(resp.StatusCode, resp.Body)
+		return nil, parseOAuth2ServerException(resp.StatusCode, resp.Body)
 	}
 	return parseDeviceAuthorization(resp.Body)
 }
@@ -186,16 +186,16 @@ func (a *OAuth2DeviceAuthorizationAuthenticator) RequestDeviceAuthorization() (*
 func parseDeviceAuthorization(body string) (*DeviceAuthorization, error) {
 	trimmed := strings.TrimSpace(body)
 	if !json.Valid([]byte(trimmed)) {
-		return nil, errors_pkg.NewOAuth2TokenError("Device authorization response is not valid JSON")
+		return nil, errors_pkg.NewOAuth2TokenException("Device authorization response is not valid JSON")
 	}
 	var fields map[string]json.RawMessage
 	if !strings.HasPrefix(trimmed, "{") || json.Unmarshal([]byte(trimmed), &fields) != nil {
-		return nil, errors_pkg.NewOAuth2TokenError("Device authorization response is not a JSON object")
+		return nil, errors_pkg.NewOAuth2TokenException("Device authorization response is not a JSON object")
 	}
 	required := func(name string) (string, error) {
 		var value string
 		if raw, ok := fields[name]; !ok || json.Unmarshal(raw, &value) != nil || value == "" {
-			return "", errors_pkg.NewOAuth2TokenError("Device authorization response missing or empty " + name + " field")
+			return "", errors_pkg.NewOAuth2TokenException("Device authorization response missing or empty " + name + " field")
 		}
 		return value, nil
 	}
@@ -232,8 +232,8 @@ func parseDeviceAuthorization(body string) (*DeviceAuthorization, error) {
 // (RFC 8628 section 3.4), waiting the authorization's interval before each
 // poll. authorization_pending keeps polling and slow_down adds five seconds
 // to the interval. A success replaces the session; any other error ends
-// polling with that *OAuth2ServerError. Polling stops with an
-// *OAuth2TokenError once the authorization's expires_in has passed.
+// polling with that *OAuth2ServerException. Polling stops with an
+// *OAuth2TokenException once the authorization's expires_in has passed.
 func (a *OAuth2DeviceAuthorizationAuthenticator) PollForToken(authorization DeviceAuthorization) error {
 	params := map[string]string{
 		"grant_type":  deviceCodeGrantType,
@@ -247,7 +247,7 @@ func (a *OAuth2DeviceAuthorizationAuthenticator) PollForToken(authorization Devi
 	for {
 		wait := time.Duration(interval) * time.Second
 		if source.Since(started)+wait > lifetime {
-			return errors_pkg.NewOAuth2TokenError("Device authorization expired before the user approved it")
+			return errors_pkg.NewOAuth2TokenException("Device authorization expired before the user approved it")
 		}
 		_ = source.Sleep(context.Background(), wait)
 		err := a.tokenManager.exchange(a.tokenURL, params, nil)
@@ -255,7 +255,7 @@ func (a *OAuth2DeviceAuthorizationAuthenticator) PollForToken(authorization Devi
 			a.tokenObtained.Store(true)
 			return nil
 		}
-		var serverErr *errors_pkg.OAuth2ServerError
+		var serverErr *errors_pkg.OAuth2ServerException
 		if !errors.As(err, &serverErr) {
 			return err
 		}

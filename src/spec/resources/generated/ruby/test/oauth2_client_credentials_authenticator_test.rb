@@ -159,7 +159,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2ClientCredentialsAuthenticator do
       'http://localhost', 'my_client_id', 'my_client_secret', 'http://localhost/token', %w[read]
     )
     token_auth.api_client = client
-    _(-> { token_auth.auth_headers }).must_raise ::Petstore::Client::Errors::OpenAPIError
+    _(-> { token_auth.auth_headers }).must_raise ::Petstore::Client::Errors::OpenAPIException
 
     _(requests).must_equal 1
   end
@@ -197,11 +197,11 @@ describe Petstore::Client::Auth::OAuth::OAuth2ClientCredentialsAuthenticator do
     )
     error_auth.api_client = error_client
 
-    # The failed token exchange surfaces as the typed OAuth2ServerError,
-    # which subclasses the SDK's branded root, not ApiError.
-    error = _(-> { error_auth.auth_headers }).must_raise ::Petstore::Client::Errors::OpenAPIError
-    _(error).must_be_kind_of Petstore::Client::Errors::OAuth2ServerError
-    _(error).wont_be_kind_of Petstore::Client::Errors::ApiError
+    # The failed token exchange surfaces as the typed OAuth2ServerException,
+    # which subclasses the SDK's branded root, not ApiException.
+    error = _(-> { error_auth.auth_headers }).must_raise ::Petstore::Client::Errors::OpenAPIException
+    _(error).must_be_kind_of Petstore::Client::Errors::OAuth2ServerException
+    _(error).wont_be_kind_of Petstore::Client::Errors::ApiException
   end
 
   # bhv: authoauthtwoclientcred003
@@ -362,7 +362,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2ClientCredentialsAuthenticator do
     fallback_auth.api_client = fallback_client
     fallback_auth.auth_headers
 
-    err = _(-> { fallback_auth.auth_headers }).must_raise Petstore::Client::Errors::OAuth2ServerError
+    err = _(-> { fallback_auth.auth_headers }).must_raise Petstore::Client::Errors::OAuth2ServerException
     _(err.status_code).must_equal 401
     _(err.code).must_equal 'invalid_client'
     _(fallback_client.call_count).must_equal 3
@@ -381,7 +381,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2ClientCredentialsAuthenticator do
     fallback_auth.api_client = fallback_client
     fallback_auth.auth_headers
 
-    err = _(-> { fallback_auth.auth_headers }).must_raise Petstore::Client::Errors::OAuth2ServerError
+    err = _(-> { fallback_auth.auth_headers }).must_raise Petstore::Client::Errors::OAuth2ServerException
     _(err.status_code).must_equal 401
     _(err.code).must_equal 'invalid_client'
     _(fallback_client.call_count).must_equal 3

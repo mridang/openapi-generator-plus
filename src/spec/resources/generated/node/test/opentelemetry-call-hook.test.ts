@@ -32,9 +32,9 @@ import type { CallHook, CallInfo, CallOutcome } from "../src/call-hook.js";
 import { Configuration } from "../src/configuration.js";
 import { DefaultApiClient } from "../src/default-api-client.js";
 import {
-  NetworkError,
-  NetworkTimeoutError,
-  SerializationError,
+  NetworkException,
+  NetworkTimeoutException,
+  SerializationException,
 } from "../src/errors/index.js";
 import { createOpenTelemetryCallHook } from "../src/opentelemetry-call-hook.js";
 import { FakeClock } from "./fake-clock.js";
@@ -244,9 +244,9 @@ describe("OpenTelemetryCallHook", () => {
   // bhv: telemetry004
   test("the error type is timeout network error serialization error cancelled or OTHER as matched", () => {
     for (const [token, error] of [
-      ["timeout", new NetworkTimeoutError("timed out")],
-      ["network_error", new NetworkError("refused")],
-      ["serialization_error", new SerializationError("bad body")],
+      ["timeout", new NetworkTimeoutException("timed out")],
+      ["network_error", new NetworkException("refused")],
+      ["serialization_error", new SerializationException("bad body")],
       ["cancelled", new DOMException("aborted", "AbortError")],
       ["_OTHER", new Error("something else")],
     ] as const) {
@@ -267,7 +267,7 @@ describe("OpenTelemetryCallHook", () => {
     run(hook, {
       statusCode: 0,
       headers: null,
-      error: new NetworkError("refused"),
+      error: new NetworkException("refused"),
     });
 
     expect(
@@ -456,14 +456,14 @@ describe("OpenTelemetryCallHook", () => {
   // bhv: telemetry013
   test("the span ends exactly once also when the call throws", async () => {
     const { hook, exporter } = telemetry();
-    const { client } = scripted(new NetworkError("refused"));
+    const { client } = scripted(new NetworkException("refused"));
     const testable = new TestableApi(
       client,
       new Configuration({ baseUrl: "https://api.example.com", callHook: hook }),
     );
 
     await expect(testable.call("/items/7")).rejects.toBeInstanceOf(
-      NetworkError,
+      NetworkException,
     );
     expect(exporter.getFinishedSpans()).toHaveLength(1);
 

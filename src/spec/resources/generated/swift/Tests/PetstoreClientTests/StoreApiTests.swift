@@ -155,7 +155,7 @@ import Testing
   @Test("getting an order that is not found raises the not found error")
   func testGettingAnOrderThatIsNotFoundRaisesTheNotFoundError() async throws {
     let mockApi = storeApiForMock(statusCode: 404, body: "{\"message\":\"Order not found\"}")
-    let error = await #expect(throws: NotFoundError.self) {
+    let error = await #expect(throws: NotFoundException.self) {
       _ = try await mockApi.getOrderById(orderId: 99999)
     }
     #expect(error?.statusCode == 404)
@@ -278,7 +278,7 @@ import Testing
   @Test("a malformed 2 xx JSON body propagates the deserialization error")
   func testAMalformed2xxJSONBodyPropagatesTheDeserializationError() async throws {
     let mockApi = storeApiForMock(statusCode: 200, body: "{ this is not valid json ::: }")
-    await #expect(throws: SerializationError.self) {
+    await #expect(throws: SerializationException.self) {
       _ = try await mockApi.getOrderById(orderId: 1)
     }
   }
@@ -323,7 +323,7 @@ import Testing
   @Test("placing an order that fails with a server error raises the server error")
   func testPlacingAnOrderThatFailsWithAServerErrorRaisesTheServerError() async throws {
     let mockApi = storeApiForMock(statusCode: 500, body: "{\"message\":\"Internal server error\"}")
-    let error = await #expect(throws: InternalServerError.self) {
+    let error = await #expect(throws: InternalServerErrorException.self) {
       _ = try await mockApi.placeOrder(order: Order())
     }
     #expect(error?.statusCode == 500)
@@ -410,14 +410,14 @@ import Testing
     #expect(headers.xArchived == nil)
   }
 
-  /* A declared response header whose value does not parse raises a SerializationError naming the header. */
+  /* A declared response header whose value does not parse raises a SerializationException naming the header. */
   // bhv: headers502
   @Test("a response header that does not parse as its declared type raises a serialization error")
   func testAResponseHeaderThatDoesNotParseAsItsDeclaredTypeRaisesASerializationError() throws {
     do {
       _ = try GetMemoResponseHeaders.from(["x-revision": "seven"])
-      Issue.record("Expected a SerializationError")
-    } catch let error as SerializationError {
+      Issue.record("Expected a SerializationException")
+    } catch let error as SerializationException {
       #expect(error.message == "Response header 'X-Revision' is not a valid integer: 'seven'")
     }
   }
@@ -432,14 +432,14 @@ import Testing
       headers.xExpiresAt.map { ($0.timeIntervalSince1970 * 1000).rounded() } == 1_714_972_089_123)
   }
 
-  /* A date-time response header that is not RFC 3339 raises a SerializationError naming the header. */
+  /* A date-time response header that is not RFC 3339 raises a SerializationException naming the header. */
   // bhv: headers801
   @Test("a date time response header that is not rfc 3339 raises a serialization error")
   func testADateTimeResponseHeaderThatIsNotRfc3339RaisesASerializationError() throws {
     do {
       _ = try GetMemoResponseHeaders.from(["x-expires-at": "soon"])
-      Issue.record("Expected a SerializationError")
-    } catch let error as SerializationError {
+      Issue.record("Expected a SerializationException")
+    } catch let error as SerializationException {
       #expect(error.message == "Response header 'X-Expires-At' is not a valid date-time: 'soon'")
     }
   }
@@ -528,7 +528,7 @@ import Testing
     let config = ConfigurationBuilder().baseURL("https://example.com").build()
     let api = StoreApi(apiClient: mockClient, config: config)
 
-    await #expect(throws: SerializationError.self) {
+    await #expect(throws: SerializationException.self) {
       _ = try await api.searchStore(
         options: SearchStoreOptions(
           q: PhotoMetadata(location: PhotoMetadataLocation(lat: Double.nan))))
@@ -673,7 +673,7 @@ import Testing
   @Test("deleting an order that is not found raises the not found error")
   func testDeletingAnOrderThatIsNotFoundRaisesTheNotFoundError() async throws {
     let mockApi = storeApiForMock(statusCode: 404, body: "{\"message\":\"Order not found\"}")
-    let error = await #expect(throws: NotFoundError.self) {
+    let error = await #expect(throws: NotFoundException.self) {
       try await mockApi.deleteOrder(orderId: 99999)
     }
     #expect(error?.statusCode == 404)

@@ -958,9 +958,9 @@ func TestClient_ATimeoutStillRaisesTheNetworkTimeoutErrorWhenAnUnusedCancellatio
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	_, err = client.Pet.GetPetById(ctx, int64(1), nil, petstore.WithTimeout(100*time.Millisecond))
-	var timeoutErr *apierrors.NetworkTimeoutError
+	var timeoutErr *apierrors.NetworkTimeoutException
 	if !errors.As(err, &timeoutErr) {
-		t.Errorf("expected a NetworkTimeoutError, got %T: %v", err, err)
+		t.Errorf("expected a NetworkTimeoutException, got %T: %v", err, err)
 	}
 }
 
@@ -978,9 +978,9 @@ func TestClient_AConnectionThatCannotBeEstablishedRaisesTheSDKsNetworkError(t *t
 	defer func() { _ = client.Close() }()
 
 	_, err = client.Pet.GetPetById(context.Background(), int64(1), nil)
-	var netErr *apierrors.NetworkError
+	var netErr *apierrors.NetworkException
 	if !errors.As(err, &netErr) {
-		t.Errorf("expected a NetworkError, got %T: %v", err, err)
+		t.Errorf("expected a NetworkException, got %T: %v", err, err)
 	}
 }
 
@@ -998,7 +998,7 @@ func TestClient_EveryRequestErrorIncludingNetworkAndTimeoutFailuresCarriesMethod
 	defer func() { _ = client.Close() }()
 
 	_, err = client.Pet.GetPetById(context.Background(), int64(1), nil)
-	var netErr *apierrors.NetworkError
+	var netErr *apierrors.NetworkException
 	if !errors.As(err, &netErr) || netErr.RequestMethod() != "GET" || netErr.RequestPath() != "/pet/1" {
 		t.Errorf("expected the request method and path on the network error, got %T: %v", err, err)
 	}
@@ -1059,9 +1059,9 @@ func TestClient_ATransportFailureWithNoResponseBecomesATimeoutOrNetworkErrorWith
 	defer func() { _ = client.Close() }()
 
 	_, err = client.Pet.GetPetById(context.Background(), int64(1), nil)
-	var netErr *apierrors.NetworkError
+	var netErr *apierrors.NetworkException
 	if !errors.As(err, &netErr) || errors.Unwrap(netErr) == nil {
-		t.Errorf("expected a NetworkError with a cause, got %T: %v", err, err)
+		t.Errorf("expected a NetworkException with a cause, got %T: %v", err, err)
 	}
 }
 
@@ -1085,7 +1085,7 @@ func TestClient_ACancellationOrDeadlineSetByTheCallerSurfacesAsTheCallersOwnErro
 	ctx, cancel := context.WithCancel(context.Background())
 	time.AfterFunc(50*time.Millisecond, cancel)
 	_, err = client.Pet.GetPetById(ctx, int64(1), nil)
-	var apiErr *apierrors.ApiError
+	var apiErr *apierrors.ApiException
 	if !errors.Is(err, context.Canceled) || errors.As(err, &apiErr) {
 		t.Errorf("expected the caller's own cancellation, got %T: %v", err, err)
 	}
@@ -1113,9 +1113,9 @@ func TestClient_ARequestWhoseDeadlineHasAlreadyPassedRaisesATimeoutErrorAndSends
 	ctx, cancel := context.WithDeadline(context.Background(), time.Now().Add(-time.Second))
 	defer cancel()
 	_, err = client.Pet.GetPetById(ctx, int64(1), nil)
-	var timeoutErr *apierrors.NetworkTimeoutError
+	var timeoutErr *apierrors.NetworkTimeoutException
 	if !errors.As(err, &timeoutErr) {
-		t.Fatalf("expected a NetworkTimeoutError for a passed deadline, got %T: %v", err, err)
+		t.Fatalf("expected a NetworkTimeoutException for a passed deadline, got %T: %v", err, err)
 	}
 	if timeoutErr.Msg() != "the call timed out before it was sent" {
 		t.Errorf("unexpected message %q", timeoutErr.Msg())
@@ -1144,7 +1144,7 @@ func TestClient_ACallWhoseSignalIsAlreadyAbortedIsRejectedWithAnAbortErrorNotATi
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 	_, err = client.Pet.GetPetById(ctx, int64(1), nil)
-	var timeoutErr *apierrors.NetworkTimeoutError
+	var timeoutErr *apierrors.NetworkTimeoutException
 	if !errors.Is(err, context.Canceled) || errors.As(err, &timeoutErr) {
 		t.Errorf("expected a cancellation error, got %T: %v", err, err)
 	}
@@ -1361,7 +1361,7 @@ func TestClient_ACancellationSuppliedAtClientLevelAbortsARequestThatIsAlreadyInF
 	if !errors.Is(err, context.Canceled) {
 		t.Errorf("expected context.Canceled, got %v", err)
 	}
-	var timeout *apierrors.NetworkTimeoutError
+	var timeout *apierrors.NetworkTimeoutException
 	if errors.As(err, &timeout) {
 		t.Errorf("a cancellation must not be a timeout, got %v", err)
 	}

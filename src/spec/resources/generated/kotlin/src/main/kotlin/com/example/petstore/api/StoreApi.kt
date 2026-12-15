@@ -48,6 +48,8 @@ import com.example.petstore.api.options.PlaceOrderOptions
 import com.example.petstore.api.options.ReserveStockOptions
 import com.example.petstore.api.options.SearchStoreOptions
 import com.example.petstore.api.options.SubmitAllowanceOptions
+import com.example.petstore.api.options.SubmitTicket0Options
+import com.example.petstore.api.options.SubmitTicketOptions
 import com.example.petstore.api.options.TraceMemoOptions
 import com.example.petstore.api.options.WatchNoticesOptions
 import com.example.petstore.api.options.WatchOrderEnvelopesOptions
@@ -68,6 +70,7 @@ import com.example.petstore.models.Reservation
 import com.example.petstore.models.ReservationReceipt
 import com.example.petstore.models.ReserveStockResponse
 import com.example.petstore.models.StockItem
+import com.example.petstore.models.SubmitTicket
 import com.example.petstore.models.Swatch
 import com.example.petstore.models.TreeNode
 import java.math.BigDecimal
@@ -1750,6 +1753,116 @@ class StoreApi :
             callRawQuery = callRawQuery,
             operationId = "submitAllowance",
             urlTemplate = "/store/allowance",
+        )
+    }
+
+    /**
+     * Submits a support ticket
+     * @param submitTicket  (required)
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @return SubmitTicket
+     * @throws ApiException if fails to make API call
+     * @throws com.example.petstore.errors.AccessRefusalException on HTTP 403 with a `AccessRefusal` body
+     */
+    override suspend fun submitTicket(
+        submitTicket: SubmitTicket,
+        options: SubmitTicketOptions?,
+    ): SubmitTicket =
+        submitTicketWithHttpInfo(
+            submitTicket,
+            options,
+        ).let { result ->
+            result.data ?: throw ApiException(
+                result.statusCode,
+                "Expected a response body for submitTicket but received none",
+                result.headers,
+                result.rawBody,
+            )
+        }
+
+    /** Same as [submitTicket] but returns the full [ApiResult] (status code, headers and body). */
+    override suspend fun submitTicketWithHttpInfo(
+        submitTicket: SubmitTicket,
+        options: SubmitTicketOptions?,
+    ): ApiResult<SubmitTicket> {
+        val callTimeout: Long? = options?.timeout
+        val callHeaders: Map<String, String>? = options?.headers
+        val callMaxRetries: Int? = options?.maxRetries
+        val callRawQuery: String? = options?.rawQuery
+        requireNotNull(submitTicket) {
+            "Missing the required parameter 'submitTicket' when calling StoreApi.submitTicket"
+        }
+        var path = "/store/tickets"
+        val queryParams = mutableMapOf<String, Any?>()
+        val headerParams = mutableMapOf<String, String>()
+        if (options?.xTicketChannel != null) {
+            headerParams["X-Ticket-Channel"] = ValueSerializer.serializeStyled("X-Ticket-Channel", options!!.xTicketChannel, "header", "String", null, "simple", false) as String
+        }
+        return invokeApiForResult<
+            SubmitTicket,
+        >(
+            "POST",
+            path,
+            queryParams,
+            headerParams,
+            submitTicket,
+            arrayOf("application/json"),
+            "application/json",
+            NoAuth,
+            "StoreApi.submitTicket",
+            callTimeout = callTimeout,
+            callHeaders = callHeaders,
+            callMaxRetries = callMaxRetries,
+            callRawQuery = callRawQuery,
+            operationId = "submitTicket",
+            urlTemplate = "/store/tickets",
+            errorSchemas =
+                mapOf(
+                    "403" to
+                        com.example.petstore.errors.ErrorFactory { method, requestPath, status, headers, body ->
+                            com.example.petstore.errors.AccessRefusalException
+                                .fromErrorResponse(method, requestPath, status, headers, body)
+                        },
+                ),
+        )
+    }
+
+    /**
+     * Submits the last ticket again
+     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @throws ApiException if fails to make API call
+     */
+    override suspend fun submitTicket_0(options: SubmitTicket0Options?) {
+        submitTicket_0WithHttpInfo(
+            options,
+        )
+    }
+
+    /** Same as [submitTicket_0] but returns the full [ApiResult] (status code, headers and body). */
+    override suspend fun submitTicket_0WithHttpInfo(options: SubmitTicket0Options?): ApiResult<Unit> {
+        val callTimeout: Long? = options?.timeout
+        val callHeaders: Map<String, String>? = options?.headers
+        val callMaxRetries: Int? = options?.maxRetries
+        val callRawQuery: String? = options?.rawQuery
+        var path = "/store/tickets/resubmissions"
+        val queryParams = mutableMapOf<String, Any?>()
+        val headerParams = mutableMapOf<String, String>()
+        return invokeApiForResult<Unit>(
+            "POST",
+            path,
+            queryParams,
+            headerParams,
+            null,
+            arrayOf(),
+            "application/json",
+            NoAuth,
+            "StoreApi.submitTicket_0",
+            callTimeout = callTimeout,
+            callHeaders = callHeaders,
+            callMaxRetries = callMaxRetries,
+            callRawQuery = callRawQuery,
+            operationId = "SubmitTicket",
+            urlTemplate = "/store/tickets/resubmissions",
         )
     }
 

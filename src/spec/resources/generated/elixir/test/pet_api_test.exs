@@ -828,7 +828,7 @@ defmodule PetstoreClient.Api.PetApiTest do
     config = PetstoreClient.Configuration.new(base_url: "http://localhost")
     api = PetstoreClient.Api.PetApi.new(StubResponseApiClient, config)
 
-    assert_raise PetstoreClient.Errors.SerializationError, fn ->
+    assert_raise PetstoreClient.Errors.SerializationException, fn ->
       PetstoreClient.Api.PetApi.get_pet_avatar_thumbnail(api, 5)
     end
 
@@ -861,7 +861,7 @@ defmodule PetstoreClient.Api.PetApiTest do
     api = new_pet_api_for_mock(200, "text/plain", "hello plain text")
 
     error =
-      assert_raise PetstoreClient.Errors.SerializationError, fn ->
+      assert_raise PetstoreClient.Errors.SerializationException, fn ->
         PetstoreClient.Api.PetApi.get_pet_by_id(api, 1)
       end
 
@@ -934,7 +934,7 @@ defmodule PetstoreClient.Api.PetApiTest do
   test "error handling returns a not found error for a missing pet" do
     api = new_pet_api_for_mock(404, "application/json", ~s({"message":"Pet not found"}))
 
-    assert {:error, %PetstoreClient.Errors.NotFoundError{status_code: 404}} =
+    assert {:error, %PetstoreClient.Errors.NotFoundException{status_code: 404}} =
              PetstoreClient.Api.PetApi.get_pet_by_id(api, 99_999)
   end
 
@@ -943,7 +943,7 @@ defmodule PetstoreClient.Api.PetApiTest do
     api = new_pet_api_for_mock(404, "application/json", ~s({"message":"Pet not found"}))
 
     assert {:error,
-            %PetstoreClient.Errors.NotFoundError{
+            %PetstoreClient.Errors.NotFoundException{
               request_method: "GET",
               request_path: "/pet/99999"
             }} =
@@ -1131,7 +1131,7 @@ defmodule PetstoreClient.Api.PetApiTest do
   test "error handling raises the server error for a failing pet call" do
     api = new_pet_api_for_mock(500, "application/json", ~s({"message":"Internal server error"}))
 
-    assert {:error, %PetstoreClient.Errors.InternalServerError{status_code: 500}} =
+    assert {:error, %PetstoreClient.Errors.InternalServerErrorException{status_code: 500}} =
              PetstoreClient.Api.PetApi.get_pet_by_id(api, :rand.uniform(1_000_000_000))
   end
 
@@ -1169,13 +1169,13 @@ defmodule PetstoreClient.Api.PetApiTest do
   end
 
   # convenience-empty-body-handling: a body-returning operation that comes
-  # back with an empty body must surface a typed ApiError from the plain
+  # back with an empty body must surface a typed ApiException from the plain
   # (non-_with_http_info) convenience method, not a silent nil.
   @tag bhv: "operations036"
   test "empty body on a body returning op throws Api Error" do
     api = new_pet_api_for_mock(200, "application/json", "")
 
-    assert {:error, %PetstoreClient.Errors.ApiError{} = error} =
+    assert {:error, %PetstoreClient.Errors.ApiException{} = error} =
              PetstoreClient.Api.PetApi.get_pet_by_id(api, 1)
 
     assert error.status_code == 200
@@ -2268,7 +2268,7 @@ defmodule PetstoreClient.Api.PetApiTest do
         )
       end
 
-    refute PetstoreClient.Errors.OpenAPIError.open_api_error?(err)
+    refute PetstoreClient.Errors.OpenAPIException.open_api_error?(err)
     assert PathCapturingApiClient.captured_url(name) == ""
     Agent.stop(name)
   end
@@ -2425,7 +2425,7 @@ defmodule PetstoreClient.Api.PetApiTest do
 
     bang_api = new_pet_api_for_mock(200, "application/json", "")
 
-    assert_raise PetstoreClient.Errors.ApiError, fn ->
+    assert_raise PetstoreClient.Errors.ApiException, fn ->
       PetstoreClient.Api.PetApi.get_pet_by_id!(bang_api, 1)
     end
   end
@@ -2496,7 +2496,7 @@ defmodule PetstoreClient.Api.PetApiTest do
     """
     @behaviour PetstoreClient.Api.PetApiBehaviour
 
-    defp failure, do: PetstoreClient.Errors.NotFoundError.exception("missing")
+    defp failure, do: PetstoreClient.Errors.NotFoundException.exception("missing")
 
     @impl true
     def add_pet(_api, _pet, _options \\ nil, _opts \\ []) do
@@ -3606,8 +3606,8 @@ defmodule PetstoreClient.Api.PetApiTest do
   # Code under test: it takes the group module, never the generated one.
   defp look_up(group, api, pet_id), do: group.get_pet_by_id(api, pet_id)
 
-  defp classify({:error, %PetstoreClient.Errors.NotFoundError{}}), do: :not_found
-  defp classify({:error, %PetstoreClient.Errors.ApiError{}}), do: :api_error
+  defp classify({:error, %PetstoreClient.Errors.NotFoundException{}}), do: :not_found
+  defp classify({:error, %PetstoreClient.Errors.ApiException{}}), do: :api_error
   defp classify({:error, _}), do: :other
   defp classify({:ok, _}), do: :none
 
@@ -3627,7 +3627,10 @@ defmodule PetstoreClient.Api.PetApiTest do
 
     assert from_fake == :not_found
     assert from_real == from_fake
-    assert_raise PetstoreClient.Errors.NotFoundError, fn -> FakePetApi.get_pet_by_id!(:api, 1) end
+
+    assert_raise PetstoreClient.Errors.NotFoundException, fn ->
+      FakePetApi.get_pet_by_id!(:api, 1)
+    end
   end
 
   @tag bhv: "mocking005"
@@ -3733,7 +3736,7 @@ defmodule PetstoreClient.Api.PetApiTest do
   test "a list operation that receives a bare JSON null body raises an API error" do
     api = new_pet_api_for_mock(200, "application/json", "null")
 
-    assert {:error, %PetstoreClient.Errors.ApiError{}} =
+    assert {:error, %PetstoreClient.Errors.ApiException{}} =
              PetstoreClient.Api.PetApi.find_pets_by_status(api)
   end
 
@@ -3816,7 +3819,7 @@ defmodule PetstoreClient.Api.PetApiTest do
   test "a success response with a literal null body for an operation that must return one raises an error" do
     api = new_pet_api_for_mock(200, "application/json", "null")
 
-    assert {:error, %PetstoreClient.Errors.ApiError{}} =
+    assert {:error, %PetstoreClient.Errors.ApiException{}} =
              PetstoreClient.Api.PetApi.find_pets_by_status(api)
   end
 
@@ -3824,7 +3827,7 @@ defmodule PetstoreClient.Api.PetApiTest do
   test "a typed operation call fails when the server answers with a client error status" do
     api = new_pet_api_for_mock(401, "application/json", ~s({"code":7}))
 
-    assert {:error, %PetstoreClient.Errors.UnauthorizedError{status_code: 401}} =
+    assert {:error, %PetstoreClient.Errors.UnauthorizedException{status_code: 401}} =
              PetstoreClient.Api.PetApi.find_pets_by_status(api)
   end
 
@@ -3839,7 +3842,7 @@ defmodule PetstoreClient.Api.PetApiTest do
         PetstoreClient.Api.PetApi.get_pet_summary_with_http_info(api, nil, ~D[2024-01-02], nil)
       end
 
-    refute PetstoreClient.Errors.ApiError.api_error?(error)
+    refute PetstoreClient.Errors.ApiException.api_error?(error)
     Agent.stop(name)
   end
 

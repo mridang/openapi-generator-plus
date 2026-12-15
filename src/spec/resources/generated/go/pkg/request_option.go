@@ -215,7 +215,7 @@ func WithLastEventID(lastEventID string) RequestOption {
 
 // WithMaxEventBytes sets the longest line of a JSON Lines response and the
 // longest event of an event stream, 1 MiB by default. A longer one ends the
-// stream with a *SerializationError. A value below 1 makes the call return
+// stream with a *SerializationException. A value below 1 makes the call return
 // ErrInvalidStreamOption.
 func WithMaxEventBytes(maxEventBytes int) RequestOption {
 	return func(s *callSettings) {

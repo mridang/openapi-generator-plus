@@ -476,45 +476,45 @@
 @type PetstoreClient.CancellationToken.t() :: %PetstoreClient.CancellationToken{ref: :atomics.atomics_ref()}
 @type PetstoreClient.Client.t() :: %PetstoreClient.Client{adoptions: PetstoreClient.Api.AdoptionsApi.t(), api_client: PetstoreClient.DefaultApiClient.t(), authenticator: term() | nil, documents: PetstoreClient.Api.DocumentsApi.t(), health: PetstoreClient.Api.HealthApi.t(), pet: PetstoreClient.Api.PetApi.t(), problems: PetstoreClient.Api.ProblemsApi.t(), schemes: %{optional(String.t()) => term()}, store: PetstoreClient.Api.StoreApi.t(), tasks: PetstoreClient.Api.TasksApi.t()}
 @type PetstoreClient.Configuration.t() :: %PetstoreClient.Configuration{base_url: String.t(), call_hook: PetstoreClient.CallHook.t() | nil, default_headers: %{optional(String.t()) => String.t()}, validate_constraints: boolean()}
-@type PetstoreClient.Errors.AccessRefusalError.t() :: %PetstoreClient.Errors.AccessRefusalError{__exception__: true, cause: Exception.t() | nil, error_body: PetstoreClient.Models.AccessRefusal.t() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer() | nil}
-@type PetstoreClient.Errors.ApiError.t() :: %PetstoreClient.Errors.ApiError{__exception__: true, cause: Exception.t() | nil, error_body: term() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer() | nil}
-@type PetstoreClient.Errors.BadGatewayError.t() :: %PetstoreClient.Errors.BadGatewayError{__exception__: true, cause: Exception.t() | nil, error_body: term() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer()}
-@type PetstoreClient.Errors.BadRequestError.t() :: %PetstoreClient.Errors.BadRequestError{__exception__: true, cause: Exception.t() | nil, error_body: term() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer()}
-@type PetstoreClient.Errors.CancelledError.t() :: %PetstoreClient.Errors.CancelledError{__exception__: true, message: String.t()}
-@type PetstoreClient.Errors.ClientError.t() :: %PetstoreClient.Errors.ClientError{__exception__: true, cause: Exception.t() | nil, error_body: term() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer() | nil}
-@type PetstoreClient.Errors.ConflictError.t() :: %PetstoreClient.Errors.ConflictError{__exception__: true, cause: Exception.t() | nil, error_body: term() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer()}
-@type PetstoreClient.Errors.ForbiddenError.t() :: %PetstoreClient.Errors.ForbiddenError{__exception__: true, cause: Exception.t() | nil, error_body: term() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer()}
-@type PetstoreClient.Errors.GatewayTimeoutError.t() :: %PetstoreClient.Errors.GatewayTimeoutError{__exception__: true, cause: Exception.t() | nil, error_body: term() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer()}
-@type PetstoreClient.Errors.GoneError.t() :: %PetstoreClient.Errors.GoneError{__exception__: true, cause: Exception.t() | nil, error_body: term() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer()}
-@type PetstoreClient.Errors.InternalServerError.t() :: %PetstoreClient.Errors.InternalServerError{__exception__: true, cause: Exception.t() | nil, error_body: term() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer()}
-@type PetstoreClient.Errors.LockedError.t() :: %PetstoreClient.Errors.LockedError{__exception__: true, cause: Exception.t() | nil, error_body: term() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer()}
-@type PetstoreClient.Errors.MemberNotFoundError.t() :: %PetstoreClient.Errors.MemberNotFoundError{__exception__: true, cause: Exception.t() | nil, error_body: PetstoreClient.Models.MemberNotFound.t() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer() | nil}
-@type PetstoreClient.Errors.MethodNotAllowedError.t() :: %PetstoreClient.Errors.MethodNotAllowedError{__exception__: true, cause: Exception.t() | nil, error_body: term() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer()}
-@type PetstoreClient.Errors.NetworkError.t() :: %PetstoreClient.Errors.NetworkError{__exception__: true, cause: Exception.t() | nil, error_body: term() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer() | nil}
-@type PetstoreClient.Errors.NetworkTimeoutError.t() :: %PetstoreClient.Errors.NetworkTimeoutError{__exception__: true, cause: Exception.t() | nil, error_body: term() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer() | nil}
-@type PetstoreClient.Errors.NotFoundError.t() :: %PetstoreClient.Errors.NotFoundError{__exception__: true, cause: Exception.t() | nil, error_body: term() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer()}
-@type PetstoreClient.Errors.NotImplementedError.t() :: %PetstoreClient.Errors.NotImplementedError{__exception__: true, cause: Exception.t() | nil, error_body: term() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer()}
-@type PetstoreClient.Errors.OAuth2ServerError.t() :: %PetstoreClient.Errors.OAuth2ServerError{__exception__: true, code: String.t() | nil, description: String.t() | nil, message: String.t(), raw_body: String.t(), status_code: integer(), uri: String.t() | nil}
-@type PetstoreClient.Errors.OAuth2TokenError.t() :: %PetstoreClient.Errors.OAuth2TokenError{__exception__: true, message: String.t()}
-@type PetstoreClient.Errors.OpenAPIError.t() :: PetstoreClient.Errors.ApiError.t() | PetstoreClient.Errors.ClientError.t() | PetstoreClient.Errors.ServerError.t() | PetstoreClient.Errors.BadRequestError.t() | PetstoreClient.Errors.UnauthorizedError.t() | PetstoreClient.Errors.ForbiddenError.t() | PetstoreClient.Errors.NotFoundError.t() | PetstoreClient.Errors.ConflictError.t() | PetstoreClient.Errors.UnprocessableEntityError.t() | PetstoreClient.Errors.TooManyRequestsError.t() | PetstoreClient.Errors.PaymentRequiredError.t() | PetstoreClient.Errors.MethodNotAllowedError.t() | PetstoreClient.Errors.RequestTimeoutError.t() | PetstoreClient.Errors.GoneError.t() | PetstoreClient.Errors.PayloadTooLargeError.t() | PetstoreClient.Errors.UnsupportedMediaTypeError.t() | PetstoreClient.Errors.LockedError.t() | PetstoreClient.Errors.NotImplementedError.t() | PetstoreClient.Errors.BadGatewayError.t() | PetstoreClient.Errors.ServiceUnavailableError.t() | PetstoreClient.Errors.GatewayTimeoutError.t() | PetstoreClient.Errors.InternalServerError.t() | PetstoreClient.Errors.NetworkError.t() | PetstoreClient.Errors.NetworkTimeoutError.t() | PetstoreClient.Errors.StreamError.t() | PetstoreClient.Errors.ResponseTooLargeError.t() | PetstoreClient.Errors.PaginationError.t() | PetstoreClient.Errors.SerializationError.t() | PetstoreClient.Errors.OAuth2ServerError.t() | PetstoreClient.Errors.OAuth2TokenError.t() | PetstoreClient.Errors.UnexpectedFailureError.t() | PetstoreClient.Errors.MemberNotFoundError.t() | PetstoreClient.Errors.ProjectNotFoundError.t() | PetstoreClient.Errors.RejectedRequestError.t() | PetstoreClient.Errors.UpstreamFailureError.t() | PetstoreClient.Errors.StateConflictError.t() | PetstoreClient.Errors.AccessRefusalError.t()
-@type PetstoreClient.Errors.PaginationError.t() :: %PetstoreClient.Errors.PaginationError{__exception__: true, message: String.t(), request_path: String.t() | nil}
-@type PetstoreClient.Errors.PayloadTooLargeError.t() :: %PetstoreClient.Errors.PayloadTooLargeError{__exception__: true, cause: Exception.t() | nil, error_body: term() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer()}
-@type PetstoreClient.Errors.PaymentRequiredError.t() :: %PetstoreClient.Errors.PaymentRequiredError{__exception__: true, cause: Exception.t() | nil, error_body: term() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer()}
-@type PetstoreClient.Errors.ProjectNotFoundError.t() :: %PetstoreClient.Errors.ProjectNotFoundError{__exception__: true, cause: Exception.t() | nil, error_body: PetstoreClient.Models.ProjectNotFound.t() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer() | nil}
-@type PetstoreClient.Errors.RejectedRequestError.t() :: %PetstoreClient.Errors.RejectedRequestError{__exception__: true, cause: Exception.t() | nil, error_body: PetstoreClient.Models.RejectedRequest.t() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer() | nil}
-@type PetstoreClient.Errors.RequestTimeoutError.t() :: %PetstoreClient.Errors.RequestTimeoutError{__exception__: true, cause: Exception.t() | nil, error_body: term() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer()}
-@type PetstoreClient.Errors.ResponseTooLargeError.t() :: %PetstoreClient.Errors.ResponseTooLargeError{__exception__: true, cause: Exception.t() | nil, error_body: term() | nil, limit: pos_integer() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer() | nil}
-@type PetstoreClient.Errors.SerializationError.t() :: %PetstoreClient.Errors.SerializationError{__exception__: true, cause: Exception.t() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer() | nil}
-@type PetstoreClient.Errors.ServerError.t() :: %PetstoreClient.Errors.ServerError{__exception__: true, cause: Exception.t() | nil, error_body: term() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer() | nil}
-@type PetstoreClient.Errors.ServiceUnavailableError.t() :: %PetstoreClient.Errors.ServiceUnavailableError{__exception__: true, cause: Exception.t() | nil, error_body: term() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer()}
-@type PetstoreClient.Errors.StateConflictError.t() :: %PetstoreClient.Errors.StateConflictError{__exception__: true, cause: Exception.t() | nil, error_body: PetstoreClient.Models.StateConflict.t() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer() | nil}
-@type PetstoreClient.Errors.StreamError.t() :: %PetstoreClient.Errors.StreamError{__exception__: true, cause: Exception.t() | nil, error_body: term() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer() | nil}
-@type PetstoreClient.Errors.TooManyRequestsError.t() :: %PetstoreClient.Errors.TooManyRequestsError{__exception__: true, cause: Exception.t() | nil, error_body: term() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer()}
-@type PetstoreClient.Errors.UnauthorizedError.t() :: %PetstoreClient.Errors.UnauthorizedError{__exception__: true, cause: Exception.t() | nil, error_body: term() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer()}
-@type PetstoreClient.Errors.UnexpectedFailureError.t() :: %PetstoreClient.Errors.UnexpectedFailureError{__exception__: true, cause: Exception.t() | nil, error_body: PetstoreClient.Models.UnexpectedFailure.t() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer() | nil}
-@type PetstoreClient.Errors.UnprocessableEntityError.t() :: %PetstoreClient.Errors.UnprocessableEntityError{__exception__: true, cause: Exception.t() | nil, error_body: term() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer()}
-@type PetstoreClient.Errors.UnsupportedMediaTypeError.t() :: %PetstoreClient.Errors.UnsupportedMediaTypeError{__exception__: true, cause: Exception.t() | nil, error_body: term() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer()}
-@type PetstoreClient.Errors.UpstreamFailureError.t() :: %PetstoreClient.Errors.UpstreamFailureError{__exception__: true, cause: Exception.t() | nil, error_body: PetstoreClient.Models.UpstreamFailure.t() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer() | nil}
+@type PetstoreClient.Errors.AccessRefusalException.t() :: %PetstoreClient.Errors.AccessRefusalException{__exception__: true, cause: Exception.t() | nil, error_body: PetstoreClient.Models.AccessRefusal.t() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer() | nil}
+@type PetstoreClient.Errors.ApiException.t() :: %PetstoreClient.Errors.ApiException{__exception__: true, cause: Exception.t() | nil, error_body: term() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer() | nil}
+@type PetstoreClient.Errors.BadGatewayException.t() :: %PetstoreClient.Errors.BadGatewayException{__exception__: true, cause: Exception.t() | nil, error_body: term() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer()}
+@type PetstoreClient.Errors.BadRequestException.t() :: %PetstoreClient.Errors.BadRequestException{__exception__: true, cause: Exception.t() | nil, error_body: term() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer()}
+@type PetstoreClient.Errors.CancelledException.t() :: %PetstoreClient.Errors.CancelledException{__exception__: true, message: String.t()}
+@type PetstoreClient.Errors.ClientException.t() :: %PetstoreClient.Errors.ClientException{__exception__: true, cause: Exception.t() | nil, error_body: term() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer() | nil}
+@type PetstoreClient.Errors.ConflictException.t() :: %PetstoreClient.Errors.ConflictException{__exception__: true, cause: Exception.t() | nil, error_body: term() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer()}
+@type PetstoreClient.Errors.ForbiddenException.t() :: %PetstoreClient.Errors.ForbiddenException{__exception__: true, cause: Exception.t() | nil, error_body: term() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer()}
+@type PetstoreClient.Errors.GatewayTimeoutException.t() :: %PetstoreClient.Errors.GatewayTimeoutException{__exception__: true, cause: Exception.t() | nil, error_body: term() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer()}
+@type PetstoreClient.Errors.GoneException.t() :: %PetstoreClient.Errors.GoneException{__exception__: true, cause: Exception.t() | nil, error_body: term() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer()}
+@type PetstoreClient.Errors.InternalServerErrorException.t() :: %PetstoreClient.Errors.InternalServerErrorException{__exception__: true, cause: Exception.t() | nil, error_body: term() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer()}
+@type PetstoreClient.Errors.LockedException.t() :: %PetstoreClient.Errors.LockedException{__exception__: true, cause: Exception.t() | nil, error_body: term() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer()}
+@type PetstoreClient.Errors.MemberNotFoundException.t() :: %PetstoreClient.Errors.MemberNotFoundException{__exception__: true, cause: Exception.t() | nil, error_body: PetstoreClient.Models.MemberNotFound.t() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer() | nil}
+@type PetstoreClient.Errors.MethodNotAllowedException.t() :: %PetstoreClient.Errors.MethodNotAllowedException{__exception__: true, cause: Exception.t() | nil, error_body: term() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer()}
+@type PetstoreClient.Errors.NetworkException.t() :: %PetstoreClient.Errors.NetworkException{__exception__: true, cause: Exception.t() | nil, error_body: term() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer() | nil}
+@type PetstoreClient.Errors.NetworkTimeoutException.t() :: %PetstoreClient.Errors.NetworkTimeoutException{__exception__: true, cause: Exception.t() | nil, error_body: term() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer() | nil}
+@type PetstoreClient.Errors.NotFoundException.t() :: %PetstoreClient.Errors.NotFoundException{__exception__: true, cause: Exception.t() | nil, error_body: term() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer()}
+@type PetstoreClient.Errors.NotImplementedException.t() :: %PetstoreClient.Errors.NotImplementedException{__exception__: true, cause: Exception.t() | nil, error_body: term() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer()}
+@type PetstoreClient.Errors.OAuth2ServerException.t() :: %PetstoreClient.Errors.OAuth2ServerException{__exception__: true, code: String.t() | nil, description: String.t() | nil, message: String.t(), raw_body: String.t(), status_code: integer(), uri: String.t() | nil}
+@type PetstoreClient.Errors.OAuth2TokenException.t() :: %PetstoreClient.Errors.OAuth2TokenException{__exception__: true, message: String.t()}
+@type PetstoreClient.Errors.OpenAPIException.t() :: PetstoreClient.Errors.ApiException.t() | PetstoreClient.Errors.ClientException.t() | PetstoreClient.Errors.ServerException.t() | PetstoreClient.Errors.BadRequestException.t() | PetstoreClient.Errors.UnauthorizedException.t() | PetstoreClient.Errors.ForbiddenException.t() | PetstoreClient.Errors.NotFoundException.t() | PetstoreClient.Errors.ConflictException.t() | PetstoreClient.Errors.UnprocessableEntityException.t() | PetstoreClient.Errors.TooManyRequestsException.t() | PetstoreClient.Errors.PaymentRequiredException.t() | PetstoreClient.Errors.MethodNotAllowedException.t() | PetstoreClient.Errors.RequestTimeoutException.t() | PetstoreClient.Errors.GoneException.t() | PetstoreClient.Errors.PayloadTooLargeException.t() | PetstoreClient.Errors.UnsupportedMediaTypeException.t() | PetstoreClient.Errors.LockedException.t() | PetstoreClient.Errors.NotImplementedException.t() | PetstoreClient.Errors.BadGatewayException.t() | PetstoreClient.Errors.ServiceUnavailableException.t() | PetstoreClient.Errors.GatewayTimeoutException.t() | PetstoreClient.Errors.InternalServerErrorException.t() | PetstoreClient.Errors.NetworkException.t() | PetstoreClient.Errors.NetworkTimeoutException.t() | PetstoreClient.Errors.StreamException.t() | PetstoreClient.Errors.ResponseTooLargeException.t() | PetstoreClient.Errors.PaginationException.t() | PetstoreClient.Errors.SerializationException.t() | PetstoreClient.Errors.OAuth2ServerException.t() | PetstoreClient.Errors.OAuth2TokenException.t() | PetstoreClient.Errors.UnexpectedFailureException.t() | PetstoreClient.Errors.MemberNotFoundException.t() | PetstoreClient.Errors.ProjectNotFoundException.t() | PetstoreClient.Errors.RejectedRequestException.t() | PetstoreClient.Errors.UpstreamFailureException.t() | PetstoreClient.Errors.StateConflictException.t() | PetstoreClient.Errors.AccessRefusalException.t()
+@type PetstoreClient.Errors.PaginationException.t() :: %PetstoreClient.Errors.PaginationException{__exception__: true, message: String.t(), request_path: String.t() | nil}
+@type PetstoreClient.Errors.PayloadTooLargeException.t() :: %PetstoreClient.Errors.PayloadTooLargeException{__exception__: true, cause: Exception.t() | nil, error_body: term() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer()}
+@type PetstoreClient.Errors.PaymentRequiredException.t() :: %PetstoreClient.Errors.PaymentRequiredException{__exception__: true, cause: Exception.t() | nil, error_body: term() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer()}
+@type PetstoreClient.Errors.ProjectNotFoundException.t() :: %PetstoreClient.Errors.ProjectNotFoundException{__exception__: true, cause: Exception.t() | nil, error_body: PetstoreClient.Models.ProjectNotFound.t() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer() | nil}
+@type PetstoreClient.Errors.RejectedRequestException.t() :: %PetstoreClient.Errors.RejectedRequestException{__exception__: true, cause: Exception.t() | nil, error_body: PetstoreClient.Models.RejectedRequest.t() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer() | nil}
+@type PetstoreClient.Errors.RequestTimeoutException.t() :: %PetstoreClient.Errors.RequestTimeoutException{__exception__: true, cause: Exception.t() | nil, error_body: term() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer()}
+@type PetstoreClient.Errors.ResponseTooLargeException.t() :: %PetstoreClient.Errors.ResponseTooLargeException{__exception__: true, cause: Exception.t() | nil, error_body: term() | nil, limit: pos_integer() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer() | nil}
+@type PetstoreClient.Errors.SerializationException.t() :: %PetstoreClient.Errors.SerializationException{__exception__: true, cause: Exception.t() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer() | nil}
+@type PetstoreClient.Errors.ServerException.t() :: %PetstoreClient.Errors.ServerException{__exception__: true, cause: Exception.t() | nil, error_body: term() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer() | nil}
+@type PetstoreClient.Errors.ServiceUnavailableException.t() :: %PetstoreClient.Errors.ServiceUnavailableException{__exception__: true, cause: Exception.t() | nil, error_body: term() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer()}
+@type PetstoreClient.Errors.StateConflictException.t() :: %PetstoreClient.Errors.StateConflictException{__exception__: true, cause: Exception.t() | nil, error_body: PetstoreClient.Models.StateConflict.t() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer() | nil}
+@type PetstoreClient.Errors.StreamException.t() :: %PetstoreClient.Errors.StreamException{__exception__: true, cause: Exception.t() | nil, error_body: term() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer() | nil}
+@type PetstoreClient.Errors.TooManyRequestsException.t() :: %PetstoreClient.Errors.TooManyRequestsException{__exception__: true, cause: Exception.t() | nil, error_body: term() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer()}
+@type PetstoreClient.Errors.UnauthorizedException.t() :: %PetstoreClient.Errors.UnauthorizedException{__exception__: true, cause: Exception.t() | nil, error_body: term() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer()}
+@type PetstoreClient.Errors.UnexpectedFailureException.t() :: %PetstoreClient.Errors.UnexpectedFailureException{__exception__: true, cause: Exception.t() | nil, error_body: PetstoreClient.Models.UnexpectedFailure.t() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer() | nil}
+@type PetstoreClient.Errors.UnprocessableEntityException.t() :: %PetstoreClient.Errors.UnprocessableEntityException{__exception__: true, cause: Exception.t() | nil, error_body: term() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer()}
+@type PetstoreClient.Errors.UnsupportedMediaTypeException.t() :: %PetstoreClient.Errors.UnsupportedMediaTypeException{__exception__: true, cause: Exception.t() | nil, error_body: term() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer()}
+@type PetstoreClient.Errors.UpstreamFailureException.t() :: %PetstoreClient.Errors.UpstreamFailureException{__exception__: true, cause: Exception.t() | nil, error_body: PetstoreClient.Models.UpstreamFailure.t() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: integer() | nil}
 @type PetstoreClient.EventStream.lines() :: %{buffer: binary(), skip_lf: boolean(), first: boolean(), max: pos_integer()}
 @type PetstoreClient.EventStream.parser() :: %{lines: lines(), data: [binary()], data_size: non_neg_integer(), name: String.t(), id_buffer: String.t(), last_event_id: String.t(), retry: non_neg_integer() | nil, max: pos_integer()}
 @type PetstoreClient.EventStream.raw_event() :: %{id: String.t() | nil, event: String.t(), data: String.t(), retry: non_neg_integer() | nil}
@@ -1162,51 +1162,51 @@ def PetstoreClient.DefaultApiClient.request_options/1 (PetstoreClient.TransportO
 def PetstoreClient.DefaultApiClient.send_request/5 (t(), method :: atom(), url :: String.t(), headers :: %{optional(String.t()) => String.t()}, body :: term() | nil) :: PetstoreClient.ApiHttpResponse.t()
 def PetstoreClient.DefaultApiClient.send_request/6 (t(), method :: atom(), url :: String.t(), headers :: %{optional(String.t()) => String.t()}, body :: term() | nil, opts :: keyword()) :: PetstoreClient.ApiHttpResponse.t()
 def PetstoreClient.DefaultApiClient.send_streaming/6 (t(), method :: atom(), url :: String.t(), headers :: %{optional(String.t()) => String.t()}, body :: term() | nil, opts :: keyword()) :: PetstoreClient.ApiStreamResponse.t()
-def PetstoreClient.Errors.AccessRefusalError.from_error_response/3 (integer(), PetstoreClient.ResponseHeaders.t() | nil, String.t() | nil) :: Exception.t()
-def PetstoreClient.Errors.AccessRefusalError.typed_error_body/1 (t()) :: PetstoreClient.Models.AccessRefusal.t() | nil
-def PetstoreClient.Errors.ApiError.api_error?/1 (term()) :: boolean()
-def PetstoreClient.Errors.ApiError.from_response/3 (integer(), PetstoreClient.ResponseHeaders.t() | nil, String.t() | nil) :: Exception.t()
-def PetstoreClient.Errors.ApiError.from_response/4 (integer(), PetstoreClient.ResponseHeaders.t() | nil, String.t() | nil, %{optional(String.t()) => module()}) :: Exception.t()
-def PetstoreClient.Errors.ApiError.request_id/1 (term()) :: String.t() | nil
-def PetstoreClient.Errors.ApiError.retryable?/1 (term()) :: boolean()
-def PetstoreClient.Errors.ApiError.specialises?/2 (term(), module()) :: boolean()
-def PetstoreClient.Errors.ApiError.typed_error_body/2 (struct(), String.t()) :: term()
-def PetstoreClient.Errors.BadGatewayError.bad_gateway?/1 (term()) :: boolean()
-def PetstoreClient.Errors.BadRequestError.bad_request?/1 (term()) :: boolean()
-def PetstoreClient.Errors.ClientError.client_error?/1 (term()) :: boolean()
-def PetstoreClient.Errors.ConflictError.conflict?/1 (term()) :: boolean()
-def PetstoreClient.Errors.ForbiddenError.forbidden?/1 (term()) :: boolean()
-def PetstoreClient.Errors.GatewayTimeoutError.gateway_timeout?/1 (term()) :: boolean()
-def PetstoreClient.Errors.GoneError.gone?/1 (term()) :: boolean()
-def PetstoreClient.Errors.InternalServerError.internal_server_error?/1 (term()) :: boolean()
-def PetstoreClient.Errors.LockedError.locked?/1 (term()) :: boolean()
-def PetstoreClient.Errors.MemberNotFoundError.from_error_response/3 (integer(), PetstoreClient.ResponseHeaders.t() | nil, String.t() | nil) :: Exception.t()
-def PetstoreClient.Errors.MemberNotFoundError.typed_error_body/1 (t()) :: PetstoreClient.Models.MemberNotFound.t() | nil
-def PetstoreClient.Errors.MethodNotAllowedError.method_not_allowed?/1 (term()) :: boolean()
-def PetstoreClient.Errors.NetworkError.network_error?/1 (term()) :: boolean()
-def PetstoreClient.Errors.NotFoundError.not_found?/1 (term()) :: boolean()
-def PetstoreClient.Errors.NotImplementedError.not_implemented?/1 (term()) :: boolean()
-def PetstoreClient.Errors.OpenAPIError.exceptions/0 () :: [module(), ...]
-def PetstoreClient.Errors.OpenAPIError.open_api_error?/1 (term()) :: boolean()
-def PetstoreClient.Errors.PayloadTooLargeError.payload_too_large?/1 (term()) :: boolean()
-def PetstoreClient.Errors.PaymentRequiredError.payment_required?/1 (term()) :: boolean()
-def PetstoreClient.Errors.ProjectNotFoundError.from_error_response/3 (integer(), PetstoreClient.ResponseHeaders.t() | nil, String.t() | nil) :: Exception.t()
-def PetstoreClient.Errors.ProjectNotFoundError.typed_error_body/1 (t()) :: PetstoreClient.Models.ProjectNotFound.t() | nil
-def PetstoreClient.Errors.RejectedRequestError.from_error_response/3 (integer(), PetstoreClient.ResponseHeaders.t() | nil, String.t() | nil) :: Exception.t()
-def PetstoreClient.Errors.RejectedRequestError.typed_error_body/1 (t()) :: PetstoreClient.Models.RejectedRequest.t() | nil
-def PetstoreClient.Errors.RequestTimeoutError.request_timeout?/1 (term()) :: boolean()
-def PetstoreClient.Errors.ServerError.server_error?/1 (term()) :: boolean()
-def PetstoreClient.Errors.ServiceUnavailableError.service_unavailable?/1 (term()) :: boolean()
-def PetstoreClient.Errors.StateConflictError.from_error_response/3 (integer(), PetstoreClient.ResponseHeaders.t() | nil, String.t() | nil) :: Exception.t()
-def PetstoreClient.Errors.StateConflictError.typed_error_body/1 (t()) :: PetstoreClient.Models.StateConflict.t() | nil
-def PetstoreClient.Errors.TooManyRequestsError.too_many_requests?/1 (term()) :: boolean()
-def PetstoreClient.Errors.UnauthorizedError.unauthorized?/1 (term()) :: boolean()
-def PetstoreClient.Errors.UnexpectedFailureError.from_error_response/3 (integer(), PetstoreClient.ResponseHeaders.t() | nil, String.t() | nil) :: Exception.t()
-def PetstoreClient.Errors.UnexpectedFailureError.typed_error_body/1 (t()) :: PetstoreClient.Models.UnexpectedFailure.t() | nil
-def PetstoreClient.Errors.UnprocessableEntityError.unprocessable_entity?/1 (term()) :: boolean()
-def PetstoreClient.Errors.UnsupportedMediaTypeError.unsupported_media_type?/1 (term()) :: boolean()
-def PetstoreClient.Errors.UpstreamFailureError.from_error_response/3 (integer(), PetstoreClient.ResponseHeaders.t() | nil, String.t() | nil) :: Exception.t()
-def PetstoreClient.Errors.UpstreamFailureError.typed_error_body/1 (t()) :: PetstoreClient.Models.UpstreamFailure.t() | nil
+def PetstoreClient.Errors.AccessRefusalException.from_error_response/3 (integer(), PetstoreClient.ResponseHeaders.t() | nil, String.t() | nil) :: Exception.t()
+def PetstoreClient.Errors.AccessRefusalException.typed_error_body/1 (t()) :: PetstoreClient.Models.AccessRefusal.t() | nil
+def PetstoreClient.Errors.ApiException.api_error?/1 (term()) :: boolean()
+def PetstoreClient.Errors.ApiException.from_response/3 (integer(), PetstoreClient.ResponseHeaders.t() | nil, String.t() | nil) :: Exception.t()
+def PetstoreClient.Errors.ApiException.from_response/4 (integer(), PetstoreClient.ResponseHeaders.t() | nil, String.t() | nil, %{optional(String.t()) => module()}) :: Exception.t()
+def PetstoreClient.Errors.ApiException.request_id/1 (term()) :: String.t() | nil
+def PetstoreClient.Errors.ApiException.retryable?/1 (term()) :: boolean()
+def PetstoreClient.Errors.ApiException.specialises?/2 (term(), module()) :: boolean()
+def PetstoreClient.Errors.ApiException.typed_error_body/2 (struct(), String.t()) :: term()
+def PetstoreClient.Errors.BadGatewayException.bad_gateway?/1 (term()) :: boolean()
+def PetstoreClient.Errors.BadRequestException.bad_request?/1 (term()) :: boolean()
+def PetstoreClient.Errors.ClientException.client_error?/1 (term()) :: boolean()
+def PetstoreClient.Errors.ConflictException.conflict?/1 (term()) :: boolean()
+def PetstoreClient.Errors.ForbiddenException.forbidden?/1 (term()) :: boolean()
+def PetstoreClient.Errors.GatewayTimeoutException.gateway_timeout?/1 (term()) :: boolean()
+def PetstoreClient.Errors.GoneException.gone?/1 (term()) :: boolean()
+def PetstoreClient.Errors.InternalServerErrorException.internal_server_error?/1 (term()) :: boolean()
+def PetstoreClient.Errors.LockedException.locked?/1 (term()) :: boolean()
+def PetstoreClient.Errors.MemberNotFoundException.from_error_response/3 (integer(), PetstoreClient.ResponseHeaders.t() | nil, String.t() | nil) :: Exception.t()
+def PetstoreClient.Errors.MemberNotFoundException.typed_error_body/1 (t()) :: PetstoreClient.Models.MemberNotFound.t() | nil
+def PetstoreClient.Errors.MethodNotAllowedException.method_not_allowed?/1 (term()) :: boolean()
+def PetstoreClient.Errors.NetworkException.network_error?/1 (term()) :: boolean()
+def PetstoreClient.Errors.NotFoundException.not_found?/1 (term()) :: boolean()
+def PetstoreClient.Errors.NotImplementedException.not_implemented?/1 (term()) :: boolean()
+def PetstoreClient.Errors.OpenAPIException.exceptions/0 () :: [module(), ...]
+def PetstoreClient.Errors.OpenAPIException.open_api_error?/1 (term()) :: boolean()
+def PetstoreClient.Errors.PayloadTooLargeException.payload_too_large?/1 (term()) :: boolean()
+def PetstoreClient.Errors.PaymentRequiredException.payment_required?/1 (term()) :: boolean()
+def PetstoreClient.Errors.ProjectNotFoundException.from_error_response/3 (integer(), PetstoreClient.ResponseHeaders.t() | nil, String.t() | nil) :: Exception.t()
+def PetstoreClient.Errors.ProjectNotFoundException.typed_error_body/1 (t()) :: PetstoreClient.Models.ProjectNotFound.t() | nil
+def PetstoreClient.Errors.RejectedRequestException.from_error_response/3 (integer(), PetstoreClient.ResponseHeaders.t() | nil, String.t() | nil) :: Exception.t()
+def PetstoreClient.Errors.RejectedRequestException.typed_error_body/1 (t()) :: PetstoreClient.Models.RejectedRequest.t() | nil
+def PetstoreClient.Errors.RequestTimeoutException.request_timeout?/1 (term()) :: boolean()
+def PetstoreClient.Errors.ServerException.server_error?/1 (term()) :: boolean()
+def PetstoreClient.Errors.ServiceUnavailableException.service_unavailable?/1 (term()) :: boolean()
+def PetstoreClient.Errors.StateConflictException.from_error_response/3 (integer(), PetstoreClient.ResponseHeaders.t() | nil, String.t() | nil) :: Exception.t()
+def PetstoreClient.Errors.StateConflictException.typed_error_body/1 (t()) :: PetstoreClient.Models.StateConflict.t() | nil
+def PetstoreClient.Errors.TooManyRequestsException.too_many_requests?/1 (term()) :: boolean()
+def PetstoreClient.Errors.UnauthorizedException.unauthorized?/1 (term()) :: boolean()
+def PetstoreClient.Errors.UnexpectedFailureException.from_error_response/3 (integer(), PetstoreClient.ResponseHeaders.t() | nil, String.t() | nil) :: Exception.t()
+def PetstoreClient.Errors.UnexpectedFailureException.typed_error_body/1 (t()) :: PetstoreClient.Models.UnexpectedFailure.t() | nil
+def PetstoreClient.Errors.UnprocessableEntityException.unprocessable_entity?/1 (term()) :: boolean()
+def PetstoreClient.Errors.UnsupportedMediaTypeException.unsupported_media_type?/1 (term()) :: boolean()
+def PetstoreClient.Errors.UpstreamFailureException.from_error_response/3 (integer(), PetstoreClient.ResponseHeaders.t() | nil, String.t() | nil) :: Exception.t()
+def PetstoreClient.Errors.UpstreamFailureException.typed_error_body/1 (t()) :: PetstoreClient.Models.UpstreamFailure.t() | nil
 def PetstoreClient.EventStream.last_event_id/1 (parser()) :: String.t()
 def PetstoreClient.EventStream.new_lines/1 (pos_integer()) :: lines()
 def PetstoreClient.EventStream.new_parser/2 (pos_integer(), String.t() | nil) :: parser()
@@ -2624,45 +2624,45 @@ defmodule PetstoreClient.Clock
 defmodule PetstoreClient.Clock.System
 defmodule PetstoreClient.Configuration
 defmodule PetstoreClient.DefaultApiClient
-defmodule PetstoreClient.Errors.AccessRefusalError
-defmodule PetstoreClient.Errors.ApiError
-defmodule PetstoreClient.Errors.BadGatewayError
-defmodule PetstoreClient.Errors.BadRequestError
-defmodule PetstoreClient.Errors.CancelledError
-defmodule PetstoreClient.Errors.ClientError
-defmodule PetstoreClient.Errors.ConflictError
-defmodule PetstoreClient.Errors.ForbiddenError
-defmodule PetstoreClient.Errors.GatewayTimeoutError
-defmodule PetstoreClient.Errors.GoneError
-defmodule PetstoreClient.Errors.InternalServerError
-defmodule PetstoreClient.Errors.LockedError
-defmodule PetstoreClient.Errors.MemberNotFoundError
-defmodule PetstoreClient.Errors.MethodNotAllowedError
-defmodule PetstoreClient.Errors.NetworkError
-defmodule PetstoreClient.Errors.NetworkTimeoutError
-defmodule PetstoreClient.Errors.NotFoundError
-defmodule PetstoreClient.Errors.NotImplementedError
-defmodule PetstoreClient.Errors.OAuth2ServerError
-defmodule PetstoreClient.Errors.OAuth2TokenError
-defmodule PetstoreClient.Errors.OpenAPIError
-defmodule PetstoreClient.Errors.PaginationError
-defmodule PetstoreClient.Errors.PayloadTooLargeError
-defmodule PetstoreClient.Errors.PaymentRequiredError
-defmodule PetstoreClient.Errors.ProjectNotFoundError
-defmodule PetstoreClient.Errors.RejectedRequestError
-defmodule PetstoreClient.Errors.RequestTimeoutError
-defmodule PetstoreClient.Errors.ResponseTooLargeError
-defmodule PetstoreClient.Errors.SerializationError
-defmodule PetstoreClient.Errors.ServerError
-defmodule PetstoreClient.Errors.ServiceUnavailableError
-defmodule PetstoreClient.Errors.StateConflictError
-defmodule PetstoreClient.Errors.StreamError
-defmodule PetstoreClient.Errors.TooManyRequestsError
-defmodule PetstoreClient.Errors.UnauthorizedError
-defmodule PetstoreClient.Errors.UnexpectedFailureError
-defmodule PetstoreClient.Errors.UnprocessableEntityError
-defmodule PetstoreClient.Errors.UnsupportedMediaTypeError
-defmodule PetstoreClient.Errors.UpstreamFailureError
+defmodule PetstoreClient.Errors.AccessRefusalException
+defmodule PetstoreClient.Errors.ApiException
+defmodule PetstoreClient.Errors.BadGatewayException
+defmodule PetstoreClient.Errors.BadRequestException
+defmodule PetstoreClient.Errors.CancelledException
+defmodule PetstoreClient.Errors.ClientException
+defmodule PetstoreClient.Errors.ConflictException
+defmodule PetstoreClient.Errors.ForbiddenException
+defmodule PetstoreClient.Errors.GatewayTimeoutException
+defmodule PetstoreClient.Errors.GoneException
+defmodule PetstoreClient.Errors.InternalServerErrorException
+defmodule PetstoreClient.Errors.LockedException
+defmodule PetstoreClient.Errors.MemberNotFoundException
+defmodule PetstoreClient.Errors.MethodNotAllowedException
+defmodule PetstoreClient.Errors.NetworkException
+defmodule PetstoreClient.Errors.NetworkTimeoutException
+defmodule PetstoreClient.Errors.NotFoundException
+defmodule PetstoreClient.Errors.NotImplementedException
+defmodule PetstoreClient.Errors.OAuth2ServerException
+defmodule PetstoreClient.Errors.OAuth2TokenException
+defmodule PetstoreClient.Errors.OpenAPIException
+defmodule PetstoreClient.Errors.PaginationException
+defmodule PetstoreClient.Errors.PayloadTooLargeException
+defmodule PetstoreClient.Errors.PaymentRequiredException
+defmodule PetstoreClient.Errors.ProjectNotFoundException
+defmodule PetstoreClient.Errors.RejectedRequestException
+defmodule PetstoreClient.Errors.RequestTimeoutException
+defmodule PetstoreClient.Errors.ResponseTooLargeException
+defmodule PetstoreClient.Errors.SerializationException
+defmodule PetstoreClient.Errors.ServerException
+defmodule PetstoreClient.Errors.ServiceUnavailableException
+defmodule PetstoreClient.Errors.StateConflictException
+defmodule PetstoreClient.Errors.StreamException
+defmodule PetstoreClient.Errors.TooManyRequestsException
+defmodule PetstoreClient.Errors.UnauthorizedException
+defmodule PetstoreClient.Errors.UnexpectedFailureException
+defmodule PetstoreClient.Errors.UnprocessableEntityException
+defmodule PetstoreClient.Errors.UnsupportedMediaTypeException
+defmodule PetstoreClient.Errors.UpstreamFailureException
 defmodule PetstoreClient.EventStream
 defmodule PetstoreClient.HeaderSelector
 defmodule PetstoreClient.JsonLinesStream
@@ -2917,44 +2917,44 @@ defstruct PetstoreClient.CancellationToken [:ref]
 defstruct PetstoreClient.Client [:adoptions, :api_client, :authenticator, :documents, :health, :pet, :problems, :schemes, :store, :tasks]
 defstruct PetstoreClient.Configuration [:base_url, :call_hook, :default_headers, :validate_constraints]
 defstruct PetstoreClient.DefaultApiClient [:base_req, :closed, :owners, :proxy_auth_header, :transport_options]
-defstruct PetstoreClient.Errors.AccessRefusalError [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
-defstruct PetstoreClient.Errors.ApiError [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
-defstruct PetstoreClient.Errors.BadGatewayError [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
-defstruct PetstoreClient.Errors.BadRequestError [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
-defstruct PetstoreClient.Errors.CancelledError [:__exception__, :message]
-defstruct PetstoreClient.Errors.ClientError [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
-defstruct PetstoreClient.Errors.ConflictError [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
-defstruct PetstoreClient.Errors.ForbiddenError [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
-defstruct PetstoreClient.Errors.GatewayTimeoutError [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
-defstruct PetstoreClient.Errors.GoneError [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
-defstruct PetstoreClient.Errors.InternalServerError [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
-defstruct PetstoreClient.Errors.LockedError [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
-defstruct PetstoreClient.Errors.MemberNotFoundError [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
-defstruct PetstoreClient.Errors.MethodNotAllowedError [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
-defstruct PetstoreClient.Errors.NetworkError [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
-defstruct PetstoreClient.Errors.NetworkTimeoutError [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
-defstruct PetstoreClient.Errors.NotFoundError [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
-defstruct PetstoreClient.Errors.NotImplementedError [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
-defstruct PetstoreClient.Errors.OAuth2ServerError [:__exception__, :code, :description, :message, :raw_body, :status_code, :uri]
-defstruct PetstoreClient.Errors.OAuth2TokenError [:__exception__, :message]
-defstruct PetstoreClient.Errors.PaginationError [:__exception__, :message, :request_path]
-defstruct PetstoreClient.Errors.PayloadTooLargeError [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
-defstruct PetstoreClient.Errors.PaymentRequiredError [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
-defstruct PetstoreClient.Errors.ProjectNotFoundError [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
-defstruct PetstoreClient.Errors.RejectedRequestError [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
-defstruct PetstoreClient.Errors.RequestTimeoutError [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
-defstruct PetstoreClient.Errors.ResponseTooLargeError [:__exception__, :cause, :error_body, :limit, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
-defstruct PetstoreClient.Errors.SerializationError [:__exception__, :cause, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
-defstruct PetstoreClient.Errors.ServerError [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
-defstruct PetstoreClient.Errors.ServiceUnavailableError [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
-defstruct PetstoreClient.Errors.StateConflictError [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
-defstruct PetstoreClient.Errors.StreamError [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
-defstruct PetstoreClient.Errors.TooManyRequestsError [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
-defstruct PetstoreClient.Errors.UnauthorizedError [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
-defstruct PetstoreClient.Errors.UnexpectedFailureError [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
-defstruct PetstoreClient.Errors.UnprocessableEntityError [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
-defstruct PetstoreClient.Errors.UnsupportedMediaTypeError [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
-defstruct PetstoreClient.Errors.UpstreamFailureError [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
+defstruct PetstoreClient.Errors.AccessRefusalException [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
+defstruct PetstoreClient.Errors.ApiException [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
+defstruct PetstoreClient.Errors.BadGatewayException [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
+defstruct PetstoreClient.Errors.BadRequestException [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
+defstruct PetstoreClient.Errors.CancelledException [:__exception__, :message]
+defstruct PetstoreClient.Errors.ClientException [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
+defstruct PetstoreClient.Errors.ConflictException [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
+defstruct PetstoreClient.Errors.ForbiddenException [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
+defstruct PetstoreClient.Errors.GatewayTimeoutException [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
+defstruct PetstoreClient.Errors.GoneException [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
+defstruct PetstoreClient.Errors.InternalServerErrorException [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
+defstruct PetstoreClient.Errors.LockedException [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
+defstruct PetstoreClient.Errors.MemberNotFoundException [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
+defstruct PetstoreClient.Errors.MethodNotAllowedException [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
+defstruct PetstoreClient.Errors.NetworkException [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
+defstruct PetstoreClient.Errors.NetworkTimeoutException [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
+defstruct PetstoreClient.Errors.NotFoundException [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
+defstruct PetstoreClient.Errors.NotImplementedException [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
+defstruct PetstoreClient.Errors.OAuth2ServerException [:__exception__, :code, :description, :message, :raw_body, :status_code, :uri]
+defstruct PetstoreClient.Errors.OAuth2TokenException [:__exception__, :message]
+defstruct PetstoreClient.Errors.PaginationException [:__exception__, :message, :request_path]
+defstruct PetstoreClient.Errors.PayloadTooLargeException [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
+defstruct PetstoreClient.Errors.PaymentRequiredException [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
+defstruct PetstoreClient.Errors.ProjectNotFoundException [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
+defstruct PetstoreClient.Errors.RejectedRequestException [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
+defstruct PetstoreClient.Errors.RequestTimeoutException [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
+defstruct PetstoreClient.Errors.ResponseTooLargeException [:__exception__, :cause, :error_body, :limit, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
+defstruct PetstoreClient.Errors.SerializationException [:__exception__, :cause, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
+defstruct PetstoreClient.Errors.ServerException [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
+defstruct PetstoreClient.Errors.ServiceUnavailableException [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
+defstruct PetstoreClient.Errors.StateConflictException [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
+defstruct PetstoreClient.Errors.StreamException [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
+defstruct PetstoreClient.Errors.TooManyRequestsException [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
+defstruct PetstoreClient.Errors.UnauthorizedException [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
+defstruct PetstoreClient.Errors.UnexpectedFailureException [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
+defstruct PetstoreClient.Errors.UnprocessableEntityException [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
+defstruct PetstoreClient.Errors.UnsupportedMediaTypeException [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
+defstruct PetstoreClient.Errors.UpstreamFailureException [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
 defstruct PetstoreClient.JsonLinesStream [:counters, :decoder, :headers, :max_bytes, :record_separated, :source, :status_code]
 defstruct PetstoreClient.Models.Account [:id, :password, :username]
 defstruct PetstoreClient.Models.Allowance [:by_group, :codes, :confirmed, :count, :grade, :label, :limits, :offset, :parts, :ratio, :reference, :references_by_name, :rows, :step, :tier, :weight]

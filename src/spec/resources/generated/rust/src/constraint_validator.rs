@@ -19,7 +19,7 @@ use std::sync::{LazyLock, Mutex};
 
 use regex::Regex;
 
-use crate::errors::configuration_error::ConfigurationError;
+use crate::errors::configuration_exception::ConfigurationException;
 
 /// The keyword one check enforces.
 #[derive(Clone, Copy)]
@@ -144,11 +144,11 @@ impl<T: Constrained> Constrained for Box<T> {
 /// A value that holds models with keywords: the model itself, an absent value,
 /// a box or a list, whose items are checked with their index in the path.
 trait Validated {
-    fn validate(&self, path: &str) -> Result<(), ConfigurationError>;
+    fn validate(&self, path: &str) -> Result<(), ConfigurationException>;
 }
 
 impl<T: Validated> Validated for Option<T> {
-    fn validate(&self, path: &str) -> Result<(), ConfigurationError> {
+    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
         match self {
             Some(value) => value.validate(path),
             None => Ok(()),
@@ -157,13 +157,13 @@ impl<T: Validated> Validated for Option<T> {
 }
 
 impl<T: Validated> Validated for Box<T> {
-    fn validate(&self, path: &str) -> Result<(), ConfigurationError> {
+    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
         self.as_ref().validate(path)
     }
 }
 
 impl<T: Validated> Validated for Vec<T> {
-    fn validate(&self, path: &str) -> Result<(), ConfigurationError> {
+    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
         for (index, item) in self.iter().enumerate() {
             item.validate(&format!("{}[{}]", path, index))?;
         }
@@ -215,13 +215,13 @@ fn check<T: Constrained>(
     value: &T,
     path: &str,
     checks: &[Check],
-) -> Result<(), ConfigurationError> {
+) -> Result<(), ConfigurationException> {
     let Some(view) = value.view() else {
         return Ok(());
     };
     for check in checks {
         if !holds(&view, check) {
-            return Err(ConfigurationError::InvalidRequestBody(format!(
+            return Err(ConfigurationException::InvalidRequestBody(format!(
                 "Invalid request body: {} {}",
                 path, check.rule
             )));
@@ -240,7 +240,7 @@ fn join(path: &str, name: &str) -> String {
 }
 
 impl Validated for crate::models::Allowance {
-    fn validate(&self, path: &str) -> Result<(), ConfigurationError> {
+    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
         {
             const CHECKS: &[Check] = &[
                 Check {
@@ -348,7 +348,7 @@ impl Validated for crate::models::Allowance {
 }
 
 impl Validated for crate::models::AllowanceTier {
-    fn validate(&self, path: &str) -> Result<(), ConfigurationError> {
+    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
         {
             const CHECKS: &[Check] = &[Check {
                 kind: Kind::Minimum,
@@ -381,7 +381,7 @@ impl Validated for crate::models::AllowanceTier {
 }
 
 impl Validated for crate::models::EdgeCases {
-    fn validate(&self, path: &str) -> Result<(), ConfigurationError> {
+    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
         {
             const CHECKS: &[Check] = &[Check {
                 kind: Kind::Pattern,
@@ -396,7 +396,7 @@ impl Validated for crate::models::EdgeCases {
 }
 
 impl Validated for crate::models::Order {
-    fn validate(&self, path: &str) -> Result<(), ConfigurationError> {
+    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
         {
             const CHECKS: &[Check] = &[
                 Check {
@@ -419,7 +419,7 @@ impl Validated for crate::models::Order {
 }
 
 impl Validated for crate::models::Pet {
-    fn validate(&self, path: &str) -> Result<(), ConfigurationError> {
+    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
         {
             const CHECKS: &[Check] = &[
                 Check {
@@ -448,70 +448,70 @@ impl Validated for crate::models::Pet {
 }
 
 impl Validated for crate::models::PetAfterPage {
-    fn validate(&self, path: &str) -> Result<(), ConfigurationError> {
+    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
         self.data.validate(&join(path, "data"))?;
         Ok(())
     }
 }
 
 impl Validated for crate::models::PetArchivePage {
-    fn validate(&self, path: &str) -> Result<(), ConfigurationError> {
+    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
         self.items.validate(&join(path, "items"))?;
         Ok(())
     }
 }
 
 impl Validated for crate::models::PetCatalogPage {
-    fn validate(&self, path: &str) -> Result<(), ConfigurationError> {
+    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
         self.items.validate(&join(path, "items"))?;
         Ok(())
     }
 }
 
 impl Validated for crate::models::PetMatchPage {
-    fn validate(&self, path: &str) -> Result<(), ConfigurationError> {
+    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
         self.pets.validate(&join(path, "pets"))?;
         Ok(())
     }
 }
 
 impl Validated for crate::models::PetNextUrlPage {
-    fn validate(&self, path: &str) -> Result<(), ConfigurationError> {
+    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
         self.items.validate(&join(path, "items"))?;
         Ok(())
     }
 }
 
 impl Validated for crate::models::PetOffsetPage {
-    fn validate(&self, path: &str) -> Result<(), ConfigurationError> {
+    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
         self.items.validate(&join(path, "items"))?;
         Ok(())
     }
 }
 
 impl Validated for crate::models::PetPageNumberPage {
-    fn validate(&self, path: &str) -> Result<(), ConfigurationError> {
+    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
         self.items.validate(&join(path, "items"))?;
         Ok(())
     }
 }
 
 impl Validated for crate::models::PetPassport {
-    fn validate(&self, path: &str) -> Result<(), ConfigurationError> {
+    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
         self.pet.validate(&join(path, "pet"))?;
         Ok(())
     }
 }
 
 impl Validated for crate::models::PetStoreCatalogEntryBatchOfRevisionHistoryEntries {
-    fn validate(&self, path: &str) -> Result<(), ConfigurationError> {
+    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
         self.entries.validate(&join(path, "entries"))?;
         Ok(())
     }
 }
 
 impl Validated for crate::models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields {
-    fn validate(&self, path: &str) -> Result<(), ConfigurationError> {
+    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
         {
             const CHECKS: &[Check] = &[
                 Check {
@@ -539,7 +539,7 @@ impl Validated for crate::models::PetStoreCatalogEntryRevisionHistorySnapshotAud
 }
 
 impl Validated for crate::models::PetWithOwner {
-    fn validate(&self, path: &str) -> Result<(), ConfigurationError> {
+    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
         {
             const CHECKS: &[Check] = &[
                 Check {
@@ -568,7 +568,7 @@ impl Validated for crate::models::PetWithOwner {
 }
 
 impl Validated for crate::models::PriceBounds {
-    fn validate(&self, path: &str) -> Result<(), ConfigurationError> {
+    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
         {
             const CHECKS: &[Check] = &[Check {
                 kind: Kind::ExclusiveMinimum,
@@ -583,7 +583,7 @@ impl Validated for crate::models::PriceBounds {
 }
 
 impl Validated for crate::models::WireNameShapes {
-    fn validate(&self, path: &str) -> Result<(), ConfigurationError> {
+    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
         {
             const CHECKS: &[Check] = &[Check {
                 kind: Kind::Pattern,
@@ -601,7 +601,7 @@ impl Validated for crate::models::WireNameShapes {
 /// every model it holds, depth first in declaration order, and returns the
 /// first violation. A body that is not a model with a keyword, or a list of
 /// one, passes.
-pub(crate) fn validate_request_body(body: &dyn Any) -> Result<(), ConfigurationError> {
+pub(crate) fn validate_request_body(body: &dyn Any) -> Result<(), ConfigurationException> {
     if let Some(model) = body.downcast_ref::<crate::models::Allowance>() {
         return model.validate("");
     }

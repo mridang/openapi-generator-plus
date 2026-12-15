@@ -12011,7 +12011,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
     /**
      * Adds the plain variant of an operation to its group, then each of its other media-type variants
-     * (D261), which {@link #fromOperation} recorded.
+     * (D261), which {@link #fromOperation} recorded. The parent makes an operation id unique within
+     * its group but leaves the nickname at the id it had before, and then numbers a repeated nickname
+     * a second time; the nickname is set to the unique id here so every template reads one name.
      */
     @Override
     public void addOperationToGroup(
@@ -12021,6 +12023,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             CodegenOperation co,
             Map<String, List<CodegenOperation>> operations) {
         super.addOperationToGroup(tag, resourcePath, operation, co, operations);
+        co.nickname = co.operationId;
         final List<MediaVariant> variants = pendingMediaVariants.remove(co);
         if (variants == null) {
             return;
@@ -12028,6 +12031,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         for (final MediaVariant variant : variants) {
             super.addOperationToGroup(
                     tag, resourcePath, variant.operation, variant.codegen, operations);
+            variant.codegen.nickname = variant.codegen.operationId;
             mediaVariantPlains.put(variant.codegen, co);
         }
     }

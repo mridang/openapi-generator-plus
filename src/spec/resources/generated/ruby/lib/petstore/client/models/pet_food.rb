@@ -141,13 +141,13 @@ module Petstore::Client
           # Go / Rust / Python which throw on union no-match (5 of 12
           # SDKs already strict; we promote the other 7 here).
           if discriminator_value.nil?
-            raise ::Petstore::Client::Errors::SerializationError,
+            raise ::Petstore::Client::Errors::SerializationException,
                   "Missing discriminator '#{openapi_discriminator_name}' for PetFood"
           end
 
           klass_name = openapi_discriminator_mapping[discriminator_value.to_s]
           unless klass_name
-            raise ::Petstore::Client::Errors::SerializationError,
+            raise ::Petstore::Client::Errors::SerializationException,
                   "Unknown discriminator value for PetFood: '#{discriminator_value}'"
           end
 

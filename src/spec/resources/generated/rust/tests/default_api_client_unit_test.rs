@@ -580,8 +580,8 @@ async fn a_transport_failure_with_no_response_becomes_a_timeout_or_network_error
         .await
         .expect_err("a refused connection must fail");
     assert!(
-        err.downcast_ref::<NetworkError>().is_some(),
-        "expected NetworkError, got: {}",
+        err.downcast_ref::<NetworkException>().is_some(),
+        "expected NetworkException, got: {}",
         err
     );
     assert!(
@@ -1912,8 +1912,8 @@ fn start_content_encoding_lie_server() -> String {
 /// Gap AL (fleet-wide regression guard) — a server that mislabels its encoding
 /// (declares `Content-Encoding: gzip` but sends plaintext) must surface a
 /// uniform SDK error, NOT crash and NOT pass the corrupted bytes through
-/// silently. The response arrived, so it is an `ApiError` carrying the real
-/// status code — never a `NetworkError`.
+/// silently. The response arrived, so it is an `ApiException` carrying the real
+/// status code — never a `NetworkException`.
 #[tokio::test]
 /* bhv: transport030 */
 async fn a_gzip_content_encoding_over_a_plaintext_body_surfaces_an_api_error() {
@@ -1926,13 +1926,13 @@ async fn a_gzip_content_encoding_over_a_plaintext_body_surfaces_an_api_error() {
         .await
         .expect_err("Gap AL: a Content-Encoding: gzip lie over a plaintext body must error");
     assert!(
-        err.downcast_ref::<NetworkError>().is_none(),
-        "Gap AL: a corrupt compressed body must not be a NetworkError, got: {}",
+        err.downcast_ref::<NetworkException>().is_none(),
+        "Gap AL: a corrupt compressed body must not be a NetworkException, got: {}",
         err
     );
     let api_err = err
-        .downcast_ref::<ApiError>()
-        .unwrap_or_else(|| panic!("Gap AL: expected ApiError, got: {}", err));
+        .downcast_ref::<ApiException>()
+        .unwrap_or_else(|| panic!("Gap AL: expected ApiException, got: {}", err));
     assert_eq!(
         api_err.status_code(),
         200,
@@ -1942,7 +1942,7 @@ async fn a_gzip_content_encoding_over_a_plaintext_body_surfaces_an_api_error() {
         std::error::Error::source(api_err).is_some(),
         "the decompression error must be kept as source()"
     );
-    let _: &dyn OpenAPIError = api_err;
+    let _: &dyn OpenAPIException = api_err;
 }
 
 #[tokio::test]
@@ -1958,13 +1958,13 @@ async fn a_response_whose_content_encoding_does_not_match_its_body_raises_the_ap
         .await
         .expect_err("Gap AL: a Content-Encoding: gzip lie over a plaintext body must error");
     assert!(
-        err.downcast_ref::<NetworkError>().is_none(),
-        "Gap AL: a corrupt compressed body must not be a NetworkError, got: {}",
+        err.downcast_ref::<NetworkException>().is_none(),
+        "Gap AL: a corrupt compressed body must not be a NetworkException, got: {}",
         err
     );
     let api_err = err
-        .downcast_ref::<ApiError>()
-        .unwrap_or_else(|| panic!("Gap AL: expected ApiError, got: {}", err));
+        .downcast_ref::<ApiException>()
+        .unwrap_or_else(|| panic!("Gap AL: expected ApiException, got: {}", err));
     assert_eq!(
         api_err.status_code(),
         200,
@@ -1974,7 +1974,7 @@ async fn a_response_whose_content_encoding_does_not_match_its_body_raises_the_ap
         std::error::Error::source(api_err).is_some(),
         "the decompression error must be kept as source()"
     );
-    let _: &dyn OpenAPIError = api_err;
+    let _: &dyn OpenAPIException = api_err;
 }
 
 /// Starts a server that advertises an unrecognised `Content-Encoding` the
@@ -2005,8 +2005,8 @@ fn start_unknown_content_encoding_server() -> String {
 }
 
 /// An unrecognised `Content-Encoding` the client cannot decode hits the
-/// decompressor's default branch and must surface an `ApiError` carrying the
-/// real status code — never a `NetworkError`, and never the body passed
+/// decompressor's default branch and must surface an `ApiException` carrying the
+/// real status code — never a `NetworkException`, and never the body passed
 /// through still encoded.
 #[tokio::test]
 /* bhv: errors042 */
@@ -2020,19 +2020,19 @@ async fn surfaces_api_error_for_an_unsupported_content_encoding() {
         .await
         .expect_err("an unsupported Content-Encoding must error, not pass the body through");
     assert!(
-        err.downcast_ref::<NetworkError>().is_none(),
-        "an unsupported Content-Encoding must not be a NetworkError, got: {}",
+        err.downcast_ref::<NetworkException>().is_none(),
+        "an unsupported Content-Encoding must not be a NetworkException, got: {}",
         err
     );
     let api_err = err
-        .downcast_ref::<ApiError>()
-        .unwrap_or_else(|| panic!("expected ApiError, got: {}", err));
+        .downcast_ref::<ApiException>()
+        .unwrap_or_else(|| panic!("expected ApiException, got: {}", err));
     assert_eq!(
         api_err.status_code(),
         200,
         "the real status code must be kept"
     );
-    let _: &dyn OpenAPIError = api_err;
+    let _: &dyn OpenAPIException = api_err;
 }
 
 /// Starts a server that returns a zero-byte body while still advertising
@@ -2173,8 +2173,8 @@ async fn a_content_encoding_of_identity_passes_the_body_through_undecoded() {
 }
 
 /// `deflate` means zlib-wrapped data. A headerless RFC 1951 stream under that
-/// name is not decodable and surfaces as an `ApiError` carrying the real
-/// status, never a `NetworkError` and never the raw bytes passed through.
+/// name is not decodable and surfaces as an `ApiException` carrying the real
+/// status, never a `NetworkException` and never the raw bytes passed through.
 #[tokio::test]
 /* bhv: transport049 */
 async fn raw_headerless_deflate_surfaces_api_exception_with_the_real_status() {
@@ -2190,13 +2190,13 @@ async fn raw_headerless_deflate_surfaces_api_exception_with_the_real_status() {
         .await
         .expect_err("a raw DEFLATE stream is not a valid deflate Content-Encoding");
     assert!(
-        err.downcast_ref::<NetworkError>().is_none(),
-        "a corrupt compressed body must not be a NetworkError, got: {}",
+        err.downcast_ref::<NetworkException>().is_none(),
+        "a corrupt compressed body must not be a NetworkException, got: {}",
         err
     );
     let api_err = err
-        .downcast_ref::<ApiError>()
-        .unwrap_or_else(|| panic!("expected ApiError, got: {}", err));
+        .downcast_ref::<ApiException>()
+        .unwrap_or_else(|| panic!("expected ApiException, got: {}", err));
     assert_eq!(
         api_err.status_code(),
         200,
@@ -2249,7 +2249,7 @@ async fn empty_gzip_body_passes_through_as_empty() {
     );
 }
 
-/// A body truncated after the headers is a NetworkError with status 0, because
+/// A body truncated after the headers is a NetworkException with status 0, because
 /// no status reached the caller for the failed call to report.
 #[tokio::test]
 /* bhv: errors038 */
@@ -2267,15 +2267,15 @@ async fn a_body_truncated_after_the_headers_throws_network_error_with_status_0()
     };
 
     let network = err
-        .downcast_ref::<NetworkError>()
-        .unwrap_or_else(|| panic!("expected NetworkError, got: {}", err));
+        .downcast_ref::<NetworkException>()
+        .unwrap_or_else(|| panic!("expected NetworkException, got: {}", err));
     assert_eq!(0, network.api_error().status_code());
 }
 
 /// Gap: a body-read failure that happens AFTER response headers are received
 /// (here a truncated Content-Length response) must be wrapped in the uniform
-/// SDK NetworkError (statusCode 0), not surface as a raw reqwest::Error. Callers
-/// downcast the boxed error to `NetworkError` to confirm the wrapping.
+/// SDK NetworkException (statusCode 0), not surface as a raw reqwest::Error. Callers
+/// downcast the boxed error to `NetworkException` to confirm the wrapping.
 #[tokio::test]
 /* bhv: errors043 */
 async fn wraps_a_body_read_failure_in_network_exception() {
@@ -2293,8 +2293,8 @@ async fn wraps_a_body_read_failure_in_network_exception() {
     );
     let err = result.unwrap_err();
     assert!(
-        err.downcast_ref::<NetworkError>().is_some(),
-        "body-read failure must be wrapped in the SDK NetworkError type, got: {}",
+        err.downcast_ref::<NetworkException>().is_some(),
+        "body-read failure must be wrapped in the SDK NetworkException type, got: {}",
         err
     );
 }
@@ -2361,7 +2361,7 @@ async fn a_redirect_to_a_non_http_or_https_scheme_raises_an_api_exception() {
 }
 
 /// apierror-drops-transport-cause: a transport-level failure (here a connect
-/// refusal) must be wrapped in a NetworkError whose ApiError PRESERVES the
+/// refusal) must be wrapped in a NetworkException whose ApiException PRESERVES the
 /// underlying reqwest error as its `source()`, rather than stringifying and
 /// discarding it.
 #[tokio::test]
@@ -2376,13 +2376,13 @@ async fn a_network_failure_after_the_connection_drops_keeps_the_transport_error_
 
     let err = result.expect_err("connect to a refused port must fail");
     let network_err = err
-        .downcast_ref::<NetworkError>()
-        .expect("transport failure must be a NetworkError");
-    let _: &dyn OpenAPIError = network_err;
+        .downcast_ref::<NetworkException>()
+        .expect("transport failure must be a NetworkException");
+    let _: &dyn OpenAPIException = network_err;
     let api_err = network_err.api_error();
     assert_eq!(api_err.status_code(), 0, "a transport failure has status 0");
     let source = std::error::Error::source(api_err)
-        .expect("ApiError must retain the underlying transport error as source()");
+        .expect("ApiException must retain the underlying transport error as source()");
     assert!(
         source.downcast_ref::<reqwest::Error>().is_some(),
         "the source must be the reqwest error, got: {}",
@@ -2398,7 +2398,7 @@ async fn a_network_failure_after_the_connection_drops_keeps_the_transport_error_
 }
 
 /// network-timeout-error: a request that exceeds the configured timeout
-/// surfaces as NetworkTimeoutError with status 0, keeping the reqwest error.
+/// surfaces as NetworkTimeoutException with status 0, keeping the reqwest error.
 #[tokio::test]
 /* bhv: transport058 */
 async fn timeout_raises_network_timeout_error() {
@@ -2426,10 +2426,10 @@ async fn timeout_raises_network_timeout_error() {
 
     let err = result.expect_err("a request past the timeout must fail");
     let timeout_err = err
-        .downcast_ref::<NetworkTimeoutError>()
-        .unwrap_or_else(|| panic!("expected NetworkTimeoutError, got: {}", err));
-    let _: &dyn OpenAPIError = timeout_err;
-    /* A NetworkTimeoutError is a NetworkError, which is an ApiError. */
+        .downcast_ref::<NetworkTimeoutException>()
+        .unwrap_or_else(|| panic!("expected NetworkTimeoutException, got: {}", err));
+    let _: &dyn OpenAPIException = timeout_err;
+    /* A NetworkTimeoutException is a NetworkException, which is an ApiException. */
     let api_err = timeout_err.network_error().api_error();
     assert_eq!(api_err.status_code(), 0, "a timeout has status 0");
     assert!(
@@ -2474,10 +2474,10 @@ async fn a_request_that_exceeds_its_timeout_fails_with_the_network_timeout_error
 
     let err = result.expect_err("a request past the timeout must fail");
     let timeout_err = err
-        .downcast_ref::<NetworkTimeoutError>()
-        .unwrap_or_else(|| panic!("expected NetworkTimeoutError, got: {}", err));
-    let _: &dyn OpenAPIError = timeout_err;
-    /* A NetworkTimeoutError is a NetworkError, which is an ApiError. */
+        .downcast_ref::<NetworkTimeoutException>()
+        .unwrap_or_else(|| panic!("expected NetworkTimeoutException, got: {}", err));
+    let _: &dyn OpenAPIException = timeout_err;
+    /* A NetworkTimeoutException is a NetworkException, which is an ApiException. */
     let api_err = timeout_err.network_error().api_error();
     assert_eq!(api_err.status_code(), 0, "a timeout has status 0");
     assert!(
@@ -2498,7 +2498,7 @@ async fn a_request_that_exceeds_its_timeout_fails_with_the_network_timeout_error
 }
 
 /// A per-call timeout bounds the whole call, body included: a body that trickles
-/// in one byte at a time past the budget fails with NetworkTimeoutError within
+/// in one byte at a time past the budget fails with NetworkTimeoutException within
 /// the budget, not one socket read at a time.
 #[tokio::test]
 /* bhv: transport094 */
@@ -2536,7 +2536,7 @@ async fn a_per_call_timeout_bounds_the_whole_call_including_the_body_and_a_trick
         .expect_err("a body that trickles past the budget must fail");
 
     assert!(
-        err.downcast_ref::<NetworkTimeoutError>().is_some(),
+        err.downcast_ref::<NetworkTimeoutException>().is_some(),
         "got: {}",
         err
     );
@@ -2548,7 +2548,7 @@ async fn a_per_call_timeout_bounds_the_whole_call_including_the_body_and_a_trick
 }
 
 /// A buffered body larger than max_response_bytes fails with
-/// ResponseTooLargeError carrying the real status and the limit, and the same
+/// ResponseTooLargeException carrying the real status and the limit, and the same
 /// body is read in full when no limit is set.
 #[tokio::test]
 /* bhv: transport095 */
@@ -2573,8 +2573,8 @@ async fn with_a_response_size_limit_a_larger_buffered_body_fails_with_the_too_la
         .expect_err("a body past the limit must fail");
 
     let too_large = err
-        .downcast_ref::<ResponseTooLargeError>()
-        .unwrap_or_else(|| panic!("expected a ResponseTooLargeError, got: {err}"));
+        .downcast_ref::<ResponseTooLargeException>()
+        .unwrap_or_else(|| panic!("expected a ResponseTooLargeException, got: {err}"));
     assert_eq!(200, too_large.api_error().status_code());
     assert_eq!(1024, too_large.limit());
     assert_eq!(
@@ -2594,7 +2594,7 @@ async fn with_a_response_size_limit_a_larger_buffered_body_fails_with_the_too_la
 }
 
 /// A gzip body that is small on the wire but inflates past max_response_bytes
-/// fails with ResponseTooLargeError: the decompressed bytes count too.
+/// fails with ResponseTooLargeException: the decompressed bytes count too.
 #[tokio::test]
 /* bhv: transport096 */
 async fn with_a_response_size_limit_a_small_compressed_body_that_inflates_past_it_fails_the_same_way(
@@ -2634,8 +2634,8 @@ async fn with_a_response_size_limit_a_small_compressed_body_that_inflates_past_i
         .expect_err("a body that inflates past the limit must fail");
 
     let too_large = err
-        .downcast_ref::<ResponseTooLargeError>()
-        .unwrap_or_else(|| panic!("expected a ResponseTooLargeError, got: {err}"));
+        .downcast_ref::<ResponseTooLargeException>()
+        .unwrap_or_else(|| panic!("expected a ResponseTooLargeException, got: {err}"));
     assert_eq!(200, too_large.api_error().status_code());
     assert_eq!(1024, too_large.limit());
 }
@@ -2679,7 +2679,7 @@ async fn the_timeout_is_one_budget_for_every_redirect_hop() {
         .expect_err("the redirect chain must exceed the single budget");
 
     assert!(
-        err.downcast_ref::<NetworkTimeoutError>().is_some(),
+        err.downcast_ref::<NetworkTimeoutException>().is_some(),
         "got: {}",
         err
     );
@@ -2689,7 +2689,7 @@ async fn the_timeout_is_one_budget_for_every_redirect_hop() {
 /// the whole transfer: connect, headers and body alike. A response whose
 /// headers arrive inside the budget and whose body then stalls past it fails
 /// at a different call site (`response.bytes()`), and it must classify as the
-/// same NetworkTimeoutError rather than a bare NetworkError.
+/// same NetworkTimeoutException rather than a bare NetworkException.
 #[tokio::test]
 /* bhv: transport031 */
 async fn connect_deadline_raises_network_timeout_exception() {
@@ -2734,14 +2734,14 @@ async fn connect_deadline_raises_network_timeout_exception() {
 
     let err = result.expect_err("a body read past the timeout must fail");
     let timeout_err = err
-        .downcast_ref::<NetworkTimeoutError>()
-        .unwrap_or_else(|| panic!("expected NetworkTimeoutError, got: {}", err));
+        .downcast_ref::<NetworkTimeoutException>()
+        .unwrap_or_else(|| panic!("expected NetworkTimeoutException, got: {}", err));
     let api_err = timeout_err.network_error().api_error();
     assert_eq!(api_err.status_code(), 0, "a timeout has status 0");
 }
 
 /// Gap T6: a request issued AFTER `close()` is a wrong call order. It fails
-/// fast with `ConfigurationError::InvalidState` — not an SDK error, not a
+/// fast with `ConfigurationException::InvalidState` — not an SDK error, not a
 /// silent success, and not a foreign reqwest error.
 #[tokio::test]
 /* bhv: lifecycle023 */
@@ -2758,12 +2758,15 @@ async fn calling_send_after_close_throws_the_invalid_state_error() {
         .send_request("GET", &format!("{}/echo", base_url), &headers, None)
         .await
         .expect_err("use-after-close must return an error, not succeed silently");
-    match err.downcast_ref::<ConfigurationError>() {
-        Some(ConfigurationError::InvalidState(reason)) => assert_eq!(
+    match err.downcast_ref::<ConfigurationException>() {
+        Some(ConfigurationException::InvalidState(reason)) => assert_eq!(
             "ApiClient has been closed and can no longer send requests", reason,
             "D29 canonical wording"
         ),
-        other => panic!("expected ConfigurationError::InvalidState, got {:?}", other),
+        other => panic!(
+            "expected ConfigurationException::InvalidState, got {:?}",
+            other
+        ),
     }
 }
 
@@ -2786,8 +2789,8 @@ async fn a_request_after_close_fails_with_the_closed_client_error_and_never_reac
         .await
         .expect_err("a request after close must fail");
     assert!(matches!(
-        err.downcast_ref::<ConfigurationError>(),
-        Some(ConfigurationError::InvalidState(reason))
+        err.downcast_ref::<ConfigurationException>(),
+        Some(ConfigurationException::InvalidState(reason))
             if reason == "ApiClient has been closed and can no longer send requests"
     ));
     assert_eq!(
@@ -2848,8 +2851,8 @@ async fn close_lets_an_in_flight_request_finish_and_refuses_a_new_one() {
         .await
         .expect_err("a request started after close must fail");
     assert!(matches!(
-        after.downcast_ref::<ConfigurationError>(),
-        Some(ConfigurationError::InvalidState(_))
+        after.downcast_ref::<ConfigurationException>(),
+        Some(ConfigurationException::InvalidState(_))
     ));
 }
 
@@ -3004,8 +3007,8 @@ async fn the_intermediate_response_of_a_refused_redirect_is_released() {
     );
 }
 
-/// A malformed request URL is a caller mistake: `ConfigurationError::
-/// InvalidArgument`, not a `NetworkError`.
+/// A malformed request URL is a caller mistake: `ConfigurationException::
+/// InvalidArgument`, not a `NetworkException`.
 #[tokio::test]
 /* bhv: errors040 */
 async fn malformed_request_url_raises_argument_error() {
@@ -3016,13 +3019,13 @@ async fn malformed_request_url_raises_argument_error() {
         .expect_err("a malformed URL must fail");
     assert!(
         matches!(
-            err.downcast_ref::<ConfigurationError>(),
-            Some(ConfigurationError::InvalidArgument(_))
+            err.downcast_ref::<ConfigurationException>(),
+            Some(ConfigurationException::InvalidArgument(_))
         ),
-        "expected ConfigurationError::InvalidArgument, got: {:?}",
+        "expected ConfigurationException::InvalidArgument, got: {:?}",
         err
     );
-    assert!(err.downcast_ref::<NetworkError>().is_none());
+    assert!(err.downcast_ref::<NetworkException>().is_none());
 }
 
 /// Starts a server that answers one connection with `response` verbatim and
@@ -3042,7 +3045,7 @@ fn start_canned_response_server(response: Vec<u8>) -> String {
 }
 
 /// A redirect to a non-HTTP scheme is refused: the redirect response arrived,
-/// so the error is an `ApiError` with its real status, never a `NetworkError`.
+/// so the error is an `ApiException` with its real status, never a `NetworkException`.
 #[tokio::test]
 /* bhv: langrust037 */
 async fn a_redirect_to_a_non_http_scheme_is_reported_as_an_error_carrying_the_status() {
@@ -3059,21 +3062,21 @@ async fn a_redirect_to_a_non_http_scheme_is_reported_as_an_error_carrying_the_st
         .await
         .expect_err("a redirect to ftp:// must be refused");
     assert!(
-        err.downcast_ref::<NetworkError>().is_none(),
-        "must not be a NetworkError: {}",
+        err.downcast_ref::<NetworkException>().is_none(),
+        "must not be a NetworkException: {}",
         err
     );
     let api_err = err
-        .downcast_ref::<ApiError>()
-        .unwrap_or_else(|| panic!("expected ApiError, got: {}", err));
+        .downcast_ref::<ApiException>()
+        .unwrap_or_else(|| panic!("expected ApiException, got: {}", err));
     assert_eq!(api_err.status_code(), 302);
 }
 
 /// ca-cert-fail-fast: an explicitly configured CA certificate path that cannot
 /// be read or parsed must fail fast at construction rather than silently
 /// falling back to the system trust store (security theater). The builder
-/// returns `ConfigurationError::InvalidCaCertificate`: a configuration
-/// mistake, not an `ApiError`, and not a panic.
+/// returns `ConfigurationException::InvalidCaCertificate`: a configuration
+/// mistake, not an `ApiException`, and not a panic.
 #[test]
 /* bhv: errors041 */
 fn non_existent_ca_cert_path_throws_argument_error_at_construction() {
@@ -3081,12 +3084,12 @@ fn non_existent_ca_cert_path_throws_argument_error_at_construction() {
         .ca_cert_path("/nonexistent/ca.pem")
         .build();
     assert!(
-        matches!(result, Err(ConfigurationError::InvalidCaCertificate(_))),
+        matches!(result, Err(ConfigurationException::InvalidCaCertificate(_))),
         "expected InvalidCaCertificate, got {:?}",
         result
     );
-    /* ConfigurationError deliberately does not implement the SDK root trait:
-     * `let _: &dyn OpenAPIError = &ConfigurationError::...` would not compile. */
+    /* ConfigurationException deliberately does not implement the SDK root trait:
+     * `let _: &dyn OpenAPIException = &ConfigurationException::...` would not compile. */
 }
 
 // The per-part MIME sniffing (Gap J), multipart filename-directive (Gap BI /
@@ -3287,7 +3290,7 @@ async fn lets_a_caller_header_replace_a_default_of_another_case() {
     );
 }
 
-/// A connection refused before any response is a NetworkError, never a timeout.
+/// A connection refused before any response is a NetworkException, never a timeout.
 #[tokio::test]
 /* bhv: transport032 */
 async fn connection_refused_raises_network_error() {
@@ -3306,9 +3309,13 @@ async fn connection_refused_raises_network_error() {
         .await
         .expect_err("nothing listens on that port");
 
-    assert!(err.downcast_ref::<NetworkError>().is_some(), "got: {}", err);
     assert!(
-        err.downcast_ref::<NetworkTimeoutError>().is_none(),
+        err.downcast_ref::<NetworkException>().is_some(),
+        "got: {}",
+        err
+    );
+    assert!(
+        err.downcast_ref::<NetworkTimeoutException>().is_none(),
         "got: {}",
         err
     );
@@ -3332,9 +3339,13 @@ async fn a_connection_that_cannot_be_established_raises_the_sdks_network_error()
         .await
         .expect_err("nothing listens on that port");
 
-    assert!(err.downcast_ref::<NetworkError>().is_some(), "got: {}", err);
     assert!(
-        err.downcast_ref::<NetworkTimeoutError>().is_none(),
+        err.downcast_ref::<NetworkException>().is_some(),
+        "got: {}",
+        err
+    );
+    assert!(
+        err.downcast_ref::<NetworkTimeoutException>().is_none(),
         "got: {}",
         err
     );
@@ -3478,7 +3489,7 @@ fn start_stalling_body_server() -> String {
 }
 
 /// A body that stalls after the headers have arrived ends in a
-/// NetworkTimeoutError with status 0 once the timeout passes.
+/// NetworkTimeoutException with status 0 once the timeout passes.
 #[tokio::test]
 /* bhv: transport029 */
 async fn a_response_body_that_stalls_after_the_headers_throws_network_timeout_exception() {
@@ -3500,8 +3511,8 @@ async fn a_response_body_that_stalls_after_the_headers_throws_network_timeout_ex
         .expect_err("a stalled body must time out");
 
     let timeout_err = err
-        .downcast_ref::<NetworkTimeoutError>()
-        .unwrap_or_else(|| panic!("expected NetworkTimeoutError, got: {}", err));
+        .downcast_ref::<NetworkTimeoutException>()
+        .unwrap_or_else(|| panic!("expected NetworkTimeoutException, got: {}", err));
     assert_eq!(0, timeout_err.network_error().api_error().status_code());
 }
 
@@ -3705,8 +3716,8 @@ async fn closed_client_rejects_further_requests() {
         .expect_err("a request on a closed client must fail");
 
     assert!(matches!(
-        err.downcast_ref::<ConfigurationError>(),
-        Some(ConfigurationError::InvalidState(_))
+        err.downcast_ref::<ConfigurationException>(),
+        Some(ConfigurationException::InvalidState(_))
     ));
 }
 
@@ -3855,7 +3866,7 @@ async fn a_deadline_that_expires_during_connection_or_body_send_raises_the_timeo
 
     let err = result.expect_err("a refused connection must fail");
     assert!(
-        err.downcast_ref::<petstore::errors::NetworkTimeoutError>()
+        err.downcast_ref::<petstore::errors::NetworkTimeoutException>()
             .is_none(),
         "a refused connection is not a timeout: {}",
         err
@@ -5165,13 +5176,13 @@ async fn a_redirect_to_a_non_http_scheme_surfaces_as_an_api_error_carrying_the_r
         .await
         .expect_err("a non-HTTP redirect must fail the call");
     assert!(
-        err.downcast_ref::<NetworkError>().is_none(),
+        err.downcast_ref::<NetworkException>().is_none(),
         "a redirect is not a network error: {}",
         err
     );
     let api = err
-        .downcast_ref::<ApiError>()
-        .expect("the redirect must surface as an ApiError");
+        .downcast_ref::<ApiException>()
+        .expect("the redirect must surface as an ApiException");
     assert_eq!(302, api.status_code());
 }
 
@@ -5423,7 +5434,7 @@ fn start_observed_silent_server() -> (
 }
 
 /// Cancelling the client-level cancellation token aborts a request already in
-/// flight: the call fails with `CancelledError`, never a timeout, and the
+/// flight: the call fails with `CancelledException`, never a timeout, and the
 /// connection is closed.
 #[tokio::test]
 /* bhv: transport083 */
@@ -5450,11 +5461,11 @@ async fn a_cancellation_supplied_at_client_level_aborts_a_request_that_is_alread
         "the request must stop at once"
     );
     assert!(
-        err.downcast_ref::<CancelledError>().is_some(),
+        err.downcast_ref::<CancelledException>().is_some(),
         "got: {}",
         err
     );
-    assert!(err.downcast_ref::<NetworkTimeoutError>().is_none());
+    assert!(err.downcast_ref::<NetworkTimeoutException>().is_none());
     assert_eq!("The call was cancelled", err.to_string());
     /* Yield so the runtime can close the connection before the blocking wait. */
     tokio::time::sleep(std::time::Duration::from_millis(200)).await;
@@ -5497,7 +5508,7 @@ async fn a_cancel_signal_set_on_the_client_or_on_a_call_cancels_the_same_in_flig
             .await
             .expect_err("the call was cancelled");
         assert!(
-            err.downcast_ref::<CancelledError>().is_some(),
+            err.downcast_ref::<CancelledException>().is_some(),
             "got: {}",
             err
         );
@@ -5604,7 +5615,7 @@ async fn a_timeout_still_raises_the_network_timeout_error_when_an_unused_cancell
         _ = never => unreachable!("the cancellation never fires"),
     };
     assert!(
-        err.downcast_ref::<NetworkTimeoutError>().is_some(),
+        err.downcast_ref::<NetworkTimeoutException>().is_some(),
         "got: {}",
         err
     );
@@ -5629,8 +5640,8 @@ async fn a_request_whose_deadline_has_already_passed_raises_a_timeout_error_and_
         .await
         .expect_err("the budget is spent");
     let timeout = err
-        .downcast_ref::<NetworkTimeoutError>()
-        .expect("a NetworkTimeoutError");
+        .downcast_ref::<NetworkTimeoutException>()
+        .expect("a NetworkTimeoutException");
     assert_eq!(
         "The call timed out before it was sent",
         timeout.network_error().api_error().message()
@@ -5802,8 +5813,8 @@ async fn the_idle_timeout_raises_a_network_timeout_error_when_the_server_stalls_
         .expect("the failure is an item")
         .expect_err("a stalled body fails");
     let timeout = failure
-        .downcast_ref::<NetworkTimeoutError>()
-        .unwrap_or_else(|| panic!("expected a NetworkTimeoutError, got: {failure}"));
+        .downcast_ref::<NetworkTimeoutException>()
+        .unwrap_or_else(|| panic!("expected a NetworkTimeoutException, got: {failure}"));
     assert_eq!(0, timeout.network_error().api_error().status_code());
     assert!(
         started.elapsed() < std::time::Duration::from_secs(5),
@@ -5878,7 +5889,7 @@ async fn a_silent_body_fails_once_the_idle_gap_has_passed_on_the_configured_cloc
         .expect("the failure is an item")
         .expect_err("a silent body fails");
     assert!(
-        failure.downcast_ref::<NetworkTimeoutError>().is_some(),
+        failure.downcast_ref::<NetworkTimeoutException>().is_some(),
         "got: {failure}"
     );
     assert_eq!(
@@ -5917,7 +5928,7 @@ async fn a_call_timeout_the_injected_clock_has_passed_ends_the_call_before_anyth
         .expect_err("the clock has passed the timeout");
 
     assert!(
-        err.downcast_ref::<NetworkTimeoutError>().is_some(),
+        err.downcast_ref::<NetworkTimeoutException>().is_some(),
         "got: {err}"
     );
 }
@@ -5980,7 +5991,7 @@ async fn a_streamed_call_whose_headers_miss_the_deadline_on_the_clock_fails_with
         .expect_err("the headers never arrive");
 
     assert!(
-        err.downcast_ref::<NetworkTimeoutError>().is_some(),
+        err.downcast_ref::<NetworkTimeoutException>().is_some(),
         "got: {err}"
     );
     assert_eq!(
@@ -6007,7 +6018,7 @@ async fn a_body_shorter_than_its_content_length_raises_a_network_error_never_a_s
         .expect_err("four bytes of ten are not a success");
 
     assert!(
-        failure.downcast_ref::<StreamError>().is_some(),
+        failure.downcast_ref::<StreamException>().is_some(),
         "got: {failure}"
     );
 }
@@ -6281,11 +6292,11 @@ async fn cancelling_the_client_cancellation_token_mid_stream_aborts_the_next_rea
         .expect("a read result")
         .expect_err("the read was cancelled");
     assert!(
-        err.downcast_ref::<CancelledError>().is_some(),
+        err.downcast_ref::<CancelledException>().is_some(),
         "got: {}",
         err
     );
-    assert!(err.downcast_ref::<NetworkTimeoutError>().is_none());
+    assert!(err.downcast_ref::<NetworkTimeoutException>().is_none());
     assert_eq!("The call was cancelled", err.to_string());
     assert!(
         started.elapsed() < std::time::Duration::from_secs(2),
@@ -6315,9 +6326,9 @@ async fn a_reset_or_truncation_after_the_headers_raises_a_stream_error_which_is_
             .await
             .expect_err("the body did not arrive in full");
         let stream_error = failure
-            .downcast_ref::<StreamError>()
-            .unwrap_or_else(|| panic!("expected a StreamError, got: {failure}"));
-        let network: &NetworkError = stream_error.network_error();
+            .downcast_ref::<StreamException>()
+            .unwrap_or_else(|| panic!("expected a StreamException, got: {failure}"));
+        let network: &NetworkException = stream_error.network_error();
         assert_eq!(0, network.api_error().status_code());
     }
 }
@@ -6414,8 +6425,8 @@ async fn closing_the_client_cancels_open_streams_and_the_next_read_raises_the_cl
         let failure = outcome
             .expect("the cancellation is an item")
             .expect_err("the read was cancelled");
-        match failure.downcast_ref::<ConfigurationError>() {
-            Some(ConfigurationError::InvalidState(reason)) => {
+        match failure.downcast_ref::<ConfigurationException>() {
+            Some(ConfigurationException::InvalidState(reason)) => {
                 assert!(reason.contains("closed"), "{reason}")
             }
             other => panic!("expected the closed-client error, got: {other:?}"),
@@ -6433,8 +6444,8 @@ async fn closing_the_client_cancels_open_streams_and_the_next_read_raises_the_cl
         .await
         .expect_err("a call on a closed client is refused");
     assert!(matches!(
-        refused.downcast_ref::<ConfigurationError>(),
-        Some(ConfigurationError::InvalidState(_))
+        refused.downcast_ref::<ConfigurationException>(),
+        Some(ConfigurationException::InvalidState(_))
     ));
 }
 
@@ -6535,8 +6546,8 @@ async fn a_corrupt_compressed_stream_raises_an_api_error_with_the_real_status_an
         .expect("the failure is an item")
         .expect_err("a corrupt body fails");
     let api_error = failure
-        .downcast_ref::<ApiError>()
-        .unwrap_or_else(|| panic!("expected an ApiError, got: {failure}"));
+        .downcast_ref::<ApiException>()
+        .unwrap_or_else(|| panic!("expected an ApiException, got: {failure}"));
     assert_eq!(200, api_error.status_code());
     assert!(
         std::error::Error::source(api_error).is_some(),
@@ -6718,7 +6729,7 @@ async fn a_body_is_replayed_across_a_307_or_308_from_https_to_http_only_when_it_
         } else {
             let err = result.expect_err("a non-empty body is refused");
             let api_error = err
-                .downcast_ref::<ApiError>()
+                .downcast_ref::<ApiException>()
                 .unwrap_or_else(|| panic!("got: {err}"));
             assert!(
                 api_error

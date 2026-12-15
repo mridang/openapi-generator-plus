@@ -34,7 +34,7 @@ public final class HealthApi: BaseApi, HealthApiProtocol, @unchecked Sendable {
   public func pingHealth(options: PingHealthOptions? = nil) async throws -> String {
     let result = try await pingHealthWithHTTPInfo(options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for pingHealth but received none",
         responseBody: result.rawBody,
@@ -93,7 +93,7 @@ public final class HealthApi: BaseApi, HealthApiProtocol, @unchecked Sendable {
   {
     let result = try await probeHealthWithHTTPInfo(probe: probe, options: options)
     guard let data = result.data else {
-      throw ApiError(
+      throw ApiException(
         statusCode: result.statusCode,
         message: "Expected a response body for probeHealth but received none",
         responseBody: result.rawBody,

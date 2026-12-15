@@ -479,7 +479,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticatorTest do
         )
 
       error =
-        assert_raise PetstoreClient.Errors.OAuth2ServerError, fn ->
+        assert_raise PetstoreClient.Errors.OAuth2ServerException, fn ->
           PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator.auth_headers(auth)
         end
 
@@ -601,7 +601,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticatorTest do
       auth =
         PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator.exchange_code(auth, "a")
 
-      assert_raise PetstoreClient.Errors.OAuth2ServerError, fn ->
+      assert_raise PetstoreClient.Errors.OAuth2ServerException, fn ->
         PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator.exchange_code(auth, "bad")
       end
 
@@ -1216,7 +1216,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticatorTest do
         )
 
       error =
-        assert_raise PetstoreClient.Errors.OAuth2ServerError, fn ->
+        assert_raise PetstoreClient.Errors.OAuth2ServerException, fn ->
           PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator.exchange_code(
             auth,
             "auth-code-xyz"
@@ -1271,7 +1271,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticatorTest do
         PetstoreClient.DefaultApiClient.new()
       )
 
-    assert_raise PetstoreClient.Errors.NetworkError, fn ->
+    assert_raise PetstoreClient.Errors.NetworkException, fn ->
       PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator.exchange_code(
         auth,
         "auth-code-xyz"

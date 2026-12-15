@@ -110,8 +110,8 @@ defmodule PetstoreClient.ApiClient do
   lower-cased headers, the body as an `Enumerable` of binaries (decoded when the
   server compressed it) and a zero-arity `close` function that aborts the
   connection instead of draining it. Reading the body raises
-  `#{inspect(PetstoreClient.Errors.StreamError)}` when the connection fails after
-  the headers and `#{inspect(PetstoreClient.Errors.NetworkTimeoutError)}` when it
+  `#{inspect(PetstoreClient.Errors.StreamException)}` when the connection fails after
+  the headers and `#{inspect(PetstoreClient.Errors.NetworkTimeoutException)}` when it
   stays silent longer than `:idle_timeout`.
   """
   @callback send_streaming(

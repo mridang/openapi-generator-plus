@@ -6,7 +6,7 @@ use std::time::Duration;
 pub struct SubmitTicketOptions {
     pub x_ticket_channel: Option<String>,
     /// Replaces the client's end-to-end timeout for this call. Zero is refused
-    /// with `ConfigurationError::InvalidTimeout` before anything is sent.
+    /// with `ConfigurationException::InvalidTimeout` before anything is sent.
     pub timeout: Option<Duration>,
     /// Replaces the client's retry budget for this call; `Some(0)` turns the
     /// retries off.
@@ -54,7 +54,7 @@ impl SubmitTicketOptions {
     /// Sets query text appended after the encoded query parameters exactly as
     /// written, for a parameter the specification does not declare. It may hold
     /// only URL query characters and complete percent-encodings; anything else is
-    /// refused with `ConfigurationError::InvalidRawQuery` before the request is
+    /// refused with `ConfigurationException::InvalidRawQuery` before the request is
     /// sent. An empty value adds nothing.
     pub fn raw_query(mut self, raw_query: &str) -> Self {
         self.raw_query = Some(raw_query.to_string());

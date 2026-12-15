@@ -15,106 +15,106 @@ import errors_pkg "petstore/pkg/errors"
 
 // The whole SDK error tree, declared in the errors package and re-exported
 // here so every error type can be named from the package root:
-// errors.As(err, new(*NotFoundError)) works from either package.
+// errors.As(err, new(*NotFoundException)) works from either package.
 type (
-	// OpenAPIError is the branded root every SDK error satisfies.
-	OpenAPIError = errors_pkg.OpenAPIError
+	// OpenAPIException is the branded root every SDK error satisfies.
+	OpenAPIException = errors_pkg.OpenAPIException
 	// ResponseHeaders are the headers of a response: Get reads one value, Values every line.
 	ResponseHeaders = errors_pkg.ResponseHeaders
-	// ApiError is an HTTP-level failure.
-	ApiError = errors_pkg.ApiError
-	// ClientError is an HTTP 4xx failure.
-	ClientError = errors_pkg.ClientError
-	// BadRequestError is an HTTP 400 failure.
-	BadRequestError = errors_pkg.BadRequestError
-	// UnauthorizedError is an HTTP 401 failure.
-	UnauthorizedError = errors_pkg.UnauthorizedError
-	// ForbiddenError is an HTTP 403 failure.
-	ForbiddenError = errors_pkg.ForbiddenError
-	// NotFoundError is an HTTP 404 failure.
-	NotFoundError = errors_pkg.NotFoundError
-	// ConflictError is an HTTP 409 failure.
-	ConflictError = errors_pkg.ConflictError
-	// PaymentRequiredError is an HTTP 402 failure.
-	PaymentRequiredError = errors_pkg.PaymentRequiredError
-	// MethodNotAllowedError is an HTTP 405 failure.
-	MethodNotAllowedError = errors_pkg.MethodNotAllowedError
-	// RequestTimeoutError is an HTTP 408 failure.
-	RequestTimeoutError = errors_pkg.RequestTimeoutError
-	// GoneError is an HTTP 410 failure.
-	GoneError = errors_pkg.GoneError
-	// PayloadTooLargeError is an HTTP 413 failure.
-	PayloadTooLargeError = errors_pkg.PayloadTooLargeError
-	// UnsupportedMediaTypeError is an HTTP 415 failure.
-	UnsupportedMediaTypeError = errors_pkg.UnsupportedMediaTypeError
-	// LockedError is an HTTP 423 failure.
-	LockedError = errors_pkg.LockedError
-	// NotImplementedError is an HTTP 501 failure.
-	NotImplementedError = errors_pkg.NotImplementedError
-	// BadGatewayError is an HTTP 502 failure.
-	BadGatewayError = errors_pkg.BadGatewayError
-	// ServiceUnavailableError is an HTTP 503 failure.
-	ServiceUnavailableError = errors_pkg.ServiceUnavailableError
-	// GatewayTimeoutError is an HTTP 504 failure.
-	GatewayTimeoutError = errors_pkg.GatewayTimeoutError
-	// UnprocessableEntityError is an HTTP 422 failure.
-	UnprocessableEntityError = errors_pkg.UnprocessableEntityError
-	// TooManyRequestsError is an HTTP 429 failure.
-	TooManyRequestsError = errors_pkg.TooManyRequestsError
-	// ServerError is an HTTP 5xx failure.
-	ServerError = errors_pkg.ServerError
-	// InternalServerError is an HTTP 500 failure.
-	InternalServerError = errors_pkg.InternalServerError
-	// NetworkError is a request that produced no HTTP response.
-	NetworkError = errors_pkg.NetworkError
-	// NetworkTimeoutError is a request that timed out.
-	NetworkTimeoutError = errors_pkg.NetworkTimeoutError
-	// StreamError is a response body that failed after its headers arrived.
-	StreamError = errors_pkg.StreamError
-	// ResponseTooLargeError is a buffered response body that passed MaxResponseBytes.
-	ResponseTooLargeError = errors_pkg.ResponseTooLargeError
-	// PaginationError is a paged list that cannot be followed safely.
-	PaginationError = errors_pkg.PaginationError
-	// SerializationError is a value that could not be encoded or decoded.
-	SerializationError = errors_pkg.SerializationError
-	// OAuth2ServerError is a non-2xx answer from the OAuth2 token endpoint.
-	OAuth2ServerError = errors_pkg.OAuth2ServerError
-	// OAuth2TokenError is a 2xx answer from the OAuth2 token endpoint that could not be used.
-	OAuth2TokenError = errors_pkg.OAuth2TokenError
+	// ApiException is an HTTP-level failure.
+	ApiException = errors_pkg.ApiException
+	// ClientException is an HTTP 4xx failure.
+	ClientException = errors_pkg.ClientException
+	// BadRequestException is an HTTP 400 failure.
+	BadRequestException = errors_pkg.BadRequestException
+	// UnauthorizedException is an HTTP 401 failure.
+	UnauthorizedException = errors_pkg.UnauthorizedException
+	// ForbiddenException is an HTTP 403 failure.
+	ForbiddenException = errors_pkg.ForbiddenException
+	// NotFoundException is an HTTP 404 failure.
+	NotFoundException = errors_pkg.NotFoundException
+	// ConflictException is an HTTP 409 failure.
+	ConflictException = errors_pkg.ConflictException
+	// PaymentRequiredException is an HTTP 402 failure.
+	PaymentRequiredException = errors_pkg.PaymentRequiredException
+	// MethodNotAllowedException is an HTTP 405 failure.
+	MethodNotAllowedException = errors_pkg.MethodNotAllowedException
+	// RequestTimeoutException is an HTTP 408 failure.
+	RequestTimeoutException = errors_pkg.RequestTimeoutException
+	// GoneException is an HTTP 410 failure.
+	GoneException = errors_pkg.GoneException
+	// PayloadTooLargeException is an HTTP 413 failure.
+	PayloadTooLargeException = errors_pkg.PayloadTooLargeException
+	// UnsupportedMediaTypeException is an HTTP 415 failure.
+	UnsupportedMediaTypeException = errors_pkg.UnsupportedMediaTypeException
+	// LockedException is an HTTP 423 failure.
+	LockedException = errors_pkg.LockedException
+	// NotImplementedException is an HTTP 501 failure.
+	NotImplementedException = errors_pkg.NotImplementedException
+	// BadGatewayException is an HTTP 502 failure.
+	BadGatewayException = errors_pkg.BadGatewayException
+	// ServiceUnavailableException is an HTTP 503 failure.
+	ServiceUnavailableException = errors_pkg.ServiceUnavailableException
+	// GatewayTimeoutException is an HTTP 504 failure.
+	GatewayTimeoutException = errors_pkg.GatewayTimeoutException
+	// UnprocessableEntityException is an HTTP 422 failure.
+	UnprocessableEntityException = errors_pkg.UnprocessableEntityException
+	// TooManyRequestsException is an HTTP 429 failure.
+	TooManyRequestsException = errors_pkg.TooManyRequestsException
+	// ServerException is an HTTP 5xx failure.
+	ServerException = errors_pkg.ServerException
+	// InternalServerErrorException is an HTTP 500 failure.
+	InternalServerErrorException = errors_pkg.InternalServerErrorException
+	// NetworkException is a request that produced no HTTP response.
+	NetworkException = errors_pkg.NetworkException
+	// NetworkTimeoutException is a request that timed out.
+	NetworkTimeoutException = errors_pkg.NetworkTimeoutException
+	// StreamException is a response body that failed after its headers arrived.
+	StreamException = errors_pkg.StreamException
+	// ResponseTooLargeException is a buffered response body that passed MaxResponseBytes.
+	ResponseTooLargeException = errors_pkg.ResponseTooLargeException
+	// PaginationException is a paged list that cannot be followed safely.
+	PaginationException = errors_pkg.PaginationException
+	// SerializationException is a value that could not be encoded or decoded.
+	SerializationException = errors_pkg.SerializationException
+	// OAuth2ServerException is a non-2xx answer from the OAuth2 token endpoint.
+	OAuth2ServerException = errors_pkg.OAuth2ServerException
+	// OAuth2TokenException is a 2xx answer from the OAuth2 token endpoint that could not be used.
+	OAuth2TokenException = errors_pkg.OAuth2TokenException
 	// ErrorFactory builds the error of one declared error schema for a response.
 	ErrorFactory = errors_pkg.ErrorFactory
-	// UnexpectedFailureError is the error for a response whose body is a UnexpectedFailure.
-	UnexpectedFailureError = errors_pkg.UnexpectedFailureError
-	// MemberNotFoundError is the error for a response whose body is a MemberNotFound.
-	MemberNotFoundError = errors_pkg.MemberNotFoundError
-	// ProjectNotFoundError is the error for a response whose body is a ProjectNotFound.
-	ProjectNotFoundError = errors_pkg.ProjectNotFoundError
-	// RejectedRequestError is the error for a response whose body is a RejectedRequest.
-	RejectedRequestError = errors_pkg.RejectedRequestError
-	// UpstreamFailureError is the error for a response whose body is a UpstreamFailure.
-	UpstreamFailureError = errors_pkg.UpstreamFailureError
-	// StateConflictError is the error for a response whose body is a StateConflict.
-	StateConflictError = errors_pkg.StateConflictError
-	// AccessRefusalError is the error for a response whose body is a AccessRefusal.
-	AccessRefusalError = errors_pkg.AccessRefusalError
+	// UnexpectedFailureException is the error for a response whose body is a UnexpectedFailure.
+	UnexpectedFailureException = errors_pkg.UnexpectedFailureException
+	// MemberNotFoundException is the error for a response whose body is a MemberNotFound.
+	MemberNotFoundException = errors_pkg.MemberNotFoundException
+	// ProjectNotFoundException is the error for a response whose body is a ProjectNotFound.
+	ProjectNotFoundException = errors_pkg.ProjectNotFoundException
+	// RejectedRequestException is the error for a response whose body is a RejectedRequest.
+	RejectedRequestException = errors_pkg.RejectedRequestException
+	// UpstreamFailureException is the error for a response whose body is a UpstreamFailure.
+	UpstreamFailureException = errors_pkg.UpstreamFailureException
+	// StateConflictException is the error for a response whose body is a StateConflict.
+	StateConflictException = errors_pkg.StateConflictException
+	// AccessRefusalException is the error for a response whose body is a AccessRefusal.
+	AccessRefusalException = errors_pkg.AccessRefusalException
 )
 
 // The factories of the error schemas the operations declare, one per schema.
 var (
-	// NewUnexpectedFailureErrorFromResponse builds a UnexpectedFailureError from a response, or the status error when the body does not match.
-	NewUnexpectedFailureErrorFromResponse = errors_pkg.NewUnexpectedFailureErrorFromResponse
-	// NewMemberNotFoundErrorFromResponse builds a MemberNotFoundError from a response, or the status error when the body does not match.
-	NewMemberNotFoundErrorFromResponse = errors_pkg.NewMemberNotFoundErrorFromResponse
-	// NewProjectNotFoundErrorFromResponse builds a ProjectNotFoundError from a response, or the status error when the body does not match.
-	NewProjectNotFoundErrorFromResponse = errors_pkg.NewProjectNotFoundErrorFromResponse
-	// NewRejectedRequestErrorFromResponse builds a RejectedRequestError from a response, or the status error when the body does not match.
-	NewRejectedRequestErrorFromResponse = errors_pkg.NewRejectedRequestErrorFromResponse
-	// NewUpstreamFailureErrorFromResponse builds a UpstreamFailureError from a response, or the status error when the body does not match.
-	NewUpstreamFailureErrorFromResponse = errors_pkg.NewUpstreamFailureErrorFromResponse
-	// NewStateConflictErrorFromResponse builds a StateConflictError from a response, or the status error when the body does not match.
-	NewStateConflictErrorFromResponse = errors_pkg.NewStateConflictErrorFromResponse
-	// NewAccessRefusalErrorFromResponse builds a AccessRefusalError from a response, or the status error when the body does not match.
-	NewAccessRefusalErrorFromResponse = errors_pkg.NewAccessRefusalErrorFromResponse
+	// NewUnexpectedFailureExceptionFromResponse builds a UnexpectedFailureException from a response, or the status error when the body does not match.
+	NewUnexpectedFailureExceptionFromResponse = errors_pkg.NewUnexpectedFailureExceptionFromResponse
+	// NewMemberNotFoundExceptionFromResponse builds a MemberNotFoundException from a response, or the status error when the body does not match.
+	NewMemberNotFoundExceptionFromResponse = errors_pkg.NewMemberNotFoundExceptionFromResponse
+	// NewProjectNotFoundExceptionFromResponse builds a ProjectNotFoundException from a response, or the status error when the body does not match.
+	NewProjectNotFoundExceptionFromResponse = errors_pkg.NewProjectNotFoundExceptionFromResponse
+	// NewRejectedRequestExceptionFromResponse builds a RejectedRequestException from a response, or the status error when the body does not match.
+	NewRejectedRequestExceptionFromResponse = errors_pkg.NewRejectedRequestExceptionFromResponse
+	// NewUpstreamFailureExceptionFromResponse builds a UpstreamFailureException from a response, or the status error when the body does not match.
+	NewUpstreamFailureExceptionFromResponse = errors_pkg.NewUpstreamFailureExceptionFromResponse
+	// NewStateConflictExceptionFromResponse builds a StateConflictException from a response, or the status error when the body does not match.
+	NewStateConflictExceptionFromResponse = errors_pkg.NewStateConflictExceptionFromResponse
+	// NewAccessRefusalExceptionFromResponse builds a AccessRefusalException from a response, or the status error when the body does not match.
+	NewAccessRefusalExceptionFromResponse = errors_pkg.NewAccessRefusalExceptionFromResponse
 )
 
 // FromResponseWith is FromResponse for an operation that declares error

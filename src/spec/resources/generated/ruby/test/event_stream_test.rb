@@ -80,7 +80,7 @@ describe 'Petstore::Client::EventStream' do
     lambda do |text|
       Integer(text, 10)
     rescue ArgumentError => e
-      raise Petstore::Client::Errors::SerializationError.new('not a number', e)
+      raise Petstore::Client::Errors::SerializationException.new('not a number', e)
     end
   end
 
@@ -99,7 +99,7 @@ describe 'Petstore::Client::EventStream' do
     stream = Petstore::Client::JsonLinesStream.new(source: bytes("1\n2\nnope\n4\n"), decoder: number, max_line_bytes: 1024,
                                                    method: 'GET', path: '/items')
     items = []
-    failure = assert_raises(Petstore::Client::Errors::SerializationError) { stream.each { |item| items << item } }
+    failure = assert_raises(Petstore::Client::Errors::SerializationException) { stream.each { |item| items << item } }
     _(items).must_equal [1, 2]
     _(failure.message).must_include 'Line 3'
     _(stream.to_a).must_equal []
@@ -125,7 +125,7 @@ describe 'Petstore::Client::EventStream' do
     stream = Petstore::Client::JsonLinesStream.new(source: bytes("\u001e1\n\u001e2\n\u001enope\n\u001e4\n"), decoder: number,
                                                    max_line_bytes: 1024, method: 'GET', path: '/items', record_separated: true)
     items = []
-    failure = assert_raises(Petstore::Client::Errors::SerializationError) { stream.each { |item| items << item } }
+    failure = assert_raises(Petstore::Client::Errors::SerializationException) { stream.each { |item| items << item } }
     _(items).must_equal [1, 2]
     _(failure.message).must_include 'Record 3'
     _(stream.to_a).must_equal []
@@ -133,7 +133,7 @@ describe 'Petstore::Client::EventStream' do
 
   # bhv: streaming038
   it 'a JSON sequence body with no record separator is a serialization error naming record 1' do
-    failure = assert_raises(Petstore::Client::Errors::SerializationError) { records("{\"a\":1}\n") }
+    failure = assert_raises(Petstore::Client::Errors::SerializationException) { records("{\"a\":1}\n") }
     _(failure.message).must_include 'Record 1'
   end
 
@@ -142,12 +142,12 @@ describe 'Petstore::Client::EventStream' do
     line_stream = Petstore::Client::JsonLinesStream.new(source: bytes("ok\n#{'x' * 50}\nlater\n"), decoder: nil,
                                                         max_line_bytes: 10, method: 'GET', path: '/items')
     items = []
-    assert_raises(Petstore::Client::Errors::SerializationError) { line_stream.each { |item| items << item } }
+    assert_raises(Petstore::Client::Errors::SerializationException) { line_stream.each { |item| items << item } }
     _(items).must_equal ['ok']
     _(line_stream.to_a).must_equal []
 
     events = sse(script("data: #{'y' * 50}\n\n"), Petstore::Client::StreamOptions.new(max_event_bytes: 10))
-    assert_raises(Petstore::Client::Errors::SerializationError) { events.to_a }
+    assert_raises(Petstore::Client::Errors::SerializationException) { events.to_a }
     _(events.to_a).must_equal []
   end
 
@@ -198,7 +198,7 @@ describe 'Petstore::Client::EventStream' do
   it 'an SSE data payload that does not decode raises a serialization error and ends the stream' do
     stream = sse(script("data: 1\n\ndata: oops\n\ndata: 3\n\n"), fast, decoder: number)
     seen = []
-    assert_raises(Petstore::Client::Errors::SerializationError) { stream.each { |event| seen << event.data } }
+    assert_raises(Petstore::Client::Errors::SerializationException) { stream.each { |event| seen << event.data } }
     _(seen).must_equal [1]
     _(stream.to_a).must_equal []
   end
@@ -219,7 +219,7 @@ describe 'Petstore::Client::EventStream' do
   it 'an SSE GET stream stops after five failed reconnects by default and raises the last failure' do
     connections = script('')
     stream = sse(connections, fast)
-    assert_raises(Petstore::Client::Errors::NetworkError) { stream.to_a }
+    assert_raises(Petstore::Client::Errors::NetworkException) { stream.to_a }
     _(connections.last_ids.length).must_equal 6
   end
 
@@ -228,7 +228,7 @@ describe 'Petstore::Client::EventStream' do
     connections = script("data: a\n\n", "data: b\n\n", "data: c\n\n", '')
     stream = sse(connections, Petstore::Client::StreamOptions.new(reconnect_delay: 1, max_reconnects: 1))
     seen = []
-    assert_raises(Petstore::Client::Errors::NetworkError) { stream.each { |event| seen << event.data } }
+    assert_raises(Petstore::Client::Errors::NetworkException) { stream.each { |event| seen << event.data } }
     _(seen).must_equal %w[a b c]
   end
 
@@ -238,13 +238,13 @@ describe 'Petstore::Client::EventStream' do
     _(data_of(sse(none, fast))).must_equal []
     _(none.last_ids.length).must_equal 1
 
-    refused = script("data: a\n\n", Petstore::Client::Errors::ApiError.new(status_code: 404, message: 'missing',
-                                                                           response_headers: {}, response_body: '{}'))
-    failure = assert_raises(Petstore::Client::Errors::ApiError) { data_of(sse(refused, fast)) }
+    refused = script("data: a\n\n", Petstore::Client::Errors::ApiException.new(status_code: 404, message: 'missing',
+                                                                               response_headers: {}, response_body: '{}'))
+    failure = assert_raises(Petstore::Client::Errors::ApiException) { data_of(sse(refused, fast)) }
     _(failure.status_code).must_equal 404
 
     wrong_type = script("data: a\n\n", bytes('', headers: { 'content-type' => 'text/html' }))
-    assert_raises(Petstore::Client::Errors::SerializationError) { data_of(sse(wrong_type, fast)) }
+    assert_raises(Petstore::Client::Errors::SerializationException) { data_of(sse(wrong_type, fast)) }
     _(wrong_type.last_ids.length).must_equal 2
   end
 
@@ -299,7 +299,7 @@ describe 'Petstore::Client::EventStream' do
     connections = script("event: update\ndata: fine\n\nevent: error\ndata: {\"why\":\"bad\"}\n\n", "data: again\n\n")
     events = sse(connections, fast).each
     _(events.next.event).must_equal 'update'
-    failure = assert_raises(Petstore::Client::Errors::ApiError) { events.next }
+    failure = assert_raises(Petstore::Client::Errors::ApiException) { events.next }
     _(failure.status_code).must_equal 200
     _(failure.response_body).must_equal '{"why":"bad"}'
     _(connections.last_ids.length).must_equal 1

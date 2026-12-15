@@ -169,9 +169,9 @@ func errorType(outcome petstore.CallOutcome) (string, bool) {
 	if err == nil {
 		return "", false
 	}
-	var timeout *errors_pkg.NetworkTimeoutError
-	var network *errors_pkg.NetworkError
-	var serialization *errors_pkg.SerializationError
+	var timeout *errors_pkg.NetworkTimeoutException
+	var network *errors_pkg.NetworkException
+	var serialization *errors_pkg.SerializationException
 	switch {
 	case errors.As(err, &timeout):
 		return "timeout", true

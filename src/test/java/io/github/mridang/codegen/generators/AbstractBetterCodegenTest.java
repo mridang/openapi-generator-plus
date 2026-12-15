@@ -2217,6 +2217,28 @@ class AbstractBetterCodegenTest {
     }
 
     @Test
+    @DisplayName("a repeated operation id is numbered once, and the nickname follows the numbered id")
+    void aRepeatedOperationIdNumbersTheNicknameWithTheId() {
+        final AbstractBetterCodegen codegen = codegen("node");
+        codegen.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI());
+        final Map<String, List<org.openapitools.codegen.CodegenOperation>> group = new java.util.HashMap<>();
+        for (final String path : List.of("/a", "/b")) {
+            final io.swagger.v3.oas.models.Operation operation = new io.swagger.v3.oas.models.Operation();
+            operation.setOperationId("status");
+            operation.setResponses(new io.swagger.v3.oas.models.responses.ApiResponses());
+            final org.openapitools.codegen.CodegenOperation op =
+                    codegen.fromOperation(path, "post", operation, new ArrayList<>());
+            codegen.addOperationToGroup("default", path, operation, op, group);
+        }
+        final List<org.openapitools.codegen.CodegenOperation> ops = Objects.requireNonNull(group.get("default"));
+        assertAll(
+                () -> assertEquals(List.of("status", "status_0"),
+                        ops.stream().map(o -> o.operationId).collect(Collectors.toList())),
+                () -> assertEquals(List.of("status", "status_0"),
+                        ops.stream().map(o -> o.nickname).collect(Collectors.toList())));
+    }
+
+    @Test
     @SuppressWarnings("unchecked")
     @DisplayName("fromOperation exposes the order and the has-flag on the op decorator")
     void fromOperationExposesSecuritySchemeOrder() {

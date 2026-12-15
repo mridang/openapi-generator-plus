@@ -21,7 +21,7 @@ use crate::api_client::MultipartValue;
 use crate::api_result::ApiResult;
 use crate::auth::Authenticator;
 use crate::configuration::Configuration;
-use crate::errors::api_error::ApiError;
+use crate::errors::api_exception::ApiException;
 use crate::models::*;
 
 /// TasksApi provides methods for the Tasks API group.
@@ -77,14 +77,14 @@ impl TasksApi {
     ) -> Result<Task, crate::Error> {
         let result = self.get_current_task_with_http_info(options).await?;
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for get_current_task but received none".to_string(),
                 Some(headers),

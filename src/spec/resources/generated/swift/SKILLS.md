@@ -20,10 +20,10 @@ import PetstoreClient
 
 let environment = ProcessInfo.processInfo.environment
 guard let host = environment["SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL"] else {
-    throw ConfigurationError.invalidArgument("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL is not set")
+    throw ConfigurationException.invalidArgument("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL is not set")
 }
 guard let token = environment["SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN"] else {
-    throw ConfigurationError.invalidArgument("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN is not set")
+    throw ConfigurationException.invalidArgument("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN is not set")
 }
 let client = try Client.withToken(host: host, accessToken: token)
 defer { client.close() }
@@ -193,7 +193,7 @@ func makeAuthenticator() -> OAuth2ClientCredentialsAuthenticator {
 
 ## Servers
 
-If the OpenAPI spec defines multiple servers, the generated `Servers` enum exposes each as a `ServerConfiguration` static property (e.g., `Servers.server0`, `Servers.server1`, ...) plus a `Servers.all` array. A server the spec gives a name is also found by that name with `Servers.byName("name")`, which fails with `ConfigurationError.invalidArgument` when no server has the name. Pass the desired server's URL to the client:
+If the OpenAPI spec defines multiple servers, the generated `Servers` enum exposes each as a `ServerConfiguration` static property (e.g., `Servers.server0`, `Servers.server1`, ...) plus a `Servers.all` array. A server the spec gives a name is also found by that name with `Servers.byName("name")`, which fails with `ConfigurationException.invalidArgument` when no server has the name. Pass the desired server's URL to the client:
 
 ```swift file
 import PetstoreClient
@@ -226,36 +226,36 @@ func makeClient() throws -> Client {
 
 ## Error Handling
 
-Every error the SDK raises for a call derives from the root error `OpenAPIError`. The error hierarchy is:
+Every error the SDK raises for a call derives from the root error `OpenAPIException`. The error hierarchy is:
 
-- `OpenAPIError` (root)
-  - `SerializationError` (a request or response body could not be encoded or decoded)
-  - `OAuth2ServerError` (the token endpoint answered with a non-2xx status)
-  - `OAuth2TokenError` (the token endpoint answered 2xx with a body that is not a token response)
-  - `ApiError` (the API answered with an error, or the request could not be sent)
-    - `ClientError` (4xx)
-      - `BadRequestError` (400)
-      - `UnauthorizedError` (401)
-      - `ForbiddenError` (403)
-      - `NotFoundError` (404)
-      - `ConflictError` (409)
-      - `UnprocessableEntityError` (422)
-      - `TooManyRequestsError` (429)
-      - `PaymentRequiredError` (402)
-      - `MethodNotAllowedError` (405)
-      - `RequestTimeoutError` (408)
-      - `GoneError` (410)
-      - `PayloadTooLargeError` (413)
-      - `UnsupportedMediaTypeError` (415)
-      - `LockedError` (423)
-    - `ServerError` (5xx)
-      - `InternalServerError` (500)
-      - `NotImplementedError` (501)
-      - `BadGatewayError` (502)
-      - `ServiceUnavailableError` (503)
-      - `GatewayTimeoutError` (504)
-    - `NetworkError` (no HTTP response, status 0)
-      - `NetworkTimeoutError` (the request timed out, status 0)
+- `OpenAPIException` (root)
+  - `SerializationException` (a request or response body could not be encoded or decoded)
+  - `OAuth2ServerException` (the token endpoint answered with a non-2xx status)
+  - `OAuth2TokenException` (the token endpoint answered 2xx with a body that is not a token response)
+  - `ApiException` (the API answered with an error, or the request could not be sent)
+    - `ClientException` (4xx)
+      - `BadRequestException` (400)
+      - `UnauthorizedException` (401)
+      - `ForbiddenException` (403)
+      - `NotFoundException` (404)
+      - `ConflictException` (409)
+      - `UnprocessableEntityException` (422)
+      - `TooManyRequestsException` (429)
+      - `PaymentRequiredException` (402)
+      - `MethodNotAllowedException` (405)
+      - `RequestTimeoutException` (408)
+      - `GoneException` (410)
+      - `PayloadTooLargeException` (413)
+      - `UnsupportedMediaTypeException` (415)
+      - `LockedException` (423)
+    - `ServerException` (5xx)
+      - `InternalServerErrorException` (500)
+      - `NotImplementedException` (501)
+      - `BadGatewayException` (502)
+      - `ServiceUnavailableException` (503)
+      - `GatewayTimeoutException` (504)
+    - `NetworkException` (no HTTP response, status 0)
+      - `NetworkTimeoutException` (the request timed out, status 0)
 
 ```swift file
 import PetstoreClient
@@ -264,27 +264,27 @@ func createAdoptionOrReport(client: Client, adoption: Adoption, options: CreateA
     do {
         let result = try await client.adoptions.createAdoption(adoption: adoption, options: options)
         print(result)
-    } catch let error as NotFoundError {
+    } catch let error as NotFoundException {
         print("Not found: \(error)")
-    } catch let error as ClientError {
+    } catch let error as ClientException {
         print("Client error \(error.statusCode): \(error)")
-    } catch let error as ServerError {
+    } catch let error as ServerException {
         print("Server error: \(error)")
-    } catch let error as ApiError {
+    } catch let error as ApiException {
         print("API error: \(error)")
-    } catch let error as SerializationError {
+    } catch let error as SerializationException {
         print("Body could not be encoded or decoded: \(error)")
-    } catch let error as OAuth2ServerError {
+    } catch let error as OAuth2ServerException {
         print("Token request refused with status \(error.statusCode): \(error)")
-    } catch let error as OAuth2TokenError {
+    } catch let error as OAuth2TokenException {
         print("Unusable token response: \(error)")
     }
 }
 ```
 
-Every `ApiError` has `requestMethod` and `requestPath` (no query string), and its message reads `API returned status code 404 for GET /items/7`.
+Every `ApiException` has `requestMethod` and `requestPath` (no query string), and its message reads `API returned status code 404 for GET /items/7`.
 
-A mistake in how the SDK is configured or called (a bad proxy URL, a missing required parameter, a closed client) is a `ConfigurationError`, which is not part of this hierarchy.
+A mistake in how the SDK is configured or called (a bad proxy URL, a missing required parameter, a closed client) is a `ConfigurationException`, which is not part of this hierarchy.
 
 ## Configuration
 
@@ -324,11 +324,11 @@ func saveDownload(client: Client, petId: Int64, documentId: Int64, to target: UR
 }
 ```
 
-The call `timeout` covers the wait for the response headers and stops there. `idleTimeout` (in `TransportOptions`, default 60 seconds, `0` or `nil` disables it) bounds the gap between two reads of the body and raises `NetworkTimeoutError`. Retries, redirects, token refresh and the error contract apply up to the headers exactly as for a buffered call; a request is never retried after the first body byte, and a non-2xx status raises the usual typed error with its body read up to 64 KiB and never returns a stream. A connection reset, or a body that ends before its declared `Content-Length`, raises `StreamError`, a `NetworkError` with status 0. `client.close()` cancels the streams that are still open, and their next read raises the closed-client error. A custom transport that does not implement `sendStreaming` fails a stream call with `ConfigurationError.unsupported` naming it, and its buffered calls keep working.
+The call `timeout` covers the wait for the response headers and stops there. `idleTimeout` (in `TransportOptions`, default 60 seconds, `0` or `nil` disables it) bounds the gap between two reads of the body and raises `NetworkTimeoutException`. Retries, redirects, token refresh and the error contract apply up to the headers exactly as for a buffered call; a request is never retried after the first body byte, and a non-2xx status raises the usual typed error with its body read up to 64 KiB and never returns a stream. A connection reset, or a body that ends before its declared `Content-Length`, raises `StreamException`, a `NetworkException` with status 0. `client.close()` cancels the streams that are still open, and their next read raises the closed-client error. A custom transport that does not implement `sendStreaming` fails a stream call with `ConfigurationException.unsupported` naming it, and its buffered calls keep working.
 
 An operation whose request body is raw binary (`type: string, format: binary`) takes a `BodySource` instead of buffering the bytes, so a large upload never has to fit in memory. A `BodySource` is replayable, made with `BodySource.of(data)`, `BodySource.ofFile(url)` or `BodySource.fromFactory(factory)` (a factory that opens a fresh sequence each time), or single use, made with `BodySource.once(stream)`. The body is sent as it is read: a known length (bytes, a file, or a length you pass) goes out as `Content-Length` and an unknown length is sent chunked. A replayable body is read again for a retry after a 5xx, a 429 or a network error and for a 307 or 308 redirect. A single-use body is never retried, so the original error is raised unchanged, and a 307 or 308 is refused with `Refusing to replay a streamed request body`; it is never buffered to make a replay possible. The SDK never closes a stream you pass to `once` and closes the streams it opens itself from a file or a factory. A 401 that refreshes the token follows the same rule, and an event stream request with a single-use body is never reconnected. A multipart file part is a `BodySource` too, and it is streamed: the parts are sent in order and each file part is read from its source as the body is sent, never held whole in memory, with `Content-Length` when every part's length is known and chunked otherwise. A multipart body is sent again for a retry, a redirect or a token refresh only when every file part is replayable.
 
-An operation whose success response is JSON Lines (`application/x-ndjson`, `application/jsonl`, `application/jsonlines`), a JSON text sequence (`application/json-seq`, or a `+json-seq` type such as `application/geo+json-seq`) or server-sent events (`text/event-stream`) has no buffered method. It has a `<operation>Stream` method that takes the operation's parameters, its options object and a trailing `StreamOptions`, and returns a `JsonLinesStream<T>` of the schema type or an `SseStream<T>` of `ServerSentEvent<T>` (`id`, `event`, `data`, `retry` and the raw `data` text; `T` is the schema of the `data`, or a string). Iterate it, and close it when you stop early. A JSON Lines line or JSON sequence record that does not decode, and a line or event longer than `maxEventBytes` (1 MiB), raise `SerializationError` and end the stream. A JSON sequence record starts with the RS byte (0x1E) and may span lines; a body with no RS byte is an error naming record 1.
+An operation whose success response is JSON Lines (`application/x-ndjson`, `application/jsonl`, `application/jsonlines`), a JSON text sequence (`application/json-seq`, or a `+json-seq` type such as `application/geo+json-seq`) or server-sent events (`text/event-stream`) has no buffered method. It has a `<operation>Stream` method that takes the operation's parameters, its options object and a trailing `StreamOptions`, and returns a `JsonLinesStream<T>` of the schema type or an `SseStream<T>` of `ServerSentEvent<T>` (`id`, `event`, `data`, `retry` and the raw `data` text; `T` is the schema of the `data`, or a string). Iterate it, and close it when you stop early. A JSON Lines line or JSON sequence record that does not decode, and a line or event longer than `maxEventBytes` (1 MiB), raise `SerializationException` and end the stream. A JSON sequence record starts with the RS byte (0x1E) and may span lines; a body with no RS byte is an error naming record 1.
 
 ```swift file
 import PetstoreClient
@@ -354,7 +354,7 @@ func readSseFeed(client: Client) async throws {
 }
 ```
 
-An event stream reconnects when the connection ends, fails or stays silent for the idle timeout: it asks again with fresh headers and `Last-Event-ID`, waits the server's `retry` value or `reconnectDelay` (1 second, doubling to 30 seconds with jitter), and raises the last failure after `maxReconnects` failures in a row without an event (5; 0 for a request with a body; `-1` is unlimited). It never reconnects after a 204, a status other than 408, 429 and 5xx, a response that is not `text/event-stream`, a cancellation or `client.close()`. An event named `error` raises `ApiError` with the response status and the data as its body, and a comment line such as a heartbeat counts as activity for the idle timeout. The generator option `sseTerminator` names a data value (such as `[DONE]`) that ends the stream and is not delivered. `StreamOptions` also takes `idleTimeout` and `lastEventId`.
+An event stream reconnects when the connection ends, fails or stays silent for the idle timeout: it asks again with fresh headers and `Last-Event-ID`, waits the server's `retry` value or `reconnectDelay` (1 second, doubling to 30 seconds with jitter), and raises the last failure after `maxReconnects` failures in a row without an event (5; 0 for a request with a body; `-1` is unlimited). It never reconnects after a 204, a status other than 408, 429 and 5xx, a response that is not `text/event-stream`, a cancellation or `client.close()`. An event named `error` raises `ApiException` with the response status and the data as its body, and a comment line such as a heartbeat counts as activity for the idle timeout. The generator option `sseTerminator` names a data value (such as `[DONE]`) that ends the stream and is not delivered. `StreamOptions` also takes `idleTimeout` and `lastEventId`.
 
 ### Pagination
 
@@ -374,13 +374,13 @@ func readEverything(client: Client) async throws {
 }
 ```
 
-The cursor you pass to the method is the starting position, and the next cursor of a page resumes the list: pass it as the starting cursor of a new call. The page size and every other parameter, option and header are repeated unchanged on each page request, and each page is an ordinary call with its own retries, timeout, redirects, authentication and redaction. An error on a later page is raised from the read that needed it, after the items of the earlier pages were delivered, and ends the iteration; the SDK never skips a page. A list ends when the next cursor is absent, `nil` or empty, and an empty page with a next cursor continues. A page that returns the cursor that was just sent raises `PaginationError`, a direct child of `OpenAPIError`, after its items were delivered, instead of looping. There is no total limit and no collect-all: use `break` or `prefix`.
+The cursor you pass to the method is the starting position, and the next cursor of a page resumes the list: pass it as the starting cursor of a new call. The page size and every other parameter, option and header are repeated unchanged on each page request, and each page is an ordinary call with its own retries, timeout, redirects, authentication and redaction. An error on a later page is raised from the read that needed it, after the items of the earlier pages were delivered, and ends the iteration; the SDK never skips a page. A list ends when the next cursor is absent, `nil` or empty, and an empty page with a next cursor continues. A page that returns the cursor that was just sent raises `PaginationException`, a direct child of `OpenAPIException`, after its items were delivered, instead of looping. There is no total limit and no collect-all: use `break` or `prefix`.
 
-How each style ends and resumes: an id list passes the `last_id` or `next_cursor` of each page as the starting cursor of the next request and ends when a declared `has_more` is false. An offset list starts at the offset you pass, sends the offset past the items it received on each next request, and ends on an empty page or when a declared `has_more` is false. A page-number list sends the page you pass, or none, and then asks for the page after each one, and ends on an empty page or when a declared `has_more` is false. A next URL list takes the URL in the body of each page, follows it only within the origin of the client, and ends when the property is absent, `null` or empty. A cursor, offset or page that does not advance raises `PaginationError` as a token cursor does.
+How each style ends and resumes: an id list passes the `last_id` or `next_cursor` of each page as the starting cursor of the next request and ends when a declared `has_more` is false. An offset list starts at the offset you pass, sends the offset past the items it received on each next request, and ends on an empty page or when a declared `has_more` is false. A page-number list sends the page you pass, or none, and then asks for the page after each one, and ends on an empty page or when a declared `has_more` is false. A next URL list takes the URL in the body of each page, follows it only within the origin of the client, and ends when the property is absent, `null` or empty. A cursor, offset or page that does not advance raises `PaginationException` as a token cursor does.
 
-A list that is followed by a `Link` header (`rel="next"`, RFC 8288) takes the next URL from the header of each response. A next URL that leaves the scheme, host or port of the client is refused with `PaginationError` and nothing, no credentials either, is sent to it; such a method has no starting cursor, so it cannot resume.
+A list that is followed by a `Link` header (`rel="next"`, RFC 8288) takes the next URL from the header of each response. A next URL that leaves the scheme, host or port of the client is refused with `PaginationException` and nothing, no credentials either, is sent to it; such a method has no starting cursor, so it cannot resume.
 
-A list whose page body carries the next URL in a property (a next URL list) is followed in the same way as a `Link` list: the URL is taken from the body of each response, a next URL that leaves the scheme, host or port of the client is refused with `PaginationError`, nothing is sent to it, and such a method cannot resume from a saved position.
+A list whose page body carries the next URL in a property (a next URL list) is followed in the same way as a `Link` list: the URL is taken from the body of each response, a next URL that leaves the scheme, host or port of the client is refused with `PaginationException`, nothing is sent to it, and such a method cannot resume from a saved position.
 
 The generator finds a paged operation by its names and shape. The operation must be a GET with one JSON 2xx response, and it must match exactly one of these styles. A token cursor is one query parameter among `cursor`, `after`, `page_token`, `next_token`, `continuation_token` and `marker`, paired with a next-cursor property among `next_cursor`, `next_page_token`, `next_token`, `next_marker`, `next_continuation_token`, `continuation_token` and `next` of the same type. An id cursor is one query parameter among `starting_after`, `after_id` and `after`, paired with a boolean `has_more` and a string `last_id` or `next_cursor` property. A `Link` list has a `Link` header declared on the response. An offset list has an `offset` query parameter with a `limit`, and a page-number list has a `page` query parameter with one of `per_page`, `page_size`, `size` or `limit`. A next URL list has no cursor parameter and a string property with `format: uri` or `uri-reference`, or one named `next_url`, `next_uri`, `nextlink` or `next_link`, that is optional or nullable. An operation that matches more than one style is ambiguous, and one that is streamed is never paged; either keeps only its plain method, and the generation log names it and says why. The `x-fern-pagination` and `x-speakeasy-pagination` (cursor type) extensions are read as hints. The generator option `paginationOverrides` (a JSON object that maps an operation id to `none` or to `{style, requestParam, responseProperty, itemsProperty, hasMoreProperty}`, where the style is `token`, `link`, `id`, `offset`, `page` or `body`) wins over a hint and over inference, and `pagination=off` switches the feature off.
 
@@ -388,7 +388,7 @@ Pagination covers the token cursor, id cursor, offset, page number, `Link` heade
 
 ### Custom HTTP client
 
-To send requests through your own `URLSession`, pass it to `TransportOptions.builder().session(mySession)`. The SDK keeps its timeout, user agent and headers on top and never invalidates the session; combining it with `proxy`, `caCertPath`, `verifySsl(false)`, `followRedirects(false)` or `maxRedirects` throws a `ConfigurationError`.
+To send requests through your own `URLSession`, pass it to `TransportOptions.builder().session(mySession)`. The SDK keeps its timeout, user agent and headers on top and never invalidates the session; combining it with `proxy`, `caCertPath`, `verifySsl(false)`, `followRedirects(false)` or `maxRedirects` throws a `ConfigurationException`.
 
 ### Retries
 
@@ -398,11 +398,11 @@ Failed calls are retried automatically: `TransportOptions.builder().maxRetries(n
 
 `TransportOptionsBuilder.contentDecoder(_:_:)` registers a response decoder for a `Content-Encoding` the SDK has no codec for: on a buffered call the name is advertised in `Accept-Encoding` after the built-in codecs and a body sent with it is decoded through the decoder, a function from the encoded body bytes to the decoded bytes.
 
-`TransportOptions.builder().maxResponseBytes(n)` bounds a buffered response body to `n` bytes (off by default): a body that passes it, on the wire or once decompressed, fails with `ResponseTooLargeError` and is never retried. A streamed response is not bounded by it.
+`TransportOptions.builder().maxResponseBytes(n)` bounds a buffered response body to `n` bytes (off by default): a body that passes it, on the wire or once decompressed, fails with `ResponseTooLargeException` and is never retried. A streamed response is not bounded by it.
 
 ### Cancellation
 
-Cancel the Swift `_Concurrency.Task` that made the call and the call throws `CancellationError`. A `CancellationToken` set with `TransportOptions.builder().cancellationToken(token)` cancels every call of the client: `token.cancel()` cancels the calls in flight, an open streamed body included, and refuses the later ones before anything is sent, with the same `CancellationError` (the standard library's type, which carries no message). `NetworkTimeoutError` is only for the SDK's own `TransportOptions` timeout.
+Cancel the Swift `_Concurrency.Task` that made the call and the call throws `CancellationError`. A `CancellationToken` set with `TransportOptions.builder().cancellationToken(token)` cancels every call of the client: `token.cancel()` cancels the calls in flight, an open streamed body included, and refuses the later ones before anything is sent, with the same `CancellationError` (the standard library's type, which carries no message). `NetworkTimeoutException` is only for the SDK's own `TransportOptions` timeout.
 
 ### Per-call options
 
@@ -414,17 +414,17 @@ An operation's options struct also takes `timeout` (milliseconds, greater than z
 
 ### Closing the client
 
-`close()` is graceful and idempotent: a request in flight finishes (retries included), the `URLSession` the SDK built is released when the last one ends, a request made afterwards throws `ConfigurationError.invalidState` (`ApiClient has been closed and can no longer send requests`), a second call does nothing and a `URLSession` you supplied is never invalidated. Streams that are still open are cancelled.
+`close()` is graceful and idempotent: a request in flight finishes (retries included), the `URLSession` the SDK built is released when the last one ends, a request made afterwards throws `ConfigurationException.invalidState` (`ApiClient has been closed and can no longer send requests`), a second call does nothing and a `URLSession` you supplied is never invalidated. Streams that are still open are cancelled.
 
 ### Cookie parameters
 
-A cookie parameter goes out exactly as passed when every character is an RFC 6265 cookie-octet (printable ASCII except space, double quote, comma, semicolon and backslash; `%` is allowed). Any other character throws `ConfigurationError.invalidArgument` before the request is sent: percent-encode it yourself first.
+A cookie parameter goes out exactly as passed when every character is an RFC 6265 cookie-octet (printable ASCII except space, double quote, comma, semicolon and backslash; `%` is allowed). Any other character throws `ConfigurationException.invalidArgument` before the request is sent: percent-encode it yourself first.
 
 ### Credentials from the environment
 
-`Client.fromEnvironment()` reads `SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL` and `SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN` once, when the client is built (an empty value is unset); the `host`, `token` and `tokenProvider` arguments win, and a missing host or credential throws `ConfigurationError.invalidArgument`.
+`Client.fromEnvironment()` reads `SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL` and `SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN` once, when the client is built (an empty value is unset); the `host`, `token` and `tokenProvider` arguments win, and a missing host or credential throws `ConfigurationException.invalidArgument`.
 
-Each scheme authenticator takes its credentials as optional arguments and reads the variable below when one is left out (an empty value is unset); a credential found in neither place throws `ConfigurationError.invalidArgument` when the authenticator is built.
+Each scheme authenticator takes its credentials as optional arguments and reads the variable below when one is left out (an empty value is unset); a credential found in neither place throws `ConfigurationException.invalidArgument` when the authenticator is built.
 
 - `adminBasic` `username`: `SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_USERNAME`
 - `adminBasic` `password`: `SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_PASSWORD`
@@ -514,7 +514,7 @@ func copyOf(_ model: AccessRefusal) -> AccessRefusal {
 }
 ```
 
-Building a model never validates or throws (an unknown enum string builds no enum); a payload is checked when it is decoded, and an unknown enum string, a missing required property or a `format: uri` that is not an absolute URI throws `SerializationError`. A model is immutable: its properties are `let`. `model.copy(name: "x")` returns a copy with the given properties replaced (pass `.some(nil)` to clear an optional one). A `oneOf` union is built with `Union.fromVariant(value)` and read with `isVariant` and `asVariant`; an operation with several 2xx schemas returns such a union, decoded by the status that arrived.
+Building a model never validates or throws (an unknown enum string builds no enum); a payload is checked when it is decoded, and an unknown enum string, a missing required property or a `format: uri` that is not an absolute URI throws `SerializationException`. A model is immutable: its properties are `let`. `model.copy(name: "x")` returns a copy with the given properties replaced (pass `.some(nil)` to clear an optional one). A `oneOf` union is built with `Union.fromVariant(value)` and read with `isVariant` and `asVariant`; an operation with several 2xx schemas returns such a union, decoded by the status that arrived.
 
 ## Binary / File Uploads
 

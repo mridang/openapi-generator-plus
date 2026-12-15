@@ -484,14 +484,15 @@ Each API group is exposed as a typed attribute on the client (e.g., `client.{{#a
 
 ## Models
 
-Models are generated as Ruby classes under the `{{moduleName}}::Models` namespace.
+Models are generated as Ruby classes under the `{{moduleName}}::Models` namespace; a model is copied with a changed attribute through `with`.
 
-```ruby statements
+{{#models}}{{#model}}{{#-first}}{{^isEnum}}{{#vars}}{{#-first}}```ruby statements
 require '{{gemName}}'
 
-{{#models}}{{#model}}{{#-first}}model = {{moduleName}}::Models::{{classname}}.new({{#requiredVars}}{{name}}: {{#isString}}'example'{{/isString}}{{#isInteger}}1{{/isInteger}}{{#isLong}}1{{/isLong}}{{#isNumber}}1.5{{/isNumber}}{{#isBoolean}}true{{/isBoolean}}{{#isArray}}[]{{/isArray}}{{#isMap}}{}{{/isMap}}{{^-last}}, {{/-last}}{{/requiredVars}})
-{{#requiredVars}}{{#-first}}model.{{name}}{{/-first}}{{/requiredVars}}{{/-first}}{{/model}}{{/models}}
-```
+def with_same_{{name}}(model, other)
+  model.with({{name}}: other.{{name}})
+end
+```{{/-first}}{{/vars}}{{/isEnum}}{{/-first}}{{/model}}{{/models}}
 
 Required attributes must be passed to `new`; a missing one raises `Dry::Struct::Error`.
 

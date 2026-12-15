@@ -1451,7 +1451,7 @@ func TestApiError_ATypedErrorMatchesEveryLevelOfItsHierarchyAboveIt(t *testing.T
 	t.Parallel()
 {{/-first}}
 	t.Run("{{{className}}}", func(t *testing.T) {
-		got := apierrors.New{{{className}}}FromResponse("GET", "/x?q=1", {{sampleStatus}}, apierrors.NewResponseHeaders(map[string][]string{"x-request-id": {"r1"}}), `{"code":7}`)
+		got := apierrors.New{{{className}}}FromResponse("GET", "/x?q=1", {{sampleStatus}}, apierrors.NewResponseHeaders(map[string][]string{"x-request-id": {"r1"}}), `{"code":7,"error":{"code":"denied"}}`)
 		typed, ok := got.(*apierrors.{{{className}}})
 		if !ok {
 			t.Fatalf("expected *{{{className}}}, got %T", got)

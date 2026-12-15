@@ -133,4 +133,14 @@ class FileRoleNormaliserTest {
   void readsTheOperationsOfAPathItemReference() {
     assertThat(SPEC.operations).contains("patchmemo", "headmemo", "optionsmemo", "tracememo");
   }
+
+  @Test
+  void numbersAnOperationThatDiffersFromAnotherOnlyInCase() {
+    assertThat(SPEC.operations).contains("submitticket", "submitticket0");
+  }
+
+  @Test
+  void readsTheModelOfAnInlineObjectProperty() {
+    assertThat(SPEC.schemas).contains("accessrefusal", "accessrefusalerror");
+  }
 }

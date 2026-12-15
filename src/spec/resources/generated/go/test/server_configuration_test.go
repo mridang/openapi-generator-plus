@@ -98,9 +98,9 @@ func TestServerConfiguration_RejectsOverrideValueOutsideTheVariableEnum(t *testi
 	if !errors.Is(err, petstore.ErrInvalidServerVariable) {
 		t.Errorf("expected ErrInvalidServerVariable, got %v", err)
 	}
-	var root apierrors.OpenAPIError
+	var root apierrors.OpenAPIException
 	if errors.As(err, &root) {
-		t.Errorf("a server variable outside its enum must not be a OpenAPIError, got %T", err)
+		t.Errorf("a server variable outside its enum must not be a OpenAPIException, got %T", err)
 	}
 }
 

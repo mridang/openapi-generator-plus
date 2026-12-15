@@ -114,7 +114,7 @@ import Testing
   // bhv: options007
   @Test("a negative max retries is rejected")
   func testANegativeMaxRetriesIsRejected() throws {
-    #expect(throws: ConfigurationError.self) {
+    #expect(throws: ConfigurationException.self) {
       try TransportOptionsBuilder().maxRetries(-1).build()
     }
   }
@@ -122,7 +122,8 @@ import Testing
   // bhv: options045
   @Test("a negative max redirects is rejected at configuration")
   func testANegativeMaxRedirectsIsRejectedAtConfiguration() throws {
-    #expect(throws: ConfigurationError.invalidArgument("maxRedirects must not be negative: -1")) {
+    #expect(throws: ConfigurationException.invalidArgument("maxRedirects must not be negative: -1"))
+    {
       try TransportOptionsBuilder().maxRedirects(-1).build()
     }
   }
@@ -130,7 +131,7 @@ import Testing
   // bhv: options047
   @Test("a negative timeout is rejected at configuration")
   func testANegativeTimeoutIsRejectedAtConfiguration() throws {
-    #expect(throws: ConfigurationError.invalidTimeout(-1)) {
+    #expect(throws: ConfigurationException.invalidTimeout(-1)) {
       try TransportOptionsBuilder().timeout(-1).build()
     }
   }
@@ -138,7 +139,7 @@ import Testing
   // bhv: options051
   @Test("a proxy URL with a scheme other than http or https is rejected")
   func testAProxyURLWithASchemeOtherThanHttpOrHttpsIsRejected() throws {
-    let error = #expect(throws: ConfigurationError.self) {
+    let error = #expect(throws: ConfigurationException.self) {
       try TransportOptionsBuilder().proxy("ftp://proxy.example.com:3128").build()
     }
     #expect(error?.errorDescription?.contains("must use http or https scheme") == true)
@@ -148,7 +149,7 @@ import Testing
   // bhv: options046
   @Test("constructing transport options directly with a non http proxy scheme is rejected")
   func testConstructingTransportOptionsDirectlyWithANonHttpProxySchemeIsRejected() {
-    #expect(throws: ConfigurationError.self) {
+    #expect(throws: ConfigurationException.self) {
       try TransportOptionsBuilder().proxy("socks5://proxy.example.com:1080").build()
     }
   }
@@ -159,7 +160,7 @@ import Testing
   func testANonConnectionHTTPConnectionValueOrOneWithACABundleIsRefusedWhenBuilt() {
     let session = URLSession(configuration: .ephemeral)
     defer { session.invalidateAndCancel() }
-    #expect(throws: ConfigurationError.self) {
+    #expect(throws: ConfigurationException.self) {
       try TransportOptionsBuilder().session(session).caCertPath("/tmp/ca.pem").build()
     }
   }
@@ -189,7 +190,7 @@ import Testing
     builder.caCertPath("/path/to/ca.pem")
     builder.verifySsl(false)
     #expect(
-      throws: ConfigurationError.invalidArgument(
+      throws: ConfigurationException.invalidArgument(
         "a supplied URLSession conflicts with the SDK's own settings: caCertPath, verifySsl(false); configure them on the session instead"
       )
     ) {
@@ -203,7 +204,7 @@ import Testing
   func testSupplyingYourOwnHTTPClientWithSDKProxyTLSOrRedirectSettingsIsAConflict() throws {
     let builder = TransportOptionsBuilder().session(URLSession(configuration: .ephemeral))
     builder.followRedirects(false)
-    #expect(throws: ConfigurationError.self) {
+    #expect(throws: ConfigurationException.self) {
       _ = try builder.build()
     }
   }
@@ -223,7 +224,7 @@ import Testing
     case "followRedirects": builder.followRedirects(false)
     default: builder.maxRedirects(3)
     }
-    #expect(throws: ConfigurationError.self) {
+    #expect(throws: ConfigurationException.self) {
       _ = try builder.build()
     }
   }
@@ -269,7 +270,7 @@ import Testing
   // bhv: options024
   @Test("invalid proxy URL throws error")
   func testInvalidProxyURLThrowsError() throws {
-    #expect(throws: ConfigurationError.invalidProxy("Invalid proxy URL: not a valid url")) {
+    #expect(throws: ConfigurationException.invalidProxy("Invalid proxy URL: not a valid url")) {
       try TransportOptionsBuilder().proxy("not a valid url").build()
     }
   }
@@ -280,7 +281,7 @@ import Testing
   @Test("an invalid proxy URL is rejected at build not in the setter")
   func testAnInvalidProxyURLIsRejectedAtBuildNotInTheSetter() {
     let builder = TransportOptionsBuilder().proxy("ftp://proxy.example.com:21")
-    #expect(throws: ConfigurationError.self) {
+    #expect(throws: ConfigurationException.self) {
       _ = try builder.build()
     }
   }
@@ -302,7 +303,7 @@ import Testing
   ])
   // bhv: options011
   func testAProxyURLWithNoHostIsRejected(url: String, message: String) throws {
-    #expect(throws: ConfigurationError.invalidProxy(message)) {
+    #expect(throws: ConfigurationException.invalidProxy(message)) {
       try TransportOptionsBuilder().proxy(url).build()
     }
   }
@@ -312,7 +313,7 @@ import Testing
   // bhv: options031
   @Test("a proxy URL is rejected with the canonical message")
   func testAProxyURLIsRejectedWithTheCanonicalMessage() throws {
-    let error = #expect(throws: ConfigurationError.self) {
+    let error = #expect(throws: ConfigurationException.self) {
       try TransportOptionsBuilder().proxy("proxy.example.com:8080").build()
     }
     let message = error?.errorDescription ?? ""
@@ -334,10 +335,10 @@ import Testing
   ])
   // bhv: options008
   func testAProxyURLErrorNeverCarriesTheUserInfo(url: String, message: String) throws {
-    let error = #expect(throws: ConfigurationError.self) {
+    let error = #expect(throws: ConfigurationException.self) {
       try TransportOptionsBuilder().proxy(url).build()
     }
-    #expect(error == ConfigurationError.invalidProxy(message))
+    #expect(error == ConfigurationException.invalidProxy(message))
     let description = error?.errorDescription ?? ""
     #expect(description.range(of: "s3cret") == nil)
   }
@@ -346,7 +347,7 @@ import Testing
   // bhv: errors077
   @Test("proxy error keeps only scheme host port and path")
   func testProxyErrorKeepsOnlySchemeHostPortAndPath() throws {
-    let error = #expect(throws: ConfigurationError.self) {
+    let error = #expect(throws: ConfigurationException.self) {
       try TransportOptionsBuilder().proxy(
         "socks5://svc:s3cret@proxy.example.com:1080/relay?token=abc123#part"
       ).build()
@@ -363,10 +364,10 @@ import Testing
   @Test(arguments: [0, -1, -5000])
   // bhv: options033
   func testRejectsANonPositiveTimeoutWithTheCanonicalMessage(timeout: Int) throws {
-    let error = #expect(throws: ConfigurationError.self) {
+    let error = #expect(throws: ConfigurationException.self) {
       try TransportOptionsBuilder().timeout(timeout).build()
     }
-    #expect(error == ConfigurationError.invalidTimeout(timeout))
+    #expect(error == ConfigurationException.invalidTimeout(timeout))
     #expect(
       error?.errorDescription
         == "Invalid timeout: must be a positive number of milliseconds (got \(timeout))")
@@ -381,10 +382,10 @@ import Testing
     #expect(opts.maxResponseBytes == 1024)
     #expect(opts.description.contains("maxResponseBytes: 1024"))
     for value in [0, -1] {
-      let error = #expect(throws: ConfigurationError.self) {
+      let error = #expect(throws: ConfigurationException.self) {
         try TransportOptionsBuilder().maxResponseBytes(value).build()
       }
-      #expect(error == ConfigurationError.invalidMaxResponseBytes(value))
+      #expect(error == ConfigurationException.invalidMaxResponseBytes(value))
       #expect(
         error?.errorDescription
           == "Invalid maxResponseBytes: must be a positive number of bytes (got \(value))")
@@ -396,10 +397,10 @@ import Testing
   @Test("a decoder registered under a non token name or under identity is refused naming the name")
   func testADecoderRegisteredUnderANonTokenNameOrUnderIdentityIsRefusedNamingTheName() throws {
     for name in ["", "x reverse", "x,reverse", "identity", "Identity"] {
-      let error = #expect(throws: ConfigurationError.self) {
+      let error = #expect(throws: ConfigurationException.self) {
         try TransportOptionsBuilder().contentDecoder(name) { encoded in encoded }.build()
       }
-      #expect(error == ConfigurationError.invalidContentDecoderName(name))
+      #expect(error == ConfigurationException.invalidContentDecoderName(name))
       #expect(
         error?.errorDescription
           == "Invalid content decoder name: must be an HTTP token other than identity (got '\(name)')"
@@ -428,7 +429,7 @@ import Testing
   @Test(arguments: ["http://[::1:3128", "http://user@[::1:3128"])
   // bhv: options010
   func testAProxyURLWithAnUnterminatedIPv6LiteralIsRejected(url: String) {
-    #expect(throws: ConfigurationError.self) {
+    #expect(throws: ConfigurationException.self) {
       _ = try TransportOptionsBuilder().proxy(url).build()
     }
   }
@@ -441,7 +442,7 @@ import Testing
       .proxy(nil)
       .build()
     #expect(opts.proxy == nil)
-    #expect(throws: ConfigurationError.self) {
+    #expect(throws: ConfigurationException.self) {
       try TransportOptionsBuilder().proxy("").build()
     }
   }
@@ -456,7 +457,7 @@ import Testing
     ]
     for url in urls {
       #expect(
-        throws: ConfigurationError.invalidProxy(
+        throws: ConfigurationException.invalidProxy(
           "Invalid proxy URL (must use http or https scheme): \(url)")
       ) {
         try TransportOptionsBuilder().proxy(url).build()
@@ -476,7 +477,7 @@ import Testing
     #expect(
       readme.contains(
         "`TransportOptionsBuilder.proxy(_:)` accepts only `http://` and `https://` URLs."))
-    #expect(readme.contains("`ConfigurationError.invalidProxy`"))
+    #expect(readme.contains("`ConfigurationException.invalidProxy`"))
     #expect(!(readme.contains("`TransportOptions.proxy()`")))
   }
 
@@ -632,13 +633,14 @@ import Testing
     func testAProxySettingTheClientCannotApplyFailsConstructionRatherThanBeingDropped() throws {
       // On Linux, URLSession does not support proxy configuration.
       // TransportOptions accepts the proxy value; DefaultApiClient's init
-      // rejects it with ConfigurationError.invalidProxy rather than
+      // rejects it with ConfigurationException.invalidProxy rather than
       // silently ignoring the proxy setting.
       let opts = try TransportOptionsBuilder()
         .proxy("http://proxy.example.com:8080")
         .build()
       #expect(opts.proxy != nil)
-      #expect(throws: ConfigurationError.invalidProxy(DefaultApiClient.proxyUnsupportedMessage)) {
+      #expect(throws: ConfigurationException.invalidProxy(DefaultApiClient.proxyUnsupportedMessage))
+      {
         _ = try DefaultApiClient(transportOptions: opts)
       }
     }
@@ -734,7 +736,7 @@ import Testing
   // bhv: misc034
   @Test("supplying both a caller HTTP client and a caller transport is refused at construction")
   func testSupplyingBothACallerHTTPClientAndACallerTransportIsRefusedAtConstruction() {
-    #expect(throws: ConfigurationError.self) {
+    #expect(throws: ConfigurationException.self) {
       _ = try TransportOptionsBuilder()
         .session(URLSession(configuration: .ephemeral))
         .proxy("http://127.0.0.1:8080")
@@ -746,7 +748,7 @@ import Testing
   // bhv: misc042
   @Test("a custom HTTP connection with TLS verification disabled is refused when options are built")
   func testACustomHTTPConnectionWithTLSVerificationDisabledIsRefusedWhenOptionsAreBuilt() {
-    let error = #expect(throws: ConfigurationError.self) {
+    let error = #expect(throws: ConfigurationException.self) {
       _ = try TransportOptionsBuilder()
         .session(URLSession(configuration: .ephemeral))
         .verifySsl(false)
@@ -763,7 +765,7 @@ import Testing
   // bhv: misc134
   @Test("a zero timeout is refused when the configuration is built with an argument error")
   func testAZeroTimeoutIsRefusedWhenTheConfigurationIsBuiltWithAnArgumentError() {
-    #expect(throws: ConfigurationError.self) {
+    #expect(throws: ConfigurationException.self) {
       _ = try TransportOptionsBuilder().timeout(0).build()
     }
   }

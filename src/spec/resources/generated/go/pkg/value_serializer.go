@@ -302,7 +302,7 @@ func cookiePairs(name string, value any, explode bool) (string, error) {
 //   - value: the map value to serialize
 //
 // Returns a map of expanded keys to serialized values, or an empty map if value is nil.
-// A nested object or array under any key is refused with a *SerializationError,
+// A nested object or array under any key is refused with a *SerializationException,
 // because deepObject expresses one level of properties only.
 func serializeDeepObject(paramName string, value any) (map[string]string, error) {
 	result := make(map[string]string)
@@ -317,7 +317,7 @@ func serializeDeepObject(paramName string, value any) (map[string]string, error)
 	}
 
 	nestedError := func(key string) error {
-		return newSerializationError(fmt.Sprintf("deepObject parameter %s[%s] holds a nested object or array", paramName, key), nil)
+		return newSerializationException(fmt.Sprintf("deepObject parameter %s[%s] holds a nested object or array", paramName, key), nil)
 	}
 	switch m := value.(type) {
 	case map[string]any:
@@ -586,7 +586,7 @@ func serializeStyled(paramName string, value any, location, schemaType, collecti
 // serializeStyledChecked is serializeStyled that also reports a value the
 // style cannot carry: an object-valued parameter with a property that is itself
 // an object or an array has no encoding in any style, so it fails with a
-// *SerializationError and no request is sent.
+// *SerializationException and no request is sent.
 func serializeStyledChecked(paramName string, value any, location, schemaType, collectionFormat, style string, explode bool) (any, error) {
 	if style != "" && value != nil {
 		if err := rejectNestedObjectLeaf(value); err != nil {
@@ -596,7 +596,7 @@ func serializeStyledChecked(paramName string, value any, location, schemaType, c
 	return serializeStyledValue(paramName, value, location, schemaType, collectionFormat, style, explode), nil
 }
 
-// rejectNestedObjectLeaf returns a *SerializationError when value is an object
+// rejectNestedObjectLeaf returns a *SerializationException when value is an object
 // with a property that is itself an object or an array. Scalars, arrays and
 // values that are not objects pass.
 func rejectNestedObjectLeaf(value any) error {
@@ -621,7 +621,7 @@ func rejectNestedObjectLeaf(value any) error {
 	sort.Strings(names)
 	for _, name := range names {
 		if trimmed := bytes.TrimSpace(properties[name]); len(trimmed) > 0 && (trimmed[0] == '{' || trimmed[0] == '[') {
-			return newSerializationError(fmt.Sprintf("object-valued parameter property '%s' must be a scalar, not a nested value", name), nil)
+			return newSerializationException(fmt.Sprintf("object-valued parameter property '%s' must be a scalar, not a nested value", name), nil)
 		}
 	}
 	return nil

@@ -135,7 +135,7 @@ describe Petstore::Client::ServerConfiguration do
     )
     err = _(-> { config.url({ 'env' => 'dev' }) }).must_raise ArgumentError
     _(err).must_be_instance_of ArgumentError
-    _(err).wont_be_kind_of ::Petstore::Client::Errors::OpenAPIError
+    _(err).wont_be_kind_of ::Petstore::Client::Errors::OpenAPIException
     _(err.message).must_include 'dev'
     _(err.message).must_include 'env'
   end

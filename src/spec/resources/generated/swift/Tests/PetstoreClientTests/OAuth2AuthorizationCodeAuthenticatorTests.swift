@@ -156,10 +156,10 @@ import Testing
       tokenURL: "https://auth.example.com/token",
       redirectURI: "https://app.example.com/callback"
     )
-    await #expect(throws: OAuth2AuthorizationCodeError.codeNotExchanged) {
+    await #expect(throws: OAuth2AuthorizationCodeException.codeNotExchanged) {
       _ = try await auth.authHeadersOrThrow()
     }
-    await #expect(throws: OAuth2AuthorizationCodeError.self) {
+    await #expect(throws: OAuth2AuthorizationCodeException.self) {
       _ = try await auth.authHeaders()
     }
   }
@@ -286,7 +286,7 @@ import Testing
     // authHeaders() (the protocol method the API client calls) must throw
     // codeNotExchanged if exchangeCode was never called, so the request is
     // never sent unauthenticated.
-    await #expect(throws: OAuth2AuthorizationCodeError.codeNotExchanged) {
+    await #expect(throws: OAuth2AuthorizationCodeException.codeNotExchanged) {
       _ = try await auth.authHeaders()
     }
   }
@@ -316,14 +316,14 @@ import Testing
     // Construct without exchangeCode, then prove the precondition
     // violation is catchable: authHeadersOrThrow throws a typed error
     // the caller can match on and recover from.
-    var caught: OAuth2AuthorizationCodeError? = nil
+    var caught: OAuth2AuthorizationCodeException? = nil
     do {
       _ = try await auth.authHeadersOrThrow()
       Issue.record("expected authHeadersOrThrow to throw before exchangeCode")
-    } catch let error as OAuth2AuthorizationCodeError {
+    } catch let error as OAuth2AuthorizationCodeException {
       caught = error
     } catch {
-      Issue.record("expected OAuth2AuthorizationCodeError, got \(error)")
+      Issue.record("expected OAuth2AuthorizationCodeException, got \(error)")
     }
     #expect(caught == .codeNotExchanged)
 
@@ -333,7 +333,7 @@ import Testing
 
   // oauth-exchangecode-no-empty-code-guard: exchangeCode must reject an
   // empty or whitespace-only authorization code before posting to the token
-  // endpoint, surfacing a typed OAuth2AuthorizationCodeError.emptyCode
+  // endpoint, surfacing a typed OAuth2AuthorizationCodeException.emptyCode
   // rather than a confusing server-side invalid_grant.
   // bhv: authoauthtwoauthcode010
   @Test("exchange code rejects empty code")
@@ -342,14 +342,14 @@ import Testing
     let auth = createAuthenticator()
     auth.setApiClient(client)
 
-    var caught: OAuth2AuthorizationCodeError? = nil
+    var caught: OAuth2AuthorizationCodeException? = nil
     do {
       try await auth.exchangeCode("")
       Issue.record("expected exchangeCode(\"\") to throw")
-    } catch let error as OAuth2AuthorizationCodeError {
+    } catch let error as OAuth2AuthorizationCodeException {
       caught = error
     } catch {
-      Issue.record("expected OAuth2AuthorizationCodeError, got \(error)")
+      Issue.record("expected OAuth2AuthorizationCodeException, got \(error)")
     }
     #expect(caught == .emptyCode)
     // No token request should have been made for an empty code.
@@ -360,7 +360,7 @@ import Testing
   @Test("an empty authorization code error carries the canonical message")
   func testAnEmptyAuthorizationCodeErrorCarriesTheCanonicalMessage() {
     #expect(
-      OAuth2AuthorizationCodeError.emptyCode.localizedDescription
+      OAuth2AuthorizationCodeException.emptyCode.localizedDescription
         == "Authorization code must not be empty")
   }
 
@@ -369,7 +369,7 @@ import Testing
   @Test("a request made before the code is exchanged fails with the canonical message")
   func testARequestMadeBeforeTheCodeIsExchangedFailsWithTheCanonicalMessage() {
     #expect(
-      OAuth2AuthorizationCodeError.codeNotExchanged.localizedDescription
+      OAuth2AuthorizationCodeException.codeNotExchanged.localizedDescription
         == "Must call exchangeCode() before making API requests")
   }
 
@@ -380,7 +380,7 @@ import Testing
     let auth = createAuthenticator()
     auth.setApiClient(client)
 
-    await #expect(throws: OAuth2AuthorizationCodeError.emptyCode) {
+    await #expect(throws: OAuth2AuthorizationCodeException.emptyCode) {
       try await auth.exchangeCode("   ")
     }
   }
@@ -667,7 +667,7 @@ import Testing
     )
   }
 
-  /* A rejected refresh surfaces once as OAuth2ServerError: exactly one
+  /* A rejected refresh surfaces once as OAuth2ServerException: exactly one
    * refresh POST, no duplicate fallback. */
   // bhv: authoauthtwoauthcode002
   @Test("a rejected refresh surfaces OAuth2 server exception after one POST")
@@ -683,7 +683,7 @@ import Testing
     auth.setApiClient(client)
 
     try await auth.exchangeCode("auth-code-xyz")
-    let error = await #expect(throws: OAuth2ServerError.self) {
+    let error = await #expect(throws: OAuth2ServerException.self) {
       _ = try await auth.authHeaders()
     }
 
@@ -752,7 +752,7 @@ import Testing
     auth.setApiClient(client)
 
     try await auth.exchangeCode("a")
-    await #expect(throws: OAuth2ServerError.self) {
+    await #expect(throws: OAuth2ServerException.self) {
       try await auth.exchangeCode("bad")
     }
     let headers = try await auth.authHeaders()
@@ -776,7 +776,7 @@ import Testing
     auth.setApiClient(client)
     _ = try auth.buildAuthorizationURL()
 
-    await #expect(throws: OAuth2ServerError.self) {
+    await #expect(throws: OAuth2ServerException.self) {
       try await auth.exchangeCode("first")
     }
     try await auth.exchangeCode("second")
@@ -798,12 +798,12 @@ import Testing
     let auth = createAuthenticator()
     auth.setApiClient(client)
 
-    await #expect(throws: OAuth2ServerError.self) {
+    await #expect(throws: OAuth2ServerException.self) {
       try await auth.exchangeCode("bad")
     }
     #expect(auth.description.contains("tokenExchanged: false"))
     #expect(auth.tokenManager.refreshToken == "")
-    await #expect(throws: OAuth2AuthorizationCodeError.self) {
+    await #expect(throws: OAuth2AuthorizationCodeException.self) {
       _ = try await auth.authHeadersOrThrow()
     }
   }

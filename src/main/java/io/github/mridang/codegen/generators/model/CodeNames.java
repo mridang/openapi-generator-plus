@@ -6,6 +6,7 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
+import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 
 /**
@@ -106,6 +107,24 @@ public final class CodeNames {
     }
 
     /**
+     * An identifier whose first letter was lower-cased in front of an acronym: the parent generator
+     * camel-cases an operation id with a lower-case first letter before it asks for its name, which
+     * turns {@code STATUSR153} into {@code sTATUSR153}.
+     */
+    private static final Pattern LOWERED_ACRONYM = Pattern.compile("^[a-z][A-Z]{2,}.*");
+
+    /**
+     * Gives an acronym back the capital the parent generator lowered, so {@code sTATUSR153} is read
+     * as the word {@code STATUSR153} and not as the word {@code s} followed by {@code TATUSR153}.
+     * Every other casing already reads the acronym whole, so only snake case differs: it split the
+     * word after its first letter ({@code s_tatusr153}).
+     */
+    static String restoreLoweredAcronym(String id) {
+        return LOWERED_ACRONYM.matcher(id).matches()
+                ? Character.toUpperCase(id.charAt(0)) + id.substring(1) : id;
+    }
+
+    /**
      * The method name of a sanitised operation id. A reserved or digit-leading id takes the
      * descriptor's prefix when it has one; otherwise a leading digit takes {@code n} and a reserved
      * word is escaped once cased.
@@ -113,10 +132,11 @@ public final class CodeNames {
     public String methodName(String sanitizedId) {
         NamingConvention casing = descriptor.operationCasing();
         String prefix = descriptor.operationPrefix();
-        if (prefix != null && (reserved(sanitizedId) || sanitizedId.matches("^\\d.*"))) {
-            return casing.apply(prefix + sanitizedId);
+        String id = restoreLoweredAcronym(sanitizedId);
+        if (prefix != null && (reserved(id) || id.matches("^\\d.*"))) {
+            return casing.apply(prefix + id);
         }
-        String cased = casing.apply(digitLeadingFallback(sanitizedId));
+        String cased = casing.apply(digitLeadingFallback(id));
         if (!reserved(cased) && !descriptor.reservedOperationNames().contains(cased)) {
             return cased;
         }

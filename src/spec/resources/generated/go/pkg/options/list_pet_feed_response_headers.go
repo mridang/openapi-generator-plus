@@ -28,7 +28,7 @@ func (h *ListPetFeedResponseHeaders) Link() *string {
 // sent, an integer is base 10 with an optional sign, a number is a decimal
 // float, a boolean is exactly true or false, a date-time is RFC 3339 with an
 // offset, and an array is split on commas with each item trimmed. A value that does not parse is a
-// *errors.SerializationError naming the header.
+// *errors.SerializationException naming the header.
 func NewListPetFeedResponseHeadersFrom(headers pkgerrors.ResponseHeaders) (*ListPetFeedResponseHeaders, error) {
 	result := &ListPetFeedResponseHeaders{}
 	if lines := headers.Values("link"); lines != nil {

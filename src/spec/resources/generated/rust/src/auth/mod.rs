@@ -56,12 +56,12 @@ pub use api_key_scheme_authenticator::*;
 /// Resolves one credential of a per-scheme authenticator: the explicit argument
 /// wins (an empty one is kept and rejected by the authenticator itself), then the
 /// environment variable, read once, where an empty value counts as unset. A
-/// credential found in neither place is a `ConfigurationError` naming the
+/// credential found in neither place is a `ConfigurationException` naming the
 /// variable.
 pub(crate) fn resolve_credential(
     explicit: Option<&str>,
     variable: &str,
-) -> Result<String, crate::errors::configuration_error::ConfigurationError> {
+) -> Result<String, crate::errors::configuration_exception::ConfigurationException> {
     if let Some(value) = explicit {
         return Ok(value.to_string());
     }
@@ -69,9 +69,8 @@ pub(crate) fn resolve_credential(
         .ok()
         .filter(|value| !value.is_empty())
         .ok_or_else(|| {
-            crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
-                "The credential is required: pass it or set {}",
-                variable
-            ))
+            crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
+                format!("The credential is required: pass it or set {}", variable),
+            )
         })
 }

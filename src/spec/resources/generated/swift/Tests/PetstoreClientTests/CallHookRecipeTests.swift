@@ -123,13 +123,13 @@ private final class SpanObserver: CallObserver, @unchecked Sendable {
     if error is CancellationError {
       return "cancelled"
     }
-    if error is NetworkTimeoutError {
+    if error is NetworkTimeoutException {
       return "timeout"
     }
-    if error is NetworkError {
+    if error is NetworkException {
       return "network_error"
     }
-    if error is SerializationError {
+    if error is SerializationException {
       return "serialization_error"
     }
     return "_OTHER"
@@ -330,7 +330,7 @@ private final class SpanObserver: CallObserver, @unchecked Sendable {
     for status in [404, 503] {
       let rig = Rig()
 
-      await #expect(throws: ApiError.self) {
+      await #expect(throws: ApiException.self) {
         try await call(rig.hook(), transport: Transport(status: status))
       }
 
@@ -349,9 +349,9 @@ private final class SpanObserver: CallObserver, @unchecked Sendable {
   func testTheErrorTypeIsTimeoutNetworkErrorSerializationErrorCancelledOrOTHERAsMatched() throws {
     struct Unknown: Error {}
     let cases: [(any Error, String)] = [
-      (NetworkTimeoutError(statusCode: 0, message: "slow"), "timeout"),
-      (NetworkError(statusCode: 0, message: "refused"), "network_error"),
-      (SerializationError(message: "bad body"), "serialization_error"),
+      (NetworkTimeoutException(statusCode: 0, message: "slow"), "timeout"),
+      (NetworkException(statusCode: 0, message: "refused"), "network_error"),
+      (SerializationException(message: "bad body"), "serialization_error"),
       (CancellationError(), "cancelled"),
       (Unknown(), "_OTHER"),
     ]
@@ -375,9 +375,10 @@ private final class SpanObserver: CallObserver, @unchecked Sendable {
   func testACallWithNoResponseSetsNoStatusCodeOnTheSpan() async throws {
     let rig = Rig()
 
-    await #expect(throws: NetworkError.self) {
+    await #expect(throws: NetworkException.self) {
       try await call(
-        rig.hook(), transport: Transport(failure: NetworkError(statusCode: 0, message: "refused")))
+        rig.hook(),
+        transport: Transport(failure: NetworkException(statusCode: 0, message: "refused")))
     }
 
     let span = try #require(rig.spans.first)
@@ -494,10 +495,10 @@ private final class SpanObserver: CallObserver, @unchecked Sendable {
   func testTheSpanEndsExactlyOnceAlsoWhenTheCallThrows() async throws {
     let rig = Rig()
 
-    await #expect(throws: NetworkTimeoutError.self) {
+    await #expect(throws: NetworkTimeoutException.self) {
       try await call(
         rig.hook(),
-        transport: Transport(failure: NetworkTimeoutError(statusCode: 0, message: "slow")))
+        transport: Transport(failure: NetworkTimeoutException(statusCode: 0, message: "slow")))
     }
 
     #expect(rig.spans.count == 1)

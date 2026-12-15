@@ -920,15 +920,15 @@ describe Petstore::Client::ValueSerializer do
     it 'a nested object leaf in a styled parameter is rejected with a serialization error' do
       nested = { 'inner' => { 'deeper' => 1 } }
       _ { Petstore::Client::ValueSerializer.serialize_styled('criteria', nested, :query, 'Criteria', nil, 'form', true) }
-        .must_raise(Petstore::Client::Errors::SerializationError)
+        .must_raise(Petstore::Client::Errors::SerializationException)
     end
 
     # bhv: serialization018
     it 'a nested object or array inside an object valued parameter is refused with a serialization error' do
       _ { Petstore::Client::ValueSerializer.serialize_styled('p', { 'a' => { 'b' => 1 } }, :query, 'object', nil, 'form', false) }
-        .must_raise(Petstore::Client::Errors::SerializationError)
+        .must_raise(Petstore::Client::Errors::SerializationException)
       _ { Petstore::Client::ValueSerializer.serialize_styled('p', { 'a' => [1, 2] }, :query, 'object', nil, 'form', false) }
-        .must_raise(Petstore::Client::Errors::SerializationError)
+        .must_raise(Petstore::Client::Errors::SerializationException)
     end
 
     # bhv: serialization016
