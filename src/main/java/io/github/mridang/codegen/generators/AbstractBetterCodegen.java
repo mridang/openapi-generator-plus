@@ -948,6 +948,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Override
     public void processOpts() {
         sdkOwnNameCache = null;
+        operationTypeNames = Set.of();
         // A schema used only by a multipart or form request body is a model the shared graph declares and
         // other models extend (a oneOf parent of a variant). The generator's default drops it from the
         // model list, leaving the subtypes with no parent to compile against, so every model is kept.
@@ -6976,6 +6977,41 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return spelled;
     }
 
+    /** The Options and Server class names of the current document's operations, set by {@link #reserveOperationTypeNames}. */
+    private Set<String> operationTypeNames = Set.of();
+
+    /**
+     * Reserves the per-operation type names (the Options and Server classes of every operation, D271)
+     * before the schema names are settled, so a schema that is named like one takes the {@code Model}
+     * suffix as it does for any other SDK type (D253), in all twelve languages. The names are read
+     * from the raw document: an operation without an id gets the one the parent generator derives
+     * from its path, and the name is built as {@link #operationTypeName} builds it later.
+     *
+     * @param openAPI the document, whose paths are read and not changed
+     */
+    private void reserveOperationTypeNames(final OpenAPI openAPI) {
+        final Set<String> names = new HashSet<>();
+        if (openAPI.getPaths() != null) {
+            for (final Map.Entry<String, io.swagger.v3.oas.models.PathItem> path : openAPI.getPaths().entrySet()) {
+                if (path.getValue() == null) {
+                    continue;
+                }
+                for (final Map.Entry<io.swagger.v3.oas.models.PathItem.HttpMethod, io.swagger.v3.oas.models.Operation> op :
+                        path.getValue().readOperationsMap().entrySet()) {
+                    final String original = op.getValue().getOperationId();
+                    final String id = getOrGenerateOperationId(
+                            op.getValue(), path.getKey(), op.getKey().name().toLowerCase(Locale.ROOT));
+                    final String stem = codeNames().operationTypeName(toOperationId(id), original);
+                    names.add(stem + "Options");
+                    names.add(stem + "Server");
+                }
+            }
+        }
+        operationTypeNames = Set.copyOf(names);
+        sdkOwnNameCache = null;
+        pipelineInput = null;
+    }
+
     /** The shared type names, built on first use after {@link #processOpts()} and then reused. */
     @Nullable private Set<String> sdkOwnNameCache;
 
@@ -6989,6 +7025,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (sdkOwnNameCache == null) {
             final Set<String> names = new HashSet<>(coreSdkOwnTypeNames());
             names.addAll(sdkOwnTypeNames());
+            names.addAll(operationTypeNames);
             sdkOwnNameCache = Set.copyOf(names);
         }
         return sdkOwnNameCache;
@@ -10328,6 +10365,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (openAPI != null && openAPI.getComponents() != null
                 && openAPI.getComponents().getSchemas() != null) {
             liftInlineEnumsOfComponentContainers(openAPI.getComponents().getSchemas());
+            reserveOperationTypeNames(openAPI);
             assignUniqueModelNames(openAPI.getComponents().getSchemas().keySet());
             flattenWrapperChains(openAPI.getComponents().getSchemas());
         }

@@ -904,6 +904,31 @@ class AbstractBetterCodegenTest {
   }
 
   @Test
+  @DisplayName("a schema named like an operation's Options or Server class takes the Model suffix in every language")
+  void operationTypeNamesAreReservedFromModelNamesInEveryLanguage() {
+    for (final String language : CODEGENS.keySet()) {
+      final AbstractBetterCodegen codegen = codegen(language);
+      final io.swagger.v3.oas.models.OpenAPI openAPI = new io.swagger.v3.oas.models.OpenAPI()
+          .path("/tickets", new io.swagger.v3.oas.models.PathItem()
+              .post(new io.swagger.v3.oas.models.Operation().operationId("coincSubmitTicket")))
+          .path("/derived", new io.swagger.v3.oas.models.PathItem()
+              .get(new io.swagger.v3.oas.models.Operation()))
+          .components(new io.swagger.v3.oas.models.Components()
+              .addSchemas("CoincSubmitTicketOptions", new io.swagger.v3.oas.models.media.ObjectSchema())
+              .addSchemas("CoincSubmitTicketServer", new io.swagger.v3.oas.models.media.ObjectSchema())
+              .addSchemas("DerivedGetOptions", new io.swagger.v3.oas.models.media.ObjectSchema())
+              .addSchemas("CoincSubmitTicket", new io.swagger.v3.oas.models.media.ObjectSchema())
+              .addSchemas("Unrelated", new io.swagger.v3.oas.models.media.ObjectSchema()));
+      codegen.preprocessOpenAPI(openAPI);
+      assertEquals("CoincSubmitTicketOptionsModel", codegen.toModelName("CoincSubmitTicketOptions"), language);
+      assertEquals("CoincSubmitTicketServerModel", codegen.toModelName("CoincSubmitTicketServer"), language);
+      assertEquals("DerivedGetOptionsModel", codegen.toModelName("DerivedGetOptions"), language);
+      assertEquals("CoincSubmitTicket", codegen.toModelName("CoincSubmitTicket"), language);
+      assertEquals("Unrelated", codegen.toModelName("Unrelated"), language);
+    }
+  }
+
+  @Test
   @DisplayName("a name that already carries the suffix is not suffixed twice")
   void theSuffixIsNotAppliedTwiceInEveryLanguage() {
     for (final String language : CODEGENS.keySet()) {

@@ -948,6 +948,14 @@ Decision D251: the generated test suite that checks the generator against the pe
 
 **Consequences.** Node names the second `status` operation `status_0`, not `status_1`. An id that begins with one lower-case letter and then two or more capitals is read as the word it was before the parent generator lowered its first letter, so `APIKey` is `api_key` in snake case, as it is `apiKey` in camel case (#323).
 
+## D275: A schema named like an operation's Options or Server class takes the `Model` suffix
+
+**Decision.** The Options and Server classes of every operation (`<OperationId>Options`, `<OperationId>Server`, the operation id in Pascal case) are SDK types, and a schema named like one takes the suffix `Model` of D253: the schema `SubmitTicketOptions` next to the operation `submitTicket` is the model `SubmitTicketOptionsModel`, in all twelve SDKs. The spec's operation id keeps its generated class. An operation without an id is read under the id the generator derives from its path. The wire name of the schema is unchanged.
+
+**Why.** Dart, Go, Node and Swift put the options classes and the models in one namespace (one library barrel, a dot-import, one export barrel, one module), so both declared the same name, and SwiftPM refuses two files of one name. The eight other languages keep them apart, but a model has one name in every SDK (D253), so the suffix is applied everywhere. A schema keeps its own name against another schema (the second is numbered), but an SDK type is never renamed, because the operation id is the name in the generated method.
+
+**Consequences.** A spec with a schema that clashes sees that model renamed in all twelve SDKs; a spec without a clash generates the same bytes as before. An id that repeats and is numbered by the parent generator (`status_0`) is not reserved under its numbered name (#333).
+
 ## Under review
 
 Nothing below is decided. Each item is an open issue, and the list can change.
