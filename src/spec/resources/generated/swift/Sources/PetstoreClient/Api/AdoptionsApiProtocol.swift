@@ -31,33 +31,34 @@ extension AdoptionsApiProtocol {
 
   /// The `createAdoption` operation with every optional parameter left out.
   public func createAdoption(adoption: Adoption) async throws -> Adoption {
-    try await createAdoption(adoption: adoption, options: nil)
+    try await self.createAdoption(adoption: adoption, options: nil)
   }
 
   /// The `createAdoptionWithHTTPInfo` operation with every optional parameter left out.
   public func createAdoptionWithHTTPInfo(adoption: Adoption) async throws -> ApiResult<Adoption> {
-    try await createAdoptionWithHTTPInfo(adoption: adoption, options: nil)
+    try await self.createAdoptionWithHTTPInfo(adoption: adoption, options: nil)
   }
 
   /// The `getAdoption` operation with every optional parameter left out.
   public func getAdoption(adoptionId: UUID) async throws -> AdoptionResult {
-    try await getAdoption(adoptionId: adoptionId, options: nil)
+    try await self.getAdoption(adoptionId: adoptionId, options: nil)
   }
 
   /// The `getAdoptionWithHTTPInfo` operation with every optional parameter left out.
   public func getAdoptionWithHTTPInfo(adoptionId: UUID) async throws -> ApiResult<AdoptionResult> {
-    try await getAdoptionWithHTTPInfo(adoptionId: adoptionId, options: nil)
+    try await self.getAdoptionWithHTTPInfo(adoptionId: adoptionId, options: nil)
   }
 
   /// The `uploadAdoptionContract` operation with every optional parameter left out.
   public func uploadAdoptionContract(adoptionId: UUID, body: BodySource) async throws {
-    try await uploadAdoptionContract(adoptionId: adoptionId, body: body, options: nil)
+    try await self.uploadAdoptionContract(adoptionId: adoptionId, body: body, options: nil)
   }
 
   /// The `uploadAdoptionContractWithHTTPInfo` operation with every optional parameter left out.
   public func uploadAdoptionContractWithHTTPInfo(adoptionId: UUID, body: BodySource) async throws
     -> ApiResult<Void>
   {
-    try await uploadAdoptionContractWithHTTPInfo(adoptionId: adoptionId, body: body, options: nil)
+    try await self.uploadAdoptionContractWithHTTPInfo(
+      adoptionId: adoptionId, body: body, options: nil)
   }
 }

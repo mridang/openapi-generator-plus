@@ -509,7 +509,7 @@ Models are generated as Swift structs in the `Models` directory.
 ```swift file
 import PetstoreClient
 
-func copyOf(_ model: Account) -> Account {
+func copyOf(_ model: AccessRefusal) -> AccessRefusal {
     model.copy()
 }
 ```
