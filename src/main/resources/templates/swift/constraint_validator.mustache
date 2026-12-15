@@ -7,7 +7,7 @@ import Foundation
 enum ConstraintValidator {
     /// Checks a request body against the validation keywords of its schema and
     /// of every model it holds, depth first in declaration order, and throws
-    /// the first violation as ``ConfigurationError/invalidRequestBody(_:)``. A
+    /// the first violation as ``ConfigurationException/invalidRequestBody(_:)``. A
     /// body that is not a model with a keyword, or a list of one, passes.
     static func validateRequestBody(_ body: Any) throws {
 {{#hasConstraintModels}}
@@ -25,7 +25,7 @@ enum ConstraintValidator {
             return
         }
         for check in checks where !check.holds(view) {
-            throw ConfigurationError.invalidRequestBody("Invalid request body: \(path) \(check.rule)")
+            throw ConfigurationException.invalidRequestBody("Invalid request body: \(path) \(check.rule)")
         }
     }
 

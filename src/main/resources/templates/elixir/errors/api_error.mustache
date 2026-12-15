@@ -1,6 +1,6 @@
 {{>api_info}}
 
-defmodule {{moduleName}}.Errors.ApiError do
+defmodule {{moduleName}}.Errors.ApiException do
   @moduledoc """
   Exception raised when an API call fails.
 
@@ -8,50 +8,50 @@ defmodule {{moduleName}}.Errors.ApiError do
   response headers, and response body.
   """
 
-  alias {{moduleName}}.Errors.BadGatewayError
-  alias {{moduleName}}.Errors.BadRequestError
-  alias {{moduleName}}.Errors.ClientError
-  alias {{moduleName}}.Errors.ConflictError
-  alias {{moduleName}}.Errors.ForbiddenError
-  alias {{moduleName}}.Errors.GatewayTimeoutError
-  alias {{moduleName}}.Errors.GoneError
-  alias {{moduleName}}.Errors.InternalServerError
-  alias {{moduleName}}.Errors.LockedError
-  alias {{moduleName}}.Errors.MethodNotAllowedError
-  alias {{moduleName}}.Errors.NotFoundError
-  alias {{moduleName}}.Errors.NotImplementedError
-  alias {{moduleName}}.Errors.PayloadTooLargeError
-  alias {{moduleName}}.Errors.PaymentRequiredError
-  alias {{moduleName}}.Errors.RequestTimeoutError
-  alias {{moduleName}}.Errors.ServerError
-  alias {{moduleName}}.Errors.ServiceUnavailableError
-  alias {{moduleName}}.Errors.TooManyRequestsError
-  alias {{moduleName}}.Errors.UnauthorizedError
-  alias {{moduleName}}.Errors.UnprocessableEntityError
-  alias {{moduleName}}.Errors.UnsupportedMediaTypeError
+  alias {{moduleName}}.Errors.BadGatewayException
+  alias {{moduleName}}.Errors.BadRequestException
+  alias {{moduleName}}.Errors.ClientException
+  alias {{moduleName}}.Errors.ConflictException
+  alias {{moduleName}}.Errors.ForbiddenException
+  alias {{moduleName}}.Errors.GatewayTimeoutException
+  alias {{moduleName}}.Errors.GoneException
+  alias {{moduleName}}.Errors.InternalServerErrorException
+  alias {{moduleName}}.Errors.LockedException
+  alias {{moduleName}}.Errors.MethodNotAllowedException
+  alias {{moduleName}}.Errors.NotFoundException
+  alias {{moduleName}}.Errors.NotImplementedException
+  alias {{moduleName}}.Errors.PayloadTooLargeException
+  alias {{moduleName}}.Errors.PaymentRequiredException
+  alias {{moduleName}}.Errors.RequestTimeoutException
+  alias {{moduleName}}.Errors.ServerException
+  alias {{moduleName}}.Errors.ServiceUnavailableException
+  alias {{moduleName}}.Errors.TooManyRequestsException
+  alias {{moduleName}}.Errors.UnauthorizedException
+  alias {{moduleName}}.Errors.UnprocessableEntityException
+  alias {{moduleName}}.Errors.UnsupportedMediaTypeException
 
   # The statuses with an error of their own; any other 4xx or 5xx is a
-  # ClientError or ServerError.
+  # ClientException or ServerException.
   @status_errors %{
-    400 => BadRequestError,
-    401 => UnauthorizedError,
-    403 => ForbiddenError,
-    404 => NotFoundError,
-    409 => ConflictError,
-    422 => UnprocessableEntityError,
-    429 => TooManyRequestsError,
-    402 => PaymentRequiredError,
-    405 => MethodNotAllowedError,
-    408 => RequestTimeoutError,
-    410 => GoneError,
-    413 => PayloadTooLargeError,
-    415 => UnsupportedMediaTypeError,
-    423 => LockedError,
-    501 => NotImplementedError,
-    502 => BadGatewayError,
-    503 => ServiceUnavailableError,
-    504 => GatewayTimeoutError,
-    500 => InternalServerError
+    400 => BadRequestException,
+    401 => UnauthorizedException,
+    403 => ForbiddenException,
+    404 => NotFoundException,
+    409 => ConflictException,
+    422 => UnprocessableEntityException,
+    429 => TooManyRequestsException,
+    402 => PaymentRequiredException,
+    405 => MethodNotAllowedException,
+    408 => RequestTimeoutException,
+    410 => GoneException,
+    413 => PayloadTooLargeException,
+    415 => UnsupportedMediaTypeException,
+    423 => LockedException,
+    501 => NotImplementedException,
+    502 => BadGatewayException,
+    503 => ServiceUnavailableException,
+    504 => GatewayTimeoutException,
+    500 => InternalServerErrorException
   }
 
   @type t :: %__MODULE__{
@@ -195,10 +195,10 @@ defmodule {{moduleName}}.Errors.ApiError do
   Map an HTTP response that was not a success to the error for its status.
 
   400, 401, 402, 403, 404, 405, 408, 409, 410, 413, 415, 422, 423 and 429 map to their named
-  `{{moduleName}}.Errors.ClientError` specialisations and any other 4xx to
-  `{{moduleName}}.Errors.ClientError`; 500, 501, 502, 503 and 504 map to their named
-  `{{moduleName}}.Errors.ServerError` specialisations and any other 5xx to
-  `{{moduleName}}.Errors.ServerError`; any other status maps to `ApiError`
+  `{{moduleName}}.Errors.ClientException` specialisations and any other 4xx to
+  `{{moduleName}}.Errors.ClientException`; 500, 501, 502, 503 and 504 map to their named
+  `{{moduleName}}.Errors.ServerException` specialisations and any other 5xx to
+  `{{moduleName}}.Errors.ServerException`; any other status maps to `ApiException`
   itself. A JSON body is decoded and exposed through `error_body`; a body that
   is not JSON leaves `error_body` as `nil`.
 
@@ -267,10 +267,10 @@ defmodule {{moduleName}}.Errors.ApiError do
   @doc """
   Whether repeating the request can succeed: the status is 408, 409, 429 or a 5xx other than 501,
   the statuses the client itself retries. It looks at the status only, except
-  that a `ResponseTooLargeError` is never retryable: the same body would come back.
+  that a `ResponseTooLargeException` is never retryable: the same body would come back.
   """
   @spec retryable?(term()) :: boolean()
-  def retryable?(%{{moduleName}}.Errors.ResponseTooLargeError{}), do: false
+  def retryable?(%{{moduleName}}.Errors.ResponseTooLargeException{}), do: false
 
   def retryable?(%{status_code: status}) when is_integer(status),
     do: {{moduleName}}.Api.BaseApi.retryable_status?(status)
@@ -305,7 +305,7 @@ defmodule {{moduleName}}.Errors.ApiError do
   # request path, with the query string and the fragment dropped so a credential
   # carried in the query never lands in an error message. `message/1` renders
   # them as a `Request: GET /path` line after the status line. Works on
-  # `ApiError` and on every error that specialises it; an error that already
+  # `ApiException` and on every error that specialises it; an error that already
   # carries a request is returned unchanged, and a term that is not one of them
   # is returned as it is. `method` is an atom (`:get`) or a string; `url_or_path`
   # is the request URL or its path.
@@ -327,10 +327,10 @@ defmodule {{moduleName}}.Errors.ApiError do
     do: Map.fetch!(@status_errors, status_code)
 
   defp exception_module(status_code) when status_code >= 400 and status_code < 500,
-    do: ClientError
+    do: ClientException
 
   defp exception_module(status_code) when status_code >= 500 and status_code < 600,
-    do: ServerError
+    do: ServerException
   defp exception_module(_status_code), do: __MODULE__
 
   # Route through ObjectSerializer.parse_json so the nesting-depth cap refuses a
@@ -344,36 +344,36 @@ defmodule {{moduleName}}.Errors.ApiError do
 
   defp parse_error_body(_body), do: nil
 
-  # The ApiError family: ApiError and the errors that specialise it. Exceptions
+  # The ApiException family: ApiException and the errors that specialise it. Exceptions
   # are flat structs, so the typed accessor below checks membership in this list
   # instead of matching one struct.
   @family [
-    {{moduleName}}.Errors.ApiError,
-    {{moduleName}}.Errors.ClientError,
-    {{moduleName}}.Errors.BadRequestError,
-    {{moduleName}}.Errors.UnauthorizedError,
-    {{moduleName}}.Errors.ForbiddenError,
-    {{moduleName}}.Errors.NotFoundError,
-    {{moduleName}}.Errors.ConflictError,
-    {{moduleName}}.Errors.UnprocessableEntityError,
-    {{moduleName}}.Errors.TooManyRequestsError,
-    {{moduleName}}.Errors.PaymentRequiredError,
-    {{moduleName}}.Errors.MethodNotAllowedError,
-    {{moduleName}}.Errors.RequestTimeoutError,
-    {{moduleName}}.Errors.GoneError,
-    {{moduleName}}.Errors.PayloadTooLargeError,
-    {{moduleName}}.Errors.UnsupportedMediaTypeError,
-    {{moduleName}}.Errors.LockedError,
-    {{moduleName}}.Errors.NotImplementedError,
-    {{moduleName}}.Errors.BadGatewayError,
-    {{moduleName}}.Errors.ServiceUnavailableError,
-    {{moduleName}}.Errors.GatewayTimeoutError,
-    {{moduleName}}.Errors.ServerError,
-    {{moduleName}}.Errors.InternalServerError,
-    {{moduleName}}.Errors.NetworkError,
-    {{moduleName}}.Errors.NetworkTimeoutError,
-    {{moduleName}}.Errors.StreamError,
-    {{moduleName}}.Errors.ResponseTooLargeError
+    {{moduleName}}.Errors.ApiException,
+    {{moduleName}}.Errors.ClientException,
+    {{moduleName}}.Errors.BadRequestException,
+    {{moduleName}}.Errors.UnauthorizedException,
+    {{moduleName}}.Errors.ForbiddenException,
+    {{moduleName}}.Errors.NotFoundException,
+    {{moduleName}}.Errors.ConflictException,
+    {{moduleName}}.Errors.UnprocessableEntityException,
+    {{moduleName}}.Errors.TooManyRequestsException,
+    {{moduleName}}.Errors.PaymentRequiredException,
+    {{moduleName}}.Errors.MethodNotAllowedException,
+    {{moduleName}}.Errors.RequestTimeoutException,
+    {{moduleName}}.Errors.GoneException,
+    {{moduleName}}.Errors.PayloadTooLargeException,
+    {{moduleName}}.Errors.UnsupportedMediaTypeException,
+    {{moduleName}}.Errors.LockedException,
+    {{moduleName}}.Errors.NotImplementedException,
+    {{moduleName}}.Errors.BadGatewayException,
+    {{moduleName}}.Errors.ServiceUnavailableException,
+    {{moduleName}}.Errors.GatewayTimeoutException,
+    {{moduleName}}.Errors.ServerException,
+    {{moduleName}}.Errors.InternalServerErrorException,
+    {{moduleName}}.Errors.NetworkException,
+    {{moduleName}}.Errors.NetworkTimeoutException,
+    {{moduleName}}.Errors.StreamException,
+    {{moduleName}}.Errors.ResponseTooLargeException
   ]
 
   @doc """
@@ -381,12 +381,12 @@ defmodule {{moduleName}}.Errors.ApiError do
 
   Useful when the API returns a structured error body that you want to access
   in a strongly-typed way. This is the one accessor for spec-declared error
-  schemas. It accepts an `ApiError` and every error that specialises it, such as
+  schemas. It accepts an `ApiException` and every error that specialises it, such as
   the one `from_response/3` returns for a 404 or a 500 (see `api_error?/1`).
 
   ## Parameters
 
-    * `error` - The ApiError, or an error in its family (see `api_error?/1`).
+    * `error` - The ApiException, or an error in its family (see `api_error?/1`).
     * `type_name` - The target type name to deserialize the error body into.
 
   ## Returns
@@ -405,9 +405,9 @@ defmodule {{moduleName}}.Errors.ApiError do
   end
 
   @doc """
-  Returns `true` if `term` is an `ApiError` or one of the errors that
+  Returns `true` if `term` is an `ApiException` or one of the errors that
   specialise it (the 4xx and 5xx errors, the errors generated for a declared error schema,
-  `NetworkError`, `NetworkTimeoutError`, `StreamError` and `ResponseTooLargeError`), `false` otherwise. Elixir exceptions have no
+  `NetworkException`, `NetworkTimeoutException`, `StreamException` and `ResponseTooLargeException`), `false` otherwise. Elixir exceptions have no
   inheritance, so this predicate expresses the hierarchy the other SDKs
   express with subclasses.
   """

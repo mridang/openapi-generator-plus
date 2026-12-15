@@ -863,17 +863,17 @@ describe('generated documentation', () => {
     expect(call?.[2]).toBe('{{#apiInfo}}{{#apis}}{{#-first}}{{#operations}}{{#operation}}{{#-first}}{{nickname}}{{/-first}}{{/operation}}{{/operations}}{{/-first}}{{/apis}}{{/apiInfo}}');
     expect(call?.[3]).not.toBe('');
     expect(call?.[3]).not.toContain('/*');
-    expect(skills).toContain('} else if (error instanceof ApiError) {');
+    expect(skills).toContain('} else if (error instanceof ApiException) {');
   });
 
   // bhv: skills001
   test('the skills guide names the root error and the error types that are siblings of the API error', () => {
     for (const name of [
-      '`{{errorPrefix}}Error` (root)',
-      '`SerializationError`',
-      '`OAuth2ServerError`',
-      '`OAuth2TokenError`',
-      '} else if (error instanceof {{errorPrefix}}Error) {',
+      '`{{errorPrefix}}Exception` (root)',
+      '`SerializationException`',
+      '`OAuth2ServerException`',
+      '`OAuth2TokenException`',
+      '} else if (error instanceof {{errorPrefix}}Exception) {',
     ]) {
       expect(skills).toContain(name);
     }
@@ -908,7 +908,7 @@ describe('generated documentation', () => {
     expect(readme).toContain('## Installation');
     expect(readme).toContain('## Usage');
     expect(readme).toContain('npm install {{npmName}}');
-    expect(readme).toContain('Every error the SDK raises derives from `{{errorPrefix}}Error`');
+    expect(readme).toContain('Every error the SDK raises derives from `{{errorPrefix}}Exception`');
     expect(readme).toContain('[SKILLS.md](SKILLS.md)');
   });
 

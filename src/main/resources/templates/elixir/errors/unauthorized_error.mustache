@@ -1,11 +1,11 @@
 {{>api_info}}
 
-defmodule {{moduleName}}.Errors.UnauthorizedError do
+defmodule {{moduleName}}.Errors.UnauthorizedException do
   @moduledoc """
   Exception for HTTP 401 Unauthorized.
   """
 
-  alias {{moduleName}}.Errors.ApiError
+  alias {{moduleName}}.Errors.ApiException
 
   defexception [
     :message,
@@ -46,12 +46,12 @@ defmodule {{moduleName}}.Errors.UnauthorizedError do
   def exception(msg) when is_binary(msg), do: %__MODULE__{message: msg, status_code: 401}
 
   @impl true
-  def message(%__MODULE__{} = error), do: ApiError.message(struct(ApiError, Map.from_struct(error)))
+  def message(%__MODULE__{} = error), do: ApiException.message(struct(ApiException, Map.from_struct(error)))
 
   @doc """
-  Returns `true` if `term` is a `UnauthorizedError` or an error generated for a declared error schema that
+  Returns `true` if `term` is a `UnauthorizedException` or an error generated for a declared error schema that
   specialises it, `false` otherwise.
   """
   @spec unauthorized?(term()) :: boolean()
-  def unauthorized?(term), do: ApiError.specialises?(term, __MODULE__)
+  def unauthorized?(term), do: ApiException.specialises?(term, __MODULE__)
 end

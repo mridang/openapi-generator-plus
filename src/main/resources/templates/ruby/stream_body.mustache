@@ -16,7 +16,7 @@ module {{moduleName}}
   # same abort for a client that is being closed. The client-level
   # {CancellationToken} stays bound to the body until it is over: cancelling
   # it aborts the connection the same way, and the next read raises
-  # {Errors::CancelledError}.
+  # {Errors::CancelledException}.
   #
   # A failure surfaces from a read as the SDK's own error, never as the raw
   # error of the HTTP library.
@@ -164,10 +164,10 @@ module {{moduleName}}
     # @return [String, nil] the bytes, or nil at the end of the body
     # @raise [IOError] if the stream was closed
     # @raise [RuntimeError] if the client was closed while the stream was open
-    # @raise [Errors::CancelledError] if the client-level cancellation token
+    # @raise [Errors::CancelledException] if the client-level cancellation token
     #   was cancelled while the stream was open
-    # @raise [Errors::StreamError] if the connection failed after the headers
-    # @raise [Errors::NetworkTimeoutError] if the body stayed silent for the idle timeout
+    # @raise [Errors::StreamException] if the connection failed after the headers
+    # @raise [Errors::NetworkTimeoutException] if the body stayed silent for the idle timeout
     def read(length)
       loop do
         check_readable
@@ -211,7 +211,7 @@ module {{moduleName}}
 
     private
 
-    # The next read raises {Errors::CancelledError}.
+    # The next read raises {Errors::CancelledException}.
     def cancel_call
       @call_cancelled = true
       halt
@@ -226,7 +226,7 @@ module {{moduleName}}
 
     def check_readable
       raise CLOSED_MESSAGE if @cancelled
-      raise Errors::CancelledError if @call_cancelled
+      raise Errors::CancelledException if @call_cancelled
       raise IOError, 'closed stream' if @closed
 
       raise @failure if @failure
@@ -255,7 +255,7 @@ module {{moduleName}}
       settled = false
       event = next_event(@idle)
       raise CLOSED_MESSAGE if event.nil? && @cancelled
-      raise Errors::CancelledError if event.nil? && @call_cancelled
+      raise Errors::CancelledException if event.nil? && @call_cancelled
       raise IOError, 'closed stream' if event.nil? && @closed
 
       settled = true
@@ -268,7 +268,7 @@ module {{moduleName}}
 
     def handle(event)
       if event.nil?
-        fail_with(Errors::NetworkTimeoutError.new(message: "The response body was silent for #{@idle_ms} ms",
+        fail_with(Errors::NetworkTimeoutException.new(message: "The response body was silent for #{@idle_ms} ms",
                                                   request_method: @method, request_path: @path))
         return
       end
@@ -301,13 +301,13 @@ module {{moduleName}}
 
     # The SDK's error for a failure of the producer after the head arrived.
     def translate(error)
-      return error if error.is_a?(Errors::ApiError)
+      return error if error.is_a?(Errors::ApiException)
 
       built = if error.is_a?(Faraday::TimeoutError)
-                Errors::NetworkTimeoutError.new(message: "The response body timed out: #{error.message}",
+                Errors::NetworkTimeoutException.new(message: "The response body timed out: #{error.message}",
                                                 request_method: @method, request_path: @path)
               else
-                Errors::StreamError.new(
+                Errors::StreamException.new(
                   message: "The response body was cut off after #{@delivered} bytes: #{error.message}",
                   request_method: @method, request_path: @path
                 )
@@ -318,7 +318,7 @@ module {{moduleName}}
     # The API error for a compressed body that cannot be decoded: it carries
     # the real status, as the buffered call's does.
     def decode_error(error)
-      built = Errors::ApiError.new(
+      built = Errors::ApiException.new(
         status_code: @status.to_i,
         message: "Failed to decompress #{@encoding} response body: #{error.message}",
         response_headers: @headers,
@@ -330,7 +330,7 @@ module {{moduleName}}
 
     def with_cause(error, cause)
       raise error, cause: cause
-    rescue Errors::ApiError => e
+    rescue Errors::ApiException => e
       e
     end
 

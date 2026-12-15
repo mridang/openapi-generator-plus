@@ -23,7 +23,7 @@ func TestSkills_SkillsErrorHandlingExampleEndsWithTheBaseErrorArm(t *testing.T) 
 	t.Parallel()
 	skills := readSourceFile(t, "../SKILLS.md")
 	for _, want := range []string{
-		"var apiErr *{{packageName}}.ApiError",
+		"var apiErr *{{packageName}}.ApiException",
 		"} else if errors.As(err, &apiErr) {",
 		"fmt.Printf(\"API error %d: %s\\n\", apiErr.StatusCode(), apiErr.Error())",
 	} {
@@ -38,11 +38,11 @@ func TestSkills_TheSkillsGuideNamesTheRootErrorAndTheErrorTypesThatAreSiblingsOf
 	t.Parallel()
 	skills := readSourceFile(t, "../SKILLS.md")
 	for _, want := range []string{
-		"`{{errorPrefix}}Error` (root interface)",
-		"  - `SerializationError`",
-		"  - `OAuth2ServerError`",
-		"  - `OAuth2TokenError`",
-		"var root {{packageName}}.{{errorPrefix}}Error",
+		"`{{errorPrefix}}Exception` (root interface)",
+		"  - `SerializationException`",
+		"  - `OAuth2ServerException`",
+		"  - `OAuth2TokenException`",
+		"var root {{packageName}}.{{errorPrefix}}Exception",
 		"} else if errors.As(err, &root) {",
 	} {
 		if !strings.Contains(skills, want) {

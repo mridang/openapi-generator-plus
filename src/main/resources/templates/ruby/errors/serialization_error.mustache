@@ -11,7 +11,7 @@ module {{moduleName}}
     #
     # Declared in its own file so an autoloader that maps each file to the
     # one constant named after it can resolve this class directly.
-    class SerializationError < {{apiErrorParent}}
+    class SerializationException < {{apiErrorParent}}
       attr_reader :cause
       # The response whose body could not be decoded: its status, headers and raw
       # body, and the method and path (never the query string) of the request.
@@ -31,7 +31,7 @@ module {{moduleName}}
       # @param body [String, nil] the raw response body
       # @param request_method [String, nil] the HTTP method of the request
       # @param request_path [String, nil] the path of the request; a query string is dropped
-      # @return [SerializationError] self
+      # @return [SerializationException] self
       def with_response(status_code:, headers:, body:, request_method:, request_path:)
         return self unless @status_code.nil?
 

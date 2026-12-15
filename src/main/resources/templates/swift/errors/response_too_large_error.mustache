@@ -6,7 +6,7 @@ import Foundation
 /// decompressed. The response arrived, so the status code and the lower-cased
 /// headers are the real ones; the body is empty because the client stopped
 /// reading it and dropped the connection. It is never retried.
-public class ResponseTooLargeError: ApiError, @unchecked Sendable {
+public class ResponseTooLargeException: ApiException, @unchecked Sendable {
     /// The limit, in bytes, that the body passed.
     public let limit: Int
 

@@ -1,9 +1,9 @@
 {{>api_info}}
 
 import type { ResponseHeaders } from '../response-headers{{importFileExtension}}';
-import { {{errorPrefix}}Error } from './{{errorPrefixKebab}}-error{{importFileExtension}}';
+import { {{errorPrefix}}Exception } from './{{errorPrefixKebab}}-exception{{importFileExtension}}';
 
-/** The response, and the request it answers, a {@link SerializationError} is about. */
+/** The response, and the request it answers, a {@link SerializationException} is about. */
 export interface SerializationErrorResponse {
   readonly statusCode: number;
   readonly responseHeaders: ResponseHeaders | null;
@@ -14,10 +14,10 @@ export interface SerializationErrorResponse {
 
 /**
  * Exception raised when serialization or deserialization fails. Extends the
- * branded {@link {{errorPrefix}}Error} root so it shares a common `instanceof
- * {{errorPrefix}}Error` ancestor with the transport-level `ApiError` hierarchy.
+ * branded {@link {{errorPrefix}}Exception} root so it shares a common `instanceof
+ * {{errorPrefix}}Exception` ancestor with the transport-level `ApiException` hierarchy.
  */
-export class SerializationError extends {{errorPrefix}}Error {
+export class SerializationException extends {{errorPrefix}}Exception {
   public readonly cause?: Error;
 
   /** HTTP status code of the response whose body could not be decoded, or null when the error is not about a response. */
@@ -37,7 +37,7 @@ export class SerializationError extends {{errorPrefix}}Error {
 
   constructor(message: string, cause?: Error, response?: SerializationErrorResponse) {
     super(message);
-    this.name = 'SerializationError';
+    this.name = 'SerializationException';
     this.cause = cause;
     this.statusCode = response?.statusCode ?? null;
     this.responseHeaders = response?.responseHeaders ?? null;
@@ -52,7 +52,7 @@ export class SerializationError extends {{errorPrefix}}Error {
    * @param response the response and the request it answers
    * @returns a new error with this message, this error as its `cause` and the response context
    */
-  withResponse(response: SerializationErrorResponse): SerializationError {
-    return new SerializationError(this.message, this, response);
+  withResponse(response: SerializationErrorResponse): SerializationException {
+    return new SerializationException(this.message, this, response);
   }
 }

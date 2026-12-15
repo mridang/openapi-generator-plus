@@ -41,7 +41,7 @@ private final class Fake{{classname}}: {{classname}}Protocol, @unchecked Sendabl
 {{/isOptions}}
 {{/vendorExtensions.op.signatureArgs}}
         record(call)
-        throw NotFoundError(message: "missing")
+        throw NotFoundException(message: "missing")
     }
 {{/vendorExtensions.op.streamOnly}}
 {{^vendorExtensions.op.streamOnly}}
@@ -69,7 +69,7 @@ private final class Fake{{classname}}: {{classname}}Protocol, @unchecked Sendabl
 {{/isOptions}}
 {{/vendorExtensions.op.signatureArgs}}
         record(call)
-        throw NotFoundError(message: "missing")
+        throw NotFoundException(message: "missing")
     }
 
 {{#isDeprecated}}
@@ -95,7 +95,7 @@ private final class Fake{{classname}}: {{classname}}Protocol, @unchecked Sendabl
 {{/isOptions}}
 {{/vendorExtensions.op.signatureArgs}}
         record(call)
-        throw NotFoundError(message: "missing")
+        throw NotFoundException(message: "missing")
     }
 {{#vendorExtensions.op.hasPagesMethod}}
 
@@ -107,37 +107,37 @@ private final class Fake{{classname}}: {{classname}}Protocol, @unchecked Sendabl
 {{#vendorExtensions.op.pagination.isToken}}
         return Paginator<{{{vendorExtensions.op.pagination.itemType}}}, {{{vendorExtensions.op.pagination.cursorType}}}>.ofCursor(
             start: nil, requestPath: "",
-            fetch: { (_: {{{vendorExtensions.op.pagination.cursorType}}}?) async throws -> ApiResult<{{{returnType}}}> in throw NotFoundError(message: "missing") },
+            fetch: { (_: {{{vendorExtensions.op.pagination.cursorType}}}?) async throws -> ApiResult<{{{returnType}}}> in throw NotFoundException(message: "missing") },
             items: { _ in nil }, next: { _ in nil })
 {{/vendorExtensions.op.pagination.isToken}}
 {{#vendorExtensions.op.pagination.isId}}
         return Paginator<{{{vendorExtensions.op.pagination.itemType}}}, {{{vendorExtensions.op.pagination.cursorType}}}>.ofCursor(
             start: nil, requestPath: "",
-            fetch: { (_: {{{vendorExtensions.op.pagination.cursorType}}}?) async throws -> ApiResult<{{{returnType}}}> in throw NotFoundError(message: "missing") },
+            fetch: { (_: {{{vendorExtensions.op.pagination.cursorType}}}?) async throws -> ApiResult<{{{returnType}}}> in throw NotFoundException(message: "missing") },
             items: { _ in nil }, next: { _ in nil }, hasMore: { _ in nil })
 {{/vendorExtensions.op.pagination.isId}}
 {{#vendorExtensions.op.pagination.isOffset}}
         return Paginator<{{{vendorExtensions.op.pagination.itemType}}}, Int>.ofOffset(
             start: nil, requestPath: "",
-            fetch: { (_: Int?) async throws -> ApiResult<{{{returnType}}}> in throw NotFoundError(message: "missing") },
+            fetch: { (_: Int?) async throws -> ApiResult<{{{returnType}}}> in throw NotFoundException(message: "missing") },
             items: { _ in nil })
 {{/vendorExtensions.op.pagination.isOffset}}
 {{#vendorExtensions.op.pagination.isPage}}
         return Paginator<{{{vendorExtensions.op.pagination.itemType}}}, Int>.ofPage(
             start: nil, requestPath: "",
-            fetch: { (_: Int?) async throws -> ApiResult<{{{returnType}}}> in throw NotFoundError(message: "missing") },
+            fetch: { (_: Int?) async throws -> ApiResult<{{{returnType}}}> in throw NotFoundException(message: "missing") },
             items: { _ in nil })
 {{/vendorExtensions.op.pagination.isPage}}
 {{#vendorExtensions.op.pagination.isLink}}
         return Paginator<{{{vendorExtensions.op.pagination.itemType}}}, Void>.ofLink(
             baseURL: "", requestPath: "",
-            fetch: { (_: String?) async throws -> ApiResult<{{{returnType}}}> in throw NotFoundError(message: "missing") },
+            fetch: { (_: String?) async throws -> ApiResult<{{{returnType}}}> in throw NotFoundException(message: "missing") },
             items: { _ in nil })
 {{/vendorExtensions.op.pagination.isLink}}
 {{#vendorExtensions.op.pagination.isBody}}
         return Paginator<{{{vendorExtensions.op.pagination.itemType}}}, Void>.ofNextUrl(
             baseURL: "", requestPath: "",
-            fetch: { (_: String?) async throws -> ApiResult<{{{returnType}}}> in throw NotFoundError(message: "missing") },
+            fetch: { (_: String?) async throws -> ApiResult<{{{returnType}}}> in throw NotFoundException(message: "missing") },
             items: { _ in nil }, next: { _ in nil })
 {{/vendorExtensions.op.pagination.isBody}}
     }

@@ -1,11 +1,11 @@
 {{>api_info}}
 
-defmodule {{moduleName}}.Errors.MethodNotAllowedError do
+defmodule {{moduleName}}.Errors.MethodNotAllowedException do
   @moduledoc """
   Exception for HTTP 405 Method Not Allowed.
   """
 
-  alias {{moduleName}}.Errors.ApiError
+  alias {{moduleName}}.Errors.ApiException
 
   defexception [
     :message,
@@ -46,12 +46,12 @@ defmodule {{moduleName}}.Errors.MethodNotAllowedError do
   def exception(msg) when is_binary(msg), do: %__MODULE__{message: msg, status_code: 405}
 
   @impl true
-  def message(%__MODULE__{} = error), do: ApiError.message(struct(ApiError, Map.from_struct(error)))
+  def message(%__MODULE__{} = error), do: ApiException.message(struct(ApiException, Map.from_struct(error)))
 
   @doc """
-  Returns `true` if `term` is a `MethodNotAllowedError` or an error generated for a declared error schema that
+  Returns `true` if `term` is a `MethodNotAllowedException` or an error generated for a declared error schema that
   specialises it, `false` otherwise.
   """
   @spec method_not_allowed?(term()) :: boolean()
-  def method_not_allowed?(term), do: ApiError.specialises?(term, __MODULE__)
+  def method_not_allowed?(term), do: ApiException.specialises?(term, __MODULE__)
 end

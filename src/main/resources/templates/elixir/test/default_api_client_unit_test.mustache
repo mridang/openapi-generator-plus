@@ -303,7 +303,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     client = {{moduleName}}.DefaultApiClient.new(transport)
     deadline = System.monotonic_time(:millisecond) + 100
 
-    assert_raise {{moduleName}}.Errors.NetworkTimeoutError, fn ->
+    assert_raise {{moduleName}}.Errors.NetworkTimeoutException, fn ->
       {{moduleName}}.DefaultApiClient.send_request(
         client,
         :get,
@@ -335,7 +335,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     client = {{moduleName}}.DefaultApiClient.new()
 
     err =
-      assert_raise {{moduleName}}.Errors.NetworkError, fn ->
+      assert_raise {{moduleName}}.Errors.NetworkException, fn ->
         {{moduleName}}.DefaultApiClient.send_request(client, :get, "http://127.0.0.1:1/refused", %{}, nil)
       end
 
@@ -353,7 +353,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     client = {{moduleName}}.DefaultApiClient.new(transport)
     started = System.monotonic_time(:millisecond)
 
-    assert_raise {{moduleName}}.Errors.NetworkTimeoutError, fn ->
+    assert_raise {{moduleName}}.Errors.NetworkTimeoutException, fn ->
       {{moduleName}}.DefaultApiClient.send_request(client, :get, "http://custom.invalid/echo", %{}, nil, timeout: 100)
     end
 
@@ -781,7 +781,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     client = {{moduleName}}.DefaultApiClient.new(transport)
     deadline = System.monotonic_time(:millisecond) + 100
 
-    assert_raise {{moduleName}}.Errors.NetworkTimeoutError, fn ->
+    assert_raise {{moduleName}}.Errors.NetworkTimeoutException, fn ->
       {{moduleName}}.DefaultApiClient.send_request(client, :get, "http://custom.invalid/echo", %{}, nil, deadline: deadline)
     end
 
@@ -828,7 +828,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     client = {{moduleName}}.DefaultApiClient.new()
 
     for value <- ["ok\r\nX-Injected: yes", "ok\nX-Injected: yes"] do
-      assert_raise {{moduleName}}.Errors.NetworkError, fn ->
+      assert_raise {{moduleName}}.Errors.NetworkException, fn ->
         {{moduleName}}.DefaultApiClient.send_request(
           client,
           :get,
@@ -1149,7 +1149,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
 
     client = {{moduleName}}.DefaultApiClient.new(transport)
 
-    assert_raise {{moduleName}}.Errors.NetworkTimeoutError, fn ->
+    assert_raise {{moduleName}}.Errors.NetworkTimeoutException, fn ->
       {{moduleName}}.DefaultApiClient.send_request(client, :get, "https://slow.invalid/one", %{}, nil)
     end
   end
@@ -1158,7 +1158,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
   test "a redirect to a scheme other than http or https is refused with an error" do
     client = routed_client(%{"https://scheme.invalid/start" => {302, [{"location", "ftp://files.invalid/x"}], ""}})
 
-    assert_raise {{moduleName}}.Errors.ApiError, fn ->
+    assert_raise {{moduleName}}.Errors.ApiException, fn ->
       {{moduleName}}.DefaultApiClient.send_request(client, :get, "https://scheme.invalid/start", %{}, nil)
     end
   end
@@ -1177,7 +1177,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     client = routed_client(%{"https://encoding.invalid/x" => {200, [{"content-encoding", "compress"}], "data"}})
 
     err =
-      assert_raise {{moduleName}}.Errors.ApiError, fn ->
+      assert_raise {{moduleName}}.Errors.ApiException, fn ->
         {{moduleName}}.DefaultApiClient.send_request(client, :get, "https://encoding.invalid/x", %{}, nil)
       end
 
@@ -1190,7 +1190,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     client = {{moduleName}}.DefaultApiClient.new({{moduleName}}.TransportOptions.new(req_options: [adapter: adapter]))
 
     err =
-      assert_raise {{moduleName}}.Errors.NetworkError, fn ->
+      assert_raise {{moduleName}}.Errors.NetworkException, fn ->
         {{moduleName}}.DefaultApiClient.send_request(client, :get, "http://custom.invalid/drop", %{}, nil)
       end
 
@@ -1201,7 +1201,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
   test "a redirect to a non HTTP scheme surfaces as an API error carrying the redirect status" do
     client = routed_client(%{"https://scheme.invalid/start" => {302, [{"location", "ftp://files.invalid/x"}], ""}})
 
-    error = assert_raise {{moduleName}}.Errors.ApiError, fn ->
+    error = assert_raise {{moduleName}}.Errors.ApiException, fn ->
       {{moduleName}}.DefaultApiClient.send_request(client, :get, "https://scheme.invalid/start", %{}, nil)
     end
 
@@ -1306,14 +1306,14 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     client = {{moduleName}}.DefaultApiClient.new()
 
     err =
-      assert_raise {{moduleName}}.Errors.ApiError, fn ->
+      assert_raise {{moduleName}}.Errors.ApiException, fn ->
         {{moduleName}}.DefaultApiClient.send_request(client, :get, source_url, %{}, nil)
       end
 
     # The redirect response arrived, so the error keeps its real status.
     assert err.status_code == 302
     assert err.message == "Refusing to follow redirect to non-HTTP(S) URL: file:///etc/passwd"
-    refute {{moduleName}}.Errors.NetworkError.network_error?(err)
+    refute {{moduleName}}.Errors.NetworkException.network_error?(err)
   end
 
   @tag bhv: "retries020"
@@ -1494,7 +1494,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     refused = routed_client(routes, follow_redirects: true, max_redirects: 0)
 
     err =
-      assert_raise {{moduleName}}.Errors.ApiError, fn ->
+      assert_raise {{moduleName}}.Errors.ApiException, fn ->
         {{moduleName}}.DefaultApiClient.send_request(refused, :get, "https://limit.invalid/start", %{}, nil)
       end
 
@@ -1514,7 +1514,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
 
     refusal =
       Task.async(fn ->
-        assert_raise {{moduleName}}.Errors.ApiError, fn ->
+        assert_raise {{moduleName}}.Errors.ApiException, fn ->
           {{moduleName}}.DefaultApiClient.send_request(refused, :get, "https://race.invalid/start", %{}, nil)
         end
       end)
@@ -1690,7 +1690,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
         "http://plain.invalid/next" => {200, [{"content-type", "application/json"}], ~s({"ok":true})}
       })
 
-    assert_raise {{moduleName}}.Errors.ApiError, fn ->
+    assert_raise {{moduleName}}.Errors.ApiException, fn ->
       {{moduleName}}.DefaultApiClient.send_request(client, :put, "https://secure.invalid/start", %{"Content-Type" => "application/json"}, ~s({"x":1}))
     end
 
@@ -1760,7 +1760,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     client = {{moduleName}}.DefaultApiClient.new(transport)
 
     err =
-      assert_raise {{moduleName}}.Errors.ApiError, fn ->
+      assert_raise {{moduleName}}.Errors.ApiException, fn ->
         {{moduleName}}.DefaultApiClient.send_request(client, :get, source_url, %{}, nil)
       end
 
@@ -1787,7 +1787,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     client = {{moduleName}}.DefaultApiClient.new()
 
     err =
-      assert_raise {{moduleName}}.Errors.ApiError, fn ->
+      assert_raise {{moduleName}}.Errors.ApiException, fn ->
         {{moduleName}}.DefaultApiClient.send_request(client, :get, source_url, %{}, nil)
       end
 
@@ -1804,7 +1804,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
   end
 
   # A malformed or non-HTTP request URL is a caller mistake: ArgumentError,
-  # never a NetworkError.
+  # never a NetworkException.
   @tag bhv: "errors040"
   test "malformed request URL raises Argument Error" do
     client = {{moduleName}}.DefaultApiClient.new()
@@ -1815,14 +1815,14 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
           {{moduleName}}.DefaultApiClient.send_request(client, :get, url, %{}, nil)
         end
 
-      refute {{moduleName}}.Errors.{{errorPrefix}}Error.{{errorPrefixSnake}}_error?(err)
+      refute {{moduleName}}.Errors.{{errorPrefix}}Exception.{{errorPrefixSnake}}_error?(err)
     end
   end
 
   # ca-cert-fail-fast: an explicitly configured CA certificate path that cannot
   # be read or parsed must fail fast at construction rather than silently
   # falling back to the system trust store (security theater). It is a
-  # configuration mistake, so it raises ArgumentError, not ApiError.
+  # configuration mistake, so it raises ArgumentError, not ApiException.
   @tag bhv: "errors041"
   test "non existent ca Cert Path throws Argument Error at construction" do
     transport = {{moduleName}}.TransportOptions.new(ca_cert_path: "/nonexistent/ca.pem")
@@ -1832,7 +1832,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
         {{moduleName}}.DefaultApiClient.new(transport)
       end
 
-    refute {{moduleName}}.Errors.{{errorPrefix}}Error.{{errorPrefixSnake}}_error?(err)
+    refute {{moduleName}}.Errors.{{errorPrefix}}Exception.{{errorPrefixSnake}}_error?(err)
   end
 
   @tag bhv: "transport077"
@@ -1865,7 +1865,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert err.message ==
              "failed to parse CA certificate from #{inspect(path)}: no PEM blocks found or unparseable"
 
-    refute {{moduleName}}.Errors.{{errorPrefix}}Error.{{errorPrefixSnake}}_error?(err)
+    refute {{moduleName}}.Errors.{{errorPrefix}}Exception.{{errorPrefixSnake}}_error?(err)
   end
 
   # A server that answers with a complete header block promising 100 body bytes,
@@ -1910,7 +1910,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     "http://127.0.0.1:#{port}"
   end
 
-  # A connection that dies after the headers arrived is a NetworkError with no
+  # A connection that dies after the headers arrived is a NetworkException with no
   # status: the response never completed.
   @tag bhv: "errors038"
   test "a body truncated after the headers throws Network Error with status 0" do
@@ -1918,7 +1918,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     client = {{moduleName}}.DefaultApiClient.new()
 
     err =
-      assert_raise {{moduleName}}.Errors.NetworkError, fn ->
+      assert_raise {{moduleName}}.Errors.NetworkException, fn ->
         {{moduleName}}.DefaultApiClient.send_request(client, :get, "#{base_url}/cut", %{}, nil)
       end
 
@@ -1931,7 +1931,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     client = {{moduleName}}.DefaultApiClient.new()
 
     err =
-      assert_raise {{moduleName}}.Errors.NetworkError, fn ->
+      assert_raise {{moduleName}}.Errors.NetworkException, fn ->
         {{moduleName}}.DefaultApiClient.send_request(client, :get, "#{base_url}/cut", %{}, nil)
       end
 
@@ -1945,7 +1945,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     client = {{moduleName}}.DefaultApiClient.new(transport)
 
     err =
-      assert_raise {{moduleName}}.Errors.NetworkTimeoutError, fn ->
+      assert_raise {{moduleName}}.Errors.NetworkTimeoutException, fn ->
         {{moduleName}}.DefaultApiClient.send_request(client, :get, "#{base_url}/stall", %{}, nil)
       end
 
@@ -1953,7 +1953,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
   end
 
   # network-error: a request that gets no HTTP response (connection refused)
-  # raises NetworkError with status 0, keeping the Req exception as `cause`.
+  # raises NetworkException with status 0, keeping the Req exception as `cause`.
   # Req's default transient retry is off, so it fails once and fast.
   @tag bhv: "transport032"
   test "connection refused raises Network Error" do
@@ -1965,7 +1965,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     started = System.monotonic_time(:millisecond)
 
     err =
-      assert_raise {{moduleName}}.Errors.NetworkError, fn ->
+      assert_raise {{moduleName}}.Errors.NetworkException, fn ->
         {{moduleName}}.DefaultApiClient.send_request(
           client,
           :get,
@@ -1977,13 +1977,13 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
 
     assert err.status_code == 0
     assert %Req.TransportError{} = err.cause
-    assert {{moduleName}}.Errors.{{errorPrefix}}Error.{{errorPrefixSnake}}_error?(err)
-    assert {{moduleName}}.Errors.ApiError.api_error?(err)
+    assert {{moduleName}}.Errors.{{errorPrefix}}Exception.{{errorPrefixSnake}}_error?(err)
+    assert {{moduleName}}.Errors.ApiException.api_error?(err)
     assert System.monotonic_time(:millisecond) - started < 2_000, "the request must not be retried"
   end
 
   # network-timeout-error: a request that exceeds the configured timeout
-  # raises NetworkTimeoutError with status 0.
+  # raises NetworkTimeoutException with status 0.
   @tag bhv: "errors078"
   test "a transport failure message never shows the query string of the request URL" do
     {:ok, socket} = :gen_tcp.listen(0, [:binary, active: false])
@@ -1993,7 +1993,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     client = {{moduleName}}.DefaultApiClient.new()
 
     err =
-      assert_raise {{moduleName}}.Errors.NetworkError, fn ->
+      assert_raise {{moduleName}}.Errors.NetworkException, fn ->
         {{moduleName}}.DefaultApiClient.send_request(
           client,
           :get,
@@ -2023,7 +2023,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     client = {{moduleName}}.DefaultApiClient.new(transport)
 
     err =
-      assert_raise {{moduleName}}.Errors.NetworkTimeoutError, fn ->
+      assert_raise {{moduleName}}.Errors.NetworkTimeoutException, fn ->
         {{moduleName}}.DefaultApiClient.send_request(
           client,
           :get,
@@ -2034,10 +2034,10 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
       end
 
     assert err.status_code == 0
-    assert {{moduleName}}.Errors.{{errorPrefix}}Error.{{errorPrefixSnake}}_error?(err)
-    # A NetworkTimeoutError is a NetworkError, which is an ApiError.
-    assert {{moduleName}}.Errors.NetworkError.network_error?(err)
-    assert {{moduleName}}.Errors.ApiError.api_error?(err)
+    assert {{moduleName}}.Errors.{{errorPrefix}}Exception.{{errorPrefixSnake}}_error?(err)
+    # A NetworkTimeoutException is a NetworkException, which is an ApiException.
+    assert {{moduleName}}.Errors.NetworkException.network_error?(err)
+    assert {{moduleName}}.Errors.ApiException.api_error?(err)
   end
 
   # Cancellation is the process exit that ends the call: a caller shut down
@@ -2146,7 +2146,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
         end
       end)
 
-    assert %{{moduleName}}.Errors.NetworkTimeoutError{} = Task.await(task, 5_000)
+    assert %{{moduleName}}.Errors.NetworkTimeoutException{} = Task.await(task, 5_000)
     :gen_tcp.close(socket)
   end
 
@@ -2158,7 +2158,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     token = {{moduleName}}.CancellationToken.new()
     :ok = {{moduleName}}.CancellationToken.cancel(token)
 
-    assert_raise {{moduleName}}.Errors.CancelledError, fn ->
+    assert_raise {{moduleName}}.Errors.CancelledException, fn ->
       {{moduleName}}.DefaultApiClient.send_request(client, :get, "http://127.0.0.1:#{port}/slow", %{}, nil, cancellation_token: token)
     end
 
@@ -2198,7 +2198,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     :ok = {{moduleName}}.CancellationToken.cancel(token)
 
     assert_receive {:DOWN, ^ref, :process, ^request_pid, :killed}, 1_000
-    assert %{{moduleName}}.Errors.CancelledError{} = Task.await(task, 1_000)
+    assert %{{moduleName}}.Errors.CancelledException{} = Task.await(task, 1_000)
   end
 
   @tag bhv: "misc153"
@@ -2221,7 +2221,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
       assert_receive :request_received, 5_000
       :ok = {{moduleName}}.CancellationToken.cancel(token)
 
-      assert %{{moduleName}}.Errors.CancelledError{} = Task.await(task, 1_000), "cancelled through the #{place}"
+      assert %{{moduleName}}.Errors.CancelledException{} = Task.await(task, 1_000), "cancelled through the #{place}"
       assert_receive {:peer, {:error, :closed}}, 5_000
       :gen_tcp.close(socket)
     end
@@ -2247,7 +2247,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert_receive :request_received, 5_000
     :ok = FakeClock.advance(60_000)
 
-    assert %{{moduleName}}.Errors.NetworkTimeoutError{} = Task.await(task, 1_000)
+    assert %{{moduleName}}.Errors.NetworkTimeoutException{} = Task.await(task, 1_000)
     :gen_tcp.close(socket)
   end
 
@@ -2297,10 +2297,10 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
   end
 
   # The one `:timeout` option arms four separate deadlines, and each of them
-  # must classify as NetworkTimeoutError. Three are Mint/Req timeouts that
+  # must classify as NetworkTimeoutException. Three are Mint/Req timeouts that
   # arrive as `%Req.TransportError{reason: :timeout}`; the pool checkout is a
   # `%Finch.Error{reason: :pool_timeout}`, which used to miss the transport
-  # clause entirely and surface the same expired deadline as a NetworkError.
+  # clause entirely and surface the same expired deadline as a NetworkException.
   @tag bhv: "transport031"
   test "connect deadline raises network timeout exception" do
     for cause <- [
@@ -2309,10 +2309,10 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
         ] do
       err = {{moduleName}}.DefaultApiClient.classify_transport_error(cause)
 
-      assert %{{moduleName}}.Errors.NetworkTimeoutError{} = err
+      assert %{{moduleName}}.Errors.NetworkTimeoutException{} = err
       assert err.status_code == 0
       assert err.cause == cause
-      assert {{moduleName}}.Errors.NetworkError.network_error?(err)
+      assert {{moduleName}}.Errors.NetworkException.network_error?(err)
     end
   end
 
@@ -2342,7 +2342,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     timing_out = {{moduleName}}.DefaultApiClient.new({{moduleName}}.TransportOptions.new(req_options: [adapter: timeout_adapter]))
 
     err =
-      assert_raise {{moduleName}}.Errors.NetworkTimeoutError, fn ->
+      assert_raise {{moduleName}}.Errors.NetworkTimeoutException, fn ->
         {{moduleName}}.DefaultApiClient.send_request(timing_out, :post, "http://custom.invalid/upload", %{}, "payload")
       end
 
@@ -2351,7 +2351,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     refused_adapter = fn request -> {request, %Req.TransportError{reason: :econnrefused}} end
     refusing = {{moduleName}}.DefaultApiClient.new({{moduleName}}.TransportOptions.new(req_options: [adapter: refused_adapter]))
 
-    assert_raise {{moduleName}}.Errors.NetworkError, fn ->
+    assert_raise {{moduleName}}.Errors.NetworkException, fn ->
       {{moduleName}}.DefaultApiClient.send_request(refusing, :post, "http://custom.invalid/upload", %{}, "payload")
     end
   end
@@ -2532,7 +2532,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     client = {{moduleName}}.DefaultApiClient.new(transport)
 
     err =
-      assert_raise {{moduleName}}.Errors.ApiError, fn ->
+      assert_raise {{moduleName}}.Errors.ApiException, fn ->
         {{moduleName}}.DefaultApiClient.send_request(client, :get, "#{base_url}/loop", %{}, nil)
       end
 
@@ -2555,10 +2555,10 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
   #
   # Canonical cross-SDK scenario: a server advertises `Content-Encoding: gzip`
   # but sends a plain (non-gzip) body. The client MUST surface the SDK's typed
-  # ApiError — no crash (dart) and no silent corrupt passthrough
+  # ApiException — no crash (dart) and no silent corrupt passthrough
   # (csharp/kotlin/node/swift/elixir). Buggy before the fix in those six;
   # java/python/ruby/go/php already wrap the decompression failure. Canonical =
-  # wrap as ApiError. RED before the elixir fix (the non-magic-bytes gunzip
+  # wrap as ApiException. RED before the elixir fix (the non-magic-bytes gunzip
   # clause returned the corrupt bytes verbatim), GREEN after.
   @tag bhv: "transport030"
   test "a gzip content encoding over a plaintext body surfaces an API error" do
@@ -2573,21 +2573,21 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     client = {{moduleName}}.DefaultApiClient.new()
 
     err =
-      assert_raise {{moduleName}}.Errors.ApiError, fn ->
+      assert_raise {{moduleName}}.Errors.ApiException, fn ->
         {{moduleName}}.DefaultApiClient.send_request(client, :get, "#{base_url}/gz", %{}, nil)
       end
 
     # The response arrived, so the error carries its real status code and is
-    # never a NetworkError.
+    # never a NetworkException.
     assert err.status_code == 200
     # A response arrived, so the headers are kept: nil would mean that none did.
     assert {{moduleName}}.ResponseHeaders.get(err.response_headers, "content-encoding") == "gzip"
-    refute {{moduleName}}.Errors.NetworkError.network_error?(err)
+    refute {{moduleName}}.Errors.NetworkException.network_error?(err)
   end
 
   # An unrecognised Content-Encoding the client cannot decode hits the
-  # decompressor's default clause and must surface a typed ApiError carrying the
-  # response status, never a NetworkError and never the body still encoded.
+  # decompressor's default clause and must surface a typed ApiException carrying the
+  # response status, never a NetworkException and never the body still encoded.
   @tag bhv: "transport074"
   test "a response compressed with an uninstalled codec raises an error not the encoded body" do
     base_url =
@@ -2601,7 +2601,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     client = {{moduleName}}.DefaultApiClient.new()
 
     err =
-      assert_raise {{moduleName}}.Errors.ApiError, fn ->
+      assert_raise {{moduleName}}.Errors.ApiException, fn ->
         {{moduleName}}.DefaultApiClient.send_request(client, :get, "#{base_url}/compressed", %{}, nil)
       end
 
@@ -2622,12 +2622,12 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     client = {{moduleName}}.DefaultApiClient.new()
 
     err =
-      assert_raise {{moduleName}}.Errors.ApiError, fn ->
+      assert_raise {{moduleName}}.Errors.ApiException, fn ->
         {{moduleName}}.DefaultApiClient.send_request(client, :get, "#{base_url}/enc", %{}, nil)
       end
 
     assert err.status_code == 200
-    refute {{moduleName}}.Errors.NetworkError.network_error?(err)
+    refute {{moduleName}}.Errors.NetworkException.network_error?(err)
   end
 
   # Gap AL — empty body declared gzip passes through as empty.
@@ -2665,7 +2665,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     client = {{moduleName}}.DefaultApiClient.new()
 
     err =
-      assert_raise {{moduleName}}.Errors.ApiError, fn ->
+      assert_raise {{moduleName}}.Errors.ApiException, fn ->
         {{moduleName}}.DefaultApiClient.send_request(client, :get, "#{base_url}/gz", %{}, nil)
       end
 
@@ -2703,13 +2703,13 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     client = {{moduleName}}.DefaultApiClient.new()
 
     err =
-      assert_raise {{moduleName}}.Errors.ApiError, fn ->
+      assert_raise {{moduleName}}.Errors.ApiException, fn ->
         {{moduleName}}.DefaultApiClient.send_request(client, :get, "#{base_url}/df", %{}, nil)
       end
 
     assert err.status_code == 200
     assert err.message =~ "Failed to decompress deflate response body"
-    refute {{moduleName}}.Errors.NetworkError.network_error?(err)
+    refute {{moduleName}}.Errors.NetworkException.network_error?(err)
   end
 
   # Without a caller-supplied Accept-Encoding the client advertises exactly the
@@ -3134,7 +3134,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     timed_out = fn request -> {request, %Req.TransportError{reason: :timeout}} end
 
     net_err =
-      assert_raise {{moduleName}}.Errors.NetworkError, fn ->
+      assert_raise {{moduleName}}.Errors.NetworkException, fn ->
         {{moduleName}}.DefaultApiClient.send_request(
           {{moduleName}}.DefaultApiClient.new({{moduleName}}.TransportOptions.new(req_options: [adapter: closed])),
           :get,
@@ -3147,7 +3147,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert %Req.TransportError{reason: :closed} = net_err.cause
 
     timeout_err =
-      assert_raise {{moduleName}}.Errors.NetworkTimeoutError, fn ->
+      assert_raise {{moduleName}}.Errors.NetworkTimeoutException, fn ->
         {{moduleName}}.DefaultApiClient.send_request(
           {{moduleName}}.DefaultApiClient.new({{moduleName}}.TransportOptions.new(req_options: [adapter: timed_out])),
           :get,
@@ -3173,7 +3173,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     past = System.monotonic_time(:millisecond) - 1
 
     error =
-      assert_raise {{moduleName}}.Errors.NetworkTimeoutError, fn ->
+      assert_raise {{moduleName}}.Errors.NetworkTimeoutException, fn ->
         {{moduleName}}.DefaultApiClient.send_request(client, :get, "http://custom.invalid/echo", %{}, nil, deadline: past)
       end
 
@@ -3418,7 +3418,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     client = DefaultApiClient.new({{moduleName}}.TransportOptions.new(timeout: 60_000, max_retries: 0))
     started = System.monotonic_time(:millisecond)
 
-    assert_raise {{moduleName}}.Errors.NetworkTimeoutError, fn ->
+    assert_raise {{moduleName}}.Errors.NetworkTimeoutException, fn ->
       DefaultApiClient.send_request(client, :get, RawServer.url(server, "/items/blob"), %{}, nil, timeout: 500)
     end
 
@@ -3496,7 +3496,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     limited = DefaultApiClient.new({{moduleName}}.TransportOptions.new(max_response_bytes: 1024, max_retries: 0))
 
     error =
-      assert_raise {{moduleName}}.Errors.ResponseTooLargeError, fn ->
+      assert_raise {{moduleName}}.Errors.ResponseTooLargeException, fn ->
         DefaultApiClient.send_request(limited, :get, "#{limited_url}/items/blob", %{}, nil)
       end
 
@@ -3504,7 +3504,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert error.limit == 1024
     assert error.message == "Response body exceeds the limit of 1024 bytes"
     assert error.response_body == ""
-    refute {{moduleName}}.Errors.ApiError.retryable?(error)
+    refute {{moduleName}}.Errors.ApiException.retryable?(error)
 
     unlimited_url = start_server(200, "text/plain", body)
     unlimited = DefaultApiClient.new({{moduleName}}.TransportOptions.new(max_retries: 0))
@@ -3521,7 +3521,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     client = DefaultApiClient.new({{moduleName}}.TransportOptions.new(max_response_bytes: 1024, max_retries: 0))
 
     error =
-      assert_raise {{moduleName}}.Errors.ResponseTooLargeError, fn ->
+      assert_raise {{moduleName}}.Errors.ResponseTooLargeException, fn ->
         DefaultApiClient.send_request(client, :get, "#{base_url}/items/blob", %{}, nil)
       end
 
@@ -3547,7 +3547,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
       Task.async(fn ->
         Process.flag(:max_heap_size, %{size: 8_000_000, kill: true, error_logger: false, include_shared_binaries: true})
 
-        assert_raise {{moduleName}}.Errors.ResponseTooLargeError, fn ->
+        assert_raise {{moduleName}}.Errors.ResponseTooLargeException, fn ->
           DefaultApiClient.send_request(client, :get, "#{zstd_url}/items/blob", %{}, nil)
         end
       end)
@@ -3565,7 +3565,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
         Task.async(fn ->
           Process.flag(:max_heap_size, %{size: 8_000_000, kill: true, error_logger: false, include_shared_binaries: true})
 
-          assert_raise {{moduleName}}.Errors.ResponseTooLargeError, fn ->
+          assert_raise {{moduleName}}.Errors.ResponseTooLargeException, fn ->
             DefaultApiClient.send_request(client, :get, "#{br_url}/items/blob", %{}, nil)
           end
         end)
@@ -3632,7 +3632,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert Enum.take(response.body, 1) == ["ab"]
     started = System.monotonic_time(:millisecond)
 
-    error = assert_raise {{moduleName}}.Errors.NetworkTimeoutError, fn -> Enum.to_list(response.body) end
+    error = assert_raise {{moduleName}}.Errors.NetworkTimeoutException, fn -> Enum.to_list(response.body) end
 
     assert error.status_code == 0
     assert System.monotonic_time(:millisecond) - started < 5_000, "the stall ended by the idle timeout and not by the server"
@@ -3675,7 +3675,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
         end
       end)
 
-    assert %{{moduleName}}.Errors.NetworkTimeoutError{status_code: 0} = error
+    assert %{{moduleName}}.Errors.NetworkTimeoutException{status_code: 0} = error
   end
 
   @tag bhv: "clock006"
@@ -3707,7 +3707,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
         end
       end)
 
-    assert %{{moduleName}}.Errors.NetworkTimeoutError{status_code: 0} = error
+    assert %{{moduleName}}.Errors.NetworkTimeoutException{status_code: 0} = error
   end
 
   @tag bhv: "streaming013"
@@ -3721,7 +3721,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     stream = server |> stream_from("/items/blob") |> byte_stream()
 
     assert {:error, error} = {{moduleName}}.ByteStream.read_all(stream)
-    assert {{moduleName}}.Errors.NetworkError.network_error?(error)
+    assert {{moduleName}}.Errors.NetworkException.network_error?(error)
     assert error.status_code == 0
   end
 
@@ -3818,7 +3818,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
 
     :ok = {{moduleName}}.CancellationToken.cancel(token)
     started = System.monotonic_time(:millisecond)
-    error = assert_raise {{moduleName}}.Errors.CancelledError, fn -> Enum.to_list(response.body) end
+    error = assert_raise {{moduleName}}.Errors.CancelledException, fn -> Enum.to_list(response.body) end
 
     assert error.message == "The call was cancelled"
     assert System.monotonic_time(:millisecond) - started < 10_000
@@ -3915,9 +3915,9 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     for server <- [reset, cut] do
       stream = server |> stream_from("/items/blob") |> byte_stream()
 
-      failure = assert_raise {{moduleName}}.Errors.StreamError, fn -> {{moduleName}}.ByteStream.read_all!(stream) end
+      failure = assert_raise {{moduleName}}.Errors.StreamException, fn -> {{moduleName}}.ByteStream.read_all!(stream) end
 
-      assert {{moduleName}}.Errors.NetworkError.network_error?(failure)
+      assert {{moduleName}}.Errors.NetworkException.network_error?(failure)
       assert failure.status_code == 0
     end
   end
@@ -3970,7 +3970,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
 
     lines = server |> stream_from("/items/export") |> byte_stream() |> {{moduleName}}.JsonLinesStream.from_source(& &1, 1024)
 
-    error = assert_raise {{moduleName}}.Errors.ApiError, fn -> Enum.to_list(lines) end
+    error = assert_raise {{moduleName}}.Errors.ApiException, fn -> Enum.to_list(lines) end
 
     assert error.status_code == 200
     assert error.cause != nil

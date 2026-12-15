@@ -17,7 +17,7 @@ import {
 } from '@opentelemetry/api';
 import type { Attributes, MeterProvider, TextMapPropagator, TracerProvider } from '@opentelemetry/api';
 import type { CallHook, CallInfo, CallObserver, CallOutcome } from './call-hook{{importFileExtension}}';
-import { NetworkError, NetworkTimeoutError, SerializationError } from './errors/index{{importFileExtension}}';
+import { NetworkException, NetworkTimeoutException, SerializationException } from './errors/index{{importFileExtension}}';
 
 /** The instrumentation scope: the published package name. */
 const SCOPE_NAME = {{#lambda.tsString}}{{{npmName}}}{{/lambda.tsString}};
@@ -116,13 +116,13 @@ function errorTypeOf(outcome: CallOutcome): string | null {
   if (error === null || error === undefined) {
     return null;
   }
-  if (error instanceof NetworkTimeoutError) {
+  if (error instanceof NetworkTimeoutException) {
     return 'timeout';
   }
-  if (error instanceof NetworkError) {
+  if (error instanceof NetworkException) {
     return 'network_error';
   }
-  if (error instanceof SerializationError) {
+  if (error instanceof SerializationException) {
     return 'serialization_error';
   }
   if (typeof error === 'object' && (error as { name?: unknown }).name === 'AbortError') {

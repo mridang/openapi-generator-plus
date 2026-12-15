@@ -99,7 +99,7 @@ func (m *OAuth2TokenManager) now() time.Time {
 }
 
 // Stop ends the manager: the held tokens are dropped and every later token
-// request fails with an OAuth2TokenError. Stopping a stopped manager does
+// request fails with an OAuth2TokenException. Stopping a stopped manager does
 // nothing, so Stop is safe to call twice.
 func (m *OAuth2TokenManager) Stop() {
 	m.mu.Lock()
@@ -172,7 +172,7 @@ func (m *OAuth2TokenManager) GetAccessTokenWithRefreshContext(ctx context.Contex
 	defer m.mu.Unlock()
 
 	if m.stopped {
-		return "", errors_pkg.NewOAuth2TokenError("The token manager has been stopped.")
+		return "", errors_pkg.NewOAuth2TokenException("The token manager has been stopped.")
 	}
 
 	if m.accessToken != "" && (m.tokenExpiry.IsZero() || m.now().Before(m.tokenExpiry)) {
@@ -299,23 +299,23 @@ func (m *OAuth2TokenManager) fetchToken(ctx context.Context, tokenURL string, pa
 		"POST", tokenURL, headers, []byte(encodeTokenForm(params)),
 		&auth.RequestOptions{NoRedirect: true, Context: ctx})
 	if err != nil {
-		/* A transport failure is already a *NetworkError or
-		 * *NetworkTimeoutError; return it unchanged. */
+		/* A transport failure is already a *NetworkException or
+		 * *NetworkTimeoutException; return it unchanged. */
 		return err
 	}
 
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		/* Any non-2xx answer is an *OAuth2ServerError carrying its status,
+		/* Any non-2xx answer is an *OAuth2ServerException carrying its status,
 		 * including a 3xx: RFC 6749 §3.2 forbids redirects at the token
 		 * endpoint, and with NoRedirect set the transport surfaces the 3xx
 		 * verbatim instead of replaying the credential-bearing POST.
 		 *
 		 * RFC 6749 §5.2: OAuth2 error responses are JSON bodies with
 		 * `error` (required), `error_description`, `error_uri`. Parse
-		 * them into a typed *OAuth2ServerError so callers can recover
+		 * them into a typed *OAuth2ServerException so callers can recover
 		 * via errors.As. Fall back to the raw body when the response is
 		 * not a valid error object. */
-		return parseOAuth2ServerError(resp.StatusCode, resp.Body)
+		return parseOAuth2ServerException(resp.StatusCode, resp.Body)
 	}
 
 	/* expires_in is read as json.RawMessage so the whole parse does not
@@ -328,21 +328,21 @@ func (m *OAuth2TokenManager) fetchToken(ctx context.Context, tokenURL string, pa
 		TokenType    json.RawMessage `json:"token_type"`
 		IDToken      json.RawMessage `json:"id_token"`
 	}
-	/* A 2xx answer the SDK cannot use is an *OAuth2TokenError. The three
+	/* A 2xx answer the SDK cannot use is an *OAuth2TokenException. The three
 	 * messages are fixed text with no parser detail, the same in every SDK. */
 	trimmedBody := strings.TrimSpace(resp.Body)
 	if !json.Valid([]byte(trimmedBody)) {
-		return errors_pkg.NewOAuth2TokenError("Token response is not valid JSON")
+		return errors_pkg.NewOAuth2TokenException("Token response is not valid JSON")
 	}
 	if !strings.HasPrefix(trimmedBody, "{") {
-		return errors_pkg.NewOAuth2TokenError("Token response is not a JSON object")
+		return errors_pkg.NewOAuth2TokenException("Token response is not a JSON object")
 	}
 	if err := json.Unmarshal([]byte(trimmedBody), &parsed); err != nil {
-		return errors_pkg.NewOAuth2TokenError("Token response missing or empty access_token field")
+		return errors_pkg.NewOAuth2TokenException("Token response missing or empty access_token field")
 	}
 
 	if parsed.AccessToken == "" {
-		return errors_pkg.NewOAuth2TokenError("Token response missing or empty access_token field")
+		return errors_pkg.NewOAuth2TokenException("Token response missing or empty access_token field")
 	}
 	/* RFC 6749 section 7.1: a token whose type is not understood must not be
 	 * used. Only a missing or `bearer` (any case) type is sent as a Bearer
@@ -350,7 +350,7 @@ func (m *OAuth2TokenManager) fetchToken(ctx context.Context, tokenURL string, pa
 	if len(parsed.TokenType) > 0 && string(parsed.TokenType) != "null" {
 		var tokenType string
 		if err := json.Unmarshal(parsed.TokenType, &tokenType); err != nil || !strings.EqualFold(tokenType, "bearer") {
-			return errors_pkg.NewOAuth2TokenError("Unsupported token_type in token response")
+			return errors_pkg.NewOAuth2TokenException("Unsupported token_type in token response")
 		}
 	}
 	m.accessToken = parsed.AccessToken
@@ -438,10 +438,10 @@ func encodeOrderedQuery(pairs [][2]string) string {
 	return b.String()
 }
 
-// parseOAuth2ServerError parses an RFC 6749 §5.2 OAuth2 error response body
-// into a typed *OAuth2ServerError. Falls back to a generic error using the
+// parseOAuth2ServerException parses an RFC 6749 §5.2 OAuth2 error response body
+// into a typed *OAuth2ServerException. Falls back to a generic error using the
 // raw body when the body is not a valid OAuth2 error object.
-func parseOAuth2ServerError(statusCode int, body string) *errors_pkg.OAuth2ServerError {
+func parseOAuth2ServerException(statusCode int, body string) *errors_pkg.OAuth2ServerException {
 	/* Parse dynamically rather than into a typed struct: a non-string
 	 * error_description or error_uri must be ignored on its own, not make the
 	 * whole decode fail and discard a valid error code. `error` itself must be a
@@ -451,10 +451,10 @@ func parseOAuth2ServerError(statusCode int, body string) *errors_pkg.OAuth2Serve
 		if code, ok := parsed["error"].(string); ok && code != "" {
 			description, _ := parsed["error_description"].(string)
 			uri, _ := parsed["error_uri"].(string)
-			return errors_pkg.NewOAuth2ServerError(statusCode, code, description, uri, body)
+			return errors_pkg.NewOAuth2ServerException(statusCode, code, description, uri, body)
 		}
 	}
-	return errors_pkg.NewOAuth2ServerError(statusCode, "", "", "", body)
+	return errors_pkg.NewOAuth2ServerException(statusCode, "", "", "", body)
 }
 
 // maxExpiresInSeconds caps a server-supplied expires_in at one year. A larger

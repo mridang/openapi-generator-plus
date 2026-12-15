@@ -20,7 +20,7 @@ module {{moduleName}}
   # +start+ gets a {CallInfo} and returns an observer, an object that responds
   # to +finish(outcome)+, or +nil+ when it has nothing to observe. +finish+
   # runs exactly once on every way the call can end after +start+ returned
-  # (a result, an {Errors::ApiError}, a network error, a timeout, an
+  # (a result, an {Errors::ApiException}, a network error, a timeout, an
   # interruption, a body that cannot be encoded or a response that cannot be
   # decoded) and gets a {CallOutcome}. An error raised by +start+ reaches the
   # caller unchanged, nothing is sent and +finish+ is not called. An error

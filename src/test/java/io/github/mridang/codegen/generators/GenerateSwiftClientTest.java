@@ -75,8 +75,8 @@ class GenerateSwiftClientTest {
         Map.of("packageName", "ProbeClient", "generateTests", "true", "skipFormatter", "true"),
         out);
 
-    assertThat(out.resolve("Sources/ProbeClient/Errors/OAuth2ServerError.swift")).exists();
-    assertThat(out.resolve("Sources/ProbeClient/Errors/OAuth2TokenError.swift")).exists();
+    assertThat(out.resolve("Sources/ProbeClient/Errors/OAuth2ServerException.swift")).exists();
+    assertThat(out.resolve("Sources/ProbeClient/Errors/OAuth2TokenException.swift")).exists();
     assertThat(out.resolve("Tests/ProbeClientTests/BearerAuthenticatorTests.swift")).exists();
     assertThat(out.resolve("Tests/ProbeClientTests/BasicAuthenticatorTests.swift")).doesNotExist();
     assertThat(out.resolve("Tests/ProbeClientTests/ApiKeyAuthenticatorTests.swift")).doesNotExist();

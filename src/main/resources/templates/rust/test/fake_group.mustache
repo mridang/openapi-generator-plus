@@ -14,9 +14,9 @@ impl Fake{{classname}} {
     }
 
     fn fresh_failure() -> {{packageName}}::Error {
-        let api_error = {{packageName}}::errors::api_error::ApiError::new(404, "missing".to_string(), None, None);
-        let client_error = {{packageName}}::errors::client_error::ClientError::try_from(api_error).expect("a 404 is a client error");
-        {{packageName}}::Error::from({{packageName}}::errors::not_found_error::NotFoundError::try_from(client_error).expect("a 404 is not found"))
+        let api_error = {{packageName}}::errors::api_exception::ApiException::new(404, "missing".to_string(), None, None);
+        let client_error = {{packageName}}::errors::client_exception::ClientException::try_from(api_error).expect("a 404 is a client error");
+        {{packageName}}::Error::from({{packageName}}::errors::not_found_exception::NotFoundException::try_from(client_error).expect("a 404 is not found"))
     }
 }
 

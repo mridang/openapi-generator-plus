@@ -73,8 +73,8 @@ class GenerateGoClientTest {
         Map.of("packageName", "probe", "generateTests", "true", "skipFormatter", "true"),
         out);
 
-    assertThat(out.resolve("pkg/errors/oauth2_server_error.go")).exists();
-    assertThat(out.resolve("pkg/errors/oauth2_token_error.go")).exists();
+    assertThat(out.resolve("pkg/errors/oauth2_server_exception.go")).exists();
+    assertThat(out.resolve("pkg/errors/oauth2_token_exception.go")).exists();
     assertThat(out.resolve("test/bearer_authenticator_test.go")).exists();
     assertThat(out.resolve("test/basic_authenticator_test.go")).doesNotExist();
     assertThat(out.resolve("test/api_key_authenticator_test.go")).doesNotExist();

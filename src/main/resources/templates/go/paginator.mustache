@@ -22,7 +22,7 @@ import (
 // and result. Each range starts again from the starting position, so two loops
 // read the list twice. A failed page request is yielded as its SDK error after
 // the items of the earlier pages were delivered and ends that iteration; a
-// cursor equal to the one just sent is yielded as a *PaginationError after the
+// cursor equal to the one just sent is yielded as a *PaginationException after the
 // items of the page that repeated it. Cancelling the context of the call aborts
 // the page request in flight. There is no total limit and no collect-all: break
 // out of the loop.
@@ -136,7 +136,7 @@ func newCursorPaginator[T any, C comparable, B any](start *C, requestPath string
 			}
 			if repeated {
 				/* The page itself is good: it was delivered, and the next read fails. */
-				yield(nil, errors_pkg.NewPaginationError("the server returned the cursor that was just sent, so the list cannot advance", requestPath))
+				yield(nil, errors_pkg.NewPaginationException("the server returned the cursor that was just sent, so the list cannot advance", requestPath))
 				return
 			}
 			sent = page.NextCursor
@@ -218,7 +218,7 @@ func pageNextURL(value any) (string, bool) {
 // newLinkPaginator follows the rel="next" link of the Link header: fetch sends
 // the request for a URL (nil for the first page) and returns its result, items
 // reads a decoded page. A next URL that leaves the scheme, host or port of
-// baseURL is refused with a *PaginationError and nothing is sent to it.
+// baseURL is refused with a *PaginationException and nothing is sent to it.
 func newLinkPaginator[T any, B any](baseURL, requestPath string, fetch func(*string) (*ApiResult[B], error), items func(B) []T) *Paginator[T, NoCursor] {
 	return newNextURLPaginator(baseURL, requestPath, fetch, items, func(result *ApiResult[B]) (string, bool) {
 		return linkNext(result.Headers.Get("link"))
@@ -229,7 +229,7 @@ func newLinkPaginator[T any, B any](baseURL, requestPath string, fetch func(*str
 // sends the request for a URL (nil for the first page) and returns its result,
 // items reads a decoded page, and nextURL returns the next URL of a page, or false
 // when the page names none. A next URL that leaves the scheme, host or port of
-// baseURL is refused with a *PaginationError and nothing is sent to it.
+// baseURL is refused with a *PaginationException and nothing is sent to it.
 func newNextURLPaginator[T any, B any](baseURL, requestPath string, fetch func(*string) (*ApiResult[B], error), items func(B) []T, nextURL func(*ApiResult[B]) (string, bool)) *Paginator[T, NoCursor] {
 	return &Paginator[T, NoCursor]{pages: func(yield func(*Page[T, NoCursor], error) bool) {
 		var current *string
@@ -253,7 +253,7 @@ func newNextURLPaginator[T any, B any](baseURL, requestPath string, fetch func(*
 				return
 			}
 			if refusal == nil && current != nil && target == *current {
-				refusal = errors_pkg.NewPaginationError("the server returned a next link to the page that was just read, so the list cannot advance", requestPath)
+				refusal = errors_pkg.NewPaginationException("the server returned a next link to the page that was just read, so the list cannot advance", requestPath)
 			}
 			if refusal != nil {
 				/* The page itself is good: it was delivered, and the next read fails. */
@@ -270,7 +270,7 @@ func newNextURLPaginator[T any, B any](baseURL, requestPath string, fetch func(*
 func resolveLink(baseURL string, current *string, link, requestPath string) (string, error) {
 	base, err := url.Parse(baseURL)
 	if err != nil {
-		return "", errors_pkg.NewPaginationError("the base URL of the client is not a valid URL", requestPath)
+		return "", errors_pkg.NewPaginationException("the base URL of the client is not a valid URL", requestPath)
 	}
 	from := base
 	if current != nil {
@@ -280,12 +280,12 @@ func resolveLink(baseURL string, current *string, link, requestPath string) (str
 	}
 	reference, err := url.Parse(strings.TrimSpace(link))
 	if err != nil {
-		return "", errors_pkg.NewPaginationError("the next link is not a valid URI", requestPath)
+		return "", errors_pkg.NewPaginationException("the next link is not a valid URI", requestPath)
 	}
 	target := from.ResolveReference(reference)
 	scheme := strings.ToLower(target.Scheme)
 	if target.Hostname() == "" || (scheme != "http" && scheme != "https") || !sameOrigin(base, target) {
-		return "", errors_pkg.NewPaginationError("the next link leaves the origin of the request and was not followed", requestPath)
+		return "", errors_pkg.NewPaginationException("the next link leaves the origin of the request and was not followed", requestPath)
 	}
 	return target.String(), nil
 }

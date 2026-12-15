@@ -4,7 +4,7 @@
 module {{moduleName}}
   module Errors
     # Exception for HTTP 409 Conflict.
-    class ConflictError < ClientError
+    class ConflictException < ClientException
       def initialize(message: nil, response_body: nil, response_headers: nil, error_body: nil, request_method: nil, request_path: nil)
         super({
           status_code: 409,
