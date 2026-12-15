@@ -13,11 +13,11 @@ Petstore::Client::Api::BaseApi::STREAM_ERROR_BODY_LIMIT = 65536
 Petstore::Client::Api::DocumentsApi#search_documents(options = ?) [doc param options: SearchDocumentsOptions; raise: ApiException; return: DocumentShapes]
 Petstore::Client::Api::DocumentsApi#search_documents_with_http_info(options = ?) [doc raise: ApiException; return: ApiResult]
 Petstore::Client::Api::DocumentsApi.new(api_client = ?, config = ?, authenticator = ?, scheme_authenticators = ?) [doc return: DocumentsApi]
-Petstore::Client::Api::GetExternalPetInfoServer#url() [doc raise: NotImplementedException; return: String]
+Petstore::Client::Api::GetExternalPetInfoServer#url() [doc raise: NotImplementedError; return: String]
 Petstore::Client::Api::GetExternalPetInfoServerServer0#url()
-Petstore::Client::Api::GetMemoServer#url() [doc raise: NotImplementedException; return: String]
+Petstore::Client::Api::GetMemoServer#url() [doc raise: NotImplementedError; return: String]
 Petstore::Client::Api::GetMemoServerMemos#url()
-Petstore::Client::Api::GetMultiServerPetInfoServer#url() [doc raise: NotImplementedException; return: String]
+Petstore::Client::Api::GetMultiServerPetInfoServer#url() [doc raise: NotImplementedError; return: String]
 Petstore::Client::Api::GetMultiServerPetInfoServerChannel::A_B = "a&b"
 Petstore::Client::Api::GetMultiServerPetInfoServerChannel::IT_S = "it's"
 Petstore::Client::Api::GetMultiServerPetInfoServerMirror#channel()
@@ -33,9 +33,9 @@ Petstore::Client::Api::GetMultiServerPetInfoServerRegional.new(region:) [doc rai
 Petstore::Client::Api::GetMultiServerPetInfoServerRegionalRegion::AP = "ap"
 Petstore::Client::Api::GetMultiServerPetInfoServerRegionalRegion::EU = "eu"
 Petstore::Client::Api::GetMultiServerPetInfoServerRegionalRegion::US = "us"
-Petstore::Client::Api::GetPetByIdServer#url() [doc raise: NotImplementedException; return: String]
+Petstore::Client::Api::GetPetByIdServer#url() [doc raise: NotImplementedError; return: String]
 Petstore::Client::Api::GetPetByIdServerCDNBackedReadEndpointForPetDetails#url()
-Petstore::Client::Api::GetStagingPetInfoServer#url() [doc raise: NotImplementedException; return: String]
+Petstore::Client::Api::GetStagingPetInfoServer#url() [doc raise: NotImplementedError; return: String]
 Petstore::Client::Api::GetStagingPetInfoServerEnvironment::SANDBOX = "sandbox"
 Petstore::Client::Api::GetStagingPetInfoServerEnvironment::STAGING = "staging"
 Petstore::Client::Api::GetStagingPetInfoServerStagingServer#environment()
@@ -863,8 +863,8 @@ Petstore::Client::Api::TasksApi#get_current_task(options = ?) [doc param options
 Petstore::Client::Api::TasksApi#get_current_task_with_http_info(options = ?) [doc raise: ApiException; return: ApiResult]
 Petstore::Client::Api::TasksApi.new(api_client = ?, config = ?, authenticator = ?, scheme_authenticators = ?) [doc return: TasksApi]
 Petstore::Client::ApiClient#close() [doc return: void]
-Petstore::Client::ApiClient#send_request(method, url, headers, body, no_redirect: ?) [doc param method: String; param url: String; param headers: Hash; param body: Object, nil; param no_redirect: Boolean; raise: NotImplementedException; return: ApiHttpResponse]
-Petstore::Client::ApiClient#send_streaming(method, url, headers, body, timeout: ?, max_retries: ?, idle_timeout: ?) [doc param method: String; param url: String; param headers: Hash; param body: Object, nil; param timeout: Numeric, nil; param max_retries: Integer, nil; param idle_timeout: Numeric, nil; raise: NotImplementedException; return: ApiStreamResponse]
+Petstore::Client::ApiClient#send_request(method, url, headers, body, no_redirect: ?) [doc param method: String; param url: String; param headers: Hash; param body: Object, nil; param no_redirect: Boolean; raise: NotImplementedError; return: ApiHttpResponse]
+Petstore::Client::ApiClient#send_streaming(method, url, headers, body, timeout: ?, max_retries: ?, idle_timeout: ?) [doc param method: String; param url: String; param headers: Hash; param body: Object, nil; param timeout: Numeric, nil; param max_retries: Integer, nil; param idle_timeout: Numeric, nil; raise: NotImplementedError; return: ApiStreamResponse]
 Petstore::Client::ApiHttpResponse#body()
 Petstore::Client::ApiHttpResponse#headers()
 Petstore::Client::ApiHttpResponse#status_code()
@@ -900,13 +900,13 @@ Petstore::Client::Auth::ApiKeyAuthenticator.new(host, key_param_name, api_key, l
 Petstore::Client::Auth::ApiKeyLocation::COOKIE = :cookie
 Petstore::Client::Auth::ApiKeyLocation::HEADER = :header
 Petstore::Client::Auth::ApiKeyLocation::QUERY = :query
-Petstore::Client::Auth::Authenticator#auth_headers() [doc raise: NotImplementedException; return: Hash{String => String}]
+Petstore::Client::Auth::Authenticator#auth_headers() [doc raise: NotImplementedError; return: Hash{String => String}]
 Petstore::Client::Auth::Authenticator#cookie_params() [doc return: Hash{String => String}]
-Petstore::Client::Auth::Authenticator#host() [doc raise: NotImplementedException; return: String]
+Petstore::Client::Auth::Authenticator#host() [doc raise: NotImplementedError; return: String]
 Petstore::Client::Auth::Authenticator#query_params() [doc return: Hash{String => String}]
-Petstore::Client::Auth::BaseAuthenticator#auth_headers() [doc raise: NotImplementedException; return: Hash{String => String}]
+Petstore::Client::Auth::BaseAuthenticator#auth_headers() [doc raise: NotImplementedError; return: Hash{String => String}]
 Petstore::Client::Auth::BaseAuthenticator#cookie_params() [doc return: Hash{String => String}]
-Petstore::Client::Auth::BaseAuthenticator#host() [doc raise: NotImplementedException; return: String]
+Petstore::Client::Auth::BaseAuthenticator#host() [doc raise: NotImplementedError; return: String]
 Petstore::Client::Auth::BaseAuthenticator#query_params() [doc return: Hash{String => String}]
 Petstore::Client::Auth::BaseAuthenticator::ENV_PREFIX = "SWAGGER_PETSTORE_OPEN_API_3_0"
 Petstore::Client::Auth::BasicAuthenticator#auth_headers() [doc return: Hash{String => String}]
@@ -928,7 +928,7 @@ Petstore::Client::Auth::DigestAuthenticator#to_s()
 Petstore::Client::Auth::DigestAuthenticator.new(host, username = ?, password = ?, env: ?, username_env: ?, password_env: ?) [doc param host: String; param username: String, nil; param password: String, nil; param env: #[]; param username_env: String; param password_env: String; raise: ArgumentError; return: DigestAuthenticator]
 Petstore::Client::Auth::DigestAuthenticator::HASHES = Hash
 Petstore::Client::Auth::DigestAuthenticator::TOKEN = Regexp
-Petstore::Client::Auth::HttpAwareAuthenticator#api_client=(client) [doc param client: ApiClient; raise: NotImplementedException; return: void]
+Petstore::Client::Auth::HttpAwareAuthenticator#api_client=(client) [doc param client: ApiClient; raise: NotImplementedError; return: void]
 Petstore::Client::Auth::OAuth::ClientAuthMethod::BASIC = :basic
 Petstore::Client::Auth::OAuth::ClientAuthMethod::BODY = :body
 Petstore::Client::Auth::OAuth::DeviceAuthorization#device_code() [doc return: String]
