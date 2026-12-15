@@ -1521,7 +1521,9 @@ public final class ModelDescriptor {
      */
     public String operationScalarText(TypeNode.ScalarKind kind) {
         for (Map.Entry<String, TypeNode.ScalarKind> key : new java.util.TreeMap<>(SCALAR_TYPE_KEYS).entrySet()) {
-            String over = key.getValue() == kind ? extraTypes.get(key.getKey()) : null;
+            // A binary schema has the type key "file" (its "binary" key is the in-model spelling).
+            boolean skip = kind == TypeNode.ScalarKind.BINARY && !"file".equals(key.getKey());
+            String over = key.getValue() == kind && !skip ? extraTypes.get(key.getKey()) : null;
             if (over != null) {
                 return over;
             }
