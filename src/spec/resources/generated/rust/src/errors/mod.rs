@@ -73,7 +73,7 @@ pub use not_implemented_exception::NotImplementedException;
 pub use oauth2_authorization_code_exception::OAuth2AuthorizationCodeException;
 pub use oauth2_server_exception::OAuth2ServerException;
 pub use oauth2_token_exception::OAuth2TokenException;
-pub(crate) use open_api_error::api_error_of;
+pub(crate) use open_api_exception::api_error_of;
 pub use open_api_exception::Error;
 pub use open_api_exception::OpenAPIException;
 pub use pagination_exception::PaginationException;
