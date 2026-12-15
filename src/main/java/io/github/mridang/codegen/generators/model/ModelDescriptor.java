@@ -57,28 +57,12 @@ public final class ModelDescriptor {
     }
 
     /**
-     * Where an import of the language's own vocabulary (an annotation, a collection class a copy
-     * or a default names) is needed, beyond the imports of the types a model prints.
+     * Where an import of the language's own vocabulary is needed, beyond the imports of the types a
+     * model prints. The planner supplies the rest, so a default that names a module is the only role.
      */
     public enum ImportRole {
-        /** Every property of an object model. */
-        PROPERTY,
-        /** A property whose type is an inline enum. */
-        ENUM_PROPERTY,
-        /** A property that is a list. */
-        LIST_PROPERTY,
-        /** A property that is a set (a {@code uniqueItems} array). */
-        SET_PROPERTY,
-        /** A property that is a map. */
-        MAP_PROPERTY,
         /** A property whose default is built from a date or a date-time form. */
-        DATE_DEFAULT,
-        /** An enum model, and an object model with an inline enum property. */
-        ENUM_MODEL,
-        /** A model that is a oneOf or an anyOf union. */
-        UNION_MODEL,
-        /** A model with a discriminator. */
-        DISCRIMINATED_MODEL
+        DATE_DEFAULT
     }
 
     /**

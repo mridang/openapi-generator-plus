@@ -11,14 +11,12 @@ import com.google.common.base.Splitter;
 import com.google.common.collect.ImmutableMap;
 import com.samskivert.mustache.Mustache;
 import io.swagger.v3.oas.models.OpenAPI;
-import io.swagger.v3.oas.models.media.Schema;
 import java.io.File;
 import java.nio.file.Path;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -44,7 +42,6 @@ import org.openapitools.codegen.SupportingFile;
 import org.openapitools.codegen.model.ModelMap;
 import org.openapitools.codegen.model.ModelsMap;
 import org.openapitools.codegen.model.OperationsMap;
-import org.openapitools.codegen.utils.ModelUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -1135,7 +1132,9 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                 final ImportPlanner.Plan plan =
                         planModelImports((DecidedModel) model.vendorExtensions.get("decided"));
                 final Set<String> header = new TreeSet<>(plan.libraryLines());
-                dateDefault.stream().filter(model.imports::contains).forEach(header::add);
+                if (model.vars.stream().anyMatch(property -> buildsDateDefault(modelDescriptor(), property))) {
+                    header.addAll(dateDefault);
+                }
                 // A typed default names its module, which no printed type of the model does.
                 for (final CodegenProperty property : model.vars) {
                     for (final String module : List.of("datetime", "ipaddress")) {
@@ -1155,20 +1154,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     @Override
     protected String runtimePackage() {
         return packageName;
-    }
-
-    /**
-     * A classic allOf child imports its base at the top of the module, because
-     * the class statement needs it; the generic bottom-of-file import list
-     * must not repeat it.
-     */
-    @Override
-    protected Set<String> importedOutsideTheFileBody(final CodegenModel model) {
-        final Object view = model.vendorExtensions.get("decided");
-        if (view instanceof DecidedModel && ((DecidedModel) view).composesBase()) {
-            return Set.of(((DecidedModel) view).parent());
-        }
-        return Set.of();
     }
 
     /** {@inheritDoc} */

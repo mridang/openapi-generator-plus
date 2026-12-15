@@ -31,7 +31,6 @@ The model template takes every model decision from `vendorExtensions.decided`: w
 `BetterPythonCodegen` holds no model decision. What it still does with a model, and why:
 
 - `applyCentralModelImports` records the class names of the run, so that no library import shadows a model: a name fact of this run.
-- `importedOutsideTheFileBody` reads `decided.composesBase` to keep the base import, which the class statement needs at the top, out of the footer: Python evaluates the class bases when the statement runs.
 - `postProcessAllModels` plans each model file's imports from the types it prints (`DecidedModel.typeRefs`, `ImportPlanner`): the library lines go in the header (`typeImports`), the lines of other models stay below the class, and `ruff` prunes what the template's fixed header does not use.
 - Operations and Options files take their imports from the types their signatures print (`planImportsOf`); an undeclared identifier stops generation. `sanitizesExampleValues` cleans example text for docstrings. Neither changes a model's shape.
 - Fields are printed in the order of the codegen model's property list, which is the declared order.
@@ -156,7 +155,7 @@ Query side (D98): a required nullable query parameter is `Optional[T]` with no d
 Rule: Python uses class inheritance, and only the allOf-plus-discriminator parent is a parent class; a model reused in two unions is not re-parented, unions are `RootModel` wrappers.
 Why: a class has one parent. The discriminator map and `get_discriminator_value` live on the parent.
 Where: `models/model.mustache` (`{{#parent}}`, `discriminator_value_class_map`).
-Landed (#104): the child imports its base at the top of the module (`composesBase`, `importedOutsideTheFileBody` drops the duplicate bottom import) and the base carries a `model_validator(mode='wrap')` (`_route_to_subtype`) that decodes into the subtype the discriminator names, so a top-level decode and a property typed as the base both return the subtype; a missing, empty or unknown value raises `ValueError` naming it.
+Landed (#104): the child imports its base at the top of the module (`composesBase`; the import planner keeps the base out of the bottom imports) and the base carries a `model_validator(mode='wrap')` (`_route_to_subtype`) that decodes into the subtype the discriminator names, so a top-level decode and a property typed as the base both return the subtype; a missing, empty or unknown value raises `ValueError` naming it.
 Test: `test_composed_schema.mustache` (`TestAllOfVehicle`, bhv unions 301-304, bhv serializationobject 301).
 
 ### Schema constraints (S3, D210, 2026-11-29)

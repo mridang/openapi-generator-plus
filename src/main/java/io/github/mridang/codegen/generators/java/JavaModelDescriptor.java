@@ -12,7 +12,6 @@ import io.github.mridang.codegen.generators.model.ModelDescriptor.ContentEqualit
 import io.github.mridang.codegen.generators.model.ModelDescriptor.EqualityRole;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.DefaultForm;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.StringEscape;
-import io.github.mridang.codegen.generators.model.ModelDescriptor.ImportRole;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.EnumForm;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.Equality;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.EscapeRule;
@@ -152,14 +151,6 @@ public final class JavaModelDescriptor {
                 .parentForm(ParentForm.EXTENDS)
                 // A variant's discriminator defaults to its own value and is not a builder requirement.
                 .discriminator(true, true)
-                .imports(ImportRole.PROPERTY, List.of("JsonProperty", "JsonInclude", "JsonTypeName"))
-                .imports(ImportRole.ENUM_PROPERTY, List.of("JsonValue", "JsonCreator"))
-                .imports(ImportRole.LIST_PROPERTY, List.of("ArrayList", "Arrays"))
-                .imports(ImportRole.SET_PROPERTY, List.of("LinkedHashSet"))
-                .imports(ImportRole.MAP_PROPERTY, List.of("HashMap"))
-                .imports(ImportRole.ENUM_MODEL, List.of("JsonValue", "JsonCreator"))
-                .imports(ImportRole.UNION_MODEL, List.of("JsonValue", "JsonCreator"))
-                .imports(ImportRole.DISCRIMINATED_MODEL, List.of("JsonTypeInfo", "JsonSubTypes"))
                 .list("List<{0}>")
                 .set("Set<{0}>")
                 .map("Map<String, {0}>")

@@ -1,11 +1,9 @@
 package io.github.mridang.codegen.generators.kotlin;
 
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
-import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen.SchemeAuthSpec;
-import io.swagger.v3.oas.models.media.Schema;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import java.nio.file.Files;
@@ -32,7 +30,6 @@ import org.openapitools.codegen.SupportingFile;
 import org.openapitools.codegen.model.ModelMap;
 import org.openapitools.codegen.model.ModelsMap;
 import org.openapitools.codegen.model.OperationsMap;
-import org.openapitools.codegen.utils.ModelUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -1688,15 +1685,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
             }
         }
         return super.postProcessSupportingFileData(objs);
-    }
-
-    /**
-     * Every model sits in the one models package, so a model file never imports a sibling model:
-     * the import would be unused, and ktlint reports it.
-     */
-    @Override
-    protected boolean modelFilesImportModels() {
-        return false;
     }
 
     /**

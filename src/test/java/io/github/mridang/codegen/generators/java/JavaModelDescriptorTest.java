@@ -123,27 +123,6 @@ class JavaModelDescriptorTest {
     }
 
     @Test
-    void everyPropertyImportsTheJacksonPropertyAnnotations() {
-        assertEquals(java.util.List.of("JsonProperty", "JsonInclude", "JsonTypeName"),
-                JAVA.imports(ModelDescriptor.ImportRole.PROPERTY));
-    }
-
-    @Test
-    void aDiscriminatedModelImportsTheJacksonSubtypeAnnotations() {
-        assertEquals(java.util.List.of("JsonTypeInfo", "JsonSubTypes"),
-                JAVA.imports(ModelDescriptor.ImportRole.DISCRIMINATED_MODEL));
-    }
-
-    @Test
-    void everyRoleImportHasAnImportMapping() {
-        for (ModelDescriptor.ImportRole role : ModelDescriptor.ImportRole.values()) {
-            for (String name : JAVA.imports(role)) {
-                assertTrue(JAVA.importFor().containsKey(name), role + " " + name);
-            }
-        }
-    }
-
-    @Test
     void aReferenceNamesTheModel() {
         assertTrue(JAVA.referencesNameTheModel());
     }
