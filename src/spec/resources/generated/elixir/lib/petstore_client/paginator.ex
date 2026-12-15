@@ -28,11 +28,11 @@ defmodule PetstoreClient.Paginator do
 
   A failed page raises its SDK error from the read that needed it, after the items of the earlier
   pages were delivered, and ends that enumeration; it is never returned as a tuple. A cursor equal
-  to the one just sent raises `#{inspect(PetstoreClient.Errors.PaginationError)}` from the next read, after the items of the page
+  to the one just sent raises `#{inspect(PetstoreClient.Errors.PaginationException)}` from the next read, after the items of the page
   that repeated it.
   """
 
-  alias PetstoreClient.Errors.PaginationError
+  alias PetstoreClient.Errors.PaginationException
   alias PetstoreClient.Page
 
   # `next` reads the position of the next request from a decoded page, except for a :link list,
@@ -150,7 +150,7 @@ defmodule PetstoreClient.Paginator do
   end
 
   defp next_page(_paginator, %{done: true} = state), do: {:halt, state}
-  defp next_page(_paginator, %{repeated: %PaginationError{} = error}), do: raise(error)
+  defp next_page(_paginator, %{repeated: %PaginationException{} = error}), do: raise(error)
 
   defp next_page(%__MODULE__{kind: kind} = paginator, state)
        when kind in [:cursor, :offset, :page] do
@@ -166,7 +166,7 @@ defmodule PetstoreClient.Paginator do
       following == state.position ->
         # The page itself is good: it is delivered, and the next read raises.
         repeated =
-          PaginationError.exception(
+          PaginationException.exception(
             message:
               "The server returned the cursor that was just sent, so the list cannot advance",
             request_path: paginator.path
@@ -201,7 +201,7 @@ defmodule PetstoreClient.Paginator do
              %{
                state
                | repeated:
-                   PaginationError.exception(message: message, request_path: paginator.path)
+                   PaginationException.exception(message: message, request_path: paginator.path)
              }}
         end
     end

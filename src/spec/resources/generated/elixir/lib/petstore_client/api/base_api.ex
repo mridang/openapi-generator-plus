@@ -239,7 +239,7 @@ defmodule PetstoreClient.Api.BaseApi do
       `:cancellation_token`), as built by `call_settings/2`. Defaults to none.
     * `errors` - The error module of each error schema the operation declares, by
       declared status (`"404"`, `"4XX"`, `"5XX"` or `"default"`); see
-      `PetstoreClient.Errors.ApiError.from_response/4`. Defaults to none.
+      `PetstoreClient.Errors.ApiException.from_response/4`. Defaults to none.
 
   ## Returns
 
@@ -381,7 +381,7 @@ defmodule PetstoreClient.Api.BaseApi do
   # exception, an exit or a throw. A hook never changes what the caller gets.
   # A cancellation, wherever it happened (before the first request, in a token
   # request, in flight or in the wait between two attempts), is returned as
-  # `{:error, %CancelledError{}}` like any other failure of the call.
+  # `{:error, %CancelledException{}}` like any other failure of the call.
   defp run_api_call(
          state,
          method,
@@ -418,7 +418,7 @@ defmodule PetstoreClient.Api.BaseApi do
       finish_call_hook(hook, result_outcome(result, call_duration(hook)))
       result
     rescue
-      error in [PetstoreClient.Errors.CancelledError] ->
+      error in [PetstoreClient.Errors.CancelledException] ->
         finish_call_hook(hook, error_outcome(error, call_duration(hook)))
         {:error, error}
 
@@ -487,7 +487,7 @@ defmodule PetstoreClient.Api.BaseApi do
 
     case result do
       {:error, error} ->
-        {:error, PetstoreClient.Errors.ApiError.with_request(error, method, url)}
+        {:error, PetstoreClient.Errors.ApiException.with_request(error, method, url)}
 
       {:ok, response} ->
         stream? = Keyword.get(call, :stream, false)
@@ -514,8 +514,12 @@ defmodule PetstoreClient.Api.BaseApi do
 
             {:error,
              failed.status_code
-             |> PetstoreClient.Errors.ApiError.from_response(failed.headers, failed.body, errors)
-             |> PetstoreClient.Errors.ApiError.with_request(method, url)}
+             |> PetstoreClient.Errors.ApiException.from_response(
+               failed.headers,
+               failed.body,
+               errors
+             )
+             |> PetstoreClient.Errors.ApiException.with_request(method, url)}
         end
     end
   end
@@ -540,7 +544,7 @@ defmodule PetstoreClient.Api.BaseApi do
      }}
   end
 
-  # A response body that cannot be decoded raises a SerializationError. The error
+  # A response body that cannot be decoded raises a SerializationException. The error
   # names the response it could not decode (status, headers and raw body) and the
   # request (method and path without the query string), so the failure can be
   # diagnosed without repeating the call.
@@ -548,7 +552,7 @@ defmodule PetstoreClient.Api.BaseApi do
     {operation_id, _url_template} = Keyword.get(call, :operation, {"", ""})
     decode_success_body(response, return_type, operation_id)
   rescue
-    error in [PetstoreClient.Errors.SerializationError] ->
+    error in [PetstoreClient.Errors.SerializationException] ->
       reraise(
         %{
           error
@@ -556,7 +560,7 @@ defmodule PetstoreClient.Api.BaseApi do
             response_headers: PetstoreClient.ResponseHeaders.new(response.headers),
             response_body: response.body
         }
-        |> PetstoreClient.Errors.ApiError.with_request(method, url),
+        |> PetstoreClient.Errors.ApiException.with_request(method, url),
         __STACKTRACE__
       )
   end
@@ -839,7 +843,7 @@ defmodule PetstoreClient.Api.BaseApi do
 
   defp result_outcome({:error, error}, duration), do: error_outcome(error, duration)
 
-  # An error that carries a response (an ApiError or a decode failure) reports
+  # An error that carries a response (an ApiException or a decode failure) reports
   # the status and the headers that arrived; any other ends with status 0 and no
   # headers. An exit or a throw is reported as `{:exit, reason}` or `{:throw, value}`.
   defp error_outcome(%{response_headers: headers, status_code: status_code} = error, duration)
@@ -1034,9 +1038,9 @@ defmodule PetstoreClient.Api.BaseApi do
     {:ok, build_request.(:replay)}
   rescue
     _ in [
-      PetstoreClient.Errors.OAuth2ServerError,
-      PetstoreClient.Errors.OAuth2TokenError,
-      PetstoreClient.Errors.NetworkError
+      PetstoreClient.Errors.OAuth2ServerException,
+      PetstoreClient.Errors.OAuth2TokenException,
+      PetstoreClient.Errors.NetworkException
     ] ->
       :error
   end
@@ -1281,7 +1285,7 @@ defmodule PetstoreClient.Api.BaseApi do
   # PATCH could apply its change twice, so it is sent once. A TLS or certificate
   # failure repeats on every attempt, so it is never retried.
   defp delay_for(
-         {:error, %PetstoreClient.Errors.NetworkError{} = error},
+         {:error, %PetstoreClient.Errors.NetworkException{} = error},
          method,
          retry_number,
          ctx
@@ -1370,7 +1374,7 @@ defmodule PetstoreClient.Api.BaseApi do
 
   # Decode a 2xx response body into the declared return type. A body that
   # does not match the declared schema is a contract violation and the
-  # deserialize path RAISES a SerializationError (bad base64 / UUID / unknown
+  # deserialize path RAISES a SerializationException (bad base64 / UUID / unknown
   # enum / missing required field / primitive type mismatch).
   # That raise is allowed to propagate: it surfaces through `invoke_api` as a
   # raised exception, while transport-level failures remain tagged
@@ -1442,7 +1446,7 @@ defmodule PetstoreClient.Api.BaseApi do
             # The error names the operation, never the HTTP verb (errors054).
             operation = if operation_id == "", do: "", else: " for #{operation_id}"
 
-            raise PetstoreClient.Errors.SerializationError,
+            raise PetstoreClient.Errors.SerializationException,
               message:
                 "Response Content-Type #{resp_content_type} is not JSON " <>
                   "and cannot be decoded as #{return_type}#{operation}"
@@ -1774,7 +1778,7 @@ defmodule PetstoreClient.Api.BaseApi do
        when struct in [DateTime, NaiveDateTime, Date, Time, Duration], do: :ok
 
   defp ensure_form_scalar!(key, value) when is_map(value) or is_list(value) do
-    raise PetstoreClient.Errors.SerializationError,
+    raise PetstoreClient.Errors.SerializationException,
       message: "form-urlencoded field #{key} must be a scalar or array of scalars"
   end
 

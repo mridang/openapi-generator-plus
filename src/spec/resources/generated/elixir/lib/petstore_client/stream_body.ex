@@ -23,7 +23,7 @@ defmodule PetstoreClient.StreamBody do
   opened it exits, which releases the connection. A cancellation token of the
   call (its own or the client's) covers the body for its whole life: once it is
   cancelled, the connection is aborted and the next read answers
-  `#{inspect(PetstoreClient.Errors.CancelledError)}`.
+  `#{inspect(PetstoreClient.Errors.CancelledException)}`.
 
   A body that arrives encoded with gzip or deflate is decoded as it arrives. The
   whole module is an internal detail of the transport; a custom transport
@@ -98,7 +98,7 @@ defmodule PetstoreClient.StreamBody do
         unregister(wait.owners, owner)
 
         {:error,
-         PetstoreClient.Errors.NetworkError.exception(
+         PetstoreClient.Errors.NetworkException.exception(
            message: "The request stopped before the response headers arrived: #{inspect(reason)}",
            status_code: 0
          )}
@@ -153,7 +153,7 @@ defmodule PetstoreClient.StreamBody do
 
       {:DOWN, ^monitor, :process, ^owner, _reason} ->
         {:error,
-         PetstoreClient.Errors.StreamError.exception(
+         PetstoreClient.Errors.StreamException.exception(
            message: "The response body is closed and can no longer be read",
            status_code: 0
          )}
@@ -265,7 +265,7 @@ defmodule PetstoreClient.StreamBody do
         caller,
         {ref,
          {:error,
-          PetstoreClient.Errors.NetworkError.exception(
+          PetstoreClient.Errors.NetworkException.exception(
             message:
               "The request stopped before the response headers arrived: #{inspect({kind, reason})}",
             status_code: 0
@@ -416,7 +416,7 @@ defmodule PetstoreClient.StreamBody do
   end
 
   defp cancelled(state, ref, from) do
-    state = finish(state, {:error, PetstoreClient.Errors.CancelledError.exception([])})
+    state = finish(state, {:error, PetstoreClient.Errors.CancelledException.exception([])})
     send(from, {ref, state.terminal})
     serve(state)
   end
@@ -513,7 +513,7 @@ defmodule PetstoreClient.StreamBody do
   end
 
   defp decode_error(message, state, cause) do
-    PetstoreClient.Errors.ApiError.exception(
+    PetstoreClient.Errors.ApiException.exception(
       message: message,
       status_code: state.status,
       response_headers: state.headers,
@@ -531,7 +531,8 @@ defmodule PetstoreClient.StreamBody do
 
       finish(
         state,
-        {:error, PetstoreClient.Errors.StreamError.exception(message: truncated, status_code: 0)}
+        {:error,
+         PetstoreClient.Errors.StreamException.exception(message: truncated, status_code: 0)}
       )
     else
       release_decoder(state)
@@ -579,7 +580,7 @@ defmodule PetstoreClient.StreamBody do
   end
 
   defp stream_error(state, reason) do
-    PetstoreClient.Errors.StreamError.exception(
+    PetstoreClient.Errors.StreamException.exception(
       message: "The response body failed after the headers: #{error_text(reason)}",
       status_code: 0,
       cause: if(is_exception(reason), do: reason),
@@ -591,7 +592,7 @@ defmodule PetstoreClient.StreamBody do
   defp error_text(reason), do: inspect(reason)
 
   defp idle_error(state) do
-    PetstoreClient.Errors.NetworkTimeoutError.exception(
+    PetstoreClient.Errors.NetworkTimeoutException.exception(
       message:
         "The response body stayed silent for longer than the idle timeout of #{state.idle}ms",
       status_code: 0

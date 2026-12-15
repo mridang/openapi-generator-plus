@@ -75,7 +75,7 @@ defmodule PetstoreClient.Models.AliasOfUnion do
 
       true ->
         # Raise on union no-match (see comment above).
-        raise PetstoreClient.Errors.SerializationError,
+        raise PetstoreClient.Errors.SerializationException,
           message: "JSON did not match any schema in the AliasOfUnion oneOf union"
     end
   end

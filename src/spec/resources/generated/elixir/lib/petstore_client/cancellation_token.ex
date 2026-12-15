@@ -19,9 +19,9 @@ defmodule PetstoreClient.CancellationToken do
   cancels the call: the request in flight is shut down at once (its task is
   killed, which closes the connection), a token request the call started is
   stopped with it, and the call returns
-  `{:error, %#{inspect(PetstoreClient.Errors.CancelledError)}{}}` (the bang form
+  `{:error, %#{inspect(PetstoreClient.Errors.CancelledException)}{}}` (the bang form
   raises it). A call given a handle that is already cancelled is refused before
-  any request is sent. Cancellation is never reported as `NetworkTimeoutError`.
+  any request is sent. Cancellation is never reported as `NetworkTimeoutException`.
 
   The handle is an `:atomics` reference, so it is shared by every process that
   holds it, needs no process of its own and is reclaimed with the last copy.
@@ -68,7 +68,7 @@ defmodule PetstoreClient.CancellationToken do
   # Raises the cancellation error when any of the handles was cancelled.
   @spec check!([t() | nil]) :: :ok
   def check!(tokens) do
-    if any_cancelled?(tokens), do: raise(PetstoreClient.Errors.CancelledError)
+    if any_cancelled?(tokens), do: raise(PetstoreClient.Errors.CancelledException)
     :ok
   end
 

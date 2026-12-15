@@ -164,7 +164,7 @@
           # `credo:disable-for-this-file` directive.
           #
           # AliasUsage: generated modules name every sibling module in full
-          # (`PetstoreClient.Errors.ApiError`) because a template cannot know
+          # (`PetstoreClient.Errors.ApiException`) because a template cannot know
           # which of them a given spec will reach; emitting `alias` lines for
           # the union would alias modules the file never uses.
           {Credo.Check.Design.AliasUsage, []},

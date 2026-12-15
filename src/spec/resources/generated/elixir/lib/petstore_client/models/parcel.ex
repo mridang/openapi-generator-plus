@@ -89,7 +89,7 @@ defmodule PetstoreClient.Models.Parcel do
   # The discriminator is read by key, which only a JSON object supports; any
   # other non-nil value is a wire-shape failure, not a raw Access error.
   def build(data) when not is_map(data) and not is_nil(data) do
-    raise PetstoreClient.Errors.SerializationError,
+    raise PetstoreClient.Errors.SerializationException,
       message: "Expected a JSON object for Parcel, got #{inspect(data)}"
   end
 
@@ -108,7 +108,7 @@ defmodule PetstoreClient.Models.Parcel do
     klass_name = Map.get(openapi_discriminator_mapping(), to_string(discriminator_value))
 
     if is_nil(klass_name) do
-      raise PetstoreClient.Errors.SerializationError,
+      raise PetstoreClient.Errors.SerializationException,
         message: "Unknown discriminator value for Parcel: '#{discriminator_value}'"
     end
 
@@ -117,7 +117,7 @@ defmodule PetstoreClient.Models.Parcel do
     # schema outside the union is malformed; refuse to deserialize
     # instead of silently building an off-union type.
     unless klass_name in openapi_one_of() do
-      raise PetstoreClient.Errors.SerializationError,
+      raise PetstoreClient.Errors.SerializationException,
         message:
           "Discriminator '#{discriminator_value}' for Parcel resolves to " <>
             "'#{klass_name}', which is not listed in oneOf"

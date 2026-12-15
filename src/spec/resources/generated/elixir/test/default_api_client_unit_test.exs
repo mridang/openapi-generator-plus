@@ -351,7 +351,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     client = PetstoreClient.DefaultApiClient.new(transport)
     deadline = System.monotonic_time(:millisecond) + 100
 
-    assert_raise PetstoreClient.Errors.NetworkTimeoutError, fn ->
+    assert_raise PetstoreClient.Errors.NetworkTimeoutException, fn ->
       PetstoreClient.DefaultApiClient.send_request(
         client,
         :get,
@@ -393,7 +393,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     client = PetstoreClient.DefaultApiClient.new()
 
     err =
-      assert_raise PetstoreClient.Errors.NetworkError, fn ->
+      assert_raise PetstoreClient.Errors.NetworkException, fn ->
         PetstoreClient.DefaultApiClient.send_request(
           client,
           :get,
@@ -419,7 +419,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     client = PetstoreClient.DefaultApiClient.new(transport)
     started = System.monotonic_time(:millisecond)
 
-    assert_raise PetstoreClient.Errors.NetworkTimeoutError, fn ->
+    assert_raise PetstoreClient.Errors.NetworkTimeoutException, fn ->
       PetstoreClient.DefaultApiClient.send_request(
         client,
         :get,
@@ -1012,7 +1012,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     client = PetstoreClient.DefaultApiClient.new(transport)
     deadline = System.monotonic_time(:millisecond) + 100
 
-    assert_raise PetstoreClient.Errors.NetworkTimeoutError, fn ->
+    assert_raise PetstoreClient.Errors.NetworkTimeoutException, fn ->
       PetstoreClient.DefaultApiClient.send_request(
         client,
         :get,
@@ -1079,7 +1079,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     client = PetstoreClient.DefaultApiClient.new()
 
     for value <- ["ok\r\nX-Injected: yes", "ok\nX-Injected: yes"] do
-      assert_raise PetstoreClient.Errors.NetworkError, fn ->
+      assert_raise PetstoreClient.Errors.NetworkException, fn ->
         PetstoreClient.DefaultApiClient.send_request(
           client,
           :get,
@@ -1447,7 +1447,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
 
     client = PetstoreClient.DefaultApiClient.new(transport)
 
-    assert_raise PetstoreClient.Errors.NetworkTimeoutError, fn ->
+    assert_raise PetstoreClient.Errors.NetworkTimeoutException, fn ->
       PetstoreClient.DefaultApiClient.send_request(
         client,
         :get,
@@ -1465,7 +1465,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
         "https://scheme.invalid/start" => {302, [{"location", "ftp://files.invalid/x"}], ""}
       })
 
-    assert_raise PetstoreClient.Errors.ApiError, fn ->
+    assert_raise PetstoreClient.Errors.ApiException, fn ->
       PetstoreClient.DefaultApiClient.send_request(
         client,
         :get,
@@ -1500,7 +1500,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
       })
 
     err =
-      assert_raise PetstoreClient.Errors.ApiError, fn ->
+      assert_raise PetstoreClient.Errors.ApiException, fn ->
         PetstoreClient.DefaultApiClient.send_request(
           client,
           :get,
@@ -1523,7 +1523,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
       )
 
     err =
-      assert_raise PetstoreClient.Errors.NetworkError, fn ->
+      assert_raise PetstoreClient.Errors.NetworkException, fn ->
         PetstoreClient.DefaultApiClient.send_request(
           client,
           :get,
@@ -1544,7 +1544,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
       })
 
     error =
-      assert_raise PetstoreClient.Errors.ApiError, fn ->
+      assert_raise PetstoreClient.Errors.ApiException, fn ->
         PetstoreClient.DefaultApiClient.send_request(
           client,
           :get,
@@ -1663,14 +1663,14 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     client = PetstoreClient.DefaultApiClient.new()
 
     err =
-      assert_raise PetstoreClient.Errors.ApiError, fn ->
+      assert_raise PetstoreClient.Errors.ApiException, fn ->
         PetstoreClient.DefaultApiClient.send_request(client, :get, source_url, %{}, nil)
       end
 
     # The redirect response arrived, so the error keeps its real status.
     assert err.status_code == 302
     assert err.message == "Refusing to follow redirect to non-HTTP(S) URL: file:///etc/passwd"
-    refute PetstoreClient.Errors.NetworkError.network_error?(err)
+    refute PetstoreClient.Errors.NetworkException.network_error?(err)
   end
 
   @tag bhv: "retries020"
@@ -1893,7 +1893,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     refused = routed_client(routes, follow_redirects: true, max_redirects: 0)
 
     err =
-      assert_raise PetstoreClient.Errors.ApiError, fn ->
+      assert_raise PetstoreClient.Errors.ApiException, fn ->
         PetstoreClient.DefaultApiClient.send_request(
           refused,
           :get,
@@ -1920,7 +1920,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
 
     refusal =
       Task.async(fn ->
-        assert_raise PetstoreClient.Errors.ApiError, fn ->
+        assert_raise PetstoreClient.Errors.ApiException, fn ->
           PetstoreClient.DefaultApiClient.send_request(
             refused,
             :get,
@@ -2143,7 +2143,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
           {200, [{"content-type", "application/json"}], ~s({"ok":true})}
       })
 
-    assert_raise PetstoreClient.Errors.ApiError, fn ->
+    assert_raise PetstoreClient.Errors.ApiException, fn ->
       PetstoreClient.DefaultApiClient.send_request(
         client,
         :put,
@@ -2239,7 +2239,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     client = PetstoreClient.DefaultApiClient.new(transport)
 
     err =
-      assert_raise PetstoreClient.Errors.ApiError, fn ->
+      assert_raise PetstoreClient.Errors.ApiException, fn ->
         PetstoreClient.DefaultApiClient.send_request(client, :get, source_url, %{}, nil)
       end
 
@@ -2270,7 +2270,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     client = PetstoreClient.DefaultApiClient.new()
 
     err =
-      assert_raise PetstoreClient.Errors.ApiError, fn ->
+      assert_raise PetstoreClient.Errors.ApiException, fn ->
         PetstoreClient.DefaultApiClient.send_request(client, :get, source_url, %{}, nil)
       end
 
@@ -2288,7 +2288,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   end
 
   # A malformed or non-HTTP request URL is a caller mistake: ArgumentError,
-  # never a NetworkError.
+  # never a NetworkException.
   @tag bhv: "errors040"
   test "malformed request URL raises Argument Error" do
     client = PetstoreClient.DefaultApiClient.new()
@@ -2299,14 +2299,14 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
           PetstoreClient.DefaultApiClient.send_request(client, :get, url, %{}, nil)
         end
 
-      refute PetstoreClient.Errors.OpenAPIError.open_api_error?(err)
+      refute PetstoreClient.Errors.OpenAPIException.open_api_error?(err)
     end
   end
 
   # ca-cert-fail-fast: an explicitly configured CA certificate path that cannot
   # be read or parsed must fail fast at construction rather than silently
   # falling back to the system trust store (security theater). It is a
-  # configuration mistake, so it raises ArgumentError, not ApiError.
+  # configuration mistake, so it raises ArgumentError, not ApiException.
   @tag bhv: "errors041"
   test "non existent ca Cert Path throws Argument Error at construction" do
     transport = PetstoreClient.TransportOptions.new(ca_cert_path: "/nonexistent/ca.pem")
@@ -2316,7 +2316,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
         PetstoreClient.DefaultApiClient.new(transport)
       end
 
-    refute PetstoreClient.Errors.OpenAPIError.open_api_error?(err)
+    refute PetstoreClient.Errors.OpenAPIException.open_api_error?(err)
   end
 
   @tag bhv: "transport077"
@@ -2351,7 +2351,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     assert err.message ==
              "failed to parse CA certificate from #{inspect(path)}: no PEM blocks found or unparseable"
 
-    refute PetstoreClient.Errors.OpenAPIError.open_api_error?(err)
+    refute PetstoreClient.Errors.OpenAPIException.open_api_error?(err)
   end
 
   # A server that answers with a complete header block promising 100 body bytes,
@@ -2396,7 +2396,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     "http://127.0.0.1:#{port}"
   end
 
-  # A connection that dies after the headers arrived is a NetworkError with no
+  # A connection that dies after the headers arrived is a NetworkException with no
   # status: the response never completed.
   @tag bhv: "errors038"
   test "a body truncated after the headers throws Network Error with status 0" do
@@ -2404,7 +2404,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     client = PetstoreClient.DefaultApiClient.new()
 
     err =
-      assert_raise PetstoreClient.Errors.NetworkError, fn ->
+      assert_raise PetstoreClient.Errors.NetworkException, fn ->
         PetstoreClient.DefaultApiClient.send_request(client, :get, "#{base_url}/cut", %{}, nil)
       end
 
@@ -2417,7 +2417,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     client = PetstoreClient.DefaultApiClient.new()
 
     err =
-      assert_raise PetstoreClient.Errors.NetworkError, fn ->
+      assert_raise PetstoreClient.Errors.NetworkException, fn ->
         PetstoreClient.DefaultApiClient.send_request(client, :get, "#{base_url}/cut", %{}, nil)
       end
 
@@ -2431,7 +2431,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     client = PetstoreClient.DefaultApiClient.new(transport)
 
     err =
-      assert_raise PetstoreClient.Errors.NetworkTimeoutError, fn ->
+      assert_raise PetstoreClient.Errors.NetworkTimeoutException, fn ->
         PetstoreClient.DefaultApiClient.send_request(client, :get, "#{base_url}/stall", %{}, nil)
       end
 
@@ -2439,7 +2439,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   end
 
   # network-error: a request that gets no HTTP response (connection refused)
-  # raises NetworkError with status 0, keeping the Req exception as `cause`.
+  # raises NetworkException with status 0, keeping the Req exception as `cause`.
   # Req's default transient retry is off, so it fails once and fast.
   @tag bhv: "transport032"
   test "connection refused raises Network Error" do
@@ -2451,7 +2451,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     started = System.monotonic_time(:millisecond)
 
     err =
-      assert_raise PetstoreClient.Errors.NetworkError, fn ->
+      assert_raise PetstoreClient.Errors.NetworkException, fn ->
         PetstoreClient.DefaultApiClient.send_request(
           client,
           :get,
@@ -2463,15 +2463,15 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
 
     assert err.status_code == 0
     assert %Req.TransportError{} = err.cause
-    assert PetstoreClient.Errors.OpenAPIError.open_api_error?(err)
-    assert PetstoreClient.Errors.ApiError.api_error?(err)
+    assert PetstoreClient.Errors.OpenAPIException.open_api_error?(err)
+    assert PetstoreClient.Errors.ApiException.api_error?(err)
 
     assert System.monotonic_time(:millisecond) - started < 2_000,
            "the request must not be retried"
   end
 
   # network-timeout-error: a request that exceeds the configured timeout
-  # raises NetworkTimeoutError with status 0.
+  # raises NetworkTimeoutException with status 0.
   @tag bhv: "errors078"
   test "a transport failure message never shows the query string of the request URL" do
     {:ok, socket} = :gen_tcp.listen(0, [:binary, active: false])
@@ -2481,7 +2481,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     client = PetstoreClient.DefaultApiClient.new()
 
     err =
-      assert_raise PetstoreClient.Errors.NetworkError, fn ->
+      assert_raise PetstoreClient.Errors.NetworkException, fn ->
         PetstoreClient.DefaultApiClient.send_request(
           client,
           :get,
@@ -2511,7 +2511,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     client = PetstoreClient.DefaultApiClient.new(transport)
 
     err =
-      assert_raise PetstoreClient.Errors.NetworkTimeoutError, fn ->
+      assert_raise PetstoreClient.Errors.NetworkTimeoutException, fn ->
         PetstoreClient.DefaultApiClient.send_request(
           client,
           :get,
@@ -2522,10 +2522,10 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
       end
 
     assert err.status_code == 0
-    assert PetstoreClient.Errors.OpenAPIError.open_api_error?(err)
-    # A NetworkTimeoutError is a NetworkError, which is an ApiError.
-    assert PetstoreClient.Errors.NetworkError.network_error?(err)
-    assert PetstoreClient.Errors.ApiError.api_error?(err)
+    assert PetstoreClient.Errors.OpenAPIException.open_api_error?(err)
+    # A NetworkTimeoutException is a NetworkException, which is an ApiException.
+    assert PetstoreClient.Errors.NetworkException.network_error?(err)
+    assert PetstoreClient.Errors.ApiException.api_error?(err)
   end
 
   # Cancellation is the process exit that ends the call: a caller shut down
@@ -2660,7 +2660,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
         end
       end)
 
-    assert %PetstoreClient.Errors.NetworkTimeoutError{} = Task.await(task, 5_000)
+    assert %PetstoreClient.Errors.NetworkTimeoutException{} = Task.await(task, 5_000)
     :gen_tcp.close(socket)
   end
 
@@ -2675,7 +2675,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     token = PetstoreClient.CancellationToken.new()
     :ok = PetstoreClient.CancellationToken.cancel(token)
 
-    assert_raise PetstoreClient.Errors.CancelledError, fn ->
+    assert_raise PetstoreClient.Errors.CancelledException, fn ->
       PetstoreClient.DefaultApiClient.send_request(
         client,
         :get,
@@ -2735,7 +2735,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     :ok = PetstoreClient.CancellationToken.cancel(token)
 
     assert_receive {:DOWN, ^ref, :process, ^request_pid, :killed}, 1_000
-    assert %PetstoreClient.Errors.CancelledError{} = Task.await(task, 1_000)
+    assert %PetstoreClient.Errors.CancelledException{} = Task.await(task, 1_000)
   end
 
   @tag bhv: "misc153"
@@ -2773,7 +2773,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
       assert_receive :request_received, 5_000
       :ok = PetstoreClient.CancellationToken.cancel(token)
 
-      assert %PetstoreClient.Errors.CancelledError{} = Task.await(task, 1_000),
+      assert %PetstoreClient.Errors.CancelledException{} = Task.await(task, 1_000),
              "cancelled through the #{place}"
 
       assert_receive {:peer, {:error, :closed}}, 5_000
@@ -2806,7 +2806,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     assert_receive :request_received, 5_000
     :ok = FakeClock.advance(60_000)
 
-    assert %PetstoreClient.Errors.NetworkTimeoutError{} = Task.await(task, 1_000)
+    assert %PetstoreClient.Errors.NetworkTimeoutException{} = Task.await(task, 1_000)
     :gen_tcp.close(socket)
   end
 
@@ -2875,10 +2875,10 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   end
 
   # The one `:timeout` option arms four separate deadlines, and each of them
-  # must classify as NetworkTimeoutError. Three are Mint/Req timeouts that
+  # must classify as NetworkTimeoutException. Three are Mint/Req timeouts that
   # arrive as `%Req.TransportError{reason: :timeout}`; the pool checkout is a
   # `%Finch.Error{reason: :pool_timeout}`, which used to miss the transport
-  # clause entirely and surface the same expired deadline as a NetworkError.
+  # clause entirely and surface the same expired deadline as a NetworkException.
   @tag bhv: "transport031"
   test "connect deadline raises network timeout exception" do
     for cause <- [
@@ -2887,10 +2887,10 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
         ] do
       err = PetstoreClient.DefaultApiClient.classify_transport_error(cause)
 
-      assert %PetstoreClient.Errors.NetworkTimeoutError{} = err
+      assert %PetstoreClient.Errors.NetworkTimeoutException{} = err
       assert err.status_code == 0
       assert err.cause == cause
-      assert PetstoreClient.Errors.NetworkError.network_error?(err)
+      assert PetstoreClient.Errors.NetworkException.network_error?(err)
     end
   end
 
@@ -2925,7 +2925,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
       )
 
     err =
-      assert_raise PetstoreClient.Errors.NetworkTimeoutError, fn ->
+      assert_raise PetstoreClient.Errors.NetworkTimeoutException, fn ->
         PetstoreClient.DefaultApiClient.send_request(
           timing_out,
           :post,
@@ -2944,7 +2944,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
         PetstoreClient.TransportOptions.new(req_options: [adapter: refused_adapter])
       )
 
-    assert_raise PetstoreClient.Errors.NetworkError, fn ->
+    assert_raise PetstoreClient.Errors.NetworkException, fn ->
       PetstoreClient.DefaultApiClient.send_request(
         refusing,
         :post,
@@ -3146,7 +3146,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     client = PetstoreClient.DefaultApiClient.new(transport)
 
     err =
-      assert_raise PetstoreClient.Errors.ApiError, fn ->
+      assert_raise PetstoreClient.Errors.ApiException, fn ->
         PetstoreClient.DefaultApiClient.send_request(client, :get, "#{base_url}/loop", %{}, nil)
       end
 
@@ -3170,10 +3170,10 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   #
   # Canonical cross-SDK scenario: a server advertises `Content-Encoding: gzip`
   # but sends a plain (non-gzip) body. The client MUST surface the SDK's typed
-  # ApiError — no crash (dart) and no silent corrupt passthrough
+  # ApiException — no crash (dart) and no silent corrupt passthrough
   # (csharp/kotlin/node/swift/elixir). Buggy before the fix in those six;
   # java/python/ruby/go/php already wrap the decompression failure. Canonical =
-  # wrap as ApiError. RED before the elixir fix (the non-magic-bytes gunzip
+  # wrap as ApiException. RED before the elixir fix (the non-magic-bytes gunzip
   # clause returned the corrupt bytes verbatim), GREEN after.
   @tag bhv: "transport030"
   test "a gzip content encoding over a plaintext body surfaces an API error" do
@@ -3188,21 +3188,21 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     client = PetstoreClient.DefaultApiClient.new()
 
     err =
-      assert_raise PetstoreClient.Errors.ApiError, fn ->
+      assert_raise PetstoreClient.Errors.ApiException, fn ->
         PetstoreClient.DefaultApiClient.send_request(client, :get, "#{base_url}/gz", %{}, nil)
       end
 
     # The response arrived, so the error carries its real status code and is
-    # never a NetworkError.
+    # never a NetworkException.
     assert err.status_code == 200
     # A response arrived, so the headers are kept: nil would mean that none did.
     assert PetstoreClient.ResponseHeaders.get(err.response_headers, "content-encoding") == "gzip"
-    refute PetstoreClient.Errors.NetworkError.network_error?(err)
+    refute PetstoreClient.Errors.NetworkException.network_error?(err)
   end
 
   # An unrecognised Content-Encoding the client cannot decode hits the
-  # decompressor's default clause and must surface a typed ApiError carrying the
-  # response status, never a NetworkError and never the body still encoded.
+  # decompressor's default clause and must surface a typed ApiException carrying the
+  # response status, never a NetworkException and never the body still encoded.
   @tag bhv: "transport074"
   test "a response compressed with an uninstalled codec raises an error not the encoded body" do
     base_url =
@@ -3216,7 +3216,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     client = PetstoreClient.DefaultApiClient.new()
 
     err =
-      assert_raise PetstoreClient.Errors.ApiError, fn ->
+      assert_raise PetstoreClient.Errors.ApiException, fn ->
         PetstoreClient.DefaultApiClient.send_request(
           client,
           :get,
@@ -3243,12 +3243,12 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     client = PetstoreClient.DefaultApiClient.new()
 
     err =
-      assert_raise PetstoreClient.Errors.ApiError, fn ->
+      assert_raise PetstoreClient.Errors.ApiException, fn ->
         PetstoreClient.DefaultApiClient.send_request(client, :get, "#{base_url}/enc", %{}, nil)
       end
 
     assert err.status_code == 200
-    refute PetstoreClient.Errors.NetworkError.network_error?(err)
+    refute PetstoreClient.Errors.NetworkException.network_error?(err)
   end
 
   # Gap AL — empty body declared gzip passes through as empty.
@@ -3289,7 +3289,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     client = PetstoreClient.DefaultApiClient.new()
 
     err =
-      assert_raise PetstoreClient.Errors.ApiError, fn ->
+      assert_raise PetstoreClient.Errors.ApiException, fn ->
         PetstoreClient.DefaultApiClient.send_request(client, :get, "#{base_url}/gz", %{}, nil)
       end
 
@@ -3329,13 +3329,13 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     client = PetstoreClient.DefaultApiClient.new()
 
     err =
-      assert_raise PetstoreClient.Errors.ApiError, fn ->
+      assert_raise PetstoreClient.Errors.ApiException, fn ->
         PetstoreClient.DefaultApiClient.send_request(client, :get, "#{base_url}/df", %{}, nil)
       end
 
     assert err.status_code == 200
     assert err.message =~ "Failed to decompress deflate response body"
-    refute PetstoreClient.Errors.NetworkError.network_error?(err)
+    refute PetstoreClient.Errors.NetworkException.network_error?(err)
   end
 
   # Without a caller-supplied Accept-Encoding the client advertises exactly the
@@ -3846,7 +3846,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     timed_out = fn request -> {request, %Req.TransportError{reason: :timeout}} end
 
     net_err =
-      assert_raise PetstoreClient.Errors.NetworkError, fn ->
+      assert_raise PetstoreClient.Errors.NetworkException, fn ->
         PetstoreClient.DefaultApiClient.send_request(
           PetstoreClient.DefaultApiClient.new(
             PetstoreClient.TransportOptions.new(req_options: [adapter: closed])
@@ -3861,7 +3861,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     assert %Req.TransportError{reason: :closed} = net_err.cause
 
     timeout_err =
-      assert_raise PetstoreClient.Errors.NetworkTimeoutError, fn ->
+      assert_raise PetstoreClient.Errors.NetworkTimeoutException, fn ->
         PetstoreClient.DefaultApiClient.send_request(
           PetstoreClient.DefaultApiClient.new(
             PetstoreClient.TransportOptions.new(req_options: [adapter: timed_out])
@@ -3893,7 +3893,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     past = System.monotonic_time(:millisecond) - 1
 
     error =
-      assert_raise PetstoreClient.Errors.NetworkTimeoutError, fn ->
+      assert_raise PetstoreClient.Errors.NetworkTimeoutException, fn ->
         PetstoreClient.DefaultApiClient.send_request(
           client,
           :get,
@@ -4225,7 +4225,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
 
     started = System.monotonic_time(:millisecond)
 
-    assert_raise PetstoreClient.Errors.NetworkTimeoutError, fn ->
+    assert_raise PetstoreClient.Errors.NetworkTimeoutException, fn ->
       DefaultApiClient.send_request(client, :get, RawServer.url(server, "/items/blob"), %{}, nil,
         timeout: 500
       )
@@ -4333,7 +4333,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
       )
 
     error =
-      assert_raise PetstoreClient.Errors.ResponseTooLargeError, fn ->
+      assert_raise PetstoreClient.Errors.ResponseTooLargeException, fn ->
         DefaultApiClient.send_request(limited, :get, "#{limited_url}/items/blob", %{}, nil)
       end
 
@@ -4341,7 +4341,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     assert error.limit == 1024
     assert error.message == "Response body exceeds the limit of 1024 bytes"
     assert error.response_body == ""
-    refute PetstoreClient.Errors.ApiError.retryable?(error)
+    refute PetstoreClient.Errors.ApiException.retryable?(error)
 
     unlimited_url = start_server(200, "text/plain", body)
     unlimited = DefaultApiClient.new(PetstoreClient.TransportOptions.new(max_retries: 0))
@@ -4367,7 +4367,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
       )
 
     error =
-      assert_raise PetstoreClient.Errors.ResponseTooLargeError, fn ->
+      assert_raise PetstoreClient.Errors.ResponseTooLargeException, fn ->
         DefaultApiClient.send_request(client, :get, "#{base_url}/items/blob", %{}, nil)
       end
 
@@ -4402,7 +4402,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
           include_shared_binaries: true
         })
 
-        assert_raise PetstoreClient.Errors.ResponseTooLargeError, fn ->
+        assert_raise PetstoreClient.Errors.ResponseTooLargeException, fn ->
           DefaultApiClient.send_request(client, :get, "#{zstd_url}/items/blob", %{}, nil)
         end
       end)
@@ -4425,7 +4425,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
             include_shared_binaries: true
           })
 
-          assert_raise PetstoreClient.Errors.ResponseTooLargeError, fn ->
+          assert_raise PetstoreClient.Errors.ResponseTooLargeException, fn ->
             DefaultApiClient.send_request(client, :get, "#{br_url}/items/blob", %{}, nil)
           end
         end)
@@ -4506,7 +4506,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     started = System.monotonic_time(:millisecond)
 
     error =
-      assert_raise PetstoreClient.Errors.NetworkTimeoutError, fn ->
+      assert_raise PetstoreClient.Errors.NetworkTimeoutException, fn ->
         Enum.to_list(response.body)
       end
 
@@ -4559,7 +4559,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
         end
       end)
 
-    assert %PetstoreClient.Errors.NetworkTimeoutError{status_code: 0} = error
+    assert %PetstoreClient.Errors.NetworkTimeoutException{status_code: 0} = error
   end
 
   @tag bhv: "clock006"
@@ -4598,7 +4598,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
         end
       end)
 
-    assert %PetstoreClient.Errors.NetworkTimeoutError{status_code: 0} = error
+    assert %PetstoreClient.Errors.NetworkTimeoutException{status_code: 0} = error
   end
 
   @tag bhv: "streaming013"
@@ -4612,7 +4612,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     stream = server |> stream_from("/items/blob") |> byte_stream()
 
     assert {:error, error} = PetstoreClient.ByteStream.read_all(stream)
-    assert PetstoreClient.Errors.NetworkError.network_error?(error)
+    assert PetstoreClient.Errors.NetworkException.network_error?(error)
     assert error.status_code == 0
   end
 
@@ -4731,7 +4731,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     started = System.monotonic_time(:millisecond)
 
     error =
-      assert_raise PetstoreClient.Errors.CancelledError, fn -> Enum.to_list(response.body) end
+      assert_raise PetstoreClient.Errors.CancelledException, fn -> Enum.to_list(response.body) end
 
     assert error.message == "The call was cancelled"
     assert System.monotonic_time(:millisecond) - started < 10_000
@@ -4838,11 +4838,11 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
       stream = server |> stream_from("/items/blob") |> byte_stream()
 
       failure =
-        assert_raise PetstoreClient.Errors.StreamError, fn ->
+        assert_raise PetstoreClient.Errors.StreamException, fn ->
           PetstoreClient.ByteStream.read_all!(stream)
         end
 
-      assert PetstoreClient.Errors.NetworkError.network_error?(failure)
+      assert PetstoreClient.Errors.NetworkException.network_error?(failure)
       assert failure.status_code == 0
     end
   end
@@ -4905,7 +4905,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
       |> byte_stream()
       |> PetstoreClient.JsonLinesStream.from_source(& &1, 1024)
 
-    error = assert_raise PetstoreClient.Errors.ApiError, fn -> Enum.to_list(lines) end
+    error = assert_raise PetstoreClient.Errors.ApiException, fn -> Enum.to_list(lines) end
 
     assert error.status_code == 200
     assert error.cause != nil

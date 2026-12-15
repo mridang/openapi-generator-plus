@@ -324,12 +324,12 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
         end
 
       # A wrong call order is not an SDK error.
-      refute PetstoreClient.Errors.OpenAPIError.open_api_error?(err)
+      refute PetstoreClient.Errors.OpenAPIException.open_api_error?(err)
     end
 
-    # OIDC discovery is an HTTP call like any other: a 404 is a NotFoundError,
-    # a transport failure propagates as the NetworkError / NetworkTimeoutError
-    # it already is, and an unparseable document is a SerializationError.
+    # OIDC discovery is an HTTP call like any other: a 404 is a NotFoundException,
+    # a transport failure propagates as the NetworkException / NetworkTimeoutException
+    # it already is, and an unparseable document is a SerializationException.
     @tag bhv: "authoidc006"
     test "discovery transport failure propagates network exception" do
       discover = fn response ->
@@ -343,31 +343,33 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
       end
 
       err =
-        assert_raise PetstoreClient.Errors.NotFoundError, fn ->
+        assert_raise PetstoreClient.Errors.NotFoundException, fn ->
           discover.(%PetstoreClient.ApiHttpResponse{status_code: 404, body: "missing"})
         end
 
       assert err.status_code == 404
-      assert PetstoreClient.Errors.ClientError.client_error?(err)
+      assert PetstoreClient.Errors.ClientException.client_error?(err)
 
       err =
-        assert_raise PetstoreClient.Errors.NetworkError, fn ->
-          discover.(PetstoreClient.Errors.NetworkError.exception(message: "connection refused"))
+        assert_raise PetstoreClient.Errors.NetworkException, fn ->
+          discover.(
+            PetstoreClient.Errors.NetworkException.exception(message: "connection refused")
+          )
         end
 
       assert err.status_code == 0
 
-      assert_raise PetstoreClient.Errors.NetworkTimeoutError, fn ->
-        discover.(PetstoreClient.Errors.NetworkTimeoutError.exception(message: "timed out"))
+      assert_raise PetstoreClient.Errors.NetworkTimeoutException, fn ->
+        discover.(PetstoreClient.Errors.NetworkTimeoutException.exception(message: "timed out"))
       end
 
-      assert_raise PetstoreClient.Errors.SerializationError, fn ->
+      assert_raise PetstoreClient.Errors.SerializationException, fn ->
         discover.(%PetstoreClient.ApiHttpResponse{status_code: 200, body: "{not json"})
       end
     end
 
     # oauth-oidc-discovery-no-status-check: a non-2xx discovery response must
-    # raise the typed ApiError for its status rather than surfacing as an
+    # raise the typed ApiException for its status rather than surfacing as an
     # opaque "invalid JSON" parse error.
     @tag bhv: "authoidc033"
     test "a failed discovery request reports its method and path in the error" do
@@ -381,7 +383,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
         )
 
       error =
-        assert_raise PetstoreClient.Errors.NotFoundError, fn ->
+        assert_raise PetstoreClient.Errors.NotFoundException, fn ->
           PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator.build_authorization_url(auth)
         end
 
@@ -405,7 +407,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
         PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator.set_api_client(auth, fake_client)
 
       err =
-        assert_raise PetstoreClient.Errors.InternalServerError, fn ->
+        assert_raise PetstoreClient.Errors.InternalServerErrorException, fn ->
           PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator.build_authorization_url(auth)
         end
 
@@ -430,8 +432,8 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
       auth =
         PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator.set_api_client(auth, fake_client)
 
-      # An incomplete discovery document is a SerializationError.
-      assert_raise PetstoreClient.Errors.SerializationError,
+      # An incomplete discovery document is a SerializationException.
+      assert_raise PetstoreClient.Errors.SerializationException,
                    ~r/OIDC discovery document is missing 'authorization_endpoint'/,
                    fn ->
                      PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator.build_authorization_url(
@@ -456,7 +458,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
       auth =
         PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator.set_api_client(auth, fake_client)
 
-      assert_raise PetstoreClient.Errors.SerializationError, ~r/token_endpoint/, fn ->
+      assert_raise PetstoreClient.Errors.SerializationException, ~r/token_endpoint/, fn ->
         PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator.build_authorization_url(auth)
       end
     end
@@ -480,7 +482,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
           fake_client
         )
 
-      assert_raise PetstoreClient.Errors.SerializationError,
+      assert_raise PetstoreClient.Errors.SerializationException,
                    ~r/'token_endpoint' must be an https URL/,
                    fn ->
                      PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator.build_authorization_url(
@@ -503,7 +505,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
             fake_client
           )
 
-        assert_raise PetstoreClient.Errors.SerializationError, pattern, fn ->
+        assert_raise PetstoreClient.Errors.SerializationException, pattern, fn ->
           PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator.build_authorization_url(auth)
         end
       end
@@ -549,9 +551,13 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
             fake_client
           )
 
-        assert_raise PetstoreClient.Errors.SerializationError, ~r/'issuer' does not match/, fn ->
-          PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator.build_authorization_url(auth)
-        end
+        assert_raise PetstoreClient.Errors.SerializationException,
+                     ~r/'issuer' does not match/,
+                     fn ->
+                       PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator.build_authorization_url(
+                         auth
+                       )
+                     end
       end
     end
 
@@ -567,7 +573,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
         )
 
       err =
-        assert_raise PetstoreClient.Errors.NotFoundError, fn ->
+        assert_raise PetstoreClient.Errors.NotFoundException, fn ->
           PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator.build_authorization_url(auth)
         end
 
@@ -586,7 +592,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
         )
 
       err =
-        assert_raise PetstoreClient.Errors.SerializationError, fn ->
+        assert_raise PetstoreClient.Errors.SerializationException, fn ->
           PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator.build_authorization_url(auth)
         end
 
@@ -630,7 +636,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
           fake_client
         )
 
-      assert_raise PetstoreClient.Errors.SerializationError, ~r/not a JSON object/, fn ->
+      assert_raise PetstoreClient.Errors.SerializationException, ~r/not a JSON object/, fn ->
         PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator.build_authorization_url(auth)
       end
     end
@@ -1019,9 +1025,13 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
       auth =
         PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator.set_api_client(auth, fake_client)
 
-      assert_raise PetstoreClient.Errors.SerializationError, ~r/'issuer' does not match/, fn ->
-        PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator.build_authorization_url(auth)
-      end
+      assert_raise PetstoreClient.Errors.SerializationException,
+                   ~r/'issuer' does not match/,
+                   fn ->
+                     PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator.build_authorization_url(
+                       auth
+                     )
+                   end
     end
 
     @tag bhv: "misc201"
@@ -1036,7 +1046,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
         )
 
       error =
-        assert_raise PetstoreClient.Errors.NotFoundError, fn ->
+        assert_raise PetstoreClient.Errors.NotFoundException, fn ->
           PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator.build_authorization_url(auth)
         end
 
@@ -1240,7 +1250,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
       auth = authenticator_returning(&id_token(claims(&1, %{"nonce" => "replayed"})))
 
       error =
-        assert_raise PetstoreClient.Errors.OAuth2TokenError, fn ->
+        assert_raise PetstoreClient.Errors.OAuth2TokenException, fn ->
           PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator.exchange_code(auth, "oidc-code")
         end
 
@@ -1254,7 +1264,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
         authenticator_returning(&id_token(claims(&1, %{"iss" => "https://evil.example.com"})))
 
       error =
-        assert_raise PetstoreClient.Errors.OAuth2TokenError, fn ->
+        assert_raise PetstoreClient.Errors.OAuth2TokenException, fn ->
           PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator.exchange_code(auth, "oidc-code")
         end
 
@@ -1267,7 +1277,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
       auth = authenticator_returning(&id_token(claims(&1, %{"aud" => "other-client"})))
 
       error =
-        assert_raise PetstoreClient.Errors.OAuth2TokenError, fn ->
+        assert_raise PetstoreClient.Errors.OAuth2TokenException, fn ->
           PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator.exchange_code(auth, "oidc-code")
         end
 
@@ -1280,7 +1290,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
       auth = authenticator_returning(&id_token(claims(&1, %{"exp" => expired})))
 
       error =
-        assert_raise PetstoreClient.Errors.OAuth2TokenError, fn ->
+        assert_raise PetstoreClient.Errors.OAuth2TokenException, fn ->
           PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator.exchange_code(auth, "oidc-code")
         end
 
@@ -1292,7 +1302,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
       auth = authenticator_returning(fn _nonce -> "not-a-jwt" end)
 
       error =
-        assert_raise PetstoreClient.Errors.OAuth2TokenError, fn ->
+        assert_raise PetstoreClient.Errors.OAuth2TokenException, fn ->
           PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator.exchange_code(auth, "oidc-code")
         end
 
@@ -1303,7 +1313,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
     test "a rejected id token leaves no session behind" do
       auth = authenticator_returning(&id_token(claims(&1, %{"nonce" => "replayed"})))
 
-      assert_raise PetstoreClient.Errors.OAuth2TokenError, fn ->
+      assert_raise PetstoreClient.Errors.OAuth2TokenException, fn ->
         PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator.exchange_code(auth, "oidc-code")
       end
 

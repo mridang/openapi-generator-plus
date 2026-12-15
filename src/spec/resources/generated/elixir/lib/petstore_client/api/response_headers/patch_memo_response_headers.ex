@@ -45,7 +45,7 @@ defmodule PetstoreClient.Api.ResponseHeaders.PatchMemoResponseHeaders do
 
   @doc """
   Reads the declared headers from the `ResponseHeaders` of a response, matching each name in any
-  letter case. Raises `PetstoreClient.Errors.SerializationError` when a header value does not parse
+  letter case. Raises `PetstoreClient.Errors.SerializationException` when a header value does not parse
   as its declared type.
   """
   @spec from_headers(PetstoreClient.ResponseHeaders.t() | nil) :: t()
@@ -99,7 +99,7 @@ defmodule PetstoreClient.Api.ResponseHeaders.PatchMemoResponseHeaders do
 
   @spec invalid!(String.t(), String.t(), String.t()) :: no_return()
   defp invalid!(wire_name, kind, value) do
-    raise PetstoreClient.Errors.SerializationError,
+    raise PetstoreClient.Errors.SerializationException,
       message: "Response header '#{wire_name}' is not a valid #{kind}: '#{value}'"
   end
 end

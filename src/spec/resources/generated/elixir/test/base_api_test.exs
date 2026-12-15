@@ -260,7 +260,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
                nil
              )
 
-    assert %PetstoreClient.Errors.BadRequestError{} = error
+    assert %PetstoreClient.Errors.BadRequestException{} = error
     assert error.status_code == 400
   end
 
@@ -279,7 +279,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
                nil
              )
 
-    assert %PetstoreClient.Errors.UnauthorizedError{} = error
+    assert %PetstoreClient.Errors.UnauthorizedException{} = error
     assert error.status_code == 401
   end
 
@@ -298,7 +298,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
                nil
              )
 
-    assert %PetstoreClient.Errors.ForbiddenError{} = error
+    assert %PetstoreClient.Errors.ForbiddenException{} = error
     assert error.status_code == 403
   end
 
@@ -317,7 +317,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
                nil
              )
 
-    assert %PetstoreClient.Errors.NotFoundError{} = error
+    assert %PetstoreClient.Errors.NotFoundException{} = error
     assert error.status_code == 404
   end
 
@@ -336,7 +336,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
                nil
              )
 
-    assert %PetstoreClient.Errors.ConflictError{} = error
+    assert %PetstoreClient.Errors.ConflictException{} = error
     assert error.status_code == 409
   end
 
@@ -355,7 +355,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
                nil
              )
 
-    assert %PetstoreClient.Errors.UnprocessableEntityError{} = error
+    assert %PetstoreClient.Errors.UnprocessableEntityException{} = error
     assert error.status_code == 422
   end
 
@@ -374,7 +374,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
                nil
              )
 
-    assert %PetstoreClient.Errors.InternalServerError{} = error
+    assert %PetstoreClient.Errors.InternalServerErrorException{} = error
     assert error.status_code == 500
   end
 
@@ -393,7 +393,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
                nil
              )
 
-    assert %PetstoreClient.Errors.BadGatewayError{} = error
+    assert %PetstoreClient.Errors.BadGatewayException{} = error
     assert error.status_code == 502
   end
 
@@ -412,7 +412,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
                nil
              )
 
-    assert %PetstoreClient.Errors.ClientError{} = error
+    assert %PetstoreClient.Errors.ClientException{} = error
     assert error.status_code == 418
   end
 
@@ -433,7 +433,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
                nil
              )
 
-    assert %PetstoreClient.Errors.BadRequestError{} = error
+    assert %PetstoreClient.Errors.BadRequestException{} = error
     assert error.error_body != nil
   end
 
@@ -481,7 +481,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
   @tag bhv: "errors035"
   test "a text plain body for a model return is rejected naming the content type", %{state: state} do
     err =
-      assert_raise PetstoreClient.Errors.SerializationError, fn ->
+      assert_raise PetstoreClient.Errors.SerializationException, fn ->
         PetstoreClient.Api.BaseApi.invoke_api(
           state,
           :get,
@@ -680,8 +680,8 @@ defmodule PetstoreClient.Api.BaseApiTest do
   @tag bhv: "misc212"
   test "a 404 or 500 response raises the corresponding error through the API layer" do
     for {status, error} <- [
-          {404, PetstoreClient.Errors.NotFoundError},
-          {500, PetstoreClient.Errors.InternalServerError}
+          {404, PetstoreClient.Errors.NotFoundException},
+          {500, PetstoreClient.Errors.InternalServerErrorException}
         ] do
       client =
         ScriptedApiClient.new(fn _url, _headers, _requests ->
@@ -743,7 +743,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
     config = PetstoreClient.Configuration.new(base_url: "http://localhost")
     state = %{config: config, api_client: CapturingApiClient, authenticator: nil}
 
-    assert_raise PetstoreClient.Errors.SerializationError, fn ->
+    assert_raise PetstoreClient.Errors.SerializationException, fn ->
       PetstoreClient.Api.BaseApi.invoke_api(
         state,
         :get,
@@ -843,7 +843,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
     for method <- [:post, :patch] do
       state = retry_state([{:transport_error, :econnrefused}, 200], max_retries: 2)
 
-      assert {:error, %PetstoreClient.Errors.NetworkError{}} =
+      assert {:error, %PetstoreClient.Errors.NetworkException{}} =
                PetstoreClient.Api.BaseApi.invoke_api(
                  state,
                  method,
@@ -892,7 +892,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
         max_retries: 2
       )
 
-    assert {:error, %PetstoreClient.Errors.NetworkError{}} = get_thing(state)
+    assert {:error, %PetstoreClient.Errors.NetworkException{}} = get_thing(state)
     assert length(attempts()) == 1
   end
 
@@ -962,7 +962,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
     state = retry_state([{:transport_error, :timeout}, 200], timeout: 50)
     started = System.monotonic_time(:millisecond)
 
-    assert {:error, %PetstoreClient.Errors.NetworkTimeoutError{}} = get_thing(state)
+    assert {:error, %PetstoreClient.Errors.NetworkTimeoutException{}} = get_thing(state)
     assert length(attempts()) == 1
     assert System.monotonic_time(:millisecond) - started < 1_000
   end
@@ -1005,7 +1005,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
         )
       )
 
-    assert {:error, %PetstoreClient.Errors.ApiError{}} = get_thing(state)
+    assert {:error, %PetstoreClient.Errors.ApiException{}} = get_thing(state)
   end
 
   @tag bhv: "transport090"
@@ -1770,7 +1770,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
                nil
              )
 
-    assert %PetstoreClient.Errors.NotFoundError{} = error
+    assert %PetstoreClient.Errors.NotFoundException{} = error
     assert error.status_code == 404
     assert is_binary(error.message)
   end
@@ -1790,7 +1790,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
                nil
              )
 
-    assert %PetstoreClient.Errors.InternalServerError{} = error
+    assert %PetstoreClient.Errors.InternalServerErrorException{} = error
     assert error.status_code == 500
     assert is_binary(error.message)
   end
@@ -1939,7 +1939,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
         )
       end
 
-    refute PetstoreClient.Errors.OpenAPIError.open_api_error?(error)
+    refute PetstoreClient.Errors.OpenAPIException.open_api_error?(error)
   end
 
   # Cookie injection via authenticator
@@ -2133,7 +2133,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
         )
       end
 
-    refute PetstoreClient.Errors.OpenAPIError.open_api_error?(err)
+    refute PetstoreClient.Errors.OpenAPIException.open_api_error?(err)
   end
 
   # F840: RFC 6265 cookie values go out raw when every character is a legal
@@ -3711,7 +3711,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
   test "a value that cannot be serialized raises the serialization error before any output is produced" do
     state = retry_state([200])
 
-    assert_raise PetstoreClient.Errors.SerializationError, fn ->
+    assert_raise PetstoreClient.Errors.SerializationException, fn ->
       PetstoreClient.Api.BaseApi.invoke_api(
         state,
         :post,
@@ -3836,19 +3836,21 @@ defmodule PetstoreClient.Api.BaseApiTest do
     config = PetstoreClient.Configuration.new(base_url: "http://localhost")
     state = %{config: config, api_client: MalformedSuccessApiClient}
 
-    assert_raise PetstoreClient.Errors.SerializationError, ~r/Failed to deserialize JSON/, fn ->
-      PetstoreClient.Api.BaseApi.invoke_api(
-        state,
-        :get,
-        "/test/echo",
-        %{},
-        %{},
-        nil,
-        ["application/json"],
-        "application/json",
-        "Category"
-      )
-    end
+    assert_raise PetstoreClient.Errors.SerializationException,
+                 ~r/Failed to deserialize JSON/,
+                 fn ->
+                   PetstoreClient.Api.BaseApi.invoke_api(
+                     state,
+                     :get,
+                     "/test/echo",
+                     %{},
+                     %{},
+                     nil,
+                     ["application/json"],
+                     "application/json",
+                     "Category"
+                   )
+                 end
   end
 
   # apiresponse-body-nullable-elixir: ApiHttpResponse.body is non-null (a
@@ -3866,13 +3868,13 @@ defmodule PetstoreClient.Api.BaseApiTest do
   @tag bhv: "errors029"
   test "get Typed Error Body deserializes the raw body into the requested type" do
     err =
-      PetstoreClient.Errors.ApiError.exception(
+      PetstoreClient.Errors.ApiException.exception(
         status_code: 400,
         response_body: ~s({"id":42,"name":"Dogs"}),
         response_headers: %{}
       )
 
-    body = PetstoreClient.Errors.ApiError.typed_error_body(err, "Category")
+    body = PetstoreClient.Errors.ApiException.typed_error_body(err, "Category")
     assert %PetstoreClient.Models.Category{} = body
     assert body.id == 42
     assert body.name == "Dogs"
@@ -3881,20 +3883,20 @@ defmodule PetstoreClient.Api.BaseApiTest do
   @tag bhv: "errors028"
   test "get typed error body returns null for empty body" do
     err =
-      PetstoreClient.Errors.ApiError.exception(
+      PetstoreClient.Errors.ApiException.exception(
         status_code: 500,
         response_body: "",
         response_headers: %{}
       )
 
-    assert PetstoreClient.Errors.ApiError.typed_error_body(err, "Category") == nil
+    assert PetstoreClient.Errors.ApiException.typed_error_body(err, "Category") == nil
   end
 
   @tag bhv: "errors015"
   test "get Typed Error Body returns null when there is no response body" do
-    err = PetstoreClient.Errors.ApiError.from_response(500, %{}, nil)
+    err = PetstoreClient.Errors.ApiException.from_response(500, %{}, nil)
 
-    assert PetstoreClient.Errors.ApiError.typed_error_body(err, "Category") == nil
+    assert PetstoreClient.Errors.ApiException.typed_error_body(err, "Category") == nil
   end
 
   # Proxy authentication (item #29)
@@ -4216,7 +4218,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
 
     body = %{"location" => %{"lat" => 1.5}}
 
-    assert_raise PetstoreClient.Errors.SerializationError,
+    assert_raise PetstoreClient.Errors.SerializationException,
                  "form-urlencoded field location must be a scalar or array of scalars",
                  fn ->
                    PetstoreClient.Api.BaseApi.invoke_api(
@@ -4450,7 +4452,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
   # `status` enum (available | pending | sold).
   @tag bhv: "serializationobject182"
   test "unknown enum value on deserialize throws" do
-    assert_raise PetstoreClient.Errors.SerializationError, fn ->
+    assert_raise PetstoreClient.Errors.SerializationException, fn ->
       PetstoreClient.ObjectSerializer.deserialize(
         ~s({"name":"rex","photoUrls":[],"status":"banana"}),
         "Pet"
@@ -4562,7 +4564,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
   test "reports a second 401 as Unauthorized after exactly one replay" do
     client = ScriptedApiClient.new(token_answer(fn _ -> 401 end))
 
-    assert {:error, %PetstoreClient.Errors.UnauthorizedError{status_code: 401}} =
+    assert {:error, %PetstoreClient.Errors.UnauthorizedException{status_code: 401}} =
              put_thing(oauth_state(client), nil, "application/json")
 
     assert length(api_requests(client)) == 2
@@ -4591,7 +4593,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
         end
       end)
 
-    assert {:error, %PetstoreClient.Errors.UnauthorizedError{status_code: 401}} =
+    assert {:error, %PetstoreClient.Errors.UnauthorizedException{status_code: 401}} =
              put_thing(oauth_state(client), nil, "application/json")
 
     assert length(api_requests(client)) == 1
@@ -4605,14 +4607,14 @@ defmodule PetstoreClient.Api.BaseApiTest do
     bearer = PetstoreClient.Auth.BearerAuthenticator.new("https://api.example.com", "t")
     state = %{oauth_state(client) | authenticator: bearer}
 
-    assert {:error, %PetstoreClient.Errors.UnauthorizedError{}} =
+    assert {:error, %PetstoreClient.Errors.UnauthorizedException{}} =
              put_thing(state, nil, "application/json")
 
     assert length(api_requests(client)) == 1
 
     no_auth = %{oauth_state(client) | authenticator: nil}
 
-    assert {:error, %PetstoreClient.Errors.UnauthorizedError{}} =
+    assert {:error, %PetstoreClient.Errors.UnauthorizedException{}} =
              put_thing(no_auth, nil, "application/json")
 
     assert length(api_requests(client)) == 2
@@ -4631,7 +4633,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
 
     state = retry_state([401], [], api_key)
 
-    assert {:error, %PetstoreClient.Errors.UnauthorizedError{}} = get_thing(state)
+    assert {:error, %PetstoreClient.Errors.UnauthorizedException{}} = get_thing(state)
     assert length(attempts()) == 1
   end
 
@@ -4652,7 +4654,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
     client = ScriptedApiClient.new(token_answer(fn _ -> 401 end))
     body = [{"note", "x"}, {"file", PetstoreClient.BodySource.once(chunks(["file-bytes"]))}]
 
-    assert {:error, %PetstoreClient.Errors.UnauthorizedError{}} =
+    assert {:error, %PetstoreClient.Errors.UnauthorizedException{}} =
              put_thing(oauth_state(client), body, "multipart/form-data")
 
     assert length(api_requests(client)) == 1
@@ -4785,14 +4787,14 @@ defmodule PetstoreClient.Api.BaseApiTest do
   test "stops after max retries and returns the last response" do
     state = retry_state([{500, [{"retry-after", "0"}]}])
 
-    assert {:error, %PetstoreClient.Errors.InternalServerError{status_code: 500}} =
+    assert {:error, %PetstoreClient.Errors.InternalServerErrorException{status_code: 500}} =
              get_thing(state)
 
     assert length(attempts()) == 3
 
     one_retry = retry_state([{500, [{"retry-after", "0"}]}], max_retries: 1)
 
-    assert {:error, %PetstoreClient.Errors.InternalServerError{}} = get_thing(one_retry)
+    assert {:error, %PetstoreClient.Errors.InternalServerErrorException{}} = get_thing(one_retry)
     assert length(attempts()) == 2
   end
 
@@ -4800,7 +4802,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
   test "the max retries setting allows that many retries after the first attempt then the last failure" do
     state = retry_state([503, 503, 503, 503], max_retries: 3)
 
-    assert {:error, %PetstoreClient.Errors.ServiceUnavailableError{}} = get_thing(state)
+    assert {:error, %PetstoreClient.Errors.ServiceUnavailableException{}} = get_thing(state)
     assert length(attempts()) == 4
   end
 
@@ -4808,7 +4810,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
   test "by default a failed request is retried twice with backoff so three requests reach the wire" do
     state = retry_state([{503, [{"retry-after", "0"}]}])
 
-    assert {:error, %PetstoreClient.Errors.ServiceUnavailableError{}} = get_thing(state)
+    assert {:error, %PetstoreClient.Errors.ServiceUnavailableException{}} = get_thing(state)
     assert length(attempts()) == 3
   end
 
@@ -4816,7 +4818,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
   test "max Retries 0 sends the request once" do
     state = retry_state([{503, [{"retry-after", "0"}]}, 200], max_retries: 0)
 
-    assert {:error, %PetstoreClient.Errors.ServiceUnavailableError{status_code: 503}} =
+    assert {:error, %PetstoreClient.Errors.ServiceUnavailableException{status_code: 503}} =
              get_thing(state)
 
     assert length(attempts()) == 1
@@ -4831,7 +4833,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
 
     failing = retry_state([{:transport_error, :econnrefused}], max_retries: 1)
 
-    assert {:error, %PetstoreClient.Errors.NetworkError{}} = get_thing(failing)
+    assert {:error, %PetstoreClient.Errors.NetworkException{}} = get_thing(failing)
     assert length(attempts()) == 2
   end
 
@@ -4839,7 +4841,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
   test "a timeout is not retried" do
     state = retry_state([{:transport_error, :timeout}, 200])
 
-    assert {:error, %PetstoreClient.Errors.NetworkTimeoutError{}} = get_thing(state)
+    assert {:error, %PetstoreClient.Errors.NetworkTimeoutException{}} = get_thing(state)
     assert length(attempts()) == 1
   end
 
@@ -4857,7 +4859,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
     started = System.monotonic_time(:millisecond)
 
     asked = retry_state([{503, [{"retry-after", "5"}]}, 200], timeout: 300)
-    assert {:error, %PetstoreClient.Errors.ServiceUnavailableError{}} = get_thing(asked)
+    assert {:error, %PetstoreClient.Errors.ServiceUnavailableException{}} = get_thing(asked)
     assert length(attempts()) == 1
 
     assert System.monotonic_time(:millisecond) - started < 1_000
@@ -4867,7 +4869,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
   test "the retry budget ends a call once the injected clock passes it" do
     state = retry_state([503, 503, 200], timeout: 1_000, clock: RecordingClock, jitter: false)
 
-    assert {:error, %PetstoreClient.Errors.ServiceUnavailableError{}} = get_thing(state)
+    assert {:error, %PetstoreClient.Errors.ServiceUnavailableException{}} = get_thing(state)
     assert RecordingClock.sleeps() == [500]
     assert length(attempts()) == 2
   end
@@ -4877,11 +4879,11 @@ defmodule PetstoreClient.Api.BaseApiTest do
     started = System.monotonic_time(:millisecond)
 
     asked = retry_state([{503, [{"retry-after", "5"}]}, 200], timeout: 300)
-    assert {:error, %PetstoreClient.Errors.ServiceUnavailableError{}} = get_thing(asked)
+    assert {:error, %PetstoreClient.Errors.ServiceUnavailableException{}} = get_thing(asked)
     assert length(attempts()) == 1
 
     backoff = retry_state([503, 200], timeout: 100)
-    assert {:error, %PetstoreClient.Errors.ServiceUnavailableError{}} = get_thing(backoff)
+    assert {:error, %PetstoreClient.Errors.ServiceUnavailableException{}} = get_thing(backoff)
     assert length(attempts()) == 1
 
     assert System.monotonic_time(:millisecond) - started < 1_000
@@ -4920,7 +4922,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
     client = ScriptedApiClient.new(token_answer(fn _ -> 401 end))
     body = {:raw_body, PetstoreClient.BodySource.once(["payload"])}
 
-    assert {:error, %PetstoreClient.Errors.UnauthorizedError{status_code: 401}} =
+    assert {:error, %PetstoreClient.Errors.UnauthorizedException{status_code: 401}} =
              put_thing(oauth_state(client), body, "application/octet-stream")
 
     assert length(api_requests(client)) == 1
@@ -4930,7 +4932,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
   test "a stream body is never retried" do
     server = upload_server([503])
 
-    assert {:error, %PetstoreClient.Errors.ServiceUnavailableError{status_code: 503}} =
+    assert {:error, %PetstoreClient.Errors.ServiceUnavailableException{status_code: 503}} =
              server
              |> raw_state(max_retries: 2)
              |> upload_call(PetstoreClient.BodySource.once(chunks(["payload"])))
@@ -4942,7 +4944,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
   test "the last network error is reported once the retries are spent" do
     failing = retry_state([{:transport_error, :econnrefused}], max_retries: 2)
 
-    assert {:error, %PetstoreClient.Errors.NetworkError{}} = get_thing(failing)
+    assert {:error, %PetstoreClient.Errors.NetworkException{}} = get_thing(failing)
     assert length(attempts()) == 3
   end
 
@@ -5160,7 +5162,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
     state = retry_state([{503, [{"retry-after", "5"}]}, 200])
     started = System.monotonic_time(:millisecond)
 
-    assert {:error, %PetstoreClient.Errors.ServiceUnavailableError{}} =
+    assert {:error, %PetstoreClient.Errors.ServiceUnavailableException{}} =
              get_thing_with(state, timeout: 300)
 
     assert length(attempts()) == 1
@@ -5203,7 +5205,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
   test "the request method and path appear on their own line and never carry the query string" do
     state = retry_state([404])
 
-    assert {:error, %PetstoreClient.Errors.NotFoundError{} = error} =
+    assert {:error, %PetstoreClient.Errors.NotFoundException{} = error} =
              get_thing_with(state, [], [{"key", "abc123"}])
 
     assert Exception.message(error) =~ "\nRequest: GET /things"
@@ -5214,7 +5216,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
   test "the error carries the method and the path without the query string" do
     state = retry_state([404])
 
-    assert {:error, %PetstoreClient.Errors.NotFoundError{} = error} =
+    assert {:error, %PetstoreClient.Errors.NotFoundException{} = error} =
              get_thing_with(state, [], [{"key", "abc123"}])
 
     assert error.request_method == "GET"
@@ -5226,7 +5228,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
   test "a network failure error carries the request method and path" do
     state = retry_state([{:transport_error, :econnrefused}], max_retries: 0)
 
-    assert {:error, %PetstoreClient.Errors.NetworkError{} = error} = get_thing(state)
+    assert {:error, %PetstoreClient.Errors.NetworkException{} = error} = get_thing(state)
     assert error.request_method == "GET"
     assert error.request_path == "/things"
   end
@@ -5296,7 +5298,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
       api_client: TwoSuccessApiClient
     }
 
-    assert_raise PetstoreClient.Errors.SerializationError, fn ->
+    assert_raise PetstoreClient.Errors.SerializationException, fn ->
       PetstoreClient.Api.BaseApi.invoke_api(
         state,
         :post,
@@ -5379,7 +5381,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
     state = retry_state([{407, [{"proxy-authenticate", "Basic"}]}, 200])
 
     assert {:error, error} = get_thing(state)
-    assert %PetstoreClient.Errors.ClientError{} = error
+    assert %PetstoreClient.Errors.ClientException{} = error
     assert error.status_code == 407
     assert length(attempts()) == 1
   end
@@ -5410,7 +5412,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
     }
 
     error =
-      assert_raise PetstoreClient.Errors.SerializationError, fn ->
+      assert_raise PetstoreClient.Errors.SerializationException, fn ->
         PetstoreClient.Api.BaseApi.invoke_api(
           state,
           :get,
@@ -5826,7 +5828,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
         recording()
       )
 
-    assert {:error, %PetstoreClient.Errors.NotFoundError{} = error} = get_thing(state)
+    assert {:error, %PetstoreClient.Errors.NotFoundException{} = error} = get_thing(state)
 
     assert [outcome] = finishes()
     assert outcome.status_code == 404
@@ -5842,7 +5844,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
         recording()
       )
 
-    assert {:error, %PetstoreClient.Errors.NetworkError{} = error} = get_thing(state)
+    assert {:error, %PetstoreClient.Errors.NetworkException{} = error} = get_thing(state)
 
     assert [outcome] = finishes()
     assert outcome.status_code == 0
@@ -5855,7 +5857,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
   test "finish gets the timeout error when the end to end budget runs out" do
     state = hooked(retry_state([{:transport_error, :timeout}]), recording())
 
-    assert {:error, %PetstoreClient.Errors.NetworkTimeoutError{} = error} = get_thing(state)
+    assert {:error, %PetstoreClient.Errors.NetworkTimeoutException{} = error} = get_thing(state)
 
     assert [outcome] = finishes()
     assert outcome.error == error
@@ -5887,7 +5889,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
     state = hooked(scripted_state("https://api.example.com", client), recording())
 
     error =
-      assert_raise PetstoreClient.Errors.SerializationError, fn ->
+      assert_raise PetstoreClient.Errors.SerializationException, fn ->
         PetstoreClient.Api.BaseApi.invoke_api(
           state,
           :get,
@@ -5916,7 +5918,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
     state = hooked(scripted_state("https://api.example.com", client), recording())
 
     error =
-      assert_raise PetstoreClient.Errors.SerializationError, fn ->
+      assert_raise PetstoreClient.Errors.SerializationException, fn ->
         put_thing(state, %{"field" => %{"nested" => 1}}, "application/x-www-form-urlencoded")
       end
 
@@ -5959,7 +5961,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
         recording(%{finish_raises: "observer broke"})
       )
 
-    assert {:error, %PetstoreClient.Errors.NotFoundError{}} = get_thing(failing)
+    assert {:error, %PetstoreClient.Errors.NotFoundException{}} = get_thing(failing)
 
     assert length(finishes()) == 2
   end
@@ -6002,7 +6004,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
   test "every request error including network and timeout failures carries method and path" do
     state = retry_state([{:transport_error, :timeout}], max_retries: 0)
 
-    assert {:error, %PetstoreClient.Errors.NetworkTimeoutError{} = error} = get_thing(state)
+    assert {:error, %PetstoreClient.Errors.NetworkTimeoutException{} = error} = get_thing(state)
     assert error.request_method == "GET"
     assert error.request_path == "/things"
   end
@@ -6025,7 +6027,9 @@ defmodule PetstoreClient.Api.BaseApiTest do
   test "an error that is not a network failure is never retried" do
     state = retry_state([400, 200], max_retries: 2)
 
-    assert {:error, %PetstoreClient.Errors.BadRequestError{status_code: 400}} = get_thing(state)
+    assert {:error, %PetstoreClient.Errors.BadRequestException{status_code: 400}} =
+             get_thing(state)
+
     assert length(attempts()) == 1
   end
 
@@ -6042,7 +6046,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
     state = retry_state([{503, [{"retry-after", "0"}]}, 200])
     body = Stream.repeatedly(fn -> "payload" end) |> Stream.take(1)
 
-    assert {:error, %PetstoreClient.Errors.ServiceUnavailableError{status_code: 503}} =
+    assert {:error, %PetstoreClient.Errors.ServiceUnavailableException{status_code: 503}} =
              put_thing(state, body, "application/octet-stream")
 
     assert length(attempts()) == 1
@@ -6060,7 +6064,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
   test "a request still receiving a retryable status is attempted up to the limit then fails" do
     state = retry_state([{503, [{"retry-after", "0"}]}])
 
-    assert {:error, %PetstoreClient.Errors.ServiceUnavailableError{status_code: 503}} =
+    assert {:error, %PetstoreClient.Errors.ServiceUnavailableException{status_code: 503}} =
              get_thing(state)
 
     assert length(attempts()) == 3
@@ -6099,7 +6103,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
         end
       end)
 
-    assert_raise PetstoreClient.Errors.OAuth2ServerError, fn ->
+    assert_raise PetstoreClient.Errors.OAuth2ServerException, fn ->
       put_thing(oauth_state(client), nil, "application/json")
     end
 
@@ -6428,7 +6432,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
   test "a non 2xx streaming call raises the typed error with the status and body never a stream" do
     client = ScriptedStreamApiClient.new("application/json", ~s({"message":"gone"}), [404])
 
-    assert {:error, %PetstoreClient.Errors.NotFoundError{} = error} =
+    assert {:error, %PetstoreClient.Errors.NotFoundException{} = error} =
              client |> stream_state() |> stream_call()
 
     assert error.status_code == 404
@@ -6438,7 +6442,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
 
     large = ScriptedStreamApiClient.new("text/plain", String.duplicate("x", 200_000), [502])
 
-    assert {:error, %PetstoreClient.Errors.BadGatewayError{} = bounded} =
+    assert {:error, %PetstoreClient.Errors.BadGatewayException{} = bounded} =
              large |> stream_state() |> stream_call()
 
     assert byte_size(bounded.response_body) == 64 * 1024, "the error body is bounded"
@@ -6457,7 +6461,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
     assert {:ok, result} = server |> raw_state() |> stream_call()
 
     assert {:error, error} = PetstoreClient.ByteStream.read_all(result.data)
-    assert PetstoreClient.Errors.NetworkError.network_error?(error)
+    assert PetstoreClient.Errors.NetworkException.network_error?(error)
     Process.sleep(300)
     assert RawServer.hits(server) == 1, "the default of two retries does not apply to a body"
   end
@@ -6496,7 +6500,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
 
     parent = self()
 
-    assert_raise PetstoreClient.Errors.StreamError, fn ->
+    assert_raise PetstoreClient.Errors.StreamException, fn ->
       Enum.each(result.data, fn chunk -> send(parent, {:chunk, chunk}) end)
     end
 
@@ -6589,7 +6593,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
 
     refused = ScriptedStreamApiClient.new("application/octet-stream", "", [401])
 
-    assert {:error, %PetstoreClient.Errors.UnauthorizedError{}} =
+    assert {:error, %PetstoreClient.Errors.UnauthorizedException{}} =
              refused |> oauth_stream_state() |> stream_call()
 
     assert length(ScriptedStreamApiClient.sent(refused)) == 2,
@@ -6792,7 +6796,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
 
     once_server = upload_server([503, 200])
 
-    assert {:error, %PetstoreClient.Errors.ServiceUnavailableError{status_code: 503}} =
+    assert {:error, %PetstoreClient.Errors.ServiceUnavailableException{status_code: 503}} =
              once_server
              |> raw_state(max_retries: 2)
              |> upload_call(PetstoreClient.BodySource.once(chunks(["on", "ce"])))
@@ -6813,7 +6817,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
           Stream.each(chunks(["ab", "cd"]), fn _chunk -> Agent.update(reads, &(&1 + 1)) end)
         )
 
-      assert {:error, %PetstoreClient.Errors.ApiError{message: message, status_code: ^status}} =
+      assert {:error, %PetstoreClient.Errors.ApiException{message: message, status_code: ^status}} =
                server |> raw_state(max_retries: 0) |> upload_call(source)
 
       assert message =~ "Refusing to replay a streamed request body"
@@ -7332,7 +7336,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
     {names, error} = api |> PetstoreClient.Api.PetApi.list_pet_feed_pages() |> read_names()
 
     assert names == ["f0"], "the page before the foreign link is delivered"
-    assert %PetstoreClient.Errors.PaginationError{} = error
+    assert %PetstoreClient.Errors.PaginationException{} = error
     refute error.message =~ "page=1", "the message holds no query"
     assert [first] = seen(origin)
     assert PetstoreClient.ResponseHeaders.get(first.headers, "authorization") == "Bearer secret"
@@ -7450,7 +7454,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
       server |> pet_api() |> PetstoreClient.Api.PetApi.list_pet_catalog_pages() |> read_names()
 
     assert names == ["p1", "p2"], "the page that repeated the cursor is still delivered"
-    assert %PetstoreClient.Errors.PaginationError{request_path: "/pet/catalog"} = error
+    assert %PetstoreClient.Errors.PaginationException{request_path: "/pet/catalog"} = error
     assert RawServer.hits(server) == 2, "nothing was asked for after the repeat"
   end
 
@@ -7465,7 +7469,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
       server |> pet_api() |> PetstoreClient.Api.PetApi.list_pet_catalog_pages() |> read_names()
 
     assert names == ["p0-0", "p0-1"]
-    assert %PetstoreClient.Errors.NotFoundError{status_code: 404} = error
+    assert %PetstoreClient.Errors.NotFoundException{status_code: 404} = error
     assert RawServer.hits(server) == 2
   end
 
@@ -7523,7 +7527,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
       |> read_names()
 
     assert names == ["p0-0"], "the first page answers within its own budget"
-    assert %PetstoreClient.Errors.NetworkTimeoutError{} = error
+    assert %PetstoreClient.Errors.NetworkTimeoutException{} = error
   end
 
   @tag bhv: "pagination018"
@@ -7574,7 +7578,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
     token = PetstoreClient.CancellationToken.new()
     :ok = PetstoreClient.CancellationToken.cancel(token)
 
-    assert {:error, %PetstoreClient.Errors.CancelledError{}} =
+    assert {:error, %PetstoreClient.Errors.CancelledException{}} =
              server
              |> pet_api()
              |> PetstoreClient.Api.PetApi.get_pet_by_id(1, nil, cancellation_token: token)
@@ -7587,7 +7591,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
     :ok = PetstoreClient.CancellationToken.cancel(token)
     api = pet_api(server, max_retries: 0, cancellation_token: token)
 
-    assert {:error, %PetstoreClient.Errors.CancelledError{}} =
+    assert {:error, %PetstoreClient.Errors.CancelledException{}} =
              PetstoreClient.Api.PetApi.get_pet_by_id(api, 1)
 
     assert RawServer.hits(server) == 0
@@ -7640,7 +7644,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
       server |> pet_api() |> PetstoreClient.Api.PetApi.list_pet_catalog_pages() |> read_names()
 
     assert names == ["p0-0"]
-    assert %PetstoreClient.Errors.SerializationError{} = error
+    assert %PetstoreClient.Errors.SerializationException{} = error
   end
 
   @tag bhv: "pagination022"
@@ -7675,7 +7679,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
       server |> pet_api() |> PetstoreClient.Api.PetApi.list_pet_feed_pages() |> read_names()
 
     assert names == ["f0"]
-    assert %PetstoreClient.Errors.InternalServerError{status_code: 500} = error
+    assert %PetstoreClient.Errors.InternalServerErrorException{status_code: 500} = error
     assert error.request_path == "/pet/feed"
     refute Exception.message(error) =~ "s3"
   end
@@ -7794,7 +7798,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
     assert {["f0"], error} =
              api |> PetstoreClient.Api.PetApi.list_pet_next_url_pages() |> read_names()
 
-    assert %PetstoreClient.Errors.PaginationError{} = error
+    assert %PetstoreClient.Errors.PaginationException{} = error
     refute Exception.message(error) =~ "p=1", "the message holds no query"
     assert RawServer.hits(elsewhere) == 0, "nothing was sent to the other origin"
   end
@@ -7819,11 +7823,11 @@ defmodule PetstoreClient.Api.BaseApiTest do
       )
       |> read_names()
 
-    assert %PetstoreClient.Errors.PaginationError{} = error
-    refute PetstoreClient.Errors.NetworkError.network_error?(error)
-    refute PetstoreClient.Errors.ApiError.api_error?(error)
-    assert PetstoreClient.Errors.OpenAPIError.open_api_error?(error)
-    assert PetstoreClient.Errors.PaginationError in PetstoreClient.errors()
+    assert %PetstoreClient.Errors.PaginationException{} = error
+    refute PetstoreClient.Errors.NetworkException.network_error?(error)
+    refute PetstoreClient.Errors.ApiException.api_error?(error)
+    assert PetstoreClient.Errors.OpenAPIException.open_api_error?(error)
+    assert PetstoreClient.Errors.PaginationException in PetstoreClient.errors()
   end
 
   @tag bhv: "pagination032"
@@ -7938,7 +7942,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
 
     refused = ScriptedApiClient.new(digest_answer([401, 401, 200]))
 
-    assert {:error, %PetstoreClient.Errors.UnauthorizedError{status_code: 401}} =
+    assert {:error, %PetstoreClient.Errors.UnauthorizedException{status_code: 401}} =
              put_thing(digest_state(refused), nil, "application/json")
 
     assert length(ScriptedApiClient.requests(refused)) == 2

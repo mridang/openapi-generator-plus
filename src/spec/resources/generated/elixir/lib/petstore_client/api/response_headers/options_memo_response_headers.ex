@@ -29,7 +29,7 @@ defmodule PetstoreClient.Api.ResponseHeaders.OptionsMemoResponseHeaders do
 
   @doc """
   Reads the declared headers from the `ResponseHeaders` of a response, matching each name in any
-  letter case. Raises `PetstoreClient.Errors.SerializationError` when a header value does not parse
+  letter case. Raises `PetstoreClient.Errors.SerializationException` when a header value does not parse
   as its declared type.
   """
   @spec from_headers(PetstoreClient.ResponseHeaders.t() | nil) :: t()

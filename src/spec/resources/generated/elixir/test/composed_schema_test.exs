@@ -29,7 +29,7 @@ defmodule PetstoreClient.ComposedSchemaTest do
       # Python / Swift / Dart / Go / Rust.
       json = ~s({"foodType":"raw","calories":300})
 
-      assert_raise PetstoreClient.Errors.SerializationError, fn ->
+      assert_raise PetstoreClient.Errors.SerializationException, fn ->
         PetstoreClient.ObjectSerializer.deserialize(json, "PetFood")
       end
     end
@@ -41,7 +41,7 @@ defmodule PetstoreClient.ComposedSchemaTest do
       # Aligns Elixir with Python / Swift / PHP / Ruby / Dart / Rust.
       json = ~s({"weightKg":2.5})
 
-      assert_raise PetstoreClient.Errors.SerializationError, fn ->
+      assert_raise PetstoreClient.Errors.SerializationException, fn ->
         PetstoreClient.ObjectSerializer.deserialize(json, "PetFood")
       end
     end
@@ -49,7 +49,7 @@ defmodule PetstoreClient.ComposedSchemaTest do
     @tag bhv: "langelixir003"
     test "an array body where an object is expected raises a serialization error not an access error" do
       err =
-        assert_raise PetstoreClient.Errors.SerializationError, fn ->
+        assert_raise PetstoreClient.Errors.SerializationException, fn ->
           PetstoreClient.ObjectSerializer.deserialize("[1,2]", "PetFood")
         end
 
@@ -62,7 +62,7 @@ defmodule PetstoreClient.ComposedSchemaTest do
       # rather than route to a structurally-fitting variant.
       json = ~s({"foodType":"","weightKg":2.5})
 
-      assert_raise PetstoreClient.Errors.SerializationError, fn ->
+      assert_raise PetstoreClient.Errors.SerializationException, fn ->
         PetstoreClient.ObjectSerializer.deserialize(json, "PetFood")
       end
     end
@@ -74,7 +74,7 @@ defmodule PetstoreClient.ComposedSchemaTest do
       json = ~s({"foodType":"raw","calories":300})
 
       err =
-        assert_raise PetstoreClient.Errors.SerializationError, fn ->
+        assert_raise PetstoreClient.Errors.SerializationException, fn ->
           PetstoreClient.ObjectSerializer.deserialize(json, "PetFood")
         end
 
@@ -131,7 +131,7 @@ defmodule PetstoreClient.ComposedSchemaTest do
     @tag bhv: "unions047"
     test "a discriminator value that is not a listed mapping name raises a clear error not a fall through" do
       err =
-        assert_raise PetstoreClient.Errors.SerializationError, fn ->
+        assert_raise PetstoreClient.Errors.SerializationException, fn ->
           PetstoreClient.ObjectSerializer.deserialize(
             ~s({"foodType":"","weightKg":2.5}),
             "PetFood"
@@ -196,7 +196,7 @@ defmodule PetstoreClient.ComposedSchemaTest do
             ~s({"weightKg":2.5}),
             ~s({"foodType":"","weightKg":2.5})
           ] do
-        assert_raise PetstoreClient.Errors.SerializationError, fn ->
+        assert_raise PetstoreClient.Errors.SerializationException, fn ->
           PetstoreClient.ObjectSerializer.deserialize(json, "PetFood")
         end
       end
@@ -224,7 +224,7 @@ defmodule PetstoreClient.ComposedSchemaTest do
       # Mapping keys are matched exactly, so a case-different value is unlisted.
       json = ~s({"foodType":"DRY","weightKg":2.5})
 
-      assert_raise PetstoreClient.Errors.SerializationError, fn ->
+      assert_raise PetstoreClient.Errors.SerializationException, fn ->
         PetstoreClient.ObjectSerializer.deserialize(json, "PetFood")
       end
     end
@@ -253,7 +253,7 @@ defmodule PetstoreClient.ComposedSchemaTest do
             ~s({"FoodType":"dry","weightKg":2.5}),
             ~s({"foodType":null,"weightKg":2.5})
           ] do
-        assert_raise PetstoreClient.Errors.SerializationError, fn ->
+        assert_raise PetstoreClient.Errors.SerializationException, fn ->
           PetstoreClient.ObjectSerializer.deserialize(json, "PetFood")
         end
       end
@@ -461,10 +461,10 @@ defmodule PetstoreClient.ComposedSchemaTest do
     test "any of no matching variant throws" do
       # oneof-nondiscriminator-no-match-silent: a body matching neither
       # Medication nor Surgery must raise rather than return a silently-empty
-      # union. resolve_any_of raises SerializationError on union no-match.
+      # union. resolve_any_of raises SerializationException on union no-match.
       json = ~s({"unrelatedKey":"value","anotherUnknown":123})
 
-      assert_raise PetstoreClient.Errors.SerializationError, fn ->
+      assert_raise PetstoreClient.Errors.SerializationException, fn ->
         PetstoreClient.ObjectSerializer.deserialize(json, "PetTreatment")
       end
     end
@@ -477,7 +477,7 @@ defmodule PetstoreClient.ComposedSchemaTest do
             ~s({"foodType":"fish","weightKg":2.5}),
             ~s({"foodType":"dry"})
           ] do
-        assert_raise PetstoreClient.Errors.SerializationError, fn ->
+        assert_raise PetstoreClient.Errors.SerializationException, fn ->
           PetstoreClient.ObjectSerializer.deserialize(json, "PetFood")
         end
       end
@@ -507,7 +507,7 @@ defmodule PetstoreClient.ComposedSchemaTest do
 
     @tag bhv: "misc047"
     test "serializing a union holding a value outside its variants fails with an error naming it" do
-      assert_raise PetstoreClient.Errors.SerializationError,
+      assert_raise PetstoreClient.Errors.SerializationException,
                    ~r/SetPetAvatarThumbnailRequest/,
                    fn ->
                      PetstoreClient.Models.SetPetAvatarThumbnailRequest.build(42)
@@ -577,7 +577,7 @@ defmodule PetstoreClient.ComposedSchemaTest do
       assert SetPetAvatarThumbnailRequest.build(SetPetAvatarThumbnailRequest.serialize(raw)) ==
                raw
 
-      assert_raise PetstoreClient.Errors.SerializationError, fn ->
+      assert_raise PetstoreClient.Errors.SerializationException, fn ->
         SetPetAvatarThumbnailRequest.build(42)
       end
     end
@@ -714,7 +714,7 @@ defmodule PetstoreClient.ComposedSchemaTest do
       json = ~s({"vehicleType":"boat","plate":"B-1"})
 
       err =
-        assert_raise PetstoreClient.Errors.SerializationError, fn ->
+        assert_raise PetstoreClient.Errors.SerializationException, fn ->
           PetstoreClient.ObjectSerializer.deserialize(json, "Vehicle")
         end
 
@@ -725,7 +725,7 @@ defmodule PetstoreClient.ComposedSchemaTest do
     test "an all Of base payload without its discriminator fails" do
       json = ~s({"plate":"AB-12"})
 
-      assert_raise PetstoreClient.Errors.SerializationError, fn ->
+      assert_raise PetstoreClient.Errors.SerializationException, fn ->
         PetstoreClient.ObjectSerializer.deserialize(json, "Vehicle")
       end
     end

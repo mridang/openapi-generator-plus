@@ -113,7 +113,7 @@ defmodule PetstoreClient.DefaultApiClient do
   # than silently falling back to the system trust store. If the caller
   # explicitly asked for SSL pinning we must not pretend it succeeded -
   # validate the PEM eagerly at construction. A bad CA file is a configuration
-  # mistake, so it raises ArgumentError, not ApiError.
+  # mistake, so it raises ArgumentError, not ApiException.
   defp validate_ca_cert_path(nil), do: :ok
 
   defp validate_ca_cert_path(path) when is_binary(path) do
@@ -205,7 +205,7 @@ defmodule PetstoreClient.DefaultApiClient do
       `TransportOptions.timeout` for its connect, idle and total deadlines.
     * `:cancellation_token` -- a `#{inspect(PetstoreClient.CancellationToken)}` for this call,
       merged with `TransportOptions.cancellation_token`: when either is cancelled the request
-      in flight is shut down and `#{inspect(PetstoreClient.Errors.CancelledError)}`
+      in flight is shut down and `#{inspect(PetstoreClient.Errors.CancelledException)}`
       is raised, and a call whose token is already cancelled raises it before
       any request is sent.
   """
@@ -280,7 +280,7 @@ defmodule PetstoreClient.DefaultApiClient do
       rescue
         # The response arrived, so the failure carries its real headers (never nil, which
         # means that no response arrived).
-        e in [PetstoreClient.Errors.ApiError, PetstoreClient.Errors.ResponseTooLargeError] ->
+        e in [PetstoreClient.Errors.ApiException, PetstoreClient.Errors.ResponseTooLargeException] ->
           reraise %{e | response_headers: e.response_headers || headers}, __STACKTRACE__
       end
 
@@ -326,9 +326,9 @@ defmodule PetstoreClient.DefaultApiClient do
   Returns an `#{inspect(PetstoreClient.ApiStreamResponse)}`. Its body is an
   `Enumerable` of binaries, decoded as it arrives when the server used gzip or
   deflate (this call asks for those two only, since the others need the whole
-  body); reading it raises `#{inspect(PetstoreClient.Errors.StreamError)}` when the
+  body); reading it raises `#{inspect(PetstoreClient.Errors.StreamException)}` when the
   connection is reset or the body ends before its `Content-Length`, and
-  `#{inspect(PetstoreClient.Errors.NetworkTimeoutError)}` when it stays silent longer
+  `#{inspect(PetstoreClient.Errors.NetworkTimeoutException)}` when it stays silent longer
   than the idle timeout. `close` aborts the connection instead of draining it.
   Closing the client cancels the open bodies: their next read raises the
   closed-client `RuntimeError`.
@@ -407,18 +407,18 @@ defmodule PetstoreClient.DefaultApiClient do
 
   # Raises the SDK's error for a failure that produced no HTTP response: a
   # transport failure keeps its classification and any other failure is a
-  # NetworkError. A malformed request (a bad URL, an unsupported method) is a
+  # NetworkException. A malformed request (a bad URL, an unsupported method) is a
   # caller mistake and keeps its ArgumentError, and a cancellation is never
   # wrapped.
   defp with_transport_errors(fun) do
     fun.()
   rescue
     e in [
-      PetstoreClient.Errors.CancelledError,
-      PetstoreClient.Errors.ApiError,
-      PetstoreClient.Errors.NetworkError,
-      PetstoreClient.Errors.NetworkTimeoutError,
-      PetstoreClient.Errors.ResponseTooLargeError
+      PetstoreClient.Errors.CancelledException,
+      PetstoreClient.Errors.ApiException,
+      PetstoreClient.Errors.NetworkException,
+      PetstoreClient.Errors.NetworkTimeoutException,
+      PetstoreClient.Errors.ResponseTooLargeException
     ] ->
       reraise e, __STACKTRACE__
 
@@ -430,7 +430,7 @@ defmodule PetstoreClient.DefaultApiClient do
 
     # Any other failure produced no HTTP response.
     e ->
-      reraise PetstoreClient.Errors.NetworkError,
+      reraise PetstoreClient.Errors.NetworkException,
               [message: Exception.message(e), status_code: 0, cause: e],
               __STACKTRACE__
   end
@@ -557,11 +557,11 @@ defmodule PetstoreClient.DefaultApiClient do
   def classify_transport_error(e), do: transport_error(e)
 
   # No HTTP response: a `Req.TransportError` whose reason is `:timeout` is a
-  # NetworkTimeoutError; any other transport failure (connection refused, DNS,
-  # TLS, reset, malformed HTTP) is a NetworkError. Both carry status 0 and keep
+  # NetworkTimeoutException; any other transport failure (connection refused, DNS,
+  # TLS, reset, malformed HTTP) is a NetworkException. Both carry status 0 and keep
   # the Req exception as `cause`.
   defp transport_error(%Req.TransportError{reason: :timeout} = e) do
-    PetstoreClient.Errors.NetworkTimeoutError.exception(
+    PetstoreClient.Errors.NetworkTimeoutException.exception(
       message: Exception.message(e),
       status_code: 0,
       cause: e
@@ -570,10 +570,10 @@ defmodule PetstoreClient.DefaultApiClient do
 
   # A pool checkout that blows its deadline is a `Finch.Error`, not a
   # `Req.TransportError`, so it used to fall through to the generic clause and
-  # arrive as a NetworkError. It is the same expired `:timeout` option as the
+  # arrive as a NetworkException. It is the same expired `:timeout` option as the
   # other three deadlines and gets the same type.
   defp transport_error(%Finch.Error{reason: :pool_timeout} = e) do
-    PetstoreClient.Errors.NetworkTimeoutError.exception(
+    PetstoreClient.Errors.NetworkTimeoutException.exception(
       message: Exception.message(e),
       status_code: 0,
       cause: e
@@ -581,7 +581,7 @@ defmodule PetstoreClient.DefaultApiClient do
   end
 
   defp transport_error(e) do
-    PetstoreClient.Errors.NetworkError.exception(
+    PetstoreClient.Errors.NetworkException.exception(
       message: Exception.message(e),
       status_code: 0,
       cause: e
@@ -592,11 +592,11 @@ defmodule PetstoreClient.DefaultApiClient do
   # auto-decompression is disabled (raw: true) because its behaviour varies
   # across Req 0.5.x patch releases; doing it here is deterministic and matches
   # explicit decompression in every other generated client. A response that
-  # arrived but cannot be decompressed surfaces as a typed ApiError carrying the
-  # response's real status code, never a NetworkError.
+  # arrived but cannot be decompressed surfaces as a typed ApiException carrying the
+  # response's real status code, never a NetworkException.
   #
   # With a `limit` (`max_response_bytes`), every codec is decoded a piece at a
-  # time and stops with ResponseTooLargeError as soon as the output passes the
+  # time and stops with ResponseTooLargeException as soon as the output passes the
   # limit, so a small body that expands to a huge one is never decoded in full.
   #
   # A decoder registered in the transport options' `content_decoders` under the
@@ -624,14 +624,14 @@ defmodule PetstoreClient.DefaultApiClient do
   end
 
   # A registered decoder decodes the whole body; its failure is the same
-  # ApiError as a corrupt body, and its output counts against the limit.
+  # ApiException as a corrupt body, and its output counts against the limit.
   defp registered_body(decoder, body, label, status, limit) do
     decoded =
       try do
         decoder.(body)
       rescue
         e ->
-          reraise PetstoreClient.Errors.ApiError,
+          reraise PetstoreClient.Errors.ApiException,
                   [
                     message:
                       "Failed to decompress #{label} response body: #{Exception.message(e)}",
@@ -642,7 +642,7 @@ defmodule PetstoreClient.DefaultApiClient do
       end
 
     if is_integer(limit) and byte_size(decoded) > limit do
-      raise PetstoreClient.Errors.ResponseTooLargeError, status_code: status, limit: limit
+      raise PetstoreClient.Errors.ResponseTooLargeException, status_code: status, limit: limit
     end
 
     decoded
@@ -672,7 +672,7 @@ defmodule PetstoreClient.DefaultApiClient do
         zstd_body(body, status, limit)
 
       other ->
-        raise PetstoreClient.Errors.ApiError,
+        raise PetstoreClient.Errors.ApiException,
           message: "Unsupported Content-Encoding '#{other}'",
           status_code: status
     end
@@ -690,7 +690,7 @@ defmodule PetstoreClient.DefaultApiClient do
     e ->
       # reraise, not raise: the SDK error replaces the :zlib failure (no library
       # exception may escape) but keeps the stack the decompression died on.
-      reraise PetstoreClient.Errors.ApiError,
+      reraise PetstoreClient.Errors.ApiException,
               [
                 message: "Failed to decompress #{label} response body: #{Exception.message(e)}",
                 status_code: status,
@@ -703,9 +703,9 @@ defmodule PetstoreClient.DefaultApiClient do
   # bytes (0x1F 0x8B). A mislabelling server (or a tampered response) handed us
   # bytes that cannot be a gzip stream, so silently returning them would pass
   # corrupt data straight to the caller as if it were the decoded payload.
-  # Surface a typed ApiError instead - the decode failure must not be hidden.
+  # Surface a typed ApiException instead - the decode failure must not be hidden.
   defp gunzip_body(_body, label, status, _limit) do
-    raise PetstoreClient.Errors.ApiError,
+    raise PetstoreClient.Errors.ApiException,
       message:
         "Failed to decompress #{label} response body: " <>
           "Content-Encoding declared #{label} but the body is not a valid gzip stream",
@@ -725,7 +725,7 @@ defmodule PetstoreClient.DefaultApiClient do
     e ->
       # reraise, not raise: the SDK error replaces the :zlib failure (no library
       # exception may escape) but keeps the stack the decompression died on.
-      reraise PetstoreClient.Errors.ApiError,
+      reraise PetstoreClient.Errors.ApiException,
               [
                 message: "Failed to decompress deflate response body: #{Exception.message(e)}",
                 status_code: status,
@@ -735,7 +735,7 @@ defmodule PetstoreClient.DefaultApiClient do
   end
 
   # Inflates `body` a piece at a time (`:zlib.safeInflate/2` hands back a little
-  # output per call) and raises ResponseTooLargeError as soon as the output
+  # output per call) and raises ResponseTooLargeException as soon as the output
   # passes `limit`, so a small body that inflates to a huge one is never
   # inflated in full. A stream that ends before its last block fails like any
   # other undecodable body.
@@ -746,11 +746,11 @@ defmodule PetstoreClient.DefaultApiClient do
       :ok = :zlib.inflateInit(z, window_bits)
       inflate_within(z, :zlib.safeInflate(z, body), [], 0, {status, limit})
     rescue
-      e in PetstoreClient.Errors.ResponseTooLargeError ->
+      e in PetstoreClient.Errors.ResponseTooLargeException ->
         reraise e, __STACKTRACE__
 
       e ->
-        reraise PetstoreClient.Errors.ApiError,
+        reraise PetstoreClient.Errors.ApiException,
                 [
                   message: "Failed to decompress #{label} response body: #{Exception.message(e)}",
                   status_code: status,
@@ -768,7 +768,7 @@ defmodule PetstoreClient.DefaultApiClient do
 
     cond do
       size > limit ->
-        raise PetstoreClient.Errors.ResponseTooLargeError, status_code: status, limit: limit
+        raise PetstoreClient.Errors.ResponseTooLargeException, status_code: status, limit: limit
 
       state == :finished ->
         IO.iodata_to_binary([acc, output])
@@ -812,7 +812,7 @@ defmodule PetstoreClient.DefaultApiClient do
   end
 
   # A hop read under `max_response_bytes` that passed it raises
-  # ResponseTooLargeError with the real status and headers. A body that came back
+  # ResponseTooLargeException with the real status and headers. A body that came back
   # whole (a custom adapter that does not stream) is checked by its size.
   defp ensure_within_limit!(response, nil), do: response
 
@@ -821,7 +821,7 @@ defmodule PetstoreClient.DefaultApiClient do
 
     if Req.Response.get_private(response, :sdk_too_large, false) or
          (is_binary(body) and byte_size(body) > limit) do
-      raise PetstoreClient.Errors.ResponseTooLargeError,
+      raise PetstoreClient.Errors.ResponseTooLargeException,
         status_code: response.status,
         limit: limit,
         response_headers: ResponseHeaders.new(response.headers)
@@ -841,7 +841,7 @@ defmodule PetstoreClient.DefaultApiClient do
       decoder = apply(:brotli_decoder, :new, [])
       brotli_within(decoder, body, [], 0, {status, limit})
     else
-      raise PetstoreClient.Errors.ApiError,
+      raise PetstoreClient.Errors.ApiException,
         message: "Received a br-encoded response but the br library is unavailable",
         status_code: status
     end
@@ -849,7 +849,7 @@ defmodule PetstoreClient.DefaultApiClient do
 
   # Makes the same :brotli_nif calls as :brotli_decoder.stream/2, but counts the
   # output each time the decoder hands it over (at most one window, a few MiB),
-  # so under a limit decoding stops with ResponseTooLargeError as soon as the
+  # so under a limit decoding stops with ResponseTooLargeException as soon as the
   # output passes it instead of after the whole body is decoded. A stream that
   # ends before its last meta-block, or is corrupt, fails like any other
   # undecodable body.
@@ -865,7 +865,7 @@ defmodule PetstoreClient.DefaultApiClient do
         brotli_within(decoder, rest, acc, size, bound)
 
       _ ->
-        raise PetstoreClient.Errors.ApiError,
+        raise PetstoreClient.Errors.ApiException,
           message: "Failed to decompress br response body",
           status_code: status
     end
@@ -880,7 +880,7 @@ defmodule PetstoreClient.DefaultApiClient do
         size = size + byte_size(output)
 
         if is_integer(limit) and size > limit do
-          raise PetstoreClient.Errors.ResponseTooLargeError, status_code: status, limit: limit
+          raise PetstoreClient.Errors.ResponseTooLargeException, status_code: status, limit: limit
         end
 
         brotli_take(decoder, [acc, output], size, bound)
@@ -891,7 +891,7 @@ defmodule PetstoreClient.DefaultApiClient do
   # :zstd module (OTP 28 and later), so a server should never send it
   # otherwise; guard anyway. Under a limit the body is decoded 16 input bytes
   # at a time (a few bytes of zstd can stand for megabytes) and the decoding
-  # stops with ResponseTooLargeError as soon as the output passes the limit.
+  # stops with ResponseTooLargeException as soon as the output passes the limit.
   defp zstd_body(body, status, limit) do
     if Code.ensure_loaded?(:zstd) do
       try do
@@ -903,11 +903,11 @@ defmodule PetstoreClient.DefaultApiClient do
           :zstd |> apply(:decompress, [body]) |> IO.iodata_to_binary()
         end
       rescue
-        e in PetstoreClient.Errors.ResponseTooLargeError ->
+        e in PetstoreClient.Errors.ResponseTooLargeException ->
           reraise e, __STACKTRACE__
 
         e ->
-          reraise PetstoreClient.Errors.ApiError,
+          reraise PetstoreClient.Errors.ApiException,
                   [
                     message: "Failed to decompress zstd response body: #{Exception.message(e)}",
                     status_code: status,
@@ -916,7 +916,7 @@ defmodule PetstoreClient.DefaultApiClient do
                   __STACKTRACE__
       end
     else
-      raise PetstoreClient.Errors.ApiError,
+      raise PetstoreClient.Errors.ApiException,
         message: "Received a zstd-encoded response but the zstd library is unavailable",
         status_code: status
     end
@@ -949,7 +949,7 @@ defmodule PetstoreClient.DefaultApiClient do
 
     cond do
       size > limit ->
-        raise PetstoreClient.Errors.ResponseTooLargeError, status_code: status, limit: limit
+        raise PetstoreClient.Errors.ResponseTooLargeException, status_code: status, limit: limit
 
       done? ->
         IO.iodata_to_binary([acc, output])
@@ -1188,7 +1188,7 @@ defmodule PetstoreClient.DefaultApiClient do
     # left gzip bodies undecoded nondeterministically across CI runs; doing it
     # ourselves is version-independent.
     # `retry: false` disables Req's default retry of transient failures: a
-    # transport error surfaces once, as NetworkError, like every other SDK.
+    # transport error surfaces once, as NetworkException, like every other SDK.
     req_opts = [
       raw: true,
       redirect: false,
@@ -1205,7 +1205,7 @@ defmodule PetstoreClient.DefaultApiClient do
     # with the `:connect_options` this client needs for the proxy, the CA
     # bundle and that connect deadline. A blown pool checkout is still an
     # expired deadline, so transport_error/1 classifies it as
-    # NetworkTimeoutError rather than letting it arrive as a NetworkError.
+    # NetworkTimeoutException rather than letting it arrive as a NetworkException.
     req_opts =
       if opts.timeout do
         Keyword.put(req_opts, :receive_timeout, opts.timeout)
@@ -1401,10 +1401,10 @@ defmodule PetstoreClient.DefaultApiClient do
         raise exception
 
       :cancelled ->
-        raise PetstoreClient.Errors.CancelledError
+        raise PetstoreClient.Errors.CancelledException
 
       :timeout ->
-        raise PetstoreClient.Errors.NetworkTimeoutError,
+        raise PetstoreClient.Errors.NetworkTimeoutException,
           message:
             "request exceeded total timeout of #{call_timeout || client.transport_options.timeout}ms",
           status_code: 0
@@ -1420,7 +1420,7 @@ defmodule PetstoreClient.DefaultApiClient do
 
   defp ensure_not_past_deadline!(client, deadline) do
     if deadline <= PetstoreClient.Clock.for_client(client).monotonic_ms() do
-      raise PetstoreClient.Errors.NetworkTimeoutError,
+      raise PetstoreClient.Errors.NetworkTimeoutException,
         message: "The call timed out before it was sent",
         status_code: 0
     end
@@ -1449,10 +1449,10 @@ defmodule PetstoreClient.DefaultApiClient do
         reraise(exception, stacktrace)
 
       :cancelled ->
-        raise PetstoreClient.Errors.CancelledError
+        raise PetstoreClient.Errors.CancelledException
 
       :timeout ->
-        raise PetstoreClient.Errors.NetworkTimeoutError,
+        raise PetstoreClient.Errors.NetworkTimeoutException,
           message:
             "request exceeded total timeout of #{call_timeout || client.transport_options.timeout}ms",
           status_code: 0
@@ -1485,7 +1485,7 @@ defmodule PetstoreClient.DefaultApiClient do
             reraise(exception, stacktrace)
 
           nil ->
-            raise PetstoreClient.Errors.NetworkTimeoutError,
+            raise PetstoreClient.Errors.NetworkTimeoutException,
               message:
                 "request exceeded total timeout of #{call_timeout || client.transport_options.timeout}ms",
               status_code: 0
@@ -1587,7 +1587,7 @@ defmodule PetstoreClient.DefaultApiClient do
               # surface it as a typed SDK error instead.
               discard_hop(response)
 
-              raise PetstoreClient.Errors.ApiError,
+              raise PetstoreClient.Errors.ApiException,
                 message:
                   "Refusing to follow redirect to non-HTTP(S) URL: #{redact_url(next_url)}",
                 status_code: response.status
@@ -1602,7 +1602,7 @@ defmodule PetstoreClient.DefaultApiClient do
                    PetstoreClient.BodySource.single_use?(body) do
                 discard_hop(response)
 
-                raise PetstoreClient.Errors.ApiError,
+                raise PetstoreClient.Errors.ApiException,
                   message: "Refusing to replay a streamed request body",
                   status_code: response.status
               end
@@ -1620,7 +1620,7 @@ defmodule PetstoreClient.DefaultApiClient do
               if refuse_body_replay?(response.status, url, next_url, body) do
                 discard_hop(response)
 
-                raise PetstoreClient.Errors.ApiError,
+                raise PetstoreClient.Errors.ApiException,
                   message: replay_refusal_message(url, next_url),
                   status_code: response.status
               end
@@ -1648,11 +1648,11 @@ defmodule PetstoreClient.DefaultApiClient do
                 end
 
               # Exceeding the redirect cap is a response that arrived but
-              # cannot be used: an ApiError with the redirect's real status.
+              # cannot be used: an ApiException with the redirect's real status.
               if hops + 1 > max do
                 discard_hop(response)
 
-                raise PetstoreClient.Errors.ApiError,
+                raise PetstoreClient.Errors.ApiException,
                   message: "Too many redirects (exceeded #{max})",
                   status_code: response.status
               end

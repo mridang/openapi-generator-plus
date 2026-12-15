@@ -1595,7 +1595,7 @@ defmodule PetstoreClient.Api.PetApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   ## Returns
 
@@ -1605,9 +1605,9 @@ defmodule PetstoreClient.Api.PetApi do
   ## Errors
 
   The failure is one of these errors, by the status of the response. A status that is not listed
-  gives the error of its status class, such as `PetstoreClient.Errors.ClientError`.
+  gives the error of its status class, such as `PetstoreClient.Errors.ClientException`.
 
-    * HTTP 400: `PetstoreClient.Errors.BadRequestError`
+    * HTTP 400: `PetstoreClient.Errors.BadRequestException`
 
   """
   @spec add_pet(
@@ -1621,12 +1621,12 @@ defmodule PetstoreClient.Api.PetApi do
   def add_pet(%__MODULE__{} = api, pet, options \\ nil, opts \\ []) do
     case add_pet_with_http_info(api, pet, options, opts) do
       # convenience-empty-body-handling: a body-returning operation that
-      # comes back with no decodable body surfaces a typed ApiError rather
+      # comes back with no decodable body surfaces a typed ApiException rather
       # than silently handing back nil, so callers never get a silent
       # null for a declared-non-null return.
       {:ok, %{data: nil} = result} ->
         {:error,
-         PetstoreClient.Errors.ApiError.exception(
+         PetstoreClient.Errors.ApiException.exception(
            message: "Expected a response body for add_pet but received none",
            status_code: result.status_code,
            response_body: result.raw_body,
@@ -1728,7 +1728,7 @@ defmodule PetstoreClient.Api.PetApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   ## Returns
 
@@ -1738,9 +1738,9 @@ defmodule PetstoreClient.Api.PetApi do
   ## Errors
 
   The failure is one of these errors, by the status of the response. A status that is not listed
-  gives the error of its status class, such as `PetstoreClient.Errors.ClientError`.
+  gives the error of its status class, such as `PetstoreClient.Errors.ClientException`.
 
-    * HTTP 404: `PetstoreClient.Errors.NotFoundError`
+    * HTTP 404: `PetstoreClient.Errors.NotFoundException`
 
   """
   @spec add_pet_label(
@@ -1877,7 +1877,7 @@ defmodule PetstoreClient.Api.PetApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   ## Returns
 
@@ -1887,9 +1887,9 @@ defmodule PetstoreClient.Api.PetApi do
   ## Errors
 
   The failure is one of these errors, by the status of the response. A status that is not listed
-  gives the error of its status class, such as `PetstoreClient.Errors.ClientError`.
+  gives the error of its status class, such as `PetstoreClient.Errors.ClientException`.
 
-    * HTTP 404: `PetstoreClient.Errors.NotFoundError`
+    * HTTP 404: `PetstoreClient.Errors.NotFoundException`
 
   """
   @spec add_pet_label_form(
@@ -2016,7 +2016,7 @@ defmodule PetstoreClient.Api.PetApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   ## Returns
 
@@ -2026,9 +2026,9 @@ defmodule PetstoreClient.Api.PetApi do
   ## Errors
 
   The failure is one of these errors, by the status of the response. A status that is not listed
-  gives the error of its status class, such as `PetstoreClient.Errors.ClientError`.
+  gives the error of its status class, such as `PetstoreClient.Errors.ClientException`.
 
-    * HTTP 404: `PetstoreClient.Errors.NotFoundError`
+    * HTTP 404: `PetstoreClient.Errors.NotFoundException`
 
   """
   @spec add_pet_photos(
@@ -2042,12 +2042,12 @@ defmodule PetstoreClient.Api.PetApi do
   def add_pet_photos(%__MODULE__{} = api, pet_id, options, opts \\ []) do
     case add_pet_photos_with_http_info(api, pet_id, options, opts) do
       # convenience-empty-body-handling: a body-returning operation that
-      # comes back with no decodable body surfaces a typed ApiError rather
+      # comes back with no decodable body surfaces a typed ApiException rather
       # than silently handing back nil, so callers never get a silent
       # null for a declared-non-null return.
       {:ok, %{data: nil} = result} ->
         {:error,
-         PetstoreClient.Errors.ApiError.exception(
+         PetstoreClient.Errors.ApiException.exception(
            message: "Expected a response body for add_pet_photos but received none",
            status_code: result.status_code,
            response_body: result.raw_body,
@@ -2182,7 +2182,7 @@ defmodule PetstoreClient.Api.PetApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   ## Returns
 
@@ -2202,12 +2202,12 @@ defmodule PetstoreClient.Api.PetApi do
   def add_pet_treatment(%__MODULE__{} = api, pet_id, pet_treatment, options \\ nil, opts \\ []) do
     case add_pet_treatment_with_http_info(api, pet_id, pet_treatment, options, opts) do
       # convenience-empty-body-handling: a body-returning operation that
-      # comes back with no decodable body surfaces a typed ApiError rather
+      # comes back with no decodable body surfaces a typed ApiException rather
       # than silently handing back nil, so callers never get a silent
       # null for a declared-non-null return.
       {:ok, %{data: nil} = result} ->
         {:error,
-         PetstoreClient.Errors.ApiError.exception(
+         PetstoreClient.Errors.ApiException.exception(
            message: "Expected a response body for add_pet_treatment but received none",
            status_code: result.status_code,
            response_body: result.raw_body,
@@ -2339,7 +2339,7 @@ defmodule PetstoreClient.Api.PetApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   ## Returns
 
@@ -2475,7 +2475,7 @@ defmodule PetstoreClient.Api.PetApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   ## Returns
 
@@ -2494,12 +2494,12 @@ defmodule PetstoreClient.Api.PetApi do
   def attach_pet_files(%__MODULE__{} = api, pet_id, options, opts \\ []) do
     case attach_pet_files_with_http_info(api, pet_id, options, opts) do
       # convenience-empty-body-handling: a body-returning operation that
-      # comes back with no decodable body surfaces a typed ApiError rather
+      # comes back with no decodable body surfaces a typed ApiException rather
       # than silently handing back nil, so callers never get a silent
       # null for a declared-non-null return.
       {:ok, %{data: nil} = result} ->
         {:error,
-         PetstoreClient.Errors.ApiError.exception(
+         PetstoreClient.Errors.ApiException.exception(
            message: "Expected a response body for attach_pet_files but received none",
            status_code: result.status_code,
            response_body: result.raw_body,
@@ -2635,7 +2635,7 @@ defmodule PetstoreClient.Api.PetApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   ## Returns
 
@@ -2654,12 +2654,12 @@ defmodule PetstoreClient.Api.PetApi do
   def create_adoption(%__MODULE__{} = api, adoption, options \\ nil, opts \\ []) do
     case create_adoption_with_http_info(api, adoption, options, opts) do
       # convenience-empty-body-handling: a body-returning operation that
-      # comes back with no decodable body surfaces a typed ApiError rather
+      # comes back with no decodable body surfaces a typed ApiException rather
       # than silently handing back nil, so callers never get a silent
       # null for a declared-non-null return.
       {:ok, %{data: nil} = result} ->
         {:error,
-         PetstoreClient.Errors.ApiError.exception(
+         PetstoreClient.Errors.ApiException.exception(
            message: "Expected a response body for create_adoption but received none",
            status_code: result.status_code,
            response_body: result.raw_body,
@@ -2762,7 +2762,7 @@ defmodule PetstoreClient.Api.PetApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   ## Returns
 
@@ -2772,9 +2772,9 @@ defmodule PetstoreClient.Api.PetApi do
   ## Errors
 
   The failure is one of these errors, by the status of the response. A status that is not listed
-  gives the error of its status class, such as `PetstoreClient.Errors.ClientError`.
+  gives the error of its status class, such as `PetstoreClient.Errors.ClientException`.
 
-    * HTTP 400: `PetstoreClient.Errors.BadRequestError`
+    * HTTP 400: `PetstoreClient.Errors.BadRequestException`
 
   """
   @spec delete_pet(
@@ -2932,7 +2932,7 @@ defmodule PetstoreClient.Api.PetApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   ## Returns
 
@@ -2942,9 +2942,9 @@ defmodule PetstoreClient.Api.PetApi do
   ## Errors
 
   The failure is one of these errors, by the status of the response. A status that is not listed
-  gives the error of its status class, such as `PetstoreClient.Errors.ClientError`.
+  gives the error of its status class, such as `PetstoreClient.Errors.ClientException`.
 
-    * HTTP 404: `PetstoreClient.Errors.NotFoundError`
+    * HTTP 404: `PetstoreClient.Errors.NotFoundException`
 
   """
   @spec download_pet_document(
@@ -2959,12 +2959,12 @@ defmodule PetstoreClient.Api.PetApi do
   def download_pet_document(%__MODULE__{} = api, pet_id, document_id, options \\ nil, opts \\ []) do
     case download_pet_document_with_http_info(api, pet_id, document_id, options, opts) do
       # convenience-empty-body-handling: a body-returning operation that
-      # comes back with no decodable body surfaces a typed ApiError rather
+      # comes back with no decodable body surfaces a typed ApiException rather
       # than silently handing back nil, so callers never get a silent
       # null for a declared-non-null return.
       {:ok, %{data: nil} = result} ->
         {:error,
-         PetstoreClient.Errors.ApiError.exception(
+         PetstoreClient.Errors.ApiException.exception(
            message: "Expected a response body for download_pet_document but received none",
            status_code: result.status_code,
            response_body: result.raw_body,
@@ -3124,7 +3124,7 @@ defmodule PetstoreClient.Api.PetApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   ## Returns
 
@@ -3143,12 +3143,12 @@ defmodule PetstoreClient.Api.PetApi do
   def find_pets_born_on(%__MODULE__{} = api, born_on, options \\ nil, opts \\ []) do
     case find_pets_born_on_with_http_info(api, born_on, options, opts) do
       # convenience-empty-body-handling: a body-returning operation that
-      # comes back with no decodable body surfaces a typed ApiError rather
+      # comes back with no decodable body surfaces a typed ApiException rather
       # than silently handing back nil, so callers never get a silent
       # null for a declared-non-null return.
       {:ok, %{data: nil} = result} ->
         {:error,
-         PetstoreClient.Errors.ApiError.exception(
+         PetstoreClient.Errors.ApiException.exception(
            message: "Expected a response body for find_pets_born_on but received none",
            status_code: result.status_code,
            response_body: result.raw_body,
@@ -3265,7 +3265,7 @@ defmodule PetstoreClient.Api.PetApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   ## Returns
 
@@ -3275,9 +3275,9 @@ defmodule PetstoreClient.Api.PetApi do
   ## Errors
 
   The failure is one of these errors, by the status of the response. A status that is not listed
-  gives the error of its status class, such as `PetstoreClient.Errors.ClientError`.
+  gives the error of its status class, such as `PetstoreClient.Errors.ClientException`.
 
-    * HTTP 400: `PetstoreClient.Errors.BadRequestError`
+    * HTTP 400: `PetstoreClient.Errors.BadRequestException`
 
   ## See also
 
@@ -3295,12 +3295,12 @@ defmodule PetstoreClient.Api.PetApi do
   def find_pets_by_status(%__MODULE__{} = api, options \\ nil, opts \\ []) do
     case find_pets_by_status_with_http_info(api, options, opts) do
       # convenience-empty-body-handling: a body-returning operation that
-      # comes back with no decodable body surfaces a typed ApiError rather
+      # comes back with no decodable body surfaces a typed ApiException rather
       # than silently handing back nil, so callers never get a silent
       # null for a declared-non-null return.
       {:ok, %{data: nil} = result} ->
         {:error,
-         PetstoreClient.Errors.ApiError.exception(
+         PetstoreClient.Errors.ApiException.exception(
            message: "Expected a response body for find_pets_by_status but received none",
            status_code: result.status_code,
            response_body: result.raw_body,
@@ -3497,7 +3497,7 @@ defmodule PetstoreClient.Api.PetApi do
 
     * `opts` - Keyword list. Supports `:server` (per-call server override).
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   ## Returns
 
@@ -3516,12 +3516,12 @@ defmodule PetstoreClient.Api.PetApi do
   def get_external_pet_info(%__MODULE__{} = api, pet_id, options \\ nil, opts \\ []) do
     case get_external_pet_info_with_http_info(api, pet_id, options, opts) do
       # convenience-empty-body-handling: a body-returning operation that
-      # comes back with no decodable body surfaces a typed ApiError rather
+      # comes back with no decodable body surfaces a typed ApiException rather
       # than silently handing back nil, so callers never get a silent
       # null for a declared-non-null return.
       {:ok, %{data: nil} = result} ->
         {:error,
-         PetstoreClient.Errors.ApiError.exception(
+         PetstoreClient.Errors.ApiException.exception(
            message: "Expected a response body for get_external_pet_info but received none",
            status_code: result.status_code,
            response_body: result.raw_body,
@@ -3670,7 +3670,7 @@ defmodule PetstoreClient.Api.PetApi do
 
     * `opts` - Keyword list. Supports `:server` (per-call server override).
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   ## Returns
 
@@ -3689,12 +3689,12 @@ defmodule PetstoreClient.Api.PetApi do
   def get_multi_server_pet_info(%__MODULE__{} = api, pet_id, options \\ nil, opts \\ []) do
     case get_multi_server_pet_info_with_http_info(api, pet_id, options, opts) do
       # convenience-empty-body-handling: a body-returning operation that
-      # comes back with no decodable body surfaces a typed ApiError rather
+      # comes back with no decodable body surfaces a typed ApiException rather
       # than silently handing back nil, so callers never get a silent
       # null for a declared-non-null return.
       {:ok, %{data: nil} = result} ->
         {:error,
-         PetstoreClient.Errors.ApiError.exception(
+         PetstoreClient.Errors.ApiException.exception(
            message: "Expected a response body for get_multi_server_pet_info but received none",
            status_code: result.status_code,
            response_body: result.raw_body,
@@ -3845,7 +3845,7 @@ defmodule PetstoreClient.Api.PetApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   ## Returns
 
@@ -3855,9 +3855,9 @@ defmodule PetstoreClient.Api.PetApi do
   ## Errors
 
   The failure is one of these errors, by the status of the response. A status that is not listed
-  gives the error of its status class, such as `PetstoreClient.Errors.ClientError`.
+  gives the error of its status class, such as `PetstoreClient.Errors.ClientException`.
 
-    * HTTP 404: `PetstoreClient.Errors.NotFoundError`
+    * HTTP 404: `PetstoreClient.Errors.NotFoundException`
 
   """
   @spec get_pet_avatar(
@@ -3871,12 +3871,12 @@ defmodule PetstoreClient.Api.PetApi do
   def get_pet_avatar(%__MODULE__{} = api, pet_id, options \\ nil, opts \\ []) do
     case get_pet_avatar_with_http_info(api, pet_id, options, opts) do
       # convenience-empty-body-handling: a body-returning operation that
-      # comes back with no decodable body surfaces a typed ApiError rather
+      # comes back with no decodable body surfaces a typed ApiException rather
       # than silently handing back nil, so callers never get a silent
       # null for a declared-non-null return.
       {:ok, %{data: nil} = result} ->
         {:error,
-         PetstoreClient.Errors.ApiError.exception(
+         PetstoreClient.Errors.ApiException.exception(
            message: "Expected a response body for get_pet_avatar but received none",
            status_code: result.status_code,
            response_body: result.raw_body,
@@ -4005,7 +4005,7 @@ defmodule PetstoreClient.Api.PetApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   ## Returns
 
@@ -4015,9 +4015,9 @@ defmodule PetstoreClient.Api.PetApi do
   ## Errors
 
   The failure is one of these errors, by the status of the response. A status that is not listed
-  gives the error of its status class, such as `PetstoreClient.Errors.ClientError`.
+  gives the error of its status class, such as `PetstoreClient.Errors.ClientException`.
 
-    * HTTP 404: `PetstoreClient.Errors.NotFoundError`
+    * HTTP 404: `PetstoreClient.Errors.NotFoundException`
 
   """
   @spec get_pet_avatar_thumbnail(
@@ -4031,12 +4031,12 @@ defmodule PetstoreClient.Api.PetApi do
   def get_pet_avatar_thumbnail(%__MODULE__{} = api, pet_id, options \\ nil, opts \\ []) do
     case get_pet_avatar_thumbnail_with_http_info(api, pet_id, options, opts) do
       # convenience-empty-body-handling: a body-returning operation that
-      # comes back with no decodable body surfaces a typed ApiError rather
+      # comes back with no decodable body surfaces a typed ApiException rather
       # than silently handing back nil, so callers never get a silent
       # null for a declared-non-null return.
       {:ok, %{data: nil} = result} ->
         {:error,
-         PetstoreClient.Errors.ApiError.exception(
+         PetstoreClient.Errors.ApiException.exception(
            message: "Expected a response body for get_pet_avatar_thumbnail but received none",
            status_code: result.status_code,
            response_body: result.raw_body,
@@ -4169,7 +4169,7 @@ defmodule PetstoreClient.Api.PetApi do
 
     * `opts` - Keyword list. Supports `:server` (per-call server override).
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   ## Returns
 
@@ -4179,11 +4179,11 @@ defmodule PetstoreClient.Api.PetApi do
   ## Errors
 
   The failure is one of these errors, by the status of the response. A status that is not listed
-  gives the error of its status class, such as `PetstoreClient.Errors.ClientError`.
+  gives the error of its status class, such as `PetstoreClient.Errors.ClientException`.
 
-    * HTTP 400: `PetstoreClient.Errors.BadRequestError`
+    * HTTP 400: `PetstoreClient.Errors.BadRequestException`
 
-    * HTTP 404: `PetstoreClient.Errors.NotFoundError`
+    * HTTP 404: `PetstoreClient.Errors.NotFoundException`
 
   """
   @deprecated "This operation is deprecated."
@@ -4198,12 +4198,12 @@ defmodule PetstoreClient.Api.PetApi do
   def get_pet_by_id(%__MODULE__{} = api, pet_id, options \\ nil, opts \\ []) do
     case get_pet_by_id_with_http_info(api, pet_id, options, opts) do
       # convenience-empty-body-handling: a body-returning operation that
-      # comes back with no decodable body surfaces a typed ApiError rather
+      # comes back with no decodable body surfaces a typed ApiException rather
       # than silently handing back nil, so callers never get a silent
       # null for a declared-non-null return.
       {:ok, %{data: nil} = result} ->
         {:error,
-         PetstoreClient.Errors.ApiError.exception(
+         PetstoreClient.Errors.ApiException.exception(
            message: "Expected a response body for get_pet_by_id but received none",
            status_code: result.status_code,
            response_body: result.raw_body,
@@ -4349,7 +4349,7 @@ defmodule PetstoreClient.Api.PetApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   ## Returns
 
@@ -4368,12 +4368,12 @@ defmodule PetstoreClient.Api.PetApi do
   def get_pet_by_name(%__MODULE__{} = api, name, options, opts \\ []) do
     case get_pet_by_name_with_http_info(api, name, options, opts) do
       # convenience-empty-body-handling: a body-returning operation that
-      # comes back with no decodable body surfaces a typed ApiError rather
+      # comes back with no decodable body surfaces a typed ApiException rather
       # than silently handing back nil, so callers never get a silent
       # null for a declared-non-null return.
       {:ok, %{data: nil} = result} ->
         {:error,
-         PetstoreClient.Errors.ApiError.exception(
+         PetstoreClient.Errors.ApiException.exception(
            message: "Expected a response body for get_pet_by_name but received none",
            status_code: result.status_code,
            response_body: result.raw_body,
@@ -4547,7 +4547,7 @@ defmodule PetstoreClient.Api.PetApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   ## Returns
 
@@ -4561,12 +4561,12 @@ defmodule PetstoreClient.Api.PetApi do
   def get_pet_by_note(%__MODULE__{} = api, options, opts \\ []) do
     case get_pet_by_note_with_http_info(api, options, opts) do
       # convenience-empty-body-handling: a body-returning operation that
-      # comes back with no decodable body surfaces a typed ApiError rather
+      # comes back with no decodable body surfaces a typed ApiException rather
       # than silently handing back nil, so callers never get a silent
       # null for a declared-non-null return.
       {:ok, %{data: nil} = result} ->
         {:error,
-         PetstoreClient.Errors.ApiError.exception(
+         PetstoreClient.Errors.ApiException.exception(
            message: "Expected a response body for get_pet_by_note but received none",
            status_code: result.status_code,
            response_body: result.raw_body,
@@ -4720,7 +4720,7 @@ defmodule PetstoreClient.Api.PetApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   ## Returns
 
@@ -4730,9 +4730,9 @@ defmodule PetstoreClient.Api.PetApi do
   ## Errors
 
   The failure is one of these errors, by the status of the response. A status that is not listed
-  gives the error of its status class, such as `PetstoreClient.Errors.ClientError`.
+  gives the error of its status class, such as `PetstoreClient.Errors.ClientException`.
 
-    * HTTP 404: `PetstoreClient.Errors.NotFoundError`
+    * HTTP 404: `PetstoreClient.Errors.NotFoundException`
 
   """
   @spec get_pet_passport(
@@ -4746,12 +4746,12 @@ defmodule PetstoreClient.Api.PetApi do
   def get_pet_passport(%__MODULE__{} = api, pet_id, options \\ nil, opts \\ []) do
     case get_pet_passport_with_http_info(api, pet_id, options, opts) do
       # convenience-empty-body-handling: a body-returning operation that
-      # comes back with no decodable body surfaces a typed ApiError rather
+      # comes back with no decodable body surfaces a typed ApiException rather
       # than silently handing back nil, so callers never get a silent
       # null for a declared-non-null return.
       {:ok, %{data: nil} = result} ->
         {:error,
-         PetstoreClient.Errors.ApiError.exception(
+         PetstoreClient.Errors.ApiException.exception(
            message: "Expected a response body for get_pet_passport but received none",
            status_code: result.status_code,
            response_body: result.raw_body,
@@ -4870,7 +4870,7 @@ defmodule PetstoreClient.Api.PetApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   ## Returns
 
@@ -4880,9 +4880,9 @@ defmodule PetstoreClient.Api.PetApi do
   ## Errors
 
   The failure is one of these errors, by the status of the response. A status that is not listed
-  gives the error of its status class, such as `PetstoreClient.Errors.ClientError`.
+  gives the error of its status class, such as `PetstoreClient.Errors.ClientException`.
 
-    * HTTP 404: `PetstoreClient.Errors.NotFoundError`
+    * HTTP 404: `PetstoreClient.Errors.NotFoundException`
 
   """
   @spec get_pet_photo(
@@ -4897,12 +4897,12 @@ defmodule PetstoreClient.Api.PetApi do
   def get_pet_photo(%__MODULE__{} = api, pet_id, photo_id, options \\ nil, opts \\ []) do
     case get_pet_photo_with_http_info(api, pet_id, photo_id, options, opts) do
       # convenience-empty-body-handling: a body-returning operation that
-      # comes back with no decodable body surfaces a typed ApiError rather
+      # comes back with no decodable body surfaces a typed ApiException rather
       # than silently handing back nil, so callers never get a silent
       # null for a declared-non-null return.
       {:ok, %{data: nil} = result} ->
         {:error,
-         PetstoreClient.Errors.ApiError.exception(
+         PetstoreClient.Errors.ApiException.exception(
            message: "Expected a response body for get_pet_photo but received none",
            status_code: result.status_code,
            response_body: result.raw_body,
@@ -5061,7 +5061,7 @@ defmodule PetstoreClient.Api.PetApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   Response 200 example: Example
 
@@ -5075,9 +5075,9 @@ defmodule PetstoreClient.Api.PetApi do
   ## Errors
 
   The failure is one of these errors, by the status of the response. A status that is not listed
-  gives the error of its status class, such as `PetstoreClient.Errors.ClientError`.
+  gives the error of its status class, such as `PetstoreClient.Errors.ClientException`.
 
-    * HTTP 404: `PetstoreClient.Errors.NotFoundError`
+    * HTTP 404: `PetstoreClient.Errors.NotFoundException`
 
   """
   @spec get_pet_summary(
@@ -5092,12 +5092,12 @@ defmodule PetstoreClient.Api.PetApi do
   def get_pet_summary(%__MODULE__{} = api, pet_id, as_of, options, opts \\ []) do
     case get_pet_summary_with_http_info(api, pet_id, as_of, options, opts) do
       # convenience-empty-body-handling: a body-returning operation that
-      # comes back with no decodable body surfaces a typed ApiError rather
+      # comes back with no decodable body surfaces a typed ApiException rather
       # than silently handing back nil, so callers never get a silent
       # null for a declared-non-null return.
       {:ok, %{data: nil} = result} ->
         {:error,
-         PetstoreClient.Errors.ApiError.exception(
+         PetstoreClient.Errors.ApiException.exception(
            message: "Expected a response body for get_pet_summary but received none",
            status_code: result.status_code,
            response_body: result.raw_body,
@@ -5301,7 +5301,7 @@ defmodule PetstoreClient.Api.PetApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   ## Returns
 
@@ -5321,12 +5321,12 @@ defmodule PetstoreClient.Api.PetApi do
   def get_pet_tag(%__MODULE__{} = api, pet_id, tag_name, options \\ nil, opts \\ []) do
     case get_pet_tag_with_http_info(api, pet_id, tag_name, options, opts) do
       # convenience-empty-body-handling: a body-returning operation that
-      # comes back with no decodable body surfaces a typed ApiError rather
+      # comes back with no decodable body surfaces a typed ApiException rather
       # than silently handing back nil, so callers never get a silent
       # null for a declared-non-null return.
       {:ok, %{data: nil} = result} ->
         {:error,
-         PetstoreClient.Errors.ApiError.exception(
+         PetstoreClient.Errors.ApiException.exception(
            message: "Expected a response body for get_pet_tag but received none",
            status_code: result.status_code,
            response_body: result.raw_body,
@@ -5687,7 +5687,7 @@ defmodule PetstoreClient.Api.PetApi do
 
     * `opts` - Keyword list. Supports `:server` (per-call server override).
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   ## Returns
 
@@ -5706,12 +5706,12 @@ defmodule PetstoreClient.Api.PetApi do
   def get_staging_pet_info(%__MODULE__{} = api, pet_id, options \\ nil, opts \\ []) do
     case get_staging_pet_info_with_http_info(api, pet_id, options, opts) do
       # convenience-empty-body-handling: a body-returning operation that
-      # comes back with no decodable body surfaces a typed ApiError rather
+      # comes back with no decodable body surfaces a typed ApiException rather
       # than silently handing back nil, so callers never get a silent
       # null for a declared-non-null return.
       {:ok, %{data: nil} = result} ->
         {:error,
-         PetstoreClient.Errors.ApiError.exception(
+         PetstoreClient.Errors.ApiException.exception(
            message: "Expected a response body for get_staging_pet_info but received none",
            status_code: result.status_code,
            response_body: result.raw_body,
@@ -5854,7 +5854,7 @@ defmodule PetstoreClient.Api.PetApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   ## Returns
 
@@ -5872,12 +5872,12 @@ defmodule PetstoreClient.Api.PetApi do
   def list_pet_archive(%__MODULE__{} = api, options \\ nil, opts \\ []) do
     case list_pet_archive_with_http_info(api, options, opts) do
       # convenience-empty-body-handling: a body-returning operation that
-      # comes back with no decodable body surfaces a typed ApiError rather
+      # comes back with no decodable body surfaces a typed ApiException rather
       # than silently handing back nil, so callers never get a silent
       # null for a declared-non-null return.
       {:ok, %{data: nil} = result} ->
         {:error,
-         PetstoreClient.Errors.ApiError.exception(
+         PetstoreClient.Errors.ApiException.exception(
            message: "Expected a response body for list_pet_archive but received none",
            status_code: result.status_code,
            response_body: result.raw_body,
@@ -5990,7 +5990,7 @@ defmodule PetstoreClient.Api.PetApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   ## Returns
 
@@ -6008,12 +6008,12 @@ defmodule PetstoreClient.Api.PetApi do
   def list_pet_catalog(%__MODULE__{} = api, options \\ nil, opts \\ []) do
     case list_pet_catalog_with_http_info(api, options, opts) do
       # convenience-empty-body-handling: a body-returning operation that
-      # comes back with no decodable body surfaces a typed ApiError rather
+      # comes back with no decodable body surfaces a typed ApiException rather
       # than silently handing back nil, so callers never get a silent
       # null for a declared-non-null return.
       {:ok, %{data: nil} = result} ->
         {:error,
-         PetstoreClient.Errors.ApiError.exception(
+         PetstoreClient.Errors.ApiException.exception(
            message: "Expected a response body for list_pet_catalog but received none",
            status_code: result.status_code,
            response_body: result.raw_body,
@@ -6203,7 +6203,7 @@ defmodule PetstoreClient.Api.PetApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   ## Returns
 
@@ -6217,12 +6217,12 @@ defmodule PetstoreClient.Api.PetApi do
   def list_pet_events(%__MODULE__{} = api, options \\ nil, opts \\ []) do
     case list_pet_events_with_http_info(api, options, opts) do
       # convenience-empty-body-handling: a body-returning operation that
-      # comes back with no decodable body surfaces a typed ApiError rather
+      # comes back with no decodable body surfaces a typed ApiException rather
       # than silently handing back nil, so callers never get a silent
       # null for a declared-non-null return.
       {:ok, %{data: nil} = result} ->
         {:error,
-         PetstoreClient.Errors.ApiError.exception(
+         PetstoreClient.Errors.ApiException.exception(
            message: "Expected a response body for list_pet_events but received none",
            status_code: result.status_code,
            response_body: result.raw_body,
@@ -6368,7 +6368,7 @@ defmodule PetstoreClient.Api.PetApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   ## Returns
 
@@ -6382,12 +6382,12 @@ defmodule PetstoreClient.Api.PetApi do
   def list_pet_feed(%__MODULE__{} = api, options \\ nil, opts \\ []) do
     case list_pet_feed_with_http_info(api, options, opts) do
       # convenience-empty-body-handling: a body-returning operation that
-      # comes back with no decodable body surfaces a typed ApiError rather
+      # comes back with no decodable body surfaces a typed ApiException rather
       # than silently handing back nil, so callers never get a silent
       # null for a declared-non-null return.
       {:ok, %{data: nil} = result} ->
         {:error,
-         PetstoreClient.Errors.ApiError.exception(
+         PetstoreClient.Errors.ApiException.exception(
            message: "Expected a response body for list_pet_feed but received none",
            status_code: result.status_code,
            response_body: result.raw_body,
@@ -6535,7 +6535,7 @@ defmodule PetstoreClient.Api.PetApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   ## Returns
 
@@ -6553,12 +6553,12 @@ defmodule PetstoreClient.Api.PetApi do
   def list_pet_matches(%__MODULE__{} = api, options \\ nil, opts \\ []) do
     case list_pet_matches_with_http_info(api, options, opts) do
       # convenience-empty-body-handling: a body-returning operation that
-      # comes back with no decodable body surfaces a typed ApiError rather
+      # comes back with no decodable body surfaces a typed ApiException rather
       # than silently handing back nil, so callers never get a silent
       # null for a declared-non-null return.
       {:ok, %{data: nil} = result} ->
         {:error,
-         PetstoreClient.Errors.ApiError.exception(
+         PetstoreClient.Errors.ApiException.exception(
            message: "Expected a response body for list_pet_matches but received none",
            status_code: result.status_code,
            response_body: result.raw_body,
@@ -6671,7 +6671,7 @@ defmodule PetstoreClient.Api.PetApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   ## Returns
 
@@ -6689,12 +6689,12 @@ defmodule PetstoreClient.Api.PetApi do
   def list_pet_next_url(%__MODULE__{} = api, options \\ nil, opts \\ []) do
     case list_pet_next_url_with_http_info(api, options, opts) do
       # convenience-empty-body-handling: a body-returning operation that
-      # comes back with no decodable body surfaces a typed ApiError rather
+      # comes back with no decodable body surfaces a typed ApiException rather
       # than silently handing back nil, so callers never get a silent
       # null for a declared-non-null return.
       {:ok, %{data: nil} = result} ->
         {:error,
-         PetstoreClient.Errors.ApiError.exception(
+         PetstoreClient.Errors.ApiException.exception(
            message: "Expected a response body for list_pet_next_url but received none",
            status_code: result.status_code,
            response_body: result.raw_body,
@@ -6847,7 +6847,7 @@ defmodule PetstoreClient.Api.PetApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   ## Returns
 
@@ -6861,12 +6861,12 @@ defmodule PetstoreClient.Api.PetApi do
   def list_pet_notes(%__MODULE__{} = api, options \\ nil, opts \\ []) do
     case list_pet_notes_with_http_info(api, options, opts) do
       # convenience-empty-body-handling: a body-returning operation that
-      # comes back with no decodable body surfaces a typed ApiError rather
+      # comes back with no decodable body surfaces a typed ApiException rather
       # than silently handing back nil, so callers never get a silent
       # null for a declared-non-null return.
       {:ok, %{data: nil} = result} ->
         {:error,
-         PetstoreClient.Errors.ApiError.exception(
+         PetstoreClient.Errors.ApiException.exception(
            message: "Expected a response body for list_pet_notes but received none",
            status_code: result.status_code,
            response_body: result.raw_body,
@@ -7008,7 +7008,7 @@ defmodule PetstoreClient.Api.PetApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   ## Returns
 
@@ -7026,12 +7026,12 @@ defmodule PetstoreClient.Api.PetApi do
   def list_pet_offsets(%__MODULE__{} = api, options \\ nil, opts \\ []) do
     case list_pet_offsets_with_http_info(api, options, opts) do
       # convenience-empty-body-handling: a body-returning operation that
-      # comes back with no decodable body surfaces a typed ApiError rather
+      # comes back with no decodable body surfaces a typed ApiException rather
       # than silently handing back nil, so callers never get a silent
       # null for a declared-non-null return.
       {:ok, %{data: nil} = result} ->
         {:error,
-         PetstoreClient.Errors.ApiError.exception(
+         PetstoreClient.Errors.ApiException.exception(
            message: "Expected a response body for list_pet_offsets but received none",
            status_code: result.status_code,
            response_body: result.raw_body,
@@ -7200,7 +7200,7 @@ defmodule PetstoreClient.Api.PetApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   ## Returns
 
@@ -7218,12 +7218,12 @@ defmodule PetstoreClient.Api.PetApi do
   def list_pet_page_numbers(%__MODULE__{} = api, options \\ nil, opts \\ []) do
     case list_pet_page_numbers_with_http_info(api, options, opts) do
       # convenience-empty-body-handling: a body-returning operation that
-      # comes back with no decodable body surfaces a typed ApiError rather
+      # comes back with no decodable body surfaces a typed ApiException rather
       # than silently handing back nil, so callers never get a silent
       # null for a declared-non-null return.
       {:ok, %{data: nil} = result} ->
         {:error,
-         PetstoreClient.Errors.ApiError.exception(
+         PetstoreClient.Errors.ApiException.exception(
            message: "Expected a response body for list_pet_page_numbers but received none",
            status_code: result.status_code,
            response_body: result.raw_body,
@@ -7392,7 +7392,7 @@ defmodule PetstoreClient.Api.PetApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   ## Returns
 
@@ -7406,12 +7406,12 @@ defmodule PetstoreClient.Api.PetApi do
   def list_pets_after(%__MODULE__{} = api, options \\ nil, opts \\ []) do
     case list_pets_after_with_http_info(api, options, opts) do
       # convenience-empty-body-handling: a body-returning operation that
-      # comes back with no decodable body surfaces a typed ApiError rather
+      # comes back with no decodable body surfaces a typed ApiException rather
       # than silently handing back nil, so callers never get a silent
       # null for a declared-non-null return.
       {:ok, %{data: nil} = result} ->
         {:error,
-         PetstoreClient.Errors.ApiError.exception(
+         PetstoreClient.Errors.ApiException.exception(
            message: "Expected a response body for list_pets_after but received none",
            status_code: result.status_code,
            response_body: result.raw_body,
@@ -7583,7 +7583,7 @@ defmodule PetstoreClient.Api.PetApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   ## Returns
 
@@ -7697,7 +7697,7 @@ defmodule PetstoreClient.Api.PetApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   ## Returns
 
@@ -7820,7 +7820,7 @@ defmodule PetstoreClient.Api.PetApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   ## Returns
 
@@ -7830,9 +7830,9 @@ defmodule PetstoreClient.Api.PetApi do
   ## Errors
 
   The failure is one of these errors, by the status of the response. A status that is not listed
-  gives the error of its status class, such as `PetstoreClient.Errors.ClientError`.
+  gives the error of its status class, such as `PetstoreClient.Errors.ClientException`.
 
-    * HTTP 404: `PetstoreClient.Errors.NotFoundError`
+    * HTTP 404: `PetstoreClient.Errors.NotFoundException`
 
   """
   @spec read_pet_as_machine(
@@ -7846,12 +7846,12 @@ defmodule PetstoreClient.Api.PetApi do
   def read_pet_as_machine(%__MODULE__{} = api, pet_id, options \\ nil, opts \\ []) do
     case read_pet_as_machine_with_http_info(api, pet_id, options, opts) do
       # convenience-empty-body-handling: a body-returning operation that
-      # comes back with no decodable body surfaces a typed ApiError rather
+      # comes back with no decodable body surfaces a typed ApiException rather
       # than silently handing back nil, so callers never get a silent
       # null for a declared-non-null return.
       {:ok, %{data: nil} = result} ->
         {:error,
-         PetstoreClient.Errors.ApiError.exception(
+         PetstoreClient.Errors.ApiException.exception(
            message: "Expected a response body for read_pet_as_machine but received none",
            status_code: result.status_code,
            response_body: result.raw_body,
@@ -7968,7 +7968,7 @@ defmodule PetstoreClient.Api.PetApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   ## Returns
 
@@ -8148,7 +8148,7 @@ defmodule PetstoreClient.Api.PetApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   ## Returns
 
@@ -8334,7 +8334,7 @@ defmodule PetstoreClient.Api.PetApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   ## Returns
 
@@ -8344,9 +8344,9 @@ defmodule PetstoreClient.Api.PetApi do
   ## Errors
 
   The failure is one of these errors, by the status of the response. A status that is not listed
-  gives the error of its status class, such as `PetstoreClient.Errors.ClientError`.
+  gives the error of its status class, such as `PetstoreClient.Errors.ClientException`.
 
-    * HTTP 404: `PetstoreClient.Errors.NotFoundError`
+    * HTTP 404: `PetstoreClient.Errors.NotFoundException`
 
   """
   @spec schedule_pet_reminder(
@@ -8531,7 +8531,7 @@ defmodule PetstoreClient.Api.PetApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   ## Returns
 
@@ -8549,12 +8549,12 @@ defmodule PetstoreClient.Api.PetApi do
   def search_pets_by_owner(%__MODULE__{} = api, options, opts \\ []) do
     case search_pets_by_owner_with_http_info(api, options, opts) do
       # convenience-empty-body-handling: a body-returning operation that
-      # comes back with no decodable body surfaces a typed ApiError rather
+      # comes back with no decodable body surfaces a typed ApiException rather
       # than silently handing back nil, so callers never get a silent
       # null for a declared-non-null return.
       {:ok, %{data: nil} = result} ->
         {:error,
-         PetstoreClient.Errors.ApiError.exception(
+         PetstoreClient.Errors.ApiException.exception(
            message: "Expected a response body for search_pets_by_owner but received none",
            status_code: result.status_code,
            response_body: result.raw_body,
@@ -8802,7 +8802,7 @@ defmodule PetstoreClient.Api.PetApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   ## Returns
 
@@ -8812,9 +8812,9 @@ defmodule PetstoreClient.Api.PetApi do
   ## Errors
 
   The failure is one of these errors, by the status of the response. A status that is not listed
-  gives the error of its status class, such as `PetstoreClient.Errors.ClientError`.
+  gives the error of its status class, such as `PetstoreClient.Errors.ClientException`.
 
-    * HTTP 404: `PetstoreClient.Errors.NotFoundError`
+    * HTTP 404: `PetstoreClient.Errors.NotFoundException`
 
   """
   @spec set_pet_avatar(
@@ -8967,7 +8967,7 @@ defmodule PetstoreClient.Api.PetApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   ## Returns
 
@@ -8977,9 +8977,9 @@ defmodule PetstoreClient.Api.PetApi do
   ## Errors
 
   The failure is one of these errors, by the status of the response. A status that is not listed
-  gives the error of its status class, such as `PetstoreClient.Errors.ClientError`.
+  gives the error of its status class, such as `PetstoreClient.Errors.ClientException`.
 
-    * HTTP 404: `PetstoreClient.Errors.NotFoundError`
+    * HTTP 404: `PetstoreClient.Errors.NotFoundException`
 
   """
   @spec set_pet_avatar_jpeg(
@@ -9117,7 +9117,7 @@ defmodule PetstoreClient.Api.PetApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   ## Returns
 
@@ -9127,9 +9127,9 @@ defmodule PetstoreClient.Api.PetApi do
   ## Errors
 
   The failure is one of these errors, by the status of the response. A status that is not listed
-  gives the error of its status class, such as `PetstoreClient.Errors.ClientError`.
+  gives the error of its status class, such as `PetstoreClient.Errors.ClientException`.
 
-    * HTTP 404: `PetstoreClient.Errors.NotFoundError`
+    * HTTP 404: `PetstoreClient.Errors.NotFoundException`
 
   """
   @spec set_pet_avatar_png(
@@ -9267,7 +9267,7 @@ defmodule PetstoreClient.Api.PetApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   ## Returns
 
@@ -9277,9 +9277,9 @@ defmodule PetstoreClient.Api.PetApi do
   ## Errors
 
   The failure is one of these errors, by the status of the response. A status that is not listed
-  gives the error of its status class, such as `PetstoreClient.Errors.ClientError`.
+  gives the error of its status class, such as `PetstoreClient.Errors.ClientException`.
 
-    * HTTP 404: `PetstoreClient.Errors.NotFoundError`
+    * HTTP 404: `PetstoreClient.Errors.NotFoundException`
 
   """
   @spec set_pet_avatar_thumbnail(
@@ -9437,7 +9437,7 @@ defmodule PetstoreClient.Api.PetApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   ## Returns
 
@@ -9447,9 +9447,9 @@ defmodule PetstoreClient.Api.PetApi do
   ## Errors
 
   The failure is one of these errors, by the status of the response. A status that is not listed
-  gives the error of its status class, such as `PetstoreClient.Errors.ClientError`.
+  gives the error of its status class, such as `PetstoreClient.Errors.ClientException`.
 
-    * HTTP 404: `PetstoreClient.Errors.NotFoundError`
+    * HTTP 404: `PetstoreClient.Errors.NotFoundException`
 
   """
   @spec set_pet_preferences(
@@ -9463,12 +9463,12 @@ defmodule PetstoreClient.Api.PetApi do
   def set_pet_preferences(%__MODULE__{} = api, pet_id, options, opts \\ []) do
     case set_pet_preferences_with_http_info(api, pet_id, options, opts) do
       # convenience-empty-body-handling: a body-returning operation that
-      # comes back with no decodable body surfaces a typed ApiError rather
+      # comes back with no decodable body surfaces a typed ApiException rather
       # than silently handing back nil, so callers never get a silent
       # null for a declared-non-null return.
       {:ok, %{data: nil} = result} ->
         {:error,
-         PetstoreClient.Errors.ApiError.exception(
+         PetstoreClient.Errors.ApiException.exception(
            message: "Expected a response body for set_pet_preferences but received none",
            status_code: result.status_code,
            response_body: result.raw_body,
@@ -9656,7 +9656,7 @@ defmodule PetstoreClient.Api.PetApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   ## Returns
 
@@ -9666,11 +9666,11 @@ defmodule PetstoreClient.Api.PetApi do
   ## Errors
 
   The failure is one of these errors, by the status of the response. A status that is not listed
-  gives the error of its status class, such as `PetstoreClient.Errors.ClientError`.
+  gives the error of its status class, such as `PetstoreClient.Errors.ClientException`.
 
-    * HTTP 400: `PetstoreClient.Errors.BadRequestError`
+    * HTTP 400: `PetstoreClient.Errors.BadRequestException`
 
-    * HTTP 404: `PetstoreClient.Errors.NotFoundError`
+    * HTTP 404: `PetstoreClient.Errors.NotFoundException`
 
   """
   @spec update_pet(
@@ -9685,12 +9685,12 @@ defmodule PetstoreClient.Api.PetApi do
   def update_pet(%__MODULE__{} = api, pet_id, pet, options \\ nil, opts \\ []) do
     case update_pet_with_http_info(api, pet_id, pet, options, opts) do
       # convenience-empty-body-handling: a body-returning operation that
-      # comes back with no decodable body surfaces a typed ApiError rather
+      # comes back with no decodable body surfaces a typed ApiException rather
       # than silently handing back nil, so callers never get a silent
       # null for a declared-non-null return.
       {:ok, %{data: nil} = result} ->
         {:error,
-         PetstoreClient.Errors.ApiError.exception(
+         PetstoreClient.Errors.ApiException.exception(
            message: "Expected a response body for update_pet but received none",
            status_code: result.status_code,
            response_body: result.raw_body,
@@ -9815,7 +9815,7 @@ defmodule PetstoreClient.Api.PetApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   ## Returns
 
@@ -9825,9 +9825,9 @@ defmodule PetstoreClient.Api.PetApi do
   ## Errors
 
   The failure is one of these errors, by the status of the response. A status that is not listed
-  gives the error of its status class, such as `PetstoreClient.Errors.ClientError`.
+  gives the error of its status class, such as `PetstoreClient.Errors.ClientException`.
 
-    * HTTP 404: `PetstoreClient.Errors.NotFoundError`
+    * HTTP 404: `PetstoreClient.Errors.NotFoundException`
 
   """
   @spec upload_pet_certificate(
@@ -9841,12 +9841,12 @@ defmodule PetstoreClient.Api.PetApi do
   def upload_pet_certificate(%__MODULE__{} = api, pet_id, options, opts \\ []) do
     case upload_pet_certificate_with_http_info(api, pet_id, options, opts) do
       # convenience-empty-body-handling: a body-returning operation that
-      # comes back with no decodable body surfaces a typed ApiError rather
+      # comes back with no decodable body surfaces a typed ApiException rather
       # than silently handing back nil, so callers never get a silent
       # null for a declared-non-null return.
       {:ok, %{data: nil} = result} ->
         {:error,
-         PetstoreClient.Errors.ApiError.exception(
+         PetstoreClient.Errors.ApiException.exception(
            message: "Expected a response body for upload_pet_certificate but received none",
            status_code: result.status_code,
            response_body: result.raw_body,
@@ -9970,7 +9970,7 @@ defmodule PetstoreClient.Api.PetApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   ## Returns
 
@@ -9980,9 +9980,9 @@ defmodule PetstoreClient.Api.PetApi do
   ## Errors
 
   The failure is one of these errors, by the status of the response. A status that is not listed
-  gives the error of its status class, such as `PetstoreClient.Errors.ClientError`.
+  gives the error of its status class, such as `PetstoreClient.Errors.ClientException`.
 
-    * HTTP 404: `PetstoreClient.Errors.NotFoundError`
+    * HTTP 404: `PetstoreClient.Errors.NotFoundException`
 
   """
   @spec upload_pet_document(
@@ -9996,12 +9996,12 @@ defmodule PetstoreClient.Api.PetApi do
   def upload_pet_document(%__MODULE__{} = api, pet_id, options, opts \\ []) do
     case upload_pet_document_with_http_info(api, pet_id, options, opts) do
       # convenience-empty-body-handling: a body-returning operation that
-      # comes back with no decodable body surfaces a typed ApiError rather
+      # comes back with no decodable body surfaces a typed ApiException rather
       # than silently handing back nil, so callers never get a silent
       # null for a declared-non-null return.
       {:ok, %{data: nil} = result} ->
         {:error,
-         PetstoreClient.Errors.ApiError.exception(
+         PetstoreClient.Errors.ApiException.exception(
            message: "Expected a response body for upload_pet_document but received none",
            status_code: result.status_code,
            response_body: result.raw_body,
@@ -10156,7 +10156,7 @@ defmodule PetstoreClient.Api.PetApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   ## Returns
 
@@ -10166,9 +10166,9 @@ defmodule PetstoreClient.Api.PetApi do
   ## Errors
 
   The failure is one of these errors, by the status of the response. A status that is not listed
-  gives the error of its status class, such as `PetstoreClient.Errors.ClientError`.
+  gives the error of its status class, such as `PetstoreClient.Errors.ClientException`.
 
-    * HTTP 404: `PetstoreClient.Errors.NotFoundError`
+    * HTTP 404: `PetstoreClient.Errors.NotFoundException`
 
   """
   @spec upload_pet_document_octet(
@@ -10183,12 +10183,12 @@ defmodule PetstoreClient.Api.PetApi do
   def upload_pet_document_octet(%__MODULE__{} = api, pet_id, body, options \\ nil, opts \\ []) do
     case upload_pet_document_octet_with_http_info(api, pet_id, body, options, opts) do
       # convenience-empty-body-handling: a body-returning operation that
-      # comes back with no decodable body surfaces a typed ApiError rather
+      # comes back with no decodable body surfaces a typed ApiException rather
       # than silently handing back nil, so callers never get a silent
       # null for a declared-non-null return.
       {:ok, %{data: nil} = result} ->
         {:error,
-         PetstoreClient.Errors.ApiError.exception(
+         PetstoreClient.Errors.ApiException.exception(
            message: "Expected a response body for upload_pet_document_octet but received none",
            status_code: result.status_code,
            response_body: result.raw_body,
@@ -10322,7 +10322,7 @@ defmodule PetstoreClient.Api.PetApi do
 
     * `opts` - Keyword list. Supports `:content_type` (select the request content-type among the declared types `image/*`; defaults to `application/octet-stream`).
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
 
   ## Returns
 
@@ -10332,9 +10332,9 @@ defmodule PetstoreClient.Api.PetApi do
   ## Errors
 
   The failure is one of these errors, by the status of the response. A status that is not listed
-  gives the error of its status class, such as `PetstoreClient.Errors.ClientError`.
+  gives the error of its status class, such as `PetstoreClient.Errors.ClientException`.
 
-    * HTTP 404: `PetstoreClient.Errors.NotFoundError`
+    * HTTP 404: `PetstoreClient.Errors.NotFoundException`
 
   """
   @spec upload_pet_scan(
@@ -10349,12 +10349,12 @@ defmodule PetstoreClient.Api.PetApi do
   def upload_pet_scan(%__MODULE__{} = api, pet_id, body, options \\ nil, opts \\ []) do
     case upload_pet_scan_with_http_info(api, pet_id, body, options, opts) do
       # convenience-empty-body-handling: a body-returning operation that
-      # comes back with no decodable body surfaces a typed ApiError rather
+      # comes back with no decodable body surfaces a typed ApiException rather
       # than silently handing back nil, so callers never get a silent
       # null for a declared-non-null return.
       {:ok, %{data: nil} = result} ->
         {:error,
-         PetstoreClient.Errors.ApiError.exception(
+         PetstoreClient.Errors.ApiException.exception(
            message: "Expected a response body for upload_pet_scan but received none",
            status_code: result.status_code,
            response_body: result.raw_body,

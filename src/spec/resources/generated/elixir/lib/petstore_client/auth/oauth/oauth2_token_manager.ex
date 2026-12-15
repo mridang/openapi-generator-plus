@@ -73,7 +73,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManager do
 
   @doc """
   Stop the token manager. Idempotent; the cached tokens are dropped, and a
-  later `get_access_token/5` or `exchange/4` raises `OAuth2TokenError`.
+  later `get_access_token/5` or `exchange/4` raises `OAuth2TokenException`.
   """
   @spec stop(pid()) :: :ok
   def stop(manager) do
@@ -158,7 +158,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManager do
 
   The `:cancellation_token` option is the caller's `#{inspect(PetstoreClient.CancellationToken)}`:
   cancelling it stops the token request in flight and raises
-  `#{inspect(PetstoreClient.Errors.CancelledError)}` here at once. A cancelled
+  `#{inspect(PetstoreClient.Errors.CancelledException)}` here at once. A cancelled
   refresh is raised as it is and never falls back to the original grant.
   """
   @spec get_access_token(
@@ -238,7 +238,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManager do
     end
   catch
     :exit, {reason, _} when reason in [:noproc, :normal, :shutdown] ->
-      raise PetstoreClient.Errors.OAuth2TokenError,
+      raise PetstoreClient.Errors.OAuth2TokenException,
         message: "The token manager is stopped (the client was closed)"
   end
 
@@ -288,7 +288,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManager do
     end
   catch
     :exit, {reason, _} when reason in [:noproc, :normal, :shutdown] ->
-      raise PetstoreClient.Errors.OAuth2TokenError,
+      raise PetstoreClient.Errors.OAuth2TokenException,
         message: "The token manager is stopped (the client was closed)"
   end
 
@@ -302,7 +302,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManager do
   defp try_fetch_token(state, token_url, params, request) do
     {:ok, fetch_token(state, token_url, params, request)}
   rescue
-    e in [PetstoreClient.Errors.CancelledError] -> {:cancelled, e, __STACKTRACE__}
+    e in [PetstoreClient.Errors.CancelledException] -> {:cancelled, e, __STACKTRACE__}
     _ -> :error
   end
 
@@ -331,7 +331,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManager do
   @doc false
   # POSTs `params` as a form to `url` through the injected ApiClient, the way a
   # token request is sent, and returns the body of a 2xx answer; the session is
-  # not touched. A non-2xx answer raises the OAuth2ServerError it describes.
+  # not touched. A non-2xx answer raises the OAuth2ServerException it describes.
   # The device authorization request (RFC 8628 section 3.1) goes through here.
   @spec post_form(pid(), String.t(), %{optional(String.t()) => String.t()}) :: String.t()
   def post_form(manager, url, params) do
@@ -339,7 +339,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManager do
     send_form(client, url, params, {%{}, []}).body || ""
   catch
     :exit, {reason, _} when reason in [:noproc, :normal, :shutdown] ->
-      raise PetstoreClient.Errors.OAuth2TokenError,
+      raise PetstoreClient.Errors.OAuth2TokenException,
         message: "The token manager is stopped (the client was closed)"
   end
 
@@ -403,14 +403,14 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManager do
       end
 
     if response.status_code < 200 or response.status_code >= 300 do
-      # Any non-2xx answer is an OAuth2ServerError carrying its status,
+      # Any non-2xx answer is an OAuth2ServerException carrying its status,
       # including a 3xx: RFC 6749 §3.2 forbids redirects at the token
       # endpoint, and with `no_redirect: true` the transport surfaces the 3xx
       # verbatim instead of replaying the credential-bearing POST.
       #
       # RFC 6749 §5.2: OAuth2 error responses are JSON bodies with
       # `error` (required), `error_description`, `error_uri`. Raise a typed
-      # OAuth2ServerError so callers can rescue it specifically. Fall back
+      # OAuth2ServerException so callers can rescue it specifically. Fall back
       # to the raw body when the response is not a valid error object.
       raise parse_oauth2_server_error(response.status_code, response.body)
     end
@@ -419,7 +419,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManager do
   end
 
   defp apply_token_response(state, response) do
-    # A 2xx answer the SDK cannot use is an OAuth2TokenError, never a leaked
+    # A 2xx answer the SDK cannot use is an OAuth2TokenException, never a leaked
     # Jason.DecodeError.
     parsed =
       case Jason.decode(response.body || "") do
@@ -427,18 +427,18 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManager do
           map
 
         {:ok, _} ->
-          raise PetstoreClient.Errors.OAuth2TokenError,
+          raise PetstoreClient.Errors.OAuth2TokenException,
             message: "Token response is not a JSON object"
 
         _ ->
-          raise PetstoreClient.Errors.OAuth2TokenError,
+          raise PetstoreClient.Errors.OAuth2TokenException,
             message: "Token response is not valid JSON"
       end
 
     access_token = parsed["access_token"]
 
     unless is_binary(access_token) and access_token != "" do
-      raise PetstoreClient.Errors.OAuth2TokenError,
+      raise PetstoreClient.Errors.OAuth2TokenException,
         message: "Token response missing or empty access_token field"
     end
 
@@ -451,12 +451,12 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManager do
 
       type when is_binary(type) ->
         unless String.downcase(type, :ascii) == "bearer" do
-          raise PetstoreClient.Errors.OAuth2TokenError,
+          raise PetstoreClient.Errors.OAuth2TokenException,
             message: "Unsupported token_type in token response"
         end
 
       _ ->
-        raise PetstoreClient.Errors.OAuth2TokenError,
+        raise PetstoreClient.Errors.OAuth2TokenException,
           message: "Unsupported token_type in token response"
     end
 
@@ -544,7 +544,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManager do
 
         uri = if is_binary(parsed["error_uri"]), do: parsed["error_uri"], else: nil
 
-        PetstoreClient.Errors.OAuth2ServerError.exception(
+        PetstoreClient.Errors.OAuth2ServerException.exception(
           status_code: status_code,
           code: code,
           description: description,
@@ -553,7 +553,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManager do
         )
 
       _ ->
-        PetstoreClient.Errors.OAuth2ServerError.exception(
+        PetstoreClient.Errors.OAuth2ServerException.exception(
           status_code: status_code,
           code: nil,
           description: nil,

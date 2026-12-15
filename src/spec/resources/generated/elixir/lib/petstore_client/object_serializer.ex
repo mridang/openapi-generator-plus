@@ -201,7 +201,7 @@ defmodule PetstoreClient.ObjectSerializer do
 
   ## Raises
 
-    `#{inspect(PetstoreClient.Errors.SerializationError)}` if serialization fails.
+    `#{inspect(PetstoreClient.Errors.SerializationException)}` if serialization fails.
   """
   @spec serialize(term()) :: String.t()
   def serialize(object) do
@@ -212,7 +212,7 @@ defmodule PetstoreClient.ObjectSerializer do
         json
 
       {:error, reason} ->
-        raise PetstoreClient.Errors.SerializationError,
+        raise PetstoreClient.Errors.SerializationException,
           message: "Failed to serialize object to JSON: #{error_detail(reason)}"
     end
   end
@@ -281,7 +281,7 @@ defmodule PetstoreClient.ObjectSerializer do
 
   ## Raises
 
-    `#{inspect(PetstoreClient.Errors.SerializationError)}` if deserialization fails.
+    `#{inspect(PetstoreClient.Errors.SerializationException)}` if deserialization fails.
   """
   @spec deserialize(String.t() | nil, String.t()) :: term()
   def deserialize(nil, _target_type), do: nil
@@ -303,26 +303,26 @@ defmodule PetstoreClient.ObjectSerializer do
         convert_guarded(data, target_type)
 
       {:error, reason} ->
-        raise PetstoreClient.Errors.SerializationError,
+        raise PetstoreClient.Errors.SerializationException,
           message: "Failed to deserialize JSON: #{error_detail(reason)}"
     end
   end
 
   def deserialize(data, target_type), do: convert_guarded(data, target_type)
 
-  # convert_to_type/2 raises a SerializationError for every wire-shape failure
+  # convert_to_type/2 raises a SerializationException for every wire-shape failure
   # it checks for. A payload it does not check for (an object where a date-time
   # string is expected, say) fails inside a stdlib call instead; that is the
-  # same kind of failure, so it surfaces as a SerializationError carrying the
+  # same kind of failure, so it surfaces as a SerializationException carrying the
   # original exception as its cause rather than escaping as a raw error.
   defp convert_guarded(data, target_type) do
     convert_to_type(data, target_type)
   rescue
-    error in [PetstoreClient.Errors.SerializationError] ->
+    error in [PetstoreClient.Errors.SerializationException] ->
       reraise error, __STACKTRACE__
 
     error ->
-      reraise PetstoreClient.Errors.SerializationError,
+      reraise PetstoreClient.Errors.SerializationException,
               [
                 message: "Failed to convert to #{target_type}: #{Exception.message(error)}",
                 cause: error
@@ -378,7 +378,7 @@ defmodule PetstoreClient.ObjectSerializer do
     to_string(value)
   rescue
     Protocol.UndefinedError ->
-      reraise PetstoreClient.Errors.SerializationError,
+      reraise PetstoreClient.Errors.SerializationException,
               [message: "Cannot write a value of type #{inspect(value)} as text"],
               __STACKTRACE__
   end
@@ -408,7 +408,7 @@ defmodule PetstoreClient.ObjectSerializer do
   @doc """
   Canonicalise a `format: uuid` parameter for the wire: validated, then
   written lowercase and hyphenated. A malformed value raises
-  `SerializationError` before the request is dispatched.
+  `SerializationException` before the request is dispatched.
   """
   @spec encode_uuid_param(term()) :: term()
   def encode_uuid_param(nil), do: nil
@@ -676,7 +676,7 @@ defmodule PetstoreClient.ObjectSerializer do
     to_string(value)
   rescue
     Protocol.UndefinedError ->
-      reraise PetstoreClient.Errors.SerializationError,
+      reraise PetstoreClient.Errors.SerializationException,
               [message: "Failed to serialize object to JSON: #{inspect(value)} has no JSON form"],
               __STACKTRACE__
   end
@@ -763,7 +763,7 @@ defmodule PetstoreClient.ObjectSerializer do
         module.value(value)
       rescue
         FunctionClauseError ->
-          reraise PetstoreClient.Errors.SerializationError,
+          reraise PetstoreClient.Errors.SerializationException,
                   [message: "Unknown enum value #{inspect(value)} for #{inspect(module)}"],
                   __STACKTRACE__
       end
@@ -804,7 +804,7 @@ defmodule PetstoreClient.ObjectSerializer do
   # Matches both the bare name and the typespec form ("DateTime.t()") that
   # `openapi_types/0` emits via the codegen's typeMapping, mirroring the
   # Time/Duration clauses below. A value that does not parse is a
-  # SerializationError, like every other wire-shape failure; it is never
+  # SerializationException, like every other wire-shape failure; it is never
   # passed through as the raw string.
   # A JSON array is a list, and to_string/1 reads a list of text as a string,
   # so a date-time field refuses a list before that conversion.
@@ -815,7 +815,7 @@ defmodule PetstoreClient.ObjectSerializer do
   def convert_to_type(nil, _return_type), do: nil
 
   # Strict primitive type-check: a type mismatch raises (server bugs surface as
-  # a SerializationError instead of being silently coerced, "42" -> 42 etc).
+  # a SerializationException instead of being silently coerced, "42" -> 42 etc).
   # The strict primitive clauses match both the bare capitalized literal and
   # the Elixir typespec form ("String.t()", "integer()", "float()",
   # "boolean()") that `openapi_types/0` emits via the codegen's typeMapping,
@@ -827,7 +827,7 @@ defmodule PetstoreClient.ObjectSerializer do
 
   def convert_to_type(data, type) when type in ["String", "String.t()"],
     do:
-      raise(PetstoreClient.Errors.SerializationError,
+      raise(PetstoreClient.Errors.SerializationException,
         message: "Expected String, got #{shown(data)}"
       )
 
@@ -836,7 +836,7 @@ defmodule PetstoreClient.ObjectSerializer do
 
   def convert_to_type(data, type) when type in ["Integer", "integer()"],
     do:
-      raise(PetstoreClient.Errors.SerializationError,
+      raise(PetstoreClient.Errors.SerializationException,
         message: "Expected Integer, got #{shown(data)}"
       )
 
@@ -860,14 +860,14 @@ defmodule PetstoreClient.ObjectSerializer do
 
   def convert_to_type(data, type) when type in ["Decimal", "Decimal.t()"] and is_float(data),
     do:
-      raise(PetstoreClient.Errors.SerializationError,
+      raise(PetstoreClient.Errors.SerializationException,
         message:
           "Expected a decimal read from its JSON text, got the binary float #{inspect(data)}"
       )
 
   def convert_to_type(data, type) when type in ["Decimal", "Decimal.t()"],
     do:
-      raise(PetstoreClient.Errors.SerializationError,
+      raise(PetstoreClient.Errors.SerializationException,
         message: "Expected a JSON number for a decimal, got #{shown(data)}"
       )
 
@@ -886,13 +886,13 @@ defmodule PetstoreClient.ObjectSerializer do
 
   def convert_to_type(data, "DecimalString"),
     do:
-      raise(PetstoreClient.Errors.SerializationError,
+      raise(PetstoreClient.Errors.SerializationException,
         message: "Expected a JSON string for a decimal, got #{shown(data)}"
       )
 
   def convert_to_type(data, type) when type in ["Float", "float()"],
     do:
-      raise(PetstoreClient.Errors.SerializationError,
+      raise(PetstoreClient.Errors.SerializationException,
         message: "Expected Float/Integer, got #{shown(data)}"
       )
 
@@ -901,7 +901,7 @@ defmodule PetstoreClient.ObjectSerializer do
 
   def convert_to_type(data, type) when type in ["Boolean", "boolean()"],
     do:
-      raise(PetstoreClient.Errors.SerializationError,
+      raise(PetstoreClient.Errors.SerializationException,
         message: "Expected Boolean, got #{shown(data)}"
       )
 
@@ -916,14 +916,14 @@ defmodule PetstoreClient.ObjectSerializer do
         bytes
 
       :error ->
-        raise PetstoreClient.Errors.SerializationError,
+        raise PetstoreClient.Errors.SerializationException,
           message: "Invalid base64 payload for ByteArray field: #{inspect(data)}"
     end
   end
 
   def convert_to_type(data, "ByteArray"),
     do:
-      raise(PetstoreClient.Errors.SerializationError,
+      raise(PetstoreClient.Errors.SerializationException,
         message: "Expected base64 String for ByteArray, got #{shown(data)}"
       )
 
@@ -940,20 +940,20 @@ defmodule PetstoreClient.ObjectSerializer do
         bytes
 
       :error ->
-        raise PetstoreClient.Errors.SerializationError,
+        raise PetstoreClient.Errors.SerializationException,
           message: "Invalid base64 payload for binary() field: #{inspect(data)}"
     end
   end
 
   def convert_to_type(data, "binary()"),
     do:
-      raise(PetstoreClient.Errors.SerializationError,
+      raise(PetstoreClient.Errors.SerializationException,
         message: "Expected base64 String for binary(), got #{shown(data)}"
       )
 
   # format: uuid - RFC 4122 canonical 8-4-4-4-12 hex form, case
   # insensitive. Validated at construction; invalid payloads surface as
-  # SerializationError instead of silently propagating an arbitrary
+  # SerializationException instead of silently propagating an arbitrary
   # String.
   @uuid_regex ~r/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/
 
@@ -961,35 +961,35 @@ defmodule PetstoreClient.ObjectSerializer do
     if Regex.match?(@uuid_regex, data) do
       String.downcase(data)
     else
-      raise PetstoreClient.Errors.SerializationError,
+      raise PetstoreClient.Errors.SerializationException,
         message: "Invalid UUID: #{inspect(data)}"
     end
   end
 
   def convert_to_type(data, "UUID"),
     do:
-      raise(PetstoreClient.Errors.SerializationError,
+      raise(PetstoreClient.Errors.SerializationException,
         message: "Expected UUID String, got #{shown(data)}"
       )
 
   # format: uri - an absolute RFC 3986 URI: a scheme, a colon, then no
   # whitespace or control characters (http, ftp, mailto and urn all qualify).
   # The original text is returned unchanged; relative references, empty and
-  # whitespace-containing strings raise SerializationError.
+  # whitespace-containing strings raise SerializationException.
   @uri_regex ~r/\A[a-zA-Z][a-zA-Z0-9+.\-]*:[^\s\x00-\x1F\x7F-\x9F]*\z/u
 
   def convert_to_type(data, "URI") when is_binary(data) do
     if Regex.match?(@uri_regex, data) do
       data
     else
-      raise PetstoreClient.Errors.SerializationError,
+      raise PetstoreClient.Errors.SerializationException,
         message: "Invalid URI: #{inspect(data)}"
     end
   end
 
   def convert_to_type(data, "URI"),
     do:
-      raise(PetstoreClient.Errors.SerializationError,
+      raise(PetstoreClient.Errors.SerializationException,
         message: "Expected URI String, got #{shown(data)}"
       )
 
@@ -1124,7 +1124,7 @@ defmodule PetstoreClient.ObjectSerializer do
   # (a number is written "#<n>"). The wire value is matched exactly (so
   # "In-Stock" and "on-hold" decode) and returned as the member atom, consistent
   # with the struct's declared type. An out-of-schema wire value is spec drift;
-  # raise a SerializationError instead of silently passing the raw string
+  # raise a SerializationException instead of silently passing the raw string
   # through as an invalid typed value. This matches the throwing behaviour of
   # the standalone-enum-module path in atomize_enum/2.
   def convert_to_type(data, "Enum<" <> rest) do
@@ -1188,7 +1188,7 @@ defmodule PetstoreClient.ObjectSerializer do
            function_exported?(module, fun, arity)
          end
        ) do
-      raise PetstoreClient.Errors.SerializationError,
+      raise PetstoreClient.Errors.SerializationException,
         message: "Expected an object for #{type}, got null"
     else
       nil
@@ -1201,7 +1201,7 @@ defmodule PetstoreClient.ObjectSerializer do
   defp raise_unknown_inline_enum(str, members) do
     allowed = Enum.map(members, fn {_name, wire} -> wire end)
 
-    raise PetstoreClient.Errors.SerializationError,
+    raise PetstoreClient.Errors.SerializationException,
       message: "Unknown enum value #{inspect(str)}; allowed values: #{inspect(allowed)}"
   end
 
@@ -1263,19 +1263,19 @@ defmodule PetstoreClient.ObjectSerializer do
 
   @spec raise_not_a_list(term()) :: no_return()
   defp raise_not_a_list(data) do
-    raise PetstoreClient.Errors.SerializationError,
+    raise PetstoreClient.Errors.SerializationException,
       message: "Expected a list for array type, got #{shown(data)}"
   end
 
   @spec raise_not_a_map(term()) :: no_return()
   defp raise_not_a_map(data) do
-    raise PetstoreClient.Errors.SerializationError,
+    raise PetstoreClient.Errors.SerializationException,
       message: "Expected a JSON object for map type, got #{shown(data)}"
   end
 
   @spec raise_unparseable(term(), String.t()) :: no_return()
   defp raise_unparseable(data, format) do
-    raise PetstoreClient.Errors.SerializationError,
+    raise PetstoreClient.Errors.SerializationException,
       message: "Invalid #{format}: #{inspect(data)}"
   end
 
@@ -1292,7 +1292,7 @@ defmodule PetstoreClient.ObjectSerializer do
     # exhaustion) and raises only on genuine spec drift.
     case module.from_value(data) do
       {:error, _} ->
-        raise PetstoreClient.Errors.SerializationError,
+        raise PetstoreClient.Errors.SerializationException,
               "Unknown enum value #{inspect(data)} for #{inspect(module)}; " <>
                 "allowed values: #{inspect(module.all_values())}"
 
@@ -1356,7 +1356,7 @@ defmodule PetstoreClient.ObjectSerializer do
     if is_nil(resolved) do
       # A payload satisfying none of the declared variants is a contract
       # violation and must fail loudly rather than be silently dropped to nil.
-      raise PetstoreClient.Errors.SerializationError,
+      raise PetstoreClient.Errors.SerializationException,
         message: "No oneOf/anyOf variant matched the JSON"
     else
       resolved
@@ -1373,7 +1373,7 @@ defmodule PetstoreClient.ObjectSerializer do
   # dropped the fields of every later-matching variant, breaking the
   # round-trip for a co-satisfied payload. This collects all matches:
   #
-  #   * zero matches  -> raise SerializationError (contract violation, loud)
+  #   * zero matches  -> raise SerializationException (contract violation, loud)
   #   * one match     -> return that bare variant struct (backward compatible;
   #                      a medication-only or surgery-only payload is unchanged)
   #   * many matches  -> return an `AnyOfComposite` retaining each matched
@@ -1388,7 +1388,7 @@ defmodule PetstoreClient.ObjectSerializer do
       :no_match ->
         # A payload satisfying none of the declared variants is a contract
         # violation and must fail loudly rather than be silently dropped.
-        raise PetstoreClient.Errors.SerializationError,
+        raise PetstoreClient.Errors.SerializationException,
           message: "No oneOf/anyOf variant matched the JSON"
     end
   end
@@ -1463,7 +1463,7 @@ defmodule PetstoreClient.ObjectSerializer do
     result = convert_to_type(data, type_str)
 
     if is_nil(result) do
-      raise PetstoreClient.Errors.SerializationError,
+      raise PetstoreClient.Errors.SerializationException,
         message: "#{inspect(data)} doesn't match the #{type_str} type"
     else
       result
@@ -1477,7 +1477,7 @@ defmodule PetstoreClient.ObjectSerializer do
 
     # A required, non-nullable property that is absent or explicitly null in
     # the wire payload is a contract violation. Fail loudly with a
-    # SerializationError instead of silently building a partial struct (which
+    # SerializationException instead of silently building a partial struct (which
     # would surface as a confusing nil far from the actual fault). Optional and
     # required-but-nullable fields are untouched.
     assert_required_present(data, module)
@@ -1490,7 +1490,7 @@ defmodule PetstoreClient.ObjectSerializer do
 
       Enum.each(Map.keys(data), fn key ->
         unless MapSet.member?(declared, key) do
-          raise PetstoreClient.Errors.SerializationError,
+          raise PetstoreClient.Errors.SerializationException,
             message:
               "Unknown property '#{key}' on #{inspect(module)} (unevaluatedProperties:false)"
         end
@@ -1529,9 +1529,9 @@ defmodule PetstoreClient.ObjectSerializer do
   # A model-typed value that is not a JSON object (a string, number, boolean or
   # array) is a wire-shape failure, not an absent value: raise instead of
   # returning nil, which would drop a nested field silently or surface a
-  # top-level body as the empty-body ApiError.
+  # top-level body as the empty-body ApiException.
   defp deserialize_model(data, module) do
-    raise PetstoreClient.Errors.SerializationError,
+    raise PetstoreClient.Errors.SerializationException,
       message: "Expected a JSON object for #{inspect(module)}, got #{inspect(data)}"
   end
 
@@ -1568,7 +1568,7 @@ defmodule PetstoreClient.ObjectSerializer do
                 nil
 
               is_nil(value) ->
-                raise PetstoreClient.Errors.SerializationError,
+                raise PetstoreClient.Errors.SerializationException,
                   message:
                     "Null additional property '#{key}' for #{inspect(module)}: the value schema is not nullable"
 
@@ -1593,13 +1593,13 @@ defmodule PetstoreClient.ObjectSerializer do
   # as an Elixir integer of any size (misc116).
   defp check_int32!(value, key, module)
        when is_integer(value) and (value < -2_147_483_648 or value > 2_147_483_647) do
-    raise PetstoreClient.Errors.SerializationError,
+    raise PetstoreClient.Errors.SerializationException,
       message: "Value #{value} of '#{key}' for #{inspect(module)} is out of the int32 range"
   end
 
   defp check_int32!(_value, _key, _module), do: :ok
 
-  # Raises SerializationError if any required, non-nullable property declared
+  # Raises SerializationException if any required, non-nullable property declared
   # by `module.required_fields/0` is missing from, or explicitly null in, the
   # already-stringified wire map. See the call site in `deserialize_model/2`.
   defp assert_required_present(data, module) when is_map(data) do
@@ -1607,11 +1607,11 @@ defmodule PetstoreClient.ObjectSerializer do
       Enum.each(module.required_fields(), fn json_key ->
         cond do
           not Map.has_key?(data, json_key) ->
-            raise PetstoreClient.Errors.SerializationError,
+            raise PetstoreClient.Errors.SerializationException,
               message: "Missing required field '#{json_key}' for #{inspect(module)}"
 
           is_nil(Map.get(data, json_key)) ->
-            raise PetstoreClient.Errors.SerializationError,
+            raise PetstoreClient.Errors.SerializationException,
               message: "Required field '#{json_key}' for #{inspect(module)} must not be null"
 
           true ->
@@ -1624,7 +1624,7 @@ defmodule PetstoreClient.ObjectSerializer do
     if function_exported?(module, :required_nullable_fields, 0) do
       Enum.each(module.required_nullable_fields(), fn json_key ->
         unless Map.has_key?(data, json_key) do
-          raise PetstoreClient.Errors.SerializationError,
+          raise PetstoreClient.Errors.SerializationException,
             message: "Missing required field '#{json_key}' for #{inspect(module)}"
         end
       end)
@@ -1647,14 +1647,14 @@ defmodule PetstoreClient.ObjectSerializer do
       ip
     else
       _ ->
-        raise PetstoreClient.Errors.SerializationError,
+        raise PetstoreClient.Errors.SerializationException,
           message: "Invalid IPv#{if size == 4, do: 4, else: 6} address: #{inspect(data)}"
     end
   end
 
   def parse_ip(data, _size),
     do:
-      raise(PetstoreClient.Errors.SerializationError,
+      raise(PetstoreClient.Errors.SerializationException,
         message: "Expected an IP address String, got #{inspect(data)}"
       )
 
@@ -1695,7 +1695,7 @@ defmodule PetstoreClient.ObjectSerializer do
     decimal |> finite_decimal() |> Decimal.to_string(:normal)
   rescue
     error in [ArgumentError] ->
-      reraise PetstoreClient.Errors.SerializationError,
+      reraise PetstoreClient.Errors.SerializationException,
               [
                 message:
                   "Cannot write the decimal #{inspect(decimal)}: #{Exception.message(error)}",
@@ -1707,7 +1707,7 @@ defmodule PetstoreClient.ObjectSerializer do
   @spec finite_decimal(Decimal.t()) :: Decimal.t()
   defp finite_decimal(%Decimal{} = decimal) do
     if Decimal.nan?(decimal) or Decimal.inf?(decimal) do
-      raise PetstoreClient.Errors.SerializationError,
+      raise PetstoreClient.Errors.SerializationException,
         message: "A decimal must be a finite number, got #{inspect(decimal)}"
     else
       decimal

@@ -284,7 +284,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
     @tag bhv: "misc286"
     test "an OAuth server error message names both its HTTP status and its OAuth error code" do
       err =
-        PetstoreClient.Errors.OAuth2ServerError.exception(
+        PetstoreClient.Errors.OAuth2ServerException.exception(
           status_code: 400,
           code: "invalid_grant",
           description: "Code expired"
@@ -478,7 +478,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
         end
 
       # A wrong call order is not an SDK error.
-      refute PetstoreClient.Errors.OpenAPIError.open_api_error?(err)
+      refute PetstoreClient.Errors.OpenAPIException.open_api_error?(err)
     end
 
     @tag bhv: "authoauthtwotokenmgr027"
@@ -715,7 +715,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       PetstoreClient.Auth.OAuth.OAuth2TokenManager.set_api_client(manager, fake_client)
 
       err =
-        assert_raise PetstoreClient.Errors.OAuth2TokenError, fn ->
+        assert_raise PetstoreClient.Errors.OAuth2TokenException, fn ->
           PetstoreClient.Auth.OAuth.OAuth2TokenManager.get_access_token(
             manager,
             "https://auth.example.com/token",
@@ -743,7 +743,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       PetstoreClient.Auth.OAuth.OAuth2TokenManager.set_api_client(manager, fake_client)
 
       err =
-        assert_raise PetstoreClient.Errors.OAuth2TokenError, fn ->
+        assert_raise PetstoreClient.Errors.OAuth2TokenException, fn ->
           PetstoreClient.Auth.OAuth.OAuth2TokenManager.get_access_token(
             manager,
             "https://auth.example.com/token",
@@ -826,7 +826,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       PetstoreClient.Auth.OAuth.OAuth2TokenManager.set_api_client(manager, fake_client)
 
       err =
-        assert_raise PetstoreClient.Errors.OAuth2TokenError, fn ->
+        assert_raise PetstoreClient.Errors.OAuth2TokenException, fn ->
           PetstoreClient.Auth.OAuth.OAuth2TokenManager.get_access_token(
             manager,
             "https://auth.example.com/token",
@@ -848,7 +848,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
         PetstoreClient.Auth.OAuth.OAuth2TokenManager.set_api_client(manager, fake_client)
 
         err =
-          assert_raise PetstoreClient.Errors.OAuth2TokenError, fn ->
+          assert_raise PetstoreClient.Errors.OAuth2TokenException, fn ->
             PetstoreClient.Auth.OAuth.OAuth2TokenManager.get_access_token(
               manager,
               "https://auth.example.com/token",
@@ -875,7 +875,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
         PetstoreClient.Auth.OAuth.OAuth2TokenManager.set_api_client(manager, fake_client)
 
         err =
-          assert_raise PetstoreClient.Errors.OAuth2TokenError, fn ->
+          assert_raise PetstoreClient.Errors.OAuth2TokenException, fn ->
             PetstoreClient.Auth.OAuth.OAuth2TokenManager.get_access_token(
               manager,
               "https://auth.example.com/token",
@@ -1212,7 +1212,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       PetstoreClient.Auth.OAuth.OAuth2TokenManager.get_access_token(manager, token_url, params)
 
       error =
-        assert_raise PetstoreClient.Errors.OAuth2ServerError, fn ->
+        assert_raise PetstoreClient.Errors.OAuth2ServerException, fn ->
           PetstoreClient.Auth.OAuth.OAuth2TokenManager.get_access_token(
             manager,
             token_url,
@@ -1254,7 +1254,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       assert_receive {:token_request, 1}, 5_000
       :ok = PetstoreClient.CancellationToken.cancel(token)
 
-      assert %PetstoreClient.Errors.CancelledError{} = Task.await(task, 1_000)
+      assert %PetstoreClient.Errors.CancelledException{} = Task.await(task, 1_000)
       assert_receive {:token_peer, 1, {:error, :closed}}, 5_000
       :gen_tcp.close(listen)
     end
@@ -1300,7 +1300,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       assert_receive {:token_request, 2}, 5_000
       :ok = PetstoreClient.CancellationToken.cancel(token)
 
-      assert %PetstoreClient.Errors.CancelledError{} = Task.await(task, 1_000)
+      assert %PetstoreClient.Errors.CancelledException{} = Task.await(task, 1_000)
       refute_receive {:token_request, 3}, 300
       :gen_tcp.close(listen)
     end
@@ -1380,7 +1380,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
         "grant_type" => "password"
       })
 
-      assert_raise PetstoreClient.Errors.OAuth2ServerError, fn ->
+      assert_raise PetstoreClient.Errors.OAuth2ServerException, fn ->
         PetstoreClient.Auth.OAuth.OAuth2TokenManager.get_access_token(manager, token_url, %{
           "grant_type" => "refresh_token",
           "refresh_token" => "ref1"
@@ -1488,7 +1488,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
         "grant_type" => "authorization_code"
       })
 
-      assert_raise PetstoreClient.Errors.OAuth2ServerError, fn ->
+      assert_raise PetstoreClient.Errors.OAuth2ServerException, fn ->
         PetstoreClient.Auth.OAuth.OAuth2TokenManager.exchange(manager, token_url, %{
           "grant_type" => "authorization_code"
         })
@@ -1790,8 +1790,8 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       PetstoreClient.Auth.OAuth.OAuth2TokenManager.set_api_client(manager, fake_client)
 
       # Group B fix: token endpoint 4xx responses now raise the typed
-      # OAuth2ServerError (RFC 6749 §5.2), not a generic RuntimeError.
-      assert_raise PetstoreClient.Errors.OAuth2ServerError, fn ->
+      # OAuth2ServerException (RFC 6749 §5.2), not a generic RuntimeError.
+      assert_raise PetstoreClient.Errors.OAuth2ServerException, fn ->
         PetstoreClient.Auth.OAuth.OAuth2TokenManager.get_access_token(
           manager,
           "https://auth.example.com/token",
@@ -1819,7 +1819,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       )
 
       error =
-        assert_raise PetstoreClient.Errors.OAuth2ServerError, fn ->
+        assert_raise PetstoreClient.Errors.OAuth2ServerException, fn ->
           PetstoreClient.Auth.OAuth.OAuth2TokenManager.get_access_token(
             manager,
             "https://auth.example.com/token",
@@ -1846,7 +1846,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       )
 
       error =
-        assert_raise PetstoreClient.Errors.OAuth2ServerError, fn ->
+        assert_raise PetstoreClient.Errors.OAuth2ServerException, fn ->
           PetstoreClient.Auth.OAuth.OAuth2TokenManager.get_access_token(
             manager,
             "https://auth.example.com/token",
@@ -1861,7 +1861,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
     @tag bhv: "authoauthtwotokenmgr036"
     test "token response missing access token throws typed error" do
       # A 2xx response whose body omits access_token must surface as the typed
-      # OAuth2TokenError, not silently cache an empty token.
+      # OAuth2TokenException, not silently cache an empty token.
       fake_client =
         FakeApiClient.new([
           %PetstoreClient.ApiHttpResponse{
@@ -1873,7 +1873,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       {:ok, manager} = PetstoreClient.Auth.OAuth.OAuth2TokenManager.start_link()
       PetstoreClient.Auth.OAuth.OAuth2TokenManager.set_api_client(manager, fake_client)
 
-      assert_raise PetstoreClient.Errors.OAuth2TokenError, fn ->
+      assert_raise PetstoreClient.Errors.OAuth2TokenException, fn ->
         PetstoreClient.Auth.OAuth.OAuth2TokenManager.get_access_token(
           manager,
           "https://auth.example.com/token",
@@ -1907,7 +1907,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
     # RFC 6749 §3.2 forbids redirects at the token endpoint, so the manager
     # must refuse the whole 300-399 range, not only the body-preserving
     # 307/308, rather than replay the credential-bearing POST. Like any non-2xx
-    # answer, the refusal is an OAuth2ServerError carrying that status.
+    # answer, the refusal is an OAuth2ServerException carrying that status.
 
     @tag bhv: "authoauthtwotokenmgr033"
     test "token endpoint redirect is rejected" do
@@ -1925,7 +1925,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
         PetstoreClient.Auth.OAuth.OAuth2TokenManager.set_api_client(manager, fake_client)
 
         err =
-          assert_raise PetstoreClient.Errors.OAuth2ServerError, fn ->
+          assert_raise PetstoreClient.Errors.OAuth2ServerException, fn ->
             PetstoreClient.Auth.OAuth.OAuth2TokenManager.get_access_token(
               manager,
               "https://auth.example.com/token",
@@ -1937,9 +1937,9 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       end
     end
 
-    # Token endpoint: a 2xx body that is not JSON is an OAuth2TokenError (never
+    # Token endpoint: a 2xx body that is not JSON is an OAuth2TokenException (never
     # a leaked Jason.DecodeError), and a transport failure propagates as the
-    # NetworkError / NetworkTimeoutError it already is.
+    # NetworkException / NetworkTimeoutException it already is.
     @tag bhv: "authoauthtwotokenmgr037"
     test "token transport failure propagates network exception" do
       fetch = fn response ->
@@ -1958,21 +1958,21 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       end
 
       err =
-        assert_raise PetstoreClient.Errors.OAuth2TokenError, fn ->
+        assert_raise PetstoreClient.Errors.OAuth2TokenException, fn ->
           fetch.(%PetstoreClient.ApiHttpResponse{status_code: 200, body: "<html>ok</html>"})
         end
 
       assert err.message == "Token response is not valid JSON"
 
       err =
-        assert_raise PetstoreClient.Errors.OAuth2TokenError, fn ->
+        assert_raise PetstoreClient.Errors.OAuth2TokenException, fn ->
           fetch.(%PetstoreClient.ApiHttpResponse{status_code: 200, body: "[1, 2]"})
         end
 
       assert err.message == "Token response is not a JSON object"
 
       err =
-        assert_raise PetstoreClient.Errors.OAuth2TokenError, fn ->
+        assert_raise PetstoreClient.Errors.OAuth2TokenException, fn ->
           fetch.(%PetstoreClient.ApiHttpResponse{
             status_code: 200,
             body: ~s({"access_token": ""})
@@ -1981,19 +1981,19 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
 
       assert err.message == "Token response missing or empty access_token field"
 
-      assert_raise PetstoreClient.Errors.NetworkError, fn ->
-        fetch.(PetstoreClient.Errors.NetworkError.exception(message: "connection refused"))
+      assert_raise PetstoreClient.Errors.NetworkException, fn ->
+        fetch.(PetstoreClient.Errors.NetworkException.exception(message: "connection refused"))
       end
 
-      assert_raise PetstoreClient.Errors.NetworkTimeoutError, fn ->
-        fetch.(PetstoreClient.Errors.NetworkTimeoutError.exception(message: "timed out"))
+      assert_raise PetstoreClient.Errors.NetworkTimeoutException, fn ->
+        fetch.(PetstoreClient.Errors.NetworkTimeoutException.exception(message: "timed out"))
       end
     end
 
     @tag bhv: "authoauthtwotokenmgr032"
     test "token endpoint error response parsed to typed error" do
       # RFC 6749 §5.2: a 4xx response with a JSON error object must surface as a
-      # typed OAuth2ServerError carrying code/description/uri.
+      # typed OAuth2ServerException carrying code/description/uri.
       fake_client =
         FakeApiClient.new([
           %PetstoreClient.ApiHttpResponse{
@@ -2011,7 +2011,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       PetstoreClient.Auth.OAuth.OAuth2TokenManager.set_api_client(manager, fake_client)
 
       error =
-        assert_raise PetstoreClient.Errors.OAuth2ServerError, fn ->
+        assert_raise PetstoreClient.Errors.OAuth2ServerException, fn ->
           PetstoreClient.Auth.OAuth.OAuth2TokenManager.get_access_token(
             manager,
             "https://auth.example.com/token",
@@ -2090,7 +2090,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       end
 
       for refused <- ["DPoP", "mac", "N_A", 5] do
-        err = assert_raise PetstoreClient.Errors.OAuth2TokenError, fn -> fetch.(refused) end
+        err = assert_raise PetstoreClient.Errors.OAuth2TokenException, fn -> fetch.(refused) end
         assert err.message == "Unsupported token_type in token response"
       end
     end
@@ -2103,7 +2103,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       assert PetstoreClient.Auth.OAuth.OAuth2TokenManager.stop(manager) == :ok
 
       err =
-        assert_raise PetstoreClient.Errors.OAuth2TokenError, fn ->
+        assert_raise PetstoreClient.Errors.OAuth2TokenException, fn ->
           PetstoreClient.Auth.OAuth.OAuth2TokenManager.get_access_token(
             manager,
             "https://auth.example.com/token",
@@ -2179,7 +2179,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       {:ok, manager} = PetstoreClient.Auth.OAuth.OAuth2TokenManager.start_link()
       PetstoreClient.Auth.OAuth.OAuth2TokenManager.set_api_client(manager, fake_client)
 
-      assert_raise PetstoreClient.Errors.OAuth2ServerError, fn ->
+      assert_raise PetstoreClient.Errors.OAuth2ServerException, fn ->
         PetstoreClient.Auth.OAuth.OAuth2TokenManager.exchange(
           manager,
           "https://auth.example.com/token",
@@ -2323,7 +2323,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       for {body, message} <- cases do
         {auth, _pauses} = device_authenticator(FakeApiClient.new([json_response(200, body)]))
 
-        assert_raise PetstoreClient.Errors.OAuth2TokenError, message, fn ->
+        assert_raise PetstoreClient.Errors.OAuth2TokenException, message, fn ->
           OAuth2DeviceAuthorizationAuthenticator.request_device_authorization(auth)
         end
       end
@@ -2334,7 +2334,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
         )
 
       error =
-        assert_raise PetstoreClient.Errors.OAuth2ServerError, fn ->
+        assert_raise PetstoreClient.Errors.OAuth2ServerException, fn ->
           OAuth2DeviceAuthorizationAuthenticator.request_device_authorization(auth)
         end
 
@@ -2385,7 +2385,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
           device_authenticator(FakeApiClient.new([json_response(400, %{"error" => code})]))
 
         error =
-          assert_raise PetstoreClient.Errors.OAuth2ServerError, fn ->
+          assert_raise PetstoreClient.Errors.OAuth2ServerException, fn ->
             OAuth2DeviceAuthorizationAuthenticator.poll_for_token(auth, device_authorization())
           end
 
@@ -2400,7 +2400,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
 
       {auth, pauses} = device_authenticator(fake_client)
 
-      assert_raise PetstoreClient.Errors.OAuth2TokenError,
+      assert_raise PetstoreClient.Errors.OAuth2TokenException,
                    "Device authorization expired before the user approved it",
                    fn ->
                      OAuth2DeviceAuthorizationAuthenticator.poll_for_token(
