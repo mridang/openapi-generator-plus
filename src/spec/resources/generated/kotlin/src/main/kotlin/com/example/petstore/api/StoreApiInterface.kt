@@ -45,6 +45,8 @@ import com.example.petstore.api.options.PlaceOrderOptions
 import com.example.petstore.api.options.ReserveStockOptions
 import com.example.petstore.api.options.SearchStoreOptions
 import com.example.petstore.api.options.SubmitAllowanceOptions
+import com.example.petstore.api.options.SubmitTicket0Options
+import com.example.petstore.api.options.SubmitTicketOptions
 import com.example.petstore.api.options.TraceMemoOptions
 import com.example.petstore.api.options.WatchNoticesOptions
 import com.example.petstore.api.options.WatchOrderEnvelopesOptions
@@ -60,6 +62,7 @@ import com.example.petstore.models.NativeValues
 import com.example.petstore.models.Order
 import com.example.petstore.models.ReserveStockResponse
 import com.example.petstore.models.StockItem
+import com.example.petstore.models.SubmitTicket
 import com.example.petstore.models.Swatch
 import com.example.petstore.models.TreeNode
 import java.math.BigDecimal
@@ -336,6 +339,24 @@ interface StoreApiInterface {
         allowance: Allowance,
         options: SubmitAllowanceOptions? = null,
     ): ApiResult<Unit>
+
+    /** The `submitTicket` operation. */
+    suspend fun submitTicket(
+        submitTicket: SubmitTicket,
+        options: SubmitTicketOptions? = null,
+    ): SubmitTicket
+
+    /** The `submitTicket` operation with its status code, headers and body. */
+    suspend fun submitTicketWithHttpInfo(
+        submitTicket: SubmitTicket,
+        options: SubmitTicketOptions? = null,
+    ): ApiResult<SubmitTicket>
+
+    /** The `submitTicket_0` operation. */
+    suspend fun submitTicket_0(options: SubmitTicket0Options? = null): Unit
+
+    /** The `submitTicket_0` operation with its status code, headers and body. */
+    suspend fun submitTicket_0WithHttpInfo(options: SubmitTicket0Options? = null): ApiResult<Unit>
 
     /** The `traceMemo` operation. */
     suspend fun traceMemo(

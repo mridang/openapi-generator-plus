@@ -514,9 +514,9 @@ All API methods are asynchronous; call them from a coroutine.
 Models are generated as Kotlin data classes in the `com.example.petstore.models` package; a model is copied with a changed property through `copy`.
 
 ```kotlin file
-import com.example.petstore.models.Account
+import com.example.petstore.models.AccessRefusal
 
-fun withSameId(model: Account, other: Account): Account = model.copy(id = other.id)
+fun withSameError(model: AccessRefusal, other: AccessRefusal): AccessRefusal = model.copy(error = other.error)
 ```
 
 ## Binary / File Uploads
