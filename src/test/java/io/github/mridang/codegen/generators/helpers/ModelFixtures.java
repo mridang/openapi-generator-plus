@@ -202,6 +202,15 @@ public final class ModelFixtures {
         return s;
     }
 
+    /** An allOf of the given members. */
+    public static Schema<?> allOf(Schema<?>... members) {
+        Schema<Object> s = new Schema<>();
+        List<Schema> all = new java.util.ArrayList<>();
+        Collections.addAll(all, members);
+        s.setAllOf(all);
+        return s;
+    }
+
     /** An array of the given items. */
     public static Schema<?> array(Schema<?> items) {
         Schema<Object> s = new Schema<>();

@@ -73,6 +73,19 @@ public final class ModelResolver {
 
     private static ModelGraph resolve(Map<String, Schema<?>> components, @Nullable ModelDescriptor descriptor,
             boolean freeFormObjectIsAny) {
+        return run(components, descriptor, freeFormObjectIsAny).graph();
+    }
+
+    /**
+     * Resolves a document and keeps the resolver, so a schema outside the components can be resolved
+     * against the same aliases and models afterwards ({@link #resolveOperationType}).
+     */
+    static ModelResolver run(Map<String, Schema<?>> components, @Nullable ModelDescriptor descriptor) {
+        return run(components, descriptor, descriptor != null && descriptor.freeFormObjectIsAny());
+    }
+
+    private static ModelResolver run(Map<String, Schema<?>> components, @Nullable ModelDescriptor descriptor,
+            boolean freeFormObjectIsAny) {
         ModelResolver resolver = new ModelResolver(components, descriptor, freeFormObjectIsAny);
         for (String name : new TreeMap<>(components).keySet()) {
             resolver.componentType(name);
@@ -84,8 +97,46 @@ public final class ModelResolver {
                 tuples.put(e.getKey(), (TypeNode.Tuple) resolver.aliases.get(e.getKey()));
             }
         }
-        return ModelGraph.of(resolver.models.values(), resolver.diagnostics, new ArrayList<>(components.keySet()),
-                tuples);
+        resolver.graph = ModelGraph.of(resolver.models.values(), resolver.diagnostics,
+                new ArrayList<>(components.keySet()), tuples);
+        return resolver;
+    }
+
+    /** The graph of the components, built once by {@link #run}. */
+    @Nullable
+    private ModelGraph graph;
+
+    /** True while a schema in operation position is resolved: it may name a model, never declare one. */
+    private boolean operationPosition;
+
+    private static final ModelId OPERATION = ModelId.of("(operation)");
+
+    /** The graph of the components this resolver was run over. */
+    ModelGraph graph() {
+        return java.util.Objects.requireNonNull(graph, "the resolver has not run");
+    }
+
+    /**
+     * Resolves the type of a schema in operation position (a parameter, a body, a response, a header or a
+     * schema inline in one of them). A reference or an alias resolves as it does in a model, so the type is
+     * the one the model graph decided. An inline enum is its base scalar and an inline schema that would
+     * declare a model is any, each with a diagnostic where a model was lost: an operation never adds a
+     * model to the graph.
+     *
+     * @return the type, and in {@code diagnostics} what was lost
+     */
+    TypeNode resolveOperationType(Schema<?> schema, List<String> diagnostics) {
+        int before = this.diagnostics.size();
+        operationPosition = true;
+        try {
+            return resolveType(OPERATION, "type", schema, 0);
+        } finally {
+            operationPosition = false;
+            diagnostics.addAll(this.diagnostics.subList(before, this.diagnostics.size()));
+            while (this.diagnostics.size() > before) {
+                this.diagnostics.remove(this.diagnostics.size() - 1);
+            }
+        }
     }
 
     /** True when a schema is declared as a model rather than an alias. */
@@ -123,17 +174,40 @@ public final class ModelResolver {
 
     /**
      * The reference a schema is only a wrapper of: an {@code allOf} of one {@code $ref} that adds
-     * annotations (a default, a description) and no structure. Returns the schema itself otherwise.
+     * annotations (a default, a description, a restated type) and no structure, alone or next to
+     * members that only annotate (the {@code [$ref, {default, type}]} form a document uses for a
+     * reference with a default). Returns the schema itself otherwise.
      */
     @SuppressWarnings("rawtypes")
     private static Schema<?> unwrapSoleRef(Schema<?> s) {
-        if (s.get$ref() == null && s.getAllOf() != null && s.getAllOf().size() == 1
-                && s.getAllOf().get(0).get$ref() != null && !nonEmpty(s.getOneOf())
-                && !nonEmpty(s.getAnyOf())
+        if (s.get$ref() == null && s.getAllOf() != null && !s.getAllOf().isEmpty()
+                && !nonEmpty(s.getOneOf()) && !nonEmpty(s.getAnyOf())
                 && (s.getProperties() == null || s.getProperties().isEmpty()) && s.getItems() == null) {
-            return (Schema<?>) s.getAllOf().get(0);
+            Schema<?> only = null;
+            for (Object member : s.getAllOf()) {
+                Schema<?> m = (Schema<?>) member;
+                if (m.get$ref() != null) {
+                    if (only != null) {
+                        return s;
+                    }
+                    only = m;
+                } else if (!annotationOnly(m)) {
+                    return s;
+                }
+            }
+            return only == null ? s : only;
         }
         return s;
+    }
+
+    /** True for a member of an {@code allOf} that declares no structure: it only annotates the reference beside it. */
+    @SuppressWarnings("rawtypes")
+    private static boolean annotationOnly(Schema<?> m) {
+        return m.get$ref() == null && (m.getProperties() == null || m.getProperties().isEmpty())
+                && m.getItems() == null && !nonEmpty(m.getAllOf()) && !nonEmpty(m.getOneOf())
+                && !nonEmpty(m.getAnyOf()) && m.getAdditionalProperties() == null
+                && (m.getEnum() == null || m.getEnum().isEmpty()) && m.getNot() == null
+                && m.getDiscriminator() == null;
     }
 
     /** Whether a schema is the {@code null} type: {@code type: null} or {@code types: [null]}. */
@@ -787,6 +861,13 @@ public final class ModelResolver {
         Schema<?> wrapped = singleReference(s);
         if (wrapped != null) {
             return resolveType(holder, location, wrapped, depth + 1);
+        }
+        if (operationPosition && isModel(s)) {
+            if (hasEnumValues(s) && !nonEmpty(s.getOneOf()) && !nonEmpty(s.getAnyOf())) {
+                return scalarOf(s, descriptor);
+            }
+            diagnostics.add("an inline schema with its own structure in an operation declares no model; treated as any");
+            return TypeNode.Scalar.of(TypeNode.ScalarKind.ANY, TypeNode.Wire.JSON_NUMBER);
         }
         if (isModel(s)) {
             ModelId id = ModelId.inline(holder, location);

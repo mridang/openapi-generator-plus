@@ -1137,6 +1137,10 @@ Model rules a language needs that the other languages do not are descriptor data
 - `.github` workflows are not edited from this repo; never pipe a maven build into `tail` (save to a file and grep it); regenerate goldens, never hand-edit.
 - Goldens are committed all twelve current; a `ContainerLaunchException`, `404 exec` or exit 137 is infrastructure, re-run that language once before concluding.
 
+## Operation types (D276, #337)
+
+`model/OperationTypes` (owned by the shared model package, because it reads the resolver, the decisions and the renderer, and moves to an operation package with the operation generator) decides the printed type, the named models and the imports of every operation-position schema. `AbstractBetterCodegen.getTypeDeclaration(Schema)` and `getParameterDataType` only ask it; they hold no decision. The operation-position printing rules (scalars, sets, erased containers, the free-form object, qualified built-ins) are `ModelRenderer.operationTypeText`, and their per-language data is in the descriptor (`operationScalarText`, `freeFormObjectText`, `setsOnlyInModels`, `qualifiedBuiltins`). Tested by `OperationTypesTest` and the `everySdk...` tests of `AbstractBetterCodegenTest`.
+
 ## Verify
 
 ```bash

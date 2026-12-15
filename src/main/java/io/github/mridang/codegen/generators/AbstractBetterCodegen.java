@@ -102,6 +102,7 @@ import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.ModelId;
 import io.github.mridang.codegen.generators.model.Shape;
 import io.github.mridang.codegen.generators.model.NamePipeline;
+import io.github.mridang.codegen.generators.model.OperationTypes;
 import io.github.mridang.codegen.generators.model.PipelineInput;
 import io.github.mridang.codegen.generators.model.PropertyNames;
 import io.github.mridang.codegen.generators.model.SharedModelGenerator;
@@ -531,40 +532,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected abstract ModelDescriptor modelDescriptor();
 
-    /**
-     * The openapi-generator type keys ({@link DefaultCodegen#getSchemaType} returns one for every
-     * primitive schema) and the scalar kind each one is. A language with a model descriptor gets
-     * its type mapping from this table and its scalar texts, so it registers no type itself.
-     */
-    private static final Map<String, TypeNode.ScalarKind> SCALAR_TYPE_KEYS = Map.ofEntries(
-            Map.entry("string", TypeNode.ScalarKind.STRING),
-            Map.entry("char", TypeNode.ScalarKind.STRING),
-            Map.entry("boolean", TypeNode.ScalarKind.BOOL),
-            Map.entry("int", TypeNode.ScalarKind.INT32),
-            Map.entry("integer", TypeNode.ScalarKind.INT32),
-            Map.entry("long", TypeNode.ScalarKind.INT64),
-            Map.entry("short", TypeNode.ScalarKind.INT16),
-            Map.entry("float", TypeNode.ScalarKind.FLOAT32),
-            Map.entry("double", TypeNode.ScalarKind.FLOAT64),
-            Map.entry("number", TypeNode.ScalarKind.NUMBER),
-            Map.entry("decimal", TypeNode.ScalarKind.DECIMAL),
-            Map.entry("BigDecimal", TypeNode.ScalarKind.DECIMAL),
-            Map.entry("date", TypeNode.ScalarKind.DATE),
-            Map.entry("DateTime", TypeNode.ScalarKind.DATE_TIME),
-            Map.entry("date-time", TypeNode.ScalarKind.DATE_TIME),
-            Map.entry("time", TypeNode.ScalarKind.TIME),
-            Map.entry("duration", TypeNode.ScalarKind.DURATION),
-            Map.entry("ipv4", TypeNode.ScalarKind.IPV4),
-            Map.entry("ipv6", TypeNode.ScalarKind.IPV6),
-            Map.entry("UUID", TypeNode.ScalarKind.UUID),
-            Map.entry("URI", TypeNode.ScalarKind.URI),
-            Map.entry("ByteArray", TypeNode.ScalarKind.BYTES),
-            Map.entry("byte", TypeNode.ScalarKind.BYTES),
-            Map.entry("binary", TypeNode.ScalarKind.BINARY),
-            Map.entry("file", TypeNode.ScalarKind.BINARY),
-            Map.entry("object", TypeNode.ScalarKind.OBJECT),
-            Map.entry("AnyType", TypeNode.ScalarKind.ANY));
-
     /** The openapi-generator type key of each string format a descriptor may name in {@code formats}. */
     private static final Map<String, String> FORMAT_TYPE_KEYS = Map.of("email", "Email");
 
@@ -580,7 +547,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * every container key the descriptor's container name.
      */
     private void applyTypeVocabulary(final ModelDescriptor descriptor) {
-        for (final Map.Entry<String, TypeNode.ScalarKind> key : SCALAR_TYPE_KEYS.entrySet()) {
+        for (final Map.Entry<String, TypeNode.ScalarKind> key : ModelDescriptor.SCALAR_TYPE_KEYS.entrySet()) {
             if (!key.getValue().optional() || descriptor.declaresScalar(key.getValue())) {
                 typeMapping.put(key.getKey(), descriptor.scalarText(key.getValue()));
             }
@@ -3071,7 +3038,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             }
             final String itemType = itemsProp != null && itemsProp.isEnum
                     && itemsProp.allowableValues != null
-                    ? inlineEnumType(itemsProp) : getTypeDeclaration(items);
+                    ? inlineEnumType(itemsProp) : legacyTypeDeclaration(items);
             return formatArrayDefault(resolved, itemType, elements);
         }
         if (ModelUtils.isMapSchema(resolved)) {
@@ -3092,7 +3059,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 }
                 entries.add(Map.entry(key, literal));
             }
-            return formatMapDefault(resolved, getTypeDeclaration(values), entries);
+            return formatMapDefault(resolved, legacyTypeDeclaration(values), entries);
         }
         if (!unionVariants(resolved).isEmpty()) {
             return unionLiteral(resolved, value, prop == null ? null : prop.dataType);
@@ -3114,8 +3081,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
         final boolean plainString = ModelUtils.isStringSchema(resolved)
                 && (resolved.getEnum() == null || resolved.getEnum().isEmpty())
-                && getTypeDeclaration(resolved).equals(
-                        getTypeDeclaration(new io.swagger.v3.oas.models.media.StringSchema()));
+                && legacyTypeDeclaration(resolved).equals(
+                        legacyTypeDeclaration(new io.swagger.v3.oas.models.media.StringSchema()));
         final boolean scalar = (ModelUtils.isIntegerSchema(resolved)
                         || ModelUtils.isNumberSchema(resolved)
                         || ModelUtils.isBooleanSchema(resolved))
@@ -3432,7 +3399,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final String branchType = variant.get$ref() != null
                 && !(aliased != null && isScalarAlias(aliased))
                 ? toModelName(ModelUtils.getSimpleRef(variant.get$ref()))
-                : getTypeDeclaration(aliased != null ? aliased : variant);
+                : legacyTypeDeclaration(aliased != null ? aliased : variant);
         final String wrapped = literal == null ? null
                 : formatUnionDefault(unionType, branch, branchType, literal,
                         union.getOneOf() == null || union.getOneOf().isEmpty());
@@ -3947,6 +3914,23 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @SuppressWarnings("rawtypes")
     @Override
     public String getTypeDeclaration(Schema schema) {
+        final SharedModelGenerator.Result decided = schema == null ? null : sharedModels();
+        if (decided != null && !sharedBuilding) {
+            final String text = decidedTypeText(decided, schema);
+            if (text != null) {
+                return text;
+            }
+        }
+        return legacyTypeDeclaration(schema);
+    }
+
+    /**
+     * The type declaration of a schema as the parent generator's hooks print it: used for binary content,
+     * which a language streams (a reader, a body source) where a model holds bytes, and for the literal of
+     * a default value.
+     */
+    @SuppressWarnings("rawtypes")
+    private String legacyTypeDeclaration(final Schema schema) {
         final ModelDescriptor descriptor = modelDescriptor();
         if (!descriptor.declaresTypes()) {
             return sharedTypeDeclaration(schema);
@@ -3964,6 +3948,64 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             return DescriptorTypes.modelReference(toModelName(type), descriptor, modelPackage);
         }
         return type;
+    }
+
+    /**
+     * The printed type of a schema as the shared generator decided it, with a warning for what it could not
+     * resolve: an operation prints the type the models print and never a name no model declares.
+     */
+    @SuppressWarnings("rawtypes")
+    @Nullable
+    private String decidedTypeText(final SharedModelGenerator.Result decided, final Schema schema) {
+        final OperationTypes.Resolved resolved = decided.operationTypes().resolve(schema);
+        for (final String lost : resolved.diagnostics()) {
+            if (warnedTypeDiagnostics.add(lost)) {
+                LOGGER.warn("operation type: {}", lost);
+            }
+        }
+        return carriesBinary(resolved.node()) ? null : resolved.text();
+    }
+
+    private static boolean carriesBinary(@Nullable final TypeNode node) {
+        if (node instanceof TypeNode.Scalar) {
+            return ((TypeNode.Scalar) node).kind() == TypeNode.ScalarKind.BINARY;
+        }
+        if (node instanceof TypeNode.ListOf) {
+            return carriesBinary(((TypeNode.ListOf) node).item());
+        }
+        if (node instanceof TypeNode.MapOf) {
+            return carriesBinary(((TypeNode.MapOf) node).value());
+        }
+        return false;
+    }
+
+    private final Set<String> warnedTypeDiagnostics = new HashSet<>();
+
+    /**
+     * The type of a parameter whose schema is a reference: the type the shared generator decided for the
+     * schema, so an alias of a scalar prints as the scalar and an enum as its model, never the raw model
+     * name of the base class.
+     */
+    @Override
+    @SuppressWarnings("rawtypes")
+    protected String getParameterDataType(final Parameter parameter, final Schema parameterSchema) {
+        final SharedModelGenerator.Result decided = sharedModels();
+        if (decided != null && !sharedBuilding && parameter.get$ref() == null
+                && parameterSchema != null && parameterSchema.get$ref() != null) {
+            final OperationTypes.Resolved resolved = decided.operationTypes().resolve(parameterSchema);
+            // A parameter names a model by its bare name (the file imports it); anything else is the decided type.
+            if (resolved.node() instanceof TypeNode.Ref) {
+                final DecidedModel model = decided.models().get(((TypeNode.Ref) resolved.node()).target());
+                if (model != null) {
+                    return model.typeName();
+                }
+            }
+            final String text = decidedTypeText(decided, parameterSchema);
+            if (text != null) {
+                return text;
+            }
+        }
+        return super.getParameterDataType(parameter, parameterSchema);
     }
 
     @SuppressWarnings("rawtypes")
@@ -4149,7 +4191,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final boolean typed = values.get$ref() != null
                 || values.getType() != null
                 || (values.getTypes() != null && !values.getTypes().isEmpty());
-        return typed ? getTypeDeclaration(values) : null;
+        return typed ? legacyTypeDeclaration(values) : null;
     }
 
     /**
@@ -8490,7 +8532,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 final Map<?, ?> entry = (Map<?, ?>) item;
                 final String status = String.valueOf(entry.get("status"));
                 final String type =
-                        getTypeDeclaration(new Schema<>().$ref(String.valueOf(entry.get("ref"))));
+                        legacyTypeDeclaration(new Schema<>().$ref(String.valueOf(entry.get("ref"))));
                 final Map<String, Object> variant =
                         byType.computeIfAbsent(
                                 type,
@@ -13105,8 +13147,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             final java.util.regex.Matcher token = IDENTIFIER_TOKEN.matcher(text);
             while (token.find()) {
                 if (names.contains(token.group())) {
-                    final DecidedModel model = Objects.requireNonNull(byName.get(token.group()),
-                            () -> "No decided model for '" + token.group() + "' in the type '" + text + "'");
+                    final DecidedModel model = byName.get(token.group());
+                    if (model == null) {
+                        LOGGER.warn("No decided model for '{}' in the type '{}'; no import is planned for it",
+                                token.group(), text);
+                        continue;
+                    }
                     byId.put(model.id(), model);
                     models.add(model.id());
                 }

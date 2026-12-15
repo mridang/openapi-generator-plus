@@ -97,8 +97,9 @@ public class MultipleSuccessResponsesRule implements CustomNormalizationRule {
             openAPI.setComponents(new Components());
         }
         final Components components = openAPI.getComponents();
-        final String base = Character.toUpperCase(operation.getOperationId().charAt(0))
-                + operation.getOperationId().substring(1);
+        // A slash or a tilde in the key would make every reference to the component a broken JSON pointer.
+        final String id = operation.getOperationId().replace('/', '_').replace('~', '_');
+        final String base = Character.toUpperCase(id.charAt(0)) + id.substring(1);
 
         final List<String> refs = new ArrayList<>(java.util.Collections.nCopies(distinct.size(), (String) null));
         final List<Map<String, String>> mapping = new ArrayList<>();
