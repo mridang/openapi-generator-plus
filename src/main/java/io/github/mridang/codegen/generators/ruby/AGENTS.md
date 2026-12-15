@@ -550,7 +550,6 @@ Ruby declares its models in `RubyModelDescriptor` (see the shared file, section 
 What `BetterRubyCodegen` still does with models, each for a reason that is not a model decision:
 
 - `postProcessAllModels`: records the wire name of the README's `format: byte` example property. It reads models and changes none.
-- `modelFileFolder`: the Zeitwerk directory layout of model files (`lib/<module>/<package>`).
 - `sdkOwnTypeNames`: the runtime fact that the generated signatures name `Array`, `Hash`, `String` and so on, which the shared naming reads so a model of that name takes the `Model` suffix.
 - `docArrayType`, `docMapType`, `docUntypedValueType`, `docLeafType`: the RBS spelling of operation parameter types (the Options classes).
 - `getAlternateQuoteEscapes`, `escapeUnsafeCharacters`, `escapeText`: literal and comment syntax.

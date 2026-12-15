@@ -769,6 +769,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final String pkg = configuredPackage();
         return pattern.replace("{packagePath}", pkg.replace('.', '/'))
                 .replace("{packageName}", pkg)
+                .replace("{modulePath}", Objects.toString(additionalProperties.get("modulePath"), ""))
                 .replace("{modelPackage}", modelPackage)
                 .replace("{apiPackagePath}", apiPackage.replace('.', '/'))
                 .replace("{apiPackage}", apiPackage)

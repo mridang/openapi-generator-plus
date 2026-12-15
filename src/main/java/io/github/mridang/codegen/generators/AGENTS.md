@@ -1014,7 +1014,7 @@ The shared model code makes the same 30 decisions for every language. Rows 25 to
 | 8 | Enum member name | `toEnumVarName` (shared, plus overrides) and `dedupeEnumNames` | `NamePipeline` |
 | 9 | Reserved word escape | `escapeReservedWord` overrides | `names.reserved`, `names.escape` |
 | 10 | Identifier casing per kind | `getVarCasing`, `getEnumCasing`, `getFilenameCasing` | `casing` in descriptor |
-| 11 | File name and path | `toModelFilename`, `modelFileFolder`, `apiFileFolder` (ruby and php only) | `layout`, `apiLayout`, `NamePipeline` |
+| 11 | File name and path | `toModelFilename`, `modelFileFolder`, `apiFileFolder` (php only) | `layout`, `apiLayout`, `NamePipeline` |
 | 12 | Nullability spelling | `markWritesNull`, `getTypeDeclaration`, property post-processing | `fieldCells`, `Field.presence` |
 | 13 | Written null (D222) | `markWritesNull` and per-language encoders | `DecidedField.writesNull`, `capabilities.writesNull` |
 | 14 | Absent-able and required | property post-processing | `DecidedField.absentable` |

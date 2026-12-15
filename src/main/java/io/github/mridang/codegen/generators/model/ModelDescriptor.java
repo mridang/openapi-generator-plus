@@ -1737,8 +1737,8 @@ public final class ModelDescriptor {
 
     /**
      * The directory pattern of an API file. It names the layout placeholders
-     * {@code {sourceFolder}}, {@code {packageName}}, {@code {packagePath}} and
-     * {@code {apiPackagePath}}.
+     * {@code {sourceFolder}}, {@code {packageName}}, {@code {packagePath}},
+     * {@code {modulePath}} and {@code {apiPackagePath}}.
      */
     public String apiDir() {
         return apiDir;

@@ -196,7 +196,8 @@ public final class RubyModelDescriptor {
                 .defaultRules(true, true, true)
                 .importLine("require '{0}'")
                 .builtinTypes(java.util.List.of("String", "Boolean", "Integer", "Float", "Date", "Time", "Object", "NilClass", "File", "Array", "Hash", "Set", "Tod", "ISO8601"))
-                .layout("lib/{module}/models", "{Name}.rb")
+                .layout("lib/{modulePath}/models", "{Name}.rb")
+                .apiLayout("lib/{modulePath}/api")
                 .importFor("BigDecimal", "bigdecimal")
                 .importFor("IPAddr", "ipaddr")
                 // A free-form object property is the any type, as in the other SDKs.

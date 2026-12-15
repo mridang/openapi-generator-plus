@@ -1053,33 +1053,6 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         }
     }
 
-    /** The Zeitwerk layout of model files: {@code lib/<module>/<modelPackage>}. */
-    @Override
-    public String modelFileFolder() {
-        final String path = moduleName.replaceAll("::", "/");
-        return Path.of(
-                        getOutputDir(),
-                        LIB_FOLDER,
-                        NamingConvention.SNAKE_CASE.apply(path),
-                        modelPackage().replace(".", File.separator))
-                .toString();
-    }
-
-    /**
-     * Builds the output directory for API source files. The
-     * path follows the Zeitwerk layout: {@code lib/<module>/<apiPackage>}.
-     */
-    @Override
-    public String apiFileFolder() {
-        final String path = moduleName.replaceAll("::", "/");
-        return Path.of(
-                        getOutputDir(),
-                        LIB_FOLDER,
-                        NamingConvention.SNAKE_CASE.apply(path),
-                        apiPackage().replace(".", File.separator))
-                .toString();
-    }
-
     /** An RBS generic is written with square brackets: an array is {@code Array[T]}, a set {@code Set[T]}. */
     @Override
     protected String docArrayType(String item, @Nullable String container, boolean parameter) {
