@@ -175,12 +175,6 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
 
     /** {@inheritDoc} */
     @Override
-    protected NamingConvention getOperationIdCasing() {
-        return NamingConvention.SNAKE_CASE;
-    }
-
-    /** {@inheritDoc} */
-    @Override
     protected String getFormatterDockerImage() {
         return "rust:1.96@sha256:fb328f0f58becb23ba1719940a2c94ece8b0b48afa837d05b79ef64bc1e18f6e";
     }
@@ -2096,47 +2090,6 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         } catch (IOException e) {
             LOGGER.warn("Failed to write mod.rs in {}: {}", dir, e.getMessage());
         }
-    }
-
-    /**
-     * The names an operation signature or body already uses: the injected arguments ({@code
-     * options}, {@code server}, {@code request_content_type}) and the locals of the operation
-     * body. A parameter named like one is renamed so it cannot be shadowed or collide (F1055).
-     */
-    @Override
-    protected Set<String> getInjectedArgumentNames() {
-        return Set.of(
-                "options",
-                "server",
-                "request_content_type",
-                "timeout",
-                "max_retries",
-                "header",
-                "raw_query",
-                "call_options",
-                "path",
-                "query_params",
-                "header_params",
-                "cookie_parts",
-                "form_pairs",
-                "headers",
-                "auth",
-                "params",
-                "result",
-                "status_code",
-                "raw_body",
-                "server_url",
-                "opts",
-                "items",
-                "multipart",
-                "request_body",
-                "object_pairs");
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getInjectedArgumentSuffix() {
-        return "_param";
     }
 
     /**

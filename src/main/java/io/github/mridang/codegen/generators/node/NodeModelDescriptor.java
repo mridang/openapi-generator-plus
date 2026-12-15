@@ -43,6 +43,9 @@ public final class NodeModelDescriptor {
      * {@code Model} prefix, as a schema named like a TypeScript primitive does (D45, F173).
      */
     public static final ModelDescriptor DESCRIPTOR = ModelDescriptor.builder("node")
+            .operationCasing(NamingConvention.CAMEL_CASE)
+            .parameterCasing(NamingConvention.CAMEL_CASE)
+            .injectedArguments("Param", "options", "requestOptions", "server")
             .casing(CasingKind.TYPE, NamingConvention.PASCAL_CASE)
             .casing(CasingKind.FIELD, NamingConvention.IDENTITY)
             .casing(CasingKind.ENUM_MEMBER, NamingConvention.PASCAL_CASE)

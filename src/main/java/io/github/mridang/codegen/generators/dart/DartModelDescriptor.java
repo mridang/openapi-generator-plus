@@ -43,6 +43,11 @@ public final class DartModelDescriptor {
 
     private static ModelDescriptor build() {
         final ModelDescriptor.Builder b = ModelDescriptor.builder("dart")
+            .operationCasing(NamingConvention.CAMEL_CASE)
+            .injectedArguments("Param", "options", "server", "requestContentType", "path", "auth",
+                    "serverUrl", "timeout", "headers", "maxRetries", "rawQuery", "queryParams",
+                    "headerParams", "cookieParts", "operationCookieValueRe", "formBody", "requestBody",
+                    "declaredConsumes")
             .casing(CasingKind.TYPE, NamingConvention.PASCAL_CASE)
             .casing(CasingKind.FIELD, NamingConvention.CAMEL_CASE)
             .casing(CasingKind.ENUM_MEMBER, NamingConvention.CAMEL_CASE)

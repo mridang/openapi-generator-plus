@@ -190,7 +190,7 @@ class BetterJavaCodegenTest {
                 codegen.modelDescriptor().casing(
                         io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind.FIELD));
         assertEquals(io.github.mridang.codegen.generators.NamingConvention.CAMEL_CASE,
-                codegen.getOperationIdCasing());
+                codegen.modelDescriptor().operationCasing());
         assertEquals(io.github.mridang.codegen.generators.NamingConvention.UPPER_SNAKE_CASE,
                 codegen.modelDescriptor().casing(
                         io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind.ENUM_MEMBER));

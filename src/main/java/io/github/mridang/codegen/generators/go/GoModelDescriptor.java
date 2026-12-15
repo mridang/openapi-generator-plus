@@ -81,6 +81,14 @@ public final class GoModelDescriptor {
 
     private static ModelDescriptor build() {
         return ModelDescriptor.builder("go")
+                .keepsVariableNames()
+                .operationCasing(NamingConvention.PASCAL_CASE)
+                .parameterCasing(NamingConvention.CAMEL_CASE)
+                .operationPrefix("call_")
+                .injectedArguments("Param", "a", "ctx", "options", "server", "callOptions", "path",
+                        "queryParams", "headerParams", "formBody", "requestBody", "response", "data",
+                        "dataPtr", "result", "err", "auth", "cookieParts", "settings", "opts", "fmt",
+                        "strings", "io", "context", "uuid", "declaredConsumes", "requestContentTypeValue")
                 .casing(CasingKind.TYPE, NamingConvention.PASCAL_CASE)
                 // Exported struct fields and enum constants are PascalCase.
                 .casing(CasingKind.FIELD, NamingConvention.PASCAL_CASE)

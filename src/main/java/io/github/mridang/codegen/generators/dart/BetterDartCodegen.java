@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import com.samskivert.mustache.Mustache;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import io.github.mridang.codegen.generators.model.CodeNames;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.SharedModelGenerator;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
@@ -152,20 +153,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         return kept;
     }
 
-    /**
-     * Names of the arguments the generated operations add to their own signature or body. A path
-     * or body parameter named like one would be declared twice, so the shared {@code toParamName}
-     * suffixes it with {@code Param} (F1055).
-     */
-    @Override
-    protected Set<String> getInjectedArgumentNames() {
-        return Set.of(
-                "options", "server", "requestContentType", "path", "auth", "serverUrl", "timeout",
-                "headers", "maxRetries", "rawQuery",
-                "queryParams", "headerParams", "cookieParts", "operationCookieValueRe", "formBody",
-                "requestBody", "declaredConsumes");
-    }
-
     /** Returns a short description shown in the help output. */
     @Override
     public String getHelp() {
@@ -191,12 +178,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     @Override
     protected String getSpecDir() {
         return "test/spec";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected NamingConvention getOperationIdCasing() {
-        return NamingConvention.CAMEL_CASE;
     }
 
     /** {@inheritDoc} */
@@ -853,7 +834,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             default:
                 flow = "";
         }
-        return schemeClassName(schemeId, flow) + flow + "Authenticator";
+        return CodeNames.authenticatorClassName(schemeId, flow);
     }
 
     /** A Dart map literal that sets each variable of a scheme; {@code emptyName} is set to ''. */

@@ -160,12 +160,6 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
 
     /** {@inheritDoc} */
     @Override
-    protected NamingConvention getOperationIdCasing() {
-        return NamingConvention.SNAKE_CASE;
-    }
-
-    /** {@inheritDoc} */
-    @Override
     protected String getFormatterDockerImage() {
         return "ruby:4.0@sha256:34cb94836236c710488cf96895df06baedd934d4b313a164d26854794d5912d9";
     }
@@ -1078,12 +1072,6 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
 
     /** {@inheritDoc} */
     @Override
-    protected String getOperationIdReservedPrefix() {
-        return "call_";
-    }
-
-    /** {@inheritDoc} */
-    @Override
     protected char getQuoteChar() {
         return '\'';
     }
@@ -1105,40 +1093,6 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     @Override
     public String escapeUnsafeCharacters(String input) {
         return input.replace("=end", "=_end").replace("=begin", "=_begin");
-    }
-
-    /**
-     * The names the generated operation methods bind themselves: the injected
-     * {@code options} object, the {@code server} and {@code request_content_type}
-     * keywords, and the locals the method body builds. A path or body parameter
-     * with one of these names would shadow the binding, so the shared
-     * {@code toParamName} suffixes it (F1055). The wire name is unaffected: it
-     * travels in {@code baseName}.
-     */
-    @Override
-    protected Set<String> getInjectedArgumentNames() {
-        return Set.of(
-                "options", "server", "request_content_type", "path", "server_url",
-                "query_params", "header_params", "cookie_parts", "cookie_value",
-                "request_body", "declared_consumes", "resolved_content_type", "result",
-                "timeout", "headers", "max_retries", "raw_query");
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getInjectedArgumentSuffix() {
-        return "_param";
-    }
-
-    /**
-     * A parameter becomes a keyword argument and a local variable, where a
-     * keyword such as {@code and} cannot be read back, so every reserved
-     * word is escaped here, including the ones a property keeps plain.
-     */
-    @Override
-    public String toParamName(String name) {
-        final String paramName = super.toParamName(name);
-        return isReservedWord(paramName) ? escapeReservedWord(paramName) : paramName;
     }
 
     /**

@@ -12,6 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.mridang.codegen.generators.model.CodeNames;
 import io.github.mridang.codegen.generators.csharp.BetterCSharpCodegen;
 import io.github.mridang.codegen.generators.dart.BetterDartCodegen;
 import io.github.mridang.codegen.generators.elixir.BetterElixirCodegen;
@@ -744,7 +745,7 @@ class AbstractBetterCodegenTest {
       final AbstractBetterCodegen codegen = codegen(language);
       for (final String stem : ErrorResponses.allStems()) {
         for (final String suffix : List.of("Error", "Exception")) {
-          final String className = ErrorResponses.statusClassName(stem, suffix);
+          final String className = CodeNames.defaultStatusClassName(stem, suffix);
           assertEquals(className + "Model", codegen.toModelName(className), language + " " + className);
         }
       }
@@ -2978,16 +2979,16 @@ class AbstractBetterCodegenTest {
     @DisplayName("a security scheme named like one of the SDK's own authenticators gets a name of its own")
     void schemeAuthenticatorNamesNeverTakeABuiltInName() {
         assertAll(
-                () -> assertEquals("ApiKeyScheme", AbstractBetterCodegen.schemeClassName("api_key", "")),
-                () -> assertEquals("ApiKeyScheme", AbstractBetterCodegen.schemeClassName("apiKey", "")),
-                () -> assertEquals("BasicScheme", AbstractBetterCodegen.schemeClassName("basic", "")),
-                () -> assertEquals("BaseScheme", AbstractBetterCodegen.schemeClassName("base", "")),
+                () -> assertEquals("ApiKeyScheme", CodeNames.schemeClassName("api_key", "")),
+                () -> assertEquals("ApiKeyScheme", CodeNames.schemeClassName("apiKey", "")),
+                () -> assertEquals("BasicScheme", CodeNames.schemeClassName("basic", "")),
+                () -> assertEquals("BaseScheme", CodeNames.schemeClassName("base", "")),
                 () -> assertEquals("Oauth2Scheme",
-                        AbstractBetterCodegen.schemeClassName("oauth2", "ClientCredentials")),
-                () -> assertEquals("Oauth2", AbstractBetterCodegen.schemeClassName("oauth2", "")),
-                () -> assertEquals("ApiKeyHeader", AbstractBetterCodegen.schemeClassName("apiKeyHeader", "")),
+                        CodeNames.schemeClassName("oauth2", "ClientCredentials")),
+                () -> assertEquals("Oauth2", CodeNames.schemeClassName("oauth2", "")),
+                () -> assertEquals("ApiKeyHeader", CodeNames.schemeClassName("apiKeyHeader", "")),
                 () -> assertEquals("PetstoreAuth",
-                        AbstractBetterCodegen.schemeClassName("petstore_auth", "Implicit")));
+                        CodeNames.schemeClassName("petstore_auth", "Implicit")));
     }
 
     @Test

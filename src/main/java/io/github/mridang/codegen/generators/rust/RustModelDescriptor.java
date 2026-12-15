@@ -42,6 +42,12 @@ public final class RustModelDescriptor {
 
     private static ModelDescriptor build() {
         return ModelDescriptor.builder("rust")
+                .operationCasing(NamingConvention.SNAKE_CASE)
+                .injectedArguments("_param", "options", "server", "request_content_type", "timeout",
+                        "max_retries", "header", "raw_query", "call_options", "path", "query_params",
+                        "header_params", "cookie_parts", "form_pairs", "headers", "auth", "params", "result",
+                        "status_code", "raw_body", "server_url", "opts", "items", "multipart",
+                        "request_body", "object_pairs")
                 .casing(CasingKind.TYPE, NamingConvention.PASCAL_CASE)
                 .casing(CasingKind.FIELD, NamingConvention.SNAKE_CASE)
                 .casing(CasingKind.ENUM_MEMBER, NamingConvention.PASCAL_CASE)

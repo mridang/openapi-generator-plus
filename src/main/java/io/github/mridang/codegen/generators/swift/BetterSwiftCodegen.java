@@ -145,22 +145,6 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * Names that the generated operation methods and options structs inject
-     * beside the spec's own parameters, so a parameter named like one of them
-     * gets the {@code Param} suffix instead of a duplicate declaration (F1055).
-     */
-    @Override
-    protected Set<String> getInjectedArgumentNames() {
-        return Set.of(
-                "options",
-                "server",
-                "requestContentType",
-                "timeout",
-                "headers",
-                "maxRetries");
-    }
-
-    /**
      * Every operation gets an options struct, even one with no query, header, form or cookie
      * parameter and no security, so each call has a slot for the per-call timeout, headers and
      * retry limit (F827).
@@ -637,12 +621,6 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
     @Override
     protected String getSpecDir() {
         return "Tests/Spec";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected NamingConvention getOperationIdCasing() {
-        return NamingConvention.CAMEL_CASE;
     }
 
     /** {@inheritDoc} */

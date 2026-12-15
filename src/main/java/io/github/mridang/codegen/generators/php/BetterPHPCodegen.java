@@ -153,14 +153,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         return PhpModelDescriptor.DESCRIPTOR;
     }
 
-    /** {@inheritDoc} */
-    @Override
-    protected Set<String> getInjectedArgumentNames() {
-        return Set.of(
-                "options", "server", "requestContentType", "auth", "timeout", "headers", "maxRetries",
-                "cancellationToken");
-    }
-
     /**
      * Computes the client's credential parameters (F857): one optional parameter per distinct
      * security scheme of the document, named after the scheme, as {@code schemeCredentials}
@@ -262,12 +254,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     @Override
     protected boolean mintsOptionsForEveryOperation() {
         return true;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected NamingConvention getOperationIdCasing() {
-        return NamingConvention.CAMEL_CASE;
     }
 
     /** {@inheritDoc} */
@@ -1054,12 +1040,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     @Override
     protected String getSourceFolder() {
         return "src";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getOperationIdReservedPrefix() {
-        return "call_";
     }
 
     /** {@inheritDoc} */

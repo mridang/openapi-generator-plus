@@ -610,25 +610,6 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * The arguments an operation adds to its own signature: the per-call {@code options} object,
-     * the {@code server} override and the {@code requestContentType} selector. A path or body
-     * parameter named like one is suffixed so the method never has two parameters of one name
-     * (F1055).
-     */
-    @Override
-    protected Set<String> getInjectedArgumentNames() {
-        // timeout, maxRetries and headers are the per-call settings every Options object
-        // carries, so a parameter named like one becomes timeoutParam and so on.
-        return Set.of(
-                "options",
-                "server",
-                "requestContentType",
-                "timeout",
-                "maxRetries",
-                "headers");
-    }
-
-    /**
      * Every operation gets a {@code <Operation>Options} object, so each call has a slot for the
      * per-call timeout, headers and retry budget even when the operation has no query, header,
      * form or cookie parameter and no security (F827).
@@ -648,12 +629,6 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
     @Override
     protected String getSpecDir() {
         return "src/spec/java";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected NamingConvention getOperationIdCasing() {
-        return NamingConvention.CAMEL_CASE;
     }
 
     /** Formats every Java file in place with google-java-format. */

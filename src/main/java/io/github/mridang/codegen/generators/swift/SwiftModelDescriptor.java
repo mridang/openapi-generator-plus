@@ -59,6 +59,9 @@ public final class SwiftModelDescriptor {
 
     private static ModelDescriptor build() {
         return ModelDescriptor.builder("swift")
+                .operationCasing(NamingConvention.CAMEL_CASE)
+                .injectedArguments("Param", "options", "server", "requestContentType", "timeout", "headers",
+                        "maxRetries")
                 .casing(CasingKind.TYPE, NamingConvention.PASCAL_CASE)
                 .casing(CasingKind.FIELD, NamingConvention.CAMEL_CASE)
                 .casing(CasingKind.ENUM_MEMBER, NamingConvention.CAMEL_CASE)

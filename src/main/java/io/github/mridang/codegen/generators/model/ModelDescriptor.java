@@ -641,7 +641,31 @@ public final class ModelDescriptor {
     private final boolean summaryEndsWithPeriod;
     private final boolean flattensComposition;
 
+    private final NamingConvention operationCasing;
+    @Nullable
+    private final NamingConvention parameterCasing;
+    @Nullable
+    private final String operationPrefix;
+    @Nullable
+    private final String operationEscapeSuffix;
+    private final Set<String> reservedOperationNames;
+    private final Set<String> injectedArguments;
+    private final String injectedArgumentSuffix;
+    private final boolean escapesReservedParameters;
+    private final boolean keepsVariableNames;
+    private final Map<String, String> statusClassNames;
+
     private ModelDescriptor(Builder b) {
+        this.operationCasing = b.operationCasing;
+        this.parameterCasing = b.parameterCasing;
+        this.operationPrefix = b.operationPrefix;
+        this.operationEscapeSuffix = b.operationEscapeSuffix;
+        this.reservedOperationNames = Collections.unmodifiableSet(new HashSet<>(b.reservedOperationNames));
+        this.injectedArguments = Collections.unmodifiableSet(new HashSet<>(b.injectedArguments));
+        this.injectedArgumentSuffix = b.injectedArgumentSuffix;
+        this.escapesReservedParameters = b.escapesReservedParameters;
+        this.keepsVariableNames = b.keepsVariableNames;
+        this.statusClassNames = Collections.unmodifiableMap(new LinkedHashMap<>(b.statusClassNames));
         this.language = b.language;
         this.summaryEndsWithPeriod = b.summaryEndsWithPeriod;
         this.flattensComposition = b.flattensComposition;
@@ -869,6 +893,62 @@ public final class ModelDescriptor {
 
     public String language() {
         return language;
+    }
+
+    /** The casing of an operation's method name. */
+    public NamingConvention operationCasing() {
+        return operationCasing;
+    }
+
+    /** The casing of an operation parameter, or null when a parameter is named as a field is. */
+    @Nullable
+    public NamingConvention parameterCasing() {
+        return parameterCasing;
+    }
+
+    /** The word put before a reserved or digit-leading operation id, or null when there is none. */
+    @Nullable
+    public String operationPrefix() {
+        return operationPrefix;
+    }
+
+    /** The suffix that replaces the reserved-word escape of a method name, or null. */
+    @Nullable
+    public String operationEscapeSuffix() {
+        return operationEscapeSuffix;
+    }
+
+    /** Names a method must not take that are not reserved words. */
+    public Set<String> reservedOperationNames() {
+        return reservedOperationNames;
+    }
+
+    /** The names of the arguments the generated operations add to their own signatures. */
+    public Set<String> injectedArguments() {
+        return injectedArguments;
+    }
+
+    /** The suffix of a parameter named like an injected argument. */
+    public String injectedArgumentSuffix() {
+        return injectedArgumentSuffix;
+    }
+
+    /**
+     * Whether a variable name outside the models is never escaped, because its casing cannot spell a
+     * reserved word (an exported Go name is PascalCase).
+     */
+    public boolean keepsVariableNames() {
+        return keepsVariableNames;
+    }
+
+    /** The status class names the language spells differently, by status stem. */
+    public Map<String, String> statusClassNames() {
+        return statusClassNames;
+    }
+
+    /** Whether a parameter is escaped for every reserved word, also those a field keeps. */
+    public boolean escapesReservedParameters() {
+        return escapesReservedParameters;
     }
 
     public NamingConvention casing(CasingKind kind) {
@@ -2698,6 +2778,66 @@ public final class ModelDescriptor {
         private boolean decimalElementDefaults = true;
         private boolean wordedInlineEnumLocations;
         private boolean deprecatedByReference;
+
+        private NamingConvention operationCasing = NamingConvention.CAMEL_CASE;
+        @Nullable
+        private NamingConvention parameterCasing;
+        @Nullable
+        private String operationPrefix;
+        @Nullable
+        private String operationEscapeSuffix;
+        private final Set<String> reservedOperationNames = new HashSet<>();
+        private final Set<String> injectedArguments = new HashSet<>();
+        private String injectedArgumentSuffix = "Param";
+        private boolean escapesReservedParameters;
+        private boolean keepsVariableNames;
+        private final Map<String, String> statusClassNames = new LinkedHashMap<>();
+
+        public Builder operationCasing(NamingConvention convention) {
+            this.operationCasing = convention;
+            return this;
+        }
+
+        public Builder parameterCasing(NamingConvention convention) {
+            this.parameterCasing = convention;
+            return this;
+        }
+
+        public Builder operationPrefix(String prefix) {
+            this.operationPrefix = prefix;
+            return this;
+        }
+
+        public Builder operationEscapeSuffix(String suffix) {
+            this.operationEscapeSuffix = suffix;
+            return this;
+        }
+
+        public Builder reservedOperationNames(Set<String> names) {
+            reservedOperationNames.addAll(names);
+            return this;
+        }
+
+        public Builder injectedArguments(String suffix, String... names) {
+            this.injectedArgumentSuffix = suffix;
+            Collections.addAll(injectedArguments, names);
+            return this;
+        }
+
+        public Builder statusClassName(String stem, String name) {
+            statusClassNames.put(stem, name);
+            return this;
+        }
+
+        public Builder keepsVariableNames() {
+            this.keepsVariableNames = true;
+            return this;
+        }
+
+        public Builder escapesReservedParameters() {
+            this.escapesReservedParameters = true;
+            return this;
+        }
 
         private Builder(String language) {
             this.language = language;

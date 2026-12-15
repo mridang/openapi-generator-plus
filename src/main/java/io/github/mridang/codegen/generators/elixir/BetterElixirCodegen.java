@@ -424,12 +424,6 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
 
     /** {@inheritDoc} */
     @Override
-    protected NamingConvention getOperationIdCasing() {
-        return NamingConvention.SNAKE_CASE;
-    }
-
-    /** {@inheritDoc} */
-    @Override
     protected ModelDescriptor modelDescriptor() {
         return ElixirModelDescriptor.DESCRIPTOR;
     }
@@ -1359,27 +1353,6 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
                 .put(
                         "elixirEnumWire",
                         (fragment, writer) -> writer.write(toEnumWireToken(fragment.execute())));
-    }
-
-    /**
-     * Names an operation function binds itself (its receiver, the options
-     * struct, the keyword list and the locals the request is built in). A
-     * path or body parameter that carried one of them would be shadowed or
-     * would shadow the SDK's own binding, so the shared {@code toParamName}
-     * suffixes it. The wire name is unaffected: it travels in {@code baseName}.
-     */
-    @Override
-    protected Set<String> getInjectedArgumentNames() {
-        return Set.of(
-                "api", "opts", "options", "auth", "path", "query_params", "header_params",
-                "request_body", "cookie_parts", "declared_content_types", "server",
-                "server_module", "server_url", "call", "timeout", "headers", "max_retries");
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getInjectedArgumentSuffix() {
-        return "_param";
     }
 
     /**

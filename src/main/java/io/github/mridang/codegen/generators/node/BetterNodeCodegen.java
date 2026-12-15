@@ -152,12 +152,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
 
     /** {@inheritDoc} */
     @Override
-    protected NamingConvention getOperationIdCasing() {
-        return NamingConvention.CAMEL_CASE;
-    }
-
-    /** {@inheritDoc} */
-    @Override
     protected String getFormatterDockerImage() {
         return "node:24-slim@sha256:242549cd46785b480c832479a730f4f2a20865d61ea2e404fdb2a5c3d3b73ecf";
     }
@@ -175,12 +169,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             "npx prettier --write .",
             "rm -rf node_modules"
         };
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected NamingConvention getParamCasing() {
-        return NamingConvention.CAMEL_CASE;
     }
 
     /**
@@ -685,16 +673,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     @Override
     protected boolean hasOpenTelemetryAdapter() {
         return true;
-    }
-
-    /**
-     * Names of the arguments the SDK itself adds to every operation. A parameter
-     * named like one would produce two parameters of the same name (TS2300), so
-     * the shared {@code toParamName} suffixes it with {@code Param} (F1055).
-     */
-    @Override
-    protected Set<String> getInjectedArgumentNames() {
-        return Set.of("options", "requestOptions", "server");
     }
 
     /** {@inheritDoc} */

@@ -141,20 +141,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         return true;
     }
 
-    /** The names the generated operations add to their own signature, which a path or body parameter must not reuse (F1055). */
-    @Override
-    protected Set<String> getInjectedArgumentNames() {
-        return Set.of(
-                "self", "options", "server", "request_content_type", "timeout", "headers", "max_retries",
-                "raw_query");
-    }
-
-    /** A parameter named like an injected argument gets this suffix, snake-cased like the rest. */
-    @Override
-    protected String getInjectedArgumentSuffix() {
-        return "_param";
-    }
-
     /** Returns the generator name used to select this codegen via the {@code -g} flag. */
     @Override
     public String getName() {
@@ -183,12 +169,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     @Override
     protected String getSpecDir() {
         return "spec";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected NamingConvention getOperationIdCasing() {
-        return NamingConvention.SNAKE_CASE;
     }
 
     /** {@inheritDoc} */
@@ -689,14 +669,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             out.add(entry);
         }
         return out;
-    }
-
-    /** The builtins a signature annotation names, which a method of the same name would hide in the class. */
-    private static final Set<String> ANNOTATION_BUILTINS = Set.of("object", "str", "int", "float", "bool", "bytes");
-
-    @Override
-    protected boolean isReservedOperationName(final String cased) {
-        return super.isReservedOperationName(cased) || ANNOTATION_BUILTINS.contains(cased);
     }
 
     /** The client arguments a scheme credential must not shadow. */

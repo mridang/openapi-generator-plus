@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators;
 
+import io.github.mridang.codegen.generators.model.CodeNames;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashMap;
@@ -215,33 +216,6 @@ public final class ErrorResponses {
     }
 
     /**
-     * The full class name of a status class in a language.
-     *
-     * @param stem the status class stem
-     * @param suffix the language's error suffix, {@code Error} or {@code Exception}
-     * @return for example {@code NotFoundException}, or {@code InternalServerError} when the
-     *     suffix is {@code Error}
-     */
-    public static String statusClassName(String stem, String suffix) {
-        if (INTERNAL_SERVER_ERROR.equals(stem) && "Error".equals(suffix)) {
-            return INTERNAL_SERVER_ERROR;
-        }
-        return stem + suffix;
-    }
-
-    /**
-     * The class name for the error carrying a given schema: the model name with
-     * the language's error suffix, so it can never collide with the model.
-     *
-     * @param modelName the language's model class name
-     * @param suffix the language's error suffix
-     * @return for example {@code ProjectNotFoundException}
-     */
-    public static String schemaClassName(String modelName, String suffix) {
-        return modelName + suffix;
-    }
-
-    /**
      * Builds the per-operation rows. Order follows the declared order, except a
      * default response always comes last; a status declared twice keeps its
      * first schema.
@@ -252,7 +226,7 @@ public final class ErrorResponses {
      */
     public static List<Map<String, Object>> operationRows(
             List<Declared> declared, String suffix) {
-        return operationRows(declared, suffix, stem -> statusClassName(stem, suffix));
+        return operationRows(declared, suffix, stem -> CodeNames.defaultStatusClassName(stem, suffix));
     }
 
     /**
@@ -309,7 +283,7 @@ public final class ErrorResponses {
         row.put("statusClass", stem);
         row.put("statusClassName", statusNamer.apply(stem));
         row.put("schemaName", d.modelName);
-        row.put("schemaClassName", d.modelName == null ? null : schemaClassName(d.modelName, suffix));
+        row.put("schemaClassName", d.modelName == null ? null : CodeNames.schemaErrorClassName(d.modelName, suffix));
         row.put("hasSchema", d.modelName != null);
         row.put("isDefault", "default".equals(d.status));
         row.put("isRange", d.status.endsWith("XX"));
@@ -344,7 +318,7 @@ public final class ErrorResponses {
      */
     public static List<Map<String, Object>> distinctSchemas(
             List<List<Map<String, Object>>> operations, String suffix) {
-        return distinctSchemas(operations, suffix, stem -> statusClassName(stem, suffix));
+        return distinctSchemas(operations, suffix, stem -> CodeNames.defaultStatusClassName(stem, suffix));
     }
 
     /**
@@ -379,7 +353,7 @@ public final class ErrorResponses {
             final String parent = commonStem(stems);
             final Map<String, Object> schema = new LinkedHashMap<>();
             schema.put("schemaName", e.getKey());
-            schema.put("className", schemaClassName(e.getKey(), suffix));
+            schema.put("className", CodeNames.schemaErrorClassName(e.getKey(), suffix));
             schema.put("parentStem", parent);
             schema.put("parentClassName", statusNamer.apply(parent));
             final List<String> ancestors = new ArrayList<>();

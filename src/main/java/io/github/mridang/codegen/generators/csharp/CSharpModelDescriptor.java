@@ -32,6 +32,11 @@ public final class CSharpModelDescriptor {
 
     /** The C# model descriptor. */
     public static final ModelDescriptor DESCRIPTOR = ModelDescriptor.builder("csharp")
+            .statusClassName("NotImplemented", "NotImplementedStatusException")
+            .operationCasing(NamingConvention.PASCAL_CASE)
+            .parameterCasing(NamingConvention.CAMEL_CASE)
+            .injectedArguments("Param", "options", "server", "cancellationToken", "requestContentType",
+                    "timeout", "headers", "maxRetries")
             .casing(CasingKind.TYPE, NamingConvention.PASCAL_CASE)
             .casing(CasingKind.FIELD, NamingConvention.PASCAL_CASE)
             .casing(CasingKind.ENUM_MEMBER, NamingConvention.PASCAL_CASE)

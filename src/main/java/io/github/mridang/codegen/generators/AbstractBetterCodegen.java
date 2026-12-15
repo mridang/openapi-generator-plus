@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableMap;
 import com.samskivert.mustache.Mustache;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import javax.annotation.Nullable;
+import io.github.mridang.codegen.generators.model.CodeNames;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.ScalarDefaults;
 import io.github.mridang.codegen.generators.model.NamePipeline;
@@ -102,6 +103,7 @@ import io.github.mridang.codegen.generators.model.ModelId;
 import io.github.mridang.codegen.generators.model.Shape;
 import io.github.mridang.codegen.generators.model.NamePipeline;
 import io.github.mridang.codegen.generators.model.PipelineInput;
+import io.github.mridang.codegen.generators.model.PropertyNames;
 import io.github.mridang.codegen.generators.model.SharedModelGenerator;
 import io.github.mridang.codegen.generators.model.TypeRef;
 import io.github.mridang.codegen.generators.model.TypeNode;
@@ -132,12 +134,12 @@ import org.slf4j.LoggerFactory;
  *
  * <p>Subclasses declare their conventions by implementing the
  * abstract accessor methods ({@link #getVarCasing},
- * {@link #getOperationIdCasing}, {@link #getEnumCasing},
+ * {@link #getEnumCasing},
  * {@link #getFormatterDockerImage}, {@link #getFormatterCommands})
  * and optionally overriding hook methods with defaults
- * ({@link #getFilenameCasing}, {@link #getParamCasing},
+ * ({@link #getFilenameCasing}, the descriptor's parameter casing,
  * {@link #getUniqueItemsSetType}, {@link #getArrayContainerPattern},
- * {@link #getEmptyEnumVarName}). Subclasses may also override
+ * and others). Subclasses may also override
  * {@link #formatArrayType}, {@link #formatMapType},
  * {@link #getMapKeyType}, {@link #getMapDefaultValueType},
  * {@link #isNumericEnumDatatype}, and {@link #quoteEnumValue}.
@@ -522,54 +524,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
-     * Strategy for handling all-uppercase identifiers (e.g.
-     * {@code HTTP_METHOD}, {@code MAX_RETRIES}) when applying
-     * variable name casing. Different languages treat these
-     * differently: Java preserves them as constants, Ruby
-     * lowercases first to avoid constant treatment, and most
-     * other languages simply apply casing directly.
-     */
-    protected enum UppercaseIdentifierStrategy {
-        /** Always apply {@link #getVarCasing()} directly (default for most languages). */
-        APPLY_CASING {
-            @Override
-            String apply(String name, NamingConvention casing) {
-                return casing.apply(name);
-            }
-        },
-        /**
-         * If the input matches {@code ^[A-Z0-9_]*$}, return
-         * it as-is to preserve intentional constant naming
-         * (used by Java).
-         */
-        PRESERVE {
-            @Override
-            String apply(String name, NamingConvention casing) {
-                if (name.matches("^[A-Z0-9_]*$")) {
-                    return name;
-                }
-                return casing.apply(name);
-            }
-        },
-        /**
-         * If the input matches {@code ^[A-Z_]*$}, lowercase it
-         * first to avoid Ruby's underscore helper treating it
-         * as a constant (used by Ruby).
-         */
-        LOWERCASE_FIRST {
-            @Override
-            String apply(String name, NamingConvention casing) {
-                if (name.matches("^[A-Z_]*$")) {
-                    return casing.apply(name.toLowerCase(Locale.ROOT));
-                }
-                return casing.apply(name);
-            }
-        };
-
-        abstract String apply(String name, NamingConvention casing);
-    }
-
-    /**
      * The declaration of how this language's models look, read by the shared model generator, or
      * {@code null} for a language whose model decisions are not on the shared generator yet. A
      * language that returns one takes its name casing, reserved words, reserved-word escape and
@@ -795,13 +749,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
-     * Returns the naming convention for operation ID method
-     * names in this language (e.g. CAMEL_CASE for Java,
-     * SNAKE_CASE for Python).
-     */
-    protected abstract NamingConvention getOperationIdCasing();
-
-    /**
      * Returns the naming convention for enum constant names
      * in this language (e.g. UPPER_SNAKE_CASE for Java,
      * PASCAL_CASE for C#). A language with a model descriptor
@@ -836,16 +783,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // A file named like its class (PascalCase) needs no casing step.
         return descriptor == null || descriptor.casing(ModelDescriptor.CasingKind.FILE) == NamingConvention.PASCAL_CASE
                 ? null : descriptor.casing(ModelDescriptor.CasingKind.FILE);
-    }
-
-    /**
-     * Returns the naming convention for method parameter names,
-     * or null if parameters use the same convention as variables.
-     * Override in languages like TypeScript or C# where param
-     * casing differs from property casing.
-     */
-    @Nullable protected NamingConvention getParamCasing() {
-        return null;
     }
 
     /**
@@ -896,16 +833,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final int hole = list.indexOf("{0}");
         return "^" + Pattern.quote(list.substring(0, hole)) + "(.+)"
                 + Pattern.quote(list.substring(hole + "{0}".length())) + "$";
-    }
-
-    /**
-     * Returns the enum constant name used for empty string
-     * values. Most languages use "EMPTY"; override for
-     * PascalCase languages like TypeScript ("Empty").
-     */
-    protected String getEmptyEnumVarName() {
-        final ModelDescriptor descriptor = modelDescriptor();
-        return descriptor == null ? "EMPTY" : descriptor.emptyEnumMember();
     }
 
     /**
@@ -2131,41 +2058,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (spec == null) {
             return null;
         }
-        final String cls = schemeClassName(schemeName, spec.oauthSuffix());
+        final String cls = CodeNames.schemeClassName(schemeName, spec.oauthSuffix());
         return cls.equals(spec.schemeClass())
                 ? spec : buildSchemeAuthSpecAs(schemeName, cls, scheme, false);
-    }
-
-    /**
-     * The SDK's own authenticator types, lower-cased with separators dropped. A security scheme
-     * whose authenticator would take one of these names (a scheme called {@code api_key},
-     * {@code basic} or {@code oauth2}) would redefine the SDK's own type or overwrite its file.
-     */
-    private static final Set<String> BUILT_IN_AUTHENTICATORS = Set.of(
-            "authenticator", "baseauthenticator", "basicauthenticator", "bearerauthenticator",
-            "digestauthenticator", "apikeyauthenticator", "challengeauthenticator",
-            "httpawareauthenticator", "allofauthenticator", "allofhttpawareauthenticator",
-            "alloftokenauthenticator", "compositeauthenticator", "noauthauthenticator",
-            "oauth2authcodeauthenticator", "oauth2authorizationcodeauthenticator",
-            "oauth2clientcredentialsauthenticator", "oauth2passwordauthenticator",
-            "oauth2implicitauthenticator", "oauth2deviceauthorizationauthenticator",
-            "openidconnectauthenticator");
-
-    /**
-     * The PascalCase class stem of a security scheme's authenticator ({@code <stem><flow>Authenticator}).
-     * It is the scheme name in PascalCase, followed by {@code Scheme} when the authenticator would
-     * otherwise take the name of one of the SDK's own authenticators, compared without case or
-     * separators so the file names cannot collide either.
-     *
-     * @param schemeName the name of the scheme under {@code components.securitySchemes}
-     * @param flowSuffix the OAuth2 flow suffix ({@code ClientCredentials}), or empty
-     * @return the class stem
-     */
-    public static String schemeClassName(String schemeName, String flowSuffix) {
-        final String base = NamingConvention.PASCAL_CASE.apply(schemeName);
-        final String full = (base + flowSuffix + "Authenticator")
-                .toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "");
-        return BUILT_IN_AUTHENTICATORS.contains(full) ? base + "Scheme" : base;
     }
 
     @Nullable
@@ -2378,7 +2273,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         for (final String flow : declaredFlowNames(schemeName, scheme)) {
             final String suffix = OAUTH_FLOW_SUFFIXES.getOrDefault(flow, flow);
             final SchemeAuthSpec spec = buildOAuthFlowSpec(
-                    schemeName, schemeClassName(schemeName, suffix), scheme, flow);
+                    schemeName, CodeNames.schemeClassName(schemeName, suffix), scheme, flow);
             if (spec != null) {
                 specs.add(specs.isEmpty() ? spec : spec.asAdditional());
             }
@@ -2622,7 +2517,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         } else {
             flow = "";
         }
-        return schemeClassName(auth.name, flow) + flow + "Authenticator";
+        return CodeNames.authenticatorClassName(auth.name, flow);
     }
 
     /**
@@ -2650,7 +2545,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @return the root error type name, e.g. {@code OpenAPIException}
      */
     protected String rootErrorName(String suffix) {
-        return additionalProperties.get("errorPrefix") + suffix;
+        return CodeNames.rootErrorName(String.valueOf(additionalProperties.get("errorPrefix")), suffix);
     }
 
     /**
@@ -2743,11 +2638,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Override
     public String escapeReservedWord(String name) {
-        final ModelDescriptor descriptor = modelDescriptor();
-        if (descriptor != null) {
-            return NamePipeline.escapeReserved(name, descriptor);
-        }
-        return "_" + name;
+        return NamePipeline.escapeReserved(name, requireModelDescriptor("reserved words"));
     }
 
     /**
@@ -2759,7 +2650,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @return the parameter name, escaped when it is reserved
      */
     public String constructorParameterName(String name) {
-        return isReservedWord(name) ? escapeReservedWord(name) : name;
+        return codeNames().constructorParameterName(name);
     }
 
     /**
@@ -4529,8 +4420,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 unevaluatedPropertiesFalseSchemas.add(name);
             }
         }
-        final PropertyVarNames enclosingVarNames = propertyVarNames;
-        propertyVarNames = new PropertyVarNames(reservedMemberNames());
+        final PropertyNames enclosingVarNames = propertyVarNames;
+        propertyVarNames = new PropertyNames(reservedMemberNames());
         final CodegenModel built;
         try {
             built = super.fromModel(name, schema);
@@ -5953,10 +5844,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Override
     public String toApiName(String name) {
-        if (name.isEmpty()) {
-            return "DefaultApi";
-        }
-        return NamingConvention.PASCAL_CASE.apply(name) + "Api";
+        return CodeNames.apiName(name);
     }
 
     /**
@@ -6143,7 +6031,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * identifier. The cached property is registered here, and copied when its name has to differ.
      */
     private CodegenProperty resolveCachedPropertyName(final String wireName, final CodegenProperty cached) {
-        final PropertyVarNames names = propertyVarNames;
+        final PropertyNames names = propertyVarNames;
         if (names == null) {
             return cached;
         }
@@ -6178,17 +6066,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
     /** The variable name of {@code name} before any collision within its model is resolved. */
     private String casedVarName(String name) {
-        String result = digitLeadingFallback(sanitizeName(name));
-        result = applyVarNameCasing(result);
-        if (result.isEmpty() && isReservedWord(name)) {
-            // Sanitising strips a name made only of symbols, so a reserved "_" casts to nothing; it is escaped as
-            // the raw word so the identifier is never empty.
-            return escapeReservedWord(name);
-        }
-        if (shouldEscapeReservedVarName(result)) {
-            result = escapeReservedWord(result);
-        }
-        return result;
+        return codeNames().variableName(name);
     }
 
     /**
@@ -6198,7 +6076,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * later one takes the next free suffix. The wire name is kept by the property's baseName, and
      * a name that does not collide is unchanged.
      */
-    @Nullable private PropertyVarNames propertyVarNames;
+    @Nullable private PropertyNames propertyVarNames;
 
     /** True only while a property's own name is being built (the first name it asks for). */
     private boolean namingProperty;
@@ -6222,32 +6100,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return new HashSet<>(descriptor.reservedMembers());
     }
 
-    /** Resolves the identifiers of one model's properties, unique without regard to case. */
-    static final class PropertyVarNames {
-        private final Map<String, String> byWireName = new HashMap<>();
-        private final Set<String> taken = new HashSet<>();
-
-        PropertyVarNames(Set<String> reserved) {
-            for (final String name : reserved) {
-                taken.add(name.toLowerCase(Locale.ROOT));
-            }
-        }
-
-        String assign(String wireName, String cased) {
-            final String known = byWireName.get(wireName);
-            if (known != null) {
-                return known;
-            }
-            String unique = cased;
-            for (int n = 2; taken.contains(unique.toLowerCase(Locale.ROOT)); n++) {
-                unique = cased + n;
-            }
-            taken.add(unique.toLowerCase(Locale.ROOT));
-            byWireName.put(wireName, unique);
-            return unique;
-        }
-    }
-
     /**
      * Prefixes a digit-leading sanitised identifier with the letter
      * {@code n} so it becomes a legal public identifier in every
@@ -6262,80 +6114,21 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @return the name, prefixed with {@code n} when it starts with a digit
      */
     protected static String digitLeadingFallback(String sanitized) {
-        return !sanitized.isEmpty() && Character.isDigit(sanitized.charAt(0))
-                ? "n" + sanitized
-                : sanitized;
+        return CodeNames.digitLeadingFallback(sanitized);
     }
 
-    /**
-     * Returns the strategy for handling all-uppercase
-     * identifiers when applying variable name casing.
-     * Defaults to {@link UppercaseIdentifierStrategy#APPLY_CASING}.
-     * Override in Java ({@code PRESERVE}) or Ruby
-     * ({@code LOWERCASE_FIRST}).
-     */
-    protected UppercaseIdentifierStrategy getUppercaseIdentifierStrategy() {
-        final ModelDescriptor descriptor = modelDescriptor();
-        if (descriptor != null) {
-            return UppercaseIdentifierStrategy.valueOf(descriptor.uppercaseNames().name());
-        }
-        return UppercaseIdentifierStrategy.APPLY_CASING;
-    }
-
-    /**
-     * Applies the language-specific casing convention to a
-     * sanitized variable name using {@link #getVarCasing()}
-     * and {@link #getUppercaseIdentifierStrategy()}.
-     */
+    /** The descriptor's field casing of a sanitised name ({@link NamePipeline#caseField}). */
     protected final String applyVarNameCasing(String sanitizedName) {
-        final ModelDescriptor descriptor = modelDescriptor();
-        if (descriptor != null) {
-            return NamePipeline.caseField(sanitizedName, descriptor);
-        }
-        return getUppercaseIdentifierStrategy().apply(sanitizedName, getVarCasing());
+        return NamePipeline.caseField(sanitizedName, requireModelDescriptor("variable casing"));
     }
 
     /**
-     * Converts a parameter name to its language-appropriate
-     * form. If {@link #getParamCasing()} returns a convention,
-     * applies it with reserved-word escaping; otherwise
-     * delegates to {@link #toVarName}.
+     * The name of an operation parameter, as the shared generator decides it
+     * ({@link CodeNames#parameterName}).
      */
     @Override
     public String toParamName(String name) {
-        final NamingConvention paramCasing = getParamCasing();
-        if (paramCasing != null) {
-            final String sanitized = digitLeadingFallback(sanitizeName(name));
-            final String cased = paramCasing.apply(sanitized);
-            if (isReservedWord(cased)) {
-                return disambiguateInjectedArgument(escapeReservedWord(cased));
-            }
-            return disambiguateInjectedArgument(cased);
-        }
-        return disambiguateInjectedArgument(toVarName(name));
-    }
-
-    /**
-     * The names of the arguments the generated operations add to their own
-     * signature in this language (for example {@code options},
-     * {@code server}). A path or body parameter that carries one of them is
-     * suffixed by {@link #toParamName(String)} so the signature never has two
-     * parameters of the same name (F1055). Empty by default; a language lists
-     * the names its templates inject.
-     */
-    protected Set<String> getInjectedArgumentNames() {
-        return Set.of();
-    }
-
-    /** The suffix added to a parameter named like an injected argument. */
-    protected String getInjectedArgumentSuffix() {
-        return "Param";
-    }
-
-    private String disambiguateInjectedArgument(String paramName) {
-        return getInjectedArgumentNames().contains(paramName)
-                ? paramName + getInjectedArgumentSuffix()
-                : paramName;
+        return codeNames().parameterName(name, this::toVarName);
     }
 
     /**
@@ -6399,51 +6192,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
-     * Returns the prefix to prepend to operation IDs that
-     * collide with reserved words or start with a digit.
-     * Returns {@code null} by default, meaning no prefix is
-     * applied. Ruby and PHP override this to return
-     * {@code "call_"}.
-     */
-    @Nullable
-    protected String getOperationIdReservedPrefix() {
-        return null;
-    }
-
-    /**
-     * Formats a sanitized operation ID into the language's
-     * method naming convention using {@link #getOperationIdCasing()}.
-     * When {@link #getOperationIdReservedPrefix()} returns a
-     * non-null value, reserved words and digit-leading IDs are
-     * prefixed to produce valid method names. Otherwise a digit-leading
-     * ID takes the letter {@code n} (as {@link #digitLeadingFallback} does
-     * for every other identifier) and a reserved word is escaped with the
-     * language's own rule once cased, so {@code else} or {@code Self}
-     * never reaches the source as a bare keyword.
+     * The method name of a sanitised operation id, as the shared generator decides it
+     * ({@link CodeNames#methodName}).
      */
     protected final String formatOperationId(String sanitizedOperationId) {
-        final String prefix = getOperationIdReservedPrefix();
-        if (prefix != null) {
-            if (isReservedWord(sanitizedOperationId)
-                    || sanitizedOperationId.matches("^\\d.*")) {
-                return getOperationIdCasing().apply(prefix + sanitizedOperationId);
-            }
-        }
-        final String cased = getOperationIdCasing().apply(digitLeadingFallback(sanitizedOperationId));
-        return isReservedOperationName(cased) ? escapeReservedOperationId(cased) : cased;
-    }
-
-    /** Whether a method of this name needs the reserved-word escape; a language may add names to its reserved words. */
-    protected boolean isReservedOperationName(final String cased) {
-        return isReservedWord(cased);
-    }
-
-    /**
-     * The method name of an operation whose name is a reserved word. It is the language's reserved-word
-     * escape, unless that escape breaks the naming rule the language's linter has for methods.
-     */
-    protected String escapeReservedOperationId(String cased) {
-        return escapeReservedWord(cased);
+        return codeNames().methodName(sanitizedOperationId);
     }
 
     /**
@@ -6453,12 +6206,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * {@code ForOptions} class in a language that names the method {@code forValue}.
      */
     protected final String operationTypeName(final CodegenOperation op) {
-        final String id = op.operationId == null ? "" : op.operationId;
-        final String original = op.operationIdOriginal;
-        /* A duplicate id takes a numeric suffix after it is cased, which only the cased id carries. */
-        final boolean unchanged = original != null && !original.isEmpty() && toOperationId(original).equals(id);
-        return NamingConvention.PASCAL_CASE.apply(
-                unchanged ? digitLeadingFallback(sanitizeName(original)) : operationTypeStem(id));
+        return codeNames().operationTypeName(op.operationId == null ? "" : op.operationId, op.operationIdOriginal);
     }
 
     /**
@@ -6470,7 +6218,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @return the name without a leading {@code r#}
      */
     protected static String operationTypeStem(final String operationId) {
-        return operationId.startsWith("r#") ? operationId.substring(2) : operationId;
+        return CodeNames.operationTypeStem(operationId);
     }
 
     /**
@@ -6918,7 +6666,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     /**
      * Converts a raw enum value to a language-appropriate
      * constant name using {@link #getEnumCasing()}. Returns
-     * {@link #getEmptyEnumVarName()} for blank values, prefixes
+     * the descriptor's empty member for blank values, prefixes
      * numeric values with "NUMBER_", checks
      * {@link #getSymbolName} for symbol-to-word mappings (e.g.
      * {@code "+"} → {@code "PLUS"}), and applies reserved-word
@@ -6928,84 +6676,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Override
     public String toEnumVarName(String value, String datatype) {
-        final String name = sharedEnumVarName(value, datatype);
-        final ModelDescriptor descriptor = modelDescriptor();
-        if (descriptor == null) {
-            return name;
-        }
-        final String numericPrefix = descriptor.numericMemberPrefix();
-        if (numericPrefix != null && isNumericEnumDatatype(datatype) && !value.isEmpty()) {
-            return numericPrefix + name.substring(NUMERIC_MEMBER_PREFIX.length()).toLowerCase(Locale.ROOT);
-        }
-        if (descriptor.enumMemberClashes().contains(name)) {
-            return name + descriptor.enumMemberClashSuffix();
-        }
-        return name;
-    }
-
-    /** The shared spelling of a numeric enum member before the value ({@code NUMBER_1}). */
-    private static final String NUMERIC_MEMBER_PREFIX = "NUMBER_";
-
-    /** The enum member name before the descriptor's numeric prefix and inherited-member suffix. */
-    private String sharedEnumVarName(String value, String datatype) {
-        if (value.isEmpty()) {
-            return getEmptyEnumVarName();
-        }
-        if (isNumericEnumDatatype(datatype)) {
-            final String number = NUMERIC_MEMBER_PREFIX
-                    + value.replaceAll("-", "MINUS_")
-                            .replaceAll("\\+", "PLUS_")
-                            .replaceAll("\\.", "_DOT_");
-            final ModelDescriptor descriptor = modelDescriptor();
-            return descriptor != null && descriptor.casesNumericMembers()
-                    ? getEnumCasing().apply(number.toLowerCase(Locale.ROOT))
-                    : number;
-        }
-        // Symbol lookup: maps "+" → "plus", etc.
-        final String symbol = getSymbolName(value);
-        if (symbol != null) {
-            return getEnumCasing().apply(symbol);
-        }
-        final String sanitized = sanitizeName(value);
-        final String cased = getEnumCasing().apply(sanitized);
-        final String cleaned =
-                cased.replaceFirst("^_", "").replaceFirst("_$", "");
-        if (cleaned.replace("_", "").isEmpty()) {
-            return getEnumCasing().apply(emptyIdentifierFallback(value));
-        }
-        if (Character.isDigit(cleaned.charAt(0))) {
-            // A letter, not an underscore: see digitLeadingFallback.
-            return getEnumCasing().apply("n") + cleaned;
-        }
-        // Reserved-word escape after casing, unless the language uses the word as an enum member
-        final ModelDescriptor descriptor = modelDescriptor();
-        final boolean escapes =
-                descriptor == null || descriptor.escapes(ModelDescriptor.CasingKind.ENUM_MEMBER);
-        if (descriptor != null && descriptor.declaresReserved(ModelDescriptor.CasingKind.ENUM_MEMBER)) {
-            return escapes ? NamePipeline.escapeReserved(cleaned, ModelDescriptor.CasingKind.ENUM_MEMBER, descriptor)
-                    : cleaned;
-        }
-        return escapes && isReservedWord(cleaned) ? escapeReservedWord(cleaned) : cleaned;
-    }
-
-    /**
-     * Returns the deterministic stand-in for a value whose sanitised
-     * identifier is empty: {@code SPACE_<length>} for a whitespace-only
-     * value, otherwise {@code VALUE_} followed by the upper-hex code
-     * points joined by {@code _} ({@code @@} gives
-     * {@code VALUE_0040_0040}). The caller applies its casing.
-     *
-     * @param value the raw (non-empty) value
-     * @return the uncased fallback identifier
-     */
-    protected static String emptyIdentifierFallback(String value) {
-        if (value.isBlank()) {
-            return "SPACE_" + value.length();
-        }
-        final StringBuilder hex = new StringBuilder("VALUE");
-        value.codePoints()
-                .forEach(cp -> hex.append('_').append(String.format(Locale.ROOT, "%04X", cp)));
-        return hex.toString();
+        return codeNames().enumMemberName(value, isNumericEnumDatatype(datatype));
     }
 
     /**
@@ -7675,7 +7346,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 (String) additionalProperties.getOrDefault("errorPrefix", errorPrefix(DEFAULT_ERROR_PREFIX));
         for (final String suffix : ERROR_SUFFIXES) {
             for (final String stem : ErrorResponses.allStems()) {
-                names.add(ErrorResponses.statusClassName(stem, suffix));
+                names.add(CodeNames.defaultStatusClassName(stem, suffix));
             }
             names.add(prefix + suffix);
             names.add("OAuth2Server" + suffix);
@@ -7708,29 +7379,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @return whether to apply reserved-word escaping
      */
     protected boolean shouldEscapeReservedVarName(String name) {
-        final ModelDescriptor descriptor = modelDescriptor();
-        if (descriptor != null && (!descriptor.escapes(ModelDescriptor.CasingKind.FIELD)
-                || descriptor.unreservedFields().contains(name))) {
-            return false;
-        }
-        if (descriptor != null && descriptor.declaresReserved(ModelDescriptor.CasingKind.FIELD)) {
-            return descriptor.reserved(ModelDescriptor.CasingKind.FIELD).contains(name);
-        }
-        return isReservedWord(name) || inheritedMemberNames().contains(name);
-    }
-
-    /**
-     * Returns the members a generated model inherits from its language's base type (pydantic's
-     * {@code BaseModel}, Dry::Struct, and the like), plus any name the generated class body uses
-     * as a type. A property with one of these names would shadow the member and break the
-     * generated code, so {@link #toVarName} escapes it like a reserved word. The wire name is
-     * kept by the property's own mapping, so the escape changes no bytes on the wire. Empty by
-     * default.
-     *
-     * @return the member names a property must not take verbatim
-     */
-    protected Set<String> inheritedMemberNames() {
-        return modelDescriptor() == null ? Set.of() : modelDescriptor().inheritedMembers();
+        return codeNames().escapesVariable(name);
     }
 
     // =========================================================================
@@ -9354,7 +9003,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @return the class name, such as {@code NotFoundException}
      */
     protected String statusClassName(String stem) {
-        return ErrorResponses.statusClassName(stem, errorSuffix());
+        return codeNames().statusClassName(stem, errorSuffix());
     }
 
     /**
@@ -12554,7 +12203,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * Turns a server variable enum value into a legal upper-snake constant
      * name: every run of characters outside {@code [A-Za-z0-9]} becomes one
      * underscore ({@code a&b} is {@code A_B}, {@code it's} {@code IT_S}), a
-     * value with no letter or digit takes {@link #emptyIdentifierFallback},
+     * value with no letter or digit takes {@link NamePipeline#emptyFallback},
      * and a name that starts with a number gets the letter {@code N}.
      *
      * @param value the raw enum value
@@ -12564,7 +12213,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final String cleaned =
                 value.replaceAll("[^A-Za-z0-9]+", "_").replaceAll("^_+|_+$", "");
         if (cleaned.isEmpty()) {
-            return value.isEmpty() ? "EMPTY" : emptyIdentifierFallback(value);
+            return value.isEmpty() ? "EMPTY" : NamePipeline.emptyFallback(value);
         }
         final String name = NamingConvention.UPPER_SNAKE_CASE.apply(cleaned);
         return Character.isDigit(name.charAt(0)) ? "N" + name : name;
@@ -14708,6 +14357,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
     @Nullable
     private PipelineInput pipelineInput;
+
+    /** The names outside the models, decided by the shared generator. */
+    private CodeNames codeNames() {
+        return new CodeNames(requireModelDescriptor("names"), pipelineInput());
+    }
 
     @Nullable
     private SharedModelGenerator.Result sharedResult;

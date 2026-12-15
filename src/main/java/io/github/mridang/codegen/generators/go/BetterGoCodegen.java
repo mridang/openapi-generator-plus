@@ -166,20 +166,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         return GoModelDescriptor.DESCRIPTOR;
     }
 
-    /**
-     * The names an operation adds to its own signature or declares as locals or
-     * imports, which a path or body parameter must not reuse: the duplicate or
-     * shadowing declaration would not compile (F1055).
-     */
-    @Override
-    protected Set<String> getInjectedArgumentNames() {
-        return Set.of(
-                "a", "ctx", "options", "server", "callOptions", "path", "queryParams",
-                "headerParams", "formBody", "requestBody", "response", "data", "dataPtr",
-                "result", "err", "auth", "cookieParts", "settings", "opts", "fmt", "strings",
-                "io", "context", "uuid", "declaredConsumes", "requestContentTypeValue");
-    }
-
     /** Returns the generator name used to select this codegen via the {@code -g} flag. */
     @Override
     public String getName() {
@@ -213,24 +199,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         return "spec";
     }
 
-    /** {@inheritDoc} */
-    @Override
-    protected boolean shouldEscapeReservedVarName(String name) {
-        return false;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected NamingConvention getOperationIdCasing() {
-        return NamingConvention.PASCAL_CASE;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected NamingConvention getParamCasing() {
-        return NamingConvention.CAMEL_CASE;
-    }
-
     /** Go ships an adapter on the OpenTelemetry API in the subpackage {@code pkg/otelhook}. */
     @Override
     protected boolean hasOpenTelemetryAdapter() {
@@ -255,12 +223,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
             // Drops the element type a composite literal repeats from its container.
             "gofmt -s -w ."
         };
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getOperationIdReservedPrefix() {
-        return "call_";
     }
 
     /** {@inheritDoc} */

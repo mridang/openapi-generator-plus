@@ -65,6 +65,9 @@ public final class JavaModelDescriptor {
 
     private static ModelDescriptor build() {
         final ModelDescriptor.Builder b = ModelDescriptor.builder("java")
+                .operationCasing(NamingConvention.CAMEL_CASE)
+                .injectedArguments("Param", "options", "server", "requestContentType", "timeout",
+                        "maxRetries", "headers")
                 .casing(CasingKind.TYPE, NamingConvention.PASCAL_CASE)
                 .casing(CasingKind.FIELD, NamingConvention.CAMEL_CASE)
                 .casing(CasingKind.ENUM_MEMBER, NamingConvention.UPPER_SNAKE_CASE)

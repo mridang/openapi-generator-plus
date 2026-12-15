@@ -51,19 +51,6 @@ import org.slf4j.LoggerFactory;
 @SuppressWarnings("unused")
 public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
-    /**
-     * The 501 type is not named {@code NotImplementedException}: that name is
-     * {@code System.NotImplementedException}, which every file importing both
-     * namespaces would see as ambiguous.
-     */
-    @Override
-    protected String statusClassName(String stem) {
-        if ("NotImplemented".equals(stem)) {
-            return "NotImplementedStatusException";
-        }
-        return super.statusClassName(stem);
-    }
-
     private static final Logger LOGGER = LoggerFactory.getLogger(BetterCSharpCodegen.class);
 
     /** The C# models are decided by the shared model generator from this data. */
@@ -188,12 +175,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
     /** {@inheritDoc} */
     @Override
-    protected NamingConvention getOperationIdCasing() {
-        return NamingConvention.PASCAL_CASE;
-    }
-
-    /** {@inheritDoc} */
-    @Override
     protected String getFormatterDockerImage() {
         // .NET 10 SDK has the matching dotnet-format tooling for net10.0 targets.
         return "mcr.microsoft.com/dotnet/sdk:10.0@sha256:c0790639332692a0d56cdd81ed581cfd24d040d9839764c138994866df89a3b6";
@@ -213,12 +194,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         return new String[] {"dotnet tool restore", "dotnet csharpier format ."};
     }
 
-    /** {@inheritDoc} */
-    @Override
-    protected NamingConvention getParamCasing() {
-        return NamingConvention.CAMEL_CASE;
-    }
-
     /**
      * The path from the project folder up to the README at the output root, written with forward
      * slashes as MSBuild expects (for {@code src/Pkg} it is {@code ../../README.md}).
@@ -231,19 +206,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             }
         }
         return path + "README.md";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected Set<String> getInjectedArgumentNames() {
-        return Set.of(
-                "options",
-                "server",
-                "cancellationToken",
-                "requestContentType",
-                "timeout",
-                "headers",
-                "maxRetries");
     }
 
     /**

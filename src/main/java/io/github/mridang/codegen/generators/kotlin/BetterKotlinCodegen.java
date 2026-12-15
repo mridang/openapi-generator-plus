@@ -153,12 +153,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         return KotlinModelDescriptor.DESCRIPTOR;
     }
 
-    /** {@inheritDoc} */
-    @Override
-    protected NamingConvention getOperationIdCasing() {
-        return NamingConvention.CAMEL_CASE;
-    }
-
     /**
      * Escapes the {@code $} template sigil of a Kotlin string literal; the
      * backslash, the quote and the control characters are escaped by the
@@ -524,31 +518,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
             n++;
         }
         return n;
-    }
-
-    /**
-     * The names the generated operations add to their own signature or declare as
-     * locals, so a path or body parameter that carries one is suffixed instead of
-     * redeclaring it (F1055).
-     */
-    @Override
-    protected Set<String> getInjectedArgumentNames() {
-        return Set.of(
-                "options",
-                "server",
-                "requestContentType",
-                "auth",
-                "timeout",
-                "headers",
-                "maxRetries",
-                "path",
-                "url",
-                "headerParams",
-                "queryParams",
-                "formBody",
-                "serverUrl",
-                "declaredConsumes",
-                "effectiveRequestContentType");
     }
 
     /** {@inheritDoc} */
@@ -1432,12 +1401,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
             }
         }
         return result;
-    }
-
-    /** {@inheritDoc} ktlint refuses the underscore of the field escape in a function name. */
-    @Override
-    protected String escapeReservedOperationId(String cased) {
-        return cased + "Value";
     }
 
     @Override

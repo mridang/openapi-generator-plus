@@ -1,0 +1,210 @@
+package io.github.mridang.codegen.generators.model;
+
+import io.github.mridang.codegen.generators.NamingConvention;
+import java.util.Locale;
+import java.util.Set;
+import java.util.function.UnaryOperator;
+import javax.annotation.Nullable;
+
+/**
+ * The names of what a generator run declares outside the models: operations, their parameters and
+ * types, and API classes. {@link NamePipeline} names what the models declare; both read their rules
+ * from the {@link ModelDescriptor}.
+ */
+public final class CodeNames {
+
+    private final ModelDescriptor descriptor;
+    private final PipelineInput input;
+    private final UnaryOperator<String> sanitizer;
+
+    /**
+     * @param descriptor the language's name rules
+     * @param input how this run sanitises a raw word
+     */
+    public CodeNames(ModelDescriptor descriptor, PipelineInput input) {
+        this.descriptor = descriptor;
+        this.input = input;
+        this.sanitizer = input::sanitize;
+    }
+
+    /**
+     * Prefixes a digit-leading sanitised identifier with the letter {@code n}, so it is a legal
+     * public identifier in every language once cased ({@code 2fa} becomes {@code n2fa}).
+     */
+    public static String digitLeadingFallback(String sanitized) {
+        return !sanitized.isEmpty() && Character.isDigit(sanitized.charAt(0)) ? "n" + sanitized : sanitized;
+    }
+
+    /** Whether a name is a reserved word of the language, compared as its lower-case spelling. */
+    public boolean reserved(@Nullable String name) {
+        return name != null && descriptor.reserved().contains(name.toLowerCase(Locale.ROOT));
+    }
+
+    /** A constructor parameter named after its property, escaped when that is a reserved word. */
+    public String constructorParameterName(String name) {
+        return reserved(name) ? NamePipeline.escapeReserved(name, descriptor) : name;
+    }
+
+    /** The API class of a tag: the tag in Pascal case and {@code Api}, or {@code DefaultApi}. */
+    public static String apiName(String tag) {
+        return tag.isEmpty() ? "DefaultApi" : NamingConvention.PASCAL_CASE.apply(tag) + "Api";
+    }
+
+    /**
+     * The variable name of a wire name, before any clash within its model is settled. A name made only
+     * of symbols that sanitise to nothing is escaped as the raw word, so it is never empty.
+     */
+    public String variableName(String name) {
+        String result = NamePipeline.caseField(digitLeadingFallback(sanitizer.apply(name)), descriptor);
+        if (result.isEmpty() && reserved(name)) {
+            return NamePipeline.escapeReserved(name, descriptor);
+        }
+        return escapesVariable(result) ? NamePipeline.escapeReserved(result, descriptor) : result;
+    }
+
+    /**
+     * Whether a cased variable name takes the reserved-word escape: a reserved word, or a member the
+     * language's base type already has.
+     */
+    public boolean escapesVariable(String name) {
+        if (descriptor.keepsVariableNames() || !descriptor.escapes(ModelDescriptor.CasingKind.FIELD)
+                || descriptor.unreservedFields().contains(name)) {
+            return false;
+        }
+        if (descriptor.declaresReserved(ModelDescriptor.CasingKind.FIELD)) {
+            return descriptor.reserved(ModelDescriptor.CasingKind.FIELD).contains(name);
+        }
+        return reserved(name) || descriptor.inheritedMembers().contains(name);
+    }
+
+    /**
+     * The name of an operation parameter. A name equal to an argument the generated operation adds
+     * itself takes the descriptor's suffix, so a signature never declares one name twice.
+     *
+     * @param variableName how the run names a variable, for a language whose parameters are named so
+     */
+    public String parameterName(String name, UnaryOperator<String> variableName) {
+        NamingConvention casing = descriptor.parameterCasing();
+        String result;
+        if (casing != null) {
+            String cased = casing.apply(digitLeadingFallback(sanitizer.apply(name)));
+            result = reserved(cased) ? NamePipeline.escapeReserved(cased, descriptor) : cased;
+        } else {
+            result = variableName.apply(name);
+        }
+        if (descriptor.injectedArguments().contains(result)) {
+            result = result + descriptor.injectedArgumentSuffix();
+        }
+        return descriptor.escapesReservedParameters() && reserved(result)
+                ? NamePipeline.escapeReserved(result, descriptor) : result;
+    }
+
+    /**
+     * The method name of a sanitised operation id. A reserved or digit-leading id takes the
+     * descriptor's prefix when it has one; otherwise a leading digit takes {@code n} and a reserved
+     * word is escaped once cased.
+     */
+    public String methodName(String sanitizedId) {
+        NamingConvention casing = descriptor.operationCasing();
+        String prefix = descriptor.operationPrefix();
+        if (prefix != null && (reserved(sanitizedId) || sanitizedId.matches("^\\d.*"))) {
+            return casing.apply(prefix + sanitizedId);
+        }
+        String cased = casing.apply(digitLeadingFallback(sanitizedId));
+        if (!reserved(cased) && !descriptor.reservedOperationNames().contains(cased)) {
+            return cased;
+        }
+        String suffix = descriptor.operationEscapeSuffix();
+        return suffix != null ? cased + suffix : NamePipeline.escapeReserved(cased, descriptor);
+    }
+
+    /** A method name with a raw-identifier marker taken off, for the type names built from it. */
+    public static String operationTypeStem(String methodName) {
+        return methodName.startsWith("r#") ? methodName.substring(2) : methodName;
+    }
+
+    /**
+     * The stem of an operation's type names (its Options and Server classes), the same in every SDK:
+     * the operation id in Pascal case. A keyword is never escaped here, because only the method name
+     * collides with it.
+     *
+     * @param methodName the operation's method name, with any numeric suffix of a duplicate id
+     * @param original the operation id as the document writes it, or null
+     */
+    public String operationTypeName(String methodName, @Nullable String original) {
+        boolean unchanged = original != null && !original.isEmpty()
+                && methodName(sanitizer.apply(original)).equals(methodName);
+        return NamingConvention.PASCAL_CASE.apply(
+                unchanged ? digitLeadingFallback(sanitizer.apply(original)) : operationTypeStem(methodName));
+    }
+
+    /**
+     * The member name of one enum value outside the models: {@link NamePipeline#enumMember}, with the
+     * descriptor's suffix for a name the enum type inherits.
+     */
+    public String enumMemberName(String value, boolean numeric) {
+        String name = NamePipeline.enumMember(value, numeric, descriptor, input);
+        return descriptor.enumMemberClashes().contains(name) ? name + descriptor.enumMemberClashSuffix() : name;
+    }
+
+    /**
+     * The SDK's own authenticator types, lower-cased with separators dropped. A security scheme
+     * whose authenticator would take one of these names (a scheme called {@code api_key},
+     * {@code basic} or {@code oauth2}) would redefine the SDK's own type or overwrite its file.
+     */
+    private static final Set<String> BUILT_IN_AUTHENTICATORS = Set.of(
+            "authenticator", "baseauthenticator", "basicauthenticator", "bearerauthenticator",
+            "digestauthenticator", "apikeyauthenticator", "challengeauthenticator",
+            "httpawareauthenticator", "allofauthenticator", "allofhttpawareauthenticator",
+            "alloftokenauthenticator", "compositeauthenticator", "noauthauthenticator",
+            "oauth2authcodeauthenticator", "oauth2authorizationcodeauthenticator",
+            "oauth2clientcredentialsauthenticator", "oauth2passwordauthenticator",
+            "oauth2implicitauthenticator", "oauth2deviceauthorizationauthenticator",
+            "openidconnectauthenticator");
+
+    /**
+     * The class stem of a security scheme's authenticator: the scheme name in Pascal case, followed
+     * by {@code Scheme} when the authenticator would otherwise take the name of one of the SDK's own,
+     * compared without case or separators so the file names cannot collide either.
+     *
+     * @param schemeName the name of the scheme under {@code components.securitySchemes}
+     * @param flowSuffix the OAuth2 flow suffix ({@code ClientCredentials}), or empty
+     */
+    public static String schemeClassName(String schemeName, String flowSuffix) {
+        String base = NamingConvention.PASCAL_CASE.apply(schemeName);
+        String full = (base + flowSuffix + "Authenticator").toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "");
+        return BUILT_IN_AUTHENTICATORS.contains(full) ? base + "Scheme" : base;
+    }
+
+    /** The authenticator class of a security scheme and flow: {@code <stem><flow>Authenticator}. */
+    public static String authenticatorClassName(String schemeName, String flowSuffix) {
+        return schemeClassName(schemeName, flowSuffix) + flowSuffix + "Authenticator";
+    }
+
+    /** The SDK's root error type: the configured prefix and the language's error suffix. */
+    public static String rootErrorName(String prefix, String suffix) {
+        return prefix + suffix;
+    }
+
+    /**
+     * The class of a status error: the stem and the error suffix, or {@code InternalServerError}
+     * alone when the suffix is {@code Error}.
+     */
+    public static String defaultStatusClassName(String stem, String suffix) {
+        if ("InternalServerError".equals(stem) && "Error".equals(suffix)) {
+            return stem;
+        }
+        return stem + suffix;
+    }
+
+    /** {@link #defaultStatusClassName}, unless the language spells this status differently. */
+    public String statusClassName(String stem, String suffix) {
+        String renamed = descriptor.statusClassNames().get(stem);
+        return renamed != null ? renamed : defaultStatusClassName(stem, suffix);
+    }
+
+    /** The error class that carries a schema: the model name and the language's error suffix. */
+    public static String schemaErrorClassName(String modelName, String suffix) {
+        return modelName + suffix;
+    }
+}

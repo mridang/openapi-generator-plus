@@ -149,14 +149,14 @@ class BetterSwiftCodegenTest {
                         "timeout",
                         "headers",
                         "maxRetries")) {
-            assertTrue(codegen.getInjectedArgumentNames().contains(name), name);
+            assertTrue(codegen.modelDescriptor().injectedArguments().contains(name), name);
         }
     }
 
     /* F857: no options object has an auth field any more, so a parameter named auth keeps its name. */
     @Test
     void authIsNoLongerAnInjectedArgument() {
-        assertFalse(new BetterSwiftCodegen().getInjectedArgumentNames().contains("auth"));
+        assertFalse(new BetterSwiftCodegen().modelDescriptor().injectedArguments().contains("auth"));
     }
 
     /* F857: a client argument is the scheme name, in backticks when Swift reserves the word. */
