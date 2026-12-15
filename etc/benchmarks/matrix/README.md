@@ -4,3 +4,5 @@ The audit gaps A to G that a grammar row cannot express are fixed-block entries 
 Each feature's description ends with a row marker, `[matrix row N feature F slot S name T]`, which the unit test reads back from the parsed document.
 Run it with `etc/benchmarks/run.sh matrix` (no spec.url: the spec is generated locally, not downloaded); it is not a CI job.
 The 3.2 document of the same rows is `matrix32`; the root-cause and gap table, with the entries the matrix does not cover, is in the javadoc of ShapeMatrixDimensions.
+Both documents also carry a name-coincidence block under the `Coinc` prefix: ten minimal pairs of spec parts whose generated names collide (a schema beside a typed error class, a union alias, an options class, an inline enum or an inline object, a path-derived name, a body parameter named like its operation, and two operation ids that differ only in case), listed in `ShapeMatrixGenerator.NAME_COINCIDENCES`.
+`GeneratedNameChecker` reads the generated files of a `matrix32` snapshot for a name declared twice in one namespace and a name used but never declared (see the benchmark README for the command).
