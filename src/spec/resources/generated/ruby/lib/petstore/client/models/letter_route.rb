@@ -21,7 +21,7 @@ module Petstore::Client
   module Models
     # Tuple model for LetterRoute: a JSON array of exactly 2 elements, read and written in index order.
     # A value is immutable and is built positionally or by name. Decoding a shorter or longer array raises
-    # Errors::SerializationError.
+    # Errors::SerializationException.
     LetterRoute = Data.define(:item0, :item1)
 
     # Element types and formats of LetterRoute, in index order (read by ObjectSerializer#deserialize_tuple).

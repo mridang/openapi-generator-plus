@@ -171,7 +171,7 @@ describe 'Client' do
 
   # The layout Zeitwerk expects, checked without Zeitwerk: every file under
   # lib/petstore/client declares exactly the one constant its path names
-  # (errors/not_found_error.rb declares Errors::NotFoundError), no constant
+  # (errors/not_found_error.rb declares Errors::NotFoundException), no constant
   # lives in a file named after another, and no file claims a top-level
   # constant besides the gem's own module. Loading every file first makes
   # a file that no other file requires count too. The one exception is the
@@ -882,6 +882,14 @@ describe 'Client' do
     _(listed).must_include 'submit_allowance_with_http_info'
     _(group).must_respond_to :submit_allowance
     _(group).must_respond_to :submit_allowance_with_http_info
+    _(listed).must_include 'submit_ticket'
+    _(listed).must_include 'submit_ticket_with_http_info'
+    _(group).must_respond_to :submit_ticket
+    _(group).must_respond_to :submit_ticket_with_http_info
+    _(listed).must_include 'submit_ticket_0'
+    _(listed).must_include 'submit_ticket_0_with_http_info'
+    _(group).must_respond_to :submit_ticket_0
+    _(group).must_respond_to :submit_ticket_0_with_http_info
     _(listed).must_include 'trace_memo'
     _(listed).must_include 'trace_memo_with_http_info'
     _(group).must_respond_to :trace_memo

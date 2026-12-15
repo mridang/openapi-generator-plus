@@ -27,16 +27,16 @@ describe 'SKILLS' do
   it 'the skills guide names the root error and the error types that are siblings of the API error' do
     skills = File.read(File.join(File.expand_path('..', File.dirname(__FILE__)), 'SKILLS.md'))
     section = skills.split('## Error Handling', 2).last.to_s.split('## Configuration', 2).first.to_s
-    %w[SerializationError OAuth2ServerError OAuth2TokenError].each do |name|
+    %w[SerializationException OAuth2ServerException OAuth2TokenException].each do |name|
       _(section).must_include "`#{name}`"
     end
-    _(section).must_include '::Petstore::Client::Errors::OpenAPIError'
+    _(section).must_include '::Petstore::Client::Errors::OpenAPIException'
   end
 
   # bhv: langruby082
   it 'the error handling example in the skills document rescues the root error type' do
-    _(error_handling_example).must_include 'rescue Petstore::Client::Errors::SerializationError => e'
-    _(error_handling_example).must_include 'rescue ::Petstore::Client::Errors::OpenAPIError => e'
+    _(error_handling_example).must_include 'rescue Petstore::Client::Errors::SerializationException => e'
+    _(error_handling_example).must_include 'rescue ::Petstore::Client::Errors::OpenAPIException => e'
   end
 
   # bhv: skills002

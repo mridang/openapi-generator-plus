@@ -11,8 +11,8 @@
 
 require 'json'
 require_relative 'device_authorization'
-require_relative '../../errors/oauth2_token_error'
-require_relative '../../errors/oauth2_server_error'
+require_relative '../../errors/oauth2_token_exception'
+require_relative '../../errors/oauth2_server_exception'
 
 module Petstore::Client
   module Auth
@@ -92,8 +92,8 @@ module Petstore::Client
         # code (RFC 8628 section 3.1).
         #
         # @return [DeviceAuthorization] the codes and where the user enters them
-        # @raise [::Petstore::Client::Errors::OAuth2ServerError] if the endpoint answers with a non-2xx status
-        # @raise [::Petstore::Client::Errors::OAuth2TokenError] if the endpoint answers 2xx with an unusable body
+        # @raise [::Petstore::Client::Errors::OAuth2ServerException] if the endpoint answers with a non-2xx status
+        # @raise [::Petstore::Client::Errors::OAuth2TokenException] if the endpoint answers 2xx with an unusable body
         def request_device_authorization
           params = { 'client_id' => @client_id }
           params['scope'] = @scopes.join(' ') unless @scopes.empty?
@@ -107,8 +107,8 @@ module Petstore::Client
         #
         # @param authorization [DeviceAuthorization] the value {#request_device_authorization} returned
         # @return [void]
-        # @raise [::Petstore::Client::Errors::OAuth2ServerError] if the server ends the flow with any other error
-        # @raise [::Petstore::Client::Errors::OAuth2TokenError] if the device code expires before the user approves it
+        # @raise [::Petstore::Client::Errors::OAuth2ServerException] if the server ends the flow with any other error
+        # @raise [::Petstore::Client::Errors::OAuth2TokenException] if the device code expires before the user approves it
         def poll_for_token(authorization)
           interval = authorization.interval
           started = @clock.monotonic
@@ -118,14 +118,14 @@ module Petstore::Client
             'device_code' => authorization.device_code
           }
           loop do
-            raise ::Petstore::Client::Errors::OAuth2TokenError, 'Device authorization expired before the user approved it' if @clock.monotonic - started + interval > authorization.expires_in
+            raise ::Petstore::Client::Errors::OAuth2TokenException, 'Device authorization expired before the user approved it' if @clock.monotonic - started + interval > authorization.expires_in
 
             @clock.sleep(interval)
             begin
               @token_manager.exchange(@token_url, params)
               @token_manager.mark_exchanged
               return
-            rescue ::Petstore::Client::Errors::OAuth2ServerError => e
+            rescue ::Petstore::Client::Errors::OAuth2ServerException => e
               case e.code
               when 'authorization_pending' then next
               when 'slow_down' then interval += SLOW_DOWN_S
@@ -163,13 +163,13 @@ module Petstore::Client
           parsed = begin
             JSON.parse(body.to_s)
           rescue JSON::ParserError
-            raise ::Petstore::Client::Errors::OAuth2TokenError, 'Device authorization response is not valid JSON', cause: nil
+            raise ::Petstore::Client::Errors::OAuth2TokenException, 'Device authorization response is not valid JSON', cause: nil
           end
-          raise ::Petstore::Client::Errors::OAuth2TokenError, 'Device authorization response is not a JSON object' unless parsed.is_a?(Hash)
+          raise ::Petstore::Client::Errors::OAuth2TokenException, 'Device authorization response is not a JSON object' unless parsed.is_a?(Hash)
 
           codes = %w[device_code user_code verification_uri].map do |field|
             value = parsed[field]
-            raise ::Petstore::Client::Errors::OAuth2TokenError, "Device authorization response missing or empty #{field} field" unless value.is_a?(String) && !value.empty?
+            raise ::Petstore::Client::Errors::OAuth2TokenException, "Device authorization response missing or empty #{field} field" unless value.is_a?(String) && !value.empty?
 
             value
           end

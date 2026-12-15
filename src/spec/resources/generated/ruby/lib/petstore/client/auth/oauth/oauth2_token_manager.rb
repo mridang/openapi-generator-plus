@@ -11,8 +11,8 @@
 
 require 'json'
 require 'uri'
-require_relative '../../errors/oauth2_token_error'
-require_relative '../../errors/oauth2_server_error'
+require_relative '../../errors/oauth2_token_exception'
+require_relative '../../errors/oauth2_server_exception'
 
 module Petstore::Client
   module Auth
@@ -70,7 +70,7 @@ module Petstore::Client
         end
 
         # Stop the manager: the tokens it holds are dropped and every later token
-        # request fails with an OAuth2TokenError. Stopping again does nothing.
+        # request fails with an OAuth2TokenException. Stopping again does nothing.
         #
         # @return [void]
         def stop
@@ -113,8 +113,8 @@ module Petstore::Client
         # @param refresh_url [String, nil] the refresh endpoint (defaults to token_url)
         # @return [String] a valid access token
         # @raise [RuntimeError] if no API client has been injected
-        # @raise [::Petstore::Client::Errors::OAuth2ServerError] if the token endpoint answers with a non-2xx status
-        # @raise [::Petstore::Client::Errors::OAuth2TokenError] if the token endpoint answers 2xx with an unusable body
+        # @raise [::Petstore::Client::Errors::OAuth2ServerException] if the token endpoint answers with a non-2xx status
+        # @raise [::Petstore::Client::Errors::OAuth2TokenException] if the token endpoint answers 2xx with an unusable body
         def get_access_token(token_url, params, extra_headers = {}, refresh_url: nil)
           @mutex.synchronize do
             raise_if_stopped
@@ -177,7 +177,7 @@ module Petstore::Client
         # @param url [String] the endpoint URL
         # @param params [Hash{String => String}] the form parameters, in order
         # @return [String] the response body
-        # @raise [::Petstore::Client::Errors::OAuth2ServerError] if the endpoint answers with a non-2xx status
+        # @raise [::Petstore::Client::Errors::OAuth2ServerException] if the endpoint answers with a non-2xx status
         def post_form(url, params)
           @mutex.synchronize do
             raise_if_stopped
@@ -212,7 +212,7 @@ module Petstore::Client
 
         # @return [Boolean] true when the cached access token is still valid
         def raise_if_stopped
-          raise ::Petstore::Client::Errors::OAuth2TokenError, 'The token manager has been stopped.' if @stopped
+          raise ::Petstore::Client::Errors::OAuth2TokenException, 'The token manager has been stopped.' if @stopped
         end
 
         def token_still_valid?
@@ -228,7 +228,7 @@ module Petstore::Client
 
           fetch_token(token_url, build_refresh_params(refresh, params), extra_headers)
           !@access_token.nil?
-        rescue ::Petstore::Client::Errors::OpenAPIError
+        rescue ::Petstore::Client::Errors::OpenAPIException
           false # refresh failed; caller will retry the original grant. A cancellation raised into the thread is not rescued.
         end
 
@@ -246,14 +246,14 @@ module Petstore::Client
         # @param params [Hash{String => String}] the token request parameters
         # @return [void]
         # @raise [RuntimeError] if no API client has been injected
-        # @raise [::Petstore::Client::Errors::OAuth2ServerError] if the token endpoint answers with a non-2xx status
-        # @raise [::Petstore::Client::Errors::OAuth2TokenError] if the token endpoint answers 2xx with an unusable body
+        # @raise [::Petstore::Client::Errors::OAuth2ServerException] if the token endpoint answers with a non-2xx status
+        # @raise [::Petstore::Client::Errors::OAuth2TokenException] if the token endpoint answers 2xx with an unusable body
         def fetch_token(token_url, params, extra_headers = {})
           apply_token_response(parse_token_response(post_token_form(token_url, params, extra_headers).body))
         end
 
         # POST the form to +token_url+ and return the 2xx response; a non-2xx
-        # response raises the OAuth2ServerError it describes.
+        # response raises the OAuth2ServerException it describes.
         def post_token_form(token_url, params, extra_headers)
           client = require_api_client
           headers = {
@@ -286,7 +286,7 @@ module Petstore::Client
           # client credentials / refresh_token to the redirect target.
           # RFC 6749 §5.2: OAuth2 error responses are JSON bodies with
           # `error` (required), `error_description`, `error_uri`. Parse them
-          # into a typed OAuth2ServerError so callers can recover via rescue.
+          # into a typed OAuth2ServerException so callers can recover via rescue.
           # Fall back to the raw body when the response is not a valid error
           # object.
           raise parse_oauth2_server_error(status, response.body) unless (200..299).cover?(status)
@@ -295,16 +295,16 @@ module Petstore::Client
         end
 
         # A 2xx token response that is not a JSON object cannot yield a
-        # token: surface it as OAuth2TokenError rather than a raw parser error.
+        # token: surface it as OAuth2TokenException rather than a raw parser error.
         # The parser's message quotes the input, which may hold a token, so it
         # is neither put in the message nor kept as the cause.
         def parse_token_response(body)
           parsed = JSON.parse(body.to_s)
-          raise ::Petstore::Client::Errors::OAuth2TokenError, 'Token response is not a JSON object' unless parsed.is_a?(Hash)
+          raise ::Petstore::Client::Errors::OAuth2TokenException, 'Token response is not a JSON object' unless parsed.is_a?(Hash)
 
           parsed
         rescue JSON::ParserError
-          raise ::Petstore::Client::Errors::OAuth2TokenError, 'Token response is not valid JSON', cause: nil
+          raise ::Petstore::Client::Errors::OAuth2TokenException, 'Token response is not valid JSON', cause: nil
         end
 
         def parse_oauth2_server_error(status_code, body)
@@ -316,9 +316,9 @@ module Petstore::Client
           if parsed.is_a?(Hash) && parsed['error'].is_a?(String) && !parsed['error'].empty?
             description = parsed['error_description'].is_a?(String) ? parsed['error_description'] : nil
             uri = parsed['error_uri'].is_a?(String) ? parsed['error_uri'] : nil
-            ::Petstore::Client::Errors::OAuth2ServerError.new(status_code, parsed['error'], description, uri, body)
+            ::Petstore::Client::Errors::OAuth2ServerException.new(status_code, parsed['error'], description, uri, body)
           else
-            ::Petstore::Client::Errors::OAuth2ServerError.new(status_code, nil, nil, nil, body)
+            ::Petstore::Client::Errors::OAuth2ServerException.new(status_code, nil, nil, nil, body)
           end
         end
 
@@ -332,13 +332,13 @@ module Petstore::Client
 
         def apply_token_response(parsed)
           access_token = parsed['access_token']
-          raise ::Petstore::Client::Errors::OAuth2TokenError, 'Token response missing or empty access_token field' unless access_token.is_a?(String) && !access_token.empty?
+          raise ::Petstore::Client::Errors::OAuth2TokenException, 'Token response missing or empty access_token field' unless access_token.is_a?(String) && !access_token.empty?
 
           # RFC 6749 section 7.1: a token whose type is not understood must not
           # be used. Only a missing type or 'bearer' (any case) is accepted;
           # the value is never echoed.
           token_type = parsed['token_type']
-          raise ::Petstore::Client::Errors::OAuth2TokenError, 'Unsupported token_type in token response' unless token_type.nil? || (token_type.is_a?(String) && token_type.casecmp?('bearer'))
+          raise ::Petstore::Client::Errors::OAuth2TokenException, 'Unsupported token_type in token response' unless token_type.nil? || (token_type.is_a?(String) && token_type.casecmp?('bearer'))
 
           @access_token = access_token
           id_token = parsed['id_token']

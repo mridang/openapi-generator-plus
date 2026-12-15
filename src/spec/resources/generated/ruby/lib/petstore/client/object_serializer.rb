@@ -78,7 +78,7 @@ module Petstore::Client
     # @param json_string [String] the raw JSON text
     # @param symbolize_names [Boolean] whether object keys become Symbols
     # @return [Object] the parsed value
-    # @raise [Errors::SerializationError] if the depth limit is exceeded or
+    # @raise [Errors::SerializationException] if the depth limit is exceeded or
     #   parsing fails
     def self.parse_json(json_string, symbolize_names: false, decimal: false)
       # RFC 8259 §8.1 forbids a UTF-8 BOM at the start of JSON text,
@@ -89,7 +89,7 @@ module Petstore::Client
 
       depth = json_max_depth(json_string)
       if depth > MAX_JSON_DEPTH
-        raise Errors::SerializationError.new(
+        raise Errors::SerializationException.new(
           "JSON nesting depth #{depth} exceeds limit #{MAX_JSON_DEPTH}", nil
         )
       end
@@ -101,7 +101,7 @@ module Petstore::Client
       options[:decimal_class] = ScaledDecimal if decimal
       JSON.parse(json_string, **options)
     rescue JSON::ParserError => e
-      raise Errors::SerializationError.new("Failed to deserialize JSON: #{e.message}", e)
+      raise Errors::SerializationException.new("Failed to deserialize JSON: #{e.message}", e)
     end
 
     # Return the maximum nesting depth of +{+/+[+ containers in the JSON
@@ -146,7 +146,7 @@ module Petstore::Client
       sanitized = sanitize_for_serialization(object)
       JSON.generate(sanitized, allow_nan: false).gsub(exact_number_pattern, '\\1')
     rescue StandardError => e
-      raise Errors::SerializationError.new("Failed to serialize object to JSON: #{e.message}", e)
+      raise Errors::SerializationException.new("Failed to serialize object to JSON: #{e.message}", e)
     end
 
     # The marker of a number written with every digit, see EXACT_NUMBER_PREFIX.
@@ -160,7 +160,7 @@ module Petstore::Client
     # @param value [BigDecimal] a finite decimal
     # @return [String] its digits, for example +1000+ or +12.5+
     def self.decimal_to_plain(value)
-      raise Errors::SerializationError, "#{value} is not a finite JSON number" unless value.finite?
+      raise Errors::SerializationException, "#{value} is not a finite JSON number" unless value.finite?
 
       text = value.to_s('F').delete_suffix('.0')
       scale = WRITTEN_SCALE[value]
@@ -232,12 +232,12 @@ module Petstore::Client
 
       text = value.is_a?(String) ? value : ''
       v4 = IPV4_REGEX.match?(text)
-      raise Errors::SerializationError, "Invalid IP address: #{value.inspect}" unless v4 || IPV6_REGEX.match?(text)
+      raise Errors::SerializationException, "Invalid IP address: #{value.inspect}" unless v4 || IPV6_REGEX.match?(text)
 
       address = begin
         IPAddr.new(text)
       rescue IPAddr::Error => e
-        raise Errors::SerializationError.new("Invalid IP address: #{value.inspect}", e)
+        raise Errors::SerializationException.new("Invalid IP address: #{value.inspect}", e)
       end
       check_ip_family(address, family)
     end
@@ -247,7 +247,7 @@ module Petstore::Client
       return address if family.nil?
       return address if (family == :ipv4) == address.ipv4?
 
-      raise Errors::SerializationError, "Expected an #{family} address, got #{ip_to_text(address).inspect}"
+      raise Errors::SerializationException, "Expected an #{family} address, got #{ip_to_text(address).inspect}"
     end
 
     # Read a +type: string+ decimal: from a JSON string only, never a number.
@@ -255,7 +255,7 @@ module Petstore::Client
     # @param value [Object] the decoded JSON value
     # @return [BigDecimal] the decimal
     def self.parse_decimal_string(value)
-      raise Errors::SerializationError, "Expected a decimal JSON string, got #{value.inspect}" unless value.is_a?(String) && value.match?(/\A[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?\z/)
+      raise Errors::SerializationException, "Expected a decimal JSON string, got #{value.inspect}" unless value.is_a?(String) && value.match?(/\A[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?\z/)
 
       scaled_decimal(value)
     end
@@ -331,16 +331,16 @@ module Petstore::Client
 
       convert_to_type(data, target_type)
     rescue StandardError => e
-      raise e if e.is_a?(Errors::SerializationError)
+      raise e if e.is_a?(Errors::SerializationException)
 
       # Schema-validation failures raised by convert_to_type — strict
       # primitive type mismatches, unknown standalone-enum values, and the
       # ArgumentErrors from Date/Time/Tod parsing — are all "server payload
-      # violates the schema" errors. Wrap them uniformly as SerializationError
-      # so a caller can `rescue SerializationError` and catch every bad-payload
+      # violates the schema" errors. Wrap them uniformly as SerializationException
+      # so a caller can `rescue SerializationException` and catch every bad-payload
       # case, rather than having unknown-enum / wrong-type leak a raw stdlib
       # ArgumentError while a missing-required-field is wrapped (dry-struct).
-      raise Errors::SerializationError.new("Failed to deserialize JSON: #{e.message}", e)
+      raise Errors::SerializationException.new("Failed to deserialize JSON: #{e.message}", e)
     end
 
     # Convert a single scalar value to its string representation.
@@ -466,7 +466,7 @@ module Petstore::Client
         # Date#to_s emits ISO-8601 calendar form.
         object.to_s
       when BigDecimal
-        raise Errors::SerializationError, "#{object} is not a finite JSON number" unless object.finite?
+        raise Errors::SerializationException, "#{object} is not a finite JSON number" unless object.finite?
 
         "#{EXACT_NUMBER_PREFIX}#{decimal_to_plain(object)}"
       when ISO8601::Duration
@@ -479,7 +479,7 @@ module Petstore::Client
       when Array, Set, Hash
         visited ||= Set.new
         obj_id = object.object_id
-        raise Errors::SerializationError, 'Circular reference detected during serialization' if visited.include?(obj_id)
+        raise Errors::SerializationException, 'Circular reference detected during serialization' if visited.include?(obj_id)
 
         visited.add(obj_id)
         begin
@@ -523,7 +523,7 @@ module Petstore::Client
         elsif object.class.const_defined?(:ATTRIBUTE_MAP)
           visited ||= Set.new
           obj_id = object.object_id
-          raise Errors::SerializationError, 'Circular reference detected during serialization' if visited.include?(obj_id)
+          raise Errors::SerializationException, 'Circular reference detected during serialization' if visited.include?(obj_id)
 
           visited.add(obj_id)
           # @type var formats: Hash[Symbol, String]
@@ -613,7 +613,7 @@ module Petstore::Client
     # element of a container of numbers or booleans is rejected the same way:
     # the leaf is a typed primitive, and null would reach it unchecked.
     def self.convert_element(item, sub_type)
-      raise Errors::SerializationError, "Null element in a container of #{sub_type}" if item.nil? && (model_type?(sub_type) || %w[Integer Float Boolean].include?(sub_type))
+      raise Errors::SerializationException, "Null element in a container of #{sub_type}" if item.nil? && (model_type?(sub_type) || %w[Integer Float Boolean].include?(sub_type))
 
       convert_to_type(item, sub_type)
     end
@@ -679,20 +679,20 @@ module Petstore::Client
         begin
           Date.parse(data.to_s)
         rescue ArgumentError => e
-          raise Errors::SerializationError.new("Expected a calendar date, got #{data.inspect}", e)
+          raise Errors::SerializationException.new("Expected a calendar date, got #{data.inspect}", e)
         end
       when 'Tod::TimeOfDay'
         # 4.8: format: time — parse HH:MM[:SS[.fff]] from the wire. A fraction
         # is kept to the millisecond (see #parse_time_of_day).
         # Tod::TimeOfDay.parse raises ArgumentError on malformed input,
-        # which is wrapped into Errors::SerializationError by the outer rescue.
+        # which is wrapped into Errors::SerializationException by the outer rescue.
         return data if data.is_a?(Tod::TimeOfDay)
 
         parse_time_of_day(data.to_s)
       when 'ISO8601::Duration'
         # 4.8: format: duration — parse protobuf-JSON duration ("3600s").
         # The native type stays ISO8601::Duration; only the wire form is
-        # protobuf-JSON. Malformed input raises Errors::SerializationError.
+        # protobuf-JSON. Malformed input raises Errors::SerializationException.
         return data if data.is_a?(ISO8601::Duration)
 
         duration_from_protobuf_json(data.to_s)
@@ -722,7 +722,7 @@ module Petstore::Client
         sub_type = ::Regexp.last_match(1).to_s
         # A JSON object is no list: refusing it lets a union with a list and a
         # map variant (an OAS 3.1 type array of array and object) pick the map.
-        raise Errors::SerializationError, "expected a JSON array for #{return_type}" unless data.is_a?(Array)
+        raise Errors::SerializationException, "expected a JSON array for #{return_type}" unless data.is_a?(Array)
 
         data.map { |item| convert_element(item, sub_type) }
       when /\ASet<(.+)>\z/
@@ -730,7 +730,7 @@ module Petstore::Client
         Set.new(data.map { |item| convert_element(item, sub_type) })
       when /\AHash<String,\s*(.+)>\z/
         sub_type = ::Regexp.last_match(1).to_s
-        raise Errors::SerializationError, "expected a JSON object for #{return_type}" unless data.is_a?(Hash)
+        raise Errors::SerializationException, "expected a JSON object for #{return_type}" unless data.is_a?(Hash)
 
         # @type var converted: Hash[untyped, untyped]
         converted = {}
@@ -775,12 +775,12 @@ module Petstore::Client
     # @param data [Object] the parsed payload
     # @param klass [Class] a Data subclass declaring TUPLE_TYPES
     # @return [Object] an instance of klass
-    # @raise [Errors::SerializationError] if the payload is not an array of that length
+    # @raise [Errors::SerializationException] if the payload is not an array of that length
     def self.deserialize_tuple(data, klass)
       # @type var types: Array[String]
       types = klass::TUPLE_TYPES
       unless data.is_a?(Array) && data.length == types.length
-        raise Errors::SerializationError,
+        raise Errors::SerializationException,
               "Expected a JSON array of #{types.length} elements for #{klass}, got #{data.inspect}"
       end
 
@@ -797,7 +797,7 @@ module Petstore::Client
 
     def self.deserialize_model(data, klass)
       unless data.is_a?(Hash)
-        raise Errors::SerializationError,
+        raise Errors::SerializationException,
               "Expected a JSON object for #{klass}, got #{data.class}: #{data.inspect}"
       end
 
@@ -816,7 +816,7 @@ module Petstore::Client
         data.each_key do |json_key|
           next if declared_keys.include?(json_key)
 
-          raise Errors::SerializationError,
+          raise Errors::SerializationException,
                 "Unknown property '#{json_key}' on #{klass} (unevaluatedProperties:false)"
         end
       end
@@ -876,7 +876,7 @@ module Petstore::Client
           # same type: a null is rejected unless the value schema is nullable.
           if value.nil?
             unless extra_nullable
-              raise Errors::SerializationError,
+              raise Errors::SerializationException,
                     "Null additional property #{json_key.inspect}: the value schema is not nullable"
             end
 
@@ -918,19 +918,19 @@ module Petstore::Client
       when 'ipv6'
         check_ip_family(value, :ipv6)
       when 'byte[]'
-        raise Errors::SerializationError, "Expected Array for format: byte[], got #{value.class}" unless value.is_a?(Array)
+        raise Errors::SerializationException, "Expected Array for format: byte[], got #{value.class}" unless value.is_a?(Array)
 
         value.map { |item| decode_byte(item) }
       when 'uuid[]'
-        raise Errors::SerializationError, "Expected Array for format: uuid[], got #{value.class}" unless value.is_a?(Array)
+        raise Errors::SerializationException, "Expected Array for format: uuid[], got #{value.class}" unless value.is_a?(Array)
 
         value.map { |item| validate_uuid(item) }
       when 'byte{}'
-        raise Errors::SerializationError, "Expected Hash for format: byte{}, got #{value.class}" unless value.is_a?(Hash)
+        raise Errors::SerializationException, "Expected Hash for format: byte{}, got #{value.class}" unless value.is_a?(Hash)
 
         value.transform_values { |item| decode_byte(item) }
       when 'uuid{}'
-        raise Errors::SerializationError, "Expected Hash for format: uuid{}, got #{value.class}" unless value.is_a?(Hash)
+        raise Errors::SerializationException, "Expected Hash for format: uuid{}, got #{value.class}" unless value.is_a?(Hash)
 
         value.transform_values { |item| validate_uuid(item) }
       else
@@ -939,19 +939,19 @@ module Petstore::Client
     end
 
     def self.decode_byte(value)
-      raise Errors::SerializationError, "Expected base64 String for format: byte, got #{value.class}" unless value.is_a?(String)
+      raise Errors::SerializationException, "Expected base64 String for format: byte, got #{value.class}" unless value.is_a?(String)
 
       begin
         Base64.strict_decode64(value).force_encoding(Encoding::BINARY)
       rescue ArgumentError => e
-        raise Errors::SerializationError.new("Invalid base64 for format: byte: #{e.message}", e)
+        raise Errors::SerializationException.new("Invalid base64 for format: byte: #{e.message}", e)
       end
     end
 
     # Validate a `format: uuid` value and return its canonical form: lowercase
     # 8-4-4-4-12 hex (RFC 9562 section 4). Any letter case is accepted.
     def self.validate_uuid(value)
-      raise Errors::SerializationError, "Invalid UUID for format: uuid: #{value.inspect}" unless value.is_a?(String) && UUID_REGEX.match?(value)
+      raise Errors::SerializationException, "Invalid UUID for format: uuid: #{value.inspect}" unless value.is_a?(String) && UUID_REGEX.match?(value)
 
       value.downcase
     end
@@ -963,7 +963,7 @@ module Petstore::Client
 
     # Validate a `format: uri` wire value and return it unchanged.
     def self.validate_uri(value)
-      raise Errors::SerializationError, "Invalid URI for format: uri: #{value.inspect}" unless value.is_a?(String) && URI_REGEX.match?(value)
+      raise Errors::SerializationException, "Invalid URI for format: uri: #{value.inspect}" unless value.is_a?(String) && URI_REGEX.match?(value)
 
       value
     end
@@ -1044,10 +1044,10 @@ module Petstore::Client
     #
     # Accepts the protobuf-JSON wire form ("3600s", "3600.000000001s")
     # and rebuilds the native ISO8601::Duration from the total seconds.
-    # Malformed input raises Errors::SerializationError, consistent with the
+    # Malformed input raises Errors::SerializationException, consistent with the
     # other format parsers in this class.
     def self.duration_from_protobuf_json(value)
-      raise Errors::SerializationError, "Invalid protobuf-JSON duration for format: duration: #{value.inspect}" unless PROTOBUF_DURATION_REGEX.match?(value)
+      raise Errors::SerializationException, "Invalid protobuf-JSON duration for format: duration: #{value.inspect}" unless PROTOBUF_DURATION_REGEX.match?(value)
 
       negative = value.start_with?('-')
       digits = value.delete_prefix('-').delete_suffix('s')
@@ -1055,7 +1055,7 @@ module Petstore::Client
       secs = int_part.to_i
       nanos = frac_part.nil? ? 0 : frac_part.ljust(9, '0').to_i
       if secs > PROTOBUF_DURATION_MAX_SECONDS || (secs == PROTOBUF_DURATION_MAX_SECONDS && nanos.positive?)
-        raise Errors::SerializationError,
+        raise Errors::SerializationException,
               "Protobuf-JSON duration out of range (+-#{PROTOBUF_DURATION_MAX_SECONDS} s) for format: duration: #{value.inspect}"
       end
       # ISO-8601 places the sign before the 'P' (the gem emits the "-PT…"
@@ -1095,19 +1095,19 @@ module Petstore::Client
       when 'ipv4', 'ipv6'
         value.is_a?(IPAddr) ? ip_to_text(value) : value
       when 'byte[]'
-        raise Errors::SerializationError, "Expected Array for format: byte[], got #{value.class}" unless value.is_a?(Array)
+        raise Errors::SerializationException, "Expected Array for format: byte[], got #{value.class}" unless value.is_a?(Array)
 
         value.map { |item| encode_byte(item) }
       when 'uuid[]'
-        raise Errors::SerializationError, "Expected Array for format: uuid[], got #{value.class}" unless value.is_a?(Array)
+        raise Errors::SerializationException, "Expected Array for format: uuid[], got #{value.class}" unless value.is_a?(Array)
 
         value.map { |item| validate_uuid(item) }
       when 'byte{}'
-        raise Errors::SerializationError, "Expected Hash for format: byte{}, got #{value.class}" unless value.is_a?(Hash)
+        raise Errors::SerializationException, "Expected Hash for format: byte{}, got #{value.class}" unless value.is_a?(Hash)
 
         value.transform_values { |item| encode_byte(item) }
       when 'uuid{}'
-        raise Errors::SerializationError, "Expected Hash for format: uuid{}, got #{value.class}" unless value.is_a?(Hash)
+        raise Errors::SerializationException, "Expected Hash for format: uuid{}, got #{value.class}" unless value.is_a?(Hash)
 
         value.transform_values { |item| validate_uuid(item) }
       else
@@ -1116,7 +1116,7 @@ module Petstore::Client
     end
 
     def self.encode_byte(value)
-      raise Errors::SerializationError, "Expected String for format: byte, got #{value.class}" unless value.is_a?(String)
+      raise Errors::SerializationException, "Expected String for format: byte, got #{value.class}" unless value.is_a?(String)
 
       Base64.strict_encode64(value)
     end

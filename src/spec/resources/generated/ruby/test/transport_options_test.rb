@@ -198,7 +198,7 @@ describe Petstore::Client::TransportOptions do
       Petstore::Client::TransportOptions.builder.proxy('not-a-url').build
     end
     _(error).must_be_instance_of ArgumentError
-    _(error).wont_be_kind_of ::Petstore::Client::Errors::OpenAPIError
+    _(error).wont_be_kind_of ::Petstore::Client::Errors::OpenAPIException
   end
 
   # bhv: misc298

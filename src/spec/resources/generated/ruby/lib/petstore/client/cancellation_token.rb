@@ -14,7 +14,7 @@ module Petstore::Client
   # {TransportOptions::Builder#cancellation_token}, it is the client-level
   # cancellation: {#cancel} aborts every call of the client that is in flight,
   # and refuses the calls that start afterwards, with
-  # {Errors::CancelledError}, never a timeout. It is merged with Ruby's
+  # {Errors::CancelledException}, never a timeout. It is merged with Ruby's
   # per-call cancellation (raising into or killing the thread that makes the
   # call): either one cancels the call.
   class CancellationToken

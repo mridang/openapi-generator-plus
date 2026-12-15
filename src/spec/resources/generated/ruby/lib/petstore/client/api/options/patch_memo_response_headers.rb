@@ -51,7 +51,7 @@ module Petstore::Client
         #
         # @param headers [ResponseHeaders, Hash{String => String}] the response headers
         # @return [PatchMemoResponseHeaders] the headers in their declared types
-        # @raise [Petstore::Client::Errors::SerializationError] when a header value
+        # @raise [Petstore::Client::Errors::SerializationException] when a header value
         #   does not parse as its declared type
         def self.from_headers(headers)
           headers = ::Petstore::Client::ResponseHeaders.wrap(headers) || ::Petstore::Client::ResponseHeaders.new
@@ -71,7 +71,7 @@ module Petstore::Client
         private_class_method :lines_of
 
         # One value parsed by +parser+; a value that does not parse raises a
-        # SerializationError naming the header and its +kind+.
+        # SerializationException naming the header and its +kind+.
         def self.parse_value(name, kind, parser, value)
           parsed =
             case parser
@@ -85,7 +85,7 @@ module Petstore::Client
             end
           return parsed unless parsed.nil?
 
-          raise ::Petstore::Client::Errors::SerializationError, "Response header '#{name}' is not a valid #{kind}: '#{value}'"
+          raise ::Petstore::Client::Errors::SerializationException, "Response header '#{name}' is not a valid #{kind}: '#{value}'"
         end
         private_class_method :parse_value
 

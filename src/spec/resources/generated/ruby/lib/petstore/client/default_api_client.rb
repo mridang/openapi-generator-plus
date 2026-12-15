@@ -286,7 +286,7 @@ module Petstore::Client
     # @param idle_timeout [Numeric, nil] the longest silence in the body in
     #   milliseconds, 0 to disable it, or nil for the transport's setting
     # @return [ApiStreamResponse] the status, the response headers and the open body
-    # @raise [Errors::NetworkError] if the request fails before the headers
+    # @raise [Errors::NetworkException] if the request fails before the headers
     def send_streaming(method, url, headers, body, no_redirect: false, retry_headers: nil, no_default_headers: false,
                        timeout: nil, max_retries: nil, idle_timeout: nil)
       validate_header_values!(headers)
@@ -349,19 +349,19 @@ module Petstore::Client
     # The body of {#send_request}: one call, every redirect hop and retry
     # included, while the request is counted as in flight.
     # Runs one call so that cancelling the client-level
-    # {TransportOptions#cancellation_token} raises {Errors::CancelledError} into
+    # {TransportOptions#cancellation_token} raises {Errors::CancelledException} into
     # the thread making it, which is Ruby's own way to cancel a call. A token
     # that is already cancelled refuses the call before anything is sent.
     def with_client_cancellation
       token = @transport_options.cancellation_token
       return yield if token.nil?
-      raise Errors::CancelledError if token.cancelled?
+      raise Errors::CancelledException if token.cancelled?
 
       caller_thread = Thread.current
       guard = Mutex.new
       running = true
       unregister = token.on_cancel do
-        guard.synchronize { caller_thread.raise(Errors::CancelledError) if running }
+        guard.synchronize { caller_thread.raise(Errors::CancelledException) if running }
       end
       begin
         yield
@@ -390,7 +390,7 @@ module Petstore::Client
       content_type = response.headers['content-type'].to_s
       # A malformed Content-Encoding body (a truncated/garbage
       # gzip/deflate/br/zstd payload) arrived with a real response, so it
-      # surfaces as an ApiError carrying that response's status rather than
+      # surfaces as an ApiException carrying that response's status rather than
       # a network error or a raw Zlib / decoder exception.
       decoded_body = begin
         limit = @transport_options.max_response_bytes
@@ -403,7 +403,7 @@ module Petstore::Client
         raise response_too_large(response.status, response.headers, limit) if limit && decoded.to_s.bytesize > limit
 
         decoded
-      rescue Errors::ResponseTooLargeError
+      rescue Errors::ResponseTooLargeException
         raise
       rescue StandardError => e
         raise unusable_response(response, "Failed to decompress #{response.headers['content-encoding']} response body: #{e.message}")
@@ -607,7 +607,7 @@ module Petstore::Client
             next_uri = safe_parse_uri(next_url)
             # Bucket 3: a Location header pointing at a non-http(s) scheme
             # (file:, javascript:, data:, ...) is an SSRF / local-file
-            # exfiltration vector. Refuse loudly with an ApiError carrying the
+            # exfiltration vector. Refuse loudly with an ApiException carrying the
             # 3xx status instead of silently returning the 3xx response,
             # matching the other SDKs.
             raise unusable_response(response, "Refusing to follow redirect to non-HTTP(S) URL: #{redact_url_text(next_url)}") if next_uri.nil? || !%w[http https].include?(next_uri.scheme)
@@ -695,7 +695,7 @@ module Petstore::Client
           end
           # Bucket 3: if we exhausted the redirect budget while the server is
           # still returning a 3xx, the request never reached a final
-          # resource. Surface this loudly as an ApiError instead of silently
+          # resource. Surface this loudly as an ApiException instead of silently
           # returning the last redirect response as if it were the answer,
           # matching the other SDKs. A 3xx with no usable Location breaks out of
           # the loop early and is a legitimate terminal response, so the budget
@@ -719,14 +719,14 @@ module Petstore::Client
       attempt = 0
       current_headers = headers
       loop do
-        # @type var failure: Errors::NetworkError?
+        # @type var failure: Errors::NetworkException?
         failure = nil
         # @type var response: untyped
         response = nil
         begin
           response = transmit(method, url, current_headers, body, no_redirect, deadline, no_default_headers, timeout_ms, stream)
           return response unless attempt < max_retries && RETRYABLE_STATUS_CODES.include?(response.status.to_i)
-        rescue Errors::NetworkError => e
+        rescue Errors::NetworkException => e
           raise unless attempt < max_retries && retryable_network_error?(e) &&
                        IDEMPOTENT_METHODS.include?(method.to_s.upcase)
 
@@ -762,7 +762,7 @@ module Petstore::Client
     # fix. A timeout has already spent the caller's time budget on the attempt,
     # so it is reported at once, as in the other SDKs.
     def retryable_network_error?(error)
-      return false if error.is_a?(Errors::NetworkTimeoutError)
+      return false if error.is_a?(Errors::NetworkTimeoutException)
 
       !tls_failure?(error)
     end
@@ -784,7 +784,7 @@ module Petstore::Client
     # re-authentication), which ends the retrying.
     def renewed_headers(retry_headers)
       retry_headers.call
-    rescue ::Petstore::Client::Errors::OpenAPIError
+    rescue ::Petstore::Client::Errors::OpenAPIException
       nil
     end
 
@@ -858,7 +858,7 @@ module Petstore::Client
       end
 
       remaining = deadline - @clock.monotonic
-      raise Errors::NetworkTimeoutError.new(message: "Request timed out after #{timeout_ms} ms") if remaining <= 0
+      raise Errors::NetworkTimeoutException.new(message: "Request timed out after #{timeout_ms} ms") if remaining <= 0
 
       # The socket timeouts bound each read; the outer deadline bounds the hop as a
       # whole, body included, so a server that trickles the body cannot hold the
@@ -877,13 +877,13 @@ module Petstore::Client
       # The outer deadline starts before the socket timers, so it usually fires first. It carries
       # the same cause as a socket timeout, a Faraday::TimeoutError, so a timed-out call looks the
       # same whichever bound ended it.
-      raise Errors::NetworkTimeoutError.new(message: "Request timed out after #{timeout_ms} ms"),
+      raise Errors::NetworkTimeoutException.new(message: "Request timed out after #{timeout_ms} ms"),
             cause: Faraday::TimeoutError.new(e)
     end
 
     # Send one buffered hop. With +max_response_bytes+ set, the body is taken
     # as it arrives and counted: a running count that passes the limit raises
-    # {Errors::ResponseTooLargeError} at once, which leaves the read unfinished
+    # {Errors::ResponseTooLargeException} at once, which leaves the read unfinished
     # and so drops the connection instead of draining it. A connection that does not stream hands the whole
     # body back, which is checked as it comes.
     def buffered_dispatch(method, url, body, headers, &configure)
@@ -910,10 +910,10 @@ module Petstore::Client
     # The error for a buffered body that passed +limit+: the real status and
     # the response headers, with an empty body.
     def response_too_large(status, headers, limit)
-      Errors::ResponseTooLargeError.new(limit: limit, status_code: status.to_i, response_headers: ResponseHeaders.new(headers))
+      Errors::ResponseTooLargeException.new(limit: limit, status_code: status.to_i, response_headers: ResponseHeaders.new(headers))
     end
 
-    # Raises {Errors::ResponseTooLargeError} when the decoded body of +response+
+    # Raises {Errors::ResponseTooLargeException} when the decoded body of +response+
     # would pass +limit+. The body is decoded in small slices and counted, and
     # the check stops as soon as the count passes the limit, so a small body
     # that inflates past it is never decoded in full. A body that is truncated
@@ -927,7 +927,7 @@ module Petstore::Client
         decoded += slice.bytesize
         raise response_too_large(response.status, response.headers, limit) if decoded > limit
       end
-    rescue Errors::ResponseTooLargeError
+    rescue Errors::ResponseTooLargeException
       raise
     rescue StandardError
       # A truncated or malformed body is left for decompress_body to report.
@@ -978,7 +978,7 @@ module Petstore::Client
     # Only the wait for them is bounded by the call's budget.
     def open_hop(method, url, body, headers, deadline, timeout_ms, stream)
       remaining = deadline ? deadline - @clock.monotonic : nil
-      raise Errors::NetworkTimeoutError.new(message: "Request timed out after #{timeout_ms} ms") if remaining && remaining <= 0
+      raise Errors::NetworkTimeoutException.new(message: "Request timed out after #{timeout_ms} ms") if remaining && remaining <= 0
 
       hop = StreamBody.new(method: method.to_s.upcase, url: url, idle_ms: stream.idle_ms, clock: @clock)
       hop.start do |sink|
@@ -998,7 +998,7 @@ module Petstore::Client
         sink.push_head(response.status, response.headers)
         sink.push_data(response.body) if response.body.is_a?(String)
       end
-      hop.await_head(remaining&.to_f) || raise(Errors::NetworkTimeoutError.new(message: "Request timed out after #{timeout_ms} ms"))
+      hop.await_head(remaining&.to_f) || raise(Errors::NetworkTimeoutException.new(message: "Request timed out after #{timeout_ms} ms"))
     end
 
     # Faraday's +run_request+ refuses any verb outside its eight fixed ones,
@@ -1078,12 +1078,12 @@ module Petstore::Client
     # as Faraday::ConnectionFailed, so the underlying cause decides whether a
     # connection failure is really a timeout.
     def network_error_class(error)
-      return Errors::NetworkTimeoutError if error.is_a?(Faraday::TimeoutError)
+      return Errors::NetworkTimeoutException if error.is_a?(Faraday::TimeoutError)
 
       cause = error.cause
-      return Errors::NetworkTimeoutError if cause.is_a?(Timeout::Error) || cause.is_a?(Errno::ETIMEDOUT)
+      return Errors::NetworkTimeoutException if cause.is_a?(Timeout::Error) || cause.is_a?(Errno::ETIMEDOUT)
 
-      Errors::NetworkError
+      Errors::NetworkException
     end
 
     # Bucket T4: fail fast on a user-supplied CA cert that cannot be read or
@@ -1172,12 +1172,12 @@ module Petstore::Client
     end
 
     # A response arrived but cannot be used (a refused redirect, an
-    # undecodable body): an ApiError carrying the response's real status.
+    # undecodable body): an ApiException carrying the response's real status.
     #
-    # @return [Errors::ApiError]
+    # @return [Errors::ApiException]
     def unusable_response(response, message)
       abort_hop(response)
-      Errors::ApiError.new(
+      Errors::ApiException.new(
         status_code: response.status.to_i,
         message: message,
         response_headers: ResponseHeaders.wrap(response.headers)
@@ -1213,7 +1213,7 @@ module Petstore::Client
         body
       else
         # An unrecognised (or multi-value) Content-Encoding is a response the
-        # client cannot honour. Raise — the caller rescues this into an ApiError
+        # client cannot honour. Raise — the caller rescues this into an ApiException
         # carrying the response status (matching csharp/elixir and the documented
         # contract) rather than returning the body still encoded.
         raise "Unsupported Content-Encoding '#{encoding}'"
@@ -1253,7 +1253,7 @@ module Petstore::Client
         if @transport_options.timeout
           # The one deadline is applied to every phase Faraday times
           # separately -- connect, read and write. Each raises a different
-          # error, and all three classify as NetworkTimeoutError; the write
+          # error, and all three classify as NetworkTimeoutException; the write
           # deadline is set here rather than left to Faraday's fallback so
           # the three are visibly the same budget.
           timeout_secs = @transport_options.timeout / 1000.0

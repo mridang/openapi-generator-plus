@@ -49,7 +49,7 @@ end
 
 class RaisingApiClient
   def send_request(_method, _url, _headers, _body, **_kwargs)
-    raise Petstore::Client::Errors::NetworkError.new(message: 'connection refused')
+    raise Petstore::Client::Errors::NetworkException.new(message: 'connection refused')
   end
 end
 
@@ -349,16 +349,16 @@ describe Petstore::Client::Api::BaseApi do
   # bhv: errors037
   it 'throws correct exception' do
     {
-      400 => Petstore::Client::Errors::BadRequestError,
-      401 => Petstore::Client::Errors::UnauthorizedError,
-      403 => Petstore::Client::Errors::ForbiddenError,
-      404 => Petstore::Client::Errors::NotFoundError,
-      409 => Petstore::Client::Errors::ConflictError,
-      422 => Petstore::Client::Errors::UnprocessableEntityError,
-      429 => Petstore::Client::Errors::TooManyRequestsError,
-      418 => Petstore::Client::Errors::ClientError,
-      500 => Petstore::Client::Errors::InternalServerError,
-      502 => Petstore::Client::Errors::BadGatewayError
+      400 => Petstore::Client::Errors::BadRequestException,
+      401 => Petstore::Client::Errors::UnauthorizedException,
+      403 => Petstore::Client::Errors::ForbiddenException,
+      404 => Petstore::Client::Errors::NotFoundException,
+      409 => Petstore::Client::Errors::ConflictException,
+      422 => Petstore::Client::Errors::UnprocessableEntityException,
+      429 => Petstore::Client::Errors::TooManyRequestsException,
+      418 => Petstore::Client::Errors::ClientException,
+      500 => Petstore::Client::Errors::InternalServerErrorException,
+      502 => Petstore::Client::Errors::BadGatewayException
     }.each_case do |status, error_class|
       err = assert_raises(error_class) do
         api.call('GET', "/test/status/#{status}", {}, {}, nil,
@@ -378,19 +378,19 @@ describe Petstore::Client::Api::BaseApi do
   # bhv: errors027
   it 'an absolute URL in a path bypasses the client base URL' do
     {
-      '/test/status/400/pet/1' => Petstore::Client::Errors::BadRequestError,
-      '/test/status/401/pet/1' => Petstore::Client::Errors::UnauthorizedError,
-      '/test/status/403/pet/1' => Petstore::Client::Errors::ForbiddenError,
-      '/test/status/404/pet/1' => Petstore::Client::Errors::NotFoundError,
-      '/test/status/409/pet/1' => Petstore::Client::Errors::ConflictError,
-      '/test/status/418/pet/1' => Petstore::Client::Errors::ClientError,
-      '/test/status/422/pet/1' => Petstore::Client::Errors::UnprocessableEntityError,
-      '/test/status/500/pet/1' => Petstore::Client::Errors::InternalServerError,
-      '/test/status/502/pet/1' => Petstore::Client::Errors::BadGatewayError,
-      '/test/status/404/store/order/1' => Petstore::Client::Errors::NotFoundError,
-      '/test/status/422/store/order/1' => Petstore::Client::Errors::UnprocessableEntityError,
-      '/test/status/500/store/order/1' => Petstore::Client::Errors::InternalServerError,
-      '/test/status/502/store/order/1' => Petstore::Client::Errors::BadGatewayError
+      '/test/status/400/pet/1' => Petstore::Client::Errors::BadRequestException,
+      '/test/status/401/pet/1' => Petstore::Client::Errors::UnauthorizedException,
+      '/test/status/403/pet/1' => Petstore::Client::Errors::ForbiddenException,
+      '/test/status/404/pet/1' => Petstore::Client::Errors::NotFoundException,
+      '/test/status/409/pet/1' => Petstore::Client::Errors::ConflictException,
+      '/test/status/418/pet/1' => Petstore::Client::Errors::ClientException,
+      '/test/status/422/pet/1' => Petstore::Client::Errors::UnprocessableEntityException,
+      '/test/status/500/pet/1' => Petstore::Client::Errors::InternalServerErrorException,
+      '/test/status/502/pet/1' => Petstore::Client::Errors::BadGatewayException,
+      '/test/status/404/store/order/1' => Petstore::Client::Errors::NotFoundException,
+      '/test/status/422/store/order/1' => Petstore::Client::Errors::UnprocessableEntityException,
+      '/test/status/500/store/order/1' => Petstore::Client::Errors::InternalServerErrorException,
+      '/test/status/502/store/order/1' => Petstore::Client::Errors::BadGatewayException
     }.each_case do |path, error_class|
       err = assert_raises(error_class) do
         api.call('GET', path, {}, {}, nil, ['application/json'], 'application/json', nil)
@@ -403,7 +403,7 @@ describe Petstore::Client::Api::BaseApi do
 
   # bhv: errors097
   it 'an unrecognised 4xx status raises the generic client error' do
-    err = assert_raises(Petstore::Client::Errors::ClientError) do
+    err = assert_raises(Petstore::Client::Errors::ClientException) do
       api.call('GET', '/test/status/418', {}, {}, nil, ['application/json'], 'application/json', nil)
     end
     _(err.status_code).must_equal 418
@@ -411,7 +411,7 @@ describe Petstore::Client::Api::BaseApi do
 
   # bhv: errors048
   it 'a 418 throws Client Exception' do
-    err = assert_raises(Petstore::Client::Errors::ClientError) do
+    err = assert_raises(Petstore::Client::Errors::ClientException) do
       api.call('GET', '/test/status/418', {}, {}, nil, ['application/json'], 'application/json', nil)
     end
     _(err.status_code).must_equal 418
@@ -419,7 +419,7 @@ describe Petstore::Client::Api::BaseApi do
 
   # bhv: errors058
   it 'a 400 response maps to the bad request error' do
-    err = assert_raises(Petstore::Client::Errors::BadRequestError) do
+    err = assert_raises(Petstore::Client::Errors::BadRequestException) do
       api.call('GET', '/test/status/400', {}, {}, nil, ['application/json'], 'application/json', nil)
     end
     _(err.status_code).must_equal 400
@@ -427,7 +427,7 @@ describe Petstore::Client::Api::BaseApi do
 
   # bhv: errors059
   it 'a 403 response maps to the forbidden error' do
-    err = assert_raises(Petstore::Client::Errors::ForbiddenError) do
+    err = assert_raises(Petstore::Client::Errors::ForbiddenException) do
       api.call('GET', '/test/status/403', {}, {}, nil, ['application/json'], 'application/json', nil)
     end
     _(err.status_code).must_equal 403
@@ -435,7 +435,7 @@ describe Petstore::Client::Api::BaseApi do
 
   # bhv: errors060
   it 'a 404 response maps to the not found error' do
-    err = assert_raises(Petstore::Client::Errors::NotFoundError) do
+    err = assert_raises(Petstore::Client::Errors::NotFoundException) do
       api.call('GET', '/test/status/404', {}, {}, nil, ['application/json'], 'application/json', nil)
     end
     _(err.status_code).must_equal 404
@@ -443,16 +443,16 @@ describe Petstore::Client::Api::BaseApi do
 
   # bhv: errors066
   it 'a 429 response becomes a too many requests error that is a client error' do
-    err = assert_raises(Petstore::Client::Errors::TooManyRequestsError) do
+    err = assert_raises(Petstore::Client::Errors::TooManyRequestsException) do
       api.call('GET', '/test/status/429', {}, {}, nil, ['application/json'], 'application/json', nil)
     end
     _(err.status_code).must_equal 429
-    assert_kind_of Petstore::Client::Errors::ClientError, err
+    assert_kind_of Petstore::Client::Errors::ClientException, err
   end
 
   # bhv: errors067
   it 'a 409 response becomes a conflict error' do
-    err = assert_raises(Petstore::Client::Errors::ConflictError) do
+    err = assert_raises(Petstore::Client::Errors::ConflictException) do
       api.call('GET', '/test/status/409', {}, {}, nil, ['application/json'], 'application/json', nil)
     end
     _(err.status_code).must_equal 409
@@ -460,7 +460,7 @@ describe Petstore::Client::Api::BaseApi do
 
   # bhv: errors068
   it 'a 422 response becomes an unprocessable entity error' do
-    err = assert_raises(Petstore::Client::Errors::UnprocessableEntityError) do
+    err = assert_raises(Petstore::Client::Errors::UnprocessableEntityException) do
       api.call('GET', '/test/status/422', {}, {}, nil, ['application/json'], 'application/json', nil)
     end
     _(err.status_code).must_equal 422
@@ -468,7 +468,7 @@ describe Petstore::Client::Api::BaseApi do
 
   # bhv: errors069
   it 'a 500 response becomes an internal server error' do
-    err = assert_raises(Petstore::Client::Errors::InternalServerError) do
+    err = assert_raises(Petstore::Client::Errors::InternalServerErrorException) do
       api.call('GET', '/test/status/500', {}, {}, nil, ['application/json'], 'application/json', nil)
     end
     _(err.status_code).must_equal 500
@@ -476,7 +476,7 @@ describe Petstore::Client::Api::BaseApi do
 
   # bhv: errors070
   it 'a 502 response becomes a server error' do
-    err = assert_raises(Petstore::Client::Errors::ServerError) do
+    err = assert_raises(Petstore::Client::Errors::ServerException) do
       api.call('GET', '/test/status/502', {}, {}, nil, ['application/json'], 'application/json', nil)
     end
     _(err.status_code).must_equal 502
@@ -484,19 +484,19 @@ describe Petstore::Client::Api::BaseApi do
 
   # bhv: errors061
   it 'a bad request error is a client error an API error and an Open API error' do
-    err = assert_raises(Petstore::Client::Errors::BadRequestError) do
+    err = assert_raises(Petstore::Client::Errors::BadRequestException) do
       api.call('GET', '/test/status/400', {}, {}, nil, ['application/json'], 'application/json', nil)
     end
-    assert_kind_of Petstore::Client::Errors::ClientError, err
-    assert_kind_of Petstore::Client::Errors::ApiError, err
-    assert_kind_of ::Petstore::Client::Errors::OpenAPIError, err
+    assert_kind_of Petstore::Client::Errors::ClientException, err
+    assert_kind_of Petstore::Client::Errors::ApiException, err
+    assert_kind_of ::Petstore::Client::Errors::OpenAPIException, err
   end
 
   # ── Error body parsing ──
 
   # bhv: errors034
   it 'parses JSON error body' do
-    err = assert_raises(Petstore::Client::Errors::BadRequestError) do
+    err = assert_raises(Petstore::Client::Errors::BadRequestException) do
       api.call('GET', '/test/status/400', {}, {}, nil,
                ['application/json'], 'application/json', nil)
     end
@@ -507,35 +507,35 @@ describe Petstore::Client::Api::BaseApi do
 
   # bhv: errors033
   it 'not Found Error is Client Error is Api Error' do
-    err = assert_raises(Petstore::Client::Errors::NotFoundError) do
+    err = assert_raises(Petstore::Client::Errors::NotFoundException) do
       api.call('GET', '/test/status/404', {}, {}, nil,
                ['application/json'], 'application/json', nil)
     end
-    assert_kind_of Petstore::Client::Errors::ClientError, err
-    assert_kind_of Petstore::Client::Errors::ApiError, err
-    assert_kind_of ::Petstore::Client::Errors::OpenAPIError, err
+    assert_kind_of Petstore::Client::Errors::ClientException, err
+    assert_kind_of Petstore::Client::Errors::ApiException, err
+    assert_kind_of ::Petstore::Client::Errors::OpenAPIException, err
   end
 
   # bhv: misc022
   it 'a server error is an SDK root error whose cause is the API error it wraps' do
-    err = assert_raises(Petstore::Client::Errors::InternalServerError) do
+    err = assert_raises(Petstore::Client::Errors::InternalServerErrorException) do
       api.call('GET', '/test/status/500', {}, {}, nil,
                ['application/json'], 'application/json', nil)
     end
-    assert_kind_of Petstore::Client::Errors::ServerError, err
-    assert_kind_of Petstore::Client::Errors::ApiError, err
-    assert_kind_of ::Petstore::Client::Errors::OpenAPIError, err
+    assert_kind_of Petstore::Client::Errors::ServerException, err
+    assert_kind_of Petstore::Client::Errors::ApiException, err
+    assert_kind_of ::Petstore::Client::Errors::OpenAPIException, err
   end
 
   # bhv: errors031
   it 'internal Server Error Exception is a Server Exception' do
-    err = assert_raises(Petstore::Client::Errors::InternalServerError) do
+    err = assert_raises(Petstore::Client::Errors::InternalServerErrorException) do
       api.call('GET', '/test/status/500', {}, {}, nil,
                ['application/json'], 'application/json', nil)
     end
-    assert_kind_of Petstore::Client::Errors::ServerError, err
-    assert_kind_of Petstore::Client::Errors::ApiError, err
-    assert_kind_of ::Petstore::Client::Errors::OpenAPIError, err
+    assert_kind_of Petstore::Client::Errors::ServerException, err
+    assert_kind_of Petstore::Client::Errors::ApiException, err
+    assert_kind_of ::Petstore::Client::Errors::OpenAPIException, err
   end
 
   # ── Success deserialization ──
@@ -662,7 +662,7 @@ describe Petstore::Client::Api::BaseApi do
     [400, 404, 500].each do |status|
       response = Petstore::Client::ApiHttpResponse.new(status_code: status, body: '{}', headers: { 'content-type' => 'application/json' })
       test_api = TestableApi.new(FixedResponseApiClient.new(response), config)
-      err = assert_raises(Petstore::Client::Errors::ApiError) do
+      err = assert_raises(Petstore::Client::Errors::ApiException) do
         test_api.call('GET', '/test/echo', {}, {}, nil, ['application/json'], 'application/json', nil)
       end
       _(err.status_code).must_equal status
@@ -675,10 +675,10 @@ describe Petstore::Client::Api::BaseApi do
                                                      headers: { 'location' => 'ftp://example.com/x' })
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(FixedResponseApiClient.new(response), config)
-    err = assert_raises(Petstore::Client::Errors::ApiError) do
+    err = assert_raises(Petstore::Client::Errors::ApiException) do
       test_api.call('GET', '/test/echo', {}, {}, nil, ['application/json'], 'application/json', nil)
     end
-    _(err).wont_be_kind_of Petstore::Client::Errors::NetworkError
+    _(err).wont_be_kind_of Petstore::Client::Errors::NetworkException
     _(err.status_code).must_equal 302
   end
 
@@ -1466,7 +1466,7 @@ describe Petstore::Client::Api::BaseApi do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
-    err = assert_raises(Petstore::Client::Errors::SerializationError) do
+    err = assert_raises(Petstore::Client::Errors::SerializationException) do
       test_api.call('POST', '/test', {}, {}, { 'location' => { 'lat' => 1.5 } },
                     ['application/json'], 'application/x-www-form-urlencoded', nil)
     end
@@ -1532,7 +1532,7 @@ describe Petstore::Client::Api::BaseApi do
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
     err = _ { test_api.call('GET', '/test', {}, {}, nil, ['text/plain'], 'application/json', 'Object') }
-          .must_raise(Petstore::Client::Errors::SerializationError)
+          .must_raise(Petstore::Client::Errors::SerializationException)
     _(err.message).must_include "Unexpected response Content-Type 'text/plain'"
     _(err.message).must_include 'expected a JSON body'
   end
@@ -1547,7 +1547,7 @@ describe Petstore::Client::Api::BaseApi do
     err = _ do
       test_api.call_for_result('GET', '/test', {}, {}, nil, ['text/plain'], 'application/json', 'Object',
                                operation_id: 'PetApi.get_pet_by_id')
-    end.must_raise(Petstore::Client::Errors::SerializationError)
+    end.must_raise(Petstore::Client::Errors::SerializationException)
     _(err.message).must_include 'for PetApi.get_pet_by_id: expected a JSON body'
     _(err.message).wont_include 'get:'
   end
@@ -1889,7 +1889,7 @@ describe Petstore::Client::Api::BaseApi do
 
   # bhv: errors029
   it 'get Typed Error Body deserializes the raw body into the requested type' do
-    err = Petstore::Client::Errors::ApiError.new(
+    err = Petstore::Client::Errors::ApiException.new(
       status_code: 400,
       response_body: '{"id":42,"name":"BadCategory"}',
       response_headers: {}
@@ -1902,7 +1902,7 @@ describe Petstore::Client::Api::BaseApi do
 
   # bhv: errors028
   it 'get typed error body returns null for empty body' do
-    err = Petstore::Client::Errors::ApiError.new(
+    err = Petstore::Client::Errors::ApiException.new(
       status_code: 500,
       response_body: '',
       response_headers: {}
@@ -1957,7 +1957,7 @@ describe Petstore::Client::Api::BaseApi do
     error = _(-> { test_api.call('GET', '/test/echo', {}, {}, nil, ['application/json'], 'application/json', nil, auth) })
             .must_raise ArgumentError
 
-    _(error).wont_be_kind_of ::Petstore::Client::Errors::OpenAPIError
+    _(error).wont_be_kind_of ::Petstore::Client::Errors::OpenAPIException
   end
 
   # bhv: misc192
@@ -2008,7 +2008,7 @@ describe Petstore::Client::Api::BaseApi do
   # bhv: misc212
   it 'a 404 or 500 response raises the corresponding error through the API layer' do
     [404, 500].each_case do |status|
-      error_class = status == 404 ? Petstore::Client::Errors::NotFoundError : Petstore::Client::Errors::InternalServerError
+      error_class = status == 404 ? Petstore::Client::Errors::NotFoundException : Petstore::Client::Errors::InternalServerErrorException
       api = replay_api(ReplayApiClient.new([status]), client_credentials_auth)
 
       assert_raises(error_class) { replay_call(api) }
@@ -2047,7 +2047,7 @@ describe Petstore::Client::Api::BaseApi do
       filter = Petstore::Client::ObjectSerializer.serialize({ 'nested' => { 'deep' => Float::NAN } })
       test_api.call('GET', '/test/echo', { 'filter' => filter }, {}, nil,
                     ['application/json'], 'application/json', nil)
-    end).must_raise Petstore::Client::Errors::SerializationError
+    end).must_raise Petstore::Client::Errors::SerializationException
     _(client.captured_url).must_be_nil
   end
 
@@ -2088,7 +2088,7 @@ describe Petstore::Client::Api::BaseApi do
     client = ReplayApiClient.new([401, 401, 200])
     api = replay_api(client, client_credentials_auth)
 
-    assert_raises(Petstore::Client::Errors::UnauthorizedError) { replay_call(api) }
+    assert_raises(Petstore::Client::Errors::UnauthorizedException) { replay_call(api) }
     _(client.api_requests.length).must_equal 2
   end
 
@@ -2098,7 +2098,7 @@ describe Petstore::Client::Api::BaseApi do
     api = replay_api(client, client_credentials_auth)
     body = Petstore::Client::BodySource.once(StringIO.new('payload'))
 
-    error = assert_raises(Petstore::Client::Errors::ApiError) do
+    error = assert_raises(Petstore::Client::Errors::ApiException) do
       replay_call(api, content_type: 'application/octet-stream', body: body)
     end
     _(error.status_code).must_equal 401
@@ -2111,7 +2111,7 @@ describe Petstore::Client::Api::BaseApi do
     api = replay_api(client, client_credentials_auth)
     body = { 'a' => 'b', 'file' => Petstore::Client::BodySource.once(StringIO.new('file-bytes')) }
 
-    assert_raises(Petstore::Client::Errors::UnauthorizedError) do
+    assert_raises(Petstore::Client::Errors::UnauthorizedException) do
       replay_call(api, content_type: 'multipart/form-data', body: body)
     end
     _(client.api_requests.length).must_equal 1
@@ -2122,7 +2122,7 @@ describe Petstore::Client::Api::BaseApi do
     client = ReplayApiClient.new([401, 200], token_statuses: [200, 500, 500])
     api = replay_api(client, client_credentials_auth)
 
-    assert_raises(Petstore::Client::Errors::UnauthorizedError) { replay_call(api) }
+    assert_raises(Petstore::Client::Errors::UnauthorizedException) { replay_call(api) }
     _(client.api_requests.length).must_equal 1
   end
 
@@ -2131,7 +2131,7 @@ describe Petstore::Client::Api::BaseApi do
     client = ReplayApiClient.new([401, 200])
     api = replay_api(client, TestAuthenticator.new(headers: { 'Authorization' => 'Bearer fixed' }))
 
-    assert_raises(Petstore::Client::Errors::UnauthorizedError) { replay_call(api) }
+    assert_raises(Petstore::Client::Errors::UnauthorizedException) { replay_call(api) }
     _(client.api_requests.length).must_equal 1
   end
 
@@ -2140,7 +2140,7 @@ describe Petstore::Client::Api::BaseApi do
     client = ReplayApiClient.new([401, 200])
     api = replay_api(client, client_credentials_auth)
 
-    assert_raises(Petstore::Client::Errors::UnauthorizedError) do
+    assert_raises(Petstore::Client::Errors::UnauthorizedException) do
       replay_call(api, auth: Petstore::Client::Api::BaseApi::NO_AUTH)
     end
     _(client.api_requests.length).must_equal 1
@@ -2151,7 +2151,7 @@ describe Petstore::Client::Api::BaseApi do
     client = ReplayApiClient.new([403, 200])
     api = replay_api(client, client_credentials_auth)
 
-    assert_raises(Petstore::Client::Errors::ForbiddenError) { replay_call(api) }
+    assert_raises(Petstore::Client::Errors::ForbiddenException) { replay_call(api) }
     _(client.api_requests.length).must_equal 1
   end
 
@@ -2189,7 +2189,7 @@ describe Petstore::Client::Api::BaseApi do
     refused = DigestChallengeApiClient.new(401, 401, 200)
     refused_api = replay_api(refused, digest_auth)
 
-    assert_raises(Petstore::Client::Errors::UnauthorizedError) { replay_call(refused_api) }
+    assert_raises(Petstore::Client::Errors::UnauthorizedException) { replay_call(refused_api) }
     _(refused.sent_headers.length).must_equal 2
   end
 
@@ -2212,7 +2212,7 @@ describe Petstore::Client::Api::BaseApi do
     config = Petstore::Client::Configuration.builder.base_url('https://example.test/v1').build
     test_api = TestableApi.new(FixedResponseApiClient.new(response), config)
 
-    err = assert_raises(Petstore::Client::Errors::NotFoundError) do
+    err = assert_raises(Petstore::Client::Errors::NotFoundException) do
       test_api.call(:get, '/items/7', { 'token' => 'secret' }, {}, nil, ['application/json'], 'application/json', nil)
     end
 
@@ -2230,7 +2230,7 @@ describe Petstore::Client::Api::BaseApi do
     config = Petstore::Client::Configuration.builder.base_url('https://example.test/v1').build
     test_api = TestableApi.new(FixedResponseApiClient.new(response), config)
 
-    err = assert_raises(Petstore::Client::Errors::SerializationError) do
+    err = assert_raises(Petstore::Client::Errors::SerializationException) do
       test_api.call(:get, '/items/7?token=secret', {}, {}, nil, ['application/json'], 'application/json', 'Object')
     end
 
@@ -2246,7 +2246,7 @@ describe Petstore::Client::Api::BaseApi do
     config = Petstore::Client::Configuration.builder.base_url('https://example.test').build
     test_api = TestableApi.new(RaisingApiClient.new, config)
 
-    err = assert_raises(Petstore::Client::Errors::NetworkError) do
+    err = assert_raises(Petstore::Client::Errors::NetworkException) do
       test_api.call(:post, '/items', {}, {}, nil, ['application/json'], 'application/json', nil)
     end
 
@@ -2260,7 +2260,7 @@ describe Petstore::Client::Api::BaseApi do
     config = Petstore::Client::Configuration.builder.base_url('https://example.test').build
     test_api = TestableApi.new(RaisingApiClient.new, config)
 
-    err = assert_raises(Petstore::Client::Errors::NetworkError) do
+    err = assert_raises(Petstore::Client::Errors::NetworkException) do
       test_api.call(:get, '/items/7', {}, {}, nil, ['application/json'], 'application/json', nil)
     end
 
@@ -2273,7 +2273,7 @@ describe Petstore::Client::Api::BaseApi do
     config = Petstore::Client::Configuration.builder.base_url('https://example.test').build
     test_api = TestableApi.new(RaisingApiClient.new, config)
 
-    err = assert_raises(Petstore::Client::Errors::NetworkError) do
+    err = assert_raises(Petstore::Client::Errors::NetworkException) do
       test_api.call(:get, '/items/7', {}, {}, nil, ['application/json'], 'application/json', nil)
     end
 
@@ -2286,7 +2286,7 @@ describe Petstore::Client::Api::BaseApi do
     config = Petstore::Client::Configuration.builder.base_url('https://example.test').build
     test_api = TestableApi.new(RaisingApiClient.new, config)
 
-    err = assert_raises(Petstore::Client::Errors::NetworkError) do
+    err = assert_raises(Petstore::Client::Errors::NetworkException) do
       test_api.call(:get, '/items/7', {}, {}, nil, ['application/json'], 'application/json', nil)
     end
 
@@ -2299,7 +2299,7 @@ describe Petstore::Client::Api::BaseApi do
     config = Petstore::Client::Configuration.builder.base_url('https://example.test').build
     test_api = TestableApi.new(RaisingApiClient.new, config)
 
-    err = assert_raises(Petstore::Client::Errors::NetworkError) do
+    err = assert_raises(Petstore::Client::Errors::NetworkException) do
       test_api.call(:get, '/items/7', {}, {}, nil, ['application/json'], 'application/json', nil)
     end
 
@@ -2447,7 +2447,7 @@ describe Petstore::Client::Api::BaseApi do
     error = _ do
       test_api.call_for_result('GET', '/test/echo', {}, {}, nil, ['application/json'], 'application/json', nil,
                                request_options: CallOptions.new(5, nil, nil))
-    end.must_raise Petstore::Client::Errors::NetworkTimeoutError
+    end.must_raise Petstore::Client::Errors::NetworkTimeoutException
     _(error.detail_message).must_equal 'The call timed out before it was sent'
     _(client.captured_url).must_be_nil
   end
@@ -2558,7 +2558,7 @@ describe Petstore::Client::Api::BaseApi do
     config = Petstore::Client::Configuration.builder.base_url('https://api.example.com').build
     body = Petstore::Client::BodySource.once(StringIO.new('payload'))
 
-    error = assert_raises(Petstore::Client::Errors::ApiError) do
+    error = assert_raises(Petstore::Client::Errors::ApiException) do
       TestableApi.new(client, config).call('POST', '/items', {}, {}, body, ['application/json'],
                                            'application/octet-stream', nil)
     end
@@ -2731,7 +2731,7 @@ describe Petstore::Client::Api::BaseApi do
     hook = RecordingCallHook.new
     client = FixedResponseApiClient.new(json_response(404, { 'X-Trace' => 'abc' }), step: 0.5)
 
-    err = assert_raises(Petstore::Client::Errors::NotFoundError) { hooked_call(hooked_api(hook, client)) }
+    err = assert_raises(Petstore::Client::Errors::NotFoundException) { hooked_call(hooked_api(hook, client)) }
 
     outcome = hook.outcomes.first
     _(outcome.status_code).must_equal 404
@@ -2744,7 +2744,7 @@ describe Petstore::Client::Api::BaseApi do
   it 'finish gets status 0 null headers and the network error when no response arrived' do
     hook = RecordingCallHook.new
 
-    err = assert_raises(Petstore::Client::Errors::NetworkError) { hooked_call(hooked_api(hook, RaisingApiClient.new)) }
+    err = assert_raises(Petstore::Client::Errors::NetworkException) { hooked_call(hooked_api(hook, RaisingApiClient.new)) }
 
     outcome = hook.outcomes.first
     _(outcome.status_code).must_equal 0
@@ -2761,7 +2761,7 @@ describe Petstore::Client::Api::BaseApi do
     transport = Petstore::Client::TransportOptions.builder.connection(connection).max_retries(0).build
     hook = RecordingCallHook.new
 
-    err = assert_raises(Petstore::Client::Errors::NetworkTimeoutError) do
+    err = assert_raises(Petstore::Client::Errors::NetworkTimeoutException) do
       hooked_call(hooked_api(hook, Petstore::Client::DefaultApiClient.new(transport)))
     end
 
@@ -2777,7 +2777,7 @@ describe Petstore::Client::Api::BaseApi do
 
     _(hook.outcomes.length).must_equal 1
     _(hook.outcomes.first.error).must_be_same_as err
-    _(hook.outcomes.first.error).wont_be_kind_of Petstore::Client::Errors::NetworkTimeoutError
+    _(hook.outcomes.first.error).wont_be_kind_of Petstore::Client::Errors::NetworkTimeoutException
   end
 
   # bhv: hooks016
@@ -2787,7 +2787,7 @@ describe Petstore::Client::Api::BaseApi do
       status_code: 200, body: 'not json', headers: { 'Content-Type' => 'text/plain', 'X-Trace' => 'abc' }
     )
 
-    err = assert_raises(Petstore::Client::Errors::SerializationError) do
+    err = assert_raises(Petstore::Client::Errors::SerializationException) do
       hooked_call(hooked_api(hook, FixedResponseApiClient.new(response)), return_type: 'Object')
     end
 
@@ -2802,7 +2802,7 @@ describe Petstore::Client::Api::BaseApi do
     client = CapturingApiClient.new
     hook = RecordingCallHook.new
 
-    err = assert_raises(Petstore::Client::Errors::SerializationError) do
+    err = assert_raises(Petstore::Client::Errors::SerializationException) do
       hooked_call(hooked_api(hook, client), method: :post, body: { 'n' => Float::NAN })
     end
 
@@ -2833,7 +2833,7 @@ describe Petstore::Client::Api::BaseApi do
     _(result.status_code).must_equal 200
 
     client = FixedResponseApiClient.new(json_response(404))
-    assert_raises(Petstore::Client::Errors::NotFoundError) { hooked_call(hooked_api(hook, client)) }
+    assert_raises(Petstore::Client::Errors::NotFoundException) { hooked_call(hooked_api(hook, client)) }
   end
 
   # bhv: hooks021
@@ -2881,7 +2881,7 @@ describe Petstore::Client::Api::BaseApi do
   it 'a non 2xx streaming call raises the typed error with the status and body never a stream' do
     client = ScriptedStreamingClient.new('application/json', '{"message":"gone"}', 404)
     api = TestableApi.new(client, Petstore::Client::Configuration.builder.base_url('http://localhost').build)
-    failure = assert_raises(Petstore::Client::Errors::NotFoundError) { api.stream('GET', '/items/blob') }
+    failure = assert_raises(Petstore::Client::Errors::NotFoundException) { api.stream('GET', '/items/blob') }
     _(failure.status_code).must_equal 404
     _(failure.response_body).must_include 'gone'
     _(failure.request_path).must_equal '/items/blob'
@@ -2889,7 +2889,7 @@ describe Petstore::Client::Api::BaseApi do
 
     large = ScriptedStreamingClient.new('text/plain', 'x' * 200_000, 502)
     api = TestableApi.new(large, Petstore::Client::Configuration.builder.base_url('http://localhost').build)
-    bounded = assert_raises(Petstore::Client::Errors::BadGatewayError) { api.stream('GET', '/items/blob') }
+    bounded = assert_raises(Petstore::Client::Errors::BadGatewayException) { api.stream('GET', '/items/blob') }
     _(bounded.response_body.length).must_equal 64 * 1024
   end
 
@@ -2927,7 +2927,7 @@ describe Petstore::Client::Api::BaseApi do
     _(stream.read_all).must_equal 'ok'
 
     refused = ReplayApiClient.new([401, 401])
-    assert_raises(Petstore::Client::Errors::UnauthorizedError) do
+    assert_raises(Petstore::Client::Errors::UnauthorizedException) do
       replay_api(refused, client_credentials_auth).stream('GET', '/items/blob')
     end
     _(refused.api_requests.length).must_equal 2
@@ -2937,7 +2937,7 @@ describe Petstore::Client::Api::BaseApi do
   it 'a transport without a streaming method fails a stream call as unsupported buffered calls work' do
     [BufferedOnlyClient.new, SubclassedBufferedClient.new].each_case do |transport|
       api = TestableApi.new(transport, Petstore::Client::Configuration.builder.base_url('http://localhost').build)
-      refused = assert_raises(NotImplementedError) { api.stream('GET', '/items/blob') }
+      refused = assert_raises(NotImplementedException) { api.stream('GET', '/items/blob') }
       _(refused.message).must_include transport.class.name
       _(refused.message).must_include 'cannot stream'
       _(transport.sent_url).must_equal ''

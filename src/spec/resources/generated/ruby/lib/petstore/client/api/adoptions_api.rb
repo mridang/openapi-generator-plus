@@ -25,16 +25,16 @@ module Petstore::Client
       # @param adoption [Adoption]
       # @param options [CreateAdoptionOptions] per-call options: the optional timeout, headers and max_retries
       # @return [Adoption]
-      # @raise [ApiError] if fails to make API call
+      # @raise [ApiException] if fails to make API call
       def create_adoption(adoption, options = nil)
         result = create_adoption_with_http_info(adoption, options)
         # This operation declares a non-void return type. When the server
         # responds with an empty/undecodable body (204, empty 200), the
         # unwrapped convenience method has no value to return. Surface this
-        # loudly as a typed ApiError instead of handing back a silent nil,
+        # loudly as a typed ApiException instead of handing back a silent nil,
         # so callers see the same catchable error across all SDKs.
         if result.data.nil?
-          raise ::Petstore::Client::Errors::ApiError.new(
+          raise ::Petstore::Client::Errors::ApiException.new(
             message: 'Expected a response body for create_adoption but received none',
             status_code: result.status_code,
             response_headers: result.headers,
@@ -45,7 +45,7 @@ module Petstore::Client
       end
 
       # @return [ApiResult]
-      # @raise [ApiError] if fails to make API call
+      # @raise [ApiException] if fails to make API call
       def create_adoption_with_http_info(adoption, options = nil)
         if adoption.nil?
           raise ArgumentError,
@@ -82,17 +82,17 @@ module Petstore::Client
       # @param adoption_id [String]
       # @param options [GetAdoptionOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
       # @return [AdoptionResult]
-      # @raise [ApiError] if fails to make API call
-      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def get_adoption(adoption_id, options = nil)
         result = get_adoption_with_http_info(adoption_id, options)
         # This operation declares a non-void return type. When the server
         # responds with an empty/undecodable body (204, empty 200), the
         # unwrapped convenience method has no value to return. Surface this
-        # loudly as a typed ApiError instead of handing back a silent nil,
+        # loudly as a typed ApiException instead of handing back a silent nil,
         # so callers see the same catchable error across all SDKs.
         if result.data.nil?
-          raise ::Petstore::Client::Errors::ApiError.new(
+          raise ::Petstore::Client::Errors::ApiException.new(
             message: 'Expected a response body for get_adoption but received none',
             status_code: result.status_code,
             response_headers: result.headers,
@@ -103,8 +103,8 @@ module Petstore::Client
       end
 
       # @return [ApiResult]
-      # @raise [ApiError] if fails to make API call
-      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def get_adoption_with_http_info(adoption_id, options = nil)
         if adoption_id.nil?
           raise ArgumentError,
@@ -157,15 +157,15 @@ module Petstore::Client
       # @param body [BodySource]
       # @param options [UploadAdoptionContractOptions] per-call options: the optional timeout, headers and max_retries
       # @return [nil]
-      # @raise [ApiError] if fails to make API call
-      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def upload_adoption_contract(adoption_id, body, options = nil)
         upload_adoption_contract_with_http_info(adoption_id, body, options).data
       end
 
       # @return [ApiResult]
-      # @raise [ApiError] if fails to make API call
-      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      # @raise [ApiException] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
       def upload_adoption_contract_with_http_info(adoption_id, body, options = nil)
         if adoption_id.nil?
           raise ArgumentError,

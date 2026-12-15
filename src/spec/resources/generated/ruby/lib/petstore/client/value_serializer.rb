@@ -405,7 +405,7 @@ module Petstore::Client
     # refused rather than written as a comma list or the Ruby inspect text.
     def self.object_field_text(key, field)
       if field.is_a?(Hash) || field.is_a?(Array) || field.class.const_defined?(:ATTRIBUTE_MAP)
-        raise ::Petstore::Client::Errors::SerializationError.new(
+        raise ::Petstore::Client::Errors::SerializationException.new(
           "Property '#{key}' holds a nested object or array, which a parameter cannot carry", nil
         )
       end

@@ -45,9 +45,9 @@ class TelemetryCallHook
 
       case outcome.error
       when nil then nil
-      when ::Petstore::Client::Errors::NetworkTimeoutError then 'timeout'
-      when ::Petstore::Client::Errors::NetworkError then 'network_error'
-      when ::Petstore::Client::Errors::SerializationError then 'serialization_error'
+      when ::Petstore::Client::Errors::NetworkTimeoutException then 'timeout'
+      when ::Petstore::Client::Errors::NetworkException then 'network_error'
+      when ::Petstore::Client::Errors::SerializationException then 'serialization_error'
       when ::SignalException then 'cancelled'
       else '_OTHER'
       end
@@ -227,7 +227,7 @@ describe TelemetryCallHook do
     [404, 503].each_case do |status|
       telemetry = RecipeTelemetry.new
 
-      _ { api_for(status_client(status), telemetry.hook).call('/items/7') }.must_raise Petstore::Client::Errors::ApiError
+      _ { api_for(status_client(status), telemetry.hook).call('/items/7') }.must_raise Petstore::Client::Errors::ApiException
 
       span = telemetry.spans.first
       _(span.attributes['error.type']).must_equal status.to_s
@@ -239,8 +239,8 @@ describe TelemetryCallHook do
   # bhv: telemetry004
   it 'the error type is timeout network error serialization error cancelled or OTHER as matched' do
     {
-      'timeout' => -> { raise Petstore::Client::Errors::NetworkTimeoutError.new(message: 'timed out') },
-      'network_error' => -> { raise Petstore::Client::Errors::NetworkError.new(message: 'refused') },
+      'timeout' => -> { raise Petstore::Client::Errors::NetworkTimeoutException.new(message: 'timed out') },
+      'network_error' => -> { raise Petstore::Client::Errors::NetworkException.new(message: 'refused') },
       'cancelled' => -> { raise Interrupt },
       '_OTHER' => -> { raise 'something else' },
       'serialization_error' => -> { Petstore::Client::ApiHttpResponse.new(status_code: 200, body: 'not json', headers: { 'content-type' => 'text/plain' }) }
@@ -258,8 +258,8 @@ describe TelemetryCallHook do
   it 'a call with no response sets no status code on the span' do
     telemetry = RecipeTelemetry.new
 
-    _ { api_for(failing_client(Petstore::Client::Errors::NetworkError.new(message: 'refused')), telemetry.hook).call('/items/7') }
-      .must_raise Petstore::Client::Errors::NetworkError
+    _ { api_for(failing_client(Petstore::Client::Errors::NetworkException.new(message: 'refused')), telemetry.hook).call('/items/7') }
+      .must_raise Petstore::Client::Errors::NetworkException
 
     _(telemetry.spans.first.attributes).wont_include 'http.response.status_code'
   end
@@ -347,7 +347,7 @@ describe TelemetryCallHook do
       Petstore::Client::ApiHttpResponse.new(status_code: 500, body: '{}', headers: { 'content-type' => 'application/json' })
     end
 
-    _ { api_for(client, telemetry.hook).call('/items/7') }.must_raise Petstore::Client::Errors::ApiError
+    _ { api_for(client, telemetry.hook).call('/items/7') }.must_raise Petstore::Client::Errors::ApiException
 
     point = telemetry.metric('http.client.request.duration').data_points.first
     _(point.count).must_equal 1
@@ -399,7 +399,7 @@ describe TelemetryCallHook do
     hook = TelemetryCallHook.new(tracer_provider: counting, meter_provider: OpenTelemetry.meter_provider)
 
     api_for(ok_client, hook).call('/items/7')
-    _ { api_for(status_client(500), hook).call('/items/7') }.must_raise Petstore::Client::Errors::ApiError
+    _ { api_for(status_client(500), hook).call('/items/7') }.must_raise Petstore::Client::Errors::ApiException
 
     _(counting.ends.map(&:first)).must_equal [1, 1]
     _(telemetry.spans.length).must_equal 2

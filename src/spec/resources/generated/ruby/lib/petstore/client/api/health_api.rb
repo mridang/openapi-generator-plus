@@ -26,16 +26,16 @@ module Petstore::Client
       # Response 200 example: Example
       # pong
       # @return [String]
-      # @raise [ApiError] if fails to make API call
+      # @raise [ApiException] if fails to make API call
       def ping_health(options = nil)
         result = ping_health_with_http_info(options)
         # This operation declares a non-void return type. When the server
         # responds with an empty/undecodable body (204, empty 200), the
         # unwrapped convenience method has no value to return. Surface this
-        # loudly as a typed ApiError instead of handing back a silent nil,
+        # loudly as a typed ApiException instead of handing back a silent nil,
         # so callers see the same catchable error across all SDKs.
         if result.data.nil?
-          raise ::Petstore::Client::Errors::ApiError.new(
+          raise ::Petstore::Client::Errors::ApiException.new(
             message: 'Expected a response body for ping_health but received none',
             status_code: result.status_code,
             response_headers: result.headers,
@@ -46,7 +46,7 @@ module Petstore::Client
       end
 
       # @return [ApiResult]
-      # @raise [ApiError] if fails to make API call
+      # @raise [ApiException] if fails to make API call
       def ping_health_with_http_info(options = nil)
         path = '/health/ping'
         # @type var query_params: Hash[String, untyped]
@@ -74,16 +74,16 @@ module Petstore::Client
       # Response 200 example: Example
       # ok
       # @return [String]
-      # @raise [ApiError] if fails to make API call
+      # @raise [ApiException] if fails to make API call
       def probe_health(probe, options = nil)
         result = probe_health_with_http_info(probe, options)
         # This operation declares a non-void return type. When the server
         # responds with an empty/undecodable body (204, empty 200), the
         # unwrapped convenience method has no value to return. Surface this
-        # loudly as a typed ApiError instead of handing back a silent nil,
+        # loudly as a typed ApiException instead of handing back a silent nil,
         # so callers see the same catchable error across all SDKs.
         if result.data.nil?
-          raise ::Petstore::Client::Errors::ApiError.new(
+          raise ::Petstore::Client::Errors::ApiException.new(
             message: 'Expected a response body for probe_health but received none',
             status_code: result.status_code,
             response_headers: result.headers,
@@ -94,7 +94,7 @@ module Petstore::Client
       end
 
       # @return [ApiResult]
-      # @raise [ApiError] if fails to make API call
+      # @raise [ApiException] if fails to make API call
       def probe_health_with_http_info(probe, options = nil)
         if probe.nil?
           raise ArgumentError,
