@@ -83,4 +83,17 @@ class CodeNamesTest {
                 () -> assertEquals("_Max", names(GoModelDescriptor.DESCRIPTOR).enumMemberName("max", false)),
                 () -> assertEquals("Red", names(GoModelDescriptor.DESCRIPTOR).enumMemberName("red", false)));
     }
+
+    @Test
+    void aTypeWithASpaceIsNotImportedAsAClass() {
+        assertEquals("List of Pet", names(GoModelDescriptor.DESCRIPTOR).modelImport("List of Pet", "pkg", () -> "x"));
+    }
+
+    @Test
+    void aModelImportFillsThePatternOfTheLanguage() {
+        String pattern = RubyModelDescriptor.DESCRIPTOR.modelImport();
+        assertEquals(
+                pattern.replace("{package}", "pkg").replace("{file}", "pet_store").replace("{Name}", "PetStore"),
+                names(RubyModelDescriptor.DESCRIPTOR).modelImport("PetStore", "pkg", () -> "pet_store"));
+    }
 }

@@ -2764,18 +2764,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Override
     public String toModelImport(String name) {
-        final ModelDescriptor descriptor = modelDescriptor();
-        if (descriptor == null || descriptor.modelImport().isEmpty()) {
+        final ModelDescriptor descriptor = requireModelDescriptor("model imports");
+        if (descriptor.modelImport().isEmpty()) {
             return super.toModelImport(name);
         }
-        if (name.indexOf(' ') >= 0) {
-            return name;
-        }
-        final String file = modelFileOfClass(name);
-        return descriptor.modelImport()
-                .replace("{package}", modelPackage())
-                .replace("{file}", file)
-                .replace("{Name}", name);
+        return codeNames().modelImport(name, modelPackage(), () -> modelFileOfClass(name));
     }
 
     /**
@@ -3391,17 +3384,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @return the type name, {@code datatypeWithEnum} unless a language names it otherwise
      */
     protected String inlineEnumType(final CodegenProperty items) {
-        final ModelDescriptor descriptor = modelDescriptor();
-        if (descriptor != null && descriptor.nestsInlineEnums() && !descriptor.nestedEnumsBareInOwner()) {
-            return currentModelClassname() + descriptor.nestingSeparator() + items.datatypeWithEnum;
-        }
-        if (descriptor != null && descriptor.inlineEnumsInModel()) {
-            return currentModelClassname() + items.datatypeWithEnum;
-        }
-        if (descriptor != null && (descriptor.typesInlineEnumArrays() || descriptor.inlineEnumsNamedByOwner())) {
-            return currentModelClassname() + items.datatypeWithEnum;
-        }
-        return items.datatypeWithEnum;
+        return codeNames().inlineEnumType(currentModelClassname(), items.datatypeWithEnum);
     }
 
     /**

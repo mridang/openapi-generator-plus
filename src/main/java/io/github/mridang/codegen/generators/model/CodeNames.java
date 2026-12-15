@@ -278,4 +278,39 @@ public final class CodeNames {
         }
         return Character.toUpperCase(stem.charAt(0)) + stem.substring(1) + "Enum";
     }
+
+    /**
+     * The type of an inline enum declared by a property of a model: nested in its owner, named after
+     * it, or its own name, as the language declares inline enums.
+     *
+     * @param owner the owning model's class name
+     * @param enumName the enum's own name
+     */
+    public String inlineEnumType(String owner, String enumName) {
+        if (descriptor.nestsInlineEnums() && !descriptor.nestedEnumsBareInOwner()) {
+            return owner + descriptor.nestingSeparator() + enumName;
+        }
+        if (descriptor.inlineEnumsInModel() || descriptor.typesInlineEnumArrays() || descriptor.inlineEnumsNamedByOwner()) {
+            return owner + enumName;
+        }
+        return enumName;
+    }
+
+    /**
+     * The import of a model class by the descriptor's import pattern. A name with a space is not a
+     * class and is returned as it is.
+     *
+     * @param name the class name
+     * @param modelPackage the model package
+     * @param file the file the class is written to, asked for only when the pattern names it
+     */
+    public String modelImport(String name, String modelPackage, Supplier<String> file) {
+        if (name.indexOf(' ') >= 0) {
+            return name;
+        }
+        return descriptor.modelImport()
+                .replace("{package}", modelPackage)
+                .replace("{file}", file.get())
+                .replace("{Name}", name);
+    }
 }
