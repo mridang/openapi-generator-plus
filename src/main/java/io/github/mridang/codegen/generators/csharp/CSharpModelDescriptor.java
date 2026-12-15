@@ -197,6 +197,7 @@ public final class CSharpModelDescriptor {
             .defaultForm(DefaultForm.UNION, "new {0}((object){1})")
             .unionDefaultScalars(Set.of(ScalarKind.STRING, ScalarKind.BOOL, ScalarKind.INT32, ScalarKind.INT64,
                     ScalarKind.FLOAT32, ScalarKind.FLOAT64, ScalarKind.DECIMAL))
+            .decidedDefaults(true)
             .stringEscape(ModelDescriptor.StringEscape.CONTROL_CHARACTERS)
             // The enum templates write the quotes of a wire value; a converter case prints it whole.
             .enumValuesQuotedByTemplate(true)

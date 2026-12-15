@@ -142,6 +142,7 @@ public final class SwiftModelDescriptor {
                 // not written (D225); a decimal field takes the number as written.
                 .literal(Literal.Kind.DECIMAL, "ExactDecimal(string: \"{0}\") ?? 0")
                 .decimalElementDefaults(false)
+                .decidedDefaults(true)
                 .stringEscape(ModelDescriptor.StringEscape.NEWLINES_AND_TABS)
                 .defaultForm(DefaultForm.UUID, "UUID(uuid: ({1}))")
                 .defaultForm(DefaultForm.TIME, "DateComponents(hour: {1}, minute: {2}, second: {3})")

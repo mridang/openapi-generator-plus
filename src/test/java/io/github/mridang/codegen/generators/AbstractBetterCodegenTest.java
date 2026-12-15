@@ -5141,21 +5141,6 @@ class AbstractBetterCodegenTest {
     }
 
     @Test
-    void theDefaultOfAContainerOfInlineEnumsIsNotRewrittenAsOneEnumMember() {
-        final org.openapitools.codegen.CodegenModel model = new org.openapitools.codegen.CodegenModel();
-        model.classname = "Defaults";
-        final org.openapitools.codegen.CodegenProperty modes = new org.openapitools.codegen.CodegenProperty();
-        modes.isEnum = true;
-        modes.isContainer = true;
-        modes.defaultValue = "<DefaultsModesEnum>[DefaultsModesEnum.low]";
-
-        new io.github.mridang.codegen.generators.dart.BetterDartCodegen().fixEnumDefaultValue(modes, model);
-
-        org.junit.jupiter.api.Assertions.assertEquals("<DefaultsModesEnum>[DefaultsModesEnum.low]",
-                modes.defaultValue);
-    }
-
-    @Test
     void aDateTimeDefaultKeepsItsOffsetAndItsUtcFormStaysShort() {
         final BetterGoCodegen codegen = new BetterGoCodegen();
         codegen.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI());

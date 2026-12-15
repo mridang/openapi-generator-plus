@@ -137,37 +137,6 @@ class BetterGoCodegenTest {
     assertThat(new BetterGoCodegen().mintsOptionsForEveryOperation()).isFalse();
   }
 
-  private static CodegenProperty refProperty(@Nullable String defaultValue, Object isEnum) {
-    final CodegenProperty prop = new CodegenProperty();
-    prop.defaultValue = defaultValue;
-    prop.vendorExtensions.put("siblingDefaultIsEnum", isEnum);
-    prop.vendorExtensions.put("siblingDefaultEnumType", "Availability");
-    prop.vendorExtensions.put("siblingDefaultEnumVar", "OnHold");
-    return prop;
-  }
-
-  /* F866: a default next to a $ref to an enum becomes the property's default, as the constant. */
-  @Test
-  void aSiblingEnumDefaultBecomesThePropertyDefault() {
-    final CodegenProperty prop = refProperty(null, true);
-    new DefaultProbe().fixSibling(prop);
-    assertThat(prop.defaultValue).isEqualTo("AvailabilityOnHold");
-  }
-
-  @Test
-  void aSiblingDefaultNeverReplacesTheSchemasOwnDefault() {
-    final CodegenProperty prop = refProperty("\"x\"", true);
-    new DefaultProbe().fixSibling(prop);
-    assertThat(prop.defaultValue).isEqualTo("\"x\"");
-  }
-
-  @Test
-  void aSiblingDefaultOnANonEnumReferenceLeavesTheDefaultUnset() {
-    final CodegenProperty prop = refProperty(null, false);
-    new DefaultProbe().fixSibling(prop);
-    assertThat(prop.defaultValue).isNull();
-  }
-
   private static io.swagger.v3.oas.models.media.ArraySchema listOf(String model, Object value) {
     final io.swagger.v3.oas.models.media.ArraySchema list =
         new io.swagger.v3.oas.models.media.ArraySchema();
@@ -178,10 +147,6 @@ class BetterGoCodegenTest {
 
   /** Exposes the protected default formatting the descriptor drives to this test. */
   private static final class DefaultProbe extends BetterGoCodegen {
-    void fixSibling(CodegenProperty prop) {
-      fixEnumDefaultValue(prop, new CodegenModel());
-    }
-
     @javax.annotation.Nullable String unionDefault(String union, int branch, String type, String literal) {
       return formatUnionDefault(union, branch, type, literal);
     }

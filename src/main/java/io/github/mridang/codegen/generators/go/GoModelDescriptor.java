@@ -259,6 +259,7 @@ public final class GoModelDescriptor {
                 .literal(Literal.Kind.STRING, "\"{0}\"")
                 // A Go string literal holds no raw newline or control character, and a byte order mark
                 // inside a source file is a compile error.
+                .decidedDefaults(true)
                 .stringEscape(ModelDescriptor.StringEscape.CONTROL_CHARACTERS)
                 .controlCharacterForm("\\x%02X")
                 .stringReplacement("\uFEFF", "\\ufeff")

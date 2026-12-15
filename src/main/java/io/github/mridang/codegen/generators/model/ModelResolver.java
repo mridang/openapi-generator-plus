@@ -996,14 +996,29 @@ public final class ModelResolver {
         return null;
     }
 
+    /**
+     * The default a referenced enum component declares itself, which a property that is a reference to it
+     * starts at unless the property says otherwise. Only a component that lists its values has one: a
+     * union that wraps an enum is not read through.
+     */
+    @Nullable
+    private Object declaredDefaultOfReferencedEnum(Schema<?> ps) {
+        String name = refName(unwrapSoleRef(ps).get$ref());
+        Schema<?> component = name == null ? null : components.get(name);
+        return component != null && nonEmpty(component.getEnum()) ? component.getDefault() : null;
+    }
+
     /** The default of a field, or null. A default that does not fit its type is dropped and reported. */
     @Nullable
     private Literal defaultOf(ModelId owner, String field, Schema<?> ps) {
         Object value = fixedValue(ps);
+        Schema<?> target = followRefs(unwrapSoleRef(ps));
+        if (value == null) {
+            value = declaredDefaultOfReferencedEnum(ps);
+        }
         if (value == null) {
             return null;
         }
-        Schema<?> target = followRefs(unwrapSoleRef(ps));
         String where = owner.key() + "." + field;
         // An enum is a model, so it is checked before the model guard: its members are the legal defaults.
         if (target != null && isEnum(target)) {

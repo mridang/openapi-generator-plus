@@ -798,4 +798,34 @@ class ModelResolverTest {
         assertEquals(true, assertInstanceOf(UnionModel.class, g.models().get(ModelId.of("Pet"))).nullable());
         assertEquals(false, assertInstanceOf(UnionModel.class, g.models().get(ModelId.of("Other"))).nullable());
     }
+
+    private static Schema<?> enumDeclaringDefault(String value) {
+        Schema<?> s = enumOf("red", "green", "on-hold");
+        s.setDefault(value);
+        return s;
+    }
+
+    private static Model.Field swatchOfHolder(Schema<?> color, Schema<?> property) {
+        Map<String, Schema<?>> c = components();
+        c.put("Color", color);
+        c.put("Holder", object(props("swatch", property)));
+        return objectAt(ModelResolver.resolve(c), "Holder").fields().get(0);
+    }
+
+    @Test
+    void aReferenceToAnEnumThatDeclaresADefaultStartsAtIt() {
+        assertEquals("green", swatchOfHolder(enumDeclaringDefault("green"), ref("Color")).defaultValue().value());
+    }
+
+    @Test
+    void aDefaultWrittenNextToTheReferenceWinsOverTheEnumsOwn() {
+        Schema<?> sibling = ref("Color");
+        sibling.setDefault("on-hold");
+        assertEquals("on-hold", swatchOfHolder(enumDeclaringDefault("green"), sibling).defaultValue().value());
+    }
+
+    @Test
+    void aReferenceToAnEnumWithNoDefaultHasNone() {
+        assertNull(swatchOfHolder(enumOf("red", "green"), ref("Color")).defaultValue());
+    }
 }

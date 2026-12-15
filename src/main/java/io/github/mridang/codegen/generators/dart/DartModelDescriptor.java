@@ -174,6 +174,7 @@ public final class DartModelDescriptor {
             .fieldCell(Presence.OPTIONAL_NULLABLE, new FieldCell("{0}?", "", IfIndirect.SKIP))
             .literal(Literal.Kind.STRING, "'{0}'")
             // A Dart string interpolates $ and a single-quoted one cannot hold a raw line break.
+            .decidedDefaults(true)
             .stringEscape(ModelDescriptor.StringEscape.ECMASCRIPT)
             .stringEscapesDollar(true)
             .literal(Literal.Kind.BOOL, "{0}")

@@ -198,6 +198,7 @@ public final class JavaModelDescriptor {
                 .literal(Literal.Kind.FLOAT64, "{0}D")
                 // BigDecimal has no numeric literal; the string constructor keeps the exact value.
                 .literal(Literal.Kind.DECIMAL, "new java.math.BigDecimal(\"{0}\")")
+                .decidedDefaults(true)
                 .stringEscape(StringEscape.CONTROL_CHARACTERS)
                 // A JSON null default is kept: Jackson overwrites the initializer only when the key
                 // is present, so an explicit null and an absent key stay apart.
