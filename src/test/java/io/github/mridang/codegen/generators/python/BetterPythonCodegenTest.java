@@ -642,4 +642,13 @@ class BetterPythonCodegenTest {
     final String holder = java.nio.file.Files.readString(out.resolve("labels/models/holder.py"));
     org.junit.jupiter.api.Assertions.assertTrue(holder.contains("uuid.UUID('00000000-0000-0000-0000-000000000000')"));
   }
+
+    /** The default of an array of an inline enum names the enum as the model declares it. */
+    @Test
+    void anInlineEnumArrayDefaultNamesTheDeclaredEnum(@TempDir Path tmp) throws IOException {
+        final String text = ProbeGenerator.generateInlineEnumDefault("python-plus", tmp);
+
+        org.junit.jupiter.api.Assertions.assertTrue(text.contains("[SubmitTicketReplyChannelsEnum.AUDIO]"), text);
+        org.junit.jupiter.api.Assertions.assertFalse(text.contains("Reply_channelsEnum"), text);
+    }
 }

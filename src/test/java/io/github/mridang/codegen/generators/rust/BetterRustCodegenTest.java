@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.rust;
 
+import org.junit.jupiter.api.io.TempDir;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen.EnumValueKind;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -557,4 +558,13 @@ class BetterRustCodegenTest {
     assertThat(model("model_string")).contains("pub struct ModelString {");
     assertThat(model("settings")).contains("pub result: Option<ModelResult>,");
   }
+
+    /** The default of an array of an inline enum names the enum as the model declares it. */
+    @Test
+    void anInlineEnumArrayDefaultNamesTheDeclaredEnum(@TempDir Path tmp) throws IOException {
+        final String text = ProbeGenerator.generateInlineEnumDefault("rust-plus", tmp);
+
+        org.junit.jupiter.api.Assertions.assertTrue(text.contains("SubmitTicketReplyChannelsEnum::Audio"), text);
+        org.junit.jupiter.api.Assertions.assertFalse(text.contains("Reply_channelsEnum"), text);
+    }
 }

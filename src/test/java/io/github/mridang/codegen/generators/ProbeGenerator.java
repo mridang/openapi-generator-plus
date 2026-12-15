@@ -91,4 +91,48 @@ public final class ProbeGenerator {
         generator.setGenerateMetadata(false);
         generator.opts(configurator.toClientOptInput()).generate();
     }
+
+    /** A model whose array property of an inline enum has a default, the shape of an inline enum default. */
+    public static final String INLINE_ENUM_DEFAULT_SPEC = String.join(
+            "\n",
+            "openapi: 3.0.3",
+            "info: {title: Probe, version: 1.0.0}",
+            "paths: {}",
+            "components:",
+            "  schemas:",
+            "    SubmitTicket:",
+            "      type: object",
+            "      properties:",
+            "        reply_channels:",
+            "          type: array",
+            "          items: {type: string, enum: [text, audio]}",
+            "          default: [audio]",
+            "");
+
+    /**
+     * Renders {@code generatorName} from {@link #INLINE_ENUM_DEFAULT_SPEC} and returns the text of every
+     * generated file, joined.
+     *
+     * @param generatorName the registered generator name
+     * @param directory a scratch directory
+     * @return all generated text
+     * @throws IOException if the spec cannot be written or the output read
+     */
+    public static String generateInlineEnumDefault(String generatorName, Path directory) throws IOException {
+        final Path spec = directory.resolve("openapi.yaml");
+        Files.writeString(spec, INLINE_ENUM_DEFAULT_SPEC);
+        final Path out = directory.resolve("out");
+        generate(generatorName, Map.of("skipFormatter", "true"), out, spec.toString());
+        final StringBuilder text = new StringBuilder();
+        try (java.util.stream.Stream<Path> files = Files.walk(out)) {
+            for (Path file : (Iterable<Path>) files.filter(Files::isRegularFile)::iterator) {
+                try {
+                    text.append(Files.readString(file)).append('\n');
+                } catch (java.nio.charset.MalformedInputException binary) {
+                    // A binary file holds no default.
+                }
+            }
+        }
+        return text.toString();
+    }
 }

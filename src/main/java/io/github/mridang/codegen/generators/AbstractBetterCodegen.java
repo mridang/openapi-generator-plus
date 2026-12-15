@@ -3019,8 +3019,18 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (resolved == null || resolved.getDefault() == null) {
             return null;
         }
-        return containerLiteral(resolved, plainDefault(resolved.getDefault()), property);
+        final String enclosingWire = defaultOwnerWire;
+        defaultOwnerWire = property.baseName;
+        try {
+            return containerLiteral(resolved, plainDefault(resolved.getDefault()), property);
+        } finally {
+            defaultOwnerWire = enclosingWire;
+        }
     }
+
+    /** The wire name of the property whose container default is being written, or null outside one. */
+    @Nullable
+    private String defaultOwnerWire;
 
     /** Converts a parsed JSON default (a Jackson node or plain Java value) to plain Java values. */
     @Nullable
@@ -3326,7 +3336,35 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @return the type name, {@code datatypeWithEnum} unless a language names it otherwise
      */
     protected String inlineEnumType(final CodegenProperty items) {
-        return codeNames().inlineEnumType(currentModelClassname(), items.datatypeWithEnum);
+        final String declared = declaredInlineEnumType();
+        return declared != null
+                ? declared
+                : codeNames().inlineEnumType(currentModelClassname(), items.datatypeWithEnum);
+    }
+
+    /**
+     * The enum type the shared model declares for the property whose default is being written, as the
+     * model's own field prints it, so a default and the declaration name one type. Null when the
+     * property or its model is not a decided one.
+     */
+    @Nullable
+    private String declaredInlineEnumType() {
+        final SharedModelGenerator.Result generated = sharedModels();
+        if (generated == null || defaultOwnerWire == null) {
+            return null;
+        }
+        for (final DecidedModel model : generated.models().values()) {
+            if (model.id().key().indexOf('#') < 0 && model.typeName().equals(currentModelClassname())) {
+                for (final DecidedModel.Field field : model.fields()) {
+                    if (defaultOwnerWire.equals(field.wireName()) && field.shape() != null
+                            && field.shape().leaf().enumeration()) {
+                        return field.shape().leaf().typeText();
+                    }
+                }
+                return null;
+            }
+        }
+        return null;
     }
 
     /**
@@ -14082,47 +14120,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                             final DecidedModel inlineEnum = inlineEnumOf(decided, owner, prop.baseName);
                             if (inlineEnum != null) {
                                 prop.vendorExtensions.put("decidedEnum", inlineEnum);
-                                if (prop.isContainer && prop.defaultValue != null) {
-                                    CodegenProperty element = prop;
-                                    while (element.items != null) {
-                                        element = element.items;
-                                    }
-                                    prop.defaultValue = decidedElementDefault(prop.defaultValue, model.classname,
-                                            element.datatypeWithEnum, inlineEnum.typeName());
-                                }
-                                if (descriptor.decidedDefaults() && field.defaultText() == null
-                                        && prop.defaultValue != null && prop.isEnum && !prop.isContainer
-                                        && !isQuotedLiteral(prop.defaultValue)
-                                        && prop.defaultValue.contains(".")) {
-                                    // A default the base derived (a const) names the enum as the shared model does.
-                                    prop.defaultValue = inlineEnum.typeName()
-                                            + prop.defaultValue.substring(prop.defaultValue.indexOf('.'));
-                                }
                             }
                         }
                     }
                 }
             }
         }
-    }
-
-    /**
-     * A container default whose elements name their inline enum as the shared model declares it. The
-     * default is written before the models are decided, from the property's own spelling
-     * ({@code Reply_channelsEnum}), alone or behind the owner's class name.
-     *
-     * @param literal the default as written
-     * @param owner the class name of the model that owns the property
-     * @param written the enum name the literal was written with
-     * @param decided the declared type name of the enum
-     */
-    static String decidedElementDefault(
-            final String literal, final String owner, final String written, final String decided) {
-        if (decided.endsWith(written)) {
-            return literal;
-        }
-        final String prefixed = decided.startsWith(owner) ? owner + written : written;
-        return literal.replace(prefixed, decided).replace(written, decided);
     }
 
     /** Collects the components a schema composes through {@code oneOf} and {@code anyOf}, looking through {@code allOf} and its references. */

@@ -551,4 +551,12 @@ class BetterRubyCodegenTest {
     assertEquals("_raise", model.vars.get(0).name);
   }
 
+    /** The default of an array of an inline enum names the enum as the model declares it. */
+    @Test
+    void anInlineEnumArrayDefaultNamesTheDeclaredEnum(@TempDir Path tmp) throws IOException {
+        final String text = ProbeGenerator.generateInlineEnumDefault("ruby-plus", tmp);
+
+        org.junit.jupiter.api.Assertions.assertTrue(text.contains("SubmitTicket::ReplyChannelsEnum::AUDIO"), text);
+        org.junit.jupiter.api.Assertions.assertFalse(text.contains("Reply_channelsEnum"), text);
+    }
 }

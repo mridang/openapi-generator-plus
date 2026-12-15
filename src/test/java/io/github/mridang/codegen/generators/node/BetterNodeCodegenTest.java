@@ -1278,4 +1278,13 @@ class BetterNodeCodegenTest {
     assertTrue(BetterNodeCodegen.namesTemporal(java.util.List.of(positional)));
     assertFalse(BetterNodeCodegen.namesTemporal(java.util.List.of(inOptions)));
   }
+
+    /** The default of an array of an inline enum names the enum as the model declares it. */
+    @Test
+    void anInlineEnumArrayDefaultNamesTheDeclaredEnum(@TempDir Path tmp) throws IOException {
+        final String text = ProbeGenerator.generateInlineEnumDefault("node-plus", tmp);
+
+        org.junit.jupiter.api.Assertions.assertTrue(text.contains("SubmitTicketReplyChannelsEnum.Audio"), text);
+        org.junit.jupiter.api.Assertions.assertFalse(text.contains("Reply_channelsEnum"), text);
+    }
 }

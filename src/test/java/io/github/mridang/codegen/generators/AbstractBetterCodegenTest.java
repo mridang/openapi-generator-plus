@@ -5429,18 +5429,4 @@ class AbstractBetterCodegenTest {
     assertAll(checks);
   }
 
-    @Test
-    @DisplayName("a container default names its inline enum as the shared model declares it")
-    void containerDefaultUsesDecidedEnumName() {
-        assertAll(
-                () -> assertEquals("[SubmitTicketReplyChannelsEnum.AUDIO]", AbstractBetterCodegen.decidedElementDefault(
-                        "[SubmitTicketReply_channelsEnum.AUDIO]", "SubmitTicket", "Reply_channelsEnum",
-                        "SubmitTicketReplyChannelsEnum")),
-                () -> assertEquals("[SubmitTicket::ReplyChannelsEnum::AUDIO]", AbstractBetterCodegen.decidedElementDefault(
-                        "[SubmitTicket::Reply_channelsEnum::AUDIO]", "SubmitTicket", "Reply_channelsEnum",
-                        "ReplyChannelsEnum")),
-                () -> assertEquals("List.of(ReplyChannelsEnum.AUDIO)", AbstractBetterCodegen.decidedElementDefault(
-                        "List.of(ReplyChannelsEnum.AUDIO)", "SubmitTicket", "ReplyChannelsEnum",
-                        "SubmitTicketReplyChannelsEnum")));
-    }
 }
