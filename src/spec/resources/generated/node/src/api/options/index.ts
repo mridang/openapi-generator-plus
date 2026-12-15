@@ -31,6 +31,7 @@ export * from "./get-native-values-options.js";
 export * from "./get-order-by-tracking-id-options.js";
 export * from "./get-stock-item-options.js";
 export * from "./search-store-options.js";
+export * from "./submit-ticket-options.js";
 export * from "./watch-orders-options.js";
 export * from "./list-pet-feed-response-headers.js";
 export * from "./get-memo-response-headers.js";

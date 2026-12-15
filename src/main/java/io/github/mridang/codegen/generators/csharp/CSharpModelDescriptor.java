@@ -92,6 +92,9 @@ public final class CSharpModelDescriptor {
             .tuple("({0})", "ValueTuple<{0}>")
             .tuplesHaveNoModelFile(true)
             .unionOwnsVariants(true)
+            // An anyOf is a record that holds its matches, so its variants do not extend it: they would have
+            // no base constructor to call (CS1729).
+            .inclusiveUnionsStandAlone(true)
             .sampleLiteral(ScalarKind.DECIMAL, "1.5m")
             .sampleLiteral(ScalarKind.FLOAT64, "1.5d")
             .sampleLiteral(ScalarKind.INT32, "7")

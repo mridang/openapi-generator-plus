@@ -485,11 +485,11 @@ Each API group is exposed as a typed property on the client (e.g., `$client->ado
 Models are generated as PHP classes under the `PetstoreClient\Models` namespace. They are immutable: properties are `readonly` and `withX()` returns a changed copy. A `oneOf` or `anyOf` wrapper has `fromX()`, `isX()` and `asX()` per variant, and an operation with several 2xx responses returns such a wrapper decoded by the status code that arrived.
 
 ```php file
-use PetstoreClient\Models\Account;
+use PetstoreClient\Models\AccessRefusal;
 
-function withIdFrom(Account $model, Account $other): Account
+function withErrorFrom(AccessRefusal $model, AccessRefusal $other): AccessRefusal
 {
-    return $model->withId($other->id);
+    return $model->withError($other->error);
 }
 ```
 

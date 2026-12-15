@@ -297,6 +297,23 @@ public final class CodeNames {
     }
 
     /**
+     * The inline enum type a default names, from the type the model declares for the field. An enum
+     * nested in its owner is named through the owner outside the model's own body, unless the
+     * declared type already carries the owner ({@code qualifiesOwnNestedTypes}) or the language
+     * names it bare in its owner.
+     *
+     * @param owner the owning model's class name
+     * @param declared the enum type as the model's field prints it
+     */
+    public String declaredInlineEnumType(String owner, String declared) {
+        if (descriptor.nestsInlineEnums() && !descriptor.nestedEnumsBareInOwner()
+                && !descriptor.qualifiesOwnNestedTypes()) {
+            return owner + descriptor.nestingSeparator() + declared;
+        }
+        return declared;
+    }
+
+    /**
      * The import of a model class by the descriptor's import pattern. A name with a space is not a
      * class and is returned as it is.
      *

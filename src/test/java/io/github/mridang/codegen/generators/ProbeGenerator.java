@@ -119,8 +119,49 @@ public final class ProbeGenerator {
      * @throws IOException if the spec cannot be written or the output read
      */
     public static String generateInlineEnumDefault(String generatorName, Path directory) throws IOException {
+        return generateText(generatorName, INLINE_ENUM_DEFAULT_SPEC, directory);
+    }
+
+    /** An anyOf with a discriminator over two object schemas, the shape of a union its variants could extend. */
+    public static final String ANY_OF_DISCRIMINATOR_SPEC = String.join(
+            "\n",
+            "openapi: 3.0.3",
+            "info: {title: Probe, version: 1.0.0}",
+            "paths: {}",
+            "components:",
+            "  schemas:",
+            "    JournalEntry:",
+            "      anyOf:",
+            "        - $ref: '#/components/schemas/TextEntry'",
+            "        - $ref: '#/components/schemas/LinesEntry'",
+            "      discriminator: {propertyName: type}",
+            "    TextEntry:",
+            "      type: object",
+            "      required: [type, text]",
+            "      properties:",
+            "        type: {type: string, const: entry}",
+            "        text: {type: string}",
+            "    LinesEntry:",
+            "      type: object",
+            "      required: [type, lines]",
+            "      properties:",
+            "        type: {type: string, const: entry}",
+            "        lines: {type: array, items: {type: string}}",
+            "");
+
+    /**
+     * Renders {@code generatorName} from {@code specText} and returns the text of every generated file,
+     * joined.
+     *
+     * @param generatorName the registered generator name
+     * @param specText the OpenAPI document
+     * @param directory a scratch directory
+     * @return all generated text
+     * @throws IOException if the spec cannot be written or the output read
+     */
+    public static String generateText(String generatorName, String specText, Path directory) throws IOException {
         final Path spec = directory.resolve("openapi.yaml");
-        Files.writeString(spec, INLINE_ENUM_DEFAULT_SPEC);
+        Files.writeString(spec, specText);
         final Path out = directory.resolve("out");
         generate(generatorName, Map.of("skipFormatter", "true"), out, spec.toString());
         final StringBuilder text = new StringBuilder();

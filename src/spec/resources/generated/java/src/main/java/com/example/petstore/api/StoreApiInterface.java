@@ -44,6 +44,8 @@ import com.example.petstore.api.options.PlaceOrderOptions;
 import com.example.petstore.api.options.ReserveStockOptions;
 import com.example.petstore.api.options.SearchStoreOptions;
 import com.example.petstore.api.options.SubmitAllowanceOptions;
+import com.example.petstore.api.options.SubmitTicket0Options;
+import com.example.petstore.api.options.SubmitTicketOptions;
 import com.example.petstore.api.options.TraceMemoOptions;
 import com.example.petstore.api.options.WatchNoticesOptions;
 import com.example.petstore.api.options.WatchOrderEnvelopesOptions;
@@ -60,6 +62,7 @@ import com.example.petstore.models.NativeValues;
 import com.example.petstore.models.Order;
 import com.example.petstore.models.ReserveStockResponse;
 import com.example.petstore.models.StockItem;
+import com.example.petstore.models.SubmitTicket;
 import com.example.petstore.models.Swatch;
 import com.example.petstore.models.TreeNode;
 import java.math.BigDecimal;
@@ -1537,6 +1540,109 @@ public interface StoreApiInterface {
    */
   ApiResult<Void> submitAllowanceWithHttpInfo(
       Allowance allowance, @Nullable SubmitAllowanceOptions options);
+
+  /**
+   * Submits a support ticket
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @param submitTicket (required)
+   * @return {@code SubmitTicket}
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.AccessRefusalException on HTTP 403 with a {@code
+   *     AccessRefusal} body
+   */
+  default SubmitTicket submitTicket(SubmitTicket submitTicket) {
+    return submitTicket(submitTicket, null);
+  }
+
+  /**
+   * Submits a support ticket
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @param submitTicket (required)
+   * @return the API result wrapping {@code SubmitTicket}
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.AccessRefusalException on HTTP 403 with a {@code
+   *     AccessRefusal} body
+   */
+  default ApiResult<SubmitTicket> submitTicketWithHttpInfo(SubmitTicket submitTicket) {
+    return submitTicketWithHttpInfo(submitTicket, null);
+  }
+
+  /**
+   * Submits a support ticket
+   *
+   * @param submitTicket (required)
+   * @param options options for query, header, form, and cookie parameters
+   * @return {@code SubmitTicket}
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.AccessRefusalException on HTTP 403 with a {@code
+   *     AccessRefusal} body
+   */
+  SubmitTicket submitTicket(SubmitTicket submitTicket, @Nullable SubmitTicketOptions options);
+
+  /**
+   * Submits a support ticket
+   *
+   * @param submitTicket (required)
+   * @param options options for query, header, form, and cookie parameters
+   * @return the API result wrapping {@code SubmitTicket}
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.AccessRefusalException on HTTP 403 with a {@code
+   *     AccessRefusal} body
+   */
+  ApiResult<SubmitTicket> submitTicketWithHttpInfo(
+      SubmitTicket submitTicket, @Nullable SubmitTicketOptions options);
+
+  /**
+   * Submits the last ticket again
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @throws ApiException if fails to make API call
+   */
+  default void submitTicket_0() {
+    submitTicket_0(null);
+  }
+
+  /**
+   * Submits the last ticket again
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @return the API result wrapping no body
+   * @throws ApiException if fails to make API call
+   */
+  default ApiResult<Void> submitTicket_0WithHttpInfo() {
+    return submitTicket_0WithHttpInfo(null);
+  }
+
+  /**
+   * Submits the last ticket again
+   *
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @throws ApiException if fails to make API call
+   */
+  void submitTicket_0(@Nullable SubmitTicket0Options options);
+
+  /**
+   * Submits the last ticket again
+   *
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return the API result wrapping no body
+   * @throws ApiException if fails to make API call
+   */
+  ApiResult<Void> submitTicket_0WithHttpInfo(@Nullable SubmitTicket0Options options);
 
   /**
    * Echoes a memo request with a TRACE request

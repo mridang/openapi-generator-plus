@@ -590,11 +590,11 @@ Each API group is exposed as a typed field on the client (e.g., `client.adoption
 Models are generated as immutable Java classes in the `com.example.petstore.models` package: the fields are `final`, a model is made with its `builder()` (or its constructor when it has required properties) and copied with `toBuilder()`. A required property that is missing fails when the model is built.
 
 ```java file
-import com.example.petstore.models.Account;
+import com.example.petstore.models.AccessRefusal;
 
 class Models {
-    static Account changed(Account model, Long value) {
-        return model.toBuilder().id(value).build();
+    static AccessRefusal changed(AccessRefusal model, AccessRefusalError value) {
+        return model.toBuilder().error(value).build();
     }
 }
 ```

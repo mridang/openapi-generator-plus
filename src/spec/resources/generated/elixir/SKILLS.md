@@ -589,8 +589,8 @@ Models are generated as Elixir structs under the `PetstoreClient.Models` namespa
 
 ```elixir file
 defmodule ModelCopy do
-  def copy_of(%PetstoreClient.Models.Account{} = model) do
-    %{model | id: model.id}
+  def copy_of(%PetstoreClient.Models.AccessRefusal{} = model) do
+    %{model | error: model.error}
   end
 end
 ```

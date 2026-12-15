@@ -3326,7 +3326,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 for (final DecidedModel.Field field : model.fields()) {
                     if (defaultOwnerWire.equals(field.wireName()) && field.shape() != null
                             && field.shape().leaf().enumeration()) {
-                        return field.shape().leaf().typeText();
+                        return codeNames().declaredInlineEnumType(model.typeName(), field.shape().leaf().typeText());
                     }
                 }
                 return null;
