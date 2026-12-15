@@ -11,7 +11,7 @@
 
 use std::collections::HashMap;
 
-use crate::errors::configuration_error::ConfigurationError;
+use crate::errors::configuration_exception::ConfigurationException;
 
 /// Represents a server variable from the OpenAPI specification.
 ///
@@ -150,9 +150,12 @@ impl ServerConfiguration {
     ///
     /// # Errors
     ///
-    /// Returns [`ConfigurationError::InvalidServerVariable`] if an override value
+    /// Returns [`ConfigurationException::InvalidServerVariable`] if an override value
     /// is not in the variable's enum constraint.
-    pub fn url(&self, overrides: &HashMap<String, String>) -> Result<String, ConfigurationError> {
+    pub fn url(
+        &self,
+        overrides: &HashMap<String, String>,
+    ) -> Result<String, ConfigurationException> {
         let mut resolved: HashMap<&str, String> = HashMap::with_capacity(self.variables.len());
         for (var_name, variable) in &self.variables {
             let value = overrides
@@ -161,7 +164,7 @@ impl ServerConfiguration {
                 .clone();
 
             if !variable.enum_values.is_empty() && !variable.enum_values.contains(&value) {
-                return Err(ConfigurationError::InvalidServerVariable(format!(
+                return Err(ConfigurationException::InvalidServerVariable(format!(
                     "Invalid value '{}' for server variable '{}'. Allowed values: [{}]",
                     value,
                     var_name,

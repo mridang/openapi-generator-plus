@@ -22,9 +22,9 @@ use crate::auth::oauth::oauth2_token_manager::{
     parse_expires_in, OAuth2TokenManager, MAX_EXPIRES_IN_SECONDS,
 };
 use crate::auth::Authenticator;
-use crate::errors::oauth2_authorization_code_error::OAuth2AuthorizationCodeError;
-use crate::errors::oauth2_server_error::OAuth2ServerError;
-use crate::errors::oauth2_token_error::OAuth2TokenError;
+use crate::errors::oauth2_authorization_code_exception::OAuth2AuthorizationCodeException;
+use crate::errors::oauth2_server_exception::OAuth2ServerException;
+use crate::errors::oauth2_token_exception::OAuth2TokenException;
 
 /// Grant type of the device access token request (RFC 8628 section 3.4).
 const DEVICE_CODE_GRANT_TYPE: &str = "urn:ietf:params:oauth:grant-type:device_code";
@@ -113,8 +113,8 @@ impl OAuth2DeviceAuthorizationAuthenticator {
     /// (RFC 8628 section 3.1). Showing the user code and the verification URI
     /// to the user is the caller's job.
     ///
-    /// A non-2xx answer is an [`OAuth2ServerError`]; a 2xx answer that cannot
-    /// be used is an [`OAuth2TokenError`].
+    /// A non-2xx answer is an [`OAuth2ServerException`]; a 2xx answer that cannot
+    /// be used is an [`OAuth2TokenException`].
     pub async fn request_device_authorization(
         &self,
     ) -> Result<DeviceAuthorization, Box<dyn Error + Send + Sync>> {
@@ -135,8 +135,8 @@ impl OAuth2DeviceAuthorizationAuthenticator {
     ///
     /// `authorization_pending` keeps polling and `slow_down` adds five seconds
     /// to the interval. A success replaces the session; any other error ends
-    /// polling with that [`OAuth2ServerError`]. Polling stops with an
-    /// [`OAuth2TokenError`] once the authorization's `expires_in` has passed.
+    /// polling with that [`OAuth2ServerException`]. Polling stops with an
+    /// [`OAuth2TokenException`] once the authorization's `expires_in` has passed.
     pub async fn poll_for_token(
         &self,
         authorization: &DeviceAuthorization,
@@ -153,7 +153,7 @@ impl OAuth2DeviceAuthorizationAuthenticator {
         loop {
             let wait = Duration::from_secs(interval);
             if clock.instant().duration_since(started) + wait > lifetime {
-                return Err(Box::new(OAuth2TokenError::new(
+                return Err(Box::new(OAuth2TokenException::new(
                     "Device authorization expired before the user approved it".to_string(),
                 )));
             }
@@ -167,7 +167,7 @@ impl OAuth2DeviceAuthorizationAuthenticator {
                 Err(error) => error,
             };
             match error
-                .downcast_ref::<OAuth2ServerError>()
+                .downcast_ref::<OAuth2ServerException>()
                 .and_then(|e| e.code())
             {
                 Some("authorization_pending") => {}
@@ -184,7 +184,7 @@ fn parse_device_authorization(
     body: &str,
 ) -> Result<DeviceAuthorization, Box<dyn Error + Send + Sync>> {
     let token_error = |message: String| -> Box<dyn Error + Send + Sync> {
-        Box::new(OAuth2TokenError::new(message))
+        Box::new(OAuth2TokenException::new(message))
     };
     let parsed: serde_json::Value = serde_json::from_str(body)
         .map_err(|_| token_error("Device authorization response is not valid JSON".to_string()))?;
@@ -262,7 +262,7 @@ impl Authenticator for OAuth2DeviceAuthorizationAuthenticator {
     }
 
     /// Returns the Bearer authentication header with a valid access token, or
-    /// [`OAuth2AuthorizationCodeError::DeviceTokenNotPolled`] before
+    /// [`OAuth2AuthorizationCodeException::DeviceTokenNotPolled`] before
     /// [`poll_for_token`](Self::poll_for_token) has obtained a token, or the
     /// error of a failed refresh.
     fn try_auth_headers<'a>(
@@ -276,8 +276,10 @@ impl Authenticator for OAuth2DeviceAuthorizationAuthenticator {
     > {
         Box::pin(async move {
             if !self.token_manager.is_exchanged() {
-                return Err(Box::new(OAuth2AuthorizationCodeError::DeviceTokenNotPolled)
-                    as Box<dyn Error + Send + Sync>);
+                return Err(
+                    Box::new(OAuth2AuthorizationCodeException::DeviceTokenNotPolled)
+                        as Box<dyn Error + Send + Sync>,
+                );
             }
             let refresh_token = self.token_manager.refresh_token().await;
             let token = if refresh_token.is_empty() {
@@ -287,7 +289,7 @@ impl Authenticator for OAuth2DeviceAuthorizationAuthenticator {
                     .cached_access_token()
                     .await
                     .ok_or_else(|| {
-                        Box::new(OAuth2AuthorizationCodeError::DeviceTokenNotPolled)
+                        Box::new(OAuth2AuthorizationCodeException::DeviceTokenNotPolled)
                             as Box<dyn Error + Send + Sync>
                     })?
             } else {

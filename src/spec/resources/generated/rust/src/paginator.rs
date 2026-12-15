@@ -17,7 +17,7 @@ use futures_core::Stream;
 use futures_util::StreamExt as _;
 
 use crate::api_result::ApiResult;
-use crate::errors::pagination_error::PaginationError;
+use crate::errors::pagination_exception::PaginationException;
 
 type Failure = crate::Error;
 
@@ -186,7 +186,7 @@ impl<T, C, B> Page<T, C, B> {
 /// twice. Dropping a stream stops the requests and leaves nothing to close. A
 /// failed page request is the last item of the stream, after the items of the
 /// earlier pages; a cursor equal to the one just sent yields a
-/// [`PaginationError`] after the items of the page that repeated it.
+/// [`PaginationException`] after the items of the page that repeated it.
 ///
 /// `T` is the item type, `C` the type of the cursor request parameter (`()` for
 /// a list that is followed by a `Link` header or a next URL in the body) and `B` the type of the decoded
@@ -246,7 +246,7 @@ where
 
 struct CursorState<C> {
     sent: Option<C>,
-    repeated: Option<PaginationError>,
+    repeated: Option<PaginationException>,
     done: bool,
 }
 
@@ -324,7 +324,7 @@ where
                         Some(cursor) => {
                             if state.sent.as_ref() == Some(cursor) {
                                 /* The page itself is good: it is delivered, and the next read fails. */
-                                state.repeated = Some(PaginationError::new(
+                                state.repeated = Some(PaginationException::new(
                                     "The server returned the cursor that was just sent, so the list cannot advance",
                                     Some(request_path.clone()),
                                 ));
@@ -346,7 +346,7 @@ where
 
 struct UrlState {
     url: Option<String>,
-    repeated: Option<PaginationError>,
+    repeated: Option<PaginationException>,
     done: bool,
 }
 
@@ -453,7 +453,7 @@ where
                             /* The page itself is good: it is delivered, and the next read fails. */
                             match resolve(base_url, state.url.as_deref(), &link, request_path) {
                                 Ok(target) if state.url.as_deref() == Some(target.as_str()) => {
-                                    state.repeated = Some(PaginationError::new(
+                                    state.repeated = Some(PaginationException::new(
                                         "The server returned a next link to the page that was just read, so the list cannot advance",
                                         Some(request_path.clone()),
                                     ));
@@ -482,9 +482,9 @@ fn resolve(
     current: Option<&str>,
     link: &str,
     request_path: &str,
-) -> Result<String, PaginationError> {
+) -> Result<String, PaginationException> {
     let base = reqwest::Url::parse(base_url).map_err(|_| {
-        PaginationError::new(
+        PaginationException::new(
             "The base URL of the client is not a valid URL",
             Some(request_path.to_string()),
         )
@@ -494,13 +494,13 @@ fn resolve(
         None => base.clone(),
     };
     let target = from.join(link.trim()).map_err(|_| {
-        PaginationError::new(
+        PaginationException::new(
             "The next link is not a valid URI",
             Some(request_path.to_string()),
         )
     })?;
     if !crate::default_api_client::same_origin(&base, &target) {
-        return Err(PaginationError::new(
+        return Err(PaginationException::new(
             "The next link leaves the origin of the request and was not followed",
             Some(request_path.to_string()),
         ));

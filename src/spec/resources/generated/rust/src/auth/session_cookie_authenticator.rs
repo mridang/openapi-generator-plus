@@ -28,13 +28,13 @@ impl SessionCookieAuthenticator {
     ///
     /// # Errors
     ///
-    /// Returns [`ConfigurationError::InvalidArgument`](crate::errors::configuration_error::ConfigurationError)
+    /// Returns [`ConfigurationException::InvalidArgument`](crate::errors::configuration_exception::ConfigurationException)
     /// naming the variable when a credential is neither passed nor set in the
     /// environment, or when the [`ApiKeyAuthenticator`] rejects a credential.
     pub fn new(
         host: &str,
         api_key: Option<&str>,
-    ) -> Result<Self, crate::errors::configuration_error::ConfigurationError> {
+    ) -> Result<Self, crate::errors::configuration_exception::ConfigurationException> {
         let api_key = crate::auth::resolve_credential(
             api_key,
             "SWAGGER_PETSTORE_OPEN_API_3_0_SESSION_COOKIE_API_KEY",

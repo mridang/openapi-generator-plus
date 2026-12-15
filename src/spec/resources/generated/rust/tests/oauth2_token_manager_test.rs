@@ -22,10 +22,10 @@ use petstore::auth::oauth::{
     OAuth2DeviceAuthorizationAuthenticator,
 };
 use petstore::auth::Authenticator;
-use petstore::OAuth2AuthorizationCodeError;
-use petstore::{ApiError, ConfigurationError, NetworkError, NetworkTimeoutError};
+use petstore::OAuth2AuthorizationCodeException;
+use petstore::{ApiException, ConfigurationException, NetworkException, NetworkTimeoutException};
 use petstore::{Clock, SystemClock};
-use petstore::{OAuth2ServerError, OAuth2TokenError};
+use petstore::{OAuth2ServerException, OAuth2TokenException};
 
 type BoxError = Box<dyn std::error::Error + Send + Sync>;
 
@@ -206,7 +206,7 @@ fn pairs_of(expected: &[(&str, &str)]) -> Vec<(String, String)> {
     pairs
 }
 
-/// A 2xx token response that is not JSON is an OAuth2TokenError.
+/// A 2xx token response that is not JSON is an OAuth2TokenException.
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: authoauthtwotokenmgr001 */
 async fn a_2xx_token_response_that_is_not_json_raises_oauth2_token_error() {
@@ -223,8 +223,8 @@ async fn a_2xx_token_response_that_is_not_json_raises_oauth2_token_error() {
         .expect_err("a non-JSON token response must fail");
 
     assert!(
-        err.downcast_ref::<OAuth2TokenError>().is_some(),
-        "expected OAuth2TokenError, got: {}",
+        err.downcast_ref::<OAuth2TokenException>().is_some(),
+        "expected OAuth2TokenException, got: {}",
         err
     );
 }
@@ -510,7 +510,7 @@ async fn invalidate_access_token_forces_refetch() {
 }
 
 /// A token requested before the ApiClient is injected is a wrong call order:
-/// `ConfigurationError::InvalidState`, never a panic.
+/// `ConfigurationException::InvalidState`, never a panic.
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: authoauthtwotokenmgr030 */
 async fn throws_when_no_api_client_injected() {
@@ -523,21 +523,24 @@ async fn throws_when_no_api_client_injected() {
         .get_access_token("https://auth.example.com/token", &params)
         .await
         .expect_err("a token request without an ApiClient must fail");
-    match err.downcast_ref::<ConfigurationError>() {
-        Some(ConfigurationError::InvalidState(reason)) => {
+    match err.downcast_ref::<ConfigurationException>() {
+        Some(ConfigurationException::InvalidState(reason)) => {
             assert!(
                 reason.contains("ApiClient has not been injected"),
                 "{}",
                 reason
             )
         }
-        other => panic!("expected ConfigurationError::InvalidState, got {:?}", other),
+        other => panic!(
+            "expected ConfigurationException::InvalidState, got {:?}",
+            other
+        ),
     }
 }
 
-/// Token endpoint: a 2xx body that is not JSON is an `OAuth2TokenError`, a
-/// non-2xx answer an `OAuth2ServerError`, and a transport failure passes
-/// through as the `NetworkError` / `NetworkTimeoutError` it already is.
+/// Token endpoint: a 2xx body that is not JSON is an `OAuth2TokenException`, a
+/// non-2xx answer an `OAuth2ServerException`, and a transport failure passes
+/// through as the `NetworkException` / `NetworkTimeoutException` it already is.
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: authoauthtwotokenmgr037 */
 async fn token_transport_failure_propagates_network_exception() {
@@ -553,7 +556,7 @@ async fn token_transport_failure_propagates_network_exception() {
         .await
         .expect_err("a non-JSON 2xx body must fail");
     assert!(
-        err.downcast_ref::<OAuth2TokenError>().is_some(),
+        err.downcast_ref::<OAuth2TokenException>().is_some(),
         "got: {}",
         err
     );
@@ -567,14 +570,14 @@ async fn token_transport_failure_propagates_network_exception() {
         .await
         .expect_err("a 503 must fail");
     assert!(
-        err.downcast_ref::<OAuth2ServerError>().is_some(),
+        err.downcast_ref::<OAuth2ServerException>().is_some(),
         "got: {}",
         err
     );
 
     let client = Arc::new(FakeApiClient::new());
     client.enqueue_error(Box::new(
-        NetworkError::try_from(ApiError::new(
+        NetworkException::try_from(ApiException::new(
             0,
             "connection refused".to_string(),
             None,
@@ -588,11 +591,15 @@ async fn token_transport_failure_propagates_network_exception() {
         .get_access_token("https://auth.example.com/token", &params)
         .await
         .expect_err("a refused connection must fail");
-    assert!(err.downcast_ref::<NetworkError>().is_some(), "got: {}", err);
+    assert!(
+        err.downcast_ref::<NetworkException>().is_some(),
+        "got: {}",
+        err
+    );
 
     let client = Arc::new(FakeApiClient::new());
-    client.enqueue_error(Box::new(NetworkTimeoutError::from(
-        NetworkError::try_from(ApiError::new(0, "timed out".to_string(), None, None))
+    client.enqueue_error(Box::new(NetworkTimeoutException::from(
+        NetworkException::try_from(ApiException::new(0, "timed out".to_string(), None, None))
             .expect("status 0"),
     )));
     let manager = OAuth2TokenManager::new();
@@ -602,7 +609,7 @@ async fn token_transport_failure_propagates_network_exception() {
         .await
         .expect_err("a timeout must fail");
     assert!(
-        err.downcast_ref::<NetworkTimeoutError>().is_some(),
+        err.downcast_ref::<NetworkTimeoutException>().is_some(),
         "got: {}",
         err
     );
@@ -1018,8 +1025,8 @@ async fn stopping_a_token_manager_twice_is_a_no_op_and_a_later_token_request_fai
         .expect_err("a stopped manager must refuse a token request");
 
     let typed = err
-        .downcast_ref::<OAuth2TokenError>()
-        .expect("an OAuth2TokenError");
+        .downcast_ref::<OAuth2TokenException>()
+        .expect("an OAuth2TokenException");
     assert!(
         typed
             .to_string()
@@ -1057,7 +1064,7 @@ async fn a_token_endpoint_request_is_sent_once_and_not_retried_even_when_the_ser
 /// manager must refuse the whole 300-399 range (302 and 307 both exercised
 /// here, plus 301/303/308) rather than replaying the credential-bearing POST
 /// to the redirect target. Like any non-2xx answer, the refusal is an
-/// OAuth2ServerError carrying that status.
+/// OAuth2ServerException carrying that status.
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: authoauthtwotokenmgr033 */
 async fn token_endpoint_redirect_is_rejected() {
@@ -1076,9 +1083,11 @@ async fn token_endpoint_redirect_is_rejected() {
             .get_access_token("https://auth.example.com/token", &params)
             .await
             .expect_err(&format!("status {status} must be refused"));
-        let server_err = err.downcast_ref::<OAuth2ServerError>().unwrap_or_else(|| {
-            panic!("status {status} must surface as OAuth2ServerError, got: {err}")
-        });
+        let server_err = err
+            .downcast_ref::<OAuth2ServerException>()
+            .unwrap_or_else(|| {
+                panic!("status {status} must surface as OAuth2ServerException, got: {err}")
+            });
         assert_eq!(server_err.status_code(), status);
     }
 }
@@ -1100,8 +1109,8 @@ async fn throws_when_token_request_fails() {
         .await
         .expect_err("expected error when token request fails");
     let server_err = err
-        .downcast_ref::<OAuth2ServerError>()
-        .unwrap_or_else(|| panic!("a 401 must be an OAuth2ServerError, got: {err}"));
+        .downcast_ref::<OAuth2ServerException>()
+        .unwrap_or_else(|| panic!("a 401 must be an OAuth2ServerException, got: {err}"));
     assert_eq!(401, server_err.status_code());
     assert_eq!(Some("invalid_client"), server_err.code());
 }
@@ -1110,7 +1119,7 @@ async fn throws_when_token_request_fails() {
 /* bhv: authoauthtwotokenmgr036 */
 async fn token_response_missing_access_token_throws_typed_error() {
     // A 2xx response whose body omits access_token must surface as the typed
-    // OAuth2TokenError, not silently cache an empty token.
+    // OAuth2TokenException, not silently cache an empty token.
     let client = Arc::new(FakeApiClient::new());
     client.enqueue(r#"{"refresh_token":"x"}"#, 200);
 
@@ -1125,8 +1134,8 @@ async fn token_response_missing_access_token_throws_typed_error() {
         .await
         .expect_err("missing access_token must error");
     let token_err = err
-        .downcast_ref::<OAuth2TokenError>()
-        .unwrap_or_else(|| panic!("expected OAuth2TokenError, got: {err}"));
+        .downcast_ref::<OAuth2TokenException>()
+        .unwrap_or_else(|| panic!("expected OAuth2TokenException, got: {err}"));
     assert_eq!(
         "Token response missing or empty access_token field",
         token_err.message()
@@ -1175,9 +1184,11 @@ async fn token_type_other_than_bearer_is_refused_without_echoing_it() {
             );
         } else {
             let err = result.expect_err("a non-bearer token type must be refused");
-            let token_err = err.downcast_ref::<OAuth2TokenError>().unwrap_or_else(|| {
-                panic!("expected OAuth2TokenError for {token_type}, got: {err}")
-            });
+            let token_err = err
+                .downcast_ref::<OAuth2TokenException>()
+                .unwrap_or_else(|| {
+                    panic!("expected OAuth2TokenException for {token_type}, got: {err}")
+                });
             assert_eq!(
                 "Unsupported token_type in token response",
                 token_err.message(),
@@ -1188,7 +1199,7 @@ async fn token_type_other_than_bearer_is_refused_without_echoing_it() {
 }
 
 /* D07 (F926, F1105): a 2xx token body the SDK cannot use is an
- * OAuth2TokenError with the canonical text, no parser detail and no cause. */
+ * OAuth2TokenException with the canonical text, no parser detail and no cause. */
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: authoauthtwotokenmgr040 */
 async fn unusable_token_response_has_the_canonical_message_and_no_cause() {
@@ -1216,8 +1227,8 @@ async fn unusable_token_response_has_the_canonical_message_and_no_cause() {
             .expect_err("an unusable token response must error");
 
         let token_err = err
-            .downcast_ref::<OAuth2TokenError>()
-            .unwrap_or_else(|| panic!("expected OAuth2TokenError for {body:?}, got: {err}"));
+            .downcast_ref::<OAuth2TokenException>()
+            .unwrap_or_else(|| panic!("expected OAuth2TokenException for {body:?}, got: {err}"));
         assert_eq!(expected, token_err.message(), "body {body:?}");
         assert_eq!(expected, token_err.to_string(), "body {body:?}");
         assert!(
@@ -1246,8 +1257,8 @@ async fn a_2xx_token_response_that_is_not_a_json_object_is_refused_and_its_body_
         .expect_err("a non-JSON token response must error");
 
     let token_err = err
-        .downcast_ref::<OAuth2TokenError>()
-        .unwrap_or_else(|| panic!("expected OAuth2TokenError, got: {err}"));
+        .downcast_ref::<OAuth2TokenException>()
+        .unwrap_or_else(|| panic!("expected OAuth2TokenException, got: {err}"));
     assert_eq!("Token response is not valid JSON", token_err.message());
     assert!(
         !err.to_string().contains(&secret),
@@ -1271,8 +1282,8 @@ async fn an_oauth2_server_error_without_an_error_code_names_the_status_and_the_r
         .await
         .expect_err("a 502 without an OAuth2 error object must fail");
     let server_err = err
-        .downcast_ref::<OAuth2ServerError>()
-        .expect("expected OAuth2ServerError");
+        .downcast_ref::<OAuth2ServerException>()
+        .expect("expected OAuth2ServerException");
     assert_eq!(None, server_err.code());
     assert_eq!(
         "Token request failed with status 502: <html>bad gateway</html>",
@@ -1284,7 +1295,7 @@ async fn an_oauth2_server_error_without_an_error_code_names_the_status_and_the_r
 /* bhv: authoauthtwotokenmgr032 */
 async fn token_endpoint_error_response_parsed_to_typed_error() {
     // RFC 6749 §5.2: a 4xx response with a JSON error object must surface as a
-    // typed OAuth2ServerError carrying code/description/uri.
+    // typed OAuth2ServerException carrying code/description/uri.
     let client = Arc::new(FakeApiClient::new());
     client.enqueue(
         r#"{"error":"invalid_grant","error_description":"refresh token expired","error_uri":"https://docs.example.com/errors/invalid_grant"}"#,
@@ -1302,8 +1313,8 @@ async fn token_endpoint_error_response_parsed_to_typed_error() {
         .await
         .expect_err("4xx error response must error");
     let server_err = err
-        .downcast_ref::<OAuth2ServerError>()
-        .expect("expected OAuth2ServerError");
+        .downcast_ref::<OAuth2ServerException>()
+        .expect("expected OAuth2ServerException");
     assert_eq!(400, server_err.status_code());
     assert_eq!(Some("invalid_grant"), server_err.code());
     assert_eq!(Some("refresh token expired"), server_err.description());
@@ -1488,8 +1499,13 @@ async fn a_rejected_unreachable_or_malformed_refresh_falls_back_to_the_original_
         200,
     );
     client.enqueue_error(Box::new(
-        NetworkError::try_from(ApiError::new(0, "connection reset".to_string(), None, None))
-            .expect("status 0"),
+        NetworkException::try_from(ApiException::new(
+            0,
+            "connection reset".to_string(),
+            None,
+            None,
+        ))
+        .expect("status 0"),
     ));
     client.enqueue(r#"{"access_token":"fresh","expires_in":3600}"#, 200);
     let manager = OAuth2TokenManager::new();
@@ -1690,7 +1706,7 @@ async fn refresh_grant_in_the_params_is_posted_exactly_once() {
         .expect_err("the rejected refresh surfaces");
 
     assert!(
-        err.downcast_ref::<OAuth2ServerError>().is_some(),
+        err.downcast_ref::<OAuth2ServerException>().is_some(),
         "got: {}",
         err
     );
@@ -1845,8 +1861,8 @@ async fn a_token_server_error_names_the_status_and_any_error_code_and_descriptio
         .expect_err("a 401 token response must fail");
 
     let server_err = err
-        .downcast_ref::<OAuth2ServerError>()
-        .unwrap_or_else(|| panic!("expected OAuth2ServerError, got: {}", err));
+        .downcast_ref::<OAuth2ServerException>()
+        .unwrap_or_else(|| panic!("expected OAuth2ServerException, got: {}", err));
     assert_eq!(
         "Token request failed with status 401: invalid_client -- unknown client",
         server_err.to_string()
@@ -1964,8 +1980,8 @@ async fn when_refresh_and_the_fallback_grant_both_fail_the_caller_gets_the_fallb
         .expect_err("the fallback grant is rejected too");
 
     let server_err = err
-        .downcast_ref::<OAuth2ServerError>()
-        .unwrap_or_else(|| panic!("expected OAuth2ServerError, got: {}", err));
+        .downcast_ref::<OAuth2ServerException>()
+        .unwrap_or_else(|| panic!("expected OAuth2ServerException, got: {}", err));
     assert!(
         server_err.to_string().contains("status 401"),
         "{}",
@@ -2183,8 +2199,8 @@ async fn a_token_error_keeps_a_valid_error_code_when_its_optional_fields_are_mal
             .await
             .expect_err("an error status must fail");
         let server_error = err
-            .downcast_ref::<OAuth2ServerError>()
-            .expect("an OAuth2ServerError");
+            .downcast_ref::<OAuth2ServerException>()
+            .expect("an OAuth2ServerException");
         assert_eq!(code, server_error.code(), "{body}");
         assert_eq!(description, server_error.description(), "{body}");
         assert_eq!(uri, server_error.uri(), "{body}");
@@ -2203,8 +2219,8 @@ async fn a_token_error_keeps_a_valid_error_code_when_its_optional_fields_are_mal
         .await
         .expect_err("an error status must fail");
     let server_error = err
-        .downcast_ref::<OAuth2ServerError>()
-        .expect("an OAuth2ServerError");
+        .downcast_ref::<OAuth2ServerException>()
+        .expect("an OAuth2ServerException");
     assert_eq!(None, server_error.code());
 }
 
@@ -2262,8 +2278,8 @@ async fn a_token_endpoint_error_with_a_non_json_body_keeps_its_status_and_the_ra
         .await
         .expect_err("a 400 with a non-JSON body must fail");
     let server_err = err
-        .downcast_ref::<OAuth2ServerError>()
-        .expect("expected OAuth2ServerError");
+        .downcast_ref::<OAuth2ServerException>()
+        .expect("expected OAuth2ServerException");
     assert_eq!(400, server_err.status_code());
     assert_eq!(None, server_err.code());
     assert!(err.to_string().contains("plain text failure"), "{}", err);
@@ -2313,7 +2329,11 @@ async fn a_token_response_with_an_empty_or_non_string_access_token_or_a_non_obje
             .await
             .expect_err("an unusable token response must fail");
 
-        assert!(err.downcast_ref::<OAuth2TokenError>().is_some(), "{}", err);
+        assert!(
+            err.downcast_ref::<OAuth2TokenException>().is_some(),
+            "{}",
+            err
+        );
         assert!(err.to_string().contains(problem), "{}", err);
     }
 }
@@ -2423,8 +2443,8 @@ async fn the_device_authorization_request_posts_the_client_id_and_space_separate
     assert_eq!("client_id=device-client", unscoped.requests()[0].1);
 }
 
-/// An unusable device authorization answer is an OAuth2TokenError with a fixed
-/// message, and a non-2xx answer is an OAuth2ServerError.
+/// An unusable device authorization answer is an OAuth2TokenException with a fixed
+/// message, and a non-2xx answer is an OAuth2ServerException.
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: authoauthtwodevice701 */
 async fn unusable_device_authorization_responses_are_typed() {
@@ -2466,8 +2486,8 @@ async fn unusable_device_authorization_responses_are_typed() {
             .await
             .expect_err("an unusable answer must fail");
         let typed = err
-            .downcast_ref::<OAuth2TokenError>()
-            .unwrap_or_else(|| panic!("{}: expected OAuth2TokenError, got: {}", body, err));
+            .downcast_ref::<OAuth2TokenException>()
+            .unwrap_or_else(|| panic!("{}: expected OAuth2TokenException, got: {}", body, err));
         assert_eq!(message, typed.message(), "{}", body);
     }
     let client = Arc::new(FakeApiClient::new());
@@ -2477,8 +2497,8 @@ async fn unusable_device_authorization_responses_are_typed() {
         .await
         .expect_err("a 401 must fail");
     let typed = err
-        .downcast_ref::<OAuth2ServerError>()
-        .unwrap_or_else(|| panic!("expected OAuth2ServerError, got: {}", err));
+        .downcast_ref::<OAuth2ServerException>()
+        .unwrap_or_else(|| panic!("expected OAuth2ServerException, got: {}", err));
     assert_eq!(401, typed.status_code());
     assert_eq!(Some("invalid_client"), typed.code());
 }
@@ -2536,8 +2556,8 @@ async fn a_slow_down_answer_adds_five_seconds_to_the_polling_interval() {
     );
 }
 
-/// Any other token error ends polling with the OAuth2ServerError, and polling
-/// past expires_in ends with an OAuth2TokenError.
+/// Any other token error ends polling with the OAuth2ServerException, and polling
+/// past expires_in ends with an OAuth2TokenException.
 #[tokio::test(start_paused = true)]
 /* bhv: authoauthtwodevice704 */
 async fn polling_ends_on_other_errors_and_on_expiry() {
@@ -2549,8 +2569,8 @@ async fn polling_ends_on_other_errors_and_on_expiry() {
         .await
         .expect_err("access_denied ends polling");
     let typed = err
-        .downcast_ref::<OAuth2ServerError>()
-        .unwrap_or_else(|| panic!("expected OAuth2ServerError, got: {}", err));
+        .downcast_ref::<OAuth2ServerException>()
+        .unwrap_or_else(|| panic!("expected OAuth2ServerException, got: {}", err));
     assert_eq!(Some("access_denied"), typed.code());
 
     let client = Arc::new(FakeApiClient::new());
@@ -2561,8 +2581,8 @@ async fn polling_ends_on_other_errors_and_on_expiry() {
         .await
         .expect_err("polling past expires_in fails");
     let typed = err
-        .downcast_ref::<OAuth2TokenError>()
-        .unwrap_or_else(|| panic!("expected OAuth2TokenError, got: {}", err));
+        .downcast_ref::<OAuth2TokenException>()
+        .unwrap_or_else(|| panic!("expected OAuth2TokenException, got: {}", err));
     assert_eq!(
         "Device authorization expired before the user approved it",
         typed.message()
@@ -2584,8 +2604,8 @@ async fn before_polling_completes_the_authenticator_refuses_and_afterwards_sends
         .await
         .expect_err("no token was polled yet");
     assert_eq!(
-        Some(&OAuth2AuthorizationCodeError::DeviceTokenNotPolled),
-        err.downcast_ref::<OAuth2AuthorizationCodeError>()
+        Some(&OAuth2AuthorizationCodeException::DeviceTokenNotPolled),
+        err.downcast_ref::<OAuth2AuthorizationCodeException>()
     );
     assert_eq!(
         "Must call poll_for_token() before making API requests",

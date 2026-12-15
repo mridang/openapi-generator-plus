@@ -1,5 +1,5 @@
 use crate::api_http_response::ResponseHeaders;
-use crate::errors::SerializationError;
+use crate::errors::SerializationException;
 
 /// The headers the success response of the get_memo operation declares,
 /// read in their declared types.
@@ -22,8 +22,8 @@ pub struct GetMemoResponseHeaders {
 }
 
 /// The error for a header value that does not parse as its declared type.
-fn invalid(name: &str, kind: &str, value: &str) -> SerializationError {
-    SerializationError::new(
+fn invalid(name: &str, kind: &str, value: &str) -> SerializationException {
+    SerializationException::new(
         format!(
             "Response header '{}' is not a valid {}: '{}'",
             name, kind, value
@@ -36,9 +36,9 @@ impl GetMemoResponseHeaders {
     /// Reads the declared headers from the response headers, as
     /// `ApiResult::headers()` returns them; names are compared without case. A
     /// header that is absent is left `None`, and a value that does not parse as
-    /// its declared type is a `SerializationError`. A `Set-Cookie` header is read
+    /// its declared type is a `SerializationException`. A `Set-Cookie` header is read
     /// line by line, since a cookie may contain a comma.
-    pub fn from_headers(headers: &ResponseHeaders) -> Result<Self, SerializationError> {
+    pub fn from_headers(headers: &ResponseHeaders) -> Result<Self, SerializationException> {
         Ok(Self {
             x_revision: headers
                 .get("X-Revision")

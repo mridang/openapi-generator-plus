@@ -157,8 +157,8 @@ async fn parses_json_error_body() {
     assert!(result.is_err(), "expected error for status 400");
     let err = result.unwrap_err();
     let bad_request = err
-        .downcast_ref::<BadRequestError>()
-        .expect("expected BadRequestError");
+        .downcast_ref::<BadRequestException>()
+        .expect("expected BadRequestException");
     // The parsed-JSON view of the body is a crate-internal detail; assert the
     // public surface instead — the raw body is present and is valid JSON, so
     // `typed_error_body` deserializes it without error.
@@ -369,7 +369,7 @@ impl petstore::api_client::ApiClient for PlainTextApiClient {
 }
 
 /* D32: a text/plain 200 for an operation that returns a model is a
- * SerializationError naming the Content-Type, never a silently dropped body. */
+ * SerializationException naming the Content-Type, never a silently dropped body. */
 
 struct VendorJsonApiClient;
 
@@ -418,14 +418,14 @@ async fn vendor_json_media_types_such_as_application_problem_json_are_parsed_as_
     let api = PetApi::new(client, config, None);
     /* The vendor JSON MIME type (application/problem+json) is JSON, so the body
      * goes through the model decoder: it lacks the required members, which is a
-     * SerializationError from the decoder and not the Content-Type error. */
+     * SerializationException from the decoder and not the Content-Type error. */
     let err = api
         .get_pet_by_id(1, None, None)
         .await
         .expect_err("the JSON body lacks the required members");
     let serialization = err
-        .downcast_ref::<SerializationError>()
-        .unwrap_or_else(|| panic!("expected a SerializationError, got {err}"));
+        .downcast_ref::<SerializationException>()
+        .unwrap_or_else(|| panic!("expected a SerializationException, got {err}"));
     assert!(
         !serialization.message().contains("Content-Type"),
         "a vendor JSON type must be decoded as JSON, got: {}",
@@ -687,7 +687,7 @@ impl petstore::auth::Authenticator for HeaderAuthenticator {
 /* bhv: errors037 */
 async fn throws_correct_exception() {
     /* An authorization-code authenticator whose code was never exchanged must
-     * fail the call with OAuth2AuthorizationCodeError::CodeNotExchanged; the
+     * fail the call with OAuth2AuthorizationCodeException::CodeNotExchanged; the
      * request must NOT go out unauthenticated. */
     let client = Arc::new(CapturingApiClient::new());
     let config = ConfigurationBuilder::new()
@@ -710,8 +710,8 @@ async fn throws_correct_exception() {
         .await
         .expect_err("an unexchanged authorization code must fail the call");
     assert_eq!(
-        err.downcast_ref::<petstore::OAuth2AuthorizationCodeError>(),
-        Some(&petstore::OAuth2AuthorizationCodeError::CodeNotExchanged),
+        err.downcast_ref::<petstore::OAuth2AuthorizationCodeException>(),
+        Some(&petstore::OAuth2AuthorizationCodeException::CodeNotExchanged),
         "expected CodeNotExchanged, got: {}",
         err
     );
@@ -1067,8 +1067,8 @@ async fn a_418_throws_client_exception() {
     assert!(result.is_err(), "expected error for status 418");
     let err = result.unwrap_err();
     assert!(
-        err.downcast_ref::<ClientError>().is_some(),
-        "expected ClientError for unrecognized 4xx status, got: {:?}",
+        err.downcast_ref::<ClientException>().is_some(),
+        "expected ClientException for unrecognized 4xx status, got: {:?}",
         err
     );
 }
@@ -1090,9 +1090,9 @@ async fn not_found_error_is_client_error_is_api_error() {
     assert!(result.is_err(), "expected error for status 404");
     let err = result.unwrap_err();
     let not_found = err
-        .downcast_ref::<NotFoundError>()
-        .expect("expected NotFoundError");
-    // NotFoundError contains a client_error field (ClientError), confirming hierarchy
+        .downcast_ref::<NotFoundException>()
+        .expect("expected NotFoundException");
+    // NotFoundException contains a client_error field (ClientException), confirming hierarchy
     assert_eq!(not_found.client_error().api_error().status_code(), 404);
 }
 
@@ -1116,9 +1116,9 @@ async fn internal_server_error_exception_is_a_server_exception() {
     assert!(result.is_err(), "expected error for status 500");
     let err = result.unwrap_err();
     let ise = err
-        .downcast_ref::<InternalServerError>()
-        .expect("expected InternalServerError");
-    // InternalServerError contains a server_error field (ServerError), confirming hierarchy
+        .downcast_ref::<InternalServerErrorException>()
+        .expect("expected InternalServerErrorException");
+    // InternalServerErrorException contains a server_error field (ServerException), confirming hierarchy
     assert_eq!(ise.server_error().api_error().status_code(), 500);
 }
 
@@ -1231,7 +1231,7 @@ impl petstore::auth::Authenticator for InvalidCookieAuthenticator {
 }
 
 /// An authenticator cookie holding characters RFC 6265 forbids is a caller
-/// mistake: `ConfigurationError::InvalidArgument` before any request is sent,
+/// mistake: `ConfigurationException::InvalidArgument` before any request is sent,
 /// never a panic.
 #[tokio::test]
 /* bhv: authintegration019 */
@@ -1252,10 +1252,10 @@ async fn an_invalid_auth_cookie_fails_the_call_before_any_request_is_sent() {
         .expect_err("an invalid auth cookie must fail the call");
     assert!(
         matches!(
-            err.downcast_ref::<petstore::ConfigurationError>(),
-            Some(petstore::ConfigurationError::InvalidArgument(_))
+            err.downcast_ref::<petstore::ConfigurationException>(),
+            Some(petstore::ConfigurationException::InvalidArgument(_))
         ),
-        "expected ConfigurationError::InvalidArgument, got: {}",
+        "expected ConfigurationException::InvalidArgument, got: {}",
         err
     );
     assert!(
@@ -1265,7 +1265,7 @@ async fn an_invalid_auth_cookie_fails_the_call_before_any_request_is_sent() {
 }
 
 /// A missing required parameter is a caller mistake:
-/// `ConfigurationError::InvalidArgument` before any request is sent.
+/// `ConfigurationException::InvalidArgument` before any request is sent.
 #[tokio::test]
 /* bhv: operations164 */
 async fn a_call_with_a_missing_or_nil_required_parameter_raises_an_argument_error_and_sends_nothing(
@@ -1289,10 +1289,10 @@ async fn a_call_with_a_missing_or_nil_required_parameter_raises_an_argument_erro
         let err = result.expect_err("a missing required parameter must fail the call");
         assert!(
             matches!(
-                err.downcast_ref::<petstore::ConfigurationError>(),
-                Some(petstore::ConfigurationError::InvalidArgument(_))
+                err.downcast_ref::<petstore::ConfigurationException>(),
+                Some(petstore::ConfigurationException::InvalidArgument(_))
             ),
-            "expected ConfigurationError::InvalidArgument, got: {}",
+            "expected ConfigurationException::InvalidArgument, got: {}",
             err
         );
     }
@@ -1896,8 +1896,8 @@ async fn a_text_plain_body_for_a_model_return_is_rejected_naming_the_content_typ
         .await
         .expect_err("text/plain cannot be a model");
     let serialization = err
-        .downcast_ref::<SerializationError>()
-        .unwrap_or_else(|| panic!("expected a SerializationError, got {err}"));
+        .downcast_ref::<SerializationException>()
+        .unwrap_or_else(|| panic!("expected a SerializationException, got {err}"));
     assert_eq!(
         "Unexpected response Content-Type 'text/plain' for PetApi.get_pet_by_id",
         serialization.message()
@@ -1920,8 +1920,8 @@ async fn an_unexpected_content_type_error_names_the_operation_rather_than_the_ht
         .await
         .expect_err("text/plain cannot be a model");
     let serialization = err
-        .downcast_ref::<SerializationError>()
-        .unwrap_or_else(|| panic!("expected a SerializationError, got {err}"));
+        .downcast_ref::<SerializationException>()
+        .unwrap_or_else(|| panic!("expected a SerializationException, got {err}"));
     assert!(
         serialization
             .message()
@@ -2143,8 +2143,8 @@ async fn proxy_url_with_embedded_basic_auth_credentials_routes_through_proxy() {
 
 // -- ApiErrorKind: per-status enum variants --
 
-fn make_api_error(code: u16) -> petstore::ApiError {
-    petstore::ApiError::new(
+fn make_api_error(code: u16) -> petstore::ApiException {
+    petstore::ApiException::new(
         code,
         format!("status {}", code),
         Some(petstore::ResponseHeaders::default()),
@@ -2211,7 +2211,7 @@ fn a_500_response_becomes_an_internal_server_error() {
     let kind: petstore::ApiErrorKind = make_api_error(500).into();
     assert!(matches!(
         kind,
-        petstore::ApiErrorKind::InternalServerError(_)
+        petstore::ApiErrorKind::InternalServerErrorException(_)
     ));
 }
 
@@ -2219,14 +2219,14 @@ fn a_500_response_becomes_an_internal_server_error() {
 /* bhv: langrust025 */
 fn an_unlisted_4xx_status_maps_to_the_generic_client_error_kind() {
     let kind: petstore::ApiErrorKind = make_api_error(418).into();
-    assert!(matches!(kind, petstore::ApiErrorKind::ClientError(_)));
+    assert!(matches!(kind, petstore::ApiErrorKind::ClientException(_)));
 }
 
 #[test]
 /* bhv: langrust026 */
 fn an_unlisted_5xx_status_maps_to_the_generic_server_error_kind() {
     let kind: petstore::ApiErrorKind = make_api_error(599).into();
-    assert!(matches!(kind, petstore::ApiErrorKind::ServerError(_)));
+    assert!(matches!(kind, petstore::ApiErrorKind::ServerException(_)));
 }
 
 #[test]
@@ -2248,7 +2248,7 @@ fn network_error_kinds_report_status_zero() {
     assert_eq!(kind.status_code(), 0);
 }
 
-// -- ApiError::typed_error_body (typed error-body accessor) --
+// -- ApiException::typed_error_body (typed error-body accessor) --
 
 #[test]
 /* bhv: errors015 */
@@ -2261,7 +2261,7 @@ fn get_typed_error_body_returns_null_when_there_is_no_response_body() {
 
     let mut headers = HashMap::new();
     headers.insert("Content-Type".to_string(), "application/json".to_string());
-    let err = petstore::ApiError::new(
+    let err = petstore::ApiException::new(
         400,
         "bad request".to_string(),
         Some(petstore::ResponseHeaders::from(headers)),
@@ -2280,7 +2280,7 @@ fn get_typed_error_body_returns_null_when_there_is_no_response_body() {
 #[test]
 /* bhv: errors028 */
 fn get_typed_error_body_returns_null_for_empty_body() {
-    let err = petstore::ApiError::new(500, "boom".to_string(), None, None);
+    let err = petstore::ApiException::new(500, "boom".to_string(), None, None);
     let parsed: Result<Option<serde_json::Value>, _> = err.typed_error_body();
     assert!(
         matches!(parsed, Ok(None)),
@@ -2299,7 +2299,7 @@ fn get_typed_error_body_deserializes_the_raw_body_into_the_requested_type() {
         #[serde(rename = "id")]
         _id: i64,
     }
-    let err = petstore::ApiError::new(
+    let err = petstore::ApiException::new(
         400,
         "bad".to_string(),
         None,
@@ -2352,16 +2352,16 @@ fn the_raw_body_is_a_non_nil_string_even_for_an_empty_body() {
 
 // immutability regression: the typed error wrappers expose their wrapped error
 // only through accessor methods (no `pub` field to forge or mutate error
-// state). Walk the full BadRequest -> ClientError -> ApiError accessor chain.
+// state). Walk the full BadRequest -> ClientException -> ApiException accessor chain.
 #[test]
 /* bhv: langrust029 */
 fn typed_error_wrappers_expose_their_payload_only_through_accessors() {
     let api_error =
-        petstore::ApiError::new(400, "bad request".to_string(), None, Some("{}".to_string()));
-    let client_error = ClientError::try_from(api_error).expect("the status is 4xx");
+        petstore::ApiException::new(400, "bad request".to_string(), None, Some("{}".to_string()));
+    let client_error = ClientException::try_from(api_error).expect("the status is 4xx");
     assert_eq!(client_error.api_error().status_code(), 400);
 
-    let bad_request = BadRequestError::try_from(client_error).expect("the status is 400");
+    let bad_request = BadRequestException::try_from(client_error).expect("the status is 400");
     assert_eq!(bad_request.client_error().api_error().status_code(), 400);
     assert_eq!(
         bad_request.client_error().api_error().message(),
@@ -2725,7 +2725,7 @@ async fn reports_a_second_401_as_unauthorized_after_exactly_one_replay() {
         .expect_err("a 401 that survives the replay is an error");
 
     assert!(
-        err.downcast_ref::<UnauthorizedError>().is_some(),
+        err.downcast_ref::<UnauthorizedException>().is_some(),
         "got: {}",
         err
     );
@@ -2831,7 +2831,7 @@ async fn a_digest_401_is_answered_once_and_a_second_401_is_returned_as_is() {
         .await
         .expect_err("a 401 that survives the replay is an error");
     assert!(
-        err.downcast_ref::<UnauthorizedError>().is_some(),
+        err.downcast_ref::<UnauthorizedException>().is_some(),
         "got: {}",
         err
     );
@@ -3005,14 +3005,16 @@ impl petstore::api_client::ApiClient for ScriptedApiClient {
                     ))
                 }
                 Scripted::Network => {
-                    let failed = ApiError::new(0, "connection refused".to_string(), None, None);
-                    Err(Box::new(NetworkError::try_from(failed).expect("status 0"))
-                        as Box<dyn std::error::Error + Send + Sync>)
+                    let failed = ApiException::new(0, "connection refused".to_string(), None, None);
+                    Err(
+                        Box::new(NetworkException::try_from(failed).expect("status 0"))
+                            as Box<dyn std::error::Error + Send + Sync>,
+                    )
                 }
                 Scripted::Timeout => {
-                    let failed = ApiError::new(0, "timed out".to_string(), None, None);
-                    let network = NetworkError::try_from(failed).expect("status 0");
-                    Err(Box::new(NetworkTimeoutError::from(network))
+                    let failed = ApiException::new(0, "timed out".to_string(), None, None);
+                    let network = NetworkException::try_from(failed).expect("status 0");
+                    Err(Box::new(NetworkTimeoutException::from(network))
                         as Box<dyn std::error::Error + Send + Sync>)
                 }
             }
@@ -3159,7 +3161,7 @@ async fn stops_after_max_retries_and_returns_the_last_response() {
         .expect_err("three failures in a row are reported");
 
     assert!(
-        err.downcast_ref::<InternalServerError>().is_some(),
+        err.downcast_ref::<InternalServerErrorException>().is_some(),
         "got: {}",
         err
     );
@@ -3228,7 +3230,7 @@ async fn a_network_error_before_a_response_is_retried() {
         .await
         .expect_err("a timeout has used up the budget");
     assert!(
-        err.downcast_ref::<NetworkTimeoutError>().is_some(),
+        err.downcast_ref::<NetworkTimeoutException>().is_some(),
         "got: {}",
         err
     );
@@ -3925,13 +3927,13 @@ struct RecordingObserver {
 }
 
 fn kind_of(error: &(dyn std::error::Error + 'static)) -> &'static str {
-    if error.downcast_ref::<NetworkTimeoutError>().is_some() {
+    if error.downcast_ref::<NetworkTimeoutException>().is_some() {
         "timeout"
-    } else if error.downcast_ref::<NetworkError>().is_some() {
+    } else if error.downcast_ref::<NetworkException>().is_some() {
         "network"
-    } else if error.downcast_ref::<NotFoundError>().is_some() {
+    } else if error.downcast_ref::<NotFoundException>().is_some() {
         "not_found"
-    } else if error.downcast_ref::<SerializationError>().is_some() {
+    } else if error.downcast_ref::<SerializationException>().is_some() {
         "serialization"
     } else if error.downcast_ref::<CallCancelled>().is_some() {
         "cancelled"
@@ -4082,14 +4084,16 @@ impl petstore::api_client::ApiClient for HookClient {
                     ))
                 }
                 HookStep::Network => {
-                    let failed = ApiError::new(0, "connection refused".to_string(), None, None);
-                    Err(Box::new(NetworkError::try_from(failed).expect("status 0"))
-                        as Box<dyn std::error::Error + Send + Sync>)
+                    let failed = ApiException::new(0, "connection refused".to_string(), None, None);
+                    Err(
+                        Box::new(NetworkException::try_from(failed).expect("status 0"))
+                            as Box<dyn std::error::Error + Send + Sync>,
+                    )
                 }
                 HookStep::Timeout => {
-                    let failed = ApiError::new(0, "timed out".to_string(), None, None);
-                    let network = NetworkError::try_from(failed).expect("status 0");
-                    Err(Box::new(NetworkTimeoutError::from(network))
+                    let failed = ApiException::new(0, "timed out".to_string(), None, None);
+                    let network = NetworkException::try_from(failed).expect("status 0");
+                    Err(Box::new(NetworkTimeoutException::from(network))
                         as Box<dyn std::error::Error + Send + Sync>)
                 }
             }
@@ -4288,7 +4292,11 @@ async fn a_hook_set_on_the_configuration_still_fires_when_the_caller_supplied_th
         .await
         .expect_err("nothing listens on port 1");
 
-    assert!(err.downcast_ref::<NetworkError>().is_some(), "got: {}", err);
+    assert!(
+        err.downcast_ref::<NetworkException>().is_some(),
+        "got: {}",
+        err
+    );
     assert_eq!(1, log.starts.lock().unwrap().len());
     assert_eq!(1, log.finishes.lock().unwrap().len());
 }
@@ -4411,7 +4419,7 @@ async fn finish_gets_the_serialization_error_with_the_status_that_arrived_when_d
         .expect_err("the body cannot be decoded");
 
     assert!(
-        err.downcast_ref::<SerializationError>().is_some(),
+        err.downcast_ref::<SerializationException>().is_some(),
         "got: {}",
         err
     );
@@ -4455,7 +4463,7 @@ async fn an_error_thrown_by_finish_is_swallowed_and_the_caller_still_gets_its_ow
         .expect_err("the 404 is still the caller's error");
 
     assert!(
-        err.downcast_ref::<NotFoundError>().is_some(),
+        err.downcast_ref::<NotFoundException>().is_some(),
         "got: {}",
         err
     );
@@ -4475,7 +4483,7 @@ async fn every_request_error_including_network_and_timeout_failures_carries_meth
         .await
         .expect_err("a timeout fails the call");
     let timeout = err
-        .downcast_ref::<NetworkTimeoutError>()
+        .downcast_ref::<NetworkTimeoutException>()
         .expect("a timeout stays a timeout");
     assert_eq!(
         Some("DELETE"),
@@ -4506,7 +4514,7 @@ async fn an_auth_cookie_with_a_character_rfc_6265_forbids_raises_an_argument_err
         .await
         .expect_err("an invalid auth cookie must fail the call");
     assert!(
-        err.downcast_ref::<petstore::ApiError>().is_none(),
+        err.downcast_ref::<petstore::ApiException>().is_none(),
         "{}",
         err
     );
@@ -4743,7 +4751,7 @@ async fn a_404_or_500_response_raises_the_corresponding_error_through_the_api_la
         .await
         .expect_err("a 404 fails the call");
     assert!(
-        err.downcast_ref::<NotFoundError>().is_some(),
+        err.downcast_ref::<NotFoundException>().is_some(),
         "got: {}",
         err
     );
@@ -4754,7 +4762,7 @@ async fn a_404_or_500_response_raises_the_corresponding_error_through_the_api_la
         .await
         .expect_err("a 500 fails the call");
     assert!(
-        err.downcast_ref::<InternalServerError>().is_some(),
+        err.downcast_ref::<InternalServerErrorException>().is_some(),
         "got: {}",
         err
     );
@@ -4816,9 +4824,11 @@ async fn each_listed_error_status_from_the_server_raises_the_sdk_api_error_with_
         u16,
         fn(&(dyn std::error::Error + Send + Sync + 'static)) -> bool,
     ); 3] = [
-        (400, |e| e.downcast_ref::<BadRequestError>().is_some()),
-        (401, |e| e.downcast_ref::<UnauthorizedError>().is_some()),
-        (500, |e| e.downcast_ref::<InternalServerError>().is_some()),
+        (400, |e| e.downcast_ref::<BadRequestException>().is_some()),
+        (401, |e| e.downcast_ref::<UnauthorizedException>().is_some()),
+        (500, |e| {
+            e.downcast_ref::<InternalServerErrorException>().is_some()
+        }),
     ];
     for (status, is_typed) in cases {
         let base_url = format!(
@@ -4917,16 +4927,20 @@ async fn a_typed_error_status_such_as_400_404_409_422_or_500_raises_that_typed_e
         u16,
         fn(&(dyn std::error::Error + Send + Sync + 'static)) -> bool,
     ); 8] = [
-        (400, |e| e.downcast_ref::<BadRequestError>().is_some()),
-        (403, |e| e.downcast_ref::<ForbiddenError>().is_some()),
-        (404, |e| e.downcast_ref::<NotFoundError>().is_some()),
-        (409, |e| e.downcast_ref::<ConflictError>().is_some()),
+        (400, |e| e.downcast_ref::<BadRequestException>().is_some()),
+        (403, |e| e.downcast_ref::<ForbiddenException>().is_some()),
+        (404, |e| e.downcast_ref::<NotFoundException>().is_some()),
+        (409, |e| e.downcast_ref::<ConflictException>().is_some()),
         (422, |e| {
-            e.downcast_ref::<UnprocessableEntityError>().is_some()
+            e.downcast_ref::<UnprocessableEntityException>().is_some()
         }),
-        (429, |e| e.downcast_ref::<TooManyRequestsError>().is_some()),
-        (500, |e| e.downcast_ref::<InternalServerError>().is_some()),
-        (502, |e| e.downcast_ref::<BadGatewayError>().is_some()),
+        (429, |e| {
+            e.downcast_ref::<TooManyRequestsException>().is_some()
+        }),
+        (500, |e| {
+            e.downcast_ref::<InternalServerErrorException>().is_some()
+        }),
+        (502, |e| e.downcast_ref::<BadGatewayException>().is_some()),
     ];
     for (status, is_typed) in cases {
         let config = ConfigurationBuilder::new()
@@ -5337,7 +5351,7 @@ async fn a_non_2xx_streaming_call_raises_the_typed_error_with_the_status_and_bod
         .expect_err("a 404 is an error and no stream is returned");
 
     let not_found = err
-        .downcast_ref::<NotFoundError>()
+        .downcast_ref::<NotFoundException>()
         .unwrap_or_else(|| panic!("got: {err}"));
     let api_error = not_found.client_error().api_error();
     assert_eq!(404, api_error.status_code());
@@ -5357,7 +5371,7 @@ async fn a_non_2xx_streaming_call_raises_the_typed_error_with_the_status_and_bod
         .await
         .expect_err("a 502 is an error");
     let bad_gateway = err
-        .downcast_ref::<BadGatewayError>()
+        .downcast_ref::<BadGatewayException>()
         .unwrap_or_else(|| panic!("got: {err}"));
     assert_eq!(
         64 * 1024,
@@ -5388,7 +5402,7 @@ async fn a_connection_reset_in_the_middle_of_the_body_raises_a_network_error_and
     let failure = stream.read_all().await.expect_err("the body was cut");
 
     assert!(
-        failure.downcast_ref::<StreamError>().is_some(),
+        failure.downcast_ref::<StreamException>().is_some(),
         "got: {failure}"
     );
     assert_eq!(
@@ -5568,7 +5582,7 @@ async fn a_401_on_a_streaming_call_refreshes_the_oauth2_token_and_replays_once_b
         .await
         .expect_err("a second 401 is an error");
     assert!(
-        err.downcast_ref::<UnauthorizedError>().is_some(),
+        err.downcast_ref::<UnauthorizedException>().is_some(),
         "got: {err}"
     );
     assert_eq!(
@@ -6115,7 +6129,7 @@ async fn a_replayable_upload_is_rewound_and_retried_after_a_503_and_a_single_use
         .expect_err("the 503 is the result");
 
     let unavailable = err
-        .downcast_ref::<ServiceUnavailableError>()
+        .downcast_ref::<ServiceUnavailableException>()
         .unwrap_or_else(|| panic!("got: {err}"));
     assert_eq!(503, unavailable.server_error().api_error().status_code());
     assert_eq!(1, refusing.hits(), "a single use body is never sent again");
@@ -6147,7 +6161,7 @@ async fn a_307_or_308_with_a_single_use_upload_is_refused_and_the_body_is_never_
             .expect_err("the redirect is refused");
 
         let api_error = err
-            .downcast_ref::<ApiError>()
+            .downcast_ref::<ApiException>()
             .unwrap_or_else(|| panic!("got: {err}"));
         assert_eq!(status, api_error.status_code());
         assert_eq!(
@@ -6220,7 +6234,7 @@ async fn a_stream_body_is_never_retried() {
         .expect_err("a 503");
 
     let unavailable = err
-        .downcast_ref::<ServiceUnavailableError>()
+        .downcast_ref::<ServiceUnavailableException>()
         .unwrap_or_else(|| panic!("the original error: {err}"));
     assert_eq!(503, unavailable.server_error().api_error().status_code());
     assert_eq!(1, server.hits());
@@ -6250,7 +6264,7 @@ async fn a_streamed_request_body_is_sent_once_so_after_a_401_that_invalidates_th
         .expect_err("the 401 is the result");
 
     let unauthorized = err
-        .downcast_ref::<UnauthorizedError>()
+        .downcast_ref::<UnauthorizedException>()
         .unwrap_or_else(|| panic!("got: {err}"));
     assert_eq!(401, unauthorized.client_error().api_error().status_code());
     assert_eq!(1, client.authorizations.lock().unwrap().len());
@@ -6730,7 +6744,7 @@ async fn a_link_next_url_on_another_origin_is_refused_and_no_credentials_are_sen
         .expect("the refusal")
         .expect_err("the link to another origin is refused");
     let refused = refused
-        .downcast_ref::<PaginationError>()
+        .downcast_ref::<PaginationException>()
         .unwrap_or_else(|| panic!("got: {refused}"));
     assert!(
         !refused.message().contains("page=1"),
@@ -6912,7 +6926,7 @@ async fn a_repeated_cursor_or_an_offset_that_does_not_advance_raises_a_paginatio
         .expect_err("the repeat is refused");
 
     let repeated = failure
-        .downcast_ref::<PaginationError>()
+        .downcast_ref::<PaginationException>()
         .unwrap_or_else(|| panic!("got: {failure}"));
     assert_eq!(Some("/pet/catalog"), repeated.request_path());
     assert_eq!(2, server.hits(), "nothing was asked for after the repeat");
@@ -6947,7 +6961,7 @@ async fn an_error_on_a_later_page_is_raised_after_the_earlier_items_are_delivere
         .expect_err("the second page fails");
 
     let not_found = failure
-        .downcast_ref::<NotFoundError>()
+        .downcast_ref::<NotFoundException>()
         .unwrap_or_else(|| panic!("got: {failure}"));
     assert_eq!(404, not_found.client_error().api_error().status_code());
     assert!(
@@ -7034,7 +7048,7 @@ async fn the_per_call_timeout_headers_and_retry_count_apply_to_each_page_request
         .await
         .expect("the failure")
         .expect_err("the second page is too slow");
-    assert!(failure.is::<NetworkTimeoutError>(), "got: {failure}");
+    assert!(failure.is::<NetworkTimeoutException>(), "got: {failure}");
 }
 
 #[tokio::test]
@@ -7166,7 +7180,7 @@ async fn a_page_that_does_not_decode_fails_with_a_serialization_error_after_the_
         .expect("the failure")
         .expect_err("the second page does not decode");
 
-    assert!(failure.is::<SerializationError>(), "got: {failure}");
+    assert!(failure.is::<SerializationException>(), "got: {failure}");
     assert!(items.next().await.is_none());
 }
 
@@ -7445,7 +7459,7 @@ async fn a_next_url_in_the_body_is_followed_and_a_next_url_on_another_origin_is_
         .expect("the failure")
         .expect_err("the next URL leaves the origin");
     assert!(
-        failure.downcast_ref::<PaginationError>().is_some(),
+        failure.downcast_ref::<PaginationException>().is_some(),
         "got: {failure}"
     );
     assert_eq!(0, elsewhere.hits(), "nothing is sent to the other origin");
@@ -7463,7 +7477,7 @@ async fn a_vendor_extension_on_an_operation_is_read_as_a_hint_and_the_override_o
     );
 }
 
-fn is_root_error<E: OpenAPIError>(_: &E) {}
+fn is_root_error<E: OpenAPIException>(_: &E) {}
 
 #[tokio::test]
 /* bhv: pagination031 */
@@ -7482,12 +7496,12 @@ async fn a_repeated_cursor_failure_is_a_pagination_error_and_is_not_a_network_er
         .expect_err("the cursor repeats");
 
     let repeated = failure
-        .downcast_ref::<PaginationError>()
+        .downcast_ref::<PaginationException>()
         .unwrap_or_else(|| panic!("got: {failure}"));
     is_root_error(repeated);
     assert!(failure.api_error().is_none(), "it is not an API error");
     assert!(
-        !failure.is::<NetworkError>() && !failure.is::<NetworkTimeoutError>(),
+        !failure.is::<NetworkException>() && !failure.is::<NetworkTimeoutException>(),
         "it is not a network error"
     );
 }
@@ -7518,7 +7532,7 @@ fn constraint_api(client: &Arc<CapturingApiClient>, validate: bool) -> StoreApi 
     StoreApi::new(client.clone(), config, None)
 }
 
-/// Asserts that a call failed with `ConfigurationError::InvalidRequestBody`
+/// Asserts that a call failed with `ConfigurationException::InvalidRequestBody`
 /// and the exact message, and that nothing reached the transport.
 fn assert_constraint_refused(
     client: &CapturingApiClient,
@@ -7527,8 +7541,8 @@ fn assert_constraint_refused(
 ) {
     let err = result.expect_err("an invalid body must be refused");
     assert_eq!(
-        err.downcast_ref::<petstore::ConfigurationError>(),
-        Some(&petstore::ConfigurationError::InvalidRequestBody(
+        err.downcast_ref::<petstore::ConfigurationException>(),
+        Some(&petstore::ConfigurationException::InvalidRequestBody(
             want.to_string()
         )),
         "got: {}",

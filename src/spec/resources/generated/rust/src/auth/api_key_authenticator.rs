@@ -15,7 +15,7 @@ use std::pin::Pin;
 
 use super::Authenticator;
 use crate::auth::api_key_location::ApiKeyLocation;
-use crate::errors::configuration_error::ConfigurationError;
+use crate::errors::configuration_exception::ConfigurationException;
 
 /// Authenticator for API key authentication. Supports sending the key as a
 /// header, query parameter, or cookie.
@@ -38,14 +38,14 @@ impl ApiKeyAuthenticator {
     ///
     /// # Errors
     ///
-    /// Returns [`ConfigurationError::InvalidArgument`] when the key cannot be
+    /// Returns [`ConfigurationException::InvalidArgument`] when the key cannot be
     /// sent safely.
     pub fn new(
         host: &str,
         key_param_name: &str,
         api_key: &str,
         location: ApiKeyLocation,
-    ) -> Result<Self, ConfigurationError> {
+    ) -> Result<Self, ConfigurationException> {
         /* Validation applies to ALL locations: empty/ASCII-whitespace API keys
          * (space, tab, CR, LF, VT, FF; Unicode spaces are valid) are always a caller mistake; CR/LF/NUL would either inject HTTP
          * headers (header location) or break URL/cookie construction
@@ -56,13 +56,13 @@ impl ApiKeyAuthenticator {
             .chars()
             .all(|c| matches!(c, ' ' | '\t' | '\n' | '\r' | '\x0b' | '\x0c'))
         {
-            return Err(ConfigurationError::InvalidArgument(format!(
+            return Err(ConfigurationException::InvalidArgument(format!(
                 "API key value for '{}' must not be empty",
                 key_param_name
             )));
         }
         if api_key.chars().any(|c| c == '\r' || c == '\n' || c == '\0') {
-            return Err(ConfigurationError::InvalidArgument(format!(
+            return Err(ConfigurationException::InvalidArgument(format!(
                 "API key value for '{}' contains forbidden control characters (CR/LF/NUL)",
                 key_param_name
             )));
@@ -72,7 +72,7 @@ impl ApiKeyAuthenticator {
                 .chars()
                 .any(|c| c != '\t' && ((c as u32) < 0x20 || (c as u32) >= 0x7F))
         {
-            return Err(ConfigurationError::InvalidArgument(format!(
+            return Err(ConfigurationException::InvalidArgument(format!(
                 "API key for header '{}' must contain only printable ASCII characters (RFC 7230 §3.2.6)",
                 key_param_name
             )));

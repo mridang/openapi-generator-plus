@@ -90,7 +90,7 @@ async fn a_pinned_ca_file_holding_only_a_root_accepts_a_server_that_also_sends_t
 
 /* Verification is ON by default. The fixture certificate is signed by a CA the
  * system store does not trust, so a client that was not handed that CA must
- * refuse the handshake with a NetworkError (status 0), not return the response.
+ * refuse the handshake with a NetworkException (status 0), not return the response.
  * A transport that ignored `verify_ssl` would succeed here. */
 #[tokio::test]
 /* bhv: transport023 */
@@ -114,8 +114,8 @@ async fn the_default_transport_rejects_a_certificate_from_an_untrusted_ca() {
             .await
             .expect_err("an untrusted certificate must be refused");
         let network_err = err
-            .downcast_ref::<NetworkError>()
-            .unwrap_or_else(|| panic!("expected a NetworkError, got: {}", err));
+            .downcast_ref::<NetworkException>()
+            .unwrap_or_else(|| panic!("expected a NetworkException, got: {}", err));
         assert_eq!(network_err.api_error().status_code(), 0);
     }
 }
@@ -153,8 +153,8 @@ async fn with_certificate_verification_on_an_address_the_certificate_does_not_na
 
     let err = result.expect_err("a public CA must not be trusted next to a pinned CA");
     assert!(
-        err.downcast_ref::<NetworkError>().is_some(),
-        "expected a NetworkError, got: {}",
+        err.downcast_ref::<NetworkException>().is_some(),
+        "expected a NetworkException, got: {}",
         err
     );
 }
@@ -396,8 +396,8 @@ async fn a_configured_ca_bundle_replaces_the_system_trust_store_instead_of_addin
         .await;
     let err = result.expect_err("a public CA must not be trusted next to a configured CA");
     assert!(
-        err.downcast_ref::<NetworkError>().is_some(),
-        "expected a NetworkError, got: {}",
+        err.downcast_ref::<NetworkException>().is_some(),
+        "expected a NetworkException, got: {}",
         err
     );
 }
@@ -429,8 +429,8 @@ async fn a_server_certificate_signed_by_another_ca_than_the_configured_one_is_re
         .await;
     let err = result.expect_err("a public CA must not be trusted next to a configured CA");
     assert!(
-        err.downcast_ref::<NetworkError>().is_some(),
-        "expected a NetworkError, got: {}",
+        err.downcast_ref::<NetworkException>().is_some(),
+        "expected a NetworkException, got: {}",
         err
     );
 }
@@ -516,8 +516,8 @@ async fn times_out_on_slow_endpoint() {
 
     let err = result.expect_err("expected timeout error");
     assert!(
-        err.downcast_ref::<NetworkTimeoutError>().is_some(),
-        "expected NetworkTimeoutError, got: {}",
+        err.downcast_ref::<NetworkTimeoutException>().is_some(),
+        "expected NetworkTimeoutException, got: {}",
         err
     );
 }
@@ -1342,7 +1342,7 @@ fn a_supplied_http_client_conflicts_with_sdk_proxy_and_tls_settings() {
     for built in options {
         let transport = built.expect("valid transport options");
         match DefaultApiClient::with_client(reqwest::Client::new(), Some(transport)) {
-            Err(ConfigurationError::InvalidArgument(message)) => {
+            Err(ConfigurationException::InvalidArgument(message)) => {
                 assert!(
                     message.contains("custom reqwest::Client"),
                     "unexpected message: {}",
@@ -1390,7 +1390,7 @@ fn supplying_your_own_http_client_with_sdk_proxy_tls_or_redirect_settings_is_a_c
         .build()
         .expect("valid transport options");
     match DefaultApiClient::with_client(reqwest::Client::new(), Some(transport)) {
-        Err(ConfigurationError::InvalidArgument(message)) => {
+        Err(ConfigurationException::InvalidArgument(message)) => {
             assert!(
                 message.contains("custom reqwest::Client"),
                 "unexpected message: {}",
@@ -1589,7 +1589,7 @@ async fn a_server_certificate_from_a_trusted_ca_is_still_rejected_when_the_hostn
         .await
         .expect_err("a certificate for another host must be rejected");
     assert!(
-        err.downcast_ref::<petstore::NetworkError>().is_some(),
+        err.downcast_ref::<petstore::NetworkException>().is_some(),
         "{}",
         err
     );
@@ -1720,5 +1720,9 @@ async fn with_no_ca_certificate_configured_certificates_are_verified_against_the
         )
         .await
         .expect_err("the platform trust store must not accept the fixture CA");
-    assert!(err.downcast_ref::<NetworkError>().is_some(), "got: {}", err);
+    assert!(
+        err.downcast_ref::<NetworkException>().is_some(),
+        "got: {}",
+        err
+    );
 }

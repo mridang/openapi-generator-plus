@@ -15,7 +15,7 @@ use std::pin::Pin;
 use std::sync::Mutex;
 
 use super::Authenticator;
-use crate::errors::configuration_error::ConfigurationError;
+use crate::errors::configuration_exception::ConfigurationException;
 
 /// The part of a server's Digest challenge an answer needs.
 #[derive(Clone)]
@@ -57,22 +57,22 @@ impl DigestAuthenticator {
     ///
     /// # Errors
     ///
-    /// [`ConfigurationError::InvalidArgument`] when the username is empty,
+    /// [`ConfigurationException::InvalidArgument`] when the username is empty,
     /// either field carries CR, LF or NUL, or the username carries a double
     /// quote: each would corrupt the Authorization header.
-    pub fn new(host: &str, username: &str, password: &str) -> Result<Self, ConfigurationError> {
+    pub fn new(host: &str, username: &str, password: &str) -> Result<Self, ConfigurationException> {
         if username.is_empty() {
-            return Err(ConfigurationError::InvalidArgument(
+            return Err(ConfigurationException::InvalidArgument(
                 "Digest username must not be empty".to_string(),
             ));
         }
         if username.contains(['\r', '\n', '\0']) || password.contains(['\r', '\n', '\0']) {
-            return Err(ConfigurationError::InvalidArgument(
+            return Err(ConfigurationException::InvalidArgument(
                 "Digest credentials must not contain a line break or NUL".to_string(),
             ));
         }
         if username.contains('"') {
-            return Err(ConfigurationError::InvalidArgument(
+            return Err(ConfigurationException::InvalidArgument(
                 "Digest username must not contain a double quote".to_string(),
             ));
         }

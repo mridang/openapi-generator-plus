@@ -15,7 +15,7 @@ use std::pin::Pin;
 use std::sync::Arc;
 
 use super::Authenticator;
-use crate::errors::configuration_error::ConfigurationError;
+use crate::errors::configuration_exception::ConfigurationException;
 
 /// A callback that returns the current bearer token. It is called for every
 /// request, so a token that is renewed elsewhere is picked up without
@@ -40,7 +40,7 @@ pub struct BearerAuthenticator {
 }
 
 /// Checks a token against RFC 7230 §3.2.6 and the empty-token guard.
-fn validate_token(token: &str) -> Result<(), ConfigurationError> {
+fn validate_token(token: &str) -> Result<(), ConfigurationException> {
     /* Reject empty / whitespace-only tokens: emitting a bare
      * `Authorization: Bearer ` header would send the request
      * unauthenticated. Fail closed. */
@@ -48,7 +48,7 @@ fn validate_token(token: &str) -> Result<(), ConfigurationError> {
         .chars()
         .all(|c| matches!(c, ' ' | '\t' | '\n' | '\r' | '\x0b' | '\x0c'))
     {
-        return Err(ConfigurationError::InvalidArgument(
+        return Err(ConfigurationException::InvalidArgument(
             "Bearer token must not be empty".to_string(),
         ));
     }
@@ -56,7 +56,7 @@ fn validate_token(token: &str) -> Result<(), ConfigurationError> {
         .chars()
         .any(|c| c != '\t' && ((c as u32) < 0x20 || (c as u32) >= 0x7F))
     {
-        return Err(ConfigurationError::InvalidArgument(
+        return Err(ConfigurationException::InvalidArgument(
             "Bearer token must contain only printable ASCII characters (RFC 7230 §3.2.6)"
                 .to_string(),
         ));
@@ -87,14 +87,14 @@ impl BearerAuthenticator {
     ///
     /// RFC 7230 §3.2.6: a field-value is HTAB / SP / VCHAR / obs-text. Anything
     /// outside printable ASCII + TAB is rejected with
-    /// [`ConfigurationError::InvalidArgument`], so callers see a clear error
+    /// [`ConfigurationException::InvalidArgument`], so callers see a clear error
     /// rather than (a) HTTP header injection from a CR/LF (common when reading
     /// tokens from `.env` files with trailing newlines), or (b) silently
     /// mangled non-ASCII bytes that different HTTP libs encode differently per
     /// language. An empty or whitespace-only token is rejected too: it would
     /// otherwise emit the literal `Authorization: Bearer ` header, sending the
     /// request effectively unauthenticated.
-    pub fn new(host: &str, token: &str) -> Result<Self, ConfigurationError> {
+    pub fn new(host: &str, token: &str) -> Result<Self, ConfigurationException> {
         validate_token(token)?;
         Ok(Self {
             host: host.to_string(),
@@ -106,7 +106,7 @@ impl BearerAuthenticator {
     /// is called for every request. An error the provider returns fails that
     /// request with that same error. A token the provider returns that is empty
     /// or holds a character a header cannot carry fails that request with
-    /// [`ConfigurationError::InvalidArgument`].
+    /// [`ConfigurationException::InvalidArgument`].
     pub fn with_token_provider(host: &str, provider: TokenProvider) -> Self {
         Self {
             host: host.to_string(),

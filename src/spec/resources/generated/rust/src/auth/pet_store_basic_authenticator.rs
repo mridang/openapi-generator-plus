@@ -29,14 +29,14 @@ impl PetStoreBasicAuthenticator {
     ///
     /// # Errors
     ///
-    /// Returns [`ConfigurationError::InvalidArgument`](crate::errors::configuration_error::ConfigurationError)
+    /// Returns [`ConfigurationException::InvalidArgument`](crate::errors::configuration_exception::ConfigurationException)
     /// naming the variable when a credential is neither passed nor set in the
     /// environment, or when the [`BasicAuthenticator`] rejects a credential.
     pub fn new(
         host: &str,
         username: Option<&str>,
         password: Option<&str>,
-    ) -> Result<Self, crate::errors::configuration_error::ConfigurationError> {
+    ) -> Result<Self, crate::errors::configuration_exception::ConfigurationException> {
         let username = crate::auth::resolve_credential(
             username,
             "SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_USERNAME",

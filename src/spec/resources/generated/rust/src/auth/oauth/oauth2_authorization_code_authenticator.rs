@@ -20,7 +20,7 @@ use crate::api_client::ApiClient;
 use crate::auth::http_aware_authenticator::HttpAwareAuthenticator;
 use crate::auth::oauth::oauth2_token_manager::{IdTokenCheck, OAuth2TokenManager};
 use crate::auth::Authenticator;
-use crate::errors::oauth2_authorization_code_error::OAuth2AuthorizationCodeError;
+use crate::errors::oauth2_authorization_code_exception::OAuth2AuthorizationCodeException;
 
 /// Authenticator for the OAuth2 Authorization Code flow.
 ///
@@ -182,7 +182,7 @@ impl OAuth2AuthorizationCodeAuthenticator {
          * can never succeed at the token endpoint; reject it up front rather
          * than issuing a guaranteed-to-fail POST with `code=`. */
         if code.is_empty() || code.trim().is_empty() {
-            return Err(Box::new(OAuth2AuthorizationCodeError::EmptyCode));
+            return Err(Box::new(OAuth2AuthorizationCodeException::EmptyCode));
         }
         let mut params = HashMap::new();
         params.insert("grant_type".to_string(), "authorization_code".to_string());
@@ -248,7 +248,7 @@ impl Authenticator for OAuth2AuthorizationCodeAuthenticator {
     /// Returns the Bearer authentication header with a valid access token,
     /// or an error if the caller violated the usage contract
     /// ([`exchange_code`](Self::exchange_code) was never called, reported as
-    /// [`OAuth2AuthorizationCodeError::CodeNotExchanged`]) or if token refresh
+    /// [`OAuth2AuthorizationCodeException::CodeNotExchanged`]) or if token refresh
     /// failed.
     fn try_auth_headers<'a>(
         &'a self,
@@ -261,7 +261,7 @@ impl Authenticator for OAuth2AuthorizationCodeAuthenticator {
     > {
         Box::pin(async move {
             if !self.token_manager.is_exchanged() {
-                return Err(Box::new(OAuth2AuthorizationCodeError::CodeNotExchanged)
+                return Err(Box::new(OAuth2AuthorizationCodeException::CodeNotExchanged)
                     as Box<dyn Error + Send + Sync>);
             }
 
@@ -274,7 +274,7 @@ impl Authenticator for OAuth2AuthorizationCodeAuthenticator {
                     .cached_access_token()
                     .await
                     .ok_or_else(|| {
-                        Box::new(OAuth2AuthorizationCodeError::NoRefreshToken)
+                        Box::new(OAuth2AuthorizationCodeException::NoRefreshToken)
                             as Box<dyn Error + Send + Sync>
                     })?;
                 let mut headers = HashMap::new();

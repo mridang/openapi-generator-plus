@@ -12,21 +12,23 @@
 use std::collections::HashMap;
 
 use petstore::errors::{
-    BadGatewayError, BadRequestError, ClientError, ConflictError, ForbiddenError,
-    GatewayTimeoutError, GoneError, InternalServerError, LockedError, MethodNotAllowedError,
-    NetworkError, NetworkTimeoutError, NotFoundError, NotImplementedError, PayloadTooLargeError,
-    PaymentRequiredError, RequestTimeoutError, ServerError, ServiceUnavailableError,
-    TooManyRequestsError, UnauthorizedError, UnprocessableEntityError, UnsupportedMediaTypeError,
+    BadGatewayException, BadRequestException, ClientException, ConflictException,
+    ForbiddenException, GatewayTimeoutException, GoneException, InternalServerErrorException,
+    LockedException, MethodNotAllowedException, NetworkException, NetworkTimeoutException,
+    NotFoundException, NotImplementedException, PayloadTooLargeException, PaymentRequiredException,
+    RequestTimeoutException, ServerException, ServiceUnavailableException,
+    TooManyRequestsException, UnauthorizedException, UnprocessableEntityException,
+    UnsupportedMediaTypeException,
 };
 use petstore::models::Category;
-use petstore::ApiError;
 use petstore::ApiErrorInfo;
 use petstore::ApiErrorKind;
+use petstore::ApiException;
 use petstore::Error;
 use petstore::ErrorFactory;
-use petstore::OpenAPIError;
-use petstore::SerializationError;
-use petstore::{OAuth2AuthorizationCodeError, OAuth2ServerError, OAuth2TokenError};
+use petstore::OpenAPIException;
+use petstore::SerializationException;
+use petstore::{OAuth2AuthorizationCodeException, OAuth2ServerException, OAuth2TokenException};
 
 #[test]
 /* bhv: errors004 */
@@ -34,7 +36,7 @@ fn exposes_status_code_message_body_headers_error_body() {
     let mut headers = HashMap::new();
     headers.insert("content-type".to_string(), "application/json".to_string());
 
-    let err = ApiError::new(
+    let err = ApiException::new(
         404,
         "not found".to_string(),
         Some(petstore::ResponseHeaders::from(headers)),
@@ -64,7 +66,7 @@ fn null_headers_and_body_mark_transport_no_response() {
     // apierror-responsebody-headers-nullable-split: None is distinct from an
     // empty header map / empty body so a pre-response transport failure can
     // be encoded.
-    let err = ApiError::new(0, "connection reset".to_string(), None, None);
+    let err = ApiException::new(0, "connection reset".to_string(), None, None);
 
     assert!(err.response_headers().is_none());
     assert!(err.response_body().is_none());
@@ -73,7 +75,7 @@ fn null_headers_and_body_mark_transport_no_response() {
 #[test]
 /* bhv: errors019 */
 fn is_an_exception_subclass_with_status_in_its_string_form() {
-    let err = ApiError::new(500, "boom".to_string(), None, None);
+    let err = ApiException::new(500, "boom".to_string(), None, None);
 
     let _as_error: &dyn std::error::Error = &err;
     assert_eq!("boom\nHTTP status code: 500", err.to_string());
@@ -86,7 +88,7 @@ fn is_an_exception_subclass_with_status_in_its_string_form() {
 fn renders_the_message_status_headers_and_body() {
     let mut headers = HashMap::new();
     headers.insert("x-trace".to_string(), "abc".to_string());
-    let err = ApiError::new(
+    let err = ApiException::new(
         502,
         "bad gateway".to_string(),
         Some(petstore::ResponseHeaders::from(headers)),
@@ -105,7 +107,7 @@ fn response_headers_render_in_the_error_text_as_compact_sorted_json() {
     let mut headers = HashMap::new();
     headers.insert("x-b".to_string(), "2".to_string());
     headers.insert("a-first".to_string(), "https://example.com/a/b".to_string());
-    let err = ApiError::new(
+    let err = ApiException::new(
         500,
         "boom".to_string(),
         Some(petstore::ResponseHeaders::from(headers)),
@@ -121,7 +123,7 @@ fn response_headers_render_in_the_error_text_as_compact_sorted_json() {
 #[test]
 /* bhv: errors055 */
 fn status_error_constructors_default_the_response_context_to_null() {
-    let err = ApiError::new(404, "missing".to_string(), None, None);
+    let err = ApiException::new(404, "missing".to_string(), None, None);
 
     assert!(err.response_headers().is_none());
     assert!(err.response_body().is_none());
@@ -130,16 +132,17 @@ fn status_error_constructors_default_the_response_context_to_null() {
 #[test]
 /* bhv: errors056 */
 fn a_status_at_or_above_600_yields_the_base_error_and_not_a_server_error() {
-    let err = ApiError::from_response(600, &petstore::ResponseHeaders::default(), "", None, None);
+    let err =
+        ApiException::from_response(600, &petstore::ResponseHeaders::default(), "", None, None);
 
-    assert!(is_a::<ApiError>(&*err));
-    assert!(!is_a::<ServerError>(&*err));
+    assert!(is_a::<ApiException>(&*err));
+    assert!(!is_a::<ServerException>(&*err));
 }
 
 #[test]
 /* bhv: errors051 */
 fn an_empty_error_message_falls_back_to_the_generic_error_line() {
-    let err = ApiError::new(500, String::new(), None, None);
+    let err = ApiException::new(500, String::new(), None, None);
 
     assert_eq!(
         "Error message: the server returns an error\nHTTP status code: 500",
@@ -154,7 +157,7 @@ fn an_empty_error_message_falls_back_to_the_generic_error_line() {
 /* bhv: errors001 */
 fn escapes_control_characters_in_the_rendered_body() {
     let body = format!("{}\r\nforged: line", "a".repeat(1024));
-    let err = ApiError::new(500, "boom".to_string(), None, Some(body.clone()));
+    let err = ApiException::new(500, "boom".to_string(), None, Some(body.clone()));
     let text = err.to_string();
     let expected_body = format!("{}... ({} more bytes)", "a".repeat(1024), body.len() - 1024);
     assert_eq!(
@@ -170,7 +173,7 @@ fn escapes_control_characters_in_the_rendered_body() {
         "the full body stays on the error"
     );
 
-    let hostile = ApiError::new(
+    let hostile = ApiException::new(
         500,
         "boom".to_string(),
         None,
@@ -190,7 +193,7 @@ fn rendered_form_masks_credential_headers() {
     headers.insert("www-authenticate".to_string(), "Bearer realm=x".to_string());
     headers.insert("x-api-key".to_string(), "k".to_string());
     headers.insert("x-trace".to_string(), "abc".to_string());
-    let err = ApiError::new(
+    let err = ApiException::new(
         401,
         "boom".to_string(),
         Some(petstore::ResponseHeaders::from(headers.clone())),
@@ -213,7 +216,7 @@ fn rendered_form_masks_credential_headers() {
 #[test]
 /* bhv: errors022 */
 fn omits_empty_headers_and_an_empty_body() {
-    let empty = ApiError::new(
+    let empty = ApiException::new(
         500,
         "boom".to_string(),
         Some(petstore::ResponseHeaders::default()),
@@ -221,10 +224,10 @@ fn omits_empty_headers_and_an_empty_body() {
     );
     assert_eq!("boom\nHTTP status code: 500", empty.to_string());
 
-    let transport = ApiError::new(0, "connection reset".to_string(), None, None);
+    let transport = ApiException::new(0, "connection reset".to_string(), None, None);
     assert_eq!("connection reset", transport.to_string());
 
-    let nameless = ApiError::new(503, String::new(), None, None);
+    let nameless = ApiException::new(503, String::new(), None, None);
     assert_eq!(
         "Error message: the server returns an error\nHTTP status code: 503",
         nameless.to_string()
@@ -236,7 +239,7 @@ fn omits_empty_headers_and_an_empty_body() {
 #[test]
 /* bhv: errors064 */
 fn an_empty_error_message_renders_the_default_text_like_a_missing_one() {
-    let err = ApiError::new(500, String::new(), None, None);
+    let err = ApiException::new(500, String::new(), None, None);
     assert_eq!(
         "Error message: the server returns an error\nHTTP status code: 500",
         err.to_string()
@@ -249,7 +252,7 @@ fn an_empty_error_message_renders_the_default_text_like_a_missing_one() {
 /* bhv: errors065 */
 fn the_error_text_cuts_a_long_response_body_at_1_ki_b_and_counts_the_bytes_left_out() {
     let body = "a".repeat(3000);
-    let err = ApiError::new(502, "bad gateway".to_string(), None, Some(body.clone()));
+    let err = ApiException::new(502, "bad gateway".to_string(), None, Some(body.clone()));
     assert_eq!(
         format!(
             "bad gateway\nHTTP status code: 502\nResponse body: {}... (1976 more bytes)",
@@ -269,13 +272,13 @@ fn the_error_text_cuts_a_long_response_body_at_1_ki_b_and_counts_the_bytes_left_
 #[test]
 /* bhv: errors046 */
 fn oauth2_server_exception_message_has_three_forms() {
-    let raw = OAuth2ServerError::new(503, None, None, None, "upstream down".to_string());
+    let raw = OAuth2ServerException::new(503, None, None, None, "upstream down".to_string());
     assert_eq!(
         "Token request failed with status 503: upstream down",
         raw.to_string()
     );
 
-    let code = OAuth2ServerError::new(
+    let code = OAuth2ServerException::new(
         400,
         Some("invalid_grant".to_string()),
         None,
@@ -287,7 +290,7 @@ fn oauth2_server_exception_message_has_three_forms() {
         code.to_string()
     );
 
-    let described = OAuth2ServerError::new(
+    let described = OAuth2ServerException::new(
         401,
         Some("invalid_client".to_string()),
         Some("unknown client".to_string()),
@@ -304,7 +307,7 @@ fn oauth2_server_exception_message_has_three_forms() {
 #[test]
 /* bhv: errors049 */
 fn an_oauth2_server_error_message_names_the_status_and_the_error_code() {
-    let code = OAuth2ServerError::new(
+    let code = OAuth2ServerException::new(
         400,
         Some("invalid_grant".to_string()),
         None,
@@ -321,7 +324,7 @@ fn an_oauth2_server_error_message_names_the_status_and_the_error_code() {
 #[test]
 /* bhv: errors010 */
 fn from_response_keeps_a_scalar_json_body_as_the_error_body() {
-    let text = ApiError::new(
+    let text = ApiException::new(
         500,
         "boom".to_string(),
         None,
@@ -330,7 +333,7 @@ fn from_response_keeps_a_scalar_json_body_as_the_error_body() {
     let parsed = text.error_body().expect("a scalar JSON body must parse");
     assert_eq!(Some("just text"), parsed.as_str());
 
-    let number = ApiError::new(500, "boom".to_string(), None, Some("42".to_string()));
+    let number = ApiException::new(500, "boom".to_string(), None, Some("42".to_string()));
     let parsed = number.error_body().expect("a scalar JSON body must parse");
     assert_eq!(Some(42), parsed.as_i64());
 }
@@ -338,7 +341,7 @@ fn from_response_keeps_a_scalar_json_body_as_the_error_body() {
 #[test]
 /* bhv: errors013 */
 fn get_typed_error_body_deserializes_the_body_into_the_given_class() {
-    let err = ApiError::new(
+    let err = ApiException::new(
         400,
         "bad request".to_string(),
         None,
@@ -356,7 +359,7 @@ fn get_typed_error_body_deserializes_the_body_into_the_given_class() {
 #[test]
 /* bhv: errors015 */
 fn get_typed_error_body_returns_null_when_there_is_no_response_body() {
-    let err = ApiError::new(500, "oops".to_string(), None, None);
+    let err = ApiException::new(500, "oops".to_string(), None, None);
 
     let typed: Option<Category> = err.typed_error_body().expect("empty body should not error");
     assert!(typed.is_none());
@@ -365,7 +368,7 @@ fn get_typed_error_body_returns_null_when_there_is_no_response_body() {
 #[test]
 /* bhv: errors014 */
 fn get_typed_error_body_ignores_extraneous_fields_not_on_the_model() {
-    let err = ApiError::new(
+    let err = ApiException::new(
         422,
         "unprocessable".to_string(),
         None,
@@ -383,7 +386,7 @@ fn get_typed_error_body_ignores_extraneous_fields_not_on_the_model() {
 #[test]
 /* bhv: errors016 */
 fn get_typed_error_body_returns_null_for_an_empty_response_body() {
-    let err = ApiError::new(500, "oops".to_string(), None, Some(String::new()));
+    let err = ApiException::new(500, "oops".to_string(), None, Some(String::new()));
 
     let typed: Option<Category> = err
         .typed_error_body()
@@ -395,10 +398,10 @@ fn get_typed_error_body_returns_null_for_an_empty_response_body() {
 #[test]
 /* bhv: errors002 */
 fn every_status_exception_carries_the_request_context() {
-    let api = ApiError::new(404, "missing".to_string(), None, None)
+    let api = ApiException::new(404, "missing".to_string(), None, None)
         .with_request("GET", "/items/7?token=x");
     let not_found =
-        NotFoundError::try_from(ClientError::try_from(api).expect("a 4xx")).expect("a 404");
+        NotFoundException::try_from(ClientException::try_from(api).expect("a 4xx")).expect("a 404");
     assert_eq!(
         not_found.client_error().api_error().request_method(),
         Some("GET")
@@ -409,9 +412,10 @@ fn every_status_exception_carries_the_request_context() {
     );
 
     let api =
-        ApiError::new(500, "boom".to_string(), None, None).with_request("POST", "/orders?id=1");
+        ApiException::new(500, "boom".to_string(), None, None).with_request("POST", "/orders?id=1");
     let internal =
-        InternalServerError::try_from(ServerError::try_from(api).expect("a 5xx")).expect("a 500");
+        InternalServerErrorException::try_from(ServerException::try_from(api).expect("a 5xx"))
+            .expect("a 500");
     assert_eq!(
         internal.server_error().api_error().request_method(),
         Some("POST")
@@ -428,9 +432,10 @@ fn every_status_exception_carries_the_request_context() {
 fn every_status_specific_error_accepts_an_optional_cause() {
     let cause: std::sync::Arc<dyn std::error::Error + Send + Sync> =
         std::sync::Arc::new(std::io::Error::other("socket reset"));
-    let with_cause = ApiError::with_source(404, "missing".to_string(), None, None, cause);
+    let with_cause = ApiException::with_source(404, "missing".to_string(), None, None, cause);
     let not_found =
-        NotFoundError::try_from(ClientError::try_from(with_cause).expect("a 4xx")).expect("a 404");
+        NotFoundException::try_from(ClientException::try_from(with_cause).expect("a 4xx"))
+            .expect("a 404");
     let chain_has_cause = std::iter::successors(
         Some(&not_found as &(dyn std::error::Error + 'static)),
         |e| e.source(),
@@ -441,9 +446,9 @@ fn every_status_specific_error_accepts_an_optional_cause() {
         "the cause must be reachable from the status error"
     );
 
-    let plain = ApiError::new(404, "missing".to_string(), None, None);
-    let plain_error =
-        NotFoundError::try_from(ClientError::try_from(plain).expect("a 4xx")).expect("a 404");
+    let plain = ApiException::new(404, "missing".to_string(), None, None);
+    let plain_error = NotFoundException::try_from(ClientException::try_from(plain).expect("a 4xx"))
+        .expect("a 404");
     let plain_has_cause = std::iter::successors(
         Some(&plain_error as &(dyn std::error::Error + 'static)),
         |e| e.source(),
@@ -459,7 +464,7 @@ fn every_status_specific_error_accepts_an_optional_cause() {
 #[test]
 /* bhv: errors011 */
 fn from_response_names_the_request_in_the_message_and_the_fields() {
-    let err = ApiError::from_response(
+    let err = ApiException::from_response(
         409,
         &petstore::ResponseHeaders::default(),
         "",
@@ -475,8 +480,8 @@ fn from_response_names_the_request_in_the_message_and_the_fields() {
     let api_error = std::iter::successors(Some(&*err as &(dyn std::error::Error + 'static)), |e| {
         e.source()
     })
-    .find_map(|e| e.downcast_ref::<ApiError>())
-    .expect("an ApiError in the chain");
+    .find_map(|e| e.downcast_ref::<ApiException>())
+    .expect("an ApiException in the chain");
     assert_eq!(api_error.request_method(), Some("DELETE"));
     assert_eq!(api_error.request_path(), Some("/pets/9"));
 }
@@ -490,7 +495,7 @@ fn nested_array(depth: usize) -> String {
 fn an_error_body_within_the_shared_depth_limit_is_parsed_and_kept_as_structured_data() {
     // serde_json stops at ~128 levels; the shared cap is 1000, as on the
     // success path.
-    let err = ApiError::new(400, "bad".to_string(), None, Some(nested_array(500)));
+    let err = ApiException::new(400, "bad".to_string(), None, Some(nested_array(500)));
 
     assert!(
         err.error_body().is_some(),
@@ -505,7 +510,7 @@ fn an_error_body_within_the_shared_depth_limit_is_parsed_and_kept_as_structured_
 #[test]
 /* bhv: errors009 */
 fn a_deeply_nested_error_body_is_refused() {
-    let err = ApiError::new(400, "bad".to_string(), None, Some(nested_array(1001)));
+    let err = ApiException::new(400, "bad".to_string(), None, Some(nested_array(1001)));
 
     assert!(
         err.error_body().is_none(),
@@ -520,12 +525,12 @@ fn a_deeply_nested_error_body_is_refused() {
     );
 }
 
-/* D15 (F933): a malformed error body is a SerializationError whose message
+/* D15 (F933): a malformed error body is a SerializationException whose message
  * names the parse failure and which keeps the parser error as its source. */
 #[test]
 /* bhv: errors017 */
 fn get_typed_error_body_throws_serialization_exception_for_malformed_json() {
-    let err = ApiError::new(400, "bad".to_string(), None, Some(r#"{"id":"#.to_string()));
+    let err = ApiException::new(400, "bad".to_string(), None, Some(r#"{"id":"#.to_string()));
 
     assert!(
         err.error_body().is_none(),
@@ -550,7 +555,7 @@ fn get_typed_error_body_throws_serialization_exception_for_malformed_json() {
 #[test]
 /* bhv: errors008 */
 fn a_bom_prefixed_error_body_is_parsed() {
-    let err = ApiError::new(
+    let err = ApiException::new(
         400,
         "bad".to_string(),
         None,
@@ -570,7 +575,7 @@ fn a_bom_prefixed_error_body_is_parsed() {
 #[test]
 /* bhv: langrust061 */
 fn an_api_error_exposes_the_parsed_error_body_of_the_response() {
-    let err = ApiError::new(
+    let err = ApiException::new(
         404,
         "not found".to_string(),
         None,
@@ -591,10 +596,10 @@ fn an_api_error_exposes_the_parsed_error_body_of_the_response() {
 #[test]
 /* bhv: errors005 */
 fn from_response_leaves_the_error_body_null_when_the_body_is_not_json() {
-    let no_body = ApiError::new(500, "boom".to_string(), None, None);
+    let no_body = ApiException::new(500, "boom".to_string(), None, None);
     assert!(no_body.error_body().is_none());
 
-    let not_json = ApiError::new(
+    let not_json = ApiException::new(
         500,
         "boom".to_string(),
         None,
@@ -603,37 +608,37 @@ fn from_response_leaves_the_error_body_null_when_the_body_is_not_json() {
     assert!(not_json.error_body().is_none());
 }
 
-// -- Branded error hierarchy: OpenAPIError ---------------------------------
+// -- Branded error hierarchy: OpenAPIException ---------------------------------
 //
-// Rust expresses the "every SDK-thrown error is a OpenAPIError" relationship
+// Rust expresses the "every SDK-thrown error is a OpenAPIException" relationship
 // (a base class in the OO SDKs) as a marker trait. These tests pin that every
-// error type the client can produce is reachable as `&dyn OpenAPIError`, that
+// error type the client can produce is reachable as `&dyn OpenAPIException`, that
 // the supertrait gives `std::error::Error` (Display + source chaining), and
 // that the brand is honoured.
 
-/// Coerces any reference to a `&dyn OpenAPIError`. The call only compiles when
-/// `T: OpenAPIError`, so each call site below is a compile-time proof that the
+/// Coerces any reference to a `&dyn OpenAPIException`. The call only compiles when
+/// `T: OpenAPIException`, so each call site below is a compile-time proof that the
 /// concrete error type implements the branded root trait.
-fn assert_is_open_api_error<T: OpenAPIError>(err: &T) -> &dyn OpenAPIError {
+fn assert_is_open_api_error<T: OpenAPIException>(err: &T) -> &dyn OpenAPIException {
     err
 }
 
-/// Builds the per-status wrapper chain ApiError -> ClientError -> <status>.
-fn client_chain(status: u16, message: &str) -> ClientError {
-    ClientError::try_from(ApiError::new(status, message.to_string(), None, None))
-        .expect("a ClientError wraps a 4xx status")
+/// Builds the per-status wrapper chain ApiException -> ClientException -> <status>.
+fn client_chain(status: u16, message: &str) -> ClientException {
+    ClientException::try_from(ApiException::new(status, message.to_string(), None, None))
+        .expect("a ClientException wraps a 4xx status")
 }
 
-/// Builds the per-status wrapper chain ApiError -> ServerError -> <status>.
-fn server_chain(status: u16, message: &str) -> ServerError {
-    ServerError::try_from(ApiError::new(status, message.to_string(), None, None))
-        .expect("a ServerError wraps a 5xx status")
+/// Builds the per-status wrapper chain ApiException -> ServerException -> <status>.
+fn server_chain(status: u16, message: &str) -> ServerException {
+    ServerException::try_from(ApiException::new(status, message.to_string(), None, None))
+        .expect("a ServerException wraps a 5xx status")
 }
 
 #[test]
 /* bhv: errors018 */
 fn open_api_a_typed_error_is_an_api_error_and_the_branded_root_of_the_sdk_error_family() {
-    let err = ApiError::new(404, "not found".to_string(), None, None);
+    let err = ApiException::new(404, "not found".to_string(), None, None);
     let branded = assert_is_open_api_error(&err);
     // Supertrait gives Display and source() for free.
     assert!(!branded.to_string().is_empty());
@@ -644,8 +649,8 @@ fn open_api_a_typed_error_is_an_api_error_and_the_branded_root_of_the_sdk_error_
 #[test]
 /* bhv: langrust062 */
 fn open_api_an_api_error_reports_its_kind_as_the_open_api_error_variant() {
-    // ApiErrorKind is the pattern-matching enum view of an ApiError.
-    let kind = petstore::ApiErrorKind::from(ApiError::new(400, "bad".to_string(), None, None));
+    // ApiErrorKind is the pattern-matching enum view of an ApiException.
+    let kind = petstore::ApiErrorKind::from(ApiException::new(400, "bad".to_string(), None, None));
     let branded = assert_is_open_api_error(&kind);
     assert_eq!(kind.status_code(), 400);
     assert!(!branded.to_string().is_empty());
@@ -656,9 +661,10 @@ fn open_api_an_api_error_reports_its_kind_as_the_open_api_error_variant() {
 fn open_api_a_typed_client_error_is_caught_by_a_base_api_error_handler_and_chains_to_the_root() {
     let err = client_chain(400, "bad request");
     let branded = assert_is_open_api_error(&err);
-    // source() must walk down to the wrapped ApiError.
-    let source = std::error::Error::source(branded).expect("ClientError chains to ApiError");
-    assert!(source.downcast_ref::<ApiError>().is_some());
+    // source() must walk down to the wrapped ApiException.
+    let source =
+        std::error::Error::source(branded).expect("ClientException chains to ApiException");
+    assert!(source.downcast_ref::<ApiException>().is_some());
     assert_eq!(err.api_error().status_code(), 400);
 }
 
@@ -667,161 +673,171 @@ fn open_api_a_typed_client_error_is_caught_by_a_base_api_error_handler_and_chain
 fn open_api_a_server_error_is_an_api_error_and_chains_to_it() {
     let err = server_chain(503, "unavailable");
     let branded = assert_is_open_api_error(&err);
-    let source = std::error::Error::source(branded).expect("ServerError chains to ApiError");
-    assert!(source.downcast_ref::<ApiError>().is_some());
+    let source =
+        std::error::Error::source(branded).expect("ServerException chains to ApiException");
+    assert!(source.downcast_ref::<ApiException>().is_some());
     assert_eq!(err.api_error().status_code(), 503);
 }
 
 #[test]
 /* bhv: errors061 */
 fn open_api_a_bad_request_error_is_a_client_error_an_api_error_and_an_open_api_error() {
-    let err =
-        BadRequestError::try_from(client_chain(400, "bad request")).expect("the status matches");
+    let err = BadRequestException::try_from(client_chain(400, "bad request"))
+        .expect("the status matches");
     let branded = assert_is_open_api_error(&err);
-    // source() -> ClientError -> ApiError(400).
+    // source() -> ClientException -> ApiException(400).
     let client = std::error::Error::source(branded)
-        .and_then(|s| s.downcast_ref::<ClientError>())
-        .expect("BadRequestError chains to ClientError");
+        .and_then(|s| s.downcast_ref::<ClientException>())
+        .expect("BadRequestException chains to ClientException");
     assert_eq!(client.api_error().status_code(), 400);
 }
 
 #[test]
 /* bhv: langrust064 */
 fn open_api_an_unauthorized_error_is_an_api_error_and_chains_to_it() {
-    let err = UnauthorizedError::try_from(client_chain(401, "nope")).expect("the status matches");
+    let err =
+        UnauthorizedException::try_from(client_chain(401, "nope")).expect("the status matches");
     let branded = assert_is_open_api_error(&err);
     let client = std::error::Error::source(branded)
-        .and_then(|s| s.downcast_ref::<ClientError>())
-        .expect("UnauthorizedError chains to ClientError");
+        .and_then(|s| s.downcast_ref::<ClientException>())
+        .expect("UnauthorizedException chains to ClientException");
     assert_eq!(client.api_error().status_code(), 401);
 }
 
 #[test]
 /* bhv: langrust065 */
 fn open_api_a_forbidden_error_is_an_api_error_and_chains_to_it() {
-    let err = ForbiddenError::try_from(client_chain(403, "denied")).expect("the status matches");
+    let err =
+        ForbiddenException::try_from(client_chain(403, "denied")).expect("the status matches");
     let branded = assert_is_open_api_error(&err);
     let client = std::error::Error::source(branded)
-        .and_then(|s| s.downcast_ref::<ClientError>())
-        .expect("ForbiddenError chains to ClientError");
+        .and_then(|s| s.downcast_ref::<ClientException>())
+        .expect("ForbiddenException chains to ClientException");
     assert_eq!(client.api_error().status_code(), 403);
 }
 
 #[test]
 /* bhv: langrust066 */
 fn open_api_a_not_found_error_is_an_api_error_and_chains_to_it() {
-    let err = NotFoundError::try_from(client_chain(404, "missing")).expect("the status matches");
+    let err =
+        NotFoundException::try_from(client_chain(404, "missing")).expect("the status matches");
     let branded = assert_is_open_api_error(&err);
     let client = std::error::Error::source(branded)
-        .and_then(|s| s.downcast_ref::<ClientError>())
-        .expect("NotFoundError chains to ClientError");
+        .and_then(|s| s.downcast_ref::<ClientException>())
+        .expect("NotFoundException chains to ClientException");
     assert_eq!(client.api_error().status_code(), 404);
 }
 
 #[test]
 /* bhv: langrust067 */
 fn open_api_a_conflict_error_is_an_api_error_and_chains_to_it() {
-    let err = ConflictError::try_from(client_chain(409, "conflict")).expect("the status matches");
+    let err =
+        ConflictException::try_from(client_chain(409, "conflict")).expect("the status matches");
     let branded = assert_is_open_api_error(&err);
     let client = std::error::Error::source(branded)
-        .and_then(|s| s.downcast_ref::<ClientError>())
-        .expect("ConflictError chains to ClientError");
+        .and_then(|s| s.downcast_ref::<ClientException>())
+        .expect("ConflictException chains to ClientException");
     assert_eq!(client.api_error().status_code(), 409);
 }
 
 #[test]
 /* bhv: langrust068 */
 fn open_api_an_unprocessable_entity_error_is_an_api_error_and_chains_to_it() {
-    let err = UnprocessableEntityError::try_from(client_chain(422, "unprocessable"))
+    let err = UnprocessableEntityException::try_from(client_chain(422, "unprocessable"))
         .expect("the status matches");
     let branded = assert_is_open_api_error(&err);
     let client = std::error::Error::source(branded)
-        .and_then(|s| s.downcast_ref::<ClientError>())
-        .expect("UnprocessableEntityError chains to ClientError");
+        .and_then(|s| s.downcast_ref::<ClientException>())
+        .expect("UnprocessableEntityException chains to ClientException");
     assert_eq!(client.api_error().status_code(), 422);
 }
 
 #[test]
 /* bhv: errors066 */
 fn open_api_a_429_response_becomes_a_too_many_requests_error_that_is_a_client_error() {
-    let err =
-        TooManyRequestsError::try_from(client_chain(429, "slow down")).expect("the status matches");
+    let err = TooManyRequestsException::try_from(client_chain(429, "slow down"))
+        .expect("the status matches");
     let branded = assert_is_open_api_error(&err);
     let client = std::error::Error::source(branded)
-        .and_then(|s| s.downcast_ref::<ClientError>())
-        .expect("TooManyRequestsError chains to ClientError");
+        .and_then(|s| s.downcast_ref::<ClientException>())
+        .expect("TooManyRequestsException chains to ClientException");
     assert_eq!(client.api_error().status_code(), 429);
 }
 
 #[test]
 /* bhv: errors047 */
 fn open_api_a_typed_internal_server_error_is_an_api_error_a_server_error_and_the_branded_root() {
-    let err = InternalServerError::try_from(server_chain(500, "boom")).expect("the status matches");
+    let err = InternalServerErrorException::try_from(server_chain(500, "boom"))
+        .expect("the status matches");
     let branded = assert_is_open_api_error(&err);
-    // source() -> ServerError -> ApiError(500).
+    // source() -> ServerException -> ApiException(500).
     let server = std::error::Error::source(branded)
-        .and_then(|s| s.downcast_ref::<ServerError>())
-        .expect("InternalServerError chains to ServerError");
+        .and_then(|s| s.downcast_ref::<ServerException>())
+        .expect("InternalServerErrorException chains to ServerException");
     assert_eq!(server.api_error().status_code(), 500);
 }
 
 /// A named error is only ever the error for its own status: wrapping a
-/// `ClientError` or `ServerError` that carries another status is refused and the
+/// `ClientException` or `ServerException` that carries another status is refused and the
 /// wrapped error is handed back unchanged.
 #[test]
 /* bhv: errors053 */
 fn each_named_error_pins_its_own_http_status_code() {
-    fn refuses<T: std::fmt::Debug>(name: &str, wrong_status: u16, attempt: Result<T, ClientError>) {
+    fn refuses<T: std::fmt::Debug>(
+        name: &str,
+        wrong_status: u16,
+        attempt: Result<T, ClientException>,
+    ) {
         let handed_back = attempt.expect_err(&format!("{name} must refuse status {wrong_status}"));
         assert_eq!(wrong_status, handed_back.api_error().status_code());
     }
 
     refuses(
-        "BadRequestError",
+        "BadRequestException",
         404,
-        BadRequestError::try_from(client_chain(404, "x")),
+        BadRequestException::try_from(client_chain(404, "x")),
     );
     refuses(
-        "UnauthorizedError",
+        "UnauthorizedException",
         400,
-        UnauthorizedError::try_from(client_chain(400, "x")),
+        UnauthorizedException::try_from(client_chain(400, "x")),
     );
     refuses(
-        "ForbiddenError",
+        "ForbiddenException",
         404,
-        ForbiddenError::try_from(client_chain(404, "x")),
+        ForbiddenException::try_from(client_chain(404, "x")),
     );
     refuses(
-        "NotFoundError",
+        "NotFoundException",
         403,
-        NotFoundError::try_from(client_chain(403, "x")),
+        NotFoundException::try_from(client_chain(403, "x")),
     );
     refuses(
-        "ConflictError",
+        "ConflictException",
         418,
-        ConflictError::try_from(client_chain(418, "x")),
+        ConflictException::try_from(client_chain(418, "x")),
     );
     refuses(
-        "TooManyRequestsError",
+        "TooManyRequestsException",
         409,
-        TooManyRequestsError::try_from(client_chain(409, "x")),
+        TooManyRequestsException::try_from(client_chain(409, "x")),
     );
     refuses(
-        "UnprocessableEntityError",
+        "UnprocessableEntityException",
         409,
-        UnprocessableEntityError::try_from(client_chain(409, "x")),
+        UnprocessableEntityException::try_from(client_chain(409, "x")),
     );
 
-    let handed_back = InternalServerError::try_from(server_chain(503, "x"))
-        .expect_err("InternalServerError must refuse status 503");
+    let handed_back = InternalServerErrorException::try_from(server_chain(503, "x"))
+        .expect_err("InternalServerErrorException must refuse status 503");
     assert_eq!(503, handed_back.api_error().status_code());
 }
 
 #[test]
 /* bhv: errors025 */
 fn open_api_serialization_exception_is_a_open_apiexception() {
-    // The (de)serialization branch of the hierarchy is equally a OpenAPIError.
-    let err = SerializationError::new("failed to parse".to_string(), None);
+    // The (de)serialization branch of the hierarchy is equally a OpenAPIException.
+    let err = SerializationException::new("failed to parse".to_string(), None);
     let branded = assert_is_open_api_error(&err);
     assert!(branded.to_string().contains("failed to parse"));
     assert!(std::error::Error::source(branded).is_none());
@@ -831,16 +847,19 @@ fn open_api_serialization_exception_is_a_open_apiexception() {
 /* bhv: langrust069 */
 fn open_api_heterogeneous_errors_collect_as_api_error_trait_objects() {
     // The whole point of the branded root: one container can hold any
-    // SDK-thrown error behind a single `Box<dyn OpenAPIError>`, and each still
+    // SDK-thrown error behind a single `Box<dyn OpenAPIException>`, and each still
     // behaves as a std::error::Error. The mix below deliberately spans the
     // transport/API and (de)serialization branches of the hierarchy.
-    let errors: Vec<Box<dyn OpenAPIError>> = vec![
-        Box::new(ApiError::new(500, "api".to_string(), None, None)),
-        Box::new(BadRequestError::try_from(client_chain(400, "bad")).expect("the status matches")),
+    let errors: Vec<Box<dyn OpenAPIException>> = vec![
+        Box::new(ApiException::new(500, "api".to_string(), None, None)),
         Box::new(
-            InternalServerError::try_from(server_chain(500, "boom")).expect("the status matches"),
+            BadRequestException::try_from(client_chain(400, "bad")).expect("the status matches"),
         ),
-        Box::new(SerializationError::new("serde".to_string(), None)),
+        Box::new(
+            InternalServerErrorException::try_from(server_chain(500, "boom"))
+                .expect("the status matches"),
+        ),
+        Box::new(SerializationException::new("serde".to_string(), None)),
     ];
     for err in &errors {
         // Display (from the std::error::Error supertrait) is available on the
@@ -854,23 +873,23 @@ fn open_api_heterogeneous_errors_collect_as_api_error_trait_objects() {
 //
 // The token-endpoint errors live in `crate::errors` beside the HTTP errors and
 // are generated whatever security schemes the spec declares: every SDK-thrown
-// error must be reachable as `&dyn OpenAPIError`.
+// error must be reachable as `&dyn OpenAPIException`.
 
-/// Compile-time proof that `T: OpenAPIError`. The body never runs; the bound
+/// Compile-time proof that `T: OpenAPIException`. The body never runs; the bound
 /// alone fails to compile if the brand is missing.
-fn assert_type_is_open_api_error<T: OpenAPIError>() {}
+fn assert_type_is_open_api_error<T: OpenAPIException>() {}
 
-/// `OAuth2AuthorizationCodeError` reports a caller mistake (a wrong call
-/// order or an empty code), not an API failure, so like `ConfigurationError`
+/// `OAuth2AuthorizationCodeException` reports a caller mistake (a wrong call
+/// order or an empty code), not an API failure, so like `ConfigurationException`
 /// it is a plain `std::error::Error` and deliberately does NOT implement
-/// `OpenAPIError`: `assert_type_is_open_api_error::<OAuth2AuthorizationCodeError>()`
+/// `OpenAPIException`: `assert_type_is_open_api_error::<OAuth2AuthorizationCodeException>()`
 /// would not compile.
 #[test]
 /* bhv: langrust070 */
 fn an_oauth2_authorization_code_error_is_a_plain_error() {
     for err in [
-        OAuth2AuthorizationCodeError::CodeNotExchanged,
-        OAuth2AuthorizationCodeError::EmptyCode,
+        OAuth2AuthorizationCodeException::CodeNotExchanged,
+        OAuth2AuthorizationCodeException::EmptyCode,
     ] {
         let plain: &dyn std::error::Error = &err;
         assert!(!plain.to_string().is_empty());
@@ -881,33 +900,34 @@ fn an_oauth2_authorization_code_error_is_a_plain_error() {
 #[test]
 /* bhv: langrust071 */
 fn open_api_network_errors_are_api_errors() {
-    assert_type_is_open_api_error::<NetworkError>();
-    assert_type_is_open_api_error::<NetworkTimeoutError>();
-    assert_type_is_open_api_error::<petstore::StreamError>();
+    assert_type_is_open_api_error::<NetworkException>();
+    assert_type_is_open_api_error::<NetworkTimeoutException>();
+    assert_type_is_open_api_error::<petstore::StreamException>();
 }
 
 #[test]
 /* bhv: errors020 */
 fn network_exceptions_extend_api_exception_with_status_zero() {
-    let network = NetworkError::try_from(ApiError::new(0, "refused".to_string(), None, None))
-        .expect("status 0");
+    let network =
+        NetworkException::try_from(ApiException::new(0, "refused".to_string(), None, None))
+            .expect("status 0");
     assert_eq!(network.api_error().status_code(), 0);
-    let timeout = NetworkTimeoutError::from(network.clone());
+    let timeout = NetworkTimeoutException::from(network.clone());
     assert_eq!(timeout.network_error().api_error().status_code(), 0);
     let source = std::error::Error::source(&timeout).expect("timeout wraps the network error");
-    assert!(source.downcast_ref::<NetworkError>().is_some());
-    let stream = petstore::StreamError::from(network);
+    assert!(source.downcast_ref::<NetworkException>().is_some());
+    let stream = petstore::StreamException::from(network);
     assert_eq!(stream.network_error().api_error().status_code(), 0);
     let source =
         std::error::Error::source(&stream).expect("a stream error wraps the network error");
-    assert!(source.downcast_ref::<NetworkError>().is_some());
+    assert!(source.downcast_ref::<NetworkException>().is_some());
 }
 
 #[test]
 /* bhv: langrust072 */
 fn open_api_oauth2_token_and_server_errors_are_api_errors() {
-    let token = OAuth2TokenError::new("token response missing".to_string());
-    let server = OAuth2ServerError::new(
+    let token = OAuth2TokenException::new("token response missing".to_string());
+    let server = OAuth2ServerException::new(
         400,
         Some("invalid_grant".to_string()),
         None,
@@ -926,8 +946,8 @@ fn open_api_oauth2_token_and_server_errors_are_api_errors() {
 #[test]
 /* bhv: errors045 */
 fn the_oauth2_errors_are_rooted_at_the_branded_base_not_at_api_error() {
-    let token = OAuth2TokenError::new("token response missing".to_string());
-    let server = OAuth2ServerError::new(
+    let token = OAuth2TokenException::new("token response missing".to_string());
+    let server = OAuth2ServerException::new(
         400,
         Some("invalid_grant".to_string()),
         None,
@@ -937,12 +957,12 @@ fn the_oauth2_errors_are_rooted_at_the_branded_base_not_at_api_error() {
     assert_is_open_api_error(&token);
     assert_is_open_api_error(&server);
     assert!(
-        !is_a::<ApiError>(&token),
-        "a token error must not be an ApiError"
+        !is_a::<ApiException>(&token),
+        "a token error must not be an ApiException"
     );
     assert!(
-        !is_a::<ApiError>(&server),
-        "a token endpoint error must not be an ApiError"
+        !is_a::<ApiException>(&server),
+        "a token endpoint error must not be an ApiException"
     );
 }
 
@@ -961,34 +981,34 @@ fn from_response_maps_every_status_to_its_exception() {
     let mut headers = HashMap::new();
     headers.insert("x-request-id".to_string(), "abc".to_string());
     let cases: [(u16, IsExpectedType); 23] = [
-        (400, |e| e.is::<BadRequestError>()),
-        (401, |e| e.is::<UnauthorizedError>()),
-        (403, |e| e.is::<ForbiddenError>()),
-        (404, |e| e.is::<NotFoundError>()),
-        (409, |e| e.is::<ConflictError>()),
-        (422, |e| e.is::<UnprocessableEntityError>()),
-        (429, |e| e.is::<TooManyRequestsError>()),
-        (402, |e| e.is::<PaymentRequiredError>()),
-        (405, |e| e.is::<MethodNotAllowedError>()),
-        (408, |e| e.is::<RequestTimeoutError>()),
-        (410, |e| e.is::<GoneError>()),
-        (413, |e| e.is::<PayloadTooLargeError>()),
-        (415, |e| e.is::<UnsupportedMediaTypeError>()),
-        (423, |e| e.is::<LockedError>()),
-        (501, |e| e.is::<NotImplementedError>()),
-        (502, |e| e.is::<BadGatewayError>()),
-        (503, |e| e.is::<ServiceUnavailableError>()),
-        (504, |e| e.is::<GatewayTimeoutError>()),
-        (418, |e| e.is::<ClientError>()),
-        (500, |e| e.is::<InternalServerError>()),
-        (599, |e| e.is::<ServerError>()),
-        (302, |e| e.is::<ApiError>()),
-        /* A status outside 400-599 is neither a ClientError nor a
-         * ServerError: the 5xx arm stops at 599, so 600 is a plain ApiError. */
-        (600, |e| e.is::<ApiError>()),
+        (400, |e| e.is::<BadRequestException>()),
+        (401, |e| e.is::<UnauthorizedException>()),
+        (403, |e| e.is::<ForbiddenException>()),
+        (404, |e| e.is::<NotFoundException>()),
+        (409, |e| e.is::<ConflictException>()),
+        (422, |e| e.is::<UnprocessableEntityException>()),
+        (429, |e| e.is::<TooManyRequestsException>()),
+        (402, |e| e.is::<PaymentRequiredException>()),
+        (405, |e| e.is::<MethodNotAllowedException>()),
+        (408, |e| e.is::<RequestTimeoutException>()),
+        (410, |e| e.is::<GoneException>()),
+        (413, |e| e.is::<PayloadTooLargeException>()),
+        (415, |e| e.is::<UnsupportedMediaTypeException>()),
+        (423, |e| e.is::<LockedException>()),
+        (501, |e| e.is::<NotImplementedException>()),
+        (502, |e| e.is::<BadGatewayException>()),
+        (503, |e| e.is::<ServiceUnavailableException>()),
+        (504, |e| e.is::<GatewayTimeoutException>()),
+        (418, |e| e.is::<ClientException>()),
+        (500, |e| e.is::<InternalServerErrorException>()),
+        (599, |e| e.is::<ServerException>()),
+        (302, |e| e.is::<ApiException>()),
+        /* A status outside 400-599 is neither a ClientException nor a
+         * ServerException: the 5xx arm stops at 599, so 600 is a plain ApiException. */
+        (600, |e| e.is::<ApiException>()),
     ];
     for (status, is_expected_type) in cases {
-        let err = ApiError::from_response(
+        let err = ApiException::from_response(
             status,
             &petstore::ResponseHeaders::from(headers.clone()),
             r#"{"k":"v"}"#,
@@ -1000,18 +1020,18 @@ fn from_response_maps_every_status_to_its_exception() {
             "status {status}: unexpected type {err:?}"
         );
         assert!(
-            is_a::<ApiError>(&*err),
-            "status {status}: must chain to ApiError"
+            is_a::<ApiException>(&*err),
+            "status {status}: must chain to ApiException"
         );
-        assert_eq!(is_a::<ClientError>(&*err), (400..500).contains(&status));
-        assert_eq!(is_a::<ServerError>(&*err), (500..600).contains(&status));
+        assert_eq!(is_a::<ClientException>(&*err), (400..500).contains(&status));
+        assert_eq!(is_a::<ServerException>(&*err), (500..600).contains(&status));
 
         let api_error =
             std::iter::successors(Some(&*err as &(dyn std::error::Error + 'static)), |e| {
                 e.source()
             })
-            .find_map(|e| e.downcast_ref::<ApiError>())
-            .expect("every HTTP error chains to an ApiError");
+            .find_map(|e| e.downcast_ref::<ApiException>())
+            .expect("every HTTP error chains to an ApiException");
         assert_eq!(api_error.status_code(), status);
         assert_eq!(api_error.response_body(), Some(r#"{"k":"v"}"#));
         assert_eq!(
@@ -1027,7 +1047,7 @@ fn from_response_maps_every_status_to_its_exception() {
 #[test]
 /* bhv: misc015 */
 fn a_typed_error_body_that_is_valid_json_but_not_an_object_is_refused_with_a_serialization_error() {
-    let err = ApiError::new(400, "bad".to_string(), None, Some("[1,2]".to_string()));
+    let err = ApiException::new(400, "bad".to_string(), None, Some("[1,2]".to_string()));
     let failure = err
         .typed_error_body::<Category>()
         .expect_err("a JSON array is not a Category and must be rejected");
@@ -1044,7 +1064,7 @@ fn a_typed_error_body_that_is_valid_json_but_not_an_object_is_refused_with_a_ser
 /* bhv: misc016 */
 fn a_rendered_error_body_shows_a_fixed_number_of_characters_and_states_how_many_were_omitted() {
     let body = "z".repeat(2048);
-    let err = ApiError::new(502, "bad gateway".to_string(), None, Some(body.clone()));
+    let err = ApiException::new(502, "bad gateway".to_string(), None, Some(body.clone()));
     let text = err.to_string();
     assert_eq!(
         text.matches('z').count(),
@@ -1062,7 +1082,7 @@ fn a_rendered_error_body_shows_a_fixed_number_of_characters_and_states_how_many_
 #[test]
 /* bhv: misc019 */
 fn a_request_target_shown_in_an_error_is_reduced_to_its_path_without_query_or_fragment() {
-    let err = ApiError::from_response(
+    let err = ApiException::from_response(
         404,
         &petstore::ResponseHeaders::default(),
         "",
@@ -1072,8 +1092,8 @@ fn a_request_target_shown_in_an_error_is_reduced_to_its_path_without_query_or_fr
     let api_error = std::iter::successors(Some(&*err as &(dyn std::error::Error + 'static)), |e| {
         e.source()
     })
-    .find_map(|e| e.downcast_ref::<ApiError>())
-    .expect("every HTTP error chains to an ApiError");
+    .find_map(|e| e.downcast_ref::<ApiException>())
+    .expect("every HTTP error chains to an ApiException");
     assert_eq!(api_error.request_path(), Some("/items/7"));
     let text = err.to_string();
     assert!(
@@ -1096,7 +1116,7 @@ fn a_request_target_shown_in_an_error_is_reduced_to_its_path_without_query_or_fr
 #[test]
 /* bhv: misc020 */
 fn the_rendered_error_text_shows_the_request_line_only_when_the_method_and_path_are_known() {
-    let method_only = ApiError::from_response(
+    let method_only = ApiException::from_response(
         404,
         &petstore::ResponseHeaders::default(),
         "",
@@ -1109,7 +1129,7 @@ fn the_rendered_error_text_shows_the_request_line_only_when_the_method_and_path_
         "a method without a path must not be shown: {}",
         method_only
     );
-    let path_only = ApiError::from_response(
+    let path_only = ApiException::from_response(
         404,
         &petstore::ResponseHeaders::default(),
         "",
@@ -1127,15 +1147,16 @@ fn the_rendered_error_text_shows_the_request_line_only_when_the_method_and_path_
 #[test]
 /* bhv: misc022 */
 fn a_server_error_is_an_sdk_root_error_whose_cause_is_the_api_error_it_wraps() {
-    assert_type_is_open_api_error::<InternalServerError>();
-    let server_error = ServerError::try_from(ApiError::new(500, "boom".to_string(), None, None))
-        .expect("a 500 is a server error");
-    let server =
-        InternalServerError::try_from(server_error).expect("a 500 is an internal server error");
+    assert_type_is_open_api_error::<InternalServerErrorException>();
+    let server_error =
+        ServerException::try_from(ApiException::new(500, "boom".to_string(), None, None))
+            .expect("a 500 is a server error");
+    let server = InternalServerErrorException::try_from(server_error)
+        .expect("a 500 is an internal server error");
     let err: Box<dyn std::error::Error + Send + Sync> = Box::new(server);
     assert!(
-        is_a::<ApiError>(&*err),
-        "the server error must wrap an ApiError"
+        is_a::<ApiException>(&*err),
+        "the server error must wrap an ApiException"
     );
     assert!(
         std::error::Error::source(&*err).is_some(),
@@ -1147,24 +1168,25 @@ fn a_server_error_is_an_sdk_root_error_whose_cause_is_the_api_error_it_wraps() {
 /* bhv: misc023 */
 fn a_5xx_status_with_no_specific_class_is_a_generic_server_error_other_statuses_a_generic_error() {
     let server =
-        ApiError::from_response(599, &petstore::ResponseHeaders::default(), "", None, None);
+        ApiException::from_response(599, &petstore::ResponseHeaders::default(), "", None, None);
     assert!(
-        server.is::<ServerError>(),
+        server.is::<ServerException>(),
         "an unmapped 5xx is the generic server error"
     );
-    let other = ApiError::from_response(302, &petstore::ResponseHeaders::default(), "", None, None);
+    let other =
+        ApiException::from_response(302, &petstore::ResponseHeaders::default(), "", None, None);
     assert!(
-        other.is::<ApiError>(),
-        "an unmapped non-error status is the generic ApiError"
+        other.is::<ApiException>(),
+        "an unmapped non-error status is the generic ApiException"
     );
-    assert!(!is_a::<ServerError>(&*other));
+    assert!(!is_a::<ServerException>(&*other));
 }
 
 #[test]
 /* bhv: misc024 */
 fn a_transport_failure_keeps_the_underlying_transport_error_reachable_as_its_cause() {
     let cause = std::io::Error::new(std::io::ErrorKind::ConnectionRefused, "connection refused");
-    let err = ApiError::with_source(
+    let err = ApiException::with_source(
         0,
         "transport failure".to_string(),
         None,
@@ -1185,7 +1207,7 @@ fn a_transport_failure_keeps_the_underlying_transport_error_reachable_as_its_cau
 fn from_response_records_the_request_method_and_path_without_the_query_string() {
     let headers = petstore::ResponseHeaders::default();
     for status in [400u16, 401, 403, 404, 409, 418, 422, 429, 500, 503, 302] {
-        let err = ApiError::from_response(
+        let err = ApiException::from_response(
             status,
             &headers,
             "",
@@ -1196,8 +1218,8 @@ fn from_response_records_the_request_method_and_path_without_the_query_string() 
             std::iter::successors(Some(&*err as &(dyn std::error::Error + 'static)), |e| {
                 e.source()
             })
-            .find_map(|e| e.downcast_ref::<ApiError>())
-            .expect("every HTTP error chains to an ApiError");
+            .find_map(|e| e.downcast_ref::<ApiException>())
+            .expect("every HTTP error chains to an ApiException");
         assert_eq!(api_error.request_method(), Some("GET"), "status {status}");
         assert_eq!(
             api_error.request_path(),
@@ -1221,12 +1243,13 @@ fn from_response_records_the_request_method_and_path_without_the_query_string() 
 #[test]
 /* bhv: errors012 */
 fn from_response_without_a_request_keeps_the_plain_message() {
-    let err = ApiError::from_response(404, &petstore::ResponseHeaders::default(), "", None, None);
+    let err =
+        ApiException::from_response(404, &petstore::ResponseHeaders::default(), "", None, None);
     let api_error = std::iter::successors(Some(&*err as &(dyn std::error::Error + 'static)), |e| {
         e.source()
     })
-    .find_map(|e| e.downcast_ref::<ApiError>())
-    .expect("an ApiError");
+    .find_map(|e| e.downcast_ref::<ApiException>())
+    .expect("an ApiException");
     assert_eq!(api_error.request_method(), None);
     assert_eq!(api_error.request_path(), None);
     assert!(err
@@ -1238,7 +1261,7 @@ fn from_response_without_a_request_keeps_the_plain_message() {
 /* bhv: errors026 */
 fn the_request_method_and_path_appear_on_their_own_line_and_never_carry_the_query_string() {
     let err =
-        ApiError::new(500, "boom".to_string(), None, None).with_request("POST", "/orders?id=1");
+        ApiException::new(500, "boom".to_string(), None, None).with_request("POST", "/orders?id=1");
     assert_eq!(err.request_method(), Some("POST"));
     assert_eq!(err.request_path(), Some("/orders"));
     let kind = ApiErrorKind::from(err);
@@ -1250,42 +1273,42 @@ fn the_request_method_and_path_appear_on_their_own_line_and_never_carry_the_quer
 #[test]
 /* bhv: langrust073 */
 fn the_package_root_exports_the_whole_error_tree() {
-    assert_type_is_open_api_error::<petstore::ApiError>();
+    assert_type_is_open_api_error::<petstore::ApiException>();
     assert_type_is_open_api_error::<petstore::ApiErrorKind>();
-    assert_type_is_open_api_error::<petstore::ClientError>();
-    assert_type_is_open_api_error::<petstore::BadRequestError>();
-    assert_type_is_open_api_error::<petstore::UnauthorizedError>();
-    assert_type_is_open_api_error::<petstore::ForbiddenError>();
-    assert_type_is_open_api_error::<petstore::NotFoundError>();
-    assert_type_is_open_api_error::<petstore::ConflictError>();
-    assert_type_is_open_api_error::<petstore::UnprocessableEntityError>();
-    assert_type_is_open_api_error::<petstore::TooManyRequestsError>();
-    assert_type_is_open_api_error::<petstore::PaymentRequiredError>();
-    assert_type_is_open_api_error::<petstore::MethodNotAllowedError>();
-    assert_type_is_open_api_error::<petstore::RequestTimeoutError>();
-    assert_type_is_open_api_error::<petstore::GoneError>();
-    assert_type_is_open_api_error::<petstore::PayloadTooLargeError>();
-    assert_type_is_open_api_error::<petstore::UnsupportedMediaTypeError>();
-    assert_type_is_open_api_error::<petstore::LockedError>();
-    assert_type_is_open_api_error::<petstore::NotImplementedError>();
-    assert_type_is_open_api_error::<petstore::BadGatewayError>();
-    assert_type_is_open_api_error::<petstore::ServiceUnavailableError>();
-    assert_type_is_open_api_error::<petstore::GatewayTimeoutError>();
-    assert_type_is_open_api_error::<petstore::ServerError>();
-    assert_type_is_open_api_error::<petstore::InternalServerError>();
-    assert_type_is_open_api_error::<petstore::NetworkError>();
-    assert_type_is_open_api_error::<petstore::NetworkTimeoutError>();
-    assert_type_is_open_api_error::<petstore::StreamError>();
-    assert_type_is_open_api_error::<petstore::ResponseTooLargeError>();
-    assert_type_is_open_api_error::<petstore::SerializationError>();
-    assert_type_is_open_api_error::<petstore::OAuth2ServerError>();
-    assert_type_is_open_api_error::<petstore::OAuth2TokenError>();
-    let _: fn(&petstore::ConfigurationError) = |_| {};
-    let _: fn(&petstore::OAuth2AuthorizationCodeError) = |_| {};
+    assert_type_is_open_api_error::<petstore::ClientException>();
+    assert_type_is_open_api_error::<petstore::BadRequestException>();
+    assert_type_is_open_api_error::<petstore::UnauthorizedException>();
+    assert_type_is_open_api_error::<petstore::ForbiddenException>();
+    assert_type_is_open_api_error::<petstore::NotFoundException>();
+    assert_type_is_open_api_error::<petstore::ConflictException>();
+    assert_type_is_open_api_error::<petstore::UnprocessableEntityException>();
+    assert_type_is_open_api_error::<petstore::TooManyRequestsException>();
+    assert_type_is_open_api_error::<petstore::PaymentRequiredException>();
+    assert_type_is_open_api_error::<petstore::MethodNotAllowedException>();
+    assert_type_is_open_api_error::<petstore::RequestTimeoutException>();
+    assert_type_is_open_api_error::<petstore::GoneException>();
+    assert_type_is_open_api_error::<petstore::PayloadTooLargeException>();
+    assert_type_is_open_api_error::<petstore::UnsupportedMediaTypeException>();
+    assert_type_is_open_api_error::<petstore::LockedException>();
+    assert_type_is_open_api_error::<petstore::NotImplementedException>();
+    assert_type_is_open_api_error::<petstore::BadGatewayException>();
+    assert_type_is_open_api_error::<petstore::ServiceUnavailableException>();
+    assert_type_is_open_api_error::<petstore::GatewayTimeoutException>();
+    assert_type_is_open_api_error::<petstore::ServerException>();
+    assert_type_is_open_api_error::<petstore::InternalServerErrorException>();
+    assert_type_is_open_api_error::<petstore::NetworkException>();
+    assert_type_is_open_api_error::<petstore::NetworkTimeoutException>();
+    assert_type_is_open_api_error::<petstore::StreamException>();
+    assert_type_is_open_api_error::<petstore::ResponseTooLargeException>();
+    assert_type_is_open_api_error::<petstore::SerializationException>();
+    assert_type_is_open_api_error::<petstore::OAuth2ServerException>();
+    assert_type_is_open_api_error::<petstore::OAuth2TokenException>();
+    let _: fn(&petstore::ConfigurationException) = |_| {};
+    let _: fn(&petstore::OAuth2AuthorizationCodeException) = |_| {};
 }
 
-/// Every per-status wrapper renders the wrapped ApiError's text (message, status
-/// code, headers and body), the same string `ApiError` and `ApiErrorKind` print,
+/// Every per-status wrapper renders the wrapped ApiException's text (message, status
+/// code, headers and body), the same string `ApiException` and `ApiErrorKind` print,
 /// so logging any of them keeps the response body.
 #[test]
 /* bhv: langrust074 */
@@ -1293,14 +1316,14 @@ fn status_error_wrappers_display_the_wrapped_api_error() {
     let mut headers = HashMap::new();
     headers.insert("x-trace".to_string(), "abc".to_string());
     for status in [400u16, 401, 403, 404, 409, 418, 422, 500, 503] {
-        let boxed = ApiError::from_response(
+        let boxed = ApiException::from_response(
             status,
             &petstore::ResponseHeaders::from(headers.clone()),
             "detail-body",
             None,
             None,
         );
-        let expected = ApiError::new(
+        let expected = ApiException::new(
             status,
             format!("API returned status code {}", status),
             Some(petstore::ResponseHeaders::from(headers.clone())),
@@ -1325,12 +1348,12 @@ fn status_error_wrappers_display_the_wrapped_api_error() {
 #[test]
 /* bhv: langrust075 */
 fn network_error_wrappers_display_the_wrapped_api_error() {
-    let transport = ApiError::new(0, "connection refused".to_string(), None, None);
-    let network = NetworkError::try_from(transport).expect("status 0");
+    let transport = ApiException::new(0, "connection refused".to_string(), None, None);
+    let network = NetworkException::try_from(transport).expect("status 0");
     assert_eq!("connection refused", network.to_string());
     assert_eq!(
         "connection refused",
-        NetworkTimeoutError::from(network).to_string()
+        NetworkTimeoutException::from(network).to_string()
     );
 }
 
@@ -1362,47 +1385,47 @@ fn the_skills_error_handling_example_has_the_common_catch_arms() {
 }
 
 /* F1084: the SKILLS.md error section documents the whole tree, not only the
- * ApiError branch. */
+ * ApiException branch. */
 #[test]
 /* bhv: skills001 */
 fn the_skills_guide_names_the_root_error_and_the_error_types_that_are_siblings_of_the_api_error() {
     let skills = include_str!("../SKILLS.md");
     for name in [
-        "`OpenAPIError` (root marker trait)",
-        "`SerializationError`",
-        "`OAuth2ServerError`",
-        "`OAuth2TokenError`",
-        "`ConfigurationError`",
+        "`OpenAPIException` (root marker trait)",
+        "`SerializationException`",
+        "`OAuth2ServerException`",
+        "`OAuth2TokenException`",
+        "`ConfigurationException`",
     ] {
         assert!(skills.contains(name), "SKILLS.md must document {name}");
     }
 }
 
-/// The generic wrappers wrap only a status of their own class: a `ClientError`
-/// is 4xx, a `ServerError` 5xx and a `NetworkError` status 0, and any other
-/// status is handed back as the original `ApiError`.
+/// The generic wrappers wrap only a status of their own class: a `ClientException`
+/// is 4xx, a `ServerException` 5xx and a `NetworkException` status 0, and any other
+/// status is handed back as the original `ApiException`.
 #[test]
 /* bhv: langrust077 */
 fn generic_error_wrappers_refuse_a_status_that_does_not_belong_to_them() {
-    let refused = |status: u16| ApiError::new(status, "x".to_string(), None, None);
+    let refused = |status: u16| ApiException::new(status, "x".to_string(), None, None);
 
     for status in [0, 200, 399, 500] {
-        let back = ClientError::try_from(refused(status)).expect_err("not a 4xx");
+        let back = ClientException::try_from(refused(status)).expect_err("not a 4xx");
         assert_eq!(status, back.status_code());
     }
     for status in [0, 200, 404, 600] {
-        let back = ServerError::try_from(refused(status)).expect_err("not a 5xx");
+        let back = ServerException::try_from(refused(status)).expect_err("not a 5xx");
         assert_eq!(status, back.status_code());
     }
     for status in [200, 404, 500] {
-        let back = NetworkError::try_from(refused(status)).expect_err("not status 0");
+        let back = NetworkException::try_from(refused(status)).expect_err("not status 0");
         assert_eq!(status, back.status_code());
     }
-    assert!(ClientError::try_from(refused(400)).is_ok());
-    assert!(ClientError::try_from(refused(499)).is_ok());
-    assert!(ServerError::try_from(refused(500)).is_ok());
-    assert!(ServerError::try_from(refused(599)).is_ok());
-    assert!(NetworkError::try_from(refused(0)).is_ok());
+    assert!(ClientException::try_from(refused(400)).is_ok());
+    assert!(ClientException::try_from(refused(499)).is_ok());
+    assert!(ServerException::try_from(refused(500)).is_ok());
+    assert!(ServerException::try_from(refused(599)).is_ok());
+    assert!(NetworkException::try_from(refused(0)).is_ok());
 }
 
 // -- The error every operation returns ------------------------------------
@@ -1412,28 +1435,30 @@ fn generic_error_wrappers_refuse_a_status_that_does_not_belong_to_them() {
 fn the_operation_error_resolves_every_http_variant_to_its_api_error() {
     let errors: Vec<(Error, u16)> = vec![
         (
-            Error::from(ApiError::new(302, "x".to_string(), None, None)),
+            Error::from(ApiException::new(302, "x".to_string(), None, None)),
             302,
         ),
         (Error::from(client_chain(418, "x")), 418),
         (Error::from(server_chain(503, "x")), 503),
         (
-            Error::from(BadRequestError::try_from(client_chain(400, "x")).expect("400")),
+            Error::from(BadRequestException::try_from(client_chain(400, "x")).expect("400")),
             400,
         ),
         (
-            Error::from(NotFoundError::try_from(client_chain(404, "x")).expect("404")),
+            Error::from(NotFoundException::try_from(client_chain(404, "x")).expect("404")),
             404,
         ),
         (
-            Error::from(InternalServerError::try_from(server_chain(500, "x")).expect("500")),
+            Error::from(
+                InternalServerErrorException::try_from(server_chain(500, "x")).expect("500"),
+            ),
             500,
         ),
     ];
     for (err, status) in errors {
         assert_eq!(
             status,
-            err.api_error().expect("an ApiError").status_code(),
+            err.api_error().expect("an ApiException").status_code(),
             "got: {}",
             err
         );
@@ -1447,7 +1472,7 @@ fn the_operation_error_resolves_every_http_variant_to_its_api_error() {
 #[test]
 /* bhv: langrust079 */
 fn the_operation_error_has_no_api_error_for_any_other_variant() {
-    let err = Error::from(SerializationError::new("failed".to_string(), None));
+    let err = Error::from(SerializationException::new("failed".to_string(), None));
 
     assert!(matches!(err, Error::Serialization(_)), "got: {:?}", err);
     assert!(err.api_error().is_none());
@@ -1457,7 +1482,7 @@ fn the_operation_error_has_no_api_error_for_any_other_variant() {
 #[test]
 /* bhv: langrust080 */
 fn the_operation_error_and_its_kind_view_can_be_matched_by_variant() {
-    let err = Error::from(NotFoundError::try_from(client_chain(404, "gone")).expect("404"));
+    let err = Error::from(NotFoundException::try_from(client_chain(404, "gone")).expect("404"));
 
     assert!(matches!(err, Error::NotFound(_)), "got: {:?}", err);
     assert!(matches!(
@@ -1477,7 +1502,7 @@ fn the_operation_error_sorts_a_boxed_error_into_its_named_variant_and_any_other_
 
     assert!(matches!(
         boxed(Box::new(
-            NotFoundError::try_from(client_chain(404, "x")).expect("404")
+            NotFoundException::try_from(client_chain(404, "x")).expect("404")
         )),
         Error::NotFound(_)
     ));
@@ -1490,15 +1515,20 @@ fn the_operation_error_sorts_a_boxed_error_into_its_named_variant_and_any_other_
         Error::Server(_)
     ));
     assert!(matches!(
-        boxed(Box::new(ApiError::new(302, "x".to_string(), None, None))),
+        boxed(Box::new(ApiException::new(
+            302,
+            "x".to_string(),
+            None,
+            None
+        ))),
         Error::Api(_)
     ));
     assert!(matches!(
-        boxed(Box::new(SerializationError::new("x".to_string(), None))),
+        boxed(Box::new(SerializationException::new("x".to_string(), None))),
         Error::Serialization(_)
     ));
     assert!(matches!(
-        boxed(Box::new(petstore::ConfigurationError::InvalidArgument(
+        boxed(Box::new(petstore::ConfigurationException::InvalidArgument(
             "x".to_string()
         ))),
         Error::Configuration(_)
@@ -1512,7 +1542,7 @@ fn the_operation_error_sorts_a_boxed_error_into_its_named_variant_and_any_other_
 
     fn lift() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
         Err(Error::from(
-            NotFoundError::try_from(client_chain(404, "x")).expect("404"),
+            NotFoundException::try_from(client_chain(404, "x")).expect("404"),
         ))?
     }
     let round_trip = Error::from(lift().expect_err("the error is lifted"));
@@ -1522,7 +1552,7 @@ fn the_operation_error_sorts_a_boxed_error_into_its_named_variant_and_any_other_
         round_trip
     );
     assert_eq!(Some(404), round_trip.api_error().map(|e| e.status_code()));
-    let _: &dyn OpenAPIError = &round_trip;
+    let _: &dyn OpenAPIException = &round_trip;
 }
 /// Every error type is declared in the errors module, and the crate root
 /// re-exports the same type under its name.
@@ -1533,44 +1563,44 @@ fn every_error_lives_in_the_errors_package_and_the_package_root_exports_it() {
     use std::any::TypeId;
 
     assert_eq!(
-        TypeId::of::<errors::ApiError>(),
-        TypeId::of::<petstore::ApiError>()
+        TypeId::of::<errors::ApiException>(),
+        TypeId::of::<petstore::ApiException>()
     );
     assert_eq!(
-        TypeId::of::<errors::ConfigurationError>(),
-        TypeId::of::<petstore::ConfigurationError>()
+        TypeId::of::<errors::ConfigurationException>(),
+        TypeId::of::<petstore::ConfigurationException>()
     );
     assert_eq!(
-        TypeId::of::<errors::SerializationError>(),
-        TypeId::of::<petstore::SerializationError>()
+        TypeId::of::<errors::SerializationException>(),
+        TypeId::of::<petstore::SerializationException>()
     );
     assert_eq!(
-        TypeId::of::<errors::NetworkError>(),
-        TypeId::of::<petstore::NetworkError>()
+        TypeId::of::<errors::NetworkException>(),
+        TypeId::of::<petstore::NetworkException>()
     );
     assert_eq!(
-        TypeId::of::<errors::NetworkTimeoutError>(),
-        TypeId::of::<petstore::NetworkTimeoutError>()
+        TypeId::of::<errors::NetworkTimeoutException>(),
+        TypeId::of::<petstore::NetworkTimeoutException>()
     );
     assert_eq!(
-        TypeId::of::<errors::StreamError>(),
-        TypeId::of::<petstore::StreamError>()
+        TypeId::of::<errors::StreamException>(),
+        TypeId::of::<petstore::StreamException>()
     );
     assert_eq!(
-        TypeId::of::<errors::ResponseTooLargeError>(),
-        TypeId::of::<petstore::ResponseTooLargeError>()
+        TypeId::of::<errors::ResponseTooLargeException>(),
+        TypeId::of::<petstore::ResponseTooLargeException>()
     );
     assert_eq!(
-        TypeId::of::<errors::OAuth2ServerError>(),
-        TypeId::of::<petstore::OAuth2ServerError>()
+        TypeId::of::<errors::OAuth2ServerException>(),
+        TypeId::of::<petstore::OAuth2ServerException>()
     );
     assert_eq!(
-        TypeId::of::<errors::OAuth2TokenError>(),
-        TypeId::of::<petstore::OAuth2TokenError>()
+        TypeId::of::<errors::OAuth2TokenException>(),
+        TypeId::of::<petstore::OAuth2TokenException>()
     );
     assert_eq!(
-        TypeId::of::<errors::OAuth2AuthorizationCodeError>(),
-        TypeId::of::<petstore::OAuth2AuthorizationCodeError>()
+        TypeId::of::<errors::OAuth2AuthorizationCodeException>(),
+        TypeId::of::<petstore::OAuth2AuthorizationCodeException>()
     );
 }
 
@@ -1604,7 +1634,7 @@ fn the_skills_guide_documents_the_retries_in_its_configuration_section() {
 #[test]
 /* bhv: errors074 */
 fn an_error_with_no_http_response_renders_its_text_as_the_message_alone() {
-    let err = ApiError::new(0, "connection refused".to_string(), None, None);
+    let err = ApiException::new(0, "connection refused".to_string(), None, None);
     let shown = err.to_string();
     assert!(shown.contains("connection refused"), "{}", shown);
     assert!(
@@ -1630,12 +1660,12 @@ fn an_error_the_sdk_did_not_raise_is_not_classified_as_one_of_its_own_even_when_
 #[test]
 /* bhv: errors079 */
 fn attaching_request_details_keeps_the_first_complete_request_and_ignores_later_ones() {
-    let first = ApiError::new(500, "boom".to_string(), None, None)
+    let first = ApiException::new(500, "boom".to_string(), None, None)
         .with_request("GET", "/first")
         .with_request("POST", "/second");
     assert_eq!(first.request_method(), Some("GET"));
     assert_eq!(first.request_path(), Some("/first"));
-    let incomplete = ApiError::new(500, "boom".to_string(), None, None)
+    let incomplete = ApiException::new(500, "boom".to_string(), None, None)
         .with_request("", "/ignored")
         .with_request("PUT", "/kept");
     assert_eq!(incomplete.request_method(), Some("PUT"));
@@ -1645,8 +1675,8 @@ fn attaching_request_details_keeps_the_first_complete_request_and_ignores_later_
 #[test]
 /* bhv: errors080 */
 fn a_typed_http_error_is_caught_by_a_handler_for_the_sdk_root_error_and_keeps_its_status_code() {
-    let err = Error::from(NotFoundError::try_from(client_chain(404, "gone")).expect("404"));
-    let _: &dyn OpenAPIError = &err;
+    let err = Error::from(NotFoundException::try_from(client_chain(404, "gone")).expect("404"));
+    let _: &dyn OpenAPIException = &err;
     assert!(err.to_string().contains("404"), "{}", err);
     match err.api_error_kind() {
         Some(ApiErrorKind::NotFound(inner)) => assert_eq!(inner.status_code(), 404),
@@ -1672,7 +1702,7 @@ fn an_unreadable_ca_certificate_path_fails_at_construction_with_an_error_that_na
 #[test]
 /* bhv: errors084 */
 fn an_error_built_without_an_http_response_reports_a_status_code_of_zero_by_default() {
-    let err = ApiError::new(0, "no response".to_string(), None, None);
+    let err = ApiException::new(0, "no response".to_string(), None, None);
     assert_eq!(err.status_code(), 0);
 }
 
@@ -1682,13 +1712,14 @@ fn an_error_built_without_an_http_response_reports_a_status_code_of_zero_by_defa
 /* bhv: errors072 */
 fn a_typed_view_of_an_error_body_with_a_byte_order_mark_decodes_the_same_as_without_it() {
     let json = r#"{"code":7,"message":"nope"}"#;
-    let with_bom = ApiError::new(
+    let with_bom = ApiException::new(
         400,
         "bad request".to_string(),
         None,
         Some(format!("\u{feff}{json}")),
     );
-    let without_bom = ApiError::new(400, "bad request".to_string(), None, Some(json.to_string()));
+    let without_bom =
+        ApiException::new(400, "bad request".to_string(), None, Some(json.to_string()));
 
     let typed = with_bom
         .typed_error_body::<serde_json::Value>()
@@ -1711,7 +1742,7 @@ fn a_typed_view_of_an_error_body_with_a_byte_order_mark_decodes_the_same_as_with
 fn a_rendered_error_body_cut_at_its_size_limit_never_splits_a_multi_byte_character() {
     /* The two-byte character starts at byte 1023, so the 1 KiB cut at byte 1024 falls inside it. */
     let body = format!("{}\u{e9}b", "a".repeat(1023));
-    let err = ApiError::new(502, "bad gateway".to_string(), None, Some(body));
+    let err = ApiException::new(502, "bad gateway".to_string(), None, Some(body));
     assert_eq!(
         format!(
             "bad gateway\nHTTP status code: 502\nResponse body: {}... (3 more bytes)",
@@ -1725,7 +1756,7 @@ fn a_rendered_error_body_cut_at_its_size_limit_never_splits_a_multi_byte_charact
 /* bhv: errors201 */
 fn an_error_is_retryable_exactly_for_the_statuses_the_client_retries() {
     for status in [408u16, 409, 429, 500, 502, 503, 504, 599] {
-        let err = Error::from(ApiError::from_response(
+        let err = Error::from(ApiException::from_response(
             status,
             &petstore::ResponseHeaders::default(),
             "",
@@ -1733,12 +1764,12 @@ fn an_error_is_retryable_exactly_for_the_statuses_the_client_retries() {
             None,
         ));
         assert!(
-            err.api_error().expect("an ApiError").is_retryable(),
+            err.api_error().expect("an ApiException").is_retryable(),
             "status {status}"
         );
     }
     for status in [400u16, 401, 403, 404, 422, 501, 302] {
-        let err = Error::from(ApiError::from_response(
+        let err = Error::from(ApiException::from_response(
             status,
             &petstore::ResponseHeaders::default(),
             "",
@@ -1746,7 +1777,7 @@ fn an_error_is_retryable_exactly_for_the_statuses_the_client_retries() {
             None,
         ));
         assert!(
-            !err.api_error().expect("an ApiError").is_retryable(),
+            !err.api_error().expect("an ApiException").is_retryable(),
             "status {status}"
         );
     }
@@ -1758,7 +1789,7 @@ fn an_error_exposes_the_x_request_id_response_header_as_its_request_id() {
     let with_header = |name: &str| {
         let mut headers = HashMap::new();
         headers.insert(name.to_string(), "abc".to_string());
-        ApiError::new(
+        ApiException::new(
             500,
             "boom".to_string(),
             Some(petstore::ResponseHeaders::from(headers)),
@@ -1776,20 +1807,21 @@ fn an_error_exposes_the_x_request_id_response_header_as_its_request_id() {
     );
     assert_eq!(with_header("other").request_id().as_deref(), None);
     assert_eq!(
-        ApiError::new(0, "no response".to_string(), None, None)
+        ApiException::new(0, "no response".to_string(), None, None)
             .request_id()
             .as_deref(),
         None
     );
     let mut headers = HashMap::new();
     headers.insert("X-Request-Id".to_string(), "def".to_string());
-    let missing = ApiError::new(
+    let missing = ApiException::new(
         404,
         "gone".to_string(),
         Some(petstore::ResponseHeaders::from(headers)),
         None,
     );
-    let named = NotFoundError::try_from(ClientError::try_from(missing).expect("4xx")).expect("404");
+    let named =
+        NotFoundException::try_from(ClientException::try_from(missing).expect("4xx")).expect("404");
     assert_eq!(ApiErrorInfo::request_id(&named).as_deref(), Some("def"));
 }
 
@@ -1804,7 +1836,7 @@ fn labelled_factory(
 ) -> Box<dyn std::error::Error + Send + Sync> {
     match label {
         "exact" => |status, headers, body, _, _| {
-            Box::new(ApiError::new(
+            Box::new(ApiException::new(
                 status,
                 "exact".to_string(),
                 Some(headers.clone()),
@@ -1812,7 +1844,7 @@ fn labelled_factory(
             ))
         },
         "range" => |status, headers, body, _, _| {
-            Box::new(ApiError::new(
+            Box::new(ApiException::new(
                 status,
                 "range".to_string(),
                 Some(headers.clone()),
@@ -1820,7 +1852,7 @@ fn labelled_factory(
             ))
         },
         _ => |status, headers, body, _, _| {
-            Box::new(ApiError::new(
+            Box::new(ApiException::new(
                 status,
                 "default".to_string(),
                 Some(headers.clone()),
@@ -1839,7 +1871,7 @@ fn the_error_factory_of_an_operation_is_chosen_by_exact_status_then_range_then_d
         ("default", labelled_factory("default")),
     ];
     let message_of = |status: u16| {
-        let err = Error::from(ApiError::from_response_with(
+        let err = Error::from(ApiException::from_response_with(
             status,
             &petstore::ResponseHeaders::default(),
             "{}",
@@ -1847,14 +1879,17 @@ fn the_error_factory_of_an_operation_is_chosen_by_exact_status_then_range_then_d
             Some("/x"),
             &factories,
         ));
-        err.api_error().expect("an ApiError").message().to_string()
+        err.api_error()
+            .expect("an ApiException")
+            .message()
+            .to_string()
     };
 
     assert_eq!(message_of(404), "exact");
     assert_eq!(message_of(418), "range");
     assert_eq!(message_of(502), "default");
 
-    let none = ApiError::from_response_with(
+    let none = ApiException::from_response_with(
         502,
         &petstore::ResponseHeaders::default(),
         "{}",
@@ -1862,8 +1897,8 @@ fn the_error_factory_of_an_operation_is_chosen_by_exact_status_then_range_then_d
         Some("/x"),
         &[],
     );
-    assert!(none.is::<BadGatewayError>());
-    let unmatched = ApiError::from_response_with(
+    assert!(none.is::<BadGatewayException>());
+    let unmatched = ApiException::from_response_with(
         404,
         &petstore::ResponseHeaders::default(),
         "{}",
@@ -1871,12 +1906,12 @@ fn the_error_factory_of_an_operation_is_chosen_by_exact_status_then_range_then_d
         Some("/x"),
         &[("5XX", labelled_factory("range"))],
     );
-    assert!(unmatched.is::<NotFoundError>());
+    assert!(unmatched.is::<NotFoundException>());
 }
 #[test]
 /* bhv: errors085 */
 fn a_control_character_in_an_error_body_appears_escaped_in_the_rendered_message() {
-    let err = ApiError::new(500, "boom".to_string(), None, Some("a\r\nb".to_string()));
+    let err = ApiException::new(500, "boom".to_string(), None, Some("a\r\nb".to_string()));
     assert_eq!(
         "boom\nHTTP status code: 500\nResponse body: a\\r\\nb",
         err.to_string()
@@ -1887,7 +1922,7 @@ fn a_control_character_in_an_error_body_appears_escaped_in_the_rendered_message(
 /* bhv: errors086 */
 fn a_message_truncates_a_body_only_above_1_ki_b_and_the_full_body_stays_on_the_error() {
     let body = "a".repeat(1024);
-    let err = ApiError::new(500, "boom".to_string(), None, Some(body.clone()));
+    let err = ApiException::new(500, "boom".to_string(), None, Some(body.clone()));
     assert_eq!(
         format!("boom\nHTTP status code: 500\nResponse body: {}", body),
         err.to_string()
@@ -1910,7 +1945,7 @@ fn authorization_cookie_and_challenge_headers_are_masked_in_the_rendered_message
         "proxy-authenticate".to_string(),
         "Basic realm=y".to_string(),
     );
-    let text = ApiError::new(
+    let text = ApiException::new(
         401,
         "denied".to_string(),
         Some(petstore::ResponseHeaders::from(headers)),
@@ -1926,7 +1961,7 @@ fn authorization_cookie_and_challenge_headers_are_masked_in_the_rendered_message
 #[test]
 /* bhv: errors088 */
 fn the_rendered_message_omits_the_status_header_and_body_sections_that_are_absent_or_empty() {
-    let empty = ApiError::new(
+    let empty = ApiException::new(
         500,
         "down".to_string(),
         Some(petstore::ResponseHeaders::default()),
@@ -1934,7 +1969,7 @@ fn the_rendered_message_omits_the_status_header_and_body_sections_that_are_absen
     );
     assert_eq!("down\nHTTP status code: 500", empty.to_string());
 
-    let partial = ApiError::new(500, "down".to_string(), None, Some("upstream".to_string()));
+    let partial = ApiException::new(500, "down".to_string(), None, Some("upstream".to_string()));
     assert_eq!(
         "down\nHTTP status code: 500\nResponse body: upstream",
         partial.to_string()
@@ -1944,7 +1979,7 @@ fn the_rendered_message_omits_the_status_header_and_body_sections_that_are_absen
 #[test]
 /* bhv: errors089 */
 fn an_error_with_no_message_whether_null_or_empty_renders_a_default_message_text() {
-    let err = ApiError::new(500, String::new(), None, None);
+    let err = ApiException::new(500, String::new(), None, None);
     assert_eq!(
         "Error message: the server returns an error\nHTTP status code: 500",
         err.to_string()
@@ -1954,7 +1989,7 @@ fn an_error_with_no_message_whether_null_or_empty_renders_a_default_message_text
 #[test]
 /* bhv: errors090 */
 fn an_error_with_no_response_data_keeps_its_body_and_headers_as_null_rather_than_empty_values() {
-    let err = ApiError::new(0, "no response".to_string(), None, None);
+    let err = ApiException::new(0, "no response".to_string(), None, None);
     assert!(
         err.response_headers().is_none(),
         "absent headers stay None, not an empty map"
@@ -1968,7 +2003,7 @@ fn an_error_with_no_response_data_keeps_its_body_and_headers_as_null_rather_than
 #[test]
 /* bhv: errors091 */
 fn the_rendered_error_message_includes_the_method_and_path_with_path_parameters_substituted() {
-    let err = ApiError::from_response(
+    let err = ApiException::from_response(
         0,
         &petstore::ResponseHeaders::default(),
         "",
@@ -1982,7 +2017,7 @@ fn the_rendered_error_message_includes_the_method_and_path_with_path_parameters_
 /* bhv: errors093 */
 fn an_error_built_from_a_response_exposes_the_decoded_error_body_alongside_the_raw_body() {
     let raw = "\u{feff}{\"a\":1}";
-    let err = ApiError::new(400, "bad".to_string(), None, Some(raw.to_string()));
+    let err = ApiException::new(400, "bad".to_string(), None, Some(raw.to_string()));
     let body = err.error_body().expect("a BOM-prefixed body must parse");
     let parsed: serde_json::Value = serde_json::from_str(&body.to_json_string().unwrap()).unwrap();
     assert_eq!(parsed["a"], serde_json::json!(1));
@@ -1992,21 +2027,22 @@ fn an_error_built_from_a_response_exposes_the_decoded_error_body_alongside_the_r
 #[test]
 /* bhv: errors094 */
 fn every_sdk_error_including_serialization_network_and_oauth_errors_is_the_root_error() {
-    let api = ApiError::new(500, "boom".to_string(), None, None);
+    let api = ApiException::new(500, "boom".to_string(), None, None);
     assert_is_open_api_error(&api);
 
-    let network = NetworkError::try_from(ApiError::new(0, "refused".to_string(), None, None))
-        .expect("status 0 is a network error");
+    let network =
+        NetworkException::try_from(ApiException::new(0, "refused".to_string(), None, None))
+            .expect("status 0 is a network error");
     assert_is_open_api_error(&network);
 
-    let token = OAuth2TokenError::new("token response missing".to_string());
+    let token = OAuth2TokenException::new("token response missing".to_string());
     assert_is_open_api_error(&token);
 }
 
 #[test]
 /* bhv: errors095 */
 fn a_typed_error_for_a_4xx_or_5xx_status_is_found_by_its_status_class_family_check() {
-    let not_found = NotFoundError::try_from(client_chain(404, "gone")).expect("a 404");
+    let not_found = NotFoundException::try_from(client_chain(404, "gone")).expect("a 404");
     assert_eq!(404, not_found.client_error().api_error().status_code());
 }
 
@@ -2015,11 +2051,13 @@ fn a_typed_error_for_a_4xx_or_5xx_status_is_found_by_its_status_class_family_che
 fn a_status_outside_a_class_range_is_not_classified_into_that_class() {
     for status in [399u16, 600u16] {
         assert!(
-            ClientError::try_from(ApiError::new(status, "odd".to_string(), None, None)).is_err(),
+            ClientException::try_from(ApiException::new(status, "odd".to_string(), None, None))
+                .is_err(),
             "status {status} must not be a client error"
         );
         assert!(
-            ServerError::try_from(ApiError::new(status, "odd".to_string(), None, None)).is_err(),
+            ServerException::try_from(ApiException::new(status, "odd".to_string(), None, None))
+                .is_err(),
             "status {status} must not be a server error"
         );
     }
@@ -2028,7 +2066,7 @@ fn a_status_outside_a_class_range_is_not_classified_into_that_class() {
 #[test]
 /* bhv: errors097 */
 fn an_unrecognised_4xx_status_raises_the_generic_client_error() {
-    let client = ClientError::try_from(ApiError::new(499, "odd".to_string(), None, None))
+    let client = ClientException::try_from(ApiException::new(499, "odd".to_string(), None, None))
         .expect("an unrecognised 4xx is the generic client error");
     assert_eq!(499, client.api_error().status_code());
 }
@@ -2042,7 +2080,7 @@ fn a_ca_certificate_path_that_does_not_exist_fails_construction_naming_the_certi
         .build()
         .expect_err("a missing CA file must be refused");
     match err {
-        petstore::errors::ConfigurationError::InvalidCaCertificate(message) => {
+        petstore::errors::ConfigurationException::InvalidCaCertificate(message) => {
             assert!(
                 message.contains(missing),
                 "the message must name the file: {}",
@@ -2061,16 +2099,16 @@ fn a_ca_certificate_path_that_does_not_exist_fails_construction_naming_the_certi
 #[test]
 /* bhv: errors204 */
 fn a_body_that_does_not_match_its_declared_error_schema_keeps_the_raw_body_and_a_cause() {
-    use petstore::errors::UnexpectedFailureError;
+    use petstore::errors::UnexpectedFailureException;
 
-    let err = Error::from(UnexpectedFailureError::from_error_response(
+    let err = Error::from(UnexpectedFailureException::from_error_response(
         400,
         &petstore::ResponseHeaders::default(),
         "[1, 2",
         Some("GET"),
         Some("/x"),
     ));
-    let status_only = Error::from(ApiError::from_response(
+    let status_only = Error::from(ApiException::from_response(
         400,
         &petstore::ResponseHeaders::default(),
         "[1, 2",
@@ -2078,18 +2116,18 @@ fn a_body_that_does_not_match_its_declared_error_schema_keeps_the_raw_body_and_a
         Some("/x"),
     ));
 
-    assert!(!err.is::<UnexpectedFailureError>());
+    assert!(!err.is::<UnexpectedFailureException>());
     assert_eq!(
-        std::mem::discriminant(&err.api_error_kind().expect("an ApiError")),
-        std::mem::discriminant(&status_only.api_error_kind().expect("an ApiError")),
+        std::mem::discriminant(&err.api_error_kind().expect("an ApiException")),
+        std::mem::discriminant(&status_only.api_error_kind().expect("an ApiException")),
     );
-    let info = err.api_error().expect("an ApiError");
+    let info = err.api_error().expect("an ApiException");
     assert_eq!(info.response_body(), Some("[1, 2"));
     assert_eq!(info.status_code(), 400);
     let mut cause = std::error::Error::source(&err);
     let mut found = false;
     while let Some(c) = cause {
-        found = found || c.is::<SerializationError>();
+        found = found || c.is::<SerializationException>();
         cause = c.source();
     }
     assert!(found, "the decoding failure is the cause");
@@ -2098,11 +2136,11 @@ fn a_body_that_does_not_match_its_declared_error_schema_keeps_the_raw_body_and_a
 #[test]
 /* bhv: langrust081 */
 fn a_declared_error_schema_decodes_into_its_own_error_below_the_status_error() {
-    use petstore::errors::UnexpectedFailureError;
+    use petstore::errors::UnexpectedFailureException;
     use petstore::models::UnexpectedFailure;
 
     let body = serde_json::to_string(&UnexpectedFailure::default()).expect("the model serializes");
-    let err = Error::from(UnexpectedFailureError::from_error_response(
+    let err = Error::from(UnexpectedFailureException::from_error_response(
         400,
         &petstore::ResponseHeaders::default(),
         &body,
@@ -2111,13 +2149,13 @@ fn a_declared_error_schema_decodes_into_its_own_error_below_the_status_error() {
     ));
 
     let typed = err
-        .downcast_ref::<UnexpectedFailureError>()
+        .downcast_ref::<UnexpectedFailureException>()
         .expect("the declared schema's error");
     assert_eq!(typed.error_body(), &UnexpectedFailure::default());
     assert_eq!(ApiErrorInfo::status_code(typed), 400);
     assert_eq!(ApiErrorInfo::request_path(typed), Some("/x"));
     assert!(
-        matches!(err, Error::UnexpectedFailureError(_)),
+        matches!(err, Error::UnexpectedFailureException(_)),
         "got: {:?}",
         err
     );
@@ -2130,7 +2168,7 @@ fn a_declared_error_schema_decodes_into_its_own_error_below_the_status_error() {
 #[test]
 /* bhv: misc280 */
 fn when_a_rendered_message_truncates_a_response_body_it_states_how_many_bytes_were_left_out() {
-    let err = ApiError::new(502, "bad gateway".to_string(), None, Some("a".repeat(3000)));
+    let err = ApiException::new(502, "bad gateway".to_string(), None, Some("a".repeat(3000)));
     assert!(err.to_string().contains("1976 more bytes"), "{}", err);
 }
 
@@ -2138,7 +2176,7 @@ fn when_a_rendered_message_truncates_a_response_body_it_states_how_many_bytes_we
 /* bhv: misc281 */
 fn headers_from_a_received_response_are_copied_onto_the_error_raised_for_that_response() {
     let headers = HashMap::from([("retry-after".to_string(), "5".to_string())]);
-    let err = ApiError::from_response(
+    let err = ApiException::from_response(
         503,
         &petstore::ResponseHeaders::from(headers.clone()),
         "{}",
@@ -2146,8 +2184,8 @@ fn headers_from_a_received_response_are_copied_onto_the_error_raised_for_that_re
         None,
     );
     let unavailable = err
-        .downcast_ref::<ServiceUnavailableError>()
-        .expect("a 503 is a ServiceUnavailableError");
+        .downcast_ref::<ServiceUnavailableException>()
+        .expect("a 503 is a ServiceUnavailableException");
     let copied = unavailable
         .server_error()
         .api_error()
@@ -2160,31 +2198,31 @@ fn headers_from_a_received_response_are_copied_onto_the_error_raised_for_that_re
 /* bhv: misc283 */
 fn the_packages_root_module_re_exports_every_error_type_in_the_error_tree() {
     fn exported<T: ?Sized>() {}
-    exported::<petstore::ApiError>();
-    exported::<petstore::ClientError>();
-    exported::<petstore::ServerError>();
-    exported::<petstore::NetworkError>();
-    exported::<petstore::NetworkTimeoutError>();
-    exported::<petstore::StreamError>();
-    exported::<petstore::ResponseTooLargeError>();
-    exported::<petstore::BadRequestError>();
-    exported::<petstore::UnauthorizedError>();
-    exported::<petstore::ForbiddenError>();
-    exported::<petstore::NotFoundError>();
-    exported::<petstore::ConflictError>();
-    exported::<petstore::UnprocessableEntityError>();
-    exported::<petstore::TooManyRequestsError>();
-    exported::<petstore::InternalServerError>();
-    exported::<petstore::BadGatewayError>();
-    exported::<petstore::ServiceUnavailableError>();
-    exported::<petstore::GatewayTimeoutError>();
-    exported::<petstore::OAuth2ServerError>();
+    exported::<petstore::ApiException>();
+    exported::<petstore::ClientException>();
+    exported::<petstore::ServerException>();
+    exported::<petstore::NetworkException>();
+    exported::<petstore::NetworkTimeoutException>();
+    exported::<petstore::StreamException>();
+    exported::<petstore::ResponseTooLargeException>();
+    exported::<petstore::BadRequestException>();
+    exported::<petstore::UnauthorizedException>();
+    exported::<petstore::ForbiddenException>();
+    exported::<petstore::NotFoundException>();
+    exported::<petstore::ConflictException>();
+    exported::<petstore::UnprocessableEntityException>();
+    exported::<petstore::TooManyRequestsException>();
+    exported::<petstore::InternalServerErrorException>();
+    exported::<petstore::BadGatewayException>();
+    exported::<petstore::ServiceUnavailableException>();
+    exported::<petstore::GatewayTimeoutException>();
+    exported::<petstore::OAuth2ServerException>();
 }
 
 #[test]
 /* bhv: misc286 */
 fn an_oauth_server_error_message_names_both_its_http_status_and_its_oauth_error_code() {
-    let err = OAuth2ServerError::new(
+    let err = OAuth2ServerException::new(
         401,
         Some("invalid_client".to_string()),
         None,

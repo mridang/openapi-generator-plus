@@ -21,7 +21,7 @@ use petstore::auth::oauth::{
 };
 use petstore::auth::Authenticator;
 use petstore::auth::HttpAwareAuthenticator;
-use petstore::OAuth2AuthorizationCodeError;
+use petstore::OAuth2AuthorizationCodeException;
 
 struct FakeApiClient {
     responses: Mutex<Vec<ApiHttpResponse>>,
@@ -301,9 +301,9 @@ async fn exchange_code_rejects_empty_code() {
         .await
         .expect_err("empty code must be rejected before the token POST");
     assert_eq!(
-        err.downcast_ref::<OAuth2AuthorizationCodeError>(),
-        Some(&OAuth2AuthorizationCodeError::EmptyCode),
-        "expected OAuth2AuthorizationCodeError::EmptyCode, got {:?}",
+        err.downcast_ref::<OAuth2AuthorizationCodeException>(),
+        Some(&OAuth2AuthorizationCodeException::EmptyCode),
+        "expected OAuth2AuthorizationCodeException::EmptyCode, got {:?}",
         err
     );
     assert_eq!("Authorization code must not be empty", err.to_string());
@@ -334,9 +334,9 @@ async fn exchange_code_rejects_whitespace_only_code() {
         .await
         .expect_err("whitespace-only code must be rejected before the token POST");
     assert_eq!(
-        err.downcast_ref::<OAuth2AuthorizationCodeError>(),
-        Some(&OAuth2AuthorizationCodeError::EmptyCode),
-        "expected OAuth2AuthorizationCodeError::EmptyCode, got {:?}",
+        err.downcast_ref::<OAuth2AuthorizationCodeException>(),
+        Some(&OAuth2AuthorizationCodeException::EmptyCode),
+        "expected OAuth2AuthorizationCodeException::EmptyCode, got {:?}",
         err
     );
     assert_eq!("Authorization code must not be empty", err.to_string());
@@ -400,9 +400,9 @@ async fn auth_headers_before_exchange_returns_recoverable_error() {
     let result = auth.try_auth_headers().await;
     let err = result.expect_err("expected try_auth_headers to return Err before exchange_code");
     assert!(
-        err.downcast_ref::<OAuth2AuthorizationCodeError>()
-            == Some(&OAuth2AuthorizationCodeError::CodeNotExchanged),
-        "expected OAuth2AuthorizationCodeError::CodeNotExchanged, got {:?}",
+        err.downcast_ref::<OAuth2AuthorizationCodeException>()
+            == Some(&OAuth2AuthorizationCodeException::CodeNotExchanged),
+        "expected OAuth2AuthorizationCodeException::CodeNotExchanged, got {:?}",
         err
     );
 
@@ -505,7 +505,8 @@ async fn the_refresh_grant_carries_the_client_credentials() {
         .expect_err("the refresh is rejected");
 
     assert!(
-        err.downcast_ref::<petstore::OAuth2ServerError>().is_some(),
+        err.downcast_ref::<petstore::OAuth2ServerException>()
+            .is_some(),
         "got: {}",
         err
     );
@@ -519,7 +520,7 @@ async fn the_refresh_grant_carries_the_client_credentials() {
     );
 }
 
-/// A rejected refresh surfaces as `OAuth2ServerError` once, after exactly one
+/// A rejected refresh surfaces as `OAuth2ServerException` once, after exactly one
 /// refresh request, and the refresh is not retried.
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: authoauthtwoauthcode002 */
@@ -542,7 +543,8 @@ async fn a_rejected_refresh_surfaces_oauth2_server_exception_after_one_post() {
         .expect_err("the refresh is rejected");
 
     assert!(
-        err.downcast_ref::<petstore::OAuth2ServerError>().is_some(),
+        err.downcast_ref::<petstore::OAuth2ServerException>()
+            .is_some(),
         "got: {}",
         err
     );
@@ -818,9 +820,9 @@ async fn auth_headers_before_the_code_exchange_fail_naming_the_exchange_call_to_
         .await
         .expect_err("headers need an exchanged code");
     assert!(
-        err.downcast_ref::<OAuth2AuthorizationCodeError>()
-            == Some(&OAuth2AuthorizationCodeError::CodeNotExchanged),
-        "expected OAuth2AuthorizationCodeError::CodeNotExchanged, got {:?}",
+        err.downcast_ref::<OAuth2AuthorizationCodeException>()
+            == Some(&OAuth2AuthorizationCodeException::CodeNotExchanged),
+        "expected OAuth2AuthorizationCodeException::CodeNotExchanged, got {:?}",
         err
     );
     assert_eq!(
@@ -948,8 +950,8 @@ async fn when_the_first_code_exchange_fails_no_session_is_recorded() {
         .expect_err("no session was recorded");
 
     assert_eq!(
-        err.downcast_ref::<OAuth2AuthorizationCodeError>(),
-        Some(&OAuth2AuthorizationCodeError::CodeNotExchanged)
+        err.downcast_ref::<OAuth2AuthorizationCodeException>(),
+        Some(&OAuth2AuthorizationCodeException::CodeNotExchanged)
     );
 }
 

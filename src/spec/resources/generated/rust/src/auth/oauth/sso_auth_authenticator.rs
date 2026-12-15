@@ -31,7 +31,7 @@ impl SsoAuthAuthenticator {
     ///
     /// # Errors
     ///
-    /// Returns [`ConfigurationError::InvalidArgument`](crate::errors::configuration_error::ConfigurationError)
+    /// Returns [`ConfigurationException::InvalidArgument`](crate::errors::configuration_exception::ConfigurationException)
     /// naming the variable when a credential is neither passed nor set in the
     /// environment, or when the [`OpenIdConnectAuthenticator`] rejects a credential.
     pub fn new(
@@ -39,7 +39,7 @@ impl SsoAuthAuthenticator {
         client_id: Option<&str>,
         client_secret: Option<&str>,
         redirect_uri: Option<&str>,
-    ) -> Result<Self, crate::errors::configuration_error::ConfigurationError> {
+    ) -> Result<Self, crate::errors::configuration_exception::ConfigurationException> {
         let client_id = crate::auth::resolve_credential(
             client_id,
             "SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_ID",
