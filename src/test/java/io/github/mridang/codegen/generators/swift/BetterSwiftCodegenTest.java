@@ -243,6 +243,16 @@ class BetterSwiftCodegenTest {
         assertFalse(tokenManager.contains("enum MonotonicClock"));
     }
 
+    /* A body parameter may be named like its method (submitTicket), which then shadows it in the overload. */
+    @Test
+    void protocolOverloadsCallThroughSelf() throws java.io.IOException {
+        final String protocol = java.nio.file.Files.readString(
+                java.nio.file.Path.of("src/main/resources/templates/swift/api/api_protocol.mustache"));
+        assertTrue(protocol.contains("try await self.{{operationId}}("));
+        assertFalse(protocol.contains("await {{"));
+        assertFalse(protocol.contains("\n        {{vendorExtensions.op.pagesMethodName}}("));
+    }
+
     private static String modelFile(String name) {
         return "Sources/" + new BetterSwiftCodegen().packageName + "/Models/" + name;
     }
