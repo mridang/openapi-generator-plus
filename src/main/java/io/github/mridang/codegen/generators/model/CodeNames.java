@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.model;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.github.mridang.codegen.generators.NamingConvention;
 import java.util.Locale;
 import java.util.Set;
@@ -25,6 +26,8 @@ public final class CodeNames {
      * @param input what the run knows about the document, asked for only by a name that depends on
      *     it: a file name is asked for before the document is read
      */
+    @SuppressFBWarnings(value = "EI_EXPOSE_REP2",
+            justification = "ModelDescriptor is immutable data, so sharing the reference is safe")
     public CodeNames(ModelDescriptor descriptor, UnaryOperator<String> sanitizer, Supplier<PipelineInput> input) {
         this.descriptor = descriptor;
         this.sanitizer = sanitizer;
