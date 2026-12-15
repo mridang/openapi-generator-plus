@@ -3963,7 +3963,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 LOGGER.warn("operation type: {}", lost);
             }
         }
-        return carriesBinary(resolved.node()) ? null : resolved.text();
+        return carriesBinary(resolved.node()) && streamsBinary() ? null : resolved.text();
+    }
+
+    /** True when the language maps binary content to a type other than the one its models hold (Go streams it). */
+    private boolean streamsBinary() {
+        final String mapped = typeMapping.get("file");
+        return mapped != null && !mapped.equals(modelDescriptor().scalarText(TypeNode.ScalarKind.BINARY));
     }
 
     private static boolean carriesBinary(@Nullable final TypeNode node) {
