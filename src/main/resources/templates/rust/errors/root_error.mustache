@@ -2,38 +2,38 @@
 
 use std::fmt;
 
-use crate::errors::api_error::{ApiError, ApiErrorInfo, ApiErrorKind};
-use crate::errors::bad_gateway_error::BadGatewayError;
-use crate::errors::bad_request_error::BadRequestError;
-use crate::errors::client_error::ClientError;
-use crate::errors::configuration_error::ConfigurationError;
-use crate::errors::conflict_error::ConflictError;
-use crate::errors::forbidden_error::ForbiddenError;
-use crate::errors::gateway_timeout_error::GatewayTimeoutError;
-use crate::errors::gone_error::GoneError;
-use crate::errors::internal_server_error::InternalServerError;
-use crate::errors::locked_error::LockedError;
-use crate::errors::method_not_allowed_error::MethodNotAllowedError;
-use crate::errors::network_error::NetworkError;
-use crate::errors::network_timeout_error::NetworkTimeoutError;
-use crate::errors::not_found_error::NotFoundError;
-use crate::errors::not_implemented_error::NotImplementedError;
-use crate::errors::oauth2_authorization_code_error::OAuth2AuthorizationCodeError;
-use crate::errors::oauth2_server_error::OAuth2ServerError;
-use crate::errors::oauth2_token_error::OAuth2TokenError;
-use crate::errors::pagination_error::PaginationError;
-use crate::errors::payload_too_large_error::PayloadTooLargeError;
-use crate::errors::payment_required_error::PaymentRequiredError;
-use crate::errors::request_timeout_error::RequestTimeoutError;
-use crate::errors::response_too_large_error::ResponseTooLargeError;
-use crate::errors::serialization_error::SerializationError;
-use crate::errors::server_error::ServerError;
-use crate::errors::stream_error::StreamError;
-use crate::errors::service_unavailable_error::ServiceUnavailableError;
-use crate::errors::too_many_requests_error::TooManyRequestsError;
-use crate::errors::unauthorized_error::UnauthorizedError;
-use crate::errors::unprocessable_entity_error::UnprocessableEntityError;
-use crate::errors::unsupported_media_type_error::UnsupportedMediaTypeError;
+use crate::errors::api_exception::{ApiException, ApiErrorInfo, ApiErrorKind};
+use crate::errors::bad_gateway_exception::BadGatewayException;
+use crate::errors::bad_request_exception::BadRequestException;
+use crate::errors::client_exception::ClientException;
+use crate::errors::configuration_exception::ConfigurationException;
+use crate::errors::conflict_exception::ConflictException;
+use crate::errors::forbidden_exception::ForbiddenException;
+use crate::errors::gateway_timeout_exception::GatewayTimeoutException;
+use crate::errors::gone_exception::GoneException;
+use crate::errors::internal_server_error_exception::InternalServerErrorException;
+use crate::errors::locked_exception::LockedException;
+use crate::errors::method_not_allowed_exception::MethodNotAllowedException;
+use crate::errors::network_exception::NetworkException;
+use crate::errors::network_timeout_exception::NetworkTimeoutException;
+use crate::errors::not_found_exception::NotFoundException;
+use crate::errors::not_implemented_exception::NotImplementedException;
+use crate::errors::oauth2_authorization_code_exception::OAuth2AuthorizationCodeException;
+use crate::errors::oauth2_server_exception::OAuth2ServerException;
+use crate::errors::oauth2_token_exception::OAuth2TokenException;
+use crate::errors::pagination_exception::PaginationException;
+use crate::errors::payload_too_large_exception::PayloadTooLargeException;
+use crate::errors::payment_required_exception::PaymentRequiredException;
+use crate::errors::request_timeout_exception::RequestTimeoutException;
+use crate::errors::response_too_large_exception::ResponseTooLargeException;
+use crate::errors::serialization_exception::SerializationException;
+use crate::errors::server_exception::ServerException;
+use crate::errors::stream_exception::StreamException;
+use crate::errors::service_unavailable_exception::ServiceUnavailableException;
+use crate::errors::too_many_requests_exception::TooManyRequestsException;
+use crate::errors::unauthorized_exception::UnauthorizedException;
+use crate::errors::unprocessable_entity_exception::UnprocessableEntityException;
+use crate::errors::unsupported_media_type_exception::UnsupportedMediaTypeException;
 {{#errorSchemas}}
 use crate::errors::{{snakeName}}::{{className}};
 {{/errorSchemas}}
@@ -41,30 +41,30 @@ use crate::errors::{{snakeName}}::{{className}};
 /// Branded root of the SDK error hierarchy.
 ///
 /// Rust has no class inheritance, so the "every SDK-thrown error is a
-/// `{{errorPrefix}}Error`" relationship that the OO SDKs express via a base class is
+/// `{{errorPrefix}}Exception`" relationship that the OO SDKs express via a base class is
 /// modelled here as a marker trait. Every error type this client produces —
-/// the transport/API root [`ApiError`] and its per-status wrappers
-/// ([`ClientError`]/[`ServerError`] and the concrete 4xx/5xx types,
-/// [`NetworkError`]/[`NetworkTimeoutError`]/[`StreamError`] for failures with no response,
-/// [`ResponseTooLargeError`] for a buffered body past the size limit), the
+/// the transport/API root [`ApiException`] and its per-status wrappers
+/// ([`ClientException`]/[`ServerException`] and the concrete 4xx/5xx types,
+/// [`NetworkException`]/[`NetworkTimeoutException`]/[`StreamException`] for failures with no response,
+/// [`ResponseTooLargeException`] for a buffered body past the size limit), the
 /// pattern-matching [`ApiErrorKind`] view, the (de)serialization
-/// [`SerializationError`], the [`PaginationError`] of a list that cannot be followed, and the token-endpoint [`OAuth2ServerError`] and
-/// [`OAuth2TokenError`] — has an explicit `impl {{errorPrefix}}Error`, so a single
-/// `&dyn {{errorPrefix}}Error` / `Box<dyn {{errorPrefix}}Error>` can hold any of them.
+/// [`SerializationException`], the [`PaginationException`] of a list that cannot be followed, and the token-endpoint [`OAuth2ServerException`] and
+/// [`OAuth2TokenException`] — has an explicit `impl {{errorPrefix}}Exception`, so a single
+/// `&dyn {{errorPrefix}}Exception` / `Box<dyn {{errorPrefix}}Exception>` can hold any of them.
 ///
 /// The trait is implemented *explicitly* (not via a blanket
-/// `impl<T: std::error::Error> {{errorPrefix}}Error for T`) precisely so it stays
+/// `impl<T: std::error::Error> {{errorPrefix}}Exception for T`) precisely so it stays
 /// branded: only the SDK's own error types qualify, mirroring the
-/// `instanceof {{errorPrefix}}Error` / `except {{errorPrefix}}Exception` check the Node and
+/// `instanceof {{errorPrefix}}Exception` / `except {{errorPrefix}}Exception` check the Node and
 /// Python SDKs use to tell SDK-originated errors apart from unrelated ones.
 ///
-/// `{{errorPrefix}}Error` is a supertrait of [`std::error::Error`] (plus `Send + Sync`
-/// for use across threads), so any `&dyn {{errorPrefix}}Error` already gives you
+/// `{{errorPrefix}}Exception` is a supertrait of [`std::error::Error`] (plus `Send + Sync`
+/// for use across threads), so any `&dyn {{errorPrefix}}Exception` already gives you
 /// [`std::fmt::Display`], [`std::fmt::Debug`], and
 /// [`std::error::Error::source`] chaining for free.
 ///
 /// ```ignore
-/// fn classify(err: &dyn {{errorPrefix}}Error) {
+/// fn classify(err: &dyn {{errorPrefix}}Exception) {
 ///     // Display + Debug + source() are all available through the supertrait.
 ///     eprintln!("SDK error: {err}");
 ///     let mut cause = std::error::Error::source(err);
@@ -74,50 +74,50 @@ use crate::errors::{{snakeName}}::{{className}};
 ///     }
 /// }
 /// ```
-pub trait {{errorPrefix}}Error: std::error::Error + Send + Sync {}
+pub trait {{errorPrefix}}Exception: std::error::Error + Send + Sync {}
 
-impl {{errorPrefix}}Error for ApiError {}
-impl {{errorPrefix}}Error for ApiErrorKind {}
-impl {{errorPrefix}}Error for ClientError {}
-impl {{errorPrefix}}Error for ServerError {}
-impl {{errorPrefix}}Error for BadRequestError {}
-impl {{errorPrefix}}Error for UnauthorizedError {}
-impl {{errorPrefix}}Error for ForbiddenError {}
-impl {{errorPrefix}}Error for NotFoundError {}
-impl {{errorPrefix}}Error for ConflictError {}
-impl {{errorPrefix}}Error for UnprocessableEntityError {}
-impl {{errorPrefix}}Error for TooManyRequestsError {}
-impl {{errorPrefix}}Error for PaymentRequiredError {}
-impl {{errorPrefix}}Error for MethodNotAllowedError {}
-impl {{errorPrefix}}Error for RequestTimeoutError {}
-impl {{errorPrefix}}Error for GoneError {}
-impl {{errorPrefix}}Error for PayloadTooLargeError {}
-impl {{errorPrefix}}Error for UnsupportedMediaTypeError {}
-impl {{errorPrefix}}Error for LockedError {}
-impl {{errorPrefix}}Error for NotImplementedError {}
-impl {{errorPrefix}}Error for BadGatewayError {}
-impl {{errorPrefix}}Error for ServiceUnavailableError {}
-impl {{errorPrefix}}Error for GatewayTimeoutError {}
-impl {{errorPrefix}}Error for InternalServerError {}
-impl {{errorPrefix}}Error for NetworkError {}
-impl {{errorPrefix}}Error for NetworkTimeoutError {}
-impl {{errorPrefix}}Error for StreamError {}
-impl {{errorPrefix}}Error for ResponseTooLargeError {}
-impl {{errorPrefix}}Error for SerializationError {}
-impl {{errorPrefix}}Error for PaginationError {}
-impl {{errorPrefix}}Error for OAuth2ServerError {}
-impl {{errorPrefix}}Error for OAuth2TokenError {}
+impl {{errorPrefix}}Exception for ApiException {}
+impl {{errorPrefix}}Exception for ApiErrorKind {}
+impl {{errorPrefix}}Exception for ClientException {}
+impl {{errorPrefix}}Exception for ServerException {}
+impl {{errorPrefix}}Exception for BadRequestException {}
+impl {{errorPrefix}}Exception for UnauthorizedException {}
+impl {{errorPrefix}}Exception for ForbiddenException {}
+impl {{errorPrefix}}Exception for NotFoundException {}
+impl {{errorPrefix}}Exception for ConflictException {}
+impl {{errorPrefix}}Exception for UnprocessableEntityException {}
+impl {{errorPrefix}}Exception for TooManyRequestsException {}
+impl {{errorPrefix}}Exception for PaymentRequiredException {}
+impl {{errorPrefix}}Exception for MethodNotAllowedException {}
+impl {{errorPrefix}}Exception for RequestTimeoutException {}
+impl {{errorPrefix}}Exception for GoneException {}
+impl {{errorPrefix}}Exception for PayloadTooLargeException {}
+impl {{errorPrefix}}Exception for UnsupportedMediaTypeException {}
+impl {{errorPrefix}}Exception for LockedException {}
+impl {{errorPrefix}}Exception for NotImplementedException {}
+impl {{errorPrefix}}Exception for BadGatewayException {}
+impl {{errorPrefix}}Exception for ServiceUnavailableException {}
+impl {{errorPrefix}}Exception for GatewayTimeoutException {}
+impl {{errorPrefix}}Exception for InternalServerErrorException {}
+impl {{errorPrefix}}Exception for NetworkException {}
+impl {{errorPrefix}}Exception for NetworkTimeoutException {}
+impl {{errorPrefix}}Exception for StreamException {}
+impl {{errorPrefix}}Exception for ResponseTooLargeException {}
+impl {{errorPrefix}}Exception for SerializationException {}
+impl {{errorPrefix}}Exception for PaginationException {}
+impl {{errorPrefix}}Exception for OAuth2ServerException {}
+impl {{errorPrefix}}Exception for OAuth2TokenException {}
 {{#errorSchemas}}
-impl {{errorPrefix}}Error for {{className}} {}
+impl {{errorPrefix}}Exception for {{className}} {}
 {{/errorSchemas}}
 
 /// Implements [`ApiErrorInfo`] for the named 4xx wrappers, which reach their
-/// [`ApiError`] through the [`ClientError`] they wrap.
+/// [`ApiException`] through the [`ClientException`] they wrap.
 macro_rules! api_error_info_through_client {
     ($($wrapper:ty),+ $(,)?) => {
         $(
             impl ApiErrorInfo for $wrapper {
-                fn api_error(&self) -> &ApiError {
+                fn api_error(&self) -> &ApiException {
                     self.client_error().api_error()
                 }
             }
@@ -126,12 +126,12 @@ macro_rules! api_error_info_through_client {
 }
 
 /// Implements [`ApiErrorInfo`] for the named 5xx wrappers, which reach their
-/// [`ApiError`] through the [`ServerError`] they wrap.
+/// [`ApiException`] through the [`ServerException`] they wrap.
 macro_rules! api_error_info_through_server {
     ($($wrapper:ty),+ $(,)?) => {
         $(
             impl ApiErrorInfo for $wrapper {
-                fn api_error(&self) -> &ApiError {
+                fn api_error(&self) -> &ApiException {
                     self.server_error().api_error()
                 }
             }
@@ -140,63 +140,63 @@ macro_rules! api_error_info_through_server {
 }
 
 api_error_info_through_client!(
-    BadRequestError,
-    UnauthorizedError,
-    ForbiddenError,
-    NotFoundError,
-    ConflictError,
-    UnprocessableEntityError,
-    TooManyRequestsError,
-    PaymentRequiredError,
-    MethodNotAllowedError,
-    RequestTimeoutError,
-    GoneError,
-    PayloadTooLargeError,
-    UnsupportedMediaTypeError,
-    LockedError,
+    BadRequestException,
+    UnauthorizedException,
+    ForbiddenException,
+    NotFoundException,
+    ConflictException,
+    UnprocessableEntityException,
+    TooManyRequestsException,
+    PaymentRequiredException,
+    MethodNotAllowedException,
+    RequestTimeoutException,
+    GoneException,
+    PayloadTooLargeException,
+    UnsupportedMediaTypeException,
+    LockedException,
 );
 
 api_error_info_through_server!(
-    NotImplementedError,
-    BadGatewayError,
-    ServiceUnavailableError,
-    GatewayTimeoutError,
-    InternalServerError,
+    NotImplementedException,
+    BadGatewayException,
+    ServiceUnavailableException,
+    GatewayTimeoutException,
+    InternalServerErrorException,
 );
 
-impl ApiErrorInfo for ClientError {
-    fn api_error(&self) -> &ApiError {
-        ClientError::api_error(self)
+impl ApiErrorInfo for ClientException {
+    fn api_error(&self) -> &ApiException {
+        ClientException::api_error(self)
     }
 }
 
-impl ApiErrorInfo for ServerError {
-    fn api_error(&self) -> &ApiError {
-        ServerError::api_error(self)
+impl ApiErrorInfo for ServerException {
+    fn api_error(&self) -> &ApiException {
+        ServerException::api_error(self)
     }
 }
 
-impl ApiErrorInfo for NetworkError {
-    fn api_error(&self) -> &ApiError {
-        NetworkError::api_error(self)
+impl ApiErrorInfo for NetworkException {
+    fn api_error(&self) -> &ApiException {
+        NetworkException::api_error(self)
     }
 }
 
-impl ApiErrorInfo for NetworkTimeoutError {
-    fn api_error(&self) -> &ApiError {
+impl ApiErrorInfo for NetworkTimeoutException {
+    fn api_error(&self) -> &ApiException {
         self.network_error().api_error()
     }
 }
 
-impl ApiErrorInfo for StreamError {
-    fn api_error(&self) -> &ApiError {
+impl ApiErrorInfo for StreamException {
+    fn api_error(&self) -> &ApiException {
         self.network_error().api_error()
     }
 }
 
-impl ApiErrorInfo for ResponseTooLargeError {
-    fn api_error(&self) -> &ApiError {
-        ResponseTooLargeError::api_error(self)
+impl ApiErrorInfo for ResponseTooLargeException {
+    fn api_error(&self) -> &ApiException {
+        ResponseTooLargeException::api_error(self)
     }
 }
 
@@ -232,84 +232,84 @@ impl ApiErrorInfo for ResponseTooLargeError {
 #[non_exhaustive]
 pub enum Error {
     /// HTTP 400 Bad Request.
-    BadRequest(Box<BadRequestError>),
+    BadRequest(Box<BadRequestException>),
     /// HTTP 401 Unauthorized.
-    Unauthorized(Box<UnauthorizedError>),
+    Unauthorized(Box<UnauthorizedException>),
     /// HTTP 403 Forbidden.
-    Forbidden(Box<ForbiddenError>),
+    Forbidden(Box<ForbiddenException>),
     /// HTTP 404 Not Found.
-    NotFound(Box<NotFoundError>),
+    NotFound(Box<NotFoundException>),
     /// HTTP 409 Conflict.
-    Conflict(Box<ConflictError>),
+    Conflict(Box<ConflictException>),
     /// HTTP 422 Unprocessable Entity.
-    UnprocessableEntity(Box<UnprocessableEntityError>),
+    UnprocessableEntity(Box<UnprocessableEntityException>),
     /// HTTP 429 Too Many Requests.
-    TooManyRequests(Box<TooManyRequestsError>),
+    TooManyRequests(Box<TooManyRequestsException>),
     /// HTTP 402 Payment Required.
-    PaymentRequired(Box<PaymentRequiredError>),
+    PaymentRequired(Box<PaymentRequiredException>),
     /// HTTP 405 Method Not Allowed.
-    MethodNotAllowed(Box<MethodNotAllowedError>),
+    MethodNotAllowed(Box<MethodNotAllowedException>),
     /// HTTP 408 Request Timeout.
-    RequestTimeout(Box<RequestTimeoutError>),
+    RequestTimeout(Box<RequestTimeoutException>),
     /// HTTP 410 Gone.
-    Gone(Box<GoneError>),
+    Gone(Box<GoneException>),
     /// HTTP 413 Payload Too Large.
-    PayloadTooLarge(Box<PayloadTooLargeError>),
+    PayloadTooLarge(Box<PayloadTooLargeException>),
     /// HTTP 415 Unsupported Media Type.
-    UnsupportedMediaType(Box<UnsupportedMediaTypeError>),
+    UnsupportedMediaType(Box<UnsupportedMediaTypeException>),
     /// HTTP 423 Locked.
-    Locked(Box<LockedError>),
+    Locked(Box<LockedException>),
     /// Any other 4xx status.
-    Client(Box<ClientError>),
+    Client(Box<ClientException>),
     /// HTTP 500 Internal Server Error.
-    InternalServerError(Box<InternalServerError>),
+    InternalServerErrorException(Box<InternalServerErrorException>),
     /// HTTP 501 Not Implemented.
-    NotImplemented(Box<NotImplementedError>),
+    NotImplemented(Box<NotImplementedException>),
     /// HTTP 502 Bad Gateway.
-    BadGateway(Box<BadGatewayError>),
+    BadGateway(Box<BadGatewayException>),
     /// HTTP 503 Service Unavailable.
-    ServiceUnavailable(Box<ServiceUnavailableError>),
+    ServiceUnavailable(Box<ServiceUnavailableException>),
     /// HTTP 504 Gateway Timeout.
-    GatewayTimeout(Box<GatewayTimeoutError>),
+    GatewayTimeout(Box<GatewayTimeoutException>),
     /// Any other 5xx status.
-    Server(Box<ServerError>),
+    Server(Box<ServerException>),
     /// A response with any other status, or a success with no body to decode.
-    Api(Box<ApiError>),
+    Api(Box<ApiException>),
     /// A buffered response body passed the transport's `max_response_bytes`.
-    ResponseTooLarge(Box<ResponseTooLargeError>),
+    ResponseTooLarge(Box<ResponseTooLargeException>),
 {{#errorSchemas}}
     /// A response whose body is the declared error schema of its status.
     {{className}}(Box<{{className}}>),
 {{/errorSchemas}}
     /// No HTTP response arrived: the connection was refused, reset or failed.
-    Network(Box<NetworkError>),
+    Network(Box<NetworkException>),
     /// The call ran out of its time budget before a response arrived.
-    NetworkTimeout(Box<NetworkTimeoutError>),
+    NetworkTimeout(Box<NetworkTimeoutException>),
     /// The connection failed while a streamed response body was being read.
-    Stream(Box<StreamError>),
+    Stream(Box<StreamException>),
     /// A request could not be encoded or a response could not be decoded.
-    Serialization(Box<SerializationError>),
+    Serialization(Box<SerializationException>),
     /// A paged list cannot be followed.
-    Pagination(Box<PaginationError>),
+    Pagination(Box<PaginationException>),
     /// The token endpoint answered with an OAuth2 error.
-    OAuth2Server(Box<OAuth2ServerError>),
+    OAuth2Server(Box<OAuth2ServerException>),
     /// A token could not be obtained from the token endpoint.
-    OAuth2Token(Box<OAuth2TokenError>),
+    OAuth2Token(Box<OAuth2TokenException>),
     /// The authorization code flow was used before its code was exchanged.
-    OAuth2AuthorizationCode(Box<OAuth2AuthorizationCodeError>),
+    OAuth2AuthorizationCode(Box<OAuth2AuthorizationCodeException>),
     /// The call was refused before it was sent: an argument or the
     /// configuration is not valid.
-    Configuration(Box<ConfigurationError>),
+    Configuration(Box<ConfigurationException>),
     /// Any other error.
     Other(Box<dyn std::error::Error + Send + Sync>),
 }
 
 impl Error {
-    /// The [`ApiError`] this error holds or wraps: every HTTP status variant,
+    /// The [`ApiException`] this error holds or wraps: every HTTP status variant,
     /// [`ResponseTooLarge`](Self::ResponseTooLarge), [`Network`](Self::Network),
     /// [`NetworkTimeout`](Self::NetworkTimeout) and [`Stream`](Self::Stream).
     /// `None` for any other variant.
-    pub fn api_error(&self) -> Option<&ApiError> {
+    pub fn api_error(&self) -> Option<&ApiException> {
         match self {
             Self::BadRequest(e) => Some(ApiErrorInfo::api_error(e.as_ref())),
             Self::Unauthorized(e) => Some(ApiErrorInfo::api_error(e.as_ref())),
@@ -326,7 +326,7 @@ impl Error {
             Self::UnsupportedMediaType(e) => Some(ApiErrorInfo::api_error(e.as_ref())),
             Self::Locked(e) => Some(ApiErrorInfo::api_error(e.as_ref())),
             Self::Client(e) => Some(ApiErrorInfo::api_error(e.as_ref())),
-            Self::InternalServerError(e) => Some(ApiErrorInfo::api_error(e.as_ref())),
+            Self::InternalServerErrorException(e) => Some(ApiErrorInfo::api_error(e.as_ref())),
             Self::NotImplemented(e) => Some(ApiErrorInfo::api_error(e.as_ref())),
             Self::BadGateway(e) => Some(ApiErrorInfo::api_error(e.as_ref())),
             Self::ServiceUnavailable(e) => Some(ApiErrorInfo::api_error(e.as_ref())),
@@ -345,7 +345,7 @@ impl Error {
     }
 
     /// The pattern-matching [`ApiErrorKind`] view of [`api_error`](Self::api_error),
-    /// or `None` when this error holds no [`ApiError`].
+    /// or `None` when this error holds no [`ApiException`].
     pub fn api_error_kind(&self) -> Option<ApiErrorKind> {
         self.api_error().cloned().map(ApiErrorKind::from)
     }
@@ -379,7 +379,7 @@ impl Error {
             Self::UnsupportedMediaType(e) => e.as_ref(),
             Self::Locked(e) => e.as_ref(),
             Self::Client(e) => e.as_ref(),
-            Self::InternalServerError(e) => e.as_ref(),
+            Self::InternalServerErrorException(e) => e.as_ref(),
             Self::NotImplemented(e) => e.as_ref(),
             Self::BadGateway(e) => e.as_ref(),
             Self::ServiceUnavailable(e) => e.as_ref(),
@@ -423,7 +423,7 @@ impl std::error::Error for Error {
     }
 }
 
-impl {{errorPrefix}}Error for Error {}
+impl {{errorPrefix}}Exception for Error {}
 
 /// Implements `From<T> for Error` for each SDK error type and the variant
 /// that holds it, so `?` lifts any of them into [`Error`].
@@ -440,41 +440,41 @@ macro_rules! error_from {
 }
 
 error_from!(
-    BadRequest(BadRequestError),
-    Unauthorized(UnauthorizedError),
-    Forbidden(ForbiddenError),
-    NotFound(NotFoundError),
-    Conflict(ConflictError),
-    UnprocessableEntity(UnprocessableEntityError),
-    TooManyRequests(TooManyRequestsError),
-    PaymentRequired(PaymentRequiredError),
-    MethodNotAllowed(MethodNotAllowedError),
-    RequestTimeout(RequestTimeoutError),
-    Gone(GoneError),
-    PayloadTooLarge(PayloadTooLargeError),
-    UnsupportedMediaType(UnsupportedMediaTypeError),
-    Locked(LockedError),
-    Client(ClientError),
-    InternalServerError(InternalServerError),
-    NotImplemented(NotImplementedError),
-    BadGateway(BadGatewayError),
-    ServiceUnavailable(ServiceUnavailableError),
-    GatewayTimeout(GatewayTimeoutError),
-    Server(ServerError),
-    Api(ApiError),
-    ResponseTooLarge(ResponseTooLargeError),
+    BadRequest(BadRequestException),
+    Unauthorized(UnauthorizedException),
+    Forbidden(ForbiddenException),
+    NotFound(NotFoundException),
+    Conflict(ConflictException),
+    UnprocessableEntity(UnprocessableEntityException),
+    TooManyRequests(TooManyRequestsException),
+    PaymentRequired(PaymentRequiredException),
+    MethodNotAllowed(MethodNotAllowedException),
+    RequestTimeout(RequestTimeoutException),
+    Gone(GoneException),
+    PayloadTooLarge(PayloadTooLargeException),
+    UnsupportedMediaType(UnsupportedMediaTypeException),
+    Locked(LockedException),
+    Client(ClientException),
+    InternalServerErrorException(InternalServerErrorException),
+    NotImplemented(NotImplementedException),
+    BadGateway(BadGatewayException),
+    ServiceUnavailable(ServiceUnavailableException),
+    GatewayTimeout(GatewayTimeoutException),
+    Server(ServerException),
+    Api(ApiException),
+    ResponseTooLarge(ResponseTooLargeException),
 {{#errorSchemas}}
     {{className}}({{className}}),
 {{/errorSchemas}}
-    Network(NetworkError),
-    NetworkTimeout(NetworkTimeoutError),
-    Stream(StreamError),
-    Serialization(SerializationError),
-    Pagination(PaginationError),
-    OAuth2Server(OAuth2ServerError),
-    OAuth2Token(OAuth2TokenError),
-    OAuth2AuthorizationCode(OAuth2AuthorizationCodeError),
-    Configuration(ConfigurationError),
+    Network(NetworkException),
+    NetworkTimeout(NetworkTimeoutException),
+    Stream(StreamException),
+    Serialization(SerializationException),
+    Pagination(PaginationException),
+    OAuth2Server(OAuth2ServerException),
+    OAuth2Token(OAuth2TokenException),
+    OAuth2AuthorizationCode(OAuth2AuthorizationCodeException),
+    Configuration(ConfigurationException),
 );
 
 /// Sorts a boxed error into its variant: an SDK error type lands in the
@@ -497,54 +497,54 @@ impl From<Box<dyn std::error::Error + Send + Sync>> for Error {
             };
         }
         sort!(
-            BadRequest(BadRequestError),
-            Unauthorized(UnauthorizedError),
-            Forbidden(ForbiddenError),
-            NotFound(NotFoundError),
-            Conflict(ConflictError),
-            UnprocessableEntity(UnprocessableEntityError),
-            TooManyRequests(TooManyRequestsError),
-            PaymentRequired(PaymentRequiredError),
-            MethodNotAllowed(MethodNotAllowedError),
-            RequestTimeout(RequestTimeoutError),
-            Gone(GoneError),
-            PayloadTooLarge(PayloadTooLargeError),
-            UnsupportedMediaType(UnsupportedMediaTypeError),
-            Locked(LockedError),
-            Client(ClientError),
-            InternalServerError(InternalServerError),
-            NotImplemented(NotImplementedError),
-            BadGateway(BadGatewayError),
-            ServiceUnavailable(ServiceUnavailableError),
-            GatewayTimeout(GatewayTimeoutError),
-            Server(ServerError),
-            Api(ApiError),
-            ResponseTooLarge(ResponseTooLargeError),
+            BadRequest(BadRequestException),
+            Unauthorized(UnauthorizedException),
+            Forbidden(ForbiddenException),
+            NotFound(NotFoundException),
+            Conflict(ConflictException),
+            UnprocessableEntity(UnprocessableEntityException),
+            TooManyRequests(TooManyRequestsException),
+            PaymentRequired(PaymentRequiredException),
+            MethodNotAllowed(MethodNotAllowedException),
+            RequestTimeout(RequestTimeoutException),
+            Gone(GoneException),
+            PayloadTooLarge(PayloadTooLargeException),
+            UnsupportedMediaType(UnsupportedMediaTypeException),
+            Locked(LockedException),
+            Client(ClientException),
+            InternalServerErrorException(InternalServerErrorException),
+            NotImplemented(NotImplementedException),
+            BadGateway(BadGatewayException),
+            ServiceUnavailable(ServiceUnavailableException),
+            GatewayTimeout(GatewayTimeoutException),
+            Server(ServerException),
+            Api(ApiException),
+            ResponseTooLarge(ResponseTooLargeException),
 {{#errorSchemas}}
             {{className}}({{className}}),
 {{/errorSchemas}}
-            Network(NetworkError),
-            NetworkTimeout(NetworkTimeoutError),
-            Stream(StreamError),
-            Serialization(SerializationError),
-            Pagination(PaginationError),
-            OAuth2Server(OAuth2ServerError),
-            OAuth2Token(OAuth2TokenError),
-            OAuth2AuthorizationCode(OAuth2AuthorizationCodeError),
-            Configuration(ConfigurationError),
+            Network(NetworkException),
+            NetworkTimeout(NetworkTimeoutException),
+            Stream(StreamException),
+            Serialization(SerializationException),
+            Pagination(PaginationException),
+            OAuth2Server(OAuth2ServerException),
+            OAuth2Token(OAuth2TokenException),
+            OAuth2AuthorizationCode(OAuth2AuthorizationCodeException),
+            Configuration(ConfigurationException),
         );
         Self::Other(error)
     }
 }
 
-/// The [`ApiError`] a boxed SDK error is or wraps, or `None`. The crate's own
+/// The [`ApiException`] a boxed SDK error is or wraps, or `None`. The crate's own
 /// transport layer still passes errors boxed; this reads them without taking
 /// ownership.
-pub(crate) fn api_error_of<'a>(error: &'a (dyn std::error::Error + Send + Sync + 'static)) -> Option<&'a ApiError> {
+pub(crate) fn api_error_of<'a>(error: &'a (dyn std::error::Error + Send + Sync + 'static)) -> Option<&'a ApiException> {
     if let Some(e) = error.downcast_ref::<Error>() {
         return e.api_error();
     }
-    if let Some(e) = error.downcast_ref::<ApiError>() {
+    if let Some(e) = error.downcast_ref::<ApiException>() {
         return Some(e);
     }
 {{#errorSchemas}}
@@ -562,31 +562,31 @@ pub(crate) fn api_error_of<'a>(error: &'a (dyn std::error::Error + Send + Sync +
         };
     }
     wrapped!(
-        ClientError,
-        ServerError,
-        NetworkError,
-        NetworkTimeoutError,
-        StreamError,
-        ResponseTooLargeError,
-        BadRequestError,
-        UnauthorizedError,
-        ForbiddenError,
-        NotFoundError,
-        ConflictError,
-        UnprocessableEntityError,
-        TooManyRequestsError,
-        PaymentRequiredError,
-        MethodNotAllowedError,
-        RequestTimeoutError,
-        GoneError,
-        PayloadTooLargeError,
-        UnsupportedMediaTypeError,
-        LockedError,
-        NotImplementedError,
-        BadGatewayError,
-        ServiceUnavailableError,
-        GatewayTimeoutError,
-        InternalServerError,
+        ClientException,
+        ServerException,
+        NetworkException,
+        NetworkTimeoutException,
+        StreamException,
+        ResponseTooLargeException,
+        BadRequestException,
+        UnauthorizedException,
+        ForbiddenException,
+        NotFoundException,
+        ConflictException,
+        UnprocessableEntityException,
+        TooManyRequestsException,
+        PaymentRequiredException,
+        MethodNotAllowedException,
+        RequestTimeoutException,
+        GoneException,
+        PayloadTooLargeException,
+        UnsupportedMediaTypeException,
+        LockedException,
+        NotImplementedException,
+        BadGatewayException,
+        ServiceUnavailableException,
+        GatewayTimeoutException,
+        InternalServerErrorException,
     );
     None
 }

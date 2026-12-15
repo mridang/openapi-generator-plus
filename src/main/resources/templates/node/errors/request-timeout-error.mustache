@@ -1,14 +1,14 @@
 {{>api_info}}
 
 import type { ResponseHeaders } from '../response-headers{{importFileExtension}}';
-import { ApiError } from './api-error{{importFileExtension}}';
-import type { ApiErrorOptions } from './api-error{{importFileExtension}}';
-import { ClientError } from './client-error{{importFileExtension}}';
+import { ApiException } from './api-exception{{importFileExtension}}';
+import type { ApiErrorOptions } from './api-exception{{importFileExtension}}';
+import { ClientException } from './client-exception{{importFileExtension}}';
 
 /**
  * Exception for HTTP 408 Request Timeout.
  */
-export class RequestTimeoutError<T = unknown> extends ClientError<T> {
+export class RequestTimeoutException<T = unknown> extends ClientException<T> {
   constructor(
     message: string = '',
     responseHeaders: ResponseHeaders | null = null,
@@ -17,12 +17,12 @@ export class RequestTimeoutError<T = unknown> extends ClientError<T> {
     options?: ApiErrorOptions
   ) {
     super(408, message, responseHeaders, responseBody, errorBody, options);
-    this.name = 'RequestTimeoutError';
+    this.name = 'RequestTimeoutException';
   }
 }
 
-ApiError.registerStatusError(
+ApiException.registerStatusError(
   408,
   (_statusCode, message, headers, body, errorBody, options) =>
-    new RequestTimeoutError(message, headers, body, errorBody, options)
+    new RequestTimeoutException(message, headers, body, errorBody, options)
 );

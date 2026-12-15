@@ -174,7 +174,7 @@ describe 'Client' do
 
   # The layout Zeitwerk expects, checked without Zeitwerk: every file under
   # lib/{{modulePath}} declares exactly the one constant its path names
-  # (errors/not_found_error.rb declares Errors::NotFoundError), no constant
+  # (errors/not_found_error.rb declares Errors::NotFoundException), no constant
   # lives in a file named after another, and no file claims a top-level
   # constant besides the gem's own module. Loading every file first makes
   # a file that no other file requires count too. The one exception is the

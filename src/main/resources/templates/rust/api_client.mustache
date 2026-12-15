@@ -113,7 +113,7 @@ pub struct RequestOptions {
     /// A cancellation for this request only. It is merged with the client-level
     /// token of `TransportOptions::cancellation_token`: cancelling either one
     /// drops the request in flight, which closes its connection, and the call
-    /// fails with [`CancelledError`](crate::errors::CancelledError), never a
+    /// fails with [`CancelledException`](crate::errors::CancelledException), never a
     /// timeout. A token already cancelled sends nothing.
     pub cancellation_token: Option<tokio_util::sync::CancellationToken>,
 }

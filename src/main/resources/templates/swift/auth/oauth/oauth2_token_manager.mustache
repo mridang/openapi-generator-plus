@@ -39,7 +39,7 @@ public final class OAuth2TokenManager: @unchecked Sendable {
     private var tokenExpiry: TimeInterval?
     /// Set once an explicit ``exchange(tokenURL:params:extraHeaders:idTokenCheck:)`` succeeds.
     private var _exchanged: Bool = false
-    /// Set by ``stop()``; every later token request fails with ``OAuth2TokenError/stopped``.
+    /// Set by ``stop()``; every later token request fails with ``OAuth2TokenException/stopped``.
     private var _stopped: Bool = false
     /// In-flight refresh task, if any. While non-nil, concurrent callers await
     /// its result instead of starting another refresh.
@@ -60,14 +60,14 @@ public final class OAuth2TokenManager: @unchecked Sendable {
     }
 
     /// Stops the token manager. Any later token request throws
-    /// ``OAuth2TokenError/stopped``; stopping again does nothing.
+    /// ``OAuth2TokenException/stopped``; stopping again does nothing.
     public func stop() {
         lock.withLock { _stopped = true }
     }
 
     private func requireRunning() throws {
         if lock.withLock({ _stopped }) {
-            throw OAuth2TokenError.stopped
+            throw OAuth2TokenException.stopped
         }
     }
 
@@ -410,12 +410,12 @@ public final class OAuth2TokenManager: @unchecked Sendable {
 
     /// POSTs `params` as a form to `url` through the injected ``ApiClient``,
     /// with redirects refused, and returns the body of a 2xx answer; any other
-    /// answer is an ``OAuth2ServerError``. The device authorization request
+    /// answer is an ``OAuth2ServerException``. The device authorization request
     /// uses it; it leaves the session alone.
     func postForm(url: String, params: [String: String]) async throws -> String {
         let client: ApiClient = try lock.withLock {
             guard let client = apiClient else {
-                throw ConfigurationError.invalidState(
+                throw ConfigurationException.invalidState(
                     "ApiClient has not been injected. "
                         + "Ensure the {{clientClassName}} constructor calls setApiClient "
                         + "on HttpAwareAuthenticator before making API requests"
@@ -434,7 +434,7 @@ public final class OAuth2TokenManager: @unchecked Sendable {
             noRedirect: true
         )
         guard response.statusCode >= 200 && response.statusCode < 300 else {
-            throw Self.parseOAuth2ServerError(statusCode: response.statusCode, body: response.body)
+            throw Self.parseOAuth2ServerException(statusCode: response.statusCode, body: response.body)
         }
         return response.body
     }
@@ -446,7 +446,7 @@ public final class OAuth2TokenManager: @unchecked Sendable {
     ) async throws -> TokenResult {
         let client: ApiClient = try lock.withLock {
             guard let client = apiClient else {
-                throw ConfigurationError.invalidState(
+                throw ConfigurationException.invalidState(
                     "ApiClient has not been injected. "
                         + "Ensure the {{clientClassName}} constructor calls setApiClient "
                         + "on HttpAwareAuthenticator before making API requests"
@@ -469,7 +469,7 @@ public final class OAuth2TokenManager: @unchecked Sendable {
          * (or username+password / refresh_token / authorization
          * code), and the Location header is attacker-controllable
          * on a malicious OP. noRedirect=true makes the transport
-         * surface 307/308 as an ApiError instead of replaying. */
+         * surface 307/308 as an ApiException instead of replaying. */
         let response = try await client.sendRequest(
             method: "POST",
             url: tokenURL,
@@ -479,7 +479,7 @@ public final class OAuth2TokenManager: @unchecked Sendable {
         )
 
         guard response.statusCode >= 200 && response.statusCode < 300 else {
-            /* Any non-2xx answer is an OAuth2ServerError carrying its status,
+            /* Any non-2xx answer is an OAuth2ServerException carrying its status,
              * including a 3xx: RFC 6749 §3.2 forbids redirects at the token
              * endpoint, and with noRedirect=true the transport surfaces the
              * 3xx verbatim rather than replaying the credential-bearing POST
@@ -487,10 +487,10 @@ public final class OAuth2TokenManager: @unchecked Sendable {
              *
              * RFC 6749 §5.2: OAuth2 error responses are JSON bodies with
              * `error` (required), `error_description`, `error_uri`. Parse
-             * them into the typed OAuth2ServerError so callers can catch
+             * them into the typed OAuth2ServerException so callers can catch
              * them specifically. Fall back to the raw body when the
              * response is not a valid error object. */
-            throw Self.parseOAuth2ServerError(statusCode: response.statusCode, body: response.body)
+            throw Self.parseOAuth2ServerException(statusCode: response.statusCode, body: response.body)
         }
 
         /* The body is parsed once, dynamically, so expires_in can arrive as a
@@ -499,13 +499,13 @@ public final class OAuth2TokenManager: @unchecked Sendable {
         guard let data = response.body.data(using: .utf8),
             let json = try? JSONSerialization.jsonObject(with: data, options: [.fragmentsAllowed])
         else {
-            throw OAuth2TokenError.invalidResponse("Token response is not valid JSON")
+            throw OAuth2TokenException.invalidResponse("Token response is not valid JSON")
         }
         guard let rawJson = json as? [String: Any] else {
-            throw OAuth2TokenError.invalidResponse("Token response is not a JSON object")
+            throw OAuth2TokenException.invalidResponse("Token response is not a JSON object")
         }
         guard let accessTokenValue = rawJson["access_token"] as? String, !accessTokenValue.isEmpty else {
-            throw OAuth2TokenError.missingAccessToken(
+            throw OAuth2TokenException.missingAccessToken(
                 "Token response missing or empty access_token field"
             )
         }
@@ -515,7 +515,7 @@ public final class OAuth2TokenManager: @unchecked Sendable {
         if let tokenType = rawJson["token_type"], !(tokenType is NSNull),
             (tokenType as? String)?.lowercased() != "bearer"
         {
-            throw OAuth2TokenError.invalidResponse("Unsupported token_type in token response")
+            throw OAuth2TokenException.invalidResponse("Unsupported token_type in token response")
         }
         let rawExpiresIn = rawJson["expires_in"]
         let hasExpiresIn = rawExpiresIn != nil && !(rawExpiresIn is NSNull)
@@ -536,14 +536,14 @@ public final class OAuth2TokenManager: @unchecked Sendable {
     }
 
     /// Parse an RFC 6749 §5.2 OAuth2 error response body into a typed
-    /// ``OAuth2ServerError``. Falls back to a generic error using the raw
+    /// ``OAuth2ServerException``. Falls back to a generic error using the raw
     /// body when the body is not a valid OAuth2 error object.
-    private static func parseOAuth2ServerError(statusCode: Int, body: String) -> OAuth2ServerError {
+    private static func parseOAuth2ServerException(statusCode: Int, body: String) -> OAuth2ServerException {
         guard let data = body.data(using: .utf8),
               let parsed = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let code = parsed["error"] as? String,
               !code.isEmpty else {
-            return OAuth2ServerError(
+            return OAuth2ServerException(
                 statusCode: statusCode,
                 code: nil,
                 description: nil,
@@ -559,7 +559,7 @@ public final class OAuth2TokenManager: @unchecked Sendable {
         {
             uri = candidate
         }
-        return OAuth2ServerError(
+        return OAuth2ServerException(
             statusCode: statusCode,
             code: code,
             description: description,

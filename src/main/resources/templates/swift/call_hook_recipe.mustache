@@ -109,13 +109,13 @@ private final class SpanObserver: CallObserver, @unchecked Sendable {
         if error is CancellationError {
             return "cancelled"
         }
-        if error is NetworkTimeoutError {
+        if error is NetworkTimeoutException {
             return "timeout"
         }
-        if error is NetworkError {
+        if error is NetworkException {
             return "network_error"
         }
-        if error is SerializationError {
+        if error is SerializationException {
             return "serialization_error"
         }
         return "_OTHER"

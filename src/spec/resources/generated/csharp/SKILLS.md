@@ -457,8 +457,8 @@ using PetstoreClient.Models;
 
 public static class Copies
 {
-    public static Account WithSameId(Account model, Account other) =>
-        model with { Id = other.Id };
+    public static AccessRefusal WithSameError(AccessRefusal model, AccessRefusal other) =>
+        model with { Error = other.Error };
 }
 ```
 

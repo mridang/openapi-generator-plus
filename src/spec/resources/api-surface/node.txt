@@ -1,3 +1,25 @@
+AccessRefusal.__validate(): void
+AccessRefusal.constructor(data?: Partial<AccessRefusal>)
+AccessRefusal.equals(other: unknown): boolean
+AccessRefusal.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+AccessRefusal.readonly error: AccessRefusalError
+AccessRefusal.static readonly __decimalFields: ReadonlySet<string>
+AccessRefusal.static readonly __propertyNames: ReadonlySet<string>
+AccessRefusal.static readonly __requiredNullableFields: ReadonlySet<string>
+AccessRefusal.static readonly __stringDecimalFields: ReadonlySet<string>
+AccessRefusal.static readonly __uuidFields: ReadonlySet<string>
+AccessRefusal.with(patch: Partial<AccessRefusal>): AccessRefusal
+AccessRefusalError.__validate(): void
+AccessRefusalError.constructor(data?: Partial<AccessRefusalError>)
+AccessRefusalError.equals(other: unknown): boolean
+AccessRefusalError.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+AccessRefusalError.readonly code?: string | undefined
+AccessRefusalError.static readonly __decimalFields: ReadonlySet<string>
+AccessRefusalError.static readonly __propertyNames: ReadonlySet<string>
+AccessRefusalError.static readonly __requiredNullableFields: ReadonlySet<string>
+AccessRefusalError.static readonly __stringDecimalFields: ReadonlySet<string>
+AccessRefusalError.static readonly __uuidFields: ReadonlySet<string>
+AccessRefusalError.with(patch: Partial<AccessRefusalError>): AccessRefusalError
 Account.__validate(): void
 Account.constructor(data?: Partial<Account>)
 Account.equals(other: unknown): boolean
@@ -869,6 +891,17 @@ HealthApiInterface.probeHealthWithHttpInfo(probe: ProbeHealthProbeParameter, req
 HttpAwareAuthenticator.setApiClient(apiClient: ApiClient): void
 InternalApiKeyAuthenticator.constructor(host: string, apiKey?: string)
 InternalServerError.constructor<T = unknown>(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
+JournalEntry.asLinesEntry(): LinesEntry | null
+JournalEntry.asTextEntry(): TextEntry | null
+JournalEntry.constructor(instance: JournalEntryType | JournalEntryType[])
+JournalEntry.equals(other: unknown): boolean
+JournalEntry.getActualInstance(): JournalEntryType
+JournalEntry.getMatchedInstances(): JournalEntryType[]
+JournalEntry.isLinesEntry(): boolean
+JournalEntry.isTextEntry(): boolean
+JournalEntry.readonly __isAnyOfComposite: true
+JournalEntry.static readonly ANY_OF_SCHEMAS: string[]
+JournalEntry.toJSON(): unknown
 JsonLinesStream.close(): Promise<void>
 JsonLinesStream.constructor<T>(source: ByteStream, decoder: (line: string) => T, maxLineBytes: number, method: string, path: string, recordSeparated?: boolean)
 JsonLinesStream.get headers: ResponseHeaders
@@ -944,6 +977,18 @@ Letter.static readonly __requiredNullableFields: ReadonlySet<string>
 Letter.static readonly __stringDecimalFields: ReadonlySet<string>
 Letter.static readonly __uuidFields: ReadonlySet<string>
 Letter.with(patch: Partial<Letter>): Letter
+LinesEntry.__validate(): void
+LinesEntry.constructor(data?: Partial<LinesEntry>)
+LinesEntry.equals(other: unknown): boolean
+LinesEntry.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+LinesEntry.readonly lines: string[]
+LinesEntry.readonly type: "entry"
+LinesEntry.static readonly __decimalFields: ReadonlySet<string>
+LinesEntry.static readonly __propertyNames: ReadonlySet<string>
+LinesEntry.static readonly __requiredNullableFields: ReadonlySet<string>
+LinesEntry.static readonly __stringDecimalFields: ReadonlySet<string>
+LinesEntry.static readonly __uuidFields: ReadonlySet<string>
+LinesEntry.with(patch: Partial<LinesEntry>): LinesEntry
 ListPetArchiveOptions.readonly cursor?: string | undefined
 ListPetCatalogOptions.readonly bucket?: Bucket | undefined
 ListPetCatalogOptions.readonly cursor?: string | undefined
@@ -1612,9 +1657,9 @@ PetEventPage.static readonly __uuidFields: ReadonlySet<string>
 PetEventPage.with(patch: Partial<PetEventPage>): PetEventPage
 PetFood.asDryFood(): DryFood | null
 PetFood.asWetFood(): WetFood | null
-PetFood.constructor(instance: PetFoodType)
+PetFood.constructor(instance: PetFoodType2)
 PetFood.equals(other: unknown): boolean
-PetFood.getActualInstance(): PetFoodType
+PetFood.getActualInstance(): PetFoodType2
 PetFood.isDryFood(): boolean
 PetFood.isWetFood(): boolean
 PetFood.static readonly DISCRIMINATOR_MAPPING: Record<string, string>
@@ -2278,6 +2323,29 @@ SseStream.static open<T>(opener: (lastEventId: string) => Promise<ByteStream>, d
 SseStream.toJSON(): Record<string, unknown>
 SseStream.toString(): string
 SsoAuthAuthenticator.constructor(host: string, clientId?: string, clientSecret?: string, redirectUri?: string)
+StampBase.__validate(): void
+StampBase.constructor(data?: Partial<StampBase>)
+StampBase.equals(other: unknown): boolean
+StampBase.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+StampBase.readonly id?: string | undefined
+StampBase.static readonly __decimalFields: ReadonlySet<string>
+StampBase.static readonly __propertyNames: ReadonlySet<string>
+StampBase.static readonly __requiredNullableFields: ReadonlySet<string>
+StampBase.static readonly __stringDecimalFields: ReadonlySet<string>
+StampBase.static readonly __uuidFields: ReadonlySet<string>
+StampBase.with(patch: Partial<StampBase>): StampBase
+StampedRecord.__validate(): void
+StampedRecord.constructor(data?: Partial<StampedRecord>)
+StampedRecord.equals(other: unknown): boolean
+StampedRecord.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+StampedRecord.readonly id?: string | undefined
+StampedRecord.readonly object: "stamp"
+StampedRecord.static readonly __decimalFields: ReadonlySet<string>
+StampedRecord.static readonly __propertyNames: ReadonlySet<string>
+StampedRecord.static readonly __requiredNullableFields: ReadonlySet<string>
+StampedRecord.static readonly __stringDecimalFields: ReadonlySet<string>
+StampedRecord.static readonly __uuidFields: ReadonlySet<string>
+StampedRecord.with(patch: Partial<StampedRecord>): StampedRecord
 StateConflict.__validate(): void
 StateConflict.constructor(data?: Partial<StateConflict>)
 StateConflict.equals(other: unknown): boolean
@@ -2375,6 +2443,10 @@ StoreApi.searchStore(options?: SearchStoreOptions, requestOptions?: RequestOptio
 StoreApi.searchStoreWithHttpInfo(options?: SearchStoreOptions, requestOptions?: RequestOptions): Promise<ApiResult<Array<Order>>>
 StoreApi.submitAllowance(allowance: DeepInput<Allowance>, requestOptions?: RequestOptions): Promise<void>
 StoreApi.submitAllowanceWithHttpInfo(allowance: DeepInput<Allowance>, requestOptions?: RequestOptions): Promise<ApiResult<void>>
+StoreApi.submitTicket(submitTicket: DeepInput<SubmitTicket>, options?: SubmitTicketOptions, requestOptions?: RequestOptions): Promise<SubmitTicket>
+StoreApi.submitTicketWithHttpInfo(submitTicket: DeepInput<SubmitTicket>, options?: SubmitTicketOptions, requestOptions?: RequestOptions): Promise<ApiResult<SubmitTicket>>
+StoreApi.submitTicket_1(requestOptions?: RequestOptions): Promise<void>
+StoreApi.submitTicket_1WithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<void>>
 StoreApi.traceMemo(memoId: string, requestOptions?: RequestOptions): Promise<void>
 StoreApi.traceMemoWithHttpInfo(memoId: string, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 StoreApi.watchNoticesStream(streamOptions?: StreamOptions): Promise<SseStream<string>>
@@ -2437,6 +2509,10 @@ StoreApiInterface.searchStore(options?: SearchStoreOptions, requestOptions?: Req
 StoreApiInterface.searchStoreWithHttpInfo(options?: SearchStoreOptions, requestOptions?: RequestOptions): Promise<ApiResult<Array<Order>>>
 StoreApiInterface.submitAllowance(allowance: DeepInput<Allowance>, requestOptions?: RequestOptions): Promise<void>
 StoreApiInterface.submitAllowanceWithHttpInfo(allowance: DeepInput<Allowance>, requestOptions?: RequestOptions): Promise<ApiResult<void>>
+StoreApiInterface.submitTicket(submitTicket: DeepInput<SubmitTicket>, options?: SubmitTicketOptions, requestOptions?: RequestOptions): Promise<SubmitTicket>
+StoreApiInterface.submitTicketWithHttpInfo(submitTicket: DeepInput<SubmitTicket>, options?: SubmitTicketOptions, requestOptions?: RequestOptions): Promise<ApiResult<SubmitTicket>>
+StoreApiInterface.submitTicket_1(requestOptions?: RequestOptions): Promise<void>
+StoreApiInterface.submitTicket_1WithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<void>>
 StoreApiInterface.traceMemo(memoId: string, requestOptions?: RequestOptions): Promise<void>
 StoreApiInterface.traceMemoWithHttpInfo(memoId: string, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 StoreApiInterface.watchNoticesStream(streamOptions?: StreamOptions): Promise<SseStream<string>>
@@ -2461,6 +2537,19 @@ StrictTag.static readonly __strictDeclaredKeys: ReadonlySet<string>
 StrictTag.static readonly __stringDecimalFields: ReadonlySet<string>
 StrictTag.static readonly __uuidFields: ReadonlySet<string>
 StrictTag.with(patch: Partial<StrictTag>): StrictTag
+SubmitTicket.__validate(): void
+SubmitTicket.constructor(data?: Partial<SubmitTicket>)
+SubmitTicket.equals(other: unknown): boolean
+SubmitTicket.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+SubmitTicket.readonly reply_channels?: SubmitTicketReplyChannelsEnum[] | undefined
+SubmitTicket.readonly subject: string
+SubmitTicket.static readonly __decimalFields: ReadonlySet<string>
+SubmitTicket.static readonly __propertyNames: ReadonlySet<string>
+SubmitTicket.static readonly __requiredNullableFields: ReadonlySet<string>
+SubmitTicket.static readonly __stringDecimalFields: ReadonlySet<string>
+SubmitTicket.static readonly __uuidFields: ReadonlySet<string>
+SubmitTicket.with(patch: Partial<SubmitTicket>): SubmitTicket
+SubmitTicketOptions.readonly xTicketChannel?: string | undefined
 Subscription.__validate(): void
 Subscription.constructor(data?: Partial<Subscription>)
 Subscription.equals(other: unknown): boolean
@@ -2551,6 +2640,18 @@ TextChoice.static readonly __requiredNullableFields: ReadonlySet<string>
 TextChoice.static readonly __stringDecimalFields: ReadonlySet<string>
 TextChoice.static readonly __uuidFields: ReadonlySet<string>
 TextChoice.with(patch: Partial<TextChoice>): TextChoice
+TextEntry.__validate(): void
+TextEntry.constructor(data?: Partial<TextEntry>)
+TextEntry.equals(other: unknown): boolean
+TextEntry.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+TextEntry.readonly text: string
+TextEntry.readonly type: "entry"
+TextEntry.static readonly __decimalFields: ReadonlySet<string>
+TextEntry.static readonly __propertyNames: ReadonlySet<string>
+TextEntry.static readonly __requiredNullableFields: ReadonlySet<string>
+TextEntry.static readonly __stringDecimalFields: ReadonlySet<string>
+TextEntry.static readonly __uuidFields: ReadonlySet<string>
+TextEntry.with(patch: Partial<TextEntry>): TextEntry
 TitledDiscriminatedMembers.asDryFood(): DryFood | null
 TitledDiscriminatedMembers.asWetFood(): WetFood | null
 TitledDiscriminatedMembers.constructor(instance: TitledDiscriminatedMembersType)
@@ -2827,6 +2928,8 @@ abstract class GetMemoServer
 abstract class GetMultiServerPetInfoServer
 abstract class GetPetByIdServer
 abstract class GetStagingPetInfoServer
+class AccessRefusal
+class AccessRefusalError
 class Account
 class AddPetPhotosRequest
 class AdminBasicAuthenticator extends BasicAuthenticator
@@ -2906,6 +3009,7 @@ class HeadMemoResponseHeaders
 class HealthApi extends BaseApi implements HealthApiInterface
 class InternalApiKeyAuthenticator extends ApiKeyAuthenticator
 class InternalServerError<T = unknown> extends ServerError<T>
+class JournalEntry
 class JsonLinesStream<T> implements AsyncIterableIterator<T>, AsyncDisposable
 class Label
 class LabelFilter
@@ -2914,6 +3018,7 @@ class LabelNot
 class Ledger
 class LegacyAuthPasswordAuthenticator extends OAuth2PasswordAuthenticator
 class Letter
+class LinesEntry
 class ListPetFeedResponseHeaders
 class LockedError<T = unknown> extends ClientError<T>
 class MachineAuthClientCredentialsAuthenticator extends OAuth2ClientCredentialsAuthenticator
@@ -3024,12 +3129,15 @@ class Sparse
 class Square extends Shape
 class SseStream<T> implements AsyncIterableIterator<ServerSentEvent<T>>, AsyncDisposable
 class SsoAuthAuthenticator extends OpenIdConnectAuthenticator
+class StampBase
+class StampedRecord
 class StateConflict
 class StateConflictError extends ClientError<StateConflict>
 class StockItem
 class StoreApi extends BaseApi implements StoreApiInterface
 class StreamError extends NetworkError
 class StrictTag
+class SubmitTicket
 class Subscription
 class Surgery
 class Tag
@@ -3037,6 +3145,7 @@ class Tagged
 class Task
 class TasksApi extends BaseApi implements TasksApiInterface
 class TextChoice
+class TextEntry
 class TitledDiscriminatedMembers
 class TitledMembers
 class Token
@@ -3099,7 +3208,9 @@ const IdOrCodeVariants: readonly string[]
 const LabelOrNote: new () => LabelOrNote
 const LabelOrNoteVariants: readonly string[]
 const LetterRoute: new () => LetterRoute
+const LinesEntryTypeEnum: { readonly Entry: "entry"; }
 const OrderStatusEnum: { readonly Placed: "placed"; readonly Approved: "approved"; readonly Delivered: "delivered"; }
+const PetFoodType: { readonly Dry: "dry"; readonly Wet: "wet"; }
 const PetStatusEnum: { readonly Available: "available"; readonly Pending: "pending"; readonly Sold: "sold"; }
 const PetWithOwnerStatusEnum: { readonly Available: "available"; readonly Pending: "pending"; readonly Sold: "sold"; }
 const Phase2: { readonly Warmup: "warmup"; readonly Steady: "steady"; }
@@ -3116,11 +3227,14 @@ const Separator: { readonly SPACE1: " "; readonly VALUE00400040: "@@"; readonly 
 const SetPetAvatarThumbnailRequest: new () => SetPetAvatarThumbnailRequest
 const SetPetAvatarThumbnailRequestVariants: readonly string[]
 const Stage: { readonly OnHold: "paused"; readonly Active: "active"; readonly Active2: "live"; }
+const StampedRecordObjectEnum: { readonly Stamp: "stamp"; }
+const SubmitTicketReplyChannelsEnum: { readonly Text: "text"; readonly Audio: "audio"; }
 const SubscriptionIntervalEnum: { readonly MONTHLY: "month"; readonly YEARLY: "year"; }
 const Swatch: { readonly Red: "red"; readonly Green: "green"; readonly Blue: "blue"; }
 const TaggedModesEnum: { readonly Low: "low"; readonly High: "high"; }
 const Tally: new () => Tally
 const TallyVariants: readonly string[]
+const TextEntryTypeEnum: { readonly Entry: "entry"; }
 const Tier: { readonly Small: "s"; readonly Medium: "m"; readonly Large: "l"; }
 const TracingConfiguration: new () => TracingConfiguration
 const TracingConfigurationVariants: readonly string[]
@@ -3195,6 +3309,7 @@ interface ServerSentEvent<T>
 interface SetPetPreferencesOptions
 interface StoreApiInterface
 interface StreamOptions extends RequestOptions
+interface SubmitTicketOptions
 interface TasksApiInterface
 interface UploadPetCertificateOptions
 interface UploadPetDocumentOptions
@@ -3243,13 +3358,16 @@ type GetMultiServerPetInfoServerRegionalRegion = (typeof GetMultiServerPetInfoSe
 type GetStagingPetInfoServerEnvironment = (typeof GetStagingPetInfoServerEnvironment)[keyof typeof GetStagingPetInfoServerEnvironment]
 type GetStagingPetInfoServerVersion = (typeof GetStagingPetInfoServerVersion)[keyof typeof GetStagingPetInfoServerVersion]
 type IdOrCode = string
+type JournalEntryType = TextEntry | LinesEntry
 type LabelFilterType = LabelMatch | LabelNot
 type LabelOrNote = string | Note
 type LetterRoute = [string, number]
+type LinesEntryTypeEnum = (typeof LinesEntryTypeEnum)[keyof typeof LinesEntryTypeEnum]
 type Model2faSettingsValueValueType = Note | Tagged
 type OrderStatusEnum = (typeof OrderStatusEnum)[keyof typeof OrderStatusEnum]
 type ParcelType = Letter | Packet
-type PetFoodType = DryFood | WetFood
+type PetFoodType = (typeof PetFoodType)[keyof typeof PetFoodType]
+type PetFoodType2 = DryFood | WetFood
 type PetStatusEnum = (typeof PetStatusEnum)[keyof typeof PetStatusEnum]
 type PetTreatmentType = Medication | Surgery
 type PetWithOwnerStatusEnum = (typeof PetWithOwnerStatusEnum)[keyof typeof PetWithOwnerStatusEnum]
@@ -3269,11 +3387,14 @@ type SetPetAvatarThumbnailRequest = Uint8Array | Array<Uint8Array>
 type SlotChoice2Type = SlotChoice | object
 type SlotChoiceType = TextChoice | NumberChoice
 type Stage = (typeof Stage)[keyof typeof Stage]
+type StampedRecordObjectEnum = (typeof StampedRecordObjectEnum)[keyof typeof StampedRecordObjectEnum]
 type StatusErrorFactory = (statusCode: number, message: string, responseHeaders: ResponseHeaders | null, responseBody: string | null, errorBody: unknown, options?: ApiErrorOptions,) => ApiError
+type SubmitTicketReplyChannelsEnum = (typeof SubmitTicketReplyChannelsEnum)[keyof typeof SubmitTicketReplyChannelsEnum]
 type SubscriptionIntervalEnum = (typeof SubscriptionIntervalEnum)[keyof typeof SubscriptionIntervalEnum]
 type Swatch = (typeof Swatch)[keyof typeof Swatch]
 type TaggedModesEnum = (typeof TaggedModesEnum)[keyof typeof TaggedModesEnum]
 type Tally = { [key: string]: number } | Medication
+type TextEntryTypeEnum = (typeof TextEntryTypeEnum)[keyof typeof TextEntryTypeEnum]
 type Tier = (typeof Tier)[keyof typeof Tier]
 type TitledDiscriminatedMembersType = DryFood | WetFood
 type TitledMembersType = Note | Tagged

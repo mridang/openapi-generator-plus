@@ -1229,6 +1229,12 @@ defmodule PetstoreClient.ClientTest do
     assert :submit_allowance in store_listed
     assert :submit_allowance! in store_listed
     assert :submit_allowance_with_http_info in store_listed
+    assert :submit_ticket in store_listed
+    assert :submit_ticket! in store_listed
+    assert :submit_ticket_with_http_info in store_listed
+    assert :submit_ticket_0 in store_listed
+    assert :submit_ticket_0! in store_listed
+    assert :submit_ticket_0_with_http_info in store_listed
     assert :trace_memo in store_listed
     assert :trace_memo! in store_listed
     assert :trace_memo_with_http_info in store_listed

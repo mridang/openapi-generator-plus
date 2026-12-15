@@ -104,8 +104,8 @@ public class OAuth2DeviceAuthorizationAuthenticator: BaseAuthenticator, HttpAwar
     /// (RFC 8628 section 3.1). Showing the user code and the verification URI
     /// to the user is the caller's job.
     ///
-    /// - Throws: ``OAuth2ServerError`` for a non-2xx answer and
-    ///   ``OAuth2TokenError`` for a 2xx answer that cannot be used.
+    /// - Throws: ``OAuth2ServerException`` for a non-2xx answer and
+    ///   ``OAuth2TokenException`` for a 2xx answer that cannot be used.
     public func requestDeviceAuthorization() async throws -> DeviceAuthorization {
         var params = ["client_id": clientID]
         if !scopes.isEmpty {
@@ -121,14 +121,14 @@ public class OAuth2DeviceAuthorizationAuthenticator: BaseAuthenticator, HttpAwar
         guard let data = body.data(using: .utf8),
             let json = try? JSONSerialization.jsonObject(with: data, options: [.fragmentsAllowed])
         else {
-            throw OAuth2TokenError.invalidResponse("Device authorization response is not valid JSON")
+            throw OAuth2TokenException.invalidResponse("Device authorization response is not valid JSON")
         }
         guard let fields = json as? [String: Any] else {
-            throw OAuth2TokenError.invalidResponse("Device authorization response is not a JSON object")
+            throw OAuth2TokenException.invalidResponse("Device authorization response is not a JSON object")
         }
         func required(_ name: String) throws -> String {
             guard let value = fields[name] as? String, !value.isEmpty else {
-                throw OAuth2TokenError.invalidResponse(
+                throw OAuth2TokenException.invalidResponse(
                     "Device authorization response missing or empty \(name) field")
             }
             return value
@@ -155,8 +155,8 @@ public class OAuth2DeviceAuthorizationAuthenticator: BaseAuthenticator, HttpAwar
     ///
     /// `authorization_pending` keeps polling and `slow_down` adds five seconds
     /// to the interval. A success replaces the session; any other error ends
-    /// polling with that ``OAuth2ServerError``. Polling stops with an
-    /// ``OAuth2TokenError`` once the authorization's `expires_in` has passed.
+    /// polling with that ``OAuth2ServerException``. Polling stops with an
+    /// ``OAuth2TokenException`` once the authorization's `expires_in` has passed.
     public func pollForToken(_ authorization: DeviceAuthorization) async throws {
         let params = [
             "grant_type": Self.deviceCodeGrantType,
@@ -168,30 +168,30 @@ public class OAuth2DeviceAuthorizationAuthenticator: BaseAuthenticator, HttpAwar
         var interval = authorization.interval
         while true {
             if clock.uptime().timeInterval - started + TimeInterval(interval) > TimeInterval(authorization.expiresIn) {
-                throw OAuth2TokenError.invalidResponse(
+                throw OAuth2TokenException.invalidResponse(
                     "Device authorization expired before the user approved it")
             }
             try await clock.sleep(for: .seconds(interval))
             do {
                 try await tokenManager.exchange(tokenURL: tokenURL, params: params)
                 return
-            } catch let error as OAuth2ServerError where error.code == "authorization_pending" {
+            } catch let error as OAuth2ServerException where error.code == "authorization_pending" {
                 continue
-            } catch let error as OAuth2ServerError where error.code == "slow_down" {
+            } catch let error as OAuth2ServerException where error.code == "slow_down" {
                 interval += Self.slowDownIncrement
             }
         }
     }
 
     /// Returns the Bearer authentication header with a valid access token, or
-    /// throws ``OAuth2AuthorizationCodeError/deviceTokenNotPolled`` before
+    /// throws ``OAuth2AuthorizationCodeException/deviceTokenNotPolled`` before
     /// ``pollForToken(_:)`` has obtained a token, or the error of a failed
     /// refresh.
     ///
     /// Equivalent to ``authHeaders()``.
     public func authHeadersOrThrow() async throws -> [String: String] {
         guard tokenManager.exchanged else {
-            throw OAuth2AuthorizationCodeError.deviceTokenNotPolled
+            throw OAuth2AuthorizationCodeException.deviceTokenNotPolled
         }
         let params: [String: String] = [
             "grant_type": "refresh_token",
@@ -204,7 +204,7 @@ public class OAuth2DeviceAuthorizationAuthenticator: BaseAuthenticator, HttpAwar
 
     /// Returns the Bearer authentication header with a valid access token.
     ///
-    /// Throws ``OAuth2AuthorizationCodeError/deviceTokenNotPolled`` before
+    /// Throws ``OAuth2AuthorizationCodeException/deviceTokenNotPolled`` before
     /// ``pollForToken(_:)`` has obtained a token, and rethrows a token refresh
     /// failure, so the request is never sent unauthenticated.
     override public func authHeaders() async throws -> [String: String] {

@@ -292,15 +292,15 @@ func TestOpenIdConnectAuthenticator_ThrowsWhenNoApiClientInjected(t *testing.T) 
 	if !errors.Is(err, oauth.ErrApiClientNotInjected) {
 		t.Fatalf("expected ErrApiClientNotInjected, got %v", err)
 	}
-	var root apierrors.{{errorPrefix}}Error
+	var root apierrors.{{errorPrefix}}Exception
 	if errors.As(err, &root) {
-		t.Errorf("a wrong call order must not be a {{errorPrefix}}Error, got %T", err)
+		t.Errorf("a wrong call order must not be a {{errorPrefix}}Exception, got %T", err)
 	}
 }
 
 // OIDC discovery is an HTTP call like any other: an unparseable document is a
-// *SerializationError, a transport failure is returned unchanged as the
-// *NetworkError / *NetworkTimeoutError it already is, and AuthHeadersOrError
+// *SerializationException, a transport failure is returned unchanged as the
+// *NetworkException / *NetworkTimeoutException it already is, and AuthHeadersOrError
 // surfaces the same error instead of sending the request unauthenticated.
 // bhv: authoidc016
 func TestOpenIdConnectAuthenticator_MalformedDiscoveryDocumentRaisesSerializationException(t *testing.T) {
@@ -311,37 +311,37 @@ func TestOpenIdConnectAuthenticator_MalformedDiscoveryDocumentRaisesSerializatio
 	authObj := createOpenIdConnectAuthenticator()
 	authObj.SetApiClient(malformed)
 	_, err := authObj.AuthHeadersOrError()
-	var serErr *apierrors.SerializationError
+	var serErr *apierrors.SerializationException
 	if !errors.As(err, &serErr) {
-		t.Errorf("expected *SerializationError for a malformed discovery document, got %T: %v", err, err)
+		t.Errorf("expected *SerializationException for a malformed discovery document, got %T: %v", err, err)
 	}
 }
 
 // bhv: authoidc006
 func TestOpenIdConnectAuthenticator_DiscoveryTransportFailurePropagatesNetworkException(t *testing.T) {
 	t.Parallel()
-	timeout := apierrors.NewNetworkTimeoutError("request timed out", errors.New("deadline exceeded"))
+	timeout := apierrors.NewNetworkTimeoutException("request timed out", errors.New("deadline exceeded"))
 	unreachable := &fakeOIDCClient{responses: []fakeOIDCResponse{
 		{err: timeout},
 	}}
 	authObj := createOpenIdConnectAuthenticator()
 	authObj.SetApiClient(unreachable)
 	_, err := authObj.BuildAuthorizationURL("")
-	var timeoutErr *apierrors.NetworkTimeoutError
+	var timeoutErr *apierrors.NetworkTimeoutException
 	if !errors.As(err, &timeoutErr) {
-		t.Errorf("expected *NetworkTimeoutError for a discovery timeout, got %T: %v", err, err)
+		t.Errorf("expected *NetworkTimeoutException for a discovery timeout, got %T: %v", err, err)
 	}
 
-	refused := apierrors.NewNetworkError("request failed", errors.New("connection refused"))
+	refused := apierrors.NewNetworkException("request failed", errors.New("connection refused"))
 	unreachable = &fakeOIDCClient{responses: []fakeOIDCResponse{
 		{err: refused},
 	}}
 	authObj = createOpenIdConnectAuthenticator()
 	authObj.SetApiClient(unreachable)
 	_, err = authObj.BuildAuthorizationURL("")
-	var netErr *apierrors.NetworkError
+	var netErr *apierrors.NetworkException
 	if !errors.As(err, &netErr) || netErr.StatusCode() != 0 {
-		t.Errorf("expected *NetworkError with status 0 for a refused discovery request, got %T: %v", err, err)
+		t.Errorf("expected *NetworkException with status 0 for a refused discovery request, got %T: %v", err, err)
 	}
 }
 
@@ -366,9 +366,9 @@ func TestOpenIdConnectAuthenticator_ThrowsWhenDiscoveryMissingAuthorizationEndpo
 	if !strings.Contains(err.Error(), "oidc discovery document is missing 'authorization_endpoint'") {
 		t.Errorf("expected harmonized missing-endpoint message, got %v", err)
 	}
-	var serErr *apierrors.SerializationError
+	var serErr *apierrors.SerializationException
 	if !errors.As(err, &serErr) {
-		t.Errorf("expected *SerializationError for an incomplete discovery document, got %T", err)
+		t.Errorf("expected *SerializationException for an incomplete discovery document, got %T", err)
 	}
 }
 
@@ -390,9 +390,9 @@ func TestOpenIdConnectAuthenticator_ThrowsWhenDiscoveryMissingTokenEndpoint(t *t
 	if !strings.Contains(err.Error(), "token_endpoint") {
 		t.Errorf("expected error to mention token_endpoint, got %v", err)
 	}
-	var serErr *apierrors.SerializationError
+	var serErr *apierrors.SerializationException
 	if !errors.As(err, &serErr) {
-		t.Errorf("expected *SerializationError for an incomplete discovery document, got %T", err)
+		t.Errorf("expected *SerializationException for an incomplete discovery document, got %T", err)
 	}
 }
 
@@ -424,9 +424,9 @@ func TestOpenIdConnectAuthenticator_ThrowsWhenDiscoveryIssuerDoesNotMatchTheDisc
 			}
 			continue
 		}
-		var serErr *apierrors.SerializationError
+		var serErr *apierrors.SerializationException
 		if !errors.As(err, &serErr) {
-			t.Errorf("%q: expected *SerializationError, got %T: %v", tc.issuer, err, err)
+			t.Errorf("%q: expected *SerializationException, got %T: %v", tc.issuer, err, err)
 			continue
 		}
 		if !strings.Contains(err.Error(), "oidc discovery document issuer does not match the discovery URL") {
@@ -464,9 +464,9 @@ func TestOpenIdConnectAuthenticator_DiscoveryRejectsAClearTextEndpointUnlessItIs
 			}
 			continue
 		}
-		var serErr *apierrors.SerializationError
+		var serErr *apierrors.SerializationException
 		if !errors.As(err, &serErr) {
-			t.Errorf("%q: expected *SerializationError, got %T: %v", tc.endpoint, err, err)
+			t.Errorf("%q: expected *SerializationException, got %T: %v", tc.endpoint, err, err)
 			continue
 		}
 		if !strings.Contains(err.Error(), "oidc discovery token_endpoint must use https") {
@@ -570,9 +570,9 @@ func TestOpenIdConnectAuthenticator_ADiscoveredEndpointThatIsNotHttpsIsRejected(
 	authObj.SetApiClient(client)
 
 	_, err := authObj.BuildAuthorizationURL("")
-	var serErr *apierrors.SerializationError
+	var serErr *apierrors.SerializationException
 	if !errors.As(err, &serErr) {
-		t.Fatalf("expected *SerializationError, got %T: %v", err, err)
+		t.Fatalf("expected *SerializationException, got %T: %v", err, err)
 	}
 	if !strings.Contains(err.Error(), "oidc discovery authorization_endpoint must use https") {
 		t.Errorf("unexpected message %v", err)
@@ -590,9 +590,9 @@ func TestOpenIdConnectAuthenticator_AFailedDiscoveryRequestReportsItsMethodAndPa
 	authObj.SetApiClient(client)
 
 	_, err := authObj.BuildAuthorizationURL("")
-	var apiErr *apierrors.ApiError
+	var apiErr *apierrors.ApiException
 	if !errors.As(err, &apiErr) {
-		t.Fatalf("expected *ApiError, got %T: %v", err, err)
+		t.Fatalf("expected *ApiException, got %T: %v", err, err)
 	}
 	if got, want := apiErr.RequestMethod(), "GET"; got != want {
 		t.Errorf("expected request method %q, got %q", want, got)
@@ -622,9 +622,9 @@ func TestOpenIdConnectAuthenticator_ThrowsWhenDiscoveryReturnsANon2xxStatus(t *t
 	if !strings.Contains(err.Error(), "status code 500") {
 		t.Errorf("expected error to mention status code 500, got %v", err)
 	}
-	var internal *apierrors.InternalServerError
+	var internal *apierrors.InternalServerErrorException
 	if !errors.As(err, &internal) || internal.StatusCode() != 500 {
-		t.Errorf("expected *InternalServerError with status 500, got %T: %v", err, err)
+		t.Errorf("expected *InternalServerErrorException with status 500, got %T: %v", err, err)
 	}
 }
 
@@ -637,9 +637,9 @@ func TestOpenIdConnectAuthenticator_Discovery404RaisesNotFoundException(t *testi
 	authObj := createOpenIdConnectAuthenticator()
 	authObj.SetApiClient(notFound)
 	_, err := authObj.BuildAuthorizationURL("")
-	var notFoundErr *apierrors.NotFoundError
+	var notFoundErr *apierrors.NotFoundException
 	if !errors.As(err, &notFoundErr) {
-		t.Errorf("expected *NotFoundError for a 404 discovery response, got %T: %v", err, err)
+		t.Errorf("expected *NotFoundException for a 404 discovery response, got %T: %v", err, err)
 	}
 }
 
@@ -1064,9 +1064,9 @@ func TestOpenIdConnectAuthenticator_ADiscoveryDocumentThatIsNotAJSONObjectRaises
 	authObj := createOpenIdConnectAuthenticator()
 	authObj.SetApiClient(client)
 	_, err := authObj.AuthHeadersOrError()
-	var serErr *apierrors.SerializationError
+	var serErr *apierrors.SerializationException
 	if !errors.As(err, &serErr) {
-		t.Fatalf("expected *SerializationError, got %T: %v", err, err)
+		t.Fatalf("expected *SerializationException, got %T: %v", err, err)
 	}
 	if serErr.Message() != "oidc discovery document is not valid JSON" {
 		t.Errorf("expected the canonical message, got %q", serErr.Message())
@@ -1109,9 +1109,9 @@ func TestOpenIdConnectAuthenticator_ADiscoveryDocumentWhoseIssuerNamesAnotherSer
 	authObj.SetApiClient(client)
 
 	_, err := authObj.BuildAuthorizationURL("")
-	var serErr *apierrors.SerializationError
+	var serErr *apierrors.SerializationException
 	if !errors.As(err, &serErr) {
-		t.Fatalf("expected *SerializationError, got %T: %v", err, err)
+		t.Fatalf("expected *SerializationException, got %T: %v", err, err)
 	}
 }
 
@@ -1132,9 +1132,9 @@ func TestOpenIdConnectAuthenticator_AFailedOIDCDiscoveryRequestReportsItsRequest
 	authObj.SetApiClient(client)
 
 	_, err := authObj.BuildAuthorizationURL("")
-	var apiErr *apierrors.ApiError
+	var apiErr *apierrors.ApiException
 	if !errors.As(err, &apiErr) {
-		t.Fatalf("expected *ApiError, got %T: %v", err, err)
+		t.Fatalf("expected *ApiException, got %T: %v", err, err)
 	}
 	if got, want := apiErr.RequestPath(), "/.well-known/openid-configuration"; got != want {
 		t.Errorf("expected request path %q without the query, got %q", want, got)
@@ -1191,12 +1191,12 @@ func oidcAuthenticatorReturning(t *testing.T, idTokenFor func(nonce string) stri
 	return authObj
 }
 
-// requireOAuth2TokenError fails unless err is an *OAuth2TokenError with message.
-func requireOAuth2TokenError(t *testing.T, err error, message string) {
+// requireOAuth2TokenException fails unless err is an *OAuth2TokenException with message.
+func requireOAuth2TokenException(t *testing.T, err error, message string) {
 	t.Helper()
-	var tokenErr *apierrors.OAuth2TokenError
+	var tokenErr *apierrors.OAuth2TokenException
 	if !errors.As(err, &tokenErr) {
-		t.Fatalf("expected *OAuth2TokenError, got %T: %v", err, err)
+		t.Fatalf("expected *OAuth2TokenException, got %T: %v", err, err)
 	}
 	if tokenErr.Message() != message {
 		t.Errorf("expected %q, got %q", message, tokenErr.Message())
@@ -1259,7 +1259,7 @@ func TestOpenIdConnectAuthenticator_AnIdTokenWithADifferentNonceFromTheAuthoriza
 		return oidcIDToken(oidcClaims(nonce, map[string]any{"nonce": "replayed"}))
 	})
 
-	requireOAuth2TokenError(t, authObj.ExchangeCode("oidc-code"), "The id_token nonce does not match the authorization request")
+	requireOAuth2TokenException(t, authObj.ExchangeCode("oidc-code"), "The id_token nonce does not match the authorization request")
 }
 
 // bhv: authoidc037
@@ -1269,7 +1269,7 @@ func TestOpenIdConnectAuthenticator_AnIdTokenWithADifferentIssuerFromTheDiscover
 		return oidcIDToken(oidcClaims(nonce, map[string]any{"iss": "https://evil.example.com"}))
 	})
 
-	requireOAuth2TokenError(t, authObj.ExchangeCode("oidc-code"), "The id_token issuer does not match the discovered issuer")
+	requireOAuth2TokenException(t, authObj.ExchangeCode("oidc-code"), "The id_token issuer does not match the discovered issuer")
 }
 
 // bhv: authoidc038
@@ -1279,7 +1279,7 @@ func TestOpenIdConnectAuthenticator_AnIdTokenWhoseAudienceLacksTheClientIdIsReje
 		return oidcIDToken(oidcClaims(nonce, map[string]any{"aud": "other-client"}))
 	})
 
-	requireOAuth2TokenError(t, authObj.ExchangeCode("oidc-code"), "The id_token audience does not contain the client id")
+	requireOAuth2TokenException(t, authObj.ExchangeCode("oidc-code"), "The id_token audience does not contain the client id")
 }
 
 // bhv: authoidc039
@@ -1289,7 +1289,7 @@ func TestOpenIdConnectAuthenticator_AnIdTokenExpiredBeyondTheClockSkewIsRejected
 		return oidcIDToken(oidcClaims(nonce, map[string]any{"exp": time.Now().Unix() - 120}))
 	})
 
-	requireOAuth2TokenError(t, authObj.ExchangeCode("oidc-code"), "The id_token has expired")
+	requireOAuth2TokenException(t, authObj.ExchangeCode("oidc-code"), "The id_token has expired")
 }
 
 // bhv: authoidc040
@@ -1297,7 +1297,7 @@ func TestOpenIdConnectAuthenticator_AnIdTokenThatIsNotADecodableJWTIsRejectedWit
 	t.Parallel()
 	authObj := oidcAuthenticatorReturning(t, func(string) string { return "not-a-jwt" })
 
-	requireOAuth2TokenError(t, authObj.ExchangeCode("oidc-code"), "The id_token is malformed")
+	requireOAuth2TokenException(t, authObj.ExchangeCode("oidc-code"), "The id_token is malformed")
 }
 
 // bhv: authoidc041

@@ -1,5 +1,23 @@
 [
   {
+    "name": "com.example.petstore.models.AccessRefusal",
+    "allDeclaredConstructors": true,
+    "allDeclaredFields": true,
+    "allDeclaredMethods": true,
+    "allPublicConstructors": true,
+    "allPublicFields": true,
+    "allPublicMethods": true
+  },
+  {
+    "name": "com.example.petstore.models.AccessRefusalError",
+    "allDeclaredConstructors": true,
+    "allDeclaredFields": true,
+    "allDeclaredMethods": true,
+    "allPublicConstructors": true,
+    "allPublicFields": true,
+    "allPublicMethods": true
+  },
+  {
     "name": "com.example.petstore.models.Account",
     "allDeclaredConstructors": true,
     "allDeclaredFields": true,
@@ -524,6 +542,22 @@
     "allPublicMethods": true
   },
   {
+    "name": "com.example.petstore.models.JournalEntry",
+    "allDeclaredConstructors": true,
+    "allDeclaredFields": true,
+    "allDeclaredMethods": true,
+    "allPublicConstructors": true,
+    "allPublicFields": true,
+    "allPublicMethods": true
+  },
+  {
+    "name": "com.example.petstore.models.JournalEntry$TypeEnum",
+    "allDeclaredFields": true,
+    "allDeclaredMethods": true,
+    "allPublicFields": true,
+    "allPublicMethods": true
+  },
+  {
     "name": "com.example.petstore.models.Label",
     "allDeclaredConstructors": true,
     "allDeclaredFields": true,
@@ -592,6 +626,22 @@
     "allDeclaredFields": true,
     "allDeclaredMethods": true,
     "allPublicConstructors": true,
+    "allPublicFields": true,
+    "allPublicMethods": true
+  },
+  {
+    "name": "com.example.petstore.models.LinesEntry",
+    "allDeclaredConstructors": true,
+    "allDeclaredFields": true,
+    "allDeclaredMethods": true,
+    "allPublicConstructors": true,
+    "allPublicFields": true,
+    "allPublicMethods": true
+  },
+  {
+    "name": "com.example.petstore.models.LinesEntry$TypeEnum",
+    "allDeclaredFields": true,
+    "allDeclaredMethods": true,
     "allPublicFields": true,
     "allPublicMethods": true
   },
@@ -816,6 +866,15 @@
   },
   {
     "name": "com.example.petstore.models.PetFood",
+    "allDeclaredConstructors": true,
+    "allDeclaredFields": true,
+    "allDeclaredMethods": true,
+    "allPublicConstructors": true,
+    "allPublicFields": true,
+    "allPublicMethods": true
+  },
+  {
+    "name": "com.example.petstore.models.PetFoodType",
     "allDeclaredConstructors": true,
     "allDeclaredFields": true,
     "allDeclaredMethods": true,
@@ -1299,6 +1358,31 @@
     "allPublicMethods": true
   },
   {
+    "name": "com.example.petstore.models.StampBase",
+    "allDeclaredConstructors": true,
+    "allDeclaredFields": true,
+    "allDeclaredMethods": true,
+    "allPublicConstructors": true,
+    "allPublicFields": true,
+    "allPublicMethods": true
+  },
+  {
+    "name": "com.example.petstore.models.StampedRecord",
+    "allDeclaredConstructors": true,
+    "allDeclaredFields": true,
+    "allDeclaredMethods": true,
+    "allPublicConstructors": true,
+    "allPublicFields": true,
+    "allPublicMethods": true
+  },
+  {
+    "name": "com.example.petstore.models.StampedRecord$Object2Enum",
+    "allDeclaredFields": true,
+    "allDeclaredMethods": true,
+    "allPublicFields": true,
+    "allPublicMethods": true
+  },
+  {
     "name": "com.example.petstore.models.StateConflict",
     "allDeclaredConstructors": true,
     "allDeclaredFields": true,
@@ -1322,6 +1406,22 @@
     "allDeclaredFields": true,
     "allDeclaredMethods": true,
     "allPublicConstructors": true,
+    "allPublicFields": true,
+    "allPublicMethods": true
+  },
+  {
+    "name": "com.example.petstore.models.SubmitTicket",
+    "allDeclaredConstructors": true,
+    "allDeclaredFields": true,
+    "allDeclaredMethods": true,
+    "allPublicConstructors": true,
+    "allPublicFields": true,
+    "allPublicMethods": true
+  },
+  {
+    "name": "com.example.petstore.models.SubmitTicket$ReplyChannelsEnum",
+    "allDeclaredFields": true,
+    "allDeclaredMethods": true,
     "allPublicFields": true,
     "allPublicMethods": true
   },
@@ -1408,6 +1508,22 @@
     "allDeclaredFields": true,
     "allDeclaredMethods": true,
     "allPublicConstructors": true,
+    "allPublicFields": true,
+    "allPublicMethods": true
+  },
+  {
+    "name": "com.example.petstore.models.TextEntry",
+    "allDeclaredConstructors": true,
+    "allDeclaredFields": true,
+    "allDeclaredMethods": true,
+    "allPublicConstructors": true,
+    "allPublicFields": true,
+    "allPublicMethods": true
+  },
+  {
+    "name": "com.example.petstore.models.TextEntry$TypeEnum",
+    "allDeclaredFields": true,
+    "allDeclaredMethods": true,
     "allPublicFields": true,
     "allPublicMethods": true
   },

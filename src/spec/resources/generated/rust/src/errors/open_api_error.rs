@@ -11,6 +11,7 @@
 
 use std::fmt;
 
+use crate::errors::access_refusal_error::AccessRefusalError;
 use crate::errors::api_error::{ApiError, ApiErrorInfo, ApiErrorKind};
 use crate::errors::bad_gateway_error::BadGatewayError;
 use crate::errors::bad_request_error::BadRequestError;
@@ -125,6 +126,7 @@ impl OpenAPIError for ProjectNotFoundError {}
 impl OpenAPIError for RejectedRequestError {}
 impl OpenAPIError for UpstreamFailureError {}
 impl OpenAPIError for StateConflictError {}
+impl OpenAPIError for AccessRefusalError {}
 
 /// Implements [`ApiErrorInfo`] for the named 4xx wrappers, which reach their
 /// [`ApiError`] through the [`ClientError`] they wrap.
@@ -304,6 +306,8 @@ pub enum Error {
     UpstreamFailureError(Box<UpstreamFailureError>),
     /// A response whose body is the declared error schema of its status.
     StateConflictError(Box<StateConflictError>),
+    /// A response whose body is the declared error schema of its status.
+    AccessRefusalError(Box<AccessRefusalError>),
     /// No HTTP response arrived: the connection was refused, reset or failed.
     Network(Box<NetworkError>),
     /// The call ran out of its time budget before a response arrived.
@@ -363,6 +367,7 @@ impl Error {
             Self::RejectedRequestError(e) => Some(ApiErrorInfo::api_error(e.as_ref())),
             Self::UpstreamFailureError(e) => Some(ApiErrorInfo::api_error(e.as_ref())),
             Self::StateConflictError(e) => Some(ApiErrorInfo::api_error(e.as_ref())),
+            Self::AccessRefusalError(e) => Some(ApiErrorInfo::api_error(e.as_ref())),
             Self::Network(e) => Some(ApiErrorInfo::api_error(e.as_ref())),
             Self::NetworkTimeout(e) => Some(ApiErrorInfo::api_error(e.as_ref())),
             Self::Stream(e) => Some(ApiErrorInfo::api_error(e.as_ref())),
@@ -419,6 +424,7 @@ impl Error {
             Self::RejectedRequestError(e) => e.as_ref(),
             Self::UpstreamFailureError(e) => e.as_ref(),
             Self::StateConflictError(e) => e.as_ref(),
+            Self::AccessRefusalError(e) => e.as_ref(),
             Self::Network(e) => e.as_ref(),
             Self::NetworkTimeout(e) => e.as_ref(),
             Self::Stream(e) => e.as_ref(),
@@ -498,6 +504,7 @@ error_from!(
     RejectedRequestError(RejectedRequestError),
     UpstreamFailureError(UpstreamFailureError),
     StateConflictError(StateConflictError),
+    AccessRefusalError(AccessRefusalError),
     Network(NetworkError),
     NetworkTimeout(NetworkTimeoutError),
     Stream(StreamError),
@@ -558,6 +565,7 @@ impl From<Box<dyn std::error::Error + Send + Sync>> for Error {
             RejectedRequestError(RejectedRequestError),
             UpstreamFailureError(UpstreamFailureError),
             StateConflictError(StateConflictError),
+            AccessRefusalError(AccessRefusalError),
             Network(NetworkError),
             NetworkTimeout(NetworkTimeoutError),
             Stream(StreamError),
@@ -600,6 +608,9 @@ pub(crate) fn api_error_of<'a>(
         return Some(ApiErrorInfo::api_error(e));
     }
     if let Some(e) = error.downcast_ref::<StateConflictError>() {
+        return Some(ApiErrorInfo::api_error(e));
+    }
+    if let Some(e) = error.downcast_ref::<AccessRefusalError>() {
         return Some(ApiErrorInfo::api_error(e));
     }
     macro_rules! wrapped {

@@ -3891,6 +3891,44 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     throw NotFoundError(message: "missing")
   }
 
+  public func submitTicket(submitTicket: SubmitTicket, options: SubmitTicketOptions?) async throws
+    -> SubmitTicket
+  {
+    let parts: [String] = []
+    var call = "submitTicket(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundError(message: "missing")
+  }
+
+  public func submitTicketWithHTTPInfo(submitTicket: SubmitTicket, options: SubmitTicketOptions?)
+    async throws -> ApiResult<SubmitTicket>
+  {
+    let parts: [String] = []
+    var call = "submitTicketWithHTTPInfo(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundError(message: "missing")
+  }
+
+  public func submitTicket_0(options: SubmitTicket0Options?) async throws {
+    let parts: [String] = []
+    var call = "submitTicket_0(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundError(message: "missing")
+  }
+
+  public func submitTicket_0WithHTTPInfo(options: SubmitTicket0Options?) async throws -> ApiResult<
+    Void
+  > {
+    let parts: [String] = []
+    var call = "submitTicket_0WithHTTPInfo(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundError(message: "missing")
+  }
+
   public func traceMemo(memoId: String, options: TraceMemoOptions?) async throws {
     let parts: [String] = [
       String(describing: memoId)
@@ -4285,6 +4323,10 @@ private func environmentClient(
     #expect(storeListed.contains("searchStoreWithHTTPInfo"))
     #expect(storeListed.contains("submitAllowance"))
     #expect(storeListed.contains("submitAllowanceWithHTTPInfo"))
+    #expect(storeListed.contains("submitTicket"))
+    #expect(storeListed.contains("submitTicketWithHTTPInfo"))
+    #expect(storeListed.contains("submitTicket_0"))
+    #expect(storeListed.contains("submitTicket_0WithHTTPInfo"))
     #expect(storeListed.contains("traceMemo"))
     #expect(storeListed.contains("traceMemoWithHTTPInfo"))
     #expect(storeListed.contains("watchNoticesStream"))

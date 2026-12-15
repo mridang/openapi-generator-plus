@@ -49,6 +49,8 @@ use PetstoreClient\Api\Options\PlaceOrderOptions;
 use PetstoreClient\Api\Options\ReserveStockOptions;
 use PetstoreClient\Api\Options\SearchStoreOptions;
 use PetstoreClient\Api\Options\SubmitAllowanceOptions;
+use PetstoreClient\Api\Options\SubmitTicketOptions;
+use PetstoreClient\Api\Options\SubmitTicket0Options;
 use PetstoreClient\Api\Options\TraceMemoOptions;
 use PetstoreClient\Api\Options\WatchNoticesOptions;
 use PetstoreClient\Api\Options\WatchOrderEnvelopesOptions;
@@ -597,6 +599,44 @@ interface StoreApiInterface
      */
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function submitAllowanceWithHttpInfo(\PetstoreClient\Models\Allowance $allowance, ?SubmitAllowanceOptions $options = null): ApiResult;
+
+    /**
+     * Submits a support ticket
+     * @param SubmitTicketOptions|null $options Options for query, header, form, and cookie parameters
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @throws \PetstoreClient\Errors\AccessRefusalException on HTTP 403 with a {@see \PetstoreClient\Models\AccessRefusal} body
+     */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    public function submitTicket(\PetstoreClient\Models\SubmitTicket $submitTicket, ?SubmitTicketOptions $options = null): \PetstoreClient\Models\SubmitTicket;
+
+    /**
+     * @param SubmitTicketOptions|null $options Options for query, header, form, and cookie parameters
+     * @return ApiResult<\PetstoreClient\Models\SubmitTicket>
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @throws \PetstoreClient\Errors\AccessRefusalException on HTTP 403 with a {@see \PetstoreClient\Models\AccessRefusal} body
+     */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    public function submitTicketWithHttpInfo(\PetstoreClient\Models\SubmitTicket $submitTicket, ?SubmitTicketOptions $options = null): ApiResult;
+
+    /**
+     * Submits the last ticket again
+     * @param SubmitTicket0Options|null $options Options carrying the per-call timeout, headers and retry count
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function submitTicket_0(?SubmitTicket0Options $options = null): void;
+
+    /**
+     * @param SubmitTicket0Options|null $options Options carrying the per-call timeout, headers and retry count
+     * @return ApiResult<null>
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function submitTicket_0WithHttpInfo(?SubmitTicket0Options $options = null): ApiResult;
 
     /**
      * Echoes a memo request with a TRACE request

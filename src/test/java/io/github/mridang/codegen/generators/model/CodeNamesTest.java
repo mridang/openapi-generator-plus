@@ -3,6 +3,7 @@ package io.github.mridang.codegen.generators.model;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import io.github.mridang.codegen.generators.csharp.CSharpModelDescriptor;
 import io.github.mridang.codegen.generators.elixir.ElixirModelDescriptor;
 import io.github.mridang.codegen.generators.go.GoModelDescriptor;
 import io.github.mridang.codegen.generators.kotlin.KotlinModelDescriptor;
@@ -15,6 +16,17 @@ class CodeNamesTest {
 
     private static CodeNames names(ModelDescriptor descriptor) {
         return new CodeNames(descriptor, PipelineInput.DEFAULT::sanitize, () -> PipelineInput.DEFAULT);
+    }
+
+    @Test
+    void aDeclaredInlineEnumIsNamedThroughItsOwnerOnlyOnce() {
+        assertAll(
+                () -> assertEquals("Defaults::ModesEnum",
+                        names(RubyModelDescriptor.DESCRIPTOR).declaredInlineEnumType("Defaults", "Defaults::ModesEnum")),
+                () -> assertEquals("ModesEnum",
+                        names(KotlinModelDescriptor.DESCRIPTOR).declaredInlineEnumType("Defaults", "ModesEnum")),
+                () -> assertEquals("Defaults.ModesEnum",
+                        names(CSharpModelDescriptor.DESCRIPTOR).declaredInlineEnumType("Defaults", "ModesEnum")));
     }
 
     @Test

@@ -3,7 +3,7 @@ package errors
 
 import "fmt"
 
-// OAuth2ServerError is returned when the OAuth2 token endpoint answers with a
+// OAuth2ServerException is returned when the OAuth2 token endpoint answers with a
 // non-2xx status, including a 3xx redirect, which the token POST never follows.
 // Typed representation of an RFC 6749 §5.2 OAuth2 error response. The code field
 // carries the OAuth2 error code (e.g. "invalid_grant", "invalid_client");
@@ -12,8 +12,8 @@ import "fmt"
 // diagnostics when the body is not a well-formed OAuth2 error object.
 //
 // Its state is immutable: fields are set once at construction via
-// NewOAuth2ServerError and read through the getter methods.
-type OAuth2ServerError struct {
+// NewOAuth2ServerException and read through the getter methods.
+type OAuth2ServerException struct {
 	statusCode  int
 	code        string
 	description string
@@ -21,9 +21,9 @@ type OAuth2ServerError struct {
 	rawBody     string
 }
 
-// NewOAuth2ServerError creates an OAuth2ServerError with fixed state.
-func NewOAuth2ServerError(statusCode int, code, description, uri, rawBody string) *OAuth2ServerError {
-	return &OAuth2ServerError{
+// NewOAuth2ServerException creates an OAuth2ServerException with fixed state.
+func NewOAuth2ServerException(statusCode int, code, description, uri, rawBody string) *OAuth2ServerException {
+	return &OAuth2ServerException{
 		statusCode:  statusCode,
 		code:        code,
 		description: description,
@@ -33,36 +33,36 @@ func NewOAuth2ServerError(statusCode int, code, description, uri, rawBody string
 }
 
 // StatusCode returns the HTTP status code.
-func (e *OAuth2ServerError) StatusCode() int {
+func (e *OAuth2ServerException) StatusCode() int {
 	return e.statusCode
 }
 
 // Code returns the RFC 6749 §5.2 error code, or an empty string if absent.
-func (e *OAuth2ServerError) Code() string {
+func (e *OAuth2ServerException) Code() string {
 	return e.code
 }
 
 // Description returns the human-readable error description, or an empty string
 // if absent.
-func (e *OAuth2ServerError) Description() string {
+func (e *OAuth2ServerException) Description() string {
 	return e.description
 }
 
 // URI returns a URI describing the error, or an empty string if absent.
-func (e *OAuth2ServerError) URI() string {
+func (e *OAuth2ServerException) URI() string {
 	return e.uri
 }
 
 // RawBody returns the original response payload.
-func (e *OAuth2ServerError) RawBody() string {
+func (e *OAuth2ServerException) RawBody() string {
 	return e.rawBody
 }
 
-// is{{errorPrefix}}Error brands OAuth2ServerError as a {{errorPrefix}}Error.
-func (e *OAuth2ServerError) is{{errorPrefix}}Error() {}
+// is{{errorPrefix}}Exception brands OAuth2ServerException as a {{errorPrefix}}Exception.
+func (e *OAuth2ServerException) is{{errorPrefix}}Exception() {}
 
 // Error implements the error interface.
-func (e *OAuth2ServerError) Error() string {
+func (e *OAuth2ServerException) Error() string {
 	if e.code == "" {
 		return fmt.Sprintf("Token request failed with status %d: %s", e.statusCode, e.rawBody)
 	}

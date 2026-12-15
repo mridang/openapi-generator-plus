@@ -1801,6 +1801,118 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return try await invokeAPIForEmptyResult(params)
   }
 
+  /// Submits a support ticket
+  ///
+  /// - Parameters:
+  ///   - submitTicket: The request body.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///
+  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
+  ///   - ``AccessRefusalError`` on HTTP 403 with a ``AccessRefusal`` body
+  public func submitTicket(submitTicket: SubmitTicket, options: SubmitTicketOptions? = nil)
+    async throws -> SubmitTicket
+  {
+    let result = try await submitTicketWithHTTPInfo(submitTicket: submitTicket, options: options)
+    guard let data = result.data else {
+      throw ApiError(
+        statusCode: result.statusCode,
+        message: "Expected a response body for submitTicket but received none",
+        responseBody: result.rawBody,
+        responseHeaders: result.headers
+      )
+    }
+    return data
+  }
+
+  /// Performs the submitTicket operation and returns the full API result.
+  ///
+  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
+  ///   - ``AccessRefusalError`` on HTTP 403 with a ``AccessRefusal`` body
+  public func submitTicketWithHTTPInfo(
+    submitTicket: SubmitTicket, options: SubmitTicketOptions? = nil
+  ) async throws -> ApiResult<SubmitTicket> {
+
+    let path = "/store/tickets"
+
+    let queryParams: OrderedParams<Any?> = [:]
+
+    var headerParams: [String: String] = [:]
+    if let options = options, let val = options.xTicketChannel {
+      headerParams["X-Ticket-Channel"] = try ValueSerializer.headerValue(
+        ValueSerializer.serializeStyled(
+          "X-Ticket-Channel", value: val, location: "header", schemaType: "String",
+          collectionFormat: "", style: "simple", explode: false))
+    }
+
+    let requestBody: Any? = submitTicket
+    let params = InvokeAPIParams(
+      method: "POST",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      returnType: "SubmitTicket",
+      auth: BaseApi.noAuthSentinel,
+      operation: "StoreApi.submitTicket",
+      operationId: "submitTicket",
+      urlTemplate: "/store/tickets",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      errorSchemas: [
+        "403": AccessRefusalError.fromErrorResponse
+      ]
+    )
+
+    return try await invokeAPIForResult(params, as: SubmitTicket.self)
+  }
+
+  /// Submits the last ticket again
+  ///
+  /// - Parameters:
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  public func submitTicket_0(options: SubmitTicket0Options? = nil) async throws {
+    let result = try await submitTicket_0WithHTTPInfo(options: options)
+    _ = result
+  }
+
+  /// Performs the submitTicket_0 operation and returns the full API result.
+  public func submitTicket_0WithHTTPInfo(options: SubmitTicket0Options? = nil) async throws
+    -> ApiResult<Void>
+  {
+
+    let path = "/store/tickets/resubmissions"
+
+    let queryParams: OrderedParams<Any?> = [:]
+
+    let headerParams: [String: String] = [:]
+
+    let requestBody: Any? = nil
+    let params = InvokeAPIParams(
+      method: "POST",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: [],
+      contentType: "application/json",
+      returnType: "",
+      auth: BaseApi.noAuthSentinel,
+      operation: "StoreApi.submitTicket_0",
+      operationId: "SubmitTicket",
+      urlTemplate: "/store/tickets/resubmissions",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery
+    )
+
+    return try await invokeAPIForEmptyResult(params)
+  }
+
   /// Echoes a memo request with a TRACE request
   /// Revisions of one memo, read and changed with the less common HTTP methods.
   ///

@@ -2,7 +2,7 @@
 import Foundation
 
 /// A line or event that is longer than the configured limit. Internal to the
-/// SDK: the streams turn it into a ``SerializationError``.
+/// SDK: the streams turn it into a ``SerializationException``.
 struct OverLimit: Error {
     /// What was too long, and the limit.
     let message: String

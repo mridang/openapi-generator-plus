@@ -220,14 +220,11 @@ public final class CodeNames {
         return prefix + suffix;
     }
 
-    /**
-     * The class of a status error: the stem and the error suffix, or {@code InternalServerError}
-     * alone when the suffix is {@code Error}.
-     */
+    /** The suffix of every SDK error class in all twelve languages. */
+    public static final String ERROR_SUFFIX = "Exception";
+
+    /** The class of a status error: the stem and the error suffix, so {@code InternalServerErrorException}. */
     public static String defaultStatusClassName(String stem, String suffix) {
-        if ("InternalServerError".equals(stem) && "Error".equals(suffix)) {
-            return stem;
-        }
         return stem + suffix;
     }
 
@@ -317,6 +314,23 @@ public final class CodeNames {
             return owner + enumName;
         }
         return enumName;
+    }
+
+    /**
+     * The inline enum type a default names, from the type the model declares for the field. An enum
+     * nested in its owner is named through the owner outside the model's own body, unless the
+     * declared type already carries the owner ({@code qualifiesOwnNestedTypes}) or the language
+     * names it bare in its owner.
+     *
+     * @param owner the owning model's class name
+     * @param declared the enum type as the model's field prints it
+     */
+    public String declaredInlineEnumType(String owner, String declared) {
+        if (descriptor.nestsInlineEnums() && !descriptor.nestedEnumsBareInOwner()
+                && !descriptor.qualifiesOwnNestedTypes()) {
+            return owner + descriptor.nestingSeparator() + declared;
+        }
+        return declared;
     }
 
     /**

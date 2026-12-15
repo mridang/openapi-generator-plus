@@ -5,9 +5,9 @@ import { createHash } from 'node:crypto';
 import * as util from 'node:util';
 import { OAuth2AuthorizationCodeAuthenticator, pkceChallenge } from '../src/auth/oauth/oauth2-authorization-code-authenticator{{importFileExtension}}';
 import type { ApiClient } from '../src/api-client{{importFileExtension}}';
-import { {{errorPrefix}}Error } from '../src/errors/index{{importFileExtension}}';
+import { {{errorPrefix}}Exception } from '../src/errors/index{{importFileExtension}}';
 import type { ApiHttpResponse } from '../src/api-http-response{{importFileExtension}}';
-import { OAuth2ServerError } from '../src/errors/oauth2-server-error{{importFileExtension}}';
+import { OAuth2ServerException } from '../src/errors/oauth2-server-exception{{importFileExtension}}';
 import { FakeClock } from './fake-clock{{importFileExtension}}';
 
 const testClock = new FakeClock();
@@ -255,7 +255,7 @@ describe('OAuth2AuthorizationCodeAuthenticator', () => {
     // invalid-state built-in Error, not an SDK error.
     const error = await authenticator.getAuthHeadersAsync().catch((e: unknown) => e);
     expect((error as Error).constructor).toBe(Error);
-    expect(error).not.toBeInstanceOf({{errorPrefix}}Error);
+    expect(error).not.toBeInstanceOf({{errorPrefix}}Exception);
   });
 
   // bhv: authoauthtwoauthcode030
@@ -434,8 +434,8 @@ describe('OAuth2AuthorizationCodeAuthenticator', () => {
     testClock.advance(120_000);
     const error = await authenticator.getAuthHeadersAsync().catch((e: unknown) => e);
 
-    expect((error as Error).constructor).toBe(OAuth2ServerError);
-    expect((error as OAuth2ServerError).code).toBe('invalid_grant');
+    expect((error as Error).constructor).toBe(OAuth2ServerException);
+    expect((error as OAuth2ServerException).code).toBe('invalid_grant');
     expect(mockClient.calls).toHaveLength(2);
   });
 
@@ -483,7 +483,7 @@ describe('OAuth2AuthorizationCodeAuthenticator', () => {
     const error = await authenticator.exchangeCode('bad').catch((e: unknown) => e);
     const headers = await authenticator.getAuthHeadersAsync();
 
-    expect((error as Error).constructor).toBe(OAuth2ServerError);
+    expect((error as Error).constructor).toBe(OAuth2ServerException);
     expect(headers['Authorization']).toBe('Bearer tok1');
     expect(mockClient.calls).toHaveLength(2);
   });
@@ -571,7 +571,7 @@ describe('OAuth2AuthorizationCodeAuthenticator', () => {
 
     const error = await authenticator.exchangeCode('bad-code').catch((e: unknown) => e);
 
-    expect(error).toBeInstanceOf(OAuth2ServerError);
+    expect(error).toBeInstanceOf(OAuth2ServerException);
     await expect(authenticator.getAuthHeadersAsync()).rejects.toThrow('Must call exchangeCode() before making API requests');
   });
 });

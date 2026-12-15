@@ -5,11 +5,11 @@
  * modules call `validate_request_body` before they serialize a body. */
 {{^hasConstraintModels}}
 
-use crate::errors::configuration_error::ConfigurationError;
+use crate::errors::configuration_exception::ConfigurationException;
 
 /// Checks a request body against the validation keywords of its schema. The
 /// specification declares no model with such a keyword, so every body passes.
-pub(crate) fn validate_request_body(_body: &dyn std::any::Any) -> Result<(), ConfigurationError> {
+pub(crate) fn validate_request_body(_body: &dyn std::any::Any) -> Result<(), ConfigurationException> {
     Ok(())
 }
 {{/hasConstraintModels}}
@@ -21,7 +21,7 @@ use std::sync::{LazyLock, Mutex};
 
 use regex::Regex;
 
-use crate::errors::configuration_error::ConfigurationError;
+use crate::errors::configuration_exception::ConfigurationException;
 
 /// The keyword one check enforces.
 #[derive(Clone, Copy)]
@@ -146,11 +146,11 @@ impl<T: Constrained> Constrained for Box<T> {
 /// A value that holds models with keywords: the model itself, an absent value,
 /// a box or a list, whose items are checked with their index in the path.
 trait Validated {
-    fn validate(&self, path: &str) -> Result<(), ConfigurationError>;
+    fn validate(&self, path: &str) -> Result<(), ConfigurationException>;
 }
 
 impl<T: Validated> Validated for Option<T> {
-    fn validate(&self, path: &str) -> Result<(), ConfigurationError> {
+    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
         match self {
             Some(value) => value.validate(path),
             None => Ok(()),
@@ -159,13 +159,13 @@ impl<T: Validated> Validated for Option<T> {
 }
 
 impl<T: Validated> Validated for Box<T> {
-    fn validate(&self, path: &str) -> Result<(), ConfigurationError> {
+    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
         self.as_ref().validate(path)
     }
 }
 
 impl<T: Validated> Validated for Vec<T> {
-    fn validate(&self, path: &str) -> Result<(), ConfigurationError> {
+    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
         for (index, item) in self.iter().enumerate() {
             item.validate(&format!("{}[{}]", path, index))?;
         }
@@ -211,13 +211,13 @@ fn holds(view: &View<'_>, check: &Check) -> bool {
 }
 
 /// Runs the checks of one property and returns the first violation.
-fn check<T: Constrained>(value: &T, path: &str, checks: &[Check]) -> Result<(), ConfigurationError> {
+fn check<T: Constrained>(value: &T, path: &str, checks: &[Check]) -> Result<(), ConfigurationException> {
     let Some(view) = value.view() else {
         return Ok(());
     };
     for check in checks {
         if !holds(&view, check) {
-            return Err(ConfigurationError::InvalidRequestBody(format!(
+            return Err(ConfigurationException::InvalidRequestBody(format!(
                 "Invalid request body: {} {}",
                 path, check.rule
             )));
@@ -240,7 +240,7 @@ fn join(path: &str, name: &str) -> String {
 impl Validated for crate::models::{{classname}} {
     /// A tuple has no named properties, so the element positions are not
     /// checked by the opt-in validator (see the rust AGENTS.md).
-    fn validate(&self, _path: &str) -> Result<(), ConfigurationError> {
+    fn validate(&self, _path: &str) -> Result<(), ConfigurationException> {
         Ok(())
     }
 }
@@ -248,7 +248,7 @@ impl Validated for crate::models::{{classname}} {
 {{^vendorExtensions.isTuple}}
 
 impl Validated for crate::models::{{classname}} {
-    fn validate(&self, path: &str) -> Result<(), ConfigurationError> {
+    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
 {{#vendorExtensions.constraintProps}}
 {{#hasChecks}}
         {
@@ -282,7 +282,7 @@ impl Validated for crate::models::{{classname}} {
 /// every model it holds, depth first in declaration order, and returns the
 /// first violation. A body that is not a model with a keyword, or a list of
 /// one, passes.
-pub(crate) fn validate_request_body(body: &dyn Any) -> Result<(), ConfigurationError> {
+pub(crate) fn validate_request_body(body: &dyn Any) -> Result<(), ConfigurationException> {
 {{#constraintModels}}
     if let Some(model) = body.downcast_ref::<crate::models::{{classname}}>() {
         return model.validate("");

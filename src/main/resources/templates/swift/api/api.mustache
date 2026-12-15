@@ -110,7 +110,7 @@ public final class {{classname}}: BaseApi, {{classname}}Protocol, @unchecked Sen
 {{/isServer}}
 {{/vendorExtensions.op.signatureArgs}}
 {{#vendorExtensions.op.hasMultipleConsumes}}
-    ///   - requestContentType: Optional request Content-Type, chosen from the declared types ({{#consumes}}{{{mediaType}}}{{^-last}}, {{/-last}}{{/consumes}}). Defaults to the first declared type ({{vendorExtensions.op.effectiveConsumes}}) when nil; an unrecognized value throws `ConfigurationError.invalidArgument`.
+    ///   - requestContentType: Optional request Content-Type, chosen from the declared types ({{#consumes}}{{{mediaType}}}{{^-last}}, {{/-last}}{{/consumes}}). Defaults to the first declared type ({{vendorExtensions.op.effectiveConsumes}}) when nil; an unrecognized value throws `ConfigurationException.invalidArgument`.
 {{/vendorExtensions.op.hasMultipleConsumes}}
 {{#vendorExtensions.op.streamOnly}}
     ///   - streamOptions: The stream settings (`idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`), or nil for the defaults.
@@ -175,7 +175,7 @@ public final class {{classname}}: BaseApi, {{classname}}Protocol, @unchecked Sen
         let result = try await {{operationId}}WithHTTPInfo({{#vendorExtensions.op.signatureArgs}}{{paramName}}: {{paramName}}{{^-last}}, {{/-last}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, requestContentType: requestContentType{{/vendorExtensions.op.hasMultipleConsumes}})
 {{#returnType}}
         guard let data = result.data else {
-            throw ApiError(
+            throw ApiException(
                 statusCode: result.statusCode,
                 message: "Expected a response body for {{operationId}} but received none",
                 responseBody: result.rawBody,

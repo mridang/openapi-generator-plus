@@ -4,35 +4,35 @@ use crate::api_http_response::ResponseHeaders;
 use std::fmt;
 use std::sync::Arc;
 
-use crate::errors::bad_request_error::BadRequestError;
-use crate::errors::client_error::ClientError;
-use crate::errors::conflict_error::ConflictError;
-use crate::errors::forbidden_error::ForbiddenError;
-use crate::errors::internal_server_error::InternalServerError;
-use crate::errors::not_found_error::NotFoundError;
-use crate::errors::serialization_error::SerializationError;
-use crate::errors::server_error::ServerError;
-use crate::errors::too_many_requests_error::TooManyRequestsError;
-use crate::errors::payment_required_error::PaymentRequiredError;
-use crate::errors::method_not_allowed_error::MethodNotAllowedError;
-use crate::errors::request_timeout_error::RequestTimeoutError;
-use crate::errors::gone_error::GoneError;
-use crate::errors::payload_too_large_error::PayloadTooLargeError;
-use crate::errors::unsupported_media_type_error::UnsupportedMediaTypeError;
-use crate::errors::locked_error::LockedError;
-use crate::errors::not_implemented_error::NotImplementedError;
-use crate::errors::bad_gateway_error::BadGatewayError;
-use crate::errors::service_unavailable_error::ServiceUnavailableError;
-use crate::errors::gateway_timeout_error::GatewayTimeoutError;
-use crate::errors::unauthorized_error::UnauthorizedError;
-use crate::errors::unprocessable_entity_error::UnprocessableEntityError;
+use crate::errors::bad_request_exception::BadRequestException;
+use crate::errors::client_exception::ClientException;
+use crate::errors::conflict_exception::ConflictException;
+use crate::errors::forbidden_exception::ForbiddenException;
+use crate::errors::internal_server_error_exception::InternalServerErrorException;
+use crate::errors::not_found_exception::NotFoundException;
+use crate::errors::serialization_exception::SerializationException;
+use crate::errors::server_exception::ServerException;
+use crate::errors::too_many_requests_exception::TooManyRequestsException;
+use crate::errors::payment_required_exception::PaymentRequiredException;
+use crate::errors::method_not_allowed_exception::MethodNotAllowedException;
+use crate::errors::request_timeout_exception::RequestTimeoutException;
+use crate::errors::gone_exception::GoneException;
+use crate::errors::payload_too_large_exception::PayloadTooLargeException;
+use crate::errors::unsupported_media_type_exception::UnsupportedMediaTypeException;
+use crate::errors::locked_exception::LockedException;
+use crate::errors::not_implemented_exception::NotImplementedException;
+use crate::errors::bad_gateway_exception::BadGatewayException;
+use crate::errors::service_unavailable_exception::ServiceUnavailableException;
+use crate::errors::gateway_timeout_exception::GatewayTimeoutException;
+use crate::errors::unauthorized_exception::UnauthorizedException;
+use crate::errors::unprocessable_entity_exception::UnprocessableEntityException;
 use crate::json_value::JsonValue;
 
 /// Parses a raw response body into a JSON AST for the crate-internal
 /// `error_body` cache. Returns `None` when the body is absent or not valid
 /// JSON. Goes through the shared object serializer so the nesting-depth cap
 /// and BOM handling match the success path. Kept private so the `serde_json`
-/// dependency never reaches the public `ApiError` surface.
+/// dependency never reaches the public `ApiException` surface.
 fn parse_error_body(body: Option<&str>) -> Option<serde_json::Value> {
     match body {
         Some(b) if !b.is_empty() => {
@@ -45,21 +45,21 @@ fn parse_error_body(body: Option<&str>) -> Option<serde_json::Value> {
 }
 
 /// Deserializes a raw response body into `T` through the shared object
-/// serializer, surfacing the SDK's `SerializationError` (never
+/// serializer, surfacing the SDK's `SerializationException` (never
 /// `serde_json::Error`) on failure. Returns `Ok(None)` when there is no body to
 /// parse.
 fn deserialize_error_body<T: serde::de::DeserializeOwned>(
     body: Option<&str>,
-) -> Result<Option<T>, SerializationError> {
+) -> Result<Option<T>, SerializationException> {
     match body {
         Some(b) if !b.is_empty() => crate::object_serializer::deserialize(b.as_bytes()),
         _ => Ok(None),
     }
 }
 
-/// Why a request produced no HTTP response. Recorded on the [`ApiError`] a
-/// [`NetworkError`](crate::errors::NetworkError) or
-/// [`NetworkTimeoutError`](crate::errors::NetworkTimeoutError) wraps, so
+/// Why a request produced no HTTP response. Recorded on the [`ApiException`] a
+/// [`NetworkException`](crate::errors::NetworkException) or
+/// [`NetworkTimeoutException`](crate::errors::NetworkTimeoutException) wraps, so
 /// [`ApiErrorKind::from`] can route it to the matching variant.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum TransportFailure {
@@ -71,7 +71,7 @@ pub(crate) enum TransportFailure {
 
 /// Builds the error for one error schema an operation declares. An operation
 /// hands the factories of its own declared error responses to
-/// [`ApiError::from_response_with`], which picks the one for the status that
+/// [`ApiException::from_response_with`], which picks the one for the status that
 /// arrived. The arguments are the status code, the response headers, the raw
 /// response body, and the method and path of the request.
 pub type ErrorFactory = fn(
@@ -85,7 +85,7 @@ pub type ErrorFactory = fn(
 /// Error returned when an API call fails, including the HTTP status code,
 /// response headers, and response body.
 #[derive(Debug, Clone)]
-pub struct ApiError {
+pub struct ApiException {
     /// The HTTP status code.
     status_code: u16,
 
@@ -103,16 +103,16 @@ pub struct ApiError {
     /// The deserialized error body, if available (parsed from the response body
     /// when it is JSON). Crate-internal: exposing the `serde_json::Value` AST
     /// would leak `serde_json` into the public API. Callers read it through
-    /// [`ApiError::error_body`], which wraps it in the SDK-owned [`JsonValue`],
-    /// or through [`ApiError::typed_error_body`] for a typed view.
+    /// [`ApiException::error_body`], which wraps it in the SDK-owned [`JsonValue`],
+    /// or through [`ApiException::typed_error_body`] for a typed view.
     pub(crate) error_body: Option<serde_json::Value>,
 
-    /// The underlying transport-level error that caused this ApiError, if any.
+    /// The underlying transport-level error that caused this ApiException, if any.
     ///
     /// Used when a send/read failure (connection reset, read timeout, DNS
     /// failure) is wrapped: the original error is retained as the
     /// [`std::error::Error::source`] so callers can inspect the root error
-    /// rather than only a stringified message. Stored as an `Arc` so `ApiError`
+    /// rather than only a stringified message. Stored as an `Arc` so `ApiException`
     /// stays `Clone`.
     source: Option<Arc<dyn std::error::Error + Send + Sync>>,
 
@@ -128,7 +128,7 @@ pub struct ApiError {
     request_path: Option<String>,
 }
 
-impl ApiError {
+impl ApiException {
     /// Creates an error with response context but no preserved transport cause.
     ///
     /// The parsed-JSON view (`error_body`) is derived internally from
@@ -179,7 +179,7 @@ impl ApiError {
         }
     }
 
-    /// Creates the status-0 ApiError a transport failure is reported with,
+    /// Creates the status-0 ApiException a transport failure is reported with,
     /// preserving the transport `source` error.
     pub(crate) fn transport(
         failure: TransportFailure,
@@ -215,10 +215,10 @@ impl ApiError {
     /// Maps an HTTP response that was not a success to the error for its status.
     ///
     /// 400, 401, 402, 403, 404, 405, 408, 409, 410, 413, 415, 422, 423 and 429 map
-    /// to their named [`ClientError`] wrappers and any other 4xx to
-    /// [`ClientError`]; 500, 501, 502, 503 and 504 map to their named
-    /// [`ServerError`] wrappers and any other 5xx to [`ServerError`]; any other
-    /// status maps to a plain `ApiError`. A JSON body is decoded and exposed
+    /// to their named [`ClientException`] wrappers and any other 4xx to
+    /// [`ClientException`]; 500, 501, 502, 503 and 504 map to their named
+    /// [`ServerException`] wrappers and any other 5xx to [`ServerException`]; any other
+    /// status maps to a plain `ApiException`. A JSON body is decoded and exposed
     /// internally as the error body; a body that is not JSON leaves the error
     /// body `None`. Every generated operation and the OpenID Connect discovery
     /// request build their HTTP errors here, so this is the one place the
@@ -246,7 +246,7 @@ impl ApiError {
     /// an exact status such as `"404"`, then the range `"4XX"` or `"5XX"`, then
     /// `"default"`. The factory of the first key that matches builds the error;
     /// a status that none of the keys covers, and an operation with no
-    /// factories, give the error [`ApiError::from_response`] gives. A factory
+    /// factories, give the error [`ApiException::from_response`] gives. A factory
     /// whose schema the body does not match hands back that same status error
     /// with the raw body and the decoding failure as its cause, so a body that
     /// does not fit its schema never hides the real error.
@@ -276,7 +276,7 @@ impl ApiError {
         }
     }
 
-    /// The [`ApiError`] for a response: the status, the headers and the raw
+    /// The [`ApiException`] for a response: the status, the headers and the raw
     /// body, and the request when both its method and its path are known.
     pub(crate) fn for_response(
         status_code: u16,
@@ -284,7 +284,7 @@ impl ApiError {
         body: &str,
         request_method: Option<&str>,
         request_path: Option<&str>,
-    ) -> ApiError {
+    ) -> ApiException {
         let mut base_err = Self::new(
             status_code,
             match (request_method, request_path) {
@@ -310,51 +310,51 @@ impl ApiError {
         base_err
     }
 
-    /// Wraps an [`ApiError`] in the error type of its status: a named wrapper
-    /// where the status has one, [`ClientError`] or [`ServerError`] for any
-    /// other 4xx or 5xx, and the plain [`ApiError`] otherwise.
-    pub(crate) fn status_error(base_err: ApiError) -> Box<dyn std::error::Error + Send + Sync> {
+    /// Wraps an [`ApiException`] in the error type of its status: a named wrapper
+    /// where the status has one, [`ClientException`] or [`ServerException`] for any
+    /// other 4xx or 5xx, and the plain [`ApiException`] otherwise.
+    pub(crate) fn status_error(base_err: ApiException) -> Box<dyn std::error::Error + Send + Sync> {
         let status_code = base_err.status_code;
         type Boxed = Box<dyn std::error::Error + Send + Sync>;
 
         if (400..500).contains(&status_code) {
-            let client_err = match ClientError::try_from(base_err) {
+            let client_err = match ClientException::try_from(base_err) {
                 Ok(client_err) => client_err,
                 Err(unwrapped) => return Box::new(unwrapped),
             };
             /* Each named wrapper accepts only its own status, so a status
-             * without one falls through to the ClientError itself. */
-            let named: Result<Boxed, ClientError> = match status_code {
-                400 => BadRequestError::try_from(client_err).map(|e| Box::new(e) as Boxed),
-                401 => UnauthorizedError::try_from(client_err).map(|e| Box::new(e) as Boxed),
-                403 => ForbiddenError::try_from(client_err).map(|e| Box::new(e) as Boxed),
-                404 => NotFoundError::try_from(client_err).map(|e| Box::new(e) as Boxed),
-                409 => ConflictError::try_from(client_err).map(|e| Box::new(e) as Boxed),
-                429 => TooManyRequestsError::try_from(client_err).map(|e| Box::new(e) as Boxed),
-                402 => PaymentRequiredError::try_from(client_err).map(|e| Box::new(e) as Boxed),
-                405 => MethodNotAllowedError::try_from(client_err).map(|e| Box::new(e) as Boxed),
-                408 => RequestTimeoutError::try_from(client_err).map(|e| Box::new(e) as Boxed),
-                410 => GoneError::try_from(client_err).map(|e| Box::new(e) as Boxed),
-                413 => PayloadTooLargeError::try_from(client_err).map(|e| Box::new(e) as Boxed),
-                415 => UnsupportedMediaTypeError::try_from(client_err).map(|e| Box::new(e) as Boxed),
-                423 => LockedError::try_from(client_err).map(|e| Box::new(e) as Boxed),
-                422 => UnprocessableEntityError::try_from(client_err).map(|e| Box::new(e) as Boxed),
+             * without one falls through to the ClientException itself. */
+            let named: Result<Boxed, ClientException> = match status_code {
+                400 => BadRequestException::try_from(client_err).map(|e| Box::new(e) as Boxed),
+                401 => UnauthorizedException::try_from(client_err).map(|e| Box::new(e) as Boxed),
+                403 => ForbiddenException::try_from(client_err).map(|e| Box::new(e) as Boxed),
+                404 => NotFoundException::try_from(client_err).map(|e| Box::new(e) as Boxed),
+                409 => ConflictException::try_from(client_err).map(|e| Box::new(e) as Boxed),
+                429 => TooManyRequestsException::try_from(client_err).map(|e| Box::new(e) as Boxed),
+                402 => PaymentRequiredException::try_from(client_err).map(|e| Box::new(e) as Boxed),
+                405 => MethodNotAllowedException::try_from(client_err).map(|e| Box::new(e) as Boxed),
+                408 => RequestTimeoutException::try_from(client_err).map(|e| Box::new(e) as Boxed),
+                410 => GoneException::try_from(client_err).map(|e| Box::new(e) as Boxed),
+                413 => PayloadTooLargeException::try_from(client_err).map(|e| Box::new(e) as Boxed),
+                415 => UnsupportedMediaTypeException::try_from(client_err).map(|e| Box::new(e) as Boxed),
+                423 => LockedException::try_from(client_err).map(|e| Box::new(e) as Boxed),
+                422 => UnprocessableEntityException::try_from(client_err).map(|e| Box::new(e) as Boxed),
                 _ => Err(client_err),
             };
             return named.unwrap_or_else(|client_err| Box::new(client_err));
         }
 
         if (500..600).contains(&status_code) {
-            let server_err = match ServerError::try_from(base_err) {
+            let server_err = match ServerException::try_from(base_err) {
                 Ok(server_err) => server_err,
                 Err(unwrapped) => return Box::new(unwrapped),
             };
-            let named: Result<Boxed, ServerError> = match status_code {
-                500 => InternalServerError::try_from(server_err).map(|e| Box::new(e) as Boxed),
-                501 => NotImplementedError::try_from(server_err).map(|e| Box::new(e) as Boxed),
-                502 => BadGatewayError::try_from(server_err).map(|e| Box::new(e) as Boxed),
-                503 => ServiceUnavailableError::try_from(server_err).map(|e| Box::new(e) as Boxed),
-                504 => GatewayTimeoutError::try_from(server_err).map(|e| Box::new(e) as Boxed),
+            let named: Result<Boxed, ServerException> = match status_code {
+                500 => InternalServerErrorException::try_from(server_err).map(|e| Box::new(e) as Boxed),
+                501 => NotImplementedException::try_from(server_err).map(|e| Box::new(e) as Boxed),
+                502 => BadGatewayException::try_from(server_err).map(|e| Box::new(e) as Boxed),
+                503 => ServiceUnavailableException::try_from(server_err).map(|e| Box::new(e) as Boxed),
+                504 => GatewayTimeoutException::try_from(server_err).map(|e| Box::new(e) as Boxed),
                 _ => Err(server_err),
             };
             return named.unwrap_or_else(|server_err| Box::new(server_err));
@@ -432,7 +432,7 @@ impl ApiError {
     /// parsed into `T`.
     pub fn typed_error_body<T: serde::de::DeserializeOwned>(
         &self,
-    ) -> Result<Option<T>, SerializationError> {
+    ) -> Result<Option<T>, SerializationException> {
         deserialize_error_body(self.response_body.as_deref())
     }
 }
@@ -474,14 +474,14 @@ pub(crate) fn request_path_of(target: &str) -> String {
 }
 
 /// Records the request on an error a transport or the SDK produced for it, when
-/// the error is one of the SDK's own response-less types or an [`ApiError`]; any
+/// the error is one of the SDK's own response-less types or an [`ApiException`]; any
 /// other error is returned unchanged.
 pub(crate) fn attach_request(
     err: Box<dyn std::error::Error + Send + Sync>,
     method: &str,
     path: &str,
 ) -> Box<dyn std::error::Error + Send + Sync> {
-    match err.downcast::<ApiError>() {
+    match err.downcast::<ApiException>() {
         Ok(api_error) => {
             if api_error.request_method.is_some() {
                 api_error
@@ -489,13 +489,13 @@ pub(crate) fn attach_request(
                 Box::new(api_error.with_request(method, path))
             }
         }
-        Err(other) => match other.downcast::<crate::errors::network_error::NetworkError>() {
+        Err(other) => match other.downcast::<crate::errors::network_exception::NetworkException>() {
             Ok(network) => Box::new(network.with_request(method, path)),
-            Err(other) => match other.downcast::<crate::errors::network_timeout_error::NetworkTimeoutError>() {
+            Err(other) => match other.downcast::<crate::errors::network_timeout_exception::NetworkTimeoutException>() {
                 Ok(timeout) => Box::new(timeout.with_request(method, path)),
-                Err(other) => match other.downcast::<crate::errors::stream_error::StreamError>() {
+                Err(other) => match other.downcast::<crate::errors::stream_exception::StreamException>() {
                     Ok(stream) => Box::new(stream.with_request(method, path)),
-                    Err(other) => match other.downcast::<crate::errors::response_too_large_error::ResponseTooLargeError>() {
+                    Err(other) => match other.downcast::<crate::errors::response_too_large_exception::ResponseTooLargeException>() {
                         Ok(too_large) => Box::new(too_large.with_request(method, path)),
                         Err(other) => other,
                     },
@@ -506,7 +506,7 @@ pub(crate) fn attach_request(
 }
 
 /// The most response-body bytes an error's text carries; the full body stays on
-/// [`ApiError::response_body`].
+/// [`ApiException::response_body`].
 const MAX_RENDERED_BODY_BYTES: usize = 1024;
 
 /// Returns true when a response header's value must not be copied into an error
@@ -543,7 +543,7 @@ fn render_body(body: &str) -> String {
 }
 
 /// Renders an error as the message followed by whatever response context was
-/// captured, one labelled field per line. Shared by [`ApiError`], every
+/// captured, one labelled field per line. Shared by [`ApiException`], every
 /// per-status wrapper (which delegates to it) and [`ApiErrorKind`], so they all
 /// print the same text for the same failure.
 fn render_error(
@@ -595,7 +595,7 @@ fn render_error(
     msg
 }
 
-impl fmt::Display for ApiError {
+impl fmt::Display for ApiException {
     /// Renders the error as the message followed by whatever response context
     /// was captured, one labelled field per line.
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -608,9 +608,9 @@ impl fmt::Display for ApiError {
     }
 }
 
-impl std::error::Error for ApiError {
-    /// Returns the underlying transport error that caused this ApiError, if it
-    /// was preserved via [`ApiError::with_source`]. Lets callers walk the error
+impl std::error::Error for ApiException {
+    /// Returns the underlying transport error that caused this ApiException, if it
+    /// was preserved via [`ApiException::with_source`]. Lets callers walk the error
     /// chain and downcast to the originating reqwest / IO error.
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         self.source
@@ -675,7 +675,7 @@ impl ApiErrorFields {
         self.response_headers.as_ref()
     }
 
-    /// Whether repeating the request can succeed; see [`ApiError::is_retryable`].
+    /// Whether repeating the request can succeed; see [`ApiException::is_retryable`].
     pub fn is_retryable(&self) -> bool {
         is_retryable_status(self.status_code)
     }
@@ -694,13 +694,13 @@ impl ApiErrorFields {
     /// Convenience: deserialize the response body into `T`.
     pub fn typed_error_body<T: serde::de::DeserializeOwned>(
         &self,
-    ) -> Result<Option<T>, SerializationError> {
+    ) -> Result<Option<T>, SerializationException> {
         deserialize_error_body(self.response_body.as_deref())
     }
 }
 
-impl From<ApiError> for ApiErrorFields {
-    fn from(e: ApiError) -> Self {
+impl From<ApiException> for ApiErrorFields {
+    fn from(e: ApiException) -> Self {
         Self {
             status_code: e.status_code,
             message: e.message,
@@ -719,7 +719,7 @@ impl From<ApiError> for ApiErrorFields {
 /// to specific HTTP statuses without downcasting to per-status struct types.
 /// It mirrors the per-status class hierarchy the other SDKs declare.
 ///
-/// Convert from a plain [`ApiError`] via [`ApiErrorKind::from`].
+/// Convert from a plain [`ApiException`] via [`ApiErrorKind::from`].
 #[derive(Debug)]
 pub enum ApiErrorKind {
     /// HTTP 400 Bad Request.
@@ -759,11 +759,11 @@ pub enum ApiErrorKind {
     /// HTTP 504 Gateway Timeout.
     GatewayTimeout(ApiErrorFields),
     /// HTTP 500 Internal Server Error.
-    InternalServerError(ApiErrorFields),
+    InternalServerErrorException(ApiErrorFields),
     /// Any other client-side (4xx) status with no dedicated variant.
-    ClientError(ApiErrorFields),
+    ClientException(ApiErrorFields),
     /// Any other server-side (5xx) status with no dedicated variant.
-    ServerError(ApiErrorFields),
+    ServerException(ApiErrorFields),
     /// No HTTP response: connection refused, DNS failure, TLS failure or
     /// connection reset. The status code is 0.
     Network(ApiErrorFields),
@@ -795,9 +795,9 @@ impl ApiErrorKind {
             | Self::BadGateway(f)
             | Self::ServiceUnavailable(f)
             | Self::GatewayTimeout(f)
-            | Self::InternalServerError(f)
-            | Self::ClientError(f)
-            | Self::ServerError(f)
+            | Self::InternalServerErrorException(f)
+            | Self::ClientException(f)
+            | Self::ServerException(f)
             | Self::Network(f)
             | Self::NetworkTimeout(f) => Some(f),
             Self::Other(_, _) => None,
@@ -814,8 +814,8 @@ impl ApiErrorKind {
     }
 }
 
-impl From<ApiError> for ApiErrorKind {
-    fn from(e: ApiError) -> Self {
+impl From<ApiException> for ApiErrorKind {
+    fn from(e: ApiException) -> Self {
         let code = e.status_code;
         let transport_failure = e.transport_failure;
         let f = ApiErrorFields::from(e);
@@ -843,9 +843,9 @@ impl From<ApiError> for ApiErrorKind {
             502 => Self::BadGateway(f),
             503 => Self::ServiceUnavailable(f),
             504 => Self::GatewayTimeout(f),
-            500 => Self::InternalServerError(f),
-            c if (400..500).contains(&c) => Self::ClientError(f),
-            c if (500..600).contains(&c) => Self::ServerError(f),
+            500 => Self::InternalServerErrorException(f),
+            c if (400..500).contains(&c) => Self::ClientException(f),
+            c if (500..600).contains(&c) => Self::ServerException(f),
             _ => Self::Other(f.status_code, f.message),
         }
     }
@@ -871,14 +871,14 @@ impl fmt::Display for ApiErrorKind {
 impl std::error::Error for ApiErrorKind {}
 
 /// What every error built from an HTTP response offers, whichever type it is:
-/// the root [`ApiError`], a status type such as [`NotFoundError`]
-/// or [`ClientError`], or the error of a declared
+/// the root [`ApiException`], a status type such as [`NotFoundException`]
+/// or [`ClientException`], or the error of a declared
 /// error schema. Each type wraps the one above it and reaches the root through
 /// [`api_error`](ApiErrorInfo::api_error); the other methods read from it, so a
 /// function that takes `&impl ApiErrorInfo` reads the same facts from any of them.
 pub trait ApiErrorInfo {
-    /// The [`ApiError`] at the root of this error.
-    fn api_error(&self) -> &ApiError;
+    /// The [`ApiException`] at the root of this error.
+    fn api_error(&self) -> &ApiException;
 
     /// The HTTP status code, or 0 when the request produced no response.
     fn status_code(&self) -> u16 {
@@ -905,7 +905,7 @@ pub trait ApiErrorInfo {
         self.api_error().request_path()
     }
 
-    /// Whether repeating the request can succeed; see [`ApiError::is_retryable`].
+    /// Whether repeating the request can succeed; see [`ApiException::is_retryable`].
     fn is_retryable(&self) -> bool {
         self.api_error().is_retryable()
     }
@@ -916,8 +916,8 @@ pub trait ApiErrorInfo {
     }
 }
 
-impl ApiErrorInfo for ApiError {
-    fn api_error(&self) -> &ApiError {
+impl ApiErrorInfo for ApiException {
+    fn api_error(&self) -> &ApiException {
         self
     }
 }

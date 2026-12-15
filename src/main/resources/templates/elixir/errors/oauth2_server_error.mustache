@@ -1,6 +1,6 @@
 {{>api_info}}
 
-defmodule {{moduleName}}.Errors.OAuth2ServerError do
+defmodule {{moduleName}}.Errors.OAuth2ServerException do
   @moduledoc """
   Raised when the OAuth2 token endpoint answers with a non-2xx status,
   including a 3xx redirect, which the token POST never follows. Typed

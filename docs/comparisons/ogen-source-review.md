@@ -42,18 +42,18 @@ This page compares the Go SDK of this project (`go-plus`) with ogen, a Go OpenAP
 | Typed declared response headers and status code on the result | `response_decode.tmpl:77-90,175-186,203-250`, `gen/gen_responses.go:305,373` | partly | `ApiResult[T]{StatusCode, Data, RawBody, Headers}` with lower-cased untyped headers, repeated headers joined (`decisions.md`) | client |
 | Several 2xx schemas decoded by status | sum or interface result types, `response_decode.tmpl:22-30` | yes | Union `<Operation>Response` (`decisions.md` "Several success responses decode by status") | client |
 | Non-2xx declared responses returned as typed values | `response_decode.tmpl:22-56`, `gen/gen_responses.go` | no | Non-2xx is always an error (the error contract); a declared error has its own type with a typed `Body()` (#117, #123) | client |
-| Pattern (`4XX`) and `default` responses | `response_decode.tmpl:32-56` | partly | Mapped to status errors (`ClientError`, `ServerError`); not typed per schema | client |
+| Pattern (`4XX`) and `default` responses | `response_decode.tmpl:32-56` | partly | Mapped to status errors (`ClientException`, `ServerException`); not typed per schema | client |
 | Context cancellation | `ctx` first parameter | yes | `ctx` first, cancelled is never a timeout (`docs/languages/go.md` idioms) | client |
 
 ### A2. Errors
 
 | Feature | ogen source | Ours | Evidence in ours | Applies to |
 |---|---|---|---|---|
-| Wrapped stage errors ("encode request", "do request", "decode response") | `client.tmpl:536-543,632-634,659-665` | partly | Typed tree instead: `OpenAPIError` > `ApiError` > `ClientError`/`ServerError`/`NetworkError` (`G/pkg/errors.go:10-57`); encode failures are `*SerializationError` | client |
-| Unexpected status error with the response retained | `validate/errors.go:77-94` (`UnexpectedStatusCodeError{StatusCode, Payload *http.Response}`) | yes, better | `ApiError` has `StatusCode()`, `ResponseHeaders()`, `ResponseBody()`, `ErrorBody()`, `RequestMethod()`, `RequestPath()` (`README.md` "Errors") | client |
-| Per-status error types | none (one error type) | yes, better | `BadRequestError` ... `InternalServerError` (`G/pkg/errors.go:14-44`) | client |
-| Invalid content type error | `validate/errors.go:60-74` | partly | Surfaces as `*SerializationError`; no dedicated type (UNVERIFIED mapping, see D) | client |
-| Decode body error holding content type and raw body | `ogenerrors/json.go` (`DecodeBodyError`) | partly | `SerializationError` plus `ResponseBody()` on the enclosing `ApiError` | client |
+| Wrapped stage errors ("encode request", "do request", "decode response") | `client.tmpl:536-543,632-634,659-665` | partly | Typed tree instead: `OpenAPIException` > `ApiException` > `ClientException`/`ServerException`/`NetworkException` (`G/pkg/errors.go:10-57`); encode failures are `*SerializationException` | client |
+| Unexpected status error with the response retained | `validate/errors.go:77-94` (`UnexpectedStatusCodeError{StatusCode, Payload *http.Response}`) | yes, better | `ApiException` has `StatusCode()`, `ResponseHeaders()`, `ResponseBody()`, `ErrorBody()`, `RequestMethod()`, `RequestPath()` (`README.md` "Errors") | client |
+| Per-status error types | none (one error type) | yes, better | `BadRequestException` ... `InternalServerErrorException` (`G/pkg/errors.go:14-44`) | client |
+| Invalid content type error | `validate/errors.go:60-74` | partly | Surfaces as `*SerializationException`; no dedicated type (UNVERIFIED mapping, see D) | client |
+| Decode body error holding content type and raw body | `ogenerrors/json.go` (`DecodeBodyError`) | partly | `SerializationException` plus `ResponseBody()` on the enclosing `ApiException` | client |
 | Convenient errors: one shared default error response becomes a Go `error` | `gen/reduce.go:19-125`, `gen/options.go:184-191,317-371`, `response_decode.tmpl:57-65`, sample `internal/integration/sample_err/oas_schemas_gen.go:9` (`ErrorStatusCode.Error()`) | partly | Every non-2xx is an error already, but its body is untyped. Issues #117, #123 | client |
 | `ignore_not_implemented` and an error message per unsupported feature | `gen/options.go:179-182`, `cmd/ogen/main.go:108-246` | n/a | Our generator ignores what it does not support (callbacks, links) and documents it in the README | tooling |
 | Error carries operation name and ID | `ogenerrors/ogenerrors.go:134-165` (server-side errors only) | n/a | Ours carries method and path instead | server |

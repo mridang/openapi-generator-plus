@@ -583,7 +583,7 @@ Models are generated as Dart classes in the `models` directory.
 ```dart file
 import 'package:petstore_client/petstore_client.dart';
 
-Account copyOf(Account model) {
+AccessRefusal copyOf(AccessRefusal model) {
   return model.copyWith();
 }
 ```

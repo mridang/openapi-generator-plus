@@ -220,7 +220,7 @@ type errorFactory = errors_pkg.ErrorFactory
 // including the status code, headers, and raw body.
 //
 // Returns the response, or an error if the API call fails (a non-2xx status is
-// returned as the matching *ApiError subclass).
+// returned as the matching *ApiException subclass).
 func (b *baseApi) invokeApiForResult(params invokeApiParams) (*ApiHttpResponse, error) {
 	response, _, err := b.invokeCall(params, false)
 	return response, err
@@ -575,10 +575,10 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 		 * request never reaches the transport (misc030). The budget is read from
 		 * the clock; the context also carries the budget as a real deadline. */
 		if !budgetDeadline.IsZero() && !clk.Now().Before(budgetDeadline) {
-			return "", nil, errors_pkg.NewNetworkTimeoutError("the call timed out before it was sent", context.DeadlineExceeded)
+			return "", nil, errors_pkg.NewNetworkTimeoutException("the call timed out before it was sent", context.DeadlineExceeded)
 		}
 		if deadline, ok := ctx.Deadline(); ok && !clk.Now().Before(deadline) {
-			return "", nil, errors_pkg.NewNetworkTimeoutError("the call timed out before it was sent", context.DeadlineExceeded)
+			return "", nil, errors_pkg.NewNetworkTimeoutException("the call timed out before it was sent", context.DeadlineExceeded)
 		}
 
 		/* Per-call headers replace a header of the same name from any layer. */
@@ -834,7 +834,7 @@ func isRetryableTransportError(err error) bool {
 	if errors.Is(err, context.Canceled) || errors.Is(err, ErrClientClosed) {
 		return false
 	}
-	var tooLarge *errors_pkg.ResponseTooLargeError
+	var tooLarge *errors_pkg.ResponseTooLargeException
 	if errors.As(err, &tooLarge) {
 		return false
 	}
@@ -848,11 +848,11 @@ func isRetryableTransportError(err error) bool {
 		errors.As(err, &invalidCert) || errors.As(err, &recordErr) || errors.As(err, &alertErr) {
 		return false
 	}
-	var timeoutErr *errors_pkg.NetworkTimeoutError
+	var timeoutErr *errors_pkg.NetworkTimeoutException
 	if errors.As(err, &timeoutErr) {
 		return false
 	}
-	var networkErr *errors_pkg.NetworkError
+	var networkErr *errors_pkg.NetworkException
 	return errors.As(err, &networkErr)
 }
 
@@ -1131,7 +1131,7 @@ func serializeBodyOrdered(body any, contentType string, rawBody bool, order []st
 					continue
 				}
 				if isFormComposite(v) {
-					return nil, newSerializationError(
+					return nil, newSerializationException(
 						fmt.Sprintf("form-urlencoded field %s must be a scalar or array of scalars", k), nil)
 				}
 				if items, isArray := toStringSlice(v); isArray {
@@ -1615,12 +1615,12 @@ func rfc5987EncodeValue(s string) string {
 	return string(out)
 }
 
-// newEmptyBodyError builds the typed ApiError returned by a convenience
+// newEmptyBodyError builds the typed ApiException returned by a convenience
 // (non-WithHTTPInfo) method when a body-returning operation receives no
 // decodable body. The empty-body condition must surface as a catchable, typed
 // error instead of a silent nil/zero-value.
 func newEmptyBodyError(operationID string, statusCode int, rawBody string, headers ResponseHeaders) error {
-	return errors_pkg.NewApiError(
+	return errors_pkg.NewApiException(
 		statusCode,
 		fmt.Sprintf("expected a response body for %s but received none", operationID),
 		rawBody,
@@ -1640,10 +1640,10 @@ func throwAPIError(response *ApiHttpResponse, method, path string, factories map
 }
 
 // attachResponseContext records the response and the request on a
-// *SerializationError raised while decoding a response body, so the caller can
+// *SerializationException raised while decoding a response body, so the caller can
 // see which response could not be decoded. Any other error is returned as it is.
 func attachResponseContext(err error, response *ApiHttpResponse, method, path string) error {
-	var serErr *errors_pkg.SerializationError
+	var serErr *errors_pkg.SerializationException
 	if errors.As(err, &serErr) {
 		serErr.AttachResponse(response.StatusCode, response.Headers, response.Body, method, requestPathOf(path))
 	}
@@ -1655,7 +1655,7 @@ func attachResponseContext(err error, response *ApiHttpResponse, method, path st
 // and RequestMethod and RequestPath say which call failed. Any other error is
 // left alone.
 func attachRequestContext(err error, method, path string) {
-	var apiErr *errors_pkg.ApiError
+	var apiErr *errors_pkg.ApiException
 	if errors.As(err, &apiErr) {
 		apiErr.AttachRequest(method, path)
 	}

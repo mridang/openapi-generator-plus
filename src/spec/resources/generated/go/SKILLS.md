@@ -595,7 +595,7 @@ Models are generated as Go structs in the `models` package.
 ```go file
 import "petstore/pkg/models"
 
-func accept(m models.Account) models.Account {
+func accept(m models.AccessRefusal) models.AccessRefusal {
 	return m
 }
 ```

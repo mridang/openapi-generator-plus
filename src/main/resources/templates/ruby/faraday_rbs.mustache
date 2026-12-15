@@ -3,7 +3,7 @@
 # receive only the Connection#proxy= reopen from sig/vendor.rbs, so this stub is
 # emitted for every client (independent of generateTests) and lets Steep check the
 # shipped SDK on its own. The class hierarchy mirrors the gem (TimeoutError <
-# ServerError) so the two never disagree should the gem ever be added here.
+# ServerException) so the two never disagree should the gem ever be added here.
 # Connection#proxy= is intentionally omitted: the gem does not declare it and
 # sig/vendor.rbs reopens Connection to add it in both contexts.
 module Faraday
@@ -12,16 +12,16 @@ module Faraday
   class Error < StandardError
   end
 
-  class ClientError < Error
+  class ClientException < Error
   end
 
-  class ServerError < Error
+  class ServerException < Error
   end
 
   class ConnectionFailed < Error
   end
 
-  class TimeoutError < ServerError
+  class TimeoutError < ServerException
   end
 
   class SSLError < Error

@@ -12,6 +12,8 @@
 -->
 <linker>
     <assembly fullname="PetstoreClient">
+        <type fullname="PetstoreClient.Models.AccessRefusal" preserve="all" />
+        <type fullname="PetstoreClient.Models.AccessRefusalError" preserve="all" />
         <type fullname="PetstoreClient.Models.Account" preserve="all" />
         <type fullname="PetstoreClient.Models.AddPetPhotosRequest" preserve="all" />
         <type fullname="PetstoreClient.Models.Adoption" preserve="all" />
@@ -57,6 +59,7 @@
         <type fullname="PetstoreClient.Models.Freeform" preserve="all" />
         <type fullname="PetstoreClient.Models.FulfilmentState" preserve="all" />
         <type fullname="PetstoreClient.Models.IdOrCode" preserve="all" />
+        <type fullname="PetstoreClient.Models.JournalEntry" preserve="all" />
         <type fullname="PetstoreClient.Models.Label" preserve="all" />
         <type fullname="PetstoreClient.Models.LabelFilter" preserve="all" />
         <type fullname="PetstoreClient.Models.LabelMatch" preserve="all" />
@@ -64,6 +67,7 @@
         <type fullname="PetstoreClient.Models.LabelOrNote" preserve="all" />
         <type fullname="PetstoreClient.Models.Ledger" preserve="all" />
         <type fullname="PetstoreClient.Models.Letter" preserve="all" />
+        <type fullname="PetstoreClient.Models.LinesEntry" preserve="all" />
         <type fullname="PetstoreClient.Models.Measurement" preserve="all" />
         <type fullname="PetstoreClient.Models.Medication" preserve="all" />
         <type fullname="PetstoreClient.Models.MemberNotFound" preserve="all" />
@@ -86,6 +90,7 @@
         <type fullname="PetstoreClient.Models.PetCriteria" preserve="all" />
         <type fullname="PetstoreClient.Models.PetEventPage" preserve="all" />
         <type fullname="PetstoreClient.Models.PetFood" preserve="all" />
+        <type fullname="PetstoreClient.Models.PetFoodType" preserve="all" />
         <type fullname="PetstoreClient.Models.PetLabel" preserve="all" />
         <type fullname="PetstoreClient.Models.PetMatchPage" preserve="all" />
         <type fullname="PetstoreClient.Models.PetNextUrlPage" preserve="all" />
@@ -144,9 +149,12 @@
         <type fullname="PetstoreClient.Models.Sparse" preserve="all" />
         <type fullname="PetstoreClient.Models.Square" preserve="all" />
         <type fullname="PetstoreClient.Models.Stage" preserve="all" />
+        <type fullname="PetstoreClient.Models.StampBase" preserve="all" />
+        <type fullname="PetstoreClient.Models.StampedRecord" preserve="all" />
         <type fullname="PetstoreClient.Models.StateConflict" preserve="all" />
         <type fullname="PetstoreClient.Models.StockItem" preserve="all" />
         <type fullname="PetstoreClient.Models.StrictTag" preserve="all" />
+        <type fullname="PetstoreClient.Models.SubmitTicket" preserve="all" />
         <type fullname="PetstoreClient.Models.Subscription" preserve="all" />
         <type fullname="PetstoreClient.Models.Surgery" preserve="all" />
         <type fullname="PetstoreClient.Models.Swatch" preserve="all" />
@@ -155,6 +163,7 @@
         <type fullname="PetstoreClient.Models.Tally" preserve="all" />
         <type fullname="PetstoreClient.Models.Task" preserve="all" />
         <type fullname="PetstoreClient.Models.TextChoice" preserve="all" />
+        <type fullname="PetstoreClient.Models.TextEntry" preserve="all" />
         <type fullname="PetstoreClient.Models.Tier" preserve="all" />
         <type fullname="PetstoreClient.Models.TitledDiscriminatedMembers" preserve="all" />
         <type fullname="PetstoreClient.Models.TitledMembers" preserve="all" />

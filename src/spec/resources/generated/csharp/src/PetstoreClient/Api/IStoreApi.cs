@@ -407,6 +407,32 @@ public interface IStoreApi
         CancellationToken cancellationToken = default
     );
 
+    /// <summary>The <c>SubmitTicket</c> operation.</summary>
+    global::System.Threading.Tasks.Task<SubmitTicket> SubmitTicketAsync(
+        SubmitTicket submitTicket,
+        SubmitTicketOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>SubmitTicket</c> operation with its status code, headers and body.</summary>
+    global::System.Threading.Tasks.Task<ApiResult<SubmitTicket>> SubmitTicketWithHttpInfoAsync(
+        SubmitTicket submitTicket,
+        SubmitTicketOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>SubmitTicket_0</c> operation.</summary>
+    global::System.Threading.Tasks.Task SubmitTicket_0Async(
+        SubmitTicket0Options? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>SubmitTicket_0</c> operation with its status code, headers and body.</summary>
+    global::System.Threading.Tasks.Task<ApiResult<object?>> SubmitTicket_0WithHttpInfoAsync(
+        SubmitTicket0Options? options = null,
+        CancellationToken cancellationToken = default
+    );
+
     /// <summary>The <c>TraceMemo</c> operation.</summary>
     global::System.Threading.Tasks.Task TraceMemoAsync(
         string memoId,

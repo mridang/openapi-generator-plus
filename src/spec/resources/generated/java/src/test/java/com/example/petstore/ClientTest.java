@@ -760,6 +760,10 @@ class ClientTest {
     assertTrue(storeListed.contains("searchStoreWithHttpInfo"));
     assertTrue(storeListed.contains("submitAllowance"));
     assertTrue(storeListed.contains("submitAllowanceWithHttpInfo"));
+    assertTrue(storeListed.contains("submitTicket"));
+    assertTrue(storeListed.contains("submitTicketWithHttpInfo"));
+    assertTrue(storeListed.contains("submitTicket_0"));
+    assertTrue(storeListed.contains("submitTicket_0WithHttpInfo"));
     assertTrue(storeListed.contains("traceMemo"));
     assertTrue(storeListed.contains("traceMemoWithHttpInfo"));
     assertTrue(storeListed.contains("watchNoticesStream"));
