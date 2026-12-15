@@ -483,6 +483,21 @@ class BetterRustCodegenTest {
       "      required: [not]",
       "      properties:",
       "        not: {$ref: '#/components/schemas/FilterExpression'}",
+      "    Calm:",
+      "      type: object",
+      "      properties:",
+      "        text: {type: string}",
+      "    Mood:",
+      "      type: string",
+      "      enum: [calm, loud]",
+      "    Picker:",
+      "      type: object",
+      "      properties:",
+      "        mode:",
+      "          oneOf:",
+      "            - {$ref: '#/components/schemas/Mood'}",
+      "            - {$ref: '#/components/schemas/Label'}",
+      "          default: calm",
       "    Holder:",
       "      type: object",
       "      properties:",
@@ -529,6 +544,17 @@ class BetterRustCodegenTest {
     assertThat(model("settings"))
         .contains("Some(String::from(\"basic\"))", "Some(Availability::OnHold)", "Some(2.0)",
             "Some(vec![SettingsModesEnum::Low, SettingsModesEnum::High])", "Some(SettingsLevel::I64(7))");
+  }
+
+  @Test
+  void aUnionDefaultImportsTheVariantTypeItNames() throws IOException {
+    assertThat(model("picker"))
+        .contains("Some(PickerMode::Mood(Mood::Calm))", "use super::Mood;");
+  }
+
+  @Test
+  void anEnumMemberThatSharesTheNameOfAModelImportsNoModel() throws IOException {
+    assertThat(model("picker")).doesNotContain("use super::Calm;");
   }
 
   @Test
