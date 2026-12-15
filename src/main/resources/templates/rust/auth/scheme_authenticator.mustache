@@ -32,14 +32,14 @@ impl {{className}} {
     ///
     /// # Errors
     ///
-    /// Returns [`ConfigurationError::InvalidArgument`](crate::errors::configuration_error::ConfigurationError)
+    /// Returns [`ConfigurationException::InvalidArgument`](crate::errors::configuration_exception::ConfigurationException)
     /// naming the variable when a credential is neither passed nor set in the
     /// environment, or when the [`{{baseClass}}`] rejects a credential.
     pub fn new(
 {{#constructorParams}}
         {{name}}: {{#isCredential}}Option<&str>{{/isCredential}}{{^isCredential}}{{type}}{{/isCredential}},
 {{/constructorParams}}
-    ) -> Result<Self, crate::errors::configuration_error::ConfigurationError> {
+    ) -> Result<Self, crate::errors::configuration_exception::ConfigurationException> {
 {{#envParams}}
         let {{name}} = crate::auth::resolve_credential({{name}}, "{{envName}}")?;
         let {{name}} = {{name}}.as_str();

@@ -1,7 +1,7 @@
 {{>api_info}}
 
 import { ObjectSerializer } from '../src/object-serializer{{importFileExtension}}';
-import { SerializationError } from '../src/errors/serialization-error{{importFileExtension}}';
+import { SerializationException } from '../src/errors/serialization-exception{{importFileExtension}}';
 import { PetWithOwner, PetFood, DryFood, WetFood, PetTreatment, TreatmentRecord, Medication, Surgery, Vehicle, Car, Truck, Shape, Circle, TitledDiscriminatedMembers, TracingConfiguration2, TracingConfigurationVariants } from '../src/models/index{{importFileExtension}}';
 
 describe('Composed Schema', () => {
@@ -50,7 +50,7 @@ describe('Composed Schema', () => {
     // the wire/spec mismatch so callers see the bug instead of an
     // inexplicable empty object.
     const data = { foodType: 'raw', calories: 300 };
-    expect(() => ObjectSerializer.deserialize(data, PetFood)).toThrow(SerializationError);
+    expect(() => ObjectSerializer.deserialize(data, PetFood)).toThrow(SerializationException);
   });
 
   // bhv: unions026
@@ -60,7 +60,7 @@ describe('Composed Schema', () => {
       ObjectSerializer.deserialize(data, PetFood);
       fail('expected throw');
     } catch (e) {
-      expect(e).toBeInstanceOf(SerializationError);
+      expect(e).toBeInstanceOf(SerializationException);
       expect((e as Error).message).toContain('raw');
       expect((e as Error).message).toContain('foodType');
     }
@@ -87,7 +87,7 @@ describe('Composed Schema', () => {
       }
     };
     const data = { foodType: 'dry', weightKg: 2.5 };
-    expect(() => ObjectSerializer.deserialize(data, FakePetFood)).toThrow(SerializationError);
+    expect(() => ObjectSerializer.deserialize(data, FakePetFood)).toThrow(SerializationException);
   });
 
   // bhv: unions015
@@ -96,7 +96,7 @@ describe('Composed Schema', () => {
     // any variant; the deserializer throws rather than structurally guessing
     // a variant. Aligns Node with Python / Swift / PHP / Ruby / Dart / Rust.
     const data = { weightKg: 2.5 };
-    expect(() => ObjectSerializer.deserialize(data, PetFood)).toThrow(SerializationError);
+    expect(() => ObjectSerializer.deserialize(data, PetFood)).toThrow(SerializationException);
   });
 
   // bhv: serialization082
@@ -106,7 +106,7 @@ describe('Composed Schema', () => {
       ObjectSerializer.deserialize(data, PetFood);
       fail('expected throw');
     } catch (e) {
-      expect(e).toBeInstanceOf(SerializationError);
+      expect(e).toBeInstanceOf(SerializationException);
       expect((e as Error).message).toContain('foodType');
     }
   });
@@ -117,7 +117,7 @@ describe('Composed Schema', () => {
     // mapping; it must throw rather than route to a structurally-fitting
     // variant. Aligns Node with Python / PHP on empty-discriminator rejection.
     const data = { foodType: '', weightKg: 2.5 };
-    expect(() => ObjectSerializer.deserialize(data, PetFood)).toThrow(SerializationError);
+    expect(() => ObjectSerializer.deserialize(data, PetFood)).toThrow(SerializationException);
   });
 
   // bhv: unions020
@@ -153,7 +153,7 @@ describe('Composed Schema', () => {
       { foodType: '', weightKg: 2.5 },
     ];
     for (const data of payloads) {
-      expect(() => ObjectSerializer.deserialize(data, PetFood)).toThrow(SerializationError);
+      expect(() => ObjectSerializer.deserialize(data, PetFood)).toThrow(SerializationException);
     }
   });
 
@@ -172,7 +172,7 @@ describe('Composed Schema', () => {
   // bhv: unions035
   test('a discriminator value not listed in the mapping fails to deserialize', () => {
     const data = { foodType: 'DRY', weightKg: 2.5 };
-    expect(() => ObjectSerializer.deserialize(data, PetFood)).toThrow(SerializationError);
+    expect(() => ObjectSerializer.deserialize(data, PetFood)).toThrow(SerializationException);
   });
 
   // bhv: misc293
@@ -220,13 +220,13 @@ describe('Composed Schema', () => {
   // bhv: unions303
   test('an unknown all Of discriminator value fails and the error names the value', () => {
     const data = { vehicleType: 'boat', plate: 'B-1' };
-    expect(() => ObjectSerializer.deserialize(data, Vehicle)).toThrow(SerializationError);
+    expect(() => ObjectSerializer.deserialize(data, Vehicle)).toThrow(SerializationException);
     expect(() => ObjectSerializer.deserialize(data, Vehicle)).toThrow(/boat/);
   });
 
   // bhv: unions304
   test('an all Of base payload without its discriminator fails', () => {
-    expect(() => ObjectSerializer.deserialize({ plate: 'AB-12' }, Vehicle)).toThrow(SerializationError);
+    expect(() => ObjectSerializer.deserialize({ plate: 'AB-12' }, Vehicle)).toThrow(SerializationException);
   });
 
   // bhv: serializationobject301
@@ -266,10 +266,10 @@ describe('Composed Schema', () => {
     // oneof-nondiscriminator-no-match-silent: a payload matching neither
     // Medication nor Surgery used to fall through to a generic
     // plainToInstance that stored the raw bag-of-keys (type confusion).
-    // It must now surface as a SerializationError so callers see the
+    // It must now surface as a SerializationException so callers see the
     // payload matches no declared variant.
     const data = { unrelatedKey: 'value', anotherUnknown: 123 };
-    expect(() => ObjectSerializer.deserialize(data, PetTreatment)).toThrow(SerializationError);
+    expect(() => ObjectSerializer.deserialize(data, PetTreatment)).toThrow(SerializationException);
   });
 
   // bhv: langnode052
@@ -282,7 +282,7 @@ describe('Composed Schema', () => {
     // through its own constructor, so a type-invalid candidate is skipped and
     // resolution falls through to the no-match throw.
     const data = { procedureName: 'Spay', durationMinutes: 'forty-five' };
-    expect(() => ObjectSerializer.deserialize(data, PetTreatment)).toThrow(SerializationError);
+    expect(() => ObjectSerializer.deserialize(data, PetTreatment)).toThrow(SerializationException);
   });
 
   // bhv: unions008
@@ -587,7 +587,7 @@ describe('Composed Schema misc behaviours', () => {
 
   // bhv: serialization076
   test('decoding a union value that matches none of its candidates raises a serialization error', () => {
-    expect(() => ObjectSerializer.deserialize({ unrelated: 1 }, TreatmentRecord)).toThrow(SerializationError);
+    expect(() => ObjectSerializer.deserialize({ unrelated: 1 }, TreatmentRecord)).toThrow(SerializationException);
   });
 });
 
@@ -614,7 +614,7 @@ describe('Composed Schema union accessors and equality', () => {
   // bhv: unions047
   test('a discriminator value that is not a listed mapping name raises a clear error not a fall through', () => {
     for (const foodType of ['triangle', '']) {
-      expect(() => ObjectSerializer.deserialize({ foodType, weightKg: 2.5 }, PetFood)).toThrow(SerializationError);
+      expect(() => ObjectSerializer.deserialize({ foodType, weightKg: 2.5 }, PetFood)).toThrow(SerializationException);
     }
     expect(() => ObjectSerializer.deserialize({ foodType: 'triangle', weightKg: 2.5 }, PetFood)).toThrow(/triangle/);
   });

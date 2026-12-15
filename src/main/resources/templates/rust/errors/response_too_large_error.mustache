@@ -3,26 +3,26 @@
 use crate::api_http_response::ResponseHeaders;
 use std::fmt;
 
-use crate::errors::api_error::ApiError;
+use crate::errors::api_exception::ApiException;
 
 /// Error for a buffered response whose body, on the wire or after
 /// decompression, passed the transport's
 /// [`max_response_bytes`](crate::TransportOptions::max_response_bytes).
 ///
-/// A response arrived, so it wraps an [`ApiError`] carrying the real status
+/// A response arrived, so it wraps an [`ApiException`] carrying the real status
 /// code and the lower-cased response headers; the body is empty because it was
 /// not read in full. It is never retried.
 #[derive(Debug, Clone)]
-pub struct ResponseTooLargeError {
-    api_error: ApiError,
+pub struct ResponseTooLargeException {
+    api_error: ApiException,
     limit: u64,
 }
 
-impl ResponseTooLargeError {
+impl ResponseTooLargeException {
     /// Creates the error for a response whose body passed `limit` bytes.
     pub fn new(status_code: u16, response_headers: ResponseHeaders, limit: u64) -> Self {
         Self {
-            api_error: ApiError::new(
+            api_error: ApiException::new(
                 status_code,
                 format!("Response body exceeds the limit of {} bytes", limit),
                 Some(response_headers),
@@ -32,8 +32,8 @@ impl ResponseTooLargeError {
         }
     }
 
-    /// Returns the underlying [`ApiError`].
-    pub fn api_error(&self) -> &ApiError {
+    /// Returns the underlying [`ApiException`].
+    pub fn api_error(&self) -> &ApiException {
         &self.api_error
     }
 
@@ -48,20 +48,20 @@ impl ResponseTooLargeError {
         false
     }
 
-    /// Records the request this error belongs to on the wrapped [`ApiError`].
+    /// Records the request this error belongs to on the wrapped [`ApiException`].
     pub(crate) fn with_request(mut self, method: &str, path: &str) -> Self {
         self.api_error = self.api_error.with_request(method, path);
         self
     }
 }
 
-impl fmt::Display for ResponseTooLargeError {
+impl fmt::Display for ResponseTooLargeException {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         fmt::Display::fmt(&self.api_error, f)
     }
 }
 
-impl std::error::Error for ResponseTooLargeError {
+impl std::error::Error for ResponseTooLargeException {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         Some(&self.api_error)
     }

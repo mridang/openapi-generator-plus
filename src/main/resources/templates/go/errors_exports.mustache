@@ -5,72 +5,72 @@ import errors_pkg "{{packageName}}/pkg/errors"
 
 // The whole SDK error tree, declared in the errors package and re-exported
 // here so every error type can be named from the package root:
-// errors.As(err, new(*NotFoundError)) works from either package.
+// errors.As(err, new(*NotFoundException)) works from either package.
 type (
-	// {{errorPrefix}}Error is the branded root every SDK error satisfies.
-	{{errorPrefix}}Error = errors_pkg.{{errorPrefix}}Error
+	// {{errorPrefix}}Exception is the branded root every SDK error satisfies.
+	{{errorPrefix}}Exception = errors_pkg.{{errorPrefix}}Exception
 	// ResponseHeaders are the headers of a response: Get reads one value, Values every line.
 	ResponseHeaders = errors_pkg.ResponseHeaders
-	// ApiError is an HTTP-level failure.
-	ApiError = errors_pkg.ApiError
-	// ClientError is an HTTP 4xx failure.
-	ClientError = errors_pkg.ClientError
-	// BadRequestError is an HTTP 400 failure.
-	BadRequestError = errors_pkg.BadRequestError
-	// UnauthorizedError is an HTTP 401 failure.
-	UnauthorizedError = errors_pkg.UnauthorizedError
-	// ForbiddenError is an HTTP 403 failure.
-	ForbiddenError = errors_pkg.ForbiddenError
-	// NotFoundError is an HTTP 404 failure.
-	NotFoundError = errors_pkg.NotFoundError
-	// ConflictError is an HTTP 409 failure.
-	ConflictError = errors_pkg.ConflictError
-	// PaymentRequiredError is an HTTP 402 failure.
-	PaymentRequiredError = errors_pkg.PaymentRequiredError
-	// MethodNotAllowedError is an HTTP 405 failure.
-	MethodNotAllowedError = errors_pkg.MethodNotAllowedError
-	// RequestTimeoutError is an HTTP 408 failure.
-	RequestTimeoutError = errors_pkg.RequestTimeoutError
-	// GoneError is an HTTP 410 failure.
-	GoneError = errors_pkg.GoneError
-	// PayloadTooLargeError is an HTTP 413 failure.
-	PayloadTooLargeError = errors_pkg.PayloadTooLargeError
-	// UnsupportedMediaTypeError is an HTTP 415 failure.
-	UnsupportedMediaTypeError = errors_pkg.UnsupportedMediaTypeError
-	// LockedError is an HTTP 423 failure.
-	LockedError = errors_pkg.LockedError
-	// NotImplementedError is an HTTP 501 failure.
-	NotImplementedError = errors_pkg.NotImplementedError
-	// BadGatewayError is an HTTP 502 failure.
-	BadGatewayError = errors_pkg.BadGatewayError
-	// ServiceUnavailableError is an HTTP 503 failure.
-	ServiceUnavailableError = errors_pkg.ServiceUnavailableError
-	// GatewayTimeoutError is an HTTP 504 failure.
-	GatewayTimeoutError = errors_pkg.GatewayTimeoutError
-	// UnprocessableEntityError is an HTTP 422 failure.
-	UnprocessableEntityError = errors_pkg.UnprocessableEntityError
-	// TooManyRequestsError is an HTTP 429 failure.
-	TooManyRequestsError = errors_pkg.TooManyRequestsError
-	// ServerError is an HTTP 5xx failure.
-	ServerError = errors_pkg.ServerError
-	// InternalServerError is an HTTP 500 failure.
-	InternalServerError = errors_pkg.InternalServerError
-	// NetworkError is a request that produced no HTTP response.
-	NetworkError = errors_pkg.NetworkError
-	// NetworkTimeoutError is a request that timed out.
-	NetworkTimeoutError = errors_pkg.NetworkTimeoutError
-	// StreamError is a response body that failed after its headers arrived.
-	StreamError = errors_pkg.StreamError
-	// ResponseTooLargeError is a buffered response body that passed MaxResponseBytes.
-	ResponseTooLargeError = errors_pkg.ResponseTooLargeError
-	// PaginationError is a paged list that cannot be followed safely.
-	PaginationError = errors_pkg.PaginationError
-	// SerializationError is a value that could not be encoded or decoded.
-	SerializationError = errors_pkg.SerializationError
-	// OAuth2ServerError is a non-2xx answer from the OAuth2 token endpoint.
-	OAuth2ServerError = errors_pkg.OAuth2ServerError
-	// OAuth2TokenError is a 2xx answer from the OAuth2 token endpoint that could not be used.
-	OAuth2TokenError = errors_pkg.OAuth2TokenError
+	// ApiException is an HTTP-level failure.
+	ApiException = errors_pkg.ApiException
+	// ClientException is an HTTP 4xx failure.
+	ClientException = errors_pkg.ClientException
+	// BadRequestException is an HTTP 400 failure.
+	BadRequestException = errors_pkg.BadRequestException
+	// UnauthorizedException is an HTTP 401 failure.
+	UnauthorizedException = errors_pkg.UnauthorizedException
+	// ForbiddenException is an HTTP 403 failure.
+	ForbiddenException = errors_pkg.ForbiddenException
+	// NotFoundException is an HTTP 404 failure.
+	NotFoundException = errors_pkg.NotFoundException
+	// ConflictException is an HTTP 409 failure.
+	ConflictException = errors_pkg.ConflictException
+	// PaymentRequiredException is an HTTP 402 failure.
+	PaymentRequiredException = errors_pkg.PaymentRequiredException
+	// MethodNotAllowedException is an HTTP 405 failure.
+	MethodNotAllowedException = errors_pkg.MethodNotAllowedException
+	// RequestTimeoutException is an HTTP 408 failure.
+	RequestTimeoutException = errors_pkg.RequestTimeoutException
+	// GoneException is an HTTP 410 failure.
+	GoneException = errors_pkg.GoneException
+	// PayloadTooLargeException is an HTTP 413 failure.
+	PayloadTooLargeException = errors_pkg.PayloadTooLargeException
+	// UnsupportedMediaTypeException is an HTTP 415 failure.
+	UnsupportedMediaTypeException = errors_pkg.UnsupportedMediaTypeException
+	// LockedException is an HTTP 423 failure.
+	LockedException = errors_pkg.LockedException
+	// NotImplementedException is an HTTP 501 failure.
+	NotImplementedException = errors_pkg.NotImplementedException
+	// BadGatewayException is an HTTP 502 failure.
+	BadGatewayException = errors_pkg.BadGatewayException
+	// ServiceUnavailableException is an HTTP 503 failure.
+	ServiceUnavailableException = errors_pkg.ServiceUnavailableException
+	// GatewayTimeoutException is an HTTP 504 failure.
+	GatewayTimeoutException = errors_pkg.GatewayTimeoutException
+	// UnprocessableEntityException is an HTTP 422 failure.
+	UnprocessableEntityException = errors_pkg.UnprocessableEntityException
+	// TooManyRequestsException is an HTTP 429 failure.
+	TooManyRequestsException = errors_pkg.TooManyRequestsException
+	// ServerException is an HTTP 5xx failure.
+	ServerException = errors_pkg.ServerException
+	// InternalServerErrorException is an HTTP 500 failure.
+	InternalServerErrorException = errors_pkg.InternalServerErrorException
+	// NetworkException is a request that produced no HTTP response.
+	NetworkException = errors_pkg.NetworkException
+	// NetworkTimeoutException is a request that timed out.
+	NetworkTimeoutException = errors_pkg.NetworkTimeoutException
+	// StreamException is a response body that failed after its headers arrived.
+	StreamException = errors_pkg.StreamException
+	// ResponseTooLargeException is a buffered response body that passed MaxResponseBytes.
+	ResponseTooLargeException = errors_pkg.ResponseTooLargeException
+	// PaginationException is a paged list that cannot be followed safely.
+	PaginationException = errors_pkg.PaginationException
+	// SerializationException is a value that could not be encoded or decoded.
+	SerializationException = errors_pkg.SerializationException
+	// OAuth2ServerException is a non-2xx answer from the OAuth2 token endpoint.
+	OAuth2ServerException = errors_pkg.OAuth2ServerException
+	// OAuth2TokenException is a 2xx answer from the OAuth2 token endpoint that could not be used.
+	OAuth2TokenException = errors_pkg.OAuth2TokenException
 	// ErrorFactory builds the error of one declared error schema for a response.
 	ErrorFactory = errors_pkg.ErrorFactory
 {{#errorSchemas}}

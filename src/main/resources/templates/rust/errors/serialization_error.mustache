@@ -5,7 +5,7 @@ use std::fmt;
 
 /// Error returned when serialization or deserialization fails.
 #[derive(Debug)]
-pub struct SerializationError {
+pub struct SerializationException {
     message: String,
     cause: Option<Box<dyn std::error::Error + Send + Sync>>,
     /// The response and request a decoding failure belongs to, boxed so the
@@ -23,7 +23,7 @@ struct DecodeContext {
     request_path: Option<String>,
 }
 
-impl SerializationError {
+impl SerializationException {
     /// Creates a new serialization error with an optional underlying cause.
     pub fn new(message: String, cause: Option<Box<dyn std::error::Error + Send + Sync>>) -> Self {
         Self {
@@ -53,7 +53,7 @@ impl SerializationError {
     pub(crate) fn with_request(mut self, method: &str, path: &str) -> Self {
         let context = self.context.get_or_insert_with(Default::default);
         context.request_method = Some(method.to_string());
-        context.request_path = Some(crate::errors::api_error::request_path_of(path));
+        context.request_path = Some(crate::errors::api_exception::request_path_of(path));
         self
     }
 
@@ -94,7 +94,7 @@ impl SerializationError {
     }
 }
 
-impl fmt::Display for SerializationError {
+impl fmt::Display for SerializationException {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match &self.cause {
             Some(cause) => write!(f, "{}: {}", self.message, cause),
@@ -103,7 +103,7 @@ impl fmt::Display for SerializationError {
     }
 }
 
-impl std::error::Error for SerializationError {
+impl std::error::Error for SerializationException {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         self.cause.as_ref().map(|e| e.as_ref() as &(dyn std::error::Error + 'static))
     }

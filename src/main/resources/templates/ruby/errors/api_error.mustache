@@ -13,7 +13,7 @@ module {{moduleName}}
     # Represents an error returned by the API, including the HTTP status code,
     # response headers, and response body, and the request it answers
     # (+request_method+ and +request_path+, the path without its query string).
-    class ApiError < {{apiErrorParent}}
+    class ApiException < {{apiErrorParent}}
       attr_reader :status_code, :response_headers, :response_body, :error_body, :request_method, :request_path
 
       # The one status-to-error mapping in the SDK: the error a non-2xx response
@@ -29,10 +29,10 @@ module {{moduleName}}
       #   declares, by declared status (+'404'+, +'4XX'+, +'5XX'+ or +'default'+). The class
       #   for the status is chosen by the exact status first, then the range, then
       #   +default+, and builds the error through its +from_error_response+.
-      # @return [ApiError] the declared schema error where the operation has one for the
+      # @return [ApiException] the declared schema error where the operation has one for the
       #   status, else the status-specific subclass where there is one (for
-      #   example NotFoundError for 404), else ClientError for any other 4xx,
-      #   ServerError for any other 5xx, and ApiError for everything else
+      #   example NotFoundException for 404), else ClientException for any other 4xx,
+      #   ServerException for any other 5xx, and ApiException for everything else
       def self.from_response(status_code, headers, body, request_method: nil, request_path: nil, error_schemas: nil)
         factory = declared_error_class(error_schemas, status_code)
         if factory
@@ -50,28 +50,28 @@ module {{moduleName}}
           request_path: request_path
         }
         case status_code
-        when 400 then BadRequestError.new(**opts)
-        when 401 then UnauthorizedError.new(**opts)
-        when 403 then ForbiddenError.new(**opts)
-        when 404 then NotFoundError.new(**opts)
-        when 409 then ConflictError.new(**opts)
-        when 422 then UnprocessableEntityError.new(**opts)
-        when 429 then TooManyRequestsError.new(**opts)
-        when 402 then PaymentRequiredError.new(**opts)
-        when 405 then MethodNotAllowedError.new(**opts)
-        when 408 then RequestTimeoutError.new(**opts)
-        when 410 then GoneError.new(**opts)
-        when 413 then PayloadTooLargeError.new(**opts)
-        when 415 then UnsupportedMediaTypeError.new(**opts)
-        when 423 then LockedError.new(**opts)
-        when 500 then InternalServerError.new(**opts)
-        when 501 then NotImplementedError.new(**opts)
-        when 502 then BadGatewayError.new(**opts)
-        when 503 then ServiceUnavailableError.new(**opts)
-        when 504 then GatewayTimeoutError.new(**opts)
-        when 400..499 then ClientError.new(status_code: status_code, **opts)
-        when 500..599 then ServerError.new(status_code: status_code, **opts)
-        else ApiError.new(status_code: status_code, **opts)
+        when 400 then BadRequestException.new(**opts)
+        when 401 then UnauthorizedException.new(**opts)
+        when 403 then ForbiddenException.new(**opts)
+        when 404 then NotFoundException.new(**opts)
+        when 409 then ConflictException.new(**opts)
+        when 422 then UnprocessableEntityException.new(**opts)
+        when 429 then TooManyRequestsException.new(**opts)
+        when 402 then PaymentRequiredException.new(**opts)
+        when 405 then MethodNotAllowedException.new(**opts)
+        when 408 then RequestTimeoutException.new(**opts)
+        when 410 then GoneException.new(**opts)
+        when 413 then PayloadTooLargeException.new(**opts)
+        when 415 then UnsupportedMediaTypeException.new(**opts)
+        when 423 then LockedException.new(**opts)
+        when 500 then InternalServerErrorException.new(**opts)
+        when 501 then NotImplementedException.new(**opts)
+        when 502 then BadGatewayException.new(**opts)
+        when 503 then ServiceUnavailableException.new(**opts)
+        when 504 then GatewayTimeoutException.new(**opts)
+        when 400..499 then ClientException.new(status_code: status_code, **opts)
+        when 500..599 then ServerException.new(status_code: status_code, **opts)
+        else ApiException.new(status_code: status_code, **opts)
         end
       end
 
@@ -102,12 +102,12 @@ module {{moduleName}}
       # @param cause [Exception] why the body could not be decoded
       # @param request_method [String, nil] the HTTP method of the request
       # @param request_path [String, nil] the path of the request; a query string is dropped
-      # @return [ApiError] the status error, with +cause+ set
+      # @return [ApiException] the status error, with +cause+ set
       def self.status_fallback(status_code, headers, body, cause, request_method: nil, request_path: nil)
         status = from_response(status_code, headers, body, request_method: request_method, request_path: request_path)
         begin
           raise status, cause: cause
-        rescue ApiError => e
+        rescue ApiException => e
           e
         end
       end
@@ -123,16 +123,16 @@ module {{moduleName}}
         # F5: route through parse_json so the depth-cap rejects malicious
         # 100k-deep error payloads before they exhaust the interpreter stack.
         ::{{moduleName}}::ObjectSerializer.parse_json(body)
-      rescue SerializationError
+      rescue SerializationException
         nil
       end
       private_class_method :parse_error_body
 
       # Usage examples:
-      #   ApiError.new
-      #   ApiError.new('message')
-      #   ApiError.new(status_code: 500, response_headers: {}, response_body: '')
-      #   ApiError.new(status_code: 404, message: 'Not Found')
+      #   ApiException.new
+      #   ApiException.new('message')
+      #   ApiException.new(status_code: 500, response_headers: {}, response_body: '')
+      #   ApiException.new(status_code: 404, message: 'Not Found')
       def initialize(arg = nil)
         # A failure with no HTTP response carries status 0, as in every other SDK.
         @status_code = 0

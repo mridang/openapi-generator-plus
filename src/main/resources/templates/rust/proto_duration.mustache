@@ -12,7 +12,7 @@
 use chrono::TimeDelta;
 use serde::{Deserialize, Deserializer, Serializer, de};
 
-use crate::errors::serialization_error::SerializationError;
+use crate::errors::serialization_exception::SerializationException;
 
 /// Largest whole-second magnitude google.protobuf.Duration permits.
 const MAX_SECONDS: i64 = 315_576_000_000;
@@ -51,11 +51,11 @@ pub fn format(d: &TimeDelta) -> String {
 ///
 /// Accepts the google.protobuf.Duration grammar `-?\d+(\.\d{1,9})?s`. Any
 /// other shape (an ISO-8601 `PT1H`, a bare number, or a fractional part
-/// wider than nine digits) is rejected with a [`SerializationError`], as is
+/// wider than nine digits) is rejected with a [`SerializationException`], as is
 /// a value outside the google.protobuf.Duration range of +-315,576,000,000
 /// seconds.
-pub fn parse(s: &str) -> Result<TimeDelta, SerializationError> {
-    parse_message(s).map_err(|message| SerializationError::new(message, None))
+pub fn parse(s: &str) -> Result<TimeDelta, SerializationException> {
+    parse_message(s).map_err(|message| SerializationException::new(message, None))
 }
 
 fn parse_message(s: &str) -> Result<TimeDelta, String> {

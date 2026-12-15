@@ -14,7 +14,7 @@ import {
   plainDate,
   reattachAdditionalProperties,
 } from '../src/object-serializer{{importFileExtension}}';
-import { {{errorPrefix}}Error, SerializationError } from '../src/errors/index{{importFileExtension}}';
+import { {{errorPrefix}}Exception, SerializationException } from '../src/errors/index{{importFileExtension}}';
 import { NativeValues, Account, BinaryVault, Category, Department, Employee, EdgeCases, ModelError, ModelResult, Separator, DryFood, WetFood, PetFood, PetPassport, Pet, PetStatusEnum, Order, OrderStatusEnum, TreeNode, Defaults, DefaultsModeEnum, FormatDefaults, StockItem, Priority, Availability, PhotoMetadata, PhotoMetadataLocation, Metadata, PetWithOwner, StrictTag, Ledger, Roster, Tag, RequiredNullable, Tier, Rank, Stage, Subscription, SubscriptionIntervalEnum, Swatch, Reading, Audit, Shipment, Parcel, Letter, Packet, EnumFlags } from '../src/models/index{{importFileExtension}}';
 // SetPetAvatarThumbnailRequest is a non-discriminated oneOf rendered as a
 // bare type alias (Array<Buffer> | Buffer), so it is a type-only import.
@@ -29,15 +29,15 @@ import * as RoundTripModels from '../src/models/index{{importFileExtension}}';
 
 describe('ObjectSerializer', () => {
   describe('unified exception hierarchy', () => {
-    // SerializationError must extend the branded {{errorPrefix}}Error root so
+    // SerializationException must extend the branded {{errorPrefix}}Exception root so
     // callers can catch every SDK-originated error — transport and serde
-    // alike — with a single `instanceof {{errorPrefix}}Error` check.
+    // alike — with a single `instanceof {{errorPrefix}}Exception` check.
     // bhv: langnode104
     test('serialization Error extends the generated error root and Error', () => {
-      const err = new SerializationError('boom');
-      expect(err).toBeInstanceOf({{errorPrefix}}Error);
+      const err = new SerializationException('boom');
+      expect(err).toBeInstanceOf({{errorPrefix}}Exception);
       expect(err).toBeInstanceOf(Error);
-      expect(err.name).toBe('SerializationError');
+      expect(err.name).toBe('SerializationException');
     });
   });
 
@@ -185,24 +185,24 @@ describe('ObjectSerializer', () => {
   describe('SerializationErrorWrappingTests', () => {
     // bhv: serialization035
     test('the non standard Na N and Infinity literals are refused when a payload is decoded', () => {
-    expect(() => ObjectSerializer.parseJson('{"n": NaN}')).toThrow(SerializationError);
-    expect(() => ObjectSerializer.parseJson('{"n": Infinity}')).toThrow(SerializationError);
-    expect(() => ObjectSerializer.parseJson('{"n": -Infinity}')).toThrow(SerializationError);
+    expect(() => ObjectSerializer.parseJson('{"n": NaN}')).toThrow(SerializationException);
+    expect(() => ObjectSerializer.parseJson('{"n": Infinity}')).toThrow(SerializationException);
+    expect(() => ObjectSerializer.parseJson('{"n": -Infinity}')).toThrow(SerializationException);
   });
 
   // bhv: serializationobject170
   test('truncated JSON raises Serialization Error', () => {
-      expect(() => ObjectSerializer.parseJson('{')).toThrow(SerializationError);
+      expect(() => ObjectSerializer.parseJson('{')).toThrow(SerializationException);
     });
 
     // bhv: serializationobject089
     test('incomplete JSON object raises Serialization Error', () => {
-      expect(() => ObjectSerializer.parseJson('{"name": "Rex"')).toThrow(SerializationError);
+      expect(() => ObjectSerializer.parseJson('{"name": "Rex"')).toThrow(SerializationException);
     });
 
     // bhv: serializationobject095
     test('invalid json structure throws Serialization Exception', () => {
-      expect(() => ObjectSerializer.parseJson('{"name" "Rex"}')).toThrow(SerializationError);
+      expect(() => ObjectSerializer.parseJson('{"name" "Rex"}')).toThrow(SerializationException);
     });
 
     // bhv: serializationobject060
@@ -211,7 +211,7 @@ describe('ObjectSerializer', () => {
     });
 
     /* The error contract: every wire-shape failure throws exactly
-     * SerializationError (no subclass, no library error), and that is an
+     * SerializationException (no subclass, no library error), and that is an
      * instance of the SDK root so one catch handles it. */
     // bhv: serializationobject077
     test('every wire shape failure is a Serialization Error', () => {
@@ -239,8 +239,8 @@ describe('ObjectSerializer', () => {
         } catch (e) {
           caught = e;
         }
-        expect((caught as Error).constructor).toBe(SerializationError);
-        expect(caught).toBeInstanceOf({{errorPrefix}}Error);
+        expect((caught as Error).constructor).toBe(SerializationException);
+        expect(caught).toBeInstanceOf({{errorPrefix}}Exception);
       }
     });
 
@@ -659,7 +659,7 @@ describe('ObjectSerializer', () => {
   // bhv: serializationobject182
   test('unknown enum value on deserialize throws', () => {
     const json = { name: 'Fido', photoUrls: [], status: 'banana' };
-    expect(() => ObjectSerializer.deserialize(json, Pet)).toThrow(SerializationError);
+    expect(() => ObjectSerializer.deserialize(json, Pet)).toThrow(SerializationException);
   });
 
   // bhv: serializationobject061
@@ -727,7 +727,7 @@ describe('ObjectSerializer', () => {
   // bhv: serialization071
   test('JSON nested deeper than the allowed depth is refused before parsing begins', () => {
     const deep = '['.repeat(1001) + ']'.repeat(1001);
-    expect(() => ObjectSerializer.parseJson(deep)).toThrow(SerializationError);
+    expect(() => ObjectSerializer.parseJson(deep)).toThrow(SerializationException);
     expect(() => ObjectSerializer.parseJson(deep)).toThrow('JSON nesting depth 1001 exceeds limit 1000');
   });
 
@@ -753,7 +753,7 @@ describe('ObjectSerializer', () => {
 
   // bhv: serialization081
   test('a value whose JSON type does not match the schema raises an error and is never coerced', () => {
-    expect(() => ObjectSerializer.deserialize({ id: '5', name: 'x', photoUrls: [] }, Pet)).toThrow(SerializationError);
+    expect(() => ObjectSerializer.deserialize({ id: '5', name: 'x', photoUrls: [] }, Pet)).toThrow(SerializationException);
   });
 
   // bhv: serializationobject083
@@ -763,7 +763,7 @@ describe('ObjectSerializer', () => {
     // silently building a partial object. Pet requires `name`; it is
     // omitted here while the other required field (photoUrls) is present.
     const json = { id: 5, photoUrls: ['http://example.com/rex.jpg'] };
-    expect(() => ObjectSerializer.deserialize(json, Pet)).toThrow(SerializationError);
+    expect(() => ObjectSerializer.deserialize(json, Pet)).toThrow(SerializationException);
   });
 
   // bhv: serializationobject084
@@ -772,7 +772,7 @@ describe('ObjectSerializer', () => {
     // null on the wire is just as invalid as an absent one and must
     // hard-fail rather than store null on a non-null-typed field.
     const json = { id: 5, name: null, photoUrls: ['http://example.com/rex.jpg'] };
-    expect(() => ObjectSerializer.deserialize(json, Pet)).toThrow(SerializationError);
+    expect(() => ObjectSerializer.deserialize(json, Pet)).toThrow(SerializationException);
   });
 
   // bhv: serializationobject086
@@ -784,7 +784,7 @@ describe('ObjectSerializer', () => {
     // throw side with the exact canonical input/expected pair so the
     // behaviour cannot regress in any direction.
     const json = { name: null, photoUrls: ['u'] };
-    expect(() => ObjectSerializer.deserialize(json, Pet)).toThrow(SerializationError);
+    expect(() => ObjectSerializer.deserialize(json, Pet)).toThrow(SerializationException);
   });
 
   // bhv: serializationobject062
@@ -792,7 +792,7 @@ describe('ObjectSerializer', () => {
     // A required, non-nullable array (Pet.photoUrls) explicitly null on the
     // wire must hard-fail, like a null scalar does.
     const json = { name: 'Rex', photoUrls: null };
-    expect(() => ObjectSerializer.deserialize(json, Pet)).toThrow(SerializationError);
+    expect(() => ObjectSerializer.deserialize(json, Pet)).toThrow(SerializationException);
   });
 
   // bhv: serializationobject053
@@ -987,7 +987,7 @@ describe('ObjectSerializer', () => {
         unexpected: 'reject-me',
       };
       expect(() => ObjectSerializer.deserialize(json, StrictTag)).toThrow(
-        SerializationError,
+        SerializationException,
       );
       expect(() => ObjectSerializer.deserialize(json, StrictTag)).toThrow(
         /Unknown property 'unexpected'/,
@@ -1064,7 +1064,7 @@ describe('ObjectSerializer', () => {
     // bhv: serializationobject118
     test('raises Serialization Error for a scalar where a nested model is expected', () => {
       const json = { value: 'root', child: 5 };
-      expect(() => ObjectSerializer.deserialize(json, TreeNode)).toThrow(SerializationError);
+      expect(() => ObjectSerializer.deserialize(json, TreeNode)).toThrow(SerializationException);
       expect(() => ObjectSerializer.deserialize(json, TreeNode)).toThrow(/child must be an object, got number/);
     });
 
@@ -1240,7 +1240,7 @@ describe('ObjectSerializer', () => {
     // bhv: langnode119
     test('a quoted string for a number field is rejected', () => {
       const json = { name: 'x', photoUrls: [], weightKg: '12.5' };
-      expect(() => ObjectSerializer.deserialize(json, Pet)).toThrow(SerializationError);
+      expect(() => ObjectSerializer.deserialize(json, Pet)).toThrow(SerializationException);
       expect(() => ObjectSerializer.deserialize(json, Pet)).toThrow(/weightKg.*quoted string/);
     });
 
@@ -1253,7 +1253,7 @@ describe('ObjectSerializer', () => {
     // bhv: serialization029
     test('a JSON value of the wrong kind for a scalar or enum such as a quoted number is refused', () => {
       const json = { name: 'x', photoUrls: [], status: 1 };
-      expect(() => ObjectSerializer.deserialize(json, Pet)).toThrow(SerializationError);
+      expect(() => ObjectSerializer.deserialize(json, Pet)).toThrow(SerializationException);
     });
 
     // bhv: serialization032
@@ -1292,7 +1292,7 @@ describe('ObjectSerializer', () => {
       ['a fractional int64', { id: 1.5 }],
       ['a quoted int64', { id: '5' }],
     ] as const) {
-        expect(() => ObjectSerializer.deserialize(json, Order)).toThrow(SerializationError);
+        expect(() => ObjectSerializer.deserialize(json, Order)).toThrow(SerializationException);
       }
     });
 
@@ -1321,7 +1321,7 @@ describe('ObjectSerializer', () => {
       ['an out-of-range element', { a: 3000000000 }],
       ['a fractional element', { a: 1.5 }],
     ] as const) {
-        expect(() => ObjectSerializer.deserializeMap(json, int32Leaf)).toThrow(SerializationError);
+        expect(() => ObjectSerializer.deserializeMap(json, int32Leaf)).toThrow(SerializationException);
       }
     });
 
@@ -1329,7 +1329,7 @@ describe('ObjectSerializer', () => {
     test('each leaf of an integer map or nested integer array must be a plain integer in range', () => {
       expect(() =>
         ObjectSerializer.deserializeArray([[1.5]], (x: unknown) => ObjectSerializer.deserializeArray(x, int32Leaf)),
-      ).toThrow(SerializationError);
+      ).toThrow(SerializationException);
     });
 
     // bhv: serializationobject108
@@ -1394,7 +1394,7 @@ describe('ObjectSerializer', () => {
 
     // bhv: langnode178
     test('an int64 bigint above the int64 range is refused when serialized', () => {
-      expect(() => ObjectSerializer.serialize({ count: 2n ** 63n })).toThrow(SerializationError);
+      expect(() => ObjectSerializer.serialize({ count: 2n ** 63n })).toThrow(SerializationException);
     });
 
     // bhv: langnode176
@@ -1423,10 +1423,10 @@ describe('ObjectSerializer', () => {
     // bhv: langnode181
     test('the bigint leaf reads the digits of the number, refusing a fraction and a string', () => {
       expect(ObjectSerializer.deserializeLeaf(10, 'bigint')).toBe(10n);
-      expect(() => ObjectSerializer.deserializeLeaf(1.5, 'bigint')).toThrow(SerializationError);
+      expect(() => ObjectSerializer.deserializeLeaf(1.5, 'bigint')).toThrow(SerializationException);
       expect(() => ObjectSerializer.deserializeLeaf(1, 'bigint')).not.toThrow();
       expect(() => ObjectSerializer.deserializeLeaf('5', 'bigint')).toThrow(
-        new SerializationError('Expected int64 but received: string'),
+        new SerializationException('Expected int64 but received: string'),
       );
     });
 
@@ -1468,7 +1468,7 @@ describe('ObjectSerializer', () => {
       ['date', '10:00', 'string'],
     ] as const) {
         expect(() => ObjectSerializer.deserializeLeaf(value, kind)).toThrow(
-          new SerializationError(`Expected ${kind} but received: ${received}`),
+          new SerializationException(`Expected ${kind} but received: ${received}`),
         );
       }
     });
@@ -1477,7 +1477,7 @@ describe('ObjectSerializer', () => {
     test('a null leaf is refused unless the element is nullable', () => {
       for (const kind of ['int32', 'int64', 'boolean'] as const) {
         expect(() => ObjectSerializer.deserializeLeaf(null, kind)).toThrow(
-          new SerializationError(`Expected ${kind} but received: null`),
+          new SerializationException(`Expected ${kind} but received: null`),
         );
         expect(ObjectSerializer.deserializeLeaf(null, kind, true)).toBeNull();
       }
@@ -1486,10 +1486,10 @@ describe('ObjectSerializer', () => {
     // bhv: serializationobject122
     test('a null element of a map of int32 or of a nested int32 array is rejected', () => {
       const int32Leaf = (x: unknown) => ObjectSerializer.deserializeLeaf<number>(x, 'int32');
-      expect(() => ObjectSerializer.deserializeMap({ a: null }, int32Leaf)).toThrow(SerializationError);
+      expect(() => ObjectSerializer.deserializeMap({ a: null }, int32Leaf)).toThrow(SerializationException);
       expect(() =>
         ObjectSerializer.deserializeArray([[null]], (x: unknown) => ObjectSerializer.deserializeArray(x, int32Leaf)),
-      ).toThrow(SerializationError);
+      ).toThrow(SerializationException);
     });
 
     // bhv: serializationobject044
@@ -1537,14 +1537,14 @@ describe('ObjectSerializer', () => {
     // bhv: serialization090
     test('base64 byte values decode only as strict RFC 4648 text including inside arrays and maps', () => {
       for (const thumbnail of ['dGVzdA', 'dGVz dA==', 'dGVz\ndA==', '-_8=', '!!!!']) {
-          expect(() => ObjectSerializer.deserialize({ thumbnail }, PetPassport)).toThrow(SerializationError);
+          expect(() => ObjectSerializer.deserialize({ thumbnail }, PetPassport)).toThrow(SerializationException);
       }
     });
 
     // bhv: serializationobject207
     test('a non standard base64 value is rejected on decode', () => {
       for (const thumbnail of ['dGVzdA', 'dGVz dA==', 'dGVz\ndA==', '-_8=', '!!!!']) {
-        expect(() => ObjectSerializer.deserialize({ thumbnail }, PetPassport)).toThrow(SerializationError);
+        expect(() => ObjectSerializer.deserialize({ thumbnail }, PetPassport)).toThrow(SerializationException);
       }
     });
 
@@ -1573,7 +1573,7 @@ describe('ObjectSerializer', () => {
     // bhv: langnode123
     test('a non byte thumbnail is rejected when decoded', () => {
       expect(() => new PetPassport({ thumbnail: 42 as unknown as PetPassport['thumbnail'] })).not.toThrow();
-      expect(() => ObjectSerializer.deserialize({ thumbnail: 42 }, PetPassport)).toThrow(SerializationError);
+      expect(() => ObjectSerializer.deserialize({ thumbnail: 42 }, PetPassport)).toThrow(SerializationException);
     });
   });
 
@@ -1633,7 +1633,7 @@ describe('ObjectSerializer', () => {
 
     // bhv: serializationobject048
     test('decode rejects a malformed uuid', () => {
-      expect(() => ObjectSerializer.deserialize({ trackingId: 'not-a-uuid' }, Order)).toThrow(SerializationError);
+      expect(() => ObjectSerializer.deserialize({ trackingId: 'not-a-uuid' }, Order)).toThrow(SerializationException);
     });
 
     // bhv: serializationobject065
@@ -1692,7 +1692,7 @@ describe('ObjectSerializer', () => {
     test('every Availability member hostile ones included round trips its wire value', () => {
       const json = { priority: 'NUMBER_1' };
       expect(() => ObjectSerializer.deserialize(json, StockItem)).toThrow(
-        SerializationError,
+        SerializationException,
       );
     });
 
@@ -1705,13 +1705,13 @@ describe('ObjectSerializer', () => {
     // bhv: serializationobject030
     test('builds a model with an out of range integer and rejects it when decoded', () => {
       expect(() => new StockItem({ priority: 99 as unknown as Priority })).not.toThrow();
-      expect(() => ObjectSerializer.deserialize({ priority: 99 }, StockItem)).toThrow(SerializationError);
+      expect(() => ObjectSerializer.deserialize({ priority: 99 }, StockItem)).toThrow(SerializationException);
     });
 
     // bhv: serializationobject193
     test('an unknown integer enum value is rejected on decode', () => {
       for (const priority of [0, 4, 99]) {
-        expect(() => ObjectSerializer.deserialize({ priority }, StockItem)).toThrow(SerializationError);
+        expect(() => ObjectSerializer.deserialize({ priority }, StockItem)).toThrow(SerializationException);
       }
     });
   });
@@ -1752,7 +1752,7 @@ describe('ObjectSerializer', () => {
     // bhv: serializationobject011
     test('a date time that is not RFC 3339 is rejected', () => {
       for (const shipDate of ['2024-01-01T10:00:00', '01/02/2024 10:00', 'tomorrow', '10:00', '1700000000']) {
-        expect(() => ObjectSerializer.deserialize({ shipDate }, Order)).toThrow(SerializationError);
+        expect(() => ObjectSerializer.deserialize({ shipDate }, Order)).toThrow(SerializationException);
       }
     });
 
@@ -1783,7 +1783,7 @@ describe('ObjectSerializer', () => {
         'https://example.com/a',
       );
       for (const homepageUrl of ['relative/path', '', 'not a url']) {
-        expect(() => ObjectSerializer.deserialize({ name: 'sample', photoUrls: [], homepageUrl }, Pet)).toThrow(SerializationError);
+        expect(() => ObjectSerializer.deserialize({ name: 'sample', photoUrls: [], homepageUrl }, Pet)).toThrow(SerializationException);
       }
     });
 
@@ -1792,7 +1792,7 @@ describe('ObjectSerializer', () => {
       for (const homepageUrl of ['/relative', 'not a uri', '']) {
         expect(() =>
           ObjectSerializer.deserialize({ name: 'sample', photoUrls: [], homepageUrl }, Pet),
-        ).toThrow(SerializationError);
+        ).toThrow(SerializationException);
       }
     });
 
@@ -1826,14 +1826,14 @@ describe('ObjectSerializer', () => {
     test('rejects a null element in an array of models', () => {
       expect(() =>
         ObjectSerializer.deserializeArray([null, { id: 1, name: 'sample' }], Category),
-      ).toThrow(SerializationError);
+      ).toThrow(SerializationException);
     });
 
     // bhv: serializationobject123
     test('rejects a null value in a map of models', () => {
       expect(() =>
         ObjectSerializer.deserializeMap({ first: null, second: { id: 1, name: 'sample' } }, Category),
-      ).toThrow(SerializationError);
+      ).toThrow(SerializationException);
     });
 
     // bhv: langnode130
@@ -1935,7 +1935,7 @@ describe('ObjectSerializer', () => {
       // Node already routes this through the "Missing discriminator property"
       // guard in ObjectSerializer.deserialize, so it is GREEN.
       const json = { weightKg: 5.0 };
-      expect(() => ObjectSerializer.deserialize(json, PetFood)).toThrow(SerializationError);
+      expect(() => ObjectSerializer.deserialize(json, PetFood)).toThrow(SerializationException);
     });
   });
 
@@ -2192,17 +2192,17 @@ describe('ObjectSerializer', () => {
 
         // bhv: serializationobject184
         test('iso8601 duration string rejected', () => {
-          expect(() => durationFromProtoJson('PT1H')).toThrow(SerializationError);
+          expect(() => durationFromProtoJson('PT1H')).toThrow(SerializationException);
         });
 
         // bhv: langnode134
         test('a bare number without an s suffix is rejected as a duration', () => {
-          expect(() => durationFromProtoJson('3600')).toThrow(SerializationError);
+          expect(() => durationFromProtoJson('3600')).toThrow(SerializationException);
         });
 
         // bhv: langnode135
         test('more than nine fractional digits in a duration is rejected', () => {
-          expect(() => durationFromProtoJson('1.0000000001s')).toThrow(SerializationError);
+          expect(() => durationFromProtoJson('1.0000000001s')).toThrow(SerializationException);
         });
 
         // bhv: serializationobject223
@@ -2210,14 +2210,14 @@ describe('ObjectSerializer', () => {
           expect(() => durationFromProtoJson('315576000000s')).not.toThrow();
           expect(() => durationFromProtoJson('-315576000000s')).not.toThrow();
           for (const value of ['315576000001s', '-315576000001s', '315576000000.000000001s']) {
-            expect(() => durationFromProtoJson(value)).toThrow(SerializationError);
+            expect(() => durationFromProtoJson(value)).toThrow(SerializationException);
           }
         });
 
         // bhv: serializationobject080
         test('a malformed duration or one that overflows raises the SDK serialization exception', () => {
           for (const value of ['9999999999999999999999s', '-9999999999999999999999s']) {
-            expect(() => durationFromProtoJson(value)).toThrow(SerializationError);
+            expect(() => durationFromProtoJson(value)).toThrow(SerializationException);
           }
         });
       });
@@ -2265,14 +2265,14 @@ describe('ObjectSerializer', () => {
             throw new Error('variant B does not match');
           },
         ]),
-      ).toThrow(SerializationError);
+      ).toThrow(SerializationException);
     });
 
     // bhv: serializationobject127
     test('resolve Any Of throws when no variant matches', () => {
       expect(() =>
         ObjectSerializer.resolveAnyOf<string>('{}', [() => null]),
-      ).toThrow(SerializationError);
+      ).toThrow(SerializationException);
     });
   });
 
@@ -2291,7 +2291,7 @@ describe('ObjectSerializer', () => {
         photoUrls: ['http://example.com/p.jpg'],
         status: 'galloping',
       };
-      expect(() => ObjectSerializer.deserialize(wire, Pet)).toThrow(SerializationError);
+      expect(() => ObjectSerializer.deserialize(wire, Pet)).toThrow(SerializationException);
     });
 
     // bhv: serialization105
@@ -2441,7 +2441,7 @@ describe('ObjectSerializer', () => {
     test('deserialize rejects an unknown availability wire value', () => {
       expect(() =>
         ObjectSerializer.deserialize({ priority: 1, availability: 'available' }, StockItem),
-      ).toThrow(SerializationError);
+      ).toThrow(SerializationException);
     });
 
     // bhv: serializationobject176
@@ -2620,7 +2620,7 @@ describe('ObjectSerializer', () => {
 
       expect(() =>
         ObjectSerializer.deserializeArray('AQ==', (value: unknown) => Buffer.from(value as string, 'base64')),
-      ).toThrow(SerializationError);
+      ).toThrow(SerializationException);
     });
   });
 
@@ -2706,9 +2706,9 @@ describe('ObjectSerializer', () => {
     // other SDKs (python allow_nan=False, go, rust, …).
     // bhv: serializationobject153
     test('serializing a non finite double throws Serialization Exception', () => {
-      expect(() => ObjectSerializer.serialize(NaN)).toThrow(SerializationError);
-      expect(() => ObjectSerializer.serialize(Infinity)).toThrow(SerializationError);
-      expect(() => ObjectSerializer.serialize({ weight: -Infinity })).toThrow(SerializationError);
+      expect(() => ObjectSerializer.serialize(NaN)).toThrow(SerializationException);
+      expect(() => ObjectSerializer.serialize(Infinity)).toThrow(SerializationException);
+      expect(() => ObjectSerializer.serialize({ weight: -Infinity })).toThrow(SerializationException);
     });
 
     // A bare JSON null body decodes to null for a model return type.
@@ -2733,7 +2733,7 @@ describe('ObjectSerializer', () => {
       const within = '['.repeat(600) + ']'.repeat(600);
       expect(ObjectSerializer.parseJson(within)).toBeDefined();
       const beyond = '['.repeat(1500) + ']'.repeat(1500);
-      expect(() => ObjectSerializer.parseJson(beyond)).toThrow(SerializationError);
+      expect(() => ObjectSerializer.parseJson(beyond)).toThrow(SerializationException);
     });
 
     // bhv: serializationobject004
@@ -2753,8 +2753,8 @@ describe('ObjectSerializer', () => {
 
     // bhv: serialization023
     test('a payload that is not well formed JSON including trailing content fails with a serialization error', () => {
-      expect(() => ObjectSerializer.parseJson('{"a":1} {"b":2}')).toThrow(SerializationError);
-      expect(() => ObjectSerializer.parseJson('{"a":1} x')).toThrow(SerializationError);
+      expect(() => ObjectSerializer.parseJson('{"a":1} {"b":2}')).toThrow(SerializationException);
+      expect(() => ObjectSerializer.parseJson('{"a":1} x')).toThrow(SerializationException);
     });
 
     // bhv: serialization024
@@ -2778,9 +2778,9 @@ describe('ObjectSerializer', () => {
       } catch (e) {
         caught = e;
       }
-      expect(caught).toBeInstanceOf(SerializationError);
-      expect((caught as SerializationError).message).toMatch(/^Failed to serialize object to JSON: \S/);
-      expect((caught as SerializationError).cause).toBeInstanceOf(TypeError);
+      expect(caught).toBeInstanceOf(SerializationException);
+      expect((caught as SerializationException).message).toMatch(/^Failed to serialize object to JSON: \S/);
+      expect((caught as SerializationException).cause).toBeInstanceOf(TypeError);
     });
   });
 });
@@ -2835,7 +2835,7 @@ describe('validation happens at decode, never at construction (F316)', () => {
     ['an unknown inline enum string', Order, { status: 'teleported' }],
     ['an unknown referenced enum string', StockItem, { priority: 'urgent' }],
   ] as const) {
-      expect(() => ObjectSerializer.deserialize(json, model as ClassConstructor<unknown>)).toThrow(SerializationError);
+      expect(() => ObjectSerializer.deserialize(json, model as ClassConstructor<unknown>)).toThrow(SerializationException);
     }
   });
 
@@ -2850,7 +2850,7 @@ describe('validation happens at decode, never at construction (F316)', () => {
   test('decoding an object validates its nested objects with the same rules as the outer object', () => {
     expect(() =>
       ObjectSerializer.deserialize({ name: 'Fido', photoUrls: [], category: { id: 'one', name: 'Dogs' } }, Pet),
-    ).toThrow(SerializationError);
+    ).toThrow(SerializationException);
   });
 
   // bhv: langnode142
@@ -3007,7 +3007,7 @@ describe('format: date', () => {
   // bhv: langnode165
   test('a date leaf refuses a wrong kind value', () => {
     for (const value of ['2024-01-15T00:00:00Z', '2024-02-30', 'tomorrow', 20240115, true]) {
-      expect(() => ObjectSerializer.deserializeLeaf(value, 'plainDate')).toThrow(SerializationError);
+      expect(() => ObjectSerializer.deserializeLeaf(value, 'plainDate')).toThrow(SerializationException);
     }
   });
 });
@@ -3024,20 +3024,20 @@ describe('format: double decode', () => {
   test('a double leaf refuses an overflowing number', () => {
     const decoded = ObjectSerializer.parseJson('[1e400]') as unknown[];
     expect(decoded[0]).toBe(Infinity);
-    expect(() => ObjectSerializer.deserializeLeaf(decoded[0], 'double')).toThrow(SerializationError);
-    expect(() => ObjectSerializer.deserializeLeaf(-Infinity, 'double')).toThrow(SerializationError);
-    expect(() => ObjectSerializer.deserializeLeaf(Number.NaN, 'double')).toThrow(SerializationError);
+    expect(() => ObjectSerializer.deserializeLeaf(decoded[0], 'double')).toThrow(SerializationException);
+    expect(() => ObjectSerializer.deserializeLeaf(-Infinity, 'double')).toThrow(SerializationException);
+    expect(() => ObjectSerializer.deserializeLeaf(Number.NaN, 'double')).toThrow(SerializationException);
   });
 
   // bhv: serializationobject155
   test('stringify bool', () => {
-    expect(() => ObjectSerializer.deserializeLeaf('1.5', 'double')).toThrow(SerializationError);
-    expect(() => ObjectSerializer.deserializeLeaf(true, 'double')).toThrow(SerializationError);
+    expect(() => ObjectSerializer.deserializeLeaf('1.5', 'double')).toThrow(SerializationException);
+    expect(() => ObjectSerializer.deserializeLeaf(true, 'double')).toThrow(SerializationException);
   });
 
   // bhv: langnode149
   test('a null double leaf is refused unless the element is nullable', () => {
-    expect(() => ObjectSerializer.deserializeLeaf(null, 'double')).toThrow(SerializationError);
+    expect(() => ObjectSerializer.deserializeLeaf(null, 'double')).toThrow(SerializationException);
     expect(ObjectSerializer.deserializeLeaf<number | null>(null, 'double', true)).toBeNull();
   });
 });
@@ -3367,7 +3367,7 @@ describe('toBinary', () => {
 
     // bhv: serializationobject024
     test('an unknown inline enum value is rejected', () => {
-      expect(() => ObjectSerializer.deserialize({ phase: 'banana' }, EdgeCases)).toThrow(SerializationError);
+      expect(() => ObjectSerializer.deserialize({ phase: 'banana' }, EdgeCases)).toThrow(SerializationException);
     });
 
     // bhv: langnode166
@@ -3391,7 +3391,7 @@ describe('toBinary', () => {
     test('a generated enum lists its members maps each to its wire value and refuses other values', () => {
       expect(Object.values(Availability)).toEqual(expect.arrayContaining(['Available', 'Sold', 'on-hold']));
       expect(Object.values(Availability)).not.toContain('banana');
-      expect(() => ObjectSerializer.deserialize({ priority: 1, availability: 'banana' }, StockItem)).toThrow(SerializationError);
+      expect(() => ObjectSerializer.deserialize({ priority: 1, availability: 'banana' }, StockItem)).toThrow(SerializationException);
     });
 
     // bhv: serializationobject104
@@ -3633,7 +3633,7 @@ describe('toBinary', () => {
         ['addresses', ['1:2:3:4:5:6:7:8:9']],
       ];
       for (const [field, value] of cases) {
-        expect(() => ObjectSerializer.deserialize({ [field]: value }, NativeValues)).toThrow(SerializationError);
+        expect(() => ObjectSerializer.deserialize({ [field]: value }, NativeValues)).toThrow(SerializationException);
       }
     });
 
@@ -3700,7 +3700,7 @@ describe('toBinary', () => {
 
       expect(values.ledger!.eq(new Decimal('12.50'))).toBe(true);
       expect(ObjectSerializer.serialize(values)).toBe('{"ledger":"12.50"}');
-      expect(() => decode('{"ledger":12.50}')).toThrow(SerializationError);
+      expect(() => decode('{"ledger":12.50}')).toThrow(SerializationException);
     });
 
     // bhv: serializationobject412
@@ -3738,7 +3738,7 @@ describe('toBinary', () => {
       expect(amount.eq(new Decimal('12.345678901234567890123'))).toBe(true);
       expect(amounts[0]!.eq(new Decimal('12.345678901234567890123'))).toBe(true);
       expect(amounts[1]!.eq(new Decimal('0.1'))).toBe(true);
-      await expect(answering('"12.5"').getNativeAmount()).rejects.toThrow(SerializationError);
+      await expect(answering('"12.5"').getNativeAmount()).rejects.toThrow(SerializationException);
     });
 
   });
@@ -3800,13 +3800,13 @@ describe('toBinary', () => {
     // bhv: enums008
     test('encoding writes the wire value and decoding rejects a name with a serialization error', () => {
       expect(JSON.parse(ObjectSerializer.serialize(new Subscription({ rank: Rank.LOW, tier: Tier.Medium }))).tier).toBe('m');
-      expect(() => ObjectSerializer.deserialize({ rank: 1, tier: 'Medium' }, Subscription)).toThrow(SerializationError);
+      expect(() => ObjectSerializer.deserialize({ rank: 1, tier: 'Medium' }, Subscription)).toThrow(SerializationException);
       expect(() => ObjectSerializer.deserialize({ rank: 1, tier: 'Medium' }, Subscription)).toThrow(/Medium/);
     });
 
     // bhv: enums012
     test('an enum value the spec does not list fails decoding and the message names it', () => {
-      expect(() => ObjectSerializer.deserialize({ rank: 1, tier: 'xl' }, Subscription)).toThrow(SerializationError);
+      expect(() => ObjectSerializer.deserialize({ rank: 1, tier: 'xl' }, Subscription)).toThrow(SerializationException);
       expect(() => ObjectSerializer.deserialize({ rank: 1, tier: 'xl' }, Subscription)).toThrow(/\(Tier\): "xl"/);
     });
 
@@ -3832,7 +3832,7 @@ describe('ObjectSerializer union variants', () => {
   // bhv: misc047
   test('serializing a union holding a value outside its variants fails with an error naming it', () => {
     const wrapped = new PetFood('kibble' as unknown as DryFood);
-    expect(() => ObjectSerializer.serialize(wrapped)).toThrow(SerializationError);
+    expect(() => ObjectSerializer.serialize(wrapped)).toThrow(SerializationException);
     expect(() => ObjectSerializer.serialize(wrapped)).toThrow('is not a variant of PetFood');
   });
 
@@ -3841,7 +3841,7 @@ describe('ObjectSerializer union variants', () => {
 describe('ObjectSerializer misc behaviours', () => {
   // bhv: misc103
   it('a strict model rejects undeclared keys while other models accept and ignore them', () => {
-    expect(() => ObjectSerializer.deserialize(ObjectSerializer.parseJson('{"rogue":"x"}'), StrictTag)).toThrow(SerializationError);
+    expect(() => ObjectSerializer.deserialize(ObjectSerializer.parseJson('{"rogue":"x"}'), StrictTag)).toThrow(SerializationException);
     expect(ObjectSerializer.deserialize(ObjectSerializer.parseJson('{"rogue":"x"}'), Metadata)).toBeInstanceOf(Metadata);
   });
 
@@ -3932,7 +3932,7 @@ describe('ObjectSerializer enum and default misc behaviours', () => {
 
   // bhv: misc144
   it('validating a model refuses a string given for a numeric field', () => {
-    expect(() => ObjectSerializer.deserialize(ObjectSerializer.parseJson('{"retries":"3"}'), Defaults)).toThrow(SerializationError);
+    expect(() => ObjectSerializer.deserialize(ObjectSerializer.parseJson('{"retries":"3"}'), Defaults)).toThrow(SerializationException);
   });
 });
 
@@ -3954,7 +3954,7 @@ describe('ObjectSerializer misc behaviours', () => {
     } catch (e) {
       caught = e;
     }
-    expect(caught).toBeInstanceOf(SerializationError);
+    expect(caught).toBeInstanceOf(SerializationException);
     expect((caught as Error).message).not.toBe('');
   });
 });
@@ -4043,7 +4043,7 @@ describe('ObjectSerializer wire behaviours (chunk 11)', () => {
 
   // bhv: serialization099
   test('a strict model rejects an undeclared key with an error where a plain model discards it', () => {
-    expect(() => ObjectSerializer.deserialize({ id: 1, extra: 1 }, StrictTag)).toThrow(SerializationError);
+    expect(() => ObjectSerializer.deserialize({ id: 1, extra: 1 }, StrictTag)).toThrow(SerializationException);
   });
 
   // bhv: serialization100
@@ -4068,7 +4068,7 @@ describe('ObjectSerializer wire behaviours (chunk 11)', () => {
 
   // bhv: serialization103
   test('a body that is not well formed JSON is rejected with an error describing the document', () => {
-    expect(() => ObjectSerializer.parseJson('{"priority":1,')).toThrow(SerializationError);
+    expect(() => ObjectSerializer.parseJson('{"priority":1,')).toThrow(SerializationException);
     expect(() => ObjectSerializer.parseJson('{"priority":1,')).toThrow('Failed to deserialize JSON');
   });
 });
@@ -4117,7 +4117,7 @@ describe('ObjectSerializer serialization behaviours', () => {
         },
       },
     };
-    expect(() => ObjectSerializer.serialize(refusing)).toThrow(SerializationError);
+    expect(() => ObjectSerializer.serialize(refusing)).toThrow(SerializationException);
     expect(() => ObjectSerializer.serialize(refusing)).toThrow(/^Failed to serialize object to JSON: /);
   });
 });
@@ -4283,7 +4283,7 @@ describe('round trip of every model', () => {
 });
 
 function roundTripFirst(value: unknown, candidates: Array<(value: unknown) => unknown>): unknown {
-  let lastError: unknown = new SerializationError('No oneOf/anyOf variant matched the JSON');
+  let lastError: unknown = new SerializationException('No oneOf/anyOf variant matched the JSON');
   for (const candidate of candidates) {
     try {
       return candidate(value);

@@ -2,7 +2,7 @@
 
 use serde::de::DeserializeOwned;
 use serde::Serialize;
-use crate::errors::serialization_error::SerializationError;
+use crate::errors::serialization_exception::SerializationException;
 
 /// Maximum JSON nesting depth accepted on deserialize. Matches the cap the
 /// other SDKs pin (java/kotlin/csharp/python/dart/ruby/node/swift/php/go/elixir
@@ -48,7 +48,7 @@ fn json_max_depth(data: &[u8]) -> usize {
 
 /// Sentinel error raised by [`FiniteFloatCheck`] the moment it walks a
 /// non-finite float (NaN or ±Infinity). It carries no message of its own —
-/// [`serialize`] maps it to the SDK's [`SerializationError`].
+/// [`serialize`] maps it to the SDK's [`SerializationException`].
 #[derive(Debug)]
 struct NonFiniteError;
 
@@ -75,7 +75,7 @@ impl serde::ser::Error for NonFiniteError {
 /// `serde_json` silently encodes a NaN or ±Infinity float as JSON `null`
 /// (RFC 8259 §6 has no such token), which would corrupt the wire form and
 /// diverge from the other SDKs, which reject non-finite floats. Walking the
-/// value first lets [`serialize`] fail loudly with a [`SerializationError`].
+/// value first lets [`serialize`] fail loudly with a [`SerializationException`].
 /// Every scalar is a no-op except `serialize_f32`/`serialize_f64`, which error
 /// on a non-finite value; the compound impls recurse so a float nested in a
 /// struct, map or sequence is checked too.
@@ -276,21 +276,21 @@ pub fn encode_content_cookie(json: &str) -> String {
 
 /// Serializes an object to a JSON string.
 ///
-/// Returns a [`SerializationError`] if serialization fails. Rejects a
+/// Returns a [`SerializationException`] if serialization fails. Rejects a
 /// non-finite float (NaN or ±Infinity) before encoding: `serde_json` would
 /// otherwise write it as JSON `null`, silently corrupting the wire value
 /// (RFC 8259 §6 has no NaN/Infinity token). The pre-flight [`FiniteFloatCheck`]
-/// walk surfaces such a value as a [`SerializationError`].
-pub fn serialize<T: Serialize>(value: &T) -> Result<String, SerializationError> {
+/// walk surfaces such a value as a [`SerializationException`].
+pub fn serialize<T: Serialize>(value: &T) -> Result<String, SerializationException> {
     if value.serialize(FiniteFloatCheck).is_err() {
-        return Err(SerializationError::new(
+        return Err(SerializationException::new(
             "Failed to serialize object to JSON: non-finite float (NaN or Infinity) \
              is not permitted by RFC 8259"
                 .to_string(),
             None,
         ));
     }
-    serde_json::to_string(value).map_err(|e| SerializationError::new(
+    serde_json::to_string(value).map_err(|e| SerializationException::new(
         format!("Failed to serialize object to JSON: {}", e),
         Some(Box::new(e)),
     ))
@@ -299,9 +299,9 @@ pub fn serialize<T: Serialize>(value: &T) -> Result<String, SerializationError> 
 /// Deserializes a JSON byte slice into the target type.
 ///
 /// Returns `None` if the data is empty or a bare JSON `null` (an absent body,
-/// as in the other SDKs), and a [`SerializationError`] if deserialization
+/// as in the other SDKs), and a [`SerializationException`] if deserialization
 /// fails.
-pub fn deserialize<T: DeserializeOwned>(data: &[u8]) -> Result<Option<T>, SerializationError> {
+pub fn deserialize<T: DeserializeOwned>(data: &[u8]) -> Result<Option<T>, SerializationException> {
     if data.is_empty() {
         return Ok(None);
     }
@@ -326,7 +326,7 @@ pub fn deserialize<T: DeserializeOwned>(data: &[u8]) -> Result<Option<T>, Serial
      * MAX_JSON_DEPTH so every SDK applies the same limit. */
     let depth = json_max_depth(stripped);
     if depth > MAX_JSON_DEPTH {
-        return Err(SerializationError::new(
+        return Err(SerializationException::new(
             format!("JSON nesting depth {depth} exceeds limit {MAX_JSON_DEPTH}"),
             None,
         ));
@@ -347,14 +347,14 @@ pub fn deserialize<T: DeserializeOwned>(data: &[u8]) -> Result<Option<T>, Serial
             return deserialize_last_duplicate_wins(stripped);
         }
         Err(e) => {
-            return Err(SerializationError::new(
+            return Err(SerializationException::new(
                 format!("failed to deserialize JSON: {e}"),
                 Some(Box::new(e)),
             ));
         }
     };
     deserializer.end().map_err(|e| {
-        SerializationError::new(format!("failed to deserialize JSON: {e}"), Some(Box::new(e)))
+        SerializationException::new(format!("failed to deserialize JSON: {e}"), Some(Box::new(e)))
     })?;
     Ok(Some(value))
 }
@@ -364,9 +364,9 @@ pub fn deserialize<T: DeserializeOwned>(data: &[u8]) -> Result<Option<T>, Serial
 /// checked by the caller.
 fn deserialize_last_duplicate_wins<T: DeserializeOwned>(
     data: &[u8],
-) -> Result<Option<T>, SerializationError> {
+) -> Result<Option<T>, SerializationException> {
     let to_error = |e: serde_json::Error| {
-        SerializationError::new(format!("failed to deserialize JSON: {e}"), Some(Box::new(e)))
+        SerializationException::new(format!("failed to deserialize JSON: {e}"), Some(Box::new(e)))
     };
     let mut deserializer = serde_json::Deserializer::from_slice(data);
     deserializer.disable_recursion_limit();
@@ -380,7 +380,7 @@ fn deserialize_last_duplicate_wins<T: DeserializeOwned>(
 /// parameter is built from: one entry per present property, each stringified.
 pub fn to_deep_object_map<T: Serialize>(
     value: &T,
-) -> Result<std::collections::HashMap<String, String>, SerializationError> {
+) -> Result<std::collections::HashMap<String, String>, SerializationException> {
     match serde_json::to_value(value) {
         Ok(serde_json::Value::Object(fields)) => Ok(fields
             .into_iter()
@@ -388,7 +388,7 @@ pub fn to_deep_object_map<T: Serialize>(
             .map(|(k, v)| (k, stringify(&v)))
             .collect()),
         Ok(_) => Ok(std::collections::HashMap::new()),
-        Err(e) => Err(SerializationError::new(
+        Err(e) => Err(SerializationException::new(
             format!("failed to serialize deepObject parameter: {}", e),
             Some(Box::new(e)),
         )),
@@ -401,7 +401,7 @@ pub fn to_deep_object_map<T: Serialize>(
 pub fn deep_object_pairs<T: Serialize + 'static>(
     param_name: &str,
     value: &T,
-) -> Result<Vec<(String, String)>, SerializationError> {
+) -> Result<Vec<(String, String)>, SerializationException> {
     match serde_json::to_value(value) {
         Ok(serde_json::Value::Object(fields)) => {
             let mut pairs: Vec<(String, String)> = fields
@@ -418,7 +418,7 @@ pub fn deep_object_pairs<T: Serialize + 'static>(
                 .collect())
         }
         Ok(_) => Ok(Vec::new()),
-        Err(e) => Err(SerializationError::new(
+        Err(e) => Err(SerializationException::new(
             format!("failed to serialize deepObject parameter: {}", e),
             Some(Box::new(e)),
         )),
@@ -426,10 +426,10 @@ pub fn deep_object_pairs<T: Serialize + 'static>(
 }
 
 /// Returns the text of a scalar property of an object-valued parameter, and a
-/// `SerializationError` for a nested object or array (D47).
-fn scalar_param_text(name: &str, value: &serde_json::Value) -> Result<String, SerializationError> {
+/// `SerializationException` for a nested object or array (D47).
+fn scalar_param_text(name: &str, value: &serde_json::Value) -> Result<String, SerializationException> {
     match value {
-        serde_json::Value::Array(_) | serde_json::Value::Object(_) => Err(SerializationError::new(
+        serde_json::Value::Array(_) | serde_json::Value::Object(_) => Err(SerializationException::new(
             format!("object-valued parameter property '{}' must be a scalar, not a nested value", name),
             None,
         )),
@@ -443,7 +443,7 @@ fn scalar_param_text(name: &str, value: &serde_json::Value) -> Result<String, Se
 /// order, so its keys are sorted.
 pub fn object_param_pairs<T: Serialize + 'static>(
     value: &T,
-) -> Result<Option<Vec<(String, String)>>, SerializationError> {
+) -> Result<Option<Vec<(String, String)>>, SerializationException> {
     if scalar_override(value).is_some() {
         return Ok(None);
     }
@@ -463,7 +463,7 @@ pub fn object_param_pairs<T: Serialize + 'static>(
             Ok(Some(pairs))
         }
         Ok(_) => Ok(None),
-        Err(e) => Err(SerializationError::new(
+        Err(e) => Err(SerializationException::new(
             format!("failed to serialize object parameter: {}", e),
             Some(Box::new(e)),
         )),
@@ -477,7 +477,7 @@ pub fn object_query_pairs<T: Serialize + 'static>(
     value: &T,
     style: &str,
     explode: bool,
-) -> Result<Option<Vec<(String, String)>>, SerializationError> {
+) -> Result<Option<Vec<(String, String)>>, SerializationException> {
     if style != "form" || !explode {
         return Ok(None);
     }
@@ -488,12 +488,12 @@ pub fn object_query_pairs<T: Serialize + 'static>(
 /// scalar is [`stringify`]d; an object is expanded: `k,v,k,v` (`k=v,k=v` for
 /// `simple` with explode), joined with a space or `|` for the
 /// `spaceDelimited` and `pipeDelimited` styles. A nested value is a
-/// `SerializationError`.
+/// `SerializationException`.
 pub fn stringify_param<T: Serialize + 'static>(
     value: &T,
     style: &str,
     explode: bool,
-) -> Result<String, SerializationError> {
+) -> Result<String, SerializationException> {
     match object_param_pairs(value)? {
         None => Ok(stringify(value)),
         Some(pairs) => {
@@ -1263,7 +1263,7 @@ fn join_collection(items: &[String], collection_format: &str) -> QueryValue {
 mod tests {
     use super::{
         self as object_serializer, deserialize, encode_content_cookie, object_query_pairs, serialize,
-        to_header_value, to_query_value, QueryValue, SerializationError,
+        to_header_value, to_query_value, QueryValue, SerializationException,
     };
 
     fn sample_object() -> std::collections::HashMap<String, serde_json::Value> {
@@ -1573,20 +1573,20 @@ mod tests {
     }
 
     /* Integer widths are enforced on the way in: an int32 rejects a number out of
-     * range or with a fractional part as a SerializationError, instead of
+     * range or with a fractional part as a SerializationException, instead of
      * truncating it, and an int64 keeps every digit of a value above 2^53. */
     #[test]
     /* bhv: serializationobject030 */
     fn builds_a_model_with_an_out_of_range_integer_and_rejects_it_when_decoded() {
-        let overflow: Result<Option<i32>, SerializationError> =
+        let overflow: Result<Option<i32>, SerializationException> =
             object_serializer::deserialize(b"3000000000");
         assert!(overflow.is_err(), "3000000000 does not fit an int32");
 
-        let fractional: Result<Option<i32>, SerializationError> =
+        let fractional: Result<Option<i32>, SerializationException> =
             object_serializer::deserialize(b"1.5");
         assert!(fractional.is_err(), "1.5 is not an int32");
 
-        let fractional_wide: Result<Option<i64>, SerializationError> =
+        let fractional_wide: Result<Option<i64>, SerializationException> =
             object_serializer::deserialize(b"1.5");
         assert!(fractional_wide.is_err(), "1.5 is not an int64");
 
@@ -1746,7 +1746,7 @@ mod tests {
     fn an_unknown_missing_or_empty_discriminator_fails_with_the_sdks_serialization_error() {
         /* The discriminated oneOf wrappers dispatch on `foodType`; this internally
          * tagged enum has the same three failure shapes, decoded through the SDK's
-         * deserializer that returns the SerializationError. */
+         * deserializer that returns the SerializationException. */
         #[derive(serde::Deserialize, Debug)]
         #[serde(tag = "foodType")]
         enum Food {
@@ -1841,7 +1841,7 @@ mod tests {
      *
      * A required field that is non-`Option` is generated without
      * `#[serde(default)]`, so serde's derived `Deserialize` returns an
-     * error (surfaced as the SDK's SerializationError) when the field is
+     * error (surfaced as the SDK's SerializationException) when the field is
      * either ABSENT or explicitly NULL in the input JSON. A partial object
      * is never silently constructed. Pet requires `name` and `photoUrls`. */
 
@@ -1851,7 +1851,7 @@ mod tests {
         /* `photoUrls` is present but the required `name` is absent. serde must
          * report the missing field rather than build a partial Pet. */
         let payload = br#"{"id":7,"photoUrls":["http://example.com/a.jpg"]}"#;
-        let result: Result<Option<Pet>, SerializationError> =
+        let result: Result<Option<Pet>, SerializationException> =
             object_serializer::deserialize(payload);
         assert!(
             result.is_err(),
@@ -1866,7 +1866,7 @@ mod tests {
          * Because the field is a plain `String` (not `Option<String>`), serde
          * rejects the null value instead of treating it as absent. */
         let payload = br#"{"name":null,"photoUrls":["http://example.com/a.jpg"]}"#;
-        let result: Result<Option<Pet>, SerializationError> =
+        let result: Result<Option<Pet>, SerializationException> =
             object_serializer::deserialize(payload);
         assert!(
             result.is_err(),
@@ -1899,8 +1899,8 @@ mod tests {
         assert_eq!(order.status, Some(crate::models::OrderStatusEnum::Placed));
     }
 
-    /// Every wire-shape failure is a `SerializationError` and part of the
-    /// `{{errorPrefix}}Error` hierarchy: malformed JSON, a wrong primitive type, an
+    /// Every wire-shape failure is a `SerializationException` and part of the
+    /// `{{errorPrefix}}Exception` hierarchy: malformed JSON, a wrong primitive type, an
     /// unknown enum value, a missing required field, and a malformed
     /// date-time or duration.
     #[test]
@@ -1912,7 +1912,7 @@ mod tests {
         ) {
             let err = object_serializer::deserialize::<T>(payload)
                 .expect_err(&format!("{} must fail", case));
-            let _: &dyn crate::errors::{{errorPrefix}}Error = &err;
+            let _: &dyn crate::errors::{{errorPrefix}}Exception = &err;
             assert!(!err.to_string().is_empty(), "{}", case);
         }
         assert_serialization_error::<Pet>("malformed JSON", b"{");
@@ -2323,7 +2323,7 @@ mod tests {
     #[test]
     /* bhv: serializationobject170 */
     fn truncated_json_raises_serialization_error() {
-        let result: Result<Option<serde_json::Value>, SerializationError> =
+        let result: Result<Option<serde_json::Value>, SerializationException> =
             object_serializer::deserialize(b"{");
         assert!(result.is_err(), "expected error for truncated JSON");
         let err = result.unwrap_err();
@@ -2333,7 +2333,7 @@ mod tests {
     #[test]
     /* bhv: serializationobject095 */
     fn invalid_json_structure_throws_serialization_exception() {
-        let result: Result<Option<serde_json::Value>, SerializationError> =
+        let result: Result<Option<serde_json::Value>, SerializationException> =
             object_serializer::deserialize(b"not valid json {{{");
         assert!(result.is_err(), "expected error for invalid JSON");
     }
@@ -2341,7 +2341,7 @@ mod tests {
     #[test]
     /* bhv: serializationobject162 */
     fn thrown_serialization_error_has_a_cause_referencing_original_error() {
-        let result: Result<Option<serde_json::Value>, SerializationError> =
+        let result: Result<Option<serde_json::Value>, SerializationException> =
             object_serializer::deserialize(b"{");
         let err = result.unwrap_err();
         assert!(err.cause().is_some(), "error should have a cause");
@@ -2391,10 +2391,10 @@ mod tests {
     /* bhv: serializationobject103 */
     fn malformed_uuid_string_raises_serialization_exception_on_decode() {
         /* The `uuid` crate validates the input via serde, so a non-UUID
-         * string must surface as a SerializationError rather than silently
+         * string must surface as a SerializationException rather than silently
          * producing a placeholder value. */
         let payload = br#""not-a-uuid""#;
-        let result: Result<Option<uuid::Uuid>, SerializationError> =
+        let result: Result<Option<uuid::Uuid>, SerializationException> =
             object_serializer::deserialize(payload);
         assert!(result.is_err(), "expected error for invalid UUID string");
     }
@@ -2427,7 +2427,7 @@ mod tests {
     /* ── canonical serde behaviours (cross-SDK) ── */
 
     /* A non-finite float (NaN, ±Infinity) must reject on ENCODE with a
-     * SerializationError. serde_json silently encodes such a value as JSON
+     * SerializationException. serde_json silently encodes such a value as JSON
      * `null` (RFC 8259 §6 has no NaN/Infinity token); the FiniteFloatCheck
      * pre-flight walk surfaces it, at the top level and nested in a struct. */
     #[test]
@@ -2459,7 +2459,7 @@ mod tests {
     #[test]
     /* bhv: serializationobject126 */
     fn required_nullable_property_rejects_a_missing_key() {
-        let result: Result<Option<RequiredNullable>, SerializationError> =
+        let result: Result<Option<RequiredNullable>, SerializationException> =
             object_serializer::deserialize(br#"{}"#);
         assert!(result.is_err(), "a missing required nullable key must be rejected");
     }
@@ -2492,7 +2492,7 @@ mod tests {
      * (MAX_JSON_DEPTH), enforced by the byte-scan with serde_json's own ~128-deep
      * recursion limit disabled. A payload nested between serde's default limit
      * and the cap (e.g. 500) must now DECODE (it was rejected before the cap was
-     * added), while one deeper than the cap is rejected as a SerializationError. */
+     * added), while one deeper than the cap is rejected as a SerializationException. */
     #[test]
     /* bhv: serializationobject051 */
     fn deep_json_within_the_depth_cap_decodes_but_past_it_is_rejected() {
@@ -2615,13 +2615,13 @@ mod tests {
      * deserialization. The payload `{"name": null, "photoUrls": ["u"]}` sets
      * the required `name` (a plain `String`, not `Option<String>`) to JSON
      * null. serde's derived `Deserialize` rejects the null because the field is
-     * non-Option, surfacing the SDK's SerializationError rather than silently
+     * non-Option, surfacing the SDK's SerializationException rather than silently
      * constructing a Pet with an empty/partial `name`. */
     #[test]
     /* bhv: serializationobject062 */
     fn deserialize_throws_when_a_required_container_field_is_explicitly_null() {
         let payload = br#"{"name":null,"photoUrls":["u"]}"#;
-        let result: Result<Option<Pet>, SerializationError> =
+        let result: Result<Option<Pet>, SerializationException> =
             object_serializer::deserialize(payload);
         assert!(
             result.is_err(),
@@ -2630,7 +2630,7 @@ mod tests {
     }
 
     /* A discriminator value the spec does not list, or an empty one, must
-     * HARD-FAIL as a SerializationError that names the problem, never dispatch
+     * HARD-FAIL as a SerializationException that names the problem, never dispatch
      * to a variant whose fields happen to fit. */
 
     /* A discriminated oneOf payload that omits the discriminator property must
@@ -2642,7 +2642,7 @@ mod tests {
     /* bhv: serializationobject085 */
     fn from_json_throws_when_the_discriminator_property_is_missing() {
         let payload = br#"{"weightKg":5.0}"#;
-        let result: Result<Option<PetFood>, SerializationError> =
+        let result: Result<Option<PetFood>, SerializationException> =
             object_serializer::deserialize(payload);
         assert!(
             result.is_err(),
@@ -2669,7 +2669,7 @@ mod tests {
         }
         for bad in ["/relative", "not a uri", ""] {
             let payload = String::from(r#"{"name":"n","photoUrls":[],"homepageUrl":""#) + bad + r#""}"#;
-            let result: Result<Option<Pet>, SerializationError> =
+            let result: Result<Option<Pet>, SerializationException> =
                 object_serializer::deserialize(payload.as_bytes());
             assert!(result.is_err(), "{:?} must be rejected", bad);
         }
@@ -2873,7 +2873,7 @@ mod tests {
     #[test]
     /* bhv: serializationobject182 */
     fn unknown_enum_value_on_deserialize_throws() {
-        let err: crate::errors::SerializationError =
+        let err: crate::errors::SerializationException =
             object_serializer::deserialize::<crate::models::Separator>(br#""banana""#)
                 .expect_err("an enum value outside the schema must be refused");
         assert!(!err.to_string().is_empty());
@@ -2882,12 +2882,12 @@ mod tests {
     #[test]
     /* bhv: enums012 */
     fn an_enum_value_the_spec_does_not_list_fails_decoding_and_the_message_names_it() {
-        let err: crate::errors::SerializationError =
+        let err: crate::errors::SerializationException =
             object_serializer::deserialize::<crate::models::Subscription>(br#"{"rank":1,"tier":"xl"}"#)
                 .expect_err("an enum value outside the schema must be refused");
         let message = err.to_string();
         assert!(message.contains("xl") && message.contains("Tier"), "{message}");
-        let err: crate::errors::SerializationError =
+        let err: crate::errors::SerializationException =
             object_serializer::deserialize::<crate::models::Subscription>(br#"{"rank":9}"#)
                 .expect_err("an integer enum value outside the schema must be refused");
         let message = err.to_string();

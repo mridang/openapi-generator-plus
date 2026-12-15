@@ -12,10 +12,10 @@ import Foundation
 /// ``close()`` is idempotent and aborts the connection instead of draining the
 /// rest of the body, so close it (`defer { stream.close() }`) when you stop
 /// early; a stream that is dropped unread is aborted too. A failure after the
-/// headers surfaces from a read as ``StreamError``; a stall longer than the
-/// transport's `idleTimeout` is a ``NetworkTimeoutError``. Closing the client
+/// headers surfaces from a read as ``StreamException``; a stall longer than the
+/// transport's `idleTimeout` is a ``NetworkTimeoutException``. Closing the client
 /// cancels the streams still open: their next read throws the closed-client
-/// error, `ConfigurationError.invalidState`.
+/// error, `ConfigurationException.invalidState`.
 ///
 /// ``description`` shows the status code and the number of bytes delivered,
 /// never the headers, the URL or the content.
@@ -48,7 +48,7 @@ public final class ByteStream: AsyncSequence, @unchecked Sendable {
         public mutating func next() async throws -> Data? {
             if owner.response.isClosed {
                 if let failure = owner.response.control?.abortFailure { throw failure }
-                throw ConfigurationError.invalidState("ByteStream is closed and can no longer be read")
+                throw ConfigurationException.invalidState("ByteStream is closed and can no longer be read")
             }
             let chunk: Data?
             do {
@@ -77,8 +77,8 @@ public final class ByteStream: AsyncSequence, @unchecked Sendable {
     /// nothing open, whether it succeeds or throws.
     ///
     /// - Returns: The remaining bytes, in order.
-    /// - Throws: ``StreamError`` or ``NetworkTimeoutError`` when the body fails,
-    ///   `ConfigurationError.invalidState` when the stream was closed before.
+    /// - Throws: ``StreamException`` or ``NetworkTimeoutException`` when the body fails,
+    ///   `ConfigurationException.invalidState` when the stream was closed before.
     public func readAll() async throws -> Data {
         defer { close() }
         var all = Data()

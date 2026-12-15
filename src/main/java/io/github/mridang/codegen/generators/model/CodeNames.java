@@ -200,14 +200,11 @@ public final class CodeNames {
         return prefix + suffix;
     }
 
-    /**
-     * The class of a status error: the stem and the error suffix, or {@code InternalServerError}
-     * alone when the suffix is {@code Error}.
-     */
+    /** The suffix of every SDK error class in all twelve languages. */
+    public static final String ERROR_SUFFIX = "Exception";
+
+    /** The class of a status error: the stem and the error suffix, so {@code InternalServerErrorException}. */
     public static String defaultStatusClassName(String stem, String suffix) {
-        if ("InternalServerError".equals(stem) && "Error".equals(suffix)) {
-            return stem;
-        }
         return stem + suffix;
     }
 

@@ -1,11 +1,11 @@
 {{>api_info}}
 
-defmodule {{moduleName}}.Errors.BadGatewayError do
+defmodule {{moduleName}}.Errors.BadGatewayException do
   @moduledoc """
   Exception for HTTP 502 Bad Gateway.
   """
 
-  alias {{moduleName}}.Errors.ApiError
+  alias {{moduleName}}.Errors.ApiException
 
   defexception [
     :message,
@@ -46,12 +46,12 @@ defmodule {{moduleName}}.Errors.BadGatewayError do
   def exception(msg) when is_binary(msg), do: %__MODULE__{message: msg, status_code: 502}
 
   @impl true
-  def message(%__MODULE__{} = error), do: ApiError.message(struct(ApiError, Map.from_struct(error)))
+  def message(%__MODULE__{} = error), do: ApiException.message(struct(ApiException, Map.from_struct(error)))
 
   @doc """
-  Returns `true` if `term` is a `BadGatewayError` or an error generated for a declared error schema that
+  Returns `true` if `term` is a `BadGatewayException` or an error generated for a declared error schema that
   specialises it, `false` otherwise.
   """
   @spec bad_gateway?(term()) :: boolean()
-  def bad_gateway?(term), do: ApiError.specialises?(term, __MODULE__)
+  def bad_gateway?(term), do: ApiException.specialises?(term, __MODULE__)
 end

@@ -9,12 +9,12 @@ use std::fmt;
 /// of the SDK error root, and the items already delivered are complete and
 /// correct. A failed page request returns the SDK error of that failure instead.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct PaginationError {
+pub struct PaginationException {
     message: String,
     request_path: Option<String>,
 }
 
-impl PaginationError {
+impl PaginationException {
     /// Creates a new error. `message` says what made the list impossible to
     /// follow and never holds a query string; `request_path` is the path of the
     /// request that returned the page, without its query.
@@ -37,10 +37,10 @@ impl PaginationError {
     }
 }
 
-impl fmt::Display for PaginationError {
+impl fmt::Display for PaginationException {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(&self.message)
     }
 }
 
-impl std::error::Error for PaginationError {}
+impl std::error::Error for PaginationException {}

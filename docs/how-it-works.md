@@ -116,7 +116,7 @@ Open work is a GitHub issue in the milestone "Rebuild: harmonised SDKs", and the
 
 ## The standard every SDK follows
 
-Every generated SDK has the same parts in the same order. Names follow the language's own casing and error suffix (`Exception` in Java, Kotlin, C#, PHP, Python and Dart; `Error` in Go, Node, Ruby, Rust, Swift and Elixir), and the examples below use the shape of the Java SDK.
+Every generated SDK has the same parts in the same order. Names follow the language's own casing, and every error type ends in `Exception` in all twelve languages (#320), and the examples below use the shape of the Java SDK.
 
 ### The client
 
@@ -151,24 +151,24 @@ Retries are on by default: two retries, and `0` turns them off. A call is retrie
 Every SDK raises the same error for the same failure. All errors descend from one root, whose prefix is the `errorPrefix` option (default `OpenAPI`), and each one lives in the SDK's errors namespace:
 
 ```
-OpenAPIError                      root
-├── ApiError                      an HTTP response came back, or none did
-│   ├── ClientError               4xx: BadRequest 400, Unauthorized 401, Forbidden 403,
+OpenAPIException                      root
+├── ApiException                      an HTTP response came back, or none did
+│   ├── ClientException               4xx: BadRequest 400, Unauthorized 401, Forbidden 403,
 │   │                             NotFound 404, Conflict 409, UnprocessableEntity 422,
 │   │                             TooManyRequests 429
-│   ├── ServerError               5xx: InternalServerError 500
-│   └── NetworkError              no response: refused, DNS, TLS, reset (status 0)
-│       └── NetworkTimeoutError   the request timed out (status 0)
-├── SerializationError            any encode or decode failure, either direction
-├── OAuth2ServerError             the token endpoint answered with an error
-└── OAuth2TokenError              the token endpoint answered 2xx but unusably
+│   ├── ServerException               5xx: InternalServerErrorException 500
+│   └── NetworkException              no response: refused, DNS, TLS, reset (status 0)
+│       └── NetworkTimeoutException   the request timed out (status 0)
+├── SerializationException            any encode or decode failure, either direction
+├── OAuth2ServerException             the token endpoint answered with an error
+└── OAuth2TokenException              the token endpoint answered 2xx but unusably
 ```
 
-An `ApiError` carries the status code, the response headers and body, and the request method and path (without the query string, which may hold a credential). A missing `responseHeaders` means no response arrived; an empty map means a response arrived with no headers. A mistake by the caller, such as a bad proxy URL, an empty credential or a server variable outside its allowed values, is not an SDK error: it raises the language's own argument error. The SDK has no cancellation API of its own. It uses the language's native one, and a cancelled call raises the platform's own cancellation signal and is never reported as a timeout.
+An `ApiException` carries the status code, the response headers and body, and the request method and path (without the query string, which may hold a credential). A missing `responseHeaders` means no response arrived; an empty map means a response arrived with no headers. A mistake by the caller, such as a bad proxy URL, an empty credential or a server variable outside its allowed values, is not an SDK error: it raises the language's own argument error. The SDK has no cancellation API of its own. It uses the language's native one, and a cancelled call raises the platform's own cancellation signal and is never reported as a timeout.
 
 ### Models and serialisation
 
-Each schema becomes a model, each enum a typed enum, each `oneOf` and `anyOf` a union (see [types](types.md)). A `oneOf` with no discriminator whose variants accept the same JSON type logs one generation-time warning naming the schema and the variants, and its variants keep their declaration order. The wire rules are the same everywhere: object keys are written in declaration order with `additionalProperties` after them; strings are written literally; a request body is never decoded and re-encoded when it is binary; a space is `%20` in a query string and `+` in a form body; and unknown enum values, discriminators that match nothing and malformed values are a `SerializationError`. Void responses are never decoded. The client does not enforce schema constraints such as `pattern` or `minimum`; the server owns validation.
+Each schema becomes a model, each enum a typed enum, each `oneOf` and `anyOf` a union (see [types](types.md)). A `oneOf` with no discriminator whose variants accept the same JSON type logs one generation-time warning naming the schema and the variants, and its variants keep their declaration order. The wire rules are the same everywhere: object keys are written in declaration order with `additionalProperties` after them; strings are written literally; a request body is never decoded and re-encoded when it is binary; a space is `%20` in a query string and `+` in a form body; and unknown enum values, discriminators that match nothing and malformed values are a `SerializationException`. Void responses are never decoded. The client does not enforce schema constraints such as `pattern` or `minimum`; the server owns validation.
 
 Out of scope for every SDK: callbacks and webhooks, XML bodies, Link Objects and mutual TLS. An OpenAPI 3.2 document loads (see "Reading OpenAPI 3.2" above); the remaining 3.1 and 3.2 features are tracked as separate epics, and the public API shape is fixed now so that those features are additive.
 

@@ -233,11 +233,11 @@ defmodule {{moduleName}}.CallHookRecipeTest do
   @tag bhv: "telemetry004"
   test "the error type is timeout network error serialization error cancelled or OTHER as matched" do
     timeout = transport_state_client([fn -> %Req.TransportError{reason: :timeout} end])
-    assert {:error, %{{moduleName}}.Errors.NetworkTimeoutError{}} = call(timeout, template("t004"))
+    assert {:error, %{{moduleName}}.Errors.NetworkTimeoutException{}} = call(timeout, template("t004"))
     assert next_span().attributes["error.type"] == "timeout"
 
     refused = transport_state_client([fn -> %Req.TransportError{reason: :econnrefused} end])
-    assert {:error, %{{moduleName}}.Errors.NetworkError{}} = call(refused, template("t004"), max_retries: 0)
+    assert {:error, %{{moduleName}}.Errors.NetworkException{}} = call(refused, template("t004"), max_retries: 0)
     assert next_span().attributes["error.type"] == "network_error"
 
     text =
@@ -245,7 +245,7 @@ defmodule {{moduleName}}.CallHookRecipeTest do
         %{{moduleName}}.ApiHttpResponse{status_code: 200, headers: %{"Content-Type" => "text/plain"}, body: "not json"}
       end)
 
-    assert_raise {{moduleName}}.Errors.SerializationError, fn ->
+    assert_raise {{moduleName}}.Errors.SerializationException, fn ->
       {{moduleName}}.Api.BaseApi.invoke_api(
         %{config: {{moduleName}}.Configuration.new(base_url: "https://api.example.com", call_hook: {TelemetryCallHook, []}), api_client: text},
         :get, "/things", %{}, %{}, nil, ["application/json"], "application/json", "Object", nil, [operation: {"findThings", template("t004")}]

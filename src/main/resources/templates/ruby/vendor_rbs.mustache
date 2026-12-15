@@ -65,7 +65,7 @@ end
 # Faraday signatures come from the gem_rbs_collection (.gem_rbs_collection/faraday).
 # Do NOT redeclare its classes (e.g. Error, TimeoutError, SSLOptions,
 # RequestOptions) — the collection already defines them (with
-# `TimeoutError < ServerError`), so redeclaring here triggers conflicting
+# `TimeoutError < ServerException`), so redeclaring here triggers conflicting
 # superclass errors. Only reopen Connection to ADD the one writer the
 # collection omits but the generated client uses.
 module Faraday

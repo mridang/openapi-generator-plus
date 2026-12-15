@@ -151,36 +151,36 @@ import Testing
     }
 
     /* A request made before setAccessToken is a wrong call order: authHeaders
-     * throws ConfigurationError.invalidState, never a trap. */
+     * throws ConfigurationException.invalidState, never a trap. */
     // bhv: authoauthtwoimplicit012
     @Test("throws when access token not set")
     func testThrowsWhenAccessTokenNotSet() async {
         let auth = createAuthenticator()
 
-        let error = await #expect(throws: ConfigurationError.self) {
+        let error = await #expect(throws: ConfigurationException.self) {
             _ = try await auth.authHeaders()
         }
         guard case .invalidState(let message)? = error else {
-            Issue.record("expected ConfigurationError.invalidState, got \(String(describing: error))")
+            Issue.record("expected ConfigurationException.invalidState, got \(String(describing: error))")
             return
         }
         #expect(message.contains("Must set the access token before making API requests"))
     }
 
     /* F-A5-04: a token that would inject a header is rejected with
-     * ConfigurationError.invalidArgument, never a trap, and is not stored. */
+     * ConfigurationException.invalidArgument, never a trap, and is not stored. */
     @Test(arguments: ["tok\r\nInjected: yes", "ñoño", "tok\u{0}"])
     // bhv: authoauthtwoimplicit013
     func testThrowsWhenAccessTokenSetToEmpty(token: String) async {
         let auth = createAuthenticator()
-        let error = #expect(throws: ConfigurationError.self) {
+        let error = #expect(throws: ConfigurationException.self) {
             try auth.setAccessToken(token)
         }
         guard case .invalidArgument? = error else {
-            Issue.record("expected ConfigurationError.invalidArgument, got \(String(describing: error))")
+            Issue.record("expected ConfigurationException.invalidArgument, got \(String(describing: error))")
             return
         }
-        await #expect(throws: ConfigurationError.self) {
+        await #expect(throws: ConfigurationException.self) {
             _ = try await auth.authHeaders()
         }
     }
@@ -190,11 +190,11 @@ import Testing
     @Test("rejects a non ASCII access token with the RFC 7230 message")
     func testRejectsANonASCIIAccessTokenWithTheRFC7230Message() {
         let auth = createAuthenticator()
-        let error = #expect(throws: ConfigurationError.self) {
+        let error = #expect(throws: ConfigurationException.self) {
             try auth.setAccessToken("ñoño")
         }
         guard case .invalidArgument(let message)? = error else {
-            Issue.record("expected ConfigurationError.invalidArgument, got \(String(describing: error))")
+            Issue.record("expected ConfigurationException.invalidArgument, got \(String(describing: error))")
             return
         }
         #expect(message == "Access token must contain only printable ASCII characters (RFC 7230 \u{A7}3.2.6)")

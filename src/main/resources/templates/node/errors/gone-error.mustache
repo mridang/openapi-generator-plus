@@ -1,14 +1,14 @@
 {{>api_info}}
 
 import type { ResponseHeaders } from '../response-headers{{importFileExtension}}';
-import { ApiError } from './api-error{{importFileExtension}}';
-import type { ApiErrorOptions } from './api-error{{importFileExtension}}';
-import { ClientError } from './client-error{{importFileExtension}}';
+import { ApiException } from './api-exception{{importFileExtension}}';
+import type { ApiErrorOptions } from './api-exception{{importFileExtension}}';
+import { ClientException } from './client-exception{{importFileExtension}}';
 
 /**
  * Exception for HTTP 410 Gone.
  */
-export class GoneError<T = unknown> extends ClientError<T> {
+export class GoneException<T = unknown> extends ClientException<T> {
   constructor(
     message: string = '',
     responseHeaders: ResponseHeaders | null = null,
@@ -17,12 +17,12 @@ export class GoneError<T = unknown> extends ClientError<T> {
     options?: ApiErrorOptions
   ) {
     super(410, message, responseHeaders, responseBody, errorBody, options);
-    this.name = 'GoneError';
+    this.name = 'GoneException';
   }
 }
 
-ApiError.registerStatusError(
+ApiException.registerStatusError(
   410,
   (_statusCode, message, headers, body, errorBody, options) =>
-    new GoneError(message, headers, body, errorBody, options)
+    new GoneException(message, headers, body, errorBody, options)
 );

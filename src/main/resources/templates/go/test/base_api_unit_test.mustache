@@ -30,9 +30,9 @@ func TestBaseApi_FormUrlencodedBodyRejectsANestedObjectField(t *testing.T) {
 
 	_, err := serializeBodyOrdered(body, "application/x-www-form-urlencoded", false, nil)
 
-	var serialization *pkgerrors.SerializationError
+	var serialization *pkgerrors.SerializationException
 	if !errors.As(err, &serialization) {
-		t.Fatalf("expected *SerializationError, got %T: %v", err, err)
+		t.Fatalf("expected *SerializationException, got %T: %v", err, err)
 	}
 	if !strings.Contains(err.Error(), "form-urlencoded field filter must be a scalar or array of scalars") {
 		t.Errorf("expected the message to name the field, got %q", err.Error())
@@ -74,9 +74,9 @@ func TestBaseApi_BaseAttachRequestContextIsKeptOnceAndIgnoresOtherErrors(t *test
 	attachRequestContext(failure, "GET", "/first?x=1")
 	attachRequestContext(failure, "POST", "/second")
 
-	var apiErr *pkgerrors.ApiError
+	var apiErr *pkgerrors.ApiException
 	if !errors.As(failure, &apiErr) {
-		t.Fatalf("expected an *ApiError, got %T", failure)
+		t.Fatalf("expected an *ApiException, got %T", failure)
 	}
 	if apiErr.RequestMethod() != "GET" || apiErr.RequestPath() != "/first" {
 		t.Errorf("expected the first request to stay, got %s %s", apiErr.RequestMethod(), apiErr.RequestPath())
@@ -417,9 +417,9 @@ func TestBaseApi_AConnectionResetInTheMiddleOfTheBodyRaisesANetworkErrorAndIsNot
 
 	_, err = io.ReadAll(response.Body)
 
-	var network *pkgerrors.NetworkError
+	var network *pkgerrors.NetworkException
 	if !errors.As(err, &network) {
-		t.Fatalf("expected *NetworkError, got %T: %v", err, err)
+		t.Fatalf("expected *NetworkException, got %T: %v", err, err)
 	}
 	time.Sleep(300 * time.Millisecond)
 	if got := server.hits.Load(); got != 1 {
@@ -449,9 +449,9 @@ func TestBaseApi_AStreamingCallNeverRetriesAfterTheFirstBodyByteWasDelivered(t *
 
 	_, err = io.ReadAll(response.Body)
 
-	var network *pkgerrors.NetworkError
+	var network *pkgerrors.NetworkException
 	if !errors.As(err, &network) {
-		t.Fatalf("expected *NetworkError, got %T: %v", err, err)
+		t.Fatalf("expected *NetworkException, got %T: %v", err, err)
 	}
 	time.Sleep(300 * time.Millisecond)
 	if got := server.hits.Load(); got != 1 {
@@ -738,7 +738,7 @@ func TestBaseApi_AReplayableUploadIsRewoundAndRetriedAfterA503AndASingleUseUploa
 	})
 	_, err = streamBase(t, failing, nil, nil).invokeApiForResult(uploadParams(BodyFromReader(io.MultiReader(bytes.NewReader(data)))))
 
-	var unavailable *pkgerrors.ServiceUnavailableError
+	var unavailable *pkgerrors.ServiceUnavailableException
 	if !errors.As(err, &unavailable) {
 		t.Fatalf("expected the original 503 error, got %T: %v", err, err)
 	}

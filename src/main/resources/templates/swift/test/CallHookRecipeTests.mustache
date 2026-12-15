@@ -191,7 +191,7 @@ import Testing
         for status in [404, 503] {
             let rig = Rig()
 
-            await #expect(throws: ApiError.self) {
+            await #expect(throws: ApiException.self) {
                 try await call(rig.hook(), transport: Transport(status: status))
             }
 
@@ -210,9 +210,9 @@ import Testing
     func testTheErrorTypeIsTimeoutNetworkErrorSerializationErrorCancelledOrOTHERAsMatched() throws {
         struct Unknown: Error {}
         let cases: [(any Error, String)] = [
-            (NetworkTimeoutError(statusCode: 0, message: "slow"), "timeout"),
-            (NetworkError(statusCode: 0, message: "refused"), "network_error"),
-            (SerializationError(message: "bad body"), "serialization_error"),
+            (NetworkTimeoutException(statusCode: 0, message: "slow"), "timeout"),
+            (NetworkException(statusCode: 0, message: "refused"), "network_error"),
+            (SerializationException(message: "bad body"), "serialization_error"),
             (CancellationError(), "cancelled"),
             (Unknown(), "_OTHER")
         ]
@@ -234,8 +234,8 @@ import Testing
     func testACallWithNoResponseSetsNoStatusCodeOnTheSpan() async throws {
         let rig = Rig()
 
-        await #expect(throws: NetworkError.self) {
-            try await call(rig.hook(), transport: Transport(failure: NetworkError(statusCode: 0, message: "refused")))
+        await #expect(throws: NetworkException.self) {
+            try await call(rig.hook(), transport: Transport(failure: NetworkException(statusCode: 0, message: "refused")))
         }
 
         let span = try #require(rig.spans.first)
@@ -348,9 +348,9 @@ import Testing
     func testTheSpanEndsExactlyOnceAlsoWhenTheCallThrows() async throws {
         let rig = Rig()
 
-        await #expect(throws: NetworkTimeoutError.self) {
+        await #expect(throws: NetworkTimeoutException.self) {
             try await call(
-                rig.hook(), transport: Transport(failure: NetworkTimeoutError(statusCode: 0, message: "slow")))
+                rig.hook(), transport: Transport(failure: NetworkTimeoutException(statusCode: 0, message: "slow")))
         }
 
         #expect(rig.spans.count == 1)

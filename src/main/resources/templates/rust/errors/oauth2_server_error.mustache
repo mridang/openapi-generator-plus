@@ -11,7 +11,7 @@ use std::fmt;
 /// response payload for diagnostics when the body is not a well-formed OAuth2
 /// error object.
 #[derive(Debug)]
-pub struct OAuth2ServerError {
+pub struct OAuth2ServerException {
     status_code: u16,
     code: Option<String>,
     description: Option<String>,
@@ -19,7 +19,7 @@ pub struct OAuth2ServerError {
     raw_body: String,
 }
 
-impl OAuth2ServerError {
+impl OAuth2ServerException {
     /// Creates a server error for a token endpoint response.
     pub fn new(
         status_code: u16,
@@ -63,7 +63,7 @@ impl OAuth2ServerError {
     }
 }
 
-impl fmt::Display for OAuth2ServerError {
+impl fmt::Display for OAuth2ServerException {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match (&self.code, &self.description) {
             (None, _) => write!(
@@ -85,4 +85,4 @@ impl fmt::Display for OAuth2ServerError {
     }
 }
 
-impl std::error::Error for OAuth2ServerError {}
+impl std::error::Error for OAuth2ServerException {}

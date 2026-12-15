@@ -4,9 +4,9 @@
 module {{moduleName}}
   module Errors
     # Raised by a call cancelled through the client-level
-    # {CancellationToken}. It is not an {ApiError}: it carries no status, is
-    # never retried and is never a {NetworkTimeoutError}.
-    class CancelledError < StandardError
+    # {CancellationToken}. It is not an {ApiException}: it carries no status, is
+    # never retried and is never a {NetworkTimeoutException}.
+    class CancelledException < StandardError
       def initialize(message = 'The call was cancelled')
         super
       end

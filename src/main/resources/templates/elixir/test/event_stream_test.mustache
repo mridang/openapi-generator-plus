@@ -3,9 +3,9 @@ defmodule {{moduleName}}.EventStreamTest do
   use ExUnit.Case, async: true
 
   alias {{moduleName}}.ByteStream
-  alias {{moduleName}}.Errors.ApiError
-  alias {{moduleName}}.Errors.SerializationError
-  alias {{moduleName}}.Errors.StreamError
+  alias {{moduleName}}.Errors.ApiException
+  alias {{moduleName}}.Errors.SerializationException
+  alias {{moduleName}}.Errors.StreamException
   alias {{moduleName}}.EventStream
   alias {{moduleName}}.JsonLinesStream
   alias {{moduleName}}.ServerSentEvent
@@ -76,7 +76,7 @@ defmodule {{moduleName}}.EventStreamTest do
     decoder = fn line ->
       case Integer.parse(line) do
         {number, ""} -> number
-        _ -> raise SerializationError, message: "not a number"
+        _ -> raise SerializationException, message: "not a number"
       end
     end
 
@@ -84,7 +84,7 @@ defmodule {{moduleName}}.EventStreamTest do
     parent = self()
 
     error =
-      assert_raise SerializationError, fn ->
+      assert_raise SerializationException, fn ->
         Enum.each(stream, fn item -> send(parent, {:item, item}) end)
       end
 
@@ -114,7 +114,7 @@ defmodule {{moduleName}}.EventStreamTest do
     decoder = fn record ->
       case Integer.parse(record) do
         {number, ""} -> number
-        _ -> raise SerializationError, message: "not a number"
+        _ -> raise SerializationException, message: "not a number"
       end
     end
 
@@ -122,7 +122,7 @@ defmodule {{moduleName}}.EventStreamTest do
     parent = self()
 
     error =
-      assert_raise SerializationError, fn ->
+      assert_raise SerializationException, fn ->
         Enum.each(stream, fn item -> send(parent, {:item, item}) end)
       end
 
@@ -134,7 +134,7 @@ defmodule {{moduleName}}.EventStreamTest do
 
   @tag bhv: "streaming038"
   test "a JSON sequence body with no record separator is a serialization error naming record 1" do
-    error = assert_raise SerializationError, fn -> records(~s({"a":1}\n)) end
+    error = assert_raise SerializationException, fn -> records(~s({"a":1}\n)) end
     assert error.message =~ "Record 1"
   end
 
@@ -143,12 +143,12 @@ defmodule {{moduleName}}.EventStreamTest do
     lines = "ok\n" <> String.duplicate("x", 50) <> "\nlater\n" |> bytes() |> JsonLinesStream.from_source(& &1, 10)
     parent = self()
 
-    assert_raise SerializationError, fn -> Enum.each(lines, fn item -> send(parent, {:line, item}) end) end
+    assert_raise SerializationException, fn -> Enum.each(lines, fn item -> send(parent, {:line, item}) end) end
     assert_received {:line, "ok"}
     refute_received {:line, "later"}
 
     {events, _agent} = sse(["data: " <> String.duplicate("y", 50) <> "\n\n"], reconnect_delay: 1, max_event_bytes: 10)
-    assert_raise SerializationError, fn -> Enum.to_list(events) end
+    assert_raise SerializationException, fn -> Enum.to_list(events) end
   end
 
   @tag bhv: "sse001"
@@ -196,14 +196,14 @@ defmodule {{moduleName}}.EventStreamTest do
     decoder = fn data ->
       case Integer.parse(data) do
         {number, ""} -> number
-        _ -> raise SerializationError, message: "not a number"
+        _ -> raise SerializationException, message: "not a number"
       end
     end
 
     {stream, _agent} = sse(["data: 1\n\ndata: oops\n\ndata: 3\n\n"], [reconnect_delay: 1], decoder: decoder)
     parent = self()
 
-    assert_raise SerializationError, fn -> Enum.each(stream, fn event -> send(parent, {:data, event.data}) end) end
+    assert_raise SerializationException, fn -> Enum.each(stream, fn event -> send(parent, {:data, event.data}) end) end
     assert_received {:data, 1}
     refute_received {:data, 3}
   end
@@ -223,7 +223,7 @@ defmodule {{moduleName}}.EventStreamTest do
   test "an SSE GET stream stops after five failed reconnects by default and raises the last failure" do
     {stream, agent} = sse([""])
 
-    assert_raise StreamError, fn -> Enum.to_list(stream) end
+    assert_raise StreamException, fn -> Enum.to_list(stream) end
     assert length(ids(agent)) == 6, "one request and five reconnects"
   end
 
@@ -232,7 +232,7 @@ defmodule {{moduleName}}.EventStreamTest do
     {stream, _agent} = sse(["data: a\n\n", "data: b\n\n", "data: c\n\n", ""], reconnect_delay: 1, max_reconnects: 1)
     parent = self()
 
-    assert_raise StreamError, fn -> Enum.each(stream, fn event -> send(parent, {:data, event.data}) end) end
+    assert_raise StreamException, fn -> Enum.each(stream, fn event -> send(parent, {:data, event.data}) end) end
     assert_received {:data, "a"}
     assert_received {:data, "b"}
     assert_received {:data, "c"}
@@ -244,13 +244,13 @@ defmodule {{moduleName}}.EventStreamTest do
     assert data_of(none) == []
     assert length(ids(agent)) == 1
 
-    missing = ApiError.exception(message: "missing", status_code: 404, response_body: "{}")
+    missing = ApiException.exception(message: "missing", status_code: 404, response_body: "{}")
     {refused, _agent} = sse(["data: a\n\n", missing])
-    assert %{status_code: 404} = assert_raise ApiError, fn -> Enum.to_list(refused) end
+    assert %{status_code: 404} = assert_raise ApiException, fn -> Enum.to_list(refused) end
 
     html = ByteStream.new(200, %{"content-type" => "text/html"}, [])
     {wrong, agent} = sse(["data: a\n\n", html])
-    assert_raise SerializationError, fn -> Enum.to_list(wrong) end
+    assert_raise SerializationException, fn -> Enum.to_list(wrong) end
     assert length(ids(agent)) == 2, "asked once more, then refused the answer"
   end
 
@@ -325,7 +325,7 @@ defmodule {{moduleName}}.EventStreamTest do
     {stream, agent} = sse(["event: update\ndata: fine\n\nevent: error\ndata: {\"why\":\"bad\"}\n\n", "data: again\n\n"])
     parent = self()
 
-    failure = assert_raise ApiError, fn -> Enum.each(stream, fn event -> send(parent, {:event, event.event}) end) end
+    failure = assert_raise ApiException, fn -> Enum.each(stream, fn event -> send(parent, {:event, event.event}) end) end
 
     assert failure.status_code == 200
     assert failure.response_body == ~s({"why":"bad"})

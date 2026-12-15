@@ -106,7 +106,7 @@ defmodule {{moduleName}}.Api.StoreApiTest do
   @tag bhv: "operations106"
   test "getting an order that is not found raises the not found error" do
     api = new_store_api_for_mock(404, "application/json", ~s({"message":"Order not found"}))
-    assert {:error, %{{moduleName}}.Errors.NotFoundError{status_code: 404}} =
+    assert {:error, %{{moduleName}}.Errors.NotFoundException{status_code: 404}} =
              {{moduleName}}.Api.StoreApi.get_order_by_id(api, 99_999)
   end
 
@@ -120,7 +120,7 @@ defmodule {{moduleName}}.Api.StoreApiTest do
       status: :placed,
       complete: false
     }
-    assert {:error, %{{moduleName}}.Errors.InternalServerError{status_code: 500}} =
+    assert {:error, %{{moduleName}}.Errors.InternalServerErrorException{status_code: 500}} =
              {{moduleName}}.Api.StoreApi.place_order(api, order)
   end
 
@@ -164,7 +164,7 @@ defmodule {{moduleName}}.Api.StoreApiTest do
     existing =
       new_store_api_for_mock(200, "application/json", ~s({"receiptCode":"r-1","expiresAt":"2030-01-01T00:00:00.000+00:00"}))
 
-    assert_raise {{moduleName}}.Errors.SerializationError, fn ->
+    assert_raise {{moduleName}}.Errors.SerializationException, fn ->
       {{moduleName}}.Api.StoreApi.reserve_stock(existing)
     end
   end
@@ -181,13 +181,13 @@ defmodule {{moduleName}}.Api.StoreApiTest do
   test "a response body is checked only against the schema of its own status code" do
     created = new_store_api_for_mock(201, "application/json", ~s({"reservationId":1,"quantity":2}))
 
-    assert_raise {{moduleName}}.Errors.SerializationError, ~r/Missing required field 'receiptCode'/, fn ->
+    assert_raise {{moduleName}}.Errors.SerializationException, ~r/Missing required field 'receiptCode'/, fn ->
       {{moduleName}}.Api.StoreApi.reserve_stock(created)
     end
 
     existing = new_store_api_for_mock(200, "application/json", ~s({"receiptCode":"r-1","expiresAt":"2030-01-01T00:00:00.000+00:00"}))
 
-    assert_raise {{moduleName}}.Errors.SerializationError, ~r/Missing required field 'reservationId'/, fn ->
+    assert_raise {{moduleName}}.Errors.SerializationException, ~r/Missing required field 'reservationId'/, fn ->
       {{moduleName}}.Api.StoreApi.reserve_stock(existing)
     end
   end
@@ -196,7 +196,7 @@ defmodule {{moduleName}}.Api.StoreApiTest do
   test "a malformed 2xx JSON body propagates the deserialization error" do
     api = new_store_api_for_mock(200, "application/json", ~s({"id":))
 
-    assert_raise {{moduleName}}.Errors.SerializationError, ~r/Failed to deserialize JSON/, fn ->
+    assert_raise {{moduleName}}.Errors.SerializationException, ~r/Failed to deserialize JSON/, fn ->
       {{moduleName}}.Api.StoreApi.get_order_by_id(api, 1)
     end
   end
@@ -205,7 +205,7 @@ defmodule {{moduleName}}.Api.StoreApiTest do
   test "a bare JSON null body from a model operation raises an API error naming the operation" do
     api = new_store_api_for_mock(200, "application/json", "null")
 
-    assert {:error, %{{moduleName}}.Errors.ApiError{message: message}} =
+    assert {:error, %{{moduleName}}.Errors.ApiException{message: message}} =
              {{moduleName}}.Api.StoreApi.get_order_by_id(api, 1)
 
     assert message =~ "get_order_by_id"
@@ -215,7 +215,7 @@ defmodule {{moduleName}}.Api.StoreApiTest do
   test "an error response names the request that produced it" do
     api = new_store_api_for_mock(404, "application/json", ~s({"message":"Order not found"}))
 
-    assert {:error, %{{moduleName}}.Errors.NotFoundError{request_method: "GET", request_path: "/store/order/99999"}} =
+    assert {:error, %{{moduleName}}.Errors.NotFoundException{request_method: "GET", request_path: "/store/order/99999"}} =
              {{moduleName}}.Api.StoreApi.get_order_by_id(api, 99_999)
   end
 
@@ -229,13 +229,13 @@ defmodule {{moduleName}}.Api.StoreApiTest do
     client = {{moduleName}}.DefaultApiClient.new({{moduleName}}.TransportOptions.new(max_retries: 0))
 
     cases = [
-      {400, {{moduleName}}.Errors.BadRequestError},
-      {401, {{moduleName}}.Errors.UnauthorizedError},
-      {403, {{moduleName}}.Errors.ForbiddenError},
-      {409, {{moduleName}}.Errors.ConflictError},
-      {418, {{moduleName}}.Errors.ClientError},
-      {422, {{moduleName}}.Errors.UnprocessableEntityError},
-      {502, {{moduleName}}.Errors.BadGatewayError}
+      {400, {{moduleName}}.Errors.BadRequestException},
+      {401, {{moduleName}}.Errors.UnauthorizedException},
+      {403, {{moduleName}}.Errors.ForbiddenException},
+      {409, {{moduleName}}.Errors.ConflictException},
+      {418, {{moduleName}}.Errors.ClientException},
+      {422, {{moduleName}}.Errors.UnprocessableEntityException},
+      {502, {{moduleName}}.Errors.BadGatewayException}
     ]
 
     for {status, module} <- cases do
@@ -259,8 +259,8 @@ defmodule {{moduleName}}.Api.StoreApiTest do
     client = {{moduleName}}.DefaultApiClient.new({{moduleName}}.TransportOptions.new(max_retries: 0))
 
     cases = [
-      {404, {{moduleName}}.Errors.NotFoundError},
-      {500, {{moduleName}}.Errors.InternalServerError}
+      {404, {{moduleName}}.Errors.NotFoundException},
+      {500, {{moduleName}}.Errors.InternalServerErrorException}
     ]
 
     for {status, module} <- cases do
@@ -281,7 +281,7 @@ defmodule {{moduleName}}.Api.StoreApiTest do
   @tag bhv: "operations100"
   test "deleting an order that is not found raises the not found error" do
     api = new_store_api_for_mock(404, "application/json", ~s({"message":"Order not found"}))
-    assert {:error, %{{moduleName}}.Errors.NotFoundError{status_code: 404}} =
+    assert {:error, %{{moduleName}}.Errors.NotFoundException{status_code: 404}} =
              {{moduleName}}.Api.StoreApi.delete_order(api, 99_999)
   end
 
@@ -601,7 +601,7 @@ defmodule {{moduleName}}.Api.StoreApiTest do
 
     options = %{{moduleName}}.Api.Options.SearchStoreOptions{q: {:no, :json_form}}
 
-    assert_raise {{moduleName}}.Errors.SerializationError, fn ->
+    assert_raise {{moduleName}}.Errors.SerializationException, fn ->
       {{moduleName}}.Api.StoreApi.search_store(api, options)
     end
 
@@ -782,7 +782,7 @@ defmodule {{moduleName}}.Api.StoreApiTest do
     config = {{moduleName}}.Configuration.new(base_url: "http://localhost")
     api = {{moduleName}}.Api.StoreApi.new(StubApiClient, config)
 
-    assert_raise {{moduleName}}.Errors.SerializationError, fn ->
+    assert_raise {{moduleName}}.Errors.SerializationException, fn ->
       {{moduleName}}.Api.StoreApi.get_order_by_tracking_id(api, "not-a-uuid", %{{moduleName}}.Api.Options.GetOrderByTrackingIdOptions{
         session_id: "1B9D6BCD-BBFD-4B2D-9B5D-AB8DFBBD4BED",
         since: ~U[2026-01-01 00:00:00Z]
@@ -1013,7 +1013,7 @@ defmodule {{moduleName}}.Api.StoreApiTest do
   @tag bhv: "headers502"
   test "a response header that does not parse as its declared type raises a serialization error" do
     error =
-      assert_raise {{moduleName}}.Errors.SerializationError, fn ->
+      assert_raise {{moduleName}}.Errors.SerializationException, fn ->
         {{moduleName}}.Api.ResponseHeaders.GetMemoResponseHeaders.from_headers(%{"x-revision" => "seven"})
       end
 
@@ -1033,7 +1033,7 @@ defmodule {{moduleName}}.Api.StoreApiTest do
   @tag bhv: "headers801"
   test "a date-time response header that is not rfc3339 raises a serialization error" do
     error =
-      assert_raise {{moduleName}}.Errors.SerializationError, fn ->
+      assert_raise {{moduleName}}.Errors.SerializationException, fn ->
         {{moduleName}}.Api.ResponseHeaders.GetMemoResponseHeaders.from_headers(%{"x-expires-at" => "soon"})
       end
 

@@ -213,7 +213,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
     }
 
-    /** Default {@code errorPrefix}: the root error is OpenAPIException / OpenAPIError. */
+    /** Default {@code errorPrefix}: the root error is OpenAPIException. */
     static final String DEFAULT_ERROR_PREFIX = "OpenAPI";
 
     private final Set<String> globalAuthOperationIds = new HashSet<>();
@@ -355,8 +355,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 .defaultValue("Client"));
         cliOptions.add(CliOption.newString("errorPrefix",
                 "Prefix of the root error type every SDK error descends from. The "
-                        + "language's own suffix is appended, so the default yields "
-                        + "OpenAPIException or OpenAPIError (default: OpenAPI).")
+                        + "suffix Exception is appended, so the default yields "
+                        + "OpenAPIException (default: OpenAPI).")
                 .defaultValue(DEFAULT_ERROR_PREFIX));
         cliOptions.add(CliOption.newString("envVarPrefix",
                 "Prefix of the environment variables each security scheme credential may "
@@ -998,8 +998,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
         getPropertyOrDefault("clientClassName", "Client");
 
-        /* The root error type is named from this prefix plus each language's
-           own suffix (OpenAPIException, OpenAPIError), so no one client's name
+        /* The root error type is named from this prefix plus the suffix
+           Exception (OpenAPIException), so no one client's name
            is baked into every SDK. File names and snake/kebab identifiers need
            the other casings; derive them once here so all twelve agree. The
            snake form splits an acronym off the word before it: OpenAPI ->
@@ -8606,13 +8606,14 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
-     * The suffix this language gives every error type: {@code Exception} by
-     * default, {@code Error} where the language's convention says so.
+     * The suffix every language gives its error types. It is decided once, here, and a language
+     * generator cannot change it: a language that spelled it differently would name the same
+     * error differently from the other eleven and would collide with a model called {@code XError}.
      *
-     * @return {@code Exception} or {@code Error}
+     * @return {@link CodeNames#ERROR_SUFFIX}
      */
-    protected String errorSuffix() {
-        return "Exception";
+    protected final String errorSuffix() {
+        return CodeNames.ERROR_SUFFIX;
     }
 
     /**

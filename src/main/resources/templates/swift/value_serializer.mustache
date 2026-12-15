@@ -136,16 +136,16 @@ internal enum ValueSerializer {
     ///   - value: The parameter value; nil sends nothing.
     ///   - explode: Whether the parameter explodes.
     /// - Returns: The fragment, or an empty string when there is nothing to send.
-    /// - Throws: ``ConfigurationError/invalidArgument(_:)`` when a part holds a
+    /// - Throws: ``ConfigurationException/invalidArgument(_:)`` when a part holds a
     ///   character outside the cookie-octet set, or the
-    ///   ``SerializationError`` of an object with a nested field.
+    ///   ``SerializationException`` of an object with a nested field.
     static func cookiePairs(_ name: String, value: Any?, explode: Bool) throws -> String {
         guard let value = value else {
             return ""
         }
         func checked(_ part: String) throws -> String {
             if !BaseApi.isValidCookieValue(part) {
-                throw ConfigurationError.invalidArgument(
+                throw ConfigurationException.invalidArgument(
                     "Cookie value for '\(name)' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it"
                 )
             }
@@ -337,18 +337,18 @@ internal enum ValueSerializer {
     /// would be routed to a different resource (matrix and label styles prefix
     /// their value, so they can never form a dot segment).
     ///
-    /// - Throws: ``ConfigurationError/invalidArgument(_:)`` when `value` is empty,
+    /// - Throws: ``ConfigurationException/invalidArgument(_:)`` when `value` is empty,
     ///   or is `.` or `..` in the simple style.
     static func requirePathParam(
         _ paramName: String, _ value: String, style: String = "simple", operation: String
     ) throws {
         if value.isEmpty {
-            throw ConfigurationError.invalidArgument(
+            throw ConfigurationException.invalidArgument(
                 "Missing the required parameter '\(paramName)' when calling \(operation)"
             )
         }
         if (style.isEmpty || style == "simple") && (value == "." || value == "..") {
-            throw ConfigurationError.invalidArgument("Path parameter '\(paramName)' must not be '.' or '..'")
+            throw ConfigurationException.invalidArgument("Path parameter '\(paramName)' must not be '.' or '..'")
         }
     }
 
@@ -359,7 +359,7 @@ internal enum ValueSerializer {
         _ paramName: String, _ value: DateComponents, style: String = "simple", operation: String
     ) throws {
         if value.isEmpty {
-            throw ConfigurationError.invalidArgument(
+            throw ConfigurationException.invalidArgument(
                 "Missing the required parameter '\(paramName)' when calling \(operation)"
             )
         }
@@ -515,7 +515,7 @@ internal enum ValueSerializer {
     /// itself an object or an array, which no query or header can carry.
     struct ObjectParameter {
         let fields: [(name: String, value: String)]
-        let failure: SerializationError?
+        let failure: SerializationException?
     }
 
     /// The wire-keyed leaf fields of an object-valued parameter, sorted by
@@ -523,7 +523,7 @@ internal enum ValueSerializer {
     /// object (a scalar, a byte string, a date, an enum), and a failure when a
     /// field is nested. The names are the wire names, because the model is
     /// encoded first.
-    static func objectFields(_ value: Any) -> Result<[(name: String, value: String)], SerializationError>? {
+    static func objectFields(_ value: Any) -> Result<[(name: String, value: String)], SerializationException>? {
         switch value {
         case is String, is Bool, is Int, is Int32, is Int64, is Double, is Float, is Data, is Date, is DateComponents, is UUID:
             return nil
@@ -548,7 +548,7 @@ internal enum ValueSerializer {
                 continue
             case is [Any], is [String: Any]:
                 return .failure(
-                    SerializationError(
+                    SerializationException(
                         message: "Object-valued parameter has a nested value for '\(name)'; "
                             + "only a flat object can be sent in a query or a header"))
             default:
@@ -563,7 +563,7 @@ internal enum ValueSerializer {
     /// alternating names and values joined by the style's separator, and exploded
     /// each field is its own `name=value` pair, with the matrix and label prefixes.
     private static func styledObjectValue(
-        _ object: Result<[(name: String, value: String)], SerializationError>,
+        _ object: Result<[(name: String, value: String)], SerializationException>,
         style: String,
         paramName: String,
         explode: Bool,
@@ -596,7 +596,7 @@ internal enum ValueSerializer {
     /// anything else is one string, `name,value,name,value` when not exploded and
     /// `name=value,name=value` when exploded.
     private static func objectValue(
-        _ object: Result<[(name: String, value: String)], SerializationError>,
+        _ object: Result<[(name: String, value: String)], SerializationException>,
         style: String,
         location: String,
         explode: Bool,

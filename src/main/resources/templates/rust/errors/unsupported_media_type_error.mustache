@@ -2,39 +2,39 @@
 
 use std::fmt;
 
-use crate::errors::client_error::ClientError;
+use crate::errors::client_exception::ClientException;
 
 /// Error for HTTP 415 Unsupported Media Type.
 #[derive(Debug, Clone)]
-pub struct UnsupportedMediaTypeError {
-    client_error: ClientError,
+pub struct UnsupportedMediaTypeException {
+    client_error: ClientException,
 }
 
-impl UnsupportedMediaTypeError {
-    /// Returns the underlying [`ClientError`].
-    pub fn client_error(&self) -> &ClientError {
+impl UnsupportedMediaTypeException {
+    /// Returns the underlying [`ClientException`].
+    pub fn client_error(&self) -> &ClientException {
         &self.client_error
     }
 }
 
-impl fmt::Display for UnsupportedMediaTypeError {
+impl fmt::Display for UnsupportedMediaTypeException {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         fmt::Display::fmt(self.client_error.api_error(), f)
     }
 }
 
-impl std::error::Error for UnsupportedMediaTypeError {
+impl std::error::Error for UnsupportedMediaTypeException {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         Some(&self.client_error)
     }
 }
 
-/// Wraps a [`ClientError`] whose status is 415. Any other status is handed back
+/// Wraps a [`ClientException`] whose status is 415. Any other status is handed back
 /// unchanged as the error, so the type and its status cannot disagree.
-impl TryFrom<ClientError> for UnsupportedMediaTypeError {
-    type Error = ClientError;
+impl TryFrom<ClientException> for UnsupportedMediaTypeException {
+    type Error = ClientException;
 
-    fn try_from(client_error: ClientError) -> Result<Self, Self::Error> {
+    fn try_from(client_error: ClientException) -> Result<Self, Self::Error> {
         if client_error.api_error().status_code() == 415 {
             Ok(Self { client_error })
         } else {

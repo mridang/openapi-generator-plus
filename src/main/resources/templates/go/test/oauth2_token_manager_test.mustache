@@ -184,7 +184,7 @@ func TestOAuth2TokenManager_TokenPostRequestsNoRedirectFromTransport(t *testing.
 // Gap 3.2: RFC 6749 §3.2 forbids redirects at the token endpoint. The manager
 // must refuse the whole 300-399 range (302 and 307 both exercised below, plus
 // 301/303/308) rather than silently falling through. Like any non-2xx answer,
-// the refusal is an *OAuth2ServerError carrying that status.
+// the refusal is an *OAuth2ServerException carrying that status.
 // bhv: authoauthtwotokenmgr033
 func TestOAuth2TokenManager_TokenEndpointRedirectIsRejected(t *testing.T) {
 	t.Parallel()
@@ -201,9 +201,9 @@ func TestOAuth2TokenManager_TokenEndpointRedirectIsRejected(t *testing.T) {
 			t.Errorf("status %d: expected redirect refusal error, got nil", status)
 			continue
 		}
-		var serverErr *apierrors.OAuth2ServerError
+		var serverErr *apierrors.OAuth2ServerException
 		if !errors.As(err, &serverErr) {
-			t.Errorf("status %d: expected *OAuth2ServerError, got %T: %v", status, err, err)
+			t.Errorf("status %d: expected *OAuth2ServerException, got %T: %v", status, err, err)
 			continue
 		}
 		if serverErr.StatusCode() != status {
@@ -494,15 +494,15 @@ func TestOAuth2TokenManager_ThrowsWhenNoApiClientInjected(t *testing.T) {
 	if !errors.Is(err, oauth.ErrApiClientNotInjected) {
 		t.Fatalf("expected ErrApiClientNotInjected, got %v", err)
 	}
-	var root apierrors.{{errorPrefix}}Error
+	var root apierrors.{{errorPrefix}}Exception
 	if errors.As(err, &root) {
-		t.Errorf("a wrong call order must not be a {{errorPrefix}}Error, got %T", err)
+		t.Errorf("a wrong call order must not be a {{errorPrefix}}Exception, got %T", err)
 	}
 }
 
-// Token endpoint: a 2xx body that is not JSON is an *OAuth2TokenError, and a
-// transport failure is returned unchanged as the *NetworkError /
-// *NetworkTimeoutError it already is.
+// Token endpoint: a 2xx body that is not JSON is an *OAuth2TokenException, and a
+// transport failure is returned unchanged as the *NetworkException /
+// *NetworkTimeoutException it already is.
 // bhv: authoauthtwotokenmgr037
 func TestOAuth2TokenManager_TokenTransportFailurePropagatesNetworkException(t *testing.T) {
 	t.Parallel()
@@ -511,35 +511,35 @@ func TestOAuth2TokenManager_TokenTransportFailurePropagatesNetworkException(t *t
 	manager := oauth.NewOAuth2TokenManager()
 	manager.SetApiClient(newFakeTokenClient(fakeResponse{body: `<html>ok</html>`, statusCode: 200}))
 	_, err := manager.GetAccessToken("https://auth.example.com/token", params)
-	var tokenErr *apierrors.OAuth2TokenError
+	var tokenErr *apierrors.OAuth2TokenException
 	if !errors.As(err, &tokenErr) {
-		t.Errorf("expected *OAuth2TokenError for a non-JSON 2xx body, got %T: %v", err, err)
+		t.Errorf("expected *OAuth2TokenException for a non-JSON 2xx body, got %T: %v", err, err)
 	}
 
-	refused := apierrors.NewNetworkError("request failed", errors.New("connection refused"))
+	refused := apierrors.NewNetworkException("request failed", errors.New("connection refused"))
 	manager = oauth.NewOAuth2TokenManager()
 	manager.SetApiClient(newFakeTokenClient(fakeResponse{err: refused}))
 	_, err = manager.GetAccessToken("https://auth.example.com/token", params)
-	var netErr *apierrors.NetworkError
+	var netErr *apierrors.NetworkException
 	if !errors.As(err, &netErr) || netErr.StatusCode() != 0 {
-		t.Errorf("expected *NetworkError with status 0, got %T: %v", err, err)
+		t.Errorf("expected *NetworkException with status 0, got %T: %v", err, err)
 	}
 
-	timeout := apierrors.NewNetworkTimeoutError("request timed out", errors.New("deadline exceeded"))
+	timeout := apierrors.NewNetworkTimeoutException("request timed out", errors.New("deadline exceeded"))
 	manager = oauth.NewOAuth2TokenManager()
 	manager.SetApiClient(newFakeTokenClient(fakeResponse{err: timeout}))
 	_, err = manager.GetAccessToken("https://auth.example.com/token", params)
-	var timeoutErr *apierrors.NetworkTimeoutError
+	var timeoutErr *apierrors.NetworkTimeoutException
 	if !errors.As(err, &timeoutErr) {
-		t.Errorf("expected *NetworkTimeoutError, got %T: %v", err, err)
+		t.Errorf("expected *NetworkTimeoutException, got %T: %v", err, err)
 	}
 
 	manager = oauth.NewOAuth2TokenManager()
 	manager.SetApiClient(newFakeTokenClient(fakeResponse{body: `upstream down`, statusCode: 503}))
 	_, err = manager.GetAccessToken("https://auth.example.com/token", params)
-	var serverErr *apierrors.OAuth2ServerError
+	var serverErr *apierrors.OAuth2ServerException
 	if !errors.As(err, &serverErr) || serverErr.StatusCode() != 503 {
-		t.Errorf("expected *OAuth2ServerError with status 503, got %T: %v", err, err)
+		t.Errorf("expected *OAuth2ServerException with status 503, got %T: %v", err, err)
 	}
 }
 
@@ -562,9 +562,9 @@ func TestOAuth2TokenManager_UnusableTokenResponseHasTheCanonicalMessageAndNoCaus
 		manager := oauth.NewOAuth2TokenManager()
 		manager.SetApiClient(newFakeTokenClient(fakeResponse{body: tc.body, statusCode: 200}))
 		_, err := manager.GetAccessToken("https://auth.example.com/token", map[string]string{"grant_type": "client_credentials"})
-		var typed *apierrors.OAuth2TokenError
+		var typed *apierrors.OAuth2TokenException
 		if !errors.As(err, &typed) {
-			t.Errorf("%q: expected *OAuth2TokenError, got %T: %v", tc.body, err, err)
+			t.Errorf("%q: expected *OAuth2TokenException, got %T: %v", tc.body, err, err)
 			continue
 		}
 		if typed.Error() != tc.want {
@@ -600,9 +600,9 @@ func TestOAuth2TokenManager_TokenTypeOtherThanBearerIsRefusedWithoutEchoingIt(t 
 			body: `{"access_token":"tok","token_type":` + tokenType + `}`, statusCode: 200,
 		}))
 		_, err := manager.GetAccessToken("https://auth.example.com/token", map[string]string{"grant_type": "client_credentials"})
-		var typed *apierrors.OAuth2TokenError
+		var typed *apierrors.OAuth2TokenException
 		if !errors.As(err, &typed) {
-			t.Errorf("token_type %s: expected *OAuth2TokenError, got %T: %v", tokenType, err, err)
+			t.Errorf("token_type %s: expected *OAuth2TokenException, got %T: %v", tokenType, err, err)
 			continue
 		}
 		if want := "Unsupported token_type in token response"; typed.Error() != want {
@@ -887,7 +887,7 @@ func TestOAuth2TokenManager_ThrowsWhenTokenRequestFails(t *testing.T) {
 func TestOAuth2TokenManager_TokenResponseMissingAccessTokenThrowsTypedError(t *testing.T) {
 	t.Parallel()
 	// A 2xx response whose body omits access_token must surface as the
-	// typed *OAuth2TokenError, not silently cache an empty token.
+	// typed *OAuth2TokenException, not silently cache an empty token.
 	client := newFakeTokenClient(fakeResponse{
 		body:       `{"refresh_token":"x"}`,
 		statusCode: 200,
@@ -902,9 +902,9 @@ func TestOAuth2TokenManager_TokenResponseMissingAccessTokenThrowsTypedError(t *t
 	if err == nil {
 		t.Fatal("expected error when access_token is missing, got nil")
 	}
-	var typed *apierrors.OAuth2TokenError
+	var typed *apierrors.OAuth2TokenException
 	if !errors.As(err, &typed) {
-		t.Fatalf("expected *OAuth2TokenError, got %T: %v", err, err)
+		t.Fatalf("expected *OAuth2TokenException, got %T: %v", err, err)
 	}
 	want := "Token response missing or empty access_token field"
 	if typed.Error() != want {
@@ -916,7 +916,7 @@ func TestOAuth2TokenManager_TokenResponseMissingAccessTokenThrowsTypedError(t *t
 func TestOAuth2TokenManager_TokenEndpointErrorResponseParsedToTypedError(t *testing.T) {
 	t.Parallel()
 	// RFC 6749 §5.2: a 4xx response with a JSON error object must surface
-	// as a typed *OAuth2ServerError carrying code/description/uri.
+	// as a typed *OAuth2ServerException carrying code/description/uri.
 	client := newFakeTokenClient(fakeResponse{
 		body:       `{"error":"invalid_grant","error_description":"refresh token expired","error_uri":"https://docs.example.com/errors/invalid_grant"}`,
 		statusCode: 400,
@@ -931,9 +931,9 @@ func TestOAuth2TokenManager_TokenEndpointErrorResponseParsedToTypedError(t *test
 	if err == nil {
 		t.Fatal("expected error when token request fails, got nil")
 	}
-	var typed *apierrors.OAuth2ServerError
+	var typed *apierrors.OAuth2ServerException
 	if !errors.As(err, &typed) {
-		t.Fatalf("expected *OAuth2ServerError, got %T: %v", err, err)
+		t.Fatalf("expected *OAuth2ServerException, got %T: %v", err, err)
 	}
 	if typed.StatusCode() != 400 {
 		t.Errorf("expected status 400, got %d", typed.StatusCode())
@@ -1016,9 +1016,9 @@ func TestOAuth2TokenManager_ATokenErrorKeepsAValidErrorCodeWhenItsOptionalFields
 		_, err := manager.GetAccessToken("https://auth.example.com/token", map[string]string{
 			"grant_type": "client_credentials",
 		})
-		var typed *apierrors.OAuth2ServerError
+		var typed *apierrors.OAuth2ServerException
 		if !errors.As(err, &typed) {
-			t.Errorf("%s: expected *OAuth2ServerError, got %T: %v", tc.name, err, err)
+			t.Errorf("%s: expected *OAuth2ServerException, got %T: %v", tc.name, err, err)
 			continue
 		}
 		if typed.Code() != tc.wantCode {
@@ -1350,9 +1350,9 @@ func TestOAuth2TokenManager_RefreshGrantInTheParamsIsPostedExactlyOnce(t *testin
 	_, err := manager.GetAccessTokenWithRefresh(
 		"https://auth.example.com/token", "https://auth.example.com/refresh", refresh, nil)
 
-	var serverErr *apierrors.OAuth2ServerError
+	var serverErr *apierrors.OAuth2ServerException
 	if !errors.As(err, &serverErr) || serverErr.StatusCode() != 400 {
-		t.Fatalf("expected *OAuth2ServerError with status 400, got %T: %v", err, err)
+		t.Fatalf("expected *OAuth2ServerException with status 400, got %T: %v", err, err)
 	}
 	if client.requestCount() != 2 {
 		t.Fatalf("expected exactly one refresh POST, got %d requests", client.requestCount())
@@ -1437,9 +1437,9 @@ func TestOAuth2TokenManager_FailedExchangeRestoresThePreviousSession(t *testing.
 	}
 	err := manager.Exchange("https://auth.example.com/token", map[string]string{"grant_type": "authorization_code", "code": "bad"})
 
-	var serverErr *apierrors.OAuth2ServerError
+	var serverErr *apierrors.OAuth2ServerException
 	if !errors.As(err, &serverErr) {
-		t.Fatalf("expected *OAuth2ServerError, got %T: %v", err, err)
+		t.Fatalf("expected *OAuth2ServerException, got %T: %v", err, err)
 	}
 	if got := manager.RefreshToken(); got != "r1" {
 		t.Errorf("expected the refresh token to be restored, got %q", got)
@@ -1453,7 +1453,7 @@ func TestOAuth2TokenManager_FailedExchangeRestoresThePreviousSession(t *testing.
 	}
 }
 
-// A 2xx token response that is not JSON is an OAuth2TokenError, not a raw parse error.
+// A 2xx token response that is not JSON is an OAuth2TokenException, not a raw parse error.
 // bhv: authoauthtwotokenmgr001
 func TestOAuth2TokenManager_A2xxTokenResponseThatIsNotJSONRaisesOAuth2TokenError(t *testing.T) {
 	t.Parallel()
@@ -1461,9 +1461,9 @@ func TestOAuth2TokenManager_A2xxTokenResponseThatIsNotJSONRaisesOAuth2TokenError
 	manager.SetApiClient(newFakeTokenClient(fakeResponse{body: "not json at all", statusCode: 200}))
 
 	_, err := manager.GetAccessToken("https://auth.example.com/token", map[string]string{"grant_type": "client_credentials"})
-	var typed *apierrors.OAuth2TokenError
+	var typed *apierrors.OAuth2TokenException
 	if !errors.As(err, &typed) {
-		t.Fatalf("expected *OAuth2TokenError, got %T: %v", err, err)
+		t.Fatalf("expected *OAuth2TokenException, got %T: %v", err, err)
 	}
 }
 
@@ -1666,9 +1666,9 @@ func TestOAuth2TokenManager_WhenRefreshAndTheFallbackGrantBothFailTheCallerGetsT
 		t.Fatalf("unexpected error on the first grant: %v", err)
 	}
 	_, err := manager.GetAccessTokenWithRefresh("https://auth.example.com/token", "https://auth.example.com/token", params, nil)
-	var typed *apierrors.OAuth2ServerError
+	var typed *apierrors.OAuth2ServerException
 	if !errors.As(err, &typed) {
-		t.Fatalf("expected *OAuth2ServerError, got %T: %v", err, err)
+		t.Fatalf("expected *OAuth2ServerException, got %T: %v", err, err)
 	}
 	if typed.StatusCode() != 401 {
 		t.Errorf("expected the fallback grant's status 401, got %d", typed.StatusCode())
@@ -1910,7 +1910,7 @@ func TestOAuth2TokenManager_ATokenEndpointErrorWithANonJSONBodyKeepsItsStatusAnd
 	m.SetApiClient(client)
 
 	_, err := m.GetAccessToken("https://auth.example.com/token", map[string]string{"grant_type": "client_credentials"})
-	var serverErr *apierrors.OAuth2ServerError
+	var serverErr *apierrors.OAuth2ServerException
 	if !errors.As(err, &serverErr) || serverErr.StatusCode() != 400 || serverErr.Code() != "" || !strings.Contains(err.Error(), "plain text failure") {
 		t.Errorf("expected the status, no code and the raw body, got %T: %v", err, err)
 	}
@@ -2002,9 +2002,9 @@ func TestOAuth2TokenManager_StoppingATokenManagerTwiceIsANoOpAndALaterTokenReque
 	manager.Stop()
 
 	_, err := manager.GetAccessToken("https://auth.example.com/token", map[string]string{"grant_type": "client_credentials"})
-	var tokenErr *apierrors.OAuth2TokenError
+	var tokenErr *apierrors.OAuth2TokenException
 	if !errors.As(err, &tokenErr) {
-		t.Fatalf("expected *OAuth2TokenError, got %T: %v", err, err)
+		t.Fatalf("expected *OAuth2TokenException, got %T: %v", err, err)
 	}
 	if !strings.Contains(err.Error(), "The token manager has been stopped.") {
 		t.Errorf("expected the fixed message, got %q", err.Error())
@@ -2086,8 +2086,8 @@ func TestOAuth2TokenManager_TheDeviceAuthorizationRequestPostsTheClientIdAndSpac
 	}
 }
 
-// An unusable device authorization answer is an *OAuth2TokenError with a fixed
-// message, and a non-2xx answer is an *OAuth2ServerError.
+// An unusable device authorization answer is an *OAuth2TokenException with a fixed
+// message, and a non-2xx answer is an *OAuth2ServerException.
 // bhv: authoauthtwodevice701
 func TestOAuth2TokenManager_UnusableDeviceAuthorizationResponsesAreTyped(t *testing.T) {
 	t.Parallel()
@@ -2106,9 +2106,9 @@ func TestOAuth2TokenManager_UnusableDeviceAuthorizationResponsesAreTyped(t *test
 	for _, tc := range cases {
 		authObj := newDeviceAuthenticator(newFakeTokenClient(fakeResponse{body: tc.body, statusCode: 200}), nil)
 		_, err := authObj.RequestDeviceAuthorization()
-		var typed *apierrors.OAuth2TokenError
+		var typed *apierrors.OAuth2TokenException
 		if !errors.As(err, &typed) {
-			t.Errorf("%q: expected *OAuth2TokenError, got %T: %v", tc.body, err, err)
+			t.Errorf("%q: expected *OAuth2TokenException, got %T: %v", tc.body, err, err)
 			continue
 		}
 		if typed.Error() != tc.want {
@@ -2117,9 +2117,9 @@ func TestOAuth2TokenManager_UnusableDeviceAuthorizationResponsesAreTyped(t *test
 	}
 	authObj := newDeviceAuthenticator(newFakeTokenClient(fakeResponse{body: `{"error":"invalid_client"}`, statusCode: 401}), nil)
 	_, err := authObj.RequestDeviceAuthorization()
-	var serverErr *apierrors.OAuth2ServerError
+	var serverErr *apierrors.OAuth2ServerException
 	if !errors.As(err, &serverErr) {
-		t.Fatalf("expected *OAuth2ServerError, got %T: %v", err, err)
+		t.Fatalf("expected *OAuth2ServerException, got %T: %v", err, err)
 	}
 	if serverErr.StatusCode() != 401 || serverErr.Code() != "invalid_client" {
 		t.Errorf("expected status 401 and invalid_client, got %d %q", serverErr.StatusCode(), serverErr.Code())
@@ -2181,8 +2181,8 @@ func TestOAuth2TokenManager_ASlowDownAnswerAddsFiveSecondsToThePollingInterval(t
 	})
 }
 
-// Any other token error ends polling with the *OAuth2ServerError, and polling
-// past expires_in ends with an *OAuth2TokenError.
+// Any other token error ends polling with the *OAuth2ServerException, and polling
+// past expires_in ends with an *OAuth2TokenException.
 // bhv: authoauthtwodevice704
 func TestOAuth2TokenManager_PollingEndsOnOtherErrorsAndOnExpiry(t *testing.T) {
 	t.Parallel()
@@ -2192,9 +2192,9 @@ func TestOAuth2TokenManager_PollingEndsOnOtherErrorsAndOnExpiry(t *testing.T) {
 			fakeResponse{body: `{"error":"access_denied"}`, statusCode: 400},
 		), nil)
 		err := denied.PollForToken(oauth.DeviceAuthorization{DeviceCode: "dev-1", UserCode: "u", VerificationURI: "v", ExpiresIn: 600, Interval: 5})
-		var serverErr *apierrors.OAuth2ServerError
+		var serverErr *apierrors.OAuth2ServerException
 		if !errors.As(err, &serverErr) || serverErr.Code() != "access_denied" {
-			t.Fatalf("expected the access_denied *OAuth2ServerError, got %T: %v", err, err)
+			t.Fatalf("expected the access_denied *OAuth2ServerException, got %T: %v", err, err)
 		}
 
 		client := &recordingTokenClient{responses: []fakeResponse{
@@ -2203,9 +2203,9 @@ func TestOAuth2TokenManager_PollingEndsOnOtherErrorsAndOnExpiry(t *testing.T) {
 		}}
 		expiring := newDeviceAuthenticator(client, nil)
 		err = expiring.PollForToken(oauth.DeviceAuthorization{DeviceCode: "dev-1", UserCode: "u", VerificationURI: "v", ExpiresIn: 12, Interval: 5})
-		var tokenErr *apierrors.OAuth2TokenError
+		var tokenErr *apierrors.OAuth2TokenException
 		if !errors.As(err, &tokenErr) {
-			t.Fatalf("expected *OAuth2TokenError, got %T: %v", err, err)
+			t.Fatalf("expected *OAuth2TokenException, got %T: %v", err, err)
 		}
 		if tokenErr.Error() != "Device authorization expired before the user approved it" {
 			t.Errorf("unexpected message %q", tokenErr.Error())

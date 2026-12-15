@@ -73,8 +73,8 @@ class GenerateRustClientTest {
         Map.of("packageName", "probe", "generateTests", "true", "skipFormatter", "true"),
         out);
 
-    assertThat(out.resolve("src/errors/oauth2_server_error.rs")).exists();
-    assertThat(out.resolve("src/errors/oauth2_token_error.rs")).exists();
+    assertThat(out.resolve("src/errors/oauth2_server_exception.rs")).exists();
+    assertThat(out.resolve("src/errors/oauth2_token_exception.rs")).exists();
     assertThat(out.resolve("tests/bearer_authenticator_test.rs")).exists();
     assertThat(out.resolve("tests/basic_authenticator_test.rs")).doesNotExist();
     assertThat(out.resolve("tests/api_key_authenticator_test.rs")).doesNotExist();

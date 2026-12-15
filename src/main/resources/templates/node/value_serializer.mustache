@@ -1,7 +1,7 @@
 {{>api_info}}
 
 import { ObjectSerializer, plainDate } from './object-serializer{{importFileExtension}}';
-import { SerializationError } from './errors/serialization-error{{importFileExtension}}';
+import { SerializationException } from './errors/serialization-exception{{importFileExtension}}';
 import { isDecimal } from './brand{{importFileExtension}}';
 
 /**
@@ -421,12 +421,12 @@ export class ValueSerializer {
    * @param paramName the parameter name, for the error message
    * @param value the model or map to expand
    * @returns the pairs in declaration order, with null leaves dropped
-   * @throws SerializationError if a leaf is itself an object or an array
+   * @throws SerializationException if a leaf is itself an object or an array
    */
   static toWireMap(paramName: string, value: object): Array<[string, string]> {
     const plain: unknown = JSON.parse(ObjectSerializer.serialize(value));
     if (plain === null || typeof plain !== 'object' || Array.isArray(plain)) {
-      throw new SerializationError(`Parameter '${paramName}' must serialize to an object`);
+      throw new SerializationException(`Parameter '${paramName}' must serialize to an object`);
     }
     const pairs: Array<[string, string]> = [];
     for (const [key, leaf] of Object.entries(plain as Record<string, unknown>)) {
@@ -434,7 +434,7 @@ export class ValueSerializer {
         continue;
       }
       if (typeof leaf === 'object') {
-        throw new SerializationError(
+        throw new SerializationException(
           `Parameter '${paramName}' has a nested value under '${key}', ` +
             `which cannot be written in this style`
         );
