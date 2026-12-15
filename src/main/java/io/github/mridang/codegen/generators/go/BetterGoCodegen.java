@@ -669,15 +669,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * Returns the output directory for model source files.
-     * Models are placed in the {@code pkg/models/} sub-package.
-     */
-    @Override
-    public String modelFileFolder() {
-        return Path.of(getOutputDir(), "pkg", "models").toString();
-    }
-
-    /**
      * Returns the output directory for API source files.
      * APIs are placed in the {@code pkg/} directory alongside
      * infrastructure types (Configuration, BaseApi, ApiClient).
