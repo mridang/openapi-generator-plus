@@ -259,6 +259,37 @@ class BetterKotlinCodegenTest {
         assertEquals(0, codegen.maxLineLength());
     }
 
+    /* A colliding operation name such as status_0 is public API in all twelve SDKs, so ktlint must not reject it. */
+    @Test
+    void theGeneratedProjectSwitchesKtlintFunctionNamingOff() {
+        BetterKotlinCodegen codegen = new BetterKotlinCodegen();
+        codegen.processOpts();
+
+        assertEquals("disabled", codegen.additionalProperties().get("ktlintFunctionNaming"));
+    }
+
+    /* The rendered .editorconfig is what ktlint reads, so it must carry the rule switch. */
+    @Test
+    void theRenderedEditorconfigSwitchesFunctionNamingOff() throws Exception {
+        String spec = String.join(
+                "\n",
+                "openapi: 3.1.0",
+                "info: {title: t, version: '1'}",
+                "paths:",
+                "  /a: {get: {operationId: status, responses: {'200': {description: ok}}}}",
+                "  /b: {get: {operationId: Status, responses: {'200': {description: ok}}}}",
+                "");
+        Path out = Files.createTempDirectory("kotlin-editorconfig").toAbsolutePath();
+        Path file = Files.createTempFile("kotlin-editorconfig", ".yaml");
+        Files.writeString(file, spec, java.nio.charset.StandardCharsets.UTF_8);
+        ProbeGenerator.generate("kotlin-plus", Map.of("skipFormatter", "true"), out, file.toString());
+
+        String config = Files.readString(out.resolve(".editorconfig"));
+
+        assertTrue(config.contains("\nktlint_standard_function-naming = disabled\n"));
+        assertTrue(config.contains("\nktlint_standard_max-line-length = disabled\n"));
+    }
+
     /* F827: every operation takes an Options object, even one with no parameter and no security. */
     @Test
     void everyOperationGetsAnOptionsObject() {
