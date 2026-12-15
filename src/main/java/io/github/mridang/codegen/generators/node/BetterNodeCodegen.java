@@ -708,12 +708,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
 
     /** {@inheritDoc} */
     @Override
-    protected String getModelImportContextKey() {
-        return "tsImports";
-    }
-
-    /** {@inheritDoc} */
-    @Override
     protected boolean filtersOptionsOnlyModelImports() {
         return true;
     }

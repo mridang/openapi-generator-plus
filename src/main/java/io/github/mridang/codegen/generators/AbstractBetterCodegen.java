@@ -7959,32 +7959,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     // Gap 12 — Model import context key
     // =========================================================================
 
-    /**
-     * Keeps the import context list of one model as the language needs it. The default keeps every
-     * import; a language overrides it to drop an import its file never uses.
-     *
-     * @param model the model whose imports these are
-     * @param imports the imports the model names, in order
-     * @return the imports the model's file keeps
-     */
-    protected List<Map<String, String>> filterModelImports(
-            final CodegenModel model, final List<Map<String, String>> imports) {
-        return imports;
-    }
-
-    /**
-     * Returns the template context key under which to store the
-     * filtered, enriched model import list. Return {@code null}
-     * (the default) to skip building the list. Node returns
-     * {@code "tsImports"}; Dart returns {@code "dartImports"}.
-     * The base class also populates {@code "has<Key>"} (e.g.
-     * {@code "hasTsImports"}).
-     */
-    @Nullable
-    protected String getModelImportContextKey() {
-        return null;
-    }
-
     // =========================================================================
     // Gap 13 — Type decorator flag
     // =========================================================================
@@ -15573,26 +15547,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
     }
 
-    /**
-     * The import entry a language's model templates consume for one model name: a map with the
-     * {@code classname} and the {@code filename} of the model, the shape the import context list
-     * of {@link #getModelImportContextKey()} holds. Languages that do not import models one by
-     * one return {@code null} and get no import list at all.
-     *
-     * @param modelName the classname of a model
-     * @return the import entry, or {@code null} when the language imports no model individually
-     */
-    @Nullable
-    protected Map<String, String> modelImportEntry(final String modelName) {
-        if (getModelImportContextKey() == null) {
-            return null;
-        }
-        final Map<String, String> entry = new LinkedHashMap<>();
-        entry.put("classname", modelName);
-        entry.put("filename", toModelFilename(modelName));
-        return entry;
-    }
-
     /** Key of the wire name escaped for the default quote character of the language. */
     static final String WIRE_LITERAL = "wireLiteral";
     /** Key of the wire name escaped for a double-quoted literal. */
@@ -15706,7 +15660,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             }
         }
         modelImportPaths = modelImportPathTable(known, result);
-        final String contextKey = getModelImportContextKey();
         for (final ModelsMap modelsMap : result.values()) {
             final Set<String> fileNames = new TreeSet<>();
             for (final ModelMap modelMap : modelsMap.getModels()) {
@@ -15717,19 +15670,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 fileNames.addAll(names);
                 model.imports.removeIf(imp -> known.contains(imp) && !names.contains(imp));
                 model.imports.addAll(names);
-                if (contextKey != null) {
-                    final List<Map<String, String>> importList = new ArrayList<>();
-                    for (final String name : names) {
-                        final Map<String, String> entry = modelImportEntry(name);
-                        if (entry != null) {
-                            importList.add(entry);
-                        }
-                    }
-                    final List<Map<String, String>> kept = filterModelImports(model, importList);
-                    modelMap.put(contextKey, kept);
-                    modelMap.put("has" + Character.toUpperCase(contextKey.charAt(0))
-                            + contextKey.substring(1), !kept.isEmpty());
-                }
             }
             rewriteFileModelImports(modelsMap, known, fileNames);
         }
