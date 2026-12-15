@@ -208,8 +208,8 @@ func TestOtelHook_A4xxOr5xxResponseSetsTheErrorTypeToTheStatusCodeAndMarksTheSpa
 func TestOtelHook_TheErrorTypeIsTimeoutNetworkErrorSerializationErrorCancelledOrOTHERAsMatched(t *testing.T) {
 	t.Parallel()
 	cases := map[string]otelStubReply{
-		"timeout":             {err: apierrors.NewNetworkTimeoutError("timed out", nil)},
-		"network_error":       {err: apierrors.NewNetworkError("refused", nil)},
+		"timeout":             {err: apierrors.NewNetworkTimeoutException("timed out", nil)},
+		"network_error":       {err: apierrors.NewNetworkException("refused", nil)},
 		"serialization_error": {status: 200, body: `{"id": [1`},
 		"cancelled":           {err: fmt.Errorf("the call was cancelled: %w", context.Canceled)},
 		"_OTHER":              {err: errors.New("boom")},
@@ -232,7 +232,7 @@ func TestOtelHook_TheErrorTypeIsTimeoutNetworkErrorSerializationErrorCancelledOr
 // bhv: telemetry005
 func TestOtelHook_ACallWithNoResponseSetsNoStatusCodeOnTheSpan(t *testing.T) {
 	t.Parallel()
-	h := newOtelHarness(t, otelStubReply{err: apierrors.NewNetworkError("refused", nil)})
+	h := newOtelHarness(t, otelStubReply{err: apierrors.NewNetworkException("refused", nil)})
 	_ = h.get(t)
 	if _, ok := attributeMap(h.span(t).Attributes())["http.response.status_code"]; ok {
 		t.Error("expected no status code attribute when no response arrived")
@@ -477,7 +477,7 @@ func (s countingSpan) End(opts ...trace.SpanEndOption) {
 // bhv: telemetry013
 func TestOtelHook_TheSpanEndsExactlyOnceAlsoWhenTheCallThrows(t *testing.T) {
 	t.Parallel()
-	for _, reply := range []otelStubReply{otelOkReply(), {err: apierrors.NewNetworkError("refused", nil)}, {status: 500, body: `{}`}} {
+	for _, reply := range []otelStubReply{otelOkReply(), {err: apierrors.NewNetworkException("refused", nil)}, {status: 500, body: `{}`}} {
 		var ends atomic.Int32
 		tracer := countingTracerProvider{inner: sdktrace.NewTracerProvider(), ends: &ends}
 		hook := otelhook.New(otelhook.WithTracerProvider(tracer), otelhook.WithMeterProvider(sdkmetric.NewMeterProvider()))

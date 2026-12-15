@@ -660,7 +660,7 @@ func TestOAuth2AuthorizationCodeAuthenticator_EveryAuthorizationURLStartsANewVer
 }
 
 // RFC 6749 §6: the refresh authenticates the client like the code exchange
-// did, and a rejected refresh is one POST that surfaces as *OAuth2ServerError.
+// did, and a rejected refresh is one POST that surfaces as *OAuth2ServerException.
 // bhv: authoauthtwoauthcode026
 func TestOAuth2AuthorizationCodeAuthenticator_TheRefreshGrantCarriesTheClientCredentials(t *testing.T) {
 	t.Parallel()
@@ -676,9 +676,9 @@ func TestOAuth2AuthorizationCodeAuthenticator_TheRefreshGrantCarriesTheClientCre
 	}
 	_, err := authObj.AuthHeadersOrError()
 
-	var serverErr *apierrors.OAuth2ServerError
+	var serverErr *apierrors.OAuth2ServerException
 	if !errors.As(err, &serverErr) || serverErr.StatusCode() != 400 {
-		t.Fatalf("expected *OAuth2ServerError with status 400, got %T: %v", err, err)
+		t.Fatalf("expected *OAuth2ServerException with status 400, got %T: %v", err, err)
 	}
 	if client.requestCount() != 2 {
 		t.Fatalf("expected the exchange and exactly one refresh POST, got %d requests", client.requestCount())
@@ -707,7 +707,7 @@ func TestOAuth2AuthorizationCodeAuthenticator_ACodeExchangeWithoutABuiltAuthoriz
 	}
 }
 
-// A rejected refresh is one POST and surfaces as *OAuth2ServerError.
+// A rejected refresh is one POST and surfaces as *OAuth2ServerException.
 // bhv: authoauthtwoauthcode002
 func TestOAuth2AuthorizationCodeAuthenticator_ARejectedRefreshSurfacesOAuth2ServerExceptionAfterOnePOST(t *testing.T) {
 	t.Parallel()
@@ -723,9 +723,9 @@ func TestOAuth2AuthorizationCodeAuthenticator_ARejectedRefreshSurfacesOAuth2Serv
 	}
 	_, err := authObj.AuthHeadersOrError()
 
-	var serverErr *apierrors.OAuth2ServerError
+	var serverErr *apierrors.OAuth2ServerException
 	if !errors.As(err, &serverErr) {
-		t.Fatalf("expected *OAuth2ServerError, got %T: %v", err, err)
+		t.Fatalf("expected *OAuth2ServerException, got %T: %v", err, err)
 	}
 	if got := client.requestCount(); got != 2 {
 		t.Errorf("expected the exchange and exactly one refresh POST, got %d requests", got)
@@ -842,9 +842,9 @@ func TestOAuth2AuthorizationCodeAuthenticator_FailedExchangeKeepsThePreviousSess
 	}
 	err := authObj.ExchangeCode("bad")
 
-	var serverErr *apierrors.OAuth2ServerError
+	var serverErr *apierrors.OAuth2ServerException
 	if !errors.As(err, &serverErr) {
-		t.Fatalf("expected *OAuth2ServerError, got %T: %v", err, err)
+		t.Fatalf("expected *OAuth2ServerException, got %T: %v", err, err)
 	}
 	if got := authObj.AuthHeaders()["Authorization"]; got != "Bearer tok1" {
 		t.Errorf("expected the previous token to survive, got %q", got)

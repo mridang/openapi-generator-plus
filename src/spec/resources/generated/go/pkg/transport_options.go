@@ -257,7 +257,7 @@ func (t *TransportOptions) Jitter() bool { return t.jitter }
 //
 // It applies only to a call that returns a stream (a binary operation): the
 // Timeout stops at the response headers, and this value bounds the gap between
-// two reads of the body. A stalled body fails with a *NetworkTimeoutError. A
+// two reads of the body. A stalled body fails with a *NetworkTimeoutException. A
 // buffered call is unaffected. Defaults to 60000 ms (60 seconds); returns nil
 // when it is disabled, and a set value is always positive.
 func (t *TransportOptions) IdleTimeout() *int { return t.idleTimeout }
@@ -268,7 +268,7 @@ func (t *TransportOptions) IdleTimeout() *int { return t.idleTimeout }
 // The limit counts both the bytes on the wire and the bytes after
 // decompression (gzip, deflate, br, zstd), so a small compressed body that
 // inflates past it fails too. A body that passes it fails the call with a
-// *ResponseTooLargeError carrying the response's status and headers; the
+// *ResponseTooLargeException carrying the response's status and headers; the
 // connection is dropped and the call is not retried. A streamed response is
 // not affected: the caller reads it incrementally. A set value is always
 // positive.
@@ -540,7 +540,7 @@ func isContentDecoderName(encoding string) bool {
 // Context sets the client-level cancellation context. It is merged with the
 // context each call takes, so cancelling either one cancels the call: a call
 // in flight stops at once with an error wrapping context.Canceled, never a
-// *NetworkTimeoutError, and a call that starts after it is cancelled sends
+// *NetworkTimeoutException, and a call that starts after it is cancelled sends
 // nothing. nil (the default) sets none.
 func (b *TransportOptionsBuilder) Context(ctx context.Context) *TransportOptionsBuilder {
 	b.ctx = ctx

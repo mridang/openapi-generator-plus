@@ -164,7 +164,7 @@ func (c *DefaultApiClient) retryPolicy() (int, time.Duration) {
 
 // cancellationError reports a request aborted by context cancellation. It
 // wraps context.Canceled, so errors.Is(err, context.Canceled) holds, and it is
-// never a *NetworkTimeoutError. Close does not cancel a request: cancellation is
+// never a *NetworkTimeoutException. Close does not cancel a request: cancellation is
 // the call context's alone.
 func (c *DefaultApiClient) cancellationError() error {
 	return fmt.Errorf("the call was cancelled: %w", context.Canceled)
@@ -425,7 +425,7 @@ func (c *DefaultApiClient) refusesToReplay(source *BodySource, resp *http.Respon
 
 // replayRefusal is the error of a redirect that would send a single use body again.
 func replayRefusal(resp *http.Response) error {
-	return errors_pkg.NewApiError(resp.StatusCode, "Refusing to replay a streamed request body", "", refusedResponseHeaders(resp.Header), nil, nil)
+	return errors_pkg.NewApiException(resp.StatusCode, "Refusing to replay a streamed request body", "", refusedResponseHeaders(resp.Header), nil, nil)
 }
 
 func (c *DefaultApiClient) SendRequestWithOptions(method, url string, headers map[string]string, body any, opts *RequestOptions) (*ApiHttpResponse, error) {
@@ -495,9 +495,9 @@ func (c *DefaultApiClient) SendRequestWithOptions(method, url string, headers ma
 		if resp != nil {
 			// A refused redirect (too many hops, a non-HTTP scheme, an
 			// HTTPS→HTTP downgrade): a response arrived but cannot be used,
-			// so it is an *ApiError carrying that response's real status.
+			// so it is an *ApiException carrying that response's real status.
 			_ = resp.Body.Close()
-			return nil, errors_pkg.NewApiError(
+			return nil, errors_pkg.NewApiException(
 				resp.StatusCode,
 				redirectRefusalMessage(err),
 				"", refusedResponseHeaders(resp.Header), nil, err,
@@ -506,9 +506,9 @@ func (c *DefaultApiClient) SendRequestWithOptions(method, url string, headers ma
 		if errors.Is(ctx.Err(), context.Canceled) {
 			return nil, c.cancellationError()
 		}
-		// No HTTP response: a timeout surfaces as *NetworkTimeoutError, any
+		// No HTTP response: a timeout surfaces as *NetworkTimeoutException, any
 		// other transport failure (connection refused, DNS, TLS, reset) as
-		// *NetworkError. Both carry status 0 and keep the net/http error as
+		// *NetworkException. Both carry status 0 and keep the net/http error as
 		// the cause, so errors.Is / errors.As still reach it.
 		return nil, newTransportError(fmt.Sprintf("request failed: %s", redactedTransportMessage(err)), err)
 	}
@@ -526,7 +526,7 @@ func (c *DefaultApiClient) SendRequestWithOptions(method, url string, headers ma
 		limit = *maxBytes
 	}
 	if limit > 0 && resp.ContentLength > limit {
-		return nil, errors_pkg.NewResponseTooLargeError(resp.StatusCode, NewResponseHeaders(resp.Header), limit)
+		return nil, errors_pkg.NewResponseTooLargeException(resp.StatusCode, NewResponseHeaders(resp.Header), limit)
 	}
 
 	// A failure reading the body AFTER headers were received (connection reset,
@@ -542,18 +542,18 @@ func (c *DefaultApiClient) SendRequestWithOptions(method, url string, headers ma
 
 	respHeaders := NewResponseHeaders(resp.Header)
 	if tooLarge {
-		return nil, errors_pkg.NewResponseTooLargeError(resp.StatusCode, respHeaders, limit)
+		return nil, errors_pkg.NewResponseTooLargeException(resp.StatusCode, respHeaders, limit)
 	}
 
 	// A body that arrived but cannot be decompressed is not a network
-	// failure: the server answered, so it is an *ApiError carrying the
+	// failure: the server answered, so it is an *ApiException carrying the
 	// response's real status code.
 	respBody, tooLarge, err := decompressBody(resp.Header.Get("Content-Encoding"), rawBody, c.transportOptions.contentDecoders, limit)
 	if tooLarge {
-		return nil, errors_pkg.NewResponseTooLargeError(resp.StatusCode, respHeaders, limit)
+		return nil, errors_pkg.NewResponseTooLargeException(resp.StatusCode, respHeaders, limit)
 	}
 	if err != nil {
-		return nil, errors_pkg.NewApiError(
+		return nil, errors_pkg.NewApiException(
 			resp.StatusCode,
 			fmt.Sprintf("failed to decompress %s response body: %s", resp.Header.Get("Content-Encoding"), err.Error()),
 			"", respHeaders, nil, err,
@@ -663,7 +663,7 @@ func (c *DefaultApiClient) SendStreaming(method, url string, headers map[string]
 		cancel()
 		if resp != nil {
 			_ = resp.Body.Close()
-			return nil, errors_pkg.NewApiError(
+			return nil, errors_pkg.NewApiException(
 				resp.StatusCode,
 				redirectRefusalMessage(err),
 				"", refusedResponseHeaders(resp.Header), nil, err,
@@ -672,7 +672,7 @@ func (c *DefaultApiClient) SendStreaming(method, url string, headers map[string]
 		/* The headers deadline cancels the request context, which also ends the
 		 * merge with the client-level context, so it is checked first. */
 		if headersTimedOut.Load() {
-			return nil, errors_pkg.NewNetworkTimeoutError("request failed: timed out waiting for the response headers", context.DeadlineExceeded)
+			return nil, errors_pkg.NewNetworkTimeoutException("request failed: timed out waiting for the response headers", context.DeadlineExceeded)
 		}
 		if errors.Is(callCtx.Err(), context.Canceled) {
 			return nil, c.cancellationError()
@@ -690,7 +690,7 @@ func (c *DefaultApiClient) SendStreaming(method, url string, headers map[string]
 		 * cancelled already, so the answer is the timeout. */
 		_ = resp.Body.Close()
 		cancel()
-		return nil, errors_pkg.NewNetworkTimeoutError("request failed: timed out waiting for the response headers", context.DeadlineExceeded)
+		return nil, errors_pkg.NewNetworkTimeoutException("request failed: timed out waiting for the response headers", context.DeadlineExceeded)
 	}
 
 	respHeaders := NewResponseHeaders(resp.Header)
@@ -705,7 +705,7 @@ func (c *DefaultApiClient) SendStreaming(method, url string, headers map[string]
 	default:
 		_ = resp.Body.Close()
 		cancel()
-		return nil, errors_pkg.NewApiError(
+		return nil, errors_pkg.NewApiException(
 			resp.StatusCode,
 			fmt.Sprintf("failed to decompress %s response body: unsupported Content-Encoding '%s'", resp.Header.Get("Content-Encoding"), resp.Header.Get("Content-Encoding")),
 			"", respHeaders, nil, nil,
@@ -795,10 +795,10 @@ type streamBody struct {
 }
 
 // Read reads the next decoded bytes. Every failure is one of the SDK's errors:
-// ErrClientClosed after the client was closed, *NetworkTimeoutError after an
+// ErrClientClosed after the client was closed, *NetworkTimeoutException after an
 // idle gap, the cancellation error after the call context was cancelled,
-// io.ErrClosedPipe after Close, an *ApiError for a corrupt compressed body and
-// a *StreamError for anything the connection did.
+// io.ErrClosedPipe after Close, an *ApiException for a corrupt compressed body and
+// a *StreamException for anything the connection did.
 func (s *streamBody) Read(p []byte) (int, error) {
 	if err := s.stateErr(); err != nil {
 		return 0, err
@@ -855,22 +855,22 @@ func (s *streamBody) classify(err error) error {
 	case s.closed.Load():
 		return io.ErrClosedPipe
 	case s.idleFired.Load():
-		return errors_pkg.NewNetworkTimeoutError(
+		return errors_pkg.NewNetworkTimeoutException(
 			fmt.Sprintf("the response body stayed silent for longer than the idle timeout of %s", s.idle), context.DeadlineExceeded)
 	case errors.Is(s.callCtx.Err(), context.Canceled):
 		return s.client.cancellationError()
 	case errors.Is(s.callCtx.Err(), context.DeadlineExceeded):
-		return errors_pkg.NewNetworkTimeoutError("the call context expired while the response body was being read", context.DeadlineExceeded)
+		return errors_pkg.NewNetworkTimeoutException("the call context expired while the response body was being read", context.DeadlineExceeded)
 	}
 	if s.encoding != "" && s.raw.err == nil && !errors.Is(err, io.ErrUnexpectedEOF) {
 		/* The connection is fine and the decoder failed: the body is corrupt. */
-		return errors_pkg.NewApiError(
+		return errors_pkg.NewApiException(
 			s.status,
 			fmt.Sprintf("failed to decompress %s response body: %s", s.encoding, err.Error()),
 			"", s.headers, nil, err,
 		)
 	}
-	return errors_pkg.NewStreamError(fmt.Sprintf("failed to read response body: %s", err.Error()), err)
+	return errors_pkg.NewStreamException(fmt.Sprintf("failed to read response body: %s", err.Error()), err)
 }
 
 // finish releases the request context once the body has ended.
@@ -983,13 +983,13 @@ func redactLocation(location string) string {
 
 // newTransportError classifies a net/http transport failure. An error that
 // reports Timeout() — a *url.Error from http.Client.Timeout, or the body read
-// cut short by it — becomes *NetworkTimeoutError; anything else *NetworkError.
+// cut short by it — becomes *NetworkTimeoutException; anything else *NetworkException.
 func newTransportError(msg string, err error) error {
 	var timeout interface{ Timeout() bool }
 	if errors.Is(err, context.DeadlineExceeded) || (errors.As(err, &timeout) && timeout.Timeout()) {
-		return errors_pkg.NewNetworkTimeoutError(msg, err)
+		return errors_pkg.NewNetworkTimeoutException(msg, err)
 	}
-	return errors_pkg.NewNetworkError(msg, err)
+	return errors_pkg.NewNetworkException(msg, err)
 }
 
 // Close marks the client closed and releases the idle connections of the
@@ -1386,7 +1386,7 @@ func decompressBody(contentEncoding string, raw []byte, decoders map[string]Cont
 	default:
 		// An unrecognised (or multi-value) Content-Encoding is a response the
 		// client cannot honour. Return an error — the caller wraps it in an
-		// ApiError carrying the response status (matching csharp/elixir and the
+		// ApiException carrying the response status (matching csharp/elixir and the
 		// documented contract) rather than handing back still-encoded bytes.
 		return nil, false, fmt.Errorf("unsupported Content-Encoding '%s'", contentEncoding)
 	}

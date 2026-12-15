@@ -29,9 +29,9 @@ import (
 // closes the stream and releases the connection. Blank lines are skipped, CRLF
 // line ends and a last line without a line end are accepted. A line that does not
 // decode, and a line longer than the limit (WithMaxEventBytes, 1 MiB), end the
-// stream with a *SerializationError that names the line. A failure after the
-// headers is a *StreamError, a silence longer than the idle timeout a
-// *NetworkTimeoutError. Close is idempotent, and closing the client cancels the
+// stream with a *SerializationException that names the line. A failure after the
+// headers is a *StreamException, a silence longer than the idle timeout a
+// *NetworkTimeoutException. Close is idempotent, and closing the client cancels the
 // stream.
 //
 // A JSON text sequence (application/json-seq, RFC 7464, and +json-seq types) is
@@ -217,7 +217,7 @@ func (s *JsonLinesStream[T]) missingSeparator() error {
 }
 
 func (s *JsonLinesStream[T]) serializationFailure(message string, cause error) error {
-	failure := newSerializationError(message, cause)
+	failure := newSerializationException(message, cause)
 	failure.AttachResponse(s.source.StatusCode, s.source.Headers, "", s.method, s.path)
 	return failure
 }

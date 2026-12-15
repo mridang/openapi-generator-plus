@@ -99,13 +99,13 @@ func TestStoreApi_GetOrderByIdPicksTheStatusSpecificErrorClassForEachTypedStatus
 		status int
 		match  func(error) bool
 	}{
-		{400, func(err error) bool { var e *pkgerrors.BadRequestError; return errors.As(err, &e) }},
-		{401, func(err error) bool { var e *pkgerrors.UnauthorizedError; return errors.As(err, &e) }},
-		{403, func(err error) bool { var e *pkgerrors.ForbiddenError; return errors.As(err, &e) }},
-		{409, func(err error) bool { var e *pkgerrors.ConflictError; return errors.As(err, &e) }},
-		{418, func(err error) bool { var e *pkgerrors.ClientError; return errors.As(err, &e) }},
-		{422, func(err error) bool { var e *pkgerrors.UnprocessableEntityError; return errors.As(err, &e) }},
-		{502, func(err error) bool { var e *pkgerrors.BadGatewayError; return errors.As(err, &e) }},
+		{400, func(err error) bool { var e *pkgerrors.BadRequestException; return errors.As(err, &e) }},
+		{401, func(err error) bool { var e *pkgerrors.UnauthorizedException; return errors.As(err, &e) }},
+		{403, func(err error) bool { var e *pkgerrors.ForbiddenException; return errors.As(err, &e) }},
+		{409, func(err error) bool { var e *pkgerrors.ConflictException; return errors.As(err, &e) }},
+		{418, func(err error) bool { var e *pkgerrors.ClientException; return errors.As(err, &e) }},
+		{422, func(err error) bool { var e *pkgerrors.UnprocessableEntityException; return errors.As(err, &e) }},
+		{502, func(err error) bool { var e *pkgerrors.BadGatewayException; return errors.As(err, &e) }},
 	}
 	for _, tc := range cases {
 		config := petstore.NewConfigurationBuilder().
@@ -282,9 +282,9 @@ func TestStoreApi_GettingAnOrderThatIsNotFoundRaisesTheNotFoundError(t *testing.
 	if err == nil {
 		t.Fatal("expected error for non-existent order")
 	}
-	var notFound *pkgerrors.NotFoundError
+	var notFound *pkgerrors.NotFoundException
 	if !errors.As(err, &notFound) {
-		t.Fatalf("expected *NotFoundError, got %T: %v", err, err)
+		t.Fatalf("expected *NotFoundException, got %T: %v", err, err)
 	}
 	if notFound.StatusCode() != 404 {
 		t.Errorf("expected status 404, got %d", notFound.StatusCode())
@@ -308,9 +308,9 @@ func TestStoreApi_PlacingAnOrderThatFailsWithAServerErrorRaisesTheServerError(t 
 	if err == nil {
 		t.Fatal("expected error for server error response")
 	}
-	var serverErr *pkgerrors.InternalServerError
+	var serverErr *pkgerrors.InternalServerErrorException
 	if !errors.As(err, &serverErr) {
-		t.Fatalf("expected *InternalServerError, got %T: %v", err, err)
+		t.Fatalf("expected *InternalServerErrorException, got %T: %v", err, err)
 	}
 	if serverErr.StatusCode() != 500 {
 		t.Errorf("expected status 500, got %d", serverErr.StatusCode())
@@ -379,9 +379,9 @@ func TestStoreApi_DeletingAnOrderThatIsNotFoundRaisesTheNotFoundError(t *testing
 	if err == nil {
 		t.Fatal("expected error for deleting non-existent order")
 	}
-	var notFound *pkgerrors.NotFoundError
+	var notFound *pkgerrors.NotFoundException
 	if !errors.As(err, &notFound) {
-		t.Fatalf("expected *NotFoundError, got %T: %v", err, err)
+		t.Fatalf("expected *NotFoundException, got %T: %v", err, err)
 	}
 }
 
@@ -731,9 +731,9 @@ func TestStoreApi_AValueThatCannotBeSerializedRaisesTheSerializationErrorBeforeA
 		Q: &models.PhotoMetadata{Location: &models.PhotoMetadataLocation{Lat: &lat, Lng: &lng}},
 	})
 
-	var serErr *pkgerrors.SerializationError
+	var serErr *pkgerrors.SerializationException
 	if !errors.As(err, &serErr) {
-		t.Fatalf("expected *SerializationError, got %T: %v", err, err)
+		t.Fatalf("expected *SerializationException, got %T: %v", err, err)
 	}
 	if requests != 0 {
 		t.Errorf("expected no request, got %d", requests)
@@ -781,7 +781,7 @@ func TestStoreApi_ContentJsonQueryParamIsTheObjectSerializerOutput(t *testing.T)
 }
 
 // A content-encoded query value that cannot be serialized is a
-// *SerializationError and no request is sent.
+// *SerializationException and no request is sent.
 // bhv: operations128
 func TestStoreApi_AContentQueryParameterThatCannotBeSerializedRaisesASerializationErrorSendingNothing(t *testing.T) {
 	t.Parallel()
@@ -797,9 +797,9 @@ func TestStoreApi_AContentQueryParameterThatCannotBeSerializedRaisesASerializati
 		Q: &models.PhotoMetadata{Location: &models.PhotoMetadataLocation{Lat: &lat}},
 	})
 
-	var serErr *pkgerrors.SerializationError
+	var serErr *pkgerrors.SerializationException
 	if !errors.As(err, &serErr) {
-		t.Fatalf("expected *SerializationError, got %T: %v", err, err)
+		t.Fatalf("expected *SerializationException, got %T: %v", err, err)
 	}
 	if requests != 0 {
 		t.Errorf("expected no request, got %d", requests)
@@ -873,9 +873,9 @@ func TestStoreApi_AResponseBodyIsCheckedOnlyAgainstTheSchemaOfItsOwnStatusCode(t
 		_, err := newStoreApiForMock(t, server).ReserveStock(context.Background())
 		server.Close()
 
-		var serErr *pkgerrors.SerializationError
+		var serErr *pkgerrors.SerializationException
 		if !errors.As(err, &serErr) {
-			t.Errorf("status %d: expected a body that does not fit its own schema to be refused with *SerializationError, got %T: %v", tc.status, err, err)
+			t.Errorf("status %d: expected a body that does not fit its own schema to be refused with *SerializationException, got %T: %v", tc.status, err, err)
 		}
 	}
 }
@@ -889,9 +889,9 @@ func TestStoreApi_TheResponseStatusSelectsWhichDeclaredVariantDecodesAResponseAn
 	defer server.Close()
 
 	_, err := newStoreApiForMock(t, server).ReserveStock(context.Background())
-	var serErr *pkgerrors.SerializationError
+	var serErr *pkgerrors.SerializationException
 	if !errors.As(err, &serErr) {
-		t.Fatalf("expected *SerializationError for a 200 body that does not fit, got %T: %v", err, err)
+		t.Fatalf("expected *SerializationException for a 200 body that does not fit, got %T: %v", err, err)
 	}
 }
 
@@ -968,9 +968,9 @@ func TestStoreApi_AnUnserializableQueryContentValueRaisesASerializationErrorBefo
 	_, err := newStoreApiForMock(t, server).SearchStore(context.Background(), &options.SearchStoreOptions{
 		Q: &models.PhotoMetadata{Location: &models.PhotoMetadataLocation{Lat: &lat}},
 	})
-	var serErr *pkgerrors.SerializationError
+	var serErr *pkgerrors.SerializationException
 	if !errors.As(err, &serErr) {
-		t.Fatalf("expected *SerializationError, got %T: %v", err, err)
+		t.Fatalf("expected *SerializationException, got %T: %v", err, err)
 	}
 	if requests != 0 {
 		t.Errorf("expected no request, got %d", requests)
@@ -1058,14 +1058,14 @@ func TestStoreApi_TypedResponseHeadersReadEachDeclaredHeaderInItsTypeLeavingAbse
 	}
 }
 
-// A declared response header whose value does not parse as its type is a SerializationError naming the header.
+// A declared response header whose value does not parse as its type is a SerializationException naming the header.
 // bhv: headers502
 func TestStoreApi_AResponseHeaderThatDoesNotParseAsItsDeclaredTypeRaisesASerializationError(t *testing.T) {
 	t.Parallel()
 	_, err := options.NewGetMemoResponseHeadersFrom(petstore.NewResponseHeaders(map[string][]string{"x-revision": {"seven"}}))
-	var serErr *pkgerrors.SerializationError
+	var serErr *pkgerrors.SerializationException
 	if !errors.As(err, &serErr) {
-		t.Fatalf("expected *SerializationError, got %T: %v", err, err)
+		t.Fatalf("expected *SerializationException, got %T: %v", err, err)
 	}
 	if got := serErr.Error(); got != "Response header 'X-Revision' is not a valid integer: 'seven'" {
 		t.Errorf("unexpected message %q", got)
@@ -1085,14 +1085,14 @@ func TestStoreApi_ADateTimeResponseHeaderIsReadIntoTheDateTimeType(t *testing.T)
 	}
 }
 
-// A date-time response header that is not RFC 3339 is a SerializationError naming the header.
+// A date-time response header that is not RFC 3339 is a SerializationException naming the header.
 // bhv: headers801
 func TestStoreApi_ADateTimeResponseHeaderThatIsNotRfc3339RaisesASerializationError(t *testing.T) {
 	t.Parallel()
 	_, err := options.NewGetMemoResponseHeadersFrom(petstore.NewResponseHeaders(map[string][]string{"x-expires-at": {"soon"}}))
-	var serErr *pkgerrors.SerializationError
+	var serErr *pkgerrors.SerializationException
 	if !errors.As(err, &serErr) {
-		t.Fatalf("expected *SerializationError, got %T: %v", err, err)
+		t.Fatalf("expected *SerializationException, got %T: %v", err, err)
 	}
 	if got := serErr.Error(); got != "Response header 'X-Expires-At' is not a valid date-time: 'soon'" {
 		t.Errorf("unexpected message %q", got)

@@ -26,7 +26,7 @@ func (h *OptionsMemoResponseHeaders) Allow() *string {
 // sent, an integer is base 10 with an optional sign, a number is a decimal
 // float, a boolean is exactly true or false, a date-time is RFC 3339 with an
 // offset, and an array is split on commas with each item trimmed. A value that does not parse is a
-// *errors.SerializationError naming the header.
+// *errors.SerializationException naming the header.
 func NewOptionsMemoResponseHeadersFrom(headers pkgerrors.ResponseHeaders) (*OptionsMemoResponseHeaders, error) {
 	result := &OptionsMemoResponseHeaders{}
 	if lines := headers.Values("allow"); lines != nil {

@@ -462,7 +462,7 @@ func TestOAuth2ClientCredentialsAuthenticator_APerSchemeWrapperSendsItsTokenRequ
 	}
 }
 
-// A token endpoint that answers 401 is an *OAuth2ServerError carrying the
+// A token endpoint that answers 401 is an *OAuth2ServerException carrying the
 // status and the RFC 6749 error code, not a transport or API error.
 // bhv: auth054
 func TestOAuth2ClientCredentialsAuthenticator_ANonSuccessTokenResponseSurfacesAsAnOAuth2ServerErrorWithStatusAndBody(t *testing.T) {
@@ -476,9 +476,9 @@ func TestOAuth2ClientCredentialsAuthenticator_ANonSuccessTokenResponseSurfacesAs
 	authObj.SetApiClient(client)
 
 	_, err := authObj.AuthHeadersOrError()
-	var serverErr *apierrors.OAuth2ServerError
+	var serverErr *apierrors.OAuth2ServerException
 	if !errors.As(err, &serverErr) {
-		t.Fatalf("expected *OAuth2ServerError, got %T: %v", err, err)
+		t.Fatalf("expected *OAuth2ServerException, got %T: %v", err, err)
 	}
 	if serverErr.StatusCode() != 401 {
 		t.Errorf("expected status 401, got %d", serverErr.StatusCode())
@@ -486,9 +486,9 @@ func TestOAuth2ClientCredentialsAuthenticator_ANonSuccessTokenResponseSurfacesAs
 	if serverErr.Code() != "invalid_client" {
 		t.Errorf("expected code invalid_client, got %q", serverErr.Code())
 	}
-	var apiErr *apierrors.ApiError
+	var apiErr *apierrors.ApiException
 	if errors.As(err, &apiErr) {
-		t.Errorf("a token endpoint failure must not be an *ApiError, got %T", err)
+		t.Errorf("a token endpoint failure must not be an *ApiException, got %T", err)
 	}
 }
 

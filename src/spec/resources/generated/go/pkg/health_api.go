@@ -64,7 +64,7 @@ func (a *HealthApi) PingHealth(ctx context.Context, callOptions ...RequestOption
 		return empty, err
 	}
 	/* A body-returning operation that receives no decodable body must surface
-	 * a typed ApiError rather than hand back a silent nil / zero-value,
+	 * a typed ApiException rather than hand back a silent nil / zero-value,
 	 * matching the throw-on-empty canonical of the other SDKs. */
 	if result.Data == nil {
 		return empty, newEmptyBodyError("PingHealth", result.StatusCode, result.RawBody, result.Headers)
@@ -117,7 +117,7 @@ func (a *HealthApi) PingHealthWithHTTPInfo(ctx context.Context, callOptions ...R
 	var data string
 	/* dataPtr stays nil when the response carried no body, so the convenience
 	 * method can distinguish "no content" from a zero-valued struct and raise
-	 * the typed empty-body ApiError (convenience-empty-body-handling). */
+	 * the typed empty-body ApiException (convenience-empty-body-handling). */
 	var dataPtr *string
 	if response.Body != "" {
 		respContentType := response.Headers.Get("content-type")
@@ -126,7 +126,7 @@ func (a *HealthApi) PingHealthWithHTTPInfo(ctx context.Context, callOptions ...R
 			/* A bare JSON null is an absent body, not a value to decode: decoding
 			 * it would fabricate a default-valued model (or trip the model's
 			 * required-field check). Leave dataPtr nil so the convenience method
-			 * raises the empty-body ApiError like the other SDKs. */
+			 * raises the empty-body ApiException like the other SDKs. */
 			if isJSONNull([]byte(response.Body)) {
 				return &ApiResult[string]{
 					StatusCode: response.StatusCode,
@@ -168,7 +168,7 @@ func (a *HealthApi) PingHealthWithHTTPInfo(ctx context.Context, callOptions ...R
 		} else {
 			/* Any other non-JSON Content-Type on a non-binary return type is a
 			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationError(fmt.Sprintf("unexpected response Content-Type '%s' for HealthApi.PingHealth: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for HealthApi.PingHealth: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
 		}
 		dataPtr = &data
 	}
@@ -197,7 +197,7 @@ func (a *HealthApi) ProbeHealth(ctx context.Context, probe ProbeHealthProbeParam
 		return empty, err
 	}
 	/* A body-returning operation that receives no decodable body must surface
-	 * a typed ApiError rather than hand back a silent nil / zero-value,
+	 * a typed ApiException rather than hand back a silent nil / zero-value,
 	 * matching the throw-on-empty canonical of the other SDKs. */
 	if result.Data == nil {
 		return empty, newEmptyBodyError("ProbeHealth", result.StatusCode, result.RawBody, result.Headers)
@@ -264,7 +264,7 @@ func (a *HealthApi) ProbeHealthWithHTTPInfo(ctx context.Context, probe ProbeHeal
 	var data string
 	/* dataPtr stays nil when the response carried no body, so the convenience
 	 * method can distinguish "no content" from a zero-valued struct and raise
-	 * the typed empty-body ApiError (convenience-empty-body-handling). */
+	 * the typed empty-body ApiException (convenience-empty-body-handling). */
 	var dataPtr *string
 	if response.Body != "" {
 		respContentType := response.Headers.Get("content-type")
@@ -273,7 +273,7 @@ func (a *HealthApi) ProbeHealthWithHTTPInfo(ctx context.Context, probe ProbeHeal
 			/* A bare JSON null is an absent body, not a value to decode: decoding
 			 * it would fabricate a default-valued model (or trip the model's
 			 * required-field check). Leave dataPtr nil so the convenience method
-			 * raises the empty-body ApiError like the other SDKs. */
+			 * raises the empty-body ApiException like the other SDKs. */
 			if isJSONNull([]byte(response.Body)) {
 				return &ApiResult[string]{
 					StatusCode: response.StatusCode,
@@ -315,7 +315,7 @@ func (a *HealthApi) ProbeHealthWithHTTPInfo(ctx context.Context, probe ProbeHeal
 		} else {
 			/* Any other non-JSON Content-Type on a non-binary return type is a
 			 * contract violation: never a zero-valued model with a nil error. */
-			return nil, attachResponseContext(newSerializationError(fmt.Sprintf("unexpected response Content-Type '%s' for HealthApi.ProbeHealth: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for HealthApi.ProbeHealth: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
 		}
 		dataPtr = &data
 	}

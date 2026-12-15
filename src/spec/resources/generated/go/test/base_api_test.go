@@ -107,14 +107,14 @@ func TestBaseApi_BaseErrorDispatch(t *testing.T) {
 		status  int
 		errType string
 	}{
-		{400, "BadRequestError"},
-		{401, "UnauthorizedError"},
-		{403, "ForbiddenError"},
-		{404, "NotFoundError"},
-		{409, "ConflictError"},
-		{422, "UnprocessableEntityError"},
-		{500, "InternalServerError"},
-		{502, "BadGatewayError"},
+		{400, "BadRequestException"},
+		{401, "UnauthorizedException"},
+		{403, "ForbiddenException"},
+		{404, "NotFoundException"},
+		{409, "ConflictException"},
+		{422, "UnprocessableEntityException"},
+		{500, "InternalServerErrorException"},
+		{502, "BadGatewayException"},
 	}
 
 	for _, tc := range testCases {
@@ -123,7 +123,7 @@ func TestBaseApi_BaseErrorDispatch(t *testing.T) {
 			client := petstore.NewDefaultApiClient(nil)
 			resp, err := client.SendRequest("GET", chasmHTTPURL+"/test/status/"+strings.TrimSpace(
 				func() string {
-					return strings.ReplaceAll(strings.ReplaceAll(strings.ReplaceAll(strings.ReplaceAll(strings.ReplaceAll(strings.ReplaceAll(strings.ReplaceAll(strings.ReplaceAll(tc.errType, "BadRequestError", "400"), "UnauthorizedError", "401"), "ForbiddenError", "403"), "NotFoundError", "404"), "ConflictError", "409"), "UnprocessableEntityError", "422"), "InternalServerError", "500"), "BadGatewayError", "502")
+					return strings.ReplaceAll(strings.ReplaceAll(strings.ReplaceAll(strings.ReplaceAll(strings.ReplaceAll(strings.ReplaceAll(strings.ReplaceAll(strings.ReplaceAll(tc.errType, "BadRequestException", "400"), "UnauthorizedException", "401"), "ForbiddenException", "403"), "NotFoundException", "404"), "ConflictException", "409"), "UnprocessableEntityException", "422"), "InternalServerErrorException", "500"), "BadGatewayException", "502")
 				}()),
 				map[string]string{}, nil)
 
@@ -146,14 +146,14 @@ func TestBaseApi_BaseErrorDispatchVia(t *testing.T) {
 		path    string
 		errType string
 	}{
-		{400, "/test/status/400", "*apierrors.BadRequestError"},
-		{401, "/test/status/401", "*apierrors.UnauthorizedError"},
-		{403, "/test/status/403", "*apierrors.ForbiddenError"},
-		{404, "/test/status/404", "*apierrors.NotFoundError"},
-		{409, "/test/status/409", "*apierrors.ConflictError"},
-		{422, "/test/status/422", "*apierrors.UnprocessableEntityError"},
-		{500, "/test/status/500", "*apierrors.InternalServerError"},
-		{502, "/test/status/502", "*apierrors.BadGatewayError"},
+		{400, "/test/status/400", "*apierrors.BadRequestException"},
+		{401, "/test/status/401", "*apierrors.UnauthorizedException"},
+		{403, "/test/status/403", "*apierrors.ForbiddenException"},
+		{404, "/test/status/404", "*apierrors.NotFoundException"},
+		{409, "/test/status/409", "*apierrors.ConflictException"},
+		{422, "/test/status/422", "*apierrors.UnprocessableEntityException"},
+		{500, "/test/status/500", "*apierrors.InternalServerErrorException"},
+		{502, "/test/status/502", "*apierrors.BadGatewayException"},
 	}
 
 	for _, tc := range testCases {
@@ -181,9 +181,9 @@ func TestBaseApi_ParsesJSONErrorBody(t *testing.T) {
 		t.Fatal("expected error")
 	}
 
-	bre, ok := err.(*apierrors.BadRequestError)
+	bre, ok := err.(*apierrors.BadRequestException)
 	if !ok {
-		t.Fatalf("expected *BadRequestError, got %T", err)
+		t.Fatalf("expected *BadRequestException, got %T", err)
 	}
 	if bre.ErrorBody() == nil {
 		t.Error("ErrorBody should not be nil for JSON responses")
@@ -203,9 +203,9 @@ func TestBaseApi_NotFoundErrorIsClientErrorIsApiError(t *testing.T) {
 		t.Fatal("expected error")
 	}
 
-	nfe, ok := err.(*apierrors.NotFoundError)
+	nfe, ok := err.(*apierrors.NotFoundException)
 	if !ok {
-		t.Fatalf("expected *NotFoundError, got %T", err)
+		t.Fatalf("expected *NotFoundException, got %T", err)
 	}
 	_ = nfe
 }
@@ -221,9 +221,9 @@ func TestBaseApi_InternalServerErrorExceptionIsAServerException(t *testing.T) {
 		t.Fatal("expected error")
 	}
 
-	ise, ok := err.(*apierrors.InternalServerError)
+	ise, ok := err.(*apierrors.InternalServerErrorException)
 	if !ok {
-		t.Fatalf("expected *InternalServerError, got %T", err)
+		t.Fatalf("expected *InternalServerErrorException, got %T", err)
 	}
 	_ = ise
 }
@@ -244,9 +244,9 @@ func TestBaseApi_ADecodeFailureOfAResponseCarriesTheStatusTheHeadersAndTheRawBod
 
 	_, err := api.GetPetById(context.Background(), int64(1), nil)
 
-	var serErr *apierrors.SerializationError
+	var serErr *apierrors.SerializationException
 	if !errors.As(err, &serErr) {
-		t.Fatalf("expected a *SerializationError, got %T: %v", err, err)
+		t.Fatalf("expected a *SerializationException, got %T: %v", err, err)
 	}
 	if serErr.StatusCode() != 200 {
 		t.Errorf("expected status 200, got %d", serErr.StatusCode())
@@ -261,7 +261,7 @@ func TestBaseApi_ADecodeFailureOfAResponseCarriesTheStatusTheHeadersAndTheRawBod
 		t.Errorf("expected GET /pet/1, got %s %s", serErr.RequestMethod(), serErr.RequestPath())
 	}
 
-	cut := apierrors.NewSerializationError("bad", nil)
+	cut := apierrors.NewSerializationException("bad", nil)
 	cut.AttachResponse(200, petstore.NewResponseHeaders(nil), "{", "GET", "/items?q=1#top")
 	if cut.RequestPath() != "/items" {
 		t.Errorf("expected the path without its query, got %q", cut.RequestPath())
@@ -824,9 +824,9 @@ func TestBaseApi_AnUnexpectedContentTypeErrorNamesTheOperationRatherThanTheHTTPV
 	api := petstore.NewPetApi(client, config, nil, petstore.Credentials{})
 	_, err := api.GetPetById(context.Background(), int64(1), nil)
 
-	var serErr *apierrors.SerializationError
+	var serErr *apierrors.SerializationException
 	if !errors.As(err, &serErr) {
-		t.Fatalf("expected *SerializationError, got %T: %v", err, err)
+		t.Fatalf("expected *SerializationException, got %T: %v", err, err)
 	}
 	if !strings.Contains(serErr.Message(), "GetPetById") {
 		t.Errorf("expected the error to name the operation, got %q", serErr.Message())
@@ -848,10 +848,10 @@ func TestBaseApi_SkipsDeserializationForNonJsonContentType(t *testing.T) {
 	pet, err := api.GetPetById(context.Background(), int64(1), nil)
 	/* A text/plain body must NOT be handed to the JSON deserializer, and a
 	 * model return type must never come back as a zero-valued model with a nil
-	 * error: the SDK raises a SerializationError naming the Content-Type. */
-	var serErr *apierrors.SerializationError
+	 * error: the SDK raises a SerializationException naming the Content-Type. */
+	var serErr *apierrors.SerializationException
 	if !errors.As(err, &serErr) {
-		t.Fatalf("expected *SerializationError for a text/plain body on a model return, got %T: %v", err, err)
+		t.Fatalf("expected *SerializationException for a text/plain body on a model return, got %T: %v", err, err)
 	}
 	if !strings.Contains(serErr.Message(), "text/plain") {
 		t.Errorf("expected the error to name text/plain, got %q", serErr.Message())
@@ -1202,9 +1202,9 @@ func TestBaseApi_GetPetByNameThrowsWhenRequiredPathParamIsEmpty(t *testing.T) {
 	if !errors.Is(err, petstore.ErrMissingRequiredParameter) {
 		t.Fatalf("expected ErrMissingRequiredParameter, got %v", err)
 	}
-	var root apierrors.OpenAPIError
+	var root apierrors.OpenAPIException
 	if errors.As(err, &root) {
-		t.Errorf("a caller mistake must not be a OpenAPIError, got %T", err)
+		t.Errorf("a caller mistake must not be a OpenAPIException, got %T", err)
 	}
 	if client.capturedURL != "" {
 		t.Errorf("expected no HTTP call when a path param is empty, got URL %q", client.capturedURL)
@@ -1287,9 +1287,9 @@ func TestBaseApi_A418ThrowsClientException(t *testing.T) {
 		t.Fatal("expected error for status 418")
 	}
 
-	_, ok := err.(*apierrors.ClientError)
+	_, ok := err.(*apierrors.ClientException)
 	if !ok {
-		t.Fatalf("expected *ClientError for 418, got %T", err)
+		t.Fatalf("expected *ClientException for 418, got %T", err)
 	}
 }
 
@@ -1806,9 +1806,9 @@ func TestBaseApi_ATextPlainBodyForAModelReturnIsRejectedNamingTheContentType(t *
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
 	api := petstore.NewPetApi(client, config, nil, petstore.Credentials{})
 	got, err := api.GetPetById(context.Background(), int64(1), nil)
-	var serErr *apierrors.SerializationError
+	var serErr *apierrors.SerializationException
 	if !errors.As(err, &serErr) {
-		t.Fatalf("expected *SerializationError for a plain-text body on a model return, got %T: %v", err, err)
+		t.Fatalf("expected *SerializationException for a plain-text body on a model return, got %T: %v", err, err)
 	}
 	if got != nil {
 		t.Errorf("expected no model for a plain-text body, got %+v", got)
@@ -1953,7 +1953,7 @@ func TestBaseApi_BaseNullBodyPlaceOrderWithOrderStillSendsJsonbody(t *testing.T)
 }
 
 // A bare JSON null response body is an absent body: the convenience method
-// raises the uniform empty-body ApiError and WithHTTPInfo reports nil Data,
+// raises the uniform empty-body ApiException and WithHTTPInfo reports nil Data,
 // instead of fabricating a default-valued model or failing a required-field
 // check.
 // bhv: operations136
@@ -1974,9 +1974,9 @@ func TestBaseApi_ABareJSONNullBodyFromAModelOperationRaisesAnAPIErrorNamingTheOp
 	if petErr == nil || !strings.Contains(petErr.Error(), "expected a response body for GetPetById but received none") {
 		t.Errorf("GetPetById: expected the empty-body error, got %v", petErr)
 	}
-	var apiErr *apierrors.ApiError
+	var apiErr *apierrors.ApiException
 	if !errors.As(petErr, &apiErr) {
-		t.Errorf("GetPetById: expected *ApiError, got %T", petErr)
+		t.Errorf("GetPetById: expected *ApiException, got %T", petErr)
 	}
 }
 
@@ -2078,9 +2078,9 @@ func TestBaseApi_A400ResponseMapsToTheBadRequestError(t *testing.T) {
 	if err == nil {
 		t.Fatal("expected error")
 	}
-	var target *apierrors.BadRequestError
+	var target *apierrors.BadRequestException
 	if !errors.As(err, &target) {
-		t.Errorf("expected errors.As to match *BadRequestError, got %T", err)
+		t.Errorf("expected errors.As to match *BadRequestException, got %T", err)
 	}
 }
 
@@ -2093,9 +2093,9 @@ func TestBaseApi_A404ResponseMapsToTheNotFoundError(t *testing.T) {
 	if err == nil {
 		t.Fatal("expected error")
 	}
-	var target *apierrors.NotFoundError
+	var target *apierrors.NotFoundException
 	if !errors.As(err, &target) {
-		t.Errorf("expected errors.As to match *NotFoundError, got %T", err)
+		t.Errorf("expected errors.As to match *NotFoundException, got %T", err)
 	}
 }
 
@@ -2109,9 +2109,9 @@ func TestBaseApi_TheTypedErrorBodyAccessorReturnsNullWithoutAResponseBody(t *tes
 	 * body (matching the unit-test approach used by the other 11 SDKs) rather
 	 * than depending on a live server returning a body. */
 	typedErr := apierrors.FromResponse(400, petstore.NewResponseHeaders(nil), `{"title":"Bad Input","status":400}`)
-	bre, ok := typedErr.(*apierrors.BadRequestError)
+	bre, ok := typedErr.(*apierrors.BadRequestException)
 	if !ok {
-		t.Fatalf("expected *BadRequestError, got %T", typedErr)
+		t.Fatalf("expected *BadRequestException, got %T", typedErr)
 	}
 	var body map[string]any
 	if uerr := bre.GetTypedErrorBody(&body); uerr != nil {
@@ -2518,9 +2518,9 @@ func TestBaseApi_ReportsASecond401AsUnauthorizedAfterExactlyOneReplay(t *testing
 	client := replayClient(t, srv)
 
 	_, err := client.Pet.AddPet(context.Background(), *models.NewPet("Test", []string{}), nil)
-	var unauthorized *apierrors.UnauthorizedError
+	var unauthorized *apierrors.UnauthorizedException
 	if !errors.As(err, &unauthorized) {
-		t.Fatalf("expected *UnauthorizedError, got %T: %v", err, err)
+		t.Fatalf("expected *UnauthorizedException, got %T: %v", err, err)
 	}
 	if got := srv.apiHits.Load(); got != 2 {
 		t.Errorf("expected exactly one replay, got %d requests", got)
@@ -2537,9 +2537,9 @@ func TestBaseApi_AFailedReAuthenticationLeavesThe401AsItIs(t *testing.T) {
 	client := replayClient(t, srv)
 
 	_, err := client.Pet.AddPet(context.Background(), *models.NewPet("Test", []string{}), nil)
-	var unauthorized *apierrors.UnauthorizedError
+	var unauthorized *apierrors.UnauthorizedException
 	if !errors.As(err, &unauthorized) {
-		t.Fatalf("expected the original *UnauthorizedError, got %T: %v", err, err)
+		t.Fatalf("expected the original *UnauthorizedException, got %T: %v", err, err)
 	}
 	if got := srv.apiHits.Load(); got != 1 {
 		t.Errorf("expected no replay without a new token, got %d requests", got)
@@ -2554,7 +2554,7 @@ func TestBaseApi_AStreamedRequestBodyIsSentOnceSoAfterA401ThatInvalidatesTheToke
 	client := replayClient(t, srv)
 
 	err := client.Pet.SetPetAvatarJpeg(context.Background(), 1, petstore.BodyFromReader(io.MultiReader(strings.NewReader("payload"))))
-	var unauthorized *apierrors.UnauthorizedError
+	var unauthorized *apierrors.UnauthorizedException
 	if !errors.As(err, &unauthorized) || unauthorized.StatusCode() != 401 {
 		t.Fatalf("expected the API error of status 401, got %T: %v", err, err)
 	}
@@ -2591,9 +2591,9 @@ func TestBaseApi_ABearerAuthenticatorNeverReplays(t *testing.T) {
 	t.Cleanup(func() { _ = client.Close() })
 
 	_, err := client.Pet.AddPet(context.Background(), *models.NewPet("Test", []string{}), nil)
-	var unauthorized *apierrors.UnauthorizedError
+	var unauthorized *apierrors.UnauthorizedException
 	if !errors.As(err, &unauthorized) {
-		t.Fatalf("expected *UnauthorizedError, got %T: %v", err, err)
+		t.Fatalf("expected *UnauthorizedException, got %T: %v", err, err)
 	}
 	if got := srv.apiHits.Load(); got != 1 {
 		t.Errorf("expected no replay for a bearer token, got %d requests", got)
@@ -2664,9 +2664,9 @@ func TestBaseApi_ADigest401IsAnsweredOnceAndASecond401IsReturnedAsIs(t *testing.
 
 	rejecting := &digestScriptedClient{statuses: []int{401}}
 	_, err := digestApi(t, rejecting).GetPetById(context.Background(), int64(7), nil)
-	var unauthorized *apierrors.UnauthorizedError
+	var unauthorized *apierrors.UnauthorizedException
 	if !errors.As(err, &unauthorized) {
-		t.Fatalf("expected *UnauthorizedError, got %T: %v", err, err)
+		t.Fatalf("expected *UnauthorizedException, got %T: %v", err, err)
 	}
 	if got := len(rejecting.sent); got != 2 {
 		t.Errorf("expected exactly one replay, got %d requests", got)
@@ -2859,9 +2859,9 @@ func TestBaseApi_TheMaxRetriesSettingAllowsThatManyRetriesAfterTheFirstAttemptTh
 	api := retryApi(t, srv, func(b *petstore.TransportOptionsBuilder) { b.MaxRetries(3) }, nil)
 
 	err := addPetCall(api)
-	var serverErr *apierrors.ServerError
+	var serverErr *apierrors.ServerException
 	if !errors.As(err, &serverErr) || serverErr.StatusCode() != 503 {
-		t.Fatalf("expected the 503 *ServerError, got %T: %v", err, err)
+		t.Fatalf("expected the 503 *ServerException, got %T: %v", err, err)
 	}
 	if got := srv.hits.Load(); got != 4 {
 		t.Errorf("expected the request and 3 retries, got %d requests", got)
@@ -2961,7 +2961,7 @@ func TestBaseApi_TheRetryBudgetIsMeasuredOnTheInjectedClock(t *testing.T) {
 	clk := newSleepRecordingClock()
 	api := clockedRetryApi(t, srv, func(b *petstore.TransportOptionsBuilder) { b.MaxRetries(10).Timeout(&timeout).Jitter(false) }, clk)
 
-	var serverErr *apierrors.ServerError
+	var serverErr *apierrors.ServerException
 	if err := addPetVia(api); !errors.As(err, &serverErr) {
 		t.Fatalf("expected the last 503 to be returned, got %T: %v", err, err)
 	}
@@ -3083,7 +3083,7 @@ func TestBaseApi_TheRetriesNeverExtendTheEndToEndTimeout(t *testing.T) {
 	err := addPetCall(api)
 	elapsed := time.Since(started)
 
-	var serverErr *apierrors.ServerError
+	var serverErr *apierrors.ServerException
 	if !errors.As(err, &serverErr) {
 		t.Fatalf("expected the last 503 to be returned, got %T: %v", err, err)
 	}
@@ -3103,9 +3103,9 @@ func TestBaseApi_TimeoutAndMaxRetriesReachTheTransport(t *testing.T) {
 	api := retryApi(t, srv, func(b *petstore.TransportOptionsBuilder) { b.Timeout(&timeout) }, nil)
 
 	started := time.Now()
-	var tooMany *apierrors.TooManyRequestsError
+	var tooMany *apierrors.TooManyRequestsException
 	if err := addPetCall(api); !errors.As(err, &tooMany) {
-		t.Fatalf("expected the 429 *TooManyRequestsError, got %T: %v", err, err)
+		t.Fatalf("expected the 429 *TooManyRequestsException, got %T: %v", err, err)
 	}
 	if got := srv.hits.Load(); got != 1 {
 		t.Errorf("expected no retry, got %d requests", got)
@@ -3227,9 +3227,9 @@ func TestBaseApi_TheErrorCarriesTheMethodAndThePathWithoutTheQueryString(t *test
 	bornAfter := civil.Date{Year: 2020, Month: 1, Day: 1}
 	_, err := api.FindPetsByStatus(context.Background(), &options.FindPetsByStatusOptions{BornAfter: &bornAfter})
 
-	var notFound *apierrors.NotFoundError
+	var notFound *apierrors.NotFoundException
 	if !errors.As(err, &notFound) {
-		t.Fatalf("expected *NotFoundError, got %T: %v", err, err)
+		t.Fatalf("expected *NotFoundException, got %T: %v", err, err)
 	}
 	if notFound.RequestMethod() != "GET" || notFound.RequestPath() != "/pet/findByStatus" {
 		t.Errorf("expected GET /pet/findByStatus, got %s %s", notFound.RequestMethod(), notFound.RequestPath())
@@ -3251,9 +3251,9 @@ func TestBaseApi_TheRenderedErrorMessageIncludesTheMethodAndPathWithPathParamete
 
 	_, err := api.GetPetById(context.Background(), int64(7), nil)
 
-	var apiErr *apierrors.ApiError
+	var apiErr *apierrors.ApiException
 	if !errors.As(err, &apiErr) {
-		t.Fatalf("expected an *ApiError, got %T: %v", err, err)
+		t.Fatalf("expected an *ApiException, got %T: %v", err, err)
 	}
 	if apiErr.RequestMethod() != "GET" || apiErr.RequestPath() != "/pet/7" {
 		t.Errorf("expected GET /pet/7, got %s %s", apiErr.RequestMethod(), apiErr.RequestPath())
@@ -3263,15 +3263,15 @@ func TestBaseApi_TheRenderedErrorMessageIncludesTheMethodAndPathWithPathParamete
 // bhv: errors057
 func TestBaseApi_ANetworkFailureErrorCarriesTheRequestMethodAndPath(t *testing.T) {
 	t.Parallel()
-	client := &failingApiClient{err: apierrors.NewNetworkError("connection refused", nil)}
+	client := &failingApiClient{err: apierrors.NewNetworkException("connection refused", nil)}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
 	api := petstore.NewPetApi(client, config, nil, petstore.Credentials{})
 
 	_, err := api.GetPetById(context.Background(), int64(7), nil)
 
-	var network *apierrors.NetworkError
+	var network *apierrors.NetworkException
 	if !errors.As(err, &network) {
-		t.Fatalf("expected *NetworkError, got %T: %v", err, err)
+		t.Fatalf("expected *NetworkException, got %T: %v", err, err)
 	}
 	if network.RequestMethod() != "GET" || network.RequestPath() != "/pet/7" {
 		t.Errorf("expected GET /pet/7, got %s %s", network.RequestMethod(), network.RequestPath())
@@ -3408,9 +3408,9 @@ func TestBaseApi_ARequestThatExceedsItsTimeoutFailsWithTheNetworkTimeoutErrorWit
 
 	_, err := api.GetPetById(context.Background(), int64(1), nil, petstore.WithTimeout(80*time.Millisecond))
 
-	var timeout *apierrors.NetworkTimeoutError
+	var timeout *apierrors.NetworkTimeoutException
 	if !errors.As(err, &timeout) {
-		t.Fatalf("expected *NetworkTimeoutError, got %T: %v", err, err)
+		t.Fatalf("expected *NetworkTimeoutException, got %T: %v", err, err)
 	}
 }
 
@@ -3461,9 +3461,9 @@ func TestBaseApi_APerCallMaxRetriesOf0DisablesTheRetriesTheTransportAllows(t *te
 
 	_, err = api.GetPetById(context.Background(), int64(1), nil, petstore.WithMaxRetries(0))
 
-	var unavailable *apierrors.ServerError
+	var unavailable *apierrors.ServerException
 	if !errors.As(err, &unavailable) {
-		t.Fatalf("expected *ServerError, got %T: %v", err, err)
+		t.Fatalf("expected *ServerException, got %T: %v", err, err)
 	}
 	if got := hits.Load(); got != 1 {
 		t.Errorf("expected one request, got %d", got)
@@ -3658,7 +3658,7 @@ func TestBaseApi_AnOperationWithEmptySecuritySendsNoSchemeCredential(t *testing.
 }
 
 // The WithHTTPInfo form reports no data for an empty binary body; the
-// convenience method turns that into the typed empty-body ApiError instead.
+// convenience method turns that into the typed empty-body ApiException instead.
 // bhv: serializationwire006
 func TestBaseApi_EmptyBinaryBodyYieldsNull(t *testing.T) {
 	t.Parallel()
@@ -3749,9 +3749,9 @@ func TestBaseApi_DoesNotReplayAMultipartBodyWithASingleUseFilePart(t *testing.T)
 
 	once := io.MultiReader(strings.NewReader("document-bytes"))
 	_, err := client.Pet.UploadPetDocument(context.Background(), int64(1), &options.UploadPetDocumentOptions{File: petstore.BodyFromReader(once)})
-	var unauthorized *apierrors.UnauthorizedError
+	var unauthorized *apierrors.UnauthorizedException
 	if !errors.As(err, &unauthorized) {
-		t.Fatalf("expected *UnauthorizedError without a replay, got %T: %v", err, err)
+		t.Fatalf("expected *UnauthorizedException without a replay, got %T: %v", err, err)
 	}
 	if got := srv.apiHits.Load(); got != 1 {
 		t.Errorf("expected the multipart request sent once, got %d", got)
@@ -3887,7 +3887,7 @@ func TestClient_AllAttemptsAndTheirWaitsStayWithinTheCallersTimeoutAndAnOverrunn
 	if elapsed := time.Since(start); elapsed > 5*time.Second {
 		t.Errorf("expected the call to stay within its timeout, took %s", elapsed)
 	}
-	var apiErr *apierrors.ApiError
+	var apiErr *apierrors.ApiException
 	if !errors.As(err, &apiErr) || apiErr.StatusCode() != 503 {
 		t.Errorf("expected the last 503 returned instead of a long wait, got %T: %v", err, err)
 	}
@@ -4241,9 +4241,9 @@ func TestBaseApi_FinishGetsTheStatusHeadersAndTheSameTypedAPIErrorTheCallerRecei
 
 	_, err := api.GetPetById(context.Background(), int64(1), nil)
 
-	var notFound *apierrors.NotFoundError
+	var notFound *apierrors.NotFoundException
 	if !errors.As(err, &notFound) {
-		t.Fatalf("expected *NotFoundError, got %T: %v", err, err)
+		t.Fatalf("expected *NotFoundException, got %T: %v", err, err)
 	}
 	outcome := hook.outcomes[0]
 	if outcome.Error != err {
@@ -4265,9 +4265,9 @@ func TestBaseApi_FinishGetsStatus0NullHeadersAndTheNetworkErrorWhenNoResponseArr
 
 	_, err := api.GetPetById(context.Background(), int64(1), nil)
 
-	var network *apierrors.NetworkError
+	var network *apierrors.NetworkException
 	if !errors.As(err, &network) {
-		t.Fatalf("expected *NetworkError, got %T: %v", err, err)
+		t.Fatalf("expected *NetworkException, got %T: %v", err, err)
 	}
 	outcome := hook.outcomes[0]
 	if outcome.StatusCode != 0 || outcome.Headers.Get("content-type") != "" || outcome.Error != err {
@@ -4290,9 +4290,9 @@ func TestBaseApi_FinishGetsTheTimeoutErrorWhenTheEndToEndBudgetRunsOut(t *testin
 
 	_, err := api.GetPetById(context.Background(), int64(1), nil)
 
-	var timeout *apierrors.NetworkTimeoutError
+	var timeout *apierrors.NetworkTimeoutException
 	if !errors.As(err, &timeout) {
-		t.Fatalf("expected *NetworkTimeoutError, got %T: %v", err, err)
+		t.Fatalf("expected *NetworkTimeoutException, got %T: %v", err, err)
 	}
 	outcome := hook.outcomes[0]
 	if outcome.Error != err || errors.Is(outcome.Error, context.Canceled) {
@@ -4322,7 +4322,7 @@ func TestBaseApi_FinishGetsTheCancellationAndTheCallRethrowsItNeverAsTheTimeoutE
 
 	_, err := api.GetPetById(ctx, int64(1), nil)
 
-	var timeout *apierrors.NetworkTimeoutError
+	var timeout *apierrors.NetworkTimeoutException
 	if !errors.Is(err, context.Canceled) || errors.As(err, &timeout) {
 		t.Fatalf("expected the cancellation and not a timeout, got %T: %v", err, err)
 	}
@@ -4344,9 +4344,9 @@ func TestBaseApi_FinishGetsTheSerializationErrorWithTheStatusThatArrivedWhenDeco
 
 	_, err := api.GetPetById(context.Background(), int64(1), nil)
 
-	var serErr *apierrors.SerializationError
+	var serErr *apierrors.SerializationException
 	if !errors.As(err, &serErr) {
-		t.Fatalf("expected a *SerializationError, got %T: %v", err, err)
+		t.Fatalf("expected a *SerializationException, got %T: %v", err, err)
 	}
 	outcome := hook.outcomes[0]
 	if outcome.Error != err || outcome.StatusCode != 200 {
@@ -4409,9 +4409,9 @@ func TestBaseApi_AnErrorThrownByFinishIsSwallowedAndTheCallerStillGetsItsOwnResu
 
 	stub.status = 404
 	_, err = api.GetPetById(context.Background(), int64(1), nil)
-	var notFound *apierrors.NotFoundError
+	var notFound *apierrors.NotFoundException
 	if !errors.As(err, &notFound) {
-		t.Errorf("expected the call's own *NotFoundError, got %T: %v", err, err)
+		t.Errorf("expected the call's own *NotFoundException, got %T: %v", err, err)
 	}
 }
 
@@ -4563,9 +4563,9 @@ func TestBaseApi_ARequestStillReceivingARetryableStatusIsAttemptedUpToTheLimitTh
 	srv := newScriptedServer(t, scriptedReply{status: 503})
 	api := retryApi(t, srv, func(b *petstore.TransportOptionsBuilder) { b.MaxRetries(2) }, nil)
 
-	var unavailable *apierrors.ServiceUnavailableError
+	var unavailable *apierrors.ServiceUnavailableException
 	if err := addPetCall(api); !errors.As(err, &unavailable) {
-		t.Fatalf("expected *ServiceUnavailableError, got %T: %v", err, err)
+		t.Fatalf("expected *ServiceUnavailableException, got %T: %v", err, err)
 	}
 	if got := srv.hits.Load(); got != 3 {
 		t.Errorf("expected 3 requests, got %d", got)
@@ -4604,9 +4604,9 @@ func TestBaseApi_ATLSOrCertificateFailureIsANetworkErrorOnTheFirstAttemptAndIsNe
 	t.Cleanup(server.Close)
 	api := retryApi(t, &scriptedServer{Server: server}, func(b *petstore.TransportOptionsBuilder) { b.MaxRetries(2) }, nil)
 
-	var networkErr *apierrors.NetworkError
+	var networkErr *apierrors.NetworkException
 	if err := addPetCall(api); !errors.As(err, &networkErr) {
-		t.Fatalf("expected a *NetworkError, got %T: %v", err, err)
+		t.Fatalf("expected a *NetworkException, got %T: %v", err, err)
 	}
 	if got := connections.Load(); got != 1 {
 		t.Errorf("expected one connection attempt, got %d", got)
@@ -4686,7 +4686,7 @@ func TestBaseApi_ABodyIsReplayedAcrossA307Or308FromHTTPSToHTTPOnlyWhenItIsEmpty(
 			}
 			continue
 		}
-		var apiErr *apierrors.ApiError
+		var apiErr *apierrors.ApiException
 		if !errors.As(err, &apiErr) || !strings.HasPrefix(apiErr.Msg(), "refusing to replay request body across HTTPS->HTTP redirect") {
 			t.Errorf("expected the redirect refusal, got %v", err)
 		}
@@ -4751,10 +4751,10 @@ func TestBaseApi_ANetworkFailureAfterTheConnectionDropsKeepsTheTransportErrorAsI
 	srv := newDroppingServer(t)
 	api := retryApi(t, srv, func(b *petstore.TransportOptionsBuilder) { b.MaxRetries(0) }, nil)
 
-	var netErr *apierrors.NetworkError
+	var netErr *apierrors.NetworkException
 	err := addPetCall(api)
 	if !errors.As(err, &netErr) {
-		t.Fatalf("expected a *NetworkError, got %T: %v", err, err)
+		t.Fatalf("expected a *NetworkException, got %T: %v", err, err)
 	}
 	if netErr.Cause() == nil {
 		t.Error("expected the transport error to be kept as the cause")
@@ -4769,14 +4769,14 @@ func TestBaseApi_ATypedErrorStatusSuchAs400404409422Or500RaisesThatTypedError(t 
 		status int
 		typed  any
 	}{
-		{http.StatusBadRequest, &apierrors.BadRequestError{}},
-		{http.StatusForbidden, &apierrors.ForbiddenError{}},
-		{http.StatusNotFound, &apierrors.NotFoundError{}},
-		{http.StatusConflict, &apierrors.ConflictError{}},
-		{http.StatusUnprocessableEntity, &apierrors.UnprocessableEntityError{}},
-		{http.StatusTooManyRequests, &apierrors.TooManyRequestsError{}},
-		{http.StatusInternalServerError, &apierrors.InternalServerError{}},
-		{http.StatusBadGateway, &apierrors.BadGatewayError{}},
+		{http.StatusBadRequest, &apierrors.BadRequestException{}},
+		{http.StatusForbidden, &apierrors.ForbiddenException{}},
+		{http.StatusNotFound, &apierrors.NotFoundException{}},
+		{http.StatusConflict, &apierrors.ConflictException{}},
+		{http.StatusUnprocessableEntity, &apierrors.UnprocessableEntityException{}},
+		{http.StatusTooManyRequests, &apierrors.TooManyRequestsException{}},
+		{http.StatusInternalServerError, &apierrors.InternalServerErrorException{}},
+		{http.StatusBadGateway, &apierrors.BadGatewayException{}},
 	}
 	for _, c := range cases {
 		srv := newScriptedServer(t, scriptedReply{status: c.status})
@@ -4898,9 +4898,9 @@ func TestBaseApi_AnAuthCookieWithACharacterRFC6265ForbidsRaisesAnArgumentErrorNo
 	if !errors.Is(err, petstore.ErrInvalidCookie) {
 		t.Fatalf("expected ErrInvalidCookie, got %T: %v", err, err)
 	}
-	var apiErr *apierrors.ApiError
+	var apiErr *apierrors.ApiException
 	if errors.As(err, &apiErr) {
-		t.Errorf("expected a non-OpenAPI error, got *ApiError: %v", err)
+		t.Errorf("expected a non-OpenAPI error, got *ApiException: %v", err)
 	}
 }
 
@@ -5068,15 +5068,15 @@ func TestBaseApi_ADateTimeFormFieldIsEncodedInCanonicalFormWithColonsAndPlusSign
 func TestBaseApi_A404Or500ResponseRaisesTheCorrespondingErrorThroughTheAPILayer(t *testing.T) {
 	t.Parallel()
 	notFound := newScriptedServer(t, scriptedReply{status: 404})
-	var nfe *apierrors.NotFoundError
+	var nfe *apierrors.NotFoundException
 	if err := addPetCall(retryApi(t, notFound, nil, nil)); !errors.As(err, &nfe) {
-		t.Errorf("expected *NotFoundError for a 404, got %T: %v", err, err)
+		t.Errorf("expected *NotFoundException for a 404, got %T: %v", err, err)
 	}
 
 	serverError := newScriptedServer(t, scriptedReply{status: 500})
-	var sse *apierrors.InternalServerError
+	var sse *apierrors.InternalServerErrorException
 	if err := addPetCall(retryApi(t, serverError, func(b *petstore.TransportOptionsBuilder) { b.MaxRetries(0) }, nil)); !errors.As(err, &sse) {
-		t.Errorf("expected *InternalServerError for a 500, got %T: %v", err, err)
+		t.Errorf("expected *InternalServerErrorException for a 500, got %T: %v", err, err)
 	}
 }
 
@@ -5432,9 +5432,9 @@ func TestBaseApi_EachListedErrorStatusFromTheServerRaisesTheSDKAPIErrorWithThatS
 	t.Parallel()
 	for _, status := range []int{400, 401, 403, 404, 409, 422, 429, 500, 503} {
 		api := retryApi(t, newScriptedServer(t, scriptedReply{status: status}), func(b *petstore.TransportOptionsBuilder) { b.MaxRetries(0) }, nil)
-		var apiErr *apierrors.ApiError
+		var apiErr *apierrors.ApiException
 		if err := addPetCall(api); !errors.As(err, &apiErr) {
-			t.Fatalf("expected *ApiError for %d, got %T: %v", status, err, err)
+			t.Fatalf("expected *ApiException for %d, got %T: %v", status, err, err)
 		}
 		if apiErr.StatusCode() != status {
 			t.Errorf("expected StatusCode %d, got %d", status, apiErr.StatusCode())
@@ -5452,9 +5452,9 @@ func TestBaseApi_ARedirectToANonHTTPSchemeSurfacesAsAnAPIErrorCarryingTheRedirec
 	t.Cleanup(origin.Close)
 	api := retryApi(t, &scriptedServer{Server: origin}, func(b *petstore.TransportOptionsBuilder) { b.FollowRedirects(true) }, nil)
 
-	var apiErr *apierrors.ApiError
+	var apiErr *apierrors.ApiException
 	if err := addPetCall(api); !errors.As(err, &apiErr) {
-		t.Fatalf("expected *ApiError for the non-HTTP redirect, got %T: %v", err, err)
+		t.Fatalf("expected *ApiException for the non-HTTP redirect, got %T: %v", err, err)
 	}
 	if apiErr.StatusCode() != http.StatusFound {
 		t.Errorf("expected StatusCode 302, got %d", apiErr.StatusCode())
@@ -5541,9 +5541,9 @@ func TestBaseApi_ANon2xxStreamingCallRaisesTheTypedErrorWithTheStatusAndBodyNeve
 
 	stream, err := api.GetPetAvatar(context.Background(), int64(1))
 
-	var notFound *apierrors.NotFoundError
+	var notFound *apierrors.NotFoundException
 	if !errors.As(err, &notFound) {
-		t.Fatalf("expected *NotFoundError, got %T: %v", err, err)
+		t.Fatalf("expected *NotFoundException, got %T: %v", err, err)
 	}
 	if stream != nil {
 		t.Error("expected no stream for a non-2xx status")
@@ -5558,7 +5558,7 @@ func TestBaseApi_ANon2xxStreamingCallRaisesTheTypedErrorWithTheStatusAndBodyNeve
 	large := &scriptedStreamingClient{statuses: []int{502}, contentType: "text/plain", body: make([]byte, 200000)}
 	api = petstore.NewPetApi(large, config, nil, petstore.Credentials{})
 	_, err = api.GetPetAvatar(context.Background(), int64(1))
-	var bounded *apierrors.ApiError
+	var bounded *apierrors.ApiException
 	if !errors.As(err, &bounded) || len(bounded.ResponseBody()) != 64*1024 {
 		t.Errorf("expected the error body to be bounded to 64 KiB, got %v", err)
 	}
@@ -5608,9 +5608,9 @@ func TestBaseApi_A401OnAStreamingCallRefreshesTheOAuth2TokenAndReplaysOnceBefore
 
 	refused := newOAuthReplayServer(t, "never", 0)
 	_, err = replayClient(t, refused).Pet.GetPetAvatar(context.Background(), int64(1))
-	var unauthorized *apierrors.UnauthorizedError
+	var unauthorized *apierrors.UnauthorizedException
 	if !errors.As(err, &unauthorized) {
-		t.Fatalf("expected *UnauthorizedError, got %T: %v", err, err)
+		t.Fatalf("expected *UnauthorizedException, got %T: %v", err, err)
 	}
 	if got := refused.apiHits.Load(); got != 2 {
 		t.Errorf("expected a second 401 not to be replayed again, got %d requests", got)

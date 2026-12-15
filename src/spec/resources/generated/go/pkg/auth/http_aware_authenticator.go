@@ -108,7 +108,7 @@ type HttpAwareAuthenticator interface {
 //
 // When an API call is answered with 401 the client calls InvalidateAccessToken
 // and replays the request once with fresh headers; a second 401 is reported as
-// the usual *UnauthorizedError. API key, basic and bearer authenticators do not
+// the usual *UnauthorizedException. API key, basic and bearer authenticators do not
 // implement it, so their requests are never replayed.
 type AccessTokenInvalidator interface {
 	/* InvalidateAccessToken drops the cached access token and keeps the refresh

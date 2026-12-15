@@ -45,7 +45,7 @@ func TestBasicAuthenticator_ValidCredentialsProduceBasicHeader(t *testing.T) {
 }
 
 // Malformed credentials are a caller mistake: the constructor returns the
-// matching sentinel, never panics, and the error is not a OpenAPIError.
+// matching sentinel, never panics, and the error is not a OpenAPIException.
 func requireBasicRejected(t *testing.T, username, password string, want error) {
 	t.Helper()
 	a, err := auth.NewBasicAuthenticator("https://api.example.com", username, password)
@@ -55,9 +55,9 @@ func requireBasicRejected(t *testing.T, username, password string, want error) {
 	if a != nil {
 		t.Errorf("NewBasicAuthenticator(%q, %q): expected a nil authenticator", username, password)
 	}
-	var root apierrors.OpenAPIError
+	var root apierrors.OpenAPIException
 	if errors.As(err, &root) {
-		t.Errorf("a caller mistake must not be a OpenAPIError, got %T", err)
+		t.Errorf("a caller mistake must not be a OpenAPIException, got %T", err)
 	}
 }
 

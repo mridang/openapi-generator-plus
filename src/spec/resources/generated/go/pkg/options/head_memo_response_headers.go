@@ -31,7 +31,7 @@ func (h *HeadMemoResponseHeaders) XRevision() *int32 {
 // sent, an integer is base 10 with an optional sign, a number is a decimal
 // float, a boolean is exactly true or false, a date-time is RFC 3339 with an
 // offset, and an array is split on commas with each item trimmed. A value that does not parse is a
-// *errors.SerializationError naming the header.
+// *errors.SerializationException naming the header.
 func NewHeadMemoResponseHeadersFrom(headers pkgerrors.ResponseHeaders) (*HeadMemoResponseHeaders, error) {
 	result := &HeadMemoResponseHeaders{}
 	if lines := headers.Values("x-revision"); lines != nil {
@@ -49,7 +49,7 @@ func NewHeadMemoResponseHeadersFrom(headers pkgerrors.ResponseHeaders) (*HeadMem
 func parseHeadMemoResponseHeadersXRevision(raw string) (int32, error) {
 	value, err := strconv.ParseInt(raw, 10, 32)
 	if err != nil {
-		return 0, pkgerrors.NewSerializationError(fmt.Sprintf("Response header '%s' is not a valid %s: '%s'", "X-Revision", "integer", raw), nil)
+		return 0, pkgerrors.NewSerializationException(fmt.Sprintf("Response header '%s' is not a valid %s: '%s'", "X-Revision", "integer", raw), nil)
 	}
 	return int32(value), nil
 }
