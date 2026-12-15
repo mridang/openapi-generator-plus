@@ -33,16 +33,19 @@ import {
   Order,
   ReserveStockResponse,
   StockItem,
+  SubmitTicket,
   Swatch,
   TreeNode,
   Reservation,
   ReservationReceipt,
 } from "../models/index.js";
+import { AccessRefusalError } from "../errors/index.js";
 import type { GetBySwatchOptions } from "./options/get-by-swatch-options.js";
 import type { GetNativeValuesOptions } from "./options/get-native-values-options.js";
 import type { GetOrderByTrackingIdOptions } from "./options/get-order-by-tracking-id-options.js";
 import type { GetStockItemOptions } from "./options/get-stock-item-options.js";
 import type { SearchStoreOptions } from "./options/search-store-options.js";
+import type { SubmitTicketOptions } from "./options/submit-ticket-options.js";
 import type { WatchOrdersOptions } from "./options/watch-orders-options.js";
 
 export abstract class GetMemoServer {
@@ -243,6 +246,20 @@ export interface StoreApiInterface {
   ): Promise<void>;
   submitAllowanceWithHttpInfo(
     allowance: DeepInput<Allowance>,
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<void>>;
+  submitTicket(
+    submitTicket: DeepInput<SubmitTicket>,
+    options?: SubmitTicketOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<SubmitTicket>;
+  submitTicketWithHttpInfo(
+    submitTicket: DeepInput<SubmitTicket>,
+    options?: SubmitTicketOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<SubmitTicket>>;
+  submitTicket_1(requestOptions?: RequestOptions): Promise<void>;
+  submitTicket_1WithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>>;
   traceMemo(memoId: string, requestOptions?: RequestOptions): Promise<void>;
@@ -2382,6 +2399,140 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       "submitAllowance",
       "/store/allowance",
       "Allowance",
+    );
+  }
+
+  /**
+   * Submits a support ticket
+   * @param submitTicket  (required)
+   * @param options options for query, header, form, and cookie parameters
+   * @param options.xTicketChannel  (optional)
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @return SubmitTicket
+   * @throws {ApiError} if fails to make API call
+   * @throws AccessRefusalError on HTTP 403 with a AccessRefusal body
+   */
+  async submitTicket(
+    submitTicket: DeepInput<SubmitTicket>,
+    options?: SubmitTicketOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<SubmitTicket> {
+    const submitTicketResult = await this.submitTicketWithHttpInfo(
+      submitTicket,
+      options,
+      requestOptions,
+    );
+    /* convenience-empty-body-handling: a body-returning operation that
+     * receives no decodable body (204 / empty / null) must surface a
+     * typed ApiError, never a silently-cast `undefined`. */
+    if (submitTicketResult.data == null) {
+      throw new ApiError(
+        submitTicketResult.statusCode,
+        "Expected a response body for submitTicket but received none",
+        submitTicketResult.headers,
+        submitTicketResult.rawBody,
+        null,
+      );
+    }
+    return submitTicketResult.data as SubmitTicket;
+  }
+
+  /**
+   * Submits a support ticket (with HTTP info)
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @throws {ApiError} if fails to make API call
+   * @throws AccessRefusalError on HTTP 403 with a AccessRefusal body
+   */
+  async submitTicketWithHttpInfo(
+    submitTicket: DeepInput<SubmitTicket>,
+    options?: SubmitTicketOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<SubmitTicket>> {
+    if (submitTicket == null) {
+      throw new TypeError(
+        "Missing the required parameter 'submitTicket' when calling StoreApi.submitTicket",
+      );
+    }
+    const path = `/store/tickets`;
+    const queryParams: Record<string, unknown> = {};
+    const headerParams: Record<string, string> = {};
+    if (options?.xTicketChannel != null) {
+      headerParams["X-Ticket-Channel"] = ValueSerializer.serializeStyled(
+        "X-Ticket-Channel",
+        options.xTicketChannel,
+        "header",
+        "string",
+        null,
+        "simple",
+        false,
+      ) as string;
+    }
+    return await this.invokeApiForResult(
+      "POST",
+      path,
+      queryParams,
+      headerParams,
+      submitTicket,
+      ["application/json"],
+      "application/json",
+      (json: unknown) => ObjectSerializer.deserialize(json, SubmitTicket)!,
+      NO_AUTH,
+      false,
+      "model",
+      "submitTicket",
+      requestOptions,
+      {
+        "403": (statusCode, responseHeaders, responseBody, request) =>
+          AccessRefusalError.fromErrorResponse(
+            statusCode,
+            responseHeaders,
+            responseBody,
+            request,
+          ),
+      },
+      "submitTicket",
+      "/store/tickets",
+      "SubmitTicket",
+    );
+  }
+
+  /**
+   * Submits the last ticket again
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @throws {ApiError} if fails to make API call
+   */
+  async submitTicket_1(requestOptions?: RequestOptions): Promise<void> {
+    await this.submitTicket_1WithHttpInfo(requestOptions);
+  }
+
+  /**
+   * Submits the last ticket again (with HTTP info)
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @throws {ApiError} if fails to make API call
+   */
+  async submitTicket_1WithHttpInfo(
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<void>> {
+    const path = `/store/tickets/resubmissions`;
+    const queryParams: Record<string, unknown> = {};
+    const headerParams: Record<string, string> = {};
+    return await this.invokeApiForResult(
+      "POST",
+      path,
+      queryParams,
+      headerParams,
+      null,
+      [],
+      "application/json",
+      null,
+      NO_AUTH,
+      false,
+      undefined,
+      "submitTicket_1",
+      requestOptions,
+      undefined,
+      "SubmitTicket",
+      "/store/tickets/resubmissions",
     );
   }
 
