@@ -3326,12 +3326,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 for (final DecidedModel.Field field : model.fields()) {
                     if (defaultOwnerWire.equals(field.wireName()) && field.shape() != null
                             && field.shape().leaf().enumeration()) {
-                        final String declared = field.shape().leaf().typeText();
-                        final ModelDescriptor descriptor = modelDescriptor();
-                        // An enum nested in its owner is named through the owner outside the model's own body.
-                        return descriptor.nestsInlineEnums() && !descriptor.nestedEnumsBareInOwner()
-                                ? model.typeName() + descriptor.nestingSeparator() + declared
-                                : declared;
+                        return codeNames().declaredInlineEnumType(model.typeName(), field.shape().leaf().typeText());
                     }
                 }
                 return null;
