@@ -338,6 +338,6 @@ class ModelDecisionsTest {
                 new UnionModel(ModelId.of("Pet"), null, java.util.Arrays.asList(
                         new Model.Variant("Dog", "Dog", new TypeNode.Ref(ModelId.of("Dog")))), null)),
                 java.util.Collections.<String>emptyList());
-        assertEquals("PetType2", ModelDecisions.decide(g, java()).aliasName(ModelId.of("Pet")));
+        assertEquals("Type2", ModelDecisions.decide(g, java()).aliasSuffix(ModelId.of("Pet")));
     }
 }

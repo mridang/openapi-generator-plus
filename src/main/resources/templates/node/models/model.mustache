@@ -79,7 +79,7 @@ export const {{classname}} = {
 } as unknown as new () => {{classname}};
 {{/vendorExtensions.decided.aliasUnion}}
 {{^vendorExtensions.decided.aliasUnion}}
-export type {{vendorExtensions.decided.aliasName}} = {{#vendorExtensions.decided.variants}}{{{typeText}}}{{^-last}} | {{/-last}}{{/vendorExtensions.decided.variants}};
+export type {{classname}}{{vendorExtensions.decided.aliasSuffix}} = {{#vendorExtensions.decided.variants}}{{{typeText}}}{{^-last}} | {{/-last}}{{/vendorExtensions.decided.variants}};
 
 {{! A oneOf of models is a wrapper class, discriminated or not, so the serializer can decode into it with
     ObjectSerializer.deserialize. A bare type alias has no value to pass there (TS2693). }}
@@ -98,13 +98,13 @@ export class {{classname}} {
   };
 {{/vendorExtensions.decided.discriminator}}
 
-  private actualInstance: {{vendorExtensions.decided.aliasName}};
+  private actualInstance: {{classname}}{{vendorExtensions.decided.aliasSuffix}};
 
-  constructor(instance: {{vendorExtensions.decided.aliasName}}) {
+  constructor(instance: {{classname}}{{vendorExtensions.decided.aliasSuffix}}) {
     this.actualInstance = instance;
   }
 
-  getActualInstance(): {{vendorExtensions.decided.aliasName}} {
+  getActualInstance(): {{classname}}{{vendorExtensions.decided.aliasSuffix}} {
     return this.actualInstance;
   }
 {{#vendorExtensions.decided.variants}}
@@ -217,7 +217,7 @@ export class {{classname}} {
 {{/externalDocumentation}}
 {{/description}}
 {{/vendorExtensions.decided.notedDeprecated}}
-export type {{vendorExtensions.decided.aliasName}} = {{#vendorExtensions.decided.variants}}{{{typeText}}}{{^-last}} | {{/-last}}{{/vendorExtensions.decided.variants}};
+export type {{classname}}{{vendorExtensions.decided.aliasSuffix}} = {{#vendorExtensions.decided.variants}}{{{typeText}}}{{^-last}} | {{/-last}}{{/vendorExtensions.decided.variants}};
 
 /**
  * Non-discriminated `anyOf` composite. Unlike `oneOf`, an `anyOf` payload may
@@ -240,18 +240,18 @@ export class {{classname}} {
    */
   readonly __isAnyOfComposite = true as const;
 
-  private matchedInstances: {{vendorExtensions.decided.aliasName}}[];
+  private matchedInstances: {{classname}}{{vendorExtensions.decided.aliasSuffix}}[];
 
   /**
    * Accepts either a single matched variant (back-compat with callers that
    * construct the wrapper around one instance) or the full array of every
    * variant that validated. At least one instance is always retained.
    */
-  constructor(instance: {{vendorExtensions.decided.aliasName}} | {{vendorExtensions.decided.aliasName}}[]) {
+  constructor(instance: {{classname}}{{vendorExtensions.decided.aliasSuffix}} | {{classname}}{{vendorExtensions.decided.aliasSuffix}}[]) {
     /* A variant may itself be an array (an OAS 3.1 type array of array and
      * object), so the cast names the list form the deserializer passes. */
     this.matchedInstances = Array.isArray(instance)
-      ? (instance as {{vendorExtensions.decided.aliasName}}[])
+      ? (instance as {{classname}}{{vendorExtensions.decided.aliasSuffix}}[])
       : [instance];
   }
 
@@ -260,7 +260,7 @@ export class {{classname}} {
    * callers that assume a single instance; prefer {@link getMatchedInstances}
    * when more than one variant may have matched.
    */
-  getActualInstance(): {{vendorExtensions.decided.aliasName}} {
+  getActualInstance(): {{classname}}{{vendorExtensions.decided.aliasSuffix}} {
     return this.matchedInstances[0];
   }
 
@@ -269,7 +269,7 @@ export class {{classname}} {
    * declaration order. For a payload satisfying only one variant this holds a
    * single element; for a co-satisfied payload it holds all matches.
    */
-  getMatchedInstances(): {{vendorExtensions.decided.aliasName}}[] {
+  getMatchedInstances(): {{classname}}{{vendorExtensions.decided.aliasSuffix}}[] {
     return this.matchedInstances;
   }
 {{#vendorExtensions.decided.variants}}
