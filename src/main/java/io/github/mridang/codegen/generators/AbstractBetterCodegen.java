@@ -14983,6 +14983,14 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                             final DecidedModel inlineEnum = inlineEnumOf(decided, owner, prop.baseName);
                             if (inlineEnum != null) {
                                 prop.vendorExtensions.put("decidedEnum", inlineEnum);
+                                if (prop.isContainer && prop.defaultValue != null) {
+                                    CodegenProperty element = prop;
+                                    while (element.items != null) {
+                                        element = element.items;
+                                    }
+                                    prop.defaultValue = decidedElementDefault(prop.defaultValue, model.classname,
+                                            element.datatypeWithEnum, inlineEnum.typeName());
+                                }
                                 if (descriptor.decidedDefaults() && field.defaultText() == null
                                         && prop.defaultValue != null && prop.isEnum && !prop.isContainer
                                         && !isQuotedLiteral(prop.defaultValue)
@@ -14997,6 +15005,25 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 }
             }
         }
+    }
+
+    /**
+     * A container default whose elements name their inline enum as the shared model declares it. The
+     * default is written before the models are decided, from the property's own spelling
+     * ({@code Reply_channelsEnum}), alone or behind the owner's class name.
+     *
+     * @param literal the default as written
+     * @param owner the class name of the model that owns the property
+     * @param written the enum name the literal was written with
+     * @param decided the declared type name of the enum
+     */
+    static String decidedElementDefault(
+            final String literal, final String owner, final String written, final String decided) {
+        if (decided.endsWith(written)) {
+            return literal;
+        }
+        final String prefixed = decided.startsWith(owner) ? owner + written : written;
+        return literal.replace(prefixed, decided).replace(written, decided);
     }
 
     /** Collects the components a schema composes through {@code oneOf} and {@code anyOf}, looking through {@code allOf} and its references. */
