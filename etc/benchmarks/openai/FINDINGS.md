@@ -154,3 +154,37 @@ With these, `swift build` with strict warnings passes. Swift did not show cause 
 ### Elixir: compiles unpatched
 
 `mix compile --warnings-as-errors` passes.
+
+### Kotlin: compiles after one configuration change
+
+No source errors. The generated `gradle.properties` gives the compiler 2 GB of heap, which is
+not enough: `compileKotlinJvm` fails after 4 minutes with `java.lang.OutOfMemoryError: Java heap
+space`. Patched: `-Xmx8g`. The compile then passes in under 3 minutes, and so does
+`gradle assemble compileTestKotlinJvm`.
+
+### C#: unknown, generation does not finish
+
+The generator was stopped after 40 minutes, still in model post-processing, with no files
+written. Two thread dumps show the same stack:
+`DefaultCodegen.updateCodegenPropertyEnum` filters all models and calls
+`BetterCSharpCodegen.toModelName` on each, which calls `sharedTuple`, `sharedModels` and then
+`AbstractBetterCodegen.sameComponents`, a walk over all 2584 components. The work grows with
+enum properties times models times components. Nothing is known about whether the C# SDK
+compiles. No hand patch was possible without changing the generator.
+
+## Causes shared across languages
+
+| Cause | Kind | java | kotlin | csharp | php | python | ruby | node | dart | go | rust | swift | elixir |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Inline enum default uses the raw property name | naming | | | ? | | 3 | 3 | 6 | | | 8 | | |
+| Typed error `XError` collides with model `XError` | naming | | | ? | | | | 2 | | 2 | | 2 files | |
+| Union alias `<Union>Type` collides with a schema | naming | | | ? | | | | 2 | | | | | |
+| Body parameter named like the method | naming | | | ? | | | | | | | | 2 | |
+| Variant extends a union wrapper with no no-arg constructor | unions | 384 | | ? | | | | | | | | | |
+| Wrapper's variant list names its subclasses (`-Werror`) | unions | 18 classes | | ? | | | | | | | | | |
+| `object` renamed `object2` in part of a class | naming | 8 | | ? | | | | | | | | | |
+| 2 GB compiler heap too small | size | | 1 | | | | | | | | | | |
+| Generation does not finish | size | | | 1 | | | | | | | | | |
+
+Compiling state: Dart, PHP and Elixir compile unpatched. Java, Kotlin, Python, Ruby, Node, Go,
+Rust and Swift compile after the patches above. C# is unknown.
