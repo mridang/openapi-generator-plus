@@ -1,0 +1,82 @@
+# The closed vocabulary of the thin-templates rule (see TemplatesStayThinTest).
+# A template section ({{#x}} or {{^x}}) is a violation unless its name is below, is a field of the
+# decided view (read by reflection from DecidedModel and its nested classes), or is a whitelisted
+# lambda. Add a line only after review: each name is one more thing a template may decide on.
+# Kinds: separator, collection, text, project, lambda. One `<kind> <name>` per line.
+
+# Loop separators.
+separator -first
+separator -last
+separator -index
+
+# Standard collections the templates iterate: a loop, not a decision.
+collection operations
+collection apiInfo
+collection apis
+collection operation
+collection models
+collection model
+collection vars
+collection allVars
+collection allParams
+collection params
+collection pathParams
+collection queryParams
+collection headerParams
+collection cookieParams
+collection formParams
+collection imports
+collection import
+collection servers
+collection serverVariables
+collection consumes
+collection produces
+collection responses
+collection authMethods
+collection enumVars
+collection tags
+
+# Text taken from the spec or the project information block, printed or tested for presence.
+text description
+text summary
+text notes
+text externalDocumentation
+text externalDocs
+text appName
+text appDescription
+text homepageUrl
+text repositoryUrl
+text issueTrackerUrl
+text documentationUrl
+text licenseName
+text licenseUrl
+text infoContactName
+text infoContactUrl
+text infoContactEmail
+text infoTermsOfService
+text version
+
+# Project flags set from the generator options.
+project generateTests
+project generateExamples
+project hasOpenTelemetryAdapter
+
+# Lambdas that escape or wrap text. A lambda that builds a type or a name is not listed.
+lambda docComment
+lambda docCommentLine
+lambda singleLine
+lambda unescapeDocComment
+lambda javaString
+lambda kotlinString
+lambda tsString
+lambda phpSingleQuoted
+lambda rubyQuoted
+lambda dartString
+lambda swiftString
+lambda rustString
+lambda elixirString
+lambda goStringLiteral
+lambda stringLiteral
+lambda quotedLiteral
+lambda doubleQuotedBody
+lambda escapeXml
