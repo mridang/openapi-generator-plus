@@ -901,15 +901,6 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * Returns the output directory for model source files.
-     * Swift models go in Sources/{packageName}/Models/.
-     */
-    @Override
-    public String modelFileFolder() {
-        return Path.of(outputFolder, "Sources", packageName, "Models").toString();
-    }
-
-    /**
      * The model and enum files of the models folder are the files the import deriver claims. Every other
      * generated file keeps the imports its template wrote.
      */

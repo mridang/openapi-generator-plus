@@ -496,7 +496,6 @@ These runtime and configuration facts stay in `BetterSwiftCodegen`, and no model
 
 | Override | Why it stays |
 |---|---|
-| `modelFileFolder` | the folder holds the package name, which is known only after `processOpts` reads the run's options |
 | `rewriteImportBlock` and its delimiters | formatting of the generated import lines only |
 
 ### Template and decided model

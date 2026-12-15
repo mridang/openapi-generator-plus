@@ -175,7 +175,7 @@ public final class SwiftModelDescriptor {
                 .followsReferencedDefaults(true)
                 .defaultRules(true, true, true)
                 .builtinTypes(java.util.List.of("String", "Bool", "Int", "Int64", "Float", "Double", "ExactDecimal", "DateComponents", "Date", "Duration", "UUID", "Data", "AnyCodable"))
-                .layout("Sources/{package}/Models", "{Name}.swift")
+                .layout("Sources/{packageName}/Models", "{Name}.swift")
                 .apiLayout("Sources/{packageName}/Api")
                 // These defaults are not written: their wire text is no value of the Swift type.
                 // A struct is a value type, so a recursive stored property is declared @Indirect
