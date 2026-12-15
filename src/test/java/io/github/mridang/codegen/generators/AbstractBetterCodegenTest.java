@@ -502,6 +502,49 @@ class AbstractBetterCodegenTest {
     }
 
     @Test
+    @DisplayName("a tuple name lookup does not walk the components once the shared result is built")
+    @SuppressWarnings("rawtypes")
+    void sharedTupleLookupDoesNotRescanTheComponents() {
+        final AbstractBetterCodegen codegen = codegen("csharp");
+        final int[] walks = {0};
+        final java.util.Map<String, io.swagger.v3.oas.models.media.Schema> schemas = new java.util.LinkedHashMap<>() {
+            @Override
+            public java.util.Set<java.util.Map.Entry<String, io.swagger.v3.oas.models.media.Schema>> entrySet() {
+                walks[0]++;
+                return super.entrySet();
+            }
+        };
+        schemas.put("Phase", new io.swagger.v3.oas.models.media.StringSchema());
+        schemas.put("Stage", new io.swagger.v3.oas.models.media.StringSchema());
+        codegen.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI().components(
+                new io.swagger.v3.oas.models.Components().schemas(schemas)));
+        codegen.sharedModels();
+        final int afterBuild = walks[0];
+
+        for (int i = 0; i < 100; i++) {
+            codegen.sharedTuple("Phase");
+            codegen.sharedTuple("Missing");
+        }
+
+        assertEquals(afterBuild, walks[0]);
+    }
+
+    @Test
+    @DisplayName("a tuple name lookup rebuilds when the component it names is replaced")
+    void sharedTupleLookupRebuildsWhenTheNamedComponentIsReplaced() {
+        final AbstractBetterCodegen codegen = codegen("csharp");
+        final io.swagger.v3.oas.models.Components components = new io.swagger.v3.oas.models.Components()
+                .addSchemas("Phase", new io.swagger.v3.oas.models.media.StringSchema());
+        codegen.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI().components(components));
+        final Object first = codegen.sharedModels();
+
+        components.getSchemas().put("Phase", new io.swagger.v3.oas.models.media.StringSchema());
+        codegen.sharedTuple("Phase");
+
+        assertNotSame(first, codegen.sharedModels());
+    }
+
+    @Test
     @DisplayName("an OAS 3.1 nullable array is a nullable array of its item type")
     void nullableOas31ArrayIsANullableArray() {
         final io.swagger.v3.oas.models.media.Schema<Object> array = new io.swagger.v3.oas.models.media.Schema<>();

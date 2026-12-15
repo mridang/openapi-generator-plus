@@ -13905,9 +13905,25 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
     /** The tuple component {@code name} as the shared pipeline decided it, or null when it is not one. */
     @Nullable
+    @SuppressWarnings({"rawtypes", "ReferenceEquality"})
     protected final DecidedTuple sharedTuple(@Nullable final String name) {
+        if (name == null) {
+            return null;
+        }
+        // Asked once per enum property and per reference, so a hit must not walk every component: while the result is built, the
+        // component count is the same and this one schema is the object it was built from, the decision is read straight from the
+        // result. Anything else goes through sharedModels(), which checks every component and rebuilds when one changed.
+        final SharedModelGenerator.Result built = sharedResult;
+        if (built != null && openAPI != null && openAPI.getComponents() != null
+                && openAPI.getComponents().getSchemas() != null) {
+            final Map<String, Schema> schemas = openAPI.getComponents().getSchemas();
+            if (sharedBuilding || (schemas.size() == sharedComponents.size()
+                    && schemas.get(name) == sharedComponents.get(name))) {
+                return built.tuples().get(name);
+            }
+        }
         final SharedModelGenerator.Result generated = sharedModels();
-        return generated == null || name == null ? null : generated.tuples().get(name);
+        return generated == null ? null : generated.tuples().get(name);
     }
 
     /**
