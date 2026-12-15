@@ -370,6 +370,7 @@ public final class ModelRenderer {
         }
         boolean backed = rawType == null || descriptor.backedEnumType(rawType);
         return view.codec(mapping, additionalShape, alias, aliasTypes)
+                .aliasedAs(decisions.aliasName(id))
                 .referencing(modelFiles(id, m))
                 .printing(types)
                 .composedBy(composed(id, mapping))
