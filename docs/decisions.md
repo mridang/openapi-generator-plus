@@ -934,6 +934,12 @@ Decision D251: the generated test suite that checks the generator against the pe
 
 **Consequences.** A property that had no default because its text was no value of the type now has one.
 
+## D270: An operation id that repeats, or is written in capitals, gets the same name in every SDK
+
+**Decision.** An operation id that repeats an earlier one in its API class is numbered once, from 0, in all twelve SDKs (`status`, `status_0`). An id written in capitals with a separator, such as `STATUS_r153`, is one word in all twelve: `statusr153`, `Statusr153` or `STATUSR153` as the language's casing writes it. The snake case languages (Python, Ruby, Rust and Elixir) drop the separator as the others do and do not keep it as `status_r153`, and they no longer split the word after its first letter (`s_tatusr153`).
+
+**Consequences.** Node names the second `status` operation `status_0`, not `status_1`. An id that begins with one lower-case letter and then two or more capitals is read as the word it was before the parent generator lowered its first letter, so `APIKey` is `api_key` in snake case, as it is `apiKey` in camel case (#323).
+
 ## Under review
 
 Nothing below is decided. Each item is an open issue, and the list can change.
