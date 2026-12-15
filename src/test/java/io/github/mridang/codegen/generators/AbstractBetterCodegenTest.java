@@ -5628,4 +5628,13 @@ class AbstractBetterCodegenTest {
                         "List.of(ReplyChannelsEnum.AUDIO)", "SubmitTicket", "ReplyChannelsEnum",
                         "SubmitTicketReplyChannelsEnum")));
     }
+
+    @Test
+    @DisplayName("a property named object of an allOf model keeps the shared name")
+    void allOfObjectPropertyKeepsSharedName() {
+        assertAll(
+                () -> assertEquals("object", AbstractBetterCodegen.propertyName("object2", "object", false)),
+                () -> assertEquals("object2", AbstractBetterCodegen.propertyName("object2", "object2", false)),
+                () -> assertEquals("set2", AbstractBetterCodegen.propertyName("set2", "set", false)));
+    }
 }
