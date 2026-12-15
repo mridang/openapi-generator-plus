@@ -439,7 +439,7 @@ func FromResponse(statusCode int, headers ResponseHeaders, body string) error {
 	base.errorBody = errorBody
 
 	if statusCode >= 400 && statusCode < 500 {
-		clientErr := newClientErrorFromBase(base)
+		clientErr := newClientExceptionFromBase(base)
 		switch statusCode {
 		case 400:
 			return &BadRequestException{ClientException: clientErr}
@@ -475,7 +475,7 @@ func FromResponse(statusCode int, headers ResponseHeaders, body string) error {
 	}
 
 	if statusCode >= 500 && statusCode < 600 {
-		serverErr := newServerErrorFromBase(base)
+		serverErr := newServerExceptionFromBase(base)
 		switch statusCode {
 		case 500:
 			return &InternalServerErrorException{ServerException: serverErr}
@@ -492,7 +492,7 @@ func FromResponse(statusCode int, headers ResponseHeaders, body string) error {
 		}
 	}
 
-	apiErr := newApiErrorFromBase(base)
+	apiErr := newApiExceptionFromBase(base)
 	return &apiErr
 }
 
@@ -507,17 +507,17 @@ func newApiErrorBase(statusCode int, headers ResponseHeaders, body string) ApiEx
 	}
 }
 
-// newApiErrorFromBase, newClientErrorFromBase and newServerErrorFromBase wrap
+// newApiExceptionFromBase, newClientExceptionFromBase and newServerExceptionFromBase wrap
 // the shared state in the status family a typed error subclasses.
-func newApiErrorFromBase(base ApiException) ApiException {
+func newApiExceptionFromBase(base ApiException) ApiException {
 	return base
 }
 
-func newClientErrorFromBase(base ApiException) ClientException {
+func newClientExceptionFromBase(base ApiException) ClientException {
 	return ClientException{ApiException: base}
 }
 
-func newServerErrorFromBase(base ApiException) ServerException {
+func newServerExceptionFromBase(base ApiException) ServerException {
 	return ServerException{ApiException: base}
 }
 
